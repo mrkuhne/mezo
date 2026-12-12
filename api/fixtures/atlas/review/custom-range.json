@@ -1,0 +1,658 @@
+{
+  "id" : "63023092-c5bf-4913-b5f6-21ae31bc03a9",
+  "schemaVersion" : 1,
+  "kind" : "custom",
+  "periodState" : "completed",
+  "period" : {
+    "from" : "2026-12-01",
+    "to" : "2026-12-13"
+  },
+  "comparedWith" : {
+    "from" : "2026-11-18",
+    "to" : "2026-11-30"
+  },
+  "title" : "Áttekintés: dec. 1. – dec. 13.",
+  "scenes" : [ {
+    "id" : "opening_summary",
+    "kind" : "opening_summary",
+    "title" : "Összkép",
+    "narrative" : "A(z) dec. 1. – dec. 13. időszakban 13 napon van adat a(z) 13 napból. A legnagyobb változás: hangulat átlaga 4,5, ami jelentősen magasabb az előzőnél (+27 %). Emellett alvás átlaga 7,5 h, ami érezhetően magasabb az előzőnél (+7 %). Végül nyugalmi pulzus átlaga 54 bpm, ami kissé alacsonyabb az előzőnél (-3,6 %).",
+    "narrativeSource" : "computed",
+    "blocks" : [ {
+      "id" : "opening_summary-1",
+      "type" : "insight",
+      "title" : "Az időszak fedettsége",
+      "fallbackText" : "13 napon van adat a(z) 13 napból.",
+      "payload" : {
+        "text" : "13 napon van adat a(z) 13 napból.",
+        "basis" : "measured"
+      },
+      "evidenceRefs" : [ "review:custom:2026-12-01..2026-12-13" ],
+      "uncertainty" : {
+        "level" : "moderate",
+        "reasons" : [ "small_sample" ],
+        "sampleSize" : 13,
+        "coverage" : 1.0,
+        "note" : null
+      }
+    }, {
+      "id" : "opening_summary-2",
+      "type" : "metric_group",
+      "title" : "A legnagyobb változások",
+      "fallbackText" : "hangulat: 4,5 (+1 (+27 %)); alvás: 7,5 h (+0,5 h (+7 %)); nyugalmi pulzus: 54 bpm (-2 bpm (-3,6 %))",
+      "payload" : {
+        "metrics" : [ {
+          "metric" : "CHECKIN_MOOD",
+          "label" : "hangulat",
+          "value" : {
+            "value" : 4.46,
+            "formatted" : "4,5"
+          },
+          "delta" : {
+            "value" : 0.96,
+            "percent" : 27.5,
+            "formatted" : "+1 (+27 %)",
+            "direction" : "up",
+            "comparedTo" : "az előző azonos hosszú időszak"
+          },
+          "baseline" : {
+            "value" : 3.46,
+            "formatted" : "3,5"
+          },
+          "standing" : "above",
+          "from" : "2026-12-01",
+          "to" : "2026-12-13",
+          "sampleSize" : 13
+        }, {
+          "metric" : "SLEEP_DURATION_H",
+          "label" : "alvás",
+          "value" : {
+            "value" : 7.49,
+            "unit" : "h",
+            "formatted" : "7,5 h"
+          },
+          "delta" : {
+            "value" : 0.49,
+            "percent" : 7.0,
+            "formatted" : "+0,5 h (+7 %)",
+            "direction" : "up",
+            "comparedTo" : "az előző azonos hosszú időszak"
+          },
+          "baseline" : {
+            "value" : 6.99,
+            "unit" : "h",
+            "formatted" : "7 h"
+          },
+          "standing" : "above",
+          "from" : "2026-12-01",
+          "to" : "2026-12-13",
+          "sampleSize" : 13
+        }, {
+          "metric" : "RESTING_HR",
+          "label" : "nyugalmi pulzus",
+          "value" : {
+            "value" : 54.5,
+            "unit" : "bpm",
+            "formatted" : "54 bpm"
+          },
+          "delta" : {
+            "value" : -2.0,
+            "percent" : -3.6,
+            "formatted" : "-2 bpm (-3,6 %)",
+            "direction" : "down",
+            "comparedTo" : "az előző azonos hosszú időszak"
+          },
+          "baseline" : {
+            "value" : 56.5,
+            "unit" : "bpm",
+            "formatted" : "56 bpm"
+          },
+          "standing" : "below",
+          "from" : "2026-12-01",
+          "to" : "2026-12-13",
+          "sampleSize" : 13
+        } ]
+      },
+      "evidenceRefs" : [ "metric:CHECKIN_MOOD:2026-12-01..2026-12-13", "metric:SLEEP_DURATION_H:2026-12-01..2026-12-13", "metric:RESTING_HR:2026-12-01..2026-12-13" ],
+      "uncertainty" : {
+        "level" : "moderate",
+        "reasons" : [ "small_sample" ],
+        "sampleSize" : 13,
+        "coverage" : 1.0,
+        "note" : null
+      }
+    } ],
+    "evidenceRefs" : [ "review:custom:2026-12-01..2026-12-13", "metric:CHECKIN_MOOD:2026-12-01..2026-12-13", "metric:SLEEP_DURATION_H:2026-12-01..2026-12-13", "metric:RESTING_HR:2026-12-01..2026-12-13" ],
+    "emphasis" : "lead"
+  }, {
+    "id" : "key_metrics",
+    "kind" : "key_metrics",
+    "title" : "Fő mérőszámok",
+    "narrative" : "A(z) alvás átlaga 7,5 h, a saját szokásos szinted fölött. Az előző időszakhoz képest +7 %. A(z) nyugalmi pulzus átlaga 54 bpm, a saját szokásos szinted alatt. Az előző időszakhoz képest -3,6 %. A(z) hangulat átlaga 4,5, a saját szokásos szinted fölött. Az előző időszakhoz képest +27 %.",
+    "narrativeSource" : "computed",
+    "blocks" : [ {
+      "id" : "key_metrics-1",
+      "type" : "metric_group",
+      "title" : "Fő mérőszámok",
+      "fallbackText" : "alvás: 7,5 h; nyugalmi pulzus: 54 bpm; hangulat: 4,5",
+      "payload" : {
+        "metrics" : [ {
+          "metric" : "SLEEP_DURATION_H",
+          "label" : "alvás",
+          "value" : {
+            "value" : 7.49,
+            "unit" : "h",
+            "formatted" : "7,5 h"
+          },
+          "delta" : {
+            "value" : 0.49,
+            "percent" : 7.0,
+            "formatted" : "+0,5 h (+7 %)",
+            "direction" : "up",
+            "comparedTo" : "az előző azonos hosszú időszak"
+          },
+          "baseline" : {
+            "value" : 6.99,
+            "unit" : "h",
+            "formatted" : "7 h"
+          },
+          "standing" : "above",
+          "from" : "2026-12-01",
+          "to" : "2026-12-13",
+          "sampleSize" : 13
+        }, {
+          "metric" : "RESTING_HR",
+          "label" : "nyugalmi pulzus",
+          "value" : {
+            "value" : 54.5,
+            "unit" : "bpm",
+            "formatted" : "54 bpm"
+          },
+          "delta" : {
+            "value" : -2.0,
+            "percent" : -3.6,
+            "formatted" : "-2 bpm (-3,6 %)",
+            "direction" : "down",
+            "comparedTo" : "az előző azonos hosszú időszak"
+          },
+          "baseline" : {
+            "value" : 56.5,
+            "unit" : "bpm",
+            "formatted" : "56 bpm"
+          },
+          "standing" : "below",
+          "from" : "2026-12-01",
+          "to" : "2026-12-13",
+          "sampleSize" : 13
+        }, {
+          "metric" : "CHECKIN_MOOD",
+          "label" : "hangulat",
+          "value" : {
+            "value" : 4.46,
+            "formatted" : "4,5"
+          },
+          "delta" : {
+            "value" : 0.96,
+            "percent" : 27.5,
+            "formatted" : "+1 (+27 %)",
+            "direction" : "up",
+            "comparedTo" : "az előző azonos hosszú időszak"
+          },
+          "baseline" : {
+            "value" : 3.46,
+            "formatted" : "3,5"
+          },
+          "standing" : "above",
+          "from" : "2026-12-01",
+          "to" : "2026-12-13",
+          "sampleSize" : 13
+        } ]
+      },
+      "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2026-12-01..2026-12-13", "metric:RESTING_HR:2026-12-01..2026-12-13", "metric:CHECKIN_MOOD:2026-12-01..2026-12-13" ],
+      "uncertainty" : {
+        "level" : "moderate",
+        "reasons" : [ "small_sample" ],
+        "sampleSize" : 13,
+        "coverage" : 1.0,
+        "note" : null
+      }
+    } ],
+    "evidenceRefs" : [ "review:custom:2026-12-01..2026-12-13", "metric:SLEEP_DURATION_H:2026-12-01..2026-12-13", "metric:RESTING_HR:2026-12-01..2026-12-13", "metric:CHECKIN_MOOD:2026-12-01..2026-12-13" ],
+    "emphasis" : "normal"
+  }, {
+    "id" : "trend_comparison",
+    "kind" : "trend_comparison",
+    "title" : "Ami a legtöbbet mozdult",
+    "narrative" : "A legnagyobb elmozdulás a(z) alvás volt, utána: nyugalmi pulzus (-3,6 %), hangulat (+27 %). Ez leírás, nem magyarázat: azt nem mutatja meg, mi okozta.",
+    "narrativeSource" : "computed",
+    "blocks" : [ {
+      "id" : "trend_comparison-1",
+      "type" : "comparison",
+      "title" : "alvás",
+      "fallbackText" : "alvás: 7,5 h (előző: 7 h)",
+      "payload" : {
+        "metric" : "SLEEP_DURATION_H",
+        "label" : "alvás",
+        "a" : {
+          "label" : "Előző időszak",
+          "from" : "2026-11-18",
+          "to" : "2026-11-30",
+          "value" : {
+            "value" : 7.0,
+            "unit" : "h",
+            "formatted" : "7 h"
+          },
+          "sampleSize" : 12
+        },
+        "b" : {
+          "label" : "Ez az időszak",
+          "from" : "2026-12-01",
+          "to" : "2026-12-13",
+          "value" : {
+            "value" : 7.49,
+            "unit" : "h",
+            "formatted" : "7,5 h"
+          },
+          "sampleSize" : 13
+        },
+        "difference" : {
+          "value" : 0.49,
+          "percent" : 7.0,
+          "formatted" : "+0,5 h (+7 %)",
+          "direction" : "up",
+          "comparedTo" : "az előző azonos hosszú időszak"
+        },
+        "series" : [ ]
+      },
+      "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2026-12-01..2026-12-13" ],
+      "uncertainty" : {
+        "level" : "moderate",
+        "reasons" : [ "small_sample" ],
+        "sampleSize" : 12,
+        "coverage" : 0.92,
+        "note" : null
+      }
+    }, {
+      "id" : "trend_comparison-2",
+      "type" : "time_series",
+      "title" : "alvás",
+      "fallbackText" : "alvás napról napra",
+      "payload" : {
+        "from" : "2026-12-01",
+        "to" : "2026-12-13",
+        "series" : [ {
+          "metric" : "SLEEP_DURATION_H",
+          "label" : "alvás",
+          "unit" : "h",
+          "points" : [ {
+            "date" : "2026-12-01",
+            "value" : 7.4
+          }, {
+            "date" : "2026-12-02",
+            "value" : 7.5
+          }, {
+            "date" : "2026-12-03",
+            "value" : 7.6
+          }, {
+            "date" : "2026-12-04",
+            "value" : 7.4
+          }, {
+            "date" : "2026-12-05",
+            "value" : 7.5
+          }, {
+            "date" : "2026-12-06",
+            "value" : 7.6
+          }, {
+            "date" : "2026-12-07",
+            "value" : 7.4
+          }, {
+            "date" : "2026-12-08",
+            "value" : 7.5
+          }, {
+            "date" : "2026-12-09",
+            "value" : 7.6
+          }, {
+            "date" : "2026-12-10",
+            "value" : 7.4
+          }, {
+            "date" : "2026-12-11",
+            "value" : 7.5
+          }, {
+            "date" : "2026-12-12",
+            "value" : 7.6
+          }, {
+            "date" : "2026-12-13",
+            "value" : 7.4
+          } ]
+        } ],
+        "baseline" : 6.99,
+        "annotations" : [ ]
+      },
+      "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2026-12-01..2026-12-13" ],
+      "uncertainty" : {
+        "level" : "moderate",
+        "reasons" : [ "small_sample" ],
+        "sampleSize" : 12,
+        "coverage" : 0.92,
+        "note" : null
+      }
+    }, {
+      "id" : "trend_comparison-3",
+      "type" : "comparison",
+      "title" : "nyugalmi pulzus",
+      "fallbackText" : "nyugalmi pulzus: 54 bpm (előző: 57 bpm)",
+      "payload" : {
+        "metric" : "RESTING_HR",
+        "label" : "nyugalmi pulzus",
+        "a" : {
+          "label" : "Előző időszak",
+          "from" : "2026-11-18",
+          "to" : "2026-11-30",
+          "value" : {
+            "value" : 56.5,
+            "unit" : "bpm",
+            "formatted" : "57 bpm"
+          },
+          "sampleSize" : 12
+        },
+        "b" : {
+          "label" : "Ez az időszak",
+          "from" : "2026-12-01",
+          "to" : "2026-12-13",
+          "value" : {
+            "value" : 54.5,
+            "unit" : "bpm",
+            "formatted" : "54 bpm"
+          },
+          "sampleSize" : 13
+        },
+        "difference" : {
+          "value" : -2.0,
+          "percent" : -3.6,
+          "formatted" : "-2 bpm (-3,6 %)",
+          "direction" : "down",
+          "comparedTo" : "az előző azonos hosszú időszak"
+        },
+        "series" : [ ]
+      },
+      "evidenceRefs" : [ "metric:RESTING_HR:2026-12-01..2026-12-13" ],
+      "uncertainty" : {
+        "level" : "moderate",
+        "reasons" : [ "small_sample" ],
+        "sampleSize" : 12,
+        "coverage" : 0.92,
+        "note" : null
+      }
+    }, {
+      "id" : "trend_comparison-4",
+      "type" : "time_series",
+      "title" : "nyugalmi pulzus",
+      "fallbackText" : "nyugalmi pulzus napról napra",
+      "payload" : {
+        "from" : "2026-12-01",
+        "to" : "2026-12-13",
+        "series" : [ {
+          "metric" : "RESTING_HR",
+          "label" : "nyugalmi pulzus",
+          "unit" : "bpm",
+          "points" : [ {
+            "date" : "2026-12-01",
+            "value" : 54.0
+          }, {
+            "date" : "2026-12-02",
+            "value" : 55.0
+          }, {
+            "date" : "2026-12-03",
+            "value" : 54.0
+          }, {
+            "date" : "2026-12-04",
+            "value" : 55.0
+          }, {
+            "date" : "2026-12-05",
+            "value" : 54.0
+          }, {
+            "date" : "2026-12-06",
+            "value" : 55.0
+          }, {
+            "date" : "2026-12-07",
+            "value" : 54.0
+          }, {
+            "date" : "2026-12-08",
+            "value" : 55.0
+          }, {
+            "date" : "2026-12-09",
+            "value" : 54.0
+          }, {
+            "date" : "2026-12-10",
+            "value" : 55.0
+          }, {
+            "date" : "2026-12-11",
+            "value" : 54.0
+          }, {
+            "date" : "2026-12-12",
+            "value" : 55.0
+          }, {
+            "date" : "2026-12-13",
+            "value" : 54.0
+          } ]
+        } ],
+        "baseline" : 56.5,
+        "annotations" : [ ]
+      },
+      "evidenceRefs" : [ "metric:RESTING_HR:2026-12-01..2026-12-13" ],
+      "uncertainty" : {
+        "level" : "moderate",
+        "reasons" : [ "small_sample" ],
+        "sampleSize" : 12,
+        "coverage" : 0.92,
+        "note" : null
+      }
+    }, {
+      "id" : "trend_comparison-5",
+      "type" : "comparison",
+      "title" : "hangulat",
+      "fallbackText" : "hangulat: 4,5 (előző: 3,5)",
+      "payload" : {
+        "metric" : "CHECKIN_MOOD",
+        "label" : "hangulat",
+        "a" : {
+          "label" : "Előző időszak",
+          "from" : "2026-11-18",
+          "to" : "2026-11-30",
+          "value" : {
+            "value" : 3.5,
+            "formatted" : "3,5"
+          },
+          "sampleSize" : 12
+        },
+        "b" : {
+          "label" : "Ez az időszak",
+          "from" : "2026-12-01",
+          "to" : "2026-12-13",
+          "value" : {
+            "value" : 4.46,
+            "formatted" : "4,5"
+          },
+          "sampleSize" : 13
+        },
+        "difference" : {
+          "value" : 0.96,
+          "percent" : 27.5,
+          "formatted" : "+1 (+27 %)",
+          "direction" : "up",
+          "comparedTo" : "az előző azonos hosszú időszak"
+        },
+        "series" : [ ]
+      },
+      "evidenceRefs" : [ "metric:CHECKIN_MOOD:2026-12-01..2026-12-13" ],
+      "uncertainty" : {
+        "level" : "moderate",
+        "reasons" : [ "small_sample" ],
+        "sampleSize" : 12,
+        "coverage" : 0.92,
+        "note" : null
+      }
+    }, {
+      "id" : "trend_comparison-6",
+      "type" : "time_series",
+      "title" : "hangulat",
+      "fallbackText" : "hangulat napról napra",
+      "payload" : {
+        "from" : "2026-12-01",
+        "to" : "2026-12-13",
+        "series" : [ {
+          "metric" : "CHECKIN_MOOD",
+          "label" : "hangulat",
+          "points" : [ {
+            "date" : "2026-12-01",
+            "value" : 4.0
+          }, {
+            "date" : "2026-12-02",
+            "value" : 5.0
+          }, {
+            "date" : "2026-12-03",
+            "value" : 4.0
+          }, {
+            "date" : "2026-12-04",
+            "value" : 5.0
+          }, {
+            "date" : "2026-12-05",
+            "value" : 4.0
+          }, {
+            "date" : "2026-12-06",
+            "value" : 5.0
+          }, {
+            "date" : "2026-12-07",
+            "value" : 4.0
+          }, {
+            "date" : "2026-12-08",
+            "value" : 5.0
+          }, {
+            "date" : "2026-12-09",
+            "value" : 4.0
+          }, {
+            "date" : "2026-12-10",
+            "value" : 5.0
+          }, {
+            "date" : "2026-12-11",
+            "value" : 4.0
+          }, {
+            "date" : "2026-12-12",
+            "value" : 5.0
+          }, {
+            "date" : "2026-12-13",
+            "value" : 4.0
+          } ]
+        } ],
+        "baseline" : 3.46,
+        "annotations" : [ ]
+      },
+      "evidenceRefs" : [ "metric:CHECKIN_MOOD:2026-12-01..2026-12-13" ],
+      "uncertainty" : {
+        "level" : "moderate",
+        "reasons" : [ "small_sample" ],
+        "sampleSize" : 12,
+        "coverage" : 0.92,
+        "note" : null
+      }
+    } ],
+    "evidenceRefs" : [ "review:custom:2026-12-01..2026-12-13", "metric:SLEEP_DURATION_H:2026-12-01..2026-12-13", "metric:RESTING_HR:2026-12-01..2026-12-13", "metric:CHECKIN_MOOD:2026-12-01..2026-12-13" ],
+    "emphasis" : "normal"
+  }, {
+    "id" : "next_actions",
+    "kind" : "next_actions",
+    "title" : "Hogyan tovább",
+    "narrative" : "Innen 3 irányba mehetsz tovább; egyik sem történik meg, amíg te el nem indítod.",
+    "narrativeSource" : "computed",
+    "blocks" : [ {
+      "id" : "next_actions-1",
+      "type" : "choice",
+      "title" : "Következő lépések",
+      "fallbackText" : "Innen így mehetsz tovább: Beszéljük meg, Nézzük a legnagyobb változást, Tervezzük a következőt",
+      "payload" : {
+        "text" : "Innen így mehetsz tovább:",
+        "options" : [ {
+          "id" : "n1",
+          "label" : "Beszéljük meg",
+          "message" : "Beszéljük át a(z) dec. 1. – dec. 13. áttekintését."
+        }, {
+          "id" : "n2",
+          "label" : "Nézzük a legnagyobb változást",
+          "message" : "Nézd meg az adataimban, mivel mozgott együtt a(z) alvás a(z) dec. 1. – dec. 13. időszakban. Csak összefüggést mondj, okot ne."
+        }, {
+          "id" : "n3",
+          "label" : "Tervezzük a következőt",
+          "message" : "Segíts megtervezni a következő időszakot a(z) dec. 1. – dec. 13. áttekintése alapján."
+        } ]
+      },
+      "evidenceRefs" : [ ],
+      "uncertainty" : null
+    } ],
+    "evidenceRefs" : [ ],
+    "emphasis" : "quiet"
+  } ],
+  "uncertainty" : {
+    "level" : "low",
+    "reasons" : [ ],
+    "sampleSize" : 39,
+    "coverage" : 1.0,
+    "note" : null
+  },
+  "narrativeSource" : "computed",
+  "evidence" : [ {
+    "id" : "review:custom:2026-12-01..2026-12-13",
+    "kind" : "review",
+    "label" : "A teljes időszak",
+    "entityId" : null,
+    "metric" : null,
+    "from" : "2026-12-01",
+    "to" : "2026-12-13"
+  }, {
+    "id" : "metric:CHECKIN_MOOD:2026-12-01..2026-12-13",
+    "kind" : "metric_series",
+    "label" : "hangulat",
+    "entityId" : null,
+    "metric" : "CHECKIN_MOOD",
+    "from" : "2026-12-01",
+    "to" : "2026-12-13"
+  }, {
+    "id" : "metric:SLEEP_DURATION_H:2026-12-01..2026-12-13",
+    "kind" : "metric_series",
+    "label" : "alvás",
+    "entityId" : null,
+    "metric" : "SLEEP_DURATION_H",
+    "from" : "2026-12-01",
+    "to" : "2026-12-13"
+  }, {
+    "id" : "metric:RESTING_HR:2026-12-01..2026-12-13",
+    "kind" : "metric_series",
+    "label" : "nyugalmi pulzus",
+    "entityId" : null,
+    "metric" : "RESTING_HR",
+    "from" : "2026-12-01",
+    "to" : "2026-12-13"
+  } ],
+  "suggestedActions" : [ {
+    "id" : "a1",
+    "kind" : "chat",
+    "label" : "Beszéljük meg",
+    "message" : "Beszéljük át a(z) dec. 1. – dec. 13. áttekintését.",
+    "actionId" : null,
+    "destination" : null
+  }, {
+    "id" : "a2",
+    "kind" : "chat",
+    "label" : "Nézzük a legnagyobb változást",
+    "message" : "Nézd meg az adataimban, mivel mozgott együtt a(z) alvás a(z) dec. 1. – dec. 13. időszakban. Csak összefüggést mondj, okot ne.",
+    "actionId" : null,
+    "destination" : null
+  }, {
+    "id" : "a3",
+    "kind" : "chat",
+    "label" : "Tervezzük a következőt",
+    "message" : "Segíts megtervezni a következő időszakot a(z) dec. 1. – dec. 13. áttekintése alapján.",
+    "actionId" : null,
+    "destination" : null
+  } ],
+  "generatedAt" : "2026-12-14T06:00:00Z"
+}

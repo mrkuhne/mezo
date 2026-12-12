@@ -1,0 +1,572 @@
+{
+  "id" : "accf7548-c902-4c4a-b173-850f23f27661",
+  "schemaVersion" : 1,
+  "kind" : "year",
+  "periodState" : "completed",
+  "period" : {
+    "from" : "2025-01-01",
+    "to" : "2025-12-31"
+  },
+  "comparedWith" : {
+    "from" : "2024-01-01",
+    "to" : "2024-12-31"
+  },
+  "title" : "Éves áttekintés: 2025",
+  "scenes" : [ {
+    "id" : "opening_summary",
+    "kind" : "opening_summary",
+    "title" : "Összkép",
+    "narrative" : "A(z) 2025 időszakban 120 napon van adat a(z) 365 napból. A legnagyobb változás: alvás átlaga 6,9 h, ami kissé magasabb az előzőnél (+5,3 %).",
+    "narrativeSource" : "computed",
+    "blocks" : [ {
+      "id" : "opening_summary-1",
+      "type" : "insight",
+      "title" : "Az időszak fedettsége",
+      "fallbackText" : "120 napon van adat a(z) 365 napból.",
+      "payload" : {
+        "text" : "120 napon van adat a(z) 365 napból.",
+        "basis" : "measured"
+      },
+      "evidenceRefs" : [ "review:year:2025-01-01..2025-12-31" ],
+      "uncertainty" : {
+        "level" : "high",
+        "reasons" : [ "low_coverage" ],
+        "sampleSize" : 120,
+        "coverage" : 0.33,
+        "note" : null
+      }
+    }, {
+      "id" : "opening_summary-2",
+      "type" : "metric_group",
+      "title" : "A legnagyobb változások",
+      "fallbackText" : "alvás: 6,9 h (+0,3 h (+5,3 %))",
+      "payload" : {
+        "metrics" : [ {
+          "metric" : "SLEEP_DURATION_H",
+          "label" : "alvás",
+          "value" : {
+            "value" : 6.94,
+            "unit" : "h",
+            "formatted" : "6,9 h"
+          },
+          "delta" : {
+            "value" : 0.35,
+            "percent" : 5.3,
+            "formatted" : "+0,3 h (+5,3 %)",
+            "direction" : "up",
+            "comparedTo" : "az előző év"
+          },
+          "baseline" : {
+            "value" : 6.59,
+            "unit" : "h",
+            "formatted" : "6,6 h"
+          },
+          "standing" : "above",
+          "from" : "2025-01-01",
+          "to" : "2025-12-31",
+          "sampleSize" : 120
+        } ]
+      },
+      "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2025-01-01..2025-12-31" ],
+      "uncertainty" : {
+        "level" : "high",
+        "reasons" : [ "low_coverage" ],
+        "sampleSize" : 120,
+        "coverage" : 0.33,
+        "note" : null
+      }
+    } ],
+    "evidenceRefs" : [ "review:year:2025-01-01..2025-12-31", "metric:SLEEP_DURATION_H:2025-01-01..2025-12-31" ],
+    "emphasis" : "lead"
+  }, {
+    "id" : "key_metrics",
+    "kind" : "key_metrics",
+    "title" : "Fő mérőszámok",
+    "narrative" : "A(z) alvás átlaga 6,9 h, a saját szokásos szinted fölött. Az előző időszakhoz képest +5,3 %. A(z) nyugalmi pulzus átlaga 57 bpm, a saját szokásos szinted alatt. A(z) hangulat átlaga 3,5, a saját szokásos sávodon belül.",
+    "narrativeSource" : "computed",
+    "blocks" : [ {
+      "id" : "key_metrics-1",
+      "type" : "metric_group",
+      "title" : "Fő mérőszámok",
+      "fallbackText" : "alvás: 6,9 h; nyugalmi pulzus: 57 bpm; hangulat: 3,5",
+      "payload" : {
+        "metrics" : [ {
+          "metric" : "SLEEP_DURATION_H",
+          "label" : "alvás",
+          "value" : {
+            "value" : 6.94,
+            "unit" : "h",
+            "formatted" : "6,9 h"
+          },
+          "delta" : {
+            "value" : 0.35,
+            "percent" : 5.3,
+            "formatted" : "+0,3 h (+5,3 %)",
+            "direction" : "up",
+            "comparedTo" : "az előző év"
+          },
+          "baseline" : {
+            "value" : 6.59,
+            "unit" : "h",
+            "formatted" : "6,6 h"
+          },
+          "standing" : "above",
+          "from" : "2025-01-01",
+          "to" : "2025-12-31",
+          "sampleSize" : 120
+        }, {
+          "metric" : "RESTING_HR",
+          "label" : "nyugalmi pulzus",
+          "value" : {
+            "value" : 57.0,
+            "unit" : "bpm",
+            "formatted" : "57 bpm"
+          },
+          "delta" : {
+            "value" : -1.5,
+            "percent" : -2.6,
+            "formatted" : "-2 bpm (-2,6 %)",
+            "direction" : "flat",
+            "comparedTo" : "az előző év"
+          },
+          "baseline" : {
+            "value" : 58.6,
+            "unit" : "bpm",
+            "formatted" : "59 bpm"
+          },
+          "standing" : "below",
+          "from" : "2025-01-01",
+          "to" : "2025-12-31",
+          "sampleSize" : 120
+        }, {
+          "metric" : "CHECKIN_MOOD",
+          "label" : "hangulat",
+          "value" : {
+            "value" : 3.5,
+            "formatted" : "3,5"
+          },
+          "delta" : {
+            "value" : 0.0,
+            "percent" : 0.0,
+            "formatted" : "0 (0 %)",
+            "direction" : "flat",
+            "comparedTo" : "az előző év"
+          },
+          "baseline" : {
+            "value" : 3.57,
+            "formatted" : "3,6"
+          },
+          "standing" : "within",
+          "from" : "2025-01-01",
+          "to" : "2025-12-31",
+          "sampleSize" : 120
+        } ]
+      },
+      "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2025-01-01..2025-12-31", "metric:RESTING_HR:2025-01-01..2025-12-31", "metric:CHECKIN_MOOD:2025-01-01..2025-12-31" ],
+      "uncertainty" : {
+        "level" : "high",
+        "reasons" : [ "low_coverage" ],
+        "sampleSize" : 120,
+        "coverage" : 0.33,
+        "note" : null
+      }
+    } ],
+    "evidenceRefs" : [ "review:year:2025-01-01..2025-12-31", "metric:SLEEP_DURATION_H:2025-01-01..2025-12-31", "metric:RESTING_HR:2025-01-01..2025-12-31", "metric:CHECKIN_MOOD:2025-01-01..2025-12-31" ],
+    "emphasis" : "normal"
+  }, {
+    "id" : "significant_events",
+    "kind" : "significant_events",
+    "title" : "Fontos pillanatok",
+    "narrative" : "11 említésre méltó pillanat volt az időszakban: Naplózási szünet (jan. 11.); Naplózási szünet (febr. 11.); Naplózási szünet (márc. 11.)…",
+    "narrativeSource" : "computed",
+    "blocks" : [ {
+      "id" : "significant_events-1",
+      "type" : "timeline",
+      "title" : "Az időszak fontos pillanatai",
+      "fallbackText" : "11 említésre méltó pillanat volt az időszakban: Naplózási szünet (jan. 11.); Naplózási szünet (febr. 11.); Naplózási szünet (márc. 11.)…",
+      "payload" : {
+        "items" : [ {
+          "date" : "2025-01-11",
+          "kind" : "gap",
+          "title" : "Naplózási szünet",
+          "detail" : "21 nap adat nélkül"
+        }, {
+          "date" : "2025-02-11",
+          "kind" : "gap",
+          "title" : "Naplózási szünet",
+          "detail" : "18 nap adat nélkül"
+        }, {
+          "date" : "2025-03-11",
+          "kind" : "gap",
+          "title" : "Naplózási szünet",
+          "detail" : "21 nap adat nélkül"
+        }, {
+          "date" : "2025-04-11",
+          "kind" : "gap",
+          "title" : "Naplózási szünet",
+          "detail" : "20 nap adat nélkül"
+        }, {
+          "date" : "2025-05-11",
+          "kind" : "gap",
+          "title" : "Naplózási szünet",
+          "detail" : "21 nap adat nélkül"
+        }, {
+          "date" : "2025-06-11",
+          "kind" : "gap",
+          "title" : "Naplózási szünet",
+          "detail" : "20 nap adat nélkül"
+        }, {
+          "date" : "2025-07-11",
+          "kind" : "gap",
+          "title" : "Naplózási szünet",
+          "detail" : "21 nap adat nélkül"
+        }, {
+          "date" : "2025-08-11",
+          "kind" : "gap",
+          "title" : "Naplózási szünet",
+          "detail" : "21 nap adat nélkül"
+        }, {
+          "date" : "2025-09-11",
+          "kind" : "gap",
+          "title" : "Naplózási szünet",
+          "detail" : "20 nap adat nélkül"
+        }, {
+          "date" : "2025-10-11",
+          "kind" : "gap",
+          "title" : "Naplózási szünet",
+          "detail" : "21 nap adat nélkül"
+        }, {
+          "date" : "2025-11-11",
+          "kind" : "gap",
+          "title" : "Naplózási szünet",
+          "detail" : "20 nap adat nélkül"
+        } ]
+      },
+      "evidenceRefs" : [ "review:year:2025-01-01..2025-12-31" ],
+      "uncertainty" : null
+    } ],
+    "evidenceRefs" : [ "review:year:2025-01-01..2025-12-31" ],
+    "emphasis" : "normal"
+  }, {
+    "id" : "trend_comparison",
+    "kind" : "trend_comparison",
+    "title" : "Ami a legtöbbet mozdult",
+    "narrative" : "A legnagyobb elmozdulás a(z) alvás volt, utána: nyugalmi pulzus (-2,6 %). Ez leírás, nem magyarázat: azt nem mutatja meg, mi okozta.",
+    "narrativeSource" : "computed",
+    "blocks" : [ {
+      "id" : "trend_comparison-1",
+      "type" : "comparison",
+      "title" : "alvás",
+      "fallbackText" : "alvás: 6,9 h (előző: 6,6 h)",
+      "payload" : {
+        "metric" : "SLEEP_DURATION_H",
+        "label" : "alvás",
+        "a" : {
+          "label" : "Előző időszak",
+          "from" : "2024-01-01",
+          "to" : "2024-12-31",
+          "value" : {
+            "value" : 6.59,
+            "unit" : "h",
+            "formatted" : "6,6 h"
+          },
+          "sampleSize" : 120
+        },
+        "b" : {
+          "label" : "Ez az időszak",
+          "from" : "2025-01-01",
+          "to" : "2025-12-31",
+          "value" : {
+            "value" : 6.94,
+            "unit" : "h",
+            "formatted" : "6,9 h"
+          },
+          "sampleSize" : 120
+        },
+        "difference" : {
+          "value" : 0.35,
+          "percent" : 5.3,
+          "formatted" : "+0,3 h (+5,3 %)",
+          "direction" : "up",
+          "comparedTo" : "az előző év"
+        },
+        "series" : [ ]
+      },
+      "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2025-01-01..2025-12-31" ],
+      "uncertainty" : {
+        "level" : "high",
+        "reasons" : [ "low_coverage" ],
+        "sampleSize" : 120,
+        "coverage" : 0.33,
+        "note" : null
+      }
+    }, {
+      "id" : "trend_comparison-2",
+      "type" : "time_series",
+      "title" : "alvás",
+      "fallbackText" : "alvás napról napra",
+      "payload" : {
+        "from" : "2025-01-01",
+        "to" : "2025-12-31",
+        "series" : [ {
+          "metric" : "SLEEP_DURATION_H",
+          "label" : "alvás",
+          "unit" : "h",
+          "points" : [ {
+            "date" : "2025-01-01",
+            "value" : 6.59
+          }, {
+            "date" : "2025-02-01",
+            "value" : 6.59
+          }, {
+            "date" : "2025-03-01",
+            "value" : 6.59
+          }, {
+            "date" : "2025-04-01",
+            "value" : 6.59
+          }, {
+            "date" : "2025-05-01",
+            "value" : 6.59
+          }, {
+            "date" : "2025-06-01",
+            "value" : 6.59
+          }, {
+            "date" : "2025-07-01",
+            "value" : 7.29
+          }, {
+            "date" : "2025-08-01",
+            "value" : 7.29
+          }, {
+            "date" : "2025-09-01",
+            "value" : 7.29
+          }, {
+            "date" : "2025-10-01",
+            "value" : 7.29
+          }, {
+            "date" : "2025-11-01",
+            "value" : 7.29
+          }, {
+            "date" : "2025-12-01",
+            "value" : 7.29
+          } ]
+        } ],
+        "baseline" : 6.59,
+        "annotations" : [ ]
+      },
+      "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2025-01-01..2025-12-31" ],
+      "uncertainty" : {
+        "level" : "high",
+        "reasons" : [ "low_coverage" ],
+        "sampleSize" : 120,
+        "coverage" : 0.33,
+        "note" : null
+      }
+    }, {
+      "id" : "trend_comparison-3",
+      "type" : "comparison",
+      "title" : "nyugalmi pulzus",
+      "fallbackText" : "nyugalmi pulzus: 57 bpm (előző: 59 bpm)",
+      "payload" : {
+        "metric" : "RESTING_HR",
+        "label" : "nyugalmi pulzus",
+        "a" : {
+          "label" : "Előző időszak",
+          "from" : "2024-01-01",
+          "to" : "2024-12-31",
+          "value" : {
+            "value" : 58.5,
+            "unit" : "bpm",
+            "formatted" : "59 bpm"
+          },
+          "sampleSize" : 120
+        },
+        "b" : {
+          "label" : "Ez az időszak",
+          "from" : "2025-01-01",
+          "to" : "2025-12-31",
+          "value" : {
+            "value" : 57.0,
+            "unit" : "bpm",
+            "formatted" : "57 bpm"
+          },
+          "sampleSize" : 120
+        },
+        "difference" : {
+          "value" : -1.5,
+          "percent" : -2.6,
+          "formatted" : "-2 bpm (-2,6 %)",
+          "direction" : "flat",
+          "comparedTo" : "az előző év"
+        },
+        "series" : [ ]
+      },
+      "evidenceRefs" : [ "metric:RESTING_HR:2025-01-01..2025-12-31" ],
+      "uncertainty" : {
+        "level" : "high",
+        "reasons" : [ "low_coverage" ],
+        "sampleSize" : 120,
+        "coverage" : 0.33,
+        "note" : null
+      }
+    }, {
+      "id" : "trend_comparison-4",
+      "type" : "time_series",
+      "title" : "nyugalmi pulzus",
+      "fallbackText" : "nyugalmi pulzus napról napra",
+      "payload" : {
+        "from" : "2025-01-01",
+        "to" : "2025-12-31",
+        "series" : [ {
+          "metric" : "RESTING_HR",
+          "label" : "nyugalmi pulzus",
+          "unit" : "bpm",
+          "points" : [ {
+            "date" : "2025-01-01",
+            "value" : 58.5
+          }, {
+            "date" : "2025-02-01",
+            "value" : 58.5
+          }, {
+            "date" : "2025-03-01",
+            "value" : 58.5
+          }, {
+            "date" : "2025-04-01",
+            "value" : 58.5
+          }, {
+            "date" : "2025-05-01",
+            "value" : 58.5
+          }, {
+            "date" : "2025-06-01",
+            "value" : 58.5
+          }, {
+            "date" : "2025-07-01",
+            "value" : 55.5
+          }, {
+            "date" : "2025-08-01",
+            "value" : 55.5
+          }, {
+            "date" : "2025-09-01",
+            "value" : 55.5
+          }, {
+            "date" : "2025-10-01",
+            "value" : 55.5
+          }, {
+            "date" : "2025-11-01",
+            "value" : 55.5
+          }, {
+            "date" : "2025-12-01",
+            "value" : 55.5
+          } ]
+        } ],
+        "baseline" : 58.6,
+        "annotations" : [ ]
+      },
+      "evidenceRefs" : [ "metric:RESTING_HR:2025-01-01..2025-12-31" ],
+      "uncertainty" : {
+        "level" : "high",
+        "reasons" : [ "low_coverage" ],
+        "sampleSize" : 120,
+        "coverage" : 0.33,
+        "note" : null
+      }
+    } ],
+    "evidenceRefs" : [ "review:year:2025-01-01..2025-12-31", "metric:SLEEP_DURATION_H:2025-01-01..2025-12-31", "metric:RESTING_HR:2025-01-01..2025-12-31" ],
+    "emphasis" : "normal"
+  }, {
+    "id" : "next_actions",
+    "kind" : "next_actions",
+    "title" : "Hogyan tovább",
+    "narrative" : "Innen 3 irányba mehetsz tovább; egyik sem történik meg, amíg te el nem indítod.",
+    "narrativeSource" : "computed",
+    "blocks" : [ {
+      "id" : "next_actions-1",
+      "type" : "choice",
+      "title" : "Következő lépések",
+      "fallbackText" : "Innen így mehetsz tovább: Beszéljük meg, Nézzük a legnagyobb változást, Tervezzük a következőt",
+      "payload" : {
+        "text" : "Innen így mehetsz tovább:",
+        "options" : [ {
+          "id" : "n1",
+          "label" : "Beszéljük meg",
+          "message" : "Beszéljük át a(z) 2025 áttekintését."
+        }, {
+          "id" : "n2",
+          "label" : "Nézzük a legnagyobb változást",
+          "message" : "Nézd meg az adataimban, mivel mozgott együtt a(z) alvás a(z) 2025 időszakban. Csak összefüggést mondj, okot ne."
+        }, {
+          "id" : "n3",
+          "label" : "Tervezzük a következőt",
+          "message" : "Segíts megtervezni a következő időszakot a(z) 2025 áttekintése alapján."
+        } ]
+      },
+      "evidenceRefs" : [ ],
+      "uncertainty" : null
+    } ],
+    "evidenceRefs" : [ ],
+    "emphasis" : "quiet"
+  } ],
+  "uncertainty" : {
+    "level" : "high",
+    "reasons" : [ "low_coverage" ],
+    "sampleSize" : 360,
+    "coverage" : 0.33,
+    "note" : null
+  },
+  "narrativeSource" : "computed",
+  "evidence" : [ {
+    "id" : "review:year:2025-01-01..2025-12-31",
+    "kind" : "review",
+    "label" : "A teljes időszak",
+    "entityId" : null,
+    "metric" : null,
+    "from" : "2025-01-01",
+    "to" : "2025-12-31"
+  }, {
+    "id" : "metric:SLEEP_DURATION_H:2025-01-01..2025-12-31",
+    "kind" : "metric_series",
+    "label" : "alvás",
+    "entityId" : null,
+    "metric" : "SLEEP_DURATION_H",
+    "from" : "2025-01-01",
+    "to" : "2025-12-31"
+  }, {
+    "id" : "metric:RESTING_HR:2025-01-01..2025-12-31",
+    "kind" : "metric_series",
+    "label" : "nyugalmi pulzus",
+    "entityId" : null,
+    "metric" : "RESTING_HR",
+    "from" : "2025-01-01",
+    "to" : "2025-12-31"
+  }, {
+    "id" : "metric:CHECKIN_MOOD:2025-01-01..2025-12-31",
+    "kind" : "metric_series",
+    "label" : "hangulat",
+    "entityId" : null,
+    "metric" : "CHECKIN_MOOD",
+    "from" : "2025-01-01",
+    "to" : "2025-12-31"
+  } ],
+  "suggestedActions" : [ {
+    "id" : "a1",
+    "kind" : "chat",
+    "label" : "Beszéljük meg",
+    "message" : "Beszéljük át a(z) 2025 áttekintését.",
+    "actionId" : null,
+    "destination" : null
+  }, {
+    "id" : "a2",
+    "kind" : "chat",
+    "label" : "Nézzük a legnagyobb változást",
+    "message" : "Nézd meg az adataimban, mivel mozgott együtt a(z) alvás a(z) 2025 időszakban. Csak összefüggést mondj, okot ne.",
+    "actionId" : null,
+    "destination" : null
+  }, {
+    "id" : "a3",
+    "kind" : "chat",
+    "label" : "Tervezzük a következőt",
+    "message" : "Segíts megtervezni a következő időszakot a(z) 2025 áttekintése alapján.",
+    "actionId" : null,
+    "destination" : null
+  } ],
+  "generatedAt" : "2026-12-14T06:00:00Z"
+}
