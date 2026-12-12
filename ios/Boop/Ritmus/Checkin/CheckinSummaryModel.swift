@@ -106,7 +106,7 @@ final class CheckinSummaryModel {
         "digestion": "Emésztés", "connection": "Kapcsolódás",
     ]
 
-    /// Only real figures: today's load band from the brief, the Forma score, the item that moved most this week.
+    /// Only real figures: today's load band from the brief, the Regeneráció score with what the morning check-in did to it, the item that moved most this week.
     static func stats(brief: Brief?, week: [String: [LedgerCheckIn]]) -> [StatRow] {
         var rows: [StatRow] = []
         if let t = brief?.terheles, let lo = t.targetMin, let hi = t.targetMax {
@@ -114,7 +114,12 @@ final class CheckinSummaryModel {
                                 note: t.score.map { "eddig \($0)" } ?? "ma még nincs terhelés", tone: .terheles))
         }
         if let m = brief?.metric(.forma), let score = m.score {
-            rows.append(StatRow(id: "forma", title: "Forma", value: "\(score)", note: m.caption ?? m.headline, tone: .forma))
+            let points = brief?.regeneracio?.contributors.first { $0.key == "checkin" }?.points
+            let moved = points.map { p in
+                p == 0 ? "A reggeli válaszaid nem mozdították"
+                    : "A reggeli válaszaid \(abs(p)) ponttal vitték \(p > 0 ? "feljebb" : "lejjebb")"
+            }
+            rows.append(StatRow(id: "forma", title: "Regeneráció", value: "\(score)", note: moved ?? m.caption ?? m.headline, tone: .forma))
         }
         if let moved = CheckinInsights.mostMoved(week: week) {
             let latest = week.keys.sorted().last.flatMap { d in week[d]?.compactMap { $0.values[moved.key] }.last }

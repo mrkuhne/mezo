@@ -53,7 +53,7 @@ enum MaiText {
     static let exhale = "Kilégzés"
     static let breathLine = "Kövesd a gömböt: négy másodperc be, négy másodperc ki."
     static let breathEnded = "Egy perc légzés · kész"
-    static let learning = "még tanulom"
+    static let learning = "nincs mai adat"
     static let problemCaps = "MEGAKADTAM"
     static let problemTitle = "Most nem jött meg a reggeled"
     static let problemSentence = "Az adataid megvannak, csak az összefoglalóm akadt el útközben. Próbáljuk újra."

@@ -191,6 +191,12 @@ components:
           type: string
           nullable: true
           description: One Hungarian line when several signals are off at once; never a medical claim
+        sleepWeekAvgMin:
+          type: integer
+          minimum: 0
+          nullable: true
+          description: Mean length of the known nights of the last 7 days (last night included); null when none is known
+        sleepTargetMin: { type: integer, minimum: 0, nullable: true, description: The sleep goal the nights are measured against }
         contributors:
           type: array
           items: { $ref: '#/components/schemas/BoopRegeneracioContributor' }
@@ -204,7 +210,7 @@ components:
         label: { type: string }
         points: { type: integer, nullable: true, description: What it added or took away; null when it took no part }
         detail: { type: string, description: A short Hungarian fact }
-        status: { type: string, enum: [used, missing, learning] }
+        status: { type: string, description: 'used | missing | learning; open for new words' }
     BoopTerheles:
       type: object
       description: >-

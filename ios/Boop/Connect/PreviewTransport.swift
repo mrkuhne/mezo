@@ -1487,9 +1487,9 @@ struct PreviewTransport: ClientTransport {
             : evening
             ? #"{"key":"forma","score":78,"display":"78","caption":"jó formában","headline":"Szép nap volt","sentence":"Megvolt az edzés és 9 200 lépés. Egy esti check-in és 22:30-kor ágy, hogy holnap is így ébredj."}"#
             : #"{"key":"forma","score":74,"display":"74","caption":"jó formában","headline":"Elég jó reggel","sentence":"Az alvásod és a pulzusod rendben, az edzésnapot bírni fogod."}"#
-        let forma = learning
-            ? #"{"key":"forma","score":null,"display":"–","caption":"9/14 éjszaka","headline":"Még tanulom a ritmusod","sentence":"Kilenc éjszakádat ismerem; tizennégy kell, hogy a Formádat megmondjam."}"#
-            : formaKnown
+        let forma = Self.previewRegenForma ?? (learning
+            ? #"{"key":"forma","score":null,"display":"–","headline":"Ma még nincs elég adatom","sentence":"Nem látom a tegnapi éjszakádat, és pulzus sem jött ma az órádról. Ha beírod az alvásod, azonnal kiszámolom."}"#
+            : formaKnown)
         let alvas = evening && !recovering
             ? #"{"key":"alvas","score":78,"display":"7ó 12p","caption":"mély 1ó 28p","headline":"Hamarosan lassíts","sentence":"22:30-kor ágy: tíz órakor tedd le a telefont, és jöhet a levezetés."}"#
             : #"{"key":"alvas","score":78,"display":"7ó 12p","caption":"mély 1ó 28p","headline":"Nyugodt éjszaka","sentence":"A mély alvásod a heti átlag fölött volt."}"#
@@ -1527,7 +1527,7 @@ struct PreviewTransport: ClientTransport {
          "brief":\#(briefLines),
          "energy":{"hourly":[\#(hourly)],"dipHour":15},
          "tonightTip":"\#(tonightTip)",
-         "nextMealTip":"Ebédre tegyél be egy jó adag fehérjét.",\#(Self.previewTerheles(learning: learning))
+         "nextMealTip":"Ebédre tegyél be egy jó adag fehérjét.",\#(Self.previewTerheles(learning: learning))\#(Self.previewRegen)
          "conflict":\#(evening || recovering ? "null" : conflict),
          "day":{"sleep":{"bedtime":"23:05","wakeup":"06:17","totalMin":432,"deepMin":88,"remMin":96,"lightMin":238,"awakeMin":30,
                   "hypnogram":[{"stage":2,"minutes":40},{"stage":3,"minutes":50},{"stage":2,"minutes":60},{"stage":1,"minutes":45},{"stage":0,"minutes":10},{"stage":2,"minutes":90},{"stage":3,"minutes":38},{"stage":1,"minutes":51},{"stage":2,"minutes":48}]},
@@ -1584,6 +1584,56 @@ struct PreviewTransport: ClientTransport {
 }
 
 extension PreviewTransport {
+    /// `-previewRegen full|nopulse|estimate|warning|nodata|kimelo|absent` (`mezo-r36n9.288.21`): the Regeneráció breakdown with
+    /// invented numbers that follow the server's formula; absent (the default) is an older server without the block.
+    private static var previewRegenState: String? {
+        UserDefaults.standard.string(forKey: "previewRegen").flatMap { $0 == "absent" ? nil : $0 }
+    }
+
+    static var previewRegenForma: String? {
+        func metric(_ score: Int?, _ caption: String?, _ headline: String, _ sentence: String) -> String {
+            let n = score.map(String.init)
+            return #"{"key":"forma","score":\#(n ?? "null"),"display":"\#(n ?? "–")","caption":\#(caption.map { "\"\($0)\"" } ?? "null"),"headline":"\#(headline)","sentence":"\#(sentence)"}"#
+        }
+        return switch previewRegenState {
+        case "full": metric(83, nil, "Kipihent vagy", "Az éjszakád és a pulzusod is rendben van, belefér egy keményebb edzés.")
+        case "nopulse": metric(72, nil, "Jó alap", "Az alvásod rendben volt, de fáradtan ébredtél. Figyeld a délutánt.")
+        case "estimate": metric(77, "Becslés, 2 adatból", "Jó alap", "A tegnapi éjszakádat nem látom, ezért az előző napokból becsülök. Ha beírod az alvásod, pontosabb lesz.")
+        case "warning": metric(45, nil, "Fáradt nap", "Keveset aludtál, és a pulzusod is magasabb. Ma elég egy könnyű mozgás, este pedig feküdj le időben.")
+        case "kimelo": metric(45, nil, "Ma kíméld magad", "Kímélő módban vagy. Ma a pihenés a feladat, nem a teljesítmény.")
+        case "nodata": metric(nil, nil, "Ma még nincs elég adatom", "Ha beírod az alvásod, azonnal kiszámolom.")
+        default: nil
+        }
+    }
+
+    static var previewRegen: String {
+        func rows(_ r: [(String, String, Int?, String)]) -> String {
+            r.map { #"{"key":"\#($0.0)","label":"\#($0.1)","points":\#($0.2.map(String.init) ?? "null"),"detail":"\#($0.3)","status":"\#($0.2 == nil ? "missing" : "used")"}"# }
+                .joined(separator: ",")
+        }
+        func block(_ state: String, _ used: Int, _ avg: Int?, _ warning: String?, _ r: [(String, String, Int?, String)]) -> String {
+            #""regeneracio":{"state":"\#(state)","usedSignals":\#(used),"possibleSignals":4,"warning":\#(warning.map { "\"\($0)\"" } ?? "null"),"sleepWeekAvgMin":\#(avg.map(String.init) ?? "null"),"sleepTargetMin":480,"contributors":[\#(rows(r))]},"#
+        }
+        let (a, p, t, c) = ("Alvás", "Nyugalmi pulzus", "Tegnapi terhelés", "Reggeli kérdések")
+        let noPulse = "Ma még nem jött pulzus az órádról"
+        return switch previewRegenState {
+        case "full": block("ok", 4, 413, nil, [("alvas", a, 6, "Tegnap 7 ó 10 p, az előző napok átlaga 6 ó 50 p"), ("pulzus", p, 3, "Kicsit nyugodtabb a szokásosnál"),
+                                          ("terheles", t, 1, "Közepes nap volt"), ("checkin", c, 3, "Kipihenten ébredtél, jó az energiád")])
+        case "nopulse": block("ok", 3, 409, nil, [("alvas", a, 4, "Tegnap 6 ó 40 p, az előző napok átlaga 6 ó 50 p"), ("pulzus", p, nil, noPulse),
+                                             ("terheles", t, 2, "Közepes nap volt"), ("checkin", c, -4, "Fáradtan ébredtél")])
+        case "estimate": block("estimate", 2, 410, nil, [("alvas", a, 5, "A tegnapi éjszaka hiányzik, az előző napok átlaga 6 ó 50 p"), ("pulzus", p, nil, noPulse),
+                                                    ("terheles", t, 2, "Közepes nap volt"), ("checkin", c, nil, "Ma még nem válaszoltál")])
+        case "warning": block("ok", 4, 396, "Több jel egyszerre tér el a szokásostól. Ma inkább vegyél vissza, és figyeld, hogyan érzed magad.",
+                              [("alvas", a, -6, "Tegnap 5 ó 10 p, az előző napok átlaga 6 ó 50 p"), ("pulzus", p, -12, "Jóval magasabb a szokásosnál"),
+                               ("terheles", t, -1, "Keményebb nap volt"), ("checkin", c, -6, "Fáradtan ébredtél, erős izomláz")])
+        case "kimelo": block("ok", 3, 420, nil, [("alvas", a, 5, "Tegnap 7 ó 0 p, az előző napok átlaga 7 ó 0 p"), ("pulzus", p, nil, noPulse),
+                                            ("terheles", t, 6, "Könnyű nap volt"), ("checkin", c, -3, "Fáradtan ébredtél"), ("kimelo", "Kímélő mód", -33, "Legfeljebb 45 lehet, amíg tart")])
+        case "nodata": block("nodata", 0, nil, nil, [("alvas", a, nil, "Az elmúlt hétről túl kevés éjszakát látok"), ("pulzus", p, nil, noPulse),
+                                                ("terheles", t, nil, "Könnyű nap volt, de ebből magában nem számolok"), ("checkin", c, nil, "Ma még nem válaszoltál")])
+        default: ""
+        }
+    }
+
     /// The brief's Terhelés block (`mezo-r36n9.288.3`): `-previewTerheles over|nodata|learning|absent`, default a
     /// 34 % day inside a 20–40 % band; a learning brief has no band.
     static func previewTerheles(learning: Bool) -> String {

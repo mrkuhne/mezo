@@ -24,6 +24,14 @@ public class BoopRegeneracio {
     /** {@code points} is null when the signal took no part; {@code detail} is a short Hungarian fact, never null. */
     public record Contributor(String key, String label, Integer points, String detail, Status status) {}
 
+    /** Last night and the six before it, the known ones; null when none is (or there is no sleep goal). */
+    public static Integer sleepWeekAverage(BoopDay d) {
+        var nights = java.util.stream.IntStream.concat(
+            d.sleep() == null ? java.util.stream.IntStream.empty() : java.util.stream.IntStream.of(d.sleep().totalMin()),
+            d.regen().previousNights().stream().mapToInt(Integer::intValue)).filter(m -> m > 0).average();
+        return nights.isEmpty() ? null : (int) Math.round(nights.getAsDouble());
+    }
+
     /** {@code usedSignals} of {@link #POSSIBLE_SIGNALS} (kímélő is a cap, not a signal); {@code pulzus} 0-100. */
     public record Result(Integer score, State state, int usedSignals, List<Contributor> contributors, String warning,
                          Integer pulzus) {}

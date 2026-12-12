@@ -58,7 +58,7 @@ public class RuleVerdicts {
                 + d.recovery().day() + ". nap). Ma a pihenés a feladat, nem a teljesítmény.");
         }
         if (s.regeneracio() != null && s.regeneracio().state() == BoopRegeneracio.State.ESTIMATE) {
-            return new Verdict("Becslés", "A tegnapi éjszakádat nem látom, ezért az előző napokból becsülök. "
+            return new Verdict(headline, "A tegnapi éjszakádat nem látom, ezért az előző napokból becsülök. "
                 + "Ha beírod az alvásod, pontosabb lesz.");
         }
         String sentence = switch (s.state()) {

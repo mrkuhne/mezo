@@ -339,10 +339,9 @@ struct MaPage: View {
 
 
 extension ScoreRing {
-    /// The dial's state: learning nights, no data, or a value (`.288.15`).
+    /// The dial's state: no data, or a value (`.288.15`).
     var dialState: VKDialState {
-        if let learning { return .learning(done: learning.done, of: learning.of) }
-        return percent == nil ? .nodata : .normal
+        percent == nil ? .nodata : .normal
     }
     var dialHue: VKHue {
         switch kind {

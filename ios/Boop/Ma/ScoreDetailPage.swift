@@ -37,14 +37,21 @@ struct ScoreDetailPage: View {
                     if typeSize.isAccessibilitySize {
                         VStack(spacing: 12) { valueCards(c) }
                     } else {
+                        // Regeneráció's two cards are equally tall
                         HStack(alignment: .top, spacing: 12) { valueCards(c) }
+                            .fixedSize(horizontal: false, vertical: c.breakdown != nil)
                     }
                     if let week = c.week { ScoreValueCard(value: week, hue: c.hue) }
+                    if let b = c.breakdown {
+                        if let warning = b.warning { RegeneracioWarningCard(text: warning) }
+                        if let why = c.whyNoData { whyCard(why, hue: c.hue) }
+                        RegeneracioSumCard(breakdown: b, score: c.ring.percent, hue: c.hue)
+                    }
                     if let reading = c.reading {
                         VKBoopMessageCard(title: reading.title, text: reading.text, time: brief.map { maClock($0.generatedAt) },
                                           lineLimit: 8, onOpen: onChat)
                     }
-                    if let why = c.whyNoData { whyCard(why, hue: c.hue) }
+                    if c.breakdown == nil, let why = c.whyNoData { whyCard(why, hue: c.hue) }
                     if !c.timeline.isEmpty { MaTimeline(entries: c.timeline, brief: brief) }
                     if !c.trends.isEmpty {
                         VKSectionTitle("Trendek")
@@ -80,7 +87,7 @@ struct ScoreDetailPage: View {
                 VKDialRing(value: c.ring.percent.map(Double.init), word: c.heroWord.isEmpty ? nil : c.heroWord,
                            hue: c.ring.dialHue, band: c.ring.dialBand, state: c.ring.dialState, size: 230,
                            valueText: c.ring.dialText, accessibilityName: kind.title, over: c.ring.over)
-                if c.ring.percent == nil && c.ring.learning == nil {
+                if c.ring.percent == nil {
                     Text("Nincs mai adat").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink3)
                 }
             }
@@ -94,7 +101,7 @@ struct ScoreDetailPage: View {
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 16)
         .padding(.bottom, 26)
-        .background { VKHeroPanel(tone: c.ring.percent == nil && c.ring.learning == nil ? .nodata : c.tone) }
+        .background { VKHeroPanel(tone: c.ring.percent == nil ? .nodata : c.tone) }
     }
 
     private func whyCard(_ text: String, hue: VKHue) -> some View {
@@ -138,6 +145,7 @@ struct ScoreValueCard: View {
                 }
                 .padding(.horizontal, 16).padding(.vertical, 14)
             }
+            .frame(maxHeight: .infinity, alignment: .top)
         }
         .vkTint(hue.strong, at: .topLeading, strength: 0.20)
         .accessibilityElement(children: .combine)
@@ -169,9 +177,11 @@ struct ScoreInfoSheet: View {
     private var text: String {
         switch kind {
         case .regeneracio:
-            "Mennyire pihented ki magad. Az éjszakai alvásodból, a nyugalmi pulzusodnak a saját szokásodhoz mért "
-            + "eltéréséből és a tegnapi terhelésből számolom, 0 és 100 % között. Az első két hétben még tanulom, mi a "
-            + "szokásos nálad; addig a számlap közepén azt látod, hány éjszakát gyűjtöttem már."
+            "Mennyire pihented ki magad, 0 és 100 között. 70-ről indul, ez egy átlagos jó nap. Ehhez adódik vagy ebből megy "
+            + "le az, mennyit aludtál tegnap és az előző napokban, hogyan áll a nyugalmi pulzusod a saját szokásodhoz képest, "
+            + "és mennyire volt kemény a tegnapi nap. A reggeli válaszaid legfeljebb 10 pontot mozdítanak rajta, a kímélő mód "
+            + "pedig felülről korlátozza. Ami hiányzik, azt kihagyom, és kiírom; ha a tegnapi éjszaka és a mai pulzus sincs "
+            + "meg, becslést mutatok. Tájékoztatás, nem orvosi vélemény."
         case .alvas:
             "Az éjszakád pontszáma: 70 %-ban az, hogy mennyit aludtál a célodhoz képest, 30 %-ban a minősége "
             + "(mélyalvás, ébredések). Az órádról vagy a kézzel rögzített alvásból jön."

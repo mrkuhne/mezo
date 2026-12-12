@@ -69,7 +69,7 @@ public interface BoopBriefMapper {
         b.setNextMealTip(v.nextMealTip());
         b.setConflict(conflict(v.conflict()));
         b.setTerheles(terheles(s.terheles()));
-        b.setRegeneracio(regeneracio(s.regeneracio()));
+        b.setRegeneracio(regeneracio(d, s.regeneracio()));
         b.setDay(toDay(d, stepsGoal));
         return b;
     }
@@ -91,7 +91,7 @@ public interface BoopBriefMapper {
     }
 
     /** The Regeneráció breakdown (mezo-r36n9.288.21); null only when the scores carry none. */
-    default io.mrkuhne.mezo.api.dto.BoopRegeneracio regeneracio(BoopRegeneracio.Result r) {
+    default io.mrkuhne.mezo.api.dto.BoopRegeneracio regeneracio(BoopDay d, BoopRegeneracio.Result r) {
         if (r == null) {
             return null;
         }
@@ -101,13 +101,15 @@ public interface BoopBriefMapper {
         out.setUsedSignals(r.usedSignals());
         out.setPossibleSignals(BoopRegeneracio.POSSIBLE_SIGNALS);
         out.setWarning(r.warning());
+        out.setSleepWeekAvgMin(BoopRegeneracio.sleepWeekAverage(d));
+        out.setSleepTargetMin(d.sleepTargetMin() <= 0 ? null : d.sleepTargetMin());
         out.setContributors(r.contributors().stream().map(c -> {
             var row = new BoopRegeneracioContributor();
             row.setKey(c.key());
             row.setLabel(c.label());
             row.setPoints(c.points());
             row.setDetail(c.detail());
-            row.setStatus(BoopRegeneracioContributor.StatusEnum.fromValue(c.status().name().toLowerCase(Locale.ROOT)));
+            row.setStatus(c.status().name().toLowerCase(Locale.ROOT));
             return row;
         }).toList());
         return out;
@@ -119,7 +121,7 @@ public interface BoopBriefMapper {
      */
     default BoopBrief overlay(BoopBrief stored, BoopDay d, Scores live) {
         stored.setState(BoopBrief.StateEnum.fromValue(live.state()));
-        stored.setRegeneracio(regeneracio(live.regeneracio()));
+        stored.setRegeneracio(regeneracio(d, live.regeneracio()));
         stored.setTerheles(terheles(live.terheles()));
         stored.getDay().setRestingHrWeek(d.restingHrWeek());
         for (BoopMetric m : stored.getMetrics()) {

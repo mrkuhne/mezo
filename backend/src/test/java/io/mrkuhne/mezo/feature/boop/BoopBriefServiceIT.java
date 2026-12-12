@@ -194,6 +194,8 @@ class BoopBriefServiceIT extends AbstractIntegrationTest {
 
         assertThat(b.getRegeneracio().getState()).isEqualTo(BoopRegeneracio.StateEnum.ESTIMATE);
         assertThat(metric(b, BoopMetric.KeyEnum.FORMA).getCaption()).isEqualTo("Becslés, 1 adatból");
+        assertThat(b.getRegeneracio().getSleepWeekAvgMin()).isEqualTo(432);
+        assertThat(b.getRegeneracio().getSleepTargetMin()).isEqualTo(480);
     }
 
     @Test
