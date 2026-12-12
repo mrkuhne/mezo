@@ -13,6 +13,7 @@ struct SzokasokMaCard: View {
 
     @State private var celebrate = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var finishing = false
 
@@ -149,7 +150,7 @@ struct SzokasokMaCard: View {
             }
             .buttonStyle(.plain)
             .accessibilityHint("Megnyitja a Szokások szobát")
-            status(lead, boxed: false)
+            status(lead, boxed: false, stacked: typeSize.isAccessibilitySize)
             if let line = store.errorLine { Text(line).font(.footnote).foregroundStyle(VK.ink2) }
         }
         .padding(.horizontal, 6)
@@ -208,7 +209,7 @@ struct SzokasokMaCard: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Megnyitja a Szokások szobát")
-                if leads { status(lead, boxed: false, stacked: row) }
+                if leads { status(lead, boxed: false, stacked: row || typeSize.isAccessibilitySize) }
             }
             .maTile(leads ? .pigment(c.hue == .morning ? .ocean : .sea, .corner) : .calm, lean: lean, padding: 14) {
                 if leads { MaPlate.szokasok }

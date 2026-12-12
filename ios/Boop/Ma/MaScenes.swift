@@ -144,7 +144,7 @@ struct MaRutinScene: View {
                                              startPoint: .top, endPoint: .bottom).padding(.horizontal, -26).offset(y: 22))
                         .accessibilityHidden(true)
                     }
-                pillars(p)
+                pillars(p, reflow: true)
             }
             .padding(.horizontal, 6)
             .contentShape(Rectangle())
@@ -186,8 +186,10 @@ struct MaRutinScene: View {
         }
     }
 
-    private func pillars(_ p: EvadPillars) -> some View {
-        HStack(alignment: .top, spacing: 0) {
+    private func pillars(_ p: EvadPillars, reflow: Bool = false) -> some View {
+        // side by side; on the open canvas one under the other when the text is at its largest (the card keeps its row)
+        let layout = reflow && typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
+        return layout {
             figure(p.food.trainDayKcal.map { maThousands($0) } ?? "–", "kcal edzésnapon", art: "kaja-macro-kcal")
             figure(p.sleep.needMin.map { "\($0 / 60) ó \($0 % 60) p" } ?? "–", p.sleep.bedtime.map { "alvás · \($0)" } ?? "alvás", art: "kaja-ikon-bed")
             figure("\(p.block.gymDays.count)×", "edzés a héten", art: "kaja-edzes-dumbbell")
@@ -269,6 +271,7 @@ struct MaRutinScene: View {
                     if let t = wt.targetKg {
                         Text("cél \(String(format: "%.1f", t).replacingOccurrences(of: ".", with: ",")) kg")
                             .font(.subheadline.weight(.semibold)).foregroundStyle(VKLook.current.rich ? AT.green : VK.regen2)
+                            .lineLimit(1).minimumScaleFactor(0.75)
                     }
                 }
                 MaWeightSpark(series: wt.series.map(\.kg), projection: wt.projection.map(\.kg), target: wt.targetKg, flag: flag)
@@ -386,20 +389,20 @@ struct MaTanulasScene: View {
         VStack(alignment: .leading, spacing: 12) {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .top, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack(spacing: 8) {
-                                slideLabel("HETI TANULÁS")
-                                slidePill(tdWeekRange(card.weekStart))
-                            }
-                            figure(40)
-                            Text(tdCardHeadline(card)).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                            change.font(.footnote.weight(.semibold).monospacedDigit())
-                        }
-                        Spacer(minLength: 6)
-                        weekBars(tall: 34).padding(.top, 38)
+                    // the labels and the sentence run the tile's whole width; only the figure shares its line with the week
+                    HStack(spacing: 8) {
+                        slideLabel("HETI TANULÁS")
+                        slidePill(tdWeekRange(card.weekStart))
+                        Spacer(minLength: 0)
                     }
+                    HStack(alignment: .lastTextBaseline, spacing: 12) {
+                        figure(40)
+                        Spacer(minLength: 6)
+                        weekBars(tall: 34)
+                    }
+                    Text(tdCardHeadline(card)).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    change.font(.footnote.weight(.semibold).monospacedDigit())
                     note(boxed: false)
                 }
                 .contentShape(Rectangle())

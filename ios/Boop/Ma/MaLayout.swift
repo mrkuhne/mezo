@@ -83,14 +83,30 @@ struct MaOpenHead: View {
     let title: String
     var detail: String? = nil
     var chevron = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(title).font(.vkHeading(.title3, weight: .bold)).foregroundStyle(VK.ink)
-            if let detail { Text(detail).font(.footnote.weight(.medium)).foregroundStyle(VK.ink2).lineLimit(1) }
-            if chevron { Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2) }
-            Spacer(minLength: 0)
+        Group {
+            if typeSize.isAccessibilitySize {
+                // at the largest sizes the detail gets its own line, whole
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) { name; mark; Spacer(minLength: 0) }
+                    if let detail { Text(detail).font(.footnote.weight(.medium)).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true) }
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    name
+                    if let detail { Text(detail).font(.footnote.weight(.medium)).foregroundStyle(VK.ink2).lineLimit(1) }
+                    mark
+                    Spacer(minLength: 0)
+                }
+            }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var name: some View { Text(title).font(.vkHeading(.title3, weight: .bold)).foregroundStyle(VK.ink) }
+    @ViewBuilder private var mark: some View {
+        if chevron { Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2) }
     }
 }
 

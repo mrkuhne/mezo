@@ -3793,5 +3793,17 @@
     "valasztas": "Az illusztrált Living Atlas irány és az új illusztrációs család elfogadva. Több tervezési felfedezés nem kell. Egy utolsó finomító kör készül a Ma képernyőn nyolc ponttal: gazdagabb óceánkék, erdőzöld és petrol felületek; három kártyaszint (csendes, kifejező, kiemelt); a rajz a kompozíció része; magabiztosabb címek és elegáns számok; finomabb szegélyek és árnyékok; sötét módban jobban elváló felületek; finomított körmérők; a rajz mindig ahhoz a sporthoz, szakértőhöz és tartalomhoz illik, amit a kártya mutat.",
     "miert": "A második kör iránya jó, de a színek kimosottak és pasztellesek voltak, minden kártya ugyanaz a semleges lap volt egy rajzzal a sarkában, és sötétben minden felület ugyanaz a petrol árnyalat volt.",
     "kovetkezmeny": "A meglévő rajzokból dolgozunk, új fizetős képgenerálás nélkül; új funkció és felépítésbeli változás nincs. Előtte–utána képek készülnek világos és sötét módban. A többi képernyőre csak a végső jóváhagyás után kerül át a megjelenés; az éles alkalmazás addig nem változik."
+  },
+  "d-2026-12-13-arculat-elrendezes-kiserlet": {
+    "datum": "2026-12-13",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "cim": "Új arculat: a megjelenés jóváhagyva; három elrendezés-változat készül a Ma képernyőre",
+    "suly": "Közepes",
+    "levaltotta": "—",
+    "valasztas": "A Living Atlas megjelenés (színek, rajzcsalád, betűk) jóváhagyva; új arculati irány nem készül. A kérdés már csak az elrendezés: a hasonló kártyák függőleges sora-e a legjobb. Három kipróbálható változat készül a valódi Ma képernyőre: A · Fluid (összefüggő lap, keret nélküli blokkok), B · Organikus bento (változó méretű csempék), C · Hibrid (a kettő és a mostani legjobb elemei). A mostani illusztrált változat marad az összehasonlítási alap.",
+    "miert": "Az alkalmazás legyen eredetibb, összefüggőbb és élőbb, mint egy egymástól független kártyákból álló műszerfal; kártya csak ott legyen, ahol a használatot, a csoportosítást vagy a megértést segíti.",
+    "kovetkezmeny": "Minden meglévő funkció, adat, gomb, úticél, állapot és akadálymentesség megmarad mind a három változatban; ez kötelező feltétel. Új képgenerálás, szerveroldali változás és éles kiadás nincs. Súlyozott értékelés készül (napi használhatóság 25, eredetiség 20, áttekinthetőség 20, funkcióazonosság 15, natív működés 10, akadálymentesség és sebesség 10); a győztest te választod ki."
   }
 }

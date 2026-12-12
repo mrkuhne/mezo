@@ -186,8 +186,9 @@ struct MaPage: View {
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { dialsWidth = $0 }
         case .module:
-            HStack(alignment: .top, spacing: 2) { ForEach(rings) { dial($0, size: 88) } }
-                .maTile(.calm, lean: .top, padding: 14) { MaPlate.dialsModule }
+            HStack(alignment: .top, spacing: 0) { ForEach(rings) { dial($0, size: 86) } }
+                .padding(.vertical, 4)
+                .maTile(.calm, lean: .top, padding: 10) { MaPlate.dialsModule }
         }
     }
 

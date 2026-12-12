@@ -58,6 +58,7 @@ exercise rows and numbers are invented, and no workout is saved.
 | `-lookSwitch YES\|NO` | shows or hides the floating review handle that switches the look and light/dark at run time (DEBUG) |
 | `-previewMaState offline\|failed\|empty` | Ma shows its "Nem frissült" card (with or without the no-network wording) or the day with no brief (DEBUG; combine with `-preview shell`) |
 | `-maSportArt <sport>\|rest` · `-maExpertArt <expert key>` · `-maBoopArt evening\|morning` | illustrated look only: show the Sport slide's plate for any sport (`volleyball`, `running`, `hike`, `bike`, `swim`, `tennis`, `trx`, `other`, …) or a rest day, the Szakértők card's other drawings, or Boop's evening scene, on the same preview day (DEBUG) |
+| `-maLayout cards\|fluid\|bento\|hybrid` | illustrated look only: Ma's composition — the control (cards) or one of the three layout variants of the exploration (`mezo-r36n9.415`, `Boop/Ma/MaLayout.swift`); also on the look switcher as „Ma elrendezése" (DEBUG) |
 | `-maFirstSlide sport\|health` | shows that slide of „A mai napod" first, so a screenshot needs no swipe (DEBUG) |
 | `-boop.appearance light` | opens the app in the light look (the user's own setting, so it works in every preview) |
 | `-previewEmpty YES` | Nap shows the empty states instead of the brief |
