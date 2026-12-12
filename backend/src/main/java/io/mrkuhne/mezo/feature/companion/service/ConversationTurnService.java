@@ -46,6 +46,7 @@ public class ConversationTurnService {
               a kártya sorait ne ismételd meg, és ne kérj rá szóban engedélyt.
             - Ha [HIÁNYZIK] sor szerepel, nem készült kártya: kérdezz rá arra az egy dologra.
             - [KÁRTYA KÉSZ] sor nélkül ne mondd, hogy kártyát adtál vagy előkészítettél valamit.
+            - A szögletes zárójeles jelöléseket és a soraikat soha ne másold a válaszodba.
             - Koppintás előtt soha ne állítsd, hogy felírtad, beírtad, áthelyezted vagy elvégezted.
               Elvégzettnek csak az [ELVÉGEZVE A KÁRTYÁN] jelölésű tétel számít.
             - Ha szóban mond igent egy koppintásra váró kártyára, mutass a kártyára: ott egy koppintás.

@@ -5,6 +5,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.springframework.ai.tool.ToolCallback;
 
 /**
@@ -23,8 +25,25 @@ public interface ChatActionPort {
     /** Opens a proposing tool's successful result — the answering call reads it in the turn's context. */
     String READY_MARKER = "[KÁRTYA KÉSZ]";
 
+    /** Every marker a card tool or the context block writes. */
+    Pattern MARKER = Pattern.compile(
+        "[ \\t]*\\[(KÁRTYA KÉSZ|ELVÉGEZVE A KÁRTYÁN|HIÁNYZIK|NEM LEHET|NEM SIKERÜLT)][ \\t]*");
+
     /** Opens a line of {@link #contextBlock} about a card the owner did tap. */
     String DONE_MARKER = "[ELVÉGEZVE A KÁRTYÁN]";
+
+    /**
+     * The answer without the prompt's own markers, should the model copy one: a line that opens with a marker goes
+     * (the card says the same), a marker inside a sentence is cut out.
+     */
+    static String withoutMarkers(String answer) {
+        if (answer == null || !MARKER.matcher(answer).find()) {
+            return answer;
+        }
+        String kept = answer.lines().filter(line -> !MARKER.matcher(line).lookingAt())
+            .collect(Collectors.joining("\n"));
+        return MARKER.matcher(kept.isBlank() ? answer : kept).replaceAll(" ").strip();
+    }
 
     /** The proposing tools of the enabled card types, not yet wrapped for the audit. */
     List<ToolCallback> tools();

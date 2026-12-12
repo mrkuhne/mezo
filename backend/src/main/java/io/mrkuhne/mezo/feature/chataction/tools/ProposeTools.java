@@ -80,8 +80,8 @@ public class ProposeTools {
                 "note", note, "slotTime", slotTime, "date", date), correction);
     }
 
-    @Tool(name = "propose_day_close", description = "Kártyát készít az esti záráshoz (a nap lezárása). Kell hozzá a nap "
-            + "mérlege 1–10; ha a user nem mondta, kérdezz rá. Tegnap még pótolható.")
+    @Tool(name = "propose_day_close", description = "Kártyát készít az esti záráshoz (a nap lezárása). Akkor is "
+            + "ezt hívd, ha a user nem mondta a nap mérlegét (1–10): az eredmény jelzi, hogy rá kell kérdezni. Tegnap még pótolható.")
     public String dayClose(
             @ToolParam(required = false, description = "A nap mérlege 1–10, a 10 remek nap.") Integer dayBalance,
             @ToolParam(required = false, description = "Esti energia 1–10, csak ha mondta.") Integer eveningEnergy,
@@ -177,7 +177,7 @@ public class ProposeTools {
 
     @Tool(name = "propose_open_screen", description = "Gombot készít, amely megnyitja azt a képernyőt, ahol a user maga "
             + "elvégezheti, amire itt nincs kártya. Használd, ha olyat kér, amihez nincs másik propose_ eszköz (például célsúly, "
-            + "heti menü, recept, edzésblokk), vagy fotóról kér étkezést. Képernyők: ma (a nap), naplo (naplóbejegyzések), "
+            + "heti menü, recept, edzésblokk), vagy fotóról kér étkezést. Gyógyszeradaghoz soha. Képernyők: ma (a nap), naplo (naplóbejegyzések), "
             + "edzes (edzésterv, gyakorlatok, előzmények), etel (étkezések, receptek, kamra, heti menü), alvas, suly "
             + "(testsúly, súlycél), test (alvás és súly összefoglaló), testadatok (pulzus, mért adatok), a_heted (heti összegzés).")
     public String openScreen(

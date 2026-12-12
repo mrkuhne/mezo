@@ -1156,7 +1156,8 @@ public class ChatService {
         message.setConversation(conversation);
         message.setCreatedBy(userId);
         message.setRole(role);
-        message.setContent(content);
+        // mezo-r36n9.407: the cards' prompt markers never reach the owner, even if the model copies one
+        message.setContent(AiMessageEntity.ROLE_ASSISTANT.equals(role) ? ChatActionPort.withoutMarkers(content) : content);
         message.setToolCalls(toolCalls);
         message.setToolOutcomes(toolOutcomes);
         message.setRefs(refs);
