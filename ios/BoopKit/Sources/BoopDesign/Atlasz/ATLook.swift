@@ -85,7 +85,7 @@ public enum AT {
     public static func dyn(_ light: Color, dark: Color) -> Color { Color.vk(dark, light: light) }
     public static let ink = dyn(graphite, dark: chalk)
     public static let ink2 = dyn(rgb(0x455154), dark: chalk.opacity(0.70))
-    public static let ink3 = dyn(rgb(0x66737A), dark: chalk.opacity(0.46))
+    public static let ink3 = dyn(rgb(0x5F6C73), dark: chalk.opacity(0.46))   // 4.9 : 1 on the mineral canvas
     public static let line = dyn(graphite.opacity(0.10), dark: chalk.opacity(0.10))
     /// Fine contour lines over the ground.
     public static let contour = dyn(rgb(0x4B6C74).opacity(0.20), dark: rgb(0x9CCFD0).opacity(0.13))

@@ -17,6 +17,9 @@ arculatát keresi. Ez a mappa a megbízás 14–16. fejezetét tartalmazza, kieg
 | 5 | [A 0. generálási kör — stíluspróba](05-nulladik-kor.md) | 33 kép és egy mozgásteszt 0,46 dollárból, áttekintő táblák, iPhone-kompozíciók világos és sötét háttéren, Boop három kísérlete | 6 perc |
 | 6 | [Az 1. generálási kör — közös könyvtár és három mozgás](06-elso-kor.md) | 63 kép és három néma mozgás 1,19 dollárból, a hiányzó családok, Boop kódból rajzolt jele, iPhone-ra előkészítve | 5 perc |
 | 7 | [Design Lab — öt irány a szimulátorban](07-design-lab.md) | Az öt irány négy-négy képernyője egymás mellett, súlyozott értékelés, ajánlás, előzetes arculati rendszer és bevezetési javaslat | 12 perc |
+| 8 | [Living Atlas — a megbízás](08-living-atlas-megbizas.md) | A kiválasztott irány korábbi megbízása (a végleges irányt a 2026-12-12-i Design Handover és a Frontier Addendum adja) | 5 perc |
+| 9 | [A Ma képernyő leltára](09-ma-leltar.md) | A valódi Ma képernyő minden eleme, gombja és útvonala — a megfelelőségi lista alapja | 10 perc |
+| 10 | [Living Atlas — a Ma képernyő az új arculatban](10-living-atlas-ma.md) | Az első mérföldkő bizonyítékcsomagja: előtte–utána képek, videó, megfelelőségi lista, szélső helyzetek, eltérések (ág: `spike/boop-atlas-ma`, jóváhagyásra vár) | 8 perc |
 
 Képek: [`kepek/`](kepek/) (18 kép a mai alkalmazásról, kitalált mintaadattal) · színminták: [`szinek/`](szinek/).
 

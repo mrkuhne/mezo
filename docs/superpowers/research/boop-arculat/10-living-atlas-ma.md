@@ -162,7 +162,20 @@ creative-lab run), the existing SF Symbols, the shipped preview data. Nothing ne
 
 ### Gates
 
-TEST_RESULTS_PLACEHOLDER
+Run on 2026-12-12, iPhone 17 Pro simulator, iOS 27.2.
+
+- **App build:** `xcodebuild build` — succeeded, installed and walked through.
+- **BoopKit, `BoopDesignTests`:** 117 tests in 10 suites passed, including the new `ATLookTests`. Its contrast test
+  first failed on the Atlas meta ink over the mineral canvas (4.4 : 1); the ink was darkened (`#5F6C73`, 4.9 : 1).
+- **BoopKit, `BoopCoreTests`:** 2083 tests; this branch does not touch `BoopCore`. One timing test fails under
+  full-suite load (`LearningPauseTests.storeStopsReadingPausedWhenTheTimedPauseEnds`, a 0.3 s window) and passes on
+  its own (4/4); two others failed once and passed on the rerun. Known flakes: `mezo-r36n9.217`, `mezo-izh93`.
+- **Boop app tests:** APP_TEST_PLACEHOLDER
+- **`node scripts/lint-docs.mjs`:** 0 errors; `docs/features/boop-ios.md` is reported stale because `ios/` changed on
+  this branch. Left as it is on purpose: the feature doc describes `main`, and this spike is not merged. It is
+  updated when the look is approved and built for real.
+- **Not run:** backend tests (no backend change), `gen-codemap` (no merge), phone install (not part of this
+  milestone).
 
 ### Extension points for the Frontier roadmap (nothing of it is built)
 

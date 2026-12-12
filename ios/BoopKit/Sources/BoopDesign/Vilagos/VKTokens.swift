@@ -13,7 +13,7 @@ public enum VK {
     public static let ink2 = Color.vk(.white.opacity(0.64), light: Color(red: 0.29, green: 0.294, blue: 0.32),   // #4A4B52
                                       atlasDark: AT.chalk.opacity(0.70), atlasLight: AT.rgb(0x455154))
     public static let ink3 = Color.vk(.white.opacity(0.36), light: Color(red: 0.40, green: 0.405, blue: 0.44),  // #666770, AA on the ground
-                                      atlasDark: AT.chalk.opacity(0.46), atlasLight: AT.rgb(0x66737A))
+                                      atlasDark: AT.chalk.opacity(0.46), atlasLight: AT.rgb(0x5F6C73))
     /// The "contrast ink" behind every old literal white on glass: white in dark, the ink colour in light, so
     /// `VK.fg.opacity(x)` keeps its role (a faint fill, a soft label) in both looks.
     public static let fg = Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11),
