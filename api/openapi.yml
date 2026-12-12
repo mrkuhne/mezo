@@ -49603,8 +49603,7 @@ components:
         to:
           type: string
           format: date
-          description: Last day
-          inclusive.: null
+          description: 'Last day, inclusive.'
     AtlasReviewScene:
       type: object
       description: >-
