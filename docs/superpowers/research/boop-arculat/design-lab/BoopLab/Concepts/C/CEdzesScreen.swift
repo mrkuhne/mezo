@@ -103,13 +103,13 @@ struct CEdzesScreen: View {
     // MARK: Today's workout — the poster
 
     private var posterBand: some View {
-        CBand(.blue, top: 30, bottom: 0, spacing: 12, art: { _ in InkArt(name: "ink-force-burst", opacity: 0.5, alignment: .trailing) }) { p in
+        CBand(.blue, top: 22, bottom: 0, spacing: 10, art: { _ in InkArt(name: "ink-force-burst", opacity: 0.5, alignment: .trailing) }) { p in
             HStack(alignment: .firstTextBaseline) {
                 CLabel(text: Fx.posterEyebrow, color: p.ink)
                 Spacer()
                 Text(Fx.posterBadge).font(.avenir(14, .demi, relativeTo: .footnote)).foregroundStyle(p.ink)
             }
-            CHero(text: Fx.sessionTitle, size: 84, lines: 2)
+            CHero(text: Fx.sessionTitle, size: 66, lines: 2)
             Text(Fx.posterFocus).font(.avenir(20, .medium, relativeTo: .title3)).foregroundStyle(p.ink)
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
             layout {

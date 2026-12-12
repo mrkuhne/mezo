@@ -103,7 +103,7 @@ enum Fx {
     static let sportLabel = "Sport"
     static let sessionTime = "17:30"
     static let sessionTitle = "Vállak és hát"
-    static let sessionDetail = "4 gyakorlat · kb. 60 perc"
+    static let sessionDetail = "5 gyakorlat · kb. 68 perc"
     static let start = "Indítás"
     static let done = "Kész"
     static let steps = 3240
@@ -171,7 +171,7 @@ enum Fx {
         Moment(id: 2, time: "08:00", kind: .meal, title: "Zabkása gyümölccsel", detail: "420 kcal · 22 g fehérje", done: false),
         Moment(id: 3, time: "12:30", kind: .meal, title: "Csirkés rizs", detail: "650 kcal · 48 g fehérje", done: false),
         Moment(id: 4, time: "13:00", kind: .checkin, title: "Déli check-in", detail: "Még hátravan", done: false),
-        Moment(id: 5, time: "17:30", kind: .workout, title: "Vállak és hát", detail: "60 perc · 4 gyakorlat", done: false),
+        Moment(id: 5, time: "17:30", kind: .workout, title: "Vállak és hát", detail: "68 perc · 5 gyakorlat", done: false),
         Moment(id: 6, time: "19:30", kind: .meal, title: "Lazac salátával", detail: "450 kcal · 38 g fehérje", done: false),
         Moment(id: 7, time: "21:30", kind: .checkin, title: "Esti zárás", detail: "Még hátravan", done: false),
         Moment(id: 8, time: "22:30", kind: .bedtime, title: "Lefekvés", detail: "Ma este ekkorra ágyban", done: false),

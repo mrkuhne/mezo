@@ -78,7 +78,7 @@ struct CMaScreen: View {
     // MARK: Boop
 
     private var boopBand: some View {
-        CBand(.paper, top: 30, bottom: 30, art: { _ in InkArt(name: "ink-sport-wind", opacity: 0.28, alignment: .topTrailing) }) { p in
+        CBand(.paper, top: 30, bottom: 30, art: { _ in InkArt(name: "ink-sport-wind", opacity: 0.16, alignment: .topTrailing) }) { p in
             HStack(spacing: 10) {
                 BoopMark(state: .jelen, color: p.ink).frame(width: 34, height: 34)
                 CLabel(text: Fx.boopEyebrow, color: p.ink)

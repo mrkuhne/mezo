@@ -158,9 +158,10 @@ struct CGlyph: View {
             case .minus:
                 path.move(to: p(0.12, 0.5)); path.addLine(to: p(0.88, 0.5))
             case .mic:
-                path.addRect(CGRect(x: 0.36 * s, y: 0.06 * s, width: 0.28 * s, height: 0.5 * s))
-                path.move(to: p(0.2, 0.46)); path.addLine(to: p(0.2, 0.6)); path.addLine(to: p(0.8, 0.6)); path.addLine(to: p(0.8, 0.46))
-                path.move(to: p(0.5, 0.6)); path.addLine(to: p(0.5, 0.96))
+                path.addRect(CGRect(x: 0.37 * s, y: 0.04 * s, width: 0.26 * s, height: 0.46 * s))
+                path.move(to: p(0.18, 0.34)); path.addLine(to: p(0.18, 0.68)); path.addLine(to: p(0.82, 0.68)); path.addLine(to: p(0.82, 0.34))
+                path.move(to: p(0.5, 0.68)); path.addLine(to: p(0.5, 0.92))
+                path.move(to: p(0.3, 0.94)); path.addLine(to: p(0.7, 0.94))
             case .settings:
                 path.move(to: p(0.04, 0.3)); path.addLine(to: p(0.55, 0.3)); path.move(to: p(0.8, 0.3)); path.addLine(to: p(0.98, 0.3))
                 path.addRect(CGRect(x: 0.55 * s, y: 0.2 * s, width: 0.25 * s, height: 0.2 * s))
