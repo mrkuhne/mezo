@@ -67,7 +67,7 @@ struct NaploFourScene: View {
                 .buttonStyle(.plain)
                 .accessibilityHint("Elindítja a \(open.title.lowercased())i bejelentkezést")
             } else if let onNew {
-                VKButton("Új bejelentkezés", primary: false, icon: "plus", action: onNew).fixedSize(horizontal: true, vertical: false)
+                VKButton("Új bejelentkezés", primary: false, icon: "plus", action: onNew).vkHug()
             }
         }
         .padding(.horizontal, 22).padding(.top, 34).padding(.bottom, 40)

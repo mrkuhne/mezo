@@ -65,7 +65,7 @@ struct NaploJournalCard: View {
                     VStack(alignment: .leading, spacing: 10) { actions }
                 }
                 } else {
-                    VKButton("Hozzáírás", primary: false, icon: "square.and.pencil", action: onLonger).fixedSize(horizontal: true, vertical: false)
+                    VKButton("Hozzáírás", primary: false, icon: "square.and.pencil", action: onLonger).vkHug()
                 }
                 if let problem { Text(problem).font(.footnote).foregroundStyle(VK.worse) }
                 if shown.isEmpty {
@@ -80,9 +80,9 @@ struct NaploJournalCard: View {
     }
 
     @ViewBuilder private var actions: some View {
-        VKButton(saving ? "Mentés…" : "Mentés", primary: !words.isEmpty, icon: "checkmark", action: onSave).fixedSize(horizontal: true, vertical: false)
+        VKButton(saving ? "Mentés…" : "Mentés", primary: !words.isEmpty, icon: "checkmark", action: onSave).vkHug()
             .disabled(words.isEmpty || saving)
-        VKButton("Másik napra", primary: false, icon: "calendar", action: onLonger).fixedSize(horizontal: true, vertical: false)
+        VKButton("Másik napra", primary: false, icon: "calendar", action: onLonger).vkHug()
     }
 
     private func row(_ line: LedgerJournal) -> some View {

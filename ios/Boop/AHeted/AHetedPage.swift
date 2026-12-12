@@ -42,6 +42,7 @@ struct AHetedPage: View {
                             .padding(.horizontal, 16)
                     }
                     .padding(.bottom, showsDock ? 130 : 40)
+                    .containerRelativeFrame(.horizontal)   // one wide row at the largest text must not push the whole page sideways
                 }
                 .scrollIndicators(.hidden)
                 .onChange(of: jump) { _, j in
@@ -193,13 +194,8 @@ struct AHetedPage: View {
     }
 
     private func pager(_ icon: String, _ label: String, target: String?) -> some View {
-        Button { shown = target == store.reviewed ? nil : target } label: {
-            Image(systemName: icon).font(.body.weight(.semibold)).foregroundStyle(VK.ink)
-                .frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle)
-        }
-        .buttonStyle(.plain)
+        VKRoundButton(icon, label: label) { shown = target == store.reviewed ? nil : target }
         .disabled(target == nil).opacity(target == nil ? 0.3 : 1)
-        .accessibilityLabel(label)
     }
 
     // MARK: numbers
@@ -541,8 +537,9 @@ struct AHetedPage: View {
                         .accessibilityLabel("\(["Hétfő", "Kedd", "Szerda", "Csütörtök", "Péntek", "Szombat", "Vasárnap"][i]): \(m == 1 ? "teljes" : (m == 0 ? "hiányos" : "még nincs jelölve"))")
                     }
                 }
-                HStack(spacing: 14) {
-                    legend(VK.better, "teljes"); legend(VK.terheles2, "hiányos"); legend(VK.fg.opacity(0.25), "még nincs jelölve")
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 14) { legends }
+                    VStack(alignment: .leading, spacing: 4) { legends }
                 }
                 .font(.caption).foregroundStyle(VK.ink2)
             }
@@ -576,6 +573,10 @@ struct AHetedPage: View {
     }
 
     // MARK: sheets
+
+    @ViewBuilder private var legends: some View {
+        legend(VK.better, "teljes"); legend(VK.terheles2, "hiányos"); legend(VK.fg.opacity(0.25), "még nincs jelölve")
+    }
 
     private func evidenceSheet(_ p: AHetedAsk) -> some View {
         VKSheetFrame(tone: .alvas, eyebrow: "Mire alapozom", title: p.title) {

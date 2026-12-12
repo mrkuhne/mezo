@@ -103,6 +103,7 @@ private struct EdzesFulHero: View {
                     Image(systemName: "slider.horizontal.3").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
                         .frame(width: 44, height: 44)
                         .glassEffect(.regular.interactive(), in: .circle)
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Mi van a termemben")

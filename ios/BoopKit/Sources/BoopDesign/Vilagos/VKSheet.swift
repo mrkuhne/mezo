@@ -132,6 +132,16 @@ public struct VKButton: View {
     }
 }
 
+public extension View {
+    /// A `VKButton` only as wide as its words; at the accessibility sizes it takes the row, so long words never push the page wider.
+    func vkHug() -> some View { modifier(VKHug()) }
+}
+
+private struct VKHug: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var type
+    func body(content: Content) -> some View { content.fixedSize(horizontal: !type.isAccessibilitySize, vertical: false) }
+}
+
 /// A chip that toggles: quiet card fill when off, white with dark ink when on.
 public struct VKChip: View {
     let title: String

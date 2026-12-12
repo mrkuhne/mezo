@@ -179,6 +179,7 @@ struct MaPage: View {
                 Image(systemName: "person.crop.circle").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
                     .frame(width: 44, height: 44)
                     .glassEffect(.regular.interactive(), in: .circle)
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Fiók")
