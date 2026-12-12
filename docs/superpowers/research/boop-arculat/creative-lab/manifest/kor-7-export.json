@@ -1,0 +1,615 @@
+{
+ "quality": 70,
+ "total_bytes": 21243449,
+ "assets": [
+  {
+   "name": "nautilus",
+   "raw": "a7-nautilus.jpg",
+   "width": 466,
+   "height": 640,
+   "bytes_light": 183736,
+   "bytes_dark": 208174,
+   "family": "object"
+  },
+  {
+   "name": "armillary",
+   "raw": "a7-armillary.jpg",
+   "width": 636,
+   "height": 640,
+   "bytes_light": 114435,
+   "bytes_dark": 131393,
+   "family": "object"
+  },
+  {
+   "name": "bust",
+   "raw": "a7-bust-x1.jpg",
+   "width": 509,
+   "height": 640,
+   "bytes_light": 140133,
+   "bytes_dark": 163931,
+   "family": "object"
+  },
+  {
+   "name": "ginkgo",
+   "raw": "a7s-ginkgo-f31fast.jpg",
+   "width": 623,
+   "height": 640,
+   "bytes_light": 164201,
+   "bytes_dark": 186877,
+   "family": "object"
+  },
+  {
+   "name": "ginkgo-sprig",
+   "raw": "a7-ginkgo-sprig-x1.jpg",
+   "width": 640,
+   "height": 613,
+   "bytes_light": 107124,
+   "bytes_dark": 119185,
+   "family": "object"
+  },
+  {
+   "name": "sunrise",
+   "raw": "a7-sunrise.jpg",
+   "width": 640,
+   "height": 591,
+   "bytes_light": 103435,
+   "bytes_dark": 118774,
+   "family": "object"
+  },
+  {
+   "name": "sun",
+   "raw": "a7-sun.jpg",
+   "width": 638,
+   "height": 640,
+   "bytes_light": 126564,
+   "bytes_dark": 147974,
+   "family": "object"
+  },
+  {
+   "name": "sun-cloud",
+   "raw": "a7-sun-cloud.jpg",
+   "width": 640,
+   "height": 630,
+   "bytes_light": 184427,
+   "bytes_dark": 207865,
+   "family": "object"
+  },
+  {
+   "name": "moon",
+   "raw": "a7-moon.jpg",
+   "width": 598,
+   "height": 640,
+   "bytes_light": 220030,
+   "bytes_dark": 251217,
+   "family": "object"
+  },
+  {
+   "name": "fern",
+   "raw": "a7-fern.jpg",
+   "width": 626,
+   "height": 640,
+   "bytes_light": 93202,
+   "bytes_dark": 108952,
+   "family": "object"
+  },
+  {
+   "name": "feather",
+   "raw": "a7-feather.jpg",
+   "width": 572,
+   "height": 640,
+   "bytes_light": 61090,
+   "bytes_dark": 70841,
+   "family": "object"
+  },
+  {
+   "name": "bowl",
+   "raw": "a7-bowl.jpg",
+   "width": 640,
+   "height": 575,
+   "bytes_light": 163071,
+   "bytes_dark": 185631,
+   "family": "object"
+  },
+  {
+   "name": "glass",
+   "raw": "a7-glass.jpg",
+   "width": 633,
+   "height": 640,
+   "bytes_light": 142133,
+   "bytes_dark": 160585,
+   "family": "object"
+  },
+  {
+   "name": "cup",
+   "raw": "a7-cup.jpg",
+   "width": 590,
+   "height": 640,
+   "bytes_light": 135059,
+   "bytes_dark": 154147,
+   "family": "object"
+  },
+  {
+   "name": "capsules",
+   "raw": "a7-capsules.jpg",
+   "width": 600,
+   "height": 640,
+   "bytes_light": 78338,
+   "bytes_dark": 86640,
+   "family": "object"
+  },
+  {
+   "name": "wine",
+   "raw": "a7-wine.jpg",
+   "width": 640,
+   "height": 604,
+   "bytes_light": 75916,
+   "bytes_dark": 85913,
+   "family": "object"
+  },
+  {
+   "name": "pomegranate",
+   "raw": "a7-pomegranate.jpg",
+   "width": 566,
+   "height": 640,
+   "bytes_light": 129195,
+   "bytes_dark": 146084,
+   "family": "object"
+  },
+  {
+   "name": "dumbbell",
+   "raw": "a7s-dumbbell-f31fast.jpg",
+   "width": 605,
+   "height": 640,
+   "bytes_light": 122721,
+   "bytes_dark": 137300,
+   "family": "object"
+  },
+  {
+   "name": "kettlebell",
+   "raw": "a7-kettlebell.jpg",
+   "width": 633,
+   "height": 640,
+   "bytes_light": 129608,
+   "bytes_dark": 143706,
+   "family": "object"
+  },
+  {
+   "name": "shoe",
+   "raw": "a7-shoe-x1.jpg",
+   "width": 640,
+   "height": 639,
+   "bytes_light": 113671,
+   "bytes_dark": 120046,
+   "family": "object"
+  },
+  {
+   "name": "volleyball",
+   "raw": "a7-volleyball.jpg",
+   "width": 601,
+   "height": 640,
+   "bytes_light": 154822,
+   "bytes_dark": 172770,
+   "family": "object"
+  },
+  {
+   "name": "basketball",
+   "raw": "a7-basketball.jpg",
+   "width": 640,
+   "height": 635,
+   "bytes_light": 240514,
+   "bytes_dark": 259537,
+   "family": "object"
+  },
+  {
+   "name": "football",
+   "raw": "a7-football.jpg",
+   "width": 622,
+   "height": 640,
+   "bytes_light": 193697,
+   "bytes_dark": 205861,
+   "family": "object"
+  },
+  {
+   "name": "tennis",
+   "raw": "a7-tennis.jpg",
+   "width": 553,
+   "height": 640,
+   "bytes_light": 81876,
+   "bytes_dark": 93001,
+   "family": "object"
+  },
+  {
+   "name": "bicycle",
+   "raw": "a7-bicycle.jpg",
+   "width": 640,
+   "height": 372,
+   "bytes_light": 114050,
+   "bytes_dark": 130889,
+   "family": "object"
+  },
+  {
+   "name": "goggles",
+   "raw": "a7-goggles.jpg",
+   "width": 640,
+   "height": 628,
+   "bytes_light": 99470,
+   "bytes_dark": 110612,
+   "family": "object"
+  },
+  {
+   "name": "boot",
+   "raw": "a7-boot.jpg",
+   "width": 617,
+   "height": 640,
+   "bytes_light": 128887,
+   "bytes_dark": 138233,
+   "family": "object"
+  },
+  {
+   "name": "rings",
+   "raw": "a7-rings.jpg",
+   "width": 574,
+   "height": 640,
+   "bytes_light": 77465,
+   "bytes_dark": 92599,
+   "family": "object"
+  },
+  {
+   "name": "stopwatch",
+   "raw": "a7-stopwatch.jpg",
+   "width": 640,
+   "height": 606,
+   "bytes_light": 114682,
+   "bytes_dark": 128158,
+   "family": "object"
+  },
+  {
+   "name": "whistle",
+   "raw": "a7-whistle.jpg",
+   "width": 637,
+   "height": 640,
+   "bytes_light": 74556,
+   "bytes_dark": 83624,
+   "family": "object"
+  },
+  {
+   "name": "heart",
+   "raw": "a7s-heart-f31fast.jpg",
+   "width": 608,
+   "height": 640,
+   "bytes_light": 115690,
+   "bytes_dark": 129782,
+   "family": "object"
+  },
+  {
+   "name": "brain",
+   "raw": "a7-brain.jpg",
+   "width": 591,
+   "height": 640,
+   "bytes_light": 157471,
+   "bytes_dark": 173402,
+   "family": "object"
+  },
+  {
+   "name": "lungs",
+   "raw": "a7-lungs.jpg",
+   "width": 609,
+   "height": 640,
+   "bytes_light": 161950,
+   "bytes_dark": 173539,
+   "family": "object"
+  },
+  {
+   "name": "muscle",
+   "raw": "a7-muscle.jpg",
+   "width": 296,
+   "height": 640,
+   "bytes_light": 57472,
+   "bytes_dark": 65511,
+   "family": "object"
+  },
+  {
+   "name": "knee",
+   "raw": "a7-knee.jpg",
+   "width": 242,
+   "height": 640,
+   "bytes_light": 83261,
+   "bytes_dark": 95755,
+   "family": "object"
+  },
+  {
+   "name": "stomach",
+   "raw": "a7-stomach.jpg",
+   "width": 587,
+   "height": 640,
+   "bytes_light": 91514,
+   "bytes_dark": 103485,
+   "family": "object"
+  },
+  {
+   "name": "scale",
+   "raw": "a7-scale.jpg",
+   "width": 632,
+   "height": 640,
+   "bytes_light": 89777,
+   "bytes_dark": 101640,
+   "family": "object"
+  },
+  {
+   "name": "thermometer",
+   "raw": "a7-thermometer.jpg",
+   "width": 640,
+   "height": 625,
+   "bytes_light": 65767,
+   "bytes_dark": 73583,
+   "family": "object"
+  },
+  {
+   "name": "stethoscope",
+   "raw": "a7-stethoscope.jpg",
+   "width": 532,
+   "height": 640,
+   "bytes_light": 56017,
+   "bytes_dark": 65645,
+   "family": "object"
+  },
+  {
+   "name": "handaxe",
+   "raw": "a7-handaxe.jpg",
+   "width": 315,
+   "height": 640,
+   "bytes_light": 114796,
+   "bytes_dark": 129775,
+   "family": "object"
+  },
+  {
+   "name": "flow-morning",
+   "raw": "a7-flow-morning.jpg",
+   "width": 818,
+   "height": 1100,
+   "bytes_light": 350166,
+   "bytes_dark": 454495,
+   "family": "flow"
+  },
+  {
+   "name": "flow-day",
+   "raw": "a7-flow-day.jpg",
+   "width": 818,
+   "height": 1100,
+   "bytes_light": 363574,
+   "bytes_dark": 402516,
+   "family": "flow"
+  },
+  {
+   "name": "flow-evening",
+   "raw": "a7-flow-evening.jpg",
+   "width": 818,
+   "height": 1100,
+   "bytes_light": 320193,
+   "bytes_dark": 382204,
+   "family": "flow"
+  },
+  {
+   "name": "anat-upper-front-m",
+   "raw": "a7-anat-upper-front-m-x1.jpg",
+   "width": 821,
+   "height": 900,
+   "bytes_light": 238126,
+   "bytes_dark": 282724,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-upper-front-f",
+   "raw": "a7-anat-upper-front-f.jpg",
+   "width": 821,
+   "height": 900,
+   "bytes_light": 185964,
+   "bytes_dark": 221674,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-upper-back-m",
+   "raw": "a7-anat-upper-back-m.jpg",
+   "width": 526,
+   "height": 900,
+   "bytes_light": 172916,
+   "bytes_dark": 205125,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-upper-back-f",
+   "raw": "a7-anat-upper-back-f.jpg",
+   "width": 526,
+   "height": 900,
+   "bytes_light": 181864,
+   "bytes_dark": 216534,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-shoulder-back-m",
+   "raw": "a7-anat-shoulder-back-m.jpg",
+   "width": 868,
+   "height": 900,
+   "bytes_light": 226739,
+   "bytes_dark": 263167,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-shoulder-back-f",
+   "raw": "a7-anat-shoulder-back-f.jpg",
+   "width": 868,
+   "height": 900,
+   "bytes_light": 200257,
+   "bytes_dark": 225434,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-chest-torso-m",
+   "raw": "a7-anat-chest-torso-m.jpg",
+   "width": 900,
+   "height": 804,
+   "bytes_light": 289053,
+   "bytes_dark": 337957,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-chest-torso-f",
+   "raw": "a7-anat-chest-torso-f.jpg",
+   "width": 900,
+   "height": 804,
+   "bytes_light": 215712,
+   "bytes_dark": 252748,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-arm-m",
+   "raw": "a7-anat-arm-m-x1.jpg",
+   "width": 659,
+   "height": 900,
+   "bytes_light": 78619,
+   "bytes_dark": 92800,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-arm-f",
+   "raw": "a7-anat-arm-f-x1.jpg",
+   "width": 659,
+   "height": 900,
+   "bytes_light": 82062,
+   "bytes_dark": 93525,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-lower-m",
+   "raw": "a7-anat-lower-m.jpg",
+   "width": 643,
+   "height": 900,
+   "bytes_light": 145826,
+   "bytes_dark": 162752,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-lower-f",
+   "raw": "a7-anat-lower-f.jpg",
+   "width": 643,
+   "height": 900,
+   "bytes_light": 125385,
+   "bytes_dark": 146474,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-thigh-glute-m",
+   "raw": "a7-anat-thigh-glute-m.jpg",
+   "width": 900,
+   "height": 894,
+   "bytes_light": 120891,
+   "bytes_dark": 136622,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-thigh-glute-f",
+   "raw": "a7-anat-thigh-glute-f.jpg",
+   "width": 900,
+   "height": 894,
+   "bytes_light": 115599,
+   "bytes_dark": 131165,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-composition-m",
+   "raw": "a7-anat-composition-m-x1.jpg",
+   "width": 472,
+   "height": 1280,
+   "bytes_light": 131877,
+   "bytes_dark": 158113,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-composition-f",
+   "raw": "a7-anat-composition-f.jpg",
+   "width": 472,
+   "height": 1280,
+   "bytes_light": 130503,
+   "bytes_dark": 157687,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-monitor-m",
+   "raw": "a7-anat-monitor-m.jpg",
+   "width": 669,
+   "height": 900,
+   "bytes_light": 248570,
+   "bytes_dark": 290642,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-monitor-f",
+   "raw": "a7-anat-monitor-f.jpg",
+   "width": 669,
+   "height": 900,
+   "bytes_light": 252512,
+   "bytes_dark": 285812,
+   "family": "anatomy"
+  },
+  {
+   "name": "anat-full-front-m",
+   "raw": "a7-anat-full-front-m-2.jpg",
+   "width": 718,
+   "height": 1280,
+   "bytes_light": 231650,
+   "bytes_dark": 275220,
+   "family": "anatomy",
+   "figure_bbox": [
+    0.053,
+    0.03,
+    0.946,
+    0.97
+   ]
+  },
+  {
+   "name": "anat-full-front-f",
+   "raw": "a7-anat-full-front-f-2.jpg",
+   "width": 718,
+   "height": 1280,
+   "bytes_light": 163806,
+   "bytes_dark": 198092,
+   "family": "anatomy",
+   "figure_bbox": [
+    0.237,
+    0.03,
+    0.763,
+    0.97
+   ]
+  },
+  {
+   "name": "anat-full-back-m",
+   "raw": "a7-anat-full-back-m-2.jpg",
+   "width": 718,
+   "height": 1280,
+   "bytes_light": 220408,
+   "bytes_dark": 264356,
+   "family": "anatomy",
+   "figure_bbox": [
+    0.145,
+    0.03,
+    0.854,
+    0.97
+   ]
+  },
+  {
+   "name": "anat-full-back-f",
+   "raw": "a7-anat-full-back-f-2.jpg",
+   "width": 718,
+   "height": 1280,
+   "bytes_light": 224205,
+   "bytes_dark": 264675,
+   "family": "anatomy",
+   "figure_bbox": [
+    0.217,
+    0.03,
+    0.783,
+    0.97
+   ]
+  }
+ ]
+}

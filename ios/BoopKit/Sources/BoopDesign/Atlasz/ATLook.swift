@@ -114,6 +114,14 @@ public enum AT {
         return first
         #endif
     }
+    /// One colour of the Atlas looks with its answer in the Graphite look (resolved when it is painted).
+    public static func byGrafit(_ other: Color, grafit: Color) -> Color {
+        #if canImport(UIKit)
+        return Color(uiColor: UIColor { t in UIColor(VKLook.current.grafit ? grafit : other).resolvedColor(with: t) })
+        #else
+        return other
+        #endif
+    }
     // The illustrated pass paints cards in pigment (light) and in their own hue (dark), both less bright or less dark
     // than porcelain and the night card: the meta and secondary inks answer a shade stronger there, so they keep
     // 4.5 : 1 on every tone's text side (`ATLookTests.inksHoldOnThePigmentSurfaces`).

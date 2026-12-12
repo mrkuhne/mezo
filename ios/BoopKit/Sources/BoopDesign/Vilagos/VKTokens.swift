@@ -7,7 +7,8 @@ public enum VK {
     /// A soft grey dark, not near-black (owner 2026-12-07: „túl sötét", wanted a greyer dark everywhere).
     public static let ground = Color.vk(Color(red: 0.125, green: 0.13, blue: 0.145),          // #202125
                                          light: Color(red: 0.941, green: 0.941, blue: 0.961),  // #F0F0F5
-                                         atlasDark: AT.night, atlasLight: AT.mineral)
+                                         atlasDark: AT.byGrafit(AT.night, grafit: AT.rgb(GR.P.canvas.dark)),
+                                         atlasLight: AT.byGrafit(AT.mineral, grafit: AT.rgb(GR.P.canvas.light)))
     public static let ink = Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11),      // #17181C
                                      atlasDark: AT.chalk, atlasLight: AT.graphite)
     public static let ink2 = Color.vk(.white.opacity(0.64), light: Color(red: 0.29, green: 0.294, blue: 0.32),   // #4A4B52

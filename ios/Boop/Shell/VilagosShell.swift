@@ -29,6 +29,7 @@ struct VilagosShell: View {
             switch v {
             case .tab(let t): select(t)
             case .plus: openCapture()
+            case .atlas: open(.chat)   // the centre item is the existing chat, not a page of its own
             }
         })
     }
@@ -41,34 +42,23 @@ struct VilagosShell: View {
         ZStack(alignment: .bottom) {
             VK.ground.ignoresSafeArea()
             TabView(selection: shellSelection) {
-                ForEach(VKTab.allCases) { t in
-                    Tab(value: ShellTab.tab(t)) {
-                        NavigationStack(path: path(t)) {
-                            tabPage(t)
-                                .overlay(alignment: .bottom) { BarFloor() }
-                                .toolbar(.hidden, for: .navigationBar)
-                                .navigationDestination(for: ShellPage.self) { p in
-                                    // the tab bar's ink tint stays on the bar; pages keep the system default
-                                    shellPage(p).tint(nil).vkZoomPage(p).vkPage()
-                                }
-                        }
-                        .vkZoomScope(zoom)
-                    } label: {
-                        Label { Text(t.title) } icon: {
-                            if VKLook.current.atlas {
-                                // Living Atlas (mezo-r36n9.415): the same four symbols, an outline until the tab is selected
-                                Image(systemName: tab == t ? t.symbol : t.outlineSymbol).environment(\.symbolVariants, .none)
-                            } else { Image(systemName: t.symbol) }
-                        }
+                // Atlas · Graphite (mezo-r36n9.419): Ma · Napló · Atlas · Edzés · Test — the centre item opens the chat
+                ForEach(grafit ? [VKTab.ma, .naplo] : VKTab.allCases) { t in pageTab(t) }
+                if grafit {
+                    Tab(value: ShellTab.atlas) { Color.clear } label: {
+                        Label { Text("Atlas") } icon: { Image(systemName: "smallcircle.filled.circle").environment(\.symbolVariants, .none) }
                     }
+                    .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
+                    ForEach([VKTab.edzes, .test]) { t in pageTab(t) }
                 }
                 // the „+" is a separate circle on the right of the bar and stays there when the bar folds (iOS 27's
                 // prominent tab; iOS 26 falls back to the search role); selecting it never switches, it opens capture
-                Tab("Rögzítés", systemImage: "plus", value: ShellTab.plus, role: plusRole) { Color.clear }
+                // (the Graphite bar holds five items, so its „+" floats over the page instead: `GRPlusButton`)
+                if !grafit { Tab("Rögzítés", systemImage: "plus", value: ShellTab.plus, role: plusRole) { Color.clear } }
             }
             .tabBarMinimizeBehavior(.onScrollDown)
-            .askBoopAccessory(shown: (paths[tab] ?? []).isEmpty) { open(.chat) }
-            .tint(VKLook.current.atlas ? AT.onTonal : VK.ink)
+            .askBoopAccessory(shown: !grafit && (paths[tab] ?? []).isEmpty) { open(.chat) }
+            .tint(grafit ? GR.forest : VKLook.current.atlas ? AT.onTonal : VK.ink)
         }
         .background { if let morning { MorningTriggers(store: morning) } }
         .onAppear { if let d = router?.takeDestination() { route(d) } }
@@ -79,6 +69,36 @@ struct VilagosShell: View {
         #if DEBUG
         .onAppear(perform: applyPreview)
         #endif
+    }
+
+    private var grafit: Bool { VKLook.current.grafit }
+
+    /// One of the four pages as a tab, with its own navigation stack.
+    private func pageTab(_ t: VKTab) -> some TabContent<ShellTab> {
+        Tab(value: ShellTab.tab(t)) {
+            NavigationStack(path: path(t)) {
+                tabPage(t)
+                    .overlay(alignment: .bottom) { BarFloor() }
+                    .overlay(alignment: .bottomTrailing) {
+                        if grafit { GRPlusButton { openCapture() }.padding(.trailing, 18).padding(.bottom, 10) }
+                    }
+                    .toolbar(.hidden, for: .navigationBar)
+                    .navigationDestination(for: ShellPage.self) { p in
+                        // the tab bar's ink tint stays on the bar; pages keep the system default
+                        shellPage(p).tint(nil).vkZoomPage(p).vkPage()
+                    }
+            }
+            .vkZoomScope(zoom)
+        } label: {
+            Label { Text(t.title) } icon: {
+                if grafit {
+                    Image(systemName: t.grafitSymbol(selected: tab == t)).environment(\.symbolVariants, .none)
+                } else if VKLook.current.atlas {
+                    // Living Atlas (mezo-r36n9.415): the same four symbols, an outline until the tab is selected
+                    Image(systemName: tab == t ? t.symbol : t.outlineSymbol).environment(\.symbolVariants, .none)
+                } else { Image(systemName: t.symbol) }
+            }
+        }
     }
 
     private var plusRole: TabRole {
@@ -238,7 +258,19 @@ enum ShellPage: Hashable {
 }
 
 /// The shell's tab values: the four tabs and the „+" (never really selected).
-enum ShellTab: Hashable { case tab(VKTab), plus }
+enum ShellTab: Hashable { case tab(VKTab), plus, atlas }
+
+extension VKTab {
+    /// The tab's line glyph in the Graphite look: an outline until it is selected.
+    func grafitSymbol(selected: Bool) -> String {
+        switch self {
+        case .ma: selected ? "house.fill" : "house"
+        case .naplo: selected ? "book.fill" : "book"
+        case .edzes: selected ? "dumbbell.fill" : "dumbbell"
+        case .test: selected ? "person.fill" : "person"
+        }
+    }
+}
 
 private extension View {
     /// The „Kérdezd Boopot" accessory, switched off while a page is pushed on the visible tab: pushed pages hide the
@@ -281,6 +313,24 @@ private struct AskBoopAccessory: View {
     }
 }
 
+/// The Graphite look's „+": a round forest button floating over the page's lower right corner, above the bar. It
+/// opens the same quick-capture menu as the bar's „+" in the other looks.
+struct GRPlusButton: View {
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "plus").font(.title2.weight(.medium)).foregroundStyle(GR.onGo)
+                .frame(width: 54, height: 54)
+                .background { Circle().fill(GR.go).shadow(color: .black.opacity(0.22), radius: 9, x: 0, y: 4) }
+                .contentShape(Circle())
+        }
+        .buttonStyle(GRPress())
+        .accessibilityLabel("Rögzítés")
+        .accessibilityHint("Megnyitja a gyors rögzítés menüjét")
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+}
+
 /// Under the bar, over the page: the page fades into the ground and a soft green → amber glow lights the bar from
 /// below (the look of the old bar), so busy content never reads through the glass.
 private struct BarFloor: View {
@@ -289,9 +339,9 @@ private struct BarFloor: View {
             LinearGradient(colors: [VK.ground.opacity(0), VK.ground.opacity(0.85), VK.ground.opacity(0.97)],
                            startPoint: .top, endPoint: .init(x: 0.5, y: 0.6))
                 .frame(height: 150)
-            Ellipse().fill(LinearGradient(colors: [VK.regen2.opacity(0.22), VK.terheles2.opacity(0.18)],
+            if !VKLook.current.grafit { Ellipse().fill(LinearGradient(colors: [VK.regen2.opacity(0.22), VK.terheles2.opacity(0.18)],
                                           startPoint: .leading, endPoint: .trailing))
-                .frame(height: 90).blur(radius: 40).offset(y: 50)
+                .frame(height: 90).blur(radius: 40).offset(y: 50) }
         }
         .ignoresSafeArea(edges: .bottom)
         .allowsHitTesting(false)
