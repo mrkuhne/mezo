@@ -11,9 +11,9 @@ public enum VK {
     public static let ink = Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11),      // #17181C
                                      atlasDark: AT.chalk, atlasLight: AT.graphite)
     public static let ink2 = Color.vk(.white.opacity(0.64), light: Color(red: 0.29, green: 0.294, blue: 0.32),   // #4A4B52
-                                      atlasDark: AT.chalk.opacity(0.68), atlasLight: AT.rgb(0x3F4A51))
+                                      atlasDark: AT.chalk.opacity(0.70), atlasLight: AT.rgb(0x455154))
     public static let ink3 = Color.vk(.white.opacity(0.36), light: Color(red: 0.40, green: 0.405, blue: 0.44),  // #666770, AA on the ground
-                                      atlasDark: AT.chalk.opacity(0.44), atlasLight: AT.rgb(0x66727A))
+                                      atlasDark: AT.chalk.opacity(0.46), atlasLight: AT.rgb(0x66737A))
     /// The "contrast ink" behind every old literal white on glass: white in dark, the ink colour in light, so
     /// `VK.fg.opacity(x)` keeps its role (a faint fill, a soft label) in both looks.
     public static let fg = Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11),
@@ -24,19 +24,20 @@ public enum VK {
                                           atlasDark: AT.chalk.opacity(0.09), atlasLight: AT.rgb(0x16292E).opacity(0.09))
 
     // score hues: strong end, light end
-    // Atlas looks: terhelés = ocean blue, regeneráció = forest green, alvás = teal (owner palette 2026-12-12).
+    // Living Atlas: terhelés = ocean blue (performance), regeneráció = forest / jade (recovery), alvás = the calm
+    // blue-teal (Design Handover v1.0 §04 „Colour as meaning").
     public static let terheles = Color.vk(fixed: Color(red: 0.98, green: 0.52, blue: 0.13),        // #FA8521
                                           atlasDark: AT.oceanLit, atlasLight: AT.ocean)
     public static let terheles2 = Color.vk(Color(red: 1.00, green: 0.78, blue: 0.30), light: Color(red: 1.00, green: 0.69, blue: 0.24),   // #FFC74D / #FFB03D
-                                           atlasDark: AT.rgb(0x8ECBEE), atlasLight: AT.rgb(0x5BA3CB))
+                                           atlasDark: AT.rgb(0xB4DDF2), atlasLight: AT.rgb(0x5BA3CB))
     public static let regen = Color.vk(fixed: Color(red: 0.13, green: 0.72, blue: 0.50),           // #21B880
                                        atlasDark: AT.forestLit, atlasLight: AT.forest)
     public static let regen2 = Color.vk(Color(red: 0.55, green: 0.90, blue: 0.66), light: Color(red: 0.31, green: 0.83, blue: 0.60),      // #8CE6A8 / #4FD399
-                                        atlasDark: AT.rgb(0x8ADDB6), atlasLight: AT.rgb(0x5FB58F))
+                                        atlasDark: AT.rgb(0xB7E6D3), atlasLight: AT.rgb(0x5FB58F))
     public static let alvas = Color.vk(fixed: Color(red: 0.43, green: 0.36, blue: 0.95),           // #6E5CF2
                                        atlasDark: AT.tealLit, atlasLight: AT.teal)
     public static let alvas2 = Color.vk(Color(red: 0.70, green: 0.62, blue: 1.00), light: Color(red: 0.58, green: 0.52, blue: 1.00),      // #B39EFF / #9485FF
-                                        atlasDark: AT.rgb(0x86DCD8), atlasLight: AT.rgb(0x57B8B8))
+                                        atlasDark: AT.rgb(0xA6E4E4), atlasLight: AT.rgb(0x57B8B8))
 
     // semantic
     public static let better = Color.vk(fixed: Color(red: 0.13, green: 0.66, blue: 0.42),          // #21A86B
@@ -59,9 +60,12 @@ public enum VK {
     /// A drop shadow that is black on the dark ground and a soft lavender-grey on the light one (§13.3).
     /// Ink on a saturated hue fill (badges, live set numbers, glow capsules): always the dark ground, in both looks —
     /// the dynamic `VK.ground` turns near-white in light and drops below 2.5 : 1 on orange or yellow.
+    /// Ink on a white pill that sits on a coloured scene (the shipped look used `onHue` there). Atlas: always graphite.
+    public static let onWhite = Color.vk(fixed: Color(red: 0.125, green: 0.13, blue: 0.145),
+                                         atlasDark: AT.graphite, atlasLight: AT.graphite)
     /// Atlas: the hues are deep in light (chalk ink on them) and lit in dark (night ink on them).
     public static let onHue = Color.vk(fixed: Color(red: 0.125, green: 0.13, blue: 0.145),
-                                       atlasDark: AT.rgb(0x071113), atlasLight: AT.chalk)
+                                       atlasDark: AT.rgb(0x0C2A2E), atlasLight: AT.chalk)
 
     public static func shade(_ opacity: Double) -> Color {
         Color.vk(.black.opacity(opacity), light: Color(red: 0.36, green: 0.33, blue: 0.55).opacity(opacity * 0.4),

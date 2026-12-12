@@ -115,7 +115,7 @@ public struct VKDialRing: View {
     public var body: some View {
         ZStack {
             if VKLook.current.atlas {
-                // Living Atlas (mezo-r36n9.415): a layered glossy arc instead of the tick dial
+                // Living Atlas (mezo-r36n9.415): the same ticks on a quiet porcelain plate
                 ATDialFace(shown: shown, max: max, hue: hue, band: band, lit: state == .normal,
                            over: over && state == .normal && value != nil, size: size, dark: scheme == .dark)
             } else {
@@ -163,7 +163,7 @@ public struct VKDialRing: View {
             if let value {
                 VStack(spacing: 0) {
                     Text(valueText ?? VKDialRing.format(value))
-                        .font(VKLook.current.atlas ? ATType.fixed(size * (word == nil ? 0.27 : 0.23), .demi) : .system(size: size * 0.27, weight: .light))
+                        .font(VKLook.current.atlas ? ATType.fixed(size * (word == nil ? 0.30 : 0.24), .regular) : .system(size: size * 0.27, weight: .light))
                         .monospacedDigit().foregroundStyle(VK.ink).minimumScaleFactor(0.6).lineLimit(1)
                     if let word {
                         Text(word).font(.system(size: Swift.max(10, size * 0.08), weight: .medium))

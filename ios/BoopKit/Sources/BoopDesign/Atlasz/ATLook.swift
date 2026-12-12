@@ -3,51 +3,48 @@ import SwiftUI
 import UIKit
 #endif
 
-// Living Atlas prototype (mezo-r36n9.415, brief: docs/superpowers/research/boop-arculat/08-living-atlas-megbizas.md).
+// Living Atlas (mezo-r36n9.415; art direction: the owner's Design Handover v1.0, 2026-12-12).
 //
 // One switch for the whole kit: `VKLook.current` is read by every token (through `Color.vk`) and by the kit parts
 // that change shape (card surface, dial, hero, Boop's mark). `.eredeti` is the shipped look and stays the default,
-// so nothing changes until a look is picked. The root (`vkAppearanceRoot`) rebuilds the tree when it changes.
+// so nothing changes until the Living Atlas look is picked. The root (`vkAppearanceRoot`) rebuilds the tree when it
+// changes. The first milestone paints only the Ma page in the new look; the other tabs get the palette for free.
 
 /// Which visual identity the kit paints.
 public enum VKLook: String, CaseIterable, Sendable, Identifiable {
     /// The shipped look.
     case eredeti
-    /// Variant A — „Finomított Boop": the calm Living Atlas (mineral ground, blue / green, fine contours).
-    case finomitott
-    /// Variant B — „Élő Boop": A plus the expressive layer (deep hero cards, moving contours, parallax).
-    case elo
+    /// Living Atlas — the approved direction: a mineral ground with fine contours, quiet porcelain cards, one deep
+    /// petrol hero card per view, precision dials, artwork inside the surfaces.
+    case atlasz
 
     public static let storageKey = "boop.look"
     public var id: String { rawValue }
     public var label: String {
         switch self {
         case .eredeti: "Eredeti"
-        case .finomitott: "A · Finomított"
-        case .elo: "B · Élő"
+        case .atlasz: "Living Atlas"
         }
     }
     public var short: String {
-        switch self { case .eredeti: "Eredeti"; case .finomitott: "A"; case .elo: "B" }
+        switch self { case .eredeti: "Eredeti"; case .atlasz: "Atlas" }
     }
-    /// Either of the two new looks.
-    public var atlas: Bool { self != .eredeti }
-    /// The expressive variant (motion, deep hero cards).
-    public var living: Bool { self == .elo }
+    /// The new look.
+    public var atlas: Bool { self == .atlasz }
 
-    /// The look every token and kit part reads when it paints. Written only by the root, on the main thread.
-    nonisolated(unsafe) public static var current: VKLook =
-        VKLook(rawValue: UserDefaults.standard.string(forKey: storageKey) ?? "") ?? .eredeti
-
-    /// Launch argument values (`-look eredeti|a|b`).
+    /// A stored or typed value → the look. Accepts the launch argument (`-look eredeti|atlas`) and the two variant
+    /// names an earlier prototype stored (`finomitott`, `elo`, `a`, `b`), which now all mean Living Atlas.
     public static func parse(_ s: String) -> VKLook? {
         switch s.lowercased() {
         case "eredeti", "original", "0": .eredeti
-        case "a", "finomitott": .finomitott
-        case "b", "elo": .elo
+        case "atlasz", "atlas", "living-atlas", "1", "a", "b", "finomitott", "elo": .atlasz
         default: nil
         }
     }
+
+    /// The look every token and kit part reads when it paints. Written only by the root, on the main thread.
+    nonisolated(unsafe) public static var current: VKLook =
+        parse(UserDefaults.standard.string(forKey: storageKey) ?? "") ?? .eredeti
 }
 
 extension EnvironmentValues {
@@ -55,46 +52,57 @@ extension EnvironmentValues {
     @Entry public var vkLook: VKLook = .eredeti
 }
 
-/// The Living Atlas palette (owner, 2026-12-12) and the shades derived from it.
+/// The Living Atlas palette (Design Handover v1.0, §04 Tokens) and the shades derived from it.
 public enum AT {
     public static func rgb(_ hex: UInt32) -> Color {
         Color(red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
     }
-    // the six given colours
-    public static let mineral = rgb(0xF3F4F1)
-    public static let stone = rgb(0xE5E8E5)
-    public static let graphite = rgb(0x171D21)
-    public static let ocean = rgb(0x24668B)
-    public static let forest = rgb(0x287B58)
-    public static let petrol = rgb(0x154B50)
+    // the nine canonical colours of the light palette
+    public static let mineral = rgb(0xF2F4F2)        // canvas
+    public static let porcelain = rgb(0xFFFFFF)      // card / raised
+    public static let graphite = rgb(0x182425)       // main ink
+    public static let ocean = rgb(0x24668B)          // blue accents — performance, activity
+    public static let forest = rgb(0x287B58)         // green accents — recovery, completed
+    public static let petrol = rgb(0x154B50)         // hero / primary
+    public static let seaGlass = rgb(0xA3D7C6)       // soft jade
+    public static let glacier = rgb(0xB9D7E5)        // soft blue
+    public static let sand = rgb(0xDED7C8)           // warm neutral
+    // the dark palette
+    public static let night = rgb(0x152024)          // canvas
+    public static let nightCard = rgb(0x203237)      // surface
+    public static let nightRaised = rgb(0x294348)    // raised
+    public static let chalk = rgb(0xF2F4F2)          // primary ink on the dark ground and on deep cards
+    public static let jade = rgb(0xA3D7C6)           // accent jade
+    public static let sky = rgb(0x8BC9E8)            // accent blue
     // derived
-    public static let teal = rgb(0x1B7F86)
-    public static let night = rgb(0x0F1619)          // the dark ground
-    public static let nightCard = rgb(0x182125)
-    public static let chalk = rgb(0xF4F6F3)          // ink on the dark ground and on deep cards
-    public static let oceanLit = rgb(0x4C9BCB)       // the hues as they glow on the dark ground
-    public static let forestLit = rgb(0x3FAE7F)
-    public static let tealLit = rgb(0x38B0B2)
+    public static let stone = rgb(0xE4E8E5)          // a groove or track on the mineral ground
+    public static let teal = rgb(0x1B7F86)           // sleep: the calm blue-teal between ocean and petrol
+    public static let oceanLit = rgb(0x6FB6DC)       // the hues as they glow on the dark ground
+    public static let forestLit = rgb(0x62C79B)
+    public static let tealLit = rgb(0x4FBDC4)
 
-    /// One colour with a light and a dark answer inside the Atlas looks only (for the new parts).
+    /// One colour with a light and a dark answer inside the Atlas look only (for the new parts).
     public static func dyn(_ light: Color, dark: Color) -> Color { Color.vk(dark, light: light) }
     public static let ink = dyn(graphite, dark: chalk)
-    public static let ink2 = dyn(rgb(0x3F4A51), dark: chalk.opacity(0.68))
-    public static let ink3 = dyn(rgb(0x66727A), dark: chalk.opacity(0.42))
+    public static let ink2 = dyn(rgb(0x455154), dark: chalk.opacity(0.70))
+    public static let ink3 = dyn(rgb(0x66737A), dark: chalk.opacity(0.46))
     public static let line = dyn(graphite.opacity(0.10), dark: chalk.opacity(0.10))
     /// Fine contour lines over the ground.
-    public static let contour = dyn(rgb(0x4B6C74).opacity(0.22), dark: rgb(0x8FC2C4).opacity(0.16))
-    public static let blue = dyn(ocean, dark: oceanLit)
-    public static let green = dyn(forest, dark: forestLit)
+    public static let contour = dyn(rgb(0x4B6C74).opacity(0.20), dark: rgb(0x9CCFD0).opacity(0.13))
+    public static let blue = dyn(ocean, dark: sky)
+    public static let green = dyn(forest, dark: jade)
     public static let sea = dyn(teal, dark: tealLit)
-    /// The fill of a primary button and its label.
-    public static let action = dyn(petrol, dark: rgb(0x2E8F8B))
-    public static let onAction = dyn(chalk, dark: rgb(0x071113))
+    /// The fill of a primary button and its label: petrol with chalk ink; on the dark ground a jade pill with night ink.
+    public static let action = dyn(petrol, dark: jade)
+    public static let onAction = dyn(chalk, dark: rgb(0x0C2A2E))
+    /// A quiet secondary control: a tonal fill and its ink.
+    public static let tonal = dyn(rgb(0xE3EBE8), dark: nightRaised)
+    public static let onTonal = dyn(petrol, dark: chalk)
 }
 
 extension Color {
     /// A token with its own answer in the Atlas looks: `dark` / `light` paint the shipped look, the Atlas pair paints
-    /// variants A and B.
+    /// Living Atlas look.
     public static func vk(_ dark: Color, light: Color, atlasDark: Color, atlasLight: Color) -> Color {
         #if canImport(UIKit)
         return Color(uiColor: UIColor { t in

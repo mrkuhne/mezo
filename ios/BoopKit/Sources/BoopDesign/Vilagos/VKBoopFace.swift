@@ -15,8 +15,9 @@ public struct VKBoopFace: View {
 
     public var body: some View {
         if VKLook.current.atlas {
-            // Living Atlas (mezo-r36n9.415): the open ring and its companion dot; it moves only in variant B
-            ATBoopMark(state: thinking ? .gondolkodik : .jelen, color: VK.ink, dot: AT.sea, still: !VKLook.current.living)
+            // Living Atlas (mezo-r36n9.415): the open ring and its companion dot. It breathes while it is on screen
+            // and shows the same real state the face showed (thinking or not) — never a spinner.
+            ATBoopMark(state: thinking ? .gondolkodik : .jelen, color: VK.ink, dot: AT.green)
                 .frame(width: size, height: size)
                 .accessibilityHidden(true)
         } else { face }

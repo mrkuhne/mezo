@@ -56,7 +56,7 @@ private struct VKAppearanceRoot: ViewModifier {
     @AppStorage(VKLook.storageKey) private var lookRaw = VKLook.eredeti.rawValue
     func body(content: Content) -> some View {
         let choice = VKAppearance(rawValue: raw) ?? .fallback
-        let look = VKLook(rawValue: lookRaw) ?? .eredeti
+        let look = VKLook.parse(lookRaw) ?? .eredeti
         let _ = (VKLook.current = look)
         SystemSchemeReader(following: choice == .system) { system in
             content

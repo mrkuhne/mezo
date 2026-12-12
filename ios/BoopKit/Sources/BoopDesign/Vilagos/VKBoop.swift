@@ -6,7 +6,8 @@ public struct VKBoopDot: View {
     public init(size: CGFloat = 28) { self.size = size }
     public var body: some View {
         if VKLook.current.atlas {
-            ATBoopMark(color: VK.ink, dot: AT.sea, still: !VKLook.current.living)
+            // the small mark (the „Kérdezd Boopot" bar, rows): a still, crisp ring and dot
+            ATBoopMark(color: VK.ink, dot: AT.green, still: true)
                 .frame(width: size * 1.2, height: size * 1.2)
                 .accessibilityHidden(true)
         } else { orb }

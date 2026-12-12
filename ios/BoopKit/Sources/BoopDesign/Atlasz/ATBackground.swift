@@ -100,7 +100,7 @@ struct ATParallax: ViewModifier {
 }
 
 /// Flowing lines: a ribbon of fine lines that twists along its length — the „organic wave" of a hero card. Drawn in
-/// a gradient; `animated` lets it flow slowly (variant B), otherwise it is one still moment.
+/// a gradient; `animated` lets it flow slowly while it is on screen, otherwise it is one still moment.
 public struct ATFlowLines: View {
     var colors: [Color]
     var lines: Int
@@ -114,20 +114,22 @@ public struct ATFlowLines: View {
     var body_: Double
     /// The ribbon's slope: how far its centre climbs from the leading to the trailing edge (in view heights).
     var rise: Double
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// On screen, no Reduce Motion, no Low Power Mode: only then do the lines flow.
+    @State private var lively = false
     public init(colors: [Color], lines: Int = 22, animated: Bool = false, seed: Double = 0, lineWidth: CGFloat = 0.9,
                 centre: Double = 0.5, spread: Double = 0.32, fill: Double = 0.12, rise: Double = 0) {
         self.colors = colors; self.lines = lines; self.animated = animated; self.seed = seed; self.lineWidth = lineWidth
         self.centre = centre; self.spread = spread; self.body_ = fill; self.rise = rise
     }
     public var body: some View {
-        let moving = animated && !reduceMotion
+        let moving = animated && lively
         TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !moving)) { timeline in
             Canvas { ctx, size in
                 let t = moving ? timeline.date.timeIntervalSinceReferenceDate * 0.16 : 2.1
                 draw(&ctx, size, t + seed)
             }
         }
+        .atLivelyMotion { lively = $0 }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

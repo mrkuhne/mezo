@@ -34,14 +34,18 @@ public struct ATBoopMark: View {
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// On screen, no Reduce Motion, no Low Power Mode (`atLivelyMotion`): only then does the mark move.
+    @State private var lively = false
     @State private var changedAt = Date()
     @State private var previous: ATBoopState = .jelen
     private let born = Date()
 
     public var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: still || reduceMotion)) { timeline in
+        // the calm states only breathe: 30 frames a second is enough; answering and celebrating pulse faster
+        let fast = state == .valaszol || state == .unnepel
+        TimelineView(.animation(minimumInterval: 1.0 / (fast ? 60.0 : 30.0), paused: still || !lively)) { timeline in
             Canvas { ctx, size in
-                let frozen = still || reduceMotion
+                let frozen = still || !lively
                 let t = frozen ? 2.4 : timeline.date.timeIntervalSince(born)
                 let k = frozen ? 1 : ATBoopMath.ease(min(1, timeline.date.timeIntervalSince(changedAt) / 0.7))
                 let sinceChange = frozen ? 10 : timeline.date.timeIntervalSince(changedAt)
@@ -54,6 +58,7 @@ public struct ATBoopMark: View {
             changedAt = Date()
         }
         .aspectRatio(1, contentMode: .fit)
+        .atLivelyMotion { lively = $0 }
         .accessibilityElement()
         .accessibilityLabel("Boop")
         .accessibilityValue(state.title)
