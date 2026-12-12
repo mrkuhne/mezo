@@ -323,7 +323,8 @@ class ChatActionDailyIT extends AbstractChatActionIT {
         undo(glass);
         assertThat(water.sumForDay(user, day)).isEqualTo(750);
 
-        SportSessionResponse session = sports.logSportSession(user, run(day));
+        sports.logSportSession(user, run(day));
+        SportSessionResponse session = sports.onDay(user, day).getFirst();
         ChatAction sport = card("propose_remove", at("\"target\":\"sport\",\"words\":\"futás\""));
         tap(sport);
         assertThat(sports.onDay(user, day)).isEmpty();
@@ -350,6 +351,7 @@ class ChatActionDailyIT extends AbstractChatActionIT {
 
     @Test
     void testWeight_shouldBeCorrectedAndDeletedAndComeBack_whenUndone() {
+        noWeight();
         UUID old = weights.log(user, LogWeightRequest.builder().date(day).weightKg(new BigDecimal("82.9")).note("reggel").build()).getId();
         ChatAction fix = card("propose_fix", at("\"target\":\"weight\",\"weightKg\":81.9"));
         assertThat(rows(fix).getFirst()).containsEntry("from", "82,9 kg").containsEntry("to", "81,9 kg");
@@ -366,6 +368,12 @@ class ChatActionDailyIT extends AbstractChatActionIT {
         assertThat(onDay()).containsExactly("82.90");
     }
 
+    /** The owner fixture weighs in every day. */
+    private void noWeight() {
+        weightRows.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateAscCreatedAtAsc(user, day, day)
+            .forEach(w -> weights.delete(user, w.getId()));
+    }
+
     private List<String> onDay() {
         return weightRows.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateAscCreatedAtAsc(user, day, day).stream()
             .map(w -> w.getWeightKg().setScale(2).toPlainString()).toList();
@@ -373,6 +381,7 @@ class ChatActionDailyIT extends AbstractChatActionIT {
 
     @Test
     void testWeight_shouldGiveNoCard_whenItComesFromAppleHealth() {
+        noWeight();
         tx.executeWithoutResult(s -> weightRows.upsertFromHealth(user, "hk-" + UUID.randomUUID(), day, new BigDecimal("80.0")));
         none("propose_remove", at("\"target\":\"weight\""));
         none("propose_fix", at("\"target\":\"weight\",\"weightKg\":79"));
@@ -397,7 +406,8 @@ class ChatActionDailyIT extends AbstractChatActionIT {
         undo(gone);
         assertThat(journal.findText(user, entry)).contains("Jó edzés volt.");
 
-        SportSessionResponse before = sports.logSportSession(user, run(day));
+        sports.logSportSession(user, run(day));
+        SportSessionResponse before = sports.onDay(user, day).getFirst();
         none("propose_fix", at("\"target\":\"sport\",\"durationMin\":40")); // it is that already
         ChatAction longer = card("propose_fix", at("\"target\":\"sport\",\"durationMin\":55"));
         tap(longer);
