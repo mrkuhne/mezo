@@ -10,7 +10,7 @@ every Health-only workout the same guessed effort, (4) uses one 100 % for everyb
 
 ## Goals / non-goals
 - Gym **and sport** enter today's score, the personal scale and the weekly label through the same load units (TE).
-- Non-goals: heart-rate load (the owner's watch is a Huawei; no heart rate reaches Apple Health since 2026-11-16),
+- Non-goals: heart-rate load (the owner's watch is a Huawei: its workouts carry no heart rate; day samples stopped on 2026-11-16 and are back with gaps since 2026-12-01),
   calendar / stress (they belong to Regeneráció), injury prediction, any change of the target band or of forma.
 
 ## Approaches

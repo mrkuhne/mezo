@@ -34,8 +34,8 @@ A részletes lapon **„Az elmúlt 7 nap”** kártya mutatja, hogy a heted a sz
 
 ## Miért így
 A szám rólad szóljon, ne egy átlagemberről, és a sport ugyanúgy számítson, mint a konditerem. A nagy órás alkalmazások is
-a saját 4 heti szokásodhoz mérnek. Pulzusból nem számol, mert a Huawei óra az edzésekhez nem ad át pulzust az Egészség
-appnak. A naptár és a stressz a Regenerációhoz tartozik: ha itt is számítana, kétszer büntetne.
+a saját 4 heti szokásodhoz mérnek. Pulzusból nem számol, mert a Huawei óra az edzésekhez nem csatol pulzust, a
+napi pulzusadat pedig hiányos, ha nincs rajtad az óra. A naptár és a stressz a Regenerációhoz tartozik: ha itt is számítana, kétszer büntetne.
 
 ## Beállítások
 A közös skála 100 %-a és a görbe meredeksége a szerver beállításában hangolható, app-frissítés nélkül.
@@ -51,4 +51,4 @@ A közös skála 100 %-a és a görbe meredeksége a szerver beállításában h
 A Regeneráció a tegnapi edzés percei helyett a tegnapi Terhelést veszi majd át. A pontszám napi múltja a szerverről.
 
 ## Mi marad ki
-Pulzuszónák alapján számolt terhelés (amíg az óra nem ad át pulzust). A naptár zsúfoltsága és a stressz.
+Pulzuszónák alapján számolt terhelés (amíg a pulzusadat hiányos). A naptár zsúfoltsága és a stressz.
