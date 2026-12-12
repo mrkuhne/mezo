@@ -1590,11 +1590,11 @@ extension PreviewTransport {
         switch UserDefaults.standard.string(forKey: "previewTerheles") {
         case "absent": return ""
         case "nodata": return #""terheles":{"score":null,"targetMin":null,"targetMax":null,"state":"nodata"},"#
-        case "over": return #""terheles":{"score":112,"targetMin":45,"targetMax":75,"state":"over"},"#
+        case "over": return #""terheles":{"score":112,"targetMin":45,"targetMax":75,"state":"over","personal":true,"week":{"percent":146,"state":"more"}},"#
         case "learning": return #""terheles":{"score":28,"targetMin":null,"targetMax":null,"state":"learning"},"#
         default:
             return learning ? #""terheles":{"score":28,"targetMin":null,"targetMax":null,"state":"learning"},"#
-                : #""terheles":{"score":34,"targetMin":20,"targetMax":40,"state":"in"},"#
+                : #""terheles":{"score":34,"targetMin":20,"targetMax":40,"state":"in","personal":true,"week":{"percent":104,"state":"usual"}},"#
         }
     }
 }
