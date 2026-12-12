@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.feature.biometrics.weight.repository.WeightLogRepository;
 import io.mrkuhne.mezo.feature.chataction.config.ChatActionsEnabled;
 import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
 import io.mrkuhne.mezo.feature.fuel.service.IntakeService;
+import io.mrkuhne.mezo.feature.habit.config.HabitProperties;
 import io.mrkuhne.mezo.feature.habit.entity.HabitDayEntity;
 import io.mrkuhne.mezo.feature.habit.repository.HabitDayRepository;
 import io.mrkuhne.mezo.feature.habit.service.HabitCatalogService;
@@ -58,6 +59,7 @@ public class LoggedEntries {
     private final PantryItemRepository shelf;
     private final HabitDayRepository habitDays;
     private final ObjectProvider<HabitCatalogService> habits;
+    private final HabitProperties habitProperties;
     private final OwnerToday today;
 
     /**
@@ -169,6 +171,9 @@ public class LoggedEntries {
         HabitCatalogService service = habits.getIfAvailable();
         if (service == null) {
             return List.of();
+        }
+        if (date.isBefore(today.today().minusDays(habitProperties.backfillDays()))) {
+            throw ChatActionErrors.stale("HABIT_TOO_OLD"); // the habits page's own rule
         }
         Map<String, String> titles = service.activeOrderedWithoutBootstrap(owner).stream()
             .collect(Collectors.toMap(d -> d.getHabitKey(), d -> d.getTitle(), (a, b) -> a));

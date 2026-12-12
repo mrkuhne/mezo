@@ -328,6 +328,22 @@ class ChatActionBigPlansIT extends AbstractChatActionIT {
     }
 
     @Test
+    void testTick_shouldTickALineOfTheListAndTakeItBack_whenHeBoughtIt() {
+        rutin();
+        library();
+        LocalDate monday = today.today().with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        tap(card("propose_menu", "{}"));
+        var line = shopping.get(user, monday).getItems().getFirst();
+        ChatAction card = card("propose_tick", "{\"names\":[\"" + line.getName() + "\"]}");
+        assertThat(new ActionPayload(card.getPayload()).list("rows")).singleElement()
+            .satisfies(r -> assertThat(String.valueOf(r.get("sub"))).endsWith("Jövő heti lista"));
+        tap(card);
+        assertThat(shopping.get(user, monday).getItems().getFirst().getChecked()).isTrue();
+        actions.undo(user, card.getId());
+        assertThat(shopping.get(user, monday).getItems().getFirst().getChecked()).isFalse();
+    }
+
+    @Test
     void testMenu_shouldStay_whenTheListWasTickedSince() {
         rutin();
         library();

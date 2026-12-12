@@ -117,6 +117,9 @@ public class FoodSettingsActionHandler implements ChatActionHandler {
         if (weakens && (touchesDiet(c) || touchesFuel(c))) {
             throw ChatActionErrors.stale("CHAT_ACTION_SENSITIVITY_ALONE");
         }
+        if (weakens && input.containsKey("change") && !Boolean.TRUE.equals(input.get("weakens"))) {
+            throw ChatActionErrors.stale(ChatActionErrors.DAY_PASSED); // tightened elsewhere since: the phone asked no second time
+        }
         return ActionPayload.of("rows", rows, "effect", effect, "change", change, "weakens", weakens ? Boolean.TRUE : null,
             "ask", weakens ? "Biztosan enyhíted ezt: " + what + "?" : null,
             "warning", weakens ? "Ezután Boop olyan ételt is ajánlhat, amelyben ez benne van: " + what.toLowerCase(Locale.ROOT) + "." : null);

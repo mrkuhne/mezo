@@ -13,6 +13,7 @@ import io.mrkuhne.mezo.feature.meal.service.MealCorrectionService.Line;
 import io.mrkuhne.mezo.feature.meal.service.MealService;
 import io.mrkuhne.mezo.feature.meal.service.WaterLogService;
 import io.mrkuhne.mezo.feature.train.service.SportService;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -61,6 +62,7 @@ public class RemoveActionHandler implements ChatActionHandler {
         ActionPayload p = new ActionPayload(payload);
         String id = p.requireText("id");
         List<String> lines = null;
+        Long doneAt = null;
         switch (p.requireText("target")) {
             case LoggedEntries.MEAL -> {
                 lines = corrections.find(owner, UUID.fromString(id)).map(Content::lines).orElse(List.of()).stream()
@@ -75,10 +77,14 @@ public class RemoveActionHandler implements ChatActionHandler {
             case LoggedEntries.JOURNAL -> journal.getObject().delete(owner, UUID.fromString(id));
             case LoggedEntries.SPORT -> sports.deleteSportSession(owner, UUID.fromString(id));
             case LoggedEntries.SUPPLEMENT -> intakes.deleteIntake(owner, UUID.fromString(id));
-            case LoggedEntries.HABIT -> habits.getObject().uncheck(owner, id, p.date("date", null));
+            case LoggedEntries.HABIT -> {
+                LocalDate date = p.date("date", null);
+                doneAt = ticks.doneAt(owner, id, date).map(Instant::toEpochMilli).orElse(null);
+                habits.getObject().uncheck(owner, id, date);
+            }
             default -> throw ChatActionErrors.field("target");
         }
-        return ActionPayload.of("id", id, "lines", lines);
+        return ActionPayload.of("id", id, "lines", lines, "doneAt", doneAt);
     }
 
     @Override
@@ -95,12 +101,8 @@ public class RemoveActionHandler implements ChatActionHandler {
             case LoggedEntries.JOURNAL -> journal.getObject().restore(owner, UUID.fromString(id));
             case LoggedEntries.SPORT -> sports.restoreSportSession(owner, UUID.fromString(id));
             case LoggedEntries.SUPPLEMENT -> intakes.restoreIntake(owner, UUID.fromString(id));
-            default -> {
-                LocalDate date = new ActionPayload(payload).date("date", null);
-                if (ticks.doneAt(owner, id, date).isEmpty()) { // ticked again since: it is already as it was
-                    habits.getObject().check(owner, id, date);
-                }
-            }
+            default -> habits.getObject().putBack(owner, id, new ActionPayload(payload).date("date", null),
+                undo.get("doneAt") instanceof Number n ? Instant.ofEpochMilli(n.longValue()) : null);
         }
     }
 

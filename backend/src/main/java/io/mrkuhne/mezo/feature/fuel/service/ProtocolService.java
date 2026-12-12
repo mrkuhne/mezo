@@ -157,14 +157,14 @@ public class ProtocolService {
     }
 
     /** A place in the day as it stands, for a later {@link #putBack} (a chat card's undo, mezo-r36n9.417). */
-    public record Placed(UUID id, String slotKey, String dose, boolean pinned, String source, String reason, String restDay) {
+    public record Placed(UUID id, UUID pantryItemId, String slotKey, String dose, boolean pinned, String source, String reason, String restDay) {
     }
 
     @Transactional(readOnly = true)
     public Optional<Placed> placed(UUID userId, UUID id) {
         return protocolRepository.findByCreatedByAndStatusAndDeletedFalse(userId, STATUS_ACTIVE)
             .flatMap(p -> itemRepository.findById(id).filter(i -> i.getProtocolId().equals(p.getId())))
-            .map(i -> new Placed(i.getId(), i.getSlotKey(), i.getDose(), i.isPinned(), i.getPlacementSource(),
+            .map(i -> new Placed(i.getId(), i.getPantryItemId(), i.getSlotKey(), i.getDose(), i.isPinned(), i.getPlacementSource(),
                 i.getPlacementReason(), i.getRestDayFallback()));
     }
 
@@ -172,9 +172,9 @@ public class ProtocolService {
     @Transactional
     public void putBack(UUID userId, Placed was) {
         ProtocolEntity protocol = requireActiveOwned(userId);
+        rejectDuplicateExcept(protocol.getId(), was.pantryItemId(), was.slotKey(), was.id()); // before the unique index would
         itemRepository.restore(was.id(), userId);
         ProtocolItemEntity item = requireItem(protocol.getId(), was.id());
-        rejectDuplicateExcept(protocol.getId(), item.getPantryItemId(), was.slotKey(), item.getId());
         item.setSlotKey(was.slotKey());
         item.setDose(was.dose());
         item.setPinned(was.pinned());

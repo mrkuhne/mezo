@@ -73,7 +73,7 @@ public class TickList {
     public List<Item> of(UUID owner, LocalDate date) {
         List<Item> out = new ArrayList<>(habits(owner, date));
         out.addAll(supplements(owner, date));
-        out.addAll(shopping(owner));
+        out.addAll(shopping(owner, monday()));
         return out;
     }
 
@@ -126,17 +126,24 @@ public class TickList {
             sub.isEmpty() ? "Kiegészítő" : sub, slotKey, said, taken.contains(item.getId() + "|" + slotKey));
     }
 
-    private List<Item> shopping(UUID owner) {
-        LocalDate monday = today.today().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-        return shopping.lists(owner).stream().filter(l -> !l.getWeekStart().isBefore(monday))
-            .flatMap(l -> shopping.get(owner, l.getWeekStart()).getItems().stream())
-            .filter(i -> !Boolean.TRUE.equals(i.getRemoved()))
-            .map(i -> new Item(TickActionHandler.SHOPPING, i.getId().toString(), i.getName(), amount(i), null, null,
-                Boolean.TRUE.equals(i.getChecked()))).toList();
+    private LocalDate monday() {
+        return today.today().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     }
 
-    private static String amount(ShoppingItem i) {
-        return i.getAmountText() == null || i.getAmountText().isBlank() ? "Bevásárlólista" : i.getAmountText() + " · Bevásárlólista";
+    /** The lists from the week of {@code from} on, the earliest first. */
+    private List<Item> shopping(UUID owner, LocalDate from) {
+        LocalDate monday = monday();
+        return shopping.lists(owner).stream().filter(l -> !l.getWeekStart().isBefore(from))
+            .sorted(java.util.Comparator.comparing(l -> l.getWeekStart()))
+            .flatMap(l -> shopping.get(owner, l.getWeekStart()).getItems().stream()
+                .filter(i -> !Boolean.TRUE.equals(i.getRemoved()))
+                .map(i -> new Item(TickActionHandler.SHOPPING, i.getId().toString(), i.getName(),
+                    amount(i, l.getWeekStart().isAfter(monday)), null, null, Boolean.TRUE.equals(i.getChecked())))).toList();
+    }
+
+    private static String amount(ShoppingItem i, boolean nextWeek) {
+        String list = nextWeek ? "Jövő heti lista" : "Bevásárlólista";
+        return i.getAmountText() == null || i.getAmountText().isBlank() ? list : i.getAmountText() + " · " + list;
     }
 
     @Transactional(readOnly = true)
@@ -147,6 +154,7 @@ public class TickList {
 
     @Transactional(readOnly = true)
     public boolean bought(UUID owner, UUID itemId) {
-        return shopping(owner).stream().anyMatch(i -> i.id().equals(itemId.toString()) && i.done());
+        return shopping(owner, monday().minusWeeks(1)).stream() // ticked on Sunday, taken back on Monday
+            .anyMatch(i -> i.id().equals(itemId.toString()) && i.done());
     }
 }

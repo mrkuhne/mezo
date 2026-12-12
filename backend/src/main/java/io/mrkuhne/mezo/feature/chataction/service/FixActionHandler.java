@@ -1,7 +1,6 @@
 package io.mrkuhne.mezo.feature.chataction.service;
 
 import io.mrkuhne.mezo.api.dto.JournalEntryResponse;
-import io.mrkuhne.mezo.api.dto.LogWeightRequest;
 import io.mrkuhne.mezo.api.dto.MealProvenance;
 import io.mrkuhne.mezo.api.dto.MealRequest;
 import io.mrkuhne.mezo.api.dto.SportSessionCreateRequest;
@@ -97,7 +96,8 @@ public class FixActionHandler implements ChatActionHandler {
             }
             case LoggedEntries.WEIGHT -> {
                 BigDecimal old = ((WeightLogEntity) e.value()).getWeightKg();
-                row(rows, "Súly", CardWords.number(old) + " kg", CardWords.number(kg(c)) + " kg");
+                row(rows, "Súly", CardWords.number(old) + " kg", CardWords.number(kg(c, old)) + " kg");
+                row(rows, "Nap", CardWords.day(e.date()), CardWords.day(day(c, e.date())));
             }
             case LoggedEntries.JOURNAL -> {
                 JournalEntryResponse old = (JournalEntryResponse) e.value();
@@ -134,8 +134,8 @@ public class FixActionHandler implements ChatActionHandler {
         return v == null ? null : CardWords.number(v) + "/10";
     }
 
-    private static BigDecimal kg(ActionPayload c) {
-        return c.requireDecimal("weightKg", "30", "300").setScale(2, RoundingMode.HALF_UP);
+    private static BigDecimal kg(ActionPayload c, BigDecimal old) {
+        return !c.has("weightKg") && c.has("newDate") ? old : c.requireDecimal("weightKg", "30", "300").setScale(2, RoundingMode.HALF_UP);
     }
 
     private static String text(ActionPayload c, String old) {
@@ -148,6 +148,10 @@ public class FixActionHandler implements ChatActionHandler {
 
     private LocalDate day(ActionPayload c, LocalDate old) {
         return c.has("newDate") ? ActionDays.recent(c.date("newDate", null), today.today()) : old;
+    }
+
+    private String weighIn(UUID owner, UUID id) {
+        return weights.find(owner, id).map(w -> w.getDate() + "|" + w.getWeightKg().stripTrailingZeros().toPlainString()).orElse("gone");
     }
 
     // --- meal ---
@@ -168,7 +172,7 @@ public class FixActionHandler implements ChatActionHandler {
             }
         }
         List<Line> lines = c.has("items") || !c.has("item") ? now.lines() : amended(now.lines(), c);
-        return new Content(now.id(), slot, now.title(), date, at, now.photo(), lines);
+        return new Content(now.id(), slot, now.title(), date, at, now.photo(), lines, now.provenance());
     }
 
     private static List<Line> amended(List<Line> lines, ActionPayload c) {
@@ -253,21 +257,23 @@ public class FixActionHandler implements ChatActionHandler {
                 } else {
                     corrections.apply(owner, wanted);
                 }
-                return ActionPayload.of("id", e.id(), "before", objectMapper.convertValue(old, MAP));
+                return ActionPayload.of("id", e.id(), "before", objectMapper.convertValue(old, MAP),
+                    "state", corrections.find(owner, id).map(Content::fingerprint).orElseThrow());
             }
             case LoggedEntries.WEIGHT -> {
                 WeightLogEntity old = (WeightLogEntity) e.value();
-                weights.delete(owner, id);
-                UUID now = weights.log(owner, LogWeightRequest.builder().date(old.getDate()).weightKg(kg(c)).note(old.getNote())
-                    .build()).getId(); // recomputes the goal
-                return ActionPayload.of("id", now.toString(), "oldId", e.id());
+                BigDecimal kg = old.getWeightKg();
+                LocalDate date = old.getDate();
+                weights.correct(owner, id, kg(c, kg), day(c, date));
+                goals.recomputeActiveGoal(owner);
+                return ActionPayload.of("id", e.id(), "kg", kg, "day", date.toString(), "state", weighIn(owner, id));
             }
             case LoggedEntries.JOURNAL -> {
                 JournalEntryResponse old = (JournalEntryResponse) e.value();
                 var saved = journal.getObject().update(owner, id, new UpdateJournalEntryRequest().text(text(c, old.getText()))
                     .occurredOn(day(c, old.getOccurredOn())));
                 return ActionPayload.of("id", e.id(), "text", old.getText(), "day", old.getOccurredOn().toString(),
-                    "state", saved.getText());
+                    "state", saved.getOccurredOn() + "|" + saved.getText());
             }
             default -> {
                 SportSessionResponse old = (SportSessionResponse) e.value();
@@ -287,21 +293,20 @@ public class FixActionHandler implements ChatActionHandler {
             case LoggedEntries.MEAL -> {
                 Content before = objectMapper.convertValue(undo.get("before"), Content.class);
                 Content now = corrections.find(owner, id).orElseThrow(ChatActionErrors::changed); // deleted since
-                if (!mealAsWritten(before, now, new ActionPayload(objectMapper.convertValue(payload.get("change"), MAP)))) {
+                if (!now.fingerprint().equals(undo.get("state"))) {
                     throw ChatActionErrors.changed();
                 }
                 corrections.putBack(owner, before);
             }
             case LoggedEntries.WEIGHT -> {
-                if (!weights.exists(owner, id)) {
+                if (!weighIn(owner, id).equals(undo.get("state"))) {
                     throw ChatActionErrors.changed();
                 }
-                weights.delete(owner, id);
-                weights.restore(owner, u.requireUuid("oldId"));
+                weights.correct(owner, id, u.decimal("kg"), u.date("day", null));
                 goals.recomputeActiveGoal(owner);
             }
             case LoggedEntries.JOURNAL -> {
-                if (!journal.getObject().findText(owner, id).filter(t -> t.equals(undo.get("state"))).isPresent()) {
+                if (journal.getObject().findEntry(owner, id).filter(j -> (j.getOccurredOn() + "|" + j.getText()).equals(undo.get("state"))).isEmpty()) {
                     throw ChatActionErrors.changed();
                 }
                 journal.getObject().update(owner, id, new UpdateJournalEntryRequest().text(u.requireText("text"))
@@ -316,21 +321,6 @@ public class FixActionHandler implements ChatActionHandler {
                     SportSessionResponse.class), new ActionPayload(Map.of())));
             }
         }
-    }
-
-    /** Is the meal still what this card made of it? Read from the correction itself, so nothing extra is stored. */
-    private boolean mealAsWritten(Content before, Content now, ActionPayload c) {
-        Content wanted = meal(before, c);
-        List<String> lines = c.has("items")
-            ? c.list("items").stream().map(i -> print(new ActionPayload(i).decimal("amount"), i.get("unit"))).toList()
-            : wanted.lines().stream().map(l -> print(l.amount(), l.unit())).toList();
-        return now.slot().equals(wanted.slot()) && now.date().equals(wanted.date())
-            && now.at().truncatedTo(ChronoUnit.MINUTES).equals(wanted.at().truncatedTo(ChronoUnit.MINUTES))
-            && now.lines().stream().map(l -> print(l.amount(), l.unit())).toList().equals(lines);
-    }
-
-    private static String print(BigDecimal amount, Object unit) {
-        return amount.setScale(2, RoundingMode.HALF_UP) + String.valueOf(unit);
     }
 
     @Override

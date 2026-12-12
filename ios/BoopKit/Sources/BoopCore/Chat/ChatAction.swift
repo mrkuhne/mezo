@@ -114,6 +114,8 @@ public enum ChatActionProblem: Equatable, Sendable {
         switch error as? PlanFetchError {
         case .offline: .offline
         case .conflict("CHAT_ACTION_CHANGED"): .refused("Ezt közben máshol módosítottad, ezért nem vonom vissza innen.")
+        case .conflict("CHAT_ACTION_SUPPLEMENT_THERE"): .refused("Ebben a napszakban már benne van a napodban. Válassz másikat.")
+        case .conflict("CHAT_ACTION_NOTHING_CHANGES"): .refused("Ez most is így van, nincs mit átírni.")
         case .conflict("CHAT_ACTION_UNDO_EXPIRED"): .refused("Ezt már nem tudom visszavonni innen.")
         case .conflict("CAPACITY_DAY_STARTED"), .dayWorkoutRunning: .refused("Az edzés már elkezdődött, ezért így marad.")
         case .conflict("TRAIN_SKIP_CAPACITY_OWNED"): .refused("Ez egy elfogadott átrendezés része, ott tudod visszavonni.")

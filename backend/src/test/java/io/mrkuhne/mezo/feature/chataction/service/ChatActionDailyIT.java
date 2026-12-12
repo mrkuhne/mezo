@@ -63,6 +63,8 @@ class ChatActionDailyIT extends AbstractChatActionIT {
     @Autowired private SeasonService seasons;
     @Autowired private HabitCatalogService habits;
     @Autowired private TickList ticks;
+    @Autowired private io.mrkuhne.mezo.feature.habit.service.HabitService habitTicks;
+    @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager em;
     @Autowired private IntakeService intakes;
     @Autowired private PantryItemPopulator foods;
     @Autowired private PantryCatalogPopulator catalog;
@@ -342,11 +344,12 @@ class ChatActionDailyIT extends AbstractChatActionIT {
         HabitDefEntity habit = habits.ensureCatalog(user).stream()
             .filter(d -> HabitDefEntity.MODE_MANUAL.equals(d.getMode())).findFirst().orElseThrow();
         tap(card("propose_tick", at("\"names\":[\"" + habit.getTitle() + "\"]")));
+        var ticked = ticks.doneAt(user, habit.getHabitKey(), day).map(t -> t.truncatedTo(java.time.temporal.ChronoUnit.MILLIS));
         ChatAction tick = card("propose_remove", at("\"target\":\"habit\""));
         tap(tick);
         assertThat(ticks.doneAt(user, habit.getHabitKey(), day)).isEmpty();
         undo(tick);
-        assertThat(ticks.doneAt(user, habit.getHabitKey(), day)).isPresent();
+        assertThat(ticks.doneAt(user, habit.getHabitKey(), day)).isEqualTo(ticked);
     }
 
     @Test
@@ -419,6 +422,53 @@ class ChatActionDailyIT extends AbstractChatActionIT {
         assertThat(sports.onDay(user, day)).containsExactly(before);
     }
 
+    @Test
+    void testWeightFix_shouldNotOvertakeALaterWeighIn_andMayMoveToAnotherDay() {
+        noWeight();
+        weights.log(user, LogWeightRequest.builder().date(day).weightKg(new BigDecimal("82.4")).build());
+        weights.log(user, LogWeightRequest.builder().date(day).weightKg(new BigDecimal("83")).build());
+        ChatAction fix = card("propose_fix", at("\"target\":\"weight\",\"words\":\"82,4\",\"weightKg\":82"));
+        tap(fix);
+        assertThat(onDay()).containsExactly("82.00", "83.00"); // in the order they were logged
+        undo(fix);
+        assertThat(onDay()).containsExactly("82.40", "83.00");
+
+        ChatAction move = card("propose_fix", at("\"target\":\"weight\",\"words\":\"83\",\"newDate\":\"" + day.minusDays(1) + "\""));
+        tap(move);
+        assertThat(onDay()).containsExactly("82.40");
+        undo(move);
+        assertThat(onDay()).containsExactly("82.40", "83.00");
+    }
+
+    @Test
+    void testFix_shouldKeepALaterEdit_whenOnlyTheFoodOrTheDayChangedSince() {
+        MealEntity meal = dinner("Próba kacsa", "Próba káposzta");
+        ChatAction amount = card("propose_fix", at("\"target\":\"meal\",\"item\":\"kacsa\",\"amount\":2"));
+        tap(amount);
+        tx.executeWithoutResult(s -> em.createNativeQuery("update meal_item set snapshot_name = 'Próba liba' where meal_id = :id and snapshot_name = 'Próba kacsa'")
+            .setParameter("id", meal.getId()).executeUpdate());
+        keeps(amount);
+
+        UUID entry = journal.create(user, new CreateJournalEntryRequest().text("Rövid nap.").occurredOn(day).source("boop")).getId();
+        ChatAction text = card("propose_fix", at("\"target\":\"journal\",\"text\":\"Hosszú nap.\""));
+        tap(text);
+        journal.update(user, entry, new UpdateJournalEntryRequest().text("Hosszú nap.").occurredOn(day.minusDays(1)));
+        keeps(text);
+    }
+
+    @Test
+    void testHabitTick_shouldBeTakenBackAndPutBack_evenPastTheBackfillDays() {
+        HabitDefEntity habit = habits.ensureCatalog(user).stream()
+            .filter(d -> HabitDefEntity.MODE_MANUAL.equals(d.getMode())).findFirst().orElseThrow();
+        LocalDate old = today.today().minusDays(2);
+        Instant at = old.atTime(21, 30).atZone(today.zone()).toInstant();
+        habitTicks.putBack(user, habit.getHabitKey(), old, at);
+        assertThat(ticks.doneAt(user, habit.getHabitKey(), old)).contains(at);
+        none("propose_remove", "{\"date\":\"" + old + "\",\"target\":\"habit\"}"); // the habits page would not let him either
+        habitTicks.takeBack(user, habit.getHabitKey(), old);
+        assertThat(ticks.doneAt(user, habit.getHabitKey(), old)).isEmpty();
+    }
+
     // --- pantry ---
 
     @Test
@@ -476,6 +526,25 @@ class ChatActionDailyIT extends AbstractChatActionIT {
         assertThat(mine(name)).isNull();
     }
 
+    @Test
+    void testSupplement_shouldStayAsHeLeftIt_whenHeFilledItInOrPutItBackHimself() {
+        PantryItemEntity zinc = foods.createSupplement(user, "Próba cink");
+        var protocol = protocols.createActiveProtocol(user);
+        protocols.createProtocolItem(user, protocol.getId(), zinc.getId(), "breakfast", null);
+        protocols.createProtocolItem(user, protocol.getId(), zinc.getId(), "dinner", null);
+        ChatAction change = card("propose_supplement",
+            "{\"action\":\"change\",\"name\":\"próba cink\",\"fromSlotKey\":\"dinner\",\"slotKey\":\"evening\"}");
+        Map<String, Object> edited = new java.util.LinkedHashMap<>(change.getPayload());
+        edited.put("slotKey", "breakfast");
+        assertThatThrownBy(() -> actions.confirm(user, change.getId(), edited)).hasMessage("CHAT_ACTION_SUPPLEMENT_THERE");
+        tap(change); // the card is still good
+
+        ChatAction remove = card("propose_supplement", "{\"action\":\"remove\",\"name\":\"próba cink\",\"fromSlotKey\":\"breakfast\"}");
+        tap(remove);
+        protocols.createProtocolItem(user, protocol.getId(), zinc.getId(), "breakfast", null);
+        keeps(remove);
+    }
+
     // --- food settings ---
 
     @Test
@@ -512,6 +581,9 @@ class ChatActionDailyIT extends AbstractChatActionIT {
         assertThat(sensitivities.profile(user).items()).containsExactly(nuts);
         undo(card);
         assertThat(sensitivities.profile(user).items()).containsExactly(milk, nuts);
+        ChatAction soy = card("propose_food_settings", "{\"sensitivity\":\"soybeans\",\"level\":\"avoid\"}");
+        sensitivities.save(user, new SensitivityProfile(List.of(milk, nuts, new Sensitivity("soybeans", SensitivityLevel.ALLERGY, null)), NovaRule.defaults()));
+        assertThat(actions.confirm(user, soy.getId(), null).getStatus()).isEqualTo("expired"); // it would ease it, unasked
         assertThat(card("propose_food_settings", "{\"sensitivity\":\"fish\",\"level\":\"avoid\"}").getPayload())
             .doesNotContainKey("weakens");
     }

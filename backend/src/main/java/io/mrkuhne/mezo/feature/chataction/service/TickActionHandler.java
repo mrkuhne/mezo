@@ -107,7 +107,10 @@ public class TickActionHandler implements ChatActionHandler {
         if (hits.stream().map(i -> i.kind() + i.id()).distinct().count() > 1) {
             List<TickList.Item> open = hits.stream().filter(i -> !i.done()).toList();
             if (open.stream().map(i -> i.kind() + i.id()).distinct().count() != 1) {
-                throw EntryChoice.several(hits.stream().map(i -> i.name() + (i.sub() == null ? "" : " (" + i.sub() + ")")).toList());
+                if (open.isEmpty() || !open.stream().allMatch(i -> SHOPPING.equals(i.kind()) && i.name().equalsIgnoreCase(open.getFirst().name()))) {
+                    throw EntryChoice.several(hits.stream().map(i -> i.name() + (i.sub() == null ? "" : " (" + i.sub() + ")")).toList());
+                }
+                return Optional.of(open.getFirst()); // the same thing on this and next week's list: this week's comes first
             }
             hits = open;
         }
@@ -188,7 +191,7 @@ public class TickActionHandler implements ChatActionHandler {
             switch (String.valueOf(r.get("kind"))) {
                 case HABIT -> {
                     if (list.doneAt(owner, id, date).filter(at -> Objects.equals(at.toEpochMilli(), number(r.get("at")))).isPresent()) {
-                        habits.getObject().uncheck(owner, id, date);
+                        habits.getObject().takeBack(owner, id, date);
                     }
                 }
                 case SUPPLEMENT -> {

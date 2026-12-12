@@ -184,7 +184,7 @@ public class SupplementActionHandler implements ChatActionHandler {
             }
             UUID item = protocol.addItem(owner, new ProtocolItemCreateRequest().pantryItemId(food).slotKey(slotKey).dose(dose)).getId();
             return ActionPayload.of("itemId", item.toString(), "foodId", created ? food.toString() : null,
-                "state", state(owner, item));
+                "foodState", created ? food(owner, food) : null, "state", state(owner, item));
         }
         UUID item = p.requireUuid("itemId");
         Map<String, Object> before = objectMapper.convertValue(protocol.placed(owner, item).orElseThrow(ChatActionErrors::notFound), MAP);
@@ -200,6 +200,11 @@ public class SupplementActionHandler implements ChatActionHandler {
             protocol.patchItem(owner, item, patch);
         }
         return ActionPayload.of("itemId", item.toString(), "before", before, "state", state(owner, item));
+    }
+
+    /** The shelf row's own details; filled in since, it is his. */
+    private String food(UUID owner, UUID id) {
+        return shelf.findByIdAndCreatedByAndDeletedFalse(id, owner).map(PantryActionHandler::state).orElse(null);
     }
 
     private String state(UUID owner, UUID item) {
@@ -219,7 +224,7 @@ public class SupplementActionHandler implements ChatActionHandler {
                 protocol.deleteItem(owner, item);
             }
             UUID food = u.uuid("foodId"); // the shelf row this card made, unless he already took it or placed it elsewhere
-            if (food != null && shelf.findByIdAndCreatedByAndDeletedFalse(food, owner).isPresent() && !shelf.inUse(food)) {
+            if (food != null && Objects.equals(food(owner, food), undo.get("foodState")) && !shelf.inUse(food)) {
                 pantry.deleteItem(owner, food);
             }
             return;
@@ -227,7 +232,12 @@ public class SupplementActionHandler implements ChatActionHandler {
         if (!now.equals(undo.get("state"))) {
             throw ChatActionErrors.changed();
         }
-        protocol.putBack(owner, objectMapper.convertValue(undo.get("before"), Placed.class));
+        Placed before = objectMapper.convertValue(undo.get("before"), Placed.class);
+        if (ticks.active(owner).stream().anyMatch(i -> !i.getId().equals(before.id())
+                && i.getPantryItemId().equals(before.pantryItemId()) && Objects.equals(i.getSlotKey(), before.slotKey()))) {
+            throw ChatActionErrors.changed(); // he put it back himself
+        }
+        protocol.putBack(owner, before);
     }
 
     @Override
