@@ -76,6 +76,34 @@ extension ATInkStore {
     }
 }
 
+extension ATInkStore {
+    /// Where the drawn object sits inside each plate (shares of the image: x0, x1, y0, y1; every plate is 4:3).
+    /// A composition places the *object*, so a pencil drawing and its chalk partner land on the same spot at the
+    /// same size although the two images frame it differently. Measured from the exported maps (ink-export-kor2.py).
+    static let subjects: [String: (x0: CGFloat, x1: CGFloat, y0: CGFloat, y1: CGFloat)] = [
+        "eng-back": (0.37, 0.93, 0.08, 0.94), "eng-back-chalk": (0.39, 0.92, 0.01, 0.97),
+        "eng-bowl": (0.37, 0.90, 0.29, 0.78), "eng-bowl-chalk": (0.30, 0.93, 0.21, 0.71),
+        "eng-compass": (0.45, 0.90, 0.11, 0.82), "eng-compass-chalk": (0.41, 0.88, 0.21, 0.75),
+        "eng-dumbbell": (0.42, 1.00, 0.18, 0.88), "eng-dumbbell-chalk": (0.35, 0.96, 0.19, 0.69),
+        "eng-fern": (0.45, 0.85, 0.12, 0.90), "eng-fern-chalk": (0.47, 0.86, 0.12, 0.86),
+        "eng-heart-chalk": (0.42, 0.85, 0.09, 0.82),
+        "eng-loupe": (0.39, 0.96, 0.21, 0.91), "eng-loupe-chalk": (0.28, 0.96, 0.21, 0.83),
+        "eng-moon-chalk": (0.39, 0.91, 0.13, 0.84),
+        "eng-shoe": (0.35, 0.91, 0.33, 0.72), "eng-shoe-chalk": (0.35, 0.92, 0.26, 0.70),
+        "eng-spyglass": (0.40, 0.85, 0.30, 0.71), "eng-spyglass-chalk": (0.33, 0.82, 0.17, 0.85),
+        "eng-stones": (0.34, 0.89, 0.19, 0.87), "eng-stones-chalk": (0.30, 0.86, 0.10, 0.88),
+        "eng-terrain": (0.09, 0.92, 0.18, 0.77), "eng-terrain-chalk": (0.08, 1.00, 0.15, 0.87),
+        "eng-volleyball": (0.50, 0.86, 0.21, 0.71), "eng-volleyball-chalk": (0.44, 0.86, 0.20, 0.76),
+    ]
+
+    /// The plate a surface gets for a subject: the graphite drawing on a light surface, its chalk partner on a dark
+    /// or a deep one (a pencil drawing turned light-on-dark would read as a photographic negative).
+    static func engraving(_ subject: String, dark: Bool) -> String {
+        let pencil = "eng-" + subject, chalk = pencil + "-chalk"
+        return dark ? (has(chalk) ? chalk : pencil) : (has(pencil) ? pencil : chalk)
+    }
+}
+
 /// A library ink map filled with any style. Decorative: hidden from VoiceOver.
 public struct ATInkPlate<S: ShapeStyle>: View {
     let name: String
@@ -117,14 +145,13 @@ public struct ATEngraving: View {
     }
     public var body: some View {
         let dark = deep || scheme == .dark
-        let pencil = "eng-" + subject, chalk = pencil + "-chalk"
-        let name = dark ? (ATInkStore.has(chalk) ? chalk : pencil) : (ATInkStore.has(pencil) ? pencil : chalk)
-        ATInkPlate(name, style: (dark ? AT.chalk : AT.graphite).opacity((dark ? 0.90 : 0.86) * strength))
+        ATInkPlate(ATInkStore.engraving(subject, dark: dark),
+                   style: (dark ? AT.chalk : AT.graphite).opacity((deep ? 0.90 : dark ? 0.72 : 0.86) * strength))
     }
 }
 
 /// A watercolour wash from the library, filled with the palette's pigment.
-public struct ATWash: View {
+public struct ATPigment: View {
     let name: String
     var colors: [Color]
     var strength: Double
@@ -142,48 +169,61 @@ public struct ATWash: View {
 /// width. Decorative.
 public struct ATPlateArt: View {
     /// Where the words are: the art thins out toward that side.
-    public enum Fade: Sendable { case none, leading, bottomLeading, bottom, trailing }
+    public enum Fade: Sendable { case none, leading, bottomLeading, bottom, trailing, bottomTrailing }
 
     var subject: String?
     var deep: Bool
     var wash: String?
     var washColors: [Color]
-    /// The drawing's width as a share of the card's width, and where its centre sits in the card.
+    /// The drawn object's width as a share of the card's width, and where the object's centre sits in the card.
     var scale: CGFloat
     var centre: UnitPoint
+    /// The object's largest height, as a share of the card's width (a tall partner drawing is shrunk to fit).
+    var tall: CGFloat
     var washScale: CGFloat
     var washCentre: UnitPoint
     var strength: Double
     var washStrength: Double
     var fade: Fade
     var flip: Bool
+    /// A card whose height follows its text: the vertical positions are shares of the card's width, measured from
+    /// the top, so the composition does not move when the text grows.
+    var fromTop: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.colorScheme) private var scheme
 
     public init(subject: String? = nil, deep: Bool = false, wash: String? = nil, washColors: [Color] = [],
-                scale: CGFloat = 0.8, centre: UnitPoint = UnitPoint(x: 0.72, y: 0.4),
+                scale: CGFloat = 0.5, centre: UnitPoint = UnitPoint(x: 0.72, y: 0.4), tall: CGFloat = .infinity,
                 washScale: CGFloat = 1.1, washCentre: UnitPoint = UnitPoint(x: 0.62, y: 0.45),
-                strength: Double = 1, washStrength: Double = 0.5, fade: Fade = .leading, flip: Bool = false) {
+                strength: Double = 1, washStrength: Double = 0.5, fade: Fade = .leading, flip: Bool = false,
+                fromTop: Bool = false) {
         self.subject = subject; self.deep = deep; self.wash = wash; self.washColors = washColors
-        self.scale = scale; self.centre = centre; self.washScale = washScale; self.washCentre = washCentre
+        self.scale = scale; self.centre = centre; self.tall = tall; self.washScale = washScale; self.washCentre = washCentre
         self.strength = strength; self.washStrength = washStrength; self.fade = fade; self.flip = flip
+        self.fromTop = fromTop
     }
 
     public var body: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
+            let unit = fromTop ? w : h
             ZStack {
                 if let wash {
-                    ATWash(wash, colors: washColors, strength: washStrength)
+                    // on an ordinary dark card the pigment glows: a little less of it does the same work
+                    ATPigment(wash, colors: washColors, strength: washStrength * (scheme == .dark && !deep ? 0.72 : 1))
                         .frame(width: w * washScale, height: w * washScale * 0.75)
                         .scaleEffect(x: flip ? -1 : 1)
-                        .position(x: w * washCentre.x, y: h * washCentre.y)
+                        .position(x: w * washCentre.x, y: unit * washCentre.y)
                 }
                 if let subject {
                     // at the largest text sizes the words cover the card: the drawing stays as a faint trace
+                    let box = ATInkStore.subjects[ATInkStore.engraving(subject, dark: deep || scheme == .dark)] ?? (0, 1, 0, 1)
+                    let bw = box.x1 - box.x0, bh = (box.y1 - box.y0) * 0.75          // the object, in image widths
+                    let iw = min(w * scale / bw, w * tall / bh), ih = iw * 0.75      // the whole plate
                     ATEngraving(subject, deep: deep, strength: typeSize.isAccessibilitySize ? strength * 0.28 : strength)
-                        .frame(width: w * scale, height: w * scale * 0.75)
-                        .scaleEffect(x: flip ? -1 : 1)
-                        .position(x: w * centre.x, y: h * centre.y)
+                        .frame(width: iw, height: ih)
+                        .position(x: w * centre.x + (0.5 - (box.x0 + box.x1) / 2) * iw,
+                                  y: unit * centre.y + (0.5 - (box.y0 + box.y1) / 2) * ih)
                 }
             }
             .frame(width: w, height: h)
@@ -206,6 +246,9 @@ public struct ATPlateArt: View {
         case .bottomLeading:
             LinearGradient(stops: [.init(color: .clear, location: 0.0), .init(color: .black.opacity(0.14), location: 0.36),
                                    .init(color: .black, location: 0.64)], startPoint: .bottomLeading, endPoint: .topTrailing)
+        case .bottomTrailing:
+            LinearGradient(stops: [.init(color: .clear, location: 0.0), .init(color: .black.opacity(0.14), location: 0.38),
+                                   .init(color: .black, location: 0.70)], startPoint: .bottomTrailing, endPoint: .topLeading)
         case .bottom:
             LinearGradient(stops: [.init(color: .black, location: 0.0), .init(color: .black.opacity(0.6), location: 0.5),
                                    .init(color: .clear, location: 1.0)], startPoint: .top, endPoint: .bottom)

@@ -7,10 +7,12 @@ import UIKit
 /// These tests never write `VKLook.current` — it is one global, and the other suites read tokens in parallel.
 struct ATLookTests {
     @Test func shippedLookStaysTheDefault() {
-        #expect(VKLook.allCases == [.eredeti, .atlasz])
+        #expect(VKLook.allCases == [.eredeti, .atlasz, .atlaszRajz])
         #expect(VKLook.storageKey == "boop.look")
-        #expect(VKLook.allCases.map(\.label) == ["Eredeti", "Living Atlas"])
-        #expect(!VKLook.eredeti.atlas && VKLook.atlasz.atlas)
+        #expect(VKLook.allCases.map(\.label) == ["Eredeti", "Living Atlas", "Living Atlas · illusztrált"])
+        #expect(!VKLook.eredeti.atlas && VKLook.atlasz.atlas && VKLook.atlaszRajz.atlas)
+        // only the illustrated pass composes the engraved plates: the first Atlas pass stays as it was reviewed
+        #expect(!VKLook.eredeti.rich && !VKLook.atlasz.rich && VKLook.atlaszRajz.rich)
     }
 
     @Test func parseAcceptsTheLaunchArgumentAndOlderStoredNames() {
@@ -19,7 +21,27 @@ struct ATLookTests {
         for s in ["atlasz", "atlas", "ATLAS", "living-atlas", "1", "a", "b", "finomitott", "elo"] {
             #expect(VKLook.parse(s) == .atlasz)
         }
-        for s in ["", "napkelte", "2"] { #expect(VKLook.parse(s) == nil) }
+        for s in ["atlaszrajz", "atlas2", "Atlas2", "atlas+", "rajz", "illusztralt", "studio", "2"] {
+            #expect(VKLook.parse(s) == .atlaszRajz)
+        }
+        for s in ["", "napkelte", "3"] { #expect(VKLook.parse(s) == nil) }
+    }
+
+    /// The illustrated pass: every drawing the Ma page composes ships in the bundle, with a chalk partner for dark
+    /// and deep surfaces, and the object's place inside each plate is known (so the two tones land the same).
+    @MainActor @Test func everyPlateShipsWithItsPartnerAndItsFrame() {
+        for subject in ["bowl", "dumbbell", "volleyball", "shoe", "fern", "back", "loupe", "spyglass", "compass", "stones", "terrain"] {
+            #expect(ATInkStore.has("eng-" + subject), "pencil \(subject)")
+            #expect(ATInkStore.has("eng-" + subject + "-chalk"), "chalk \(subject)")
+        }
+        for chalkOnly in ["sunrise", "moon", "heart"] { #expect(ATInkStore.has("eng-" + chalkOnly + "-chalk")) }
+        for wash in ["sweep", "ring", "ridge", "bloom", "bands"] { #expect(ATInkStore.has("wash-" + wash)) }
+        #expect(ATInkStore.engraving("bowl", dark: false) == "eng-bowl" && ATInkStore.engraving("bowl", dark: true) == "eng-bowl-chalk")
+        #expect(ATInkStore.engraving("moon", dark: false) == "eng-moon-chalk")   // no pencil moon: the partner stands in
+        for (name, box) in ATInkStore.subjects {
+            #expect(ATInkStore.has(name), "frame for a plate that is not in the bundle: \(name)")
+            #expect(box.x0 >= 0 && box.x1 <= 1 && box.x0 < box.x1 && box.y0 >= 0 && box.y1 <= 1 && box.y0 < box.y1)
+        }
     }
 
     /// The handover's tokens (§04), light and dark.

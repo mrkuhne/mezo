@@ -80,10 +80,17 @@ struct MaPage: View {
             guard let to = UserDefaults.standard.string(forKey: "maScroll") else { return }
             try? await Task.sleep(for: .milliseconds(900))
             proxy.scrollTo(to, anchor: .top)
+            // Rutin and Szakértők arrive with their own stores: they are not in the page yet at the first try
+            try? await Task.sleep(for: .milliseconds(1500))
+            proxy.scrollTo(to, anchor: .top)
         }
         #endif
         }
-        .background { if VKLook.current.atlas { ATBackground(contours: false) } else { VK.ground.ignoresSafeArea() } }
+        .background {
+            if VKLook.current.atlas {
+                ATBackground(contours: false).overlay(alignment: .top) { if VKLook.current.rich { MaPageHeaderArt() } }
+            } else { VK.ground.ignoresSafeArea() }
+        }
         .task(id: vitals != nil) { await vitals?.load() }   // re-runs once the store arrives after sign-in
         .task { await loadFood() }
         .task(id: testadatok != nil) { await testadatok?.loadCard() }

@@ -11,6 +11,8 @@ struct MaPaintedCard<Ground: View, Content: View>: View {
     /// Living Atlas (mezo-r36n9.415): the graphite texture behind the card's drawing, and the card's surface.
     var ink: String = "contour"
     var surface: ATSurfaceKind = .calm
+    /// The illustrated pass: the card's plate (a drawing and its pigment, composed into the surface).
+    var plate: ATPlateArt? = nil
     @ViewBuilder let ground: () -> Ground
     @ViewBuilder let content: () -> Content
 
@@ -20,7 +22,9 @@ struct MaPaintedCard<Ground: View, Content: View>: View {
                 .padding(20)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .atCard(surface) {
-                    if let art {
+                    if VKLook.current.rich, let plate {
+                        plate
+                    } else if let art {
                         MaAtlasArt(icon: ATIcon.forArt(art) ?? .spark, ink: ink, tint: surface.isDeep ? AT.chalk : glow, size: artSize)
                             .environment(\.colorScheme, surface.isDeep ? .dark : .light)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
@@ -70,13 +74,15 @@ struct MaChip: View {
 extension View {
     /// The painted card as a modifier for a card that lays out its own content (the Szokások card): the hue's
     /// gradient, a small glossy object tucked into the top right corner, radius 28.
-    @ViewBuilder func maPainted(_ hue: Color, art: String?, artSize: CGFloat = 76) -> some View {
+    @ViewBuilder func maPainted(_ hue: Color, art: String?, artSize: CGFloat = 76, plate: ATPlateArt? = nil) -> some View {
         if VKLook.current.atlas {
             // Living Atlas: a calm card with a faint wash of the block's colour and its small line icon
             padding(18)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .atCard(.tinted(hue.opacity(0.55))) {
-                    if let art, let icon = ATIcon.forArt(art) {
+                    if VKLook.current.rich, let plate {
+                        plate
+                    } else if let art, let icon = ATIcon.forArt(art) {
                         ATIconPlate(icon, size: 46, tint: hue)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(14)
                     }

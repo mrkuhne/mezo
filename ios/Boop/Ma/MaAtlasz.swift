@@ -81,7 +81,9 @@ struct MaBoopAtlasCard: View {
                 .padding(.horizontal, 12).padding(.bottom, 12)
             }
         }
-        .atCard(.deepPetrol, radius: 26) { MaBoopAtlasArt() }
+        .atCard(.deepPetrol, radius: 26) {
+            if VKLook.current.rich { MaBoopRichArt() } else { MaBoopAtlasArt() }
+        }
         .padding(.horizontal, 16)
     }
 }
@@ -157,9 +159,13 @@ struct MaSlideArt: View {
     let glow: Color
     let icon: ATIcon
     let ink: String
+    /// The illustrated pass: the slide's whole-card plate (nil → the first pass's corner drawing stays).
+    var plate: ATPlateArt? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
-        if VKLook.current.atlas {
+        if VKLook.current.rich, let plate {
+            plate
+        } else if VKLook.current.atlas {
             // smaller at the largest text sizes, so the slide is only as tall as its words (the drawing itself is hidden there)
             MaAtlasArt(icon: icon, ink: ink, tint: glow, size: size * (typeSize.isAccessibilitySize ? 0.5 : 0.86))
         } else {
@@ -197,7 +203,12 @@ extension View {
     /// Living Atlas: a slide's artwork follows the carousel's page progress a little — it slides and leans as the
     /// card moves, with the native snapping untouched. (Under Reduce Motion the carousel is a stack and nothing moves.)
     @ViewBuilder func maCarouselDrift() -> some View {
-        if VKLook.current.atlas {
+        if VKLook.current.rich {
+            // a whole-card plate only drifts: it does not lean
+            scrollTransition(.interactive, axis: .horizontal) { content, phase in
+                content.offset(x: phase.value * 22).opacity(1 - abs(phase.value) * 0.2)
+            }
+        } else if VKLook.current.atlas {
             scrollTransition(.interactive, axis: .horizontal) { content, phase in
                 content.offset(x: phase.value * 28).rotationEffect(.degrees(phase.value * 4)).opacity(1 - abs(phase.value) * 0.25)
             }

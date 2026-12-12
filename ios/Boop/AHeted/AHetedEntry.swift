@@ -97,8 +97,10 @@ private struct AHetedGround: ViewModifier {
     func body(content: Content) -> some View {
         if VKLook.current.atlas {
             content.atCard(.tinted(AT.blue)) {
+                if VKLook.current.rich { MaPlate.aHeted } else {
                 MaAtlasArt(icon: .journal, ink: "trace", tint: AT.blue, size: 128)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).offset(x: 12, y: -2)
+                }
             }
         } else {
             content

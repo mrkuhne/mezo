@@ -47,7 +47,8 @@ struct SzakertokMaCard: View {
     var body: some View {
         let d = SzMaDigest(cards)
         let e = (d.lead ?? d.experiment)?.expert ?? .boop
-        MaPaintedCard(art: e.art, glow: e.hue, ink: "mesh", surface: .deepPetrol, ground: { sky(e) }) {
+        MaPaintedCard(art: e.art, glow: e.hue, ink: "mesh", surface: VKLook.current.rich ? .deepOcean : .deepPetrol,
+                      plate: MaPlate.szakertok(e), ground: { sky(e) }) {
             Button(action: onOpenPage) {
                 HStack(spacing: 8) {
                     MaChip(text: "Szakértők")

@@ -112,7 +112,7 @@ struct MaRutinScene: View {
         let h = overview.head, p = overview.pillars
         Button(action: tap) {
             MaPaintedCard(art: "kaja-ikon-trend", artSize: 110, glow: VK.regen2, ink: "sport-ridge",
-                          surface: .tinted(AT.green), ground: {
+                          surface: .tinted(AT.green), plate: MaPlate.rutin, ground: {
                 LinearGradient(colors: [VK.regen.opacity(0.55), VK.alvas.opacity(0.22), VK.ground.opacity(0.9)],
                                startPoint: .topTrailing, endPoint: .bottomLeading)
             }) {
@@ -292,8 +292,10 @@ private extension View {
         if VKLook.current.atlas {
             frame(maxWidth: .infinity, alignment: .leading)
                 .atCard(.tinted(AT.sea)) {
+                    if VKLook.current.rich { MaPlate.tanulas } else {
                     MaAtlasArt(icon: .target, ink: "ring-2", tint: AT.sea, size: 130)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).offset(x: 18, y: -6)
+                    }
                 }
         } else { tanulasPainted() }
     }

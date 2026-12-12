@@ -96,7 +96,7 @@ struct SzokasokMaCard: View {
                 Text(line).font(.footnote).foregroundStyle(VK.ink2)
             }
         }
-        .maPainted(hue.color, art: "kaja-\(hue.art)")   // the Ma painted card (mezo-r36n9.400)
+        .maPainted(hue.color, art: "kaja-\(hue.art)", plate: MaPlate.szokasok)   // the Ma painted card (mezo-r36n9.400)
         .sensoryFeedback(.success, trigger: lead?.isComplete == true)
     }
 

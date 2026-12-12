@@ -87,10 +87,10 @@ private struct MaKajaSlide: View {
         let d = brief.day
         Button(action: onOpen) {
             MaSlideShell(hue: VKHue.kaja.strong, hue2: VK.protein, calm: .tinted(VKHue.kaja.strong)) {
-                MaSlideArt(art: "kaja-meal-main", size: 180, turn: 10, glow: VKHue.kaja.strong, icon: .bowl, ink: "food-bowl")
+                MaSlideArt(art: "kaja-meal-main", size: 180, turn: 10, glow: VKHue.kaja.strong, icon: .bowl, ink: "food-bowl", plate: MaPlate.kaja)
                     .maCarouselDrift()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .offset(x: VKLook.current.atlas ? 10 : 34, y: VKLook.current.atlas ? -4 : -26)
+                    .offset(x: VKLook.current.rich ? 0 : VKLook.current.atlas ? 10 : 34, y: VKLook.current.rich ? 0 : VKLook.current.atlas ? -4 : -26)
                     .accessibilityHidden(true)
                     .overlay(alignment: .topLeading) {
                         HStack(spacing: 8) {
@@ -138,7 +138,7 @@ private struct MaSportSlide: View {
     let onOpen: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private struct Item { let title: String; let detail: String; let time: String?; let done: Bool; let gym: Bool }
+    private struct Item { let title: String; let detail: String; let time: String?; let done: Bool; let gym: Bool; var kind: SportKind? = nil }
 
     private var item: Item? {
         let d = brief.day
@@ -151,7 +151,7 @@ private struct MaSportSlide: View {
         if let sp = d.sport.first {
             let minutes = sp.done ? sp.doneMinutes ?? sp.minutes : sp.minutes
             return Item(title: SportKind(wire: sp.sport).name, detail: minutes.map { "\($0) perc" } ?? "", time: sp.time,
-                        done: sp.done, gym: false)
+                        done: sp.done, gym: false, kind: SportKind(wire: sp.sport))
         }
         return nil
     }
@@ -162,10 +162,11 @@ private struct MaSportSlide: View {
         Button(action: onOpen) {
             MaSlideShell(hue: VK.terheles, hue2: VK.terheles2, calm: .tinted(AT.blue)) {
                 MaSlideArt(art: it?.gym == true ? "kaja-edzes-dumbbell" : "kaja-ikon-steps", size: 190, turn: -14, glow: VK.terheles,
-                           icon: it?.gym == true ? .dumbbell : .route, ink: it?.gym == true ? "force-arc-2" : "sport-route")
+                           icon: it?.gym == true ? .dumbbell : .route, ink: it?.gym == true ? "force-arc-2" : "sport-route",
+                           plate: MaPlate.sport(gym: it?.gym, kind: it?.kind))
                     .maCarouselDrift()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .offset(x: VKLook.current.atlas ? 10 : 40, y: VKLook.current.atlas ? -4 : -30)
+                    .offset(x: VKLook.current.rich ? 0 : VKLook.current.atlas ? 10 : 40, y: VKLook.current.rich ? 0 : VKLook.current.atlas ? -4 : -30)
                     .accessibilityHidden(true)
                     .overlay(alignment: .topLeading) {
                         HStack(spacing: 8) {
@@ -240,7 +241,9 @@ private struct MaHealthSlide: View {
         Button(action: onOpen) {
             MaSlideShell(hue: VK.regen, hue2: VK.alvas, calm: .tinted(AT.green)) {
                 ZStack(alignment: .topTrailing) {
-                    if VKLook.current.atlas {
+                    if VKLook.current.rich {
+                        MaPlate.health.maCarouselDrift()
+                    } else if VKLook.current.atlas {
                         ATInkArt("contour-core", color: VK.regen.opacity(0.5), fill: false)
                             .frame(width: 250, height: 250).offset(x: 46, y: -30).maCarouselDrift()
                     } else {

@@ -22,6 +22,11 @@ struct ATDialFace: View, @preconcurrency Animatable {
 
     var body: some View {
         ZStack {
+            // 0 — the illustrated pass: the hue's own pigment pooled under the plate
+            if VKLook.current.rich {
+                Circle().fill(hue.strong.opacity(dark ? 0.30 : 0.20))
+                    .padding(size * 0.03).blur(radius: size * 0.10).offset(y: size * 0.07)
+            }
             // 1 — the raised plate
             Circle()
                 .fill(LinearGradient(colors: dark ? [AT.nightRaised, AT.rgb(0x1D2F34)] : [AT.porcelain, AT.rgb(0xEDF0ED)],
