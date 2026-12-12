@@ -16,7 +16,7 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Every vision fixture deserialises strictly into the generated DTO and passes bean validation. */
-class AtlasVisionFixturesTest {
+class AtlasImportFixturesTest {
 
     private static final Path DIR = Path.of("../api/fixtures/atlas/vision");
     private static final JsonMapper STRICT = JsonMapper.builder().enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();

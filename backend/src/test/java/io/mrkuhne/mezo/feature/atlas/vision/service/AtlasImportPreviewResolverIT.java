@@ -23,7 +23,7 @@ import org.springframework.test.context.ActiveProfiles;
 /** The {@code import_preview} block request: a data table of the fields plus a source list. */
 @ActiveProfiles("companion-fake")
 @Import(ImportProposalPopulator.class)
-class ImportPreviewResolverIT extends AbstractIntegrationTest {
+class AtlasImportPreviewResolverIT extends AbstractIntegrationTest {
 
     @Autowired private AtlasBlockComposer composer;
     @Autowired private ImportProposalPopulator proposals;

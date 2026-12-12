@@ -63,7 +63,7 @@ ambiguous date (-0.25). `needsReview` when confidence <= 0.6 or a `problem` is s
 `undone-partially.json`.
 
 ### Mock fixtures
-The same files; they deserialise strictly into the generated DTOs in `AtlasVisionFixturesTest`.
+The same files; they deserialise strictly into the generated DTOs in `AtlasImportFixturesTest`.
 
 ### Loading state
 `POST` of a document reads it synchronously: a table is instant, an image takes one model call (seconds). Show a

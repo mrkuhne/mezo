@@ -18,7 +18,7 @@ import org.springframework.util.LinkedMultiValueMap;
 
 /** Both vision switches off (their default): the endpoints and beans are absent. */
 @TestPropertySource(properties = {"mezo.feature.atlas-import.enabled=false", "mezo.feature.atlas-movement.enabled=false"})
-class AtlasVisionSwitchOffIT extends VisionApiTestBase {
+class AtlasImportSwitchOffIT extends VisionApiTestBase {
 
     @Autowired private ApplicationContext context;
 
