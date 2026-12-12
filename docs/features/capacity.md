@@ -182,6 +182,7 @@ Unit: `DemandCalculatorTest`, `CapacityCalculatorTest`, `RuleEventScoreTest`, `L
 
 ## 9. Decisions, gotchas & deferred
 
+- 2026-12-12 (`mezo-r36n9.405`): the feedback sheet („jó hír / teher”) opens in the shared sheet look (`vkSheetStyle`), same height and answers.
 - 2026-12-07 (`mezo-r36n9.288.2`): the Boop brief now also carries the Terhelés daily score ([`boop-ios.md`](boop-ios.md) §Formulas). It is independent of capacity: neither reads the other. Since 2026-12-12 (`mezo-r36n9.288.20`) it is on the owner's own 28-day scale and carries a weekly label (an unlogged walk counts as movement there, not training); still independent.
 
 - Decisions 2026-11-21 (spec §2): learns from everything; moves only with approval and never touch the Évad plan; the calendar is never written; the model sees all fields.

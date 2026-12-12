@@ -4877,5 +4877,35 @@
     "mit_kapsz": "Minden oldal ugyanúgy néz ki felül, ugyanúgy nyílik, tölt be és zárul; a Ma oldal a mentett napindítóval indul.",
     "session": "Boop — egységes oldalak",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.409": {
+    "cim": "Egységes oldalak, 2. kör: étel",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Az ételrögzítő, a recept, az étkezés és a kamra oldala is ugyanazt a fejlécet, betöltést, gombot és felugró lapot kapja, mint a többi oldal.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.410": {
+    "cim": "Egységes üres és hibaállapotok, frissítés, rezgések",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Minden oldal ugyanúgy szól, ha nincs még adat vagy hiba történt, és mindenhol ugyanúgy lehet lehúzással frissíteni.",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.411": {
+    "cim": "Három időzítésre érzékeny ellenőrzés javítása",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "A gépi ellenőrzések leterhelt gépen sem jeleznek téves hibát. Az appban nem változik semmi.",
+    "szulo": "mezo-r36n9"
   }
 }
