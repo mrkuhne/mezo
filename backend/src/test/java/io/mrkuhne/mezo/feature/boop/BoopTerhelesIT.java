@@ -76,6 +76,7 @@ class BoopTerhelesIT extends AbstractIntegrationTest {
             assertThat(i.kind()).isEqualTo("gym");
             assertThat(i.minutes()).isEqualTo(70);
             assertThat(i.rpe()).isEqualTo(7.0); // 10 − mean RIR (2, 2, 5 → 3)
+            assertThat(i.sets()).isEqualTo(3);
         });
         assertThat(d.todayLoad()).anySatisfy(i -> {
             assertThat(i.kind()).isEqualTo("sport");
@@ -133,7 +134,41 @@ class BoopTerhelesIT extends AbstractIntegrationTest {
         BoopBrief second = briefs.get(user, DAY, NOW.plusSeconds(600));
 
         assertThat(second.getGeneratedAt().toInstant()).isEqualTo(first.getGeneratedAt().toInstant());
-        assertThat(second.getTerheles().getScore()).isEqualTo(32);
+        assertThat(second.getTerheles().getScore()).isEqualTo(25); // the movement cap
+    }
+
+    @Test
+    void sportHistorySetsThePersonalScaleAndTheWeek() {
+        UUID user = databasePopulator.populateUser("terheles-personal@test.local");
+        // ten 120-minute matches at RPE 5 in the basis weeks, a clock-less log among them, and one today
+        for (int i = 0; i < 10; i++) {
+            LocalDate d = DAY.minusDays(8 + 2L * i);
+            match(i == 0 ? train.createSportSessionNoTime(user, d, 120) : train.createSportSessionAt(user, d, "18:00", 120));
+        }
+        match(train.createSportSessionAt(user, DAY, "07:00", 120));
+        // a Huawei-like strength workout nobody logged, with no heart rate, yesterday
+        var strength = workoutPopulator.createWorkout(user, "hk-t9", DAY.minusDays(1), "strength",
+            local(18, 0).minusSeconds(86_400), local(19, 40).minusSeconds(86_400));
+
+        BoopDay d = assembler.assemble(user, DAY);
+        assertThat(d.loadHistory()).hasSize(BoopDay.LOAD_HISTORY_DAYS);
+        assertThat(d.loadHistory().getFirst().date()).isEqualTo(DAY.minusDays(BoopDay.LOAD_HISTORY_DAYS));
+        assertThat(d.loadHistory().getLast().items()).singleElement().satisfies(i -> {
+            assertThat(i.kind()).isEqualTo("strength");
+            assertThat(i.minutes()).isEqualTo(100);
+            assertThat(i.kcal()).isEqualTo(strength.getKcal());
+        });
+        assertThat(d.yesterdayLoad().minutes()).isEqualTo(100);
+
+        BoopTerheles t = briefs.get(user, DAY, NOW).getTerheles();
+        assertThat(t.getPersonal()).isTrue();
+        assertThat(t.getScore()).isBetween(70, 76); // a typical match day, not a hard one
+        assertThat(t.getWeek()).isNotNull();
+    }
+
+    private void match(io.mrkuhne.mezo.feature.train.entity.SportSessionEntity s) {
+        s.setRpe(new BigDecimal("5.0"));
+        sportSessions.saveAndFlush(s);
     }
 
     private static Instant local(int hour, int minute) {

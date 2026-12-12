@@ -79,6 +79,13 @@ final class BoopPrompts {
         } else {
             b.append(", mai cél: még nincs (a regenerációt még tanulom)");
         }
+        if (t != null && t.week() != null) {
+            b.append(", az elmúlt 7 nap terhelése ").append(switch (t.week().state()) {
+                case "less" -> "a szokásosnál kevesebb";
+                case "more" -> "a szokásosnál több";
+                default -> "a szokásos";
+            }).append(" (tájékoztatás, nem sérülésveszély)");
+        }
         return b.append('\n').toString();
     }
 

@@ -80,6 +80,9 @@ public interface BoopBriefMapper {
         out.setTargetMin(t.targetMin());
         out.setTargetMax(t.targetMax());
         out.setState(io.mrkuhne.mezo.api.dto.BoopTerheles.StateEnum.fromValue(t.state()));
+        out.setPersonal(t.personal());
+        out.setWeek(t.week() == null ? null : new io.mrkuhne.mezo.api.dto.BoopTerhelesWeek(t.week().percent(),
+            io.mrkuhne.mezo.api.dto.BoopTerhelesWeek.StateEnum.fromValue(t.week().state())));
         return out;
     }
 
