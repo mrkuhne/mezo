@@ -541,6 +541,18 @@ struct MaTanulasScene: View {
     }
 
     @ViewBuilder private var tanulasButtons: some View {
+        if VKLook.current.grafit {
+            Button(action: onOpen) { GRCapsuleLabel("Megnézem", kind: .go, arrow: "arrow.right", wide: true) }
+                .buttonStyle(GRPress())
+            Button(action: onDismiss) { GRCapsuleLabel("Rendben", kind: .outline, wide: true) }
+                .buttonStyle(GRPress())
+                .accessibilityHint("Elrejti a kártyát")
+        } else {
+            tanulasButtonsClassic
+        }
+    }
+
+    @ViewBuilder private var tanulasButtonsClassic: some View {
                 Button(action: onOpen) {
                     Label("Megnézem", systemImage: "arrow.right").font(.subheadline.weight(.semibold))
                         .foregroundStyle(VKLook.current.atlas ? AT.onAction : VK.ground).frame(maxWidth: .infinity, minHeight: 46)

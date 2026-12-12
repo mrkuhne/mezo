@@ -15,7 +15,7 @@ import Testing
             ChatMemoryText.Turn(speaker: .me, text: "Képzeld, jó napom volt."),
             ChatMemoryText.Turn(speaker: .boop, text: "Ez tényleg **jó** napnak hangzik.\n\nAztán jött a közös vacsora."),
         ])
-        #expect(ChatMemoryText.Speaker.boop.label == "Boop")
+        #expect(ChatMemoryText.Speaker.boop.label == "Atlas")
         #expect(ChatMemoryText.Speaker.me.label == "Te")
     }
 

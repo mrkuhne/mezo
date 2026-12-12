@@ -192,7 +192,17 @@ struct SzakertokMaCard: View {
         }
     }
 
-    private func wide(_ title: String, primary: Bool, action: @escaping () -> Void) -> some View {
+    @ViewBuilder private func wide(_ title: String, primary: Bool, action: @escaping () -> Void) -> some View {
+        if VKLook.current.grafit {
+            Button(action: action) { GRCapsuleLabel(title, kind: primary ? .go : .outline, wide: true) }
+                .buttonStyle(GRPress())
+                .accessibilityLabel(title)
+        } else {
+            wideClassic(title, primary: primary, action: action)
+        }
+    }
+
+    private func wideClassic(_ title: String, primary: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(primary ? VK.ground : VK.ink)
                 .frame(maxWidth: .infinity, minHeight: 48)

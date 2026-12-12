@@ -65,7 +65,7 @@ struct MaiCopyTests {
     }
 
     @Test func formaDoneTurnsThePillIntoBoopSpeaking() {
-        #expect(lensPill(nil).title == "Boop elmondja")
+        #expect(lensPill(nil).title == "Atlas elmondja")
         #expect(lensPill(nil).speaks)
         let checkin = LensAction(glyph: "pen-sun", title: "Kitöltöm", kind: .checkin)
         #expect(lensPill(checkin).title == "Kitöltöm")

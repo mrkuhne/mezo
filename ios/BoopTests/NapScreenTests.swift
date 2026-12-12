@@ -52,7 +52,7 @@ struct NapScreenTests {
 
     @Test func loadingCopyIsBoopsVoice() {
         let c = loadingCopy
-        #expect(c.title == "Boop összerakja a reggeledet…")
+        #expect(c.title == "Atlas összerakja a reggeledet…")
         #expect(c.action == nil)
         for s in [c.caps, c.title, c.sentence] { #expect(!s.localizedCaseInsensitiveContains("mezo")) }
         #expect(c.title != napCopy(.ready).title)

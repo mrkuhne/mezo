@@ -7,12 +7,17 @@ import UIKit
 /// These tests never write `VKLook.current` — it is one global, and the other suites read tokens in parallel.
 struct ATLookTests {
     @Test func shippedLookStaysTheDefault() {
-        #expect(VKLook.allCases == [.eredeti, .atlasz, .atlaszRajz])
+        #expect(VKLook.allCases == [.eredeti, .atlasz, .atlaszRajz, .grafit])
         #expect(VKLook.storageKey == "boop.look")
-        #expect(VKLook.allCases.map(\.label) == ["Eredeti", "Living Atlas", "Living Atlas · illusztrált"])
+        #expect(VKLook.allCases.map(\.label) == ["Eredeti", "Living Atlas", "Living Atlas · illusztrált", "Atlas · Graphite"])
         #expect(!VKLook.eredeti.atlas && VKLook.atlasz.atlas && VKLook.atlaszRajz.atlas)
         // only the illustrated pass composes the engraved plates: the first Atlas pass stays as it was reviewed
         #expect(!VKLook.eredeti.rich && !VKLook.atlasz.rich && VKLook.atlaszRajz.rich)
+        // the final direction (mezo-r36n9.419) stands on the illustrated pass and is the only Graphite look
+        #expect(VKLook.grafit.atlas && VKLook.grafit.rich && VKLook.grafit.grafit)
+        #expect(!VKLook.eredeti.grafit && !VKLook.atlasz.grafit && !VKLook.atlaszRajz.grafit)
+        // the owner's rename: the companion is Atlas in every visible text
+        #expect(VKLook.allCases.allSatisfy { $0.companion == "Atlas" })
     }
 
     @Test func parseAcceptsTheLaunchArgumentAndOlderStoredNames() {
@@ -24,7 +29,8 @@ struct ATLookTests {
         for s in ["atlaszrajz", "atlas2", "Atlas2", "atlas+", "rajz", "illusztralt", "studio", "2"] {
             #expect(VKLook.parse(s) == .atlaszRajz)
         }
-        for s in ["", "napkelte", "3"] { #expect(VKLook.parse(s) == nil) }
+        for s in ["grafit", "Graphite", "atlas3", "3"] { #expect(VKLook.parse(s) == .grafit) }
+        for s in ["", "napkelte", "4"] { #expect(VKLook.parse(s) == nil) }
     }
 
     /// The illustrated pass: every drawing the Ma page composes ships in the bundle, with a chalk partner for dark

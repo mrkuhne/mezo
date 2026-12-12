@@ -73,8 +73,8 @@ struct TudasShelvesTests {
 
     @Test func sourceWordsCoverEverySource() {
         let all = ["chat", "pattern", "manual", "weekly_review", "question", "team_chat", "person_fact", "merge"]
-        #expect(all.allSatisfy { TudasShelves.sourceWord($0) != "Boop tanulta" })
-        #expect(TudasShelves.sourceWord("valami") == "Boop tanulta")
+        #expect(all.allSatisfy { TudasShelves.sourceWord($0) != "Atlas tanulta" })
+        #expect(TudasShelves.sourceWord("valami") == "Atlas tanulta")
         #expect(TudasShelves.sourceWord("manual") == "te írtad")
     }
 

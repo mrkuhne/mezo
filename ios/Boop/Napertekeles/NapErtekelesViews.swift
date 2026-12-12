@@ -43,6 +43,32 @@ struct NapErtekelesCard: View {
     let review: DayReview
 
     var body: some View {
+        if VKLook.current.grafit { grafit } else { classic }
+    }
+
+    /// The Graphite form (mezo-r36n9.419): the same words on a soft green tile with its contour lines.
+    private var grafit: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Atlas a napról").font(.grTitle(21, relativeTo: .title3)).foregroundStyle(GR.ink)
+                .accessibilityAddTraits(.isHeader)
+            if !review.chips.isEmpty { NapErtekelesChips(chips: review.chips) }
+            Text(review.good).font(.body).lineSpacing(3).foregroundStyle(GR.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if let next = review.next {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Másnapra").font(.footnote.weight(.semibold)).foregroundStyle(GR.forest)
+                    Text(next).font(.body).lineSpacing(3).foregroundStyle(GR.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .grTile(.forest, seed: 3.7)
+    }
+
+    private var classic: some View {
         VKTintCard(hue: VK.terheles, strength: 0.14, padding: 20) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {

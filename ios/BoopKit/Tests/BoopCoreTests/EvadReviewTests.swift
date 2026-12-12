@@ -86,7 +86,7 @@ struct EvadReviewTests {
         let c = try #require(evadReviewCandidate(window: w, hasSeason: true, done: false))
         #expect(c.id == "evad-review-2026-11-23" && c.role == .improves && c.rank == 0.9)
         #expect(c.text == "*Kész a heti átnézés*" && c.primary == "Átnézem")
-        #expect(c.sub == "Öt rövid lépés: hogy ment, mit tanult Boop, mi jön.")
+        #expect(c.sub == "Öt rövid lépés: hogy ment, mit tanult Atlas, mi jön.")
         #expect(evadWallIsReview(c.id) && evadWallTarget(c.id) == .review)
         // it rides the Évad source
         let all = evadCandidates(EvadFixtures.overview(), review: c, now: Self.at("2026-11-29T19:00"), calendar: Self.bud)

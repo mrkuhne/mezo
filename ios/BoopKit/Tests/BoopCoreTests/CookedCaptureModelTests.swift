@@ -140,7 +140,7 @@ struct CookedCaptureModelTests {
 
         reader.answer = .failure(.unavailable)
         m.back(); await m.analyse()
-        #expect(m.stage == .failed("Most nem tudom elolvasni — Boop nem érhető el. Próbáld újra később."))
+        #expect(m.stage == .failed("Most nem tudom elolvasni — Atlas nem érhető el. Próbáld újra később."))
     }
 
     @Test func testAnalyse_secondTapWhileWorkingDoesNothing() async {

@@ -15,7 +15,7 @@ enum DRFixtures {
     static let oneParagraph = #"{"date":"2026-12-06","state":"scored","narrative":["Nyugodt nap volt"],"dimensions":[]}"#
 }
 
-@Suite("Boop a napról — the day review")
+@Suite("Atlas a napról — the day review")
 struct DayReviewTests {
     static func client(_ stub: StubTransport) -> DayReviewClient {
         DayReviewClient(raw: RawJSONClient(transport: stub, baseURL: URL(string: "https://example.test")!, token: { "tok" }))

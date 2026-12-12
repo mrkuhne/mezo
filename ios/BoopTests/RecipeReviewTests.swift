@@ -212,7 +212,7 @@ struct RecipeReviewTests {
         let failing = Calls(); failing.addAnswer = .failure(.unavailable)
         let m3 = model(draft([missing()]), failing)
         await m3.quickAdd(m3.review!.lines[0].id)
-        #expect(m3.addProblems.values.first?.hasPrefix("Boop most nem tudja") == true)
+        #expect(m3.addProblems.values.first?.hasPrefix("Atlas most nem tudja") == true)
     }
 
     @Test func testSaveFacts_savesOnlyAChangeAndMakesItHisOwn() async {

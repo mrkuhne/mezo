@@ -46,7 +46,7 @@ struct CookedCaptureViewTests {
     @Test func testKamraRow_showsBecsultTagOnlyForEstimated() {
         #expect(kamraShowsEstimate(PantryRow(name: "Kurkuma", estimated: true)))
         #expect(!kamraShowsEstimate(PantryRow(name: "Zabpehely")))
-        #expect(provenanceLines(PantryRow(name: "Kurkuma", source: "ai_estimate", estimated: true)).first == "Forrás: Boop becslése")
+        #expect(provenanceLines(PantryRow(name: "Kurkuma", source: "ai_estimate", estimated: true)).first == "Forrás: Atlas becslése")
     }
 
     @Test func testReplacingMode_savesThroughUpdateNotCreate() async {

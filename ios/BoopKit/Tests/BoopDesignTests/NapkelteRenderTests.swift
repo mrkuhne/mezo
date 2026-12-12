@@ -76,7 +76,7 @@ func pixel(_ img: UIImage, x: Int, y: Int) -> (Int, Int, Int)? {
 }
 
 @Test @MainActor func glassFieldShowsItsProblem() {
-    #expect(render(NKField("Meghívókód", text: .constant("BOOP-7Q2K"), kind: .code, problem: "Ezt a kódot már felhasználták."), height: 120) != nil)
+    #expect(render(NKField("Meghívókód", text: .constant("ATLAS-7Q2K"), kind: .code, problem: "Ezt a kódot már felhasználták."), height: 120) != nil)
     #expect(render(NKField("Jelszó", text: .constant("x"), kind: .password).dynamicTypeSize(.accessibility3), height: 140) != nil)
 }
 

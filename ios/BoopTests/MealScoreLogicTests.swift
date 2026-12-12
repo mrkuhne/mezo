@@ -22,7 +22,7 @@ struct MealScoreLogicTests {
 
     @Test func verdictAndSummary_takeTheFirstNonBlankText() {
         let m = meal(score: 0.6, breakdown: envelope(tagline: "Az étkezésé"))
-        #expect(mealVerdict(m, coach: MealCoach(mealId: m.id, tagline: "Boopé", summary: " ")) == "Boopé")
+        #expect(mealVerdict(m, coach: MealCoach(mealId: m.id, tagline: "Atlasé", summary: " ")) == "Atlasé")
         #expect(mealVerdict(m, coach: MealCoach(mealId: m.id, tagline: "  ")) == "Az étkezésé")
         #expect(mealSummary(m, coach: MealCoach(mealId: m.id, summary: " ")) == "Az étkezésé")
         #expect(mealSummary(meal(score: 0.6), coach: nil) == nil)
@@ -61,7 +61,7 @@ struct MealScoreLogicTests {
         let d = ScoreDimension(id: "micro", label: "Rost", weight: 0.1, score: 0.5, detail: "", note: "A tárolt")
         let entry = DimensionEntry(id: "micro", name: "Rost", points: 50, dimension: d)
         let id = UUID()
-        #expect(mealDimensionNote(entry, coach: MealCoach(mealId: id, dimensionNotes: ["micro": "Boopé"])) == "Boopé")
+        #expect(mealDimensionNote(entry, coach: MealCoach(mealId: id, dimensionNotes: ["micro": "Atlasé"])) == "Atlasé")
         #expect(mealDimensionNote(entry, coach: MealCoach(mealId: id, dimensionNotes: ["micro": " "])) == "A tárolt")
         #expect(mealDimensionNote(DimensionEntry(id: "nova", name: "", points: nil, dimension: nil), coach: nil) == nil)
     }

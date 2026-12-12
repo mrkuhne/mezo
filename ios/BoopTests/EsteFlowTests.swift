@@ -189,7 +189,7 @@ final class EsteFlowTests {
             PlanGoalPayload(id: "session", title: "Röpi · 19:00", result: "90 perc · pulzus átl. 128", met: true),
             PlanGoalPayload(id: "bedtime", title: "Lefekvés 22:45", result: "", met: nil),
         ])
-        #expect(f.summaryRows.first { $0.label == "Boop céljai" }?.value == "2 / 3")
+        #expect(f.summaryRows.first { $0.label == "Atlas céljai" }?.value == "2 / 3")
     }
 
     @Test func typedJournalSentWithoutTranscription() async throws {

@@ -64,7 +64,7 @@ struct WeeklyReviewTests {
     }
 
     @Test func pagesHaveTheSpecTitles() {
-        #expect(weeklyReviewTitles == ["Hogy ment a hét?", "Mit tanult Boop?", "Milyen lesz a jövő hét?", "Mit eszel jövő héten?", "Kész"])
+        #expect(weeklyReviewTitles == ["Hogy ment a hét?", "Mit tanult Atlas?", "Milyen lesz a jövő hét?", "Mit eszel jövő héten?", "Kész"])
         #expect(weeklyReviewMenuLine(nil) == "Ebben az évadban nincs heti menü.")
     }
 
