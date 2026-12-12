@@ -168,6 +168,16 @@ négy sora vált: *Kártyák (a mostani)*, *A · Fluid*, *B · Organikus bento*,
 melyik él (`Atlas+`, `Atlas+·A`, `·B`, `·C`). Indítási kapcsolóval: `-maLayout cards|fluid|bento|hybrid`
 (`ios/README.md`).
 
+## 10. Kapuk — mit futtattam le a végleges kódon
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| Az alkalmazás teljes tesztköre | **1099 teszt, 136 csoport, mind átment** (benne az elrendezés-tábla 5 új tesztje: a mostani változat csupa kártya, a lapozó mindenhol kártya, a három változat a leírt formákat adja, a kapcsoló értelmezése, és hogy csak az illusztrált kinézetben él) |
+| A megjelenés-készlet tesztjei | **120 teszt, mind átment** |
+| A közös csomag teljes tesztköre (2083 teszt) | 3 időzítés-érzékeny teszt elbukik, ha az egész egyszerre fut (sport heti gyorstár, reggeli betöltés sorrendje, tanulási szünet lejárta). Külön futtatva mindhárom átmegy (31 teszt, 3 csoport). Ismert, nyitott hiba (`mezo-izh93`, `mezo-r36n9.217`), a működési logikában van, amihez ez a kör nem nyúlt: abban a csomagrészben egyetlen fájl sem változott, és az nem is függ a megjelenés-készlettől. |
+| Kódtérkép | `node scripts/gen-codemap.mjs` — naprakész, nem kellett módosítani |
+| Dokumentum-ellenőrzés | `node scripts/lint-docs.mjs` — 0 hiba; 1 „elavult” jelzés szándékos (a fő funkcióleírás a `main` ágat írja le, ez a kísérlet nincs beolvasztva) |
+
 ## Technikai melléklet (angolul)
 
 ### Design
