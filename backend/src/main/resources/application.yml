@@ -321,7 +321,10 @@ mezo:
     # view:
     # living:
     # dashboard:
-    # interaction:
+    interaction:
+      ttl-minutes: 1440             # how long a stored interaction can be read again / picked up by a chat turn
+      default-days: 14              # the period a metric or routine interaction looks at when the origin names none
+      max-guidance-chars: 1500      # the most characters of guidance a chat turn receives
     # twin:
     # discovery:
     # experiment:
