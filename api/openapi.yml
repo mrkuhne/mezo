@@ -20490,9 +20490,10 @@ paths:
       description: >-
         Every item of the owner's knowledge as a node, newest change first, plus
         the links between the nodes of the page. `summary` counts the items per
-        category over the whole filtered picture (not only the page) and marks a
-        category `withheld` when the owner switched a data domain off and items
-        of that category were left out.
+        category over everything that matches `q` (the `category` filter does
+        not narrow it, so a client can show every tab; the page does not either)
+        and marks a category `withheld` when the owner switched a data domain
+        off and items of that category were left out.
       parameters:
         - name: category
           in: query
@@ -49834,6 +49835,12 @@ components:
           description: >-
             Why a retired item is retired, as the store keeps it (user, refuted,
             superseded, merged, rejected, ...). Only on retired items.
+        confidenceLevel:
+          type: string
+          description: >-
+            Known values: low, medium, high. Only where the store keeps a level
+            word instead of a number (a fact about a person); never converted
+            into a number.
         provenance:
           $ref: '#/components/schemas/AtlasProvenance'
         uncertainty:
