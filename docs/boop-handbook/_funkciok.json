@@ -2711,6 +2711,20 @@
     ],
     "csomag": "companion"
   },
+  "boop-mindennapi-kartyak-a-beszelgetesben": {
+    "cim": "Mindennapi dolgok, javítás és törlés a beszélgetésből",
+    "terulet": "Boop és AI",
+    "app": "Kész",
+    "mit_tud": "Boop kártyán kipipálja a szokásokat, a kiegészítőket és a bevásárlólista sorait, rögzíti a sportot, bővíti a kamrát, átírja a kiegészítőket és az étrendi beállításokat, és egy-egy bejegyzést kijavít vagy töröl. Ha több is illik a kérésre, kérdez.",
+    "app_megjegyzes": "A Boop fülön, a válasz alatt. A törlés is visszavonható 24 óráig; érzékenység enyhítésénél az app még egyszer rákérdez.",
+    "jegyek": [
+      "mezo-r36n9.417"
+    ],
+    "kezikonyv": [
+      "09-boop/mit-tud-a-beszelgetes"
+    ],
+    "csomag": "companion"
+  },
   "companion-beszelgetesek-kezelese": {
     "cim": "Korábbi beszélgetések listája, átnevezése, törlése",
     "terulet": "Boop és AI",

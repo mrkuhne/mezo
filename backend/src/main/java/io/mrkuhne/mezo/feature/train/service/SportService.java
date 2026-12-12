@@ -147,15 +147,37 @@ public class SportService {
 
     /** The net model estimate (mezo-32m82); NULL (never 0) when the body or the duration is unknown. */
     private void estimate(UUID createdBy, SportSessionEntity s) {
-        Integer rpe = s.getRpe() != null ? s.getRpe().intValue() : null;
-        int minutes = s.getDurationMin() != null ? s.getDurationMin() : 0;
-        athleteBodyPort.bodyAt(createdBy, s.getDate())
-            .flatMap(body -> ActivityEnergyModel.restKcalPerHour(body.bmrKcal(), body.weightKg()))
-            .flatMap(rest -> activityEnergyModel.netKcal(s.getSport(), rpe, minutes, rest))
+        estimateKcal(createdBy, s.getSport(), s.getDate(), s.getDurationMin() == null ? 0 : s.getDurationMin(), s.getRpe())
             .ifPresent(kcal -> {
                 s.setKcal(kcal);
                 s.setKcalIsEstimate(true);
             });
+    }
+
+    /** What a log of this session would be estimated at; nothing is written (the chat card shows it, mezo-r36n9.417). */
+    @Transactional(readOnly = true)
+    public Optional<Integer> estimateKcal(UUID owner, String sport, LocalDate date, int minutes, java.math.BigDecimal rpe) {
+        return athleteBodyPort.bodyAt(owner, date)
+            .flatMap(body -> ActivityEnergyModel.restKcalPerHour(body.bmrKcal(), body.weightKg()))
+            .flatMap(rest -> activityEnergyModel.netKcal(sport, rpe == null ? null : rpe.intValue(), minutes, rest));
+    }
+
+    /** The day's logged sessions, in clock order. */
+    @Transactional(readOnly = true)
+    public List<SportSessionResponse> onDay(UUID owner, LocalDate date) {
+        return sportSessionRepository.findByCreatedByAndDeletedFalseAndDateOrderByTimeAsc(owner, date).stream()
+            .map(mapper::toResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<SportSessionResponse> find(UUID owner, UUID id) {
+        return sportSessionRepository.findByIdAndCreatedByAndDeletedFalse(id, owner).map(mapper::toResponse);
+    }
+
+    /** Takes a deletion back: the session as it was, with no new-session event. One of someone else, or never deleted, is untouched. */
+    @Transactional
+    public void restoreSportSession(UUID owner, UUID id) {
+        sportSessionRepository.restore(id, owner);
     }
 
     /** One-shot catch-up (mezo-32m82 migration): estimate every live row still missing kcal. */

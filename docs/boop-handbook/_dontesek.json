@@ -3708,5 +3708,17 @@
     "valasztas": "Önálló kártya a szokásnak, a receptnek, a heti menünek és a kísérletnek; a Rutin vázlata a végigvezetőbe kerül, ott fogadod el.",
     "miert": "Akkor segít igazán, ha még nem tudod, mit szeretnél. A tulajdonos szava: „Igen, mehet”, a próba után: „Jó, építsd meg”.",
     "kovetkezmeny": "Boop legfeljebb három kérdés után vázlatot ad. A Rutint továbbra is csak végignézve lehet elindítani."
+  },
+  "d-2026-12-12-boop-mindennapi-kartyak": {
+    "cim": "Boop a mindennapi dolgokat is elintézi, és javítani, törölni is tud",
+    "datum": "2026-12-12",
+    "suly": "Közepes",
+    "terulet": [
+      "Boop"
+    ],
+    "levaltotta": "A beszélgetésből csak új bejegyzést és nagyobb tervet lehetett kérni; a hibás bejegyzést a saját képernyőjén kellett megkeresni.",
+    "valasztas": "Nyolc új kártya: kipipálás, sport, sport a naptárba, kamra, kiegészítő, étrendi beállítás, javítás, törlés. A Pénz kimarad.",
+    "miert": "A tulajdonos a „mindennapi dolgok” csomagot választotta: ezek jönnek elő naponta, és ezeket a leggyorsabb egy mondattal elmondani.",
+    "kovetkezmeny": "Egy kártya egy bejegyzést töröl vagy javít, tömegesen nem. Ha több is illik a kérésre, Boop kérdez. Adagot nem talál ki, gyógyszert nem kezel, érzékenységet csak második megerősítéssel enyhít. A heti menü és a bevásárlólista újra megnyílik a Kaja oldalról."
   }
 }

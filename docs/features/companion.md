@@ -15,6 +15,9 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 
 
 > **2026-12-11 — Statistical patterns speak in plain sentences (`mezo-r36n9.403`, decision #237).** The pair catalog's `A ↔ B` titles reached the phone (A heted deck, Figyelem shelf) and, via `FactTextComposer` (statistical keeps the title), 18 live knowledge facts. New pure `PatternWording`: `title(pair, r)` = the pair's `when-positive-hu`/`when-negative-hu` with `{erősség}` filled (`kicsit` < 0.3 ≤ `érezhetően` < 0.6 ≤ `jóval`), capitalised, full stop; `mechanism(pair, r, n, lookback)` = the catalog why-line (or „Ez fordítva jött ki…” when r runs against `expected-direction`) + „N nap adatából, az elmúlt 60 napból.”. `PatternDetectionService` writes both (the inbox notification quotes the new title); catalog `title` = the pair's `question` (no arrow left), jargon why-lines plainified. Old rows: `PatternWordingBackfillService` (plan = dry-run / apply; rewords statistical title + mechanism from the stored r/n, and a promoted fact only while its text still equals the old title; publishes `KnowledgeFactChangedEvent`), run by `FactTextBackfillRunner` under the same `MEZO_COMPANION_FACTTEXTBACKFILL_MODE` switch. Guard: `PatternWordingTest.shippedCatalog_*` renders every shipped pair both ways and forbids `↔`, `<>`, braces, `együttjárás`, `a(z)`. Tests: `PatternWordingTest`, `PatternWordingBackfillServiceIT`, `PatternDetectionServiceIT`, `CompanionToolsRenderIT`.
+> **2026-12-12 — Everyday cards: tick, sport, event, pantry, supplement, food settings, fix, remove (`mezo-r36n9.417`).**
+> The last round of cards: what he logs, corrects and takes away in a day; see
+> [§Everyday cards](#everyday-cards-mezo-r36n9417).
 > **2026-12-12 — Plan cards: habit, recipe, weekly menu, experiment, Rutin (`mezo-r36n9.414`).** Boop talks a bigger plan
 > through (at most three questions, never what the app knows) and hands it over as a card; see
 > [§Plan cards](#plan-cards-mezo-r36n9414).
@@ -2232,6 +2235,35 @@ day, and everything is checked again at the tap. Types in `mezo.companion.action
 - **A running Rutin with a pace and no target keeps its pace** when only its length changes.
 - **Rules of talk:** `TurnPlanner.PLAN_RULES` (only when a plan tool is on offer) and `ConversationTurnService`.
 - **The recipe's model call** is its own `recipe_card` feature in `llm_log`, 30 s at most (the propose step ends at 45 s).
+
+### Everyday cards (`mezo-r36n9.417`)
+
+Eight more types on the same machinery (`feature/chataction/service`). The model gives **no ids**: a day, a kind and a few
+words; the server finds the entry (`EntryWords`: accents and word endings do not matter, an exact name wins, otherwise every
+word must match). Two that fit, or none, is an `EntryChoice`: no card, the tool answers „Ezek vannak: …” and Boop asks.
+
+| Type | Tap | Undo |
+|---|---|---|
+| `tick` | habits, supplements and shopping lines of one day on one card; a row switched off on the phone stays out; what is ticked already is not written again | unticks only what this card ticked |
+| `sport` | `SportService.logSportSession`; energy from `estimateKcal`; warns when that sport is already there that day | refused when the session was edited |
+| `sport_event` | a one-off event from today on | deletes the event |
+| `pantry` | a catalogue food, else `PantryQuickAddService.look` (the model's estimate, editable on the card) then `save` | takes it off the shelf; refused once it is in a meal, recipe or stack |
+| `supplement` | `add / change / remove` in the day plan; **a dose is never invented** | the same row comes back (`ProtocolService.putBack`) |
+| `food_settings` | diet style, protein, water, meals a day, caffeine limit, **one** sensitivity; only what was named | the earlier values, unless changed since |
+| `fix` | meal (amount, food, slot, time, or told again), weight, sport, journal | the earlier content, with the same meal lines |
+| `remove` | one meal, glass of water, weight, sport, journal entry or tick | the same row comes back |
+
+- **A correction is its own service:** `MealCorrectionService` takes a `Content` picture before the write and puts exactly that
+  back; score and day totals are recomputed. A photo of a removed meal is gone: the card says so before the tap.
+- **A weigh-in is corrected in place** (`WeightLogService.correct`): a new row would become the day's latest. A row from
+  Apple Health is neither fixed nor removed.
+- **The undo compares what stands there** (meal `fingerprint`, journal day + text, weigh-in, shelf row) with what the card
+  wrote, and refuses when it differs. A habit tick is taken back past the two-day window too (`HabitService.takeBack /
+  putBack`): that window guards new ticks.
+- **Easing a sensitivity** is always a card of its own with a `warning`, and the phone asks once more.
+- **A running Rutin owns the food style:** then style and protein are refused (`CHAT_ACTION_RUTIN_SETS_FOOD`).
+- **Never:** bulk deletion, medicines (refused by name and by the shelf's `med` kind), sets of a workout.
+- **Tests:** `ChatActionDailyIT`, `EntryWordsTest`. **Trial** with the real model: 27 invented conversations on 2026-12-12.
 
 ### Complete personal source access (`mezo-rj214.10`)
 

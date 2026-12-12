@@ -12,8 +12,8 @@ enum ChatCardPreview {
         let d = c.dateComponents([.year, .month, .day], from: c.date(byAdding: .day, value: offset, to: Date()) ?? Date())
         return String(format: "%04d-%02d-%02d", d.year ?? 0, d.month ?? 0, d.day ?? 0)
     }
-    private static func card(_ type: String, _ payload: ChatActionPayload, status: String = "pending", reason: String? = nil) -> ChatAction {
-        ChatAction(id: "pc-\(type)-\(status)", type: type, status: status, payload: payload, reason: reason,
+    private static func card(_ type: String, _ payload: ChatActionPayload, status: String = "pending", reason: String? = nil, id: String = "") -> ChatAction {
+        ChatAction(id: "pc-\(type)-\(status)\(id)", type: type, status: status, payload: payload, reason: reason,
                    expiresAt: Date().addingTimeInterval(6 * 3600), undoUntil: status == "done" ? Date().addingTimeInterval(3600) : nil)
     }
     private static func food(_ name: String, _ amount: Double, _ unit: String, per: Double, _ m: [Double], _ basis: String) -> ChatActionValue {
@@ -97,6 +97,17 @@ enum ChatCardPreview {
                            "rutin": .object(["goalKind": .string("cut"), "sleepMinutes": .number(460)])])]
     }
 
+    private static func row(_ o: [String: String]) -> ChatActionValue {
+        .object(o.mapValues { .string($0) }.merging(o["done"] == nil ? [:] : ["done": .bool(true)]) { $1 })
+    }
+    private static var saturday: Int { let n = 7 - Calendar.current.component(.weekday, from: Date()); return n == 0 ? 7 : n }
+    static var supplement: ChatActionPayload {
+        let slots = [("wake", "Ébredéskor"), ("breakfast", "Reggel"), ("lunch", "Délben"), ("dinner", "Vacsoránál"), ("evening", "Este"), ("bedtime", "Lefekvéskor")]
+        return ["action": .string("change"), "name": .string("Magnézium"), "dose": .string("1 tabletta"), "fromDose": .string("1 tabletta"),
+                "slotKey": .string("bedtime"), "slotTitle": .string("Lefekvéskor"), "fromSlotTitle": .string("Reggel"),
+                "slots": .list(slots.map { .object(["key": .string($0.0), "title": .string($0.1)]) })]
+    }
+
     static var messages: [ChatMessage] {
         func me(_ id: String, _ t: String) -> ChatMessage { ChatMessage(id: id, mine: true, text: t) }
         func boop(_ id: String, _ t: String, _ a: [ChatAction] = []) -> ChatMessage { ChatMessage(id: id, mine: false, text: t, actions: a) }
@@ -133,6 +144,30 @@ enum ChatCardPreview {
         case "plans":
             return [boop("a1", "Felvettem:", [card("habit", habit, status: "done"), card("recipe", recipe, status: "done"), card("menu", menu, status: "undone")]),
                     boop("a2", "Heti menühöz futó Rutin kell, és olyan receptek, amelyeket beválogattál. Összerakjuk most a Rutinodat? Három kérdés.")]
+        case "tick":
+            return [me("q1", "Bevettem a reggeli vitaminokat, és megvolt a nyújtás."), boop("a1", "Nézd át, és egyben kipipálom.", [card("tick", ["date": .string(day(0)), "rows": .list([
+                row(["kind": "supplement", "name": "D-vitamin", "sub": "Reggel · 1 kapszula"]), row(["kind": "supplement", "name": "Omega-3", "sub": "Reggel · 2 kapszula"]),
+                row(["kind": "habit", "name": "Nyújtás, 5 perc", "sub": "Reggeli lánc"]), row(["kind": "habit", "name": "Reggeli fény", "done": "1"])])])])]
+        case "sport":
+            return [me("q1", "Este kosaraztam másfél órát, elég kemény volt."), boop("a1", "Szép. A kalóriát becsültem.", [card("sport", ["sport": .string("basketball"), "date": .string(day(0)), "time": .string("18:00"), "durationMin": .number(90), "rpe": .number(8), "kcal": .number(720)])])]
+        case "event":
+            return [me("q2", "Szombaton 10-kor röpizek."), boop("a2", "Beteszem a naptáradba.", [card("sport_event", ["sport": .string("volleyball"), "date": .string(day(saturday)), "time": .string("10:00"), "durationMin": .number(120)])])]
+        case "shelf":
+            return [me("q1", "Vettem zabtejet."), boop("a1", "Nem volt még a kamrádban, az értékeket becsültem.", [card("pantry", ["name": .string("Zabtej"), "source": .string("estimate"), "per": .number(100), "unit": .string("ml"), "kcal": .number(46), "proteinG": .number(1), "carbsG": .number(6.7), "fatG": .number(1.5)])])]
+        case "supplement":
+            return [me("q2", "A magnéziumot inkább lefekvéskor szedem."), boop("a2", "Rendben, átteheted lefekvésre.", [card("supplement", supplement)])]
+        case "settings":
+            return [me("q1", "Legyen napi három étkezés."), boop("a1", "Akkor egy-egy étkezés nagyobb lesz.", [card("food_settings", ["rows": .list([row(["label": "Étkezések naponta", "from": "4", "to": "3"])]), "effect": .string("A napi kereted nem változik, csak másképp oszlik el.")])])]
+        case "weaken":
+            return [me("q2", "Már nem vagyok érzékeny a tejre."), boop("a2", "Leveszem, ha biztos vagy benne.", [card("food_settings", ["weakens": .bool(true), "ask": .string("Biztosan leveszed a tejérzékenységet?"), "rows": .list([row(["label": "Tej", "from": "Érzékenység", "to": "Nincs korlátozás"])]), "warning": .string("Ezután Boop tejet tartalmazó ételt is ajánlhat.")], id: "weak")])]
+        case "fix":
+            return [me("q1", "A reggeli súlyom 81,9 volt, nem 82,9."), boop("a1", "Kijavítom.", [card("fix", ["target": .string("weight"), "date": .string(day(0)), "rows": .list([row(["label": "Ma reggel", "from": "82,9 kg", "to": "81,9 kg"])])])])]
+        case "remove":
+            return [me("q2", "A tegnapi vacsora nem is volt."), boop("a2", "Erre gondolsz?", [card("remove", ["target": .string("meal"), "name": .string("Csirkés rizs, vegyes saláta"), "date": .string(day(-1)), "time": .string("19:20"), "sub": .string("640 kcal"), "warning": .string("A fotó nem hozható vissza.")])])]
+        case "dailydone":
+            return [boop("a1", "Kész:", [card("tick", ["date": .string(day(0)), "rows": .list([row(["name": "D-vitamin"]), row(["name": "Nyújtás, 5 perc"])])], status: "done"), card("menu", menu, status: "done"),
+                    card("remove", ["target": .string("meal"), "name": .string("Csirkés rizs"), "date": .string(day(-1))], status: "done"), card("sport", ["sport": .string("basketball"), "date": .string(day(0)), "durationMin": .number(90)], status: "undone")]),
+                    boop("a2", "Két tegnapi vacsorát látok: csirkés rizs 19:20-kor, és túrós tál 21:05-kor. Melyiket töröljem?")]
         case "states":
             return [boop("a1", "Beírva:", [card("water", water, status: "done"), card("meal", lunch, status: "undone"), card("weight", weight, status: "dismissed")]),
                     boop("a2", "Lejárt:", [card("move_workout", move, status: "expired", reason: "Azon a napon már van edzés.")]),

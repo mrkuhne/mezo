@@ -3177,5 +3177,20 @@
       "mezo-r36n9.414"
     ],
     "mi_valtozott": "Szokást, receptet, heti menüt, kísérletet és Rutint is kérhetsz a beszélgetésben, akkor is, ha még bizonytalan vagy. Boop megnézi, amit rólad tud, legfeljebb három dolgot kérdez, aztán kártyán adja a vázlatot. Szóban javíthatod, a megváltozott sort megjelöli. Semmi nem íródik be a koppintásod nélkül, és 24 óráig visszavonhatod. A Rutin a végigvezetőben nyílik meg, és ott fogadod el."
+  },
+  "36f4cd420": {
+    "cim": "Boop a mindennapi dolgokat is elintézi, javít és töröl",
+    "datum": "2026-12-12",
+    "tipus": "Új funkció",
+    "hova": [
+      "Háttérrendszer",
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.417"
+    ],
+    "mi_valtozott": "Egy mondattal kipipálhatod a szokásaidat és a kiegészítőidet, rögzítheted a sportot, bővítheted a kamrát, és átírhatod a kiegészítőidet meg az étrendi beállításaidat. Ha valami rosszul került be, Boop kijavítja vagy törli. Ha több bejegyzés is illik a kérésre, megkérdezi, melyikre gondolsz. A heti menü és a bevásárlólista újra megnyílik a Kaja oldalról."
   }
 }

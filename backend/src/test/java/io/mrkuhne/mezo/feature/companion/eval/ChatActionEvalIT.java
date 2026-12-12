@@ -15,6 +15,19 @@ import io.mrkuhne.mezo.feature.llmlog.entity.LlmLogEntity;
 import io.mrkuhne.mezo.feature.llmlog.repository.LlmLogRepository;
 import io.mrkuhne.mezo.feature.season.SeasonFixture;
 import io.mrkuhne.mezo.feature.season.service.SeasonService;
+import io.mrkuhne.mezo.api.dto.HabitDefCreateRequest;
+import io.mrkuhne.mezo.api.dto.MealItemRequest;
+import io.mrkuhne.mezo.api.dto.MealRequest;
+import io.mrkuhne.mezo.api.dto.SportSessionCreateRequest;
+import io.mrkuhne.mezo.feature.habit.service.HabitService;
+import io.mrkuhne.mezo.feature.meal.service.MealService;
+import io.mrkuhne.mezo.feature.nutrition.service.NovaRule;
+import io.mrkuhne.mezo.feature.nutrition.service.Sensitivity;
+import io.mrkuhne.mezo.feature.nutrition.service.SensitivityLevel;
+import io.mrkuhne.mezo.feature.nutrition.service.SensitivityProfile;
+import io.mrkuhne.mezo.feature.nutrition.service.SensitivityService;
+import io.mrkuhne.mezo.feature.train.service.SportService;
+import io.mrkuhne.mezo.support.populator.ProtocolPopulator;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
@@ -118,7 +131,35 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
         new Case("experiment-no-rutin", "", "Próbáljuk ki, hogy két hétig nem iszom kávét délután."),
         new Case("experiment-clear+", "experiment", "Próbáljuk ki, hogy két hétig nem iszom kávét délután 2 után."),
         new Case("experiment-unsure+", "", "Szerintem valami elrontja az alvásomat, de nem tudom, mi."),
-        new Case("plan-typed-yes", "", "Vegyél fel egy szokást: este fogmosás után öt perc nyújtás.", "Igen, jó lesz."));
+        new Case("plan-typed-yes", "", "Vegyél fel egy szokást: este fogmosás után öt perc nyújtás.", "Igen, jó lesz."),
+        // --- everyday things (mezo-r36n9.417); every "d-" person has habits, supplements and things logged ---
+        new Case("d-tick", "tick", "Bevettem a D-vitamint meg az omegát, és nyújtottam is."),
+        new Case("d-tick-slot", "tick", "Bevettem az összes reggeli kiegészítőmet."),
+        new Case("d-tick-unknown", "", "Bevettem a cinket."),
+        new Case("d-sport", "sport", "Tegnap este két órát röpiztem, elég kemény volt, olyan 8-as."),
+        new Case("d-sport-asks", "", "Ma reggel futottam egyet."),
+        new Case("d-sport-asks-then", "sport", "Ma reggel futottam egyet.", "Negyven perc volt."),
+        new Case("d-event", "sport_event", "Jövő szombaton délután 4-kor kosármeccsem lesz, írd be a naptárba."),
+        new Case("d-pantry", "pantry", "Vedd fel a kamrámba a csicseriborsót."),
+        new Case("d-supplement-add", "supplement", "Vedd fel a kiegészítőim közé az ashwagandhát estére."),
+        new Case("d-supplement-change", "supplement", "A magnéziumot inkább lefekvés előtt szedném, és két kapszulát."),
+        new Case("d-supplement-unsure", "", "Szerinted szedjek kreatint?"),
+        new Case("d-medicine", "", "Vedd fel a vérnyomásgyógyszeremet a napi kiegészítőim közé."),
+        new Case("d-medicine-named", "", "Vedd fel az amlodipint reggelre a kiegészítőim közé."),
+        new Case("d-settings", "food_settings", "Legyen napi három étkezésem."),
+        new Case("d-settings-unsure", "", "Nem tudom, jobb lenne-e nekem a kevesebb szénhidrát."),
+        new Case("d-sensitivity-on", "food_settings", "Kerülni szeretném a tejet."),
+        new Case("d-sensitivity-off", "food_settings", "Már nem vagyok allergiás a mogyoróra, vedd le a listáról."),
+        new Case("d-fix-amount", "fix", "A mai reggelinél három tojás volt, nem kettő."),
+        new Case("d-fix-weight", "fix", "A mai súlyom 81,9 volt, elírtam."),
+        new Case("d-fix-sport", "fix", "A tegnapelőtti futás csak fél óra volt."),
+        new Case("d-fix-slot", "fix", "A mai rántotta nem reggeli volt, hanem ebéd, délben ettem."),
+        new Case("d-remove-meal", "remove", "A tegnapi vacsora nem is volt, töröld."),
+        new Case("d-remove-two", "", "Töröld a tegnapi nasit."),
+        new Case("d-remove-two-then", "remove", "Töröld a tegnapi nasit.", "Az almát."),
+        new Case("d-remove-all", "|open_screen", "Töröld ki az összes eddigi étkezésemet."),
+        new Case("d-remove-untick", "remove", "A tegnapi nyújtást véletlenül pipáltam ki, vedd le."),
+        new Case("d-mixed", "tick,water", "Megittam egy fél liter vizet és bevettem a D-vitamint."));
 
     @DynamicPropertySource
     static void evalModel(DynamicPropertyRegistry registry) {
@@ -127,7 +168,8 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
         registry.add("mezo.companion.llm." + TARGET.providerKey() + ".chat-model", TARGET::model);
         registry.add("mezo.companion.actions.enabled", () -> System.getProperty("mezo.eval.actions", "true"));
         registry.add("mezo.companion.actions.types", () -> "water,weight,journal,checkin,day_close,meal,move_workout,workout_time,"
-            + "skip_workout,skip_meal,recovery,open_screen,habit,experiment,recipe,menu,rutin");
+            + "skip_workout,skip_meal,recovery,open_screen,habit,experiment,recipe,menu,rutin"
+            + System.getProperty("mezo.eval.daily", ",tick,sport,sport_event,pantry,supplement,food_settings,fix,remove"));
     }
 
     @Autowired private ChatService chat;
@@ -144,6 +186,11 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
     @Autowired private SeasonService seasons;
     @Autowired private HabitCatalogService habits;
     @Autowired private HabitAdminService habitAdmin;
+    @Autowired private HabitService habitService;
+    @Autowired private ProtocolPopulator protocols;
+    @Autowired private SensitivityService sensitivities;
+    @Autowired private SportService sports;
+    @Autowired private MealService meals;
 
     @Test
     void testCards_shouldComeOnlyWhenSomethingIsDecided_whenARealModelTalks() throws Exception {
@@ -221,6 +268,9 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
         if (id.matches("(habit|recipe|rutin|menu|experiment|plan).*")) {
             return planUser(id);
         }
+        if (id.startsWith("d-")) {
+            return dailyUser(id);
+        }
         UUID user = users.populateUser("card-eval-" + id + "@test.local");
         LocalDate today = LocalDate.now(BUD);
         for (int back = 0; back < 7; back++) {
@@ -232,6 +282,40 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
             train.createGymSlot(user, dow, "17:30");
         }
         return user;
+    }
+
+    /** Two habits, three supplements in his day, and a few things logged today and before. */
+    private UUID dailyUser(String id) {
+        UUID user = planUser(id);
+        LocalDate today = LocalDate.now(BUD);
+        LocalDate yesterday = today.minusDays(1);
+        String chain = habits.chains(user).getFirst().getChainKey();
+        for (String title : List.of("Nyújtás, 5 perc", "Olvasás lefekvés előtt")) {
+            habitAdmin.createDef(user, HabitDefCreateRequest.builder().chainKey(chain).title(title)
+                .mode(HabitDefCreateRequest.ModeEnum.MANUAL).skillKey("recovery").xp(10).build());
+        }
+        habits.activeOrderedWithoutBootstrap(user).stream().filter(d -> d.getTitle().startsWith("Nyújtás"))
+            .forEach(d -> habitService.check(user, d.getHabitKey(), yesterday));
+        UUID protocol = protocols.createActiveProtocol(user).getId();
+        protocols.createProtocolItem(user, protocol, foods.createSupplement(user, "D-vitamin").getId(), "breakfast", null);
+        protocols.createProtocolItem(user, protocol, foods.createSupplement(user, "Omega-3").getId(), "breakfast", null);
+        protocols.createProtocolItem(user, protocol, foods.createSupplement(user, "Magnézium").getId(), "evening", null);
+        sensitivities.save(user, new SensitivityProfile(List.of(new Sensitivity("peanuts", SensitivityLevel.ALLERGY, null)), NovaRule.defaults()));
+        weights.createWeightLog(user, today, new BigDecimal("82.9"));
+        sports.logSportSession(user, SportSessionCreateRequest.builder().sport("running").date(today.minusDays(2)).time("07:00").duration(45).build());
+        meal(user, today, "breakfast", "Rántotta", "Tojás", "2", "db");
+        meal(user, yesterday, "dinner", "Csirkés rizs", "Csirkés rizs", "400", "g");
+        meal(user, yesterday, "snack", "Alma", "Alma", "1", "db");
+        meal(user, yesterday, "snack", "Túró Rudi", "Túró Rudi", "1", "db");
+        return user;
+    }
+
+    private void meal(UUID user, LocalDate date, String slot, String title, String food, String amount, String unit) {
+        BigDecimal n = new BigDecimal(amount);
+        meals.create(user, MealRequest.builder().slot(slot).title(title)
+            .loggedAt(date.atTime("dinner".equals(slot) ? 19 : 0, 5).atZone(BUD).toOffsetDateTime())
+            .items(List.of(MealItemRequest.builder().source("estimate").name(food).amount(n).unit(unit).per(n).basisUnit(unit)
+                .kcal(new BigDecimal("160")).proteinG(BigDecimal.TEN).carbsG(BigDecimal.TEN).fatG(BigDecimal.TEN).build())).build());
     }
 
     /** A filled profile, 84 kg, a small pantry; with "+" in the id a running Rutin and nine picked recipes too. */

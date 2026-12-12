@@ -20,7 +20,8 @@ import org.springframework.test.context.TestPropertySource;
     "mezo.companion.conversation.enabled=true",
     "mezo.companion.actions.enabled=true",
     "mezo.companion.actions.types=water,weight,journal,checkin,day_close,meal,move_workout,workout_time,"
-        + "skip_workout,skip_meal,recovery,open_screen,habit,experiment,recipe,menu,rutin"})
+        + "skip_workout,skip_meal,recovery,open_screen,habit,experiment,recipe,menu,rutin,"
+        + "tick,sport,sport_event,pantry,supplement,food_settings,fix,remove"})
 abstract class AbstractChatActionIT extends AbstractIntegrationTest {
 
     @Autowired protected ChatService chat;

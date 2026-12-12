@@ -64,4 +64,36 @@ public class WeightLogService {
         repository.flush();
         eventPublisher.publishEvent(new WeightLogSavedEvent(createdBy, e.getDate()));
     }
+
+    @Transactional(readOnly = true)
+    public java.util.Optional<WeightLogEntity> find(UUID createdBy, UUID id) {
+        return repository.findByIdAndCreatedByAndDeletedFalse(id, createdBy);
+    }
+
+    /**
+     * Corrects a weigh-in where it stands: a new row would become the day's latest and win over one logged after it.
+     * The caller recomputes the goal, as after a delete.
+     */
+    @Transactional
+    public void correct(UUID createdBy, UUID id, java.math.BigDecimal weightKg, java.time.LocalDate date) {
+        WeightLogEntity e = find(createdBy, id).orElseThrow(() -> new SystemRuntimeErrorException(
+            SystemMessage.error("RESOURCE_NOT_FOUND").build(), HttpStatus.NOT_FOUND));
+        var was = e.getDate();
+        e.setWeightKg(weightKg);
+        e.setDate(date);
+        repository.saveAndFlush(e);
+        eventPublisher.publishEvent(new WeightLogSavedEvent(createdBy, date));
+        if (!was.equals(date)) {
+            eventPublisher.publishEvent(new WeightLogSavedEvent(createdBy, was));
+        }
+    }
+
+    /** Takes {@link #delete} back. The caller recomputes the goal, as after a delete. */
+    @Transactional
+    public void restore(UUID createdBy, UUID id) {
+        if (repository.restore(id, createdBy) == 1) {
+            repository.findByIdAndCreatedByAndDeletedFalse(id, createdBy)
+                .ifPresent(e -> eventPublisher.publishEvent(new WeightLogSavedEvent(createdBy, e.getDate())));
+        }
+    }
 }

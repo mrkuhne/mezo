@@ -73,6 +73,11 @@ public class JournalService {
         return repository.findByCreatedByAndClientRefAndDeletedFalse(owner, ref);
     }
 
+    @Transactional(readOnly = true)
+    public Optional<JournalEntryEntity> findEntry(UUID owner, UUID entryId) {
+        return repository.findByIdAndCreatedByAndDeletedFalse(entryId, owner);
+    }
+
     /** The live entry's text, owner-scoped — the Boop day close's journal link (B3, mezo-r36n9.13). */
     @Transactional(readOnly = true)
     public Optional<String> findText(UUID owner, UUID entryId) {
@@ -109,5 +114,13 @@ public class JournalService {
         return repository.findByIdAndCreatedByAndDeletedFalse(entryId, userId)
             .orElseThrow(() -> new SystemRuntimeErrorException(
                 SystemMessage.error("JOURNAL_ENTRY_NOT_FOUND").build(), HttpStatus.NOT_FOUND));
+    }
+
+    /** Takes {@link #delete} back, with the saved event that puts the entry into the memory again. */
+    @Transactional
+    public void restore(UUID userId, UUID entryId) {
+        if (repository.restore(entryId, userId) == 1) {
+            eventPublisher.publishEvent(new JournalEntrySavedEvent(entryId));
+        }
     }
 }
