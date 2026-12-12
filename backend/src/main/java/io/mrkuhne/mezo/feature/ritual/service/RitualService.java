@@ -183,4 +183,17 @@ public class RitualService {
         return new SystemRuntimeErrorException(
             SystemMessage.error("RITUAL_NOT_TODAY").build(), HttpStatus.CONFLICT);
     }
+
+    /**
+     * Opens a day again that {@link #closeOn} closed (the chat card's undo, mezo-r36n9.407); a day that is not closed
+     * stays as it is.
+     */
+    @Transactional
+    public void reopen(UUID userId, LocalDate date) {
+        ritualDayRepository.findByCreatedByAndRitualDate(userId, date).filter(row -> row.getClosedAt() != null)
+            .ifPresent(row -> {
+                row.setClosedAt(null);
+                ritualDayRepository.saveAndFlush(row);
+            });
+    }
 }

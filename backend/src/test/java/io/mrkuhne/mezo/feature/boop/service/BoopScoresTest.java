@@ -32,20 +32,17 @@ class BoopScoresTest {
         assertThat(s.forma()).isNull();
     }
 
+    /** Regeneráció v2 (mezo-r36n9.288.21): the sum itself is tested in {@link BoopRegeneracioTest}. */
     @Test
-    void thinNightsMeansLearning() {
-        var s = scores.compute(day(night(480, 8), 13, 59.0, 57, 1000, 0, 2000), LocalTime.of(9, 0));
-        assertThat(s.alvas()).isNotNull();
-        assertThat(s.forma()).isNull();
-        assertThat(s.state()).isEqualTo("learning");
-    }
-
-    @Test
-    void pulseBelowBaselineScoresHigh() {
-        var s = scores.compute(day(night(480, 8), 20, 59.0, 57, 1000, 0, 2000), LocalTime.of(9, 0));
-        assertThat(s.pulzus()).isEqualTo(82);
-        assertThat(s.pulzusBpm()).isEqualTo(57);
-        assertThat(s.forma()).isNotNull();
+    void formaAndPulseComeFromRegeneracio() {
+        BoopDay d = day(night(384, 8), 1, 59.0, 58, 1000, 0, 2000)
+            .withRegen(new BoopDay.RegenInputs(List.of(), java.util.Collections.nCopies(10, 59), null, null));
+        var s = scores.compute(d, LocalTime.of(9, 0));
+        // night 80 % → 70, pulse one beat under the usual → 79: (45·70 + 35·79) / 80 = 73.9
+        assertThat(s.pulzus()).isEqualTo(79);
+        assertThat(s.pulzusBpm()).isEqualTo(58);
+        assertThat(s.forma()).isEqualTo(74).isEqualTo(s.regeneracio().score());
+        assertThat(s.state()).isEqualTo("good");
     }
 
     @Test
@@ -67,34 +64,6 @@ class BoopScoresTest {
         return new BoopDay(b.date(), b.sleep(), targetMin, b.bedtimeTarget(), 30, List.of(), List.of(),
                 baseline, null, rhr, null, 0, null, null, new WorkoutLoad(load, 0), List.of(), 0, 2000,
                 0, 0, 0, 0, List.of(), null, List.of(), null, null, null);
-    }
-
-    @Test
-    void formaExactValue() {
-        // alvas 100 (480/480, q10); pulzus 82 (70 + (59-57)*6); load 40 (120 min -> 100-60)
-        // forma = 0.45*100 + 0.35*82 + 0.20*40 = 45 + 28.7 + 8 = 81.7 -> 82
-        var s = scores.compute(dayWith(480, 120, 59.0, 57), LocalTime.of(9, 0));
-        assertThat(s.alvas()).isEqualTo(100);
-        assertThat(s.pulzus()).isEqualTo(82);
-        assertThat(s.forma()).isEqualTo(82);
-        assertThat(s.state()).isEqualTo("good");
-    }
-
-    @Test
-    void loadTermIs100MinusHalfMinutesCappedAt60() {
-        // pulzus 70 (rhr == baseline); alvas 100 -> forma = 45 + 24.5 + 0.2*load
-        assertThat(scores.compute(dayWith(480, 120, 59.0, 59), LocalTime.NOON).forma()).isEqualTo(78); // load 40: 77.5 -> 78
-        assertThat(scores.compute(dayWith(480, 0, 59.0, 59), LocalTime.NOON).forma()).isEqualTo(90);   // load 100
-        assertThat(scores.compute(dayWith(480, 600, 59.0, 59), LocalTime.NOON).forma()).isEqualTo(78); // capped at 60 off
-    }
-
-    @Test
-    void loadIsNotRoundedBeforeForma() {
-        // 25 min -> load 87.5; pulzus 77 (baseline 57+7/6, rhr 57): 45 + 26.95 + 17.5 = 89.45 -> 89
-        // (a pre-rounded load of 88 would give 89.55 -> 90)
-        var s = scores.compute(dayWith(480, 25, 57 + 7.0 / 6, 57), LocalTime.NOON);
-        assertThat(s.pulzus()).isEqualTo(77);
-        assertThat(s.forma()).isEqualTo(89);
     }
 
     @Test

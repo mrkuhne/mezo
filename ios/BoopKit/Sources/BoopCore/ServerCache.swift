@@ -67,6 +67,11 @@ public actor ServerCache {
         return Cached(value: entry.payload, fetchedAt: entry.fetchedAt, age: max(0, age))
     }
 
+    /// Forget one answer: what it says is known to be out of date.
+    public func remove(endpoint: String, date: String) {
+        try? FileManager.default.removeItem(at: file(endpoint: endpoint, date: date))
+    }
+
     /// Drop every entry fetched longer than `age` ago. Called on launch so the folder cannot grow for ever; it is
     /// housekeeping, never correctness — `get` already refuses anything too old.
     public func purge(olderThan age: TimeInterval) {

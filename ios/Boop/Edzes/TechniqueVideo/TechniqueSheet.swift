@@ -267,9 +267,9 @@ struct TechniqueSheet: View {
             }
             .buttonBorderShape(.capsule).tint(VK.fg.opacity(0.16))
             if let problem = state.problem { problemText(problem) }
-            VKWButton(title: state.saving ? "Mentem" : "Mentés", height: 54) { Task { await state.save() } }
+            VKButton(state.saving ? "Mentem" : "Mentés", height: 54) { Task { await state.save() } }
                 .disabled(state.saving || state.draft.isEmpty)
-            VKWButton(title: "Mégse", primary: false, height: 54) { animate { state.cancelEditing() } }
+            VKButton("Mégse", primary: false, height: 54) { animate { state.cancelEditing() } }
                 .disabled(state.saving)
         }
         .disabled(state.saving)

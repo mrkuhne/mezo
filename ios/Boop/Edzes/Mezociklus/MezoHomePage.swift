@@ -75,6 +75,7 @@ struct MezoHomePage: View {
             }
             .scrollIndicators(.hidden)
         }
+        .vkPageBar(onBack: onBack) { MezoMoreButton(label: "Könyvtár és új mezociklus") { library = true } }
         .vkScheme()
         .vkToast($toast, action: toastAction) { undo?() }
         .task { await model.load() }
@@ -82,8 +83,7 @@ struct MezoHomePage: View {
         .sheet(item: $stat) { k in
             if let c = current {
                 MezoStatSheet(kind: k, card: c, today: today, waiting: model.groups.upcoming.first)
-                    .presentationDetents([.medium, .large])
-                    .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+                    .vkSheetStyle()
             }
         }
         .sheet(isPresented: $library) {
@@ -91,15 +91,13 @@ struct MezoHomePage: View {
                              onSuggest: { library = false; after { onNewBlock() } },
                              onOpen: { m in library = false; after { open = m } },
                              onYear: { library = false; after { onYear() } })
-                .presentationDetents([.large])
-                .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+                .vkSheetStyle([.large])
         }
         .sheet(item: $picker) { kind in
             MezoPickSheet(kind: kind, groups: model.groups, reports: model.reports, hue: hue) { m in
                 picker = nil; after { open = m }
             }
-            .presentationDetents([.large])
-            .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+            .vkSheetStyle([.large])
         }
         .sheet(item: $sheet) { s in
             Group {
@@ -119,8 +117,7 @@ struct MezoHomePage: View {
                                    onCancel: { sheet = nil })
                 }
             }
-            .presentationDetents([.large])
-            .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+            .vkSheetStyle([.large])
         }
         .confirmationDialog(confirm?.title ?? "", isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
                             titleVisibility: .visible, presenting: confirm) { c in
@@ -174,17 +171,7 @@ struct MezoHomePage: View {
 
     private var hero: some View {
         VStack(spacing: 18) {
-            HStack(spacing: 12) {
-                KVBackButton(onClose: onBack)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Mezociklusaim").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(subtitle).font(.subheadline).foregroundStyle(VK.ink2).lineLimit(2)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                MezoMoreButton(label: "Könyvtár és új mezociklus") { library = true }
-            }
-            .padding(.top, 8)
+            VKPageHead("Mezociklusaim", line: subtitle).padding(.top, 6)
 
             if let c = current {
                 let now = currentWeek(c)

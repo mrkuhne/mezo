@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class BoopPromptsTest {
 
     private static final Scores SCORES = new Scores(70, 70, 40, 60, 70, 56, "okay");
-    private final BoopPrompts prompts = new BoopPrompts(9000, 14);
+    private final BoopPrompts prompts = new BoopPrompts(9000);
 
     @Test
     void calendarEventTitlesNeverReachTheModel() {
@@ -65,6 +65,22 @@ class BoopPromptsTest {
         assertThat(prompt).contains("[Rutin] Őszi évad · 3. hét / 12\n[Rutin] Étel-szabály: csak kevéssé feldolgozott"
             + " ételek (NOVA ≤ 2)\n");
         assertThat(prompts.context(base, SCORES, LocalTime.of(8, 0), null)).doesNotContain("[Rutin]");
+    }
+
+    @Test
+    void regeneracioLineCarriesTheSignalsButNeverTheNumber() {
+        BoopDay d = BoopBriefFixtures.day(BoopBriefFixtures.night("23:00", "06:30"), 4000, List.of())
+            .withRegen(new BoopDay.RegenInputs(List.of(410, 410), List.of(),
+                new BoopDay.Morning(2, 3, 8, 7, false, null), null));
+        var s = new BoopScores(9000).compute(d, LocalTime.of(8, 0));
+
+        String line = BoopPrompts.regeneracio(s);
+
+        assertThat(s.forma()).isNotNull();
+        assertThat(line).startsWith("[Regeneráció] ").contains("Alvás: Tegnap")
+            .contains("Reggeli kérdések: Fáradtan ébredtél, erős izomláz (lefelé húzza)")
+            .doesNotContain(String.valueOf(s.forma()));
+        assertThat(prompts.context(d, s, LocalTime.of(8, 0), null)).contains(line).doesNotContain("[Forma]");
     }
 
     @Test

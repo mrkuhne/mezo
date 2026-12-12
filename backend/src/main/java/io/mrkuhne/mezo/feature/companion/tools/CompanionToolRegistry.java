@@ -1,8 +1,10 @@
 package io.mrkuhne.mezo.feature.companion.tools;
 
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
+import io.mrkuhne.mezo.feature.companion.port.ChatActionPort;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.ai.support.ToolCallbacks;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -16,7 +18,8 @@ import java.util.UUID;
 /**
  * The V0.5 tool registry — the ONLY place companion tools are assembled (IDENT-2: everything in
  * here is a read over our own features; the ArchUnit rule companion_tools_are_internal_sphere_only
- * guards the boundary structurally). Every callback is wrapped in RecordingToolCallback so the
+ * guards the boundary structurally). The {@code propose_*} tools (mezo-r36n9.407) only draft a card: they write
+ * no domain data, the owner's tap does. Every callback is wrapped in RecordingToolCallback so the
  * per-turn audit + budget can never be bypassed.
  */
 @Component
@@ -43,6 +46,8 @@ public class CompanionToolRegistry {
     private final SeasonTools seasonTools;
     /** Boop B7 K2 (mezo-r36n9.17): get_capacity. */
     private final CapacityTools capacityTools;
+    /** mezo-r36n9.407: the action cards' proposing tools; no bean = read-only chat. */
+    private final ObjectProvider<ChatActionPort> chatActions;
 
     /** Same owned source readers, without a fabricated current conversation. */
     public List<ToolCallback> feedCallbacks(ToolCallAudit audit) {
@@ -57,6 +62,8 @@ public class CompanionToolRegistry {
         var all = new java.util.ArrayList<>(callbacks(audit));
         Arrays.stream(ToolCallbacks.from(conversationContextTools, personalRecordTools, dayTools))
                 .map(cb -> new RecordingToolCallback(cb, audit)).forEach(all::add);
+        chatActions.ifAvailable(port -> port.tools().stream()
+                .map(cb -> new RecordingToolCallback(cb, audit)).forEach(all::add));
         return List.copyOf(all);
     }
 

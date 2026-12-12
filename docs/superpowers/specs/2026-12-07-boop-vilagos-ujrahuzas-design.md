@@ -184,6 +184,8 @@ Settled after the builder check; none changes what the owner gets.
 
 ## 10. S2 — the Terhelés formula and target band (builder, 2026-12-07, `mezo-r36n9.288.2`)
 
+> **Formula superseded 2026-12-12** by [`2026-12-12-boop-terheles-szemelyes-design.md`](2026-12-12-boop-terheles-szemelyes-design.md); the target band below still holds.
+
 Production shape checked read-only (2026-12-07, no values copied): gym instances carry per-set RIR on most done sets
 and active seconds; sport logs (volleyball) carry RPE and minutes; Health workouts are few (strength, minutes, kcal,
 rarely HR); the daily metric row has steps on every synced day and active energy on about half of them. **HR-zone
@@ -454,7 +456,10 @@ Owner-settled order, top to bottom:
 
 ### 12.6d Not settled yet (open — do not treat as canon)
 
-Empty and loading states, the search field, segmented / capsule tabs and section heads were not decided by the
+> **Settled since (2026-12-12, `mezo-r36n9.405`):** page head, page transition, loading state, main button and sheet
+> style — `docs/superpowers/specs/2026-12-12-boop-egyseges-design.md` is the canon.
+
+Empty states, the search field, segmented / capsule tabs and section heads were not decided by the
 owner. What exists today, for reference only: the Kaja search page (mode chips + filter chips, `KajaSubpages.swift`),
 the „Makrók” g / % segment (`KajaPage.swift`, `seg()`), card heads `VKCardHead` (`Vilagos/VKCard.swift`), group labels
 uppercase caption2 bold, tracking 0.8, ink3 (`KVGoalsCard`).

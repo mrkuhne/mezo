@@ -40,7 +40,7 @@ class BoopVerdictWriterTimeoutTest {
         });
         ObjectProvider<CompanionLlm> provider = mock(ObjectProvider.class);
         when(provider.getIfAvailable()).thenReturn(llm);
-        BoopProperties props = new BoopProperties(9000, 3, 14, Duration.ofMillis(300), 1200, 300);
+        BoopProperties props = new BoopProperties(9000, 3, Duration.ofMillis(300), 1200, 300);
         BoopVerdictWriter writer = new BoopVerdictWriter(provider, new LlmCallContextHolder(), JsonMapper.builder().build(),
             props, new SimpleAsyncTaskExecutor("boop-test-"));
         BoopDay d = BoopBriefFixtures.day(BoopBriefFixtures.night("23:00", "06:30"), 4000, List.of());
@@ -52,6 +52,6 @@ class BoopVerdictWriterTimeoutTest {
         release.countDown();
 
         assertThat(tookMs).isLessThan(2_000);
-        assertThat(v).isEqualTo(new RuleVerdicts(9000, 14).write(d, s, LocalTime.of(8, 0)));
+        assertThat(v).isEqualTo(new RuleVerdicts(9000).write(d, s, LocalTime.of(8, 0)));
     }
 }

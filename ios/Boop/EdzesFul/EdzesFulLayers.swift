@@ -16,8 +16,9 @@ extension EnvironmentValues {
     }
 }
 
-/// The in-place pages over the Edzés tab.
-enum EdzesFulLayer: Equatable { case custom, movement(String) }
+/// The pages pushed from the Edzés tab. The movement page's day is state of its own: a day hop changes the page in
+/// place instead of pushing another one.
+enum EdzesFulLayer: Hashable { case custom, movement }
 
 // MARK: - Egyedi edzés (pure builder)
 
@@ -59,7 +60,9 @@ struct EdzesFulCustomLayer: View {
                         Text(problem).font(.subheadline).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
                         Button("Újra") { Task { await load() } }.buttonStyle(.bordered).tint(VKHue.terheles.strong)
                     } else {
-                        ProgressView().tint(VK.ink2)
+                        VKSkeleton("Töltöm az edzéseidet") {
+                            VStack(alignment: .leading, spacing: 12) { VKBone(160); VKBone(height: 12); VKBone(height: 46) }.vkShimmer()
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity)

@@ -1,5 +1,17 @@
 {
   "_leiras": "Tulajdonosi döntések magyarul (forrás: docs/superpowers/research/boop-standalone/14-decisions.md + a Boop specek). Új döntés = új sor, a kulcs soha nem változik.",
+  "d-2026-12-12-boop-kartyak": {
+    "cim": "Boop a beszélgetésből el is intézi a dolgokat, de mindig te koppintasz",
+    "datum": "2026-12-12",
+    "suly": "Nagy",
+    "terulet": [
+      "Boop"
+    ],
+    "levaltotta": "A beszélgetés csak olvasott: Boop sokat tudott, de semmit nem tudott megtenni.",
+    "valasztas": "Kártya a beszélgetésben és egy koppintás. Három kör: napi dolgok, nagy tervek végigvezetve, végül a többi. Amihez nincs kártya, ahhoz Boop a megfelelő képernyőt nyitja meg.",
+    "miert": "A tulajdonos szava: a beszélgetésnek akkor van igazán hozzáadott értéke, „ha az ember bizonytalan”, és Boop segít tisztázni, vagy reflektál a kérdésekre.",
+    "kovetkezmeny": "Boop bizonytalan helyzetben előbb kérdez, és csak utána ad kártyát. Koppintás nélkül semmi nem íródik be, és 24 óráig minden visszavonható. Gyógyszeradagot, jelszót és teljes előzmény törlését nem intéz."
+  },
   "d-2026-11-09-nativ-app": {
     "cim": "Saját iPhone-app lesz a Mezóból, a neve Boop",
     "datum": "2026-11-09",
@@ -3648,6 +3660,42 @@
     "valasztas": "A reggeli és az esti láncból kikerült az „Ébredés időben” és a „Lefekvés időben”, és a Rutin „A láncaid” lépése sem javasolja őket többé.",
     "miert": "A tulajdonos szerint nem kell oda: az alvás az Alvás terület és a Rutin alvásidői dolga, a láncokban a napi apró tettek maradnak.",
     "kovetkezmeny": "A reggeli lánc: napfény, mérlegelés, fehérjés reggeli; az esti: koffein-határ, napzárás, képernyő le. A régi napjaik megmaradnak, visszahozhatók."
+  },
+  "d-2026-12-12-terheles-sajat-skala": {
+    "cim": "A Terhelés a saját kemény napodhoz mér, és a sport is beleszámít",
+    "datum": "2026-12-12",
+    "suly": "Közepes",
+    "terulet": [
+      "Ma"
+    ],
+    "levaltotta": "A mindenkinek közös skála, ahol a konditermi pihenő is terhelésnek számított.",
+    "valasztas": "A „személyre szabott” irány: 100 % a saját kemény napod az elmúlt 4 hétből, heti összevetéssel. A sport a kondival egy skálán számít.",
+    "miert": "A szám rólad szóljon, ne egy átlagemberről. A tulajdonos kérése: „a sportokat is bele kéne számolni szerintem, nem csak a gym edzést”.",
+    "kovetkezmeny": "A sétálós napok alacsonyabbak, a hosszú pihenős edzés nem látszik keményebbnek. A naptár és a stressz a Regenerációhoz tartozik."
+  },
+  "d-2026-12-12-egyseges-oldalak": {
+    "cim": "Egységes oldalak az egész appban",
+    "datum": "2026-12-12",
+    "suly": "Közepes",
+    "terulet": [
+      "Boop"
+    ],
+    "levaltotta": "Oldalanként eltérő fejlécek, betöltési képek és gombok.",
+    "valasztas": "Öt közös szabály: egyféle fejléc rögzített vissza gombbal, egyféle oldalváltás, egyféle betöltési kép, egyféle fő gomb, egyféle felugró lap. Az Étel rögzítő, recept, étkezés és kamra oldalai a második körben.",
+    "miert": "Az átnézés tízféle fejlécet és ötféle betöltést talált; a tulajdonos a minta után jóváhagyta: „mehet a terv és végrehajtás”.",
+    "kovetkezmeny": "Új oldal csak a közös elemekből épülhet; a Ma oldal a mentett napindítóval indul."
+  },
+  "d-2026-12-12-regeneracio-v2": {
+    "cim": "A Regeneráció abból számol, ami megérkezik, és megmutatja a részeit",
+    "datum": "2026-12-12",
+    "suly": "Közepes",
+    "terulet": [
+      "Ma"
+    ],
+    "levaltotta": "A 14 éjszakát váró számítás, ami a tegnapi éjszaka nélkül üres maradt, és hiányzó pulzusnál semleges értékkel számolt.",
+    "valasztas": "A „B” irány: alvás, nyugalmi pulzus, tegnapi terhelés és a reggeli válaszok, tételes pontokkal, becsléssel és jelzéssel, ha több jel egyszerre tér el.",
+    "miert": "A pontszám a legtöbb napon létezzen, és látszódjon, miért annyi. A tulajdonos szava: „B - és be van kapcsolva, csak nem hordtam órát”.",
+    "kovetkezmeny": "Több napon lesz pontszám; a régi napok száma nem változik. Pulzusváltozékonyság csak akkor kerül be, ha lesz forrása."
   },
   "d-2026-12-12-arculat-prototipus-szimulator": {
     "cim": "Az új arculat próbaváltozatai is a telefon-szimulátorban készülnek",

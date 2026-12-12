@@ -117,8 +117,7 @@ struct DayCapacityBlocks: View {
             KapFeedbackSheet(pick: p, current: labels[p.eventKey] ?? p.current, sending: sending) { effect in
                 send(effect, for: p)
             }
-                .presentationDetents([.height(300)])
-                .presentationBackground(NK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+                .vkSheetStyle([.height(300)])
         }
     }
 

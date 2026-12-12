@@ -219,14 +219,13 @@ struct AHetedDock: View {
             Button(action: locked ? onLocked : onDone) {
                 HStack(spacing: 6) {
                     Image(systemName: locked ? "lock.fill" : "checkmark").font(.subheadline.weight(.bold))
-                    Text(locked ? "Heti tanulás" : (all ? "Kész a hetem" : "Kész")).font(.subheadline.weight(.bold))
+                    Text(locked ? "Heti tanulás" : (all ? "Kész a hetem" : "Kész")).font(.subheadline.weight(.bold)).lineLimit(2).minimumScaleFactor(0.7)
                 }
                 .foregroundStyle(all ? VK.ground : VK.ink)
                 .padding(.horizontal, 16).frame(minHeight: 48)
                 .background(Capsule().fill(all ? AnyShapeStyle(LinearGradient(colors: [VK.regen2, VK.alvas2], startPoint: .leading, endPoint: .trailing))
                                                : AnyShapeStyle(VK.fg.opacity(0.1))))
                 .shadow(color: all ? VK.regen2.opacity(0.5) : .clear, radius: 12)
-                .fixedSize()
             }
             .buttonStyle(.plain)
             .accessibilityHint(locked ? "A hét zárása előtt nézd át a heti tanulást. Odagörget." : "Lezárja a hetet. Amire nem válaszoltál, jövő héten visszajön.")

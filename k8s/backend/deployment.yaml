@@ -28,7 +28,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: backend
-          image: ghcr.io/mrkuhne/mezo-backend:3.98.1
+          image: ghcr.io/mrkuhne/mezo-backend:3.101.0
           ports:
             - name: http
               containerPort: 8090
@@ -184,6 +184,10 @@ spec:
             # Default-on in application.yml since mezo-ozri.1 — this explicit pin is now
             # redundant with that default, kept deliberately as a production safeguard.
             - name: MEZO_FEATURE_LLM_LOG_ENABLED
+              value: "true"
+            # mezo-r36n9.407: Boop's action cards in the chat (the AI proposes, the owner's tap writes).
+            # "false" = the chat only reads again; stored cards are hidden, nothing is lost.
+            - name: MEZO_COMPANION_ACTIONS_ENABLED
               value: "true"
             # mezo-ibxy: observability. ECS JSON logs for VictoriaLogs; actuator on 8081.
             - name: MEZO_LOG_FORMAT

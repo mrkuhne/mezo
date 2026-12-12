@@ -211,17 +211,7 @@ struct TDPageHead: View {
     let title: String
     var eyebrow: String? = nil
     let onBack: () -> Void
-    var body: some View {
-        HStack(alignment: .center, spacing: 12) {
-            KVBackButton(onClose: onBack)
-            VStack(alignment: .leading, spacing: 0) {
-                if let eyebrow { Text(eyebrow).font(.subheadline).foregroundStyle(VK.ink2) }
-                Text(title).font(.title2.weight(.bold)).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-    }
+    var body: some View { VKPageHead(title, line: eyebrow) }
 }
 
 /// A small status capsule: icon + word in ink on the status colour's wash.
@@ -570,15 +560,14 @@ struct TDNightBar: View {
 struct TDSkeletonCard: View {
     var height: CGFloat = 120
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            RoundedRectangle(cornerRadius: 6).fill(VK.track).frame(width: 120, height: 14)
-            RoundedRectangle(cornerRadius: 6).fill(VK.track).frame(height: 28)
-            RoundedRectangle(cornerRadius: 6).fill(VK.track).frame(width: 200, height: 12)
+        VKSkeleton("Betöltés") {
+            VKSkeletonCard {
+                VStack(alignment: .leading, spacing: 14) {
+                    VKBone(120); VKBone(170, height: 30); VKBone(); VKBone(200, height: 12)
+                }
+                .frame(minHeight: height - 36, alignment: .topLeading)
+            }
         }
-        .padding(18).frame(maxWidth: .infinity, minHeight: height, alignment: .topLeading)
-        .background { VKGlass() }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Betöltés")
     }
 }
 

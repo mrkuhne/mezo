@@ -13,6 +13,7 @@ struct TestTab: View {
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
     @Environment(VitalsStore.self) private var vitals: VitalsStore?
     @Environment(SulyStore.self) private var suly: SulyStore?
+    @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(HealthLink.self) private var link: HealthLink?
     @Environment(\.openPick) private var openPick
@@ -66,6 +67,7 @@ struct TestTab: View {
                 }
             }
             .task(id: suly != nil) { await suly?.load() }
+            .onChange(of: ritmus?.weightTick) { Task { await suly?.load(force: true) } }
             .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load() } } }
             .connectCover(link, isPresented: $connecting)
             .sheet(isPresented: $calendarOpen) {
@@ -73,8 +75,7 @@ struct TestTab: View {
                     calendarOpen = false
                     pick(picked)
                 }
-                .presentationDetents([.medium, .large])
-                .presentationBackground(VK.ground)
+                .vkSheetStyle()
             }
             #if DEBUG
             // Simulator review: `-testDay yyyy-MM-dd` opens a past day, `-testCalendar YES` the calendar.
@@ -210,9 +211,16 @@ struct TestPage: View {
                 layout {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("EGÉSZSÉGFIGYELŐ").font(.caption.weight(.bold)).tracking(1.2).foregroundStyle(VKHue.regeneracio.light)
-                        Text(h.headline).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(h.sentence).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                        if h.loading {
+                            VKSkeleton(h.sentence) {
+                                VStack(alignment: .leading, spacing: 10) { VKBone(210, height: 18); VKBone(height: 12); VKBone(160, height: 12) }
+                                    .vkShimmer()
+                            }
+                        } else {
+                            Text(h.headline).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(h.sentence).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
                     if let d = h.dial {

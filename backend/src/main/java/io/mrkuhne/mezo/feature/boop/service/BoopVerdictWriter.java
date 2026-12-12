@@ -38,7 +38,7 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <p>The model never scores (the prompt hands it the numbers) and never decides the session
  * conflict — that is rule-detected ({@link RuleVerdicts#conflict}) and always comes from the rules.
- * In the learning state the Forma headline is pinned to {@link RuleVerdicts#LEARNING_HEADLINE}
+ * In the learning state the Forma headline is pinned to {@link RuleVerdicts#NO_DATA_HEADLINE}
  * whatever the model wrote.
  *
  * <p>No {@code @Transactional}: it reads nothing from the database.
@@ -90,8 +90,8 @@ public class BoopVerdictWriter {
         this.companionLlm = companionLlm;
         this.llmCallContextHolder = llmCallContextHolder;
         this.objectMapper = objectMapper;
-        this.rules = new RuleVerdicts(props.stepsGoal(), props.nightsNeeded());
-        this.prompts = new BoopPrompts(props.stepsGoal(), props.nightsNeeded());
+        this.rules = new RuleVerdicts(props.stepsGoal());
+        this.prompts = new BoopPrompts(props.stepsGoal());
         this.executor = executor;
         this.timeout = props.llmTimeout();
     }
@@ -171,7 +171,7 @@ public class BoopVerdictWriter {
     private Verdicts merge(JsonNode answer, Verdicts fallback, Scores s) {
         Verdict forma = verdict(answer.get("forma"), fallback.forma());
         if ("learning".equals(s.state())) {
-            forma = new Verdict(RuleVerdicts.LEARNING_HEADLINE, forma.sentence());
+            forma = new Verdict(RuleVerdicts.NO_DATA_HEADLINE, forma.sentence());
         }
         return new Verdicts(
             forma,

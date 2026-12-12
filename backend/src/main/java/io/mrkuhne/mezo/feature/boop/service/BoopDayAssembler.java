@@ -89,6 +89,9 @@ public class BoopDayAssembler {
     private static final int WEEK = 7;
     private static final int BASELINE_DAYS = 14;
     private static final int NIGHTS_WINDOW_DAYS = 60;
+    /** Regeneráció (mezo-r36n9.288.21): the resting-pulse baseline window and the nights next to the last one. */
+    private static final int RESTING_HISTORY_DAYS = 60;
+    private static final int PREVIOUS_NIGHTS_DAYS = 6;
     private static final int MAX_OBSERVATIONS = 3;
     private static final List<String> SLOT_NAMES = List.of("morning", "midday", "afternoon", "evening");
 
@@ -135,17 +138,26 @@ public class BoopDayAssembler {
         int sleepTargetMin = sleepTarget.targetHours(user).multiply(BigDecimal.valueOf(60))
             .setScale(0, RoundingMode.HALF_UP).intValue();
 
-        // --- wearable day metrics: today, the 7-day resting-HR series and the 14-day baseline
+        // --- wearable day metrics: today, the 7-day resting-HR series and the 60-day baseline
         Map<LocalDate, DailyMetricEntity> metricByDate = dailyMetrics
-            .findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, date.minusDays(BASELINE_DAYS), date).stream()
+            .findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, date.minusDays(RESTING_HISTORY_DAYS), date)
+            .stream()
             .collect(Collectors.toMap(DailyMetricEntity::getDate, Function.identity(), (a, b) -> b));
         DailyMetricEntity today = metricByDate.get(date);
         List<Integer> restingWeek = week(date, d -> Optional.ofNullable(metricByDate.get(d))
             .map(DailyMetricEntity::getRestingHr).orElse(null));
-        Double baselineResting = baseline(date, d -> Optional.ofNullable(metricByDate.get(d))
+        List<Integer> restingHistory = known(date, RESTING_HISTORY_DAYS, d -> Optional.ofNullable(metricByDate.get(d))
             .map(DailyMetricEntity::getRestingHr).orElse(null));
+        Double baselineResting = restingHistory.size() < BoopRegeneracio.MIN_PULSE_READINGS ? null
+            : restingHistory.stream().mapToInt(Integer::intValue).average().orElseThrow();
+        List<CheckInResponse> checkInRows = checkIns.listForDay(user, date);
+        BoopDay.RegenInputs regen = new BoopDay.RegenInputs(
+            known(date, PREVIOUS_NIGHTS_DAYS, d -> Optional.ofNullable(nightByDate.get(d))
+                .map(n -> sleep(n).totalMin()).orElse(null)),
+            restingHistory, morning(checkInRows), kimelo(user, date));
 
         Training training = training(user, date, zone);
+        Map<LocalDate, List<Load>> loads = loads(user, date.minusDays(BoopDay.LOAD_HISTORY_DAYS), date, zone);
 
         FuelDayResponse fuel = fuelDays.getDay(user, date);
         MacroSet consumed = fuel.getConsumed();
@@ -168,7 +180,7 @@ public class BoopDayAssembler {
                 wearableWorkouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, date, date).stream()
                     .map(WearableWorkoutEntity::getKcal).toList()),
             training.gym(),
-            yesterdayLoad(user, date, zone),
+            yesterdayLoad(loads.getOrDefault(date.minusDays(1), List.of())),
             meals(user, date, fuel, zone),
             toInt(consumed == null ? null : consumed.getKcal()),
             toInt(targets == null ? null : targets.getKcal()),
@@ -176,7 +188,7 @@ public class BoopDayAssembler {
             toInt(targets == null ? null : targets.getP()),
             toInt(consumed == null ? null : consumed.getC()),
             toInt(consumed == null ? null : consumed.getF()),
-            checkins(user, date),
+            checkins(checkInRows),
             intention(user, date),
             observations(user),
             calendar(user, date, zone),
@@ -184,7 +196,9 @@ public class BoopDayAssembler {
             recovery(user, date),
             seasonContext.render(user, date),
             training.sport(),
-            loadItems(user, date, zone));
+            loadItems(loads, date),
+            loadHistory(loads, metricByDate, date),
+            regen);
     }
 
     // ------------------------------------------------------------------ sleep
@@ -242,6 +256,32 @@ public class BoopDayAssembler {
         OptionalDouble avg = date.minusDays(BASELINE_DAYS).datesUntil(date)
             .map(value).filter(Objects::nonNull).mapToInt(Integer::intValue).average();
         return avg.isPresent() ? avg.getAsDouble() : null;
+    }
+
+    /** The known, real (above 0) values of the {@code days} days before {@code date}, oldest first. */
+    private static List<Integer> known(LocalDate date, int days, Function<LocalDate, Integer> value) {
+        return date.minusDays(days).datesUntil(date).map(value).filter(v -> v != null && v > 0).toList();
+    }
+
+    /** The answers of the day's first slot when it is done; later slots never move Regeneráció. */
+    private BoopDay.Morning morning(List<CheckInResponse> rows) {
+        String slot = checkInPlan.slots().keySet().stream().sorted().findFirst().orElse(null);
+        return rows.stream().filter(r -> r.getSlotTime().equals(slot) && "done".equals(r.getState())).findFirst()
+            .map(r -> new BoopDay.Morning(r.getRested(), r.getEnergy(), r.getSoreness(), r.getStress(), r.getPain(),
+                r.getPainIntensity()))
+            .orElse(null);
+    }
+
+    /** A day released for training still counts: choosing to train does not end an illness. */
+    private BoopDay.Kimelo kimelo(UUID user, LocalDate date) {
+        RecoveryPeriodEntity period = recoveryPeriods.fuelDays(user, date, date).get(date);
+        if (period == null) {
+            return null;
+        }
+        return switch (period.getCategory()) {
+            case ILLNESS, STOMACH -> BoopDay.Kimelo.BETEG;
+            default -> BoopDay.Kimelo.EGYEB;
+        };
     }
 
     // ------------------------------------------------------------------ training
@@ -376,20 +416,25 @@ public class BoopDayAssembler {
             ? (int) Duration.between(w.getStartAt(), w.getEndAt()).toMinutes() : 0;
     }
 
-    /** Yesterday's training load: the sum of yesterday's {@link #loadItems} (each real session once). */
-    private BoopDay.WorkoutLoad yesterdayLoad(UUID user, LocalDate date, ZoneId zone) {
-        int minutes = 0;
-        int kcal = 0;
-        for (Load l : loads(user, date.minusDays(1), zone)) {
-            minutes += l.item().minutes();
-            kcal += l.kcal();
-        }
-        return new BoopDay.WorkoutLoad(minutes, kcal);
+    /** Yesterday's training load: the sum of yesterday's sessions (each real session once). */
+    private static BoopDay.WorkoutLoad yesterdayLoad(List<Load> yesterday) {
+        return new BoopDay.WorkoutLoad(yesterday.stream().mapToInt(l -> l.item().minutes()).sum(),
+            yesterday.stream().mapToInt(Load::kcal).sum());
     }
 
     /** A day's training sessions for the Terhelés score (mezo-r36n9.288.2). */
-    private List<BoopDay.LoadItem> loadItems(UUID user, LocalDate date, ZoneId zone) {
-        return loads(user, date, zone).stream().map(Load::item).toList();
+    private static List<BoopDay.LoadItem> loadItems(Map<LocalDate, List<Load>> loads, LocalDate date) {
+        return loads.getOrDefault(date, List.of()).stream().map(Load::item).toList();
+    }
+
+    /** The days before {@code date}, oldest first, for the personal scale and the weekly label (mezo-r36n9.288.20). */
+    private static List<BoopDay.DayLoad> loadHistory(Map<LocalDate, List<Load>> loads,
+            Map<LocalDate, DailyMetricEntity> metrics, LocalDate date) {
+        return date.minusDays(BoopDay.LOAD_HISTORY_DAYS).datesUntil(date).map(d -> {
+            DailyMetricEntity m = metrics.get(d);
+            return new BoopDay.DayLoad(d, loadItems(loads, d), m == null ? null : m.getSteps(),
+                m == null ? null : m.getActiveKcal());
+        }).toList();
     }
 
     private record Load(BoopDay.LoadItem item, int kcal) {}
@@ -400,18 +445,28 @@ public class BoopDayAssembler {
     }
 
     /**
-     * A day's training load, each real session counted ONCE. The owner's logged gym / sport
+     * Each day's training load in {@code [from, to]}, each real session counted ONCE; a day without one has no entry. The owner's logged gym / sport
      * sessions are the truth; a live Health workout that {@link WorkoutReconciler} matches to one
      * of them is not an extra load — it only lends minutes / kcal where the log has none. Health
-     * workouts with no logged counterpart (a run, a Watch-only workout) count as they are (no effort value).
+     * workouts with no logged counterpart (a run, a Watch-only workout) count as they are (no effort value, their
+     * kcal stands in for it).
      */
-    private List<Load> loads(UUID user, LocalDate day, ZoneId zone) {
-        List<LoggedSession> logged = loggedSessions.loggedSessions(user, day, day, zone);
+    private Map<LocalDate, List<Load>> loads(UUID user, LocalDate from, LocalDate to, ZoneId zone) {
+        Map<LocalDate, List<LoggedSession>> logged = loggedSessions.loggedSessionsByDay(user, from, to, zone);
+        Map<LocalDate, List<WearableWorkoutEntity>> workouts = wearableWorkouts
+            .findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, from, to).stream()
+            .collect(Collectors.groupingBy(WearableWorkoutEntity::getDate));
+        return from.datesUntil(to.plusDays(1))
+            .filter(d -> logged.containsKey(d) || workouts.containsKey(d))
+            .collect(Collectors.toMap(Function.identity(),
+                d -> dayLoads(logged.getOrDefault(d, List.of()), workouts.getOrDefault(d, List.of()))));
+    }
+
+    private List<Load> dayLoads(List<LoggedSession> logged, List<WearableWorkoutEntity> workouts) {
         Map<UUID, Integer> lentMinutes = new HashMap<>();
         Map<UUID, Integer> lentKcal = new HashMap<>();
         List<Load> out = new ArrayList<>();
-        for (WearableWorkoutEntity w : wearableWorkouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(
-                user, day, day)) {
+        for (WearableWorkoutEntity w : workouts) {
             int wMinutes = workoutMinutes(w);
             int wKcal = w.getKcal() == null ? 0 : w.getKcal();
             Optional<LoggedSession> match = reconciler.match(health(w), logged);
@@ -426,14 +481,17 @@ public class BoopDayAssembler {
                 lentMinutes.merge(match.get().id(), wMinutes, Math::max);
                 lentKcal.merge(match.get().id(), wKcal, Integer::sum);
             } else {
-                out.add(new Load(new BoopDay.LoadItem("health", wMinutes, null), wKcal));
+                out.add(new Load(new BoopDay.LoadItem(
+                    SportWorkoutKinds.isGym(w.getActivityType()) ? "strength"
+                        : "walking".equalsIgnoreCase(w.getActivityType()) ? "walk" : "health", wMinutes, null, null,
+                    w.getKcal()), wKcal));
             }
         }
         for (LoggedSession s : logged) {
             int minutes = s.minutes() > 0 ? s.minutes() : lentMinutes.getOrDefault(s.id(), 0);
             int kcal = s.kcal() != null ? s.kcal() : lentKcal.getOrDefault(s.id(), 0);
             String kind = s.kind() == LoggedSession.Kind.GYM ? "gym" : "sport";
-            out.add(new Load(new BoopDay.LoadItem(kind, minutes, s.rpe()), kcal));
+            out.add(new Load(new BoopDay.LoadItem(kind, minutes, s.rpe(), s.sets(), kcal > 0 ? kcal : null), kcal));
         }
         return out;
     }
@@ -477,8 +535,8 @@ public class BoopDayAssembler {
     // ------------------------------------------------------------------ check-ins, intention, observations
 
     /** The configured slot times in clock order, mapped to morning/midday/afternoon/evening. */
-    private List<BoopDay.Checkin> checkins(UUID user, LocalDate date) {
-        Map<String, CheckInResponse> bySlot = checkIns.listForDay(user, date).stream()
+    private List<BoopDay.Checkin> checkins(List<CheckInResponse> rows) {
+        Map<String, CheckInResponse> bySlot = rows.stream()
             .collect(Collectors.toMap(CheckInResponse::getSlotTime, Function.identity(), (a, b) -> b));
         List<String> times = checkInPlan.slots().keySet().stream().sorted().toList();
         List<BoopDay.Checkin> out = new ArrayList<>();

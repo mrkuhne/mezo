@@ -579,9 +579,9 @@ struct WorkoutPlayer: View {
             setList(current).vkWorkoutCard(.quiet)
             if let next = nextUp { nextRow(next) }
             HStack(spacing: 10) {
-                VKWButton(title: "+30 mp", primary: false, height: 56) { session.addRest() }
+                VKButton("+30 mp", primary: false, height: 56) { session.addRest() }
                     .frameProbe("player.add30")
-                VKWButton(title: "Tovább", trailing: "chevron.right", height: 56) { session.skipRest() }
+                VKButton("Tovább", trailing: "chevron.right", height: 56) { session.skipRest() }
                     .frameProbe("player.skipRest")
             }
         }
@@ -688,7 +688,7 @@ struct WorkoutPlayer: View {
             if resting {
                 HStack(spacing: 10) {
                     secondary("Elég volt · befejezem") { stopSteps() }
-                    VKWButton(title: "Kezdem", trailing: "chevron.right", height: 56) { session.skipTechniqueRest() }
+                    VKButton("Kezdem", trailing: "chevron.right", height: 56) { session.skipTechniqueRest() }
                     .frameProbe("player.tech.start")
                 }
             } else {
@@ -755,7 +755,7 @@ struct WorkoutPlayer: View {
     }
 
     private func secondary(_ label: String, action: @escaping () -> Void) -> some View {
-        VKWButton(title: label, primary: false, height: 56, action: action)
+        VKButton(label, primary: false, height: 56, action: action)
             .frameProbe("player.secondary.\(label)")
     }
 
@@ -859,7 +859,7 @@ struct WorkoutPlayer: View {
     // MARK: - Shared bits
 
     private func primary(_ label: String, action: @escaping () -> Void) -> some View {
-        VKWButton(title: label, leading: "checkmark", height: 60, action: action)
+        VKButton(label, icon: "checkmark", height: 60, action: action)
             .padding(.top, 2)
             .frameProbe("player.primary")
     }
@@ -979,10 +979,7 @@ struct WorkoutPlayer: View {
             case .gym: gymSheet?()
             }
         }
-        .presentationDetents(sheet.isSwap || sheet.isGym || sheet.isRecords || sheet.isTechnique ? [.large] : [.medium, .large])
-        .presentationBackground(VK.ground)
-        .presentationCornerRadius(34)
-        .presentationDragIndicator(.visible)
+        .vkSheetStyle(sheet.isSwap || sheet.isGym || sheet.isRecords || sheet.isTechnique ? [.large] : [.medium, .large])
     }
 
     /// The note, with a way out (owner, 2026-11-23: „nem tűnik el a klaviatúra… és nem tudok menteni jegyzetet"):
@@ -1009,7 +1006,7 @@ struct WorkoutPlayer: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .vkWorkoutCard(h: 8, v: 6)
-                VKWButton(title: "Mentés", height: 54) { sheet = nil }
+                VKButton("Mentés", height: 54) { sheet = nil }
                 .frameProbe("note.save")
             }
         }

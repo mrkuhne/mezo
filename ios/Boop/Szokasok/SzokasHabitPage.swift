@@ -19,9 +19,7 @@ struct SzokasHabitPage: View {
         ScrollView {
             VStack(spacing: VK.gap) {
                 VStack(spacing: 12) {
-                    Spacer().frame(height: 64)
-                    Text(chainLine).font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
-                    Text(habit.title).font(.largeTitle.weight(.bold)).foregroundStyle(.white).multilineTextAlignment(.center)
+                    VKPageHead(habit.title, line: chainLine).padding(.top, 6).padding(.horizontal, -4)
                     recipe.padding(.top, 4)
                 }
                 .padding(.horizontal, 20).padding(.bottom, 26).frame(maxWidth: .infinity)
@@ -59,10 +57,8 @@ struct SzokasHabitPage: View {
             }
             .padding(.bottom, 60)
         }
-        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea()).ignoresSafeArea(edges: .top)
-        .overlay(alignment: .topLeading) {
-            VKCloseButton(symbol: "chevron.left", label: "Vissza") { dismiss() }.padding(.leading, 16).padding(.top, 8)
-        }
+        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: { dismiss() })
         .navigationBarBackButtonHidden()
         .task { formation = await store.formation(habit.key); loaded = true }
         .fullScreenCover(item: $wizard) { l in SzokasVarazslo(store: store, draft: l.draft) { wizard = nil } }
@@ -87,15 +83,15 @@ struct SzokasHabitPage: View {
     private var recipe: some View {
         var t = Text("")
         if let a = anchorTitle {
-            t = t + Text(a.prefix(1).uppercased() + a.dropFirst()).bold().foregroundStyle(.white)
-                + Text(" → ").foregroundStyle(.white.opacity(0.8))
+            t = t + Text(a.prefix(1).uppercased() + a.dropFirst()).bold().foregroundStyle(VK.ink)
+                + Text(" → ").foregroundStyle(VK.ink2)
         }
-        t = t + Text(habit.title).bold().foregroundStyle(.white)
+        t = t + Text(habit.title).bold().foregroundStyle(VK.ink)
         if let c = habit.celebration, !c.isEmpty {
-            t = t + Text(". Ünneplésül: ").foregroundStyle(.white.opacity(0.8)) + Text(c).bold().foregroundStyle(.white)
+            t = t + Text(". Ünneplésül: ").foregroundStyle(VK.ink2) + Text(c).bold().foregroundStyle(VK.ink)
         }
         return t.font(.title3).multilineTextAlignment(.center)
-            .padding(16).background(RoundedRectangle(cornerRadius: 20).fill(.white.opacity(0.14)))
+            .padding(16).background(RoundedRectangle(cornerRadius: 20).fill(VK.fg.opacity(0.14)))
     }
 
     private var stage: Int? {

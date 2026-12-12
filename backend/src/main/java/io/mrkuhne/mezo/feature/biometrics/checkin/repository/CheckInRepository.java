@@ -68,4 +68,9 @@ public interface CheckInRepository extends OwnedRepository<CheckInEntity> {
         """, nativeQuery = true)
     int insertSlotIfAbsent(@Param("createdBy") UUID createdBy, @Param("date") LocalDate date,
                            @Param("slotTime") String slotTime, @Param("state") String state);
+
+    /** {@code CheckInService.removeSlot} only — see there why this is not the soft delete. */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = "delete from check_in where id = :id and created_by = :createdBy", nativeQuery = true)
+    int hardDelete(@Param("createdBy") UUID createdBy, @Param("id") UUID id);
 }

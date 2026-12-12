@@ -37,6 +37,7 @@ import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import io.mrkuhne.mezo.feature.companion.port.ChatActionPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -259,6 +260,8 @@ public class ChatService {
     private final BoopDayContext boopDayContext;
     /** Boop B3 — a Boop conversation's "today" (block, history window) is the owner's day. */
     private final OwnerToday ownerToday;
+    /** mezo-r36n9.407: the action cards; no bean = the feature is off. */
+    private final ObjectProvider<ChatActionPort> chatActions;
 
     /** One prepared chat turn — everything the LLM call needs, produced inside one transaction.
      *  {@code recalledRefs} (W3.1 Memory refs followed by the W2.4 GraphNode refs) are the ambient
@@ -382,7 +385,7 @@ public class ChatService {
                 assistant.getId(), answer, blocked,
                 turnPaused(userId, askedRow == null ? null : askedRow.getCreatedAt())));
         finishAnswer(userId, conversationId, assistant, mode, userContent, answer);
-        return mapper.toMessageResponse(assistant, userMessageId);
+        return withActions(userId, conversationId, audit, mapper.toMessageResponse(assistant, userMessageId));
     }
 
     @Transactional
@@ -522,7 +525,7 @@ public class ChatService {
                 assistant.getId(), answer, userRow.isExtractionBlocked(),
                 turnPaused(userId, userRow.getCreatedAt())));
         finishAnswer(userId, conversationId, assistant, mode, request.getContent(), answer);
-        return mapper.toMessageResponse(assistant, userRow.getId());
+        return withActions(userId, conversationId, audit, mapper.toMessageResponse(assistant, userRow.getId()));
     }
 
     /**
@@ -588,7 +591,9 @@ public class ChatService {
      * cache entry on every single turn and re-bill them at the full input rate.
      */
     private String stableSystemPrompt(UUID userId, AiConversationEntity conversation) {
-        String voice = conversationProperties.enabled() ? ConversationTurnService.VOICE : SYSTEM_PROMPT;
+        String voice = !conversationProperties.enabled() ? SYSTEM_PROMPT
+                : chatActions.getIfAvailable() == null ? ConversationTurnService.VOICE
+                : ConversationTurnService.VOICE_WITH_CARDS;
         // Boop B3 (mezo-r36n9.13): one voice in the native app — Boop, never "Mezo". Only the identity
         // line differs, so a Boop conversation's stable half is its own (equally cacheable) prompt.
         return promptPersona.render(userId, conversation.isBoop() ? voice.replace(MEZO_IDENTITY, BOOP_IDENTITY) : voice);
@@ -699,6 +704,20 @@ public class ChatService {
         }
     }
 
+    private String actionBlock(UUID userId, UUID conversationId) {
+        ChatActionPort port = chatActions.getIfAvailable();
+        return port == null ? "" : port.contextBlock(userId, conversationId);
+    }
+
+    /** mezo-r36n9.407: saves the cards the turn prepared with the answer and puts them on the response. */
+    private MessageResponse withActions(UUID userId, UUID conversationId, ToolCallAudit audit, MessageResponse answer) {
+        ChatActionPort port = chatActions.getIfAvailable();
+        if (port != null && !audit.proposals().isEmpty()) {
+            answer.setActions(port.store(userId, conversationId, answer.getId(), audit.proposals()));
+        }
+        return answer;
+    }
+
     private String conversationContext(UUID userId, AiConversationEntity conversation, LocalDate today,
             String memoryBlocks) {
         return promptPersona.render(userId, "\n\n[Beszélgetés]\nMa: " + today + "\n"
@@ -708,6 +727,8 @@ public class ChatService {
                 + dayBlock(userId, conversation, today)
                 + personalContextAssembler.render(userId, today)
                 // facts + [Karakter]: in the stable half since mezo-r36n9.391 (stableContext)
+                // mezo-r36n9.407: the conversation's action cards and what became of them
+                + actionBlock(userId, conversation.getId())
                 // S8 (mezo-d6ivw.12): per-turn memory honesty — "" on an ordinary turn
                 + memoryBlocks;
     }
@@ -1135,7 +1156,8 @@ public class ChatService {
         message.setConversation(conversation);
         message.setCreatedBy(userId);
         message.setRole(role);
-        message.setContent(content);
+        // mezo-r36n9.407: the cards' prompt markers never reach the owner, even if the model copies one
+        message.setContent(AiMessageEntity.ROLE_ASSISTANT.equals(role) ? ChatActionPort.withoutMarkers(content) : content);
         message.setToolCalls(toolCalls);
         message.setToolOutcomes(toolOutcomes);
         message.setRefs(refs);

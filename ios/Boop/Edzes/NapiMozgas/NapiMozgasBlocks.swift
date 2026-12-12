@@ -35,7 +35,7 @@ private func grid(_ items: [(String, String)]) -> some View {
         }
     }
     .padding(14)
-    .background(RoundedRectangle(cornerRadius: 18).fill(.white.opacity(0.06)))
+    .background(RoundedRectangle(cornerRadius: 18).fill(VK.fg.opacity(0.06)))
 }
 
 private func sectionTitle(_ t: String) -> some View {
@@ -323,7 +323,7 @@ private struct FlowCapsules: View {
         ForEach(Array(items.enumerated()), id: \.offset) { _, s in
             Text(s).font(.caption).monospacedDigit().foregroundStyle(VK.ink2)
                 .padding(.horizontal, 8).padding(.vertical, 4)
-                .background(Capsule().fill(.white.opacity(0.07)))
+                .background(Capsule().fill(VK.fg.opacity(0.07)))
         }
     }
 }

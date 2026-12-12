@@ -92,6 +92,8 @@ indíthatsz; ennek az első kérdésed lesz a címe.
   kézikönyvet. **A fájl a beszélgetés végéig Boop előtt marad**: a következő kérdéseknél is látja, egészen addig,
   amíg egy újabb fájlt nem küldesz (akkor az újat látja, a régiről egy rövid leírásra emlékszik). A buborékodban a
   kártyára koppintva a fájl megnyílik. Net nélkül fájlos kérdés nem megy el.
+- **Boop el is intézi** (2026-12-12): a válasz alatt kártya jelenik meg arról, amit beírna, egy koppintással hagyod jóvá.
+  A részletek: *Mit tud a beszélgetés*.
 - Net nélkül a kérdés a telefonon vár, és elmegy, amint van net (lásd *Kérdés net nélkül*).
 
 ## Hogyan működik
@@ -183,5 +185,6 @@ naptárnak, eszébe jut egy hasonló múlt heti nap, és hozzáteszi, hogy tudja
 
 ## Mi marad ki
 - A webes app csapat-szereplői és szakértő-oldalai: Boop az egyetlen hang.
-- Képszerkesztés (vágás, rajzolás) és képek keresése; étel rögzítése közvetlenül egy chatképből.
+- Képszerkesztés (vágás, rajzolás) és képek keresése; étel rögzítése közvetlenül egy chatképből (ilyenkor
+  Boop az Étel oldalt nyitja meg).
 - A reggeli „Boop látja” csíkok a chat tetejéről: a kész kérdések maradtak az üres beszélgetésben.

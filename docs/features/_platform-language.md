@@ -2,7 +2,7 @@
 title: Language (Hungarian + English)
 type: feature-platform
 status: mixed
-updated: 2026-12-10
+updated: 2026-12-12
 tags: [platform, frontend, backend, auth, ai, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/auth/service/UserLanguage.java
@@ -422,6 +422,7 @@ F5 translated a domain of about 130 source files with nine parallel builders. Wh
 
 ## 9. Decisions, gotchas & deferred
 
+- **Chat action cards (`mezo-r36n9.407`).** Their refusals are `CHAT_ACTION_*` keys in both catalogues; the phone maps the two undo codes itself.
 - **Web-only generator switches off (2026-11-19, `mezo-r36n9.97.8`).** `application.yml` sets `mezo.feature.{feed-reactions,team-chat,team-edition}.enabled` and `mezo.techcore.cron.{feed,challenge,weekly-suggestion,setup-check}-job.enabled` to false; the test profile keeps its own values and kept-code ITs opt back in per class.
 - **`application.yml` trimmed (2026-11-19, `mezo-r36n9.97.4`).** The web-only `mezo.admin.*`, `mezo.telemetry.*` blocks and the tutorial / admin / screen-telemetry switches left with their areas; nothing about language settings changed.
 - **XP-world keys out (2026-11-19, `mezo-r36n9.97.5`).** The `mezo.{progression,quest,activity,gamification}.*` blocks, their switches, the `quest-job` cron switch and `mezo.lifegoal.xp-per-hit` left `application.yml`; the `QUEST_*`/`ACTIVITY_*`/`GAMIFICATION_*` keys left both message bundles (parity kept). Nothing about language settings changed.

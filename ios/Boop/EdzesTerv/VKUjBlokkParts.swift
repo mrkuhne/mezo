@@ -11,13 +11,12 @@ struct UjBlokkPage<Content: View>: View {
     let eyebrow: String
     let title: String
     var sentence: String? = nil
-    var back = false
     let onClose: () -> Void
     @ViewBuilder var content: Content
 
     var body: some View {
         VStack(spacing: 0) {
-            UjBlokkHead(eyebrow: eyebrow, title: title, sentence: sentence, back: back, onClose: onClose)
+            UjBlokkHead(eyebrow: eyebrow, title: title, sentence: sentence, onClose: onClose)
             VStack(alignment: .leading, spacing: 22) { content }
                 .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 30)
         }
@@ -48,6 +47,6 @@ struct UjBlokkPillButton: View {
                 .background { Capsule().fill(warn ? PlanInk.warn.opacity(0.14) : VK.fg.opacity(0.1)) }
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(VKPressStyle())
     }
 }

@@ -731,14 +731,14 @@ mezo:
     reconcile-max-start-gap-minutes: 20
   # Boop morning brief (mezo-r36n9.7) — binds BoopProperties. steps-goal = a full "mozgás" score;
   # regen-per-day = manual regenerations of one day's brief (the 4th is a 409
-  # BOOP_REGENERATE_LIMIT_REACHED); nights-needed = logged nights before the Forma score exists.
+  # BOOP_REGENERATE_LIMIT_REACHED).
   boop:
     steps-goal: 9000
     regen-per-day: 3
-    nights-needed: 14
     # The brief's LLM call is bounded; past this the rule verdicts answer (final review M4).
     llm-timeout: 8s
-    # Terhelés daily score (mezo-r36n9.288.2): 1200 load units = 100 %, log-curve scale 300 (spec §10).
+    # Terhelés daily score (mezo-r36n9.288.20): the common 100 % in load units, used until the owner has 6 training
+    # days in 28 and as the base of the personal scale's limits (half … double); log-curve scale 300.
     terheles-full-units: 1200
     terheles-curve-units: 300
   # LLM call audit log (mezo-2zyu) — binds LlmLogProperties + LlmPricingProperties.
@@ -935,6 +935,17 @@ mezo:
       # OpenAI provider since ADR 0059. An absent key = the active provider.
       per-call-kind:
         TRANSCRIBE: gemini
+    actions:
+      # mezo-r36n9.407: Boop's action cards in the chat — the AI proposes, the owner's tap writes.
+      # Kill switch: false = the chat is read-only again (stored cards are hidden, nothing is lost).
+      # OFF until every card type is live; production turns it on explicitly.
+      enabled: false
+      # A card type left out is neither offered to the model nor executed.
+      types: [water, weight, journal, checkin, day_close, meal, move_workout, workout_time, skip_workout, skip_meal, recovery, open_screen]
+      # How long a tapped card can be taken back.
+      undo-window: 24h
+      # An untapped card lives until the end of the day, but at least this long.
+      min-validity: 3h
     personal-records:
       # Maximum full-source rows per page; character budget can reduce this.
       page-size: 5
@@ -1014,6 +1025,8 @@ mezo:
         # honest "időtúllépés" outcome instead of stalling the turn (spec §6.4).
         parallelism: 4
         step-timeout-ms: 15000
+        # mezo-r36n9.407: a batch that drafts an action card may run a meal estimate (a model call) itself
+        propose-timeout-ms: 45000
       answerer:
         # The CHAT branch carries no tools, so this effort actually reaches the provider
         # (OpenAiCompanionLlm.optionsFor pins effort to `none` only when a request carries tools).

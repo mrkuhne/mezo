@@ -15,6 +15,7 @@ struct ScoreDetailContent {
             case "heart.fill": "ikon-heart-rate"
             case "bed.double.fill": "ikon-sleep-time"
             case "moon.zzz.fill": "ikon-deep-sleep"
+            case "figure.strengthtraining.traditional": "ikon-load"
             default: nil
             }
         }
@@ -33,6 +34,10 @@ struct ScoreDetailContent {
     let heroWord: String
     let baseline: String
     let values: [Value]
+    /// Terhelés only: the last 7 days against the usual week, full width under the two values (`mezo-r36n9.288.20`).
+    let week: Value?
+    /// Regeneráció only: what the score is made of (`mezo-r36n9.288.21`); nil from an older server.
+    let breakdown: Brief.Regeneracio?
     let reading: Reading?
     let whyNoData: String?
     let timeline: [TimelineEntry]
@@ -43,23 +48,32 @@ struct ScoreDetailContent {
         let ring = dailyScores(brief).first { $0.kind == kind }!
         self.ring = ring
         let all = brief.map(dayTimeline) ?? []
+        let sum = kind == .regeneracio ? brief?.regeneracio : nil
+        breakdown = sum
+        // HRV is shown next to the breakdown only when a device really sends it
+        let hasHrv = vitals[.hrv].map { $0.today != nil || $0.series.contains { $0 != nil } } ?? false
+        week = switch kind {
+        case .terheles: brief?.terheles.flatMap { $0.personal == nil ? nil : Self.weekValue($0) }
+        case .regeneracio: sum != nil && hasHrv ? Self.vitalValue(.hrv, "waveform.path.ecg", "Nyugalmi HRV", vitals) : nil
+        case .alvas: nil
+        }
         switch kind {
         case .regeneracio:
             hue = .regeneracio; tone = .regeneracio
             let m = brief?.metric(.forma)
             heroWord = ring.percent == nil ? "" : (m?.headline ?? "")
-            baseline = ring.percent == nil ? "" : ring.caption
-            values = [Self.vitalValue(.hrv, "waveform.path.ecg", "Nyugalmi HRV", vitals),
+            // without a server caption the ring's is the headline, which the dial already says
+            baseline = ring.percent == nil ? "" : sum != nil ? (m?.caption ?? "") : ring.caption
+            values = [sum.map(Self.sleepWeekValue) ?? Self.vitalValue(.hrv, "waveform.path.ecg", "Nyugalmi HRV", vitals),
                       Self.vitalValue(.restingHr, "heart.fill", "Nyugalmi pulzus", vitals)]
-            reading = m.flatMap { $0.sentence.isEmpty ? nil : Reading(title: $0.headline.isEmpty ? "Boop olvasata" : $0.headline, text: $0.sentence) }
-            if let l = ring.learning {
-                whyNoData = "Még tanulom a szokásodat: \(l.done) éjszakát ismerek a \(l.of)-ből. Ha minden éjjel hordod az órát, két hét után megjelenik a pontszám."
-            } else if ring.percent == nil {
-                whyNoData = "Ma még nem látom a tegnapi éjszakát. Ha nem volt rajtad az óra, rögzítsd az alvást a „+” gombbal."
-            } else { whyNoData = nil }
+            whyNoData = ring.percent == nil
+                ? "Ma még nincs elég adatom. Ha beírod a tegnapi alvásod a „+” gombbal, azonnal kiszámolom." : nil
+            // the „why" card already says it when there is no score
+            reading = ring.percent == nil ? nil
+                : m.flatMap { $0.sentence.isEmpty ? nil : Reading(title: $0.headline.isEmpty ? "Boop olvasata" : $0.headline, text: $0.sentence) }
             timeline = all.filter { [.sleep, .checkin, .workout, .sport].contains($0.kind) }
-            trends = [Self.vitalTrend(.hrv, "waveform.path.ecg", "Nyugalmi HRV", vitals),
-                      Self.vitalTrend(.restingHr, "heart.fill", "Nyugalmi pulzus", vitals)]
+            trends = (sum == nil || hasHrv ? [Self.vitalTrend(.hrv, "waveform.path.ecg", "Nyugalmi HRV", vitals)] : [])
+                + [Self.vitalTrend(.restingHr, "heart.fill", "Nyugalmi pulzus", vitals)]
         case .alvas:
             hue = .alvas; tone = .alvas
             let m = brief?.metric(.alvas)
@@ -95,7 +109,7 @@ struct ScoreDetailContent {
             case .under: "A cél alatt"
             case .in: "A célsávban"
             case .over: "A cél felett"
-            case .learning: "Tanulom a célod"
+            case .learning: "Ma még nincs cél"
             default: ""
             }
             baseline = ring.band.map { "Mai cél: \($0.lowerBound)–\($0.upperBound) % — a Regenerációdból" } ?? ""
@@ -116,13 +130,38 @@ struct ScoreDetailContent {
         _ = vitalsUnavailable
     }
 
+    private static func sleepWeekValue(_ r: Brief.Regeneracio) -> Value {
+        Value(icon: "bed.double.fill", title: "Alvás · 7 nap", value: r.sleepWeekAvgMin.map { nbsp(sleepDuration($0)) }, unit: "",
+              delta: nil, deltaColor: VK.ink2,
+              note: r.sleepTargetMin.map { "átlag, a célod \(nbsp($0 % 60 == 0 ? "\($0 / 60) ó" : sleepDuration($0)))" } ?? "átlag")
+    }
+
+    /// A length never breaks across two lines.
+    private static func nbsp(_ s: String) -> String { s.replacingOccurrences(of: " ", with: "\u{00A0}") }
+
+    private static func weekValue(_ t: Brief.Terheles) -> Value {
+        let word: String? = switch t.week?.state {
+        case .less: "A szokásosnál kevesebb"
+        case .usual: "A szokásos szinten"
+        case .more: "A szokásosnál több"
+        case nil: nil
+        }
+        // one calm colour for all three: a heavier or lighter week is no verdict
+        return Value(icon: "figure.strengthtraining.traditional", title: "Az elmúlt 7 nap", value: t.week.map { "\($0.percent)" },
+                     unit: t.week == nil ? "" : "%", delta: word, deltaColor: VK.ink2,
+                     note: t.week == nil ? "Akkor hasonlítom össze, ha az ezt megelőző 4 hétben legalább 6 napon edzettél vagy sportoltál."
+                                         : "100 % a szokásos heted: az ezt megelőző 4 hét átlaga, edzéssel, sporttal és lépésekkel.")
+    }
+
     private static func terhelesReading(ring: ScoreRing, state: Brief.Terheles.State?) -> Reading? {
         guard let p = ring.percent else { return nil }
         guard let band = ring.band else {
-            return Reading(title: "Ma eddig \(p) %", text: "A mai célsávodat a Regenerációdból számolom; amíg azt még tanulom, csak a terhelést mutatom.")
+            return Reading(title: "Ma eddig \(p) %", text: "A mai célsávodat a Regenerációdból számolom. Ahhoz ma még nincs elég adat, ezért csak a terhelést mutatom.")
         }
         let text: String = switch state {
-        case .under: "Ma eddig \(p) %, a mai célod \(band.lowerBound)–\(band.upperBound) %. Belefér még egy edzés vagy egy hosszabb séta."
+        // walking alone tops out at 25 % (the server's movement cap), so it is offered only where it can help
+        case .under: "Ma eddig \(p) %, a mai célod \(band.lowerBound)–\(band.upperBound) %. "
+            + (band.lowerBound <= 25 ? "Belefér még egy edzés vagy egy hosszabb séta." : "Belefér még egy edzés vagy sport.")
         case .over: "Ma eddig \(p) %, ez a mai célod (\(band.lowerBound)–\(band.upperBound) %) felett van. Este pihenj, és feküdj le időben."
         default: "Ma eddig \(p) %, épp a mai célodban (\(band.lowerBound)–\(band.upperBound) %). Ezt a szintet érdemes tartani."
         }

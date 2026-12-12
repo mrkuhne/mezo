@@ -48,7 +48,8 @@ final class CheckinSummaryModel {
 
     @ObservationIgnored private let env: RitmusEnvironment
     @ObservationIgnored private let date: String
-    @ObservationIgnored private let stats: [StatRow]
+    @ObservationIgnored private let week: [String: [LedgerCheckIn]]
+    private var stats: [StatRow]
 
     static let slots = ["06:30", "10:00", "14:00"]
 
@@ -74,7 +75,15 @@ final class CheckinSummaryModel {
         series = CheckinSeries.pagerOrder.map {
             CheckinSeries.build(key: $0, today: day.checkIns, week: week, calendar: env.calendar)
         }
-        stats = Self.stats(brief: brief?.date == date ? brief : nil, week: week.merging([date: day.checkIns]) { a, _ in a })
+        let all = week.merging([date: day.checkIns]) { a, _ in a }
+        self.week = all
+        stats = Self.stats(brief: brief?.date == date ? brief : nil, week: all)
+    }
+
+    /// The brief re-read after this check-in reached the server: the score now holds the answers (`mezo-r36n9.288.21`).
+    func briefChanged(_ brief: Brief?) {
+        guard let brief, brief.date == date else { return }
+        stats = Self.stats(brief: brief, week: week)
     }
 
     /// The pager's cards; an empty one drops out (none left → no pager).
@@ -106,7 +115,7 @@ final class CheckinSummaryModel {
         "digestion": "Emésztés", "connection": "Kapcsolódás",
     ]
 
-    /// Only real figures: today's load band from the brief, the Forma score, the item that moved most this week.
+    /// Only real figures: today's load band from the brief, the Regeneráció score with what the morning check-in did to it, the item that moved most this week.
     static func stats(brief: Brief?, week: [String: [LedgerCheckIn]]) -> [StatRow] {
         var rows: [StatRow] = []
         if let t = brief?.terheles, let lo = t.targetMin, let hi = t.targetMax {
@@ -114,7 +123,12 @@ final class CheckinSummaryModel {
                                 note: t.score.map { "eddig \($0)" } ?? "ma még nincs terhelés", tone: .terheles))
         }
         if let m = brief?.metric(.forma), let score = m.score {
-            rows.append(StatRow(id: "forma", title: "Forma", value: "\(score)", note: m.caption ?? m.headline, tone: .forma))
+            let points = brief?.regeneracio?.contributors.first { $0.key == "checkin" }?.points
+            let moved = points.map { p in
+                p == 0 ? "A reggeli válaszaid nem mozdították"
+                    : "A reggeli válaszaid \(abs(p)) ponttal vitték \(p > 0 ? "feljebb" : "lejjebb")"
+            }
+            rows.append(StatRow(id: "forma", title: "Regeneráció", value: "\(score)", note: moved ?? m.caption ?? m.headline, tone: .forma))
         }
         if let moved = CheckinInsights.mostMoved(week: week) {
             let latest = week.keys.sorted().last.flatMap { d in week[d]?.compactMap { $0.values[moved.key] }.last }

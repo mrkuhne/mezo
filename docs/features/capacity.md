@@ -2,7 +2,7 @@
 title: Capacity (day load vs. what the owner can carry)
 type: feature-domain
 status: done
-updated: 2026-12-10
+updated: 2026-12-12
 tags: [capacity, boop, b7-kapacitas, backend, ai, calendar, energy-curve, wearable]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/capacity
@@ -74,6 +74,7 @@ GET /api/boop/brief → BoopBriefService → BoopCapacityPort.read → BoopCapac
 - **No model call on a request thread.** `CapacityDayService.build` reads `storedOrRule` scores only and calls `EventScoringRunner.requestIfUnscored`, which starts a background run (throttled to once per 10 min per owner) and returns at once. The first read of an unscored day shows rule scores; the next read shows the model's.
 - **Single-flight per owner**: a trigger while a run is in flight flags one extra pass instead of starting a second run (the extra pass finds cached scores, so it only calls the model for events changed meanwhile). Failures are logged and swallowed; a stored `rule` row is re-asked by the next run.
 - **Failure isolation**: `BoopBriefService` catches any capacity failure, logs a warning and serves the brief with `capacity: null`; the model timeout (45 s) only ever blocks the background thread.
+- **The brief's hash carries the factors**: the day's first resting pulse adds the `rhr` factor, so it refreshes Boop's words once; a later correction that keeps the factor's effect does not. The Regeneráció number itself is laid over the stored brief on every read (`mezo-r36n9.288.21`).
 - **Ports/adapters**: capacity reads other features only through `capacity/port/*` implemented by `capacity/service/Capacity*Adapter`; the brief reaches capacity through `BoopCapacityPort` (implemented by `BoopCapacityAdapter`). `wearable` imports nothing from capacity (it only publishes the event).
 - **Load model** (spec §5.3): per event a duration-weighted sum of mental/social/physical (`RuleEventScore` when no model score); events clipped to the day's own hours (midnight-crossing events count only their hours on each day); a back-to-back block of ≥ `sequence-block-min` minutes costs ×`sequence-factor`, a gap ≥ `gap-credit-min` earns a small credit; `restores` events subtract half. Training counts as planned (type, duration), then as logged (volume/RPE). Capacity = base (28-day median of his demand on days rated ≥ 4, else his median day, else `default-base-units`) × `headroom` × the factor multipliers (sleep vs need, RHR vs baseline, HRV, yesterday's load, fuel, kímélő floor, check-in). Verdict from demand / capacity at the `verdict.*` thresholds. **Learning** (`LearningState`): fewer than `learning.min-days` full-signal days or `learning.min-labels` labelled days → `tanulo = true`.
 
@@ -182,7 +183,9 @@ Unit: `DemandCalculatorTest`, `CapacityCalculatorTest`, `RuleEventScoreTest`, `L
 
 ## 9. Decisions, gotchas & deferred
 
-- 2026-12-07 (`mezo-r36n9.288.2`): the Boop brief now also carries the Terhelés daily score ([`boop-ios.md`](boop-ios.md) §Formulas). It is independent of capacity: neither reads the other.
+- **Own moves without a proposal (`mezo-r36n9.407`).** `DayAdjustmentService.applyOwn / checkOwn / moveTargets` give the chat's move and time cards the same rules a proposal has (same week, a day without training, undo by the adjustment) ([`companion.md`](companion.md) §Action cards).
+- 2026-12-12 (`mezo-r36n9.405`): the feedback sheet („jó hír / teher”) opens in the shared sheet look (`vkSheetStyle`), same height and answers.
+- 2026-12-07 (`mezo-r36n9.288.2`): the Boop brief now also carries the Terhelés daily score ([`boop-ios.md`](boop-ios.md) §Formulas). It is independent of capacity: neither reads the other. Since 2026-12-12 (`mezo-r36n9.288.20`) it is on the owner's own 28-day scale and carries a weekly label (an unlogged walk counts as movement there, not training); still independent.
 
 - Decisions 2026-11-21 (spec §2): learns from everything; moves only with approval and never touch the Évad plan; the calendar is never written; the model sees all fields.
 - **Gotcha:** scoring is async — the first read after a calendar change shows rule scores; tests must use Awaitility. A 3-day timed event loads a middle day with 24 h worth (clipping, not capped to waking hours).

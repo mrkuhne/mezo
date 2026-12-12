@@ -2683,6 +2683,20 @@
     ],
     "csomag": "companion"
   },
+  "boop-kartyak-a-beszelgetesben": {
+    "cim": "Napi dolgok elintézése a beszélgetésből",
+    "terulet": "Boop és AI",
+    "app": "Kész",
+    "mit_tud": "Boop kártyát készít étkezésről, vízről, súlyról, kitöltésről, naplóról, esti zárásról, edzés és étkezés áthelyezéséről vagy kihagyásáról és a kímélő módról; a szerver csak a koppintásod után ír be bármit, és 24 óráig visszavonja.",
+    "app_megjegyzes": "A Boop fülön, a válasz alatt. Minden szám átírható a kártyán; amihez nincs kártya, ahhoz Boop a megfelelő képernyőt nyitja meg.",
+    "jegyek": [
+      "mezo-r36n9.407"
+    ],
+    "kezikonyv": [
+      "09-boop/mit-tud-a-beszelgetes"
+    ],
+    "csomag": "companion"
+  },
   "companion-beszelgetesek-kezelese": {
     "cim": "Korábbi beszélgetések listája, átnevezése, törlése",
     "terulet": "Boop és AI",
@@ -4285,11 +4299,12 @@
   "boop-terheles-pontszam": {
     "cim": "Terhelés napi pontszám és mai célsáv",
     "terulet": "Boop és AI",
-    "app": "Épül",
-    "mit_tud": "Az edzések nehézségéből és perceiből, a lépésekből és az aktív kalóriából napi Terhelés-százalékot számol (nincs plafon), és a Regenerációból mai célsávot ad; adat nélkül „nincs adat”.",
-    "app_megjegyzes": "A napi összefoglaló már hozza; a gyűrűt a világos újrahúzás S1 szelete rajzolja ki.",
+    "app": "Kész",
+    "mit_tud": "A konditermi sorozatokból, a sportból és a lépésekből napi Terhelés-százalékot számol a saját 4 heti kemény napodhoz mérve (nincs plafon), a Regenerációból mai célsávot ad, és összeveti az elmúlt 7 napot a szokásos héttel; adat nélkül „nincs adat”.",
+    "app_megjegyzes": "A Ma oldal gyűrűje és a Terhelés lapja mutatja, az elmúlt 7 nap kártyájával (2026-12-12).",
     "jegyek": [
-      "mezo-r36n9.288.2"
+      "mezo-r36n9.288.2",
+      "mezo-r36n9.288.20"
     ],
     "kezikonyv": [
       "02-ma/terheles-pontszam"
@@ -4351,5 +4366,19 @@
       "10-ai/szakertok"
     ],
     "csomag": "character"
+  },
+  "boop-regeneracio-pontszam": {
+    "cim": "Regeneráció napi pontszám, tételes bontással",
+    "terulet": "Boop és AI",
+    "app": "Kész",
+    "mit_tud": "Alvásból, nyugalmi pulzusból, a tegnapi terhelésből és a reggeli válaszokból számol 0–100-as pontszámot abból, ami megérkezett; soronként megadja a pontokat, jelzi a becslést, a hiányzó adatot, és ha több jel egyszerre tér el a szokásostól.",
+    "app_megjegyzes": "A Ma oldal gyűrűje, a Regeneráció lapja („Miből jött össze”) és a bejelentkezés összefoglalója mutatja (2026-12-12).",
+    "jegyek": [
+      "mezo-r36n9.288.21"
+    ],
+    "kezikonyv": [
+      "02-ma/regeneracio-pontszam"
+    ],
+    "csomag": "boop"
   }
 }

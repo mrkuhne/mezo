@@ -48,9 +48,8 @@ struct TudasEditSheet: View {
         }
         .padding(20)
         .background(VK.ground.ignoresSafeArea())
-        .presentationDetents([.medium, .large])
+        .vkSheetStyle()
         .onAppear { focused = true }
-        .vkScheme()
     }
 
     private func save() {

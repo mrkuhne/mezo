@@ -122,6 +122,49 @@ public struct Brief: Sendable, Equatable {
     /// Today's load (spec §10, `mezo-r36n9.288.2`); nil from an older server that sends no block.
     public var terheles: Terheles? = nil
 
+    /// What today's Regeneráció is made of (`mezo-r36n9.288.21`); nil from an older server.
+    public var regeneracio: Regeneracio? = nil
+
+    /// The recovery score as a sum: 70 + every contributor's points = the Forma metric's score.
+    public struct Regeneracio: Sendable, Equatable {
+        public enum State: String, Sendable { case ok, estimate, nodata }
+        public struct Contributor: Sendable, Equatable, Identifiable {
+            /// alvas, pulzus, terheles, checkin, kimelo; a newer server may send more.
+            public let key: String
+            public let label: String
+            /// Nil when the signal took no part, never a stand-in 0.
+            public let points: Int?
+            public let detail: String
+            public var id: String { key }
+            public init(key: String, label: String, points: Int?, detail: String) {
+                self.key = key; self.label = label; self.points = points; self.detail = detail
+            }
+            /// The whole row as one VoiceOver sentence.
+            public var spoken: String {
+                let verdict = switch points {
+                case nil: "nem számít bele"
+                case 0?: "nem mozdította"
+                case let p?: "\(abs(p)) pont \(p < 0 ? "le" : "fel")"
+                }
+                return "\(label): \(verdict). \(detail)."
+            }
+        }
+        public let state: State
+        public let usedSignals: Int
+        public let possibleSignals: Int
+        public let warning: String?
+        /// Mean of the known nights of the last 7 days, and the goal they are measured against.
+        public let sleepWeekAvgMin: Int?
+        public let sleepTargetMin: Int?
+        public let contributors: [Contributor]
+
+        public init(state: State, usedSignals: Int, possibleSignals: Int, warning: String? = nil, sleepWeekAvgMin: Int? = nil,
+                    sleepTargetMin: Int? = nil, contributors: [Contributor]) {
+            self.state = state; self.usedSignals = usedSignals; self.possibleSignals = possibleSignals; self.warning = warning
+            self.sleepWeekAvgMin = sleepWeekAvgMin; self.sleepTargetMin = sleepTargetMin; self.contributors = contributors
+        }
+    }
+
     /// The Terhelés score: percent (may exceed 100, never capped), the target band from Regeneráció, and its state.
     /// A missing score is nil, never 0.
     public struct Terheles: Sendable, Equatable {
@@ -130,8 +173,23 @@ public struct Brief: Sendable, Equatable {
         public let targetMin: Int?
         public let targetMax: Int?
         public let state: State
-        public init(score: Int?, targetMin: Int?, targetMax: Int?, state: State) {
+        /// 100 % is the owner's own hard day of the last 28 days (`mezo-r36n9.288.20`); false on the common scale;
+        /// nil from an older server, which knows no week either.
+        public let personal: Bool?
+        /// Nil while the last weeks hold too few training days.
+        public let week: Week?
+
+        /// The last 7 days against the average week of the 28 days before them; informative only.
+        public struct Week: Sendable, Equatable {
+            public enum State: String, Sendable { case less, usual, more }
+            public let percent: Int
+            public let state: State
+            public init(percent: Int, state: State) { self.percent = percent; self.state = state }
+        }
+
+        public init(score: Int?, targetMin: Int?, targetMax: Int?, state: State, personal: Bool? = nil, week: Week? = nil) {
             self.score = score; self.targetMin = targetMin; self.targetMax = targetMax; self.state = state
+            self.personal = personal; self.week = week
         }
     }
 
@@ -191,7 +249,19 @@ extension Brief {
             capacity: b.capacity?.value1,
             terheles: b.terheles.map(\.value1).map {
                 Terheles(score: $0.score, targetMin: $0.targetMin, targetMax: $0.targetMax,
-                         state: Terheles.State(rawValue: $0.state.rawValue) ?? .nodata)
+                         state: Terheles.State(rawValue: $0.state.rawValue) ?? .nodata,
+                         personal: $0.personal,
+                         week: $0.week.map(\.value1).flatMap { w in
+                             Terheles.Week.State(rawValue: w.state.rawValue).map { Terheles.Week(percent: w.percent, state: $0) }
+                         })
+            },
+            regeneracio: b.regeneracio.map(\.value1).map { r in
+                Regeneracio(state: Regeneracio.State(rawValue: r.state.rawValue) ?? .nodata, usedSignals: r.usedSignals,
+                            possibleSignals: r.possibleSignals, warning: r.warning, sleepWeekAvgMin: r.sleepWeekAvgMin,
+                            sleepTargetMin: r.sleepTargetMin,
+                            contributors: r.contributors.map {
+                                .init(key: $0.key, label: $0.label, points: $0.points, detail: $0.detail)
+                            })
             }
         )
     }

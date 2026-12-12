@@ -120,9 +120,10 @@ struct UjBlokkAlapok: View {
             UjBlokkNotice(title: "A keretet most nem érem el", text: planErrorText(e)) { Task { await model.retry() } }
         } else {
             VKGlassCard {
-                HStack(spacing: 10) {
-                    ProgressView().tint(VK.fg)
+                VStack(alignment: .leading, spacing: 12) {
                     Text("Számolom a heti keretet").font(.footnote).foregroundStyle(VK.ink2)
+                    VStack(alignment: .leading, spacing: 10) { VKBone(height: 12); VKBone(190, height: 12) }
+                        .vkShimmer().accessibilityHidden(true)
                 }
                 .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
             }

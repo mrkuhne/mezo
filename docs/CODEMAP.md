@@ -22,6 +22,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 | [boop](#boop) | ✓ | 1 | [boop-ios](features/boop-ios.md), [capacity](features/capacity.md) |
 | [capacity](#capacity) | ✓ | 1 | [capacity](features/capacity.md) |
 | [character](#character) | ✓ | 1 | [character](features/character.md) |
+| [chataction](#chataction) | ✓ | 1 | [companion](features/companion.md) |
 | [companion](#companion) | ✓ | 5 | [character](features/character.md), [companion](features/companion.md), [dayclose](features/dayclose.md), [journal](features/journal.md), [lifegoal](features/lifegoal.md), [mail](features/mail.md), [me](features/me.md), [penz](features/penz.md), [today](features/today.md), [_platform-language](features/_platform-language.md) |
 | [dayclose](#dayclose) | ✓ | 1 | [boop-ios](features/boop-ios.md), [dayclose](features/dayclose.md) |
 | [daymarker](#daymarker) | ✓ | 1 | [day-markers](features/day-markers.md) |
@@ -72,7 +73,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### auth
 
 *BE + API* · read next: [docs/features/_platform-auth-security.md](features/_platform-auth-security.md) (updated 2026-12-10, done) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-10, mixed)
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-12, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/auth`
   - **entities→tables:** `AppUserEntity`→`app_user`, `InviteEntity`→`invite`, `LearningPauseEntity`→`learning_pause`
@@ -99,7 +100,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### biometrics
 
-*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-10, mixed)
+*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-12, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/biometrics`
   - **sub-features:** `checkin`, `profile`, `sleep`, `weight`
@@ -144,15 +145,16 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### boop
 
-*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-11, in-progress) ·
-  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-10, done)
+*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-12, in-progress) ·
+  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/boop`
   - **sub-features:** `port`
   - **entities→tables:** `BoopBriefEntity`→`boop_brief`, `WorkoutTimeOverrideEntity`→`workout_time_override`
   - **repositories:** `BoopBriefRepository`, `WorkoutTimeOverrideRepository`
-  - **services:** `BoopBriefService`, `BoopBriefStore`, `BoopDay`, `BoopDayAssembler`, `BoopPrompts`, `BoopScores`,
-    `BoopTerheles`, `BoopVerdictWriter`, `EnergyCurveModel`, `RuleVerdicts`, `SessionTimeService`
+  - **services:** `BoopBriefService`, `BoopBriefStore`, `BoopDay`, `BoopDayAssembler`, `BoopPrompts`,
+    `BoopRegeneracio`, `BoopScores`, `BoopTerheles`, `BoopVerdictWriter`, `EnergyCurveModel`, `RuleVerdicts`,
+    `SessionTimeService`
   - **controllers→contract:** `BoopController`→`BoopApi`
   - **mappers:** `BoopBriefMapper`
   - **config:** `BoopProperties`
@@ -160,7 +162,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/boop/boop.yml` — 4 operations
   - **endpoints:** GET /api/boop/brief · POST /api/boop/brief/regenerate · PUT /api/boop/session-time ·
     DELETE /api/boop/session-time
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/boop` — 13 IT + 9 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/boop` — 13 IT + 10 unit
   - **ITs:** `BoopBriefCapacityIT`, `BoopBriefCapacityOffIT`, `BoopBriefConcurrencyIT`, `BoopBriefLateWordsIT`,
     `BoopBriefServiceIT`, `BoopContractIT`, `BoopDayAssemblerIT`, `BoopRepositoriesIT`, `BoopSessionDoneIT`,
     `BoopSportLayerIT`, `BoopTerhelesIT`, `BoopVerdictWriterIT`, `SessionTimeIT`
@@ -171,7 +173,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### capacity
 
-*BE + API* · read next: [docs/features/capacity.md](features/capacity.md) (updated 2026-12-10, done)
+*BE + API* · read next: [docs/features/capacity.md](features/capacity.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/capacity`
   - **sub-features:** `port`
@@ -327,18 +329,68 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `SupplementIntakePopulator`, `TextSignalPopulator`, `TrainPopulator`, `UserPopulator`, `WaterLogPopulator`,
     `WeeklyReviewPopulator`
 
+### chataction
+
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-12, mixed)
+
+- **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/chataction`
+  - **sub-features:** `tools`
+  - **entities→tables:** `ChatActionEntity`→`chat_action`
+  - **repositories:** `ChatActionRepository`
+  - **services:** `ActionDays`, `ActionPayload`, `ChatActionAdapter`, `ChatActionErrors`, `ChatActionHandler`,
+    `ChatActionHandlers`, `ChatActionService`, `CheckInActionHandler`, `CheckInSlotState`, `DayCloseActionHandler`,
+    `JournalActionHandler`, `LedgerWrites`, `MealActionHandler`, `MoveWorkoutActionHandler`, `OpenScreenActionHandler`,
+    `PlannedWorkouts`, `RecoveryActionHandler`, `SkipMealActionHandler`, `SkipWorkoutActionHandler`, `SkipWrites`,
+    `WaterActionHandler`, `WeightActionHandler`, `WorkoutTimeActionHandler`
+  - **controllers→contract:** `ChatActionController`→`ChatActionApi`
+  - **mappers:** `ChatActionMapper`
+  - **config:** `ChatActionProperties`, `ChatActionsEnabled`
+  - **other:** `ActionDrafter`, `ChatActionStatus`, `ProposeTools`
+- **Contract** `api/feature/companion/companion.yml` — 55 operations
+  - **endpoints:** GET /api/companion/preferences · PUT /api/companion/preferences ·
+    GET /api/companion/personal-context · GET /api/companion/flags/trace · GET /api/companion/day-context ·
+    GET /api/companion/conversation · POST /api/companion/conversation ·
+    PATCH /api/companion/conversation/{conversationId} · DELETE /api/companion/conversation/{conversationId} ·
+    GET /api/companion/conversation/{conversationId}/messages ·
+    POST /api/companion/conversation/{conversationId}/message ·
+    POST /api/companion/conversation/{conversationId}/photo · GET /api/companion/photo/{photoId} ·
+    POST /api/companion/conversation/{conversationId}/file · GET /api/companion/search ·
+    GET /api/companion/file/{fileId} · DELETE /api/companion/file/{fileId} ·
+    DELETE /api/companion/photo/{photoId}/upload · GET /api/companion/conversation/{conversationId}/turn-memory ·
+    POST /api/companion/turn-memory/person-fact/{personFactId}/about-me ·
+    DELETE /api/companion/turn-memory/person-fact/{personFactId}/about-me ·
+    GET /api/companion/conversation/{conversationId}/forget-learned ·
+    POST /api/companion/conversation/{conversationId}/forget-learned · GET /api/companion/fact ·
+    POST /api/companion/fact · PATCH /api/companion/fact/{factId} · DELETE /api/companion/fact/{factId} ·
+    GET /api/companion/portrait · POST /api/companion/fact/{factId}/confirm · GET /api/companion/fact/usage ·
+    GET /api/companion/fact/candidate · POST /api/companion/fact/candidate/{candidateId}/decision ·
+    GET /api/companion/pattern · POST /api/companion/pattern/{patternId}/decision · GET /api/companion/pattern/monitor ·
+    GET /api/companion/pattern/pair/{pairKey} · POST /api/companion/observation/recovery · GET /api/companion/effects ·
+    PUT /api/companion/effects/{subjectKind}/{subjectKey}/mute ·
+    DELETE /api/companion/effects/{subjectKind}/{subjectKey}/mute · GET /api/companion/observation ·
+    POST /api/companion/pattern/{patternId}/reply · GET /api/companion/observation/knowledge ·
+    DELETE /api/companion/observation/{patternId} · GET /api/companion/fact/{factId}/evidence ·
+    POST /api/companion/conversation/{conversationId}/message/stream · POST /api/companion/transcribe ·
+    GET /api/companion/memory/overview · GET /api/companion/memory/summary · GET /api/companion/memory/period-summary ·
+    GET /api/companion/memory/similar-days · GET /api/companion/memory/llm-usage ·
+    POST /api/companion/actions/{actionId}/confirm · POST /api/companion/actions/{actionId}/undo ·
+    POST /api/companion/actions/{actionId}/dismiss
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/chataction` — 5 IT + 0 unit
+  - **ITs:** `AbstractChatActionIT`, `ChatActionApiIT`, `ChatActionLogsIT`, `ChatActionPlanIT`, `ChatActionWaterIT`
+  - **populators:** `AiConversationPopulator`, `DatabasePopulator`, `PantryCatalogPopulator`, `TrainPopulator`
+
 ### companion
 
 *BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-11, shipped) ·
-  [docs/features/companion.md](features/companion.md) (updated 2026-12-11, mixed) ·
-  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-11, done) ·
+  [docs/features/companion.md](features/companion.md) (updated 2026-12-12, mixed) ·
+  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-12, done) ·
   [docs/features/journal.md](features/journal.md) (updated 2026-11-24, done) ·
   [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-11-19, in-progress) ·
   [docs/features/mail.md](features/mail.md) (updated 2026-11-25, done) ·
-  [docs/features/me.md](features/me.md) (updated 2026-12-10, mixed) ·
+  [docs/features/me.md](features/me.md) (updated 2026-12-12, mixed) ·
   [docs/features/penz.md](features/penz.md) (updated 2026-11-21, done) ·
   [docs/features/today.md](features/today.md) (updated 2026-11-19, mixed) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-10, mixed)
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-12, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/companion`
   - **sub-features:** `advisor`, `embedding`, `feedback`, `flags`, `graph`, `llm`, `memory`, `port`, `profile`,
@@ -438,14 +490,14 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `LifeGoalStatusChangedEvent`, `ReflectionEmbeddingListener`, `TurnEmbeddingListener`
   - **other:** `ActionClaimCheck`, `AcuteBadDayRule`, `AdvisedAnswer`, `AdvisorRetry`, `AdvisorViolation`,
     `AllHealthyRule`, `AnswerMode`, `BiometricsTools`, `CapacityContextPort`, `CapacityTools`, `CharacterPromptSource`,
-    `ChatFileReadMode`, `ChatHistory`, `ChatMemoryItem`, `CheckInNoteSourceAdapter`, `ClinicalOutputCheck`,
-    `CompanionAdvisorChain`, `CompanionHelloRunner`, `CompanionLlm`, `CompanionToolRegistry`, `ConsumerPolicy`,
-    `ConversationContextTools`, `CravingStreakRule`, `DayCloseLlmAdapter`, `DayReviewJson`, `DayReviewLlmAdapter`,
-    `DayTools`, `EmbeddingFailure`, `EmbeddingPort`, `EnergyDipMealTimingRule`, `FactMergeJob`, `FactMergeJudge`,
-    `FactMergePlanner`, `FactMergeService`, `FactOwner`, `FakeCompanionLlm`, `FakeEmbeddingAdapter`, `FakeFactMerge`,
-    `FeedContextTools`, `FeedbackRollupStatsEnvelope`, `FlagPayloadEnvelope`, `ForgottenMemoriesEnvelope`,
-    `FuelModeText`, `FuelTools`, `GeminiCompanionLlm`, `GeminiEmbeddingAdapter`, `GoalTools`,
-    `GoogleGenAiUsageExtractor`, `GraphEdgeEvidence`, `GraphProposedEdge`, `HabitSuggestLlmAdapter`,
+    `ChatActionDraft`, `ChatActionPort`, `ChatFileReadMode`, `ChatHistory`, `ChatMemoryItem`,
+    `CheckInNoteSourceAdapter`, `ClinicalOutputCheck`, `CompanionAdvisorChain`, `CompanionHelloRunner`, `CompanionLlm`,
+    `CompanionToolRegistry`, `ConsumerPolicy`, `ConversationContextTools`, `CravingStreakRule`, `DayCloseLlmAdapter`,
+    `DayReviewJson`, `DayReviewLlmAdapter`, `DayTools`, `EmbeddingFailure`, `EmbeddingPort`, `EnergyDipMealTimingRule`,
+    `FactMergeJob`, `FactMergeJudge`, `FactMergePlanner`, `FactMergeService`, `FactOwner`, `FakeCompanionLlm`,
+    `FakeEmbeddingAdapter`, `FakeFactMerge`, `FeedContextTools`, `FeedbackRollupStatsEnvelope`, `FlagPayloadEnvelope`,
+    `ForgottenMemoriesEnvelope`, `FuelModeText`, `FuelTools`, `GeminiCompanionLlm`, `GeminiEmbeddingAdapter`,
+    `GoalTools`, `GoogleGenAiUsageExtractor`, `GraphEdgeEvidence`, `GraphProposedEdge`, `HabitSuggestLlmAdapter`,
     `HighlightCitationSource`, `IgnoredNudgeRule`, `InsightsTools`, `JointOveruseRule`, `KnowledgeBackfillRunner`,
     `KnowledgePortraitService`, `LateEatingRule`, `LifeGoalGraphSource`, `LifeGoalProposeLlmAdapter`,
     `LifeGoalProposePort`, `LifeGoalSource`, `LifeGoalText`, `LifeGoalTools`, `LlmModelRouter`, `LlmResponseSchemas`,
@@ -471,7 +523,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/companion-feedback/companion-feedback.yml` — 3 operations
   - **endpoints:** GET /api/companion/feedback · PUT /api/companion/feedback ·
     DELETE /api/companion/feedback/{artifactKind}/{artifactId}
-- **Contract** `api/feature/companion/companion.yml` — 52 operations
+- **Contract** `api/feature/companion/companion.yml` — 55 operations
   - **endpoints:** GET /api/companion/preferences · PUT /api/companion/preferences ·
     GET /api/companion/personal-context · GET /api/companion/flags/trace · GET /api/companion/day-context ·
     GET /api/companion/conversation · POST /api/companion/conversation ·
@@ -497,7 +549,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     DELETE /api/companion/observation/{patternId} · GET /api/companion/fact/{factId}/evidence ·
     POST /api/companion/conversation/{conversationId}/message/stream · POST /api/companion/transcribe ·
     GET /api/companion/memory/overview · GET /api/companion/memory/summary · GET /api/companion/memory/period-summary ·
-    GET /api/companion/memory/similar-days · GET /api/companion/memory/llm-usage
+    GET /api/companion/memory/similar-days · GET /api/companion/memory/llm-usage ·
+    POST /api/companion/actions/{actionId}/confirm · POST /api/companion/actions/{actionId}/undo ·
+    POST /api/companion/actions/{actionId}/dismiss
 - **Contract** `api/feature/knowledge-graph/knowledge-graph.yml` — 7 operations
   - **endpoints:** GET /api/companion/graph/node · POST /api/companion/graph/node/{id}/archive ·
     POST /api/companion/graph/node/{id}/restore · GET /api/companion/graph/node/archived ·
@@ -508,15 +562,15 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/memory-retrieval/memory-retrieval.yml` — 2 operations
   - **endpoints:** GET /api/companion/memory/retrieval-feedback ·
     PUT /api/companion/memory/retrieval/{runId}/result/{resultId}/feedback
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 340 IT + 123 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 341 IT + 124 unit
   - **ITs:** `AboutMeServiceIT`, `AiMessageJsonbRoundTripIT`, `AmbientRecallEvalIT`, `AmbientRecallTuningIT`,
     `AnchoredConversationIT`, `AnswerAttributionIT`, `BoopChannelChatIT`, `BoopChatFilesIT`, `BoopChatPhotosIT`,
     `BoopChatSearchIT`, `BoopChatSlice1IT`, `BoopDayContextIT`, `BoopFollowUpsAfterCommitIT`, `CapacityToolsIT`,
-    `ChatAmbientRecallPolicyIT`, `ChatExtractionFlowIT`, `ChatExtractionSwitchOffIT`, `ChatForgetRecallIT`,
-    `ChatForgetServiceIT`, `ChatForgetTurnIT`, `ChatMemoryBlocksFailOpenIT`, `ChatMemoryBlocksIT`,
-    `ChatMemoryRolloutIT`, `ChatMemoryShadowRolloutIT`, `ChatMentionListenerIT`, `ChatModelQualifierIT`,
-    `ChatReflectionBlockIT`, `ChatSeedReplyFailureIT`, `ChatSeedReplyIT`, `ChatServiceAmbientRecallIT`,
-    `ChatServiceGearIT`, `ChatServiceGraphBlockFailureIT`, `ChatServiceGraphBlockIT`,
+    `ChatActionEvalIT`, `ChatAmbientRecallPolicyIT`, `ChatExtractionFlowIT`, `ChatExtractionSwitchOffIT`,
+    `ChatForgetRecallIT`, `ChatForgetServiceIT`, `ChatForgetTurnIT`, `ChatMemoryBlocksFailOpenIT`,
+    `ChatMemoryBlocksIT`, `ChatMemoryRolloutIT`, `ChatMemoryShadowRolloutIT`, `ChatMentionListenerIT`,
+    `ChatModelQualifierIT`, `ChatReflectionBlockIT`, `ChatSeedReplyFailureIT`, `ChatSeedReplyIT`,
+    `ChatServiceAmbientRecallIT`, `ChatServiceGearIT`, `ChatServiceGraphBlockFailureIT`, `ChatServiceGraphBlockIT`,
     `ChatServiceGraphBlockSwitchOffIT`, `ChatServiceIT`, `ChatServicePipelineIT`, `ChatServicePipelineSwitchOffIT`,
     `ChatStreamAdvisorIT`, `ChatStreamBudgetIT`, `ChatStreamPipelineIT`, `ChatStreamPipelineSwitchOffIT`,
     `ChatStreamServiceGearIT`, `ChatStreamServiceIT`, `CheckInNeedSourcesIT`, `CompanionAboutMeApiIT`,
@@ -618,8 +672,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### dayclose
 
-*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-11, in-progress) ·
-  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-11, done)
+*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-12, in-progress) ·
+  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/dayclose`
   - **entities→tables:** `DayCloseEntity`→`day_close`, `DayCloseLineCacheEntity`→`day_close_line_cache`
@@ -651,7 +705,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### fuel
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-10, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/fuel`
   - **entities→tables:** `FuelSettingsEntity`→`fuel_settings`, `MealSlotTemplateEntity`→`meal_slot_template`,
@@ -682,7 +736,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### goal
 
 *BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
-  [docs/features/me.md](features/me.md) (updated 2026-12-10, mixed) ·
+  [docs/features/me.md](features/me.md) (updated 2026-12-12, mixed) ·
   [docs/features/season.md](features/season.md) (updated 2026-12-10, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/goal`
@@ -843,7 +897,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### llmlog
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-11, mixed)
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-12, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog`
   - **sub-features:** `context`
@@ -906,7 +960,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### meal
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-10, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/meal`
   - **sub-features:** `port`
@@ -1007,7 +1061,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### nutrition
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-10, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/nutrition`
   - **sub-features:** `port`
@@ -1168,7 +1222,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### people
 
-*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-10, mixed)
+*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-12, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/people`
   - **entities→tables:** `MentionEntity`→`mention`, `PersonEntity`→`person`, `PersonFactEntity`→`person_fact`
@@ -1323,7 +1377,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### ritual
 
-*BE + API* · read next: [docs/features/ritual.md](features/ritual.md) (updated 2026-11-19, done)
+*BE + API* · read next: [docs/features/ritual.md](features/ritual.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/ritual`
   - **entities→tables:** `RitualDayEntity`→`ritual_day`
@@ -1390,10 +1444,10 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### train
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-10, done) ·
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-12, done) ·
   [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
   [docs/features/season.md](features/season.md) (updated 2026-12-10, in-progress) ·
-  [docs/features/train.md](features/train.md) (updated 2026-12-10, done)
+  [docs/features/train.md](features/train.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/train`
   - **sub-features:** `port`
@@ -1435,8 +1489,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `PlannedBlockStarter`, `PlannedSkipLock`, `PlannedSkipPolicy`, `PlannedSkipService`, `Prescription`,
     `PriorityGuard`, `PriorityTier`, `ProgressionDecider`, `ReadinessAssessor`, `ReadinessService`, `RecoveryFuelMode`,
     `RecoveryPeriodService`, `RecoveryReturnPolicy`, `RecoveryReturnService`, `RunningService`,
-    `SessionExerciseAssembler`, `SessionTimingCalculator`, `SetLegService`, `SetRecommendationService`, `SetSlots`,
-    `SetTonnage`, `SlotHistory`, `SlotHistoryResolver`, `SplitCatalog`, `SportGroups`, `SportService`,
+    `SessionExerciseAssembler`, `SessionLoad`, `SessionTimingCalculator`, `SetLegService`, `SetRecommendationService`,
+    `SetSlots`, `SetTonnage`, `SlotHistory`, `SlotHistoryResolver`, `SplitCatalog`, `SportGroups`, `SportService`,
     `SportSessionLoggedEvent`, `SportSlotSkipService`, `StallOffers`, `StyleContext`, `StyleStamper`, `StyleTable`,
     `SubstituteReads`, `SubstituteReason`, `Technique`, `TechniqueAiRefiner`, `TechniqueGuard`, `TechniqueLines`,
     `TechniqueLlm`, `TechniqueMerger`, `TechniquePlanService`, `TechniquePlanner`, `TechniquePrescriber`,
@@ -1521,7 +1575,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/train/run-sessions · POST /api/train/run-sessions · GET /api/train/timing-profile ·
     POST /api/train/year-plans/preview · POST /api/train/year-plans · GET /api/train/year-plans/active ·
     PATCH /api/train/year-plans/blocks/{blockId} · POST /api/train/year-plans/{id}/archive
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/train` — 160 IT + 73 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/train` — 160 IT + 74 unit
   - **ITs:** `BlockCoverageIT`, `BlockExerciseSuggestionsIT`, `CatalogMediaResolutionIT`, `CatalogWriteContractIT`,
     `ClosingBlockIT`, `ClosingBlockSwitchOffIT`, `ClosingBlockVolumeFlagIT`, `ComebackTodayIT`, `CrossDayWorkoutIT`,
     `CustomWorkoutIT`, `DayMovementApiIT`, `ExerciseCatalogContractIT`, `ExerciseCatalogLoaderIT`,
@@ -1570,8 +1624,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### wearable
 
-*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-11, in-progress) ·
-  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-10, done)
+*BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-12, in-progress) ·
+  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/wearable`
   - **entities→tables:** `CalendarEventEntity`→`calendar_event`, `DailyMetricEntity`→`daily_metric`,

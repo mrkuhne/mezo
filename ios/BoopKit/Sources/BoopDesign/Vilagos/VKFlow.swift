@@ -6,43 +6,64 @@ import SwiftUI
 public struct VKFlowFrame<Content: View>: View {
     let tone: VKHeroTone, crumb: String, eyebrow: String, title: String, sub: String
     let onBack: (() -> Void)?
+    let page: Bool
     let content: Content
-    public init(tone: VKHeroTone = .alvas, crumb: String, eyebrow: String, title: String, sub: String, onBack: (() -> Void)?,
+    public init(tone: VKHeroTone = .alvas, crumb: String, eyebrow: String, title: String, sub: String, onBack: (() -> Void)?, page: Bool = false,
                 @ViewBuilder content: () -> Content) {
         self.tone = tone; self.crumb = crumb; self.eyebrow = eyebrow; self.title = title; self.sub = sub
-        self.onBack = onBack; self.content = content()
+        self.onBack = onBack; self.page = page; self.content = content()
     }
     public var body: some View {
         ScrollView {
             VStack(spacing: VK.gap) {
-                VStack(spacing: 0) {
-                    HStack {
-                        if let onBack { VKCloseButton(symbol: "chevron.left", label: "Vissza", action: onBack) }
-                        else { Color.clear.frame(width: 44, height: 44) }
-                        Spacer()
-                        Text(crumb).font(.subheadline.weight(.medium)).foregroundStyle(VK.ink2).lineLimit(1).minimumScaleFactor(0.8)
-                        Spacer()
-                        Color.clear.frame(width: 44, height: 44)
-                    }
-                    .padding(.horizontal, 16).padding(.top, 8)
-                    VStack(spacing: 8) {
-                        Text(eyebrow).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                        Text(title).font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).multilineTextAlignment(.center)
-                            .minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
-                        Text(sub).font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.horizontal, 24).padding(.top, 34).padding(.bottom, 34)
-                }
-                .frame(maxWidth: .infinity)
-                .background { VKHeroPanel(tone: tone) }
+                if page { pageHead } else { stepHead }
                 VStack(spacing: 12) { content }
                     .padding(.horizontal, 16).padding(.bottom, 60)
             }
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: page ? onBack : nil)
         .vkScheme()
+    }
+
+    /// One step of a flow: the crumb over a centred question.
+    private var stepHead: some View {
+        VStack(spacing: 0) {
+            HStack {
+                if let onBack { VKCloseButton(symbol: "chevron.left", label: "Vissza", action: onBack) }
+                else { Color.clear.frame(width: 44, height: 44) }
+                Spacer()
+                Text(crumb).font(.subheadline.weight(.medium)).foregroundStyle(VK.ink2).lineLimit(1).minimumScaleFactor(0.8)
+                Spacer()
+                Color.clear.frame(width: 44, height: 44)
+            }
+            .padding(.horizontal, 16).padding(.top, 8)
+            VStack(spacing: 8) {
+                Text(eyebrow).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                Text(title).font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
+                Text(sub).font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 24).padding(.top, 34).padding(.bottom, 34)
+        }
+        .frame(maxWidth: .infinity)
+        .background { VKHeroPanel(tone: tone) }
+    }
+
+    /// A pushed page rather than a step (mezo-r36n9.405): the shared head, then the sentence.
+    private var pageHead: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VKPageHead(title, line: eyebrow)
+            if !sub.isEmpty {
+                Text(sub).font(.body).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 6).padding(.horizontal, 16).padding(.bottom, 24)
+        .background { VKHeroPanel(tone: tone) }
     }
 }
 

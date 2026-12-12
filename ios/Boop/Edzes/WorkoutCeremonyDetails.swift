@@ -68,7 +68,7 @@ struct WorkoutCeremonyDetails: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VKWFooter {
                 VStack(spacing: 2) {
-                    VKWButton(title: review ? "Vissza" : "Vissza a mai napra", action: onDone)
+                    VKButton(review ? "Vissza" : "Vissza a mai napra", action: onDone)
                         .frameProbe("cer.done")
                     if !type.isAccessibilitySize { backButton }
                 }
@@ -111,7 +111,7 @@ struct WorkoutCeremonyDetails: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
         }
-        .buttonStyle(PressStyle())
+        .buttonStyle(VKPressStyle())
     }
 
     private var recap: some View {
@@ -186,7 +186,7 @@ struct WorkoutCeremonyDetails: View {
             .background { VKGlass() }
             .contentShape(Rectangle())
         }
-        .buttonStyle(PressStyle())
+        .buttonStyle(VKPressStyle())
         .accessibilityLabel("Hogy ment?, " + (saved.isEmpty ? "Írd ide, ha van mit." : saved))
         .frameProbe("cer.note")
     }

@@ -88,16 +88,21 @@ public struct ChatMessage: Equatable, Identifiable, Sendable, Codable {
     /// The server's after-answer check of what the answer built on (mezo-r36n9.371): `pending`, `done`, `failed`,
     /// `skipped`, or nil on older answers.
     public var attribution: String?
+    /// Boop's action cards under the answer (mezo-r36n9.407) — optional so older saved conversations still load.
+    public var actionCards: [ChatAction]?
     public init(id: String, mine: Bool, text: String, sources: [ChatSource] = [], memories: [ChatMemory] = [],
                 facts: [String] = [], factTopics: [String] = [], council: [ChatCouncilLine] = [], followUps: [String] = [],
                 reaction: ChatReaction? = nil, degraded: Bool = false,
                 turnUserMessageId: String? = nil, state: State = .shown, photoIds: [String] = [], file: ChatFileRef? = nil,
-                attribution: String? = nil) {
+                attribution: String? = nil, actions: [ChatAction] = []) {
+        actionCards = actions.isEmpty ? nil : actions
         self.file = file; self.attribution = attribution
         self.id = id; self.mine = mine; self.text = text; self.sources = sources; self.memories = memories
         self.facts = facts; self.factTopics = factTopics.isEmpty ? nil : factTopics; self.councilLines = council.isEmpty ? nil : council; self.followUps = followUps; self.reaction = reaction; self.degraded = degraded
         self.turnUserMessageId = turnUserMessageId; self.state = state; self.photoIds = photoIds.isEmpty ? nil : photoIds
     }
+    /// The cards this version can draw, in order.
+    public var actions: [ChatAction] { (actionCards ?? []).filter { $0.kind != nil } }
     /// The photos sent with this question (empty when none).
     public var photos: [String] { photoIds ?? [] }
     /// The experts' verdicts behind this answer (empty when none).
@@ -167,6 +172,7 @@ struct ChatWireMessage: Decodable, Sendable {
     let attribution: String?
     struct File: Decodable, Sendable { let id: String; let name: String?; let pages: Int? }
     let file: File?
+    let actions: [ChatWireAction]?
 }
 
 /// `ConversationResponse`, lenient.
@@ -228,7 +234,7 @@ enum ChatMapping {
                            followUps: Array((w.followUps ?? []).prefix(3)), degraded: w.degraded ?? false,
                            turnUserMessageId: w.turnUserMessageId, photoIds: Array((w.photoIds ?? []).prefix(4)),
                            file: w.file.map { ChatFileRef(id: $0.id, name: $0.name ?? "fájl", pages: $0.pages) },
-                           attribution: w.attribution)
+                           attribution: w.attribution, actions: (w.actions ?? []).compactMap(\.action))
     }
 
     static func thread(_ c: ChatWireConversation) -> ChatThread {

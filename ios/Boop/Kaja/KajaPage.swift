@@ -20,6 +20,7 @@ struct KajaRoot: View {
     @State private var moment = MealMomentModel()
     @State private var sub: Sub?
     @State private var factor: KVFactor?
+    @State private var lastFactor: KVFactor?
     /// The factor page's 7 days (mezo-r36n9.298): oldest first, each day's factors (nil = could not load).
     @State private var factorDays: [String] = []
     @State private var factorWeek: [String: [KVFactor]] = [:]
@@ -30,12 +31,17 @@ struct KajaRoot: View {
     /// From the search page (mezo-r36n9.298): a recipe's own page and a pantry item's sheet, to read or edit them.
     @State private var recipePage: KajaRecipeRef?
     @State private var pantryPage: KajaPantryRef?
+    /// The same three pages when a sub-page (search, score, a factor) opens them: back returns to that sub-page.
+    @State private var subMeal: BoopCore.Meal?
+    @State private var subRecipe: KajaRecipeRef?
+    @State private var subPantry: KajaPantryRef?
     @State private var kamraSheet: KamraSheet?
     @State private var calendarOpen = false
     @State private var toast: String?
     /// Background meal analyses (mezo-r36n9.303): the cards on the page and the „Kész a naplózás" drawer.
     @State private var watcher = MealJobWatcher()
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openCapture) private var openCapture
 
     enum Sub: String, Identifiable { case score, search, goals; var id: String { rawValue } }
 
@@ -56,59 +62,46 @@ struct KajaRoot: View {
     private var anim: Animation { reduceMotion ? .easeInOut(duration: 0.2) : .smooth }
 
     var body: some View {
-        ZStack {
-            page
-            if let sub, let model {
+        page
+        .animation(reduceMotion ? nil : VKMotion.reveal, value: store?.day == nil)   // the skeleton fades into the day
+        .background(VK.ground.ignoresSafeArea())
+        .navigationDestination(item: $sub) { which in
+            if let model {
                 Group {
-                    switch sub {
-                    case .search: KajaSearchPage(onClose: { withAnimation(anim) { self.sub = nil } },
+                    switch which {
+                    case .search: KajaSearchPage(onClose: { sub = nil },
                                                  onLog: { start in composer = start },
                                                  onOpenRecipe: { id in Task {
                                                      if let food, etel.recipes.first(where: { $0.id == id }) == nil { await etel.loadRecipes(food: food) }
-                                                     recipePage = KajaRecipeRef(id: id)
+                                                     if sub == .search { subRecipe = KajaRecipeRef(id: id) }   // he may have gone back while it loaded
                                                  } },
-                                                 onOpenPantry: { row in pantryPage = KajaPantryRef(row: row) })
-                    case .goals: KajaGoalsPage(model: model, onClose: { withAnimation(anim) { self.sub = nil } },
+                                                 onOpenPantry: { row in subPantry = KajaPantryRef(row: row) })
+                    case .goals: KajaGoalsPage(model: model, onClose: { sub = nil },
                                                onSet: setGoal)
-                    case .score: KajaScorePage(model: model, onClose: { withAnimation(anim) { self.sub = nil } },
+                    case .score: KajaScorePage(model: model, onClose: { sub = nil },
                                                onMeal: openMeal)
                     }
                 }
-                .transition(.move(edge: .trailing)).zIndex(2)
+                .modifier(itemPages(meal: $subMeal, recipe: $subRecipe, pantry: $subPantry))
+                .modifier(subPage)
             }
-            if let factor, let model {
+        }
+        .navigationDestination(isPresented: Binding(get: { factor != nil }, set: { if !$0 { factor = nil } })) {
+            if let factor = factor ?? lastFactor, let model {   // the closing page keeps its content
                 KajaFactorPage(factor: factor, model: model, days: factorDays, week: factorWeek, dayMeals: factorMeals,
                                onSwitch: { f in withAnimation(.smooth(duration: 0.25)) { self.factor = f } },
                                onMore: { Task { await loadFactorWeek(count: factorDays.count + 14) } },
-                               onClose: { withAnimation(anim) { self.factor = nil } },
+                               onClose: { self.factor = nil },
                                onMeal: openMeal)
-                    .transition(.move(edge: .trailing)).zIndex(3)
+                    .modifier(itemPages(meal: $subMeal, recipe: $subRecipe, pantry: $subPantry))
+                    .modifier(subPage)
             }
         }
-        .background(VK.ground.ignoresSafeArea())
-        .navigationDestination(item: $detailMeal) { m in
-            MealDetailPage(store: etel, initial: m, label: etelSlotLabel(m.slot), onSaved: { Task { await reload() } },
-                           onDelete: { meal, title in undo.delete(meal, title: title, in: etel) },
-                           onClose: { detailMeal = nil })
-                .environment(\.nkRoomLook, EtelLook.kaja)
-                .vkPage()
+        .onChange(of: factor) { _, f in if let f { lastFactor = f } }
+        .onChange(of: sub == nil && factor == nil) { _, closed in
+            if closed { subMeal = nil; subRecipe = nil; subPantry = nil }
         }
-        .navigationDestination(item: $recipePage) { ref in
-            RecipeDetailPage(recipeId: ref.id, store: etel, onLogged: { Task { await reload() } }, onClose: { recipePage = nil })
-                .environment(\.nkRoomLook, EtelLook.kaja)
-                .vkPage()
-        }
-        .navigationDestination(item: $pantryPage) { ref in
-            PantryItemDetailSheet(row: ref.row, store: etel, onEat: { facts in
-                pantryPage = nil
-                Task { try? await Task.sleep(for: .milliseconds(450)); composer = MealStart(entrance: .serving, serving: facts) }
-            }, onToast: { toast = $0 }, onRefine: { route in
-                pantryPage = nil
-                Task { try? await Task.sleep(for: .milliseconds(450)); kamraSheet = .refine(ref.row, route) }
-            })
-            .environment(\.nkRoomLook, EtelLook.kaja)
-            .vkPage()
-        }
+        .modifier(itemPages(meal: $detailMeal, recipe: $recipePage, pantry: $pantryPage))
         .sheet(item: $kamraSheet) { sheet in
             Group {
                 switch sheet {
@@ -149,7 +142,7 @@ struct KajaRoot: View {
                 calendarOpen = false
                 Task { await select(ymd(picked)) }
             }
-            .presentationDetents([.medium, .large])
+            .vkSheetStyle()
         }
         .vkToast($toast, action: undo.action(for: toast)) { undo.undo() }
         .sheet(item: $watcher.offer) { card in
@@ -157,9 +150,7 @@ struct KajaRoot: View {
                 watcher.offer = nil
                 Task { try? await Task.sleep(for: .milliseconds(450)); composer = MealStart(entrance: .pick, card: card) }
             }, onLater: { watcher.offer = nil })
-            .presentationDetents([.height(330)])
-            .presentationBackground(VK.ground)
-            .presentationCornerRadius(34)
+            .vkSheetStyle([.height(330)])
         }
         .task { await watchJobs() }
         .onChange(of: scenePhase) { _, phase in
@@ -188,14 +179,14 @@ struct KajaRoot: View {
     }
 
     @ViewBuilder private var page: some View {
-        if let model {
+        if let model, !ReviewSwitch.holdLoading {
             KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,
                      onPick: { d in Task { await select(d) } },
                      onCalendar: { calendarOpen = true },
-                     onOpen: { s in withAnimation(anim) { sub = s } },
+                     onOpen: { s in sub = s },
                      onMeal: openMeal,
                      onFactor: { f in
-                         withAnimation(anim) { factor = f }
+                         factor = f
                          Task { await loadFactorWeek() }
                      },
                      onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
@@ -280,8 +271,22 @@ struct KajaRoot: View {
         if let food, let d = store?.date { await etel.loadDay(food: food, now: date(d)); await etel.loadWords(food: food) }
     }
 
+    private func itemPages(meal: Binding<BoopCore.Meal?>, recipe: Binding<KajaRecipeRef?>, pantry: Binding<KajaPantryRef?>) -> KajaItemPages {
+        KajaItemPages(meal: meal, recipe: recipe, pantry: pantry, etel: etel, undo: undo,
+                      onChanged: { Task { await reload() } }, onToast: { toast = $0 },
+                      onEat: { composer = MealStart(entrance: .serving, serving: $0) },
+                      onRefine: { row, route in kamraSheet = .refine(row, route) })
+    }
+
+    /// What every sub-page keeps from the Kaja page under it: the toasts with „Visszavonás", the „+", the job watch.
+    private var subPage: KajaSubPageChrome {
+        KajaSubPageChrome(toast: $toast, undo: undo, onPlus: { openCapture() }, watch: { await watchJobs() })
+    }
+
     private func openMeal(_ id: UUID) {
-        if let m = etel.day?.meals.first(where: { $0.id == id }) { detailMeal = m }
+        if let m = etel.day?.meals.first(where: { $0.id == id }) {
+            if sub != nil || factor != nil { subMeal = m } else { detailMeal = m }
+        }
         else { toast = "Ezt az étkezést még töltöm — próbáld újra egy pillanat múlva." }
     }
 
@@ -298,46 +303,123 @@ struct KajaRoot: View {
     }
 }
 
+/// A meal, a recipe or a pantry item opened from a Kaja page, one level above the page that opened it.
+private struct KajaItemPages: ViewModifier {
+    @Binding var meal: BoopCore.Meal?
+    @Binding var recipe: KajaRecipeRef?
+    @Binding var pantry: KajaPantryRef?
+    let etel: EtelStore
+    let undo: MealUndo
+    let onChanged: () -> Void
+    let onToast: (String) -> Void
+    let onEat: (LookupItem) -> Void
+    let onRefine: (PantryRow, PantryAddRoute) -> Void
+    func body(content: Content) -> some View {
+        content
+            .navigationDestination(item: $meal) { m in
+            MealDetailPage(store: etel, initial: m, label: etelSlotLabel(m.slot), onSaved: onChanged,
+                           onDelete: { meal, title in undo.delete(meal, title: title, in: etel) },
+                           onClose: { meal = nil })
+                .environment(\.nkRoomLook, EtelLook.kaja)
+                .vkPage()
+        }
+            .navigationDestination(item: $recipe) { ref in
+            RecipeDetailPage(recipeId: ref.id, store: etel, onLogged: onChanged, onClose: { recipe = nil })
+                .environment(\.nkRoomLook, EtelLook.kaja)
+                .vkPage()
+        }
+            .navigationDestination(item: $pantry) { ref in
+            PantryItemDetailSheet(row: ref.row, store: etel, onEat: { facts in
+                pantry = nil
+                Task { try? await Task.sleep(for: .milliseconds(450)); onEat(facts) }
+            }, onToast: onToast, onRefine: { route in
+                pantry = nil
+                Task { try? await Task.sleep(for: .milliseconds(450)); onRefine(ref.row, route) }
+            })
+            .environment(\.nkRoomLook, EtelLook.kaja)
+            .vkPage()
+        }
+    }
+}
+
 /// Before the first read lands: a quiet loader, or why there is nothing (no network and no cache).
+private struct KajaSubPageChrome: ViewModifier {
+    @Binding var toast: String?
+    let undo: MealUndo
+    let onPlus: () -> Void
+    let watch: () async -> Void
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .bottom) { VKFloatingPlus(raised: true, action: onPlus) }
+            .vkToast($toast, action: undo.action(for: toast)) { undo.undo() }
+            .task { await watch() }
+            .vkPage()
+    }
+}
+
 struct KajaEmptyState: View {
     let problem: FoodFetchError?
     let loading: Bool
     let onClose: () -> Void
     let onRetry: () -> Void
+    private var waiting: Bool { (loading && problem == nil) || ReviewSwitch.holdLoading }
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                KVBackButton(onClose: onClose)
-                Text("Kaja").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
-                Spacer()
-            }
-            .padding(.horizontal, 16).padding(.top, 6)
-            Spacer()
-            if loading && problem == nil {
-                ProgressView().tint(VK.ink2).accessibilityLabel("Töltöm a napot")
-            } else {
+        ScrollView {
+            if waiting { skeleton } else {
                 VStack(spacing: 12) {
+                    VKPageHead("Kaja").padding(.top, 6)
                     Image(systemName: problem == .offline ? "wifi.slash" : "exclamationmark.triangle")
-                        .font(.title).foregroundStyle(VK.ink3)
+                        .font(.title).foregroundStyle(VK.ink3).padding(.top, 140)
                     Text(problem == .offline ? "Nincs net, és ez a nap még nincs elmentve." : "Most nem tudom betölteni a napot.")
                         .font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
-                    Button("Újra", action: onRetry).buttonStyle(.glass)
+                    VKButton("Újra", primary: false, action: onRetry).frame(width: 160)
                 }
-                .padding(.horizontal, 32)
+                .padding(.horizontal, 16)
             }
-            Spacer()
         }
+        .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: onClose)
     }
-}
 
-struct KVBackButton: View {
-    let onClose: () -> Void
-    var body: some View {
-        Button(action: onClose) {
-            Image(systemName: "chevron.left").font(.system(size: 17, weight: .semibold)).foregroundStyle(VK.ink)
-                .frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle)
-        }.buttonStyle(.plain).accessibilityLabel("Vissza")
+    /// The Kaja page's own shape: the week, the dial, the two small cards, the search row, the goals.
+    private var skeleton: some View {
+        VStack(spacing: VK.gap) {
+            VStack(spacing: 18) {
+                VKPageHead("Kaja", line: "Töltöm a napot").padding(.top, 6)
+                VKSkeleton("Töltöm a napot") {
+                    VStack(spacing: 32) {
+                        HStack { ForEach(0..<7, id: \.self) { _ in VStack(spacing: 10) { VKBone(16, height: 10); VKBone(26, height: 26) }.frame(maxWidth: .infinity) } }
+                        VKBone(168, height: 168, radius: 84)
+                        VKBone(230, height: 12)
+                    }
+                    .vkShimmer()
+                }
+                .padding(.vertical, 10)
+            }
+            .padding(.horizontal, 16).padding(.bottom, 22)
+            .background { VKHeroPanel(tone: .kaja) }
+            VKSkeleton("") {
+                VStack(spacing: VK.gap) {
+                    HStack(spacing: VK.gap) {
+                        ForEach(0..<2, id: \.self) { _ in
+                            VKSkeletonCard { VStack(alignment: .leading, spacing: 12) { VKBone(80); VKBone(50); VKBone(height: 18) } }
+                        }
+                    }
+                    VKSkeletonCard { VStack(alignment: .leading, spacing: 8) { VKBone(190, height: 16); VKBone(230, height: 11) } }
+                    VKSkeletonCard {
+                        VStack(alignment: .leading, spacing: 18) {
+                            VKBone(110)
+                            ForEach(0..<4, id: \.self) { _ in
+                                VStack(spacing: 8) { HStack { VKBone(90); Spacer(); VKBone(100) }; VKBone(height: 5) }
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+            .accessibilityHidden(true)
+        }
     }
 }
 
@@ -386,6 +468,7 @@ struct KajaPage: View {
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: onClose) { VKCalendarButton(action: onCalendar) }
     }
 }
 
@@ -423,16 +506,7 @@ private struct KVHero: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            HStack(spacing: 12) {
-                KVBackButton(onClose: onClose)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Kaja").font(.title2.weight(.bold)).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
-                    Text(dateLine).font(.subheadline).foregroundStyle(VK.ink2)
-                }
-                Spacer()
-                VKCalendarButton(action: onCalendar)
-            }
-            .padding(.top, 6)
+            VKPageHead("Kaja", line: dateLine).padding(.top, 6)
             if !days.isEmpty { VKWeekStrip(days: days, hue: .kaja, onPick: onPick) }
             if stale {
                 Label("Nincs net — a legutóbb mentett állapot", systemImage: "wifi.slash")
