@@ -24,7 +24,8 @@ import org.springframework.stereotype.Service;
  * a recovery period) or when it is longer than allowed. Term lists and limits come from the properties.
  */
 @Service
-@ConditionalOnProperty(name = FeaturesConfiguration.ATLAS_EXPERIMENT_SWITCH, havingValue = "true")
+@ConditionalOnProperty(name = {FeaturesConfiguration.ATLAS_EXPERIMENT_SWITCH, FeaturesConfiguration.COMPANION_SWITCH},
+    havingValue = "true")
 public class ExperimentSafetyScreen {
 
     private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS;

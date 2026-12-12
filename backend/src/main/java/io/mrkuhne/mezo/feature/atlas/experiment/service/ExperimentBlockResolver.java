@@ -16,7 +16,8 @@ import org.springframework.stereotype.Service;
 /** Block request kind {@code experiment_result} ({@code experimentId}): the result block of one of the owner's experiments. */
 @Service
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = FeaturesConfiguration.ATLAS_EXPERIMENT_SWITCH, havingValue = "true")
+@ConditionalOnProperty(name = {FeaturesConfiguration.ATLAS_EXPERIMENT_SWITCH, FeaturesConfiguration.COMPANION_SWITCH},
+    havingValue = "true")
 public class ExperimentBlockResolver implements AtlasBlockResolver {
 
     public static final String KIND = "experiment_result";

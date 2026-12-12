@@ -30,7 +30,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = FeaturesConfiguration.ATLAS_EXPERIMENT_SWITCH, havingValue = "true")
+@ConditionalOnProperty(name = {FeaturesConfiguration.ATLAS_EXPERIMENT_SWITCH, FeaturesConfiguration.COMPANION_SWITCH},
+    havingValue = "true")
 public class ExperimentTextParser {
 
     static final String SLUG = "atlas_experiment_parse";

@@ -51,7 +51,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = FeaturesConfiguration.ATLAS_EXPERIMENT_SWITCH, havingValue = "true")
+@ConditionalOnProperty(name = {FeaturesConfiguration.ATLAS_EXPERIMENT_SWITCH, FeaturesConfiguration.COMPANION_SWITCH},
+    havingValue = "true")
 public class ExperimentResultService {
 
     /** One metric's comparison, ready to render. */

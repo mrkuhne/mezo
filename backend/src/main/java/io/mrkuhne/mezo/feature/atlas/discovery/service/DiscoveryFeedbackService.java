@@ -35,7 +35,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = FeaturesConfiguration.ATLAS_DISCOVERY_SWITCH, havingValue = "true")
+@ConditionalOnProperty(name = {FeaturesConfiguration.ATLAS_DISCOVERY_SWITCH, FeaturesConfiguration.COMPANION_SWITCH},
+    havingValue = "true")
 public class DiscoveryFeedbackService {
 
     /** The pattern-event channel of discovery verdicts. */

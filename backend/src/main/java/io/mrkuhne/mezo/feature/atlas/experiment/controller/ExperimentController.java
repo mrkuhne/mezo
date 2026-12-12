@@ -25,7 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
 /** /api/atlas/experiments (mezo-r36n9.420, W4) — mappings come from the generated {@link AtlasExperimentApi}. */
 @RestController
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = FeaturesConfiguration.ATLAS_EXPERIMENT_SWITCH, havingValue = "true")
+@ConditionalOnProperty(name = {FeaturesConfiguration.ATLAS_EXPERIMENT_SWITCH, FeaturesConfiguration.COMPANION_SWITCH},
+    havingValue = "true")
 public class ExperimentController implements AtlasExperimentApi {
 
     private final ExperimentDraftService drafts;

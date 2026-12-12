@@ -22,7 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 /** /api/atlas/discoveries (mezo-r36n9.420, W4) — mappings come from the generated {@link AtlasDiscoveryApi}. */
 @RestController
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = FeaturesConfiguration.ATLAS_DISCOVERY_SWITCH, havingValue = "true")
+@ConditionalOnProperty(name = {FeaturesConfiguration.ATLAS_DISCOVERY_SWITCH, FeaturesConfiguration.COMPANION_SWITCH},
+    havingValue = "true")
 public class DiscoveryController implements AtlasDiscoveryApi {
 
     private final DiscoveryService discoveries;

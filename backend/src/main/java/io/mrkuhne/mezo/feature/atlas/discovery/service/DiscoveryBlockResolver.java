@@ -16,7 +16,8 @@ import org.springframework.stereotype.Service;
 /** Block request kind {@code discovery} (param {@code id}): the blocks of one listable discovery. */
 @Service
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = FeaturesConfiguration.ATLAS_DISCOVERY_SWITCH, havingValue = "true")
+@ConditionalOnProperty(name = {FeaturesConfiguration.ATLAS_DISCOVERY_SWITCH, FeaturesConfiguration.COMPANION_SWITCH},
+    havingValue = "true")
 public class DiscoveryBlockResolver implements AtlasBlockResolver {
 
     public static final String KIND = "discovery";

@@ -28,7 +28,8 @@ import org.springframework.stereotype.Service;
 /** The typed blocks of a discovery: the paired day points (evidence), both variables over time, and the insight itself. */
 @Service
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = FeaturesConfiguration.ATLAS_DISCOVERY_SWITCH, havingValue = "true")
+@ConditionalOnProperty(name = {FeaturesConfiguration.ATLAS_DISCOVERY_SWITCH, FeaturesConfiguration.COMPANION_SWITCH},
+    havingValue = "true")
 public class DiscoveryViewService {
 
     private final ObjectProvider<AtlasBlockComposer> composer;

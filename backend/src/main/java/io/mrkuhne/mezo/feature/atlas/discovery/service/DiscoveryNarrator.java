@@ -26,7 +26,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = {FeaturesConfiguration.ATLAS_DISCOVERY_SWITCH, FeaturesConfiguration.ATLAS_NARRATION_SWITCH},
+@ConditionalOnProperty(name = {FeaturesConfiguration.ATLAS_DISCOVERY_SWITCH, FeaturesConfiguration.ATLAS_NARRATION_SWITCH,
+    FeaturesConfiguration.COMPANION_SWITCH},
     havingValue = "true")
 public class DiscoveryNarrator {
 

@@ -19,7 +19,8 @@ import org.springframework.stereotype.Service;
 
 /** Builds the wire {@link AtlasExperiment} of an Atlas experiment (with its computed result) or of one another feature owns. */
 @Service
-@ConditionalOnProperty(name = FeaturesConfiguration.ATLAS_EXPERIMENT_SWITCH, havingValue = "true")
+@ConditionalOnProperty(name = {FeaturesConfiguration.ATLAS_EXPERIMENT_SWITCH, FeaturesConfiguration.COMPANION_SWITCH},
+    havingValue = "true")
 public class ExperimentAssembler {
 
     public AtlasExperiment toDto(ExperimentResultService.Computed c) {
