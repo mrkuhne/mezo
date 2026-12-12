@@ -434,6 +434,7 @@ final class RitmusEnvironment {
         case .journal, .checkin, .dayClose:
             lastNaploRefresh = nil   // the Napló list asks the server again at its next show
             Task { await refreshDay(card.date ?? today) }
+        case .habit, .experiment, .recipe, .menu, .rutin: break   // spike: wired with the server side
         case .openScreen, nil: break
         }
     }

@@ -15,6 +15,8 @@ struct ChatActionCards: View {
     let onDismiss: ([ChatAction]) -> Void
     let onReopen: (ChatAction) -> Void
     let onOpen: (String) -> Void
+    /// Sends a message in his name („Kérek másikat").
+    var onSay: (String) -> Void = { _ in }
     /// His changes by card id. Kept here, above the single and the shared card, so a change survives when one of
     /// several cards closes and the rest is drawn on its own (and a retry writes his number, not the first one).
     @State private var edited: [String: ChatActionPayload] = [:]
@@ -26,16 +28,21 @@ struct ChatActionCards: View {
             let now = max(context.date, Date())
             let open = actions.filter { $0.kind != .openScreen && $0.status(at: now) == .pending }
             VStack(alignment: .leading, spacing: 10) {
-                if open.count > 1 {
-                    ChatMultiCard(actions: open, now: now, busy: open.contains { busy.contains($0.id) },
-                                  problem: open.lazy.compactMap { problems[$0.id] }.first, online: online,
+                // a plan is always a card of its own; only the small daily ones share a tap
+                let quick = open.filter { !$0.isPlan }
+                if quick.count > 1 {
+                    ChatMultiCard(actions: quick, now: now, busy: quick.contains { busy.contains($0.id) },
+                                  problem: quick.lazy.compactMap { problems[$0.id] }.first, online: online,
                                   edited: $edited, onConfirm: onConfirm, onDismiss: onDismiss)
                 }
                 ForEach(actions) { a in
                     if a.kind == .openScreen {
                         if a.status(at: now) == .pending || a.status(at: now) == .expired { ChatOpenCard(action: a, onOpen: onOpen) }
                     } else if a.status(at: now) == .pending {
-                        if open.count == 1 {
+                        if a.isPlan {
+                            ChatPlanCard(action: a, now: now, busy: busy.contains(a.id), problem: problems[a.id], online: online,
+                                         edited: $edited[a.id], onConfirm: onConfirm, onDismiss: onDismiss, onSay: onSay)
+                        } else if quick.count == 1 {
                             ChatSingleCard(action: a, now: now, busy: busy.contains(a.id), problem: problems[a.id],
                                            online: online, edited: $edited[a.id], onConfirm: onConfirm, onDismiss: onDismiss)
                         }
@@ -66,6 +73,11 @@ enum ChatActionLook {
         case .skipWorkout: t.text("kind") == "sport" ? "kaja-ikon-ball" : "kaja-edzes-barbell"
         case .recovery: "kaja-ikon-recovery"
         case .openScreen: screenArt(t.text("screen"))
+        case .habit: "kaja-regularity"
+        case .experiment: "kaja-edzes-spark"
+        case .recipe: "kaja-search-recipe"
+        case .menu: "kaja-edzes-calendar"
+        case .rutin: "kaja-ikon-target"
         }
     }
 
@@ -77,6 +89,10 @@ enum ChatActionLook {
         case .meal, .skipMeal: VKHue.kaja.strong
         case .moveWorkout, .workoutTime, .skipWorkout: VK.terheles
         case .openScreen: VK.ink3
+        case .habit: VK.regen
+        case .experiment: VK.alvas
+        case .recipe, .menu: VKHue.kaja.strong
+        case .rutin: VK.terheles
         }
     }
 
@@ -96,7 +112,7 @@ enum ChatActionLook {
 
 // MARK: - The frame every open card shares
 
-private struct ChatCardFrame<Content: View>: View {
+struct ChatCardFrame<Content: View>: View {
     let art: String
     let title: String
     let hue: Color
@@ -108,6 +124,10 @@ private struct ChatCardFrame<Content: View>: View {
     var editing: Binding<Bool>?
     /// false = as it stands there is nothing to write (an emptied text, an unchanged time).
     var writable = true
+    /// A second button of its own in place of „Módosítom".
+    var second: (title: String, action: () -> Void)?
+    /// One wide button (its words are long).
+    var wide = false
     let onConfirm: () -> Void
     let onDismiss: () -> Void
     @ViewBuilder let content: () -> Content
@@ -148,7 +168,7 @@ private struct ChatCardFrame<Content: View>: View {
     @ViewBuilder private var buttons: some View {
         let main = VKButton(busy ? "Írom…" : problem != nil && online ? "Újra" : confirm, action: onConfirm)
             .disabled(busy || !online || !writable)
-        if typeSize.isAccessibilitySize {
+        if typeSize.isAccessibilitySize || wide {
             VStack(spacing: 10) { main; edit }
         } else {
             HStack(spacing: 10) { main; edit.frame(maxWidth: 140) }
@@ -161,6 +181,8 @@ private struct ChatCardFrame<Content: View>: View {
                 withAnimation(reduceMotion ? nil : .spring(response: 0.38, dampingFraction: 0.86)) { editing.wrappedValue.toggle() }
             }
             .disabled(busy)
+        } else if let second {
+            VKButton(second.title, primary: false, action: second.action).disabled(busy)
         }
     }
 
@@ -446,7 +468,7 @@ private struct ChatActionEditor: View {
                 chips(ChatActionText.categories, "category")
                 Text("Meddig?").font(.footnote.weight(.medium)).foregroundStyle(VK.ink2).padding(.top, 4)
                 chips(ChatActionText.estimates, "estimate")
-            case .openScreen: EmptyView()
+            case .openScreen, .habit, .experiment, .recipe, .menu, .rutin: EmptyView()
             }
         }
     }
