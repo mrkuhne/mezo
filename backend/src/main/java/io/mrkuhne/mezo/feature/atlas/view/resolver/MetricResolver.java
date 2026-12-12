@@ -126,9 +126,13 @@ public class MetricResolver extends ScopedResolver {
         String standing = "unknown";
         if (shown != null && baseline.mean().isPresent() && baseline.sd().isPresent() && baseline.n() >= 7) {
             double sdOfMean = baseline.sd().getAsDouble() / Math.sqrt(Math.max(1, days == 1 ? 1 : cur.n()));
-            var z = AtlasStats.zScore(shown, baseline.mean().getAsDouble(), sdOfMean);
+            double mean = baseline.mean().getAsDouble();
+            var z = AtlasStats.zScore(shown, mean, sdOfMean);
             if (z.isPresent()) {
                 standing = z.getAsDouble() >= 1 ? "above" : z.getAsDouble() <= -1 ? "below" : "within";
+            } else if (baseline.sd().getAsDouble() == 0) {
+                // a perfectly steady history: any real change stands out, none is "within"
+                standing = Math.abs(shown - mean) < Math.max(1e-9, Math.abs(mean) * 0.01) ? "within" : shown > mean ? "above" : "below";
             }
         }
         AtlasMetricPayload payload = AtlasMetricPayload.builder()
