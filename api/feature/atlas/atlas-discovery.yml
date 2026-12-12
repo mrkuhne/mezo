@@ -444,7 +444,7 @@ components:
       type: object
       required: [metric, label, role]
       properties:
-        metric: { type: string, maxLength: 60, description: Metric key (wire form, for example sleep-duration-h). }
+        metric: { type: string, maxLength: 60, description: "Metric key (wire form, for example sleep-duration-h)." }
         label: { type: string, maxLength: 80 }
         role: { type: string, description: "Known values: x (the earlier variable), y (the one read later)." }
     AtlasDiscoveryEffect:
@@ -503,7 +503,7 @@ components:
         patternId: { type: string, format: uuid }
         status: { type: string, description: "Known values: new, watching, confirmed." }
         title: { type: string, maxLength: 200 }
-        statement: { type: string, maxLength: 400, description: Associative wording only; built by code from a template, optionally reworded by a model under guards. }
+        statement: { type: string, maxLength: 400, description: "Associative wording only; built by code from a template, optionally reworded by a model under guards." }
         variables:
           type: array
           minItems: 2
@@ -686,7 +686,7 @@ components:
         evidenceRefs:
           type: array
           items: { $ref: '#/components/schemas/AtlasEvidenceRef' }
-        editable: { type: boolean, description: False for experiments another feature owns (season, council, proactive). }
+        editable: { type: boolean, description: "False for experiments another feature owns (season, council, proactive)." }
     AtlasExperimentList:
       type: object
       required: [experiments]

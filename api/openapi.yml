@@ -49992,8 +49992,7 @@ components:
         metric:
           type: string
           maxLength: 60
-          description: Metric key (wire form
-          for example sleep-duration-h).: null
+          description: 'Metric key (wire form, for example sleep-duration-h).'
         label:
           type: string
           maxLength: 80
@@ -50155,8 +50154,9 @@ components:
         statement:
           type: string
           maxLength: 400
-          description: Associative wording only; built by code from a template
-          optionally reworded by a model under guards.: null
+          description: >-
+            Associative wording only; built by code from a template, optionally
+            reworded by a model under guards.
         variables:
           type: array
           minItems: 2
@@ -50556,9 +50556,9 @@ components:
             $ref: '#/components/schemas/AtlasEvidenceRef'
         editable:
           type: boolean
-          description: False for experiments another feature owns (season
-          council: null
-          proactive).: null
+          description: >-
+            False for experiments another feature owns (season, council,
+            proactive).
     AtlasExperimentList:
       type: object
       required:
