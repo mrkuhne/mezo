@@ -2223,9 +2223,13 @@ day, and everything is checked again at the tap. Types in `mezo.companion.action
   `PlanDraft.merged` fills the rest and `PlanDraft.marked` names what moved in `changed` (the card shows „változott”).
 - **No card, but a reason,** when something is missing (`CHAT_ACTION_NEEDS_RUTIN / NEEDS_RECIPES / NEEDS_HABITS /
   NEEDS_WEIGHT / CHAIN_FULL / HABIT_EXISTS / NO_RECIPE_FITS`, `MENU_NOT_PROPOSED`): Boop says what is needed.
-- **Guards:** an ingredient he excluded (`RecipeCardFoods.unknownFor`: the food's allergens, or a word in its name) refuses
+- **Guards:** an ingredient he excluded (`RecipeCardFoods.unknownFor`: the food's allergens, a word in its name, or `AllergenWords` for an estimate without data) refuses
   the recipe; nothing known while he has an allergy → a `note` on the card. A cut above 1 % of body weight a week, or one
   the season preview warns about, refuses the Rutin. Changing only the days of a running Rutin is not a pace question.
+- **An estimate never writes over a food he has:** same name and unit → that food's facts; another unit → a name of its own.
+- **A menu keeps his rules** (`payload.avoidRules`) through every correction; a swap without a recipe picks the least used
+  one that fits. Undo restores a scheduled proposal with his own swaps (`undo.before`).
+- **A running Rutin with a pace and no target keeps its pace** when only its length changes.
 - **Rules of talk:** `TurnPlanner.PLAN_RULES` (only when a plan tool is on offer) and `ConversationTurnService`.
 - **The recipe's model call** is its own `recipe_card` feature in `llm_log`, 30 s at most (the propose step ends at 45 s).
 
