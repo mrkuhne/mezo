@@ -171,10 +171,13 @@ class AtlasTwinActionsIT extends AtlasTwinITBase {
             }
         } else {
             Object request = action == TwinAction.CORRECT ? Map.of("text", "Javított szöveg.") : action == TwinAction.REJECT ? Map.of("reason", "nem igaz") : null;
-            AtlasTwinNode result = exchangeForBody(HttpMethod.POST, path(id) + "/" + action.wire(), request, auth, expected, AtlasTwinNode.class);
             if (advertised) {
+                AtlasTwinNode result = exchangeForBody(HttpMethod.POST, path(id) + "/" + action.wire(), request, auth, expected, AtlasTwinNode.class);
                 assertThat(result.getId()).isEqualTo(id);
                 assertThat(result.getProvenance()).isNotNull();
+            } else {
+                assertHasRequestError(exchangeForBody(HttpMethod.POST, path(id) + "/" + action.wire(), request, auth, expected, String.class),
+                    "ATLAS_TWIN_ACTION_UNSUPPORTED");
             }
         }
     }

@@ -58,7 +58,7 @@ class AtlasTwinDataUseIT extends AtlasTwinITBase {
 
         String body = exchangeForBody(HttpMethod.PUT, "/api/atlas/twin/data-use", mixed, auth, HttpStatus.BAD_REQUEST, String.class);
 
-        assertHasRequestError(body, "ATLAS_DATA_USE_DOMAIN_UNKNOWN");
+        assertHasFieldError(body, "astrology", "ATLAS_DATA_USE_DOMAIN_UNKNOWN");
         assertThat(getForBody("/api/atlas/twin/data-use", auth, HttpStatus.OK, AtlasTwinDataUse.class).getDomains())
             .allSatisfy(d -> assertThat(d.getAllowed()).isTrue());
     }

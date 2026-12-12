@@ -64,6 +64,10 @@ abstract class AtlasTwinITBase extends ApiIntegrationTest {
     }
 
     protected AtlasTwinNode post(HttpHeaders headers, String nodeId, String action, Object body, HttpStatus expected) {
+        if (expected != HttpStatus.OK) {
+            exchangeForBody(HttpMethod.POST, path(nodeId) + "/" + action, body, headers, expected, String.class);
+            return null;
+        }
         return exchangeForBody(HttpMethod.POST, path(nodeId) + "/" + action, body, headers, expected, AtlasTwinNode.class);
     }
 

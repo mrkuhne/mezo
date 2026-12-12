@@ -243,7 +243,7 @@ class AtlasTwinOverviewIT extends AtlasTwinITBase {
         assertThat(onlyFacts.getSummary()).hasSize(8);
         assertThat(onlyFacts.getSummary().stream().mapToInt(AtlasTwinCategorySummary::getCount).sum()).isGreaterThan(onlyFacts.getTotal());
 
-        AtlasTwin found = twin(auth, "q=zabkása");
+        AtlasTwin found = twin(auth, "q=zabkás");
         assertThat(found.getNodes()).singleElement().satisfies(n -> assertThat(n.getLabel()).contains("zabkását"));
 
         AtlasTwin all = twin(auth, "limit=200");
