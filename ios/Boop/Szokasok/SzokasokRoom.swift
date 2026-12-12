@@ -97,7 +97,7 @@ struct SzokasokRoom: View {
         case .offline:
             RTCard(tint: VK.terheles) { Text("Nincs net, és még nincs elmentett állapot.").font(.subheadline).foregroundStyle(VK.ink) }
         default:
-            ProgressView().frame(maxWidth: .infinity).padding(.vertical, 30)
+            VKSkeletonList("Töltöm a szokásaidat", heights: [260, 200])
         }
     }
 

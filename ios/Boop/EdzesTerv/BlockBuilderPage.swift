@@ -321,10 +321,10 @@ struct BlockBuilderPage: View {
 
     private var evaluationMissing: some View {
         VStack(spacing: 14) {
-            Spacer()
             if model.evaluationError == nil {
-                ProgressView().tint(VK.fg)
+                VKSkeletonList("Kiszámolom a terved értékelését", heights: [190, 130, 130]).padding(.horizontal, 16).padding(.top, 14)
             } else {
+                Spacer()
                 Text(planErrorText(model.evaluationError ?? .server)).planFont(15).foregroundStyle(VK.ink2)
                     .multilineTextAlignment(.center).padding(.horizontal, 32)
                 Button("Újra") { Task { await model.evaluateNow() } }.planFont(15, .semibold).foregroundStyle(PlanInk.accent)

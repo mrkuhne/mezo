@@ -441,7 +441,19 @@ struct KajaSearchPage: View {
                 LazyVStack(spacing: 8) {
                     let list = rows
                     if loading && list.isEmpty {
-                        ProgressView().tint(VK.ink2).padding(.top, 40)
+                        VKSkeleton("Töltöm a listát") {
+                            VStack(spacing: 18) {
+                                ForEach(0..<6, id: \.self) { _ in
+                                    HStack(spacing: 12) {
+                                        VKBone(38, height: 38, radius: 12)
+                                        VStack(alignment: .leading, spacing: 8) { VKBone(170); VKBone(110, height: 10) }
+                                        Spacer(minLength: 0)
+                                    }
+                                }
+                            }
+                            .vkShimmer()
+                        }
+                        .padding(.top, 12)
                     } else if list.isEmpty {
                         Text(failed ? "Most nem érem el a listákat. Húzd le, vagy próbáld újra később."
                                     : (query.isEmpty ? "Nincs találat ezekkel a szűrőkkel." : "Nincs találat erre: „\(query)”."))
@@ -769,7 +781,15 @@ struct KVFactorWeekChart: View {
                                              .init(color: .black, location: 1.0 / 9 + 0.02), .init(color: .black, location: 8.0 / 9 - 0.02),
                                              .init(color: .black.opacity(0.3), location: 0.93), .init(color: .clear, location: 1)],
                                      startPoint: .leading, endPoint: .trailing))
-                .overlay { if !loaded { ProgressView().tint(VK.ink3) } }
+                .overlay { if !loaded {
+                        VKSkeleton("Töltöm a napokat") {
+                            HStack(alignment: .bottom, spacing: 14) {
+                                ForEach([90, 130, 110, 160, 120, 150, 100], id: \.self) { VKBone(height: CGFloat($0), radius: 12) }
+                            }
+                            .vkShimmer()
+                        }
+                        .padding(.horizontal, 20)
+                    } }
             }
             .frame(height: 250)
         }

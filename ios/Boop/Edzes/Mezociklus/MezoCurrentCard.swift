@@ -41,12 +41,10 @@ struct MezoHero: View {
                 head
                 switch state {
                 case .loading:
-                    HStack(spacing: 10) {
-                        ProgressView().tint(VK.ink2).controlSize(.small)
-                        Text("Töltöm a mezociklusodat…").font(.subheadline).foregroundStyle(VK.ink2)
+                    VKSkeleton("Töltöm a mezociklusodat") {
+                        VStack(alignment: .leading, spacing: 14) { VKBone(190, height: 22); VKBone(140, height: 12); VKBone(height: 46) }
+                            .frame(maxWidth: .infinity, minHeight: 120, alignment: .leading).vkShimmer()
                     }
-                    .frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
-                    .accessibilityElement(children: .combine)
                 case .running(let b):
                     running(b)
                 case .none(let planned):

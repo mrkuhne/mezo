@@ -296,11 +296,19 @@ struct ExerciseFinder<Top: View>: View {
         }
 
         if items.isEmpty && (loading || !unreachable) {
-            HStack(spacing: 10) {
-                ProgressView().tint(VK.ink2)
-                Text("Betöltöm a gyakorlatokat…").font(.subheadline).foregroundStyle(VK.ink2)
+            VKSkeleton("Töltöm a gyakorlatokat") {
+                VStack(spacing: 20) {
+                    ForEach(0..<6, id: \.self) { _ in
+                        HStack(spacing: 12) {
+                            VKBone(46, height: 46, radius: 12)
+                            VStack(alignment: .leading, spacing: 8) { VKBone(170); VKBone(110, height: 10) }
+                            Spacer(minLength: 0)
+                        }
+                    }
+                }
+                .vkShimmer()
             }
-            .padding(.top, 28)
+            .padding(.top, 20)
         } else if items.isEmpty {
             Text("A gyakorlatlistát most nem érem el. Próbáld újra, ha lesz internet.")
                 .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)

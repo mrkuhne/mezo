@@ -193,10 +193,14 @@ struct UjBlokkNotice: View {
     var body: some View {
         VKGlassCard {
             VStack(alignment: .leading, spacing: 10) {
-                if loading { ProgressView().tint(VK.fg) } else { edzesIcon(PlanMark.symbol(.shield), hue: PlanInk.accent, size: 21.6).frame(width: 36, height: 36) }
+                if !loading { edzesIcon(PlanMark.symbol(.shield), hue: PlanInk.accent, size: 21.6).frame(width: 36, height: 36) }
                 Text(title).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Text(text).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                if loading {
+                    VStack(alignment: .leading, spacing: 12) { VKBone(height: 44); VKBone(height: 44); VKBone(180, height: 12) }
+                        .vkShimmer().padding(.top, 6).accessibilityHidden(true)
+                }
                 if let retry { VKButton("Újra", primary: false, action: retry).padding(.top, 4) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -332,12 +332,13 @@ struct SzakertokPage: View {
     // MARK: Loading / error
 
     private var loadingScenes: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            RoundedRectangle(cornerRadius: 8).fill(VK.track).frame(width: 120, height: 22)
-            RoundedRectangle(cornerRadius: 28, style: .continuous).fill(VK.track).frame(height: 340)
+        VKSkeleton("Töltöm a szakértőket") {
+            VStack(alignment: .leading, spacing: 12) {
+                VKBone(120, height: 22)
+                VKBone(height: 340, radius: 28)
+            }
+            .vkShimmer()
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Betöltés")
     }
 
     private var retryRow: some View {

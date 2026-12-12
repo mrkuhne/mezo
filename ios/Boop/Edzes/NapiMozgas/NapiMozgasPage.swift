@@ -123,10 +123,7 @@ struct NapiMozgasPage: View {
     @ViewBuilder private var content: some View {
         switch store.state {
         case .loading:
-            ForEach(0..<3, id: \.self) { _ in
-                VKGlassCard { Color.clear.frame(height: 120) }.redacted(reason: .placeholder)
-            }
-            .accessibilityLabel("Betöltés")
+            VKSkeletonList("Töltöm a napot", heights: [220, 130, 130])
         case .offline:
             NKNotLiveYet(hue: .mozgas, title: "Nincs kapcsolat",
                          line: "Most nem érem el ezt a napot. Ha visszajön a net, itt lesz.", eyebrow: "OFFLINE")

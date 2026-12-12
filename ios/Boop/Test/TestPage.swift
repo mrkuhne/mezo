@@ -210,9 +210,16 @@ struct TestPage: View {
                 layout {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("EGÉSZSÉGFIGYELŐ").font(.caption.weight(.bold)).tracking(1.2).foregroundStyle(VKHue.regeneracio.light)
-                        Text(h.headline).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(h.sentence).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                        if h.loading {
+                            VKSkeleton(h.sentence) {
+                                VStack(alignment: .leading, spacing: 10) { VKBone(210, height: 18); VKBone(height: 12); VKBone(160, height: 12) }
+                                    .vkShimmer()
+                            }
+                        } else {
+                            Text(h.headline).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(h.sentence).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
                     if let d = h.dial {

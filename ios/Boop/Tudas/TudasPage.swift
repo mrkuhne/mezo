@@ -138,7 +138,7 @@ private struct TudasShelfPage: View {
                 } else if store?.state == .failed || store?.state == .offline {
                     failed.padding(.horizontal, 16)
                 } else {
-                    ProgressView().frame(maxWidth: .infinity).padding(.top, 40).accessibilityLabel("Betöltöm")
+                    VKSkeletonList("Töltöm, amit tudok rólad", heights: [170, 170, 120]).padding(.horizontal, 16)
                 }
                 TudasPauseRow().padding(.horizontal, 16)
                 Color.clear.frame(height: 40)

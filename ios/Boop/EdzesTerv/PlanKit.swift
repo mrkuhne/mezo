@@ -183,14 +183,27 @@ struct PlanStateView: View {
     var body: some View {
         ZStack {
             PlanSky(height: 340)
+            if loading { skeleton } else { message }
+        }
+    }
+
+    /// The plan's own shape while it loads: the close button works, the title says what is coming.
+    private var skeleton: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            PlanCloseButton(action: onClose)
+            Text(title).font(.title2.weight(.bold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            VKSkeletonList(text, heights: [170, 120, 120, 120])
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16).padding(.top, 8)
+    }
+
+    private var message: some View {
             VStack(alignment: .leading, spacing: 14) {
                 PlanCloseButton(action: onClose)
                 Spacer()
-                if loading {
-                    ProgressView().tint(VK.fg).controlSize(.large).frame(maxWidth: .infinity)
-                } else {
-                    edzesIcon(PlanMark.symbol(mark), hue: PlanInk.accent, size: 28.8).frame(width: 48, height: 48)
-                }
+                edzesIcon(PlanMark.symbol(mark), hue: PlanInk.accent, size: 28.8).frame(width: 48, height: 48)
                 // Past accessibility1 a long Hungarian word („mezociklust") breaks mid-word (spec 2026-11-27 §6.1).
                 Text(title).font(.title.weight(.bold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -202,7 +215,6 @@ struct PlanStateView: View {
                 Spacer(); Spacer()
             }
             .padding(.horizontal, 24).padding(.top, 8)
-        }
     }
 }
 

@@ -124,7 +124,8 @@ private func testHero(_ s: BodySummary?, load: TestLoad, inputs: BodyInputs) -> 
     }
     switch load {
     case .loading:
-        return .init(headline: "Betöltöm…", sentence: "Az Egészség adataidat olvasom.", dial: nil, off: [], tone: .nodata, connect: false)
+        return .init(headline: "Betöltöm…", sentence: "Az Egészség adataidat olvasom.", dial: nil, off: [], tone: .nodata, connect: false,
+                     loading: true)
     case .unavailable:
         return .init(headline: "Nem látom az Egészség adataidat",
                      sentence: "Kapcsold össze az Egészség appal, és az órád méréseit itt látod a saját szokásodhoz mérve.",

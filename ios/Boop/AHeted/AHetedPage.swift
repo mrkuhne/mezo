@@ -126,7 +126,12 @@ struct AHetedPage: View {
                     .frame(maxWidth: .infinity).padding(.top, 10)
             }
         } else if store.loading {
-            ProgressView().tint(VK.ink2).frame(maxWidth: .infinity, minHeight: 160)
+            VKSkeleton("Töltöm a hetedet") {
+                VStack(alignment: .leading, spacing: 14) {
+                    VKBone(230, height: 26); VKBone(170, height: 26); VKBone(200); VKBone(250, height: 12)
+                }
+                .frame(maxWidth: .infinity, minHeight: 160, alignment: .topLeading).vkShimmer()
+            }
         } else {
             VStack(spacing: 10) {
                 ahIcon("kaja-ikon-journal", 64)

@@ -212,6 +212,7 @@ private struct MaHealthSlide: View {
                                       load: testLoad(vitals))
         let headline = summary.map { bodySummaryText($0).headline } ?? gapHeadline
         let sub = summary.map(maHealthSub) ?? gapSub
+        let waiting = if summary == nil, case .loading = gap { true } else { false }
         Button(action: onOpen) {
             MaSlideShell(hue: VK.regen, hue2: VK.alvas) {
                 ZStack(alignment: .topTrailing) {
@@ -228,9 +229,15 @@ private struct MaHealthSlide: View {
                 .overlay(alignment: .topLeading) { slideLabel("EGÉSZSÉG").padding(16) }
             } content: {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(headline).font(.title2.weight(.semibold)).foregroundStyle(VK.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(sub).font(.subheadline).foregroundStyle(VK.ink2).lineLimit(3)
+                    if waiting {
+                        VKSkeleton(sub) {
+                            VStack(alignment: .leading, spacing: 10) { VKBone(200, height: 20); VKBone(240, height: 12) }.vkShimmer()
+                        }
+                    } else {
+                        Text(headline).font(.title2.weight(.semibold)).foregroundStyle(VK.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(sub).font(.subheadline).foregroundStyle(VK.ink2).lineLimit(3)
+                    }
                 }
                 .padding(.trailing, 40)
             }

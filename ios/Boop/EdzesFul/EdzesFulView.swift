@@ -24,7 +24,16 @@ struct EdzesFulView: View {
                     // today and the block
                     VStack(spacing: 18) {
                         // With no mezociklus and nothing today the build card says it all — no second „nincs edzés" card.
-                        if model.today.showsPoster {
+                        if model.today.kind == .loading {
+                            VKSkeleton("Töltöm a mai edzésedet") {
+                                VStack(alignment: .leading, spacing: 18) {
+                                    VKBone(90, height: 12); VKBone(250, height: 38); VKBone(130)
+                                    HStack(spacing: 24) { ForEach(0..<3, id: \.self) { _ in VKBone(height: 40, radius: 12) } }
+                                    VKBone(height: 54)
+                                }
+                                .padding(.horizontal, 8).padding(.vertical, 24).vkShimmer()
+                            }
+                        } else if model.today.showsPoster {
                             EdzesPosterScene(today: model.today, ageText: model.ageText, actions: actions).padding(.horizontal, -16)
                         } else if model.mezo != nil || model.today.kind != .none {
                             EdzesFulTodayCard(today: model.today, ageText: model.ageText, actions: actions)

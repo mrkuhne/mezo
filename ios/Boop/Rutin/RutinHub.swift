@@ -205,7 +205,7 @@ struct RutinPage: View {
             if let o = store?.overview {
                 content(o)
             } else if store?.loading ?? false {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 400)
+                VKSkeletonList("Töltöm a Rutinodat", heights: [320, 170, 120, 120]).padding(.horizontal, 16).padding(.top, 110)
             } else {
                 VStack(spacing: 16) {
                     Text("Nincs futó Rutinod").font(.title2.weight(.bold)).foregroundStyle(VK.ink)

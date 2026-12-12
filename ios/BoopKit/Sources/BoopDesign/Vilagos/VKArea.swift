@@ -406,19 +406,16 @@ public struct VKBlockState: View {
         self.title = title; self.failed = failed; self.retry = retry
     }
     public var body: some View {
-        VKCard {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                if let failed {
+        if let failed {
+            VKCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                     Text(failed).font(.subheadline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                     if let retry { VKButton("Újra", primary: false, action: retry) }
-                } else {
-                    HStack(spacing: 10) {
-                        ProgressView().tint(VK.ink2)
-                        Text("Töltöm…").font(.subheadline).foregroundStyle(VK.ink2)
-                    }
                 }
             }
+        } else {
+            VKSkeletonList("\(title), töltöm", heights: [200, 130, 130])
         }
     }
 }

@@ -126,12 +126,6 @@ struct NaploJournalCard: View {
 
 struct NaploPlaceholderCards: View {
     var body: some View {
-        VStack(spacing: VK.gap) {
-            ForEach(0..<3, id: \.self) { _ in
-                VKCardBackground().frame(height: 140)
-            }
-        }
-        .redacted(reason: .placeholder)
-        .accessibilityLabel("Betöltés")
+        VKSkeletonList("Töltöm a naplódat", heights: [140, 140, 140])
     }
 }
