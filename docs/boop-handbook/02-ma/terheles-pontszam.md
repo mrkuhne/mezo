@@ -28,7 +28,7 @@ A részletes lapon **„Az elmúlt 7 nap”** kártya mutatja, hogy a heted a sz
 - **Heti összevetés:** az utolsó 7 nap (a maival együtt) az azt megelőző 4 hét átlagos hetéhez képest. 80 % alatt
   „kevesebb”, 130 % fölött „több”. Tájékoztatás, nem sérülésjóslás: arra nincs megbízható bizonyíték.
 - **Mai cél a Regenerációból:** 85 fölött 60–90 %, 70–84 között 45–75 %, 50–69 között 30–55 %, 35–49 között
-  15–35 %, 35 alatt 0–20 % (pihenő). Amíg a Regenerációt még tanulja, nincs cél („Tanulom”). Kímélő módban a cél
+  15–35 %, 35 alatt 0–20 % (pihenő). Ha aznap nincs Regeneráció, cél sincs („Ma még nincs cél”). Kímélő módban a cél
   legfeljebb 0–20 %.
 - Ha a napról semmi adat nincs, „nincs adat”, sosem 0 %. A szám napközben élőben nő.
 
@@ -48,7 +48,7 @@ A közös skála 100 %-a és a görbe meredeksége a szerver beállításában h
 | `wearable_workout`, `daily_metric` | Az Egészségből jövő edzések kalóriával, lépés, aktív kalória |
 
 ## Mi jön még
-A Regeneráció a tegnapi edzés percei helyett a tegnapi Terhelést veszi majd át. A pontszám napi múltja a szerverről.
+A pontszám napi múltja a szerverről.
 
 ## Mi marad ki
 Pulzuszónák alapján számolt terhelés (amíg a pulzusadat hiányos). A naptár zsúfoltsága és a stressz.

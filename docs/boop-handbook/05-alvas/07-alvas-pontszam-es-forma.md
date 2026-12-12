@@ -6,29 +6,25 @@ allapot: Élesben
 hol: [Háttérrendszer, iPhone app]
 szulo: 00-attekintes
 szakasz: [S3]
-osszefoglalo: Az éjszakádból 0–100-as Alvás pontszám lesz, és ez adja a reggeli Forma (kipihentség) majdnem felét.
+osszefoglalo: Az éjszakádból 0–100-as Alvás pontszám lesz; az éjszaka hossza a Regenerációban is a legnagyobb súlyú jel.
 ---
 
 ## Mit csinál
-Reggel az Alvás gömbön egy szám áll (például 82), és ugyanez az éjszaka a legnagyobb súllyal számít bele a
-**Forma** gömbbe, ami azt mondja meg, mennyire vagy ma formában. Amíg nincs legalább 14 rögzített éjszaka, a
-Forma helyén „–” és „még tanulom” áll, nem 0.
+Reggel az Alvás gyűrűn egy szám áll (például 82): milyen volt az éjszakád a célodhoz képest. Az éjszaka a
+legnagyobb súllyal számít bele a **Regenerációba** is (régi nevén Forma); annak saját lapja van: „Regeneráció — mennyire
+pihented ki magad”.
 
 ## Hogyan működik
 1. **Alvás pontszám:** mennyit aludtál a célodhoz képest (70%) + az általad adott minőség (30%). Ha nincs minőség — és az Apple Egészségből jövő éjszakáknál nincs —, csak az időtartam számít. Például 6 óra alvás 8 órás célnál ≈ 75.
-2. **Forma:** 45% Alvás + 35% Pulzus (nyugalmi pulzus a saját 14 napos átlagodhoz képest; ha nincs adat, semleges 70) + 20% terhelés (tegnapi edzésperc alapján).
-3. Állapot: 70 felett „jó”, 50–69 „rendben”, 50 alatt „fáradt”.
-4. A számot a háttérrendszer számolja; a mesterséges intelligencia csak szavakba önti, nem pontoz.
+2. **Regeneráció:** az éjszakának csak a hosszát használja, az előző napok alvásával együtt.
+3. A számot a háttérrendszer számolja; a mesterséges intelligencia csak szavakba önti, nem pontoz.
 
 ## Miért így
-- Az alvás a pihenés legerősebb jele, ezért kapja a legnagyobb súlyt.
-- 14 éjszaka nélkül nincs megbízható alap — inkább mondjuk, hogy még tanulunk, mint hogy hamis számot mutassunk.
+- Az alvás a pihenés legerősebb jele, ezért kapja a legnagyobb súlyt a Regenerációban.
 - Fontos korlát: mivel az Apple Egészség éjszakáinál nincs minőség, egy rövid jó és egy hosszú rossz éjszaka ugyanannyit érhet.
 
 ## Beállítások
-| Beállítás | Mit állít | Alapérték |
-|---|---|---|
-| `mezo.boop.nights-needed` | Éjszakák száma, ami után a Forma megjelenik | 14 |
+Nincs külön beállítása.
 
 ## Adattáblák
 | Tábla | Mit tárol |
@@ -38,7 +34,7 @@ Forma helyén „–” és „még tanulom” áll, nem 0.
 | `sleep_goal` | A célidő, amihez az alvást mérjük |
 
 ## Mi jön még
-- **B7:** a nap „kapacitása” a Formára, HRV-re és alvásadósságra épül majd, a check-inekből kalibrálva.
+- Semmi tervezett.
 
 ## Mi marad ki
-- HRV, alvásadósság és rendszeresség még nincs benne a Formában; a súlyok kézzel választottak, nem személyre hangoltak.
+- Az alvás rendszeressége nem számít bele a pontszámba; a súlyok kézzel választottak.

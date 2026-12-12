@@ -35,7 +35,6 @@ magánszféra-ok miatt maradnak ki.
 |---|---|---|
 | `mezo.boop.llm-timeout` | Meddig vár az AI szövegére, mielőtt a szabály alapú áll be | 8 másodperc |
 | `mezo.boop.regen-per-day` | Napi kézi újragenerálások száma | 3 |
-| `mezo.boop.nights-needed` | Hány éjszaka kell, mielőtt pontszámot mutat („még tanulom”) | 14 |
 | `mezo.boop.steps-goal` | A lépéscél a Mozgás pontszámhoz | 9 000 |
 
 ## Adattáblák

@@ -34,15 +34,15 @@ osszefoglalo: A Ma fül tetején a Terhelés, a Regeneráció és az Alvás gyű
   étkezéseknél a kalória és a fehérje ikonnal, az alvásnál az éjszaka pontszáma kis gyűrűben. Órarács nincs
   (tulajdonosi döntés), a még csak tervezett elemek halványabbak.
 - **Pontszám lapok:** a számlapra koppintva nagy számlap (0 és 100 a két végén, közepén a szám és egy szó), a mai értékek kártyái, egy rövid magyarázat („Miért nincs
-  adat?”, ha nincs), a nap idővonala és 30 napos görbék. A Regenerációnál a pulzusváltozékonyság és a nyugalmi
-  pulzus, az Alvásnál az alvásidő és a mélyalvás, a Terhelésnél a lépés és az aktív kalória. Az értékkártyák és a
+  adat?”, ha nincs), a nap idővonala és 30 napos görbék. A Regenerációnál az elmúlt 7 nap alvása, a nyugalmi
+  pulzus és a „Miből jött össze” kártya, az Alvásnál az alvásidő és a mélyalvás, a Terhelésnél a lépés és az aktív kalória. Az értékkártyák és a
   „Miért nincs adat?” kártya a pontszám színével színezett üveg, a fejükben rajzolt ikonnal (az aktív energiánál
   a villám); az idővonal ugyanaz a Kaja-stílus, mint a Ma oldalon.
 
 ## Hogyan működik
 A gyűrűk a szerver reggeli összefoglalójából jönnek, a görbék és az Egészségfigyelő a telefon Egészség adataiból
 (az utolsó 30 nap). A saját normál sáv a te értékeid középső 60 %-a; az első 7 napban „még tanulja” felirat áll.
-Ha a Regenerációhoz még nincs elég éjszaka, a gyűrű „Még tanulja a szokásod” — sosem mutat kitalált számot.
+Ha a Regenerációhoz nincs elég adat, a gyűrű „Nincs mai adat”, és a lapja megmondja, mi hiányzik — sosem mutat kitalált számot.
 Nincs adat esetén „Nincs mai adat”, nem 0 %. Egy korábbi nap kiválasztása csak azt a napot mutatja, a mai adatot
 nem írja felül.
 

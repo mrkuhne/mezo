@@ -18,6 +18,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
+> **2026-12-12 — Regeneráció from the signals that arrive (`mezo-r36n9.288.21`, plan [`2026-12-12-boop-regeneracio.md`](../superpowers/plans/2026-12-12-boop-regeneracio.md)).** No 14-night gate and no stand-in pulse: the score is the weighted mean of what is known, and the page explains it as a sum („Miből jött össze”, `RegeneracioSumCard`) with the week's sleep, a „Több jel egyszerre” card and an honest „Nincs mai adat” (the „14/14 éjszaka” bug is gone, `ScoreRing.learning` removed). The HRV card and trend show only when a device sends HRV. The check-in summary row says how the morning answers moved it. Preview: `-previewRegen full|nopulse|estimate|warning|nodata|kimelo|absent`.
+
 > **2026-12-12 — Uniform pages: head, transition, loading, button, sheet (`mezo-r36n9.405`, decision #239).** New pages use only these kit pieces (`ios/BoopKit/Sources/BoopDesign/Vilagos/`): `VKPageHead(title, line:)` + `.vkPageBar(onBack:trailing:)` (`VKPage.swift`; the buttons stay pinned, the title scrolls), `VKRoundButton`, `VKPressStyle` / `VKMotion`; `VKSkeleton` / `VKSkeletonCard` / `VKSkeletonList` / `VKBone` + `.vkShimmer()` (`VKSkeleton.swift`; appears after 200 ms, only for a first load with nothing saved, still under Reduce Motion); `VKButton(_:style:icon:trailing:busy:height:)` + `.vkHug()` (content-wide, full row at accessibility sizes) and `.vkSheetStyle(_:)` (`VKSheet.swift`). Spinners remain only inside a pressed button or row and while the AI works. Removed: `VKWButton`, `MezoButton`, `NaploPillButton`, `EdzesFulBigButton`, `VKTopButtons`, `KVBackButton`. Egyedi edzés, Aznapi mozgás and the Szakértők page became real pushes (one-step swipe back); Tudás stays a full-screen cover because it opens from inside sheets. `MorningStore(cache:)` serves the same local day's saved brief first (`ServerCache`, endpoint `brief`, per-user folder, never another day's), then refreshes. Not covered: Étel composer, recipe, meal and pantry pages (round 2). Review switch `-holdLoading YES` (`ReviewSwitch`, DEBUG) holds Ma, Kaja and Testadatok in their loading look. A pushed page covers its host's overlays, so it carries its own toast and „+” (Kaja: `KajaSubPageChrome`); the saved brief is dropped when the owner moves the session or judges a pattern.
 
 > **2026-12-12 — Terhelés on the owner's own scale (`mezo-r36n9.288.20`, plan [`2026-12-12-boop-terheles-szemelyes.md`](../superpowers/plans/2026-12-12-boop-terheles-szemelyes.md)).** Gym load counts working sets instead of clock minutes; sport and gym share one scale; an unlogged Health workout's effort comes from its kcal per minute; movement alone reads at most 25 %; 100 % is the owner's hard day of the last 28 days. The Terhelés page (`ScoreDetailContent.week`) shows „Az elmúlt 7 nap” against the usual week, with a new ⓘ text. Heart rate is not used: the Huawei watch's workouts carry none, and its day samples arrive only when it is worn (back since 2026-12-01, with gaps). Formula: §Formulas.
@@ -1688,7 +1690,7 @@ Details: [`capacity.md`](capacity.md) §4.
 iOS also uses the existing `decidePattern` for the observation swipes. `BoopBrief` carries `date`, `generatedAt`, `state`
 (`good|okay|tired|learning`), `nightsKnown`, `metrics[5]` (`forma|alvas|mozgas|fuel|pulzus`: nullable `score`, `display`, `caption`,
 `headline`, `sentence`, `trendUp`), `brief[]` (text + link), `energy{hourly[19], dipHour}`, `tonightTip`, `nextMealTip`, `conflict`,
-`terheles{score,targetMin,targetMax,state,personal,week{percent,state}}` (optional, S2 `mezo-r36n9.288.2`, `.288.20`, see §Formulas), and `day` (sleep + hypnogram stages 0 awake · 1 REM · 2 light · 3 deep, week series, `hrToday{min,avg,max}`, steps, session, meals,
+`regeneracio{state,usedSignals,possibleSignals,warning,sleepWeekAvgMin,sleepTargetMin,contributors[{key,label,points,detail,status}]}` (optional, `mezo-r36n9.288.21`; keys alvas · pulzus · terheles · checkin · kimelo, open for more), `terheles{score,targetMin,targetMax,state,personal,week{percent,state}}` (optional, S2 `mezo-r36n9.288.2`, `.288.20`, see §Formulas), and `day` (sleep + hypnogram stages 0 awake · 1 REM · 2 light · 3 deep, week series, `hrToday{min,avg,max}`, steps, session, meals,
 check-ins, intention, observations, calendar `busySlots[72]` = 06:00–24:00 in 15-minute slots, weight, recovery). Nullable by design:
 session minutes/time/plannedTime, sleep stage minutes, sleep `bedtime`/`wakeup` (a night may be logged without times) and `day.steps` /
 `day.activeKcal` (null without a wearable day, never a fake 0).
@@ -1703,7 +1705,7 @@ Tables (changeset `202611101300_mezo-r36n9.7_boop_brief.sql`, both soft-delete, 
 | `boop_brief` | `created_by`, `date`, `payload jsonb` (the `BoopBrief` as JSON), `input_hash varchar(64)`, `regen_count int ≥ 0` (`ck_boop_brief_regen_count`), `generated_at` | `uq_boop_brief_user_date (created_by, date)` |
 | `workout_time_override` | `created_by`, `date`, `time` | `uq_workout_time_override_user_date (created_by, date)` |
 
-Tunables (`mezo.boop`, `BoopProperties`): `steps-goal` 9000, `regen-per-day` 3, `nights-needed` 14, `llm-timeout` 8s.
+Tunables (`mezo.boop`, `BoopProperties`): `steps-goal` 9000, `regen-per-day` 3, `llm-timeout` 8s.
 
 ### Sport S1 — gym and sport as two layers on the brief (`mezo-r36n9.201`, 2026-11-27, backend only)
 `BoopDay` (the brief's day sheet) gains **`sport[]`** (`BoopSport {sport, time, minutes, done, doneMinutes, avgHr}`)
@@ -1796,15 +1798,23 @@ All scores are integers 0–100 (`clamp(round(x))`), computed from the assembled
 
 - **alvás** = `round(100 × (0.7 × min(1, totalMin / targetMin) + 0.3 × clamp01((quality − 1) / 9)))`; with no quality, `min(1, totalMin / targetMin)` alone.
   Mirrors the sleep dimension of `DayEvaluationEngine` (private there, so duplicated). `null` without a night or with a non-positive target.
-- **pulzus** = `clamp(round(70 + (baselineRestingHr − restingHr) × 6))`; `baselineRestingHr` = average resting HR of the 14 days before the date;
-  display = today's bpm. `null` if either is missing.
+- **pulzus** = the Regeneráció pulse sub-score `clamp(round(70 + 18·z))`, `z = (mean − today) / max(2, SD)` over the resting readings of the 60 days
+  before the date; under 7 of them `baselineRestingHr` and the score are null. Display = today's bpm.
 - **mozgás** = `clamp(round(steps × 100 / stepsGoal))`; **steps null → mozgás null** (never a fake 0); non-positive goal → null.
 - **fuel** = `clamp(round(kcalSoFar / (kcalTarget × share) × 100))` with `share = min(1, minutesSince07:00 / 840)` (linear 07:00 → 21:00). **null while
   `share < 0.05`** (before about 07:42, otherwise any breakfast reads 100 %), when `now` is not after 07:00, or the kcal target is not positive.
-- **forma** = `round(0.45 × alvás + 0.35 × p + 0.20 × load)` with `load = 100 − min(60, yesterdayWorkoutMinutes / 2)` (unrounded) and `p` = pulzus,
-  **neutral 70 when resting HR is missing** (a missing watch reading must not blank the hero); only the final forma is rounded.
-  `null` when `nightsKnown < 14` (60-day window) or alvás is null.
-- **state** (the **forma thresholds**): `≥ 70` good · `50–69` okay · `< 50` tired · forma null → learning (still orb, "még tanulom", no rise).
+- **forma** = Regeneráció v2 (`mezo-r36n9.288.21`, pure `BoopRegeneracio`, spec
+  [`2026-12-12-boop-regeneracio-design.md`](../superpowers/specs/2026-12-12-boop-regeneracio-design.md) §6). Inputs in `BoopDay.regen`.
+  `base` = weighted mean of the PRESENT signals: `alvas` 45 (night `100 − 150·(1 − min(1, min/target))`, 70 % last night + 30 % the known nights
+  of the 6 days before; without last night at least 2 of those), `pulzus` 35 (above), `terheles` 20 (`100 − 0.6 × yesterday's %` on the personal
+  scale, `BoopTerheles.yesterdayPercent`, capped at 100). Null without both `alvas` and `pulzus`. **Short-night ceiling** on the base: 49 at ≤ 50 % of
+  the target, linear to 100 at 75 %, charged to `alvas`. Then the morning slot's check-in ±10 (rested ×2, energy, −soreness, −stress, −pain), then
+  the kímélő cap (ILLNESS/STOMACH 45, other 65; `fuelDays`, so a released day counts), then 0–100. **`70 + Σ points = forma` always**; the remainder
+  goes to the largest base signal. State `ok | estimate | nodata`; warning when `z ≤ −1.5` and (check-in ≤ −5 or last night < 70 % of target).
+- **Freshness of forma** — today's read lays `state`, the forma / pulzus metrics, `regeneracio`, `terheles` and `day.restingHrWeek` over the stored
+  brief (`BoopBriefMapper.overlay`); the hash carries only the state word, ok / estimate / nodata and warning y/n, and the prompt's `[Regeneráció]`
+  line never has the number. A past day keeps its stored forma, and its Terhelés band comes from that (`BoopBriefService.fresh`).
+- **state** (the **forma thresholds**): `≥ 70` good · `50–69` okay · `< 50` tired · forma null → `learning` on the wire (kept for older apps); the app says „Nincs mai adat”.
 - **terheles** (S2 `mezo-r36n9.288.2`, personal since 2026-12-12 `mezo-r36n9.288.20`; `BoopTerheles` + train's pure `SessionLoad`, spec
   [`2026-12-12-boop-terheles-szemelyes-design.md`](../superpowers/specs/2026-12-12-boop-terheles-szemelyes-design.md)) — load units TE of
   a day = Σ sessions (each once, the dedupe of `BoopDayAssembler.dayLoads`) + movement. **Gym log:** working sets × 4 min × RPE
@@ -1815,7 +1825,7 @@ All scores are integers 0–100 (`clamp(round(x))`), computed from the assembled
   before: `max(p90, 1.75 × median)` of the training days' session units, clamped 600–2400; under 6 training days the common
   `mezo.boop.terheles-full-units` (1200), `personal` = false. **`week`** = the last 7 days' TE (today included) ÷ the average week of the
   28 days before them: `< 0.8` less · usual · `> 1.3` more; null under 6 training days there or without data in its first week; informative only. History arrives as
-  `BoopDay.loadHistory` (34 days, three range reads). `yesterdayUnits(BoopDay)` is public for Regeneráció (`mezo-r36n9.288.21`).
+  `BoopDay.loadHistory` (34 days, three range reads). `yesterdayPercent(BoopDay)` feeds Regeneráció (`mezo-r36n9.288.21`).
   Nothing known about the day → `score` null. Band from forma:
   85+ → 60–90, 70–84 → 45–75, 50–69 → 30–55, 35–49 → 15–35, < 35 → 0–20, forma null → no band; kímélő mód caps at 0–20.
   `state` = `nodata | learning | under | in | over`. **Overlaid fresh on every brief read** (the stored payload only refreshes on an
@@ -1918,7 +1928,7 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
 - **A generated multipart binary part has no content type (2026-11-24, `mezo-r36n9.151`).** The contract declares `photo: {type: string, format: binary}` without an `encoding` block, so swift-openapi-runtime writes `content-type: application/octet-stream` for `.photo(...)` — and the server's meal AI draft refuses any photo part whose type is not `image/jpeg|png|webp` (400 `VALIDATION_INVALID_VALUE photo`), the image store likewise. The owner saw „Most nem sikerült kiszámolnom…" on every photo capture, and no saved meal ever got its photo. `FoodClient.jpegPart` sends both parts as raw `.undocumented` parts naming `image/jpeg` (the „Ezt főztem" pattern); `FoodPhotoPartTests` pins it. Any new binary upload must do the same (or the contract must grow an `encoding` block and the generated part must be checked).
 - **`.refreshable` leaks into every sheet below it (2026-11-24, `mezo-r36n9.156`).** The refresh action is an environment value: a `.refreshable` applied *outside* a view's `.sheet` modifiers reaches the sheets' content, and every `ScrollView` in them grows pull-to-refresh — a pull at a sheet's top then runs the page's reload instead of the drag-to-dismiss (the owner's „lehúzom és frissül"). Apply `.refreshable` to the page view itself, before the `.sheet` chain; `EnvironmentValues.refresh` is read-only, so it cannot be cleared inside the sheet.
 - **Ten `async let`s abort the app (2026-11-24, `mezo-r36n9.153`).** `PenzStore.read` fired its ten reads as `async let`s awaited in two tuples; built with Xcode 26.3 (Swift 6.2, iOS 26.3) that aborts the process — `swift_task_dealloc` fatal error in `asyncLet_finish_after_task_completion` — the moment the store loads: in the simulator (the Pénz room, the "+" Kiadás sheet, and now the home ring) and natively (every Pénz client suite exited with signal 6). Rewritten as ten unstructured `Task`s awaited by `.value`: the 11 Pénz suites (114 tests) pass natively, the app launches. `LevelStore` (two async lets) and `BlockBuilderModel` do not trip it; prefer `Task {}` handles or a task group over long `async let` fan-outs.
-- **"learning" is about Forma alone (2026-11-24, `mezo-r36n9.152`).** `BoopScores.stateOf` says `learning` whenever Forma is null (last night missing, or fewer nights than `nights-needed`); the app used to nil every metric's score in that state, so the whole ring and every hero read "–" while Alvás, Étel, Edzés and Energia had numbers. `visibleScore` keeps the four.
+- **"learning" is about Forma alone (2026-11-24, `mezo-r36n9.152`).** `BoopScores.stateOf` says `learning` whenever Forma is null (no known night and no comparable pulse); the app used to nil every metric's score in that state, so the whole ring and every hero read "–" while Alvás, Étel, Edzés and Energia had numbers. `visibleScore` keeps the four.
 
 - **Capacity reason guard moved (B7 K3).** `BoopVerdictWriter.acceptReason` now delegates to the shared `techcore/text/DigitGuard` (same rule: the model's capacity reason is kept only if it brings no new digit run); the proposal wording in capacity uses the same guard. Behaviour unchanged (`BoopCapacityReasonTest`).
 - **Contract copy re-synced after the web-only areas left (2026-11-19, `mezo-r36n9.97.4`).** `openapi.yaml` lost the tutorial, telemetry and admin hub operations (none in the filter); `node scripts/check-ios-contract.mjs` (in the cheap gates) proves all 121 filter operations are still in `api/openapi.yml`.
