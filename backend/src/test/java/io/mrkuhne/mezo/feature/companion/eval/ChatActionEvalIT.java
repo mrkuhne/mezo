@@ -119,6 +119,7 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
             String got = "";
             for (String turn : c.turns()) {
                 long before = llmLog.count();
+                long plansBefore = llmLog.findAll().stream().filter(r -> "conversation_plan".equals(r.getOperation())).count();
                 long start = System.nanoTime();
                 MessageResponse answer = chat.sendMessage(user, conversation, SendMessageRequest.builder().content(turn).build());
                 long ms = (System.nanoTime() - start) / 1_000_000;
@@ -127,7 +128,8 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
                 AiMessageEntity saved = messages.findById(answer.getId()).orElseThrow();
                 String tools = saved.getToolCalls() == null ? "-" : saved.getToolCalls().calls().stream()
                     .map(ToolCallsEnvelope.ToolCall::name).collect(Collectors.joining(", "));
-                talk.append("- **Te:** ").append(turn).append("\n- **Boop** (").append(ms).append(" ms; ").append(tools)
+                long plans = llmLog.findAll().stream().filter(r -> "conversation_plan".equals(r.getOperation())).count() - plansBefore;
+                talk.append("- **Te:** ").append(turn).append("\n- **Boop** (").append(ms).append(" ms; ").append(plans).append(" terv; ").append(tools)
                     .append("; kártya: ").append(got.isEmpty() ? "nincs" : got).append("): ").append(answer.getContent()).append('\n');
                 questions++;
             }

@@ -1,12 +1,14 @@
 package io.mrkuhne.mezo.feature.chataction.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.mrkuhne.mezo.api.dto.ChatAction;
 import io.mrkuhne.mezo.feature.chataction.entity.ChatActionEntity;
 import io.mrkuhne.mezo.feature.chataction.repository.ChatActionRepository;
 import io.mrkuhne.mezo.feature.companion.service.ConversationService;
+import io.mrkuhne.mezo.feature.companion.service.TurnPlanner;
 import io.mrkuhne.mezo.feature.meal.service.WaterLogService;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.time.Duration;
@@ -16,10 +18,14 @@ import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 /** The whole life of a card, on the simplest type. */
 class ChatActionWaterIT extends AbstractChatActionIT {
+
+    @MockitoSpyBean private TurnPlanner planner;
 
     @Autowired private WaterLogService water;
     @Autowired private ConversationService conversationService;
@@ -174,5 +180,12 @@ class ChatActionWaterIT extends AbstractChatActionIT {
         assertThat(turn.turnContext()).contains("[ELVÉGEZVE A KÁRTYÁN]", "500 ml");
         assertThat(turn.systemPrompt()).contains("a felhasználó egy koppintása végzi el")
             .doesNotContain("Nem tudsz naplózni, módosítani");
+    }
+
+    /** A second planning call after a finished card would only cost money and time (measured 2026-12-12). */
+    @Test
+    void testTurn_shouldPlanOnce_whenTheCardIsReady() {
+        propose(users.populateUser("card-once@test.local"), "propose_water", "{\"amountMl\":300}");
+        Mockito.verify(planner, Mockito.times(1)).planConversation(any(), any(), any(), any(), any());
     }
 }

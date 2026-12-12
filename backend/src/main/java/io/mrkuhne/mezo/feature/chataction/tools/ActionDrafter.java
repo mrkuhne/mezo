@@ -41,7 +41,8 @@ public class ActionDrafter {
     private String refusal(SystemRuntimeErrorException e) {
         SystemMessage first = e.getMessages().isEmpty() ? null : e.getMessages().getFirst();
         if (first != null && first.getFieldName() != null) {
-            return "[HIÁNYZIK] Nem készült kártya: hiányzik vagy nem érvényes ez az adat: " + first.getFieldName() + ".";
+            return "[HIÁNYZIK] Nem készült kártya: hiányzik vagy nem érvényes ez az adat: " + first.getFieldName()
+                + ("dayBalance".equals(first.getFieldName()) ? " (milyen napja volt összességében, 1–10)." : ".");
         }
         return "[NEM LEHET] Nem készült kártya: " + messages.text(e.getMessage());
     }

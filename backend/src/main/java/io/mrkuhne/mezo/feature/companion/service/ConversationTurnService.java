@@ -168,8 +168,9 @@ public class ConversationTurnService {
             var results = executor.execute(new ValidatedPlan(steps, plan.get().rejections()), callbacks, toolContext);
             outcomes.addAll(results);
             // mezo-r36n9.407: a plan that only prepared cards, and prepared all of them, needs no further look-up round
+            // (contains: a tool's result arrives as a JSON string, in quotes)
             if (results.stream().allMatch(r -> r.name().startsWith(ChatActionPort.TOOL_PREFIX)
-                    && r.result() != null && r.result().startsWith(ChatActionPort.READY_MARKER))) {
+                    && r.result() != null && r.result().contains(ChatActionPort.READY_MARKER))) {
                 break;
             }
         }
