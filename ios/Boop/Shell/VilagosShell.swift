@@ -54,8 +54,12 @@ struct VilagosShell: View {
                         }
                         .vkZoomScope(zoom)
                     } label: {
-                        // Living Atlas (mezo-r36n9.415): the fine-line icon family in the two new looks
-                        Label { Text(t.title) } icon: { VKLook.current.atlas ? t.atlasIcon.image() : Image(systemName: t.symbol) }
+                        Label { Text(t.title) } icon: {
+                            if VKLook.current.atlas {
+                                // Living Atlas (mezo-r36n9.415): the same four symbols, an outline until the tab is selected
+                                Image(systemName: tab == t ? t.symbol : t.outlineSymbol).environment(\.symbolVariants, .none)
+                            } else { Image(systemName: t.symbol) }
+                        }
                     }
                 }
                 // the „+" is a separate circle on the right of the bar and stays there when the bar folds (iOS 27's
@@ -64,7 +68,7 @@ struct VilagosShell: View {
             }
             .tabBarMinimizeBehavior(.onScrollDown)
             .askBoopAccessory(shown: (paths[tab] ?? []).isEmpty) { open(.chat) }
-            .tint(VK.ink)
+            .tint(VKLook.current.atlas ? AT.onTonal : VK.ink)
         }
         .background { if let morning { MorningTriggers(store: morning) } }
         .onAppear { if let d = router?.takeDestination() { route(d) } }

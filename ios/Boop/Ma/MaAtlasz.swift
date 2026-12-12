@@ -1,13 +1,13 @@
 import SwiftUI
 import BoopDesign
 
-// Living Atlas prototype (mezo-r36n9.415): the Ma page's own parts in the two new looks. The page keeps every block,
-// button and destination of the shipped look; these views only paint the same content differently. Variant A
-// („Finomított") is calm and light; variant B („Élő") adds the deep hero cards, moving lines and carousel-driven art.
+// Living Atlas (mezo-r36n9.415, Design Handover v1.0): the Ma page's own parts in the new look. The page keeps every
+// block, button and destination of the shipped look; these views only paint the same content differently. One deep
+// petrol hero card (Boop's message) is the page's focal point; everything else sits on quiet porcelain.
 
 /// Boop's message as the page's hero card: the open ring and its dot, the headline, the text, the conversation
-/// button and — inside the same card — the „Boop a tegnapodról" row. Flowing lines and graphite dust run through the
-/// card behind the words.
+/// button and — inside the same card — the „Boop a tegnapodról" row. An engraved landscape runs along the card's
+/// lower edge, with a pale disc and flowing lines in its sky.
 struct MaBoopAtlasCard: View {
     let title: String
     let text: String
@@ -16,43 +16,45 @@ struct MaBoopAtlasCard: View {
     var row: VKBoopCardRow? = nil
     var onRow: () -> Void = {}
     let onOpen: () -> Void
-    @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let living = VKLook.current.living
         VStack(alignment: .leading, spacing: 0) {
             Button(action: onOpen) {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack(alignment: .center, spacing: 12) {
-                        VKBoopFace(size: 46)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("Boop").font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
-                            if let time { Text(today ? "ma \(time)" : time).font(.footnote).foregroundStyle(VK.ink2) }
-                        }
-                        Spacer()
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(alignment: .center, spacing: 10) {
+                        VKBoopFace(size: 30)
+                        // „BOOP · ma 06:40": the sender and the real time of the message, as one quiet caption
+                        (Text("BOOP").font(.caption.weight(.semibold)).tracking(1.6)
+                         + Text(time.map { "  ·  " + (today ? "ma \($0)" : $0) } ?? "").font(.caption))
+                            .foregroundStyle(VK.ink.opacity(0.74))
+                        Spacer(minLength: 0)
                     }
                     Text(title)
-                        .font(ATType.display(30, .demi, relativeTo: .largeTitle))
+                        .font(ATType.display(28, .demi, relativeTo: .title))
                         .foregroundStyle(VK.ink)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 2)
+                        // the disc sits in the top trailing corner: the headline wraps before it
+                        .padding(.trailing, typeSize.isAccessibilitySize ? 0 : 84)
                     Text(text)
-                        .font(.body).lineSpacing(3)
-                        .foregroundStyle(VK.ink.opacity(0.86))
+                        .font(.callout).lineSpacing(3)
+                        .foregroundStyle(VK.ink.opacity(0.90))
                         .multilineTextAlignment(.leading)
                         .lineLimit(5)
                         .fixedSize(horizontal: false, vertical: true)
-                    ATCapsuleLabel("Beszéljük meg", onDeep: living)
-                        .padding(.top, 2)
+                    ATCapsuleLabel("Beszéljük meg", onDeep: true)
+                        .padding(.top, 6)
                         .accessibilityHidden(true)
                 }
-                .padding(.horizontal, 22)
-                .padding(.top, 22)
-                .padding(.bottom, row == nil ? 24 : 16)
+                .padding(.horizontal, 20)
+                .padding(.top, 18)
+                .padding(.bottom, row == nil ? 22 : 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ATPressStyle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Boop üzenete: \(title). \(text)")
             .accessibilityHint("Megnyitja a beszélgetést Booppal")
@@ -62,65 +64,63 @@ struct MaBoopAtlasCard: View {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(row.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                            Text(row.subtitle).font(.footnote).foregroundStyle(VK.ink2).lineLimit(2)
+                            Text(row.subtitle).font(.footnote).foregroundStyle(VK.ink.opacity(0.78)).lineLimit(2)
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: "arrow.right").font(.footnote.weight(.bold)).foregroundStyle(VK.ink2)
+                        Image(systemName: "arrow.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink.opacity(0.78))
                     }
-                    .padding(.horizontal, 14).padding(.vertical, 12).frame(minHeight: 44)
-                    .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.fg.opacity(living ? 0.10 : 0.05)))
-                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(VK.fg.opacity(0.08)))
+                    .padding(.horizontal, 14).padding(.vertical, 11).frame(minHeight: 48)
+                    // a pane of darker glass over the landscape, so the row reads whatever runs behind it
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(AT.rgb(0x0C2F33).opacity(0.62)))
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.14)))
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ATPressStyle())
                 .accessibilityElement(children: .combine)
                 .accessibilityHint(row.hint)
                 .padding(.horizontal, 12).padding(.bottom, 12)
             }
         }
-        .atCard(living ? .deep(Color(red: 0.11, green: 0.38, blue: 0.42), Color(red: 0.05, green: 0.19, blue: 0.24)) : .tinted(AT.sea), radius: 32) {
-            MaBoopAtlasArt(living: living, dark: scheme == .dark)
-        }
+        .atCard(.deepPetrol, radius: 26) { MaBoopAtlasArt() }
         .padding(.horizontal, 16)
     }
 }
 
-/// The artwork inside Boop's hero card: a ribbon of flowing lines from the trailing edge, graphite dust on its crest.
+/// The artwork inside Boop's hero card: an engraved ridge line along the lower edge (behind the button and the
+/// row, never behind the message), a pale disc in the top trailing corner with a ribbon of fine lines drifting past
+/// it, and a little graphite dust. Sizes are fixed, so a longer message or larger text never pushes art under words.
 private struct MaBoopAtlasArt: View {
-    let living: Bool
-    let dark: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
-        let lines: [Color] = living
-            ? [AT.tealLit.opacity(0.0), AT.tealLit.opacity(0.80), AT.forestLit.opacity(0.9), AT.rgb(0xBFEBD6).opacity(0.8)]
-            : (dark ? [AT.oceanLit.opacity(0.0), AT.oceanLit.opacity(0.7), AT.forestLit.opacity(0.8)]
-                    : [AT.ocean.opacity(0.0), AT.ocean.opacity(0.55), AT.forest.opacity(0.65)])
-        ZStack {
-            if !living {
-                // variant A: a quiet blue → green wash along the lower edge
-                LinearGradient(colors: [AT.blue.opacity(0.16), AT.green.opacity(0.14)], startPoint: .leading, endPoint: .trailing)
-                    .mask(LinearGradient(colors: [.clear, .black], startPoint: .init(x: 0.5, y: 0.35), endPoint: .bottom))
+        let chalk = AT.chalk
+        ZStack(alignment: .topTrailing) {
+            // the land: three ridges rising toward the trailing edge, their slopes drawn with hachures
+            ATRidgeArt(line: chalk, fills: [AT.rgb(0x2A7479), AT.rgb(0x1E6166), AT.rgb(0x154D52)], horizon: 0.34, seed: 0.9)
+                .frame(height: 176)
+                .mask(LinearGradient(stops: [.init(color: .black.opacity(0.16), location: 0.0), .init(color: .black.opacity(0.55), location: 0.40),
+                                             .init(color: .black, location: 0.82)], startPoint: .leading, endPoint: .trailing))
+                .mask(LinearGradient(stops: [.init(color: .clear, location: 0.0), .init(color: .black, location: 0.30)],
+                                     startPoint: .top, endPoint: .bottom))
+                .frame(maxHeight: .infinity, alignment: .bottom)
+            if !typeSize.isAccessibilitySize {
+                // the sky: a ribbon of fine lines past the disc, drifting slowly while the card is on screen
+                ATFlowLines(colors: [AT.seaGlass.opacity(0.0), AT.seaGlass.opacity(0.36), AT.glacier.opacity(0.46)],
+                            lines: 14, animated: true, seed: 2.6, lineWidth: 0.7, centre: 0.42, spread: 0.22, fill: 0.025, rise: 0.30)
+                    .frame(height: 120)
+                    .mask(LinearGradient(stops: [.init(color: .clear, location: 0.52), .init(color: .black, location: 0.96)],
+                                         startPoint: .leading, endPoint: .trailing))
+                ATDustField(count: 70, gather: 0.86, focus: UnitPoint(x: 0.82, y: 0.34), seed: 11, color: chalk.opacity(0.40))
+                    .frame(width: 190, height: 130)
+                ATDiscArt(color: AT.rgb(0xEFEADB), line: chalk)
+                    .frame(width: 136, height: 136)
+                    .padding(.top, -6).padding(.trailing, -8)
             }
-            // the wide ribbon under the words: from the lower left up to the trailing edge
-            ATFlowLines(colors: lines, lines: living ? 30 : 24, animated: living, lineWidth: living ? 1.0 : 0.9,
-                        centre: 0.80, spread: 0.24, fill: living ? 0.16 : 0.13, rise: 0.22)
-                .mask(LinearGradient(stops: [.init(color: .clear, location: 0.0), .init(color: .black.opacity(0.5), location: 0.3),
-                                             .init(color: .black, location: 0.75)], startPoint: .leading, endPoint: .trailing))
-            // its echo beside the header
-            ATFlowLines(colors: lines, lines: 16, animated: living, seed: 2.6, lineWidth: 0.8, centre: 0.12, spread: 0.16, fill: 0.08, rise: -0.10)
-                .mask(LinearGradient(stops: [.init(color: .clear, location: 0.42), .init(color: .black, location: 0.95)],
-                                     startPoint: .leading, endPoint: .trailing))
-            if living {
-                ATInkArt("sport-ridge", color: AT.chalk.opacity(0.28), fill: true, alignment: .bottom)
-                    .mask(LinearGradient(colors: [.clear, .black], startPoint: .init(x: 0.5, y: 0.55), endPoint: .bottom))
-            }
-            ATDustField(count: living ? 240 : 150, gather: 0.74, focus: UnitPoint(x: 0.86, y: 0.20), seed: 11,
-                        color: (living || dark ? AT.chalk : AT.graphite).opacity(living ? 0.55 : 0.42))
         }
     }
 }
 
-/// The corner artwork of a card or slide in the Atlas looks: a graphite texture from the asset library, tinted, with
-/// the domain's fine-line drawing over it. In variant B the line draws itself in when the card appears.
+/// The corner artwork of a card or slide in the Living Atlas look: a graphite texture from the asset library, tinted,
+/// with the domain's fine-line drawing over it. The line draws itself in when the card appears.
 struct MaAtlasArt: View {
     let icon: ATIcon
     let ink: String
@@ -128,19 +128,23 @@ struct MaAtlasArt: View {
     var size: CGFloat = 150
     @State private var drawn: Double = 1
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ZStack {
-            ATInkArt(ink, color: tint.opacity(0.62), fill: false)
+            ATInkArt(ink, color: tint.opacity(0.55), fill: false)
                 .frame(width: size * 1.45, height: size * 1.45)
-            ATDomainIcon(icon, size: size * 0.60, color: VK.ink, accent: tint, weight: Swift.max(1.8, size / 62), drawn: drawn)
+            ATDomainIcon(icon, size: size * 0.60, color: VK.ink, accent: tint, weight: Swift.max(1.6, size / 70), drawn: drawn)
         }
         .frame(width: size, height: size)
+        // at the largest text sizes the words need the whole card: the drawing steps aside but keeps its place
+        // (a slide's label chips hang on it)
+        .opacity(typeSize.isAccessibilitySize ? 0 : 1)
         .accessibilityHidden(true)
         .onAppear {
-            guard VKLook.current.living, !reduceMotion else { return }
+            guard !reduceMotion else { return }
             drawn = 0
-            withAnimation(.easeInOut(duration: 1.3).delay(0.25)) { drawn = 1 }
+            withAnimation(.easeInOut(duration: 1.1).delay(0.2)) { drawn = 1 }
         }
     }
 }
@@ -153,9 +157,11 @@ struct MaSlideArt: View {
     let glow: Color
     let icon: ATIcon
     let ink: String
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
         if VKLook.current.atlas {
-            MaAtlasArt(icon: icon, ink: ink, tint: glow, size: size * 0.86)
+            // smaller at the largest text sizes, so the slide is only as tall as its words (the drawing itself is hidden there)
+            MaAtlasArt(icon: icon, ink: ink, tint: glow, size: size * (typeSize.isAccessibilitySize ? 0.5 : 0.86))
         } else {
             Image(art).resizable().scaledToFit()
                 .frame(width: size, height: size)
@@ -165,7 +171,7 @@ struct MaSlideArt: View {
     }
 }
 
-/// A small 3D picture by look (the Rutin's three figures, the Heti tanulás note): the vector icon in the Atlas looks.
+/// A small 3D picture by look (the Rutin's three figures, the Heti tanulás note): the vector icon in the Atlas look.
 struct MaSmallArt: View {
     let art: String
     let size: CGFloat
@@ -184,16 +190,16 @@ extension VK {
     static var maInset: Color { VKLook.current.atlas ? VK.fg.opacity(0.07) : .black.opacity(0.22) }
 }
 
-/// „KAJA" → „Kaja": the Atlas looks do not shout.
+/// „KAJA" → „Kaja": the Atlas look does not shout.
 func maAtlasCase(_ t: String) -> String { t.prefix(1).uppercased() + t.dropFirst().lowercased() }
 
 extension View {
-    /// Variant B: a slide's artwork leans and slides a little as the carousel moves (still under Reduce Motion —
-    /// the carousel itself turns into a stack there).
+    /// Living Atlas: a slide's artwork follows the carousel's page progress a little — it slides and leans as the
+    /// card moves, with the native snapping untouched. (Under Reduce Motion the carousel is a stack and nothing moves.)
     @ViewBuilder func maCarouselDrift() -> some View {
-        if VKLook.current.living {
+        if VKLook.current.atlas {
             scrollTransition(.interactive, axis: .horizontal) { content, phase in
-                content.offset(x: phase.value * 46).rotationEffect(.degrees(phase.value * 7)).scaleEffect(1 - abs(phase.value) * 0.08)
+                content.offset(x: phase.value * 28).rotationEffect(.degrees(phase.value * 4)).opacity(1 - abs(phase.value) * 0.25)
             }
         } else { self }
     }

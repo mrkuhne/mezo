@@ -13,13 +13,14 @@ public enum VKTab: String, CaseIterable, Sendable, Identifiable {
 }
 
 extension VKTab {
-    /// The tab's fine-line icon in the Living Atlas looks (mezo-r36n9.415).
-    public var atlasIcon: ATIcon {
+    /// The tab's outline glyph in the Living Atlas look (mezo-r36n9.415): the same four symbols the app already
+    /// uses, drawn as lines while the tab is not selected (the selected tab keeps `symbol`).
+    public var outlineSymbol: String {
         switch self {
-        case .ma: .sun
-        case .naplo: .journal
-        case .edzes: .dumbbell
-        case .test: .body
+        case .ma: "sun.max"
+        case .naplo: "book.closed"
+        case .edzes: "figure.run"
+        case .test: "heart"
         }
     }
 }

@@ -37,7 +37,8 @@ public struct VKPillow: View {
             .overlay(shape.strokeBorder(p.hairline, lineWidth: 0.6))
             .background(shape.fill(p.bottom)
                 .shadow(color: p.halo, radius: 14, x: 0, y: 0)
-                .shadow(color: p.shadow, radius: 18, x: 0, y: 10)
+                // Living Atlas keeps shadows small (handover §04: radius 8–14, y 3–6)
+                .shadow(color: p.shadow, radius: VKLook.current.atlas ? 12 : 18, x: 0, y: VKLook.current.atlas ? 5 : 10)
                 .shadow(color: p.contact, radius: 1.5, x: 0, y: 1))
             .accessibilityHidden(true)
     }
@@ -58,10 +59,10 @@ public struct VKPillowPaint: Sendable {
         hairline: AT.graphite.opacity(0.07), halo: .clear,
         shadow: AT.rgb(0x16292E).opacity(0.10), contact: .black.opacity(0.04))
     static let atlasDark = VKPillowPaint(
-        top: AT.rgb(0x1D272B), bottom: AT.rgb(0x161E22), glint: .white.opacity(0.05),
-        underside: .black.opacity(0.30), rim: .white.opacity(0.14),
+        top: AT.rgb(0x23373C), bottom: AT.nightCard, glint: .white.opacity(0.04),
+        underside: .black.opacity(0.22), rim: .white.opacity(0.14),
         hairline: .white.opacity(0.07), halo: .clear,
-        shadow: .black.opacity(0.50), contact: .black.opacity(0.40))
+        shadow: .black.opacity(0.30), contact: .black.opacity(0.30))
     static let dark = VKPillowPaint(
         top: Color(red: 0.205, green: 0.21, blue: 0.232), bottom: Color(red: 0.160, green: 0.165, blue: 0.182),
         glint: .white.opacity(0.07), underside: .black.opacity(0.35), rim: .white.opacity(0.24),

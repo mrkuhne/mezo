@@ -10,4 +10,14 @@ enum ReviewSwitch {
         false
         #endif
     }
+
+    /// `-previewMaState offline|failed|empty`: Ma shows its "could not refresh" card, or its card for a day with no
+    /// brief yet, so both can be looked at without breaking the network (mezo-r36n9.415).
+    static var maState: String? {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "previewMaState")
+        #else
+        nil
+        #endif
+    }
 }

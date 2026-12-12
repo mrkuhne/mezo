@@ -111,8 +111,8 @@ struct MaRutinScene: View {
     var body: some View {
         let h = overview.head, p = overview.pillars
         Button(action: tap) {
-            MaPaintedCard(art: "kaja-ikon-trend", artSize: 110, glow: VK.regen2, ink: "week-piles",
-                          surface: VKLook.current.living ? .deepForest : .tinted(AT.green), ground: {
+            MaPaintedCard(art: "kaja-ikon-trend", artSize: 110, glow: VK.regen2, ink: "sport-ridge",
+                          surface: .tinted(AT.green), ground: {
                 LinearGradient(colors: [VK.regen.opacity(0.55), VK.alvas.opacity(0.22), VK.ground.opacity(0.9)],
                                startPoint: .topTrailing, endPoint: .bottomLeading)
             }) {

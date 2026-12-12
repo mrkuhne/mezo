@@ -7,7 +7,7 @@ public struct VKCalendarButton: View {
     public init(action: @escaping () -> Void) { self.action = action }
     public var body: some View {
         Button(action: action) {
-            Image(systemName: "calendar").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+            Image(systemName: "calendar").font(.title3.weight(VKLook.current.atlas ? .regular : .semibold)).foregroundStyle(VK.ink)
                 .frame(width: 44, height: 44)
                 .glassEffect(.regular.interactive(), in: .circle)
         }

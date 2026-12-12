@@ -60,7 +60,7 @@ struct NaploFourScene: View {
             if let open {
                 Button { onNow(open.slot) } label: {
                     Label("Most kitöltöm · \(open.title)", systemImage: "arrow.right")
-                        .font(.headline).foregroundStyle(VK.onHue).multilineTextAlignment(.center)
+                        .font(.headline).foregroundStyle(VK.onWhite).multilineTextAlignment(.center)
                         .padding(.horizontal, 20).padding(.vertical, 12)
                         .frame(maxWidth: .infinity, minHeight: 54).background(.white, in: .capsule)
                 }
@@ -131,7 +131,7 @@ struct NaploFourScene: View {
 
     private func pill(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.caption.weight(.bold)).foregroundStyle(VK.onHue)
+            Text(title).font(.caption.weight(.bold)).foregroundStyle(VK.onWhite)
                 .padding(.horizontal, 12).frame(minHeight: 32).background(Capsule().fill(Color.white))
         }
         .buttonStyle(.plain)

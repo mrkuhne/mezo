@@ -34,24 +34,9 @@ public struct ATContourLayer: View {
     static let bumps: [[ATBump]] = [
         [ATBump(x: 0.86, y: 0.10, amp: 1.0, r: 0.30), ATBump(x: 0.10, y: 0.34, amp: 0.8, r: 0.26), ATBump(x: 0.78, y: 0.58, amp: 0.9, r: 0.34),
          ATBump(x: 0.16, y: 0.80, amp: 1.0, r: 0.30), ATBump(x: 0.60, y: 0.96, amp: 0.6, r: 0.22), ATBump(x: 0.46, y: 0.24, amp: 0.35, r: 0.16)],
-        [ATBump(x: 0.12, y: 0.08, amp: 0.9, r: 0.28), ATBump(x: 0.92, y: 0.30, amp: 1.0, r: 0.30), ATBump(x: 0.24, y: 0.52, amp: 0.8, r: 0.30),
-         ATBump(x: 0.84, y: 0.74, amp: 1.0, r: 0.28), ATBump(x: 0.30, y: 0.94, amp: 0.7, r: 0.24)],
+        [ATBump(x: 1.00, y: 0.02, amp: 1.0, r: 0.34), ATBump(x: -0.04, y: 0.30, amp: 0.8, r: 0.26), ATBump(x: 1.02, y: 0.50, amp: 0.9, r: 0.30),
+         ATBump(x: 0.00, y: 0.72, amp: 1.0, r: 0.30), ATBump(x: 0.86, y: 0.94, amp: 0.7, r: 0.26)],
     ]
-}
-
-/// A slow drift for a background layer (variant B): Core Animation moves it, the body is not re-evaluated per frame.
-struct ATDrift: ViewModifier {
-    let on: Bool
-    @State private var phase = false
-    func body(content: Content) -> some View {
-        content
-            .scaleEffect(on ? (phase ? 1.07 : 1.0) : 1.0, anchor: .center)
-            .offset(x: on ? (phase ? 10 : -10) : 0, y: on ? (phase ? -14 : 8) : 0)
-            .onAppear {
-                guard on else { return }
-                withAnimation(.easeInOut(duration: 16).repeatForever(autoreverses: true)) { phase = true }
-            }
-    }
 }
 
 /// The page ground of the Atlas looks. `contours: false` leaves the contour drawing to a parallax layer in the
@@ -74,8 +59,8 @@ public struct ATBackground: View {
 }
 
 extension View {
-    /// Variant B: the contour drawing lives behind the scroll content and moves at a fifth of the scroll speed, with
-    /// a slow drift of its own. Stands still under Reduce Motion (it then scrolls like a fixed ground).
+    /// The contour drawing lives behind the scroll content and moves a little slower than the page (a subtle scroll
+    /// offset, no loop). Under Reduce Motion it scrolls with the page like a printed ground.
     public func atParallaxContours(_ on: Bool) -> some View { modifier(ATParallax(on: on)) }
 }
 
@@ -85,11 +70,10 @@ struct ATParallax: ViewModifier {
     func body(content: Content) -> some View {
         if on {
             content.background(alignment: .top) {
-                ATContourLayer(seed: 1, strength: 1.25)
-                    .frame(height: 1500)
-                    .modifier(ATDrift(on: !reduceMotion))
-                    .visualEffect { c, p in
-                        c.offset(y: -p.frame(in: .scrollView(axis: .vertical)).minY * 0.8)
+                ATContourLayer(seed: 1, strength: 0.85)
+                    .frame(height: 1700)
+                    .visualEffect { [reduceMotion] c, p in
+                        c.offset(y: reduceMotion ? 0 : -p.frame(in: .scrollView(axis: .vertical)).minY * 0.22)
                     }
                     .ignoresSafeArea()
             }

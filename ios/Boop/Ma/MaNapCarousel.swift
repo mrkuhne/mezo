@@ -40,9 +40,9 @@ struct MaNapCarousel: View {
 private struct MaSlideShell<Art: View, Content: View>: View {
     let hue: Color
     let hue2: Color
-    /// Living Atlas (mezo-r36n9.415): the slide's surface in variant A and in variant B.
+    /// Living Atlas (mezo-r36n9.415): the slide's surface — quiet porcelain, at most a wash of its domain's colour.
     var calm: ATSurfaceKind = .calm
-    var living: ATSurfaceKind? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
     @ViewBuilder let art: () -> Art
     @ViewBuilder let content: () -> Content
 
@@ -53,9 +53,11 @@ private struct MaSlideShell<Art: View, Content: View>: View {
                 art()
                 content()
                     .padding(20)
+                    // at the largest text sizes the slide is as tall as its words: keep them under the label chips
+                    .padding(.top, typeSize.isAccessibilitySize ? 64 : 0)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .atCard(VKLook.current.living ? (living ?? calm) : calm)
+            .atCard(calm)
             .padding(.bottom, 14)   // room for the card's own shadow inside the carousel
         } else { painted }
     }
@@ -157,7 +159,7 @@ private struct MaSportSlide: View {
         let d = brief.day
         let it = item
         Button(action: onOpen) {
-            MaSlideShell(hue: VK.terheles, hue2: VK.terheles2, calm: .tinted(AT.blue), living: .deepOcean) {
+            MaSlideShell(hue: VK.terheles, hue2: VK.terheles2, calm: .tinted(AT.blue)) {
                 MaSlideArt(art: it?.gym == true ? "kaja-edzes-dumbbell" : "kaja-ikon-steps", size: 190, turn: -14, glow: VK.terheles,
                            icon: it?.gym == true ? .dumbbell : .route, ink: it?.gym == true ? "force-arc-2" : "sport-route")
                     .maCarouselDrift()
@@ -183,7 +185,7 @@ private struct MaSportSlide: View {
                             Label("Kész", systemImage: "checkmark").font(.subheadline.weight(.semibold)).foregroundStyle(VK.better)
                         } else if it != nil, today {
                             if VKLook.current.atlas {
-                                ATCapsuleLabel("Indítás", arrow: true, onDeep: VKLook.current.living)
+                                ATCapsuleLabel("Indítás", arrow: true)
                             } else {
                             Text("Indítás").font(.headline).foregroundStyle(VK.onHue)
                                 .padding(.horizontal, 20).frame(minHeight: 44).background(.white, in: .capsule)

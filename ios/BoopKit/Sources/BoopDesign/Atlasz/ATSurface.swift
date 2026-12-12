@@ -11,7 +11,7 @@ public enum ATSurfaceKind: Sendable {
 
     public var isDeep: Bool { if case .deep = self { true } else { false } }
     /// The deep pairs of the palette.
-    public static let deepPetrol = ATSurfaceKind.deep(AT.rgb(0x1B5E63), AT.rgb(0x0F363B))
+    public static let deepPetrol = ATSurfaceKind.deep(AT.rgb(0x1B5A5F), AT.rgb(0x113F44))
     public static let deepOcean = ATSurfaceKind.deep(AT.rgb(0x2A7099), AT.rgb(0x143E56))
     public static let deepForest = ATSurfaceKind.deep(AT.rgb(0x2F8A64), AT.rgb(0x154B41))
     public static let deepSea = ATSurfaceKind.deep(AT.rgb(0x24668B), AT.rgb(0x1D6B58))
@@ -24,7 +24,7 @@ public struct ATSurfaceFill: View {
     public init(_ kind: ATSurfaceKind) { self.kind = kind }
     public var body: some View {
         let dark = scheme == .dark
-        let base = LinearGradient(colors: dark ? [AT.rgb(0x1D272B), AT.rgb(0x161E22)] : [.white, AT.rgb(0xF9FAF7)],
+        let base = LinearGradient(colors: dark ? [AT.rgb(0x23373C), AT.nightCard] : [AT.porcelain, AT.rgb(0xFAFBFA)],
                                   startPoint: .top, endPoint: .bottom)
         switch kind {
         case .calm:
@@ -55,7 +55,8 @@ struct ATCard<Art: View>: ViewModifier {
             .background { ZStack { ATSurfaceFill(kind); art() } }
             .clipShape(shape)
             .overlay(shape.strokeBorder(hairline(dark), lineWidth: 1))
-            .shadow(color: shadow(dark), radius: kind.isDeep ? 18 : 14, x: 0, y: kind.isDeep ? 10 : 7)
+            // a small soft shadow (handover §04: opacity 0.06–0.12, radius 8–14, y 3–6), softer still in dark
+            .shadow(color: shadow(dark), radius: kind.isDeep ? 14 : 11, x: 0, y: kind.isDeep ? 6 : 4)
     }
     private func hairline(_ dark: Bool) -> LinearGradient {
         switch kind {
@@ -68,18 +69,18 @@ struct ATCard<Art: View>: ViewModifier {
     }
     private func shadow(_ dark: Bool) -> Color {
         switch kind {
-        case .deep(_, let b): b.opacity(dark ? 0.55 : 0.34)
-        default: dark ? .black.opacity(0.42) : AT.rgb(0x16292E).opacity(0.10)
+        case .deep(_, let b): b.opacity(dark ? 0.40 : 0.26)
+        default: dark ? .black.opacity(0.26) : AT.rgb(0x16292E).opacity(0.085)
         }
     }
 }
 
 extension View {
     /// A Living Atlas card: the surface, optional artwork inside it (clipped to the card), hairline and depth.
-    public func atCard<Art: View>(_ kind: ATSurfaceKind, radius: CGFloat = 28, @ViewBuilder art: @escaping () -> Art) -> some View {
+    public func atCard<Art: View>(_ kind: ATSurfaceKind, radius: CGFloat = 24, @ViewBuilder art: @escaping () -> Art) -> some View {
         modifier(ATCard(kind: kind, radius: radius, art: art))
     }
-    public func atCard(_ kind: ATSurfaceKind, radius: CGFloat = 28) -> some View {
+    public func atCard(_ kind: ATSurfaceKind, radius: CGFloat = 24) -> some View {
         modifier(ATCard(kind: kind, radius: radius, art: { EmptyView() }))
     }
 }
@@ -109,12 +110,13 @@ public struct ATCapsuleLabel: View {
     public init(_ text: String, arrow: Bool = true, onDeep: Bool = false) { self.text = text; self.arrow = arrow; self.onDeep = onDeep }
     public var body: some View {
         HStack(spacing: 8) {
-            Text(text).font(.subheadline.weight(.semibold))
+            // one line always: in a narrow row at the largest text sizes the label shrinks instead of breaking per letter
+            Text(text).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
             if arrow { Image(systemName: "arrow.right").font(.subheadline.weight(.bold)) }
         }
-        .foregroundStyle(onDeep ? AT.rgb(0x0F363B) : AT.onAction)
+        .foregroundStyle(onDeep ? AT.rgb(0x123A3F) : AT.onAction)
         .padding(.horizontal, 20).frame(minHeight: 46)
-        .background(Capsule().fill(onDeep ? AnyShapeStyle(AT.chalk) : AnyShapeStyle(LinearGradient(colors: [AT.action.mix(with: .white, by: 0.10), AT.action], startPoint: .top, endPoint: .bottom))))
+        .background(Capsule().fill(onDeep ? AnyShapeStyle(AT.rgb(0xF1EDE2)) : AnyShapeStyle(LinearGradient(colors: [AT.action.mix(with: .white, by: 0.10), AT.action], startPoint: .top, endPoint: .bottom))))
         .overlay(Capsule().strokeBorder(.white.opacity(onDeep ? 0 : 0.18)))
         .shadow(color: (onDeep ? Color.black : AT.petrol).opacity(0.22), radius: 8, y: 4)
     }

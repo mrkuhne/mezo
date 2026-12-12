@@ -52,7 +52,7 @@ struct MaPage: View {
     @State private var yesterdayOpen: DayReview?
 
     private var waiting: Bool { brief == nil && (ReviewSwitch.holdLoading || morning?.loading ?? false || (pastDay != nil && !pastFailed)) }
-    private var brief: Brief? { ReviewSwitch.holdLoading ? nil : pastDay == nil ? morning?.brief : pastBrief }
+    private var brief: Brief? { ReviewSwitch.holdLoading || ReviewSwitch.maState == "empty" ? nil : pastDay == nil ? morning?.brief : pastBrief }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -71,7 +71,7 @@ struct MaPage: View {
                 .padding(.horizontal, 16)
             }
             .padding(.bottom, 170)   // room for the Boop bar and the tab bar
-            .atParallaxContours(VKLook.current.living)
+            .atParallaxContours(VKLook.current.atlas)
         }
         .scrollIndicators(.hidden)
         #if DEBUG
@@ -83,7 +83,7 @@ struct MaPage: View {
         }
         #endif
         }
-        .background { if VKLook.current.atlas { ATBackground(contours: !VKLook.current.living) } else { VK.ground.ignoresSafeArea() } }
+        .background { if VKLook.current.atlas { ATBackground(contours: false) } else { VK.ground.ignoresSafeArea() } }
         .task(id: vitals != nil) { await vitals?.load() }   // re-runs once the store arrives after sign-in
         .task { await loadFood() }
         .task(id: testadatok != nil) { await testadatok?.loadCard() }
@@ -165,7 +165,9 @@ struct MaPage: View {
             VKCalendarButton { calendarOpen = true }
             VStack(alignment: .leading, spacing: 10) {
                 // only the date, capitalised (owner 2026-12-10, `.346`): no „Ma" label, no greeting
-                Text(maHeadDate(pastDay ?? Date())).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                Text(maHeadDate(pastDay ?? Date()))
+                    .font(VKLook.current.atlas ? ATType.display(20, .demi, relativeTo: .title3) : .title3.weight(.semibold))
+                    .foregroundStyle(VK.ink)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityLabel(pastDay == nil ? "Ma, \(maDateLabel(Date()))" : maDateLabel(pastDay!))
                 if pastDay != nil {
@@ -178,7 +180,8 @@ struct MaPage: View {
             }
             Spacer()
             Button(action: openAccount) {
-                Image(systemName: "person.crop.circle").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                Image(systemName: VKLook.current.atlas ? "person" : "person.crop.circle")
+                    .font(.title3.weight(VKLook.current.atlas ? .regular : .semibold)).foregroundStyle(VK.ink)
                     .frame(width: 44, height: 44)
                     .glassEffect(.regular.interactive(), in: .circle)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -292,6 +295,7 @@ struct MaPage: View {
     }
 
     private var problemNote: String? {
+        if let review = ReviewSwitch.maState, review != "empty" { return review == "offline" ? "Nem frissült — nincs net." : "Nem frissült." }
         if pastDay != nil { return pastFailed ? "Ezt a napot most nem érem el." : nil }
         guard let morning, let problem = morning.problem else { return nil }
         let offline = problem == .offline

@@ -32,7 +32,8 @@ extension Font {
     }
     /// A fixed-size headline by look (the shipped look used a serif at this size).
     public static func vkDisplay(fixed size: CGFloat, weight: Font.Weight = .semibold) -> Font {
-        VKLook.current.atlas ? ATType.display(size * 0.94, .demi, relativeTo: .title) : .system(size: size, weight: weight, design: .serif)
+        // fixed in both looks: these lines sit in tight cards and did not grow with the text size before either
+        VKLook.current.atlas ? ATType.fixed(size * 0.94, .demi) : .system(size: size, weight: weight, design: .serif)
     }
     /// A big figure by look: the shipped rounded digits, or Avenir Next.
     public static func vkFigure(_ size: CGFloat, weight: Font.Weight = .semibold) -> Font {

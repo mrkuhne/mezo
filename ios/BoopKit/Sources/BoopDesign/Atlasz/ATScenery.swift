@@ -5,26 +5,19 @@ import SwiftUI
 // Decorative geometry only — none of it shows a measurement. Later data-responsive art (the „Living Atlas Engine" of
 // the Frontier Addendum) can drive `ATRidgeArt`'s few inputs; nothing here reads data.
 
-/// An engraved landscape: a pale disc low in the sky with fine rings around it, and layered ridges whose slopes are
-/// drawn with parallel hachure lines, like a map sheet. Still; clipped by whatever card it sits in.
+/// An engraved landscape: layered ridges whose slopes are drawn with parallel hachure lines, like a map sheet.
+/// Still; clipped by whatever card it sits in. Give it a fixed height and pin it to a card's lower edge.
 public struct ATRidgeArt: View {
     /// Crest and hachure colour.
     var line: Color
     /// The ridges' bodies, far → near. Opaque shades, so a near ridge hides the lines of the one behind it.
     var fills: [Color]
-    /// The disc's colour; nil = no disc.
-    var disc: Color?
-    var discAt: UnitPoint
-    /// The disc's radius, relative to the view's height.
-    var discRadius: Double
     /// Where the farthest crest sits (0 top … 1 bottom).
     var horizon: Double
     var seed: Double
 
-    public init(line: Color, fills: [Color], disc: Color? = nil, discAt: UnitPoint = UnitPoint(x: 0.78, y: 0.30),
-                discRadius: Double = 0.12, horizon: Double = 0.56, seed: Double = 0) {
-        self.line = line; self.fills = fills; self.disc = disc; self.discAt = discAt
-        self.discRadius = discRadius; self.horizon = horizon; self.seed = seed
+    public init(line: Color, fills: [Color], horizon: Double = 0.30, seed: Double = 0) {
+        self.line = line; self.fills = fills; self.horizon = horizon; self.seed = seed
     }
 
     public var body: some View {
@@ -36,28 +29,17 @@ public struct ATRidgeArt: View {
     private func draw(_ ctx: inout GraphicsContext, _ size: CGSize) {
         let w = size.width, h = size.height
         guard w > 2, h > 2 else { return }
-        if let disc {
-            let c = CGPoint(x: discAt.x * w, y: discAt.y * h), r = discRadius * h
-            func ring(_ k: Double) -> Path { Path(ellipseIn: CGRect(x: c.x - r * k, y: c.y - r * k, width: r * k * 2, height: r * k * 2)) }
-            ctx.fill(ring(3.0), with: .radialGradient(Gradient(colors: [disc.opacity(0.26), disc.opacity(0)]), center: c,
-                                                      startRadius: r * 0.7, endRadius: r * 3.0))
-            for k in 1...3 {
-                ctx.stroke(ring(1 + 0.34 * Double(k)), with: .color(line.opacity(0.22 - 0.05 * Double(k))), lineWidth: 0.7)
-            }
-            ctx.fill(ring(1), with: .linearGradient(Gradient(colors: [disc.opacity(0.96), disc.opacity(0.74)]),
-                                                    startPoint: CGPoint(x: c.x, y: c.y - r), endPoint: CGPoint(x: c.x, y: c.y + r)))
-        }
         let n = fills.count
         let steps = 72
-        let gap = Swift.max(4.5, h * 0.024)
+        let gap = Swift.max(4.5, h * 0.045)
         for k in 0..<n {
             let u = n > 1 ? Double(k) / Double(n - 1) : 0
             let base = horizon + (1 - horizon) * u * 0.72
-            let amp = 0.075 - 0.02 * u
+            let amp = 0.11 - 0.03 * u
             // one crest: a slope that climbs toward the trailing edge, with two slow waves on it
             func crestY(_ x: Double, squash: Double = 1) -> Double {
                 let wave = amp * sin(x * 3.3 + seed + Double(k) * 1.9) + amp * 0.42 * sin(x * 7.1 + seed * 1.7 + Double(k) * 0.7)
-                return (base - 0.20 * (x - 0.30) * (1 - u * 0.6) + wave * squash) * h
+                return (base - 0.34 * (x - 0.30) * (1 - u * 0.6) + wave * squash) * h
             }
             var crest = Path()
             for s in 0...steps {
@@ -82,10 +64,33 @@ public struct ATRidgeArt: View {
                     let p = CGPoint(x: x * w, y: crestY(x, squash: 1 - f * 0.55) + gap * Double(j) * (1 + f * 0.35))
                     s == 0 ? row.move(to: p) : row.addLine(to: p)
                 }
-                inside.stroke(row, with: .color(line.opacity(0.30 * (1 - f * 0.85))), lineWidth: 0.7)
+                inside.stroke(row, with: .color(line.opacity(0.36 * (1 - f * 0.85))), lineWidth: 0.7)
             }
             ctx.stroke(crest, with: .color(line.opacity(0.62 - 0.12 * u)), style: StrokeStyle(lineWidth: 1.0, lineCap: .round, lineJoin: .round))
         }
+    }
+}
+
+/// A pale disc with a soft halo and three fine rings — a low sun or a moon in a hero card's sky. A fixed size, so it
+/// stays where it is put however tall the card grows.
+public struct ATDiscArt: View {
+    var color: Color
+    var line: Color
+    public init(color: Color, line: Color) { self.color = color; self.line = line }
+    public var body: some View {
+        Canvas { ctx, size in
+            let c = CGPoint(x: size.width / 2, y: size.height / 2), r = Swift.min(size.width, size.height) / 2 / 2.6
+            func ring(_ k: Double) -> Path { Path(ellipseIn: CGRect(x: c.x - r * k, y: c.y - r * k, width: r * k * 2, height: r * k * 2)) }
+            ctx.fill(ring(2.6), with: .radialGradient(Gradient(colors: [color.opacity(0.24), color.opacity(0)]), center: c,
+                                                      startRadius: r * 0.7, endRadius: r * 2.6))
+            for k in 1...3 {
+                ctx.stroke(ring(1 + 0.34 * Double(k)), with: .color(line.opacity(0.24 - 0.055 * Double(k))), lineWidth: 0.7)
+            }
+            ctx.fill(ring(1), with: .linearGradient(Gradient(colors: [color.opacity(0.97), color.opacity(0.76)]),
+                                                    startPoint: CGPoint(x: c.x, y: c.y - r), endPoint: CGPoint(x: c.x, y: c.y + r)))
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
