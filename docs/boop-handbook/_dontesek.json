@@ -3672,5 +3672,30 @@
     "valasztas": "A grafikakönyvtár a fal.ai szolgáltatással készül, összesen 9 dollárból; ami több irányban is használható, azt egyszer készítjük el. A felfedezés anyaga külön munkaágon marad, nem kerül automatikusan a fő változatba.",
     "miert": "Kis keretből kell a legtöbbet kihozni, és a párhuzamosan futó fejlesztéseket nem zavarhatja.",
     "kovetkezmeny": "Minden irányhoz fontossági sorrendbe tett grafikaigény-lista készül képek, videók és kódból rajzolt grafikák bontásban; a generálás külön indul."
+  },
+  "d-2026-12-12-arculat-nulladik-kor": {
+    "cim": "Az arculati felfedezés elfogadva; indul a grafikakönyvtár 0. köre, mind az öt irány versenyben marad",
+    "datum": "2026-12-12",
+    "suly": "Közepes",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "levaltotta": "—",
+    "valasztas": "A felmérés, a kritika, az öt irány és a grafikaigények elfogadva. Elsőként csak egy legfeljebb 0,50 dolláros stíluspróba készül; mind az öt irány versenyben marad, külön figyelemmel a Graphite Atelier, a Bioform Atlas és a Kinetic Line irányra. Nem kell minden grafikának mérési adatot mutatnia: az önálló művészi érték és a hangulat is számít. A minimalizmus nem válhat puritánná. A képeket iPhone-méretű kompozíciókban, világos és sötét háttéren is meg kell ítélni.",
+    "miert": "Mielőtt a keret nagyobb része elmegy, látni kell, hogy a grafit-stílus valódinak hat-e, és mennyibe kerül ténylegesen.",
+    "kovetkezmeny": "A 0. kör végén megállás és bemutatás; a következő kör külön döntés. A teljes keret 9 dollár marad, új kredit nem vásárolható."
+  },
+  "d-2026-12-12-boop-uj-megjelenes-kiserlet": {
+    "cim": "Boop új megjelenése külön kísérlet: grafitrészecske, pályák, szintvonal",
+    "datum": "2026-12-12",
+    "suly": "Közepes",
+    "terulet": [
+      "Megjelenés",
+      "Boop"
+    ],
+    "levaltotta": "—",
+    "valasztas": "Boop új megjelenését külön kísérletként vizsgáljuk három irányban: grafitrészecskékből álló forma, egymást metsző pályák, mozgó szintvonalak. Boop viselkedése, hangja és emlékezete nem változik.",
+    "miert": "Boop a termék közepe; komolyabb megjelenést kaphat, de nem válhat személytelenné.",
+    "kovetkezmeny": "A kísérletek kis méretben és mozgásban is össze lesznek vetve; az állapotok (gondolkodik, figyel, válaszol) kódból készülnek, nem videóból. Választás még nincs."
   }
 }

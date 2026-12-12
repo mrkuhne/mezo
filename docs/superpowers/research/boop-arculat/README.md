@@ -14,6 +14,7 @@ arculatát keresi. Ez a mappa a megbízás 14–16. fejezetét tartalmazza, kieg
 | 2 | [Kíméletlen kritika](02-kritika.md) | Nyolc ítélet az elképzelésedről + három vakfolt + betűtípus-táblázat | 10 perc |
 | 3 | [Öt kreatív irány](03-ot-irany.md) | Öt, egymástól eltérő arculat leírása, színmintával, fülenként | 15 perc |
 | 4 | [Grafikaigények és a 9 dolláros keret](04-asset-igenyek.md) | Irányonkénti lista (kép / videó / kódból rajzolt), a közös készlet, költségterv | 8 perc |
+| 5 | [A 0. generálási kör — stíluspróba](05-nulladik-kor.md) | 33 kép és egy mozgásteszt 0,46 dollárból, áttekintő táblák, iPhone-kompozíciók világos és sötét háttéren, Boop három kísérlete | 6 perc |
 
 Képek: [`kepek/`](kepek/) (18 kép a mai alkalmazásról, kitalált mintaadattal) · színminták: [`szinek/`](szinek/).
 
@@ -34,8 +35,8 @@ Képek: [`kepek/`](kepek/) (18 kép a mai alkalmazásról, kitalált mintaadatta
 
 ## Mi jön utána
 
-1. **0. generálási kör (0,34 $)** — stíluspróba; utána megállok és megmutatom.
-2. **Közös grafikakészlet (1,53 $)**, majd irányonkénti kiegészítések.
+1. **0. generálási kör — kész** (0,458 $ a 0,50-es keretből): [eredmények](05-nulladik-kor.md).
+2. **1. kör: a kiemelt képek változatai, a hiányzó pillanatok, három mozgás (kb. 1,40 $)** — a döntésedre vár.
 3. **Próbaváltozatok a telefon-szimulátorban** — nem böngészős makettként (döntésed, 2026-12-12).
 4. Képernyőképes összevetés, súlyozott értékelés, ajánlás — és a te választásod.
 

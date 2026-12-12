@@ -12,7 +12,9 @@
       "submitted_at": "2026-12-12T12:24:23.553Z",
       "request_id": "01a26a36-292b-71f3-af76-ce17c9a40c2c",
       "completed_at": "2026-12-12T12:24:27.578Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "bo-graphite-flux2",
@@ -26,7 +28,9 @@
       "submitted_at": "2026-12-12T12:24:23.554Z",
       "request_id": "01a26a36-2927-7011-ab1d-8602756a16a0",
       "completed_at": "2026-12-12T12:24:33.922Z",
-      "billable_units": "1"
+      "billable_units": "1",
+      "unit_price_usd": 0.012,
+      "billed_by_units_usd": 0.012
     },
     {
       "id": "bo-graphite-f31fast",
@@ -40,7 +44,9 @@
       "submitted_at": "2026-12-12T12:24:23.554Z",
       "request_id": "01a26a36-2929-7810-a83c-581345be77fb",
       "completed_at": "2026-12-12T12:24:31.977Z",
-      "billable_units": "1"
+      "billable_units": "1",
+      "unit_price_usd": 0.015,
+      "billed_by_units_usd": 0.015
     },
     {
       "id": "bo-graphite-f31",
@@ -54,7 +60,9 @@
       "submitted_at": "2026-12-12T12:24:23.554Z",
       "request_id": "01a26a36-2933-7561-86bc-91417b451a31",
       "completed_at": "2026-12-12T12:24:31.776Z",
-      "billable_units": "1"
+      "billable_units": "1",
+      "unit_price_usd": 0.03,
+      "billed_by_units_usd": 0.03
     },
     {
       "id": "bo-bioform-f31fast",
@@ -68,7 +76,9 @@
       "submitted_at": "2026-12-12T12:24:27.579Z",
       "request_id": "01a26a36-3744-7f61-a7bb-0c2586e01fa0",
       "completed_at": "2026-12-12T12:24:33.232Z",
-      "billable_units": "1"
+      "billable_units": "1",
+      "unit_price_usd": 0.015,
+      "billed_by_units_usd": 0.015
     },
     {
       "id": "graphite-hero-wide-01",
@@ -82,7 +92,9 @@
       "submitted_at": "2026-12-12T12:24:31.776Z",
       "request_id": "01a26a36-47a4-75d0-a87c-ce06b8974a0f",
       "completed_at": "2026-12-12T12:24:35.370Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "graphite-origin-01",
@@ -96,7 +108,9 @@
       "submitted_at": "2026-12-12T12:24:31.977Z",
       "request_id": "01a26a36-486d-7333-b912-61522b8e3b83",
       "completed_at": "2026-12-12T12:24:36.176Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "force-smear-01",
@@ -110,7 +124,9 @@
       "submitted_at": "2026-12-12T12:24:33.233Z",
       "request_id": "01a26a36-4d58-7050-b98a-126681cd1ae0",
       "completed_at": "2026-12-12T12:24:36.779Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "force-arc-01",
@@ -124,7 +140,9 @@
       "submitted_at": "2026-12-12T12:24:33.924Z",
       "request_id": "01a26a36-500e-7833-b3a7-92d98fcdc9af",
       "completed_at": "2026-12-12T12:24:38.730Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "force-burst-01",
@@ -138,7 +156,9 @@
       "submitted_at": "2026-12-12T12:24:35.385Z",
       "request_id": "01a26a36-55c8-71d1-bcf8-3675c8b0c87d",
       "completed_at": "2026-12-12T12:24:41.019Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "bioform-contour-01",
@@ -152,7 +172,9 @@
       "submitted_at": "2026-12-12T12:24:36.179Z",
       "request_id": "01a26a36-58d9-70c2-991b-7819b92a6194",
       "completed_at": "2026-12-12T12:24:40.080Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "bioform-mesh-01",
@@ -166,7 +188,9 @@
       "submitted_at": "2026-12-12T12:24:36.782Z",
       "request_id": "01a26a36-5b70-7962-81a3-a820c1e37747",
       "completed_at": "2026-12-12T12:24:40.253Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "trace-marks-01",
@@ -180,7 +204,9 @@
       "submitted_at": "2026-12-12T12:24:38.736Z",
       "request_id": "01a26a36-62d6-7f82-b3a7-059a8ead6feb",
       "completed_at": "2026-12-12T12:24:42.360Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "stillness-wave-01",
@@ -194,7 +220,9 @@
       "submitted_at": "2026-12-12T12:24:40.088Z",
       "request_id": "01a26a36-6829-79b0-8c92-3205228214cf",
       "completed_at": "2026-12-12T12:24:44.200Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "stillness-rings-01",
@@ -208,7 +236,9 @@
       "submitted_at": "2026-12-12T12:24:40.260Z",
       "request_id": "01a26a36-68d4-7c23-8cad-2403510a6858",
       "completed_at": "2026-12-12T12:24:43.893Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "nourish-branching-01",
@@ -222,7 +252,9 @@
       "submitted_at": "2026-12-12T12:24:41.020Z",
       "request_id": "01a26a36-6bc6-7492-9b27-503cb1837cbf",
       "completed_at": "2026-12-12T12:24:44.733Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "pulse-interference-01",
@@ -236,7 +268,9 @@
       "submitted_at": "2026-12-12T12:24:42.361Z",
       "request_id": "01a26a36-7100-7f12-aeb2-d19c4064bf6f",
       "completed_at": "2026-12-12T12:24:45.949Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "core-entity-01",
@@ -250,7 +284,9 @@
       "submitted_at": "2026-12-12T12:24:43.894Z",
       "request_id": "01a26a36-76fd-79a2-aeb8-6639f743e948",
       "completed_at": "2026-12-12T12:24:47.346Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "core-orbital-01",
@@ -264,7 +300,9 @@
       "submitted_at": "2026-12-12T12:24:44.201Z",
       "request_id": "01a26a36-7833-7783-b510-5375abdb8979",
       "completed_at": "2026-12-12T12:24:47.770Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "core-contour-01",
@@ -278,7 +316,9 @@
       "submitted_at": "2026-12-12T12:24:44.733Z",
       "request_id": "01a26a36-7a44-79b1-8f5c-22ec7983be1c",
       "completed_at": "2026-12-12T12:24:48.267Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "celebration-ring-01",
@@ -292,7 +332,9 @@
       "submitted_at": "2026-12-12T12:24:45.950Z",
       "request_id": "01a26a36-7f0c-76c1-9136-4ea0c6f83bd5",
       "completed_at": "2026-12-12T12:24:49.506Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "print-brayer-01",
@@ -306,7 +348,9 @@
       "submitted_at": "2026-12-12T12:24:47.347Z",
       "request_id": "01a26a36-8479-7950-8c9d-26f7108de030",
       "completed_at": "2026-12-12T12:24:51.437Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "ledger-plate-01",
@@ -320,7 +364,9 @@
       "submitted_at": "2026-12-12T12:24:47.771Z",
       "request_id": "01a26a36-8621-7613-8fa3-df5223a8446f",
       "completed_at": "2026-12-12T12:24:51.324Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "core-entity-02",
@@ -334,7 +380,9 @@
       "submitted_at": "2026-12-12T12:27:09.961Z",
       "request_id": "01a26a38-b2e2-7dc3-bdfd-9bc288c11107",
       "completed_at": "2026-12-12T12:27:13.797Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "core-entity-ring-01",
@@ -348,7 +396,9 @@
       "submitted_at": "2026-12-12T12:27:09.962Z",
       "request_id": "01a26a38-b2d5-7f71-b520-1eeb1141a2b3",
       "completed_at": "2026-12-12T12:27:15.829Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "core-orbital-02",
@@ -362,7 +412,9 @@
       "submitted_at": "2026-12-12T12:27:09.962Z",
       "request_id": "01a26a38-b2dd-72e3-84e1-1adefc57c7bf",
       "completed_at": "2026-12-12T12:27:14.362Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "core-orbital-03",
@@ -376,7 +428,9 @@
       "submitted_at": "2026-12-12T12:27:09.962Z",
       "request_id": "01a26a38-b2e9-7182-885f-753a86f26ab3",
       "completed_at": "2026-12-12T12:27:13.949Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "core-contour-02",
@@ -390,7 +444,9 @@
       "submitted_at": "2026-12-12T12:27:13.799Z",
       "request_id": "01a26a38-c086-7431-9032-792a0f11e5c5",
       "completed_at": "2026-12-12T12:27:17.386Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "core-contour-dust-01",
@@ -404,7 +460,9 @@
       "submitted_at": "2026-12-12T12:27:13.951Z",
       "request_id": "01a26a38-c11e-7f93-bc1a-214537625379",
       "completed_at": "2026-12-12T12:27:17.337Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "graphite-origin-02",
@@ -418,7 +476,9 @@
       "submitted_at": "2026-12-12T12:27:14.364Z",
       "request_id": "01a26a38-c2bc-76a0-9e0c-76c679bc4431",
       "completed_at": "2026-12-12T12:27:20.027Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "force-burst-02",
@@ -432,7 +492,9 @@
       "submitted_at": "2026-12-12T12:27:15.830Z",
       "request_id": "01a26a38-c879-7f81-80d7-6231d66ad0d4",
       "completed_at": "2026-12-12T12:27:21.700Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "bioform-contour-tall-01",
@@ -446,7 +508,9 @@
       "submitted_at": "2026-12-12T12:27:17.338Z",
       "request_id": "01a26a38-ce5a-7152-b2ba-5f94d11be828",
       "completed_at": "2026-12-12T12:27:21.801Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "nourish-seeds-01",
@@ -460,7 +524,9 @@
       "submitted_at": "2026-12-12T12:27:17.387Z",
       "request_id": "01a26a38-ce8c-7f61-bc6c-d51cd0df723b",
       "completed_at": "2026-12-12T12:27:20.807Z",
-      "billable_units": "1.0"
+      "billable_units": "1.0",
+      "unit_price_usd": 0.009,
+      "billed_by_units_usd": 0.009
     },
     {
       "id": "motion-origin-ring-01",
@@ -474,7 +540,22 @@
       "submitted_at": "2026-12-12T12:28:34.255Z",
       "request_id": "01a26a39-ff06-7d40-b7d2-c254410b4b81",
       "completed_at": "2026-12-12T12:28:39.486Z",
-      "billable_units": "5.0"
+      "billable_units": "5.0",
+      "unit_price_usd": 0.025,
+      "billed_by_units_usd": 0.125
     }
-  ]
+  ],
+  "summary": {
+    "round": "kor-0",
+    "round_cap_usd": 0.5,
+    "requests": 34,
+    "completed": 34,
+    "pending": 0,
+    "failed_or_unknown": 0,
+    "committed_worst_case_usd": 0.476,
+    "billed_by_units_usd": 0.458,
+    "note": "billed_by_units = the x-fal-billable-units response header times the unit price from fal's pricing API. The API key in use cannot read the account balance, usage or billing events (authorization_error), so the real deduction can only be confirmed on the fal.ai dashboard.",
+    "total_budget_usd": 9.0,
+    "remaining_after_round_usd": 8.542
+  }
 }

@@ -37,7 +37,7 @@
     "file": "raw-generations/kor-0/bo-graphite-klein3.jpg",
     "bytes": 620145,
     "references": [],
-    "status": "candidate",
+    "status": "selected",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -73,7 +73,7 @@
     "file": "raw-generations/kor-0/bo-graphite-f31.jpg",
     "bytes": 309530,
     "references": [],
-    "status": "candidate",
+    "status": "usable",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -109,7 +109,7 @@
     "file": "raw-generations/kor-0/bo-graphite-f31fast.jpg",
     "bytes": 325723,
     "references": [],
-    "status": "candidate",
+    "status": "usable",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -142,7 +142,7 @@
     "file": "raw-generations/kor-0/bo-bioform-f31fast.jpg",
     "bytes": 338395,
     "references": [],
-    "status": "candidate",
+    "status": "usable",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -182,8 +182,9 @@
     "file": "raw-generations/kor-0/bo-graphite-flux2.jpg",
     "bytes": 581217,
     "references": [],
-    "status": "candidate",
-    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+    "status": "rejected",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "review": "chunky coal lumps, motion-blur smear and a grey vignette: reads as a render, not as material"
   },
   {
     "id": "graphite-hero-wide-01",
@@ -221,7 +222,7 @@
     "file": "raw-generations/kor-0/graphite-hero-wide-01.jpg",
     "bytes": 703985,
     "references": [],
-    "status": "candidate",
+    "status": "usable",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -261,7 +262,7 @@
     "file": "raw-generations/kor-0/graphite-origin-01.jpg",
     "bytes": 735032,
     "references": [],
-    "status": "candidate",
+    "status": "usable",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -300,7 +301,7 @@
     "file": "raw-generations/kor-0/force-smear-01.jpg",
     "bytes": 673735,
     "references": [],
-    "status": "candidate",
+    "status": "selected",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -339,7 +340,7 @@
     "file": "raw-generations/kor-0/force-arc-01.jpg",
     "bytes": 754781,
     "references": [],
-    "status": "candidate",
+    "status": "selected",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -377,7 +378,7 @@
     "file": "raw-generations/kor-0/bioform-contour-01.jpg",
     "bytes": 677187,
     "references": [],
-    "status": "candidate",
+    "status": "usable",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -416,7 +417,7 @@
     "file": "raw-generations/kor-0/bioform-mesh-01.jpg",
     "bytes": 658416,
     "references": [],
-    "status": "candidate",
+    "status": "usable",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -455,7 +456,7 @@
     "file": "raw-generations/kor-0/force-burst-01.jpg",
     "bytes": 648854,
     "references": [],
-    "status": "candidate",
+    "status": "usable",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -495,7 +496,7 @@
     "file": "raw-generations/kor-0/trace-marks-01.jpg",
     "bytes": 468680,
     "references": [],
-    "status": "candidate",
+    "status": "usable",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -535,7 +536,7 @@
     "file": "raw-generations/kor-0/stillness-rings-01.jpg",
     "bytes": 859091,
     "references": [],
-    "status": "candidate",
+    "status": "usable",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -576,7 +577,7 @@
     "file": "raw-generations/kor-0/stillness-wave-01.jpg",
     "bytes": 727349,
     "references": [],
-    "status": "candidate",
+    "status": "selected",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -615,8 +616,9 @@
     "file": "raw-generations/kor-0/nourish-branching-01.jpg",
     "bytes": 690892,
     "references": [],
-    "status": "candidate",
-    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+    "status": "rejected",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "review": "embossed root / lightning look, unpleasant; replaced by nourish-seeds-01"
   },
   {
     "id": "pulse-interference-01",
@@ -655,7 +657,7 @@
     "file": "raw-generations/kor-0/pulse-interference-01.jpg",
     "bytes": 613144,
     "references": [],
-    "status": "candidate",
+    "status": "usable",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -694,8 +696,9 @@
     "file": "raw-generations/kor-0/core-entity-01.jpg",
     "bytes": 699685,
     "references": [],
-    "status": "candidate",
-    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+    "status": "rejected",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "review": "a heavy pile of soot: no character, no silhouette"
   },
   {
     "id": "core-orbital-01",
@@ -733,8 +736,9 @@
     "file": "raw-generations/kor-0/core-orbital-01.jpg",
     "bytes": 473411,
     "references": [],
-    "status": "candidate",
-    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+    "status": "rejected",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "review": "too faint and lying flat in perspective"
   },
   {
     "id": "core-contour-01",
@@ -772,7 +776,7 @@
     "file": "raw-generations/kor-0/core-contour-01.jpg",
     "bytes": 641020,
     "references": [],
-    "status": "candidate",
+    "status": "usable",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -813,7 +817,7 @@
     "file": "raw-generations/kor-0/celebration-ring-01.jpg",
     "bytes": 769552,
     "references": [],
-    "status": "candidate",
+    "status": "selected",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -852,7 +856,7 @@
     "file": "raw-generations/kor-0/ledger-plate-01.jpg",
     "bytes": 471160,
     "references": [],
-    "status": "candidate",
+    "status": "usable",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -891,7 +895,7 @@
     "file": "raw-generations/kor-0/print-brayer-01.jpg",
     "bytes": 671579,
     "references": [],
-    "status": "candidate",
+    "status": "usable",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -930,8 +934,9 @@
     "file": "raw-generations/kor-0/core-entity-02.jpg",
     "bytes": 646422,
     "references": [],
-    "status": "candidate",
-    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+    "status": "rejected",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "review": "messy splat; the companion spark idea survives in core-entity-ring-01"
   },
   {
     "id": "core-orbital-03",
@@ -969,8 +974,9 @@
     "file": "raw-generations/kor-0/core-orbital-03.jpg",
     "bytes": 476740,
     "references": [],
-    "status": "candidate",
-    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+    "status": "rejected",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "review": "still in perspective; reads as a target on the floor"
   },
   {
     "id": "core-orbital-02",
@@ -1008,7 +1014,7 @@
     "file": "raw-generations/kor-0/core-orbital-02.jpg",
     "bytes": 498332,
     "references": [],
-    "status": "candidate",
+    "status": "usable",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -1047,7 +1053,7 @@
     "file": "raw-generations/kor-0/core-entity-ring-01.jpg",
     "bytes": 657097,
     "references": [],
-    "status": "candidate",
+    "status": "selected",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -1087,7 +1093,7 @@
     "file": "raw-generations/kor-0/core-contour-dust-01.jpg",
     "bytes": 580127,
     "references": [],
-    "status": "candidate",
+    "status": "usable",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -1126,7 +1132,7 @@
     "file": "raw-generations/kor-0/core-contour-02.jpg",
     "bytes": 587342,
     "references": [],
-    "status": "candidate",
+    "status": "selected",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -1166,7 +1172,7 @@
     "file": "raw-generations/kor-0/graphite-origin-02.jpg",
     "bytes": 780277,
     "references": [],
-    "status": "candidate",
+    "status": "selected",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -1205,7 +1211,7 @@
     "file": "raw-generations/kor-0/nourish-seeds-01.jpg",
     "bytes": 678296,
     "references": [],
-    "status": "candidate",
+    "status": "usable",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -1244,7 +1250,7 @@
     "file": "raw-generations/kor-0/force-burst-02.jpg",
     "bytes": 655228,
     "references": [],
-    "status": "candidate",
+    "status": "selected",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -1283,7 +1289,7 @@
     "file": "raw-generations/kor-0/bioform-contour-tall-01.jpg",
     "bytes": 721418,
     "references": [],
-    "status": "candidate",
+    "status": "selected",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   },
   {
@@ -1316,8 +1322,8 @@
     "generated_at": "2026-12-12T12:28:39.487Z",
     "cost_usd": 0.143,
     "billable_units": "5.0",
-    "width": null,
-    "height": null,
+    "width": 480,
+    "height": 480,
     "file": "motion/kor-0/motion-origin-ring-01.mp4",
     "bytes": 1550971,
     "references": [
@@ -1326,7 +1332,10 @@
     "reference_fields": {
       "end_image_url": "raw-generations/kor-0/core-entity-ring-01.jpg"
     },
-    "status": "candidate",
-    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+    "status": "selected",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "duration_s": 5.17,
+    "fps": 24,
+    "review": "Fixed camera, calm gather, settles into the end frame; the ring first forms slightly smaller and off-centre, then grows into place. Carries a generated audio track: play muted or strip it."
   }
 ]
