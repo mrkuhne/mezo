@@ -18,6 +18,7 @@ import io.mrkuhne.mezo.feature.atlas.interaction.config.InteractionProperties;
 import io.mrkuhne.mezo.feature.atlas.interaction.entity.InteractionEntity;
 import io.mrkuhne.mezo.feature.atlas.interaction.repository.InteractionRepository;
 import io.mrkuhne.mezo.feature.atlas.review.model.Fmt;
+import io.mrkuhne.mezo.feature.atlas.review.model.ReviewMetric;
 import io.mrkuhne.mezo.feature.chataction.repository.ChatActionRepository;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
@@ -138,7 +139,7 @@ public class InteractionService {
                 LocalDate to = o.getTo() != null ? o.getTo() : today;
                 LocalDate from = o.getFrom() != null ? o.getFrom() : to.minusDays(properties.defaultDays() - 1L);
                 orderCheck(from, to);
-                String label = metricLabel(key);
+                String label = metricLabel(key, fmt);
                 yield new Subject(label, EvidenceRefs.metric(key, from, to, label), from, to);
             }
             case "day" -> {
@@ -276,7 +277,12 @@ public class InteractionService {
         }
     }
 
-    private static String metricLabel(MetricKey key) {
+    private static String metricLabel(MetricKey key, Fmt fmt) {
+        for (ReviewMetric m : ReviewMetric.values()) {
+            if (m.key() == key) {
+                return m.label(fmt.language());
+            }
+        }
         return key.name().toLowerCase().replace('_', ' ');
     }
 

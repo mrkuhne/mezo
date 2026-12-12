@@ -43,6 +43,7 @@ import org.springframework.http.HttpStatus;
  * is 2026-12-07..13, the week before it 2026-11-30..12-06. Numbers are compared with the source service.
  */
 @Import(AtlasReviewApiIT.PinnedClockConfig.class)
+@org.springframework.test.context.TestPropertySource(properties = "mezo.feature.atlas-narration.enabled=false")
 class AtlasReviewApiIT extends ApiIntegrationTest {
 
     private static final ZoneId BUD = ZoneId.of("Europe/Budapest");
@@ -70,6 +71,7 @@ class AtlasReviewApiIT extends ApiIntegrationTest {
     @Autowired private AtlasDataUseService dataUse;
     @Autowired private LearningPauseRepository pauses;
     @Autowired private ReviewSeriesReader reader;
+    @Autowired private org.springframework.beans.factory.ObjectProvider<io.mrkuhne.mezo.feature.atlas.review.service.ReviewNarrationService> narration;
 
     private UUID owner() {
         return appUserRepository.findByEmail(ownerProperties.ownerEmail()).orElseThrow().getId();
@@ -317,6 +319,16 @@ class AtlasReviewApiIT extends ApiIntegrationTest {
         Map<String, Object> sleep = metricPayload(scene(s, "key_metrics"), MetricKey.SLEEP_DURATION_H.name());
         assertThat(((Number) sleep.get("sampleSize")).intValue()).isEqualTo(5);
         assertThat(s.getUncertainty().getNote()).isNotBlank();
+    }
+
+    @Test
+    void testNarration_shouldNotExist_whenTheNarrationSwitchIsOff() {
+        seedWeeks(owner());
+
+        AtlasReviewStoryboard s = week(ownerAuthHeaders());
+
+        assertThat(narration.getIfAvailable()).isNull();
+        assertThat(s.getNarrativeSource()).isEqualTo("computed");
     }
 
     @Test
