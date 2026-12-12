@@ -31,7 +31,7 @@ struct MaBoopAtlasCard: View {
                         Spacer(minLength: 0)
                     }
                     Text(title)
-                        .font(ATType.display(28, .demi, relativeTo: .title))
+                        .font(ATType.display(28, VKLook.current.rich ? .bold : .demi, relativeTo: .title))
                         .foregroundStyle(VK.ink)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -82,7 +82,7 @@ struct MaBoopAtlasCard: View {
             }
         }
         .atCard(.deepPetrol, radius: 26) {
-            if VKLook.current.rich { MaBoopRichArt() } else { MaBoopAtlasArt() }
+            if VKLook.current.rich { MaBoopRichArt(time: time) } else { MaBoopAtlasArt() }
         }
         .padding(.horizontal, 16)
     }

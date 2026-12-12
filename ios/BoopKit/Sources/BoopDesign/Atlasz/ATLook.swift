@@ -92,14 +92,30 @@ public enum AT {
     /// One colour with a light and a dark answer inside the Atlas look only (for the new parts).
     public static func dyn(_ light: Color, dark: Color) -> Color { Color.vk(dark, light: light) }
     public static let ink = dyn(graphite, dark: chalk)
-    public static let ink2 = dyn(rgb(0x455154), dark: chalk.opacity(0.70))
-    public static let ink3 = dyn(rgb(0x5F6C73), dark: chalk.opacity(0.46))   // 4.9 : 1 on the mineral canvas
+    public static let ink2 = dyn(rgb(0x455154), dark: ink2Dark)
+    public static let ink3 = dyn(metaLight, dark: metaDark)
+    /// One colour of the first Atlas pass with its answer in the illustrated pass (resolved when it is painted).
+    public static func byLook(_ first: Color, rich: Color) -> Color {
+        #if canImport(UIKit)
+        return Color(uiColor: UIColor { t in UIColor(VKLook.current.rich ? rich : first).resolvedColor(with: t) })
+        #else
+        return first
+        #endif
+    }
+    // The illustrated pass paints cards in pigment (light) and in their own hue (dark), both less bright or less dark
+    // than porcelain and the night card: the meta and secondary inks answer a shade stronger there, so they keep
+    // 4.5 : 1 on every tone's text side (`ATLookTests.inksHoldOnThePigmentSurfaces`).
+    public static let metaLight = byLook(rgb(0x5F6C73), rich: rgb(0x56636A))   // 4.9 : 1 on the mineral canvas
+    public static let metaDark = byLook(chalk.opacity(0.46), rich: chalk.opacity(0.58))
+    public static let ink2Dark = byLook(chalk.opacity(0.70), rich: chalk.opacity(0.76))
     public static let line = dyn(graphite.opacity(0.10), dark: chalk.opacity(0.10))
     /// Fine contour lines over the ground.
     public static let contour = dyn(rgb(0x4B6C74).opacity(0.20), dark: rgb(0x9CCFD0).opacity(0.13))
-    public static let blue = dyn(ocean, dark: sky)
-    public static let green = dyn(forest, dark: jade)
-    public static let sea = dyn(teal, dark: tealLit)
+    // accents: in the illustrated pass a shade deeper on light surfaces and more saturated on dark ones, so blue,
+    // green and teal read as three colours (jade and sky were two pale neighbours)
+    public static let blue = dyn(ocean, dark: byLook(sky, rich: rgb(0x7CC3EA)))
+    public static let green = dyn(byLook(forest, rich: rgb(0x216E4E)), dark: byLook(jade, rich: rgb(0x6FD3A6)))
+    public static let sea = dyn(byLook(teal, rich: rgb(0x17696F)), dark: byLook(tealLit, rich: rgb(0x5CC8CE)))
     /// The fill of a primary button and its label: petrol with chalk ink; on the dark ground a jade pill with night ink.
     public static let action = dyn(petrol, dark: jade)
     public static let onAction = dyn(chalk, dark: rgb(0x0C2A2E))

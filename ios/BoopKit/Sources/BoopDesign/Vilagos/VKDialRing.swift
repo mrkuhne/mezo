@@ -163,7 +163,7 @@ public struct VKDialRing: View {
             if let value {
                 VStack(spacing: 0) {
                     Text(valueText ?? VKDialRing.format(value))
-                        .font(VKLook.current.atlas ? ATType.fixed(size * (word == nil ? 0.30 : 0.24), .regular) : .system(size: size * 0.27, weight: .light))
+                        .font(VKLook.current.atlas ? ATType.fixed(size * (word == nil ? 0.30 : 0.24), VKLook.current.rich ? .medium : .regular) : .system(size: size * 0.27, weight: .light))
                         .monospacedDigit().foregroundStyle(VK.ink).minimumScaleFactor(0.6).lineLimit(1)
                     if let word {
                         Text(word).font(.system(size: Swift.max(10, size * 0.08), weight: .medium))

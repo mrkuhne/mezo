@@ -189,6 +189,14 @@ public struct ATPlateArt: View {
     /// A card whose height follows its text: the vertical positions are shares of the card's width, measured from
     /// the top, so the composition does not move when the text grows.
     var fromTop: Bool
+    /// A non-figurative drawing from the library behind the object (contour lines, a route, laps): which map, its
+    /// colour, its width as a share of the card's width and where its centre sits.
+    var lines: String? = nil
+    var linesColor: Color = .clear
+    var linesScale: CGFloat = 1.2
+    var linesCentre = UnitPoint(x: 0.7, y: 0.4)
+    /// Graphite rubbed over the artwork's side of the card (0 = none).
+    var grain: Double = 0
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var scheme
 
@@ -203,11 +211,35 @@ public struct ATPlateArt: View {
         self.fromTop = fromTop
     }
 
+    /// Adds a non-figurative drawing behind the object (final art direction pass).
+    public func lines(_ name: String, color: Color, scale: CGFloat = 1.2, centre: UnitPoint) -> ATPlateArt {
+        var copy = self
+        copy.lines = name; copy.linesColor = color; copy.linesScale = scale; copy.linesCentre = centre
+        return copy
+    }
+    /// Adds graphite grain over the artwork's side.
+    public func grain(_ strength: Double) -> ATPlateArt {
+        var copy = self
+        copy.grain = strength
+        return copy
+    }
+
     public var body: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
             let unit = fromTop ? w : h
+            let faint = typeSize.isAccessibilitySize ? 0.28 : 1.0
             ZStack {
+                if grain > 0 {
+                    ATInkPlate("rub", style: (deep || scheme == .dark ? AT.chalk : AT.graphite).opacity(grain * faint), fill: true)
+                        .frame(width: w, height: h).clipped()
+                }
+                if let lines {
+                    ATInkPlate(lines, style: linesColor.opacity(faint))
+                        .frame(width: w * linesScale, height: w * linesScale * 0.75)
+                        .scaleEffect(x: flip ? -1 : 1)
+                        .position(x: w * linesCentre.x, y: unit * linesCentre.y)
+                }
                 if let wash {
                     // on an ordinary dark card the pigment glows: a little less of it does the same work
                     ATPigment(wash, colors: washColors, strength: washStrength * (scheme == .dark && !deep ? 0.72 : 1))

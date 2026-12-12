@@ -76,10 +76,11 @@ extension View {
     /// gradient, a small glossy object tucked into the top right corner, radius 28.
     @ViewBuilder func maPainted(_ hue: Color, art: String?, artSize: CGFloat = 76, plate: ATPlateArt? = nil) -> some View {
         if VKLook.current.atlas {
-            // Living Atlas: a calm card with a faint wash of the block's colour and its small line icon
+            // Living Atlas: a calm card with a faint wash of the block's colour and its small line icon; in the
+            // illustrated pass a quiet porcelain card (no wash), so the pigment cards around it carry the colour
             padding(18)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .atCard(.tinted(hue.opacity(0.55))) {
+                .atCard(VKLook.current.rich ? .calm : .tinted(hue.opacity(0.55))) {
                     if VKLook.current.rich, let plate {
                         plate
                     } else if let art, let icon = ATIcon.forArt(art) {

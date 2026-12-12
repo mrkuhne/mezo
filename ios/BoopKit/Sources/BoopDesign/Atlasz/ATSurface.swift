@@ -1,12 +1,14 @@
 import SwiftUI
 
 // Card surfaces of the Living Atlas (mezo-r36n9.415): not every card is the same card.
-//   calm   — a quiet mineral card (most content)
-//   tinted — the calm card with a wash of one colour (a block that belongs to a domain)
-//   deep   — a deeply coloured hero card (petrol / ocean / forest); its content reads in chalk
+//   calm    — a quiet porcelain card (data and controls come first)                                  → level: Quiet
+//   tinted  — the calm card with a wash of one colour (first Atlas pass)
+//   pigment — a card that *is* a colour: ocean, forest or sea, pooled where its artwork sits          → level: Expressive
+//   deep    — a deeply coloured card (petrol / ocean / forest); its content reads in chalk            → level: Hero
 public enum ATSurfaceKind: Sendable {
     case calm
     case tinted(Color)
+    case pigment(ATTone, ATPool)
     case deep(Color, Color)
 
     public var isDeep: Bool { if case .deep = self { true } else { false } }
@@ -17,6 +19,31 @@ public enum ATSurfaceKind: Sendable {
     public static let deepSea = ATSurfaceKind.deep(AT.rgb(0x24668B), AT.rgb(0x1D6B58))
 }
 
+/// One pigment of the illustrated pass, as a card surface (final art direction pass).
+/// Light: `paper` is the side the words sit on — light enough that the meta ink keeps 4.5 : 1 — while `body` and
+/// `core` are the pigment pooled where the artwork is. Dark: the card is its own hue (`night` → `nightDeep`) with a
+/// lit `glow`, so an ocean card, a forest card and a quiet slate card no longer share one petrol shade.
+public struct ATTone: Sendable {
+    public let paper: Color, body: Color, core: Color, edge: Color
+    public let night: Color, nightDeep: Color, glow: Color
+    init(paper: UInt32, body: UInt32, core: UInt32, edge: Color, night: UInt32, nightDeep: UInt32, glow: Color) {
+        self.paper = AT.rgb(paper); self.body = AT.rgb(body); self.core = AT.rgb(core); self.edge = edge
+        self.night = AT.rgb(night); self.nightDeep = AT.rgb(nightDeep); self.glow = glow
+    }
+    public static let ocean = ATTone(paper: 0xE4EFF5, body: 0x93C0DB, core: 0x5F9FC6, edge: AT.ocean, night: 0x183F57, nightDeep: 0x102838, glow: AT.oceanLit)
+    public static let forest = ATTone(paper: 0xE6F1EA, body: 0x97CCAE, core: 0x62B38C, edge: AT.forest, night: 0x18443A, nightDeep: 0x0F2A24, glow: AT.forestLit)
+    public static let sea = ATTone(paper: 0xE2F1EF, body: 0x8ACAC6, core: 0x4FAAAA, edge: AT.teal, night: 0x16454A, nightDeep: 0x0F2B30, glow: AT.tealLit)
+    public static let all: [ATTone] = [.ocean, .forest, .sea]
+    /// The pigment as two washes for a watercolour map over this surface.
+    public var washes: [Color] { [AT.dyn(body, dark: glow.opacity(0.45)), AT.dyn(core, dark: glow.opacity(0.85))] }
+    /// Fine lines (contours, a route) drawn on this surface.
+    public var lineInk: Color { AT.dyn(edge.opacity(0.62), dark: glow.opacity(0.50)) }
+}
+
+/// Where a pigment surface pools its colour: around the top trailing corner — wide on a slide (`corner`), tighter on
+/// a card whose words run to the trailing edge (`crest`) — or as a band across the top (`band`).
+public enum ATPool: Sendable { case corner, crest, band }
+
 /// The painted fill of a card surface (no clip, no shadow).
 public struct ATSurfaceFill: View {
     let kind: ATSurfaceKind
@@ -24,7 +51,10 @@ public struct ATSurfaceFill: View {
     public init(_ kind: ATSurfaceKind) { self.kind = kind }
     public var body: some View {
         let dark = scheme == .dark
-        let base = LinearGradient(colors: dark ? [AT.rgb(0x23373C), AT.nightCard] : [AT.porcelain, AT.rgb(0xFAFBFA)],
+        let rich = VKLook.current.rich
+        // the quiet card: porcelain; in the illustrated pass's dark mode a neutral slate, so the hue cards stand apart
+        let base = LinearGradient(colors: dark ? (rich ? [AT.rgb(0x293237), AT.rgb(0x20282C)] : [AT.rgb(0x23373C), AT.nightCard])
+                                              : [AT.porcelain, AT.rgb(rich ? 0xF6F8F6 : 0xFAFBFA)],
                                   startPoint: .top, endPoint: .bottom)
         switch kind {
         case .calm:
@@ -33,9 +63,35 @@ public struct ATSurfaceFill: View {
             Rectangle().fill(base)
                 .overlay(LinearGradient(colors: [c.opacity(dark ? 0.34 : 0.22), c.opacity(dark ? 0.10 : 0.05), .clear],
                                         startPoint: .topTrailing, endPoint: .bottomLeading))
+        case .pigment(let tone, let pool):
+            GeometryReader { geo in
+                let w = geo.size.width
+                if dark {
+                    Rectangle().fill(LinearGradient(colors: [tone.night, tone.nightDeep], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .overlay(RadialGradient(colors: [tone.glow.opacity(0.26), tone.glow.opacity(0.08), tone.glow.opacity(0)],
+                                                center: .topTrailing, startRadius: 0, endRadius: w * (pool == .crest ? 0.62 : 0.84)))
+                        .overlay(LinearGradient(colors: [.clear, .black.opacity(0.14)], startPoint: .center, endPoint: .bottom))
+                } else {
+                    Rectangle().fill(tone.paper)
+                        .overlay {
+                            switch pool {
+                            case .corner, .crest:
+                                RadialGradient(stops: [.init(color: tone.core, location: 0), .init(color: tone.body, location: 0.30),
+                                                       .init(color: tone.body.opacity(0.60), location: 0.58), .init(color: tone.body.opacity(0), location: 1)],
+                                               center: .topTrailing, startRadius: 0, endRadius: w * (pool == .crest ? 0.58 : 0.80))
+                            case .band:
+                                LinearGradient(stops: [.init(color: tone.core.opacity(0.85), location: 0), .init(color: tone.body.opacity(0.70), location: 0.5),
+                                                       .init(color: tone.body.opacity(0), location: 1)],
+                                               startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.36))
+                            }
+                        }
+                }
+            }
         case .deep(let a, let b):
             Rectangle().fill(LinearGradient(colors: [a, b], startPoint: .topLeading, endPoint: .bottomTrailing))
                 .overlay(RadialGradient(colors: [.white.opacity(0.16), .clear], center: .topLeading, startRadius: 0, endRadius: 360))
+                // the illustrated pass: a second, cooler pigment in the far corner — the surface is not one flat petrol
+                .overlay(RadialGradient(colors: [AT.rgb(0x2C7DA8).opacity(rich ? 0.30 : 0), .clear], center: .bottomLeading, startRadius: 0, endRadius: 380))
                 .overlay(LinearGradient(colors: [.clear, .black.opacity(0.18)], startPoint: .center, endPoint: .bottom))
         }
     }
@@ -49,6 +105,7 @@ struct ATCard<Art: View>: ViewModifier {
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let dark = scheme == .dark
+        let rich = VKLook.current.rich
         content
             // a deep card's content reads in chalk: every token answers with its dark value
             .environment(\.colorScheme, kind.isDeep ? .dark : scheme)
@@ -56,22 +113,38 @@ struct ATCard<Art: View>: ViewModifier {
             .clipShape(shape)
             .overlay(shape.strokeBorder(hairline(dark), lineWidth: 1))
             // a small soft shadow (handover §04: opacity 0.06–0.12, radius 8–14, y 3–6), softer still in dark
-            .shadow(color: shadow(dark), radius: kind.isDeep ? 14 : 11, x: 0, y: kind.isDeep ? 6 : 4)
+            .shadow(color: shadow(dark), radius: kind.isDeep || rich ? 14 : 11, x: 0, y: kind.isDeep || rich ? 6 : 4)
+            // the illustrated pass: a tight contact shadow under the ambient one, so the card sits *on* the ground
+            .modifier(ATContactShadow(on: rich, dark: dark))
     }
     private func hairline(_ dark: Bool) -> LinearGradient {
         switch kind {
         case .deep:
             LinearGradient(colors: [.white.opacity(0.26), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom)
+        case .pigment(let tone, _):
+            LinearGradient(colors: dark ? [tone.glow.opacity(0.42), .white.opacity(0.05)] : [.white.opacity(0.95), tone.edge.opacity(0.26)],
+                           startPoint: .top, endPoint: .bottom)
         default:
-            LinearGradient(colors: dark ? [.white.opacity(0.14), .white.opacity(0.04)] : [.white, AT.graphite.opacity(0.09)],
+            LinearGradient(colors: dark ? [.white.opacity(VKLook.current.rich ? 0.18 : 0.14), .white.opacity(0.04)] : [.white, AT.graphite.opacity(0.09)],
                            startPoint: .top, endPoint: .bottom)
         }
     }
     private func shadow(_ dark: Bool) -> Color {
         switch kind {
         case .deep(_, let b): b.opacity(dark ? 0.40 : 0.26)
+        case .pigment(let tone, _): dark ? .black.opacity(0.34) : tone.edge.opacity(0.15)
         default: dark ? .black.opacity(0.26) : AT.rgb(0x16292E).opacity(0.085)
         }
+    }
+}
+
+private struct ATContactShadow: ViewModifier {
+    let on: Bool
+    let dark: Bool
+    func body(content: Content) -> some View {
+        if on {
+            content.shadow(color: dark ? .black.opacity(0.30) : AT.rgb(0x16292E).opacity(0.07), radius: 1.5, x: 0, y: 1)
+        } else { content }
     }
 }
 

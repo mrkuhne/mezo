@@ -54,7 +54,7 @@ struct AHetedMaScene: View {
                     Spacer()
                 }
                 Text(week.memoir?.title ?? "Átnézzük a hetedet")
-                    .font(VKLook.current.atlas ? ATType.display(28, .demi, relativeTo: .title) : .system(size: 30, weight: .bold))
+                    .font(VKLook.current.atlas ? ATType.display(28, VKLook.current.rich ? .bold : .demi, relativeTo: .title) : .system(size: 30, weight: .bold))
                     .foregroundStyle(VK.ink)
                     .fixedSize(horizontal: false, vertical: true).padding(.trailing, 70)
                 HStack(spacing: 16) {
@@ -96,7 +96,7 @@ private struct AHetedGround: ViewModifier {
     let glow: Bool
     func body(content: Content) -> some View {
         if VKLook.current.atlas {
-            content.atCard(.tinted(AT.blue)) {
+            content.atCard(VKLook.current.rich ? MaTone.aHeted : .tinted(AT.blue)) {
                 if VKLook.current.rich { MaPlate.aHeted } else {
                 MaAtlasArt(icon: .journal, ink: "trace", tint: AT.blue, size: 128)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).offset(x: 12, y: -2)

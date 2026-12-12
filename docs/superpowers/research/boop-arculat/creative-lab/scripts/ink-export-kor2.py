@@ -72,7 +72,7 @@ LIBRARY = {
 
 # What the Ma screen uses today; the rest stays in the library for the other screens.
 IN_APP = [
-    "eng-sunrise-chalk", "eng-dumbbell", "eng-dumbbell-chalk", "eng-volleyball", "eng-volleyball-chalk", "eng-shoe",
+    "eng-sunrise-chalk", "eng-evening-chalk", "eng-dumbbell", "eng-dumbbell-chalk", "eng-volleyball", "eng-volleyball-chalk", "eng-shoe",
     "eng-shoe-chalk", "eng-bowl", "eng-bowl-chalk", "eng-back", "eng-back-chalk", "eng-heart-chalk", "eng-moon-chalk",
     "eng-fern", "eng-fern-chalk", "eng-compass", "eng-compass-chalk", "eng-loupe", "eng-loupe-chalk", "eng-spyglass",
     "eng-spyglass-chalk", "eng-stones", "eng-stones-chalk", "eng-terrain", "eng-terrain-chalk",

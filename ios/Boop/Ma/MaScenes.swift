@@ -112,7 +112,7 @@ struct MaRutinScene: View {
         let h = overview.head, p = overview.pillars
         Button(action: tap) {
             MaPaintedCard(art: "kaja-ikon-trend", artSize: 110, glow: VK.regen2, ink: "sport-ridge",
-                          surface: .tinted(AT.green), plate: MaPlate.rutin, ground: {
+                          surface: VKLook.current.rich ? MaTone.rutin : .tinted(AT.green), plate: MaPlate.rutin, ground: {
                 LinearGradient(colors: [VK.regen.opacity(0.55), VK.alvas.opacity(0.22), VK.ground.opacity(0.9)],
                                startPoint: .topTrailing, endPoint: .bottomLeading)
             }) {
@@ -163,7 +163,7 @@ struct MaRutinScene: View {
                     Spacer()
                     if let t = wt.targetKg {
                         Text("cél \(String(format: "%.1f", t).replacingOccurrences(of: ".", with: ",")) kg")
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(VK.regen2)
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(VKLook.current.rich ? AT.green : VK.regen2)
                     }
                 }
                 MaWeightSpark(series: wt.series.map(\.kg), projection: wt.projection.map(\.kg), target: wt.targetKg)
@@ -239,7 +239,7 @@ struct MaTanulasScene: View {
                             .foregroundStyle(VK.ink)
                         Text("kcal").font(.title2.weight(.medium)).foregroundStyle(VK.ink2)
                     }
-                    Text(tdCardHeadline(card)).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                    Text(tdCardHeadline(card)).font(.vkHeading(.title3)).foregroundStyle(VK.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 10) {
                         Text("\(tdKcal(card.appliedBaseKcal - card.stepKcal))").strikethrough().foregroundStyle(VK.ink3)
@@ -291,7 +291,7 @@ private extension View {
     @ViewBuilder func tanulasRest() -> some View {
         if VKLook.current.atlas {
             frame(maxWidth: .infinity, alignment: .leading)
-                .atCard(.tinted(AT.sea)) {
+                .atCard(VKLook.current.rich ? .calm : .tinted(AT.sea)) {
                     if VKLook.current.rich { MaPlate.tanulas } else {
                     MaAtlasArt(icon: .target, ink: "ring-2", tint: AT.sea, size: 130)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).offset(x: 18, y: -6)

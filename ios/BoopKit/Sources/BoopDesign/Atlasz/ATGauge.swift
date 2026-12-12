@@ -34,8 +34,12 @@ struct ATDialFace: View, @preconcurrency Animatable {
                 .shadow(color: dark ? .black.opacity(0.42) : AT.rgb(0x16292E).opacity(0.12), radius: size * 0.07, x: 0, y: size * 0.045)
             Circle().strokeBorder(LinearGradient(colors: dark ? [.white.opacity(0.16), .white.opacity(0.03)] : [.white, AT.graphite.opacity(0.09)],
                                                  startPoint: .top, endPoint: .bottom), lineWidth: 1)
+            // 1b — the final pass: a second, engraved bezel line just inside the rim
+            if VKLook.current.rich {
+                Circle().strokeBorder((dark ? Color.white : AT.graphite).opacity(dark ? 0.07 : 0.055), lineWidth: 1).padding(size * 0.026)
+            }
             // 2 — the ticks, the healthy range and the markers
-            Canvas { ctx, sz in draw(&ctx, sz) }
+            Canvas { ctx, sz in if VKLook.current.rich { drawFine(&ctx, sz) } else { draw(&ctx, sz) } }
             // 3 — the clear centre the number sits on
             Circle()
                 .fill(RadialGradient(colors: dark ? [AT.rgb(0x25393E), AT.rgb(0x1E3035)] : [.white, AT.rgb(0xF6F8F6)],
@@ -44,6 +48,71 @@ struct ATDialFace: View, @preconcurrency Animatable {
                 .padding(size * 0.205)
         }
         .accessibilityHidden(true)
+    }
+
+    /// The final art direction pass: the same 64 ticks, lit by the same arithmetic, read as an instrument — hairline
+    /// minor ticks and a longer major one at every eighth, an engraved rim with its two end stops, a fine ring inside
+    /// the scale, and a bead on the rim exactly where the value stands (the first pass marked that spot only on a
+    /// dial with a healthy range).
+    private func drawFine(_ ctx: inout GraphicsContext, _ sz: CGSize) {
+        let c = CGPoint(x: sz.width / 2, y: sz.height / 2)
+        let r = sz.width / 2
+        let ticks = VKDialRing.ticks
+        let litCount = lit ? vkDialLitTicks(value: shown, max: max, ticks: ticks) : 0
+        let ink = dark ? AT.chalk : AT.graphite
+        func angle(_ t: Double) -> Double { (VKDialRing.start + VKDialRing.sweep * t) * .pi / 180 }
+        func point(_ a: Double, _ f: Double) -> CGPoint { CGPoint(x: c.x + cos(a) * r * f, y: c.y + sin(a) * r * f) }
+        func disc(_ at: CGPoint, _ radius: CGFloat) -> Path { Path(ellipseIn: CGRect(x: at.x - radius, y: at.y - radius, width: radius * 2, height: radius * 2)) }
+        let rimAt = 0.932
+        // the engraved rim the bead runs on, its end stops, and the fine ring inside the scale
+        var rim = Path()
+        rim.addArc(center: c, radius: r * rimAt, startAngle: .radians(angle(0)), endAngle: .radians(angle(1)), clockwise: false)
+        ctx.stroke(rim, with: .color(ink.opacity(dark ? 0.20 : 0.15)), lineWidth: 0.8)
+        for t in [0.0, 1.0] { ctx.fill(disc(point(angle(t), rimAt), Swift.max(1.2, sz.width * 0.012)), with: .color(ink.opacity(dark ? 0.44 : 0.36))) }
+        ctx.stroke(disc(c, r * 0.628), with: .color(ink.opacity(dark ? 0.12 : 0.08)), lineWidth: 0.8)
+        var glow = ctx
+        glow.addFilter(.shadow(color: hue.strong.opacity(dark ? 0.55 : 0.20), radius: dark ? 3 : 1.5, x: 0, y: dark ? 0 : 0.5))
+        for i in 0..<ticks {
+            let t = Double(i) / Double(ticks - 1)
+            let a = angle(t)
+            let major = i % 8 == 0 || i == ticks - 1
+            var p = Path()
+            p.move(to: point(a, major ? 0.66 : 0.72))
+            p.addLine(to: point(a, 0.862))
+            if i < litCount {
+                glow.stroke(p, with: .color(hue.light.mix(with: hue.strong, by: 0.20 + 0.80 * t)),
+                            style: StrokeStyle(lineWidth: Swift.max(major ? 2.0 : 1.5, sz.width * (major ? 0.024 : 0.018)), lineCap: .round))
+            } else {
+                ctx.stroke(p, with: .color(ink.opacity(major ? (dark ? 0.36 : 0.30) : (dark ? 0.17 : 0.15))),
+                           style: StrokeStyle(lineWidth: Swift.max(major ? 1.3 : 0.9, sz.width * (major ? 0.015 : 0.010)), lineCap: .round))
+            }
+        }
+        if let band {
+            // the healthy range: a stretch of the rim in the dial's own colour
+            let range = vkDialTickRange(band: band, max: max, ticks: ticks)
+            var arc = Path()
+            arc.addArc(center: c, radius: r * rimAt, startAngle: .radians(angle(Double(range.lowerBound) / Double(ticks - 1))),
+                       endAngle: .radians(angle(Double(range.upperBound) / Double(ticks - 1))), clockwise: false)
+            ctx.stroke(arc, with: .color(hue.strong.opacity(dark ? 0.90 : 0.70)), style: StrokeStyle(lineWidth: Swift.max(2.0, sz.width * 0.024), lineCap: .round))
+        }
+        if over {
+            // past the top: a bright bar across the arc's end
+            var bar = Path()
+            bar.move(to: point(angle(1), 0.62))
+            bar.addLine(to: point(angle(1), 0.95))
+            glow.stroke(bar, with: .color(ink), style: StrokeStyle(lineWidth: Swift.max(2.4, sz.width * 0.03), lineCap: .round))
+        }
+        if lit {
+            // the bead: where the value stands on the rim
+            let share = Swift.max(0, Swift.min(1, shown / Swift.max(max, 0.0001)))
+            let at = point(angle(share), rimAt)
+            let bead = Swift.max(2.6, sz.width * 0.031)
+            var lifted = ctx
+            lifted.addFilter(.shadow(color: (dark ? Color.black : AT.rgb(0x16292E)).opacity(dark ? 0.5 : 0.22), radius: 1.5, x: 0, y: 1))
+            lifted.fill(disc(at, bead + Swift.max(1.3, sz.width * 0.013)), with: .color(dark ? AT.rgb(0x1D2F34) : .white))
+            ctx.fill(disc(at, bead), with: .color(hue.strong))
+            ctx.fill(disc(CGPoint(x: at.x - bead * 0.28, y: at.y - bead * 0.30), bead * 0.30), with: .color(.white.opacity(dark ? 0.35 : 0.45)))
+        }
     }
 
     private func draw(_ ctx: inout GraphicsContext, _ sz: CGSize) {

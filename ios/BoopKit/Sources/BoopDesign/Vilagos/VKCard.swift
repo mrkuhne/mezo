@@ -49,7 +49,7 @@ public struct VKSectionTitle: View {
     let text: String
     public init(_ text: String) { self.text = text }
     public var body: some View {
-        Text(text).font(.title3.weight(.bold)).foregroundStyle(VK.ink)
+        Text(text).font(.vkHeading(.title3, weight: .bold)).foregroundStyle(VK.ink)
             .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 14).padding(.horizontal, 4)
             .accessibilityAddTraits(.isHeader)
     }

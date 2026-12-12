@@ -86,7 +86,7 @@ private struct MaKajaSlide: View {
     var body: some View {
         let d = brief.day
         Button(action: onOpen) {
-            MaSlideShell(hue: VKHue.kaja.strong, hue2: VK.protein, calm: .tinted(VKHue.kaja.strong)) {
+            MaSlideShell(hue: VKHue.kaja.strong, hue2: VK.protein, calm: VKLook.current.rich ? MaTone.kaja : .tinted(VKHue.kaja.strong)) {
                 MaSlideArt(art: "kaja-meal-main", size: 180, turn: 10, glow: VKHue.kaja.strong, icon: .bowl, ink: "food-bowl", plate: MaPlate.kaja)
                     .maCarouselDrift()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
@@ -160,7 +160,7 @@ private struct MaSportSlide: View {
         let d = brief.day
         let it = item
         Button(action: onOpen) {
-            MaSlideShell(hue: VK.terheles, hue2: VK.terheles2, calm: .tinted(AT.blue)) {
+            MaSlideShell(hue: VK.terheles, hue2: VK.terheles2, calm: VKLook.current.rich ? MaTone.sport(gym: it?.gym, kind: it?.kind) : .tinted(AT.blue)) {
                 MaSlideArt(art: it?.gym == true ? "kaja-edzes-dumbbell" : "kaja-ikon-steps", size: 190, turn: -14, glow: VK.terheles,
                            icon: it?.gym == true ? .dumbbell : .route, ink: it?.gym == true ? "force-arc-2" : "sport-route",
                            plate: MaPlate.sport(gym: it?.gym, kind: it?.kind))
@@ -239,7 +239,7 @@ private struct MaHealthSlide: View {
         let sub = summary.map(maHealthSub) ?? gapSub
         let waiting = if summary == nil, case .loading = gap { true } else { false }
         Button(action: onOpen) {
-            MaSlideShell(hue: VK.regen, hue2: VK.alvas, calm: .tinted(AT.green)) {
+            MaSlideShell(hue: VK.regen, hue2: VK.alvas, calm: VKLook.current.rich ? MaTone.health : .tinted(AT.green)) {
                 ZStack(alignment: .topTrailing) {
                     if VKLook.current.rich {
                         MaPlate.health.maCarouselDrift()
@@ -266,7 +266,7 @@ private struct MaHealthSlide: View {
                             VStack(alignment: .leading, spacing: 10) { VKBone(200, height: 20); VKBone(240, height: 12) }.vkShimmer()
                         }
                     } else {
-                        Text(headline).font(.title2.weight(.semibold)).foregroundStyle(VK.ink)
+                        Text(headline).font(.vkHeading(.title2)).foregroundStyle(VK.ink)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(sub).font(.subheadline).foregroundStyle(VK.ink2).lineLimit(3)
                     }
