@@ -487,6 +487,7 @@ cd frontend && pnpm generate:api           # regenerate src/data/_client/api.gen
 
 ## 9. Decisions, gotchas & deferred
 
+- **Everyday cards too (`mezo-r36n9.417`).** It also calls train, meal, fuel, pantry, journal and biometrics services; the twelve new refusals are `CHAT_ACTION_*` keys.
 - **Plan cards stay in the same slice (`mezo-r36n9.414`).** `feature/chataction` now also calls habit, recipe, pantry, nutrition and season services; none of them knows about it.
 - **`feature/chataction` (`mezo-r36n9.407`).** A slice that may call companion's port and the domains' services; nothing depends on it, so the slice graph stays cycle-free.
 - **`techcore/text/DigitGuard` (B7 K3, `mezo-r36n9.17`).** The "the model never brings a number" check is shared from techcore: a model text passes only if every digit run in it is already in the rule text. Used by the brief's capacity reason (`BoopVerdictWriter.acceptReason`) and the proposal words (`ProposalWordingWriter`); it lives in techcore because capacity already depends on boop, so neither feature may host it.
