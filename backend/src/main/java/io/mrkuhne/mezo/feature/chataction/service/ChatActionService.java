@@ -10,6 +10,7 @@ import io.mrkuhne.mezo.feature.chataction.repository.ChatActionRepository;
 import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -68,7 +69,7 @@ public class ChatActionService {
         Map<String, Object> undo = handler.execute(owner, card.getId(), payload);
         card.setPayload(payload);
         card.setUndo(undo);
-        card.setExecutedAt(now);
+        card.setExecutedAt(now.truncatedTo(ChronoUnit.MICROS)); // what the database keeps, so a repeated tap tells the same time
         return saved(card, ChatActionStatus.DONE, now);
     }
 

@@ -286,4 +286,14 @@ class ChatActionPlanIT extends AbstractChatActionIT {
         confirm(card);
         assertThat(shelf.findAll()).filteredOn(i -> user.equals(i.getCreatedBy())).hasSize(1);
     }
+
+    /** The database keeps microseconds; a server clock with nanoseconds (Linux) must not tell two times for one tap. */
+    @Test
+    void testConfirm_shouldTellTheSameMoment_whenTheClockIsFinerThanTheDatabase() {
+        clock.delegate = Clock.fixed(onTuesday().atTime(12, 0).atZone(BUD).toInstant().plusNanos(123_456_789), BUD);
+        ChatAction card = propose(user, "propose_recovery", "{\"category\":\"ILLNESS\",\"estimate\":\"FEW_DAYS\"}");
+        ChatAction done = actions.confirm(user, card.getId(), null);
+        assertThat(done.getExecutedAt()).isNotNull();
+        assertThat(actions.confirm(user, card.getId(), null).getExecutedAt()).isEqualTo(done.getExecutedAt());
+    }
 }
