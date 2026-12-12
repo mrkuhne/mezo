@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-11
+updated: 2026-12-12
 tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -17,6 +17,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 ---
 
 # Boop — native iOS app — Feature Documentation
+
+> **2026-12-12 — Uniform pages: head, transition, loading, button, sheet (`mezo-r36n9.405`, decision #238).** New pages use only these kit pieces (`ios/BoopKit/Sources/BoopDesign/Vilagos/`): `VKPageHead(title, line:)` + `.vkPageBar(onBack:trailing:)` (`VKPage.swift`; the buttons stay pinned, the title scrolls), `VKRoundButton`, `VKPressStyle` / `VKMotion`; `VKSkeleton` / `VKSkeletonCard` / `VKSkeletonList` / `VKBone` + `.vkShimmer()` (`VKSkeleton.swift`; appears after 200 ms, only for a first load with nothing saved, still under Reduce Motion); `VKButton(_:style:icon:trailing:busy:height:)` + `.vkHug()` (content-wide, full row at accessibility sizes) and `.vkSheetStyle(_:)` (`VKSheet.swift`). Spinners remain only inside a pressed button or row and while the AI works. Removed: `VKWButton`, `MezoButton`, `NaploPillButton`, `EdzesFulBigButton`, `VKTopButtons`, `KVBackButton`. Egyedi edzés, Aznapi mozgás and the Szakértők page became real pushes (one-step swipe back); Tudás stays a full-screen cover because it opens from inside sheets. `MorningStore(cache:)` serves the same local day's saved brief first (`ServerCache`, endpoint `brief`, per-user folder, never another day's), then refreshes. Not covered: Étel composer, recipe, meal and pantry pages (round 2). Review switch `-holdLoading YES` (`ReviewSwitch`, DEBUG) holds Ma, Kaja and Testadatok in their loading look.
 
 > **2026-12-11 — Ma painted cards (`mezo-r36n9.400`, owner: „Boop a hős, minden más festett kártya”).** Boop's message is the only open scene; under it every block shares the Heti tanulás shape: `MaPaintedCard` / `MaChip` / `.maPainted(_:art:)` (`ios/Boop/Ma/MaPaintedCard.swift` — painted ground, glossy object top right, dark chip eyebrow, radius 28, hairline stroke). `SzakertokMaCard` is that card in the lead expert's mesh sky (chips „Szakértők” + expert name open the page; serif headline = the lead card; mini graphic = experiment `SzDayDots` / prediction `SzHitDots` / council orbs; wide buttons); `MaRutinScene` is the green card (art `kaja-ikon-trend`, no more full-bleed); `SzokasokMaCard` uses `.maPainted(hue.color, art: "kaja-ikon-morning|evening")` with a „Szokások” chip (agreed with the habits session). The timeline stays a glass list.
 

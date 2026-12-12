@@ -4856,5 +4856,16 @@
     "mit_kapsz": "A Notion kézikönyv a Szokások legutóbbi apró javításait is mutatja.",
     "session": "Ma oldal — kompakt Szakértők",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.405": {
+    "cim": "Egységes oldalak: fejléc, oldalváltás, betöltés, gombok, felugró lapok",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Minden oldal ugyanúgy néz ki felül, ugyanúgy nyílik, tölt be és zárul; a Ma oldal a mentett napindítóval indul.",
+    "session": "Boop — egységes oldalak",
+    "szulo": "mezo-r36n9"
   }
 }

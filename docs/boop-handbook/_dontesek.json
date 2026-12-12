@@ -3648,5 +3648,17 @@
     "valasztas": "A reggeli és az esti láncból kikerült az „Ébredés időben” és a „Lefekvés időben”, és a Rutin „A láncaid” lépése sem javasolja őket többé.",
     "miert": "A tulajdonos szerint nem kell oda: az alvás az Alvás terület és a Rutin alvásidői dolga, a láncokban a napi apró tettek maradnak.",
     "kovetkezmeny": "A reggeli lánc: napfény, mérlegelés, fehérjés reggeli; az esti: koffein-határ, napzárás, képernyő le. A régi napjaik megmaradnak, visszahozhatók."
+  },
+  "d-2026-12-12-egyseges-oldalak": {
+    "cim": "Egységes oldalak az egész appban",
+    "datum": "2026-12-12",
+    "suly": "Közepes",
+    "terulet": [
+      "Boop"
+    ],
+    "levaltotta": "Oldalanként eltérő fejlécek, betöltési képek és gombok.",
+    "valasztas": "Öt közös szabály: egyféle fejléc rögzített vissza gombbal, egyféle oldalváltás, egyféle betöltési kép, egyféle fő gomb, egyféle felugró lap. Az Étel rögzítő, recept, étkezés és kamra oldalai a második körben.",
+    "miert": "Az átnézés tízféle fejlécet és ötféle betöltést talált; a tulajdonos a minta után jóváhagyta: „mehet a terv és végrehajtás”.",
+    "kovetkezmeny": "Új oldal csak a közös elemekből épülhet; a Ma oldal a mentett napindítóval indul."
   }
 }

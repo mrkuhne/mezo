@@ -454,7 +454,10 @@ Owner-settled order, top to bottom:
 
 ### 12.6d Not settled yet (open — do not treat as canon)
 
-Empty and loading states, the search field, segmented / capsule tabs and section heads were not decided by the
+> **Settled since (2026-12-12, `mezo-r36n9.405`):** page head, page transition, loading state, main button and sheet
+> style — `docs/superpowers/specs/2026-12-12-boop-egyseges-design.md` is the canon.
+
+Empty states, the search field, segmented / capsule tabs and section heads were not decided by the
 owner. What exists today, for reference only: the Kaja search page (mode chips + filter chips, `KajaSubpages.swift`),
 the „Makrók” g / % segment (`KajaPage.swift`, `seg()`), card heads `VKCardHead` (`Vilagos/VKCard.swift`), group labels
 uppercase caption2 bold, tracking 0.8, ink3 (`KVGoalsCard`).
