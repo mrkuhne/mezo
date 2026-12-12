@@ -3147,5 +3147,20 @@
       "mezo-r36n9.288.21"
     ],
     "mi_valtozott": "A Regeneráció nem vár többé 14 éjszakát, és nem marad üres egy hiányzó éjszaka miatt. Az alvásodból, a nyugalmi pulzusodból, a tegnapi terhelésből és a reggeli válaszaidból számol, abból, ami megérkezett. A lapján új kártya mutatja, melyik mennyit adott vagy vett el, és mi hiányzik; kiírja, ha a szám becslés, és szól, ha több jel egyszerre tér el a szokásostól. A reggeli bejelentkezés után rögtön frissül."
+  },
+  "b828def13": {
+    "cim": "Boop a beszélgetésből el is intézi",
+    "datum": "2026-12-12",
+    "tipus": "Funkció",
+    "hova": [
+      "Háttérrendszer",
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.407"
+    ],
+    "mi_valtozott": "Ha bizonytalan vagy, Boop előbb megnézi, amit rólad tud, kérdez egyet, és csak akkor ad kártyát, ha van mit eldönteni. Ha pontosan tudod, mit akarsz, rögtön jön a kártya: étel, víz, súly, kitöltés, napló, esti zárás, edzés áthelyezése, időpontja vagy kihagyása, étkezés kihagyása, kímélő mód. Egy mondatból több dolog is lehet, egy koppintással. Koppintás nélkül semmi nem íródik be, minden szám átírható, és 24 óráig visszavonhatod. Amihez még nincs kártya, ahhoz Boop a megfelelő képernyőt ajánlja fel."
   }
 }
