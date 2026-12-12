@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-13",
+  "timeOfDay": "evening",
+  "dayPhase": "wind_down",
+  "recoveryState": "okay",
+  "loadState": "light",
+  "energyState": "steady",
+  "activityPhase": "rest_day",
+  "attentionLevel": "none",
+  "primaryContext": "rest_day",
+  "visualMood": "restorative",
+  "motionIntensity": "gentle",
+  "progress": {
+    "done": 5,
+    "planned": 7,
+    "share": 0.71
+  },
+  "confidence": 1.0,
+  "uncertainty": {
+    "level": "low",
+    "reasons": [],
+    "sampleSize": 40,
+    "coverage": 1.0
+  },
+  "evidenceRefs": [
+    {
+      "id": "metric:SLEEP_DURATION_H:2026-12-08..2026-12-14",
+      "kind": "metric_series",
+      "label": "Alvás hossza, az elmúlt 7 nap",
+      "metric": "SLEEP_DURATION_H",
+      "from": "2026-12-08",
+      "to": "2026-12-14"
+    },
+    {
+      "id": "measurement:checkin:6f1c1f0e-3a55-4a40-9a39-0d6c7e1f2a11",
+      "kind": "measurement",
+      "label": "Check-in energia",
+      "entityId": "6f1c1f0e-3a55-4a40-9a39-0d6c7e1f2a11"
+    }
+  ],
+  "updatedAt": "2026-12-13T20:30:00+01:00",
+  "validUntil": "2026-12-13T21:00:00+01:00"
+}

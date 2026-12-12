@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "decisionVersion": 1,
+  "decisionId": "5c9a6f3e-52de-3b0a-9c64-0a4bb3f1d2aa",
+  "date": "2026-12-14",
+  "personalised": true,
+  "modules": [
+    {
+      "id": "problem",
+      "visible": true,
+      "core": true
+    },
+    {
+      "id": "message",
+      "visible": true,
+      "core": true
+    },
+    {
+      "id": "learning",
+      "visible": true,
+      "core": false
+    },
+    {
+      "id": "day",
+      "visible": true,
+      "core": true
+    },
+    {
+      "id": "habits",
+      "visible": true,
+      "core": false
+    },
+    {
+      "id": "routine",
+      "visible": true,
+      "core": false
+    },
+    {
+      "id": "experts",
+      "visible": true,
+      "core": false
+    },
+    {
+      "id": "timeline",
+      "visible": true,
+      "core": true
+    }
+  ],
+  "sectionOrder": [
+    "problem",
+    "message",
+    "learning",
+    "day",
+    "habits",
+    "routine",
+    "experts",
+    "timeline"
+  ],
+  "highlightedModules": [],
+  "suggestedContext": "steady",
+  "urgency": "none",
+  "rationale": [
+    {
+      "code": "default_order",
+      "text": "Nincs eltérés az alapsorrendtől."
+    }
+  ],
+  "evidenceRefs": [],
+  "computedAt": "2026-12-14T11:20:00+01:00",
+  "expiresAt": "2026-12-14T14:00:00+01:00"
+}

@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "decisionVersion": 1,
+  "decisionId": "c0ffee00-1111-3222-8333-444455556666",
+  "date": "2026-12-14",
+  "personalised": false,
+  "modules": [
+    {
+      "id": "problem",
+      "visible": true,
+      "core": true
+    },
+    {
+      "id": "message",
+      "visible": true,
+      "core": true
+    },
+    {
+      "id": "learning",
+      "visible": true,
+      "core": false
+    },
+    {
+      "id": "day",
+      "visible": true,
+      "core": true
+    },
+    {
+      "id": "habits",
+      "visible": true,
+      "core": false
+    },
+    {
+      "id": "routine",
+      "visible": true,
+      "core": false
+    },
+    {
+      "id": "experts",
+      "visible": true,
+      "core": false
+    },
+    {
+      "id": "timeline",
+      "visible": true,
+      "core": true
+    }
+  ],
+  "sectionOrder": [
+    "problem",
+    "message",
+    "learning",
+    "day",
+    "habits",
+    "routine",
+    "experts",
+    "timeline"
+  ],
+  "highlightedModules": [],
+  "suggestedContext": "workout_soon",
+  "urgency": "none",
+  "rationale": [
+    {
+      "code": "personalisation_off",
+      "text": "A személyre szabás ki van kapcsolva, az alapsorrend érvényes."
+    }
+  ],
+  "evidenceRefs": [],
+  "computedAt": "2026-12-14T08:30:00+01:00",
+  "expiresAt": "2026-12-14T09:00:00+01:00"
+}

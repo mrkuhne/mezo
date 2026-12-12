@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "timeOfDay": "morning",
+  "dayPhase": "rise",
+  "recoveryState": "okay",
+  "loadState": "heavy",
+  "energyState": "steady",
+  "activityPhase": "pre_workout",
+  "attentionLevel": "medium",
+  "primaryContext": "workout_soon",
+  "visualMood": "focused",
+  "motionIntensity": "gentle",
+  "progress": {
+    "done": 2,
+    "planned": 6,
+    "share": 0.33
+  },
+  "nextEvent": {
+    "kind": "workout",
+    "title": "Pull",
+    "startsAt": "2026-12-14T09:30:00+01:00",
+    "minutesUntil": 60
+  },
+  "confidence": 0.8,
+  "uncertainty": {
+    "level": "moderate",
+    "reasons": [
+      "small_sample"
+    ],
+    "sampleSize": 14,
+    "coverage": 0.8
+  },
+  "evidenceRefs": [
+    {
+      "id": "metric:SLEEP_DURATION_H:2026-12-08..2026-12-14",
+      "kind": "metric_series",
+      "label": "Alvás hossza, az elmúlt 7 nap",
+      "metric": "SLEEP_DURATION_H",
+      "from": "2026-12-08",
+      "to": "2026-12-14"
+    },
+    {
+      "id": "metric:RESTING_HR:2026-12-08..2026-12-14",
+      "kind": "metric_series",
+      "label": "Nyugalmi pulzus, az elmúlt 7 nap",
+      "metric": "RESTING_HR",
+      "from": "2026-12-08",
+      "to": "2026-12-14"
+    }
+  ],
+  "updatedAt": "2026-12-14T08:30:00+01:00",
+  "validUntil": "2026-12-14T09:00:00+01:00"
+}

@@ -252,7 +252,7 @@ class AtlasLivingStateIT extends AbstractIntegrationTest {
 
         assertThat(s.date()).isEqualTo(DAY.minusDays(1));
         assertThat(s.activityPhase()).isEqualTo("idle");
-        assertThat(s.timeOfDay()).isEqualTo("late_evening");
+        assertThat(s.timeOfDay()).isEqualTo("night"); // 23:59 is inside the night
         assertThat(s.dayPhase()).isEqualTo("wind_down");
         assertThat(s.nextEvent()).isNull();
         assertThat(s.facts().today()).isFalse();
