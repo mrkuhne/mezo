@@ -79,16 +79,36 @@ public record LlmCallContext(String feature, String operation, String entityKind
     public static final String FEATURE_MAIL_SCREEN = "mail_screen";
 
     /**
+     * Atlas import's document classification and extraction calls (mezo-r36n9.420). Payload-free: the prompt carries
+     * an uploaded document or image — measurements, lab values, whatever the owner photographed — and the import
+     * promises the file is never kept, only the fields he confirms.
+     */
+    public static final String FEATURE_ATLAS_IMPORT_CLASSIFY = "atlas_import_classify";
+
+    /** See {@link #FEATURE_ATLAS_IMPORT_CLASSIFY}. */
+    public static final String FEATURE_ATLAS_IMPORT_EXTRACT = "atlas_import_extract";
+
+    /**
+     * Atlas movement analysis (mezo-r36n9.420). Payload-free: the prompt carries still frames of the owner training,
+     * which are analysed once and never stored.
+     */
+    public static final String FEATURE_ATLAS_MOVEMENT = "atlas_movement_analysis";
+
+    /**
      * False for a call whose prompt and answer must never be persisted in the audit log — the row keeps cost,
      * tokens and the true payload size, and is stamped scrubbed at write time. {@link #FEATURE_PENZ_SMS},
      * {@link #FEATURE_PENZ_DIGEST}, {@link #FEATURE_PENZ_PROPOSAL}, {@link #FEATURE_PENZ_WEEKLY} and the three mail
-     * slugs ({@link #FEATURE_MAIL_CLASSIFY}, {@link #FEATURE_MAIL_SCORE}, {@link #FEATURE_MAIL_SCREEN}).
+     * slugs ({@link #FEATURE_MAIL_CLASSIFY}, {@link #FEATURE_MAIL_SCORE}, {@link #FEATURE_MAIL_SCREEN}), and the
+     * three Atlas slugs that carry an uploaded document or training stills ({@link #FEATURE_ATLAS_IMPORT_CLASSIFY},
+     * {@link #FEATURE_ATLAS_IMPORT_EXTRACT}, {@link #FEATURE_ATLAS_MOVEMENT}).
      */
     public boolean keepsPayload() {
         return !FEATURE_PENZ_SMS.equals(feature) && !FEATURE_PENZ_DIGEST.equals(feature)
             && !FEATURE_PENZ_PROPOSAL.equals(feature) && !FEATURE_PENZ_WEEKLY.equals(feature)
             && !FEATURE_MAIL_CLASSIFY.equals(feature) && !FEATURE_MAIL_SCORE.equals(feature)
-            && !FEATURE_MAIL_SCREEN.equals(feature);
+            && !FEATURE_MAIL_SCREEN.equals(feature)
+            && !FEATURE_ATLAS_IMPORT_CLASSIFY.equals(feature) && !FEATURE_ATLAS_IMPORT_EXTRACT.equals(feature)
+            && !FEATURE_ATLAS_MOVEMENT.equals(feature);
     }
 
     /** True when this context is the admin explorer's dry-run replay. */

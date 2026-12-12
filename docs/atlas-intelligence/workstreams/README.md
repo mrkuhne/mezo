@@ -4,11 +4,13 @@ Program: bd `mezo-r36n9.420`. Lead branch: `feat/atlas-intelligence`. You implem
 one file each in this folder) in your own git worktree and report back; the lead reviews and integrates.
 
 ## 1. Start
-1. The lead has already created your worktree and branch (cut from `feat/atlas-intelligence` with the foundation
-   merged) and gives you its absolute path. Your shell does **not** start there: prefix **every** command with
-   `cd <that path> &&` and use absolute paths under it for every file you read or write. Verify once with
-   `git -C <that path> branch --show-current`. Never work in, read build output from, or `cd` to any other checkout;
-   never push; never merge, rebase or switch branches; never touch the stash.
+1. You run in your **own isolated git worktree** — your shell already starts in it (`pwd`). It was cut from `main`,
+   which does not contain this program's files, so your very first command is
+   `git switch -c <the branch name the lead gave you> feat/atlas-intelligence` (the lead's program branch, visible
+   in every worktree of this repository). Then check `git log --oneline -1` and that this file exists in your tree.
+   From then on work **only inside your own worktree**: every file you read, write or build lives under it. Writing
+   into any other worktree is refused by a guard — never try to get around it (no shell redirection into another
+   checkout either). Never push; never merge, rebase or switch to another branch; never touch the stash.
 2. Read, in this order: `docs/atlas-intelligence/ATLAS-INTELLIGENCE-ARCHITECTURE.md`, your workstream file, the audit
    report(s) it names under `docs/atlas-intelligence/audit/`, `AGENTS.md` §"Backend Development Conventions" and
    §"Build & Test", and the house standards in `docs/references/` (`java_package_structure`, `spring_patterns`,

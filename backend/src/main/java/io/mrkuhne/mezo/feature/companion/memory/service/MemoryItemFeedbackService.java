@@ -70,8 +70,18 @@ public class MemoryItemFeedbackService {
                     SystemMessage.error("MEMORY_RETRIEVAL_SUPPRESS_UNAVAILABLE").build(),
                     HttpStatus.BAD_REQUEST);
         }
+        suppress(userId, result.getMemoryItemId());
+    }
+
+    /**
+     * The owner takes one memory out of use, by its id (mezo-r36n9.420 — the "what Atlas knows about me" view has
+     * no retrieval run to point at). Exactly what a suppress feedback does: every chunk of the same source is
+     * suppressed and stamped as the user's own decision; a foreign or missing id is a 404.
+     */
+    @Transactional
+    public void suppress(UUID userId, UUID memoryItemId) {
         MemoryItemEntity item = itemRepository
-                .findByIdAndCreatedByAndDeletedFalse(result.getMemoryItemId(), userId)
+                .findByIdAndCreatedByAndDeletedFalse(memoryItemId, userId)
                 .orElseThrow(MemoryItemFeedbackService::notFound);
         for (MemoryItemEntity chunk : itemRepository.findSourceForUpdate(userId, item.getSourceKind(), item.getSourceId())) {
             chunk.setState(MemoryItemEntity.STATE_SUPPRESSED);

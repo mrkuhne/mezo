@@ -71,3 +71,17 @@ in the summary and its nodes are not returned.
 - Data-use round trip; a withheld domain hides its nodes; unknown domain 400.
 - 401 and B-user 404 on every endpoint; B-user can never read or change A's node by id.
 - Wider run: `-Dtest='*Pattern*IT,*KnowledgeFact*IT,*Graph*IT,*Memory*IT,*People*IT'` (you call into them).
+
+## Lead notes after the first read-through (2026-12-13)
+- **Removing a memory:** the lead added `MemoryItemFeedbackService.suppress(UUID userId, UUID memoryItemId)` (public,
+  transactional; suppresses every chunk of the same source and stamps it as the user's decision; foreign or missing
+  id → 404). Use it for the delete of a `memory:` node — do not repeat that logic.
+- Stored fact categories are only `train | fuel | health | life`: the `preference` node category is **derived** by a
+  small classifier in your package (document its rule in `contracts/twin.md`).
+- `knowledge_fact` has no `updated_at` and no confidence; `person_fact.confidence` is `low | medium | high` — expose
+  what exists (a level word), never invent a number.
+- None of the owning stores keeps a free-text reject reason: validate the optional `reason`, pass it on where the
+  store's own method takes one, otherwise drop it and say so in `contracts/twin.md`.
+- `ProactiveExperimentService.decide` only handles `proposed` rows; graph nodes are keyed by `source_kind` of
+  `pattern`, `knowledge_fact` or `person` — map edge ends back to twin ids through that.
+- This workstream needs no new table (no Liquibase, `ResetDatabase` or populator change) unless you find a real need.

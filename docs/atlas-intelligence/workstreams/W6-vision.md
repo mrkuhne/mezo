@@ -117,3 +117,22 @@ synthetic CSV / XLSX / text files and tiny generated images) live under `backend
   missing consent 400; the daily cap; switch off → the endpoint is absent.
 - 401, B-user 404, size and type limits.
 - Wider run: `-Dtest='*Weight*IT,ChatFile*'`.
+
+## Lead notes after the first read-through (2026-12-13)
+- **Weight write:** `WeightLogService.log(owner, LogWeightRequest)` takes no `source` / `external_id`, and that file
+  is read-only for you. So: write through `log(...)` as it is, keep the idempotency in the proposal's own `result`
+  ledger (field id → written row id) under a row lock on the proposal, and never write the weight table directly.
+  Undo = `WeightLogService.delete` for the rows this import wrote (unchanged since) plus the goal recompute the
+  domain already does after a delete. Say in `contracts/vision.md` that imported rows are not marked as imported in
+  the weight store itself and what the lead would need from the weight service to mark them.
+- **Meal photo:** the existing meal draft service can create pantry shelf rows while drafting, which would break
+  "nothing is written before confirm". So `meal_photo` is `importable: false` with the reason and the screen the
+  owner should use; nutrition label, recipe and sleep screenshot are delegated as **preview-only** fields unless
+  their draft services are provably write-free (check and report which).
+- **No payload in the model-call log:** use the slugs `LlmCallContext.FEATURE_ATLAS_IMPORT_CLASSIFY`
+  (`atlas_import_classify`), `FEATURE_ATLAS_IMPORT_EXTRACT` (`atlas_import_extract`) and `FEATURE_ATLAS_MOVEMENT`
+  (`atlas_movement_analysis`) — the lead already made all three payload-free.
+- An additive `source_sha256` column on `atlas_import_proposal` for the "same file already confirmed" lookup is fine.
+- The movement `exercise` field is a plain name from the client (no catalogue lookup).
+- With `AtlasDataUseService.allowed(owner, "documents")` false every import call is refused with 403 and a message
+  code.
