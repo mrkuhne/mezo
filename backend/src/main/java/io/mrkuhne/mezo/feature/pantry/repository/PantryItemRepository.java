@@ -36,4 +36,13 @@ public interface PantryItemRepository extends JpaRepository<PantryItemEntity, UU
 
     /** The from-catalog idempotency key: one live row per (owner, definition). */
     Optional<PantryItemEntity> findByCreatedByAndCatalog_IdAndDeletedFalse(UUID createdBy, UUID catalogId);
+
+    /** Does anything of his point at this shelf row: a recipe line, a meal line, his supplement day or an intake? */
+    @Query(value = """
+        select exists (select 1 from recipe_ingredient where pantry_item_id = :id and is_deleted = false)
+            or exists (select 1 from meal_item where pantry_item_id = :id and is_deleted = false)
+            or exists (select 1 from protocol_item where pantry_item_id = :id and is_deleted = false)
+            or exists (select 1 from supplement_intake where pantry_item_id = :id and is_deleted = false)
+        """, nativeQuery = true)
+    boolean inUse(@Param("id") UUID id);
 }

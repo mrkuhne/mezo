@@ -74,8 +74,21 @@ public class PantryQuickAddService {
     private final ObjectProvider<PantryEstimateLlm> llm;
     private final LlmCallContextHolder llmCallContextHolder;
 
+    /**
+     * What adding {@code name} would put on the shelf: a known food ({@code catalogId}), or the estimate of a new one.
+     * {@code facts} are for {@code per} of {@code unit}.
+     */
+    public record Found(UUID catalogId, String name, BigDecimal per, String unit, PantryEstimateValidator.Facts facts) {
+    }
+
     @Transactional
     public PantryItemResponse quickAdd(UUID userId, String name) {
+        Found found = look(userId, name);
+        return found.catalogId() != null ? mapper.toItemResponse(catalogService.ensureItem(userId, found.catalogId())) : save(userId, found);
+    }
+
+    /** The reading half of {@link #quickAdd}: may call the AI, writes nothing (the chat card shows it first, mezo-r36n9.417). */
+    public Found look(UUID userId, String name) {
         String said = name == null ? "" : name.strip();
         if (said.isEmpty()) {
             throw new SystemRuntimeErrorException(
@@ -85,26 +98,43 @@ public class PantryQuickAddService {
         Optional<PantryCatalogEntity> known =
             PantryNameIndex.of(catalogRepository.findLiveFoodsVisibleTo(userId)).matchByName(said);
         if (known.isPresent()) {
-            return bind(userId, known.get());
+            return known(known.get());
         }
         // 2. The DB's own natural key (name + no brand) is blind to kind, status, owner and deletion.
         Optional<PantryCatalogEntity> taken = catalogRepository.findByNaturalKey(said, null);
         if (taken.isPresent()) {
-            PantryCatalogEntity row = taken.get();
-            if (bindable(userId, row)) {
-                return bind(userId, row); // exactly this name — the key above was only ambiguous
+            if (bindable(userId, taken.get())) {
+                return known(taken.get()); // exactly this name — the key above was only ambiguous
             }
-            throw new SystemRuntimeErrorException(
-                SystemMessage.error("PANTRY_QUICK_ADD_NAME_TAKEN").build(), HttpStatus.CONFLICT);
+            throw nameTaken();
         }
-        // 3. Nothing carries the name: estimate, gate, create an unreviewed food.
+        // 3. Nothing carries the name: estimate, gate.
         PantryEstimateValidator.Facts facts = estimate(said);
+        return new Found(null, capitalised(said), BigDecimal.valueOf(100), facts.basisUnit(), facts);
+    }
+
+    /** A known food by its id, if the caller may still bind it. */
+    public Found look(UUID userId, UUID catalogId) {
+        return catalogRepository.findById(catalogId).filter(c -> bindable(userId, c)).map(PantryQuickAddService::known)
+            .orElseThrow(() -> new SystemRuntimeErrorException(SystemMessage.error("RESOURCE_NOT_FOUND").build(), HttpStatus.NOT_FOUND));
+    }
+
+    private static Found known(PantryCatalogEntity c) {
+        return new Found(c.getId(), c.getName(), c.getServingAmount(), c.getServingUnit(), new PantryEstimateValidator.Facts(
+            c.getServingUnit(), c.getKcal(), c.getProteinG(), c.getCarbsG(), c.getFatG(), c.getFiberG(), c.getSugarG(),
+            c.getSaltG(), c.getSaturatedFatG()));
+    }
+
+    /** The writing half: an unreviewed food from an estimate {@link #look} gave, on the caller's shelf. */
+    @Transactional
+    public PantryItemResponse save(UUID userId, Found found) {
+        PantryEstimateValidator.Facts facts = found.facts();
         PantryCatalogEntity candidate = new PantryCatalogEntity();
         candidate.setKind("food");
-        candidate.setName(capitalised(said));
+        candidate.setName(found.name());
         candidate.setSource(SOURCE_AI_ESTIMATE);
-        candidate.setServingAmount(BigDecimal.valueOf(100));
-        candidate.setServingUnit(facts.basisUnit());
+        candidate.setServingAmount(found.per());
+        candidate.setServingUnit(found.unit());
         candidate.setKcal(facts.kcal());
         candidate.setProteinG(facts.proteinG());
         candidate.setCarbsG(facts.carbsG());
@@ -117,15 +147,13 @@ public class PantryQuickAddService {
         candidate.setAllergens(new HashMap<>());  // never guessed
         PantryCatalogEntity created = catalogService.findOrCreate(userId, candidate, false);
         if (!bindable(userId, created)) {
-            // Lost a race against a row this operation must not bind.
-            throw new SystemRuntimeErrorException(
-                SystemMessage.error("PANTRY_QUICK_ADD_NAME_TAKEN").build(), HttpStatus.CONFLICT);
+            throw nameTaken(); // lost a race against a row this operation must not bind
         }
-        return bind(userId, created);
+        return mapper.toItemResponse(catalogService.ensureItem(userId, created.getId()));
     }
 
-    private PantryItemResponse bind(UUID userId, PantryCatalogEntity food) {
-        return mapper.toItemResponse(catalogService.ensureItem(userId, food.getId()));
+    private static SystemRuntimeErrorException nameTaken() {
+        return new SystemRuntimeErrorException(SystemMessage.error("PANTRY_QUICK_ADD_NAME_TAKEN").build(), HttpStatus.CONFLICT);
     }
 
     /** Live, a food, and verified or the caller's own — the same visibility as the shelf's add-from-catalog. */

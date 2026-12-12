@@ -78,4 +78,16 @@ public class WaterLogService {
     public int sumForDay(UUID userId, LocalDate date) {
         return repository.sumAmountForDay(userId, date);
     }
+
+    /** The day's glasses, oldest first. */
+    @Transactional(readOnly = true)
+    public java.util.List<WaterLogEntity> onDay(UUID userId, LocalDate date) {
+        return repository.findByCreatedByAndLogDateAndDeletedFalseOrderByCreatedAtAsc(userId, date);
+    }
+
+    /** Takes {@link #deleteWaterLog} back; one not deleted, or of someone else, is untouched. */
+    @Transactional
+    public void restore(UUID userId, UUID id) {
+        repository.restore(id, userId);
+    }
 }

@@ -110,4 +110,12 @@ public class JournalService {
             .orElseThrow(() -> new SystemRuntimeErrorException(
                 SystemMessage.error("JOURNAL_ENTRY_NOT_FOUND").build(), HttpStatus.NOT_FOUND));
     }
+
+    /** Takes {@link #delete} back, with the saved event that puts the entry into the memory again. */
+    @Transactional
+    public void restore(UUID userId, UUID entryId) {
+        if (repository.restore(entryId, userId) == 1) {
+            eventPublisher.publishEvent(new JournalEntrySavedEvent(entryId));
+        }
+    }
 }

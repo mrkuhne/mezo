@@ -64,4 +64,13 @@ public class WeightLogService {
         repository.flush();
         eventPublisher.publishEvent(new WeightLogSavedEvent(createdBy, e.getDate()));
     }
+
+    /** Takes {@link #delete} back. The caller recomputes the goal, as after a delete. */
+    @Transactional
+    public void restore(UUID createdBy, UUID id) {
+        if (repository.restore(id, createdBy) == 1) {
+            repository.findByIdAndCreatedByAndDeletedFalse(id, createdBy)
+                .ifPresent(e -> eventPublisher.publishEvent(new WeightLogSavedEvent(createdBy, e.getDate())));
+        }
+    }
 }
