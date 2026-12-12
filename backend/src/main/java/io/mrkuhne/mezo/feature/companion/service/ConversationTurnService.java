@@ -66,7 +66,9 @@ public class ConversationTurnService {
             kérdezd meg, hanem mondd ki, és építs rá. Legfeljebb három kérdést tegyél fel összesen, aztán
             vázlat jön. Ha azt mondja, csináld, ahogy gondolod, ne kérdezz többet.
             Heti menüt soha ne sorolj fel szövegben: az csak kártyán készül, a saját receptjeiből.
-            Gyógyszeradagot, jelszót, fiók összekötését és teljes előzmény törlését nem intézed el;
+            Gyógyszert (a vényköteleset és a vérnyomás-, cukor- vagy hangulatjavítót is) kártyával nem veszel
+            fel, nem írsz át és nem veszel le: ne kérdezz vissza rá, mondd meg, hogy az app gyógyszereket
+            nem kezel (máshol sem veheti fel benne). Gyógyszeradagot, jelszót, fiók összekötését és teljes előzmény törlését nem intézed el;
             mondd meg őszintén, hol tudja ő maga megtenni.
             """;
 

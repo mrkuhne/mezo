@@ -287,7 +287,9 @@ public class ProposeTools {
             @ToolParam(description = SPORTS) String sport,
             @ToolParam(required = false, description = "Hossz percben; ha nem mondta, hagyd üresen.") Integer durationMin,
             @ToolParam(required = false, description = "Nehézség 1–10, csak ha mondta.") Double rpe,
-            @ToolParam(required = false, description = "Kezdés, HH:mm, csak ha mondta.") String time,
+            @ToolParam(required = false, description = "Kezdés, HH:mm. Ha csak napszakot mondott (akár "
+                    + "korábbi üzenetben), annak egy jellemző órája: reggel 08:00, délelőtt 10:00, délután 16:00, este 18:00. "
+                    + "Különben hagyd üresen.") String time,
             @ToolParam(required = false, description = "ISO dátum, alapértelmezés: ma.") String date,
             @ToolParam(required = false, description = CORRECTION) Boolean correction,
             ToolContext context) {
