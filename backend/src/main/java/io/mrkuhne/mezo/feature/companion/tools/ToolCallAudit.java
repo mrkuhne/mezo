@@ -75,6 +75,19 @@ public class ToolCallAudit {
         return List.copyOf(proposals);
     }
 
+    /** mezo-r36n9.420: what the turn's typed-answer tool composed, in call order (opaque to the companion). */
+    private final List<Object> views = new ArrayList<>();
+
+    public synchronized void addView(Object view) {
+        if (view != null) {
+            views.add(view);
+        }
+    }
+
+    public synchronized List<Object> views() {
+        return List.copyOf(views);
+    }
+
     public synchronized void addRecalled(RecalledMemoriesEnvelope envelope) {
         if (envelope != null) {
             envelope.items().stream().filter(item -> !recalled.contains(item)).forEach(recalled::add);

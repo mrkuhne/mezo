@@ -37,6 +37,7 @@ import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import io.mrkuhne.mezo.feature.companion.port.AtlasTurnPort;
 import io.mrkuhne.mezo.feature.companion.port.ChatActionPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -262,6 +263,8 @@ public class ChatService {
     private final OwnerToday ownerToday;
     /** mezo-r36n9.407: the action cards; no bean = the feature is off. */
     private final ObjectProvider<ChatActionPort> chatActions;
+    /** mezo-r36n9.420: typed answers (Atlas); no bean = the chat is exactly what it was. */
+    private final ObjectProvider<AtlasTurnPort> atlasTurn;
 
     /** One prepared chat turn — everything the LLM call needs, produced inside one transaction.
      *  {@code recalledRefs} (W3.1 Memory refs followed by the W2.4 GraphNode refs) are the ambient
@@ -385,7 +388,8 @@ public class ChatService {
                 assistant.getId(), answer, blocked,
                 turnPaused(userId, askedRow == null ? null : askedRow.getCreatedAt())));
         finishAnswer(userId, conversationId, assistant, mode, userContent, answer);
-        return withActions(userId, conversationId, audit, mapper.toMessageResponse(assistant, userMessageId));
+        return withView(userId, conversationId, audit,
+                withActions(userId, conversationId, audit, mapper.toMessageResponse(assistant, userMessageId)));
     }
 
     @Transactional
@@ -525,7 +529,8 @@ public class ChatService {
                 assistant.getId(), answer, userRow.isExtractionBlocked(),
                 turnPaused(userId, userRow.getCreatedAt())));
         finishAnswer(userId, conversationId, assistant, mode, request.getContent(), answer);
-        return withActions(userId, conversationId, audit, mapper.toMessageResponse(assistant, userRow.getId()));
+        return withView(userId, conversationId, audit,
+                withActions(userId, conversationId, audit, mapper.toMessageResponse(assistant, userRow.getId())));
     }
 
     /**
@@ -543,7 +548,7 @@ public class ChatService {
             AiConversationEntity conversation = conversationService.getOwned(userId, conversationId);
             String systemPrompt = stableSystemPrompt(userId, conversation);
             String turnCtx = conversationProperties.enabled()
-                    ? conversationContext(userId, conversation, today(conversation), "")
+                    ? conversationContext(userId, conversation, today(conversation), "", null)
                     : turnContext(userId, conversation, today(conversation),
                     knowledgeFactService.renderPromptBlock(userId), "", "", "");
             // mezo-ozri.8: tagged like every other LLM entry point. Without this the turn books as
@@ -656,7 +661,7 @@ public class ChatService {
             String stable = stableContext(userId);
             return new RoutedContext(TurnGear.CHAT, memory, stableSystemPrompt(userId, conversation) + stable,
                     conversationContext(userId, conversation, today,
-                            memory.memoriesBlock() + memory.graphBlock() + blocks), people, stable);
+                            memory.memoriesBlock() + memory.graphBlock() + blocks, userContent), people, stable);
         }
         TurnGear gear = turnGearRouter.route(userContent);
         ChatMemoryPayload memory = gear == TurnGear.CHAT
@@ -718,8 +723,27 @@ public class ChatService {
         return answer;
     }
 
+    /** mezo-r36n9.420: saves the view the turn composed with the answer and puts it on the response. */
+    private MessageResponse withView(UUID userId, UUID conversationId, ToolCallAudit audit, MessageResponse answer) {
+        AtlasTurnPort port = atlasTurn.getIfAvailable();
+        if (port != null && !audit.views().isEmpty()) {
+            answer.setAtlas(port.store(userId, conversationId, answer.getId(), audit.views()));
+        }
+        return answer;
+    }
+
+    /** mezo-r36n9.420: Atlas's short hint for the turn's VOLATILE half, "" without the port or a message. */
+    private String atlasBlock(UUID userId, String userContent) {
+        AtlasTurnPort port = atlasTurn.getIfAvailable();
+        if (port == null || userContent == null) {
+            return "";
+        }
+        String guidance = port.turnGuidance(userId, userContent);
+        return guidance == null || guidance.isBlank() ? "" : "\n" + guidance + "\n";
+    }
+
     private String conversationContext(UUID userId, AiConversationEntity conversation, LocalDate today,
-            String memoryBlocks) {
+            String memoryBlocks, String userContent) {
         return promptPersona.render(userId, "\n\n[Beszélgetés]\nMa: " + today + "\n"
                 + "A beszélgetési előzmény korlátozott ablak; régebbi részlet kérésre lekérhető.\n"
                 + anchoredBlock(userId, conversation.getContextKind(), conversation.getContextDate()))
@@ -729,6 +753,8 @@ public class ChatService {
                 // facts + [Karakter]: in the stable half since mezo-r36n9.391 (stableContext)
                 // mezo-r36n9.407: the conversation's action cards and what became of them
                 + actionBlock(userId, conversation.getId())
+                // mezo-r36n9.420: when to show a typed view (volatile, never the cached prefix)
+                + atlasBlock(userId, userContent)
                 // S8 (mezo-d6ivw.12): per-turn memory honesty — "" on an ordinary turn
                 + memoryBlocks;
     }
@@ -1149,6 +1175,11 @@ public class ChatService {
                 .toList();
     }
 
+    private String withoutAtlasMarkers(String content) {
+        AtlasTurnPort port = atlasTurn.getIfAvailable();
+        return port == null ? content : port.withoutMarkers(content);
+    }
+
     private AiMessageEntity persistMessage(AiConversationEntity conversation, UUID userId, String role,
             String content, ToolCallsEnvelope toolCalls, ToolOutcomesEnvelope toolOutcomes, RefsEnvelope refs,
             boolean degraded, RecalledMemoriesEnvelope recalled) {
@@ -1157,7 +1188,7 @@ public class ChatService {
         message.setCreatedBy(userId);
         message.setRole(role);
         // mezo-r36n9.407: the cards' prompt markers never reach the owner, even if the model copies one
-        message.setContent(AiMessageEntity.ROLE_ASSISTANT.equals(role) ? ChatActionPort.withoutMarkers(content) : content);
+        message.setContent(AiMessageEntity.ROLE_ASSISTANT.equals(role) ? withoutAtlasMarkers(ChatActionPort.withoutMarkers(content)) : content);
         message.setToolCalls(toolCalls);
         message.setToolOutcomes(toolOutcomes);
         message.setRefs(refs);

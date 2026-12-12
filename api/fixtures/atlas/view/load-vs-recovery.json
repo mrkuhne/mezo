@@ -1,0 +1,233 @@
+{
+  "responseId" : "b2fe9fe1-a162-428e-b269-5020ed541a01",
+  "schemaVersion" : 1,
+  "narrative" : null,
+  "blocks" : [ {
+    "id" : "v0",
+    "type" : "evidence",
+    "title" : "alváshossz – energia-szint",
+    "fallbackText" : "A(z) alváshossz és a(z) energia-szint 28 közös napon: nagyon gyenge negatív együttjárás (r = -0,12). Ez csak együttjárás, nem magyarázat. (2026-11-13..2026-12-12, 30 nap).",
+    "payload" : {
+      "statement" : "A(z) alváshossz és a(z) energia-szint 28 közös napon: nagyon gyenge negatív együttjárás (r = -0,12). Ez csak együttjárás, nem magyarázat.",
+      "sampleSize" : 28,
+      "coverage" : 0.93,
+      "x" : "alváshossz",
+      "y" : "energia-szint",
+      "points" : [ {
+        "date" : "2026-11-13",
+        "x" : 7.00,
+        "y" : 4.00
+      }, {
+        "date" : "2026-11-14",
+        "x" : 7.00,
+        "y" : 3.00
+      }, {
+        "date" : "2026-11-15",
+        "x" : 7.00,
+        "y" : 6.00
+      }, {
+        "date" : "2026-11-16",
+        "x" : 7.00,
+        "y" : 5.00
+      }, {
+        "date" : "2026-11-17",
+        "x" : 7.00,
+        "y" : 4.00
+      }, {
+        "date" : "2026-11-18",
+        "x" : 7.00,
+        "y" : 3.00
+      }, {
+        "date" : "2026-11-19",
+        "x" : 7.00,
+        "y" : 6.00
+      }, {
+        "date" : "2026-11-20",
+        "x" : 7.00,
+        "y" : 5.00
+      }, {
+        "date" : "2026-11-21",
+        "x" : 7.00,
+        "y" : 4.00
+      }, {
+        "date" : "2026-11-22",
+        "x" : 7.00,
+        "y" : 3.00
+      }, {
+        "date" : "2026-11-23",
+        "x" : 7.00,
+        "y" : 6.00
+      }, {
+        "date" : "2026-11-24",
+        "x" : 7.00,
+        "y" : 5.00
+      }, {
+        "date" : "2026-11-25",
+        "x" : 7.00,
+        "y" : 4.00
+      }, {
+        "date" : "2026-11-26",
+        "x" : 7.00,
+        "y" : 3.00
+      }, {
+        "date" : "2026-11-27",
+        "x" : 7.00,
+        "y" : 6.00
+      }, {
+        "date" : "2026-11-28",
+        "x" : 7.00,
+        "y" : 5.00
+      }, {
+        "date" : "2026-11-29",
+        "x" : 6.20,
+        "y" : 4.00
+      }, {
+        "date" : "2026-11-30",
+        "x" : 6.20,
+        "y" : 3.00
+      }, {
+        "date" : "2026-12-01",
+        "x" : 6.20,
+        "y" : 6.00
+      }, {
+        "date" : "2026-12-02",
+        "x" : 6.20,
+        "y" : 5.00
+      }, {
+        "date" : "2026-12-04",
+        "x" : 6.20,
+        "y" : 3.00
+      }, {
+        "date" : "2026-12-05",
+        "x" : 6.20,
+        "y" : 6.00
+      }, {
+        "date" : "2026-12-06",
+        "x" : 7.40,
+        "y" : 5.00
+      }, {
+        "date" : "2026-12-07",
+        "x" : 7.40,
+        "y" : 4.00
+      }, {
+        "date" : "2026-12-08",
+        "x" : 7.40,
+        "y" : 3.00
+      }, {
+        "date" : "2026-12-10",
+        "x" : 7.40,
+        "y" : 5.00
+      }, {
+        "date" : "2026-12-11",
+        "x" : 7.40,
+        "y" : 4.00
+      }, {
+        "date" : "2026-12-12",
+        "x" : 7.40,
+        "y" : 3.00
+      } ],
+      "effect" : "nagyon gyenge negatív együttjárás (r = -0,12)"
+    },
+    "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2026-11-13..2026-12-12", "metric:CHECKIN_ENERGY:2026-11-13..2026-12-12" ],
+    "uncertainty" : {
+      "level" : "low",
+      "reasons" : [ "confounded", "noisy_signal" ],
+      "sampleSize" : 28,
+      "coverage" : 0.93,
+      "note" : null
+    }
+  }, {
+    "id" : "v1",
+    "type" : "distribution",
+    "title" : "alváshossz",
+    "fallbackText" : "alváshossz, 2026-11-13..2026-12-12: 28/30 napon van adat. középérték (medián) 7 ó 0 p, legkisebb 6 ó 12 p, legnagyobb 7 ó 24 p. ",
+    "payload" : {
+      "metric" : "SLEEP_DURATION_H",
+      "label" : "alváshossz",
+      "sampleSize" : 28,
+      "median" : {
+        "value" : 7.00,
+        "formatted" : "7 ó 0 p"
+      },
+      "buckets" : [ {
+        "label" : "6 ó 12 p–6 ó 26 p",
+        "from" : 6.20,
+        "to" : 6.44,
+        "count" : 6
+      }, {
+        "label" : "6 ó 26 p–6 ó 41 p",
+        "from" : 6.44,
+        "to" : 6.68,
+        "count" : 0
+      }, {
+        "label" : "6 ó 41 p–6 ó 55 p",
+        "from" : 6.68,
+        "to" : 6.92,
+        "count" : 0
+      }, {
+        "label" : "6 ó 55 p–7 ó 10 p",
+        "from" : 6.92,
+        "to" : 7.16,
+        "count" : 16
+      }, {
+        "label" : "7 ó 10 p–7 ó 24 p",
+        "from" : 7.16,
+        "to" : 7.40,
+        "count" : 6
+      } ]
+    },
+    "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2026-11-13..2026-12-12" ],
+    "uncertainty" : {
+      "level" : "low",
+      "reasons" : [ ],
+      "sampleSize" : 28,
+      "coverage" : 0.93,
+      "note" : null
+    }
+  }, {
+    "id" : "v2",
+    "type" : "source_list",
+    "title" : "Források",
+    "fallbackText" : "Források: alváshossz; energia-szint",
+    "payload" : {
+      "sources" : [ {
+        "evidenceId" : "metric:SLEEP_DURATION_H:2026-11-13..2026-12-12",
+        "label" : "alváshossz",
+        "detail" : "2026-11-13..2026-12-12"
+      }, {
+        "evidenceId" : "metric:CHECKIN_ENERGY:2026-11-13..2026-12-12",
+        "label" : "energia-szint",
+        "detail" : "2026-11-13..2026-12-12"
+      } ]
+    },
+    "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2026-11-13..2026-12-12", "metric:CHECKIN_ENERGY:2026-11-13..2026-12-12" ],
+    "uncertainty" : null
+  } ],
+  "evidence" : [ {
+    "id" : "metric:SLEEP_DURATION_H:2026-11-13..2026-12-12",
+    "kind" : "metric_series",
+    "label" : "alváshossz",
+    "entityId" : null,
+    "metric" : "SLEEP_DURATION_H",
+    "from" : "2026-11-13",
+    "to" : "2026-12-12"
+  }, {
+    "id" : "metric:CHECKIN_ENERGY:2026-11-13..2026-12-12",
+    "kind" : "metric_series",
+    "label" : "energia-szint",
+    "entityId" : null,
+    "metric" : "CHECKIN_ENERGY",
+    "from" : "2026-11-13",
+    "to" : "2026-12-12"
+  } ],
+  "suggestedActions" : [ ],
+  "uncertainty" : {
+    "level" : "low",
+    "reasons" : [ "confounded", "noisy_signal" ],
+    "sampleSize" : 28,
+    "coverage" : 0.93,
+    "note" : null
+  },
+  "followUpQuestions" : [ ],
+  "generatedAt" : "2026-12-12T22:38:55.86342Z"
+}
