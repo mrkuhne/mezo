@@ -145,6 +145,10 @@ struct TestPage: View {
     var body: some View {
         ScrollViewReader { proxy in
         ScrollView {
+            if VKLook.current.grafit {
+                // the Graphite look (mezo-r36n9.419): the same state and closures in their new forms
+                grContent.padding(.bottom, 170)
+            } else {
             VStack(spacing: VK.gap) {
                 hero
                 VStack(spacing: VK.gap) {
@@ -161,6 +165,7 @@ struct TestPage: View {
                 .padding(.horizontal, 16)
             }
             .padding(.bottom, 170)
+            }
         }
         .scrollIndicators(.hidden)
         #if DEBUG
@@ -172,7 +177,7 @@ struct TestPage: View {
         }
         #endif
         }
-        .background(VK.ground.ignoresSafeArea())
+        .background((VKLook.current.grafit ? GR.canvas : VK.ground).ignoresSafeArea())
     }
 
     /// The head (owner 2026-12-10, `.349`): only the calendar button, the name with the day, and the week strip —

@@ -54,6 +54,41 @@ struct TDNudgeCard: View {
     let onStart: () -> Void
     let onLater: () -> Void
     var body: some View {
+        if VKLook.current.grafit { grafit } else { classic }
+    }
+
+    /// The Graphite form (mezo-r36n9.419): a porcelain card, the same words and the same two answers.
+    private var grafit: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                GRArt("armillary").frame(width: 46, height: 46)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Pontosabb napi keret pár perc alatt").font(.grTitle(19, relativeTo: .headline)).foregroundStyle(GR.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("Hiányzik a célod vagy az életmódod. Ha végigmegyünk rajta együtt, pontosan tudom, mennyit egyél.")
+                        .font(.subheadline).foregroundStyle(GR.ink2).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { grButtons }
+                VStack(spacing: 10) { grButtons }
+            }
+        }
+        .padding(18).frame(maxWidth: .infinity, alignment: .leading)
+        .grCard(radius: 22)
+        .accessibilityElement(children: .contain)
+    }
+
+    @ViewBuilder private var grButtons: some View {
+        Button(action: onStart) { GRCapsuleLabel("Beállítom", kind: .go, wide: true) }
+            .buttonStyle(GRPress())
+            .accessibilityHint("Elindítja a vezetett beállítást")
+        Button(action: onLater) { GRCapsuleLabel("Most nem", kind: .outline, wide: true) }
+            .buttonStyle(GRPress())
+            .accessibilityHint("Elrejti ezt a kártyát. A Testadatok oldalon később is beállíthatod.")
+    }
+
+    private var classic: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 12) {
                 VKBoopDot(size: 34)
