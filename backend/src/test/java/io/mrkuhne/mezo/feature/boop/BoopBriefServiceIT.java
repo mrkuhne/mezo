@@ -129,22 +129,28 @@ class BoopBriefServiceIT extends AbstractIntegrationTest {
         assertAddsUp(second);
     }
 
+    /** New words only when the answers turn the other way, so „fáradtan ébredtél" never stands beside a plus. */
     @Test
-    void anEditedCheckinMovesTheNumberWithoutAModelCall() {
+    void anEditedCheckinMovesTheNumberAndNewWordsComeOnlyWhenItTurns() {
         UUID user = databasePopulator.populateUser("regen-checkin@test.local");
         sleepLogs.createSleepLog(user, DAY, new BigDecimal("7.20"), 8);
-        var row = checkIns.createCheckIn(user, DAY, "06:30", c -> c.setRested(6));
+        var row = checkIns.createCheckIn(user, DAY, "06:30", c -> c.setRested(4));
         BoopBrief first = service.get(user, DAY, NOW);
         int calls = fakeLlm.boopBriefCallCount();
-        assertThat(points(first, "checkin")).isEqualTo(1);
+        assertThat(points(first, "checkin")).isEqualTo(-3);
 
         row.setRested(3);
         checkInRows.saveAndFlush(row);
-        BoopBrief second = service.get(user, DAY, NOW.plusSeconds(600));
-
+        BoopBrief lower = service.get(user, DAY, NOW.plusSeconds(600));
+        assertThat(points(lower, "checkin")).isEqualTo(-6);
         assertThat(fakeLlm.boopBriefCallCount()).isEqualTo(calls);
-        assertThat(points(second, "checkin")).isEqualTo(-6);
-        assertAddsUp(second);
+
+        row.setRested(9);
+        checkInRows.saveAndFlush(row);
+        BoopBrief turned = service.get(user, DAY, NOW.plusSeconds(1200));
+        assertThat(points(turned, "checkin")).isEqualTo(8);
+        assertThat(fakeLlm.boopBriefCallCount()).isEqualTo(calls + 1);
+        assertAddsUp(turned);
     }
 
     @Test
@@ -165,6 +171,63 @@ class BoopBriefServiceIT extends AbstractIntegrationTest {
         assertThat(metric(b, BoopMetric.KeyEnum.FORMA).getScore()).isEqualTo(40);
         assertThat(b.getRegeneracio()).isNull();
         assertThat(b.getTerheles().getTargetMin()).isEqualTo(15); // the band of 40, not of the live score
+    }
+
+    /** Stored while it was today, opened the next day: the words may be new, the number is not. */
+    @Test
+    void aDayStoredAsTodayKeepsItsScoreWhenOpenedLater() {
+        UUID user = databasePopulator.populateUser("regen-yesterday@test.local");
+        sleepLogs.createSleepLog(user, DAY, new BigDecimal("7.20"), 8);
+        service.get(user, DAY, NOW);
+        rewrite(user, DAY, b -> { // as the earlier formula left it
+            b.setState(BoopBrief.StateEnum.TIRED);
+            metric(b, BoopMetric.KeyEnum.FORMA).setScore(40);
+            metric(b, BoopMetric.KeyEnum.FORMA).setDisplay("40");
+            b.setRegeneracio(null);
+        });
+
+        for (int i = 0; i < 2; i++) { // the regeneration, then the stored read
+            BoopBrief b = service.get(user, DAY, NOW.plus(java.time.Duration.ofDays(1)));
+            assertThat(metric(b, BoopMetric.KeyEnum.FORMA).getScore()).isEqualTo(40);
+            assertThat(metric(b, BoopMetric.KeyEnum.FORMA).getDisplay()).isEqualTo("40");
+            assertThat(b.getState()).isEqualTo(BoopBrief.StateEnum.TIRED);
+            assertThat(b.getRegeneracio()).isNull();
+            assertThat(b.getTerheles().getTargetMin()).isEqualTo(15);
+        }
+    }
+
+    @Test
+    void aDayStoredAsTodayKeepsItsBreakdownToo() {
+        UUID user = databasePopulator.populateUser("regen-yesterday2@test.local");
+        sleepLogs.createSleepLog(user, DAY, new BigDecimal("7.20"), 8);
+        BoopBrief today = service.get(user, DAY, NOW);
+
+        BoopBrief later = service.get(user, DAY, NOW.plus(java.time.Duration.ofDays(1)));
+
+        assertThat(later.getRegeneracio()).isEqualTo(today.getRegeneracio());
+        assertAddsUp(later);
+    }
+
+    /** A watch gap: enough readings in 60 days, too few lately for Kapacitás to notice the pulse. */
+    @Test
+    void theFirstPulseAfterAWatchGapRefreshesTheWordsThatSaidThereWasNone() {
+        UUID user = databasePopulator.populateUser("regen-gap@test.local");
+        sleepLogs.createSleepLog(user, DAY, new BigDecimal("7.20"), 8);
+        for (int i = 35; i <= 44; i++) {
+            metricPopulator.createDay(user, DAY.minusDays(i), 8000, 58);
+        }
+        var today = metricPopulator.createDay(user, DAY, 3000, 58);
+        today.setRestingHr(null);
+        metrics.saveAndFlush(today);
+        service.get(user, DAY, NOW);
+        int calls = fakeLlm.boopBriefCallCount();
+
+        today.setRestingHr(58);
+        metrics.saveAndFlush(today);
+        BoopBrief b = service.get(user, DAY, NOW.plusSeconds(300));
+
+        assertThat(points(b, "pulzus")).isZero();
+        assertThat(fakeLlm.boopBriefCallCount()).isEqualTo(calls + 1);
     }
 
     @Test

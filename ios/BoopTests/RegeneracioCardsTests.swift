@@ -80,4 +80,31 @@ struct RegeneracioCardsTests {
     @Test func withoutAnAnswerTheSummaryKeepsTheHeadline() throws {
         #expect(CheckinSummaryModel.stats(brief: try brief(checkin: nil), week: [:]).first { $0.id == "forma" }?.note == "Jó alap")
     }
+
+    /// The page opens before the server has the answers; the re-read brief brings what they moved.
+    @Test func theSummaryFollowsTheReReadBrief() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("regen-summary-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let at = Date(timeIntervalSince1970: 1_797_057_000)
+        let env = RitmusEnvironment(ledgerDirectory: root.appendingPathComponent("ledger"), outboxDirectory: root.appendingPathComponent("outbox"),
+                                    sender: NoSender(), line: { _, _ in "" }, snapshot: { _ in CheckInSnapshotValue() },
+                                    plans: nil, clock: { at }, calendar: .current)
+        let c = LedgerCheckIn(id: UUID(), slot: "06:30", capturedAt: at, values: ["rested": 3])
+        try env.ledger.saveCheckIn(c, date: "2026-12-12")
+        func note(_ m: CheckinSummaryModel) -> String? {
+            for case .computed(let rows) in m.infoCards { return rows.first { $0.id == "forma" }?.note }
+            return nil
+        }
+        let m = CheckinSummaryModel(env: env, checkIn: c, date: "2026-12-12", brief: try brief(score: 76, checkin: nil))
+        #expect(note(m) == "Jó alap")
+        m.briefChanged(try brief(score: 72, checkin: -4))
+        #expect(note(m) == "A reggeli válaszaid 4 ponttal vitték lejjebb")
+        m.briefChanged(nil)
+        #expect(note(m) == "A reggeli válaszaid 4 ponttal vitték lejjebb")
+        env.retire()
+    }
+}
+
+private struct NoSender: OutboxSender {
+    func send(_ item: OutboxItem) async -> OutboxSendResult { .sent(nil) }
 }

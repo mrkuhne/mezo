@@ -136,9 +136,7 @@ public class BoopBriefService {
         if (!END_OF_DAY.equals(localNow)) {
             return mapper.overlay(stored, day, live);
         }
-        Integer storedForma = stored.getMetrics().stream().filter(m -> m.getKey() == BoopMetric.KeyEnum.FORMA)
-            .map(BoopMetric::getScore).filter(java.util.Objects::nonNull).findFirst().orElse(null);
-        stored.setTerheles(mapper.terheles(scores.terheles(day, storedForma)));
+        stored.setTerheles(mapper.terheles(scores.terheles(day, formaOf(stored).getScore())));
         return stored;
     }
 
@@ -176,7 +174,9 @@ public class BoopBriefService {
     private BoopBrief generateAndStore(UUID owner, BoopDay day, BoopCapacityPort.View capacity, String hash,
                                        Instant now, boolean manual) {
         LocalTime localNow = localNow(day.date(), now);
-        Scores s = scores.compute(day, localNow);
+        Optional<BoopBrief> closed = closedDay(owner, day.date(), localNow);
+        Scores live = scores.compute(day, localNow);
+        Scores s = closed.map(c -> keepScore(c, day, live)).orElse(live);
         LocalTime sessionTime = day.session() == null ? null : day.session().time();
         double[] timing = EnergyCurveModel.hourly(s.forma(), sessionTime, lunch(day));
         double[] hourly = capacity == null ? timing
@@ -189,8 +189,8 @@ public class BoopBriefService {
         Verdicts v = verdictWriter.await(words, rules);
         boolean aiWords = v != rules;
         Instant generatedAt = now.truncatedTo(ChronoUnit.MICROS);
-        BoopBrief brief = mapper.toBrief(day, s, v, hourly, timing, capacity, props.stepsGoal(),
-            generatedAt);
+        BoopBrief brief = keepBreakdown(closed, mapper.toBrief(day, s, v, hourly, timing, capacity, props.stepsGoal(),
+            generatedAt));
         String payload = objectMapper.writeValueAsString(brief);
         BoopBrief answer = brief;
         try {
@@ -210,14 +210,43 @@ public class BoopBriefService {
             }
         }
         if (!aiWords) {
-            keepLateWords(owner, day, s, hourly, timing, capacity, hash, generatedAt, words);
+            keepLateWords(owner, day, s, closed, hourly, timing, capacity, hash, generatedAt, words);
         }
         return answer;
     }
 
+    /**
+     * The stored brief of a past day that has a recovery score. A day stored while it was today never matches the
+     * plain hash of a past day, so its first later open writes new words; its score stays what it was
+     * (mezo-r36n9.288.21). A day stored without a score may get one.
+     */
+    private Optional<BoopBrief> closedDay(UUID owner, LocalDate date, LocalTime localNow) {
+        return !END_OF_DAY.equals(localNow) ? Optional.empty()
+            : briefs.findByCreatedByAndDate(owner, date).map(this::read).filter(b -> formaOf(b).getScore() != null);
+    }
+
+    private Scores keepScore(BoopBrief closed, BoopDay day, Scores live) {
+        Integer forma = formaOf(closed).getScore();
+        return new Scores(forma, live.alvas(), live.mozgas(), live.fuel(), live.pulzus(), live.pulzusBpm(),
+            closed.getState().getValue(), scores.terheles(day, forma));
+    }
+
+    private static BoopBrief keepBreakdown(Optional<BoopBrief> closed, BoopBrief brief) {
+        closed.ifPresent(c -> {
+            brief.setRegeneracio(c.getRegeneracio());
+            formaOf(brief).setCaption(formaOf(c).getCaption());
+        });
+        return brief;
+    }
+
+    private static BoopMetric formaOf(BoopBrief b) {
+        return b.getMetrics().stream().filter(m -> m.getKey() == BoopMetric.KeyEnum.FORMA).findFirst().orElseThrow();
+    }
+
     /** The model answered after the wait: its words go onto the day's row if the inputs are still the
      *  ones it was asked about and the row has no model words yet (mezo-r36n9.24). Runs on the pool. */
-    private void keepLateWords(UUID owner, BoopDay day, Scores s, double[] hourly, double[] timing,
+    private void keepLateWords(UUID owner, BoopDay day, Scores s, Optional<BoopBrief> closed, double[] hourly,
+                               double[] timing,
                                BoopCapacityPort.View capacity, String hash, Instant generatedAt,
                                CompletableFuture<Verdicts> words) {
         words.thenAccept(late -> {
@@ -225,8 +254,8 @@ public class BoopBriefService {
                 return;
             }
             try {
-                BoopBrief brief = mapper.toBrief(day, s, late, hourly, timing, capacity, props.stepsGoal(),
-                    generatedAt);
+                BoopBrief brief = keepBreakdown(closed, mapper.toBrief(day, s, late, hourly, timing, capacity,
+                    props.stepsGoal(), generatedAt));
                 store.fillWords(owner, day.date(), hash, objectMapper.writeValueAsString(brief), generatedAt);
             } catch (RuntimeException e) {
                 log.warn("Boop brief late words not stored: {}", e.getMessage());
@@ -293,7 +322,8 @@ public class BoopBriefService {
     /**
      * With the Terhelés state (mezo-r36n9.288.2): Boop's words refresh when the day crosses its target band, not
      * on every step (the number itself is overlaid fresh on each read), and when the weekly word changes. With the
-     * Regeneráció word, its ok / estimate / nodata state and its warning the same way (mezo-r36n9.288.21). Past days
+     * Regeneráció word, its ok / estimate / nodata state, its warning, whether there is a pulse and which way the
+     * morning check-in pulls the same way (mezo-r36n9.288.21). Past days
      * keep the plain hash.
      */
     static String inputHash(BoopDay d, LocalTime localNow, BoopCapacityPort.View capacity,
@@ -307,7 +337,15 @@ public class BoopBriefService {
         BoopRegeneracio.Result r = live.regeneracio();
         return sha256(base + "|terheles:" + t.state() + (t.week() == null ? "" : "|week:" + t.week().state())
             + (r == null ? "" : "|regen:" + (r.score() == null ? "none" : live.state()) + ","
-                + r.state().name().toLowerCase(java.util.Locale.ROOT) + "," + (r.warning() == null ? "n" : "y")));
+                + r.state().name().toLowerCase(java.util.Locale.ROOT) + "," + (r.warning() == null ? "n" : "y")
+                + "," + (r.pulzus() != null ? "pulse" : d.restingHr() != null ? "learning" : "nopulse")
+                + "," + checkinDirection(r)));
+    }
+
+    /** Which way the morning answers pull, so a turned answer gets new words and a small edit does not. */
+    private static String checkinDirection(BoopRegeneracio.Result r) {
+        return r.contributors().stream().filter(c -> "checkin".equals(c.key()) && c.points() != null)
+            .map(c -> c.points() > 0 ? "up" : c.points() < 0 ? "down" : "flat").findFirst().orElse("none");
     }
 
     static String inputHash(BoopDay d, LocalTime localNow, BoopCapacityPort.View capacity) {

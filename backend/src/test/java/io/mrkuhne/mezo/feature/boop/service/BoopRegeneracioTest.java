@@ -37,7 +37,8 @@ class BoopRegeneracioTest {
                                Morning morning, Kimelo kimelo) {
         Sleep s = lastMin == null ? null
             : new Sleep(null, "23:00", "07:00", lastMin, null, null, null, null, null, List.of());
-        return new BoopDay(LocalDate.of(2026, 12, 12), s, target, LocalTime.of(23, 0), 5, List.of(), List.of(), null,
+        return new BoopDay(LocalDate.of(2026, 12, 12), s, target, LocalTime.of(23, 0), 5, List.of(), List.of(),
+            history.isEmpty() ? null : (Double) history.stream().mapToInt(Integer::intValue).average().orElseThrow(),
             null, rhr, null, null, null, null, new WorkoutLoad(0, 0), List.of(), 0, 2000, 0, 0, 0, 0, List.of(), null,
             List.of(), null, null, null).withRegen(new RegenInputs(prev, history, morning, kimelo));
     }
@@ -150,6 +151,33 @@ class BoopRegeneracioTest {
     private Contributor checkin(Morning m) {
         // a pulse a little off 70 both ways leaves room for ±10
         return row(regen.compute(day(null, 480, List.of(), 60, PULSE_60, m, null), null), "checkin");
+    }
+
+    @Test
+    void aPlusFromLowSorenessAndStressSaysSo() {
+        Contributor c = checkin(new Morning(null, 6, 1, 1, false, null));
+        assertThat(c.points()).isPositive();
+        assertThat(c.detail()).isEqualTo("Alig van izomlázad, nyugodt vagy");
+    }
+
+    /** Spec §6.1: the pulse card's words and the breakdown row come from the same bands, and neither diagnoses. */
+    @Test
+    void thePulseWordsAgreeWithItsRow() {
+        BoopScores scores = new BoopScores(9000);
+        // mean 60.6, SD 2 (floored): 61 → z −0.2; 63 → z −1.2
+        List<Integer> history = List.of(60, 61, 61, 60, 61, 61, 60, 61, 60, 61);
+        for (int rhr : List.of(58, 61, 62, 63, 66)) {
+            BoopDay d = day(430, 480, PREV_410, rhr, history, null, null);
+            var s = scores.compute(d, LocalTime.of(9, 0));
+            String row = row(s.regeneracio(), "pulzus").detail().toLowerCase(java.util.Locale.ROOT);
+            var v = new RuleVerdicts(9000).write(d, s, LocalTime.of(9, 0));
+            String words = (v.pulzus().headline() + " " + v.pulzus().sentence() + " "
+                + v.brief().stream().map(l -> l.text()).toList()).toLowerCase(java.util.Locale.ROOT);
+            assertThat(words).as("pulse %d", rhr).doesNotContain("betegség");
+            assertThat(words).as("pulse %d", rhr).doesNotContain(rhr + " a szokásos " + rhr);
+            assertThat(words.contains("magasabb")).as("pulse %d: %s / %s", rhr, row, words).isEqualTo(row.contains("magasabb"));
+            assertThat(words.contains("nyugodt")).as("pulse %d: %s / %s", rhr, row, words).isEqualTo(row.contains("nyugodtabb"));
+        }
     }
 
     @Test

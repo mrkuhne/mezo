@@ -32,7 +32,8 @@ a 70 összege mindig pontosan a pontszám.
 - **Nincs mai adat:** ha ennyi sincs, megmondja, mit tehetsz (például írd be az alvásod).
 - **Több jel egyszerre:** ha a pulzusod jóval magasabb, és mellette rosszul aludtál vagy rosszul érzed magad, egy kártya
   javasolja, hogy vegyél vissza. Nem orvosi vélemény, és értesítést nem küld.
-- A mai szám minden megnyitáskor friss: a később érkező pulzus is beleszámít. A régi napok száma nem változik.
+- A mai szám minden megnyitáskor friss: a később érkező pulzus is beleszámít, a reggeli válaszaid pedig rögtön, amint
+  elküldted őket. Egy régi nap meglévő száma nem változik; ha aznap nem volt szám, később megjelenhet.
 
 Állapot: 70-től jó, 50–69 átlagos, 50 alatt fáradt. Ebből jön a Terhelés mai célsávja is.
 

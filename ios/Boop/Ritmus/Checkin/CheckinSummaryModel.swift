@@ -48,7 +48,8 @@ final class CheckinSummaryModel {
 
     @ObservationIgnored private let env: RitmusEnvironment
     @ObservationIgnored private let date: String
-    @ObservationIgnored private let stats: [StatRow]
+    @ObservationIgnored private let week: [String: [LedgerCheckIn]]
+    private var stats: [StatRow]
 
     static let slots = ["06:30", "10:00", "14:00"]
 
@@ -74,7 +75,15 @@ final class CheckinSummaryModel {
         series = CheckinSeries.pagerOrder.map {
             CheckinSeries.build(key: $0, today: day.checkIns, week: week, calendar: env.calendar)
         }
-        stats = Self.stats(brief: brief?.date == date ? brief : nil, week: week.merging([date: day.checkIns]) { a, _ in a })
+        let all = week.merging([date: day.checkIns]) { a, _ in a }
+        self.week = all
+        stats = Self.stats(brief: brief?.date == date ? brief : nil, week: all)
+    }
+
+    /// The brief re-read after this check-in reached the server: the score now holds the answers (`mezo-r36n9.288.21`).
+    func briefChanged(_ brief: Brief?) {
+        guard let brief, brief.date == date else { return }
+        stats = Self.stats(brief: brief, week: week)
     }
 
     /// The pager's cards; an empty one drops out (none left → no pager).

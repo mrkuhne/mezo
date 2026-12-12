@@ -245,7 +245,9 @@ public class BoopRegeneracio {
                 low(m.energy()) ? "kevés az energiád" : "")
             : Stream.of(
                 points > 0 && high(m.rested()) ? "kipihenten ébredtél" : "",
-                points > 0 && high(m.energy()) ? "jó az energiád" : "");
+                points > 0 && high(m.energy()) ? "jó az energiád" : "",
+                points > 0 && low(m.soreness()) ? "alig van izomlázad" : "",
+                points > 0 && low(m.stress()) ? "nyugodt vagy" : "");
         String text = String.join(", ", parts.filter(s -> !s.isEmpty()).limit(2).toList());
         return text.isEmpty() ? "Átlagos reggel" : capital(text);
     }

@@ -25,6 +25,9 @@ import java.util.Locale;
 public class RuleVerdicts {
 
     public static final String NO_DATA_HEADLINE = "Ma még nincs elég adatom";
+    private static final int PULSE_CALM = 75;
+    private static final int PULSE_USUAL = 66;
+    private static final int PULSE_HIGH = 52;
     static final int CONFLICT_GAP_MIN = 45;
     static final int SUGGEST_AFTER_MIN = 60;
     private static final LocalTime NOON = LocalTime.NOON;
@@ -145,17 +148,19 @@ public class RuleVerdicts {
             return new Verdict(d.restingHr() + " bpm nyugalomban",
                 "Még nincs elég korábbi adatom, hogy összevessem a szokásossal.");
         }
-        long base = Math.round(d.baselineRestingHr());
-        if (s.pulzus() >= 70) {
-            return new Verdict("Nyugodt a szíved",
-                "A nyugalmi pulzusod " + d.restingHr() + ", a szokásos " + base + ". Ez jó jel.");
+        String today = "A nyugalmi pulzusod " + d.restingHr();
+        long usual = Math.round(d.baselineRestingHr());
+        String than = today + (usual == d.restingHr() ? ". " : " a szokásos " + usual + " helyett. ");
+        // the bands of the Regeneráció row (70 + 18 z): a quarter z around the usual, then one z up
+        if (s.pulzus() >= PULSE_CALM) {
+            return new Verdict("Nyugodt a szíved", than + "Ez jó jel.");
         }
-        if (s.pulzus() >= 50) {
-            return new Verdict("Kicsit magasabb a pulzusod", "A nyugalmi pulzusod " + d.restingHr()
-                + " a szokásos " + base + " helyett. Ma figyelj jobban a pihenésre.");
+        if (s.pulzus() >= PULSE_USUAL) {
+            return new Verdict("A pulzusod a szokásos", today + ", a szokásosod körül van.");
         }
-        return new Verdict("Magas a nyugalmi pulzusod", "A nyugalmi pulzusod " + d.restingHr() + " a szokásos "
-            + base + " helyett, ez fáradtságra vagy kezdődő betegségre utalhat. Ma ne hajtsd túl magad.");
+        return s.pulzus() > PULSE_HIGH
+            ? new Verdict("Kicsit magasabb a pulzusod", than + "Ma figyelj jobban a pihenésre.")
+            : new Verdict("Magasabb a nyugalmi pulzusod", than + "Ma ne hajtsd túl magad.");
     }
 
     // --- the spoken brief and the tips -------------------------------------------------------
@@ -174,7 +179,8 @@ public class RuleVerdicts {
         }
         if (d.restingHr() != null) {
             String text = s.pulzus() == null ? "A nyugalmi pulzusod " + d.restingHr() + "."
-                : s.pulzus() >= 70 ? "A szíved nyugodt, " + d.restingHr() + " a nyugalmi pulzusod."
+                : s.pulzus() >= PULSE_CALM ? "A szíved nyugodt, " + d.restingHr() + " a nyugalmi pulzusod."
+                : s.pulzus() >= PULSE_USUAL ? "A nyugalmi pulzusod " + d.restingHr() + ", a szokásosod körül."
                 : "A nyugalmi pulzusod " + d.restingHr() + ", a szokásosnál magasabb.";
             lines.add(new BriefLine(text, "heart"));
         }

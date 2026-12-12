@@ -1812,8 +1812,11 @@ All scores are integers 0–100 (`clamp(round(x))`), computed from the assembled
   the kímélő cap (ILLNESS/STOMACH 45, other 65; `fuelDays`, so a released day counts), then 0–100. **`70 + Σ points = forma` always**; the remainder
   goes to the largest base signal. State `ok | estimate | nodata`; warning when `z ≤ −1.5` and (check-in ≤ −5 or last night < 70 % of target).
 - **Freshness of forma** — today's read lays `state`, the forma / pulzus metrics, `regeneracio`, `terheles` and `day.restingHrWeek` over the stored
-  brief (`BoopBriefMapper.overlay`); the hash carries only the state word, ok / estimate / nodata and warning y/n, and the prompt's `[Regeneráció]`
-  line never has the number. A past day keeps its stored forma, and its Terhelés band comes from that (`BoopBriefService.fresh`).
+  brief (`BoopBriefMapper.overlay`); the hash carries only the state word, ok / estimate / nodata, warning y/n, pulse known / learning / none and
+  the check-in's direction (up / flat / down / none), and the prompt's `[Regeneráció]`
+  line never has the number. A past day keeps its stored forma, state, caption and breakdown even when its words
+  are generated anew (`closedDay`; a day stored without a score may get one), and its Terhelés band comes from that. The app re-reads the brief when
+  a check-in reaches the server (`RitmusEnvironment.checkInTick` → `MorningTriggers`), and the check-in summary follows it (`briefChanged`).
 - **state** (the **forma thresholds**): `≥ 70` good · `50–69` okay · `< 50` tired · forma null → `learning` on the wire (kept for older apps); the app says „Nincs mai adat”.
 - **terheles** (S2 `mezo-r36n9.288.2`, personal since 2026-12-12 `mezo-r36n9.288.20`; `BoopTerheles` + train's pure `SessionLoad`, spec
   [`2026-12-12-boop-terheles-szemelyes-design.md`](../superpowers/specs/2026-12-12-boop-terheles-szemelyes-design.md)) — load units TE of

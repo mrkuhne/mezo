@@ -3,10 +3,12 @@ import BoopCore
 @testable import Boop
 
 struct NapCopyTests {
-    @Test func learningCountsTheNights() {
+    /// One night is enough for a score now: no „n/14" and no „pontszámot még nem adok" (`mezo-r36n9.288.21`).
+    @Test func learningPromisesAScoreNotACounter() {
         let c = napCopy(.learning(nights: 9))
-        #expect(c.orb == "9 / 14")
-        #expect(c.title == "Még tanulom a ritmusod")
+        #expect(c.orb == "9")
+        #expect(!(c.orb + c.sentence).contains("14"))
+        #expect(c.sentence.contains("kapsz pontszámot"))
         #expect(c.action == nil)
     }
     @Test func onlyNotConnectedAndOfflineHaveAnAction() {
