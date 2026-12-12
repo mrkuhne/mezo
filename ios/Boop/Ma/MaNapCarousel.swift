@@ -28,7 +28,7 @@ struct MaNapCarousel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VKSectionTitle("A mai napod")
-            VKSceneCarousel(items: slides, height: 300) { card($0) }
+            VKSceneCarousel(items: slides, height: 300, inset: VKLook.current.grafit ? GR.margin : 16) { card($0) }
         }
     }
 

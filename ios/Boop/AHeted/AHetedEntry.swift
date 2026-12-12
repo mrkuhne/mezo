@@ -160,6 +160,47 @@ struct AHetedNaploRow: View {
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
 
     var body: some View {
+        if VKLook.current.grafit { grafit } else { classic }
+    }
+
+    /// Graphite: open on the canvas — the head, the week and what it holds, the steps as a line of stations.
+    @ViewBuilder private var grafit: some View {
+        let steps = store.steps(hasHeti: ahHasHeti(store, testadatok))
+        let done = store.isDone ? steps : store.done(hasHeti: ahHasHeti(store, testadatok))
+        let line = store.current?.memoir?.title ?? (store.isDone ? "Lezártad a hetet" : "A múlt heted egy helyen")
+        Button(action: onOpen) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("A heted").font(.grTitle(23)).foregroundStyle(GR.ink)
+                    Spacer(minLength: 8)
+                    GRRowChevron()
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline) {
+                        if steps > 0 { Text(store.isDone ? "kész" : "\(done)/\(steps) lépés kész").font(.subheadline.weight(.medium)).foregroundStyle(GR.forest) }
+                        Spacer(minLength: 8)
+                        Text(store.range).font(.subheadline).foregroundStyle(GR.ink2)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        if steps > 0 { Text(store.isDone ? "kész" : "\(done)/\(steps) lépés kész").font(.subheadline.weight(.medium)).foregroundStyle(GR.forest) }
+                        Text(store.range).font(.subheadline).foregroundStyle(GR.ink2)
+                    }
+                }
+                if steps > 0 { GRDotLine(count: steps, filled: done, tone: .forest, check: true, dot: 18).padding(.vertical, 4) }
+                Text(line).font(.subheadline).foregroundStyle(GR.ink).lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(GRPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("A heted, \(store.range). \(line)." + (steps > 0 ? " \(done) kész a \(steps) lépésből." : ""))
+        .accessibilityHint("Megnyitja a heted")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    @ViewBuilder private var classic: some View {
         let steps = store.steps(hasHeti: ahHasHeti(store, testadatok))
         let done = store.done(hasHeti: ahHasHeti(store, testadatok))
         Button(action: onOpen) {

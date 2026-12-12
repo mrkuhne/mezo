@@ -48,6 +48,11 @@ enum NaploWeek {
         return min(moved, today)
     }
 
+    /// The day `days` away, never past today (the head's day arrows).
+    static func shiftDays(_ day: String, by days: Int, today: String) -> String {
+        min(shiftDays(day, by: days) ?? day, today)
+    }
+
     private static func shiftDays(_ day: String, by: Int) -> String? {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "UTC") ?? .current
@@ -77,6 +82,37 @@ struct NaploWeekStrip: View {
     private var gold: VKHue { hue }
 
     var body: some View {
+        if VKLook.current.grafit { grafitStrip } else { classicStrip }
+    }
+
+    /// Graphite: the letter, the number and a state ring per day; the picked day on a soft tint.
+    private var grafitStrip: some View {
+        GRWeekStrip(days: days.enumerated().map { i, d in
+                        GRWeekDay(id: i, letter: d.letter, number: "\(d.number).",
+                                  label: d.accessibility(yes: markWords.yes, no: markWords.no), enabled: !d.isFuture)
+                    },
+                    selected: days.firstIndex { $0.isSelected },
+                    onPick: { onPick(days[$0.id].id) }) { g in
+            let d = days[g.id]
+            VStack(spacing: 5) {
+                GRStateMark(d.hasEntry ? .done : (d.isFuture ? .later : .open), size: 22)
+                Circle().fill(d.isToday && !d.isSelected ? GR.forest : .clear).frame(width: 4, height: 4)
+            }
+        }
+        .contentShape(Rectangle())
+        .gesture(DragGesture(minimumDistance: 24).onEnded { g in
+            guard abs(g.translation.width) > abs(g.translation.height), abs(g.translation.width) > 50 else { return }
+            onWeek(g.translation.width > 0 ? -1 : 1)
+        })
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("A hét napjai")
+        .accessibilityActions {
+            Button("Előző hét") { onWeek(-1) }
+            if !days.contains(where: { $0.isToday || $0.isFuture }) { Button("Következő hét") { onWeek(1) } }
+        }
+    }
+
+    private var classicStrip: some View {
         HStack(spacing: 4) {
             ForEach(days) { day in
                 Button { onPick(day.id) } label: {
@@ -163,10 +199,96 @@ struct NaploRow: View {
     var valueColor: Color = VK.ink2
     var accessory: NaploRowAccessory = .none
     var a11y: String? = nil
+    /// The Graphite look: the row's engraved drawing (nil → the glyph in graphite ink).
+    var art: String? = nil
     var onTap: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        if VKLook.current.grafit { grafitRow } else { classicRow }
+    }
+
+    /// Graphite: no card — the drawing, the title with its value, the accessory, and a hairline under the row.
+    private var grafitRow: some View {
+        // a row the owner changes keeps its value under the title; a row that only shows puts it at the right
+        let under: Bool = { switch accessory { case .stepper, .add: true; default: typeSize.isAccessibilitySize } }()
+        let content = HStack(spacing: 14) {
+            Group {
+                if let art, GRArtStore.has(art) { GRArt(art) }
+                else { Image(systemName: icon).font(.title3).foregroundStyle(GR.ink) }
+            }
+            .frame(width: 50, height: 46)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(ATType.display(17, .demi, relativeTo: .body)).foregroundStyle(GR.ink).lineLimit(3)
+                if under { grValue(.subheadline) }
+            }
+            Spacer(minLength: 8)
+            if !under { grValue(.body) }
+            grAccessory.dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        }
+        .padding(.vertical, 8)
+        .frame(minHeight: 64)
+        .overlay(alignment: .bottom) { GRRule() }
+
+        return Group {
+            if let onTap {
+                Button(action: onTap) { content.contentShape(.rect) }.buttonStyle(GRPress())
+            } else {
+                content
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(a11y ?? [title, value].compactMap { $0 }.joined(separator: ": "))
+        .accessibilityAddTraits(onTap == nil ? [] : .isButton)
+        .accessibilityActions { actions }
+    }
+
+    @ViewBuilder private func grValue(_ style: Font.TextStyle) -> some View {
+        if let value {
+            Text(value).font(.system(style)).monospacedDigit()
+                .foregroundStyle(valueColor == VK.ink3 ? GR.ink2 : (valueColor == VK.ink2 ? (style == .body ? GR.ink : GR.ink2) : valueColor))
+                .lineLimit(typeSize.isAccessibilitySize ? 3 : 1).minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.75)
+                .contentTransition(.numericText())
+        }
+    }
+
+    @ViewBuilder private var grAccessory: some View {
+        switch accessory {
+        case .stepper(let minus, let plus, _, _):
+            HStack(spacing: 10) {
+                grRound("minus", enabled: minus != nil) { minus?() }
+                grRound("plus", enabled: true, action: plus)
+            }
+            .accessibilityHidden(true)
+        case .add(let label, _, let action):
+            Button(action: action) { GRCapsuleLabel(label, kind: .outline, size: .small) }
+                .buttonStyle(GRPress())
+                .accessibilityHidden(true)
+        case .arrow:
+            GRRowChevron()
+        case .ring(let fraction):
+            GRRing(value: fraction, tone: .forest, size: 30, line: 4)
+        case .none:
+            EmptyView()
+        }
+    }
+
+    private func grRound(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.footnote.weight(.semibold))
+                .foregroundStyle(enabled ? GR.ink : GR.ink3.opacity(0.5))
+                .frame(width: 34, height: 34)
+                .overlay { Circle().strokeBorder(enabled ? GR.ink3 : GR.rule, lineWidth: 1) }
+                .frame(width: 40, height: 44)
+                .contentShape(.rect)
+        }
+        .buttonStyle(GRPress())
+        .disabled(!enabled)
+    }
+
+    @ViewBuilder private var classicRow: some View {
         let content = HStack(spacing: 12) {
             VKGlyphDisc(icon: icon, hue: hue, size: 34)
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)   // the icon keeps its size; the words grow

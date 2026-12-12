@@ -10,14 +10,17 @@ public struct VKSceneCarousel<Item: Identifiable, Page: View>: View {
     let widthFraction: CGFloat
     let height: CGFloat?
     let fullBleed: Bool
+    /// The page's margin the cards line up with (the Graphite pages use 22).
+    let inset: CGFloat
     let page: (Item) -> Page
     @State private var current: Item.ID?
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(items: [Item], widthFraction: CGFloat = 0.88, height: CGFloat? = nil, fullBleed: Bool = false,
-                @ViewBuilder page: @escaping (Item) -> Page) {
+                inset: CGFloat = 16, @ViewBuilder page: @escaping (Item) -> Page) {
         self.items = items; self.widthFraction = widthFraction; self.height = height; self.fullBleed = fullBleed
+        self.inset = inset
         self.page = page
     }
 
@@ -33,25 +36,26 @@ public struct VKSceneCarousel<Item: Identifiable, Page: View>: View {
                                 // fixed height only at default-ish sizes; bigger text grows the page instead of clipping
                                 .frame(height: typeSize > .large ? nil : height)
                                 .frame(minHeight: typeSize > .large ? height : nil, alignment: .top)
-                                .containerRelativeFrame(.horizontal) { w, _ in fullBleed ? w : max(140, (w - 32) * widthFraction) }
+                                .containerRelativeFrame(.horizontal) { w, _ in fullBleed ? w : max(140, (w - inset * 2) * widthFraction) }
                                 .id(item.id)
                                 .accessibilityElement(children: .contain)
                                 .accessibilityLabel("\(i + 1). / \(items.count)")
                         }
                     }
                     .scrollTargetLayout()
-                    .padding(.horizontal, fullBleed ? 0 : 16)
+                    .padding(.horizontal, fullBleed ? 0 : inset)
                 }
                 .scrollTargetBehavior(.viewAligned(limitBehavior: fullBleed ? .always : .automatic))
                 .scrollPosition(id: $current, anchor: .leading)
                 .scrollIndicators(.hidden)
                 // Living Atlas (mezo-r36n9.415): the cards carry their own depth, so their shadows must not be cut
                 .scrollClipDisabled(VKLook.current.atlas)
-                .padding(.horizontal, -16)
+                .padding(.horizontal, -inset)
                 if items.count > 1 {
                     HStack(spacing: 6) {
                         ForEach(items) { it in
-                            Capsule().fill(it.id == current ? VK.ink : VK.ink3.opacity(0.6))
+                            Capsule().fill(it.id == current ? (VKLook.current.grafit ? GR.forest : VK.ink)
+                                                            : (VKLook.current.grafit ? GR.track : VK.ink3.opacity(0.6)))
                                 .frame(width: it.id == current ? 18 : 6, height: 6)
                         }
                     }
