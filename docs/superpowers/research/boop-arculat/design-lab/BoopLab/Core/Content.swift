@@ -99,7 +99,7 @@ enum Fx {
     static let kajaScore = "74 pont"
     static let kcalSoFar = 0
     static let kcalTarget = 2400
-    static let macros: [(name: String, grams: Int, target: Int)] = [("Fehérje", 0, 150), ("Szénhidrát", 0, 300), ("Zsír", 0, 80)]
+    static let macros: [(name: String, grams: Int, target: Int)] = [("Fehérje", 0, 150), ("Szénhidrát", 0, 260), ("Zsír", 0, 70)]
     static let sportLabel = "Sport"
     static let sessionTime = "17:30"
     static let sessionTitle = "Vállak és hát"
@@ -250,6 +250,24 @@ enum Fx {
     /// Monday…Sunday.
     static let gymWeek: [DayMark] = [.done, .done, .done, .done, .done, .planned, .rest]
     static let sportWeek: [DayMark] = [.done, .done, .rest, .rest, .done, .planned, .rest]
+    /// What each day of the week holds (Monday…Sunday), for the day card of a picked day.
+    static let weekGymNames = ["Hát", "Láb + kar", "Mell + bicepsz", "Bicepsz fókusz", "Tricepsz + core", "Vállak és hát", "Pihenőnap"]
+    static func dayLine(_ index: Int) -> String {
+        switch gymWeek[index] {
+        case .done: "Megvolt"
+        case .planned: "Tervezve"
+        case .missed: "Kimaradt"
+        case .rest: "Erre a napra nincs edzés tervezve."
+        }
+    }
+    static func sportLine(_ index: Int) -> String? {
+        switch sportWeek[index] {
+        case .done: "Röplabda · megvolt"
+        case .planned: "Röplabda · tervezve"
+        default: nil
+        }
+    }
+    static let dayMovement = "Aznapi mozgás"
     static let posterEyebrow = "Mai edzés"
     static let posterBadge = "3. hét · 1. nap"
     static let posterFocus = "Hát, váll, kar"
