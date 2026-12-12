@@ -51,10 +51,17 @@ private struct VKSchemeModifier: ViewModifier {
 
 private struct VKAppearanceRoot: ViewModifier {
     @AppStorage(VKAppearance.storageKey) private var raw = VKAppearance.fallback.rawValue
+    /// Living Atlas prototype (mezo-r36n9.415): the look; the tree is rebuilt when it changes, so every token and
+    /// kit part repaints.
+    @AppStorage(VKLook.storageKey) private var lookRaw = VKLook.eredeti.rawValue
     func body(content: Content) -> some View {
         let choice = VKAppearance(rawValue: raw) ?? .fallback
+        let look = VKLook(rawValue: lookRaw) ?? .eredeti
+        let _ = (VKLook.current = look)
         SystemSchemeReader(following: choice == .system) { system in
             content
+                .environment(\.vkLook, look)
+                .id(look)
                 .environment(\.vkScheme, choice.scheme ?? system)
                 .preferredColorScheme(choice.scheme ?? system)
                 .animation(.easeInOut(duration: 0.25), value: raw)

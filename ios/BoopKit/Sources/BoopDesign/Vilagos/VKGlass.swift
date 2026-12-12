@@ -21,7 +21,7 @@ public struct VKPillow: View {
     public init(radius: CGFloat = VK.cardRadius, dark: Bool = false) { self.radius = radius; self.dark = dark }
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        let p = dark ? VKPillowPaint.dark : VKPillowPaint.light
+        let p = VKLook.current.atlas ? (dark ? VKPillowPaint.atlasDark : .atlasLight) : (dark ? VKPillowPaint.dark : .light)
         shape.fill(LinearGradient(colors: [p.top, p.bottom], startPoint: .top, endPoint: .bottom))
             // glint across the upper-left
             .overlay(shape.fill(LinearGradient(stops: [.init(color: p.glint, location: 0), .init(color: p.glint.opacity(0), location: 0.4)],
@@ -51,6 +51,17 @@ public struct VKPillowPaint: Sendable {
         underside: Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.10), rim: .white,
         hairline: Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.07), halo: .clear,
         shadow: Color(red: 0.36, green: 0.33, blue: 0.55).opacity(0.16), contact: .black.opacity(0.06))
+    // Living Atlas (mezo-r36n9.415): a calm mineral card — cooler shadow, a stone hairline, no lavender.
+    static let atlasLight = VKPillowPaint(
+        top: .white, bottom: AT.rgb(0xFAFBF8), glint: .white,
+        underside: AT.rgb(0x16292E).opacity(0.05), rim: .white,
+        hairline: AT.graphite.opacity(0.07), halo: .clear,
+        shadow: AT.rgb(0x16292E).opacity(0.10), contact: .black.opacity(0.04))
+    static let atlasDark = VKPillowPaint(
+        top: AT.rgb(0x1D272B), bottom: AT.rgb(0x161E22), glint: .white.opacity(0.05),
+        underside: .black.opacity(0.30), rim: .white.opacity(0.14),
+        hairline: .white.opacity(0.07), halo: .clear,
+        shadow: .black.opacity(0.50), contact: .black.opacity(0.40))
     static let dark = VKPillowPaint(
         top: Color(red: 0.205, green: 0.21, blue: 0.232), bottom: Color(red: 0.160, green: 0.165, blue: 0.182),
         glint: .white.opacity(0.07), underside: .black.opacity(0.35), rim: .white.opacity(0.24),

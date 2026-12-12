@@ -15,6 +15,15 @@ struct BoopApp: App {
         if let look = UserDefaults.standard.string(forKey: "appearance").flatMap(VKAppearance.init(rawValue:)) {
             UserDefaults.standard.set(look.rawValue, forKey: VKAppearance.storageKey)
         }
+        // `-look eredeti|a|b` (Living Atlas prototype, mezo-r36n9.415): stores the look before the first view;
+        // `-lookSwitch YES|NO` shows or hides the floating look handle.
+        if let look = UserDefaults.standard.string(forKey: "look").flatMap(VKLook.parse) {
+            UserDefaults.standard.set(look.rawValue, forKey: VKLook.storageKey)
+            VKLook.current = look
+        }
+        if let sw = UserDefaults.standard.string(forKey: "lookSwitch") {
+            UserDefaults.standard.set(sw.uppercased() == "YES", forKey: "boop.lookSwitch")
+        }
         // Simulator review of a notification tap from a cold launch: the cover is asked for before any view exists.
         if let cold = UserDefaults.standard.string(forKey: "previewColdTap").flatMap({ RitmusCover(route: "boop://" + $0) }) {
             RitmusRouter.shared.open(cold)
@@ -49,6 +58,9 @@ struct BoopApp: App {
                 .environment(session)
                 // light mode (mezo-r36n9.288.27): the user's look, handed to every sheet and cover
                 .vkAppearanceRoot()
+                #if DEBUG
+                .overlay(alignment: .trailing) { LookSwitcher() }
+                #endif
                 // The Lock Screen card's tap: a widget URL reaches the app without a registered scheme.
                 .onOpenURL { RitmusRouter.shared.openWorkout(route: $0.absoluteString) }
                 .task {
