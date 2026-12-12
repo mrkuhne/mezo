@@ -54,6 +54,9 @@ exercise rows and numbers are invented, and no workout is saved.
 | `-previewEdzesRestEnd YES` | the Edzés room opens on the „Pihenő vége” sheet (rest-end signal setting, mezo-r36n9.172); reach the room with `-previewDrill mozgas` (the Ma launch ignores it in some builds — tapping the Edzés orb works) |
 | `-previewLiveActivity set\|rest\|stale\|technique\|debrief` | puts a sample workout card (invented numbers) on the Lock Screen / Dynamic Island; combine with `-preview shell`, then lock the simulator. Its buttons act on no workout, and in this run no real card is started or ended (mezo-r36n9.172) |
 | `-holdLoading YES` | keeps Ma, Kaja and Testadatok in their loading look (the skeletons, mezo-r36n9.405); combine with `-preview shell` |
+| `-look eredeti\|atlas` | picks the look before the first view (DEBUG; default and release: `eredeti`). `atlas` is the Living Atlas review look of Ma (`mezo-r36n9.415`, branch-only until approved) |
+| `-lookSwitch YES\|NO` | shows or hides the floating review handle that switches the look and light/dark at run time (DEBUG) |
+| `-previewMaState offline\|failed\|empty` | Ma shows its "Nem frissült" card (with or without the no-network wording) or the day with no brief (DEBUG; combine with `-preview shell`) |
 | `-boop.appearance light` | opens the app in the light look (the user's own setting, so it works in every preview) |
 | `-previewEmpty YES` | Nap shows the empty states instead of the brief |
 | `-previewHome nap\|napok\|chat\|evad\|alvas\|etel\|edzes\|energia\|suly\|forma\|penz\|level` | opens the home already moved on: the Nap room (`nap`, alias `nap-oldal`; `napok` = its Napok tab), Boop's chat, the Évad room, or an area room. No flag = the ring (the home has no bottom bar since 2026-11-28; `-previewTab` and `-previewSwitch` are removed) |

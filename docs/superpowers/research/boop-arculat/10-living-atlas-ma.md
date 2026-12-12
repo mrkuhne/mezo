@@ -170,7 +170,7 @@ Run on 2026-12-12, iPhone 17 Pro simulator, iOS 27.2.
 - **BoopKit, `BoopCoreTests`:** 2083 tests; this branch does not touch `BoopCore`. One timing test fails under
   full-suite load (`LearningPauseTests.storeStopsReadingPausedWhenTheTimedPauseEnds`, a 0.3 s window) and passes on
   its own (4/4); two others failed once and passed on the rerun. Known flakes: `mezo-r36n9.217`, `mezo-izh93`.
-- **Boop app tests:** APP_TEST_PLACEHOLDER
+- **Boop app tests:** `xcodebuild test -scheme Boop` — 1094 tests in 135 suites passed.
 - **`node scripts/lint-docs.mjs`:** 0 errors; `docs/features/boop-ios.md` is reported stale because `ios/` changed on
   this branch. Left as it is on purpose: the feature doc describes `main`, and this spike is not merged. It is
   updated when the look is approved and built for real.
