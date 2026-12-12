@@ -1,0 +1,75 @@
+{
+  "id": "00000000-0000-4000-8000-000000000005",
+  "schemaVersion": 1,
+  "kind": "measurement_table",
+  "status": "draft",
+  "source": {
+    "fileName": "laborlelet.pdf",
+    "mimeType": "application/pdf",
+    "sizeBytes": 52114,
+    "sha256": "5c2c1e5a7b3d4c6e8a0b1d2f3e4a5b6c7d8e5c0a1b2c3d4e5f60718293a4b5c6",
+    "uploadedAt": "2026-12-12T08:15:00Z"
+  },
+  "target": "preview_only",
+  "fields": [
+    {
+      "id": "f1",
+      "key": "other:glucose",
+      "label": "Glucose",
+      "row": 1,
+      "originalValue": "5.4",
+      "confidence": 0.9,
+      "confidenceSource": "parsed_table",
+      "needsReview": false,
+      "include": true,
+      "edited": false,
+      "writable": false,
+      "originalUnit": "mmol/L",
+      "normalizedValue": 5.4,
+      "normalizedUnit": "mmol/L",
+      "measuredOn": "2026-12-01"
+    },
+    {
+      "id": "f2",
+      "key": "other:ldl",
+      "label": "LDL",
+      "row": 2,
+      "originalValue": "3.1",
+      "confidence": 0.9,
+      "confidenceSource": "parsed_table",
+      "needsReview": false,
+      "include": true,
+      "edited": false,
+      "writable": false,
+      "originalUnit": "mmol/L",
+      "normalizedValue": 3.1,
+      "normalizedUnit": "mmol/L",
+      "measuredOn": "2026-12-01"
+    }
+  ],
+  "duplicates": [],
+  "warnings": [
+    {
+      "code": "preview_only",
+      "message": "Ez csak előnézet: az értékeket megmutatom, de innen nem írok be semmit. Mentsd el a megfelelő képernyőn."
+    }
+  ],
+  "uncertainty": {
+    "level": "insufficient",
+    "reasons": [
+      "small_sample"
+    ],
+    "sampleSize": 2,
+    "coverage": 1.0
+  },
+  "importable": false,
+  "expiresAt": "2026-12-19T08:15:00Z",
+  "evidenceRefs": [
+    {
+      "id": "import:00000000-0000-4000-8000-000000000005",
+      "kind": "import",
+      "label": "laborlelet.pdf",
+      "entityId": "00000000-0000-4000-8000-000000000005"
+    }
+  ]
+}

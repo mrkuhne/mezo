@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "supported": false,
+  "unsupportedReasons": [
+    "too_few_frames"
+  ],
+  "exercise": "Hátsó guggolás",
+  "phases": [],
+  "observations": [],
+  "limitations": [
+    "Az állóképek nem mutatják a sebességet, a terhelést és a fájdalmat.",
+    "Ez nem biomechanikai mérés.",
+    "Ez nem orvosi vélemény."
+  ],
+  "disclaimer": "Csak az látható, amit a kiválasztott állóképeken látni. Nem helyettesít edzőt vagy szakembert.",
+  "uncertainty": {
+    "level": "insufficient",
+    "reasons": [
+      "small_sample"
+    ],
+    "sampleSize": 0,
+    "coverage": 1.0
+  }
+}

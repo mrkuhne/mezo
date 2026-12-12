@@ -356,7 +356,60 @@ mezo:
     # experiment:
     # agent:
     # safety:
-    # vision:
+    vision:
+      # Import proposals (switch atlas-import) and still-frame movement analysis (switch atlas-movement); both off by default.
+      import-config:
+        max-image-bytes: 5242880          # largest image or scanned page accepted (5 MB, like the photo pipelines)
+        max-sheet-bytes: 10485760         # largest XLSX / CSV / TXT (10 MB, like the chat files)
+        max-pdf-bytes: 20971520           # largest PDF (20 MB, like the chat files)
+        allowed-mime-types: [image/jpeg, image/png, image/heic, image/heif, application/pdf,
+                             application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, text/csv, text/plain]
+        ttl-days: 7                       # a draft proposal expires after this many days
+        max-fields: 400                   # most fields one proposal keeps (the rest is cut with a warning)
+        duplicate-tolerance-kg: 0.1       # a same-day weight within this counts as already logged
+      movement:
+        min-frames: 3
+        max-frames: 12
+        max-frame-bytes: 2097152          # per still (2 MB)
+        daily-cap: 5                      # analyses per owner per day (counted in memory, resets on restart)
+        max-observations: 6
+        banned-terms:                     # an observation containing one of these is dropped (case-insensitive, hu + en)
+          - "°"
+          - fok
+          - degree
+          - szög
+          - angle
+          - newton
+          - torque
+          - nyomaték
+          - erőkar
+          - force
+          - sérülés
+          - sérül
+          - injury
+          - injured
+          - szakadás
+          - tear
+          - torn
+          - ligament
+          - fracture
+          - törés
+          - rupture
+          - húzódás
+          - strain
+          - sprain
+          - ficam
+          - diagnos
+          - diagnózis
+          - szindróma
+          - syndrome
+          - tendin
+          - gyulladás
+          - inflammation
+          - arthritis
+          - hernia
+          - fájdalom
+          - pain
     # review:
   feature:
     # ---- Atlas Intelligence (mezo-r36n9.420): one switch per capability ----
