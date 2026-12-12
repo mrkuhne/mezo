@@ -51,7 +51,14 @@ struct SzakertokMaCard: View {
     var body: some View {
         let d = SzMaDigest(cards)
         let e = (d.lead ?? d.experiment)?.expert ?? .boop
-        if MaLayout.form(.szakertok) == .open {
+        if VKLook.current.grafit {
+            // Graphite: no card — the same content open on the canvas, the expert's engraved motif beside the words
+            VStack(alignment: .leading, spacing: 14) { content(d, e) }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(alignment: .topTrailing) {
+                    if !big { GRArt(e.grArt, alignment: .topTrailing).frame(width: 128, height: 128).offset(x: 6, y: 52) }
+                }
+        } else if MaLayout.form(.szakertok) == .open {
             // the open canvas (mezo-r36n9.415): the same card's content in a deep ocean band that runs off both
             // edges and dissolves into the page — the second pool of the canvas, after Boop's
             MaBand(top: AT.rgb(0x2A7099), bottom: AT.rgb(0x143E56), trail: [AT.glacier, AT.seaGlass], seed: 2.3,
@@ -73,7 +80,15 @@ struct SzakertokMaCard: View {
                 let expert = MaChip(text: e.name, tint: MaLayout.isFinal ? e.light.mix(with: .white, by: 0.45) : e.light, deep: MaLayout.isFinal)
                 let arrow = Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
                 Group {
-                    if big {
+                    if VKLook.current.grafit {
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Text("Atlas – Szakértők").font(.grTitle(23)).foregroundStyle(GR.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 6)
+                            if e != .boop { Text(e.name).font(.subheadline).foregroundStyle(GR.ink2).lineLimit(1) }
+                            GRRowChevron()
+                        }
+                    } else if big {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack(spacing: 8) { name; arrow; Spacer(minLength: 0) }
                             if e != .boop { expert }

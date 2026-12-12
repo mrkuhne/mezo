@@ -54,7 +54,9 @@ ANAT = {
     "composition": ("a7-anat-composition-m-x1", "a7-anat-composition-f"),
     "monitor": ("a7-anat-monitor-m", "a7-anat-monitor-f"),
 }
-CUT = {"chest-torso": 0.80, "upper-front": 0.80}   # keep this share of the cropped height, fade the last 6 %
+BIG = 700
+BIGSET = set("dumbbell nautilus moon kettlebell shoe bowl heart lungs muscle bust ginkgo-sprig sunrise sun sun-cloud".split())
+CUT = {"chest-torso": 0.74, "upper-front": 0.80}   # keep this share of the cropped height, fade the last 6 %
 FULL = ["full-front", "full-back"]
 
 
@@ -78,58 +80,57 @@ def paper_of(img):
 
 
 def build(job):
-    """raw jpg -> (light RGBA, dark RGBA) at full size, paper transparent."""
+    """raw jpg -> (light RGBA, dark RGBA) at full size, paper transparent.
+    Density from linear luminance with a multiplicative grain knee only; pigment weight from the ORIGINAL pixel's
+    chroma after normalising by the paper colour (so pale tinted hatching stays pale)."""
     raw, flow = job
     img = Image.open(RAW / (raw + ".jpg")).convert("RGB")
     W, H = img.size
     paper = paper_of(img)
-    pm = min(paper)
-    lo, hi = (0.04, 0.14) if flow else (0.07, 0.20)
-    dlin = [min(1.0, max(0.0, (pm - m) / (pm - 18.0))) for m in range(256)]
-    dfin = [smooth(lo, hi, v) ** 0.85 for v in dlin]
+    pr, pg, pb = paper
+    pl = 0.2126 * pr + 0.7152 * pg + 0.0722 * pb
+    lo, hi = (0.012, 0.05) if flow else (0.025, 0.10)
     data = img.tobytes()
     n = W * H
     L = bytearray(n * 4); D = bytearray(n * 4)
-    pr, pg, pb = paper
+    ipr, ipg, ipb = 255.0 / pr, 255.0 / pg, 255.0 / pb
+    den = pl - 30.0
     for i in range(n):
         r = data[3 * i]; g = data[3 * i + 1]; b = data[3 * i + 2]
-        m = r if r < g else g
-        if b < m: m = b
-        d = dfin[m]
+        d = (pl - (0.2126 * r + 0.7152 * g + 0.0722 * b)) / den
+        if d <= lo:
+            continue
+        if d > 1.0: d = 1.0
+        d *= smooth(lo, hi, d)
         if d <= 0.0:
             continue
-        dl = dlin[m]
+        nr = min(255.0, r * ipr); ng = min(255.0, g * ipg); nb = min(255.0, b * ipb)
+        mx = max(nr, ng, nb); mn = min(nr, ng, nb); c = mx - mn
         w = 0.0; tb = 0.0
-        if dl > 0.08:
-            k = 1.0 - dl
-            cr = min(255.0, max(0.0, (r - k * pr) / dl)); cg = min(255.0, max(0.0, (g - k * pg) / dl)); cb = min(255.0, max(0.0, (b - k * pb) / dl))
-            mx = max(cr, cg, cb); mn = min(cr, cg, cb)
-            if mx > 0:
-                sat = (mx - mn) / mx
-                if sat > 0.12:
-                    c = mx - mn
-                    if mx == cr: hue = ((cg - cb) / c) % 6
-                    elif mx == cg: hue = (cb - cr) / c + 2
-                    else: hue = (cr - cg) / c + 4
-                    hue *= 60.0
-                    if 60 <= hue < 70: hw = (hue - 60) / 10; tb = 0.0
-                    elif 70 <= hue <= 165: hw = 1.0; tb = 0.0
-                    elif 165 < hue < 195: hw = 1.0; tb = (hue - 165) / 30
-                    elif 195 <= hue <= 260: hw = 1.0; tb = 1.0
-                    elif 260 < hue < 270: hw = (270 - hue) / 10; tb = 1.0
-                    else: hw = 0.0
-                    w = smooth(0.12, 0.38, sat) * hw
+        if c > 16:
+            if mx == nr: hue = ((ng - nb) / c) % 6
+            elif mx == ng: hue = (nb - nr) / c + 2
+            else: hue = (nr - ng) / c + 4
+            hue *= 60.0
+            if 60 <= hue < 70: hw = (hue - 60) / 10
+            elif 70 <= hue <= 165: hw = 1.0
+            elif 165 < hue < 195: hw = 1.0; tb = (hue - 165) / 30
+            elif 195 <= hue <= 260: hw = 1.0; tb = 1.0
+            elif 260 < hue < 270: hw = (270 - hue) / 10; tb = 1.0
+            else: hw = 0.0
+            w = smooth(16, 52, c) * hw
         j = 4 * i
         if w > 0:
-            pl = [FOREST[c] + (OCEAN[c] - FOREST[c]) * tb for c in range(3)]
-            pd = [JADE[c] + (SKY[c] - JADE[c]) * tb for c in range(3)]
-            L[j] = int(GRAPHITE[0] + (pl[0] - GRAPHITE[0]) * w); L[j + 1] = int(GRAPHITE[1] + (pl[1] - GRAPHITE[1]) * w); L[j + 2] = int(GRAPHITE[2] + (pl[2] - GRAPHITE[2]) * w)
-            D[j] = int(CHALK[0] + (pd[0] - CHALK[0]) * w); D[j + 1] = int(CHALK[1] + (pd[1] - CHALK[1]) * w); D[j + 2] = int(CHALK[2] + (pd[2] - CHALK[2]) * w)
+            for k in range(3):
+                pgm = FOREST[k] + (OCEAN[k] - FOREST[k]) * tb
+                pd = JADE[k] + (SKY[k] - JADE[k]) * tb
+                L[j + k] = int(GRAPHITE[k] + (pgm - GRAPHITE[k]) * w)
+                D[j + k] = int(CHALK[k] + (pd - CHALK[k]) * w)
         else:
             L[j], L[j + 1], L[j + 2] = GRAPHITE
             D[j], D[j + 1], D[j + 2] = CHALK
         L[j + 3] = int(d * 255 + 0.5)
-        D[j + 3] = int((d ** 1.15) * 0.92 * 255 + 0.5)
+        D[j + 3] = int(min(1.0, d * 1.12) * 255 + 0.5)
     return raw, Image.frombytes("RGBA", (W, H), bytes(L)), Image.frombytes("RGBA", (W, H), bytes(D))
 
 
@@ -174,7 +175,7 @@ def save_heic(im, name, tmp, quality):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--quality", type=int, default=80)
+    ap.add_argument("--quality", type=int, default=60)
     ap.add_argument("--scale", type=float, default=1.0)
     ap.add_argument("--only", default="")
     a = ap.parse_args()
@@ -201,11 +202,11 @@ def main():
         L, D = built[raw]
         box = crop_box(L, fam == "flow")
         cl, cd = L.crop(box), D.crop(box)
-        s = 640 * S / max(cl.size) if fam == "object" else 1100 * S / max(cl.size)
+        s = (BIG if name in BIGSET else 540) * S / max(cl.size) if fam == "object" else 1000 * S / max(cl.size)
         final[name] = (resize_to(cl, s), resize_to(cd, s), raw, fam)
 
     # anatomy
-    FH = round(1280 * S)
+    FH = round(960 * S)
     fullplates = {}
     for plate, (rm, rf) in ANAT.items():
         ims = []
@@ -226,7 +227,7 @@ def main():
         if plate == "composition":
             s = FH / max(i[0].size[1] for i in ims)
         else:
-            s = 900 * S / max(max(i[0].size) for i in ims)
+            s = 760 * S / max(max(i[0].size) for i in ims)
         sc = [(resize_to(c, s), resize_to(d, s), r) for c, d, r in ims]
         cw = max(i[0].size[0] for i in sc); chh = max(i[0].size[1] for i in sc)
         for (cl, cd, raw), sx in zip(sc, ("m", "f")):
@@ -271,8 +272,25 @@ def main():
             decoded[(name, key)] = Image.open(dp).convert("RGBA")
     json.dump({"quality": a.quality, "total_bytes": total, "assets": man}, open(MANIFEST, "w"), indent=1)
     sheets(final, decoded, only)
+    if not only:
+        compare(decoded)
     shutil.rmtree(tmp)
     print("assets", len(man), "total bytes", total)
+
+
+def compare(decoded):
+    names = [("bowl", "a7-bowl"), ("cup", "a7-cup"), ("capsules", "a7-capsules"), ("heart", "a7s-heart-f31fast"), ("boot", "a7-boot"), ("nautilus", "a7-nautilus")]
+    cell = 520
+    sheet = Image.new("RGB", (len(names) * cell // 2 * 1, 2 * cell), (244, 244, 239))
+    sheet = Image.new("RGB", (3 * 2 * cell, 2 * (cell + 24)), (244, 244, 239)); dr = ImageDraw.Draw(sheet); f = font(15)
+    for i, (n, raw) in enumerate(names):
+        x, y = (i % 3) * 2 * cell, (i // 3) * (cell + 24)
+        r = Image.open(RAW / (raw + ".jpg")).convert("RGB"); r.thumbnail((cell - 10, cell - 10), Image.LANCZOS)
+        sheet.paste(r, (x + 5, y + 5))
+        e = decoded[(n, "l")]; bg = Image.new("RGBA", e.size, (244, 244, 239, 255)); bg.alpha_composite(e); bg = bg.convert("RGB"); bg.thumbnail((cell - 10, cell - 10), Image.LANCZOS)
+        sheet.paste(bg, (x + cell + 5, y + 5))
+        dr.text((x + 8, y + cell), n + "  raw | export", fill=(60, 60, 60), font=f)
+    sheet.save(SHEETS / "export-osszevetes.jpg", quality=88)
 
 
 def font(sz):

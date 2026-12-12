@@ -37,6 +37,10 @@ struct AHetedMaScene: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        if VKLook.current.grafit { grafit } else { classic }
+    }
+
+    @ViewBuilder private var classic: some View {
         let week = store.current ?? AHetedWeek(monday: store.reviewed)
         let steps = store.steps(hasHeti: ahHasHeti(store, testadatok))
         let done = store.done(hasHeti: ahHasHeti(store, testadatok))
@@ -177,5 +181,48 @@ struct AHetedNaploRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Megnyitja a heted")
+    }
+}
+
+extension AHetedMaScene {
+    /// Graphite (mezo-r36n9.419): the weekly review's entry open on the canvas — the head with the week and the
+    /// count, the steps as a line of stations, the invitation and „Kezdjük", the ginkgo sprig beside them.
+    @ViewBuilder fileprivate var grafit: some View {
+        let week = store.current ?? AHetedWeek(monday: store.reviewed)
+        let steps = store.steps(hasHeti: ahHasHeti(store, testadatok))
+        let done = store.done(hasHeti: ahHasHeti(store, testadatok))
+        let title = week.memoir?.title ?? "Átnézzük a hetedet"
+        let line = week.asks.isEmpty ? "Elolvasod két perc alatt" : "\(week.asks.count) gyors kérdés vár"
+        Button(action: onOpen) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("A heted").font(.grTitle(23)).foregroundStyle(GR.ink)
+                    Spacer(minLength: 8)
+                    if steps > 0 { Text("\(done)/\(steps)").font(ATType.display(17, .demi, relativeTo: .subheadline)).foregroundStyle(GR.ink) }
+                }
+                Text(store.range).font(.subheadline).foregroundStyle(GR.ink2)
+                if steps > 0 { GRDotLine(count: steps, filled: done, tone: .forest).padding(.trailing, 132) }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).font(ATType.display(19, .demi, relativeTo: .headline)).foregroundStyle(GR.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(line).font(.subheadline).foregroundStyle(GR.ink)
+                    if !week.asks.isEmpty { Text(ahWaitingLine(week)).font(.subheadline).foregroundStyle(GR.ink2) }
+                    if store.streak > 0 { AHetedStreakChip(weeks: store.streak).padding(.top, 2) }
+                }
+                .padding(.trailing, 132)
+                GRCapsuleLabel(done > 0 ? "Folytatom" : "Kezdjük", kind: .action, arrow: "arrow.right").padding(.top, 2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(alignment: .trailing) {
+                GRArt("ginkgo-sprig", alignment: .trailing).frame(width: 168, height: 190).offset(x: 26, y: 8)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(GRPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("A heted, \(store.range). \(title). \(line)." + (steps > 0 ? " \(done) kész a \(steps) lépésből." : ""))
+        .accessibilityHint("Megnyitja a heted áttekintését")
+        .accessibilityAddTraits(.isButton)
+        .task { if ahHetiCard(store, testadatok) == nil { await testadatok?.loadExplanation() } }
     }
 }

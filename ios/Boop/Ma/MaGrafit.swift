@@ -90,6 +90,25 @@ struct GRAccountEmblem: View {
     }
 }
 
+extension SportKind {
+    /// The sport's engraved motif in the Graphite family.
+    var grArt: String {
+        switch self {
+        case .volleyball: "volleyball"
+        case .running: "shoe"
+        case .cross: "kettlebell"
+        case .trx: "rings"
+        case .bike: "bicycle"
+        case .swim: "goggles"
+        case .football: "football"
+        case .basketball: "basketball"
+        case .tennis: "tennis"
+        case .hike: "boot"
+        case .other: "stopwatch"
+        }
+    }
+}
+
 extension ScoreKind {
     /// The score's hue in the Graphite look.
     var grTone: GRTone {
@@ -209,7 +228,23 @@ struct MaGrNarrative: View {
                 .frame(width: 330, height: 470)
                 .opacity(big ? 0.45 : 1)
                 .mask { LinearGradient(colors: [.clear, .black, .black], startPoint: .leading, endPoint: .init(x: 0.55, y: 0.5)) }
-                .offset(x: 70, y: -92)
+                .offset(x: 70, y: -40)
+        }
+    }
+}
+
+extension SzExpertKey {
+    /// The expert's engraved motif in the Graphite family (the app's real experts, not the mock-up's).
+    var grArt: String {
+        switch self {
+        case .edzo: "whistle"
+        case .szomnologus: "moon"
+        case .taplalkozo: "pomegranate"
+        case .pszichologus: "brain"
+        case .doki: "stethoscope"
+        case .drill: "stopwatch"
+        case .antropologus: "handaxe"
+        default: "armillary"
         }
     }
 }

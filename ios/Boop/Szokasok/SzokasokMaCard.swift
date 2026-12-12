@@ -213,9 +213,7 @@ struct SzokasokMaCard: View {
                 .accessibilityHint("Megnyitja a Szokások szobát")
                 if leads { status(lead, boxed: false, stacked: row || typeSize.isAccessibilitySize) }
             }
-            .atTile(leads ? .pigment(c.hue == .morning ? .ocean : .sea, .corner) : .calm, lean: lean, padding: 14) {
-                if leads { MaPlate.szokasok }
-            }
+            .modifier(SzTileForm(leads: leads, morning: c.hue == .morning, lean: lean))
             .frame(minWidth: row && !leads ? 118 : nil, maxWidth: row && !leads ? 128 : .infinity)
         }
     }
@@ -263,7 +261,17 @@ struct SzokasokMaCard: View {
         .modifier(SzInset(on: boxed, fill: VK.track))
     }
 
-    private func pill(_ title: String, hue: SzHue, action: @escaping () -> Void) -> some View {
+    @ViewBuilder private func pill(_ title: String, hue: SzHue, action: @escaping () -> Void) -> some View {
+        if VKLook.current.grafit {
+            // Graphite: a small capsule with a check, forest for the morning chain and petrol for the evening one
+            Button(action: action) {
+                GRCapsuleLabel(title, kind: hue == .morning ? .go : .action, size: .small, arrow: "checkmark")
+            }
+            .buttonStyle(GRPress())
+        } else { pillClassic(title, hue: hue, action: action) }
+    }
+
+    private func pillClassic(_ title: String, hue: SzHue, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(.subheadline.weight(.bold)).foregroundStyle(VK.onHue)
                 .padding(.horizontal, 16).padding(.vertical, 10).background(Capsule().fill(hue.color))
@@ -348,5 +356,24 @@ struct SzBar: View {
             }
         }
         .accessibilityElement().accessibilityLabel("\(done) kész a \(total)-ból")
+    }
+}
+
+/// A habit tile's surface by look: the Living Atlas bento tile, or — in the Graphite look — a soft tinted tile with
+/// faint contours (forest wash for the morning chain, blue wash for the evening one), no border, no plate.
+private struct SzTileForm: ViewModifier {
+    let leads: Bool
+    let morning: Bool
+    let lean: ATLean
+    func body(content: Content) -> some View {
+        if VKLook.current.grafit {
+            content.padding(15)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .grTile(morning ? .forest : .ocean, lean: lean == .trailing, contours: leads, seed: morning ? 1.4 : 3.1)
+        } else {
+            content.atTile(leads ? .pigment(morning ? .ocean : .sea, .corner) : .calm, lean: lean, padding: 14) {
+                if leads { MaPlate.szokasok }
+            }
+        }
     }
 }

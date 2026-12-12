@@ -10,6 +10,7 @@ struct SzakertokRow: View {
     @State private var pageOpen = false
     @State private var todayOpen = false
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Group {
@@ -18,7 +19,9 @@ struct SzakertokRow: View {
                                 onOpenPage: { pageOpen = true }, onOpenToday: { todayOpen = true },
                                 onTick: { did in Task { await store.tick(did: did) } },
                                 onCheckin: router.map { r in { r.open(.checkin) } })
-                .environment(\.colorScheme, .dark)   // the card's sky stays night in the light look, so its words stay light
+                // the card's sky stays night in the light look, so its words stay light; the Graphite look has no
+                // deep card here — the block sits open on the canvas in the page's own mode
+                .environment(\.colorScheme, VKLook.current.grafit ? scheme : .dark)
                 // the open band runs off both edges: its zoom source has no rounded clip, and it reaches past the page's margin
                 .vkZoomSource(Self.zoom, radius: MaLayout.form(.szakertok) == .open ? 0 : VK.cardRadius)
                 .padding(.horizontal, MaLayout.form(.szakertok) == .open ? -16 : 0)

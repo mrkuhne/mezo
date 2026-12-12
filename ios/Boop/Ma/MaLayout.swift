@@ -86,7 +86,11 @@ enum MaLayout: String, CaseIterable, Identifiable {
     }
 
     /// The current layout's form of a block.
-    static func form(_ block: MaBlock) -> MaForm { current.form(block) }
+    static func form(_ block: MaBlock) -> MaForm {
+        // Graphite: the weekly learning sits open on the canvas too (no tile)
+        if VKLook.current.grafit, block == .tanulas { return .open }
+        return current.form(block)
+    }
     /// A composition other than the control is on: the canvas carries the connecting line.
     static var explores: Bool { current != .kartyak }
     /// The final composition is on: its refinements (the rule in Boop's surface, the routine's graphite ground) apply.

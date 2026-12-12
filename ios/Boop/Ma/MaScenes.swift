@@ -360,10 +360,20 @@ struct MaTanulasScene: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        switch MaLayout.form(.tanulas) {
-        case .card: classic
-        case .open: canvas
-        case .module: module
+        if VKLook.current.grafit {
+            // Graphite: the open form, the nautilus engraved into the canvas behind its right side
+            canvas
+                .background(alignment: .topTrailing) {
+                    if !typeSize.isAccessibilitySize {
+                        GRArt("nautilus", alignment: .topTrailing).frame(width: 150, height: 150).opacity(0.55).offset(x: 34, y: -6)
+                    }
+                }
+        } else {
+            switch MaLayout.form(.tanulas) {
+            case .card: classic
+            case .open: canvas
+            case .module: module
+            }
         }
     }
 

@@ -212,9 +212,15 @@ struct MaSlideArt: View {
     let ink: String
     /// The illustrated pass: the slide's whole-card plate (nil → the first pass's corner drawing stays).
     var plate: ATPlateArt? = nil
+    /// The Graphite look: the engraved drawing of the new family, standing in the tile's upper right.
+    var gr: String? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
-        if VKLook.current.rich, let plate {
+        if VKLook.current.grafit, let gr {
+            GRArt(gr, alignment: .topTrailing)
+                .frame(width: size * (typeSize.isAccessibilitySize ? 0.5 : 0.92), height: size * (typeSize.isAccessibilitySize ? 0.5 : 0.92))
+                .padding(.top, 14).padding(.trailing, 12)
+        } else if VKLook.current.rich, let plate {
             plate
         } else if VKLook.current.atlas {
             // smaller at the largest text sizes, so the slide is only as tall as its words (the drawing itself is hidden there)

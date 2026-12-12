@@ -51,12 +51,27 @@ private struct MaSlideShell<Art: View, Content: View>: View {
     let hue2: Color
     /// Living Atlas (mezo-r36n9.415): the slide's surface — quiet porcelain, at most a wash of its domain's colour.
     var calm: ATSurfaceKind = .calm
+    /// Graphite: the tile's wash.
+    var tone: GRTone = .forest
     @Environment(\.dynamicTypeSize) private var typeSize
     @ViewBuilder let art: () -> Art
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        if VKLook.current.atlas {
+        if VKLook.current.grafit {
+            // a soft tinted tile, the drawing part of it, no border and no shadow
+            ZStack(alignment: .bottomLeading) {
+                Color.clear
+                art()
+                content()
+                    .padding(20)
+                    .padding(.top, typeSize.isAccessibilitySize ? 64 : 0)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .grTile(tone, contours: false)
+            .clipShape(GRTileShape())
+            .padding(.bottom, 6)
+        } else if VKLook.current.atlas {
             ZStack(alignment: .bottomLeading) {
                 Color.clear
                 art()
@@ -95,8 +110,8 @@ private struct MaKajaSlide: View {
     var body: some View {
         let d = brief.day
         Button(action: onOpen) {
-            MaSlideShell(hue: VKHue.kaja.strong, hue2: VK.protein, calm: VKLook.current.rich ? MaTone.kaja : .tinted(VKHue.kaja.strong)) {
-                MaSlideArt(art: "kaja-meal-main", size: 180, turn: 10, glow: VKHue.kaja.strong, icon: .bowl, ink: "food-bowl", plate: MaPlate.kaja)
+            MaSlideShell(hue: VKHue.kaja.strong, hue2: VK.protein, calm: VKLook.current.rich ? MaTone.kaja : .tinted(VKHue.kaja.strong), tone: .forest) {
+                MaSlideArt(art: "kaja-meal-main", size: 180, turn: 10, glow: VKHue.kaja.strong, icon: .bowl, ink: "food-bowl", plate: MaPlate.kaja, gr: "bowl")
                     .maCarouselDrift()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .offset(x: VKLook.current.rich ? 0 : VKLook.current.atlas ? 10 : 34, y: VKLook.current.rich ? 0 : VKLook.current.atlas ? -4 : -26)
@@ -169,10 +184,11 @@ private struct MaSportSlide: View {
         let d = brief.day
         let it = item
         Button(action: onOpen) {
-            MaSlideShell(hue: VK.terheles, hue2: VK.terheles2, calm: VKLook.current.rich ? MaTone.sport(gym: it?.gym, kind: it?.kind) : .tinted(AT.blue)) {
+            MaSlideShell(hue: VK.terheles, hue2: VK.terheles2, calm: VKLook.current.rich ? MaTone.sport(gym: it?.gym, kind: it?.kind) : .tinted(AT.blue), tone: .ocean) {
                 MaSlideArt(art: it?.gym == true ? "kaja-edzes-dumbbell" : "kaja-ikon-steps", size: 190, turn: -14, glow: VK.terheles,
                            icon: it?.gym == true ? .dumbbell : .route, ink: it?.gym == true ? "force-arc-2" : "sport-route",
-                           plate: MaPlate.sport(gym: it?.gym, kind: it?.kind))
+                           plate: MaPlate.sport(gym: it?.gym, kind: it?.kind),
+                           gr: it.map { $0.gym ? "dumbbell" : ($0.kind?.grArt ?? "shoe") } ?? "feather")
                     .maCarouselDrift()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .offset(x: VKLook.current.rich ? 0 : VKLook.current.atlas ? 10 : 40, y: VKLook.current.rich ? 0 : VKLook.current.atlas ? -4 : -30)
@@ -248,9 +264,12 @@ private struct MaHealthSlide: View {
         let sub = summary.map(maHealthSub) ?? gapSub
         let waiting = if summary == nil, case .loading = gap { true } else { false }
         Button(action: onOpen) {
-            MaSlideShell(hue: VK.regen, hue2: VK.alvas, calm: VKLook.current.rich ? MaTone.health : .tinted(AT.green)) {
+            MaSlideShell(hue: VK.regen, hue2: VK.alvas, calm: VKLook.current.rich ? MaTone.health : .tinted(AT.green), tone: .petrol) {
                 ZStack(alignment: .topTrailing) {
-                    if VKLook.current.rich {
+                    if VKLook.current.grafit {
+                        GRArt("heart", alignment: .topTrailing).frame(width: 150, height: 150).padding(.top, 14).padding(.trailing, 14)
+                            .maCarouselDrift()
+                    } else if VKLook.current.rich {
                         MaPlate.health.maCarouselDrift()
                     } else if VKLook.current.atlas {
                         ATInkArt("contour-core", color: VK.regen.opacity(0.5), fill: false)
