@@ -409,4 +409,48 @@ public class FeaturesConfiguration {
     /** Boop's action cards in the chat (mezo-r36n9.407). Off ⇒ no ChatActionPort bean: the chat has no proposing
      *  tool, shows no card, and the confirm/undo endpoints do not exist. Needs COMPANION_SWITCH too. */
     public static final String CHAT_ACTIONS_SWITCH = "mezo.companion.actions.enabled";
+
+    // ---- Atlas Intelligence (mezo-r36n9.420) — one switch per capability; key = mezo.feature.<name>.enabled ----
+
+    /** Atlas core: the event log + preferences endpoints, the after-commit event listener. Off => no /api/atlas/events|inference-stats and no listener. */
+    public static final String ATLAS_CORE_SWITCH = "mezo.feature.atlas-core.enabled";
+
+    /** Atlas typed answers (blocks in chat, POST /api/atlas/views). */
+    public static final String ATLAS_VIEW_SWITCH = "mezo.feature.atlas-view.enabled";
+
+    /** Atlas living-interface state. */
+    public static final String ATLAS_LIVING_SWITCH = "mezo.feature.atlas-living.enabled";
+
+    /** Atlas adaptive dashboard decision. */
+    public static final String ATLAS_DASHBOARD_SWITCH = "mezo.feature.atlas-dashboard.enabled";
+
+    /** Atlas interaction contexts. */
+    public static final String ATLAS_INTERACTION_SWITCH = "mezo.feature.atlas-interaction.enabled";
+
+    /** Atlas digital-twin read model. */
+    public static final String ATLAS_TWIN_SWITCH = "mezo.feature.atlas-twin.enabled";
+
+    /** Atlas discoveries 2.0. */
+    public static final String ATLAS_DISCOVERY_SWITCH = "mezo.feature.atlas-discovery.enabled";
+
+    /** Atlas experiment life cycle. */
+    public static final String ATLAS_EXPERIMENT_SWITCH = "mezo.feature.atlas-experiment.enabled";
+
+    /** Atlas multi-step agent plans. */
+    public static final String ATLAS_AGENT_PLAN_SWITCH = "mezo.feature.atlas-agent-plan.enabled";
+
+    /** Atlas health-safety guard around every chat action handler. */
+    public static final String ATLAS_SAFETY_GUARD_SWITCH = "mezo.feature.atlas-safety-guard.enabled";
+
+    /** Atlas imports from images and documents (makes model calls; default off). */
+    public static final String ATLAS_IMPORT_SWITCH = "mezo.feature.atlas-import.enabled";
+
+    /** Atlas movement analysis from still frames (makes model calls, privacy; default off). */
+    public static final String ATLAS_MOVEMENT_SWITCH = "mezo.feature.atlas-movement.enabled";
+
+    /** Atlas period storyboard. */
+    public static final String ATLAS_REVIEW_SWITCH = "mezo.feature.atlas-review.enabled";
+
+    /** Model-written wording for reviews and discoveries (default off). */
+    public static final String ATLAS_NARRATION_SWITCH = "mezo.feature.atlas-narration.enabled";
 }
