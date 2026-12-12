@@ -271,22 +271,24 @@ private struct MenuFace: View {
     let text: ChatActionText
     let busy: Bool
     let onAnother: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
         VStack(alignment: .leading, spacing: 11) {
             ForEach(text.menuDays) { d in
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(d.short).font(.subheadline.weight(.bold)).foregroundStyle(VKHue.kaja.strong).frame(minWidth: 32, alignment: .leading)
-                    Text(d.main).font(.subheadline).foregroundStyle(VK.ink).lineLimit(2)
+                    Text(d.main).font(.subheadline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
                     if d.meals.contains(where: \.changed) { ChangedTag() }
                 }
                 .accessibilityElement(children: .ignore).accessibilityLabel(d.name + ": " + d.main)
             }
         }
-        HStack(spacing: 8) {
+        let foot = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        foot {
             Text("\(text.whole("shoppingCount") ?? 0) tétel kerül a bevásárlólistára").font(.footnote).foregroundStyle(VK.ink2)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             Button("Kérek másikat", action: onAnother).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink)
                 .buttonStyle(.plain).frame(minHeight: 44).disabled(busy)
         }
@@ -319,12 +321,12 @@ private struct RutinFace: View {
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .ignore).accessibilityLabel("\(gym.count) edzésnap és \(sport.count) sportnap egy héten")
         VStack(alignment: .leading, spacing: 10) {
-            PlanRow(label: "Hossz", value: "\(text.whole("weeks") ?? 8) hét, " + text.dayName(text.text("startDate")) + " indul", changed: text.changed("weeks"))
+            PlanRow(label: "Hossz", value: "\(text.whole("weeks") ?? 8) hét, " + text.dates(text.text("startDate"), days: (text.whole("weeks") ?? 8) * 7), changed: text.changed("weeks"))
             if let k = text.whole("kcal") { PlanRow(label: "Étel", value: "kb. \(k) kcal naponta", changed: text.changed("kcal")) }
             if let s = text.whole("sleepMinutes") {
                 PlanRow(label: "Alvás", value: s % 60 == 0 ? "\(s / 60) óra" : "\(s / 60) óra \(s % 60) perc", changed: text.changed("sleepMinutes"))
             }
-            if let g = text.text("guess") { PlanRow(label: "Én tettem bele", value: g) }
+            if let g = text.text("guess") { PlanRow(label: "Javaslatom", value: g) }
         }
         Text("Még semmi nem indul el. A végigvezetőben minden lépést átnézhetsz, és ott fogadod el.")
             .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
@@ -346,7 +348,7 @@ private struct ChatPlanPage: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 18) {
                     HStack(alignment: .top, spacing: 12) {
-                        Text(t.kind == .recipe ? t.value : t.title).font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
+                        Text(t.kind == .recipe ? t.value : "Heti menü").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
                             .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                         Spacer(minLength: 0)
                         Button { dismiss() } label: {
@@ -379,22 +381,13 @@ private struct ChatPlanPage: View {
             VKStepper(label: "Adag", value: "\(t.servings)", onDown: { servings(t, -1) }, onUp: { servings(t, 1) })
         }
         head("Hozzávalók")
-        ForEach(t.foods) { f in
-            box {
-                HStack(spacing: 8) {
-                    Text(f.name).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
-                    if t.changed("item:" + f.name) { ChangedTag() }
-                    Spacer(minLength: 0)
-                    if t.foods.count > 1 {
-                        Button { payload = ChatActionText.removing(payload, food: f.id) } label: {
-                            Image(systemName: "trash").font(.subheadline).foregroundStyle(VK.ink2).frame(width: 44, height: 44)
-                        }
-                        .buttonStyle(.plain).accessibilityLabel(f.name + " kiveszem")
-                    }
-                }
-                VKStepper(label: "Mennyiség", value: f.amountText,
-                          onDown: { payload = ChatActionText.setting(payload, food: f.id, amount: max(f.step, f.amount - f.step)) },
-                          onUp: { payload = ChatActionText.setting(payload, food: f.id, amount: f.amount + f.step) })
+        VStack(spacing: 8) {
+            ForEach(t.foods) { f in
+                VKStepper(label: f.name + (t.changed("item:" + f.name) ? " · változott" : ""), value: f.amountText, onDown: {
+                    // below one step the ingredient leaves the recipe
+                    payload = f.amount - f.step > 0 ? ChatActionText.setting(payload, food: f.id, amount: f.amount - f.step)
+                        : ChatActionText.removing(payload, food: f.id)
+                }, onUp: { payload = ChatActionText.setting(payload, food: f.id, amount: f.amount + f.step) })
             }
         }
         head("Így készül")
@@ -423,6 +416,7 @@ private struct ChatPlanPage: View {
     // MARK: Week
 
     @ViewBuilder private func week(_ t: ChatActionText) -> some View {
+        Text(t.dates(t.text("weekStart"), days: 7)).font(.headline).foregroundStyle(VK.ink)
         Text("A jóváhagyás után kerül a napi tervedbe, és elkészül a bevásárlólista \(t.whole("shoppingCount") ?? 0) tétellel.")
             .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
         ForEach(t.menuDays) { d in

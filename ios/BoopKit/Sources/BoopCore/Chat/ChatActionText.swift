@@ -37,7 +37,7 @@ public struct ChatActionText {
         case .habit: "Új szokás"
         case .experiment: "Kísérlet"
         case .recipe: "Recept"
-        case .menu: "Heti menü · " + dayName(text("weekStart")) + " kezdődik"
+        case .menu: "Heti menü · " + dates(text("weekStart"), days: 7)
         case .rutin: payload["editing"] == .bool(true) ? "A Rutinod módosítása" : "Rutin"
         }
     }
@@ -124,7 +124,7 @@ public struct ChatActionText {
         case .habit: "Szokás: " + value
         case .experiment: "Kísérlet: " + value + ", \(whole("lengthDays") ?? 14) nap"
         case .recipe: "Recept: " + value
-        case .menu: "Heti menü, " + dayName(text("weekStart")) + " kezdődik"
+        case .menu: "Heti menü, " + dates(text("weekStart"), days: 7)
         case .rutin: "Rutin: " + [rutinGoal, whole("weeks").map { "\($0) hét" }].compactMap(\.self).joined(separator: ", ")
         }
     }
@@ -317,10 +317,15 @@ public struct ChatActionText {
 
     /// An experiment's first and last day.
     public var span: String {
-        let n = whole("lengthDays") ?? 14
-        guard let start = Self.date(text("startDate") ?? today, calendar),
-              let end = calendar.date(byAdding: .day, value: n - 1, to: start) else { return "\(n) nap" }
-        return Self.capital(dayName(Self.iso(start, calendar))) + " – " + dayName(Self.iso(end, calendar))
+        dates(text("startDate") ?? today, days: whole("lengthDays") ?? 14)
+    }
+    /// „dec. 14–20." or „dec. 14. – febr. 7."
+    public func dates(_ from: String?, days: Int) -> String {
+        guard let start = Self.date(from ?? today, calendar),
+              let end = calendar.date(byAdding: .day, value: max(0, days - 1), to: start) else { return "\(days) nap" }
+        let a = calendar.dateComponents([.month, .day], from: start), b = calendar.dateComponents([.month, .day], from: end)
+        return a.month == b.month ? "\(Self.months[(a.month ?? 1) - 1]) \(a.day ?? 1)–\(b.day ?? 1)."
+            : "\(Self.months[(a.month ?? 1) - 1]) \(a.day ?? 1). – \(Self.months[(b.month ?? 1) - 1]) \(b.day ?? 1)."
     }
 
     // MARK: Moving a workout
@@ -360,11 +365,11 @@ public struct ChatActionText {
         case 1: return "holnap"
         case -6 ... -2, 2 ... 6: return Self.weekday((calendar.component(.weekday, from: d) + 5) % 7)
         default:
-            let months = ["jan.", "febr.", "márc.", "ápr.", "máj.", "jún.", "júl.", "aug.", "szept.", "okt.", "nov.", "dec."]
-            return "\(months[calendar.component(.month, from: d) - 1]) \(calendar.component(.day, from: d))."
+            return "\(Self.months[calendar.component(.month, from: d) - 1]) \(calendar.component(.day, from: d))."
         }
     }
 
+    static let months = ["jan.", "febr.", "márc.", "ápr.", "máj.", "jún.", "júl.", "aug.", "szept.", "okt.", "nov.", "dec."]
     static func weekday(_ mondayBased: Int) -> String {
         ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"][mondayBased]
     }

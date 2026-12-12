@@ -150,7 +150,7 @@ struct ChatCardFrame<Content: View>: View {
             }
             content().disabled(busy)
             if !online {
-                line("Nincs net. Amint visszajön, itt be tudod írni.", VK.ink2)
+                line("Nincs net. Amint visszajön, itt folytathatod.", VK.ink2)
             } else if let problem, !busy {
                 switch problem {
                 case .offline, .failed: line("Nem sikerült beírni. Próbáld újra.", VK.worse)
