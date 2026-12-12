@@ -49,7 +49,8 @@ const jobs = spec.jobs.map((j) => {
     prompt_key: j.prompt, endpoint: m.endpoint, ...(m.unit_price_usd ? { unit_price_usd: m.unit_price_usd } : {}),
     price_usd: j.price_usd ?? (s.megapixels ? spec.hi_price_usd : null) ?? m.price_usd,
     price_source: j.price_source ?? (s.megapixels ? spec.hi_price_source : null) ?? m.price_source,
-    input: m.input(prompt, s, j.seed), out: `raw-generations/${spec.round}/${j.id}.jpg`,
+    input: { ...m.input(prompt, s, j.seed), ...(j.bounding_boxes ? { bounding_boxes: j.bounding_boxes } : {}) },
+    out: `raw-generations/${spec.round}/${j.id}.jpg`,
   };
 });
 

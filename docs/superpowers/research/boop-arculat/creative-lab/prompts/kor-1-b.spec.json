@@ -1,0 +1,231 @@
+{
+  "name": "kor-1-b",
+  "round": "kor-1",
+  "round_cap_usd": 1.6,
+  "_about": "Round 1, batch B: second pass. Exactly-seven weekly pieces with layout boxes (the first pass could not count), a tall sleep piece, a food retry without white powder, laps, empty and offline states, two utility textures, two more seeds of the companion ring.",
+  "hi_price_usd": 0.011,
+  "hi_price_source": "measured on origin-hi-01: 1.2222 units x $0.009",
+  "jobs": [
+    {
+      "id": "week-seven-piles-02",
+      "prompt": "week-seven-boxed",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2231,
+      "bounding_boxes": [
+        {
+          "label": "day1",
+          "description": "a large, dark, dense mound of graphite powder",
+          "box": {
+            "x_min": 0.08,
+            "y_min": 0.38,
+            "x_max": 0.18,
+            "y_max": 0.62
+          }
+        },
+        {
+          "label": "day2",
+          "description": "a medium mound of graphite powder",
+          "box": {
+            "x_min": 0.203,
+            "y_min": 0.38,
+            "x_max": 0.303,
+            "y_max": 0.62
+          }
+        },
+        {
+          "label": "day3",
+          "description": "a small mound of graphite powder",
+          "box": {
+            "x_min": 0.326,
+            "y_min": 0.38,
+            "x_max": 0.426,
+            "y_max": 0.62
+          }
+        },
+        {
+          "label": "day4",
+          "description": "a large, dark, dense mound of graphite powder",
+          "box": {
+            "x_min": 0.449,
+            "y_min": 0.38,
+            "x_max": 0.549,
+            "y_max": 0.62
+          }
+        },
+        {
+          "label": "day5",
+          "description": "a medium mound of graphite powder",
+          "box": {
+            "x_min": 0.572,
+            "y_min": 0.38,
+            "x_max": 0.672,
+            "y_max": 0.62
+          }
+        },
+        {
+          "label": "day6",
+          "description": "only a faint thin dusting of graphite, almost empty",
+          "box": {
+            "x_min": 0.695,
+            "y_min": 0.38,
+            "x_max": 0.795,
+            "y_max": 0.62
+          }
+        },
+        {
+          "label": "day7",
+          "description": "a medium mound of graphite powder",
+          "box": {
+            "x_min": 0.818,
+            "y_min": 0.38,
+            "x_max": 0.918,
+            "y_max": 0.62
+          }
+        }
+      ]
+    },
+    {
+      "id": "week-seven-rings-02",
+      "prompt": "week-rings-boxed",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2232,
+      "bounding_boxes": [
+        {
+          "label": "day1",
+          "description": "a complete crisp small ring of graphite dust",
+          "box": {
+            "x_min": 0.08,
+            "y_min": 0.38,
+            "x_max": 0.18,
+            "y_max": 0.62
+          }
+        },
+        {
+          "label": "day2",
+          "description": "a complete crisp small ring of graphite dust",
+          "box": {
+            "x_min": 0.203,
+            "y_min": 0.38,
+            "x_max": 0.303,
+            "y_max": 0.62
+          }
+        },
+        {
+          "label": "day3",
+          "description": "an open, incomplete arc of graphite dust, three quarters of a ring",
+          "box": {
+            "x_min": 0.326,
+            "y_min": 0.38,
+            "x_max": 0.426,
+            "y_max": 0.62
+          }
+        },
+        {
+          "label": "day4",
+          "description": "a complete crisp small ring of graphite dust",
+          "box": {
+            "x_min": 0.449,
+            "y_min": 0.38,
+            "x_max": 0.549,
+            "y_max": 0.62
+          }
+        },
+        {
+          "label": "day5",
+          "description": "a complete crisp small ring of graphite dust",
+          "box": {
+            "x_min": 0.572,
+            "y_min": 0.38,
+            "x_max": 0.672,
+            "y_max": 0.62
+          }
+        },
+        {
+          "label": "day6",
+          "description": "only a faint trace of a ring, almost empty",
+          "box": {
+            "x_min": 0.695,
+            "y_min": 0.38,
+            "x_max": 0.795,
+            "y_max": 0.62
+          }
+        },
+        {
+          "label": "day7",
+          "description": "an open, incomplete arc of graphite dust, half a ring",
+          "box": {
+            "x_min": 0.818,
+            "y_min": 0.38,
+            "x_max": 0.918,
+            "y_max": 0.62
+          }
+        }
+      ]
+    },
+    {
+      "id": "sleep-crescent-tall-01",
+      "prompt": "sleep-crescent-tall",
+      "size": "phone-hi",
+      "model": "klein3",
+      "seed": 2233
+    },
+    {
+      "id": "nourish-three-02",
+      "prompt": "nourish-three-v2",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2234
+    },
+    {
+      "id": "sport-laps-01",
+      "prompt": "sport-laps",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2235
+    },
+    {
+      "id": "empty-drift-01",
+      "prompt": "empty-drift",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2236
+    },
+    {
+      "id": "offline-line-01",
+      "prompt": "offline-line",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2237
+    },
+    {
+      "id": "texture-rub-02",
+      "prompt": "texture-rub-v2",
+      "size": "square",
+      "model": "klein3",
+      "seed": 2238
+    },
+    {
+      "id": "texture-paper-01",
+      "prompt": "texture-paper",
+      "size": "square",
+      "model": "klein3",
+      "seed": 2239
+    },
+    {
+      "id": "core-ring-02",
+      "prompt": "core-entity-ring",
+      "size": "square",
+      "model": "klein3",
+      "seed": 2240
+    },
+    {
+      "id": "core-ring-03",
+      "prompt": "core-entity-ring",
+      "size": "square",
+      "model": "klein3",
+      "seed": 2241
+    }
+  ]
+}

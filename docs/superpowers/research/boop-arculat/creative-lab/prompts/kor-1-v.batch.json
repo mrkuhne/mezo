@@ -1,0 +1,99 @@
+{
+  "round": "kor-1",
+  "round_cap_usd": 1.6,
+  "_about": "Round 1 motion: three 5-second clips at 768P with both the first and the last frame fixed (first frames made locally by scripts/motion-frames.py). The clips come with a generated soundtrack; scripts/video-ink.swift removes it.",
+  "jobs": [
+    {
+      "id": "motion-origin",
+      "kind": "video",
+      "family": "CORE",
+      "concepts": [
+        "Boop·A",
+        "B",
+        "D"
+      ],
+      "screens": [
+        "onboarding",
+        "loading",
+        "Boop"
+      ],
+      "purpose": "Origin: the first launch — scattered dust draws together into the open ring and its companion dot",
+      "endpoint": "minimax/h3-max-turbo/image-to-video",
+      "price_usd": 0.228,
+      "price_source": "model page: $0.04 per second at 768P; 5 s requested and the output may run up to 0.7 s longer, so the worst case 5.7 s is booked",
+      "estimate": true,
+      "input": {
+        "prompt": "Locked-off static camera looking straight down at a sheet of off-white paper; the camera never moves, never zooms, the paper and the light stay perfectly still. Real graphite dust, physically plausible, monochrome. No text, no hands, no tools, no objects, no new shapes. The sparse grains of dust scattered across the sheet begin to drift slowly, as if drawn by a quiet invisible current, and gather along one circular path in the middle of the sheet. Over about three seconds the path fills with dust and becomes an open ring; the last small cluster of grains rolls into place as a single dot at the upper right of the ring. The motion is calm, continuous and unhurried, and the form builds exactly where it will rest. In the final second everything has settled and nothing moves.",
+        "duration": 5,
+        "resolution": "768P",
+        "prompt_expansion_mode": "disabled",
+        "seed": 2301
+      },
+      "files": {
+        "image_url": "motion/kor-1/frames/origin-first.jpg",
+        "end_image_url": "motion/kor-1/frames/origin-last.jpg"
+      },
+      "out": "motion/kor-1/motion-origin.mp4"
+    },
+    {
+      "id": "motion-ignition",
+      "kind": "video",
+      "family": "FORCE",
+      "concepts": [
+        "C",
+        "B"
+      ],
+      "screens": [
+        "workout start"
+      ],
+      "purpose": "Ignition: workout start — the resting knot of graphite releases one fast jet",
+      "endpoint": "minimax/h3-max-turbo/image-to-video",
+      "price_usd": 0.228,
+      "price_source": "model page: $0.04 per second at 768P; 5 s requested and the output may run up to 0.7 s longer, so the worst case 5.7 s is booked",
+      "estimate": true,
+      "input": {
+        "prompt": "Locked-off static camera looking straight down at a sheet of off-white paper; the camera never moves, never zooms, the paper and the light stay perfectly still. Real graphite dust, physically plausible, monochrome. No text, no hands, no tools, no objects, no new shapes. A small dense knot of graphite rests near the lower left corner. For the first second it only trembles very slightly, a few grains loosening. Then, in one sudden explosive release, a long narrow jet of dust shoots out of the knot diagonally up toward the upper right, fast and straight, streaks first and the finest dust at its far end. The jet reaches its full length in under a second; the dust then settles and the whole trace comes to rest and stays still for the final two seconds.",
+        "duration": 5,
+        "resolution": "768P",
+        "prompt_expansion_mode": "disabled",
+        "seed": 2302
+      },
+      "files": {
+        "image_url": "motion/kor-1/frames/ignition-first.jpg",
+        "end_image_url": "motion/kor-1/frames/ignition-last.jpg"
+      },
+      "out": "motion/kor-1/motion-ignition.mp4"
+    },
+    {
+      "id": "motion-completion",
+      "kind": "video",
+      "family": "GRAPHITE",
+      "concepts": [
+        "B",
+        "C",
+        "E"
+      ],
+      "screens": [
+        "workout complete",
+        "milestone"
+      ],
+      "purpose": "Completion: workout complete — the short arc runs around and closes into a ring",
+      "endpoint": "minimax/h3-max-turbo/image-to-video",
+      "price_usd": 0.228,
+      "price_source": "model page: $0.04 per second at 768P; 5 s requested and the output may run up to 0.7 s longer, so the worst case 5.7 s is booked",
+      "estimate": true,
+      "input": {
+        "prompt": "Locked-off static camera looking straight down at a sheet of off-white paper; the camera never moves, never zooms, the paper and the light stay perfectly still. Real graphite dust, physically plausible, monochrome. No text, no hands, no tools, no objects, no new shapes. A short arc of graphite dust lies on the left. Dust begins to travel from the top end of the arc, clockwise, along a circular path, like powder poured in one steady continuous motion, and over about three seconds the path closes into one complete ring. At the moment the ring closes, a small soft burst of flakes scatters outward at the lower right. Then the ring rests, complete and still, for the final second.",
+        "duration": 5,
+        "resolution": "768P",
+        "prompt_expansion_mode": "disabled",
+        "seed": 2303
+      },
+      "files": {
+        "image_url": "motion/kor-1/frames/completion-first.jpg",
+        "end_image_url": "motion/kor-1/frames/completion-last.jpg"
+      },
+      "out": "motion/kor-1/motion-completion.mp4"
+    }
+  ]
+}

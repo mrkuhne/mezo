@@ -796,6 +796,145 @@
       ],
       "purpose": "First frame for the Origin motion: an almost empty sheet",
       "text": "Composition: an almost empty sheet. A very sparse, even scatter of the finest graphite dust and a few single small grains lies across the whole sheet, far apart from each other, with no cluster, no shape and no dense area anywhere. Stillness before something begins."
+    },
+    "week-seven-boxed": {
+      "family": "WEEK",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "A",
+        "D"
+      ],
+      "screens": [
+        "heti összegzés"
+      ],
+      "purpose": "Weekly summary, second pass: exactly seven deposits, placed by layout boxes",
+      "text": "Composition: seven separate small deposits of graphite powder standing in one even horizontal row across the middle of the wide sheet: <day1> <day2> <day3> <day4> <day5> <day6> <day7>. They differ clearly in size and darkness. Ordered, calm, readable at a glance. 70 % empty paper."
+    },
+    "week-rings-boxed": {
+      "family": "WEEK",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "D"
+      ],
+      "screens": [
+        "heti összegzés",
+        "streak"
+      ],
+      "purpose": "Weekly summary, second pass: exactly seven rings, placed by layout boxes",
+      "text": "Composition: seven small rings of fine graphite dust in one even horizontal row across the wide sheet: <day1> <day2> <day3> <day4> <day5> <day6> <day7>. A week kept, honestly recorded. 70 % empty paper."
+    },
+    "sleep-crescent-tall": {
+      "family": "SLEEP",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "D"
+      ],
+      "screens": [
+        "alvás",
+        "este"
+      ],
+      "purpose": "Sleep: tall crescent for a full-screen evening moment",
+      "text": "Composition: tall sheet. In the upper third, one slender crescent of fine graphite dust, like the lit edge of a thin moon, on the left side of an otherwise almost invisible full circle that is only suggested by the faintest halo of dust; the circle is about half the sheet width wide. Far below it, along the bottom edge, the thinnest resting layer of settled dust. Everything between is empty paper. Silent, nocturnal, tender. No stars, no sky, no landscape."
+    },
+    "nourish-three-v2": {
+      "family": "NOURISH",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "D",
+        "A"
+      ],
+      "screens": [
+        "étel",
+        "makrók"
+      ],
+      "purpose": "Nutrition, second pass: three graphite grades, none white",
+      "text": "Composition: three small, soft, clearly separate patches of graphite side by side across the wide sheet: the first made of coarse black flakes, the second of medium dark-grey round grains, the third of fine mid-grey graphite powder; all three are graphite and clearly darker than the paper, none is white. Each patch about the same size, each with loose natural edges. Calm, sorted, measured. 65 % empty paper."
+    },
+    "sport-laps": {
+      "family": "SPORT",
+      "anchor": "graphite",
+      "concepts": [
+        "C",
+        "D",
+        "B"
+      ],
+      "screens": [
+        "sport",
+        "úszás",
+        "pálya"
+      ],
+      "purpose": "Sport: laps — repeated ovals drawn over each other",
+      "text": "Composition: a flattened oval track drawn in graphite dust many times over itself, eight or nine slightly offset laps, so the long straights are dense and dark and the bends fray into loose particles; seen straight from above, centred, about two thirds of the sheet wide. Repetition, endurance, rhythm. The middle of the oval and the corners of the sheet are empty paper."
+    },
+    "empty-drift": {
+      "family": "GRAPHITE",
+      "anchor": "graphite",
+      "concepts": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "screens": [
+        "üres állapot"
+      ],
+      "purpose": "Empty state: almost nothing yet",
+      "text": "Composition: an almost empty sheet. A light, sparse drift of the finest graphite dust enters from the right edge only, thinning out to nothing before it reaches the middle; a handful of single grains further in. 90 % empty paper. Waiting, open, unhurried."
+    },
+    "offline-line": {
+      "family": "GRAPHITE",
+      "anchor": "graphite",
+      "concepts": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "screens": [
+        "hálózat nélkül",
+        "hiba"
+      ],
+      "purpose": "Offline / error state: a trace that stops",
+      "text": "Composition: one thin, even horizontal line of graphite dust runs from the left edge toward the middle of the wide sheet and simply stops, ending in a small loose scatter of grains; after a clear gap of empty paper, a few faint grains continue on the same height toward the right. Interrupted, but calm. 85 % empty paper."
+    },
+    "texture-rub-v2": {
+      "family": "TEXTURE",
+      "anchor": "pencil",
+      "concepts": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "screens": [
+        "adatábrák",
+        "kitöltés"
+      ],
+      "purpose": "Utility texture, second pass: graphite rubbing that runs past every edge",
+      "text": "Subject: extreme close-up of a sheet completely covered by soft graphite shading; the shading runs past all four edges of the frame, so no bare paper and no border is visible anywhere; an even dark-grey field with fine diagonal hatching grain and small natural variations in pressure. No shapes, no gradient from one side to the other."
+    },
+    "texture-paper": {
+      "family": "TEXTURE",
+      "anchor": "pencil",
+      "concepts": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "screens": [
+        "háttér"
+      ],
+      "purpose": "Utility texture: the tooth of blank cotton paper",
+      "text": "Subject: extreme close-up of a completely blank sheet of off-white cotton paper filling the whole frame, lit by very soft light from the left so that its fine fibres and gentle tooth are just visible as an even, subtle texture. Nothing is drawn on it. No marks, no dust, no shapes, no gradient."
     }
   }
 }

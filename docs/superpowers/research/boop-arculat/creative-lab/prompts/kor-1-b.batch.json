@@ -1,0 +1,502 @@
+{
+  "round": "kor-1",
+  "round_cap_usd": 1.6,
+  "jobs": [
+    {
+      "id": "week-seven-piles-02",
+      "kind": "image",
+      "family": "WEEK",
+      "concepts": [
+        "B",
+        "A",
+        "D"
+      ],
+      "screens": [
+        "heti összegzés"
+      ],
+      "purpose": "Weekly summary, second pass: exactly seven deposits, placed by layout boxes",
+      "prompt_key": "week-seven-boxed",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art macro photograph taken straight from above of real crushed graphite and charcoal powder lying on a sheet of smooth off-white archival cotton paper. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases. Soft, shadowless, even studio light. Strictly monochrome: near-black graphite, natural greys only where the dust thins out. Tactile physical material: individual grains, small flakes and the finest dust are sharp and visible. Restrained, precise, editorial composition with large areas of empty paper. Composition: seven separate small deposits of graphite powder standing in one even horizontal row across the middle of the wide sheet: <day1> <day2> <day3> <day4> <day5> <day6> <day7>. They differ clearly in size and darkness. Ordered, calm, readable at a glance. 70 % empty paper. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1152,
+          "height": 864
+        },
+        "num_images": 1,
+        "seed": 2231,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg",
+        "bounding_boxes": [
+          {
+            "label": "day1",
+            "description": "a large, dark, dense mound of graphite powder",
+            "box": {
+              "x_min": 0.08,
+              "y_min": 0.38,
+              "x_max": 0.18,
+              "y_max": 0.62
+            }
+          },
+          {
+            "label": "day2",
+            "description": "a medium mound of graphite powder",
+            "box": {
+              "x_min": 0.203,
+              "y_min": 0.38,
+              "x_max": 0.303,
+              "y_max": 0.62
+            }
+          },
+          {
+            "label": "day3",
+            "description": "a small mound of graphite powder",
+            "box": {
+              "x_min": 0.326,
+              "y_min": 0.38,
+              "x_max": 0.426,
+              "y_max": 0.62
+            }
+          },
+          {
+            "label": "day4",
+            "description": "a large, dark, dense mound of graphite powder",
+            "box": {
+              "x_min": 0.449,
+              "y_min": 0.38,
+              "x_max": 0.549,
+              "y_max": 0.62
+            }
+          },
+          {
+            "label": "day5",
+            "description": "a medium mound of graphite powder",
+            "box": {
+              "x_min": 0.572,
+              "y_min": 0.38,
+              "x_max": 0.672,
+              "y_max": 0.62
+            }
+          },
+          {
+            "label": "day6",
+            "description": "only a faint thin dusting of graphite, almost empty",
+            "box": {
+              "x_min": 0.695,
+              "y_min": 0.38,
+              "x_max": 0.795,
+              "y_max": 0.62
+            }
+          },
+          {
+            "label": "day7",
+            "description": "a medium mound of graphite powder",
+            "box": {
+              "x_min": 0.818,
+              "y_min": 0.38,
+              "x_max": 0.918,
+              "y_max": 0.62
+            }
+          }
+        ]
+      },
+      "out": "raw-generations/kor-1/week-seven-piles-02.jpg"
+    },
+    {
+      "id": "week-seven-rings-02",
+      "kind": "image",
+      "family": "WEEK",
+      "concepts": [
+        "B",
+        "D"
+      ],
+      "screens": [
+        "heti összegzés",
+        "streak"
+      ],
+      "purpose": "Weekly summary, second pass: exactly seven rings, placed by layout boxes",
+      "prompt_key": "week-rings-boxed",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art macro photograph taken straight from above of real crushed graphite and charcoal powder lying on a sheet of smooth off-white archival cotton paper. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases. Soft, shadowless, even studio light. Strictly monochrome: near-black graphite, natural greys only where the dust thins out. Tactile physical material: individual grains, small flakes and the finest dust are sharp and visible. Restrained, precise, editorial composition with large areas of empty paper. Composition: seven small rings of fine graphite dust in one even horizontal row across the wide sheet: <day1> <day2> <day3> <day4> <day5> <day6> <day7>. A week kept, honestly recorded. 70 % empty paper. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1152,
+          "height": 864
+        },
+        "num_images": 1,
+        "seed": 2232,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg",
+        "bounding_boxes": [
+          {
+            "label": "day1",
+            "description": "a complete crisp small ring of graphite dust",
+            "box": {
+              "x_min": 0.08,
+              "y_min": 0.38,
+              "x_max": 0.18,
+              "y_max": 0.62
+            }
+          },
+          {
+            "label": "day2",
+            "description": "a complete crisp small ring of graphite dust",
+            "box": {
+              "x_min": 0.203,
+              "y_min": 0.38,
+              "x_max": 0.303,
+              "y_max": 0.62
+            }
+          },
+          {
+            "label": "day3",
+            "description": "an open, incomplete arc of graphite dust, three quarters of a ring",
+            "box": {
+              "x_min": 0.326,
+              "y_min": 0.38,
+              "x_max": 0.426,
+              "y_max": 0.62
+            }
+          },
+          {
+            "label": "day4",
+            "description": "a complete crisp small ring of graphite dust",
+            "box": {
+              "x_min": 0.449,
+              "y_min": 0.38,
+              "x_max": 0.549,
+              "y_max": 0.62
+            }
+          },
+          {
+            "label": "day5",
+            "description": "a complete crisp small ring of graphite dust",
+            "box": {
+              "x_min": 0.572,
+              "y_min": 0.38,
+              "x_max": 0.672,
+              "y_max": 0.62
+            }
+          },
+          {
+            "label": "day6",
+            "description": "only a faint trace of a ring, almost empty",
+            "box": {
+              "x_min": 0.695,
+              "y_min": 0.38,
+              "x_max": 0.795,
+              "y_max": 0.62
+            }
+          },
+          {
+            "label": "day7",
+            "description": "an open, incomplete arc of graphite dust, half a ring",
+            "box": {
+              "x_min": 0.818,
+              "y_min": 0.38,
+              "x_max": 0.918,
+              "y_max": 0.62
+            }
+          }
+        ]
+      },
+      "out": "raw-generations/kor-1/week-seven-rings-02.jpg"
+    },
+    {
+      "id": "sleep-crescent-tall-01",
+      "kind": "image",
+      "family": "SLEEP",
+      "concepts": [
+        "B",
+        "D"
+      ],
+      "screens": [
+        "alvás",
+        "este"
+      ],
+      "purpose": "Sleep: tall crescent for a full-screen evening moment",
+      "prompt_key": "sleep-crescent-tall",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.011,
+      "price_source": "measured on origin-hi-01: 1.2222 units x $0.009",
+      "input": {
+        "prompt": "Fine-art macro photograph taken straight from above of real crushed graphite and charcoal powder lying on a sheet of smooth off-white archival cotton paper. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases. Soft, shadowless, even studio light. Strictly monochrome: near-black graphite, natural greys only where the dust thins out. Tactile physical material: individual grains, small flakes and the finest dust are sharp and visible. Restrained, precise, editorial composition with large areas of empty paper. Composition: tall sheet. In the upper third, one slender crescent of fine graphite dust, like the lit edge of a thin moon, on the left side of an otherwise almost invisible full circle that is only suggested by the faintest halo of dust; the circle is about half the sheet width wide. Far below it, along the bottom edge, the thinnest resting layer of settled dust. Everything between is empty paper. Silent, nocturnal, tender. No stars, no sky, no landscape. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1024,
+          "height": 2048
+        },
+        "num_images": 1,
+        "seed": 2233,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-1/sleep-crescent-tall-01.jpg"
+    },
+    {
+      "id": "nourish-three-02",
+      "kind": "image",
+      "family": "NOURISH",
+      "concepts": [
+        "B",
+        "D",
+        "A"
+      ],
+      "screens": [
+        "étel",
+        "makrók"
+      ],
+      "purpose": "Nutrition, second pass: three graphite grades, none white",
+      "prompt_key": "nourish-three-v2",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art macro photograph taken straight from above of real crushed graphite and charcoal powder lying on a sheet of smooth off-white archival cotton paper. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases. Soft, shadowless, even studio light. Strictly monochrome: near-black graphite, natural greys only where the dust thins out. Tactile physical material: individual grains, small flakes and the finest dust are sharp and visible. Restrained, precise, editorial composition with large areas of empty paper. Composition: three small, soft, clearly separate patches of graphite side by side across the wide sheet: the first made of coarse black flakes, the second of medium dark-grey round grains, the third of fine mid-grey graphite powder; all three are graphite and clearly darker than the paper, none is white. Each patch about the same size, each with loose natural edges. Calm, sorted, measured. 65 % empty paper. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1152,
+          "height": 864
+        },
+        "num_images": 1,
+        "seed": 2234,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-1/nourish-three-02.jpg"
+    },
+    {
+      "id": "sport-laps-01",
+      "kind": "image",
+      "family": "SPORT",
+      "concepts": [
+        "C",
+        "D",
+        "B"
+      ],
+      "screens": [
+        "sport",
+        "úszás",
+        "pálya"
+      ],
+      "purpose": "Sport: laps — repeated ovals drawn over each other",
+      "prompt_key": "sport-laps",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art macro photograph taken straight from above of real crushed graphite and charcoal powder lying on a sheet of smooth off-white archival cotton paper. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases. Soft, shadowless, even studio light. Strictly monochrome: near-black graphite, natural greys only where the dust thins out. Tactile physical material: individual grains, small flakes and the finest dust are sharp and visible. Restrained, precise, editorial composition with large areas of empty paper. Composition: a flattened oval track drawn in graphite dust many times over itself, eight or nine slightly offset laps, so the long straights are dense and dark and the bends fray into loose particles; seen straight from above, centred, about two thirds of the sheet wide. Repetition, endurance, rhythm. The middle of the oval and the corners of the sheet are empty paper. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1152,
+          "height": 864
+        },
+        "num_images": 1,
+        "seed": 2235,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-1/sport-laps-01.jpg"
+    },
+    {
+      "id": "empty-drift-01",
+      "kind": "image",
+      "family": "GRAPHITE",
+      "concepts": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "screens": [
+        "üres állapot"
+      ],
+      "purpose": "Empty state: almost nothing yet",
+      "prompt_key": "empty-drift",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art macro photograph taken straight from above of real crushed graphite and charcoal powder lying on a sheet of smooth off-white archival cotton paper. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases. Soft, shadowless, even studio light. Strictly monochrome: near-black graphite, natural greys only where the dust thins out. Tactile physical material: individual grains, small flakes and the finest dust are sharp and visible. Restrained, precise, editorial composition with large areas of empty paper. Composition: an almost empty sheet. A light, sparse drift of the finest graphite dust enters from the right edge only, thinning out to nothing before it reaches the middle; a handful of single grains further in. 90 % empty paper. Waiting, open, unhurried. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1152,
+          "height": 864
+        },
+        "num_images": 1,
+        "seed": 2236,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-1/empty-drift-01.jpg"
+    },
+    {
+      "id": "offline-line-01",
+      "kind": "image",
+      "family": "GRAPHITE",
+      "concepts": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "screens": [
+        "hálózat nélkül",
+        "hiba"
+      ],
+      "purpose": "Offline / error state: a trace that stops",
+      "prompt_key": "offline-line",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art macro photograph taken straight from above of real crushed graphite and charcoal powder lying on a sheet of smooth off-white archival cotton paper. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases. Soft, shadowless, even studio light. Strictly monochrome: near-black graphite, natural greys only where the dust thins out. Tactile physical material: individual grains, small flakes and the finest dust are sharp and visible. Restrained, precise, editorial composition with large areas of empty paper. Composition: one thin, even horizontal line of graphite dust runs from the left edge toward the middle of the wide sheet and simply stops, ending in a small loose scatter of grains; after a clear gap of empty paper, a few faint grains continue on the same height toward the right. Interrupted, but calm. 85 % empty paper. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1152,
+          "height": 864
+        },
+        "num_images": 1,
+        "seed": 2237,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-1/offline-line-01.jpg"
+    },
+    {
+      "id": "texture-rub-02",
+      "kind": "image",
+      "family": "TEXTURE",
+      "concepts": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "screens": [
+        "adatábrák",
+        "kitöltés"
+      ],
+      "purpose": "Utility texture, second pass: graphite rubbing that runs past every edge",
+      "prompt_key": "texture-rub-v2",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art drawing in soft graphite pencil on smooth off-white archival cotton paper, photographed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow, no paper edge. Strictly monochrome, tactile, restrained and editorial, with large areas of empty paper. Subject: extreme close-up of a sheet completely covered by soft graphite shading; the shading runs past all four edges of the frame, so no bare paper and no border is visible anywhere; an even dark-grey field with fine diagonal hatching grain and small natural variations in pressure. No shapes, no gradient from one side to the other. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 2238,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-1/texture-rub-02.jpg"
+    },
+    {
+      "id": "texture-paper-01",
+      "kind": "image",
+      "family": "TEXTURE",
+      "concepts": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "screens": [
+        "háttér"
+      ],
+      "purpose": "Utility texture: the tooth of blank cotton paper",
+      "prompt_key": "texture-paper",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art drawing in soft graphite pencil on smooth off-white archival cotton paper, photographed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow, no paper edge. Strictly monochrome, tactile, restrained and editorial, with large areas of empty paper. Subject: extreme close-up of a completely blank sheet of off-white cotton paper filling the whole frame, lit by very soft light from the left so that its fine fibres and gentle tooth are just visible as an even, subtle texture. Nothing is drawn on it. No marks, no dust, no shapes, no gradient. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 2239,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-1/texture-paper-01.jpg"
+    },
+    {
+      "id": "core-ring-02",
+      "kind": "image",
+      "family": "CORE",
+      "concepts": [
+        "Boop·A"
+      ],
+      "screens": [
+        "Boop",
+        "loading"
+      ],
+      "purpose": "Companion identity A, ring variant: a breathing ring + one companion spark",
+      "prompt_key": "core-entity-ring",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art macro photograph taken straight from above of real crushed graphite and charcoal powder lying on a sheet of smooth off-white archival cotton paper. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases. Soft, shadowless, even studio light. Strictly monochrome: near-black graphite, natural greys only where the dust thins out. Tactile physical material: individual grains, small flakes and the finest dust are sharp and visible. Restrained, precise, editorial composition with large areas of empty paper. Subject: one small breathing ring of fine graphite particles — a soft torus about a third of the sheet wide, centred, its band of dust thicker on the lower left and thinning to a fine open gap at the upper right, where one single distinct small round cluster of graphite sits like a companion spark; the centre of the ring is pale empty paper. Quietly alive; a calm, warm presence. No face, no eyes, no glass, no glow. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 2240,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-1/core-ring-02.jpg"
+    },
+    {
+      "id": "core-ring-03",
+      "kind": "image",
+      "family": "CORE",
+      "concepts": [
+        "Boop·A"
+      ],
+      "screens": [
+        "Boop",
+        "loading"
+      ],
+      "purpose": "Companion identity A, ring variant: a breathing ring + one companion spark",
+      "prompt_key": "core-entity-ring",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art macro photograph taken straight from above of real crushed graphite and charcoal powder lying on a sheet of smooth off-white archival cotton paper. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases. Soft, shadowless, even studio light. Strictly monochrome: near-black graphite, natural greys only where the dust thins out. Tactile physical material: individual grains, small flakes and the finest dust are sharp and visible. Restrained, precise, editorial composition with large areas of empty paper. Subject: one small breathing ring of fine graphite particles — a soft torus about a third of the sheet wide, centred, its band of dust thicker on the lower left and thinning to a fine open gap at the upper right, where one single distinct small round cluster of graphite sits like a companion spark; the centre of the ring is pale empty paper. Quietly alive; a calm, warm presence. No face, no eyes, no glass, no glow. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 2241,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-1/core-ring-03.jpg"
+    }
+  ]
+}
