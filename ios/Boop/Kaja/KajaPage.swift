@@ -9,6 +9,8 @@ import BoopDesign
 
 struct KajaRoot: View {
     let onClose: () -> Void
+    /// Opened for the weekly menu or the shopping list (`mezo-r36n9.417`): that page follows at once.
+    var start: Week?
     @Environment(\.foodClient) private var food
     @Environment(\.serverCache) private var cache
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
@@ -44,6 +46,11 @@ struct KajaRoot: View {
     @Environment(\.openCapture) private var openCapture
 
     enum Sub: String, Identifiable { case score, search, goals; var id: String { rawValue } }
+    /// The weekly menu and its shopping list, back with `mezo-r36n9.417`.
+    enum Week: String, Identifiable, Hashable { case menu, list; var id: String { rawValue } }
+    @State private var week: Week?
+    @State private var started = false
+    @Environment(EvadStore.self) private var evad: EvadStore?
 
     private var cal: Calendar { food?.calendar ?? .current }
     private var today: String { ymd(Date()) }
@@ -96,6 +103,34 @@ struct KajaRoot: View {
                     .modifier(itemPages(meal: $subMeal, recipe: $subRecipe, pantry: $subPantry))
                     .modifier(subPage)
             }
+        }
+        .navigationDestination(item: $week) { w in
+            Group {
+                switch w {
+                case .menu: EtelMenuPage(crumb: "Kaja", close: { week = nil }, openRecipes: { week = nil; sub = .search },
+                                         picture: { etel.picture(of: $0) }, look: EtelLook.kaja)
+                case .list: EtelListPage(crumb: "Kaja", close: { week = nil }, openMenu: { week = .menu })
+                }
+            }
+            .environment(evad)
+            .environment(\.nkRoomLook, EtelLook.kaja)
+            .vkPage()
+        }
+        .task(id: evad == nil) {
+            guard !HiddenAreas.isHidden(.menu), let evad else { return }
+            if !started, let start {
+                started = true
+                try? await Task.sleep(for: .milliseconds(450))   // a second push waits for this page's own (mezo-r36n9.358)
+                week = start
+            }
+            // the page he came from may be reading it, and leaving that page cancels its read
+            while evad.loading, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(150)) }
+            await evad.load()
+        }
+        .task(id: evad?.overview == nil) {
+            guard !HiddenAreas.isHidden(.menu), let evad, evad.overview != nil else { return }
+            await evad.menu.loadMenu()
+            await evad.menu.loadList()
         }
         .onChange(of: factor) { _, f in if let f { lastFactor = f } }
         .onChange(of: sub == nil && factor == nil) { _, closed in
@@ -190,7 +225,8 @@ struct KajaRoot: View {
                          Task { await loadFactorWeek() }
                      },
                      onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
-                     pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction)
+                     pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
+                     menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 })
                 .refreshable { await reload() }
         } else {
             KajaEmptyState(problem: store?.problem, loading: store?.loading ?? true, onClose: onClose) {
@@ -436,6 +472,9 @@ struct KajaPage: View {
     var pending: [PendingDraft] = []
     var online = true
     var onCard: (PendingCardAction, PendingDraft) -> Void = { _, _ in }
+    /// nil = no running Rutin, so there is no weekly menu.
+    var menu: EvadMenuStore?
+    var onWeek: (KajaRoot.Week) -> Void = { _ in }
     @State private var grams = true
 
     var body: some View {
@@ -447,6 +486,7 @@ struct KajaPage: View {
                     if !pending.isEmpty { KajaJobCards(cards: pending, online: online, onAction: onCard) }
                     KVSmallCards(model: model)
                     KVSearchButton(onOpen: { onOpen(.search) })
+                    if let menu { KVWeekCard(menu: menu, onOpen: onWeek) }
                     KVGoalsCard(model: model, onOpen: { onOpen(.goals) }).vkTint(VKHue.kaja.strong, at: .topTrailing, strength: 0.16)
                     KVMacroCard(model: model, grams: $grams).vkTint(VK.fat, at: .topLeading, strength: 0.16).vkTint(VK.protein, at: .bottomTrailing, strength: 0.14)
                     KVNetEnergyCard(model: model).vkTint(VK.terheles, at: .bottomLeading, strength: 0.16).vkTint(VK.alvas, at: .topTrailing, strength: 0.14)
@@ -601,6 +641,54 @@ private struct KVSearchButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Megnyitja a kereső oldalt")
+    }
+}
+
+// MARK: - The week: menu and shopping list
+
+private struct KVWeekCard: View {
+    let menu: EvadMenuStore
+    let onOpen: (KajaRoot.Week) -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            door("kaja-edzes-calendar", "Heti menü", menuLine) { onOpen(.menu) }
+            if let l = menu.list {
+                let live = l.items.filter { !$0.removed }
+                Rectangle().fill(VK.track).frame(height: 1).padding(.leading, 62)
+                door("kaja-veg-fruit", "Bevásárlólista", live.isEmpty ? "Még üres" : "\(live.count(where: \.checked)) / \(live.count) a kosárban") { onOpen(.list) }
+            }
+        }
+        .background { VKGlass(radius: 22) }
+        .vkTint(VKHue.kaja.strong, at: .trailing, strength: 0.14)
+    }
+
+    private var menuLine: String {
+        guard let w = menu.week else { return menu.menuProblem == nil ? "Töltöm" : "Most nem tudom betölteni" }
+        let when = menu.showsNextWeek ? "Jövő hét" : "E hét"
+        return switch w.status {
+        case "seeding": "Válaszd ki a recepteket hozzá"
+        case "none": when + " · még nincs menü"
+        case "proposed": when + " · jóváhagyásra vár"
+        default: when + " · jóváhagyva"
+        }
+    }
+
+    private func door(_ art: String, _ title: String, _ line: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(art).resizable().scaledToFit().frame(width: 34, height: 34).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.headline).foregroundStyle(VK.ink)
+                    Text(line).font(.footnote).foregroundStyle(VK.ink2)
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3).accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 13).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).accessibilityElement(children: .combine)
     }
 }
 

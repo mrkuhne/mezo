@@ -29,7 +29,7 @@ struct ChatActionCards: View {
             let open = actions.filter { $0.kind != .openScreen && $0.status(at: now) == .pending }
             VStack(alignment: .leading, spacing: 10) {
                 // a plan is always a card of its own; only the small daily ones share a tap
-                let quick = open.filter { !$0.isPlan }
+                let quick = open.filter { !$0.isPlan && !$0.standsAlone }
                 if quick.count > 1 {
                     ChatMultiCard(actions: quick, now: now, busy: quick.contains { busy.contains($0.id) },
                                   problem: quick.lazy.compactMap { problems[$0.id] }.first, online: online,
@@ -42,13 +42,16 @@ struct ChatActionCards: View {
                         if a.isPlan {
                             ChatPlanCard(action: a, now: now, busy: busy.contains(a.id), problem: problems[a.id], online: online,
                                          edited: $edited[a.id], onConfirm: onConfirm, onDismiss: onDismiss, onSay: onSay)
+                        } else if a.standsAlone {
+                            ChatDailyCard(action: a, now: now, busy: busy.contains(a.id), problem: problems[a.id], online: online,
+                                          edited: $edited[a.id], onConfirm: onConfirm, onDismiss: onDismiss)
                         } else if quick.count == 1 {
                             ChatSingleCard(action: a, now: now, busy: busy.contains(a.id), problem: problems[a.id],
                                            online: online, edited: $edited[a.id], onConfirm: onConfirm, onDismiss: onDismiss)
                         }
                     } else {
                         ChatClosedCard(action: a, now: now, busy: busy.contains(a.id), problem: problems[a.id],
-                                       onUndo: onUndo, onReopen: onReopen)
+                                       onUndo: onUndo, onReopen: onReopen, onOpen: onOpen)
                     }
                 }
             }
@@ -78,6 +81,12 @@ enum ChatActionLook {
         case .recipe: "kaja-search-recipe"
         case .menu: "kaja-edzes-calendar"
         case .rutin: "kaja-ikon-target"
+        case .tick: "kaja-edzes-check"
+        case .sport, .sportEvent: sportArt(t.text("sport"))
+        case .pantry: "kaja-search-pantry"
+        case .supplement: "kaja-ikon-supplements"
+        case .foodSettings: t.payload["weakens"] == .bool(true) ? "kaja-sensitivity" : "kaja-ikon-gear"
+        case .fix, .remove: targetArt(t.text("target"))
         }
     }
 
@@ -93,6 +102,25 @@ enum ChatActionLook {
         case .experiment: VK.alvas
         case .recipe, .menu: VKHue.kaja.strong
         case .rutin: VK.terheles
+        case .tick: VK.better
+        case .sport, .sportEvent: VK.terheles
+        case .pantry, .supplement, .foodSettings: VKHue.kaja.strong
+        case .fix: VK.fat
+        case .remove: VK.worse
+        }
+    }
+
+    static func sportArt(_ wire: String?) -> String {
+        switch SportKind(wire: wire) {
+        case .running: "kaja-edzes-run"; case .bike: "kaja-ikon-cycling"; case .swim: "kaja-ikon-swim"; case .hike: "kaja-ikon-hike"
+        case .cross, .trx: "kaja-edzes-dumbbell"; default: "kaja-ikon-ball"
+        }
+    }
+
+    static func targetArt(_ target: String?) -> String {
+        switch target {
+        case "meal": "kaja-meal-main"; case "water": "kaja-water"; case "weight": "kaja-ikon-weight"; case "journal": "kaja-ikon-journal"
+        case "sport": "kaja-ikon-ball"; case "supplement": "kaja-ikon-supplements"; default: "kaja-edzes-check"
         }
     }
 
@@ -128,6 +156,8 @@ struct ChatCardFrame<Content: View>: View {
     var second: (title: String, action: () -> Void)?
     /// One wide button (its words are long).
     var wide = false
+    /// It takes something away: the button says so in red.
+    var destructive = false
     let onConfirm: () -> Void
     let onDismiss: () -> Void
     @ViewBuilder let content: () -> Content
@@ -166,7 +196,8 @@ struct ChatCardFrame<Content: View>: View {
     }
 
     @ViewBuilder private var buttons: some View {
-        let main = VKButton(busy ? "Írom…" : problem != nil && online ? "Újra" : confirm, action: onConfirm)
+        let main = VKButton(busy ? "Írom…" : problem != nil && online ? "Újra" : confirm,
+                            style: destructive ? .destructive : .primary, action: onConfirm)
             .disabled(busy || !online || !writable)
         if typeSize.isAccessibilitySize || wide {
             VStack(spacing: 10) { main; edit }
@@ -243,6 +274,8 @@ private struct ChatActionHero: View {
         case .workoutTime: changed(from: text.time("fromTime"), to: text.value)
         case .dayClose:
             plain(text.value, eyebrow: "A nap mérlege")
+        case .sport, .sportEvent: plain(text.value, eyebrow: text.sportName)
+        case .pantry: pantry
         default: plain(text.value)
         }
     }
@@ -262,6 +295,18 @@ private struct ChatActionHero: View {
     }
     private func quiet(_ v: String) -> some View {
         Text(v).font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Pantry
+
+    private var pantry: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            big(text.value)
+            if !editing {
+                if let note = text.note { quiet((text.text("source") == "estimate" ? "Becslés: kb. " : "") + note) }
+                macroBar
+            }
+        }
     }
 
     // MARK: Water
@@ -345,7 +390,10 @@ private struct ChatActionHero: View {
     }
 
     private var macroBar: some View {
-        let p = text.protein, c = text.carbs, f = text.fat
+        let food = text.kind == .pantry
+        let p = food ? text.number("proteinG") ?? 0 : text.protein
+        let c = food ? text.number("carbsG") ?? 0 : text.carbs
+        let f = food ? text.number("fatG") ?? 0 : text.fat
         let total = max(1, p * 4 + c * 4 + f * 9)
         return VStack(alignment: .leading, spacing: 8) {
             GeometryReader { g in
@@ -468,7 +516,21 @@ private struct ChatActionEditor: View {
                 chips(ChatActionText.categories, "category")
                 Text("Meddig?").font(.footnote.weight(.medium)).foregroundStyle(VK.ink2).padding(.top, 4)
                 chips(ChatActionText.estimates, "estimate")
-            case .openScreen, .habit, .experiment, .recipe, .menu, .rutin: EmptyView()
+            case .sport:
+                number("Hossz", "durationMin", step: 5, 5...600) { "\(Int($0)) p" }
+                number("Erősség", "rpe", step: 1, 1...10) { "\(Int($0))" }
+                VKStepper(label: "Kezdés", value: text.time("time") ?? "18:00", onDown: { shift(-15) }, onUp: { shift(15) })
+            case .sportEvent:
+                VKStepper(label: "Kezdés", value: text.time("time") ?? "18:00", onDown: { shift(-15) }, onUp: { shift(15) })
+                number("Hossz", "durationMin", step: 15, 15...360) { "\(Int($0)) p" }
+            case .pantry:
+                if text.text("source") == "estimate" {
+                    number("Energia", "kcal", step: 5, 0...900) { "\(Int($0))" }
+                    number("Fehérje", "proteinG", step: 0.5, 0...100) { ChatActionText.decimal($0) }
+                    number("Szénhidrát", "carbsG", step: 0.5, 0...100) { ChatActionText.decimal($0) }
+                    number("Zsír", "fatG", step: 0.5, 0...100) { ChatActionText.decimal($0) }
+                }
+            case .openScreen, .habit, .experiment, .recipe, .menu, .rutin, .tick, .supplement, .foodSettings, .fix, .remove: EmptyView()
             }
         }
     }
@@ -616,6 +678,7 @@ private struct ChatClosedCard: View {
     let problem: ChatActionProblem?
     let onUndo: (ChatAction) -> Void
     let onReopen: (ChatAction) -> Void
+    let onOpen: (String) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -639,6 +702,7 @@ private struct ChatClosedCard: View {
                 }
                 .accessibilityElement(children: .combine)
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                if done, t.kind == .menu { quiet("Bevásárlólista") { onOpen("lista") } }
                 if action.canUndo(at: now) {
                     quiet(busy ? "Egy pillanat…" : "Visszavonom") { onUndo(action) }.disabled(busy)
                 } else if status == .dismissed {

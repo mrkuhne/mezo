@@ -1,7 +1,7 @@
 # Boop chat: mindennapi dolgok (3. kör, design + terv)
 
 > mezo-r36n9.417 · a `.407` és a `.414` folytatása · tartalom: **A, mindennapi dolgok** (tulajdonosi döntés, 2026-12-12).
-> Állapot: jóváhagyásra vár.
+> Állapot: jóváhagyva („Igen, mehet”, 2026-12-12).
 
 ## Miért
 Az 1. kör beír, a 2. kör tervez. Ami napi szinten még hiányzik: kipipálni, sportot rögzíteni, a polcot és az étrendi

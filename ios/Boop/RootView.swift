@@ -475,6 +475,9 @@ private struct PlanCardTriggers: View {
             Task {
                 switch kind {
                 case .habit: if SzokasokFeature.enabled { await habits?.refresh() }
+                case .tick, .fix, .remove:
+                    if SzokasokFeature.enabled { await habits?.refresh() }
+                    if kind == .tick, evad?.overview != nil { await evad?.menu.loadList(force: true) }
                 case .experiment: await evad?.experiments.load(force: true)
                 case .menu:
                     await evad?.menu.loadMenu(force: true)

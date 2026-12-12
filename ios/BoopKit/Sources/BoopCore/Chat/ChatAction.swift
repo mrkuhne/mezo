@@ -44,6 +44,8 @@ public struct ChatAction: Equatable, Identifiable, Sendable, Codable {
     public enum Kind: String, Sendable, CaseIterable {
         case water, weight, journal, checkin, meal, recovery
         case habit, experiment, recipe, menu, rutin
+        case tick, sport, pantry, supplement, fix, remove
+        case sportEvent = "sport_event", foodSettings = "food_settings"
         case dayClose = "day_close", moveWorkout = "move_workout", workoutTime = "workout_time"
         case skipWorkout = "skip_workout", skipMeal = "skip_meal", openScreen = "open_screen"
     }
