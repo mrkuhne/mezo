@@ -76,7 +76,7 @@ public class AgentPlanExecutor {
         long done = state.values().stream().filter(AtlasPlanStepEntity.DONE::equals).count();
         events.record(owner, AtlasEventService.PLAN_EXECUTED, "action", cardId, today.now(),
             Map.of("steps", steps.size(), "done", done, "failed", steps.size() - done), "plan:" + cardId);
-        return undoMap(owner, cardId);
+        return undoMap(owner, cardId, steps);
     }
 
     private static boolean retryable(String state) {
@@ -132,9 +132,12 @@ public class AgentPlanExecutor {
     }
 
     /** The undo map the card keeps; null when no done step can be taken back. */
-    Map<String, Object> undoMap(UUID owner, UUID cardId) {
+    Map<String, Object> undoMap(UUID owner, UUID cardId, List<AgentStep> steps) {
+        java.util.Set<Integer> promised = steps.stream().filter(AgentStep::reversible).map(AgentStep::index)
+            .collect(java.util.stream.Collectors.toSet());
         List<AtlasPlanStepEntity> rows = rows(owner, cardId);
-        boolean anyReversible = rows.stream().anyMatch(r -> AtlasPlanStepEntity.DONE.equals(r.getState()) && r.getUndo() != null);
+        boolean anyReversible = rows.stream().anyMatch(r -> AtlasPlanStepEntity.DONE.equals(r.getState()) && r.getUndo() != null
+            && promised.contains((int) r.getStepIndex()));
         if (!anyReversible) {
             return null;
         }
@@ -155,10 +158,12 @@ public class AgentPlanExecutor {
     public void undo(UUID owner, UUID cardId, List<AgentStep> steps) {
         List<AtlasPlanStepEntity> rows = new ArrayList<>(rows(owner, cardId));
         boolean refused = false;
+        java.util.Set<Integer> promised = steps.stream().filter(AgentStep::reversible).map(AgentStep::index)
+            .collect(java.util.stream.Collectors.toSet());
         for (int i = rows.size() - 1; i >= 0; i--) {
             AtlasPlanStepEntity row = rows.get(i);
             boolean again = AtlasPlanStepEntity.DONE.equals(row.getState()) || AtlasPlanStepEntity.UNDO_REFUSED.equals(row.getState());
-            if (!again || row.getUndo() == null) {
+            if (!again || row.getUndo() == null || !promised.contains((int) row.getStepIndex())) {
                 continue;
             }
             ChatActionHandler child = handlers.getObject().require(row.getType());

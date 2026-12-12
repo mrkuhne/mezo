@@ -74,12 +74,13 @@ public class AgentPlanService {
             AtlasPlanStepEntity row = rows.get(s.index());
             String state = row == null ? AtlasPlanStepEntity.PENDING : row.getState();
             boolean noUndo = row != null && AtlasPlanStepEntity.DONE.equals(state) && row.getUndo() == null;
+            boolean undoable = s.reversible() && !noUndo;
             out.add(AtlasActionPlanStep.builder().index(s.index()).actionType(s.type()).validatedArguments(s.args())
                 .dependencies(new ArrayList<>(s.dependsOn())).line(s.line()).impact(s.impact())
                 .confirmationRequired(s.confirmationRequired())
-                .reversibility(s.reversible() && !noUndo ? "reversible" : "irreversible")
+                .reversibility(undoable ? "reversible" : "irreversible")
                 .executionState(state).idempotencyKey(AgentPlanIds.stepKey(card.getId(), s.index()))
-                .undoReference(row != null && row.getUndo() != null && AtlasPlanStepEntity.DONE.equals(state)
+                .undoReference(undoable && row != null && row.getUndo() != null && AtlasPlanStepEntity.DONE.equals(state)
                     ? "plan-step:" + row.getId() : null)
                 .errorCode(row == null ? null : row.getErrorCode())
                 .executedAt(row == null || row.getExecutedAt() == null ? null : row.getExecutedAt().atOffset(ZoneOffset.UTC))

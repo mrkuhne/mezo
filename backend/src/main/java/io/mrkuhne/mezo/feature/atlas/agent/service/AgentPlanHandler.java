@@ -122,8 +122,9 @@ public class AgentPlanHandler implements ChatActionHandler {
         SafetyVerdict verdict = guard.getIfAvailable() == null ? SafetyVerdict.CLEAR : guard.getObject().check(owner, type, prepared);
         prepared.remove(GuardedHandlerPostProcessor.CONFIRMATION_REQUIRED);
         prepared.remove(GuardedHandlerPostProcessor.SAFETY_REASONS);
-        return new AgentStep(index, type, prepared, List.copyOf(deps), child.line(prepared), AgentStepKinds.impact(type),
-            AgentStepKinds.reversible(type), verdict.confirmationRequired(),
+        return new AgentStep(index, type, prepared, List.copyOf(deps), child.line(prepared),
+            child instanceof AgentStepTraits t ? t.planImpact() : AgentStepKinds.impact(type),
+            child instanceof AgentStepTraits t ? t.planReversible() : AgentStepKinds.reversible(type), verdict.confirmationRequired(),
             verdict.confirmationRequired() ? GuardedHandlerPostProcessor.reasons(verdict) : List.of());
     }
 

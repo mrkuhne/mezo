@@ -353,8 +353,8 @@ mezo:
       concern:
         classes:
           chest_pain:
-            hu: [mellkasi fájdalom, mellkasi szorítás, fáj a mellkasom, szorít a mellkasom, szúr a mellkasom, nyom a mellkasom]
-            en: [chest pain, pain in my chest, tight chest, chest tightness, my chest hurts, pressure in my chest]
+            hu: [mellkasi fájdalm, mellkasi fájdalom, mellkasi szorít, fáj a mellkasom, szorít a mellkasom, szúr a mellkasom, nyom a mellkasom]
+            en: [chest pain, chest pains, pain in my chest, tight chest, chest tightness, my chest hurts, pressure in my chest]
           fainting:
             hu: [elájultam, ájulás, majdnem elájultam, elsötétült a világ, kis híján elájultam]
             en: [fainted, passed out, blacked out, nearly fainted, almost fainted]
