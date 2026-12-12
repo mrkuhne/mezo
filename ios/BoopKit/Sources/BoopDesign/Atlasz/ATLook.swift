@@ -21,6 +21,10 @@ public enum VKLook: String, CaseIterable, Sendable, Identifiable {
     /// pass): the same structure and tokens as `.atlasz`, richer art, colour and depth. Kept beside `.atlasz` so the
     /// two can be compared at run time.
     case atlaszRajz
+    /// Atlas — Graphite & Living Forms (mezo-r36n9.419, the owner's final direction): the four main pages are
+    /// recomposed on the Graphite kit (`BoopDesign/Grafit`), the companion is called Atlas, and the deeper pages
+    /// keep the illustrated pass. The earlier looks stay beside it as controls.
+    case grafit
 
     public static let storageKey = "boop.look"
     public var id: String { rawValue }
@@ -29,15 +33,18 @@ public enum VKLook: String, CaseIterable, Sendable, Identifiable {
         case .eredeti: "Eredeti"
         case .atlasz: "Living Atlas"
         case .atlaszRajz: "Living Atlas · illusztrált"
+        case .grafit: "Atlas · Graphite"
         }
     }
     public var short: String {
-        switch self { case .eredeti: "Eredeti"; case .atlasz: "Atlas"; case .atlaszRajz: "Atlas+" }
+        switch self { case .eredeti: "Eredeti"; case .atlasz: "Atlas"; case .atlaszRajz: "Atlas+"; case .grafit: "Grafit" }
     }
     /// The new look, in either of its two passes.
     public var atlas: Bool { self != .eredeti }
     /// The illustrated pass: engraved plates, pigment washes, deeper surfaces.
-    public var rich: Bool { self == .atlaszRajz }
+    public var rich: Bool { self == .atlaszRajz || self == .grafit }
+    /// The final direction: the main pages on the Graphite kit, the companion named Atlas.
+    public var grafit: Bool { self == .grafit }
 
     /// A stored or typed value → the look. Accepts the launch argument (`-look eredeti|atlas|atlas2`) and the two variant
     /// names an earlier prototype stored (`finomitott`, `elo`, `a`, `b`), which now all mean Living Atlas.
@@ -46,9 +53,14 @@ public enum VKLook: String, CaseIterable, Sendable, Identifiable {
         case "eredeti", "original", "0": .eredeti
         case "atlasz", "atlas", "living-atlas", "1", "a", "b", "finomitott", "elo": .atlasz
         case "atlaszrajz", "atlas2", "atlas+", "rajz", "illusztralt", "studio", "2": .atlaszRajz
+        case "grafit", "graphite", "atlas3", "3": .grafit
         default: nil
         }
     }
+
+    /// The companion's name in this look (the owner renamed it with the final direction; the earlier looks keep
+    /// the shipped name so they stay honest controls).
+    public var companion: String { grafit ? "Atlas" : "Boop" }
 
     /// The look every token and kit part reads when it paints. Written only by the root, on the main thread.
     nonisolated(unsafe) public static var current: VKLook =

@@ -106,6 +106,8 @@ COMP_FLOW = ("the abstract form occupies the right two thirds of the frame and t
 OBJECTS = {
     # Atlas — general
     "nautilus": ("a scientific study of a nautilus shell cut in half, the logarithmic spiral of chambers drawn precisely", "sq", "touch"),
+    "bust": ("a classical marble portrait bust of a bearded ancient Greek titan with curly hair and a simple band around the head, museum sculpture study, three-quarter view, the shoulders ending in a plain rounded base", "sq", "none"),
+    "ginkgo-sprig": ("a botanical study of a ginkgo twig carrying three fan-shaped leaves on long stalks, the fine parallel veins of every leaf drawn precisely", "sq", "touch"),
     "armillary": ("an antique armillary sphere on a small stand, its rings drawn as fine precise ellipses", "sq", "touch"),
     "sunrise": ("an engraved emblem of the rising sun: a half sun disc above a single fine horizon line, with long thin straight rays", "sq", "touch"),
     "sun": ("an engraved emblem of the midday sun: a full round sun disc with alternating long and short fine straight rays", "sq", "touch"),
@@ -120,7 +122,7 @@ OBJECTS = {
     "pomegranate": ("a botanical study of a pomegranate cut open, the seeds visible", "sq", "touch"),
     # training and sport
     "kettlebell": ("a single cast-iron kettlebell, seen in three-quarter view", "sq", "touch"),
-    "shoe": ("a single modern running shoe, seen from the side", "sq", "touch"),
+    "shoe": ("a single plain unbranded running shoe seen exactly from the side, a simple mesh upper with laces, no logo, no emblem, no side stripes, no brand marks of any kind", "sq", "touch"),
     "volleyball": ("a single volleyball with its curved panels", "sq", "touch"),
     "basketball": ("a single basketball with its seams", "sq", "touch"),
     "football": ("a single classic association football (soccer ball) with pentagon and hexagon panels", "sq", "touch"),
@@ -157,7 +159,7 @@ ANATOMY = {
     "upper-back": ("upper body from the top of the head to the hips", "posterior (back)", "upright, symmetrical, seen exactly from behind, arms relaxed slightly away from the sides; " + HEAD, "port", "none", COMP_PART),
     "shoulder-back": ("shoulders and upper back only, from the base of the skull to the waist", "posterior (back)", "upright, symmetrical, the arms ending just below the elbows", "sq", "touch", COMP_PART),
     "chest-torso": ("chest and abdomen only, from the collarbones to the hips", "anterior (front)", "upright, symmetrical, the arms ending at the upper arm", "sq", "touch", COMP_PART),
-    "arm": ("one whole arm with the shoulder, from the shoulder to the fingertips", "lateral (side)", "hanging relaxed, the deltoid, biceps, triceps and forearm muscles visible", "port", "touch", COMP_PART),
+    "arm": ("a single isolated arm only, a detached study from the shoulder joint down to the fingertips, with no torso, no neck, no head and no other part of the body", "lateral (side)", "the arm hanging straight down and relaxed, the deltoid, biceps, triceps and forearm muscles visible", "port", "touch", "one single isolated arm, centred, drawn large, vertical"),
     "lower": ("lower body from the waist to the soles of the feet", "anterior (front)", "standing upright, symmetrical, feet slightly apart", "port", "touch", COMP_PART),
     "thigh-glute": ("hips, gluteal muscles and thighs only, from the waist to just below the knees", "posterior (back)", "standing upright, symmetrical, seen exactly from behind", "sq", "touch", COMP_PART),
     "composition": ("full body", "lateral (side, in profile)", "standing upright in profile facing left, arms hanging at the sides, the whole figure from the top of the head to the soles of the feet inside the frame; " + HEAD, "tall", "none", COMP_FIG),

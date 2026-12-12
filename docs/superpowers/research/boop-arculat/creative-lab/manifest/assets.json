@@ -9031,5 +9031,271 @@
     "reference_fields": {},
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "a7-bust-x1",
+    "round": "kor-7",
+    "family": "FIX",
+    "concepts": [
+      "ATLAS-GRAPHITE"
+    ],
+    "screens": [
+      "Ma",
+      "Napló",
+      "Edzés",
+      "Test"
+    ],
+    "purpose": "re-roll",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Contemporary scientific atlas illustration, extremely refined graphite engraving, intricate fine-line cross-hatching, clean anatomical or botanical study, crisp intentional linework, subtle mineral paper texture, restrained deep forest green and ocean blue pigment integrated into the engraved lines, precise proportions, modern editorial art direction, elegant negative space, isolated subject suitable for a premium iOS application, no text, no labels, no border, no UI elements, no photorealism, no watercolor painting, no dramatic lighting, no 3D render, no heavy shadows, no scenery, no decorative background. Visually consistent with an entire family of modern scientific atlas illustrations. Subject: a classical marble portrait bust of a bearded ancient Greek titan with curly hair and a simple band around the head, museum sculpture study, three-quarter view, the shoulders ending in a plain rounded base. Strictly monochrome graphite: no colour pigment anywhere in this plate. Composition: one single isolated subject, centred, drawn large, on a perfectly flat, plain, uniform off-white background that fills the whole frame edge to edge, with a generous even margin on every side, nothing cropped, no cast shadow, no ground line, no vignette.",
+    "input": {
+      "prompt": "Contemporary scientific atlas illustration, extremely refined graphite engraving, intricate fine-line cross-hatching, clean anatomical or botanical study, crisp intentional linework, subtle mineral paper texture, restrained deep forest green and ocean blue pigment integrated into the engraved lines, precise proportions, modern editorial art direction, elegant negative space, isolated subject suitable for a premium iOS application, no text, no labels, no border, no UI elements, no photorealism, no watercolor painting, no dramatic lighting, no 3D render, no heavy shadows, no scenery, no decorative background. Visually consistent with an entire family of modern scientific atlas illustrations. Subject: a classical marble portrait bust of a bearded ancient Greek titan with curly hair and a simple band around the head, museum sculpture study, three-quarter view, the shoulders ending in a plain rounded base. Strictly monochrome graphite: no colour pigment anywhere in this plate. Composition: one single isolated subject, centred, drawn large, on a perfectly flat, plain, uniform off-white background that fills the whole frame edge to edge, with a generous even margin on every side, nothing cropped, no cast shadow, no ground line, no vignette.",
+      "resolution": "1k",
+      "aspect_ratio": "1:1",
+      "seed": 7602,
+      "output_format": "jpeg"
+    },
+    "seed": 7602,
+    "request_id": "01a26c19-e9fc-73e0-beaf-4e0c3d37a2d9",
+    "generated_at": "2026-12-12T21:13:08.844Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw-generations/kor-7/a7-bust-x1.jpg",
+    "bytes": 460314,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "a7-anat-arm-m-x1",
+    "round": "kor-7",
+    "family": "FIX",
+    "concepts": [
+      "ATLAS-GRAPHITE"
+    ],
+    "screens": [
+      "Ma",
+      "Napló",
+      "Edzés",
+      "Test"
+    ],
+    "purpose": "re-roll",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Contemporary scientific atlas illustration, extremely refined graphite engraving, intricate fine-line cross-hatching, clean anatomical or botanical study, crisp intentional linework, subtle mineral paper texture, restrained deep forest green and ocean blue pigment integrated into the engraved lines, precise proportions, modern editorial art direction, elegant negative space, isolated subject suitable for a premium iOS application, no text, no labels, no border, no UI elements, no photorealism, no watercolor painting, no dramatic lighting, no 3D render, no heavy shadows, no scenery, no decorative background. Visually consistent with an entire family of modern scientific atlas illustrations. Subject: a medical anatomy atlas plate of the superficial muscles of an adult male human figure, a single isolated arm only, a detached study from the shoulder joint down to the fingertips, with no torso, no neck, no head and no other part of the body, lateral (side) view, the arm hanging straight down and relaxed, the deltoid, biceps, triceps and forearm muscles visible; the muscle groups are clearly delineated by engraved contour lines and fine hatching; natural, healthy, average adult male proportions, neither a bodybuilder nor an idealised body; the head is a simple neutral form with no facial features and no hair; no genital detail (a smooth neutral pelvis as in a classical ecorche study); clinical, dignified, non-sexualised. Pigment: mostly graphite; a few passages of the engraved hatching are drawn in deep forest green and ocean blue ink instead of graphite, never as a flat fill. Composition: one single isolated arm, centred, drawn large, vertical, on a perfectly flat, plain, uniform off-white background that fills the whole frame edge to edge, with a generous even margin on every side, nothing cropped, no cast shadow, no ground line, no vignette.",
+    "input": {
+      "prompt": "Contemporary scientific atlas illustration, extremely refined graphite engraving, intricate fine-line cross-hatching, clean anatomical or botanical study, crisp intentional linework, subtle mineral paper texture, restrained deep forest green and ocean blue pigment integrated into the engraved lines, precise proportions, modern editorial art direction, elegant negative space, isolated subject suitable for a premium iOS application, no text, no labels, no border, no UI elements, no photorealism, no watercolor painting, no dramatic lighting, no 3D render, no heavy shadows, no scenery, no decorative background. Visually consistent with an entire family of modern scientific atlas illustrations. Subject: a medical anatomy atlas plate of the superficial muscles of an adult male human figure, a single isolated arm only, a detached study from the shoulder joint down to the fingertips, with no torso, no neck, no head and no other part of the body, lateral (side) view, the arm hanging straight down and relaxed, the deltoid, biceps, triceps and forearm muscles visible; the muscle groups are clearly delineated by engraved contour lines and fine hatching; natural, healthy, average adult male proportions, neither a bodybuilder nor an idealised body; the head is a simple neutral form with no facial features and no hair; no genital detail (a smooth neutral pelvis as in a classical ecorche study); clinical, dignified, non-sexualised. Pigment: mostly graphite; a few passages of the engraved hatching are drawn in deep forest green and ocean blue ink instead of graphite, never as a flat fill. Composition: one single isolated arm, centred, drawn large, vertical, on a perfectly flat, plain, uniform off-white background that fills the whole frame edge to edge, with a generous even margin on every side, nothing cropped, no cast shadow, no ground line, no vignette.",
+      "resolution": "1k",
+      "aspect_ratio": "3:4",
+      "seed": 7604,
+      "output_format": "jpeg"
+    },
+    "seed": 7604,
+    "request_id": "01a26c19-ea02-7bf1-b986-a8d5a824fc39",
+    "generated_at": "2026-12-12T21:13:13.372Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw-generations/kor-7/a7-anat-arm-m-x1.jpg",
+    "bytes": 324577,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "a7-shoe-x1",
+    "round": "kor-7",
+    "family": "FIX",
+    "concepts": [
+      "ATLAS-GRAPHITE"
+    ],
+    "screens": [
+      "Ma",
+      "Napló",
+      "Edzés",
+      "Test"
+    ],
+    "purpose": "re-roll",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Contemporary scientific atlas illustration, extremely refined graphite engraving, intricate fine-line cross-hatching, clean anatomical or botanical study, crisp intentional linework, subtle mineral paper texture, restrained deep forest green and ocean blue pigment integrated into the engraved lines, precise proportions, modern editorial art direction, elegant negative space, isolated subject suitable for a premium iOS application, no text, no labels, no border, no UI elements, no photorealism, no watercolor painting, no dramatic lighting, no 3D render, no heavy shadows, no scenery, no decorative background. Visually consistent with an entire family of modern scientific atlas illustrations. Subject: a single plain unbranded running shoe seen exactly from the side, a simple mesh upper with laces, no logo, no emblem, no side stripes, no brand marks of any kind. Pigment: mostly graphite; a few passages of the engraved hatching are drawn in deep forest green and ocean blue ink instead of graphite, never as a flat fill. Composition: one single isolated subject, centred, drawn large, on a perfectly flat, plain, uniform off-white background that fills the whole frame edge to edge, with a generous even margin on every side, nothing cropped, no cast shadow, no ground line, no vignette.",
+    "input": {
+      "prompt": "Contemporary scientific atlas illustration, extremely refined graphite engraving, intricate fine-line cross-hatching, clean anatomical or botanical study, crisp intentional linework, subtle mineral paper texture, restrained deep forest green and ocean blue pigment integrated into the engraved lines, precise proportions, modern editorial art direction, elegant negative space, isolated subject suitable for a premium iOS application, no text, no labels, no border, no UI elements, no photorealism, no watercolor painting, no dramatic lighting, no 3D render, no heavy shadows, no scenery, no decorative background. Visually consistent with an entire family of modern scientific atlas illustrations. Subject: a single plain unbranded running shoe seen exactly from the side, a simple mesh upper with laces, no logo, no emblem, no side stripes, no brand marks of any kind. Pigment: mostly graphite; a few passages of the engraved hatching are drawn in deep forest green and ocean blue ink instead of graphite, never as a flat fill. Composition: one single isolated subject, centred, drawn large, on a perfectly flat, plain, uniform off-white background that fills the whole frame edge to edge, with a generous even margin on every side, nothing cropped, no cast shadow, no ground line, no vignette.",
+      "resolution": "1k",
+      "aspect_ratio": "1:1",
+      "seed": 7601,
+      "output_format": "jpeg"
+    },
+    "seed": 7601,
+    "request_id": "01a26c19-e9f7-7df2-b5e1-6a0d27ac91ab",
+    "generated_at": "2026-12-12T21:13:14.244Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw-generations/kor-7/a7-shoe-x1.jpg",
+    "bytes": 476342,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "a7-ginkgo-sprig-x1",
+    "round": "kor-7",
+    "family": "FIX",
+    "concepts": [
+      "ATLAS-GRAPHITE"
+    ],
+    "screens": [
+      "Ma",
+      "Napló",
+      "Edzés",
+      "Test"
+    ],
+    "purpose": "re-roll",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Contemporary scientific atlas illustration, extremely refined graphite engraving, intricate fine-line cross-hatching, clean anatomical or botanical study, crisp intentional linework, subtle mineral paper texture, restrained deep forest green and ocean blue pigment integrated into the engraved lines, precise proportions, modern editorial art direction, elegant negative space, isolated subject suitable for a premium iOS application, no text, no labels, no border, no UI elements, no photorealism, no watercolor painting, no dramatic lighting, no 3D render, no heavy shadows, no scenery, no decorative background. Visually consistent with an entire family of modern scientific atlas illustrations. Subject: a botanical study of a ginkgo twig carrying three fan-shaped leaves on long stalks, the fine parallel veins of every leaf drawn precisely. Pigment: mostly graphite; a few passages of the engraved hatching are drawn in deep forest green and ocean blue ink instead of graphite, never as a flat fill. Composition: one single isolated subject, centred, drawn large, on a perfectly flat, plain, uniform off-white background that fills the whole frame edge to edge, with a generous even margin on every side, nothing cropped, no cast shadow, no ground line, no vignette.",
+    "input": {
+      "prompt": "Contemporary scientific atlas illustration, extremely refined graphite engraving, intricate fine-line cross-hatching, clean anatomical or botanical study, crisp intentional linework, subtle mineral paper texture, restrained deep forest green and ocean blue pigment integrated into the engraved lines, precise proportions, modern editorial art direction, elegant negative space, isolated subject suitable for a premium iOS application, no text, no labels, no border, no UI elements, no photorealism, no watercolor painting, no dramatic lighting, no 3D render, no heavy shadows, no scenery, no decorative background. Visually consistent with an entire family of modern scientific atlas illustrations. Subject: a botanical study of a ginkgo twig carrying three fan-shaped leaves on long stalks, the fine parallel veins of every leaf drawn precisely. Pigment: mostly graphite; a few passages of the engraved hatching are drawn in deep forest green and ocean blue ink instead of graphite, never as a flat fill. Composition: one single isolated subject, centred, drawn large, on a perfectly flat, plain, uniform off-white background that fills the whole frame edge to edge, with a generous even margin on every side, nothing cropped, no cast shadow, no ground line, no vignette.",
+      "resolution": "1k",
+      "aspect_ratio": "1:1",
+      "seed": 7603,
+      "output_format": "jpeg"
+    },
+    "seed": 7603,
+    "request_id": "01a26c19-e9fc-7b60-a553-47eca9d2c27b",
+    "generated_at": "2026-12-12T21:13:15.189Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw-generations/kor-7/a7-ginkgo-sprig-x1.jpg",
+    "bytes": 442725,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "a7-anat-arm-f-x1",
+    "round": "kor-7",
+    "family": "FIX",
+    "concepts": [
+      "ATLAS-GRAPHITE"
+    ],
+    "screens": [
+      "Ma",
+      "Napló",
+      "Edzés",
+      "Test"
+    ],
+    "purpose": "re-roll",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Contemporary scientific atlas illustration, extremely refined graphite engraving, intricate fine-line cross-hatching, clean anatomical or botanical study, crisp intentional linework, subtle mineral paper texture, restrained deep forest green and ocean blue pigment integrated into the engraved lines, precise proportions, modern editorial art direction, elegant negative space, isolated subject suitable for a premium iOS application, no text, no labels, no border, no UI elements, no photorealism, no watercolor painting, no dramatic lighting, no 3D render, no heavy shadows, no scenery, no decorative background. Visually consistent with an entire family of modern scientific atlas illustrations. Subject: a medical anatomy atlas plate of the superficial muscles of an adult female human figure, a single isolated arm only, a detached study from the shoulder joint down to the fingertips, with no torso, no neck, no head and no other part of the body, lateral (side) view, the arm hanging straight down and relaxed, the deltoid, biceps, triceps and forearm muscles visible; the muscle groups are clearly delineated by engraved contour lines and fine hatching; natural, healthy, average adult female proportions, neither a bodybuilder nor an idealised body; the head is a simple neutral form with no facial features and no hair; no genital detail (a smooth neutral pelvis as in a classical ecorche study), the chest drawn as in medical muscle atlases: the pectoral muscle with a simple modest breast contour, no nipples; clinical, dignified, non-sexualised. Pigment: mostly graphite; a few passages of the engraved hatching are drawn in deep forest green and ocean blue ink instead of graphite, never as a flat fill. Composition: one single isolated arm, centred, drawn large, vertical, on a perfectly flat, plain, uniform off-white background that fills the whole frame edge to edge, with a generous even margin on every side, nothing cropped, no cast shadow, no ground line, no vignette.",
+    "input": {
+      "prompt": "Contemporary scientific atlas illustration, extremely refined graphite engraving, intricate fine-line cross-hatching, clean anatomical or botanical study, crisp intentional linework, subtle mineral paper texture, restrained deep forest green and ocean blue pigment integrated into the engraved lines, precise proportions, modern editorial art direction, elegant negative space, isolated subject suitable for a premium iOS application, no text, no labels, no border, no UI elements, no photorealism, no watercolor painting, no dramatic lighting, no 3D render, no heavy shadows, no scenery, no decorative background. Visually consistent with an entire family of modern scientific atlas illustrations. Subject: a medical anatomy atlas plate of the superficial muscles of an adult female human figure, a single isolated arm only, a detached study from the shoulder joint down to the fingertips, with no torso, no neck, no head and no other part of the body, lateral (side) view, the arm hanging straight down and relaxed, the deltoid, biceps, triceps and forearm muscles visible; the muscle groups are clearly delineated by engraved contour lines and fine hatching; natural, healthy, average adult female proportions, neither a bodybuilder nor an idealised body; the head is a simple neutral form with no facial features and no hair; no genital detail (a smooth neutral pelvis as in a classical ecorche study), the chest drawn as in medical muscle atlases: the pectoral muscle with a simple modest breast contour, no nipples; clinical, dignified, non-sexualised. Pigment: mostly graphite; a few passages of the engraved hatching are drawn in deep forest green and ocean blue ink instead of graphite, never as a flat fill. Composition: one single isolated arm, centred, drawn large, vertical, on a perfectly flat, plain, uniform off-white background that fills the whole frame edge to edge, with a generous even margin on every side, nothing cropped, no cast shadow, no ground line, no vignette.",
+      "resolution": "1k",
+      "aspect_ratio": "3:4",
+      "seed": 7604,
+      "output_format": "jpeg"
+    },
+    "seed": 7604,
+    "request_id": "01a26c1a-3e72-7512-8faf-bdd8c2816988",
+    "generated_at": "2026-12-12T21:13:28.516Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw-generations/kor-7/a7-anat-arm-f-x1.jpg",
+    "bytes": 334854,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "a7-anat-composition-m-x1",
+    "round": "kor-7",
+    "family": "FIX",
+    "concepts": [
+      "ATLAS-GRAPHITE"
+    ],
+    "screens": [
+      "Ma",
+      "Napló",
+      "Edzés",
+      "Test"
+    ],
+    "purpose": "re-roll",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Contemporary scientific atlas illustration, extremely refined graphite engraving, intricate fine-line cross-hatching, clean anatomical or botanical study, crisp intentional linework, subtle mineral paper texture, restrained deep forest green and ocean blue pigment integrated into the engraved lines, precise proportions, modern editorial art direction, elegant negative space, isolated subject suitable for a premium iOS application, no text, no labels, no border, no UI elements, no photorealism, no watercolor painting, no dramatic lighting, no 3D render, no heavy shadows, no scenery, no decorative background. Visually consistent with an entire family of modern scientific atlas illustrations. Subject: a medical anatomy atlas plate of the superficial muscles of an adult male human figure, full body, lateral (side, in profile) view, standing upright in profile facing left, arms hanging at the sides, the whole figure from the top of the head to the soles of the feet inside the frame; the complete head is included at the top of the figure: a smooth, bald, neutral head like an artist's mannequin, the face left blank; the muscle groups are clearly delineated by engraved contour lines and fine hatching; natural, healthy, average adult male proportions, neither a bodybuilder nor an idealised body; the head is a simple neutral form with no facial features and no hair; no genital detail (a smooth neutral pelvis as in a classical ecorche study); clinical, dignified, non-sexualised. Strictly monochrome graphite: no colour pigment anywhere in this plate. Composition: one single figure, centred, complete, nothing cut off by the frame, on a perfectly flat, plain, uniform off-white background that fills the whole frame edge to edge, with a generous even margin on every side, nothing cropped, no cast shadow, no ground line, no vignette.",
+    "input": {
+      "prompt": "Contemporary scientific atlas illustration, extremely refined graphite engraving, intricate fine-line cross-hatching, clean anatomical or botanical study, crisp intentional linework, subtle mineral paper texture, restrained deep forest green and ocean blue pigment integrated into the engraved lines, precise proportions, modern editorial art direction, elegant negative space, isolated subject suitable for a premium iOS application, no text, no labels, no border, no UI elements, no photorealism, no watercolor painting, no dramatic lighting, no 3D render, no heavy shadows, no scenery, no decorative background. Visually consistent with an entire family of modern scientific atlas illustrations. Subject: a medical anatomy atlas plate of the superficial muscles of an adult male human figure, full body, lateral (side, in profile) view, standing upright in profile facing left, arms hanging at the sides, the whole figure from the top of the head to the soles of the feet inside the frame; the complete head is included at the top of the figure: a smooth, bald, neutral head like an artist's mannequin, the face left blank; the muscle groups are clearly delineated by engraved contour lines and fine hatching; natural, healthy, average adult male proportions, neither a bodybuilder nor an idealised body; the head is a simple neutral form with no facial features and no hair; no genital detail (a smooth neutral pelvis as in a classical ecorche study); clinical, dignified, non-sexualised. Strictly monochrome graphite: no colour pigment anywhere in this plate. Composition: one single figure, centred, complete, nothing cut off by the frame, on a perfectly flat, plain, uniform off-white background that fills the whole frame edge to edge, with a generous even margin on every side, nothing cropped, no cast shadow, no ground line, no vignette.",
+      "resolution": "1k",
+      "aspect_ratio": "1:2",
+      "seed": 7605,
+      "output_format": "jpeg"
+    },
+    "seed": 7605,
+    "request_id": "01a26c1a-501b-72e2-8c68-4d9be8764ddc",
+    "generated_at": "2026-12-12T21:13:36.732Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 720,
+    "height": 1440,
+    "file": "raw-generations/kor-7/a7-anat-composition-m-x1.jpg",
+    "bytes": 319855,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "a7-anat-upper-front-m-x1",
+    "round": "kor-7",
+    "family": "FIX",
+    "concepts": [
+      "ATLAS-GRAPHITE"
+    ],
+    "screens": [
+      "Ma",
+      "Napló",
+      "Edzés",
+      "Test"
+    ],
+    "purpose": "re-roll",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Contemporary scientific atlas illustration, extremely refined graphite engraving, intricate fine-line cross-hatching, clean anatomical or botanical study, crisp intentional linework, subtle mineral paper texture, restrained deep forest green and ocean blue pigment integrated into the engraved lines, precise proportions, modern editorial art direction, elegant negative space, isolated subject suitable for a premium iOS application, no text, no labels, no border, no UI elements, no photorealism, no watercolor painting, no dramatic lighting, no 3D render, no heavy shadows, no scenery, no decorative background. Visually consistent with an entire family of modern scientific atlas illustrations. Subject: a medical anatomy atlas plate of the superficial muscles of an adult male human figure, upper body from the top of the head to the hips, anterior (front) view, upright, symmetrical, arms relaxed slightly away from the sides; the complete head is included at the top of the figure: a smooth, bald, neutral head like an artist's mannequin, the face left blank; the muscle groups are clearly delineated by engraved contour lines and fine hatching; natural, healthy, average adult male proportions, neither a bodybuilder nor an idealised body; the head is a simple neutral form with no facial features and no hair; no genital detail (a smooth neutral pelvis as in a classical ecorche study); clinical, dignified, non-sexualised. Strictly monochrome graphite: no colour pigment anywhere in this plate. Composition: one single anatomical study, centred, its cut edges fading out softly into the paper, on a perfectly flat, plain, uniform off-white background that fills the whole frame edge to edge, with a generous even margin on every side, nothing cropped, no cast shadow, no ground line, no vignette.",
+    "input": {
+      "prompt": "Contemporary scientific atlas illustration, extremely refined graphite engraving, intricate fine-line cross-hatching, clean anatomical or botanical study, crisp intentional linework, subtle mineral paper texture, restrained deep forest green and ocean blue pigment integrated into the engraved lines, precise proportions, modern editorial art direction, elegant negative space, isolated subject suitable for a premium iOS application, no text, no labels, no border, no UI elements, no photorealism, no watercolor painting, no dramatic lighting, no 3D render, no heavy shadows, no scenery, no decorative background. Visually consistent with an entire family of modern scientific atlas illustrations. Subject: a medical anatomy atlas plate of the superficial muscles of an adult male human figure, upper body from the top of the head to the hips, anterior (front) view, upright, symmetrical, arms relaxed slightly away from the sides; the complete head is included at the top of the figure: a smooth, bald, neutral head like an artist's mannequin, the face left blank; the muscle groups are clearly delineated by engraved contour lines and fine hatching; natural, healthy, average adult male proportions, neither a bodybuilder nor an idealised body; the head is a simple neutral form with no facial features and no hair; no genital detail (a smooth neutral pelvis as in a classical ecorche study); clinical, dignified, non-sexualised. Strictly monochrome graphite: no colour pigment anywhere in this plate. Composition: one single anatomical study, centred, its cut edges fading out softly into the paper, on a perfectly flat, plain, uniform off-white background that fills the whole frame edge to edge, with a generous even margin on every side, nothing cropped, no cast shadow, no ground line, no vignette.",
+      "resolution": "1k",
+      "aspect_ratio": "3:4",
+      "seed": 7606,
+      "output_format": "jpeg"
+    },
+    "seed": 7606,
+    "request_id": "01a26c1a-5382-7c42-a1ca-d3bf9dd6a0a1",
+    "generated_at": "2026-12-12T21:13:37.541Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw-generations/kor-7/a7-anat-upper-front-m-x1.jpg",
+    "bytes": 471474,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]
