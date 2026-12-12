@@ -689,6 +689,7 @@ private struct ChatClosedCard: View {
             layout {
                 Image(ChatActionLook.art(t)).resizable().scaledToFit().frame(width: 30, height: 30)
                     .saturation(done ? 1 : 0).opacity(done ? 1 : 0.5).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 5) {
                         if done { Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(VK.better).accessibilityHidden(true) }
@@ -701,8 +702,12 @@ private struct ChatClosedCard: View {
                     }
                 }
                 .accessibilityElement(children: .combine)
+                if done, t.kind == .menu {
+                    Button("Megnyitom a listát") { onOpen("lista") }.font(.footnote.weight(.semibold))
+                        .foregroundStyle(VKHue.kaja.text).buttonStyle(.plain).frame(minHeight: 44)
+                }
+                }
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                if done, t.kind == .menu { quiet("Bevásárlólista") { onOpen("lista") } }
                 if action.canUndo(at: now) {
                     quiet(busy ? "Egy pillanat…" : "Visszavonom") { onUndo(action) }.disabled(busy)
                 } else if status == .dismissed {
