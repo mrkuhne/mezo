@@ -1,0 +1,78 @@
+{
+  "name": "kor-0-b",
+  "round": "kor-0",
+  "round_cap_usd": 0.5,
+  "_about": "Round 0, batch B: second pass on the three companion identities and on the four weakest first drafts. Model locked to FLUX.3 Klein after the bake-off.",
+  "jobs": [
+    {
+      "id": "core-entity-02",
+      "prompt": "core-entity-v2",
+      "size": "square",
+      "model": "klein3",
+      "seed": 1401
+    },
+    {
+      "id": "core-entity-ring-01",
+      "prompt": "core-entity-ring",
+      "size": "square",
+      "model": "klein3",
+      "seed": 1402
+    },
+    {
+      "id": "core-orbital-02",
+      "prompt": "core-orbital-v2",
+      "size": "square",
+      "model": "klein3",
+      "seed": 1403
+    },
+    {
+      "id": "core-orbital-03",
+      "prompt": "core-orbital-v3",
+      "size": "square",
+      "model": "klein3",
+      "seed": 1404
+    },
+    {
+      "id": "core-contour-02",
+      "prompt": "core-contour-v2",
+      "size": "square",
+      "model": "klein3",
+      "seed": 1405
+    },
+    {
+      "id": "core-contour-dust-01",
+      "prompt": "core-contour-dust",
+      "size": "square",
+      "model": "klein3",
+      "seed": 1406
+    },
+    {
+      "id": "graphite-origin-02",
+      "prompt": "graphite-origin-v2",
+      "size": "phone",
+      "model": "klein3",
+      "seed": 1410
+    },
+    {
+      "id": "force-burst-02",
+      "prompt": "force-burst-v2",
+      "size": "phone",
+      "model": "klein3",
+      "seed": 1411
+    },
+    {
+      "id": "bioform-contour-tall-01",
+      "prompt": "bioform-contour-tall",
+      "size": "phone",
+      "model": "klein3",
+      "seed": 1412
+    },
+    {
+      "id": "nourish-seeds-01",
+      "prompt": "nourish-seeds",
+      "size": "square",
+      "model": "klein3",
+      "seed": 1413
+    }
+  ]
+}

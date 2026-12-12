@@ -1,0 +1,298 @@
+{
+  "round": "kor-0",
+  "round_cap_usd": 0.5,
+  "jobs": [
+    {
+      "id": "core-entity-02",
+      "kind": "image",
+      "family": "CORE",
+      "concepts": [
+        "Boop·A"
+      ],
+      "screens": [
+        "Boop",
+        "loading"
+      ],
+      "purpose": "Companion identity A, second pass: airy body + one companion spark",
+      "prompt_key": "core-entity-v2",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art macro photograph taken straight from above of real crushed graphite and charcoal powder lying on a sheet of smooth off-white archival cotton paper. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases. Soft, shadowless, even studio light. Strictly monochrome: near-black graphite, natural greys only where the dust thins out. Tactile physical material: individual grains, small flakes and the finest dust are sharp and visible. Restrained, precise, editorial composition with large areas of empty paper. Subject: one small cloud-like body made of thousands of separate fine graphite particles — not a solid pile: an airy, softly rounded form through which the paper shows between the grains, denser toward a soft nucleus placed slightly off-centre, its outline gently asymmetric as if it leaned to the right; beside it, at the upper right, one single distinct small round cluster of graphite, like a companion spark. The body occupies about a third of the sheet width, centred. Quietly alive; a calm, warm presence. No face, no eyes, no sphere, no glass, no glow. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 1401,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-0/core-entity-02.jpg"
+    },
+    {
+      "id": "core-entity-ring-01",
+      "kind": "image",
+      "family": "CORE",
+      "concepts": [
+        "Boop·A"
+      ],
+      "screens": [
+        "Boop",
+        "loading"
+      ],
+      "purpose": "Companion identity A, ring variant: a breathing ring + one companion spark",
+      "prompt_key": "core-entity-ring",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art macro photograph taken straight from above of real crushed graphite and charcoal powder lying on a sheet of smooth off-white archival cotton paper. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases. Soft, shadowless, even studio light. Strictly monochrome: near-black graphite, natural greys only where the dust thins out. Tactile physical material: individual grains, small flakes and the finest dust are sharp and visible. Restrained, precise, editorial composition with large areas of empty paper. Subject: one small breathing ring of fine graphite particles — a soft torus about a third of the sheet wide, centred, its band of dust thicker on the lower left and thinning to a fine open gap at the upper right, where one single distinct small round cluster of graphite sits like a companion spark; the centre of the ring is pale empty paper. Quietly alive; a calm, warm presence. No face, no eyes, no glass, no glow. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 1402,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-0/core-entity-ring-01.jpg"
+    },
+    {
+      "id": "core-orbital-02",
+      "kind": "image",
+      "family": "CORE",
+      "concepts": [
+        "Boop·B"
+      ],
+      "screens": [
+        "Boop",
+        "loading"
+      ],
+      "purpose": "Companion identity B, second pass: frontal armillary rosette + one dot",
+      "prompt_key": "core-orbital-v2",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art print of precise pen-plotter linework in black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow, no paper edge. Hairline black lines with the slight natural variation of a real pen, and a trace of fine graphite dust where the lines crowd together. Strictly monochrome. Scientific, mathematical, editorial; large areas of empty paper. Subject: seen straight on, not in perspective: one compact, almost spherical rosette of nine thin ellipses of different tilt, all rotated around one shared centre like the rings of an armillary sphere, drawn in confident even black lines, slightly irregular like hand-plotted trajectories; a small pale open centre; one single solid graphite dot sits on one of the orbits at the upper right. It occupies about a third of the sheet width, centred. Calm intelligence, a warm presence. No atom symbol, no planet, no face, no glow. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 1403,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-0/core-orbital-02.jpg"
+    },
+    {
+      "id": "core-orbital-03",
+      "kind": "image",
+      "family": "CORE",
+      "concepts": [
+        "Boop·B"
+      ],
+      "screens": [
+        "Boop",
+        "loading"
+      ],
+      "purpose": "Companion identity B, reduced for small sizes: five orbits, dust core, one dot",
+      "prompt_key": "core-orbital-v3",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art print of precise pen-plotter linework in black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow, no paper edge. Hairline black lines with the slight natural variation of a real pen, and a trace of fine graphite dust where the lines crowd together. Strictly monochrome. Scientific, mathematical, editorial; large areas of empty paper. Subject: seen straight on, not in perspective: one compact form made of only five bold, clean elliptical orbits of different tilt rotated around one shared centre, with a soft core of fine graphite dust where they cross; one single solid dot sits on the outermost orbit at the upper right. Simple enough to stay recognisable when very small. It occupies about a third of the sheet width, centred. Calm intelligence, a warm presence. No atom symbol, no planet, no face, no glow. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 1404,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-0/core-orbital-03.jpg"
+    },
+    {
+      "id": "core-contour-02",
+      "kind": "image",
+      "family": "CORE",
+      "concepts": [
+        "Boop·C"
+      ],
+      "screens": [
+        "Boop",
+        "loading"
+      ],
+      "purpose": "Companion identity C, second pass: leaning contour form + one dot",
+      "prompt_key": "core-contour-v2",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art print of precise pen-plotter linework in black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow, no paper edge. Hairline black lines with the slight natural variation of a real pen, and a trace of fine graphite dust where the lines crowd together. Strictly monochrome. Scientific, mathematical, editorial; large areas of empty paper. Subject: seen straight from above, not in perspective: one compact, softly rounded living form drawn as about twenty-four nested closed contour lines in confident even black ink; the innermost contours are displaced toward the upper right, so the lines bunch tightly on that side and open wide on the lower left, as if the form were gently leaning and looking; just outside it, at the upper right, one single small solid dot. It occupies about a third of the sheet width, centred. A warm, calm presence. No face, no eyes, no fingerprint, no labels. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 1405,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-0/core-contour-02.jpg"
+    },
+    {
+      "id": "core-contour-dust-01",
+      "kind": "image",
+      "family": "CORE",
+      "concepts": [
+        "Boop·C",
+        "Boop·A"
+      ],
+      "screens": [
+        "Boop",
+        "loading"
+      ],
+      "purpose": "Companion identity C×A hybrid: contours dissolving into graphite dust",
+      "prompt_key": "core-contour-dust",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art print of precise pen-plotter linework in black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow, no paper edge. Hairline black lines with the slight natural variation of a real pen, and a trace of fine graphite dust where the lines crowd together. Strictly monochrome. Scientific, mathematical, editorial; large areas of empty paper. Subject: seen straight from above, not in perspective: one compact, softly rounded living form drawn as about twenty nested closed contour lines in confident even black ink, the inner contours displaced toward the upper right; on its lower left side the outer contour lines break up and dissolve into fine drifting graphite dust; just outside it, at the upper right, one single small solid dot. It occupies about a third of the sheet width, centred. A warm, calm presence. No face, no eyes, no fingerprint, no labels. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 1406,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-0/core-contour-dust-01.jpg"
+    },
+    {
+      "id": "graphite-origin-02",
+      "kind": "image",
+      "family": "GRAPHITE",
+      "concepts": [
+        "B",
+        "D"
+      ],
+      "screens": [
+        "onboarding",
+        "loading"
+      ],
+      "purpose": "Onboarding, second pass: a whole field of dust drawing together",
+      "prompt_key": "graphite-origin-v2",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art macro photograph taken straight from above of real crushed graphite and charcoal powder lying on a sheet of smooth off-white archival cotton paper. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases. Soft, shadowless, even studio light. Strictly monochrome: near-black graphite, natural greys only where the dust thins out. Tactile physical material: individual grains, small flakes and the finest dust are sharp and visible. Restrained, precise, editorial composition with large areas of empty paper. Composition: tall sheet. A wide, sparse field of thousands of graphite particles covers the whole sheet like a slow galaxy of dust and, moving toward the centre, the particles draw together along faint curved paths into one coherent, softly rounded organic structure about a third of the sheet wide; individual grains remain visible everywhere; nothing is solid black. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 704,
+          "height": 1408
+        },
+        "num_images": 1,
+        "seed": 1410,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-0/graphite-origin-02.jpg"
+    },
+    {
+      "id": "force-burst-02",
+      "kind": "image",
+      "family": "FORCE",
+      "concepts": [
+        "C",
+        "B"
+      ],
+      "screens": [
+        "workout start"
+      ],
+      "purpose": "Workout start, second pass: a narrow, fast diagonal jet",
+      "prompt_key": "force-burst-v2",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art macro photograph taken straight from above of real crushed graphite and charcoal powder lying on a sheet of smooth off-white archival cotton paper. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases. Soft, shadowless, even studio light. Strictly monochrome: near-black graphite, natural greys only where the dust thins out. Tactile physical material: individual grains, small flakes and the finest dust are sharp and visible. Restrained, precise, editorial composition with large areas of empty paper. Composition: tall sheet. From a small dense knot of graphite near the bottom left corner a long, narrow, powerful jet of dust shoots diagonally up toward the top right, straight and fast like the trace of an explosive movement, sharp streaks near the origin, the finest dust at its far end; both sides of the jet are empty paper. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 704,
+          "height": 1408
+        },
+        "num_images": 1,
+        "seed": 1411,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-0/force-burst-02.jpg"
+    },
+    {
+      "id": "bioform-contour-tall-01",
+      "kind": "image",
+      "family": "BIOFORM",
+      "concepts": [
+        "D"
+      ],
+      "screens": [
+        "Test",
+        "onboarding"
+      ],
+      "purpose": "Tall body artwork for a portrait hero",
+      "prompt_key": "bioform-contour-tall",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art print of precise pen-plotter linework in black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow, no paper edge. Hairline black lines with the slight natural variation of a real pen, and a trace of fine graphite dust where the lines crowd together. Strictly monochrome. Scientific, mathematical, editorial; large areas of empty paper. Subject: a tall, upright abstract organic form, like a river-worn stone column, described only by about one hundred and fifty nested contour lines, as on a topographic map; the lines flow, bunch and relax, suggesting several soft volumes stacked along a vertical axis; it fills the middle of the tall sheet with empty paper on both sides. No literal anatomy, no recognisable body part, no labels. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 704,
+          "height": 1408
+        },
+        "num_images": 1,
+        "seed": 1412,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-0/bioform-contour-tall-01.jpg"
+    },
+    {
+      "id": "nourish-seeds-01",
+      "kind": "image",
+      "family": "NOURISH",
+      "concepts": [
+        "D",
+        "B"
+      ],
+      "screens": [
+        "étel"
+      ],
+      "purpose": "Nutrition, second pass: seeds and cells instead of roots",
+      "prompt_key": "nourish-seeds",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art macro photograph taken straight from above of real crushed graphite and charcoal powder lying on a sheet of smooth off-white archival cotton paper. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases. Soft, shadowless, even studio light. Strictly monochrome: near-black graphite, natural greys only where the dust thins out. Tactile physical material: individual grains, small flakes and the finest dust are sharp and visible. Restrained, precise, editorial composition with large areas of empty paper. Composition: a small organic microcosm seen from above — a loose cluster of many separate round graphite grains and seed-like beads of different sizes, arranged like the cross-section of a seed pod or a group of dividing cells, the largest at the heart and ever smaller ones toward the edge, a few joined by faint hairlines of dust. Natural, orderly, nourishing. No literal food, no leaves, no fruit, no roots. 60 % empty paper. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 1413,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-0/nourish-seeds-01.jpg"
+    }
+  ]
+}

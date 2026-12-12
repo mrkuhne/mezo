@@ -1,0 +1,37 @@
+{
+  "round": "kor-0",
+  "round_cap_usd": 0.5,
+  "jobs": [
+    {
+      "id": "motion-origin-ring-01",
+      "kind": "video",
+      "family": "CORE",
+      "concepts": [
+        "Boop·A",
+        "B"
+      ],
+      "screens": [
+        "onboarding",
+        "loading",
+        "Boop",
+        "milestone"
+      ],
+      "purpose": "Motion test: scattered graphite dust gathers into the open ring with its companion dot (end frame = core-entity-ring-01)",
+      "endpoint": "minimax/h3-max-turbo/image-to-video",
+      "price_usd": 0.143,
+      "price_source": "model page: $0.025 per second at 480P; 5 s requested and the output may run up to 0.7 s longer, so the worst case 5.7 s is booked",
+      "estimate": true,
+      "input": {
+        "prompt": "Locked-off static camera looking straight down at a sheet of off-white paper. At the start the paper is almost empty: only a sparse scatter of fine black graphite dust. Slowly and calmly the particles drift across the paper and gather along a circular path, forming an open ring of graphite dust; a last small cluster settles at the upper right as a single dot. Natural physical motion of real powder, smooth ease-in and ease-out; the motion comes to rest in the final second. Monochrome. No camera movement, no zoom, no cuts, no new objects, no text, no change of light.",
+        "duration": 5,
+        "resolution": "480P",
+        "prompt_expansion_mode": "disabled",
+        "seed": 1501
+      },
+      "files": {
+        "end_image_url": "raw-generations/kor-0/core-entity-ring-01.jpg"
+      },
+      "out": "motion/kor-0/motion-origin-ring-01.mp4"
+    }
+  ]
+}

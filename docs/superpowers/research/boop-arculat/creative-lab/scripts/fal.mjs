@@ -54,7 +54,8 @@ async function estimates(jobs) {
     const slice = asked.slice(i, i + 20);
     const res = await fetch(`${API}/models/pricing/estimate`, {
       method: 'POST', headers: headers(),
-      body: JSON.stringify({ items: slice.map((j) => ({ endpoint_id: j.endpoint, input: j.input })) }),
+      // Local reference files are only named in a batch; the estimate needs any URL in their place.
+      body: JSON.stringify({ items: slice.map((j) => ({ endpoint_id: j.endpoint, input: { ...j.input, ...Object.fromEntries(Object.keys(j.files ?? {}).map((k) => [k, 'https://example.com/reference.jpg'])) } })) }),
     });
     if (!res.ok) throw new Error(`estimate API answered ${res.status}`);
     const body = await res.json();
@@ -129,9 +130,15 @@ async function runJob(job, batch) {
     await writeJson(LEDGER, ledger);
   });
 
+  // Reference images (our own generated artwork only) travel inline as data URIs; nothing else is uploaded.
+  const inlined = {};
+  for (const [field, rel] of Object.entries(job.files ?? {})) {
+    inlined[field] = `data:image/jpeg;base64,${(await fs.readFile(path.join(ROOT, rel))).toString('base64')}`;
+  }
+
   let submit;
   try {
-    const res = await fetch(`${QUEUE}/${job.endpoint}`, { method: 'POST', headers: headers(), body: JSON.stringify(job.input) });
+    const res = await fetch(`${QUEUE}/${job.endpoint}`, { method: 'POST', headers: headers(), body: JSON.stringify({ ...job.input, ...inlined }) });
     const text = await res.text();
     if (!res.ok) {
       // Refused before it ran (validation, auth, balance): nothing was generated.
@@ -181,7 +188,7 @@ async function runJob(job, batch) {
       purpose: job.purpose, kind: job.kind, endpoint: job.endpoint, prompt: job.input.prompt, input: job.input,
       seed: result.seed ?? job.input.seed ?? null, request_id: submit.request_id, generated_at: now(),
       cost_usd: job.cost_usd, billable_units: billable, width: media.width ?? null, height: media.height ?? null,
-      file: job.out, bytes: bytes.length, references: job.references ?? [], status: 'candidate',
+      file: job.out, bytes: bytes.length, references: Object.values(job.files ?? {}), reference_fields: job.files ?? {}, status: 'candidate',
       licence: 'fal.ai endpoint marked "commercial" in the model registry on the generation date',
     });
     await writeJson(ASSETS, assets);

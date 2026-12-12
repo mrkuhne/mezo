@@ -8,105 +8,410 @@
   },
   "negative": "No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
   "sizes": {
-    "phone": { "width": 704, "height": 1408, "aspect": "1:2" },
-    "wide": { "width": 1152, "height": 864, "aspect": "4:3" },
-    "square": { "width": 1024, "height": 1024, "aspect": "1:1" }
+    "phone": {
+      "width": 704,
+      "height": 1408,
+      "aspect": "1:2"
+    },
+    "wide": {
+      "width": 1152,
+      "height": 864,
+      "aspect": "4:3"
+    },
+    "square": {
+      "width": 1024,
+      "height": 1024,
+      "aspect": "1:1"
+    }
   },
   "families": {
     "graphite-hero": {
-      "family": "GRAPHITE", "anchor": "graphite", "concepts": ["B", "A", "E"], "screens": ["Ma", "onboarding"],
+      "family": "GRAPHITE",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "A",
+        "E"
+      ],
+      "screens": [
+        "Ma",
+        "onboarding"
+      ],
       "purpose": "Daily state hero; also the model bake-off subject",
       "text": "Composition: a single elegant asymmetric organic structure of graphite, densest in the upper right third of the sheet, breaking apart into a drifting field of ever finer dust toward the lower left; the lower half of the sheet stays almost empty. A balance between chaos and order."
     },
     "graphite-hero-wide": {
-      "family": "GRAPHITE", "anchor": "graphite", "concepts": ["B", "E"], "screens": ["Ma"],
+      "family": "GRAPHITE",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "E"
+      ],
+      "screens": [
+        "Ma"
+      ],
       "purpose": "Top-of-screen hero with a reserved text area on the left",
       "text": "Composition: wide sheet. A dense graphite formation enters from the right edge and disperses leftward into fine dust; the left 55 % of the sheet is empty paper."
     },
     "graphite-origin": {
-      "family": "GRAPHITE", "anchor": "graphite", "concepts": ["B", "D"], "screens": ["onboarding", "loading"],
+      "family": "GRAPHITE",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "D"
+      ],
+      "screens": [
+        "onboarding",
+        "loading"
+      ],
       "purpose": "Onboarding: scattered matter finding its form (also the end frame of an 'origin' motion)",
       "text": "Composition: tall sheet. Thousands of sparse graphite particles scattered across the sheet gradually gather toward the centre into one coherent, softly rounded organic structure, like scattered matter finding its form; particle density increases smoothly toward the centre; the top and bottom fifths of the sheet are nearly empty."
     },
     "force-smear": {
-      "family": "FORCE", "anchor": "graphite", "concepts": ["C"], "screens": ["Edzés", "workout start"],
+      "family": "FORCE",
+      "anchor": "graphite",
+      "concepts": [
+        "C"
+      ],
+      "screens": [
+        "Edzés",
+        "workout start"
+      ],
       "purpose": "Training hero: velocity and effort",
       "text": "Composition: one fast, powerful horizontal gesture — a single charcoal smear dragged from left to right across the wide sheet, dry-brush streaks, compressed and dark where the stroke begins, particles flung ahead and trailing off at the right end. A strong sense of velocity and physical effort, yet controlled. 60 % empty paper."
     },
     "force-arc": {
-      "family": "FORCE", "anchor": "graphite", "concepts": ["C"], "screens": ["Edzés", "sport"],
+      "family": "FORCE",
+      "anchor": "graphite",
+      "concepts": [
+        "C"
+      ],
+      "screens": [
+        "Edzés",
+        "sport"
+      ],
       "purpose": "Compact training mark: the trace of a movement",
       "text": "Composition: one single arcing charcoal swing mark, like the trace of a rotating limb, sweeping from the lower left up and over to the right, particles thrown outward along the tangent at the end of the arc. Tension and release. 65 % empty paper."
     },
     "force-burst": {
-      "family": "FORCE", "anchor": "graphite", "concepts": ["C", "B"], "screens": ["workout start"],
+      "family": "FORCE",
+      "anchor": "graphite",
+      "concepts": [
+        "C",
+        "B"
+      ],
+      "screens": [
+        "workout start"
+      ],
       "purpose": "Full-screen workout start (also the end frame of a 'force release' motion)",
       "text": "Composition: tall sheet. A tightly compressed dark knot of graphite in the lower left releases a controlled directional spray of dust that fans diagonally upward to the right, coarse flakes near the origin, the finest dust at the far end; the upper left of the sheet stays empty."
     },
     "bioform-contour": {
-      "family": "BIOFORM", "anchor": "line", "concepts": ["D"], "screens": ["Test"],
+      "family": "BIOFORM",
+      "anchor": "line",
+      "concepts": [
+        "D"
+      ],
+      "screens": [
+        "Test"
+      ],
       "purpose": "Body overview: the body as a living map",
       "text": "Subject: an abstract organic form, like a smooth biological body, described only by about one hundred nested contour lines, as on a topographic map; the lines flow, bunch and relax, suggesting depth and volume; placed slightly off-centre. No literal anatomy, no recognisable body part, no labels."
     },
     "bioform-mesh": {
-      "family": "BIOFORM", "anchor": "line", "concepts": ["D"], "screens": ["Test", "onboarding"],
+      "family": "BIOFORM",
+      "anchor": "line",
+      "concepts": [
+        "D"
+      ],
+      "screens": [
+        "Test",
+        "onboarding"
+      ],
       "purpose": "Tall body artwork: interconnected systems",
       "text": "Subject: a tall, graceful abstract three-dimensional organic structure drawn as a parametric mesh of fine flowing longitudinal lines that twist gently around an invisible vertical axis, widening and narrowing like a living system; mathematical order with subtle organic imperfection. No literal anatomy, no recognisable body part, no labels."
     },
     "trace-marks": {
-      "family": "TRACE", "anchor": "pencil", "concepts": ["A", "E"], "screens": ["Napló", "weekly reflection"],
+      "family": "TRACE",
+      "anchor": "pencil",
+      "concepts": [
+        "A",
+        "E"
+      ],
+      "screens": [
+        "Napló",
+        "weekly reflection"
+      ],
       "purpose": "Journal: a quiet record of days",
       "text": "Subject: several horizontal rows of short, delicate vertical pencil strokes — a quiet rhythmic record of passing days; the strokes vary subtly in height, pressure and spacing, some rows dense, some sparse, with a little loose graphite dust around the heaviest marks; the rows drift slightly and never form letters or readable signs. Left-aligned, the right third of the sheet empty."
     },
     "stillness-wave": {
-      "family": "STILLNESS", "anchor": "graphite", "concepts": ["B", "D"], "screens": ["regeneráció", "alvás", "este"],
+      "family": "STILLNESS",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "D"
+      ],
+      "screens": [
+        "regeneráció",
+        "alvás",
+        "este"
+      ],
       "purpose": "Recovery hero: settled, weightless",
       "text": "Composition: a soft, slow horizontal wave of the very finest graphite dust resting across the lower third of the wide sheet, like sediment settled by calm water; densest along one gentle crest, dissolving upward into empty paper with no hard edge anywhere. Quiet, weightless, restorative. The upper 60 % of the sheet is empty."
     },
     "stillness-rings": {
-      "family": "STILLNESS", "anchor": "graphite", "concepts": ["B", "D"], "screens": ["pihenőnap", "regeneráció"],
+      "family": "STILLNESS",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "D"
+      ],
+      "screens": [
+        "pihenőnap",
+        "regeneráció"
+      ],
       "purpose": "Compact recovery mark: a slow breath",
       "text": "Composition: fine graphite dust settled into a few broad, very soft concentric rings, like the faint pattern left by a slow breath on a still pool — nearly symmetrical but imperfect, the rings fading outward into empty paper, the centre left open and pale. Calm, balanced, no hard edges."
     },
     "nourish-branching": {
-      "family": "NOURISH", "anchor": "graphite", "concepts": ["D", "B"], "screens": ["étel"],
+      "family": "NOURISH",
+      "anchor": "graphite",
+      "concepts": [
+        "D",
+        "B"
+      ],
+      "screens": [
+        "étel"
+      ],
       "purpose": "Nutrition: growth and energy",
       "text": "Composition: a small organic microcosm — fine graphite lines and grains growing outward from one seed-like cluster into delicate branching, root-like and cellular structures, like growth seen under a microscope; interconnected, asymmetric, natural. No literal food, no leaves, no fruit. 60 % empty paper."
     },
     "pulse-interference": {
-      "family": "PULSE", "anchor": "line", "concepts": ["C", "A"], "screens": ["terhelés", "sport"],
+      "family": "PULSE",
+      "anchor": "line",
+      "concepts": [
+        "C",
+        "A"
+      ],
+      "screens": [
+        "terhelés",
+        "sport"
+      ],
       "purpose": "Training load: rhythm and strain",
       "text": "Subject: many fine horizontal oscillating lines running the full width of the sheet, their amplitudes rising and falling so that they cross and form a moiré-like interference pattern — calm at the left, most intense slightly right of centre, calm again at the right edge; a faint concentration of graphite dust at the point of maximum tension. No axes, no grid, no numbers, no medical chart."
     },
     "core-entity": {
-      "family": "CORE", "anchor": "graphite", "concepts": ["Boop·A"], "screens": ["Boop", "loading"],
+      "family": "CORE",
+      "anchor": "graphite",
+      "concepts": [
+        "Boop·A"
+      ],
+      "screens": [
+        "Boop",
+        "loading"
+      ],
       "purpose": "Companion identity A: graphite particle entity",
       "text": "Subject: one compact, softly rounded organic entity made of thousands of fine graphite particles, sitting in the centre of the sheet and occupying about a third of its width: a dense dark core with subtle internal structure, an irregular but friendly and recognisable silhouette, slightly asymmetric, and a halo of ever finer particles dissolving from its edge. Quietly alive; a calm, warm presence. No face, no eyes, no sphere, no glass, no glow."
     },
     "core-orbital": {
-      "family": "CORE", "anchor": "line", "concepts": ["Boop·B"], "screens": ["Boop", "loading"],
+      "family": "CORE",
+      "anchor": "line",
+      "concepts": [
+        "Boop·B"
+      ],
+      "screens": [
+        "Boop",
+        "loading"
+      ],
       "purpose": "Companion identity B: orbital intelligence",
       "text": "Subject: one compact central form defined only by delicate intersecting orbital lines — a dozen thin ellipses of different tilt and size sharing one centre, slightly irregular like hand-plotted trajectories, together forming a small recognisable body with a pale open centre; a few graphite specks travel along the orbits. It occupies about a third of the sheet width. Calm intelligence. No atom symbol, no planet, no face, no glow."
     },
     "core-contour": {
-      "family": "CORE", "anchor": "line", "concepts": ["Boop·C"], "screens": ["Boop", "loading"],
+      "family": "CORE",
+      "anchor": "line",
+      "concepts": [
+        "Boop·C"
+      ],
+      "screens": [
+        "Boop",
+        "loading"
+      ],
       "purpose": "Companion identity C: living contour",
       "text": "Subject: one compact, softly rounded living form described only by about forty nested contour lines, like a tiny topographic island or a smooth pebble, slightly asymmetric, the lines bunching on one side as if it leaned gently; it occupies about a third of the sheet width, centred. A warm, calm presence. No face, no eyes, no fingerprint, no labels."
     },
     "celebration-ring": {
-      "family": "GRAPHITE", "anchor": "graphite", "concepts": ["B", "C", "E"], "screens": ["workout complete", "milestone"],
+      "family": "GRAPHITE",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "C",
+        "E"
+      ],
+      "screens": [
+        "workout complete",
+        "milestone"
+      ],
       "purpose": "Celebration held in restraint: effort turned into form",
       "text": "Composition: an outward burst of graphite dust and flakes that resolves into one almost perfect open circle — the ring crisp and dense along its upper arc and breaking into joyful scattered particles along the lower right; the centre is empty paper. Effort turned into form. No confetti, no fireworks, no stars."
     },
     "print-brayer": {
-      "family": "PRINT", "anchor": "print", "concepts": ["E"], "screens": ["Ma", "Napló"],
+      "family": "PRINT",
+      "anchor": "print",
+      "concepts": [
+        "E"
+      ],
+      "screens": [
+        "Ma",
+        "Napló"
+      ],
       "purpose": "Daily Print: ink and halftone instead of graphite",
       "text": "Subject: one wide band of black printing ink rolled with a brayer across the sheet: uneven coverage, dry broken edges, paper fibre showing through, and at its right end the solid ink breaks up into a coarse halftone dot pattern that fades into empty paper. The left 40 % of the sheet is empty."
     },
     "ledger-plate": {
-      "family": "PLATE", "anchor": "line", "concepts": ["A"], "screens": ["Ma", "Napló"],
+      "family": "PLATE",
+      "anchor": "line",
+      "concepts": [
+        "A"
+      ],
+      "screens": [
+        "Ma",
+        "Napló"
+      ],
       "purpose": "Carbon Ledger: instrument precision meeting a hand-made trace",
       "text": "Subject: a quiet instrument-like plate — three long, parallel hairline scales with fine evenly spaced tick marks of two lengths, crossed by one thin freehand graphite curve that rises and falls across them, and a soft smudge of graphite dust rubbed where the curve peaks. Engraved-plate precision meeting a hand-made trace. No numerals, no letters, no labels."
+    },
+    "core-entity-v2": {
+      "family": "CORE",
+      "anchor": "graphite",
+      "concepts": [
+        "Boop·A"
+      ],
+      "screens": [
+        "Boop",
+        "loading"
+      ],
+      "purpose": "Companion identity A, second pass: airy body + one companion spark",
+      "text": "Subject: one small cloud-like body made of thousands of separate fine graphite particles — not a solid pile: an airy, softly rounded form through which the paper shows between the grains, denser toward a soft nucleus placed slightly off-centre, its outline gently asymmetric as if it leaned to the right; beside it, at the upper right, one single distinct small round cluster of graphite, like a companion spark. The body occupies about a third of the sheet width, centred. Quietly alive; a calm, warm presence. No face, no eyes, no sphere, no glass, no glow."
+    },
+    "core-entity-ring": {
+      "family": "CORE",
+      "anchor": "graphite",
+      "concepts": [
+        "Boop·A"
+      ],
+      "screens": [
+        "Boop",
+        "loading"
+      ],
+      "purpose": "Companion identity A, ring variant: a breathing ring + one companion spark",
+      "text": "Subject: one small breathing ring of fine graphite particles — a soft torus about a third of the sheet wide, centred, its band of dust thicker on the lower left and thinning to a fine open gap at the upper right, where one single distinct small round cluster of graphite sits like a companion spark; the centre of the ring is pale empty paper. Quietly alive; a calm, warm presence. No face, no eyes, no glass, no glow."
+    },
+    "core-orbital-v2": {
+      "family": "CORE",
+      "anchor": "line",
+      "concepts": [
+        "Boop·B"
+      ],
+      "screens": [
+        "Boop",
+        "loading"
+      ],
+      "purpose": "Companion identity B, second pass: frontal armillary rosette + one dot",
+      "text": "Subject: seen straight on, not in perspective: one compact, almost spherical rosette of nine thin ellipses of different tilt, all rotated around one shared centre like the rings of an armillary sphere, drawn in confident even black lines, slightly irregular like hand-plotted trajectories; a small pale open centre; one single solid graphite dot sits on one of the orbits at the upper right. It occupies about a third of the sheet width, centred. Calm intelligence, a warm presence. No atom symbol, no planet, no face, no glow."
+    },
+    "core-orbital-v3": {
+      "family": "CORE",
+      "anchor": "line",
+      "concepts": [
+        "Boop·B"
+      ],
+      "screens": [
+        "Boop",
+        "loading"
+      ],
+      "purpose": "Companion identity B, reduced for small sizes: five orbits, dust core, one dot",
+      "text": "Subject: seen straight on, not in perspective: one compact form made of only five bold, clean elliptical orbits of different tilt rotated around one shared centre, with a soft core of fine graphite dust where they cross; one single solid dot sits on the outermost orbit at the upper right. Simple enough to stay recognisable when very small. It occupies about a third of the sheet width, centred. Calm intelligence, a warm presence. No atom symbol, no planet, no face, no glow."
+    },
+    "core-contour-v2": {
+      "family": "CORE",
+      "anchor": "line",
+      "concepts": [
+        "Boop·C"
+      ],
+      "screens": [
+        "Boop",
+        "loading"
+      ],
+      "purpose": "Companion identity C, second pass: leaning contour form + one dot",
+      "text": "Subject: seen straight from above, not in perspective: one compact, softly rounded living form drawn as about twenty-four nested closed contour lines in confident even black ink; the innermost contours are displaced toward the upper right, so the lines bunch tightly on that side and open wide on the lower left, as if the form were gently leaning and looking; just outside it, at the upper right, one single small solid dot. It occupies about a third of the sheet width, centred. A warm, calm presence. No face, no eyes, no fingerprint, no labels."
+    },
+    "core-contour-dust": {
+      "family": "CORE",
+      "anchor": "line",
+      "concepts": [
+        "Boop·C",
+        "Boop·A"
+      ],
+      "screens": [
+        "Boop",
+        "loading"
+      ],
+      "purpose": "Companion identity C×A hybrid: contours dissolving into graphite dust",
+      "text": "Subject: seen straight from above, not in perspective: one compact, softly rounded living form drawn as about twenty nested closed contour lines in confident even black ink, the inner contours displaced toward the upper right; on its lower left side the outer contour lines break up and dissolve into fine drifting graphite dust; just outside it, at the upper right, one single small solid dot. It occupies about a third of the sheet width, centred. A warm, calm presence. No face, no eyes, no fingerprint, no labels."
+    },
+    "graphite-origin-v2": {
+      "family": "GRAPHITE",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "D"
+      ],
+      "screens": [
+        "onboarding",
+        "loading"
+      ],
+      "purpose": "Onboarding, second pass: a whole field of dust drawing together",
+      "text": "Composition: tall sheet. A wide, sparse field of thousands of graphite particles covers the whole sheet like a slow galaxy of dust and, moving toward the centre, the particles draw together along faint curved paths into one coherent, softly rounded organic structure about a third of the sheet wide; individual grains remain visible everywhere; nothing is solid black."
+    },
+    "force-burst-v2": {
+      "family": "FORCE",
+      "anchor": "graphite",
+      "concepts": [
+        "C",
+        "B"
+      ],
+      "screens": [
+        "workout start"
+      ],
+      "purpose": "Workout start, second pass: a narrow, fast diagonal jet",
+      "text": "Composition: tall sheet. From a small dense knot of graphite near the bottom left corner a long, narrow, powerful jet of dust shoots diagonally up toward the top right, straight and fast like the trace of an explosive movement, sharp streaks near the origin, the finest dust at its far end; both sides of the jet are empty paper."
+    },
+    "bioform-contour-tall": {
+      "family": "BIOFORM",
+      "anchor": "line",
+      "concepts": [
+        "D"
+      ],
+      "screens": [
+        "Test",
+        "onboarding"
+      ],
+      "purpose": "Tall body artwork for a portrait hero",
+      "text": "Subject: a tall, upright abstract organic form, like a river-worn stone column, described only by about one hundred and fifty nested contour lines, as on a topographic map; the lines flow, bunch and relax, suggesting several soft volumes stacked along a vertical axis; it fills the middle of the tall sheet with empty paper on both sides. No literal anatomy, no recognisable body part, no labels."
+    },
+    "nourish-seeds": {
+      "family": "NOURISH",
+      "anchor": "graphite",
+      "concepts": [
+        "D",
+        "B"
+      ],
+      "screens": [
+        "étel"
+      ],
+      "purpose": "Nutrition, second pass: seeds and cells instead of roots",
+      "text": "Composition: a small organic microcosm seen from above — a loose cluster of many separate round graphite grains and seed-like beads of different sizes, arranged like the cross-section of a seed pod or a group of dividing cells, the largest at the heart and ever smaller ones toward the edge, a few joined by faint hairlines of dust. Natural, orderly, nourishing. No literal food, no leaves, no fruit, no roots. 60 % empty paper."
     }
   }
 }
