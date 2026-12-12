@@ -136,6 +136,7 @@ private struct MaSportSlide: View {
     let brief: Brief
     let today: Bool
     let onOpen: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private struct Item { let title: String; let detail: String; let time: String?; let done: Bool; let gym: Bool }
 
@@ -180,7 +181,10 @@ private struct MaSportSlide: View {
                     if let it, !it.detail.isEmpty {
                         Text(it.detail).font(.subheadline).foregroundStyle(VK.ink2)
                     }
-                    HStack(spacing: 12) {
+                    // Living Atlas at the largest text sizes: the button and the step count under each other, so neither is cut
+                    let row = VKLook.current.atlas && typeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+                    row {
                         if let it, it.done {
                             Label("Kész", systemImage: "checkmark").font(.subheadline.weight(.semibold)).foregroundStyle(VK.better)
                         } else if it != nil, today {
