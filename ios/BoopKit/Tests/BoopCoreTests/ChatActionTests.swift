@@ -1,0 +1,139 @@
+import Foundation
+import Testing
+@testable import BoopCore
+
+private let now = Date(timeIntervalSince1970: 1_796_810_400)   // Wednesday 2026-12-09 10:00 UTC
+
+private func card(_ type: String, _ payload: ChatActionPayload, id: String = "c1", status: String = "pending",
+                  expires: Date? = nil, undo: Date? = nil) -> ChatAction {
+    ChatAction(id: id, type: type, status: status, payload: payload, expiresAt: expires, undoUntil: undo)
+}
+
+private func words(_ type: String, _ payload: ChatActionPayload) -> ChatActionText {
+    ChatActionText(card(type, payload), now: now, calendar: budapest)!
+}
+
+private let meal: ChatActionPayload = [
+    "slot": .string("lunch"), "date": .string("2026-12-09"), "time": .string("12:40"),
+    "items": .list([
+        .object(["name": .string("Rizs"), "amount": .number(200), "unit": .string("g"), "per": .number(100), "basisUnit": .string("g"),
+                 "kcal": .number(130), "proteinG": .number(3), "carbsG": .number(28), "fatG": .number(0), "amountBasis": .string("estimated")]),
+        .object(["name": .string("Tojás"), "amount": .number(2), "unit": .string("db"), "per": .number(1), "basisUnit": .string("db"),
+                 "kcal": .number(78), "proteinG": .number(6), "carbsG": .number(1), "fatG": .number(5), "amountBasis": .string("stated")]),
+    ])]
+
+struct ChatActionTextTests {
+    @Test func testWords_readAsTheCardSaysThem() {
+        let water = words("water", ["amountMl": .number(500), "date": .string("2026-12-09"), "dayTotalMl": .number(1200)])
+        #expect(water.value == "0,5 liter" && water.note == "Így ma 1,7 liter" && water.line == "Víz, 0,5 liter")
+        let weight = words("weight", ["weightKg": .number(80.4), "date": .string("2026-12-08"), "lastKg": .number(80.75), "lastDate": .string("2026-12-03")])
+        #expect(weight.title == "Testsúly · tegnap" && weight.value == "80,4 kg" && weight.note == "Csütörtök 80,75 kg voltál")
+        let skip = words("skip_workout", ["kind": .string("sport"), "label": .string("volleyball"), "date": .string("2026-12-10"), "time": .string("18:00"), "reason": .string("NONE")])
+        #expect(skip.title == "Röplabda kihagyása" && skip.value == "Holnap 18:00" && skip.note == nil)
+        let recovery = words("recovery", ["category": .string("ILLNESS"), "estimate": .string("FEW_DAYS"), "startDate": .string("2026-12-09")])
+        #expect(recovery.value == "Betegség" && recovery.note == "Pár nap" && recovery.confirm == "Bekapcsolom")
+        let checkin = words("checkin", ["date": .string("2026-12-09"), "slotTime": .string("14:00"), "answers": .object(["stress": .number(3), "energy": .number(7)])])
+        #expect(checkin.title == "Kitöltés · délután" && checkin.value == "Energia 7, Feszültség 3")
+    }
+
+    @Test func testMeal_addsUpAndFollowsTheEditedAmount() {
+        let t = words("meal", meal)
+        #expect(t.title == "Ebéd · ma 12:40" && t.value == "416" && t.foods.map(\.guess) == [true, false])
+        let edited = ChatActionText.setting(meal, food: 0, amount: 100)
+        #expect(words("meal", edited).value == "286" && words("meal", edited).foods[0].guess == false)
+        let one = ChatActionText.removing(meal, food: 1)
+        #expect(words("meal", one).foods.map(\.name) == ["Rizs"])
+        #expect(ChatActionText.removing(one, food: 0) == one)
+    }
+
+    @Test func testMove_drawsTheWeek() {
+        let days = (7...13).map { d in ChatActionValue.object(["date": .string("2026-12-\(d < 10 ? "0\(d)" : "\(d)")"), "gym": .bool(d == 10)]) }
+        let t = words("move_workout", ["label": .string("Láb"), "fromDate": .string("2026-12-10"), "fromTime": .string("17:30"),
+                                       "toDate": .string("2026-12-12"), "days": .list(days), "targets": .list([.string("2026-12-12")])])
+        #expect(t.value == "Szombat 17:30" && t.line == "Láb: szombat 17:30")
+        #expect(t.week.count == 7 && t.week[3].from && t.week[3].gym && t.week[5].to && t.week[5].free && !t.week[4].free)
+        #expect(ChatActionText.shifted("17:30", by: -15) == "17:15")
+    }
+
+    @Test func testStatus_expiresByItself_andAnUnknownCardStaysHidden() {
+        #expect(card("water", [:], expires: now.addingTimeInterval(-1)).status(at: now) == .expired)
+        #expect(card("water", [:], status: "done", expires: now.addingTimeInterval(-1), undo: now.addingTimeInterval(60)).canUndo(at: now))
+        #expect(!card("water", [:], status: "done", undo: now).canUndo(at: now))
+        let m = ChatMessage(id: "a", mine: false, text: "", actions: [card("water", [:]), card("teleport", [:])])
+        #expect(m.actions.map(\.type) == ["water"])
+    }
+
+    @Test func testPayload_survivesTheWayThereAndBack() throws {
+        let back = try JSONDecoder().decode(ChatActionPayload.self, from: JSONEncoder().encode(meal))
+        #expect(back == meal)
+        #expect(String(decoding: try JSONEncoder().encode(["a": ChatActionValue.number(500)]), as: UTF8.self) == #"{"a":500}"#)
+    }
+}
+
+@MainActor
+struct ChatActionStoreTests {
+    private final class Script: @unchecked Sendable {
+        var confirm: (String, ChatActionPayload?) throws -> ChatAction = { _, _ in throw PlanFetchError.server }
+        var undo: (String) throws -> ChatAction = { _ in throw PlanFetchError.server }
+        var confirms = 0
+    }
+
+    private func open(_ cards: [ChatAction], _ script: Script) async -> ChatStore2 {
+        var api = ChatAPI(threads: { [ChatThread(id: "t", title: "x", daily: false, web: false, lastAt: now)] },
+                          create: { _ in throw PlanFetchError.server },
+                          messages: { _ in [ChatMessage(id: "a1", mine: false, text: "Itt a kártya.", actions: cards)] },
+                          send: { _, _, _ in throw PlanFetchError.server })
+        api.confirmAction = { id, p in script.confirms += 1; return try script.confirm(id, p) }
+        api.undoAction = { try script.undo($0) }
+        let s = ChatStore2(api: api, stream: nil, outbox: nil, directory: nil, clock: { now }, calendar: budapest, sleep: { _ in })
+        await s.open("t")
+        return s
+    }
+
+    @Test func testConfirm_sendsTheEdit_showsDone_andTellsTheApp() async {
+        let script = Script()
+        script.confirm = { id, p in card("water", p ?? [:], id: id, status: "done", undo: now.addingTimeInterval(60)) }
+        let s = await open([card("water", ["amountMl": .number(300)])], script)
+        var written: [String] = []
+        s.onActionWritten = { written.append($0.type) }
+        await s.confirm(s.messages[0].actions, edited: ["c1": ["amountMl": .number(400)]], online: true)
+        #expect(s.messages[0].actions[0].payload["amountMl"] == .number(400))
+        #expect(s.messages[0].actions[0].status(at: now) == .done && written == ["water"] && s.busyActions.isEmpty)
+    }
+
+    @Test func testConfirm_oneOfTwoFails_theOtherIsWritten() async {
+        let script = Script()
+        script.confirm = { id, _ in
+            if id == "c2" { throw PlanFetchError.server }
+            return card("water", [:], id: id, status: "done")
+        }
+        let s = await open([card("water", [:]), card("weight", [:], id: "c2")], script)
+        await s.confirm(s.messages[0].actions, online: true)
+        #expect(s.messages[0].actions.map(\.rawStatus) == ["done", "pending"])
+        #expect(s.actionProblems == ["c2": .failed])
+    }
+
+    @Test func testOffline_sendsNothing() async {
+        let script = Script()
+        let s = await open([card("water", [:])], script)
+        await s.confirm(s.messages[0].actions, online: false)
+        #expect(script.confirms == 0 && s.actionProblems["c1"] == .offline && s.messages[0].actions[0].rawStatus == "pending")
+    }
+
+    @Test func testUndo_changedElsewhere_staysDoneAndSaysWhy() async {
+        let script = Script()
+        script.undo = { _ in throw PlanFetchError.conflict("CHAT_ACTION_CHANGED") }
+        let s = await open([card("meal", meal, status: "done", undo: now.addingTimeInterval(60))], script)
+        await s.undo(s.messages[0].actions[0], online: true)
+        #expect(s.messages[0].actions[0].rawStatus == "done")
+        #expect(s.actionProblems["c1"] == .refused("Ezt közben máshol módosítottad, ezért nem vonom vissza innen."))
+    }
+
+    @Test func testDismiss_andReopen() async {
+        let s = await open([card("water", [:])], Script())
+        await s.dismiss(s.messages[0].actions)
+        #expect(s.messages[0].actions[0].status(at: now) == .dismissed)
+        s.reopen(s.messages[0].actions[0])
+        #expect(s.messages[0].actions[0].status(at: now) == .pending)
+    }
+}

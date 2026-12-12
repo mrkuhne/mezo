@@ -59,7 +59,7 @@ public class ProposeTools {
             @ToolParam(required = false, description = "Energia 1–10.") Integer energy,
             @ToolParam(required = false, description = "Hangulat 1–10.") Integer mood,
             @ToolParam(required = false, description = "Stressz 1–10, a 10 nagyon stresszes.") Integer stress,
-            @ToolParam(required = false, description = "Test, testi közérzet 1–10.") Integer body,
+            @ToolParam(required = false, description = "A test frissessége 1–10: az 1 nagyon fáradt, a 10 egyáltalán nem.") Integer body,
             @ToolParam(required = false, description = "Fej, szellemi frissesség 1–10.") Integer mental,
             @ToolParam(required = false, description = "Motiváció 1–10.") Integer motivation,
             @ToolParam(required = false, description = "Éhség 1–10.") Integer hunger,

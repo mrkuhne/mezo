@@ -1,0 +1,325 @@
+import Foundation
+
+/// What an action card says (mezo-r36n9.407): every word and number of the cards, from the payload, so the views only
+/// draw. `payload` is the card as he is editing it.
+public struct ChatActionText {
+    public let kind: ChatAction.Kind
+    public let payload: ChatActionPayload
+    let today: String
+    let calendar: Calendar
+
+    public init?(_ action: ChatAction, payload: ChatActionPayload? = nil, now: Date, calendar: Calendar = .current) {
+        guard let kind = action.kind else { return nil }
+        self.kind = kind
+        self.payload = payload ?? action.payload
+        var greg = Calendar(identifier: .gregorian)
+        greg.timeZone = calendar.timeZone
+        self.calendar = greg
+        today = Self.iso(now, greg)
+    }
+
+    // MARK: Words
+
+    /// The card's head.
+    public var title: String {
+        switch kind {
+        case .water: "Víz" + daySuffix
+        case .weight: "Testsúly" + daySuffix
+        case .journal: "Naplóbejegyzés" + daySuffix
+        case .checkin: "Kitöltés · " + (isToday ? "" : day + " ") + slotName
+        case .dayClose: "Esti zárás" + daySuffix
+        case .meal: mealName + " · " + day + (time("time").map { " " + $0 } ?? "")
+        case .moveWorkout: label + " áthelyezése"
+        case .workoutTime: label + " · " + day
+        case .skipWorkout, .skipMeal: label + " kihagyása"
+        case .recovery: "Kímélő mód"
+        case .openScreen: text("title") ?? "Megnyitom"
+        }
+    }
+
+    /// The primary button.
+    public var confirm: String {
+        switch kind {
+        case .water, .weight, .journal, .checkin: "Beírom"
+        case .dayClose: "Lezárom"
+        case .meal: "Rögzítem"
+        case .moveWorkout: "Áthelyezem"
+        case .workoutTime: "Átírom"
+        case .skipWorkout, .skipMeal: "Kihagyom"
+        case .recovery: payload["editing"] == .bool(true) ? "Átírom" : "Bekapcsolom"
+        case .openScreen: "Megnyitom"
+        }
+    }
+
+    /// The one thing the card is about, large.
+    public var value: String {
+        switch kind {
+        case .water: Self.decimal((number("amountMl") ?? 0) / 1000) + " liter"
+        case .weight: Self.decimal(number("weightKg") ?? 0) + " kg"
+        case .journal: text("text") ?? ""
+        case .checkin: answers.map { "\($0.label) \($0.value)" }.joined(separator: ", ")
+        case .dayClose: "\(whole("dayBalance") ?? 0) / 10"
+        case .meal: "\(Int(kcal.rounded()))"
+        case .moveWorkout: Self.capital(dayName(text("toDate"))) + (moveTime.map { " " + $0 } ?? "")
+        case .workoutTime: time("time") ?? ""
+        case .skipWorkout: Self.capital(day) + (time("time").map { " " + $0 } ?? "")
+        case .skipMeal: [time("from"), time("to")].compactMap(\.self).joined(separator: "–")
+        case .recovery: category
+        case .openScreen: ""
+        }
+    }
+
+    /// A quiet line under the value.
+    public var note: String? {
+        switch kind {
+        case .water:
+            guard let before = number("dayTotalMl") else { return nil }
+            return "Így \(isToday ? "ma" : "aznap") " + Self.decimal((before + (number("amountMl") ?? 0)) / 1000) + " liter"
+        case .weight:
+            guard let last = number("lastKg"), let on = text("lastDate") else { return nil }
+            return Self.capital(dayName(on)) + " " + Self.decimal(last) + " kg voltál"
+        case .checkin: return text("note")
+        case .dayClose:
+            let energy = whole("eveningEnergy").map { "Esti energia \($0) / 10" }
+            return [energy, text("journalText")].compactMap(\.self).joined(separator: "\n").nilIfEmpty
+        case .skipWorkout: return reason
+        case .skipMeal:
+            let kcal = number("kcal").map { "Kb. \(Int($0)) kcal lekerül a mai tervből" }
+            return [kcal, reason].compactMap(\.self).joined(separator: "\n").nilIfEmpty
+        case .recovery:
+            return Self.capital(estimate) + (text("startDate") == today ? "" : ", \(dayName(text("startDate"))) óta")
+        default: return nil
+        }
+    }
+
+    /// The closed card in one line.
+    public var line: String {
+        switch kind {
+        case .water: "Víz, " + value + (isToday ? "" : ", " + day)
+        case .weight: "Súly, " + value + (isToday ? "" : ", " + day)
+        case .journal: "Napló: " + Self.short(text("text") ?? "", 70)
+        case .checkin: "Kitöltés: " + value
+        case .dayClose: "A nap mérlege " + value
+        case .meal: mealName + ", kb. " + value + " kcal" + (isToday ? "" : ", " + day)
+        case .moveWorkout: label + ": " + dayName(text("toDate")) + (moveTime.map { " " + $0 } ?? "")
+        case .workoutTime: label + ": " + day + " " + value
+        case .skipWorkout: label + " kimarad, " + day
+        case .skipMeal: label + " kimarad"
+        case .recovery: "Kímélő mód: " + category.lowercased() + ", " + estimate
+        case .openScreen: title
+        }
+    }
+
+    // MARK: Parts
+
+    public var isToday: Bool { date == nil || date == today }
+    public var date: String? { payload["date"]?.text }
+    /// „ma", „tegnap", „holnap", a weekday within a week, else „dec. 3."
+    public var day: String { dayName(date) }
+    private var daySuffix: String { isToday ? "" : " · " + day }
+
+    /// The session's or the window's name; a sport comes as its wire key.
+    public var label: String {
+        let raw = text("label") ?? ""
+        if kind == .skipWorkout, text("kind") == "sport" { return SportKind(wire: raw).name }
+        if kind == .skipMeal { return raw.isEmpty ? "Étkezés" : raw }
+        return raw.isEmpty ? "Edzés" : raw
+    }
+
+    public func text(_ key: String) -> String? { payload[key]?.text.flatMap(\.nilIfEmpty) }
+    public func number(_ key: String) -> Double? { payload[key]?.number }
+    public func whole(_ key: String) -> Int? { number(key).map { Int($0.rounded()) } }
+    /// `07:05` → `7:05`.
+    public func time(_ key: String) -> String? {
+        text(key).map { $0.hasPrefix("0") ? String($0.dropFirst()) : $0 }
+    }
+
+    private var moveTime: String? { time("time") ?? time("fromTime") }
+
+    private var slotName: String {
+        switch text("slotTime") ?? "" {
+        case "06:30": "reggel"; case "10:00": "délelőtt"; case "14:00": "délután"; case "20:00": "este"
+        default: time("slotTime") ?? "most"
+        }
+    }
+
+    private var mealName: String {
+        switch text("slot") { case "breakfast": "Reggeli"; case "lunch": "Ebéd"; case "dinner": "Vacsora"; default: "Nasi" }
+    }
+
+    private var reason: String? { text("reason").flatMap(Self.reasonName) ?? nil }
+    private var category: String { text("category").flatMap { Self.categoryName($0) } ?? "Kímélő mód" }
+    private var estimate: String { text("estimate").flatMap { Self.estimateName($0) } ?? "még nem tudni, meddig" }
+
+    /// The reasons a skip card offers, in order (`NONE` = not said).
+    public static func reasons(meal: Bool) -> [(wire: String, name: String)] {
+        (meal ? ["NOT_HUNGRY", "NO_TIME", "STOMACH", "ILLNESS", "TRAVEL"]
+              : ["TIRED", "NO_TIME", "NO_MOOD", "ILLNESS", "STOMACH", "INJURY", "TRAVEL"])
+            .compactMap { w in reasonName(w).map { (w, $0) } }
+    }
+    static func reasonName(_ wire: String) -> String? {
+        wire == "NOT_HUNGRY" ? "Nem vagyok éhes" : SportSkipReason(wire: wire)?.label
+    }
+    public static let categories = ["ILLNESS", "STOMACH", "INJURY", "TRAVEL"].map { ($0, categoryName($0) ?? $0) }
+    static func categoryName(_ wire: String) -> String? {
+        switch wire { case "ILLNESS": "Betegség"; case "STOMACH": "Gyomorrontás"; case "INJURY": "Sérülés"; case "TRAVEL": "Utazás"; default: nil }
+    }
+    public static let estimates = ["TODAY", "FEW_DAYS", "WEEK", "UNKNOWN"].map { ($0, capital(estimateName($0) ?? $0)) }
+    static func estimateName(_ wire: String) -> String? {
+        switch wire { case "TODAY": "csak ma"; case "FEW_DAYS": "pár nap"; case "WEEK": "kb. egy hét"; case "UNKNOWN": "még nem tudni, meddig"; default: nil }
+    }
+
+    // MARK: Check-in
+
+    public struct Answer: Equatable, Identifiable, Sendable {
+        public let id: String
+        public let label: String
+        public let value: Int
+    }
+
+    /// The check-in's answers in the check-in's own order and words.
+    public var answers: [Answer] {
+        let given = payload["answers"]?.object ?? [:]
+        return ["energy", "mood", "stress", "body", "mental", "motivation", "rested", "soreness", "hunger", "craving",
+                "digestion", "connection"].compactMap { key in
+            given[key]?.number.map { Answer(id: key, label: CheckInQuestions.copy[key]?.label ?? key, value: Int($0)) }
+        }
+    }
+
+    // MARK: Meal
+
+    public struct Food: Equatable, Identifiable, Sendable {
+        /// Its place in the payload.
+        public let id: Int
+        public let name: String
+        public let amount: Double
+        public let unit: String
+        /// The amount is a guess (not his words, not his usual): shown with „kb.".
+        public let guess: Bool
+        public let kcal, protein, carbs, fat: Double
+
+        public var amountText: String { ChatActionText.decimal(amount) + " " + unit }
+        /// What one tap of − / + changes.
+        public var step: Double {
+            guard ["g", "ml"].contains(unit.lowercased()) else { return amount < 1 ? 0.25 : 0.5 }
+            return amount <= 50 ? 5 : 10
+        }
+    }
+
+    public var foods: [Food] {
+        (payload["items"]?.list ?? []).enumerated().compactMap { i, v in
+            guard let o = v.object, let amount = o["amount"]?.number else { return nil }
+            let per = max(0.0001, o["per"]?.number ?? 1)
+            func part(_ key: String) -> Double { (o[key]?.number ?? 0) * amount / per }
+            return Food(id: i, name: o["name"]?.text ?? "Étel", amount: amount, unit: o["unit"]?.text ?? "g",
+                        guess: o["amountBasis"]?.text == "estimated",
+                        kcal: part("kcal"), protein: part("proteinG"), carbs: part("carbsG"), fat: part("fatG"))
+        }
+    }
+
+    public var kcal: Double { foods.reduce(0) { $0 + $1.kcal } }
+    public var protein: Double { foods.reduce(0) { $0 + $1.protein } }
+    public var carbs: Double { foods.reduce(0) { $0 + $1.carbs } }
+    public var fat: Double { foods.reduce(0) { $0 + $1.fat } }
+
+    /// The payload with one food's amount changed. An amount he set is no longer a guess.
+    public static func setting(_ payload: ChatActionPayload, food: Int, amount: Double) -> ChatActionPayload {
+        guard var items = payload["items"]?.list, items.indices.contains(food), var item = items[food].object else { return payload }
+        item["amount"] = .number(amount)
+        item["amountBasis"] = .string("stated")
+        items[food] = .object(item)
+        var out = payload
+        out["items"] = .list(items)
+        return out
+    }
+
+    /// The payload without one food (the last one stays: an empty meal is *Mégse*).
+    public static func removing(_ payload: ChatActionPayload, food: Int) -> ChatActionPayload {
+        guard var items = payload["items"]?.list, items.count > 1, items.indices.contains(food) else { return payload }
+        items.remove(at: food)
+        var out = payload
+        out["items"] = .list(items)
+        return out
+    }
+
+    // MARK: Moving a workout
+
+    public struct WeekDay: Equatable, Identifiable, Sendable {
+        public let id: String
+        /// „H", „K", „Sze"…
+        public let short: String
+        public let name: String
+        public let gym: Bool
+        public let other: Bool
+        public let from: Bool
+        public let to: Bool
+        /// The session can go here.
+        public let free: Bool
+    }
+
+    public var week: [WeekDay] {
+        let targets = Set((payload["targets"]?.list ?? []).compactMap(\.text))
+        let shorts = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
+        return (payload["days"]?.list ?? []).prefix(7).enumerated().compactMap { i, v in
+            guard let o = v.object, let iso = o["date"]?.text else { return nil }
+            let gym = o["gym"] == .bool(true)
+            return WeekDay(id: iso, short: shorts[i], name: Self.weekday(i), gym: gym, other: !gym && o["label"]?.text != nil,
+                           from: iso == text("fromDate"), to: iso == text("toDate"), free: targets.contains(iso))
+        }
+    }
+
+    // MARK: Days and numbers
+
+    public func dayName(_ iso: String?) -> String {
+        guard let iso, let d = Self.date(iso, calendar), let t = Self.date(today, calendar),
+              let gap = calendar.dateComponents([.day], from: t, to: d).day else { return "ma" }
+        switch gap {
+        case 0: return "ma"
+        case -1: return "tegnap"
+        case 1: return "holnap"
+        case -6 ... -2, 2 ... 6: return Self.weekday((calendar.component(.weekday, from: d) + 5) % 7)
+        default:
+            let months = ["jan.", "febr.", "márc.", "ápr.", "máj.", "jún.", "júl.", "aug.", "szept.", "okt.", "nov.", "dec."]
+            return "\(months[calendar.component(.month, from: d) - 1]) \(calendar.component(.day, from: d))."
+        }
+    }
+
+    static func weekday(_ mondayBased: Int) -> String {
+        ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"][mondayBased]
+    }
+
+    private static func parts(_ iso: String) -> [Int]? {
+        let p = iso.split(separator: "-").compactMap { Int($0) }
+        return p.count == 3 ? p : nil
+    }
+    static func date(_ iso: String, _ calendar: Calendar) -> Date? {
+        parts(iso).flatMap { calendar.date(from: DateComponents(year: $0[0], month: $0[1], day: $0[2])) }
+    }
+    static func iso(_ date: Date, _ calendar: Calendar) -> String {
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    /// „0,5", „82,4", „2", „0,25": at most two decimals, a comma, no trailing zeros.
+    public static func decimal(_ v: Double) -> String {
+        let r = (v * 100).rounded() / 100
+        var s = String(format: "%.2f", r)
+        while s.hasSuffix("0") { s.removeLast() }
+        if s.hasSuffix(".") { s.removeLast() }
+        return s.replacingOccurrences(of: ".", with: ",")
+    }
+
+    static func capital(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
+    static func short(_ s: String, _ n: Int) -> String {
+        let one = s.replacingOccurrences(of: "\n", with: " ")
+        return one.count <= n ? one : String(one.prefix(n)).trimmingCharacters(in: .whitespaces) + "…"
+    }
+
+    /// `17:30` moved by minutes, kept between 5:00 and 23:00.
+    public static func shifted(_ time: String?, by minutes: Int) -> String {
+        let p = (time ?? "17:30").split(separator: ":").compactMap { Int($0) }
+        let now = p.count >= 2 ? p[0] * 60 + p[1] : 17 * 60 + 30
+        let m = min(23 * 60, max(5 * 60, now + minutes))
+        return String(format: "%02d:%02d", m / 60, m % 60)
+    }
+}

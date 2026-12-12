@@ -40,6 +40,10 @@ public struct ChatAPI: Sendable {
     public var deleteUpload: @Sendable (_ id: String, _ isFile: Bool) async throws -> Void = { _, _ in }
     /// mezo-r36n9.315: words + meaning over every conversation.
     public var search: @Sendable (_ query: String) async throws -> ChatSearchResult = { _ in throw PlanFetchError.server }
+    /// mezo-r36n9.407: the taps on an action card; each returns the card as it is now. `edited` = as he changed it.
+    public var confirmAction: @Sendable (_ id: String, _ edited: ChatActionPayload?) async throws -> ChatAction = { _, _ in throw PlanFetchError.server }
+    public var undoAction: @Sendable (_ id: String) async throws -> ChatAction = { _ in throw PlanFetchError.server }
+    public var dismissAction: @Sendable (_ id: String) async throws -> ChatAction = { _ in throw PlanFetchError.server }
     /// The no-stream path with the question's photos and file (mezo-r36n9.329: the plain `send` dropped them).
     public var sendWith: (@Sendable (_ threadId: String, _ text: String, _ mode: ChatMode, _ photoIds: [String], _ fileId: String?) async throws -> ChatMessage)?
 
@@ -127,7 +131,7 @@ public struct ChatPreferences: Equatable, Sendable {
 
 extension ChatAPI {
     /// The real server, over the app's raw JSON caller.
-    public static func live(_ raw: RawJSONClient) -> ChatAPI { liveCalls(raw).withReadyQuestions(raw) }
+    public static func live(_ raw: RawJSONClient) -> ChatAPI { liveCalls(raw).withReadyQuestions(raw).withActions(raw) }
 
     private static func liveCalls(_ raw: RawJSONClient) -> ChatAPI {
         let base = "/api/companion"
