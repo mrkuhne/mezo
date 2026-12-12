@@ -1,6 +1,6 @@
 # Regeneráció v2 — the daily recovery score from the data that really arrives (design)
 
-bd: `mezo-r36n9.288.21` · sibling: Terhelés `mezo-r36n9.288.20` · status: waiting for the owner's OK
+bd: `mezo-r36n9.288.21` · sibling: Terhelés `mezo-r36n9.288.20` · status: approved by the owner 2026-12-12 („Igen, jó így")
 
 ## 1. Intent
 
