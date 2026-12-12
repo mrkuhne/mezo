@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "timeOfDay": "morning",
+  "dayPhase": "rise",
+  "recoveryState": "strained",
+  "loadState": "unknown",
+  "energyState": "low",
+  "activityPhase": "recovery_mode",
+  "attentionLevel": "high",
+  "primaryContext": "recovery_mode",
+  "visualMood": "restorative",
+  "motionIntensity": "still",
+  "progress": {
+    "done": 1,
+    "planned": 5,
+    "share": 0.2
+  },
+  "confidence": 0.6,
+  "uncertainty": {
+    "level": "moderate",
+    "reasons": [
+      "small_sample",
+      "low_coverage"
+    ],
+    "sampleSize": 22,
+    "coverage": 0.6
+  },
+  "evidenceRefs": [
+    {
+      "id": "metric:SLEEP_DURATION_H:2026-12-08..2026-12-14",
+      "kind": "metric_series",
+      "label": "Alvás hossza, az elmúlt 7 nap",
+      "metric": "SLEEP_DURATION_H",
+      "from": "2026-12-08",
+      "to": "2026-12-14"
+    }
+  ],
+  "updatedAt": "2026-12-14T09:00:00+01:00",
+  "validUntil": "2026-12-14T10:00:00+01:00"
+}

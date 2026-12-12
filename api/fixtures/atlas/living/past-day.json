@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "decisionVersion": 1,
+  "decisionId": "7f6e5d4c-3b2a-3190-8e7d-6c5b4a392817",
+  "date": "2026-12-13",
+  "personalised": false,
+  "modules": [
+    {
+      "id": "problem",
+      "visible": true,
+      "core": true
+    },
+    {
+      "id": "message",
+      "visible": true,
+      "core": true
+    },
+    {
+      "id": "learning",
+      "visible": false,
+      "core": false,
+      "reason": "past_day"
+    },
+    {
+      "id": "day",
+      "visible": true,
+      "core": true
+    },
+    {
+      "id": "habits",
+      "visible": false,
+      "core": false,
+      "reason": "past_day"
+    },
+    {
+      "id": "routine",
+      "visible": false,
+      "core": false,
+      "reason": "past_day"
+    },
+    {
+      "id": "experts",
+      "visible": false,
+      "core": false,
+      "reason": "past_day"
+    },
+    {
+      "id": "timeline",
+      "visible": true,
+      "core": true
+    }
+  ],
+  "sectionOrder": [
+    "problem",
+    "message",
+    "day",
+    "timeline"
+  ],
+  "highlightedModules": [],
+  "suggestedContext": "wind_down",
+  "urgency": "none",
+  "rationale": [
+    {
+      "code": "past_day",
+      "text": "Múltbeli nap: csak az ehhez a naphoz tartozó elemek látszanak."
+    }
+  ],
+  "evidenceRefs": [],
+  "computedAt": "2026-12-14T11:20:00+01:00",
+  "expiresAt": "2026-12-15T00:00:00+01:00"
+}

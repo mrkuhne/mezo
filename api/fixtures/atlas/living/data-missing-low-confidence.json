@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "timeOfDay": "midday",
+  "dayPhase": "day",
+  "recoveryState": "unknown",
+  "loadState": "unknown",
+  "energyState": "unknown",
+  "activityPhase": "rest_day",
+  "attentionLevel": "low",
+  "primaryContext": "data_missing",
+  "visualMood": "calm",
+  "motionIntensity": "gentle",
+  "progress": {
+    "done": 0,
+    "planned": 4,
+    "share": 0.0
+  },
+  "confidence": 0.0,
+  "uncertainty": {
+    "level": "insufficient",
+    "reasons": [
+      "small_sample",
+      "low_coverage"
+    ],
+    "sampleSize": 0,
+    "coverage": 0.0
+  },
+  "evidenceRefs": [],
+  "updatedAt": "2026-12-14T13:00:00+01:00",
+  "validUntil": "2026-12-14T14:00:00+01:00"
+}
