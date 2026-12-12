@@ -380,6 +380,47 @@ public class FakeCompanionLlm implements CompanionLlm {
         return firstFact.strip().replaceAll("[.!?…]+$", "") + ". Nézzük meg, mi segít a legjobban.";
     }
 
+    /** Atlas structured answers (mezo-r36n9.420): {@code [fake-atlas:<text>]} in the user message returns {@code <text>}
+     *  verbatim (bracket-balanced capture, so the text may hold JSON arrays). */
+    public static final String ATLAS_SENTINEL = "[fake-atlas:";
+
+    /** {@code [fake-atlas-seq:<a>||<b>]} returns {@code <a>} on the first call and {@code <b>} on the next one with the same
+     *  system prompt and sequence (the last entry repeats) — the shape that tests a repair lap. */
+    public static final String ATLAS_SEQ_SENTINEL = "[fake-atlas-seq:";
+
+    private final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger> atlasSeqCalls =
+        new java.util.concurrent.ConcurrentHashMap<>();
+
+    private String atlasScripted(String systemPrompt, String userMessage) {
+        String seq = bracketPayload(userMessage, ATLAS_SEQ_SENTINEL);
+        if (seq != null) {
+            String[] parts = seq.split("\\|\\|", -1);
+            int call = atlasSeqCalls.computeIfAbsent(systemPrompt + "|atlas-seq|" + seq,
+                key -> new java.util.concurrent.atomic.AtomicInteger()).getAndIncrement();
+            return parts[Math.min(call, parts.length - 1)];
+        }
+        return bracketPayload(userMessage, ATLAS_SENTINEL);
+    }
+
+    /** The text after {@code sentinel} up to its balanced closing bracket, or null when absent or unbalanced. */
+    private static String bracketPayload(String text, String sentinel) {
+        int start = text.indexOf(sentinel);
+        if (start < 0) {
+            return null;
+        }
+        int from = start + sentinel.length();
+        int depth = 1;
+        for (int i = from; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '[') {
+                depth++;
+            } else if (c == ']' && --depth == 0) {
+                return text.substring(from, i);
+            }
+        }
+        return null;
+    }
+
     /** Scripted scrape (mezo-8vum): {@code [fake-scrape:{json}]} payload is returned verbatim. */
     public static final Pattern SCRAPE_SENTINEL =
             Pattern.compile("\\[fake-scrape:(\\{.*?})]", Pattern.DOTALL);
@@ -1172,6 +1213,10 @@ public class FakeCompanionLlm implements CompanionLlm {
         }
         if (userMessage.contains(FAIL_COMPLETE) || systemPrompt.contains(FAIL_COMPLETE)) {
             throw new IllegalStateException("FAKE-LLM forced complete failure");
+        }
+        String atlasScripted = atlasScripted(systemPrompt, userMessage); // mezo-r36n9.420
+        if (atlasScripted != null) {
+            return atlasScripted;
         }
         if (systemPrompt.startsWith(PORTRAIT_PROMPT_MARKER_MIRROR)) {
             portraitCalls.incrementAndGet();

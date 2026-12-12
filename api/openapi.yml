@@ -418,6 +418,10 @@ tags:
       Napi jelölők (mezo-r36n9.288.5) — per-day counters the Boop Napló tab taps
       up (alcohol drinks, caffeine cups). One row per user + date + kind; the
       phone sends the whole count (idempotent, last write wins).
+  - name: AtlasCore
+    description: >-
+      Atlas Intelligence core (mezo-r36n9.420) — the semantic event log the
+      client polls, and the owner-only counters of the structured model calls.
 paths:
   /api/auth/login:
     post:
@@ -20367,6 +20371,107 @@ paths:
                 $ref: '#/components/schemas/SystemMessageList'
         '401':
           description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/events:
+    get:
+      tags:
+        - AtlasCore
+      operationId: listAtlasEvents
+      summary: 'Semantic events since a cursor, oldest first (AtlasCore)'
+      description: >-
+        Events the server recorded for the signed-in owner (a finished workout,
+        a saved check-in, a new discovery, ...). Pass the previous page's
+        nextAfter as `after` to continue; omit it to read from the beginning. A
+        page holds at most `limit` events. nextAfter is the occurrence time of
+        the last event of the page and is absent on an empty page.
+      parameters:
+        - name: after
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: One page of events
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasEventPage'
+        '400':
+          description: limit out of range
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/events/{eventId}/seen':
+    post:
+      tags:
+        - AtlasCore
+      operationId: markAtlasEventSeen
+      summary: Mark one event as seen (idempotent) (AtlasCore)
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Marked (or already marked)
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such event for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/inference-stats:
+    get:
+      tags:
+        - AtlasCore
+      operationId: getAtlasInferenceStats
+      summary: >-
+        In-memory counters of the structured model calls since the server
+        started (owner only) (AtlasCore)
+      responses:
+        '200':
+          description: Counters per task class and the total number of repair laps
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasInferenceStatsView'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '403':
+          description: Not the owner account
           content:
             application/json:
               schema:
@@ -48442,6 +48547,104 @@ components:
         generatedAt:
           type: string
           format: date-time
+    AtlasEvent:
+      type: object
+      description: >-
+        One semantic thing that happened to the owner's data. Built only by the
+        server.
+      required:
+        - id
+        - type
+        - occurredAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          description: >-
+            Known values: workout_finished, checkin_saved, discovery_new,
+            experiment_started, experiment_closed, review_ready,
+            import_confirmed, plan_executed. A client that does not know a type
+            ignores the event.
+        objectKind:
+          type: string
+          description: 'What the event is about (for example workout, check_in, discovery).'
+        objectId:
+          type: string
+          format: uuid
+        occurredAt:
+          type: string
+          format: date-time
+        payload:
+          type: object
+          additionalProperties: true
+          description: >-
+            Small type-specific detail; no personal health values beyond what
+            the type names.
+        seenAt:
+          type: string
+          format: date-time
+          description: Absent until the client marked the event as seen.
+    AtlasEventPage:
+      type: object
+      required:
+        - events
+      properties:
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasEvent'
+        nextAfter:
+          type: string
+          format: date-time
+          description: Pass as `after` to read the next page; absent on an empty page.
+    AtlasInferenceCounter:
+      type: object
+      required:
+        - taskClass
+        - valid
+        - repaired
+        - invalid
+        - unavailable
+      properties:
+        taskClass:
+          type: string
+          description: >-
+            Known values: EXTRACTION, CLASSIFICATION, INTENT_ROUTING,
+            STRUCTURED_PARSING, SUMMARIZATION, MULTIMODAL, COMPLEX_REASONING,
+            AGENT_PLANNING, LONG_CONTEXT, PERSONAL_SYNTHESIS.
+        valid:
+          type: integer
+          format: int64
+          minimum: 0
+        repaired:
+          type: integer
+          format: int64
+          minimum: 0
+        invalid:
+          type: integer
+          format: int64
+          minimum: 0
+        unavailable:
+          type: integer
+          format: int64
+          minimum: 0
+    AtlasInferenceStatsView:
+      type: object
+      required:
+        - counters
+        - repairLaps
+      properties:
+        counters:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasInferenceCounter'
+        repairLaps:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Total repair laps run across all task classes.
     AtlasValue:
       type: object
       description: 'One number with its unit, already formatted for display.'

@@ -296,7 +296,83 @@ mezo:
     max-items: 3
     # Cheapest same-category item must cost <= this fraction of the priciest (0.8 = 20% cheaper)
     cheaper-ratio: 0.8
+  # Atlas Intelligence (mezo-r36n9.420) — values read by AtlasProperties (core keys); every later capability adds its own
+  # block below, in its own region, and its own <Capability>Properties record.
+  atlas:
+    routing:
+      # Task class -> model tier. CHEAP = CompanionLlm.complete, SMART = completeSmart. Model ids stay under mezo.companion.llm.*.
+      tiers: { EXTRACTION: CHEAP, CLASSIFICATION: CHEAP, INTENT_ROUTING: CHEAP, STRUCTURED_PARSING: CHEAP,
+               SUMMARIZATION: CHEAP, MULTIMODAL: CHEAP, COMPLEX_REASONING: SMART, AGENT_PLANNING: SMART,
+               LONG_CONTEXT: SMART, PERSONAL_SYNTHESIS: SMART }
+    inference:
+      max-repair-attempts: 1        # one repair lap after a malformed or invalid structured answer
+      max-response-chars: 60000     # a longer raw answer is rejected unparsed
+    uncertainty:
+      min-sample: 8                 # below this many observations the level is "insufficient"
+      low-coverage: 0.5             # below this share of days with data the level is at least "high"
+      solid-sample: 21              # at or above this (and coverage >= solid-coverage) the level is "low"
+      solid-coverage: 0.8
+    blocks:
+      max-per-response: 12          # blocks kept in one typed answer
+      max-text-chars: 1200          # longest fallback / text of one block
+    events:
+      max-page: 100                 # most events one read returns
+    # --- per-capability regions (each workstream fills its own, nothing else) ---
+    # view:
+    # living:
+    # dashboard:
+    # interaction:
+    # twin:
+    # discovery:
+    # experiment:
+    # agent:
+    # safety:
+    # vision:
+    # review:
   feature:
+    # ---- Atlas Intelligence (mezo-r36n9.420): one switch per capability ----
+    # Atlas core: the event log + preferences endpoints, the after-commit event listener. Off => no /api/atlas/events|inference-stats and no listener.
+    atlas-core:
+      enabled: true
+    # Atlas typed answers (blocks in chat, POST /api/atlas/views).
+    atlas-view:
+      enabled: true
+    # Atlas living-interface state.
+    atlas-living:
+      enabled: true
+    # Atlas adaptive dashboard decision.
+    atlas-dashboard:
+      enabled: true
+    # Atlas interaction contexts.
+    atlas-interaction:
+      enabled: true
+    # Atlas digital-twin read model.
+    atlas-twin:
+      enabled: true
+    # Atlas discoveries 2.0.
+    atlas-discovery:
+      enabled: true
+    # Atlas experiment life cycle.
+    atlas-experiment:
+      enabled: true
+    # Atlas multi-step agent plans.
+    atlas-agent-plan:
+      enabled: true
+    # Atlas health-safety guard around every chat action handler.
+    atlas-safety-guard:
+      enabled: true
+    # Atlas imports from images and documents (makes model calls; default off).
+    atlas-import:
+      enabled: false
+    # Atlas movement analysis from still frames (makes model calls, privacy; default off).
+    atlas-movement:
+      enabled: false
+    # Atlas period storyboard.
+    atlas-review:
+      enabled: true
+    # Model-written wording for reviews and discoveries (default off).
+    atlas-narration:
+      enabled: false
     # Shared personal feed context; rollback by setting this switch false (ADR 0050/0051).
     contextual-feed:
       enabled: true
