@@ -93,7 +93,7 @@ Az alap a [9. leltár](09-ma-leltar.md). „Kipróbálva” = a szimulátorban m
   próbálhatók (a Mac tűzfala a szimulátor hívásait blokkolja).
 - **Eleve meglévő gondok a legnagyobb betűméretnél, az eredeti kinézetben is:** az Egészség kártyán a mutató rálóg a
   címre, a Szokások „Rögzítem” gombja betűnként törik, a Rutin kártya három száma összezsúfolódik, Boop üzenete öt
-  sor után levágódik. Ezeket nem javítottam, mert nem az arculat okozza őket; külön jegyet érdemelnek.
+  sor után levágódik. Ezeket nem javítottam, mert nem az arculat okozza őket; külön jegyet kaptak (`mezo-r36n9.416`).
 
 ## Eltérések a referenciaképektől — és miért
 

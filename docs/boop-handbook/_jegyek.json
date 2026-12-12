@@ -4983,5 +4983,16 @@
     "mit_kapsz": "A mostani Ma képernyőt nézheted meg a jóváhagyott Living Atlas megjelenésben, a valódi alkalmazáson, minden meglévő kártyával, lapozósorral és gombbal. Futás közben válthatsz az eredeti és az új kinézet között, világosban és sötétben. Az éles alkalmazás nem változik, amíg jóvá nem hagyod.",
     "session": "Boop arculat — Living Atlas, Ma képernyő",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.416": {
+    "cim": "Ma képernyő: a legnagyobb betűméretnél négy helyen összecsúszik a tartalom",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Ha a telefonodon a legnagyobb betűméretet használod, a Ma képernyőn semmi nem lóg egymásra: az Egészség kártya mutatója nem takarja a címet, a „Rögzítem” gomb egy sorban marad, a Rutin kártya három száma külön áll, és Boop üzenete végig olvasható. (A mai kinézetben is megvan a hiba, nem az új arculat okozza.)",
+    "session": "Boop arculat — Living Atlas, Ma képernyő",
+    "szulo": "mezo-r36n9"
   }
 }
