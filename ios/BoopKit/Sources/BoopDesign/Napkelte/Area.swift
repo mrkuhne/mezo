@@ -437,7 +437,7 @@ public struct NKAreaBar: View {
                     .accessibilityAddTraits(t.name == selected ? [.isButton, .isSelected] : .isButton)
             }
             if let onAsk {
-                item(glyph: "chat-ink", label: "Boop", badge: 0, on: false)
+                item(glyph: "chat-ink", label: "Atlas", badge: 0, on: false)
                     .contentShape(Rectangle())
                     .onTapGesture(perform: onAsk)
                     .accessibilityElement(children: .combine)

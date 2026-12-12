@@ -106,7 +106,7 @@ struct SzakertokMaCard: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Szakértők" + (e == .boop ? "" : ", \(e.name)"))
-            .accessibilityHint("Megnyitja Boop szakértőinek oldalát")
+            .accessibilityHint("Megnyitja Atlas szakértőinek oldalát")
             if let lead = d.lead {
                 let t = Self.copy(lead, allAnswered: d.allAnswered)
                 Button(action: onOpenToday) {

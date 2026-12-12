@@ -81,7 +81,7 @@ private struct KajaJobCard: View {
 
     private var label: String {
         switch card.state {
-        case .waiting: online ? "Boop elemzi" : "A telefonon van"
+        case .waiting: online ? "Atlas elemzi" : "A telefonon van"
         case .ready: "Kész · jóváhagyásra vár"
         case .failed: "Nem sikerült"
         case .photoWaiting: "A fotó még a telefonon van"
@@ -133,7 +133,7 @@ struct KajaJobProgress: View {
             guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: false)) { phase = 1.0 }
         }
-        .accessibilityLabel("Boop elemzi az étkezést")
+        .accessibilityLabel("Atlas elemzi az étkezést")
     }
 }
 
@@ -146,7 +146,7 @@ struct KajaReadyDrawer: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(VKHue.kaja.light).accessibilityHidden(true)
-                Text("Boop · kész").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                Text("Atlas · kész").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
             }
             Text("Kész a naplózás — megnézed?").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
                 .fixedSize(horizontal: false, vertical: true)

@@ -499,7 +499,7 @@ struct MezoHomePage: View {
     @ViewBuilder private var classicStartChoices: some View {
         VKSectionTitle("Hogyan kezdjük?")
         if canCreate {
-            MezoDoorRow(icon: "sparkles", title: "Boop javasol", line: "2–3 kész terv a heteidre és az idődre",
+            MezoDoorRow(icon: "sparkles", title: "Atlas javasol", line: "2–3 kész terv a heteidre és az idődre",
                         recommended: true, tinted: true) { onNewBlock() }
         }
         HStack(spacing: VK.gap) {

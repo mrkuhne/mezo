@@ -44,7 +44,7 @@ struct TudasEntryRow: View {
                 HStack(spacing: 12) {
                     VKGlossIcon(symbol: "brain", hue: VK.alvas, size: 22, art: "ikon-memory")
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Mit tud rólam Boop").font(.body.weight(.semibold)).foregroundStyle(VK.ink)
+                        Text("Mit tud rólam Atlas").font(.body.weight(.semibold)).foregroundStyle(VK.ink)
                         Text("Amit megjegyeztem rólad, és hol használom").font(.footnote).foregroundStyle(VK.ink2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -164,7 +164,7 @@ private struct TudasShelfPage: View {
                 HStack(spacing: 14) {
                     VKBoopFace(size: 58)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Mit tud rólam Boop").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                        Text("Mit tud rólam Atlas").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                         Text("Így ismerlek").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
                             .accessibilityAddTraits(.isHeader)
                     }

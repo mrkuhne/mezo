@@ -42,7 +42,7 @@ struct TechniquePicker: View {
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
             challengeRow
             if exercise.pickedByBoop {
-                Text("A mostani választást Boop tette ide a heti javaslatban. Ha átállítod, a te döntésed lesz.")
+                Text("A mostani választást Atlas tette ide a heti javaslatban. Ha átállítod, a te döntésed lesz.")
                     .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 6)
@@ -97,7 +97,7 @@ struct TechniquePicker: View {
     /// „Boop ajánlása": the rule-based pick with its reason, the AI's sentence under it, and one tap to take it.
     private var recommendationCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            PlanLabel("Boop ajánlása", color: PlanInk.accent)
+            PlanLabel("Atlas ajánlása", color: PlanInk.accent)
             if let r = recommendation {
                 HStack(spacing: 10) {
                     PlanMark(mark(r.technique), color: PlanInk.accent, size: 20)
@@ -126,7 +126,7 @@ struct TechniquePicker: View {
     }
 
     private var boopTag: some View {
-        Text("Boop").planFont(9, .semibold, design: .monospaced).foregroundStyle(VK.onHue)
+        Text("Atlas").planFont(9, .semibold, design: .monospaced).foregroundStyle(VK.onHue)
             .padding(.horizontal, 6).padding(.vertical, 3).background(Capsule().fill(PlanInk.accent))
     }
 

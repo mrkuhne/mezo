@@ -89,7 +89,7 @@ struct CheckinInfoPager: View {
 
     private func learning(_ l: LearningCard) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            head("Boop tanul rólad")
+            head("Atlas tanul rólad")
             Text(l.title).font(.title3.weight(.bold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
             GeometryReader { g in
                 ZStack(alignment: .leading) {

@@ -297,7 +297,7 @@ public struct NKBoopCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 StillOrb(palette: Hue.forma.orb, size: 22, level: 0.85)
-                NKMono("BOOP")
+                NKMono("ATLAS")
             }
             (Text(pre) + Text(em).bold().foregroundColor(VK.fg) + Text(post))
                 .nkFont(18, design: .serif).lineSpacing(4).foregroundStyle(VK.fg.opacity(0.8))

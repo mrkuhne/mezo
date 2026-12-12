@@ -20,7 +20,7 @@ struct KapProposalList: View {
         let cards = kapProposalCards(week, store: store)
         let open = store.openCount(monday: monday) ?? 0
         if !cards.isEmpty {
-            NKBare("Boop javaslatai", hue: kapacitasHue, glyph: "spark-cream", trailing: open > 0 ? "\(open) vár rád" : nil) {
+            NKBare("Atlas javaslatai", hue: kapacitasHue, glyph: "spark-cream", trailing: open > 0 ? "\(open) vár rád" : nil) {
                 VStack(spacing: 12) {
                     ForEach(cards) { p in
                         ProposalCard(p: p, state: KapCardState.of(p, in: week, queued: store.queuedAccepts),

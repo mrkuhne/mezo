@@ -148,7 +148,7 @@ func provenanceLines(_ r: PantryRow) -> [String] {
     case "photo"?: source = "címkefotóból olvasva"
     case "manual"?: source = "kézzel felvéve"
     case "web"?: source = "weboldalról olvasva"
-    case "ai_estimate"?: source = "Boop becslése"
+    case "ai_estimate"?: source = "Atlas becslése"
     case let s?: source = s
     case nil: source = "nincs adat"
     }

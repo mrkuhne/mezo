@@ -18,7 +18,7 @@ extension SzExpertKey {
         case .doki: "Doki"
         case .drill: "Drill"
         case .antropologus: "Antropológus"
-        case .boop: "Boop"
+        case .boop: "Atlas"
         }
     }
 
@@ -32,7 +32,7 @@ extension SzExpertKey {
         case .doki: "a Dokid"
         case .drill: "a Drilled"
         case .antropologus: "az Antropológusod"
-        case .boop: "Boop"
+        case .boop: "Atlas"
         }
     }
 

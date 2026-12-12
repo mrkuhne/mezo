@@ -7,7 +7,7 @@ public func cookedProblemLine(_ e: FoodFetchError) -> String {
     case .offline: "Nincs net. A szöveged megmarad, próbáld újra."
     case .unauthorized: "A belépésed lejárt — lépj be újra."
     case .rejected: "Ezt így nem tudom beolvasni: a szöveg túl hosszú, vagy valamelyik kép túl nagy. JPEG vagy PNG kell."
-    case .unavailable: "Most nem tudom elolvasni — Boop nem érhető el. Próbáld újra később."
+    case .unavailable: "Most nem tudom elolvasni — Atlas nem érhető el. Próbáld újra később."
     default: "Most nem jön válasz. Próbáld újra egy kicsit később."
     }
 }

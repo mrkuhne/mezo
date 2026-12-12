@@ -59,7 +59,7 @@ struct MealMomentSheet: View {
             VStack(spacing: 0) {
                 header
                 dial.padding(.top, 14)
-                Text("Boop értékelése".uppercased()).nkFont(10, .medium, design: .monospaced).tracking(1.5)
+                Text("Atlas értékelése".uppercased()).nkFont(10, .medium, design: .monospaced).tracking(1.5)
                     .foregroundStyle(VK.fg.opacity(0.72)).padding(.top, 12)
                     .accessibilityHidden(true)
                 stars(t).padding(.top, 12)
@@ -117,11 +117,11 @@ struct MealMomentSheet: View {
         HStack(spacing: 22) {
             KVFork()
             VKDialRing(value: Double(result.points), word: dialWord, hue: .kaja, size: 156,
-                       accessibilityName: "Boop értékelése")
+                       accessibilityName: "Atlas értékelése")
             KVKnife()
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(result.points) pont a százból, Boop értékelése")
+        .accessibilityLabel("\(result.points) pont a százból, Atlas értékelése")
     }
 
     private var dialWord: String {

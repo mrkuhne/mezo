@@ -169,7 +169,7 @@ struct KitGallery: View {
                         NKMenuItem(glyph: "book-sage", name: "Sablonok", sub: "Elmentett edzéseid") { note = "Sablonok" }],
                        hue: hue)
 
-            NKAskRow(hue: hue, text: "Kérdezz Boopot az edzéseidről") { note = "Boop" }
+            NKAskRow(hue: hue, text: "Kérdezz Atlast az edzéseidről") { note = "Atlas" }
         }
         .nkToast($note)
     }

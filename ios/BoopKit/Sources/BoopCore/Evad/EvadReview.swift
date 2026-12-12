@@ -103,10 +103,10 @@ public func evadReviewCandidate(window: EvadReviewWindow?, hasSeason: Bool, done
     return WallCandidate(
         id: EvadWallID.review + window.weekMonday, role: .improves, kind: .teendo, area: WallSources.evad, rank: 0.9,
         text: "*Kész a heti átnézés*",
-        sub: "Öt rövid lépés: hogy ment, mit tanult Boop, mi jön.",
+        sub: "Öt rövid lépés: hogy ment, mit tanult Atlas, mi jön.",
         primary: "Átnézem",
         settled: "Heti átnézés megnyitva",
-        why: "Vasárnap este és hétfőn átnézheted a hetet: mi ment jól, mit tanult Boop, és milyen lesz a jövő hét.")
+        why: "Vasárnap este és hétfőn átnézheted a hetet: mi ment jól, mit tanult Atlas, és milyen lesz a jövő hét.")
 }
 
 /// Is this wall card the weekly review's?

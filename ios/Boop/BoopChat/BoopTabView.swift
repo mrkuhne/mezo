@@ -314,13 +314,13 @@ struct BoopTabView: View {
     }
 
     private var title: String {
-        guard let chat else { return "Boop" }
+        guard let chat else { return "Atlas" }
         if chat.draftingThread { return "Új beszélgetés" }
         guard let t = chat.thread else { return "Ma" }
         return ChatStore2Title.shown(t)
     }
 
-    private var subtitle: String { chat?.answering == true ? "Boop gondolkodik…" : ChatStore2Title.todayLong }
+    private var subtitle: String { chat?.answering == true ? "Atlas gondolkodik…" : ChatStore2Title.todayLong }
 
     private func round(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -455,7 +455,7 @@ struct BoopTabView: View {
     private func lookingUp(_ names: [String]) -> some View {
         HStack(spacing: 8) {
             ProgressView().controlSize(.small).tint(VK.ink2)
-            Text(names.isEmpty ? "Boop gondolkodik…" : "Utánanéz: " + names.map { $0.lowercased() }.joined(separator: ", ") + "…")
+            Text(names.isEmpty ? "Atlas gondolkodik…" : "Utánanéz: " + names.map { $0.lowercased() }.joined(separator: ", ") + "…")
                 .font(.subheadline.weight(.medium)).foregroundStyle(VK.ink2)
         }
         .padding(.horizontal, 12).padding(.vertical, 9)

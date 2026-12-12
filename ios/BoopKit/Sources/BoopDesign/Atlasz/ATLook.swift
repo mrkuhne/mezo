@@ -58,9 +58,9 @@ public enum VKLook: String, CaseIterable, Sendable, Identifiable {
         }
     }
 
-    /// The companion's name in this look (the owner renamed it with the final direction; the earlier looks keep
-    /// the shipped name so they stay honest controls).
-    public var companion: String { grafit ? "Atlas" : "Boop" }
+    /// The companion's name. The owner renamed it with the final direction (2026-12-12): every visible text says
+    /// Atlas, in every look; technical names (bundle id, types, API paths, the server's own texts) are unchanged.
+    public var companion: String { "Atlas" }
 
     /// The look every token and kit part reads when it paints. Written only by the root, on the main thread.
     nonisolated(unsafe) public static var current: VKLook =

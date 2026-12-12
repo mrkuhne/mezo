@@ -294,7 +294,7 @@ private struct AskBoopAccessory: View {
         Button(action: onAsk) {
             HStack(spacing: 10) {
                 VKBoopDot(size: placement == .inline ? 22 : 26)
-                Text("Kérdezd Boopot").font(.body).foregroundStyle(VK.ink2).lineLimit(1).minimumScaleFactor(0.8)
+                Text("Kérdezd Atlast").font(.body).foregroundStyle(VK.ink2).lineLimit(1).minimumScaleFactor(0.8)
                 Spacer(minLength: 4)
                 if placement != .inline {
                     Image(systemName: "mic").font(.body.weight(.medium)).foregroundStyle(VK.ink3)
@@ -306,8 +306,8 @@ private struct AskBoopAccessory: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Kérdezd Boopot")
-        .accessibilityHint("Megnyitja a beszélgetést Booppal")
+        .accessibilityLabel("Kérdezd Atlast")
+        .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
         .accessibilityAddTraits(.isButton)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }

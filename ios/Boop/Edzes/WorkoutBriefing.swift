@@ -66,7 +66,7 @@ struct WorkoutBriefing: View {
                 VKGlassCard {
                     VStack(alignment: .leading, spacing: 14) {
                         Text(mission.why).font(.subheadline).foregroundStyle(VK.ink).lineSpacing(3)
-                        Text("Ezt a mondatot az edzésmotor írta, nem Boop fogalmazta újra.")
+                        Text("Ezt a mondatot az edzésmotor írta, nem Atlas fogalmazta újra.")
                             .font(.footnote).foregroundStyle(VK.ink3)
                     }
                 }
@@ -267,7 +267,7 @@ struct WorkoutBriefing: View {
             HStack(alignment: .top, spacing: 11) {
                 VKBoopDot(size: 26)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Boop").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+                    Text("Atlas").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
                     Text(text).font(.subheadline).foregroundStyle(VK.ink).lineSpacing(3)
                         .fixedSize(horizontal: false, vertical: true)
                 }

@@ -59,7 +59,7 @@ struct EtelMa: View {
         }
         card("VÍZ", state: dayState("A vízbevitelt most nem látom.")) { water }.etelTone(.drink)
         card("KIEGÉSZÍTŐK", state: supplementState) { supplements }
-        NKAskRow(hue: hue, text: "Kérdezd meg Boopot az étkezésedről") { onAsk() }
+        NKAskRow(hue: hue, text: "Kérdezd meg Atlast az étkezésedről") { onAsk() }
     }
 
     // MARK: - A glass card: the small-caps head on the card, the block's own loading and failed states inside

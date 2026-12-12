@@ -40,7 +40,7 @@ struct SulyMa: View {
         } else {
             VKBlockState(title: "Ma")
         }
-        VKAskRow("Kérdezd meg Boopot a súlyodról") { ask() }
+        VKAskRow("Kérdezd meg Atlast a súlyodról") { ask() }
     }
 
     private func highlight(_ s: SulySnapshot, week: [SulyLog], store: SulyStore) -> some View {
@@ -196,7 +196,7 @@ struct SulyTest: View {
         } else {
             VKBlockState(title: "Test")
         }
-        VKAskRow("Kérdezd meg Boopot a testedről") { ask() }
+        VKAskRow("Kérdezd meg Atlast a testedről") { ask() }
     }
 
     private func trendOf(_ samples: [SulyBodySample]) -> Int {

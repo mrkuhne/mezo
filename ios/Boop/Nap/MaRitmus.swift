@@ -268,7 +268,7 @@ struct EsteClosedCard: View {
     let onOpen: () -> Void
 
     private var text: String {
-        if close.pending { return "A napod a telefonon van — Boop válasza akkor jön, ha lesz net." }
+        if close.pending { return "A napod a telefonon van — Atlas válasza akkor jön, ha lesz net." }
         return line ?? EsteFlow.waitingLine
     }
 

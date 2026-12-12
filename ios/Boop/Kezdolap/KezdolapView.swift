@@ -296,7 +296,7 @@ struct KezdolapView: View {
         }
         .frame(width: size, height: size)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Boop · beszélgetés megnyitása")
+        .accessibilityLabel("Atlas · beszélgetés megnyitása")
         .accessibilityHint(kezdolapLine(brief))
         .accessibilityAddTraits(.isButton)
     }

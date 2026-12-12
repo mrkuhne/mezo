@@ -562,7 +562,7 @@ final class RecipeImportModel {
         } catch FoodFetchError.offline {
             addProblems[id] = "Nincs net — a felvételhez kell."
         } catch FoodFetchError.unavailable {
-            addProblems[id] = "Boop most nem tudja megbecsülni. Nem sikerült felvenni."
+            addProblems[id] = "Atlas most nem tudja megbecsülni. Nem sikerült felvenni."
         } catch {
             addProblems[id] = "Nem sikerült felvenni."
         }
@@ -625,7 +625,7 @@ func importProblemLine(_ e: FoodFetchError, source: RecipeImportSource) -> Strin
     case .unavailable:
         switch source {
         case .url: "Most nem érem el az oldalt, vagy nem tudom elolvasni. Próbáld újra, vagy másold be a szöveget."
-        default: "Most nem tudom elolvasni — Boop nem érhető el. Próbáld újra később."
+        default: "Most nem tudom elolvasni — Atlas nem érhető el. Próbáld újra később."
         }
     default: "Most nem jön válasz. Próbáld újra egy kicsit később."
     }
@@ -707,7 +707,7 @@ struct RecipeImportSheet: View {
                         .accessibilityLabel("A receptoldal címe")
                 }
                 .padding(.horizontal, 16).frame(minHeight: 48).background(Capsule().fill(VK.fg.opacity(0.08)))
-                Text("Ha az oldal gépileg olvasható receptet ad, azt veszem át; ha nem, Boop elolvassa az oldalt. Semmi nem mentődik, amíg nem mented.")
+                Text("Ha az oldal gépileg olvasható receptet ad, azt veszem át; ha nem, Atlas elolvassa az oldalt. Semmi nem mentődik, amíg nem mented.")
                     .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
                 NKPill("Kiolvasom") { typing = false; Task { await model.read() } }.disabled(!model.canRead).opacity(model.canRead ? 1 : 0.4)
             case .text:

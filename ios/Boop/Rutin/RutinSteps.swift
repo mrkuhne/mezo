@@ -256,12 +256,12 @@ struct RTStepFrame<H: View, C: View>: View {
         case .rolad: ("Rólad", "Hogy állsz most?", "Az Egészség appból kitöltöm, amit tudok.", .regeneracio, "Tovább")
         case .cel: ("Cél és energia", "Merre tartasz?", "Válassz célt és tempót — a görbe azonnal mutatja.", .terheles, "Tovább")
         case .eletmod: ("Cél és energia", "Milyen egy napod?", "Edzés nélkül, egy átlagos hétköznapon.", .terheles, "Tovább")
-        case .edzes: ("Edzés", "Mennyit edzel?", "Boop hipertrófiás, vagyis izomépítő edzést ad.", .terheles, "Tovább")
+        case .edzes: ("Edzés", "Mennyit edzel?", "Atlas hipertrófiás, vagyis izomépítő edzést ad.", .terheles, "Tovább")
         case .sport: ("Edzés", "Sportolsz mellette?", "Mit, hányszor és milyen keményen.", .regeneracio, "Tovább")
         case .het: ("Edzés", "Mikor edzel?", "Te mondod meg a napokat — én szólok, ha valami túl sűrű.", .terheles, "Tovább")
         case .hangsuly: ("Mezociklus", "Mire figyeljünk?", "Izmonként mondd meg: hangsúly, építés vagy tartás.", .terheles, "Tovább")
         case .program: ("Mezociklus", "Melyik program legyen?", "Ami belefér a napjaidba és az idődbe. Válassz egyet.", .terheles, "Tovább")
-        case .arany: ("Étel", "Milyen arányban eszel?", "Boop ajánl egyet a sportjaid és a célod alapján.", .kaja, "Tovább")
+        case .arany: ("Étel", "Milyen arányban eszel?", "Atlas ajánl egyet a sportjaid és a célod alapján.", .kaja, "Tovább")
         case .hatas: ("Étel", "Így oszlik el a heted", "Egy döntés: mennyire kövesse az étel a napjaidat.", .kaja, "Tovább")
         case .etkezes: ("Étel", "Hányszor eszel?", "Az ébredésedhez, a lefekvésedhez és az edzéseidhez igazítva.", .kaja, "Tovább")
         case .celok: ("Étel", "Célok és korlátok", "Csak amit az orvosi ajánlások alátámasztanak. Bármit átírhatsz.", .kaja, "Tovább")
@@ -897,7 +897,7 @@ struct RTHet: View {
         Button { withAnimation(.spring(duration: 0.6, bounce: 0.3)) { d.suggestWeek() } } label: {
             HStack(spacing: 10) {
                 RTOrb(size: 16, sparks: false).frame(width: 28, height: 28)
-                Text("Nem tudom még — Boop, javasolj").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                Text("Nem tudom még — Atlas, javasolj").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                 Spacer()
             }
         }.buttonStyle(.plain)
@@ -1152,16 +1152,16 @@ struct RTFill: View {
                     Text("A „\(rtStyleName(d.macroStyle))” arányhoz kevés a recepted").font(.headline).foregroundStyle(VK.ink)
                     Text(d.coverage.map { "\(RTModel.mealNames[$0.kind] ?? "") \($0.fitting)" }.joined(separator: " · "))
                         .font(.footnote.monospacedDigit()).foregroundStyle(VK.ink2)
-                    Text("Boop írjon hozzá? Legfeljebb \(min(RTModel.fillCap, short.reduce(0) { $0 + RTModel.enoughPerMeal - $1.fitting })) receptet, te döntöd el, melyik marad.")
+                    Text("Atlas írjon hozzá? Legfeljebb \(min(RTModel.fillCap, short.reduce(0) { $0 + RTModel.enoughPerMeal - $1.fitting })) receptet, te döntöd el, melyik marad.")
                         .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                     Button { Task { await d.fill() } } label: {
-                        Text("Boop írjon hozzá").font(.subheadline.weight(.semibold)).foregroundStyle(VK.onHue)
+                        Text("Atlas írjon hozzá").font(.subheadline.weight(.semibold)).foregroundStyle(VK.onHue)
                             .frame(maxWidth: .infinity, minHeight: 44).background(Capsule().fill(VKHue.kaja.strong))
                     }.buttonStyle(.plain)
                 }
                 .padding(16).background(VKGlass(radius: 24))
             case .running:
-                HStack(spacing: 10) { ProgressView(); Text("Boop recepteket ír…").foregroundStyle(VK.ink2) }
+                HStack(spacing: 10) { ProgressView(); Text("Atlas recepteket ír…").foregroundStyle(VK.ink2) }
                     .frame(maxWidth: .infinity, minHeight: 60).accessibilityElement(children: .combine)
             case .failed:
                 Text("Most nem sikerült recepteket írnom. A menüt a meglévő receptjeidből állítom össze.")
@@ -1200,11 +1200,11 @@ struct RTFillReview: View {
     let profile: SensitivityProfile?
     let onSaved: (Recipe) -> Void
     init(food: FoodClient?, profile: SensitivityProfile?, draft: WorkshopDraft, onSaved: @escaping (Recipe) -> Void) {
-        _model = State(initialValue: RecipeImportModel(mode: .text, food: food, review: RecipeReview(workshop: draft), eyebrow: "BOOP RECEPTJE"))
+        _model = State(initialValue: RecipeImportModel(mode: .text, food: food, review: RecipeReview(workshop: draft), eyebrow: "ATLAS RECEPTJE"))
         self.profile = profile; self.onSaved = onSaved
     }
     var body: some View {
-        NKSheetFrame(hue: .fuel, eyebrow: "BOOP RECEPTJE", title: model.review?.name ?? "Recept") {
+        NKSheetFrame(hue: .fuel, eyebrow: "ATLAS RECEPTJE", title: model.review?.name ?? "Recept") {
             ReviewBody(model: model, profile: profile, onSaved: onSaved)
         }
         .reviewFoodForm(model, profile: profile)
@@ -1474,7 +1474,7 @@ struct RTJovahagy: View {
                 "\(["Kiegyensúlyozott", "Volumen", "Erő"][d.style]) · \(d.draft.sessionMinutes) perc" + (d.volley > 0 ? " · + \(d.volley) sport" : ""), .program)
             RTLine()
             sum("ikon-facts", VKHue.kaja.strong, "\(d.meals) étkezés · heti menü",
-                ([d.pickedRecipes.isEmpty ? "Boop választ receptet" : "\(d.pickedRecipes.count) recept"] + (avoid.isEmpty ? [] : ["kerülöd: " + avoid.joined(separator: ", ")])).joined(separator: " · "), .receptek)
+                ([d.pickedRecipes.isEmpty ? "Atlas választ receptet" : "\(d.pickedRecipes.count) recept"] + (avoid.isEmpty ? [] : ["kerülöd: " + avoid.joined(separator: ", ")])).joined(separator: " · "), .receptek)
             RTLine()
             sum("ikon-supplements", VKHue.kaja.strong, supps.isEmpty ? "Nincs kiegészítő" : "\(supps.count) kiegészítő", supps.joined(separator: ", "), .kiegeszitok)
             RTLine()
@@ -1581,7 +1581,7 @@ struct RTCelok: View {
                 Text("Ezeket is kerülöd: \(d.otherSensitivities.joined(separator: ", ")). Az Étel beállításaiban módosíthatod.")
                     .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             }
-            Text("A menü, a receptek és Boop javaslatai ezt kerülik.").font(.footnote).foregroundStyle(VK.ink2)
+            Text("A menü, a receptek és Atlas javaslatai ezt kerülik.").font(.footnote).foregroundStyle(VK.ink2)
         }
         if !d.goalLines.isEmpty {
             RTSection(title: "Napi célok", trailing: d.whoLine) { rows(false) }
@@ -1723,7 +1723,7 @@ struct RTKiegeszitok: View {
             Button { withAnimation { adding = true } } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("+ Saját kiegészítő").font(.headline).foregroundStyle(VK.regen2)
-                    Text("Amit ezeken felül szedsz. A sajátodként jelölöm, nem Boop ajánlásaként.").font(.footnote).foregroundStyle(VK.ink2)
+                    Text("Amit ezeken felül szedsz. A sajátodként jelölöm, nem Atlas ajánlásaként.").font(.footnote).foregroundStyle(VK.ink2)
                 }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
             }.buttonStyle(.plain)
         }
@@ -1773,7 +1773,7 @@ struct RTMenu: View {
         let open = slots.filter { $0 == nil }.count
         let total = 7 * n, placed = (0..<7).reduce(0) { acc, i in acc + (0..<n).filter { recipe(i, $0) != nil }.count }
         if d.pickedRecipes.isEmpty {
-            RTInfo(title: "Nincs még kiválasztott recept", line: "Lépj vissza, és válassz párat, vagy kérj újakat. Ha kihagyod, jóváhagyás után Boop a receptjeidből állítja össze a hetet.", art: "ikon-facts", hue: VKHue.kaja.strong)
+            RTInfo(title: "Nincs még kiválasztott recept", line: "Lépj vissza, és válassz párat, vagy kérj újakat. Ha kihagyod, jóváhagyás után Atlas a receptjeidből állítja össze a hetet.", art: "ikon-facts", hue: VKHue.kaja.strong)
         }
         VStack(spacing: 10) {
             HStack(spacing: 6) {
@@ -1796,7 +1796,7 @@ struct RTMenu: View {
                     }.buttonStyle(.plain).accessibilityLabel(rtDayNames[i])
                 }
             }
-            Text("\(placed) / \(total) étkezés beosztva · a szaggatott helyre Boop választ").font(.footnote).foregroundStyle(VK.ink2).contentTransition(.numericText())
+            Text("\(placed) / \(total) étkezés beosztva · a szaggatott helyre Atlas választ").font(.footnote).foregroundStyle(VK.ink2).contentTransition(.numericText())
         }
         .task(id: n) { filled = 0; for i in 1...(7 * n) { try? await Task.sleep(for: .milliseconds(24)); withAnimation(.spring(duration: 0.3, bounce: 0.5)) { filled = i } } }
         RTSection(title: rtDayNames[day], trailing: d.dayKind(day)) {
@@ -1840,7 +1840,7 @@ struct RTMenu: View {
                 }
             }
         }
-        RTInfo(title: "Mire jó a heti menü?", line: "Minden nap tudod, mit eszel, és kijön a napi kalóriád és fehérjéd. Ez még előnézet: jóváhagyás után Boop állítja össze a hetet, és abból készül a bevásárlólistád is az Étel › Hét oldalon.", art: "ikon-facts", hue: VKHue.kaja.strong)
+        RTInfo(title: "Mire jó a heti menü?", line: "Minden nap tudod, mit eszel, és kijön a napi kalóriád és fehérjéd. Ez még előnézet: jóváhagyás után Atlas állítja össze a hetet, és abból készül a bevásárlólistád is az Étel › Hét oldalon.", art: "ikon-facts", hue: VKHue.kaja.strong)
     }
     func macro(_ name: String, _ v: Double, _ target: Double, _ c: Color) -> some View {
         VStack(alignment: .leading, spacing: 6) {

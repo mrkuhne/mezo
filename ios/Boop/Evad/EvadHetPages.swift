@@ -39,9 +39,9 @@ struct EvadLearnedPage: View {
     var body: some View {
         let insights = Array((store?.overview?.insights ?? []).prefix(3))
         let n = evadLearnedCount(season: kapacitas?.season, insights: store?.overview?.insights ?? [])
-        NKAreaSubPage(hue: evadHue, crumb: "Évad › Hét", eyebrow: "Amit Boop tanult",
+        NKAreaSubPage(hue: evadHue, crumb: "Évad › Hét", eyebrow: "Amit Atlas tanult",
                       title: n > 0 ? "\(n) dolog, amit már tudok rólad" : "Még tanulom, milyen vagy",
-                      sentence: "Számok a hétköznapjaidról, minták a heteidből, és amit Boop észrevett.", onBack: close) {
+                      sentence: "Számok a hétköznapjaidról, minták a heteidből, és amit Atlas észrevett.", onBack: close) {
             if let s = kapacitas?.season, !s.weeks.isEmpty {
                 let stats = kapacitasSeasonStats(s.stats)
                 EvadCard("Mennyit bírsz", glyph: "bolt-ink", trailing: "\(stats.count) szám") {
@@ -54,7 +54,7 @@ struct EvadLearnedPage: View {
                 }
             }
             if !insights.isEmpty {
-                EvadCard("Amit Boop észrevett", glyph: "spark-cream", trailing: "\(insights.count)") {
+                EvadCard("Amit Atlas észrevett", glyph: "spark-cream", trailing: "\(insights.count)") {
                     NKList(insights.map { (title: $0.title, body: $0.body) }, hue: evadHue)
                 }
             }

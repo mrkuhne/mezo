@@ -197,7 +197,7 @@ struct WeeklyReviewClosed: View {
                 Text("A heti átnézés vasárnap 18:00-tól nyílik").nkFont(28, design: .serif).foregroundStyle(VK.fg)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                EvadText("Vasárnap estétől hétfő éjfélig nézheted át a hetedet: hogy ment, mit tanult Boop, és milyen lesz a jövő hét. "
+                EvadText("Vasárnap estétől hétfő éjfélig nézheted át a hetedet: hogy ment, mit tanult Atlas, és milyen lesz a jövő hét. "
                          + evadReviewCountdown(now: BoopClock.now()).capitalizedFirst + ".")
                 Spacer()
                 Button(action: close) {
@@ -215,14 +215,14 @@ struct WeeklyReviewClosed: View {
 
 // MARK: - Copy (pure)
 
-let weeklyReviewTitles = ["Hogy ment a hét?", "Mit tanult Boop?", "Milyen lesz a jövő hét?", "Mit eszel jövő héten?", "Kész"]
+let weeklyReviewTitles = ["Hogy ment a hét?", "Mit tanult Atlas?", "Milyen lesz a jövő hét?", "Mit eszel jövő héten?", "Kész"]
 
 /// The sentence under each page's title.
 func weeklyReviewSentence(page: Int, window: EvadReviewWindow) -> String {
     switch page {
     case 1: "\(evadWeekRange(window.weekMonday)), hétfőtől vasárnapig — a kímélő nap nem számít bele."
     case 2: "Amit ezen a héten megtanultam rólad, és hogy mi lett a korábbi áthelyezésekből."
-    case 3: "A jövő heti terhelés a naptárad alapján, és amit Boop átrakna. Te döntesz, egyenként."
+    case 3: "A jövő heti terhelés a naptárad alapján, és amit Atlas átrakna. Te döntesz, egyenként."
     case 4: "A jövő heti menü állapota egy sorban."
     default: "Egy dolog, amire a héten figyelj."
     }

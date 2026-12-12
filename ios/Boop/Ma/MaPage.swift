@@ -352,8 +352,8 @@ struct MaPage: View {
         let head = maiCopy(brief, .forma).headline
         let text = brief.brief.map(\.text).joined(separator: " ")
         let row = yesterdayReview.map {
-            VKBoopCardRow(title: "Boop a tegnapodról", subtitle: $0.preview,
-                          hint: "Megnyitja Boop rövid értékelését a tegnapi napról")
+            VKBoopCardRow(title: "Atlas a tegnapodról", subtitle: $0.preview,
+                          hint: "Megnyitja Atlas rövid értékelését a tegnapi napról")
         }
         if grafit {
             return AnyView(MaGrNarrative(title: head.isEmpty ? "Atlas üzenete" : head,
@@ -361,7 +361,7 @@ struct MaPage: View {
                                          time: maClock(brief.generatedAt), today: pastDay == nil, row: row,
                                          onRow: { yesterdayOpen = yesterdayReview }, onOpen: onChat).id("scene"))
         }
-        return AnyView(MaBoopScene(title: head.isEmpty ? "Boop üzenete" : head,
+        return AnyView(MaBoopScene(title: head.isEmpty ? "Atlas üzenete" : head,
                            text: text.isEmpty ? "Még gyűjtöm a mai képet." : text,
                            time: maClock(brief.generatedAt), today: pastDay == nil, row: row,
                            onRow: { yesterdayOpen = yesterdayReview }, onOpen: onChat)
@@ -380,7 +380,7 @@ struct MaPage: View {
         guard let morning, let problem = morning.problem else { return nil }
         let offline = problem == .offline
         if morning.brief != nil { return offline ? "Nem frissült — nincs net." : "Nem frissült." }
-        return offline ? "Nincs net — amint visszajön, betöltöm a napot." : "Most nem érem el Boopot."
+        return offline ? "Nincs net — amint visszajön, betöltöm a napot." : "Most nem érem el Atlast."
     }
 
     /// No brief yet (not connected, first sync, learning, no calendar): the Nap page's state, in the kit's card.

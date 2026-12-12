@@ -30,7 +30,7 @@ struct MaBoopScene: View {
                 HStack(alignment: .center, spacing: 14) {
                     VKBoopFace(size: 64)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("BOOP").font(.caption.weight(.bold)).tracking(2).foregroundStyle(VK.terheles2)
+                        Text("ATLAS").font(.caption.weight(.bold)).tracking(2).foregroundStyle(VK.terheles2)
                         if let time { Text(today ? "ma \(time)" : time).font(.footnote).foregroundStyle(VK.ink3) }
                     }
                     Spacer()
@@ -63,8 +63,8 @@ struct MaBoopScene: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Boop üzenete: \(title). \(text)")
-        .accessibilityHint("Megnyitja a beszélgetést Booppal")
+        .accessibilityLabel("Atlas üzenete: \(title). \(text)")
+        .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
         .accessibilityAddTraits(.isButton)
             if let row {
                 Button(action: onRow) {

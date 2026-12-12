@@ -237,7 +237,7 @@ public func reasonText(_ code: String) -> String? {
     case "technique_week": "technikás hét"
     case "emphasis": "hangsúlyos izom"
     case "deficit_allowance": "fogyás alatt is belefér"
-    case "ai_suggested": "Boop javaslata"
+    case "ai_suggested": "Atlas javaslata"
     case "challenge": "a nap kihívása"
     case "sport_day": "sportnap"
     default: nil

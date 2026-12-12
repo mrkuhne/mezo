@@ -116,7 +116,7 @@ public struct EnergyCurveCard: View {
                     .transition(.opacity)
                 }
                 HStack(spacing: 14) {
-                    legend(dashed: true, "Boop jóslata")
+                    legend(dashed: true, "Atlas jóslata")
                     legend(dashed: false, "amit te mondtál")
                     Spacer(minLength: 0)
                 }

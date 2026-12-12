@@ -35,7 +35,7 @@ struct LevelMa: View {
                        state: .failed(e == .offline ? "Nincs net, és még nincs elmentett adatom." : "A szerver most nem válaszolt.",
                                       { Task { await store.refresh() } })) { EmptyView() }
             }
-            NKAskRow(hue: hue, text: "Kérdezd meg Boopot a leveleidről", action: onAsk)
+            NKAskRow(hue: hue, text: "Kérdezd meg Atlast a leveleidről", action: onAsk)
         } else {
             // loading (or not yet started): the skeleton is the kit's own loading state, one per block
             ForEach(["Először ezek", "Határidős", "Csomagok"], id: \.self) { label in
@@ -58,8 +58,8 @@ struct LevelMa: View {
     private var disconnected: some View {
         Group {
             VStack(alignment: .leading, spacing: 12) {
-                Text("A Boop még nem lát postát").nkFont(23, design: .serif).foregroundStyle(VK.fg)
-                Text("Lépj be a Google-fiókoddal: a Boop csak olvas, soha nem küld, nem töröl, és a jelszavadat nem kapja meg.")
+                Text("Az Atlas még nem lát postát").nkFont(23, design: .serif).foregroundStyle(VK.fg)
+                Text("Lépj be a Google-fiókoddal: az Atlas csak olvas, soha nem küld, nem töröl, és a jelszavadat nem kapja meg.")
                     .nkFont(14.5).lineSpacing(4).foregroundStyle(VK.fg.opacity(0.8))
                     .fixedSize(horizontal: false, vertical: true)
                 Button(action: onFiokok) {
@@ -77,7 +77,7 @@ struct LevelMa: View {
             .background(RoundedRectangle(cornerRadius: 28, style: .continuous)
                 .fill(LinearGradient(colors: [hue.glow.opacity(0.24), hue.glow.opacity(0.04)], startPoint: .topLeading, endPoint: .bottomTrailing))
                 .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(hue.glow.opacity(0.4))))
-            NKAskRow(hue: hue, text: "Kérdezd meg Boopot a leveleidről", action: onAsk)
+            NKAskRow(hue: hue, text: "Kérdezd meg Atlast a leveleidről", action: onAsk)
         }
     }
 
@@ -103,7 +103,7 @@ struct LevelMa: View {
             parcels(d)
             deals(d)
             rest(d)
-            NKAskRow(hue: hue, text: "Kérdezd meg Boopot a leveleidről", action: onAsk)
+            NKAskRow(hue: hue, text: "Kérdezd meg Atlast a leveleidről", action: onAsk)
         }
         .nkStale(levelStale(isStale: store.isStale, age: store.digestAge))
     }

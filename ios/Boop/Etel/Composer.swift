@@ -789,10 +789,10 @@ private struct MealComposerHost: View {
                         .buttonStyle(.plain)
                     }
                 }
-                Text("Boop abból tanulja, amit rögzítesz; a második alkalomtól pontosan azt hozza.")
+                Text("Atlas abból tanulja, amit rögzítesz; a második alkalomtól pontosan azt hozza.")
                     .nkFont(12).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("Az első italodat írd le vagy fotózd — Boop megjegyzi, és legközelebb egy koppintás.")
+                Text("Az első italodat írd le vagy fotózd — Atlas megjegyzi, és legközelebb egy koppintás.")
                     .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -832,7 +832,7 @@ private struct MealComposerHost: View {
                 }
                 VStack(spacing: 4) {
                     Text(model.kind == .drink ? "Fotózd le a poharat" : "Fotózd le a tányért").nkFont(17, design: .serif).foregroundStyle(VK.fg)
-                    Text(model.kind == .drink ? "Boop felismeri, mi van benne és mennyi" : "Boop felismeri, mi van rajta és mennyi").nkFont(13).foregroundStyle(.etelSoft)
+                    Text(model.kind == .drink ? "Atlas felismeri, mi van benne és mennyi" : "Atlas felismeri, mi van rajta és mennyi").nkFont(13).foregroundStyle(.etelSoft)
                 }
                 HStack(spacing: 8) {
                     Button { choosePhoto() } label: {

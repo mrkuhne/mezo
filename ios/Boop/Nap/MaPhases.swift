@@ -441,7 +441,7 @@ struct MaBelow: View {
                                      return store.problem == nil
                                  },
                                  toast: ctx.toast)
-                NKAskRow(hue: ctx.hue, text: "Kérdezd meg Boopot, mit vett még észre") { openDestination(.chat) }
+                NKAskRow(hue: ctx.hue, text: "Kérdezd meg Atlast, mit vett még észre") { openDestination(.chat) }
             }
         }
     }

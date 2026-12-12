@@ -61,7 +61,7 @@ enum SzakertokPreview {
                     let first = opinions[0]
                     return json(["available": true, "day": today, "cards": [[
                         "kind": "CONFIRM", "expertKey": first.expert, "claimId": first.id, "answered": answered.contains(first.id),
-                        "title": "Boop · a Táplálkozód szerint", "body": first.text] as [String: Any], readyCard]])
+                        "title": "Atlas · a Táplálkozód szerint", "body": first.text] as [String: Any], readyCard]])
                 }
                 if state == "pageempty" {
                     return json(["available": true, "day": today, "cards": [[
@@ -83,7 +83,7 @@ enum SzakertokPreview {
                 return json(["available": true, "day": today, "cards": [[
                     "kind": "CONFIRM", "expertKey": first.expert, "claimId": first.id,
                     "answered": state == "answered" || answered.contains(first.id),
-                    "title": "Boop · a Táplálkozód szerint", "body": first.text] as [String: Any]]])
+                    "title": "Atlas · a Táplálkozód szerint", "body": first.text] as [String: Any]]])
             case "getSzakertokPage":
                 if state == "empty" {
                     return json(["available": false, "experts": [], "opinionCount": 0, "closed": [], "records": [], "opinions": []])
@@ -125,7 +125,7 @@ enum SzakertokPreview {
 
     /// Enough data, nothing proposed yet: the 05:40 job brings the first experiment and prediction tomorrow morning.
     private static var readyCard: [String: Any] {
-        ["kind": "WAITING", "expertKey": "boop", "answered": false, "ready": true, "title": "Boop · holnap reggel érkezik",
+        ["kind": "WAITING", "expertKey": "boop", "answered": false, "ready": true, "title": "Atlas · holnap reggel érkezik",
          "value": "Az első kísérlet és jóslat úton van",
          "body": "Holnap reggel 6 óra körül egy szakértő javasol egy kéthetes kísérletet, és tesz egy jóslatot.",
          "dataStatus": readyStatus]
@@ -158,7 +158,7 @@ enum SzakertokPreview {
 
     /// Nothing to start from yet: a pending-free, experiment-free account with two nights of sleep.
     private static var waitingCard: [String: Any] {
-        ["kind": "WAITING", "expertKey": "boop", "answered": false, "title": "Boop · a kísérlet és a jóslat adatra vár",
+        ["kind": "WAITING", "expertKey": "boop", "answered": false, "title": "Atlas · a kísérlet és a jóslat adatra vár",
          "value": "2/4", "body": "Két hétből legalább 4 napnyi alvás vagy reggeli kérdés kell. Most a legtöbb: 2 nap alvás.",
          "dataStatus": waitingStatus]
     }
@@ -185,7 +185,7 @@ enum SzakertokPreview {
         switch state {
         case "predictionnew":
             return [["kind": "PREDICTION_NEW", "expertKey": "edzo", "predictionId": "p-1", "answered": false,
-                     "title": "Boop · az Edződ jósol", "body": "Ha ma 6 óránál kevesebbet alszol, holnap gyengébb lesz az edzésed.",
+                     "title": "Atlas · az Edződ jósol", "body": "Ha ma 6 óránál kevesebbet alszol, holnap gyengébb lesz az edzésed.",
                      "value": "< 6", "metricLabel": "óra alvás", "note": "Holnapután reggel kiderül."]]
         case "scoreboard":
             return [["kind": "RECORD", "expertKey": "edzo", "answered": false, "title": "Edző mérlege: 4/5 bejött",
@@ -193,7 +193,7 @@ enum SzakertokPreview {
         default:
             let hit = state == "predictionhit"
             return [["kind": "PREDICTION_RESULT", "expertKey": "edzo", "predictionId": "p-2", "answered": false,
-                     "title": "Boop · az Edződ jóslata", "body": "Ha ma 6 óránál kevesebbet alszol, holnap gyengébb lesz az edzésed.",
+                     "title": "Atlas · az Edződ jóslata", "body": "Ha ma 6 óránál kevesebbet alszol, holnap gyengébb lesz az edzésed.",
                      "value": hit ? "Bejött" : "Nem jött be", "note": "mért: 5,7 óra",
                      "recent": hit ? [true, true, false, true, true] : [true, true, false, true, false],
                      "total": 12, "hits": hit ? 9 : 8]]
@@ -239,7 +239,7 @@ enum SzakertokPreview {
             }
             let first = opinions[0]
             return [tick, ["kind": "CONFIRM", "expertKey": first.expert, "claimId": first.id, "answered": false,
-                           "title": "Boop · a Táplálkozód szerint", "body": first.text]]
+                           "title": "Atlas · a Táplálkozód szerint", "body": first.text]]
         }
     }
 

@@ -37,7 +37,7 @@ struct PenzMa: View {
             PenzSection(label: "MA", state: penzBlockState(store)) { EmptyView() }
             actions
         }
-        NKAskRow(hue: hue, text: "Kérdezd meg Boopot a pénzedről") { ask() }
+        NKAskRow(hue: hue, text: "Kérdezd meg Atlast a pénzedről") { ask() }
     }
 
     /// L6: the day's digest — only stories touching his holdings — and how it is made.
@@ -90,7 +90,7 @@ struct PenzMa: View {
         PenzSection(label: "A PÉNZ TERÜLET") {
             NKMenuGrid([
                 NKMenuItem(glyph: "plus-ink", name: "Kiadás", sub: "Készpénz, pár másodperc") { open(.capture) },
-                NKMenuItem(glyph: "star-sun", name: "Nagyobb összeg", sub: "Boop kutat és javasol felosztást") {
+                NKMenuItem(glyph: "star-sun", name: "Nagyobb összeg", sub: "Atlas kutat és javasol felosztást") {
                     open(.amount("Nagyobb összeg"))
                 },
                 NKMenuItem(glyph: "repeat-deep", name: "Havi stratégia", sub: "A fizetésedből és a költésedből") {
@@ -166,7 +166,7 @@ struct PenzKoltes: View {
         } else {
             PenzSection(label: "EZEN A HÉTEN", state: penzBlockState(store)) { EmptyView() }
         }
-        NKAskRow(hue: hue, text: "Kérdezd meg Boopot, belefér-e valami") { ask() }
+        NKAskRow(hue: hue, text: "Kérdezd meg Atlast, belefér-e valami") { ask() }
     }
 
     private func reviewAction(_ n: Int) -> PenzAction {

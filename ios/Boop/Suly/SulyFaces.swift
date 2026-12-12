@@ -28,7 +28,7 @@ Tartó évadnál a sáv közepétől mért távolság adja a számot: a sávban 
 """)
 
 let sulyBodyInfo = SulyInfo(title: "Honnan jön a testzsír és az izom?", body: """
-A Feelfit mérleg minden méréskor az Apple Egészségbe írja a testzsír százalékot és az izomtömeget; Boop onnan olvassa, a telefonon.
+A Feelfit mérleg minden méréskor az Apple Egészségbe írja a testzsír százalékot és az izomtömeget; Atlas onnan olvassa, a telefonon.
 
 Egy mérés sosem a te tested: a mérleg a lábadon átfolyó áram ellenállásából becsül, és ezt a hidratáltság is mozgatja. Ezért a **90 napos vonalat** nézd, nem egy pontot. Harminc napnál régebbi mérést már nem mondok „mostaninak”.
 

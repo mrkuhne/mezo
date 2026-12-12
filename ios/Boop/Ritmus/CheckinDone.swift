@@ -162,7 +162,7 @@ struct CheckinDone: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
                     VKBoopDot(size: 24)
-                    Text("Boop").font(.headline).foregroundStyle(VK.ink)
+                    Text("Atlas").font(.headline).foregroundStyle(VK.ink)
                 }
                 Text(text).font(.body).lineSpacing(3).foregroundStyle(VK.ink.opacity(0.9))
                     .fixedSize(horizontal: false, vertical: true)

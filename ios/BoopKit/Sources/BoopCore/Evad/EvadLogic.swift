@@ -163,7 +163,7 @@ public func evadVerdict(_ o: EvadOverview) -> (headline: String, sentence: Strin
                 ?? "Az edzés, az evés és az alvás most összhangban van, ahogy terveztük.")
     case "slower":
         return ("Lassabban megy, mint terveztük",
-                "Lassabban \(verb), mint terveztük. Boop először az alvást és az evést nézi meg, és csak utána nyúl a kalóriához.")
+                "Lassabban \(verb), mint terveztük. Atlas először az alvást és az evést nézi meg, és csak utána nyúl a kalóriához.")
     case "faster":
         return ("Gyorsabban megy, mint terveztük",
                 "Gyorsabban \(verb), mint terveztük. Figyelek, hogy közben az erőd megmaradjon.")
@@ -173,7 +173,7 @@ public func evadVerdict(_ o: EvadOverview) -> (headline: String, sentence: Strin
     case "out_of_band":
         return ("Kicsit kijjebb mentél a sávból",
                 (band.map { "A súlyod most kívül esik \($0.replacingOccurrences(of: "sávban", with: "sávon")). " } ?? "")
-                + "Boop először az evést és az alvást nézi meg, és csak utána nyúl a kalóriához.")
+                + "Atlas először az evést és az alvást nézi meg, és csak utána nyúl a kalóriához.")
     default:
         return ("Még kevés a mérés", "Ahhoz, hogy megmondjam, hol tartasz, még néhány mérés kell. Mérd meg magad párszor ezen a héten.")
     }
@@ -271,7 +271,7 @@ public func evadPillarDetail(_ o: EvadOverview, lit: String?) -> String {
         case "bulk": "Ha lassabban hízol"
         default: "Ha kicsúszol a sávból"
         }
-        return "A súlyod a másik három eredménye. \(when), Boop először az alvást és az evést nézi meg, és csak utána nyúl a kalóriához."
+        return "A súlyod a másik három eredménye. \(when), Atlas először az alvást és az evést nézi meg, és csak utána nyúl a kalóriához."
     default:
         return "Ha az egyik változik, változik a többi is. Koppints valamelyikre, és megmutatom, mi függ tőle."
     }

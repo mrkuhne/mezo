@@ -25,7 +25,7 @@ struct MezoLibrarySheet: View {
             VStack(alignment: .leading, spacing: VK.gap) {
                 if canCreate {
                     VKSectionTitle("Új mezociklus")
-                    MezoDoorRow(icon: "sparkles", title: "Boop javasol", line: "2–3 kész terv a heteidre és az idődre",
+                    MezoDoorRow(icon: "sparkles", title: "Atlas javasol", line: "2–3 kész terv a heteidre és az idődre",
                                 recommended: true, tinted: true, action: onSuggest)
                     if current != nil {
                         Text("Sablonból vagy egy lezártból is indíthatsz: koppints rá lent. Ha most indítasz újat, a futó lezárul.")

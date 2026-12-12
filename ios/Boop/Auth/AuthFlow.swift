@@ -4,7 +4,7 @@ import BoopDesign
 
 /// Every visible string of sign-in and register (Boop, never Mezo — a test checks).
 enum AuthCopy {
-    static let signInEyebrow = "Boop", signInTitle = "Jó újra látni", signInSub = "Lépj be a Boop-fiókoddal."
+    static let signInEyebrow = "Atlas", signInTitle = "Jó újra látni", signInSub = "Lépj be az Atlas-fiókoddal."
     static let registerEyebrow = "Új fiók", registerTitle = "Kezdjük el", registerSub = "A meghívókóddal regisztrálsz."
     static let signIn = "Belépek", register = "Regisztrálok", haveInvite = "Van meghívókódom", haveAccount = "Már van fiókom"
     static let all = [signInEyebrow, signInTitle, signInSub, registerEyebrow, registerTitle, registerSub, signIn, register, haveInvite, haveAccount]
@@ -16,7 +16,7 @@ private struct AuthHead: View {
     var body: some View {
         VStack(spacing: 0) {
             Text("boop").font(.system(.title, design: .rounded).weight(.light)).tracking(4).foregroundStyle(VK.ink).padding(.top, 70)
-                .accessibilityLabel("Boop")
+                .accessibilityLabel("Atlas")
             VKBoopDot(size: orb * 0.62).frame(height: orb).padding(.top, 20)
             Text(eyebrow).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).padding(.top, 20)
             Text(title).font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).padding(.top, 6)

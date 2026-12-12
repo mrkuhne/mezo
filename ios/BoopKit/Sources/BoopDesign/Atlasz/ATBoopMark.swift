@@ -61,7 +61,7 @@ public struct ATBoopMark: View {
         .aspectRatio(1, contentMode: .fit)
         .atLivelyMotion { lively = $0; clock.set(running: $0) }
         .accessibilityElement()
-        .accessibilityLabel("Boop")
+        .accessibilityLabel("Atlas")
         .accessibilityValue(state.title)
     }
 }

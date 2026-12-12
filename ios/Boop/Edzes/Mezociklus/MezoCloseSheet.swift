@@ -16,7 +16,7 @@ struct MezoCloseSheet: View {
     var body: some View {
         VKSheetFrame(tone: .terheles, eyebrow: "Mezociklus · lezárás", title: "Lezárod a „\(card.title)” mezociklust?",
                      closable: !model.busy) {
-            Text("Most a \(card.currentWeek). hétnél tartasz \(mezoOf(card.weeks)). A zárójelentés a mostani állapotot rögzíti, Boop pár perc múlva hozzáírja az értékelését.")
+            Text("Most a \(card.currentWeek). hétnél tartasz \(mezoOf(card.weeks)). A zárójelentés a mostani állapotot rögzíti, Atlas pár perc múlva hozzáírja az értékelését.")
                 .font(.body).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
             // Edzés redesign (spec 2026-11-27 §5.4, mezo-r36n9.197.4): the evaluation is its own card.

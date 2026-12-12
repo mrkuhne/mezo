@@ -300,7 +300,7 @@ func reloadsBriefAfterSync(from old: HealthSync.Phase?, to new: HealthSync.Phase
 }
 
 /// While the brief is being put together.
-let loadingCopy = NapCopy(orb: "", orbCaption: nil, caps: "EGY PILLANAT", title: "Boop összerakja a reggeledet…",
+let loadingCopy = NapCopy(orb: "", orbCaption: nil, caps: "EGY PILLANAT", title: "Atlas összerakja a reggeledet…",
                           sentence: "Átnézem az éjszakádat és a mai napodat, pár másodperc.", action: nil)
 
 /// The words and the orb label for each state.

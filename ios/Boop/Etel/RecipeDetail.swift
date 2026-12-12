@@ -192,14 +192,14 @@ struct RecipeDetailPage: View {
     private func score(_ r: Recipe) -> some View {
         switch breakdownState {
         case .loading:
-            EtelSheetCard(label: "BOOP ÉRTÉKELÉSE", trailing: "egy adagra") {
+            EtelSheetCard(label: "ATLAS ÉRTÉKELÉSE", trailing: "egy adagra") {
                 HStack(spacing: 14) {
                     EtelScoreRing(points: etelPoints(r.fit), size: 64)
                     Text("Átnézem a hozzávalókat, számolom…").nkFont(13.5).foregroundStyle(.etelSoft)
                 }
             }
         case .unavailable:
-            EtelSheetCard(label: "BOOP ÉRTÉKELÉSE", trailing: "egy adagra") {
+            EtelSheetCard(label: "ATLAS ÉRTÉKELÉSE", trailing: "egy adagra") {
                 HStack(spacing: 14) {
                     EtelScoreRing(points: etelPoints(r.fit), size: 64)
                     VStack(alignment: .leading, spacing: 8) {

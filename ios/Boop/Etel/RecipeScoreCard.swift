@@ -39,7 +39,7 @@ struct RecipeScoreCard: View {
                 if let summary = b.summary, !summary.isEmpty { feedback }
             }
         } else {
-            EtelSheetCard(label: "BOOP ÉRTÉKELÉSE", trailing: "egy adagra") {
+            EtelSheetCard(label: "ATLAS ÉRTÉKELÉSE", trailing: "egy adagra") {
                 Text("Ehhez a recepthez még nincs pontszám — nincs benne kalória, amiből számolni lehetne.")
                     .nkFont(13.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
@@ -60,7 +60,7 @@ struct RecipeScoreCard: View {
             if let summary = b.summary, !summary.isEmpty {
                 Text(summary).nkFont(14.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)
             } else if proseWriting {
-                Text("Boop most írja a részletes magyarázatot…").nkFont(13).foregroundStyle(.etelSoft)
+                Text("Atlas most írja a részletes magyarázatot…").nkFont(13).foregroundStyle(.etelSoft)
                     .fixedSize(horizontal: false, vertical: true)
             } else if proseLate {
                 VStack(alignment: .leading, spacing: 8) {

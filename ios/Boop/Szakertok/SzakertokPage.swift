@@ -48,9 +48,9 @@ struct SzakertokPage: View {
                             if store.pageState == .failed || store.pageState == .offline { retryRow }
                         } else if page != nil {
                             SzSceneCard(expert: .boop) {
-                                calm(label: "Boop · még csendben figyelnek",
+                                calm(label: "Atlas · még csendben figyelnek",
                                      headline: "A szakértők még nem írtak rólad",
-                                     body: "Ha Boop elég mindent lát a napjaidból, a hét szakértő itt mondja el, mit gondol rólad, és kísérleteket javasol.")
+                                     body: "Ha Atlas elég mindent lát a napjaidból, a hét szakértő itt mondja el, mit gondol rólad, és kísérleteket javasol.")
                             }
                             .frame(minHeight: 300)
                             .id("ures")
@@ -91,14 +91,14 @@ struct SzakertokPage: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 16) {
-            VKPageHead("Boop szakértői", line: "Hét szakértő figyel rád").padding(.horizontal, -4)
+            VKPageHead("Atlas szakértői", line: "Hét szakértő figyel rád").padding(.horizontal, -4)
             SzCouncilArc()
                 .padding(.vertical, 6)
             VStack(alignment: .leading, spacing: 6) {
                 if let summary {
                     Text(summary).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Boop velük gondolkodik. Amit jósolnak, azt utána meg is mérjük.")
+                Text("Atlas velük gondolkodik. Amit jósolnak, azt utána meg is mérjük.")
                     .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -147,7 +147,7 @@ struct SzakertokPage: View {
         if let c = store.today?.cards.first(where: { $0.kind == .waiting }) { return c }
         guard let s = page.dataStatus, s.waiting else { return nil }
         let best = s.metrics.max { $0.covered < $1.covered }
-        return SzCardData(kind: .waiting, expertKey: "boop", title: "Boop · a kísérlet és a jóslat adatra vár",
+        return SzCardData(kind: .waiting, expertKey: "boop", title: "Atlas · a kísérlet és a jóslat adatra vár",
                           body: s.line, value: "\(best?.covered ?? 0)/\(s.needed)", dataStatus: s)
     }
 
@@ -157,7 +157,7 @@ struct SzakertokPage: View {
         else if let c = statusCard(page) { out.append(.card(c)) }
         out += page.closed.map { .closed($0) }
         if out.isEmpty {
-            out.append(.calm(id: "kiserlet", label: "Boop · még nincs kísérlet",
+            out.append(.calm(id: "kiserlet", label: "Atlas · még nincs kísérlet",
                              headline: "Még nem próbáltunk ki semmit",
                              body: "Ha egy szakértő javasol egy kéthetes kísérletet, a Ma oldalon kérdezlek, és itt követed."))
         }
@@ -166,7 +166,7 @@ struct SzakertokPage: View {
 
     private func predictionScenes(_ page: SzakertokPageData) -> [Scene] {
         if page.predictions.isEmpty {
-            return [.calm(id: "joslat", label: "Boop · még nincs jóslat", headline: "Még senki nem jósolt",
+            return [.calm(id: "joslat", label: "Atlas · még nincs jóslat", headline: "Még senki nem jósolt",
                           body: "Ha egy szakértő megjósol valamit a napjaidról, itt látod, és amikor kiderül, megmérjük, bejött-e.")]
         }
         return page.predictions.map { .prediction($0) }
@@ -174,7 +174,7 @@ struct SzakertokPage: View {
 
     private func recordScenes(_ page: SzakertokPageData) -> [Scene] {
         if page.records.isEmpty {
-            return [.calm(id: "merleg", label: "Boop · mérleg", headline: "Még nincs kiértékelt jóslat",
+            return [.calm(id: "merleg", label: "Atlas · mérleg", headline: "Még nincs kiértékelt jóslat",
                           body: "Ha lesz, itt látod, melyik szakértő hányszor talált.")]
         }
         return page.records.map { .record($0) }
@@ -253,7 +253,7 @@ struct SzakertokPage: View {
         let x = p.expert
         switch p.status {
         case .pending:
-            SzHeader(labels: ["Boop · \(x.yours) jósol"])
+            SzHeader(labels: ["Atlas · \(x.yours) jósol"])
             SzBig(value: p.value ?? "", unit: p.metricLabel)
             if let s = p.sentence { SzSubtitle(text: "„\(s)”") }
             Spacer(minLength: 0)
@@ -263,7 +263,7 @@ struct SzakertokPage: View {
             }
         case .hit, .miss:
             let hit = p.status == .hit
-            SzHeader(labels: ["Boop · \(x.yours) jóslata"])
+            SzHeader(labels: ["Atlas · \(x.yours) jóslata"])
             SzBig(value: hit ? "Bejött" : "Nem jött be")
             if let s = p.sentence { SzSubtitle(text: "„\(s)”") }
             Spacer(minLength: 0)
@@ -300,7 +300,7 @@ struct SzakertokPage: View {
     @ViewBuilder private func opinions(_ list: [SzOpinionData]) -> some View {
         if list.isEmpty {
             SzSceneCard(expert: .boop) {
-                calm(label: "Boop · vélemények", headline: "Most nincs nyitott vélemény",
+                calm(label: "Atlas · vélemények", headline: "Most nincs nyitott vélemény",
                      body: "Amit a szakértők gondolnak rólad, itt jelenik meg, és megmondhatod, igaz-e.")
             }
             .frame(minHeight: 280)
@@ -313,7 +313,7 @@ struct SzakertokPage: View {
             }.map(\.element)
             let cards = sorted.map { o in
                 SzCardData(kind: .confirm, expertKey: o.expertKey, answered: store.answers[o.claimId] != nil,
-                           claimId: o.claimId, title: "Boop · \(o.expert.yours) szerint", body: o.text)
+                           claimId: o.claimId, title: "Atlas · \(o.expert.yours) szerint", body: o.text)
             }
             VKSceneCarousel(items: cards, height: cards.contains { ($0.body?.count ?? 0) > 110 } ? 420 : 360,
                             fullBleed: true) { card in

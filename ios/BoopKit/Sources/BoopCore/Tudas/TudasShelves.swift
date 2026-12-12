@@ -207,7 +207,7 @@ public enum TudasShelves {
         case "question": "egy kérdésre válaszoltad"
         case "person_fact": "egy emberről szóló beszélgetésből"
         case "merge": "összevont tény"
-        default: "Boop tanulta"
+        default: "Atlas tanulta"
         }
     }
 

@@ -48,7 +48,7 @@ struct SportTest: View {
             SportGlassCard("Pihenő a kettő között", trailing: "ezen a héten") { rest(g) }
         }
         if let w = week { hints(sportHints(w)) }
-        VKAskRow("Kérdezd meg Boopot a testedről", action: ask)
+        VKAskRow("Kérdezd meg Atlast a testedről", action: ask)
     }
 
     // MARK: - The map

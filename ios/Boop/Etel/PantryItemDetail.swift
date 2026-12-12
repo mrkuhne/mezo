@@ -117,10 +117,10 @@ struct PantryItemDetailSheet: View {
         EtelSheetCard(label: "PONTOSÍTOM") {
             NKFlowRow(spacing: 6, rowSpacing: 6) {
                 EtelPill(text: "becsült", tone: .warn)
-                EtelPill(text: "Boop becslése", glyph: "spark-cream")
+                EtelPill(text: "Atlas becslése", glyph: "spark-cream")
                 EtelPill(text: "nincs NOVA, nincs allergén-adat", tone: .muted)
             }
-            Text("Ezt a tápértéket Boop becsülte. Olvasd be a csomagolást, és a pontos számok ugyanehhez az ételhez kerülnek — a receptjeid is ezzel számolnak tovább.")
+            Text("Ezt a tápértéket Atlas becsülte. Olvasd be a csomagolást, és a pontos számok ugyanehhez az ételhez kerülnek — a receptjeid is ezzel számolnak tovább.")
                 .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 reader("search-ink", "Vonalkód", primary: true) { onRefine(.barcode) }
@@ -166,7 +166,7 @@ struct PantryItemDetailSheet: View {
             }
             ScoreTilesCard(entries: entries, weakest: ex.weakest, strongest: ex.strongest) { openDim = $0 }
         } else {
-            EtelSheetCard(label: "BOOP ÉRTÉKELÉSE", trailing: "önmagában") {
+            EtelSheetCard(label: "ATLAS ÉRTÉKELÉSE", trailing: "önmagában") {
                 let scoreRow = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 14))
                 scoreRow {
                     EtelScoreRing(points: points, size: 64)

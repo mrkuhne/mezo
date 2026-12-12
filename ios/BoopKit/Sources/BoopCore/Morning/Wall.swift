@@ -36,7 +36,7 @@ public enum WallKind: String, Sendable {
         case .teendo: "TEENDŐ"
         case .tortent: "TÖRTÉNT"
         case .keszulj: "KÉSZÜLJ"
-        case .reakcio: "BOOP MONDJA"
+        case .reakcio: "ATLAS MONDJA"
         }
     }
 }

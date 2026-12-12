@@ -17,7 +17,7 @@ struct EvadKiserlet: View {
                 EvadEmptyIllustration().frame(height: 130)
                 Text("Most nem fut kísérlet").nkFont(20, design: .serif).foregroundStyle(VK.fg)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                EvadText("Két-három hétig kipróbálsz valamit, és Boop megmutatja, változott-e valami a korábbi napjaidhoz képest.")
+                EvadText("Két-három hétig kipróbálsz valamit, és Atlas megmutatja, változott-e valami a korábbi napjaidhoz képest.")
             }
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)

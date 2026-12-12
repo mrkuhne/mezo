@@ -60,9 +60,9 @@ func evadRoomHead(_ o: EvadOverview, tab: EvadRoomTab, week: EvadAdherence?) -> 
     let eyebrow = "\(o.head.title) · \(o.head.weeks) hétből a \(o.head.week)."
     switch tab {
     case .most: return (eyebrow, evadMostSentence(week), "Egy pillantás a hetedre: mennyire tartod, és mi jön.")
-    case .het: return (eyebrow, "Hogy ment, és mi jön?", "Itt nézed át vasárnap a hetet: a terhelést, a jövő hetet és amit Boop tanult.")
+    case .het: return (eyebrow, "Hogy ment, és mi jön?", "Itt nézed át vasárnap a hetet: a terhelést, a jövő hetet és amit Atlas tanult.")
     case .terv: return (eyebrow, "Mi a nagy terv?", "Az évad egészben: hol tartasz az évben, mi a cél, és mi mire hat.")
-    case .kiserlet: return (eyebrow, "Kipróbálok valamit", "Egyszerre egy kísérlet fut; Boop őszintén megmondja, hatott-e.")
+    case .kiserlet: return (eyebrow, "Kipróbálok valamit", "Egyszerre egy kísérlet fut; Atlas őszintén megmondja, hatott-e.")
     }
 }
 
@@ -220,7 +220,7 @@ struct EvadNoSeason: View {
                 EvadEmptyIllustration().frame(height: 170)
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Öt lépés, kb. két perc").nkFont(20, design: .serif).foregroundStyle(VK.fg)
-                    EvadText("A mostani súlycélodból és mezociklusodból már összeállítottam egy javaslatot. Megadod a célt és a heteket; Boop kiszámolja a kereteket. Csak akkor indul el, ha jóváhagyod.")
+                    EvadText("A mostani súlycélodból és mezociklusodból már összeállítottam egy javaslatot. Megadod a célt és a heteket; Atlas kiszámolja a kereteket. Csak akkor indul el, ha jóváhagyod.")
                     NKActions([NKAction(glyph: "plus-ink", title: "Megnézem", primary: true, action: start)], hue: evadHue)
                 }
             }

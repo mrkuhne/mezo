@@ -398,7 +398,7 @@ struct ReviewBody: View {
             HStack(spacing: 8) {
                 fact("kcal", $facts.kcal); fact("fehérje", $facts.proteinG); fact("szénh.", $facts.carbsG); fact("zsír", $facts.fatG)
             }
-            Text(l.ownFacts ? "A saját adatod áll a kamrában." : "Ezt Boop becsülte. Írd át, ha a csomagoláson más áll.")
+            Text(l.ownFacts ? "A saját adatod áll a kamrában." : "Ezt Atlas becsülte. Írd át, ha a csomagoláson más áll.")
                 .nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             if let problem = model.factsProblems[l.id] {
                 Text(problem).nkFont(12.5).foregroundStyle(VK.fg.opacity(0.85)).fixedSize(horizontal: false, vertical: true)

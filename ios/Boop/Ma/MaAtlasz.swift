@@ -79,7 +79,7 @@ struct MaBoopAtlasCard: View {
                 HStack(alignment: .center, spacing: 10) {
                     VKBoopFace(size: 30)
                     // „BOOP · ma 06:40": the sender and the real time of the message, as one quiet caption
-                    (Text("BOOP").font(.caption.weight(.semibold)).tracking(1.6)
+                    (Text("ATLAS").font(.caption.weight(.semibold)).tracking(1.6)
                      + Text(time.map { "  ·  " + (today ? "ma \($0)" : $0) } ?? "").font(.caption))
                         .foregroundStyle(VK.ink.opacity(MaLayout.isFinal ? 0.94 : 0.74))
                     Spacer(minLength: 0)
@@ -111,8 +111,8 @@ struct MaBoopAtlasCard: View {
         }
         .buttonStyle(ATPressStyle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Boop üzenete: \(title). \(text)")
-        .accessibilityHint("Megnyitja a beszélgetést Booppal")
+        .accessibilityLabel("Atlas üzenete: \(title). \(text)")
+        .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
         .accessibilityAddTraits(.isButton)
     }
 

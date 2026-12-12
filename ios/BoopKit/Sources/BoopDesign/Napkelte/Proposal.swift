@@ -30,7 +30,7 @@ public struct NKProposalCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 StillOrb(palette: Hue.forma.orb, size: 20, level: 0.8)
-                NKMono("BOOP JAVASOLJA")
+                NKMono("ATLAS JAVASOLJA")
                 Spacer()
                 Button(action: onWhy) {
                     Text("miért?").nkFont(14, .semibold).foregroundStyle(VK.fg).underline(pattern: .dot)
@@ -159,7 +159,7 @@ public struct NKWhyBody: View {
                 HStack(alignment: .top, spacing: 10) {
                     StillOrb(palette: Hue.forma.orb, size: 26, level: 0.8)
                     VStack(alignment: .leading, spacing: 4) {
-                        NKMono("BOOP")
+                        NKMono("ATLAS")
                         Text(closing).nkFont(18, design: .serif).lineSpacing(3).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                     }
                 }

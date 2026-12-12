@@ -44,7 +44,7 @@ func soonName(_ kind: LensKind) -> String {
 
 /// Fixed words of the Mai hero.
 enum MaiText {
-    static let speak = "Boop elmondja"
+    static let speak = "Atlas elmondja"
     static let mute = "Némítás"
     static let unmute = "Hang bekapcsolása"
     static let replay = "Mondd újra"

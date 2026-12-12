@@ -12,7 +12,7 @@ struct EvadRulesPage: View {
 
     var body: some View {
         NKAreaSubPage(hue: evadHue, crumb: "Évad", eyebrow: "Az évad szabályai", title: "Szabályok",
-                      sentence: "Boop *mindenhol* ezekhez igazodik: beszélgetés közben, a reggeli összefoglalóban és az étkezések értékelésénél.",
+                      sentence: "Atlas *mindenhol* ezekhez igazodik: beszélgetés közben, a reggeli összefoglalóban és az étkezések értékelésénél.",
                       onBack: close) {
             if let o = store?.overview, let r = rules {
                 if let problem { EvadLine(text: problem) }
@@ -40,7 +40,7 @@ struct EvadRulesPage: View {
                         var n = r; n.useLearnedExpenditure = on; return n
                     }
                 }
-                NKBare("Boop", hue: evadHue, glyph: "chat-ink") {
+                NKBare("Atlas", hue: evadHue, glyph: "chat-ink") {
                     toggle("Ajánljon kísérletet, ha valami újat kezdek", r.proposeExperiments) { on in
                         var n = r; n.proposeExperiments = on; return n
                     }

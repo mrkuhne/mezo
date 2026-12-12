@@ -106,7 +106,7 @@ struct PenzRecordSheet: View {
 
     var body: some View {
         NKSheetFrame(hue: penzHue, eyebrow: "Pénz · Pénzem", title: "Befektetést rögzítek") {
-            Text("Amit a saját platformodon már megvettél vagy eladtál. Boop csak feljegyzi — soha nem vesz és nem mozgat pénzt.")
+            Text("Amit a saját platformodon már megvettél vagy eladtál. Atlas csak feljegyzi — soha nem vesz és nem mozgat pénzt.")
                 .nkFont(13).foregroundStyle(VK.fg.opacity(0.6)).frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
             card("MIBEN") {

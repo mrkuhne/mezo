@@ -78,20 +78,20 @@ struct MezoReportPage: View {
         }
         VKGlassCard {
             VStack(alignment: .leading, spacing: 10) {
-                VKMezoHead(icon: "sparkles", title: "Boop értékelése") { EmptyView() }
+                VKMezoHead(icon: "sparkles", title: "Atlas értékelése") { EmptyView() }
                 Group {
                     switch model.aiState {
                     case .pending:
                         HStack(spacing: 10) {
                             ProgressView().tint(VK.ink2)
-                            Text("Boop még írja, pár perc…").font(.subheadline).foregroundStyle(VK.ink2)
+                            Text("Atlas még írja, pár perc…").font(.subheadline).foregroundStyle(VK.ink2)
                         }
                     case .ready(let text):
                         Text(text).font(.body).foregroundStyle(VK.ink.opacity(0.88))
                     case .off:
-                        Text("Boop értékelése ki van kapcsolva, ezért ehhez nem írt.").font(.subheadline).foregroundStyle(VK.ink2)
+                        Text("Atlas értékelése ki van kapcsolva, ezért ehhez nem írt.").font(.subheadline).foregroundStyle(VK.ink2)
                     case .failed:
-                        Text("Boop most nem tudta megírni az értékelést.").font(.subheadline).foregroundStyle(VK.ink2)
+                        Text("Atlas most nem tudta megírni az értékelést.").font(.subheadline).foregroundStyle(VK.ink2)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -113,7 +113,7 @@ struct MezoReportPage: View {
             if let line = verdictLine {
                 Text(line).font(.subheadline).foregroundStyle(VK.ink.opacity(0.88))
                     .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel("Boop: \(line)")
+                    .accessibilityLabel("Atlas: \(line)")
             }
         }
     }
@@ -135,7 +135,7 @@ struct MezoReportPage: View {
     private var verdictLine: String? {
         switch model.aiState {
         case .ready(let text): mezoVerdictLine(text)
-        case .pending: "Boop még írja az értékelését…"
+        case .pending: "Atlas még írja az értékelését…"
         case .off, .failed: nil
         }
     }

@@ -108,7 +108,7 @@ struct AtrendezesPage: View {
         }
         NKActions([NKAction(glyph: "repeat-deep", title: "Kérek más javaslatot", primary: true,
                             action: { Task { await store.regenerate(monday: monday) } })]
-                  + (ask.map { [NKAction(glyph: "chat-ink", title: "Megbeszélem Boop-pal", action: $0)] } ?? []),
+                  + (ask.map { [NKAction(glyph: "chat-ink", title: "Megbeszélem Atlasszal", action: $0)] } ?? []),
                   hue: kapacitasHue)
     }
 

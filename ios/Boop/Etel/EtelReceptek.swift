@@ -164,7 +164,7 @@ let recipeEntrances: [RecipeEntrance] = [
     RecipeEntrance(route: .cooked, glyph: "bowl-cream", title: "Ezt főztem", sub: "elmondom, miből és mennyit", lit: true),
     RecipeEntrance(route: .link, glyph: "link-deep", title: "Linkből", sub: "receptoldalról vagy szövegből"),
     RecipeEntrance(route: .photo, glyph: "camera-ink", title: "Fotóból", sub: "könyvből vagy képernyőről"),
-    RecipeEntrance(route: .workshop, glyph: "chat-ink", title: "Receptműhely", sub: "Boop kitalál egyet neked"),
+    RecipeEntrance(route: .workshop, glyph: "chat-ink", title: "Receptműhely", sub: "Atlas kitalál egyet neked"),
 ]
 
 // MARK: - The tab
@@ -348,7 +348,7 @@ struct EtelReceptek: View {
 
     @ViewBuilder private var library: some View {
         if store.recipes.isEmpty {
-            Text("Még nincs mentett recepted. Hozz be egyet fent: egy linkkel, egy fotóval, vagy kérd Booptól.")
+            Text("Még nincs mentett recepted. Hozz be egyet fent: egy linkkel, egy fotóval, vagy kérd Atlastól.")
                 .nkFont(14).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
         } else {
             let slots = recipeSlots(store.recipes)

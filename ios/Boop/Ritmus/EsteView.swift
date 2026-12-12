@@ -165,7 +165,7 @@ struct EsteView: View {
             }
             if !flow.planGoals.isEmpty {
                 Rectangle().fill(VK.hairline).frame(height: 1)
-                Text("Boop céljai · maguktól").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                Text("Atlas céljai · maguktól").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                 ForEach(flow.planGoals, id: \.id) { g in boopGoal(g) }
             }
         }
@@ -237,7 +237,7 @@ struct EsteView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
                     VKBoopDot(size: 24)
-                    Text("Boop").font(.headline).foregroundStyle(VK.ink)
+                    Text("Atlas").font(.headline).foregroundStyle(VK.ink)
                 }
                 Text(flow.boopText).font(.body).lineSpacing(3).foregroundStyle(VK.ink.opacity(0.9))
                     .fixedSize(horizontal: false, vertical: true)

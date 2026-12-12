@@ -98,7 +98,7 @@ private struct HelloStep: View {
             VStack(spacing: 0) {
                 VKBoopDot(size: 120).frame(height: 200).padding(.top, 90)
                 Text("Minden megvan").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).padding(.top, 24)
-                Text("Szia, Boop vagyok").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).padding(.top, 8)
+                Text("Szia, Atlas vagyok").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).padding(.top, 8)
                     .accessibilityAddTraits(.isHeader)
                 Text("Innentől én viszem a reggeleidet.").font(.body).foregroundStyle(VK.ink2).padding(.top, 6)
                 Text("Holnap reggeltől én kezdem a napod: az alvásodból, a naptáradból és a tervedből mondom meg, mire figyelj. Ez a kis fény vagyok én — itt találsz, ha kérdeznél.")

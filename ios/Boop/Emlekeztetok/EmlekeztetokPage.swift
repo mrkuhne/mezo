@@ -124,7 +124,7 @@ struct EmlekeztetokPage: View {
     private func builtInSection(_ store: ReminderStore) -> some View {
         let b = store.file.builtIn
         func set(_ change: (inout BoopReminderSettings) -> Void) { var n = store.file.builtIn; change(&n); store.setBuiltIn(n) }
-        return NKBare("Boop emlékeztetői", hue: hue, glyph: "spark-cream") {
+        return NKBare("Atlas emlékeztetői", hue: hue, glyph: "spark-cream") {
             VStack(spacing: 0) {
                 builtInSlot("Reggeli kitöltés", "check-in", b.morning) { s in set { $0.morning = s } }
                 hairline

@@ -94,7 +94,7 @@ struct ChatDrawer: View {
                 Button(action: onSettings) {
                     HStack(spacing: 12) {
                         VKBoopFace(size: 26)
-                        Text("Boop beállításai").font(.body.weight(.medium)).foregroundStyle(VK.ink)
+                        Text("Atlas beállításai").font(.body.weight(.medium)).foregroundStyle(VK.ink)
                         Spacer()
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3)
                     }

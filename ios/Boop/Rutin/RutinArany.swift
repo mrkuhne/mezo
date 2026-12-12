@@ -84,7 +84,7 @@ struct RTArany: View {
             ForEach(rtStyles, id: \.key) { s in card(s) }
         }
         RTInfo(title: "A fehérje az alap", line: "A célodból és az edzéseidből számolom, a stílus csak a maradékot osztja szénhidrát és zsír között.", art: "ikon-facts", hue: VK.protein)
-        RTInfo(title: "A menü is ehhez igazodik", line: "Ha kevés a hozzá illő recepted, a recepteknél Boop ír újakat — te döntöd el, melyik marad.", art: "ikon-question", hue: VKHue.kaja.strong)
+        RTInfo(title: "A menü is ehhez igazodik", line: "Ha kevés a hozzá illő recepted, a recepteknél Atlas ír újakat — te döntöd el, melyik marad.", art: "ikon-question", hue: VKHue.kaja.strong)
     }
 
     func card(_ s: (key: String, name: String, line: String, art: String)) -> some View {

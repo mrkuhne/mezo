@@ -50,7 +50,7 @@ struct BoopMoodView: View {
         }
         .animation(.spring(response: 0.5, dampingFraction: 0.7), value: mood)
         .accessibilityElement()
-        .accessibilityLabel("Boop: \(mood.title)")
+        .accessibilityLabel("Atlas: \(mood.title)")
     }
 
     private func motion(_ t: Double) -> (x: CGFloat, y: CGFloat, r: Double, s: CGFloat) {

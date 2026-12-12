@@ -35,7 +35,7 @@ struct DraftSwapSheet: View {
             Image(systemName: "checkmark.circle.fill").foregroundStyle(VK.fg.opacity(0.9)).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.name).nkFont(16, .medium).foregroundStyle(VK.fg).multilineTextAlignment(.leading)
-                Text("Boop tippje").nkFont(12).foregroundStyle(.etelSoft)
+                Text("Atlas tippje").nkFont(12).foregroundStyle(.etelSoft)
             }
             Spacer(minLength: 6)
         }

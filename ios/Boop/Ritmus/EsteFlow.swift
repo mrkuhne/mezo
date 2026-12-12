@@ -148,7 +148,7 @@ final class EsteFlow {
             Row(label: "Energia este", value: c.eveningEnergy.map(String.init) ?? "–"),
         ]
         if let goals = c.planGoals, !goals.isEmpty {
-            rows.append(Row(label: "Boop céljai", value: "\(goals.filter { $0.met == true }.count) / \(goals.count)"))
+            rows.append(Row(label: "Atlas céljai", value: "\(goals.filter { $0.met == true }.count) / \(goals.count)"))
         }
         return rows
     }

@@ -280,7 +280,7 @@ public struct VKAskRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityHint("Megnyitja a beszélgetést Boop-pal")
+        .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
     }
 }
 

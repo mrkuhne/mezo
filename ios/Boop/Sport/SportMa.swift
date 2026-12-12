@@ -22,7 +22,7 @@ struct SportMa: View {
         dayStrip(sportStrip(week))
         weekCarousel(sportWeekCards(week))
         hints(sportHints(week))
-        VKAskRow("Kérdezd meg Boopot a sportodról") { ask() }
+        VKAskRow("Kérdezd meg Atlast a sportodról") { ask() }
     }
 
     // MARK: - Hero

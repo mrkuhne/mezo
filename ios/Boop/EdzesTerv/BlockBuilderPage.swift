@@ -1490,7 +1490,7 @@ private struct BuilderTechniqueChip: View {
                 Text(exercise.techniqueLockLabel ?? label).planFont(12, .medium).foregroundStyle(color)
                     .lineLimit(1).minimumScaleFactor(0.8)
                 if exercise.pickedByBoop {
-                    Text("Boop").planFont(9, .semibold, design: .monospaced)
+                    Text("Atlas").planFont(9, .semibold, design: .monospaced)
                         .foregroundStyle(VK.onHue)
                         .padding(.horizontal, 5).padding(.vertical, 2)
                         .background(Capsule().fill(PlanInk.accent))
@@ -1500,7 +1500,7 @@ private struct BuilderTechniqueChip: View {
             .background(Capsule().fill(VK.fg.opacity(0.09)))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(exercise.techniqueLockLabel ?? label)\(exercise.pickedByBoop ? ", Boop javaslata" : ""). Koppints a részletekhez.")
+        .accessibilityLabel("\(exercise.techniqueLockLabel ?? label)\(exercise.pickedByBoop ? ", Atlas javaslata" : ""). Koppints a részletekhez.")
     }
 
     private var label: String {

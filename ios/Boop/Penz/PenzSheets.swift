@@ -359,7 +359,7 @@ struct PenzAddGoalSheet: View {
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
             if purchase {
-                Text("Hogy melyik lehetőséget és melyik hónapban érdemes megvenni, azt Boop egy későbbi lépésben fogja megmondani. Most a gyűjtést követed.")
+                Text("Hogy melyik lehetőséget és melyik hónapban érdemes megvenni, azt Atlas egy későbbi lépésben fogja megmondani. Most a gyűjtést követed.")
                     .nkFont(12.5).foregroundStyle(VK.fg.opacity(0.55)).frame(maxWidth: .infinity, alignment: .leading)
             }
             if let error { Text(error).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.75)).frame(maxWidth: .infinity, alignment: .leading) }

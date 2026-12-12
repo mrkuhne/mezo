@@ -379,7 +379,7 @@ struct SzCardView: View {
 
     /// „Boop · a Szomnológusod javasolja” + the 14-day trial and what it measures; Belevágok / Most nem.
     @ViewBuilder private var offer: some View {
-        SzHeader(labels: ["Boop · \(expert.yours) javasolja"])
+        SzHeader(labels: ["Atlas · \(expert.yours) javasolja"])
         SzBig(value: "\(card.totalDays ?? 14)", unit: "napos próba")
         subtitle(card.title ?? "")
         if let body = card.body { note(body) }
@@ -434,7 +434,7 @@ struct SzCardView: View {
     /// „Boop · az Edződ jósol” + the big threshold („< 6 óra alvás”), the sentence and when it turns out. No buttons.
     @ViewBuilder private var predictionNew: some View {
         let tomorrow = card.note?.hasPrefix("Holnap") == true
-        SzHeader(labels: [card.title ?? "Boop · \(expert.yours) jósol"] + (tomorrow ? ["holnapra"] : []))
+        SzHeader(labels: [card.title ?? "Atlas · \(expert.yours) jósol"] + (tomorrow ? ["holnapra"] : []))
         SzBig(value: card.value ?? "", unit: card.metricLabel)
         if let body = card.body { subtitle("„\(body)”") }
         Spacer(minLength: 0)
@@ -446,7 +446,7 @@ struct SzCardView: View {
 
     /// „Boop · az Edződ jóslata” + the big „Bejött” / „Nem jött be”, what was said and measured, and the last five.
     @ViewBuilder private var predictionResult: some View {
-        SzHeader(labels: [card.title ?? "Boop · \(expert.yours) jóslata"])
+        SzHeader(labels: [card.title ?? "Atlas · \(expert.yours) jóslata"])
         SzBig(value: card.value ?? "")
         if let body = card.body { subtitle("„\(body)”") }
         if let note = card.note { self.note(note) }
@@ -469,7 +469,7 @@ struct SzCardView: View {
     /// ready (all full, checked) and no button.
     @ViewBuilder private var waiting: some View {
         if card.ready {
-            SzHeader(labels: [card.title ?? "Boop · holnap reggel érkezik"])
+            SzHeader(labels: [card.title ?? "Atlas · holnap reggel érkezik"])
             SzHeadline(text: card.value ?? "Az első kísérlet és jóslat úton van")
             if let body = card.body { note(body) }
             Spacer(minLength: 0)
@@ -480,7 +480,7 @@ struct SzCardView: View {
     }
 
     @ViewBuilder private var waitingForData: some View {
-        SzHeader(labels: [card.title ?? "Boop · a kísérlet és a jóslat adatra vár"])
+        SzHeader(labels: [card.title ?? "Atlas · a kísérlet és a jóslat adatra vár"])
         SzBig(value: card.value ?? "", unit: "nap")
         if let body = card.body { note(body) }
         if let status = card.dataStatus { SzDataBars(status: status, expert: expert) }
@@ -499,7 +499,7 @@ struct SzCardView: View {
 
     /// „Boop · a Táplálkozód szerint” + the opinion + three answers.
     @ViewBuilder private var confirm: some View {
-        SzHeader(labels: [card.title ?? "Boop · \(expert.yours) szerint"])
+        SzHeader(labels: [card.title ?? "Atlas · \(expert.yours) szerint"])
         // Real opinions run to 150+ characters: the size follows the length, and the quote shrinks to fit the card
         // instead of pushing the header and the answers out of it (phone walk 2026-12-11).
         Text("„\(card.body ?? "")”")
@@ -523,7 +523,7 @@ struct SzCardView: View {
     /// The quiet fallback: nothing new today. From S3 on, the best expert's record („Edző mérlege: 4/5 bejött”) when one
     /// exists, else the seven experts as small orbs. One button to the page.
     @ViewBuilder private var record: some View {
-        SzHeader(labels: ["Boop · ma nincs új hír"])
+        SzHeader(labels: ["Atlas · ma nincs új hír"])
         if let recent = card.recent, !recent.isEmpty {
             SzBig(value: "\(recent.filter { $0 }.count)/\(recent.count)", unit: "bejött")
             subtitle("\(expert.name) mérlege: \(szRecordLabel(recent))")
@@ -544,7 +544,7 @@ struct SzCardView: View {
                 .foregroundStyle(VK.ground).frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(VK.fg))
         }
         .buttonStyle(.plain)
-        .accessibilityHint("Megnyitja Boop szakértőinek oldalát")
+        .accessibilityHint("Megnyitja Atlas szakértőinek oldalát")
     }
 
     private func answerButton(_ title: String, _ answer: SzAnswer, primary: Bool, hint: String) -> some View {

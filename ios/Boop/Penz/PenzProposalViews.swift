@@ -10,7 +10,7 @@ import BoopDesign
 // The proposal card is the kit's `NKProposalCard` — no second card surface. Boop never buys and never moves money:
 // every page that leads towards a purchase says so.
 
-let penzNeverBuysLine = "Boop soha nem vesz és nem mozgat pénzt helyetted: a vételt te intézed a saját platformodon, itt csak a terv van."
+let penzNeverBuysLine = "Atlas soha nem vesz és nem mozgat pénzt helyetted: a vételt te intézed a saját platformodon, itt csak a terv van."
 
 // MARK: - The amount sheet (Befektetnék · Felosztást kérek · Nagyobb összeg)
 
@@ -343,11 +343,11 @@ struct PenzProposalPage: View {
 }
 
 let penzCatalogInfoText = """
-Boop csak a *termékjegyzékedből* javasol: egy listából, amit egyszer átnéztél és jóváhagytál. Új terméket kutatás alapján javasolhatok a listára, de javaslatba csak az kerül, amit te jóváhagytál.
+Atlas csak a *termékjegyzékedből* javasol: egy listából, amit egyszer átnéztél és jóváhagytál. Új terméket kutatás alapján javasolhatok a listára, de javaslatba csak az kerül, amit te jóváhagytál.
 
 Minden díjat — az éves költséget (TER) és a belépési díjat — egy megnevezett forrásból vettünk, és odaírom, *mikor ellenőriztük*. Az éves költség forintban mindig arra az összegre szól, ami a rekeszben szerepel.
 
-A javaslat nem ígér hozamot, és nem sürget. A vételt te intézed a saját platformodon — Boop soha nem vesz és nem mozgat pénzt.
+A javaslat nem ígér hozamot, és nem sürget. A vételt te intézed a saját platformodon — Atlas soha nem vesz és nem mozgat pénzt.
 """
 
 // MARK: - "miért?"
@@ -490,11 +490,11 @@ struct PenzCatalogPage: View {
 
     var body: some View {
         NKAreaSubPage(hue: hue, crumb: crumb, eyebrow: "Termékjegyzék", title: "Amiből javasolhatok",
-                      sentence: "Csak a jóváhagyott termékeid kerülhetnek javaslatba. Boop soha nem vesz és nem mozgat pénzt.",
+                      sentence: "Csak a jóváhagyott termékeid kerülhetnek javaslatba. Atlas soha nem vesz és nem mozgat pénzt.",
                       onBack: onBack) {
             if let products = store.catalog?.value {
                 let g = penzCatalogGroups(products)
-                PenzL7Section(label: "BOOP JAVASLATAI", trailing: g.suggested.isEmpty ? nil : "\(g.suggested.count) db") {
+                PenzL7Section(label: "ATLAS JAVASLATAI", trailing: g.suggested.isEmpty ? nil : "\(g.suggested.count) db") {
                     VStack(alignment: .leading, spacing: 12) {
                         if g.suggested.isEmpty {
                             NKHueText("Most nincs új javaslatom a listára.", hue: hue, size: 13.5, opacity: 0.6)

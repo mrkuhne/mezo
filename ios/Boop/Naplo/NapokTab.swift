@@ -40,7 +40,7 @@ struct NapokTab: View {
     private var empty: some View {
         VStack(alignment: .leading, spacing: 10) {
             NKMono("A NAPOK")
-            Text("A napjaid és Boop következtetései hamarosan itt gyűlnek.").nkFont(19, design: .serif).lineSpacing(3).foregroundStyle(VK.fg)
+            Text("A napjaid és Atlas következtetései hamarosan itt gyűlnek.").nkFont(19, design: .serif).lineSpacing(3).foregroundStyle(VK.fg)
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
     }

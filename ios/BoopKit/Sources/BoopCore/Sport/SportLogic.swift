@@ -169,7 +169,7 @@ public func sportHead(_ o: SportOverview) -> SportHead {
         var sentence = ""
         if let skip = t.skip {
             if let reason = SportSkipReason(wire: skip.reason) { sentence = reason.sentence }
-            else if skip.reason == "KAPACITAS" { sentence = "Boop átrendezte a napodat." }
+            else if skip.reason == "KAPACITAS" { sentence = "Atlas átrendezte a napodat." }
             if skip.serious { sentence += (sentence.isEmpty ? "" : " ") + "Ez nem számít kihagyásnak." }
             else if skip.freePass { sentence += (sentence.isEmpty ? "" : " ") + "A heti egy szabad kihagyásod ez lett." }
         }

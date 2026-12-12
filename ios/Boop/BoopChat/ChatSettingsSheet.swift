@@ -5,7 +5,7 @@ import BoopDesign
 extension ChatPreferences.Personality {
     var title: String {
         switch self {
-        case .default: "Boop saját hangja"; case .supportive: "Támogató"; case .factual: "Tárgyszerű"
+        case .default: "Atlas saját hangja"; case .supportive: "Támogató"; case .factual: "Tárgyszerű"
         case .data: "Adatmániás"; case .strict: "Szigorú edző"
         }
     }
@@ -29,7 +29,7 @@ struct ChatSettingsSheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(spacing: 8) {
                     VKBoopFace(size: 72).padding(.top, 10)
-                    Text("Boop").font(.title2.weight(.bold)).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
+                    Text("Atlas").font(.title2.weight(.bold)).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
                     Text("A társad, aki ismeri a napjaidat.").font(.subheadline).foregroundStyle(VK.ink2)
                 }
                 .frame(maxWidth: .infinity)
@@ -62,7 +62,7 @@ struct ChatSettingsSheet: View {
                     toggle("Javasolt folytatások", "Rövid kérdések a válasz után", \.followUps)
                 }
                 .background { VKCardBackground(radius: 20) }
-                section("Amit Boop lát")
+                section("Amit Atlas lát")
                 VStack(spacing: 0) {
                     info("calendar", VK.regen, "Naptár", "Az iPhone naptáraiból, csak olvasva")
                     info("heart.fill", VK.worse, "Apple Health", "Alvás, pulzus, lépések, edzések")

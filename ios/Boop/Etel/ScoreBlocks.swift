@@ -45,7 +45,7 @@ struct ScoreHeroCard<Extra: View>: View {
     var body: some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
-        EtelSheetCard(label: "BOOP ÉRTÉKELÉSE", trailing: trailing) {
+        EtelSheetCard(label: "ATLAS ÉRTÉKELÉSE", trailing: trailing) {
             layout {
                 Rosette(entries: entries, score: score, label: rosetteLabel).frame(width: 128, height: 128)
                 VStack(alignment: .leading, spacing: 10) {

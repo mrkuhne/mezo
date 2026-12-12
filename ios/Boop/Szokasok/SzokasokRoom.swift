@@ -27,7 +27,7 @@ struct SzokasokRoom: View {
                     VKSectionTitle("Építs újat")
                     HStack(spacing: 12) {
                         build("Új szokás", "a varázslóval, 3 perc", "ikon-target", VK.regen) { wizard = SzWizardLaunch.new(store) }
-                        build("Boop javasol", "pár ötlet a láncodhoz", "ikon-experts", VK.alvas) { javasol = true }
+                        build("Atlas javasol", "pár ötlet a láncodhoz", "ikon-experts", VK.alvas) { javasol = true }
                     }
                     if let line = store.errorLine {
                         Text(line).font(.footnote).foregroundStyle(VK.ink2).frame(maxWidth: .infinity, alignment: .leading)

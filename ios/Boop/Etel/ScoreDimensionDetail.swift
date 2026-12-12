@@ -114,7 +114,7 @@ struct ScoreDimensionDetail: View {
                     }
                 }
                 if let note, !note.isEmpty {
-                    block("BOOP MEGJEGYZÉSE", note)
+                    block("ATLAS MEGJEGYZÉSE", note)
                 }
                 Button(action: close) {
                     Text("Kész").nkFont(15, .semibold).foregroundStyle(NK.ground)

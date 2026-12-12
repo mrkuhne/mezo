@@ -37,7 +37,7 @@ struct EvadEffectTab: View {
             NKNote("Egy kísérletben két-három hétig kipróbálsz valamit, például egy esti sétát vagy egy új étrend-kiegészítőt. A végén megmutatom, változott-e az alvásod, a pulzusod vagy a közérzeted a korábbi napjaidhoz képest.", hue: evadHue)
         }
         if let p = d.proposal {
-            NKHighlight(hue: evadHue, label: "Boop ötlete", text: evadProposalText(p), sub: evadCompareSentence(p),
+            NKHighlight(hue: evadHue, label: "Atlas ötlete", text: evadProposalText(p), sub: evadCompareSentence(p),
                         actions: [NKHighlightAction("Indulhat", action: { Task { await exp.start(p.id) } }),
                                   NKHighlightAction("Most nem", weight: .secondary, action: { Task { await exp.dismiss(p.id) } })])
         }

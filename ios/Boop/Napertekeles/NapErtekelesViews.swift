@@ -12,7 +12,7 @@ struct NapErtekelesSheet: View {
     let onAsk: () -> Void
 
     var body: some View {
-        VKSheetFrame(tone: .ma, eyebrow: eyebrow, title: "Boop a tegnapodról") {
+        VKSheetFrame(tone: .ma, eyebrow: eyebrow, title: "Atlas a tegnapodról") {
             VStack(spacing: VK.gap) {
                 if !review.chips.isEmpty { NapErtekelesChips(chips: review.chips) }
                 part(review.next == nil ? "A napod" : "Ami jól ment", review.good, hue: VK.better, strength: 0.16,
@@ -20,7 +20,7 @@ struct NapErtekelesSheet: View {
                 if let next = review.next {
                     part("Ma erre figyelj", next, hue: VK.terheles, strength: 0.2, weight: .medium)
                 }
-                VKButton("Kérdezem Boopot róla", primary: false, action: onAsk).padding(.top, 6)
+                VKButton("Kérdezem Atlast róla", primary: false, action: onAsk).padding(.top, 6)
             }
         }
     }
@@ -47,7 +47,7 @@ struct NapErtekelesCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
                     VKBoopDot(size: 24)
-                    Text("Boop a napról").font(.headline).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
+                    Text("Atlas a napról").font(.headline).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
                 }
                 if !review.chips.isEmpty { NapErtekelesChips(chips: review.chips) }
                 Text(review.good).font(.body).lineSpacing(3).foregroundStyle(VK.ink.opacity(0.9))

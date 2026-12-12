@@ -63,7 +63,7 @@ public enum PathBuilder {
                 sub: creed ?? "", done: creed != nil, isNow: false, opens: true)))
             if !x.day.observations.isEmpty {
                 out.append(Item(key: held(anchor, done: false), step: PathStep(
-                    id: "observations", time: label(anchor, done: false), glyph: "spark-cream", title: "Boop észrevette",
+                    id: "observations", time: label(anchor, done: false), glyph: "spark-cream", title: "Atlas észrevette",
                     sub: "\(x.day.observations.count) új", done: false, isNow: false, opens: true)))
             }
         }

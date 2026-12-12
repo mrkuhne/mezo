@@ -354,10 +354,10 @@ let levelCooldownLine = "Most néztem át — pár perc múlva újra próbálhat
 let levelGoogleRefusedLine = "A Google nem engedte a belépést"
 let levelGoogleUnconfiguredLine = "A Google-belépés még nincs beállítva a szerveren."
 let levelGoogleRevokedLine = "A Google visszavonta a hozzáférést — lépj be újra."
-let levelReadOnlyLine = "Boop csak olvas: a Beérkezett leveleket és a Spam mappát látja."
+let levelReadOnlyLine = "Atlas csak olvas: a Beérkezett leveleket és a Spam mappát látja."
 let levelNeverLine = "Soha nem küld a nevedben, nem töröl, és nem jelöl olvasottnak semmit."
 let levelICloudLine = "Ha az iCloud-leveleidet is látni szeretnéd, állítsd be az iCloudban, hogy továbbítson a Gmailedbe."
-let levelDetachMessage = "A Google-hozzáférést visszavonom, és a Boop többé nem lát leveleket. A már átnézett levelek összefoglalói megmaradnak."
+let levelDetachMessage = "A Google-hozzáférést visszavonom, és az Atlas többé nem lát leveleket. A már átnézett levelek összefoglalói megmaradnak."
 
 /// What the Fiókok tab shows for the mailbox. `canSignIn` is false while the server has no Google client id.
 enum LevelFiokokView: Equatable {

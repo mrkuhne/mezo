@@ -155,7 +155,7 @@ struct WeeklyReviewDonePage: View {
             NKMono("ERRE FIGYELJ A HÉTEN")
             Text(takeaway).nkFont(22, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
             if counts.accepted + counts.declined > 0 {
-                EvadText("Boop javaslatai: \(counts.accepted) elfogadva, \(counts.declined) kihagyva.", size: 13.5)
+                EvadText("Atlas javaslatai: \(counts.accepted) elfogadva, \(counts.declined) kihagyva.", size: 13.5)
             }
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading).nkGlass()

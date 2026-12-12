@@ -111,7 +111,7 @@ struct AlvasRoom: View {
             }
         }
         VKIconGrid(title: "Az alvás terület", items: menu, columns: max(3, menu.count))
-        VKAskRow("Kérdezd meg Boopot az alvásodról") { openDestination(.chat) }
+        VKAskRow("Kérdezd meg Atlast az alvásodról") { openDestination(.chat) }
     }
 
     private var menu: [VKIconItem] {
@@ -164,7 +164,7 @@ struct AlvasRoom: View {
                 }
             }
         }
-        VKAskRow("Kérdezd meg Boopot, mitől alszol jobban") { openDestination(.chat) }
+        VKAskRow("Kérdezd meg Atlast, mitől alszol jobban") { openDestination(.chat) }
     }
 
     /// The three numbers a week is read by: the average, the best day and today against them.
@@ -194,7 +194,7 @@ struct AlvasRoom: View {
                       rows: rows.map { VKDayRow(id: "day-\($0.day)", day: $0.day, value: $0.value, fill: $0.fill, today: $0.today) },
                       hue: Self.hue)
         }
-        VKAskRow("Kérdezd meg Boopot a hosszú távú alvásodról") { openDestination(.chat) }
+        VKAskRow("Kérdezd meg Atlast a hosszú távú alvásodról") { openDestination(.chat) }
     }
 
     // MARK: - Ma este (the area's short path, the old „Mit tehetsz")

@@ -171,7 +171,7 @@ struct MezoDetailPage: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(teaserLine).font(.headline).foregroundStyle(VK.ink)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text("Zárójelentés és Boop értékelése").font(.footnote).foregroundStyle(VK.ink2)
+                            Text("Zárójelentés és Atlas értékelése").font(.footnote).foregroundStyle(VK.ink2)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)

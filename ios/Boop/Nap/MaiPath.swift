@@ -265,7 +265,7 @@ struct BoopSaysCard: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
                 LivingOrb(palette: hue.orb, size: 22, level: 0.85, glow: false, motion: motion).allowsHitTesting(false)
-                NKMono("BOOP MONDJA")
+                NKMono("ATLAS MONDJA")
                 Spacer()
             }
             Text(boopSaysText(lines, revealed: nil))

@@ -25,7 +25,7 @@ struct EvadWhatIf: View {
 
     var body: some View {
         NKAreaSubPage(hue: evadHue, crumb: "Évad", eyebrow: "Módosítás", title: "Mi változna?",
-                      sentence: "Állíts át bármit, és Boop *azonnal* megmutatja, mire hat. Amíg nem fogadod el, semmi sem változik.",
+                      sentence: "Állíts át bármit, és Atlas *azonnal* megmutatja, mire hat. Amíg nem fogadod el, semmi sem változik.",
                       onBack: close) {
             if let draft {
                 settings(draft)

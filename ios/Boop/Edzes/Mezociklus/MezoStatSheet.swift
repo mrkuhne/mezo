@@ -57,7 +57,7 @@ struct MezoStatSheet: View {
         let days = mezoDaysSince(card.pausedOn, today: today)
         return VKSheetFrame(tone: .nodata, eyebrow: card.title, title: "Szünetel — \(mezoPausedAgo(days))") {
             block("Mi történik közben") {
-                Text("A heted ott áll, ahol abbahagytad: a \(week). hétnél. 14 nap után Boop szól, hogy folytatod vagy újrakezded.")
+                Text("A heted ott áll, ahol abbahagytad: a \(week). hétnél. 14 nap után Atlas szól, hogy folytatod vagy újrakezded.")
                     .font(.subheadline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
             }
         }

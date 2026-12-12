@@ -70,7 +70,7 @@ struct ScoreDetailContent {
                 ? "Ma még nincs elég adatom. Ha beírod a tegnapi alvásod a „+” gombbal, azonnal kiszámolom." : nil
             // the „why" card already says it when there is no score
             reading = ring.percent == nil ? nil
-                : m.flatMap { $0.sentence.isEmpty ? nil : Reading(title: $0.headline.isEmpty ? "Boop olvasata" : $0.headline, text: $0.sentence) }
+                : m.flatMap { $0.sentence.isEmpty ? nil : Reading(title: $0.headline.isEmpty ? "Atlas olvasata" : $0.headline, text: $0.sentence) }
             timeline = all.filter { [.sleep, .checkin, .workout, .sport].contains($0.kind) }
             trends = (sum == nil || hasHrv ? [Self.vitalTrend(.hrv, "waveform.path.ecg", "Nyugalmi HRV", vitals)] : [])
                 + [Self.vitalTrend(.restingHr, "heart.fill", "Nyugalmi pulzus", vitals)]
@@ -89,7 +89,7 @@ struct ScoreDetailContent {
                 Value(icon: "moon.zzz.fill", title: "Mélyalvás", value: sleep?.deepMin.map(sleepDuration), unit: "",
                       delta: nil, deltaColor: VK.ink2, note: "tegnap éjjel"),
             ]
-            reading = m.flatMap { $0.sentence.isEmpty ? nil : Reading(title: $0.headline.isEmpty ? "Boop olvasata" : $0.headline, text: $0.sentence) }
+            reading = m.flatMap { $0.sentence.isEmpty ? nil : Reading(title: $0.headline.isEmpty ? "Atlas olvasata" : $0.headline, text: $0.sentence) }
             whyNoData = ring.percent == nil
                 ? "Nem látom a tegnapi éjszakát. Ha nem volt rajtad az óra, a „+” gombbal kézzel is rögzítheted az alvást." : nil
             timeline = all.filter { $0.kind == .sleep || $0.kind == .bedtime }

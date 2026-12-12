@@ -53,17 +53,17 @@ struct EvadHet: View {
         }
         nextWeek
         if let hint = kapacitas?.season?.deloadForward {
-            EvadCard("Boop javaslata", glyph: "chat-ink") {
+            EvadCard("Atlas javaslata", glyph: "chat-ink") {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(hint.title).nkFont(19, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
                     EvadText(hint.body)
-                    NKActions([NKAction(glyph: "chat-ink", title: "Megbeszélem Boop-pal") { openDestination(.chat) }], hue: evadHue)
+                    NKActions([NKAction(glyph: "chat-ink", title: "Megbeszélem Atlasszal") { openDestination(.chat) }], hue: evadHue)
                 }
             }
         }
         let learned = evadLearnedCount(season: kapacitas?.season, insights: o.insights)
         if learned > 0 {
-            EvadCard("Amit Boop tanult", glyph: "spark-cream", trailing: "\(learned)", action: { open(.learned) }) {
+            EvadCard("Amit Atlas tanult", glyph: "spark-cream", trailing: "\(learned)", action: { open(.learned) }) {
                 HStack(spacing: 10) {
                     let s = kapacitas?.season
                     chip(s.map { kapacitasSeasonStats($0.stats).count } ?? 0, "szám rólad")
@@ -135,7 +135,7 @@ struct EvadHet: View {
                      action: n > 0 ? { open(.atrendezes) } : nil) {
                 VStack(alignment: .leading, spacing: 12) {
                     KapWeekStrip(week: week, hue: evadHue)
-                    EvadText(n > 0 ? "Boop \(n) dolgot tenne át, hogy kiférjen a heted." : "Jól néz ki a jövő hét — nincs mit áttenni.")
+                    EvadText(n > 0 ? "Atlas \(n) dolgot tenne át, hogy kiférjen a heted." : "Jól néz ki a jövő hét — nincs mit áttenni.")
                 }
             }
             .vkZoomSource(EvadRoomSub.atrendezes)

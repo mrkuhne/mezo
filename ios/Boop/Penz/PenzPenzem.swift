@@ -134,7 +134,7 @@ struct PenzNewsPage: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             // 2 — the reading
-            NKNewsSection("Amit Boop gondol róla", glyph: "chat-ink", hue: hue) {
+            NKNewsSection("Amit Atlas gondol róla", glyph: "chat-ink", hue: hue) {
                 NKHueText(item.body.isEmpty ? item.verdict : item.body, hue: hue, size: 15, opacity: 0.85)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -203,7 +203,7 @@ struct PenzPenzem: View {
         if let store, let p = store.portfolio?.value {
             if p.isEmpty {
                 NKHighlight(hue: hue, label: "Még üres", text: "Még nincs rögzített befektetésed",
-                            sub: "Amit a saját platformodon — MBH-nál, Revolutnál vagy máshol — már megvettél, itt rögzítheted, és a *három rekeszbe* sorolom: biztonság (1–3 év), középtáv (5–10 év), hosszú táv (10+ év). Boop soha nem vesz és nem mozgat pénzt helyetted.",
+                            sub: "Amit a saját platformodon — MBH-nál, Revolutnál vagy máshol — már megvettél, itt rögzítheted, és a *három rekeszbe* sorolom: biztonság (1–3 év), középtáv (5–10 év), hosszú táv (10+ év). Atlas soha nem vesz és nem mozgat pénzt helyetted.",
                             actions: [NKHighlightAction("Befektetést rögzítek") { open(.record) }])
                 NKInfoRow("Miért évek a hosszú rekesz mérőszáma?", hue: hue) {
                     open(.info(title: "Miért évek a hosszú rekesz mérőszáma?", body: penzCoverageInfoText(nil)))
@@ -216,7 +216,7 @@ struct PenzPenzem: View {
             PenzL6Section(label: "PÉNZEM", state: blockState) { EmptyView() }
             actions
         }
-        NKAskRow(hue: hue, text: "Kérdezd meg Boopot a rekeszeidről") { ask() }
+        NKAskRow(hue: hue, text: "Kérdezd meg Atlast a rekeszeidről") { ask() }
     }
 
     private var blockState: NKBlockState {
@@ -314,7 +314,7 @@ extension PenzPenzem {
     var catalogRow: some View {
         PenzL7Section(label: "TERMÉKJEGYZÉK") {
             NKRowList([NKAreaRow(id: "catalog", glyph: "book-sage", title: "Amiből javasolhatok",
-                                 sub: "A jóváhagyott termékeid, díjjal és forrással · Boop nem vesz helyetted") { openCatalog() }],
+                                 sub: "A jóváhagyott termékeid, díjjal és forrással · Atlas nem vesz helyetted") { openCatalog() }],
                       hue: penzHue)
         }
     }
@@ -372,7 +372,7 @@ struct PenzWeeklyPage: View {
         NKAreaSubPage(hue: hue, crumb: "Pénz · Pénzem",
                       eyebrow: ["A hét, hosszú távon", row.week].filter { !$0.isEmpty }.joined(separator: " · "),
                       title: row.title, sentence: row.verdict, onBack: onBack) {
-            NKNewsSection("Amit Boop gondol róla", glyph: "chat-ink", hue: hue) {
+            NKNewsSection("Amit Atlas gondol róla", glyph: "chat-ink", hue: hue) {
                 NKHueText(row.body, hue: hue, size: 15, opacity: 0.85)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let coverage = row.coverage {

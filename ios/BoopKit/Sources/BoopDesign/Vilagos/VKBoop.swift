@@ -75,8 +75,8 @@ public struct VKBoopMessageCard: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Boop üzenete: \(title). \(text)")
-                .accessibilityHint("Megnyitja a beszélgetést Booppal")
+                .accessibilityLabel("Atlas üzenete: \(title). \(text)")
+                .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
                 .accessibilityAddTraits(.isButton)
 
                 if let row {

@@ -37,7 +37,7 @@ struct DimensionSheet: View {
                         block("MIT MÉR", e.what)
                         block("MIÉRT ENNYI", e.why)
                         if let c = e.coverage { block("MENNYIT LÁTTAM BELŐLE", c) }
-                        if let n = e.note { block("BOOP JEGYZETE", n) }
+                        if let n = e.note { block("ATLAS JEGYZETE", n) }
                     } else {
                         block("MIÉRT NINCS ADAT", "Ennél az étkezésnél még nincs pontszám erre a szempontra — akkor jelenik meg, ha az étkezés pontozása megérkezik.")
                     }

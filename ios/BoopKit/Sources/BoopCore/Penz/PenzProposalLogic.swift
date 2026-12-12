@@ -184,7 +184,7 @@ public struct PenzProposalWhy: Equatable, Sendable {
     }
 }
 
-public let penzProposalClosing = "Ez javaslat, nem utasítás. Te döntöd el, mennyi menjen hova, és a vételt is te intézed a saját platformodon — Boop soha nem vesz és nem mozgat pénzt."
+public let penzProposalClosing = "Ez javaslat, nem utasítás. Te döntöd el, mennyi menjen hova, és a vételt is te intézed a saját platformodon — Atlas soha nem vesz és nem mozgat pénzt."
 
 /// The "miért?" page of a proposal: its title, Boop's summary, the server's facts, the split rules, the uncertainty.
 public func penzProposalWhy(_ p: PenzProposal) -> PenzProposalWhy {

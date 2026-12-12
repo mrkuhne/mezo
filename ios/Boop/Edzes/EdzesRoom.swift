@@ -717,7 +717,7 @@ struct EdzesRoom: View {
         exercises
         timeline
         NKSectionCard("Az Edzés terület", hue: hue) { menu }
-        NKAskRow(hue: hue, text: "Kérdezd meg Boopot a mai edzésről") { openDestination(.chat) }
+        NKAskRow(hue: hue, text: "Kérdezd meg Atlast a mai edzésről") { openDestination(.chat) }
     }
 
     /// Which day the hero talks about — the old card's branch order, now a tested decision.
@@ -1294,7 +1294,7 @@ struct EdzesRoom: View {
             musclesCard(b)
         }
         mezoTiles
-        NKAskRow(hue: hue, text: "Kérdezd meg Boopot az edzéstervedről") { openDestination(.chat) }
+        NKAskRow(hue: hue, text: "Kérdezd meg Atlast az edzéstervedről") { openDestination(.chat) }
     }
 
     private var mezoHeroState: MezoHeroState {
@@ -1387,7 +1387,7 @@ struct EdzesRoom: View {
                          line: "A súlyaid, a rekordjaid és minden gyakorlat egy helyen. Az edzés-szakasz hozza, a Watch-appal együtt.",
                          glass: false)
         }
-        NKAskRow(hue: hue, text: "Kérdezd meg Boopot egy gyakorlatról") { openDestination(.chat) }
+        NKAskRow(hue: hue, text: "Kérdezd meg Atlast egy gyakorlatról") { openDestination(.chat) }
     }
 
     @ViewBuilder private var elozmenyek: some View {
@@ -1396,7 +1396,7 @@ struct EdzesRoom: View {
                          line: "A telefon ma csak a mai napot látja az edzésekből. A teljes előzmény az edzés-szakasszal érkezik.",
                          glass: false)
         }
-        NKAskRow(hue: hue, text: "Kérdezd meg Boopot a fejlődésedről") { openDestination(.chat) }
+        NKAskRow(hue: hue, text: "Kérdezd meg Atlast a fejlődésedről") { openDestination(.chat) }
     }
 }
 

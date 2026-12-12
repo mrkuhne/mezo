@@ -25,7 +25,7 @@ func penzL7SectionGlyph(_ label: String) -> String? {
     case "A TERVED", "A TERVEID": "check-ink"
     case "A FELOSZTÁS", "HONNAN JÖN EZ A SZÁM": "scale-ink"
     case "TERMÉKJEGYZÉK", "JÓVÁHAGYOTT": "book-sage"
-    case "JAVASLATOK", "BOOP JAVASLATAI": "spark-cream"
+    case "JAVASLATOK", "ATLAS JAVASLATAI": "spark-cream"
     case "ELUTASÍTOTT": "clock-ink"
     case "1–3 ÉV · BIZTONSÁG": "scale-ink"
     case "5–10 ÉV · KÖZÉPTÁV": "chart-deep"
@@ -93,7 +93,7 @@ struct PenzGyakorlas: View {
             PenzL7Section(label: "GYAKORLÁS", state: blockState) { EmptyView() }
             actions
         }
-        NKAskRow(hue: hue, text: "Kérdezd meg Boopot a hetedről") { ask() }
+        NKAskRow(hue: hue, text: "Kérdezd meg Atlast a hetedről") { ask() }
     }
 
     private var blockState: NKBlockState {
@@ -298,7 +298,7 @@ struct PenzPracticeLiveSheet: View {
         NKSheetFrame(hue: penzHue, eyebrow: "Pénz · Gyakorlás", title: "Élesre fordítás") {
             NKNotLiveYet(hue: penzHue, title: "Ezt a kapcsolót te fordítod át — és még nincs megépítve",
                          line: "Most minden kereskedés papíron megy: valódi árakkal, valódi pénz nélkül. Az éles mód a következő szakasz, és csak akkor indul, ha te úgy döntesz.")
-            NKHueText("Amikor élesre fordítod, *akkor sem* Boop kereskedik: a megbízást te adod a saját platformodon, itt csak a tervet, a belépőt és a zárást írod be, ugyanígy. A havi keret akkor is ugyanaz marad, és nem nyúl a többi pénzedhez.\n\nAddig érdemes legalább ötven jelölt kereskedést összegyűjteni papíron — az alatt a számok még zajnak számítanak.",
+            NKHueText("Amikor élesre fordítod, *akkor sem* Atlas kereskedik: a megbízást te adod a saját platformodon, itt csak a tervet, a belépőt és a zárást írod be, ugyanígy. A havi keret akkor is ugyanaz marad, és nem nyúl a többi pénzedhez.\n\nAddig érdemes legalább ötven jelölt kereskedést összegyűjteni papíron — az alatt a számok még zajnak számítanak.",
                       hue: penzHue, size: 14, opacity: 0.78)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }

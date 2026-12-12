@@ -569,7 +569,7 @@ struct RTTyping: View {
             HStack(alignment: .top, spacing: 10) {
                 RTOrb(size: 22, sparks: n < text.count).frame(width: 34, height: 34)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Boop ajánlása").font(.caption.weight(.semibold)).foregroundStyle(VK.alvas2)
+                    Text("Atlas ajánlása").font(.caption.weight(.semibold)).foregroundStyle(VK.alvas2)
                     Text(String(text.prefix(n))).font(.footnote).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                 }
             }

@@ -147,7 +147,7 @@ struct SportRoom: View {
             Button { openDestination(.chat) } label: {
                 VKBoopDot(size: 22).frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle)
             }
-            .buttonStyle(.plain).accessibilityLabel("Boop").accessibilityHint("Kérdezd Boopot a sportodról")
+            .buttonStyle(.plain).accessibilityLabel("Atlas").accessibilityHint("Kérdezd Atlast a sportodról")
         }
         .toolbar(.hidden, for: .navigationBar)
         .background(RoomSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true))

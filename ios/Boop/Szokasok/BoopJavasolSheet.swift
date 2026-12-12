@@ -25,7 +25,7 @@ struct BoopJavasolSheet: View {
                 }
                 VKGlossIcon(symbol: "circle", hue: hue.color, size: 24, art: "ikon-experts").frame(width: 60, height: 60)
                     .accessibilityHidden(true)
-                Text("Boop javasol").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
+                Text("Atlas javasol").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
                 Text("Pár pici szokás, ami a láncodhoz illik. Koppints arra, ami tetszik — a varázsló kitöltve nyílik, te döntesz.")
                     .font(.body).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 chainPicker

@@ -91,7 +91,7 @@ struct PenzTradePlanSheet: View {
 
     var body: some View {
         NKSheetFrame(hue: penzHue, eyebrow: "Pénz · Gyakorlás", title: "Új terv") {
-            NKHueText("Előbb a terv: *mit, miért, és hol lépsz ki*, ha rossz irányba megy. Papíron megy, valódi pénz nélkül — Boop semmit nem vesz és nem mozgat pénzt.",
+            NKHueText("Előbb a terv: *mit, miért, és hol lépsz ki*, ha rossz irányba megy. Papíron megy, valódi pénz nélkül — Atlas semmit nem vesz és nem mozgat pénzt.",
                       hue: penzHue, size: 13.5, opacity: 0.7)
                 .frame(maxWidth: .infinity, alignment: .leading)
             PenzCard(label: "MIT ÉS MIÉRT") {

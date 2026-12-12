@@ -191,7 +191,7 @@ public final class HabitStore {
                 await queue(key: key, day: day, kind: kind, rollback: before)
             case .notFound, .conflict, .rejected, .dayWorkoutRunning:
                 restore(before)
-                errorLine = "Ezt Boop magától méri, vagy a nap már lezárult — nem változtattam rajta."
+                errorLine = "Ezt Atlas magától méri, vagy a nap már lezárult — nem változtattam rajta."
             }
         }
     }

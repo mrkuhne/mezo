@@ -78,7 +78,7 @@ struct LevelRoom: View {
             case .figyelt:
                 NKNotLiveYet(hue: hue, title: "Amit figyelsz",
                              line: "Termékek és árak, amiket kérsz, hogy tartsak szemmel — és szólok, ha tényleg olcsóbb.")
-                NKAskRow(hue: hue, text: "Kérdezd meg Boopot a leveleidről") { openDestination(.chat) }
+                NKAskRow(hue: hue, text: "Kérdezd meg Atlast a leveleidről") { openDestination(.chat) }
             case .szabalyok:
                 LevelSzabalyok(store: store, toast: { toast = $0 })
             case .fiokok:

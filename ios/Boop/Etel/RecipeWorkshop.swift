@@ -51,7 +51,7 @@ func workshopProblemLine(_ e: FoodFetchError) -> String {
     switch e {
     case .offline: "Nincs net. Amit írtál, itt maradt — küldd el újra, ha van."
     case .unauthorized: "A belépésed lejárt — lépj be újra."
-    case .unavailable: "Boop most nem érhető el, ezért nem tud receptet kitalálni. Próbáld újra később."
+    case .unavailable: "Atlas most nem érhető el, ezért nem tud receptet kitalálni. Próbáld újra később."
     case .rejected: "Ezt most nem tudom elküldeni. Írd át egy kicsit."
     default: "Most nem jön válasz. Amit írtál, itt maradt — próbáld újra."
     }
@@ -117,7 +117,7 @@ struct RecipeWorkshopSheet: View {
     @ViewBuilder private var conversation: some View {
         VStack(alignment: .leading, spacing: 14) {
             if model.messages.isEmpty {
-                Text("Írd le, mit szeretnél — Boop a szabályaid és a kamrád szerint kitalál egy receptet. Ami nincs a kamrádban, azt megjelöli, és nem kerül a mentett receptbe.")
+                Text("Írd le, mit szeretnél — Atlas a szabályaid és a kamrád szerint kitalál egy receptet. Ami nincs a kamrádban, azt megjelöli, és nem kerül a mentett receptbe.")
                     .nkFont(14).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
                 FlowRow { ForEach(starters, id: \.self) { s in
                     Button { Task { await model.send(s) } } label: {
@@ -129,7 +129,7 @@ struct RecipeWorkshopSheet: View {
             }
             ForEach(Array(model.messages.enumerated()), id: \.offset) { _, m in bubble(m) }
             if model.busy {
-                HStack(spacing: 10) { ProgressView().tint(VK.fg); Text("Boop gondolkodik…").nkFont(14).foregroundStyle(VK.fg.opacity(0.7)) }
+                HStack(spacing: 10) { ProgressView().tint(VK.fg); Text("Atlas gondolkodik…").nkFont(14).foregroundStyle(VK.fg.opacity(0.7)) }
                     .accessibilityElement(children: .combine)
             }
         }
@@ -146,7 +146,7 @@ struct RecipeWorkshopSheet: View {
                     .lineLimit(1...4).nkFont(15).foregroundStyle(VK.fg).focused($typing).submitLabel(.send)
                     .onSubmit { Task { await model.send() } }
                     .padding(.horizontal, 16).padding(.vertical, 12).background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(VK.fg.opacity(0.08)))
-                    .accessibilityLabel("Üzenet Boopnak")
+                    .accessibilityLabel("Üzenet Atlasnak")
                 Button { typing = false; Task { await model.send() } } label: {
                     Image(systemName: "arrow.up").nkFont(16, .bold).foregroundStyle(NK.ground).frame(width: 44, height: 44)
                         .background(Circle().fill(VK.fg.opacity(model.canSend ? 0.95 : 0.3)))
@@ -161,7 +161,7 @@ struct RecipeWorkshopSheet: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: m.fromUser ? .trailing : .leading)
             .multilineTextAlignment(m.fromUser ? .trailing : .leading)
-            .accessibilityLabel((m.fromUser ? "Te: " : "Boop: ") + m.text)
+            .accessibilityLabel((m.fromUser ? "Te: " : "Atlas: ") + m.text)
     }
 
     private func draftCard(_ d: WorkshopDraft) -> some View {

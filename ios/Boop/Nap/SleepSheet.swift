@@ -128,7 +128,7 @@ struct SleepSheet: View {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 10) {
                         VKBoopDot(size: 26)
-                        Text(m.headline.isEmpty ? "Boop" : m.headline).font(.headline).foregroundStyle(VK.ink)
+                        Text(m.headline.isEmpty ? "Atlas" : m.headline).font(.headline).foregroundStyle(VK.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if !m.sentence.isEmpty {

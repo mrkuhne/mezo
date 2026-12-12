@@ -7,7 +7,7 @@ public enum ChatMemoryText {
 
     public enum Speaker: Equatable, Sendable {
         case me, boop
-        public var label: String { self == .me ? "Te" : "Boop" }
+        public var label: String { self == .me ? "Te" : "Atlas" }
     }
 
     public struct Turn: Equatable, Sendable {

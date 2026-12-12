@@ -84,7 +84,7 @@ struct LevelSzabalyok: View {
         }
         ForEach(Array(rules.proposals.enumerated()), id: \.offset) { _, p in proposal(p, rules) }
         NKBare("Mikor csenget a telefon", hue: hue, glyph: "clock-ink") {
-            NKNote("Csak akkor szólok, ha valami *ma vagy holnap lejár*. Naponta legfeljebb egy-két értesítést küldök, és ezen a Boop többi része is osztozik — nem lesz tőlem több.",
+            NKNote("Csak akkor szólok, ha valami *ma vagy holnap lejár*. Naponta legfeljebb egy-két értesítést küldök, és ezen az Atlas többi része is osztozik — nem lesz tőlem több.",
                    hue: hue)
         }
     }

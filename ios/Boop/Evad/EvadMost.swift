@@ -24,7 +24,7 @@ struct EvadMost: View {
         let early = summary.flatMap(evadWeekScore) == nil
         if let w = window, !reviewDone {
             NKHighlight(hue: evadHue, label: "Vasárnap", text: "Kész a heti átnézés",
-                        sub: "Öt rövid lépés: hogy ment a hét, mit tanult Boop, és mi jön. Bármikor abbahagyhatod.",
+                        sub: "Öt rövid lépés: hogy ment a hét, mit tanult Atlas, és mi jön. Bármikor abbahagyhatod.",
                         actions: [NKHighlightAction("Átnézem", action: openReview)])
                 .id(w.weekMonday)
         }
