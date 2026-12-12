@@ -45,6 +45,10 @@ struct AHetedMaScene: View {
         let compact = form == .module
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: compact ? 12 : 16) {
+                if MaLayout.isFinal {
+                    // the final composition: the eyebrow never shortens a chip (the largest text sizes)
+                    ATChipRow { ATChip("A heted"); ATChip(store.range, strong: false) }
+                } else {
                 HStack(spacing: 8) {
                     if form == .open {
                         ATCanvasHead(title: "A heted", detail: store.range, chevron: true)
@@ -57,6 +61,7 @@ struct AHetedMaScene: View {
                         .padding(.horizontal, 8).padding(.vertical, 3).background(Capsule().fill(.black.opacity(0.25)))
                     }
                     Spacer()
+                }
                 }
                 Text(week.memoir?.title ?? "Átnézzük a hetedet")
                     .font(VKLook.current.atlas ? ATType.display(compact ? 23 : 28, VKLook.current.rich ? .bold : .demi, relativeTo: .title) : .system(size: 30, weight: .bold))

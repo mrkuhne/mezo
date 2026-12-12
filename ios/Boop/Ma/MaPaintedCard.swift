@@ -13,6 +13,8 @@ struct MaPaintedCard<Ground: View, Content: View>: View {
     var surface: ATSurfaceKind = .calm
     /// The illustrated pass: the card's plate (a drawing and its pigment, composed into the surface).
     var plate: ATPlateArt? = nil
+    /// The final composition: a veil of shade in the lit corner of a deep card, under its small type (`ATVeil`).
+    var veil = false
     @ViewBuilder let ground: () -> Ground
     @ViewBuilder let content: () -> Content
 
@@ -30,6 +32,7 @@ struct MaPaintedCard<Ground: View, Content: View>: View {
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                             .offset(x: 14, y: -4)
                     }
+                    if veil, surface.isDeep { ATVeil(strength: 0.36) }
                 }
         } else { painted }
     }
@@ -59,8 +62,10 @@ struct MaPaintedCard<Ground: View, Content: View>: View {
 struct MaChip: View {
     let text: String
     var tint: Color = VK.ink
+    /// The final composition, on a deep surface: a shaded pill (see `ATChip`).
+    var deep = false
     var body: some View {
-        if VKLook.current.atlas { ATChip(text, tint: tint) } else { chip }
+        if VKLook.current.atlas { ATChip(text, tint: tint, deep: deep) } else { chip }
     }
 
     private var chip: some View {

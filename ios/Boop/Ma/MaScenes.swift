@@ -129,16 +129,19 @@ struct MaRutinScene: View {
         return Button(action: tap) {
             VStack(alignment: .leading, spacing: 14) {
                 ATCanvasHead(title: "Rutin", detail: "\(h.week). hét / \(h.weeks)", chevron: true)
-                Text(h.title).font(.vkDisplay(fixed: 30)).foregroundStyle(VK.ink)
+                // the final composition at the accessibility sizes: the name and the weight grow with the text
+                let big = MaLayout.isFinal && typeSize.isAccessibilitySize
+                Text(h.title).font(big ? .vkDisplay(.title, size: 30) : .vkDisplay(fixed: 30)).foregroundStyle(VK.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 stations(h.week, h.weeks)
-                weightCurve(sparkHeight: 92, flag: true)
+                weightCurve(sparkHeight: 92, flag: true, scales: big)
                     .background(alignment: .bottom) {
                         if MaLayout.isFinal {
                             // the final composition: the graph is drawn into the ground over a graphite texture that
                             // can never be read as data (no outline, capped strength, fades out; `ATCanvasTexture`)
+                            // it ends above the three figures: nothing decorative runs behind a number or its icon
                             ATCanvasTexture(plate: "sport-ridge", pigment: "ridge", tone: .sea, strength: 0.56)
-                                .frame(height: 170).padding(.horizontal, -26).offset(y: 30)
+                                .frame(height: 150).padding(.horizontal, -26).offset(y: 6)
                         } else {
                         ZStack {
                             ATPigment("ridge", colors: ATTone.sea.washes, strength: 0.85)
@@ -151,7 +154,7 @@ struct MaRutinScene: View {
                         .accessibilityHidden(true)
                         }
                     }
-                pillars(p, reflow: true)
+                pillars(p, reflow: true).padding(.top, MaLayout.isFinal ? 8 : 0)
             }
             // the block is a zoom source with rounded corners: the foot keeps the last line's first letters out of them
             .padding(.horizontal, 6).padding(.bottom, 16)
@@ -266,22 +269,25 @@ struct MaRutinScene: View {
         .accessibilityLabel("\(w). hét a \(n)-ből")
     }
 
-    @ViewBuilder private func weightCurve(sparkHeight: CGFloat = 70, flag: Bool = false) -> some View {
+    /// `scales`: the figure grows with the text and the target stands on its own line (the accessibility sizes).
+    @ViewBuilder private func weightCurve(sparkHeight: CGFloat = 70, flag: Bool = false, scales: Bool = false) -> some View {
         let wt = overview.weight
         let pts = (wt.series + wt.projection).map(\.kg)
         if pts.count > 1 {
+            let target = wt.targetKg.map { t in
+                Text("cél \(String(format: "%.1f", t).replacingOccurrences(of: ".", with: ",")) kg")
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(VKLook.current.rich ? AT.green : VK.regen2)
+                    .lineLimit(1).minimumScaleFactor(0.75)
+            }
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(wt.trendKg.map { String(format: "%.1f", $0).replacingOccurrences(of: ".", with: ",") } ?? "–")
-                        .font(.vkFigure(34)).monospacedDigit().foregroundStyle(VK.ink)
+                        .font(scales ? .vkFigure(.largeTitle) : .vkFigure(34)).monospacedDigit().foregroundStyle(VK.ink)
                     Text("kg").font(.title3).foregroundStyle(VK.ink2)
                     Spacer()
-                    if let t = wt.targetKg {
-                        Text("cél \(String(format: "%.1f", t).replacingOccurrences(of: ".", with: ",")) kg")
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(VKLook.current.rich ? AT.green : VK.regen2)
-                            .lineLimit(1).minimumScaleFactor(0.75)
-                    }
+                    if !scales { target }
                 }
+                if scales { target }
                 MaWeightSpark(series: wt.series.map(\.kg), projection: wt.projection.map(\.kg), target: wt.targetKg, flag: flag)
                     .frame(height: sparkHeight)
             }
@@ -398,10 +404,15 @@ struct MaTanulasScene: View {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 8) {
                     // the labels and the sentence run the tile's whole width; only the figure shares its line with the week
+                    if MaLayout.isFinal {
+                        // the final composition: the eyebrow never shortens a chip (the largest text sizes)
+                        ATChipRow { slideLabel("HETI TANULÁS"); slidePill(tdWeekRange(card.weekStart)) }
+                    } else {
                     HStack(spacing: 8) {
                         slideLabel("HETI TANULÁS")
                         slidePill(tdWeekRange(card.weekStart))
                         Spacer(minLength: 0)
+                    }
                     }
                     HStack(alignment: .lastTextBaseline, spacing: 12) {
                         figure(40)

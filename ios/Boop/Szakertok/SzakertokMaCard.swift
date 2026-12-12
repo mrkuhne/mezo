@@ -43,6 +43,10 @@ struct SzakertokMaCard: View {
     let onOpenToday: () -> Void
     let onTick: (Bool) -> Void
     var onCheckin: (() -> Void)? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// The final composition at the accessibility text sizes: the chips stand under each other, the quote grows
+    /// with the text and takes the card's full width — nothing is shortened.
+    private var big: Bool { MaLayout.isFinal && typeSize.isAccessibilitySize }
 
     var body: some View {
         let d = SzMaDigest(cards)
@@ -57,20 +61,33 @@ struct SzakertokMaCard: View {
             }
         } else {
             MaPaintedCard(art: e.art, glow: e.hue, ink: "mesh", surface: VKLook.current.rich ? .deepOcean : .deepPetrol,
-                          plate: MaPlate.szakertok(e), ground: { sky(e) }) { content(d, e) }
+                          plate: MaPlate.szakertok(e), veil: MaLayout.isFinal, ground: { sky(e) }) { content(d, e) }
         }
     }
 
     /// The card's content — the same in every form.
     @ViewBuilder private func content(_ d: SzMaDigest, _ e: SzExpertKey) -> some View {
             Button(action: onOpenPage) {
-                HStack(spacing: 8) {
-                    MaChip(text: "Szakértők")
-                    if e != .boop { MaChip(text: e.name, tint: e.light) }
-                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
-                    Spacer(minLength: 0)
+                // the final composition: shaded pills on the deep surface, the expert's tint lifted toward chalk
+                let name = MaChip(text: "Szakértők", deep: MaLayout.isFinal)
+                let expert = MaChip(text: e.name, tint: MaLayout.isFinal ? e.light.mix(with: .white, by: 0.45) : e.light, deep: MaLayout.isFinal)
+                let arrow = Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
+                Group {
+                    if big {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(spacing: 8) { name; arrow; Spacer(minLength: 0) }
+                            if e != .boop { expert }
+                        }
+                    } else {
+                        HStack(spacing: 8) {
+                            name
+                            if e != .boop { expert }
+                            arrow
+                            Spacer(minLength: 0)
+                        }
+                    }
                 }
-                .contentShape(Rectangle())
+                .atTouch(vertical: 8)   // a row of chips: its touch area is 44 pt
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Szakértők" + (e == .boop ? "" : ", \(e.name)"))
@@ -79,11 +96,12 @@ struct SzakertokMaCard: View {
                 let t = Self.copy(lead, allAnswered: d.allAnswered)
                 Button(action: onOpenToday) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(t.label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                        Text(t.text).font(.vkDisplay(fixed: 30)).foregroundStyle(VK.ink)
+                        // the final composition: small type on a deep surface is chalk, not the muted ink
+                        Text(t.label).font(.subheadline.weight(.semibold)).foregroundStyle(MaLayout.isFinal ? VK.ink : VK.ink2)
+                        Text(t.text).font(big ? .vkDisplay(.title, size: 30) : .vkDisplay(fixed: 30)).foregroundStyle(VK.ink)
                             .fixedSize(horizontal: false, vertical: true).minimumScaleFactor(0.7)
                     }
-                    .padding(.trailing, 92)   // clear of the glossy object
+                    .padding(.trailing, big ? 0 : 92)   // clear of the glossy object
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
@@ -101,7 +119,7 @@ struct SzakertokMaCard: View {
                         Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink3)
                         Spacer(minLength: 0)
                     }
-                    .contentShape(Rectangle())
+                    .atTouch(vertical: 12)   // one line of type: its touch area is 44 pt
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Megnyitja a szakértők mai kártyáit")

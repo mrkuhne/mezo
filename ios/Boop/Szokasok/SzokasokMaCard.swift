@@ -39,12 +39,16 @@ struct SzokasokMaCard: View {
                     .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
-            Button(finishing ? "…" : "Befejezem") {
+            // the whole pill answers, on 44 pt (it used to be the word only)
+            Button {
                 finishing = true
                 Task { _ = await store.applyLancaid(plan); finishing = false }
+            } label: {
+                Text(finishing ? "…" : "Befejezem").font(.subheadline.weight(.bold)).foregroundStyle(VK.onHue)
+                    .padding(.horizontal, 14).padding(.vertical, 9).background(Capsule().fill(VK.regen))
+                    .atTouch(vertical: 3)
             }
-            .font(.subheadline.weight(.bold)).foregroundStyle(VK.onHue)
-            .padding(.horizontal, 14).padding(.vertical, 9).background(Capsule().fill(VK.regen))
+            .buttonStyle(.plain)
             .disabled(finishing)
         }
         .padding(14).background { VKGlass() }
@@ -118,7 +122,7 @@ struct SzokasokMaCard: View {
                 }
                 Spacer(minLength: 0)
             }
-            .contentShape(Rectangle())
+            .atTouch(vertical: 10)   // the head is one line of type: its touch area is 44 pt
         }
         .buttonStyle(.plain)
         .accessibilityHint("Megnyitja a Szokások szobát")
@@ -192,11 +196,12 @@ struct SzokasokMaCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 Button(action: onOpenRoom) {
                     Group {
-                        if leads || !row { half(c) } else {
+                        if leads || !row { half(c, capUnit: MaLayout.isFinal) } else {
                             VStack(alignment: .leading, spacing: 8) {
                                 SzRing(total: c.total, done: c.done, hue: c.hue.color)
                                 Text(c.title).font(.subheadline.weight(.bold)).foregroundStyle(VK.ink).lineLimit(2).minimumScaleFactor(0.8)
                                 SzStreakView(streak: c.streak, hue: c.hue.color, compact: true)
+                                    .dynamicTypeSize(...(MaLayout.isFinal ? DynamicTypeSize.xxLarge : DynamicTypeSize.accessibility5))
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityElement(children: .combine)
@@ -215,12 +220,14 @@ struct SzokasokMaCard: View {
         }
     }
 
-    private func half(_ c: SzChainView) -> some View {
+    /// `capUnit`: the streak's unit never outgrows its (fixed-size) number at the accessibility text sizes.
+    private func half(_ c: SzChainView, capUnit: Bool = false) -> some View {
         HStack(spacing: 10) {
             SzRing(total: c.total, done: c.done, hue: c.hue.color)
             VStack(alignment: .leading, spacing: 4) {
                 Text(c.title).font(.subheadline.weight(.bold)).foregroundStyle(VK.ink).lineLimit(2).minimumScaleFactor(0.8)
                 SzStreakView(streak: c.streak, hue: c.hue.color, compact: true)
+                    .dynamicTypeSize(...(capUnit ? DynamicTypeSize.xxLarge : DynamicTypeSize.accessibility5))
             }
             Spacer(minLength: 0)
         }
@@ -260,6 +267,7 @@ struct SzokasokMaCard: View {
         Button(action: action) {
             Text(title).font(.subheadline.weight(.bold)).foregroundStyle(VK.onHue)
                 .padding(.horizontal, 16).padding(.vertical, 10).background(Capsule().fill(hue.color))
+                .atTouch(vertical: 3)   // a 40 pt pill answers on 46
         }
         .buttonStyle(.plain)
     }

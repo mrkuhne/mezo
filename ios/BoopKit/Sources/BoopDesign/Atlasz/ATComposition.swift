@@ -5,7 +5,7 @@ import SwiftUI
 // of each; the rules of use are in docs/superpowers/research/boop-arculat/14-living-atlas-kompozicios-rendszer.md.
 //
 //   1 Floating Instruments          — `ATInstrumentRow`, `ATInstrument`, `ATInstrumentNote`
-//   2 Narrative Surfaces            — `atNarrative(_:lean:art:)`, `ATRule`
+//   2 Narrative Surfaces            — `atNarrative(_:lean:art:)`, `ATRule`, `ATVeil`, `ATChipRow`
 //   3 Illustrated Interactive Cards — `atCard(_:radius:art:)` (ATSurface.swift)
 //   4 Organic Bento                 — `ATBento`, `atTile(_:lean:padding:art:)`, `ATLean`
 //   5 Fluid Canvas                  — `ATCanvasHead`, `ATCanvasTexture`, `ATThread`, `atSettle(_:)`
@@ -39,6 +39,18 @@ public enum ATPrimitive: String, CaseIterable, Identifiable, Sendable {
     /// Does it bring a surface of its own (a fill, an edge, a shadow)? Instruments and the canvas stand on the
     /// page's ground: what they show must read on the ground in both colour modes.
     public var hasSurface: Bool { self == .narrative || self == .card || self == .bento }
+}
+
+// MARK: - Touch
+
+extension View {
+    /// Widens a control's touch area without changing how it looks or where it sits, so that every control answers
+    /// on at least 44 × 44 pt. Goes on the button's *label*, with the points missing on each side.
+    public func atTouch(vertical: CGFloat = 0, horizontal: CGFloat = 0) -> some View {
+        self.padding(.vertical, vertical).padding(.horizontal, horizontal)
+            .contentShape(Rectangle())
+            .padding(.vertical, -vertical).padding(.horizontal, -horizontal)
+    }
 }
 
 // MARK: - 1 · Floating Instruments
@@ -111,6 +123,44 @@ public struct ATRule: View {
                                .init(color: ink, location: 0.86), .init(color: ink.opacity(0), location: 1)],
                        startPoint: .leading, endPoint: .trailing)
             .frame(height: 1)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The eyebrow of a surface: its chips side by side while they fit, under each other when they do not — a chip is
+/// never shortened. Chips are labels, not reading text: they stop growing at the second accessibility step.
+public struct ATChipRow<Content: View>: View {
+    private let spacing: CGFloat
+    private let content: Content
+    public init(spacing: CGFloat = 8, @ViewBuilder content: () -> Content) {
+        self.spacing = spacing
+        self.content = content()
+    }
+    public var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: spacing) { content; Spacer(minLength: 0) }
+            VStack(alignment: .leading, spacing: 6) { content }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+}
+
+/// A veil of shade in the lit corner of a deep surface. A deep surface is lit from its top leading corner; small
+/// type that stands there (an eyebrow, a label) would fall under 4.5 : 1. The veil brings that corner back down to
+/// the surface's own depth, so chalk reads there as it does everywhere else on it.
+public struct ATVeil: View {
+    private let corner: UnitPoint
+    private let strength: Double
+    private let radius: CGFloat
+    public init(_ corner: UnitPoint = .topLeading, strength: Double = 0.30, radius: CGFloat = 320) {
+        self.corner = corner
+        self.strength = strength
+        self.radius = radius
+    }
+    public var body: some View {
+        RadialGradient(colors: [.black.opacity(strength), .black.opacity(strength * 0.55), .clear],
+                       center: corner, startRadius: 0, endRadius: radius)
+            .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
 }
@@ -236,7 +286,7 @@ public struct ATCanvasTexture: View {
             ATInkPlate(plate, style: (scheme == .dark ? AT.chalk : AT.graphite).opacity(strength * (scheme == .dark ? 0.62 : 0.74)), fill: true)
         }
         .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.42),
-                                     .init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
+                                     .init(color: .black, location: 0.72), .init(color: .clear, location: 0.97)],
                              startPoint: .top, endPoint: .bottom))
         .allowsHitTesting(false)
         .accessibilityHidden(true)

@@ -216,9 +216,13 @@ struct MaPage: View {
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityLabel(pastDay == nil ? "Ma, \(maDateLabel(Date()))" : maDateLabel(pastDay!))
                 if pastDay != nil {
-                    Button("Vissza a mai napra") { pick(nil) }
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                        .padding(.horizontal, 14).padding(.vertical, 8)
+                    // the whole capsule answers, on 44 pt (it used to be the words only)
+                    Button { pick(nil) } label: {
+                        Text("Vissza a mai napra").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                            .padding(.horizontal, 14).padding(.vertical, 8)
+                            .atTouch(vertical: 4)
+                    }
+                    .buttonStyle(.plain)
                         .glassEffect(.regular.interactive(), in: .capsule)
                         .padding(.top, 8)
                 }

@@ -81,7 +81,7 @@ struct MaBoopAtlasCard: View {
                     // „BOOP · ma 06:40": the sender and the real time of the message, as one quiet caption
                     (Text("BOOP").font(.caption.weight(.semibold)).tracking(1.6)
                      + Text(time.map { "  ·  " + (today ? "ma \($0)" : $0) } ?? "").font(.caption))
-                        .foregroundStyle(VK.ink.opacity(0.74))
+                        .foregroundStyle(VK.ink.opacity(MaLayout.isFinal ? 0.94 : 0.74))
                     Spacer(minLength: 0)
                 }
                 Text(title)
@@ -94,9 +94,10 @@ struct MaBoopAtlasCard: View {
                     .padding(.trailing, typeSize.isAccessibilitySize ? 0 : 84)
                 Text(text)
                     .font(.callout).lineSpacing(3)
-                    .foregroundStyle(VK.ink.opacity(0.90))
+                    .foregroundStyle(VK.ink.opacity(MaLayout.isFinal ? 1 : 0.90))
                     .multilineTextAlignment(.leading)
-                    .lineLimit(5)
+                    // the final composition: at the accessibility sizes the message is never cut
+                    .lineLimit(MaLayout.isFinal && typeSize.isAccessibilitySize ? nil : 5)
                     .fixedSize(horizontal: false, vertical: true)
                 ATCapsuleLabel("Beszéljük meg", onDeep: true)
                     .padding(.top, 6)

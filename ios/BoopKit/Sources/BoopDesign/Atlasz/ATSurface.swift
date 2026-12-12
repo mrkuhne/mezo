@@ -176,15 +176,19 @@ public struct ATChip: View {
     let text: String
     var strong: Bool
     var tint: Color?
-    public init(_ text: String, strong: Bool = true, tint: Color? = nil) { self.text = text; self.strong = strong; self.tint = tint }
+    /// On a deep surface: a shaded pill instead of a lit one, so small (and tinted) type keeps 4.5 : 1 on it.
+    var deep: Bool
+    public init(_ text: String, strong: Bool = true, tint: Color? = nil, deep: Bool = false) {
+        self.text = text; self.strong = strong; self.tint = tint; self.deep = deep
+    }
     public var body: some View {
         Text(text)
             .font(.caption.weight(strong ? .bold : .semibold)).tracking(strong ? 0.6 : 0).monospacedDigit()
             .foregroundStyle(tint ?? (strong ? VK.ink : VK.ink2))
             .lineLimit(1).minimumScaleFactor(0.8)
             .padding(.horizontal, 10).padding(.vertical, 6)
-            .background(Capsule().fill(VK.fg.opacity(strong ? 0.08 : 0.05)))
-            .overlay(Capsule().strokeBorder(VK.fg.opacity(0.08)))
+            .background(Capsule().fill(deep ? Color.black.opacity(0.32) : VK.fg.opacity(strong ? 0.08 : 0.05)))
+            .overlay(Capsule().strokeBorder(deep ? Color.white.opacity(0.14) : VK.fg.opacity(0.08)))
     }
 }
 
