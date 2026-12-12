@@ -30,27 +30,6 @@ struct NaploCheckinSummary: Equatable {
     }
 }
 
-struct NaploPillButton: View {
-    let title: String
-    let icon: String
-    let prominent: Bool
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            Label(title, systemImage: icon)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(prominent ? VK.ground : VK.ink)
-                .padding(.horizontal, 18).frame(minHeight: 50)
-                // §12.3: primary = white capsule, ground-colour label; secondary = white 8 % with a white 16 % rim
-                .background {
-                    if prominent { Capsule().fill(VK.fg.opacity(0.95)) }
-                    else { Capsule().fill(VK.fg.opacity(0.08)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.16), lineWidth: 1)) }
-                }
-        }
-        .buttonStyle(PressStyle())
-    }
-}
-
 // MARK: - Journal
 
 struct NaploJournalCard: View {
@@ -86,7 +65,7 @@ struct NaploJournalCard: View {
                     VStack(alignment: .leading, spacing: 10) { actions }
                 }
                 } else {
-                    NaploPillButton(title: "Hozzáírás", icon: "square.and.pencil", prominent: false, action: onLonger)
+                    VKButton("Hozzáírás", primary: false, icon: "square.and.pencil", action: onLonger).fixedSize(horizontal: true, vertical: false)
                 }
                 if let problem { Text(problem).font(.footnote).foregroundStyle(VK.worse) }
                 if shown.isEmpty {
@@ -101,9 +80,9 @@ struct NaploJournalCard: View {
     }
 
     @ViewBuilder private var actions: some View {
-        NaploPillButton(title: saving ? "Mentés…" : "Mentés", icon: "checkmark", prominent: !words.isEmpty, action: onSave)
+        VKButton(saving ? "Mentés…" : "Mentés", primary: !words.isEmpty, icon: "checkmark", action: onSave).fixedSize(horizontal: true, vertical: false)
             .disabled(words.isEmpty || saving)
-        NaploPillButton(title: "Másik napra", icon: "calendar", prominent: false, action: onLonger)
+        VKButton("Másik napra", primary: false, icon: "calendar", action: onLonger).fixedSize(horizontal: true, vertical: false)
     }
 
     private func row(_ line: LedgerJournal) -> some View {

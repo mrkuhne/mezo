@@ -226,7 +226,7 @@ struct BoopTabView: View {
             ChatPhotoViewer(photos: v.photos, index: v.index) { viewer = nil }
         }
         .sheet(isPresented: $settings) {
-            if let chat { ChatSettingsSheet(preferences: chat.preferences) { p in Task { await chat.save(p) } } }
+            if let chat { ChatSettingsSheet(preferences: chat.preferences) { p in Task { await chat.save(p) } }.vkSheetStyle([.large]) }
         }
         .nkToast($toast)
         .task {

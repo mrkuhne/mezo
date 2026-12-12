@@ -171,7 +171,7 @@ struct KovetkezikCard: View {
                 .background(Capsule().fill(hue.glow))
                 .contentShape(Capsule())
             }
-            .buttonStyle(PressStyle())
+            .buttonStyle(VKPressStyle())
             Button(action: onYear) {
                 HStack(spacing: 6) {
                     Text("Éves terv").nkFont(14, .medium)

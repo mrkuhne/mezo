@@ -559,7 +559,7 @@ struct KajaGoalsPage: View {
         .vkPageBar(onBack: onClose)
         .sheet(item: $editing) { g in
             KVGoalEditor(goal: g, onSet: onSet) { editing = nil }
-                .presentationDetents([.medium])
+                .vkSheetStyle([.medium])
         }
     }
 

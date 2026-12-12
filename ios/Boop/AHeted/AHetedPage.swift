@@ -79,9 +79,9 @@ struct AHetedPage: View {
             }
         }
         .sensoryFeedback(.success, trigger: tick)
-        .sheet(item: $evidence) { p in evidenceSheet(p).presentationDetents([.medium, .large]) }
+        .sheet(item: $evidence) { p in evidenceSheet(p).vkSheetStyle() }
         .sheet(item: $refining) { a in
-            AHetedRefineSheet(ask: a) { text in answer(a, .refined(text)) }.presentationDetents([.medium])
+            AHetedRefineSheet(ask: a) { text in answer(a, .refined(text)) }.vkSheetStyle([.medium])
         }
         .task(id: monday) {
             await store.load(monday: monday)

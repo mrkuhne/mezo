@@ -73,8 +73,7 @@ struct TudasPauseSheet: View {
         }
         .padding(20)
         .background(VK.ground.ignoresSafeArea())
-        .presentationDetents([.medium, .large])
-        .vkScheme()
+        .vkSheetStyle()
     }
 }
 

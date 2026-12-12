@@ -83,8 +83,7 @@ struct MezoHomePage: View {
         .sheet(item: $stat) { k in
             if let c = current {
                 MezoStatSheet(kind: k, card: c, today: today, waiting: model.groups.upcoming.first)
-                    .presentationDetents([.medium, .large])
-                    .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+                    .vkSheetStyle()
             }
         }
         .sheet(isPresented: $library) {
@@ -92,15 +91,13 @@ struct MezoHomePage: View {
                              onSuggest: { library = false; after { onNewBlock() } },
                              onOpen: { m in library = false; after { open = m } },
                              onYear: { library = false; after { onYear() } })
-                .presentationDetents([.large])
-                .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+                .vkSheetStyle([.large])
         }
         .sheet(item: $picker) { kind in
             MezoPickSheet(kind: kind, groups: model.groups, reports: model.reports, hue: hue) { m in
                 picker = nil; after { open = m }
             }
-            .presentationDetents([.large])
-            .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+            .vkSheetStyle([.large])
         }
         .sheet(item: $sheet) { s in
             Group {
@@ -120,8 +117,7 @@ struct MezoHomePage: View {
                                    onCancel: { sheet = nil })
                 }
             }
-            .presentationDetents([.large])
-            .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+            .vkSheetStyle([.large])
         }
         .confirmationDialog(confirm?.title ?? "", isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
                             titleVisibility: .visible, presenting: confirm) { c in

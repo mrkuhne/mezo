@@ -44,9 +44,7 @@ struct AlvasRoom: View {
         .background(RoomSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true))
         .sheet(isPresented: $info) {
             ScoreInfoSheet(kind: .alvas)
-                .presentationDetents([.medium, .large])
-                .presentationBackground(VK.ground)
-                .presentationDragIndicator(.visible)
+                .vkSheetStyle()
         }
         .vkScheme()
         #if DEBUG

@@ -35,7 +35,7 @@ struct EdzesFulCustomPage: View {
                             EdzesCardHead(icon: "plus.circle.fill", title: "Új saját edzés", arrow: false)
                             Text("Adj neki nevet, válaszd ki a gyakorlatokat, és már indíthatod is.")
                                 .font(.body).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-                            EdzesFulBigButton(title: "Összeállítom", icon: "plus", action: onNew)
+                            VKButton("Összeállítom", style: .hue(EdzesFulHue.gym), icon: "plus", height: 46, action: onNew)
                         }
                     }
                     if !workouts.isEmpty { VKSectionTitle("Saját edzéseim") }
@@ -57,7 +57,7 @@ struct EdzesFulCustomPage: View {
                                     .buttonStyle(.plain)
                                     .accessibilityLabel("\(w.name) szerkesztése")
                                 }
-                                EdzesFulBigButton(title: "Indítás", icon: "play.fill") { onStart(w) }
+                                VKButton("Indítás", style: .hue(EdzesFulHue.gym), icon: "play.fill", height: 46) { onStart(w) }
                             }
                         }
                     }

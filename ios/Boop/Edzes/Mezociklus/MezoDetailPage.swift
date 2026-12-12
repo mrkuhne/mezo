@@ -249,14 +249,14 @@ struct MezoDetailPage: View {
             }
             HStack(spacing: 10) {
                 if card.kind != .running && card.kind != .paused {
-                    MezoButton(title: primaryTitle, busy: model.busy) { confirmStart = true }
+                    VKButton(primaryTitle, busy: model.busy) { confirmStart = true }
                         .disabled(model.busy || model.offline)
                 }
                 if closed {
-                    MezoButton(title: "Zárójelentés", style: .secondary) { showReport = true }
+                    VKButton("Zárójelentés", style: .secondary) { showReport = true }
                         .disabled(!card.hasReport)
                 } else {
-                    MezoButton(title: "Szerkesztés", style: .secondary, busy: openingEditor) { openEditor() }
+                    VKButton("Szerkesztés", style: .secondary, busy: openingEditor) { openEditor() }
                         .disabled(model.busy || model.offline || openingEditor)
                 }
                 MezoMoreButton(label: "További lépések", size: 54) { menu = true }
@@ -290,8 +290,7 @@ struct MezoDetailPage: View {
             Spacer(minLength: 0)
         }
         .padding(20)
-        .presentationDetents([.height(closed ? 230 : 160), .medium])
-        .presentationBackground(VK.ground).presentationDragIndicator(.visible)
+        .vkSheetStyle([.height(closed ? 230 : 160), .medium])
         .vkScheme()
     }
 

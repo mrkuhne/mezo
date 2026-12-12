@@ -157,10 +157,7 @@ struct AreaRoom: View {
                 Text(i.body).nkFont(15).lineSpacing(5).foregroundStyle(VK.fg.opacity(0.85))
                     .frame(maxWidth: .infinity, alignment: .leading).padding(20).nkGlass()
             }
-            .presentationDetents([.medium])
-            .presentationBackground(NK.ground)
-            .presentationCornerRadius(34)
-            .presentationDragIndicator(.visible)
+            .vkSheetStyle([.medium])
         }
     }
 

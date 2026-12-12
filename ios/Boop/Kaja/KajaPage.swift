@@ -135,7 +135,7 @@ struct KajaRoot: View {
                 calendarOpen = false
                 Task { await select(ymd(picked)) }
             }
-            .presentationDetents([.medium, .large])
+            .vkSheetStyle()
         }
         .vkToast($toast, action: undo.action(for: toast)) { undo.undo() }
         .sheet(item: $watcher.offer) { card in
@@ -143,9 +143,7 @@ struct KajaRoot: View {
                 watcher.offer = nil
                 Task { try? await Task.sleep(for: .milliseconds(450)); composer = MealStart(entrance: .pick, card: card) }
             }, onLater: { watcher.offer = nil })
-            .presentationDetents([.height(330)])
-            .presentationBackground(VK.ground)
-            .presentationCornerRadius(34)
+            .vkSheetStyle([.height(330)])
         }
         .task { await watchJobs() }
         .onChange(of: scenePhase) { _, phase in

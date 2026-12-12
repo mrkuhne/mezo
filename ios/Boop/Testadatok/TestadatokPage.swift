@@ -192,14 +192,10 @@ struct TestadatokPage: View {
             TDEditSheet(editor: e, store: store, healthFat: healthFat, onSaved: { toast = $0 }, onWizard: {
                 Task { try? await Task.sleep(for: .milliseconds(500)); onWizard() }
             })
-                .presentationDetents([.large])
-                .presentationBackground(VK.ground)
-                .presentationCornerRadius(34)
+                .vkSheetStyle([.large])
         case .goal:
             TDGoalSheet(store: store, weight: weight) { toast = $0 }
-                .presentationDetents([.large])
-                .presentationBackground(VK.ground)
-                .presentationCornerRadius(34)
+                .vkSheetStyle([.large])
         case .diet:
             DietSettingsSheet(food: food) { text in toast = text; Task { await loadFood(); await store.load() } }
                 .etelSheetStyle()

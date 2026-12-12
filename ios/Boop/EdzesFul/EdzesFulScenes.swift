@@ -61,7 +61,7 @@ struct EdzesPosterScene: View {
             }
             // the card's secondary acts stay (parity): another day, the day's movement, back to today
             if today.canPickOtherDay {
-                EdzesFulBigButton(title: "Másik nap", icon: "arrow.left.arrow.right", filled: false, action: actions.otherDay)
+                VKButton("Másik nap", primary: false, icon: "arrow.left.arrow.right", height: 46, action: actions.otherDay)
             }
             if today.movement { posterLink("Aznapi mozgás", action: actions.movement) }
             if today.canTakeToday { posterLink("Mégis a mai napot csinálom", action: actions.takeToday) }

@@ -172,13 +172,13 @@ struct EdzesRoom: View {
         .sheet(isPresented: $showRestEnd) {
             if let key = ReminderHub.userKey {
                 RestEndSheet(hue: hue, userKey: key, onChanged: { Task { await ReminderHub.restEnd?.modeChanged() } })
-                    .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+                    .vkSheetStyle([.large])
             }
         }
         .sheet(isPresented: $showGym) {
             if let store {
                 GymSheet(store: store, hue: hue)
-                    .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+                    .vkSheetStyle([.large])
             }
         }
         // The per-user folders are built when the session signs in, which can land a render
@@ -331,8 +331,7 @@ struct EdzesRoom: View {
                 showOtherDays = false
                 Task { if let message = await store?.pick(id) { toast = message } }
             }
-            .presentationDetents([.medium, .large])
-            .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+            .vkSheetStyle()
         }
         .task {
             if !tookEntry, let e = roomEntry, e.hue == .mozgas, e.sub == "evesterv" { tookEntry = true; openYearPlan() }
@@ -514,8 +513,7 @@ struct EdzesRoom: View {
                 fulCalendar = false
                 fulPick(EdzesFulBuild.ymd(picked))
             }
-            .presentationDetents([.medium, .large])
-            .presentationBackground(VK.ground)
+            .vkSheetStyle()
         }
         .sheet(isPresented: $fulSportLog) {
             SportLogSheet(tonight: sportStore?.week?.tonight, lastRpe: sportStore?.lastRpe ?? 6, withWhen: true) { payload in

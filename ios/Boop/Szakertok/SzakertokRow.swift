@@ -29,8 +29,7 @@ struct SzakertokRow: View {
         .sheet(isPresented: $todayOpen) {
             SzakertokTodaySheet(store: store, onAll: { todayOpen = false; pageOpen = true },
                                 onCheckin: router.map { r in { todayOpen = false; r.open(.checkin) } })
-                .presentationDetents([.large]).presentationDragIndicator(.visible)
-                .presentationBackground(VK.ground)
+                .vkSheetStyle([.large])
         }
         .task { await store.load() }
         #if DEBUG

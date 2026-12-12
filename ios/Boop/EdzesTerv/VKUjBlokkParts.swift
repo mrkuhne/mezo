@@ -47,6 +47,6 @@ struct UjBlokkPillButton: View {
                 .background { Capsule().fill(warn ? PlanInk.warn.opacity(0.14) : VK.fg.opacity(0.1)) }
                 .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(VKPressStyle())
     }
 }

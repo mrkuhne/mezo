@@ -73,8 +73,7 @@ struct TestTab: View {
                     calendarOpen = false
                     pick(picked)
                 }
-                .presentationDetents([.medium, .large])
-                .presentationBackground(VK.ground)
+                .vkSheetStyle()
             }
             #if DEBUG
             // Simulator review: `-testDay yyyy-MM-dd` opens a past day, `-testCalendar YES` the calendar.

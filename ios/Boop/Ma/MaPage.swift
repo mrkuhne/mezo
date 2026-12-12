@@ -112,7 +112,7 @@ struct MaPage: View {
             NapErtekelesSheet(review: review,
                               eyebrow: NaploDate.label(review.date, today: evadToday(BoopClock.now()), calendar: .current),
                               onAsk: { yesterdayOpen = nil; onChat() })
-                .presentationDragIndicator(.visible)
+                .vkSheetStyle([.large])
         }
         .task(id: dayReviews?.yesterday) { if let dayReviews { await dayReviews.load(dayReviews.yesterday) } }
         .sheet(isPresented: $calendarOpen) {
@@ -120,8 +120,7 @@ struct MaPage: View {
                 calendarOpen = false
                 pick(picked)
             }
-            .presentationDetents([.medium, .large])
-            .presentationBackground(VK.ground)
+            .vkSheetStyle()
         }
         #if DEBUG
         // Simulator review: `-maCalendar YES` opens the calendar.

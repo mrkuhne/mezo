@@ -84,7 +84,7 @@ struct MezoHero: View {
         }
         .accessibilityElement(children: .combine)
         EdzesWeeksArc(weeks: edzesTimeline(b), hue: hue)
-        MezoButton(title: "Szerkesztés", style: .secondary, action: onEdit)
+        VKButton("Szerkesztés", style: .secondary, action: onEdit)
             .vkZoomSource(PlanZoom.builder, radius: 22)
         if let offlineReason {
             Text(offlineReason).font(.footnote).foregroundStyle(VK.ink2)
@@ -118,10 +118,10 @@ struct MezoHero: View {
             .accessibilityElement(children: .combine)
         }
         if canCreate {
-            MezoButton(title: "Új mezociklus", action: onNew)
-            if let planned { MezoButton(title: "Megnézem", style: .secondary) { onOpenPlanned(planned) } }
+            VKButton("Új mezociklus", action: onNew)
+            if let planned { VKButton("Megnézem", style: .secondary) { onOpenPlanned(planned) } }
         } else if let planned {
-            MezoButton(title: "Megnézem") { onOpenPlanned(planned) }
+            VKButton("Megnézem") { onOpenPlanned(planned) }
         }
     }
 

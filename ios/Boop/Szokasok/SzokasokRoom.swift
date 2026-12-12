@@ -50,6 +50,7 @@ struct SzokasokRoom: View {
             BoopJavasolSheet(store: store) { l in
                 Task { try? await Task.sleep(for: .milliseconds(450)); wizard = l }   // after the sheet is gone
             }
+            .vkSheetStyle([.large])
         }
         .navigationDestination(item: $editChain) { k in LancSzerkeszto(store: store, chainKey: k).vkPage() }
         .navigationDestination(item: $habit) { h in SzokasHabitPage(store: store, habit: h, hue: habitHue).vkPage() }

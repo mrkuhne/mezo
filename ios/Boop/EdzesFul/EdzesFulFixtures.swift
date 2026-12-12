@@ -96,8 +96,7 @@ struct EdzesFulFixtureTab: View {
         }
         .sheet(isPresented: $calendar) {
             VKCalendarSheet(selected: Date(), hue: .terheles, marks: [], latest: nil) { _ in }
-                .presentationDetents([.medium, .large])
-                .presentationBackground(VK.ground)
+                .vkSheetStyle()
         }
         .onAppear {
             if ["plan", "custom"].contains(variant) { layer = variant }

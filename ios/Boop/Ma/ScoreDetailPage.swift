@@ -65,9 +65,7 @@ struct ScoreDetailPage: View {
         .task { await vitals?.load() }
         .sheet(isPresented: $info) {
             ScoreInfoSheet(kind: kind)
-                .presentationDetents([.medium, .large])
-                .presentationBackground(VK.ground)
-                .presentationDragIndicator(.visible)
+                .vkSheetStyle()
         }
         .toolbar(.hidden, for: .navigationBar)
     }

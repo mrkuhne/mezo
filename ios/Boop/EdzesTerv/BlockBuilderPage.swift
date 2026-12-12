@@ -174,10 +174,7 @@ struct BlockBuilderPage: View {
                     }
                 }
                 // The fixed height, and .large too, so large Dynamic Type never clips the small editors.
-                .presentationDetents(sheet.compactHeight.map { [.height($0), .large] } ?? [.large])
-                .presentationBackground(VK.ground)
-                .presentationCornerRadius(sheet.compactHeight == nil ? nil : 30)
-                .presentationDragIndicator(sheet.compactHeight == nil ? .automatic : .visible)
+                .vkSheetStyle(sheet.compactHeight.map { [.height($0), .large] } ?? [.large])
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -205,10 +202,7 @@ struct BlockBuilderPage: View {
             MuscleWhySheet(muscle: pick.muscle, tier: model.draft?.tier(pick.muscle.muscle) ?? .grow,
                            dayName: { model.draft?.days[safe: $0]?.name },
                            weekday: { model.draft?.days[safe: $0]?.weekdayIndex })
-                .presentationDetents([.large])
-                .presentationBackground(VK.ground)
-                .presentationCornerRadius(34)
-                .presentationDragIndicator(.visible)
+                .vkSheetStyle([.large])
         }
         .confirmationDialog("Eldobod az új mezociklust?", isPresented: $confirmDiscard, titleVisibility: .visible) {
             Button("Eldobom", role: .destructive) {

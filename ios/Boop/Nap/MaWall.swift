@@ -225,10 +225,7 @@ struct MaWall: View {
                 .frame(maxWidth: .infinity, alignment: .leading).padding(20).nkGlass()
             NKBoopCard(pre: "A falon ", em: "három hely", post: " van: ami lejár, ami a legtöbbet javít, és ami történt. Ez a kártya a \(roleName(c.role)) helyén áll.")
         }
-        .presentationDetents([.medium])
-        .presentationBackground(NK.ground)
-        .presentationCornerRadius(34)
-        .presentationDragIndicator(.visible)
+        .vkSheetStyle([.medium])
     }
 
     // MARK: acting
