@@ -77,40 +77,6 @@ struct MezoTag: View {
     }
 }
 
-/// A full-width pill for a page's bottom bar or a sheet: white for the main move, glass for the other, red for the
-/// one that cannot be undone.
-struct MezoButton: View {
-    enum Style { case primary, secondary, destructive }
-    let title: String
-    var style: Style = .primary
-    var busy = false
-    let action: () -> Void
-    @Environment(\.isEnabled) private var enabled
-
-    var body: some View {
-        Button(action: action) {
-            Group {
-                if busy { ProgressView().tint(style == .primary ? VK.ground : VK.ink) }
-                else { Text(title).font(.body.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7) }
-            }
-            .foregroundStyle(style == .primary ? VK.ground : VK.ink)
-            .padding(.horizontal, 18)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background {
-                switch style {
-                case .primary: Capsule().fill(VK.fg)
-                case .secondary: Capsule().fill(VK.fg.opacity(0.001)).glassEffect(.regular.interactive(), in: .capsule)
-                case .destructive: Capsule().fill(VK.worse)
-                }
-            }
-            .opacity(enabled ? 1 : 0.45)
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
-    }
-}
-
 /// The body-map heat of a card.
 func mezoHeat(_ m: MezoCard) -> [NKBodyHeat] {
     m.heat.map { NKBodyHeat(muscle: $0.key, level: $0.value) }.sorted { $0.muscle < $1.muscle }
@@ -241,8 +207,7 @@ private struct MezoFlowModifier: ViewModifier {
                         }
                     }
                 }
-                .presentationDetents([.large])
-                .presentationBackground(VK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+                .vkSheetStyle([.large])
             }
             .navigationDestination(item: $state.cover) { cover in
                 Group { if let model, let plan {

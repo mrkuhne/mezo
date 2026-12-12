@@ -89,6 +89,9 @@ public class BoopDayAssembler {
     private static final int WEEK = 7;
     private static final int BASELINE_DAYS = 14;
     private static final int NIGHTS_WINDOW_DAYS = 60;
+    /** Regeneráció (mezo-r36n9.288.21): the resting-pulse baseline window and the nights next to the last one. */
+    private static final int RESTING_HISTORY_DAYS = 60;
+    private static final int PREVIOUS_NIGHTS_DAYS = 6;
     private static final int MAX_OBSERVATIONS = 3;
     private static final List<String> SLOT_NAMES = List.of("morning", "midday", "afternoon", "evening");
 
@@ -135,16 +138,23 @@ public class BoopDayAssembler {
         int sleepTargetMin = sleepTarget.targetHours(user).multiply(BigDecimal.valueOf(60))
             .setScale(0, RoundingMode.HALF_UP).intValue();
 
-        // --- wearable day metrics: today, the 7-day resting-HR series and the 14-day baseline
+        // --- wearable day metrics: today, the 7-day resting-HR series and the 60-day baseline
         Map<LocalDate, DailyMetricEntity> metricByDate = dailyMetrics
-            .findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, date.minusDays(BoopDay.LOAD_HISTORY_DAYS), date)
+            .findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, date.minusDays(RESTING_HISTORY_DAYS), date)
             .stream()
             .collect(Collectors.toMap(DailyMetricEntity::getDate, Function.identity(), (a, b) -> b));
         DailyMetricEntity today = metricByDate.get(date);
         List<Integer> restingWeek = week(date, d -> Optional.ofNullable(metricByDate.get(d))
             .map(DailyMetricEntity::getRestingHr).orElse(null));
-        Double baselineResting = baseline(date, d -> Optional.ofNullable(metricByDate.get(d))
+        List<Integer> restingHistory = known(date, RESTING_HISTORY_DAYS, d -> Optional.ofNullable(metricByDate.get(d))
             .map(DailyMetricEntity::getRestingHr).orElse(null));
+        Double baselineResting = restingHistory.size() < BoopRegeneracio.MIN_PULSE_READINGS ? null
+            : restingHistory.stream().mapToInt(Integer::intValue).average().orElseThrow();
+        List<CheckInResponse> checkInRows = checkIns.listForDay(user, date);
+        BoopDay.RegenInputs regen = new BoopDay.RegenInputs(
+            known(date, PREVIOUS_NIGHTS_DAYS, d -> Optional.ofNullable(nightByDate.get(d))
+                .map(n -> sleep(n).totalMin()).orElse(null)),
+            restingHistory, morning(checkInRows), kimelo(user, date));
 
         Training training = training(user, date, zone);
         Map<LocalDate, List<Load>> loads = loads(user, date.minusDays(BoopDay.LOAD_HISTORY_DAYS), date, zone);
@@ -178,7 +188,7 @@ public class BoopDayAssembler {
             toInt(targets == null ? null : targets.getP()),
             toInt(consumed == null ? null : consumed.getC()),
             toInt(consumed == null ? null : consumed.getF()),
-            checkins(user, date),
+            checkins(checkInRows),
             intention(user, date),
             observations(user),
             calendar(user, date, zone),
@@ -187,7 +197,8 @@ public class BoopDayAssembler {
             seasonContext.render(user, date),
             training.sport(),
             loadItems(loads, date),
-            loadHistory(loads, metricByDate, date));
+            loadHistory(loads, metricByDate, date),
+            regen);
     }
 
     // ------------------------------------------------------------------ sleep
@@ -245,6 +256,32 @@ public class BoopDayAssembler {
         OptionalDouble avg = date.minusDays(BASELINE_DAYS).datesUntil(date)
             .map(value).filter(Objects::nonNull).mapToInt(Integer::intValue).average();
         return avg.isPresent() ? avg.getAsDouble() : null;
+    }
+
+    /** The known, real (above 0) values of the {@code days} days before {@code date}, oldest first. */
+    private static List<Integer> known(LocalDate date, int days, Function<LocalDate, Integer> value) {
+        return date.minusDays(days).datesUntil(date).map(value).filter(v -> v != null && v > 0).toList();
+    }
+
+    /** The answers of the day's first slot when it is done; later slots never move Regeneráció. */
+    private BoopDay.Morning morning(List<CheckInResponse> rows) {
+        String slot = checkInPlan.slots().keySet().stream().sorted().findFirst().orElse(null);
+        return rows.stream().filter(r -> r.getSlotTime().equals(slot) && "done".equals(r.getState())).findFirst()
+            .map(r -> new BoopDay.Morning(r.getRested(), r.getEnergy(), r.getSoreness(), r.getStress(), r.getPain(),
+                r.getPainIntensity()))
+            .orElse(null);
+    }
+
+    /** A day released for training still counts: choosing to train does not end an illness. */
+    private BoopDay.Kimelo kimelo(UUID user, LocalDate date) {
+        RecoveryPeriodEntity period = recoveryPeriods.fuelDays(user, date, date).get(date);
+        if (period == null) {
+            return null;
+        }
+        return switch (period.getCategory()) {
+            case ILLNESS, STOMACH -> BoopDay.Kimelo.BETEG;
+            default -> BoopDay.Kimelo.EGYEB;
+        };
     }
 
     // ------------------------------------------------------------------ training
@@ -498,8 +535,8 @@ public class BoopDayAssembler {
     // ------------------------------------------------------------------ check-ins, intention, observations
 
     /** The configured slot times in clock order, mapped to morning/midday/afternoon/evening. */
-    private List<BoopDay.Checkin> checkins(UUID user, LocalDate date) {
-        Map<String, CheckInResponse> bySlot = checkIns.listForDay(user, date).stream()
+    private List<BoopDay.Checkin> checkins(List<CheckInResponse> rows) {
+        Map<String, CheckInResponse> bySlot = rows.stream()
             .collect(Collectors.toMap(CheckInResponse::getSlotTime, Function.identity(), (a, b) -> b));
         List<String> times = checkInPlan.slots().keySet().stream().sorted().toList();
         List<BoopDay.Checkin> out = new ArrayList<>();

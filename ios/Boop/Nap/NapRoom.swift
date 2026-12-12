@@ -74,8 +74,7 @@ struct NapokOnlyRoom: View {
         .sheet(item: $openDay) { day in
             if let ritmus {
                 NaploDayDetail(env: ritmus, date: day.id)
-                    .presentationDetents([.large]).presentationBackground(NK.ground).presentationCornerRadius(34)
-                    .presentationDragIndicator(.visible)
+                    .vkSheetStyle([.large])
             }
         }
     }

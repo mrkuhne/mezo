@@ -117,6 +117,18 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
+          # setup-java keys the cache on these files and never re-saves on an exact hit. With the
+          # default (pom only) this job shared its key with deploy.yml, whose -DskipTests build
+          # usually finishes first and saves a repository WITHOUT surefire's JUnit provider: every
+          # run re-downloaded it and a Maven Central 429 turned main red before any test ran
+          # (2026-12-09, 2026-12-12; mezo-lidrj). Adding this file gives the job its own key.
+          cache-dependency-path: |
+            backend/pom.xml
+            .github/workflows/ci.yml
       - name: Integration tests (Testcontainers Postgres)
         if: steps.scope.outputs.run == 'true'
+        env:
+          # Ride out a 429/503 from Maven Central: 8 retries, 5 s longer each time (~3 min in all;
+          # Maven's default is 3 retries, ~30 s).
+          MAVEN_ARGS: -Daether.connector.http.retryHandler.count=8 -Daether.connector.http.retryHandler.interval=5000
         run: ./mvnw -B clean test -Dmezo.test.use-testcontainers=true -Dmezo.test.forks=2

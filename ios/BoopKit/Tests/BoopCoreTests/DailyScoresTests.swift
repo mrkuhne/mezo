@@ -53,24 +53,32 @@ struct DailyScoresTests {
         let r = ring(dailyScores(try brief(terheles: #""terheles":{"score":28,"state":"learning"},"#)), .terheles)
         #expect(r.percent == 28)
         #expect(r.band == nil)
-        #expect(r.caption == "Tanulom a célod")
+        #expect(r.caption == "Ma még nincs cél")
     }
 
-    @Test func regeneracioLearningSegments() throws {
-        let b = try brief(state: "learning", nights: 5,
-                          forma: #"{"key":"forma","score":null,"display":"–","headline":"Tanulok","sentence":"Még tanulom."}"#)
-        let r = ring(dailyScores(b), .regeneracio)
+    private let noForma = #"{"key":"forma","score":null,"display":"–","headline":"Ma még nincs elég adatom","sentence":"Nem látom az éjszakát."}"#
+
+    /// The bug the owner saw: a missing night with plenty of known ones read „Még tanulja a szokásod, 14/14".
+    @Test(arguments: [5, 14, 20]) func regeneracioWithoutAScoreIsNoDataNeverACounter(nights: Int) throws {
+        let r = ring(dailyScores(try brief(state: "learning", nights: nights, forma: noForma)), .regeneracio)
         #expect(r.percent == nil)
-        #expect(r.learning?.done == 5)
-        #expect(r.learning?.of == 14)
-        #expect(r.caption == "Még tanulja a szokásod")
+        #expect(r.caption == "Nincs mai adat")
+        #expect(!r.accessibility.contains("14"))
+    }
+
+    @Test func regeneracioEstimateSaysSoUnderTheRing() throws {
+        let b = try brief(terheles: #""regeneracio":{"state":"estimate","usedSignals":2,"possibleSignals":4,"contributors":[]},"#,
+                          forma: #"{"key":"forma","score":77,"display":"77","caption":"Becslés, 2 adatból","headline":"Jó alap","sentence":"Becsülök."}"#)
+        let r = ring(dailyScores(b), .regeneracio)
+        #expect(r.percent == 77)
+        #expect(r.caption == "Becslés") // the whole sentence does not fit under the ring; the page has it
+        #expect(r.accessibility.contains("Becslés"))
     }
 
     @Test func regeneracioCaptionFromServer() throws {
         let r = ring(dailyScores(try brief()), .regeneracio)
         #expect(r.percent == 78)
         #expect(r.caption == "A szokásod felett")
-        #expect(r.learning == nil)
     }
 
     @Test func alvasCaptionIsDuration() throws {

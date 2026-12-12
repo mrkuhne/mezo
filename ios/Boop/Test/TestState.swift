@@ -13,6 +13,7 @@ struct TestState {
         let tone: VKHeroTone
         /// No Health permission: offer the connect flow.
         let connect: Bool
+        var loading = false
     }
     struct Sleep {
         let lastNight: String?          // „7ó 12p"; nil = no night yet

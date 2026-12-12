@@ -31,7 +31,6 @@ később egy óra / gyűrű írja be őket).
 ## Beállítások
 | Beállítás | Mit állít | Alapérték |
 |---|---|---|
-| `mezo.boop.nights-needed` | Hány rögzített éjszaka kell, mielőtt a Forma pontszám megjelenik | 14 |
 | `mezo.feature.sleep-goal.enabled` | Az alváscél (célidő + ébredési/lefekvési horgony) funkció be/ki | be |
 
 ## Adattáblák

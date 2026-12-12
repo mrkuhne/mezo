@@ -143,22 +143,11 @@ struct SportRoom: View {
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
-        .overlay(alignment: .top) {
-            HStack {
-                Button(action: back) {
-                    Image(systemName: "chevron.left").font(.system(size: 17, weight: .semibold)).foregroundStyle(VK.ink)
-                        .frame(width: 48, height: 48).glassEffect(.regular.interactive(), in: .circle)
-                }
-                .buttonStyle(.plain).accessibilityLabel("Vissza")
-                Spacer()
-                // The old area page's room-level „Boop" door — reachable from every tab, Hét included.
-                Button { openDestination(.chat) } label: {
-                    VKBoopDot(size: 22).frame(width: 48, height: 48).glassEffect(.regular.interactive(), in: .circle)
-                }
-                .buttonStyle(.plain).accessibilityLabel("Boop").accessibilityHint("Kérdezd Boopot a sportodról")
+        .vkPageBar(onBack: back) {
+            Button { openDestination(.chat) } label: {
+                VKBoopDot(size: 22).frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle)
             }
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            .padding(.horizontal, 16).padding(.top, 4)
+            .buttonStyle(.plain).accessibilityLabel("Boop").accessibilityHint("Kérdezd Boopot a sportodról")
         }
         .toolbar(.hidden, for: .navigationBar)
         .background(RoomSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true))
@@ -229,8 +218,7 @@ struct SportRoom: View {
     /// two actions the old page carried (Sport rögzítése · Heti rend).
     private func hero(headline: String, sentence: String, level: Double?, display: String?) -> some View {
         VStack(spacing: 12) {
-            Text("Sport").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
-                .accessibilityAddTraits(.isHeader).padding(.top, 58)
+            VKPageHead("Sport", line: "Ez a heted").padding(.top, 6).padding(.horizontal, -4)
             // the app's one dial (owner 2026-12-07, `.288.16`): lit to the week's done share, „done/planned" in the middle
             VKDialRing(value: level, max: 1, word: nil, hue: EdzesFulHue.sport,
                        state: level == nil || display == nil ? .nodata : .normal, size: 170, endLabels: false,
@@ -382,14 +370,7 @@ private struct SportEmpty: View {
 
 struct SportLoading: View {
     var body: some View {
-        VStack(spacing: 14) {
-            ForEach(0..<3, id: \.self) { i in
-                RoundedRectangle(cornerRadius: VK.cardRadius, style: .continuous).fill(VK.fg.opacity(0.06))
-                    .frame(height: i == 0 ? 220 : 110)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Töltöm")
+        VKSkeletonList("Töltöm a sportodat", heights: [220, 110, 110])
     }
 }
 

@@ -92,8 +92,7 @@ struct NaploPage: View {
                     calendarOpen = false
                     pick(Self.ymd(picked, calendar: env.calendar))
                 }
-                .presentationDetents([.medium, .large])
-                .presentationBackground(VK.ground)
+                .vkSheetStyle()
             }
         }
         #if DEBUG

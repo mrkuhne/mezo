@@ -141,10 +141,7 @@ struct ProposalWhySheet: View {
             }
         }
         .scrollIndicators(.hidden)
-        .presentationDetents([.large])
-        .presentationBackground(NK.ground)
-        .presentationCornerRadius(34)
-        .presentationDragIndicator(.visible)
+        .vkSheetStyle([.large])
         .vkScheme()
     }
 }

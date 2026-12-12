@@ -151,6 +151,8 @@ final class RitmusEnvironment {
             if item.kind == .weightLog { await me.env?.weightChanged() }
             // A night typed by hand reached the server: the brief re-reads, so Ma and Test show it (`mezo-r36n9.334`).
             if item.kind == .sleepLog { await me.env?.sleepChanged() }
+            // A check-in reached the server: the morning answers move Regeneráció (`mezo-r36n9.288.21`).
+            if item.kind == .checkIn { await me.env?.checkInChanged() }
             // A workout's start or finish landed: Edzés and the brief re-read, so Ma says „megvolt" and not „Indítás"
             // (mezo-r36n9.147).
             if item.kind == .workoutFinish || item.kind == .workoutStart { await me.env?.edzesChanged() }
@@ -235,6 +237,10 @@ final class RitmusEnvironment {
     /// not in Health, so until then Ma and Test would say „Nincs éjszaka".
     private(set) var sleepTick = 0
     func sleepChanged() { sleepTick += 1 }
+
+    /// Moves when a check-in reached the server, so the brief re-reads its score (`mezo-r36n9.288.21`).
+    private(set) var checkInTick = 0
+    func checkInChanged() { checkInTick += 1 }
 
     /// Send what is queued now, backoff ignored — for a write the owner is waiting on (a workout's finish).
     func sendNow() { sendSoon() }

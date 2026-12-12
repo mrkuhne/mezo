@@ -155,7 +155,7 @@ struct WorkoutCeremony: View {
         .modifier(VKWStatusVeil(safeTop: safeTop))
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VKWFooter {
-                VKWButton(title: "Részletek", trailing: "chevron.right") { go(toDetails: true) }
+                VKButton("Részletek", trailing: "chevron.right") { go(toDetails: true) }
             }
             .modifier(CeremonyArrival(pass: pass, from: CeremonyClock.workoutTotal - 0.3, length: 0.3, rise: 24))
         }

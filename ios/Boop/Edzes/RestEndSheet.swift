@@ -40,9 +40,7 @@ struct RestEndSheet: View {
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
             }
         }
-        .presentationDetents([.large])
-        .presentationBackground(VK.ground)
-        .presentationCornerRadius(34)
+        .vkSheetStyle([.large])
     }
 
     private func card(_ m: RestEndMode, _ title: String, _ sub: String) -> some View {

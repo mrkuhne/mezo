@@ -87,10 +87,7 @@ struct EvesTervTerkep: View {
         // At page level, not inside the ready branch: a phase change (a reload, a failed edit) never closes them.
         .sheet(item: Binding(get: { sheetBlock.map(EvesSheetID.init) }, set: { sheetBlock = $0?.id })) { s in
             EvesTervBlokkSheet(model: model, blockId: s.id)
-                .presentationDetents([.large])
-                .presentationBackground(VK.ground)
-                .presentationCornerRadius(34)
-                .presentationDragIndicator(.visible)
+                .vkSheetStyle([.large])
         }
         .confirmationDialog("Lezárod az éves tervet?", isPresented: $confirmArchive, titleVisibility: .visible) {
             Button("Lezárom", role: .destructive) { Task { await model.archive() } }

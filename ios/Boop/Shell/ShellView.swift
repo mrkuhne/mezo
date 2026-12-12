@@ -192,7 +192,7 @@ struct ShellView: View {
         .sheet(isPresented: $previewNaploDay) {
             if let ritmus, let y = ritmus.calendar.date(byAdding: .day, value: -1, to: ritmus.clock()) {
                 NaploDayDetail(env: ritmus, date: ritmus.day(of: y))
-                    .presentationDetents([.large]).presentationBackground(NK.ground).presentationCornerRadius(34).presentationDragIndicator(.visible)
+                    .vkSheetStyle([.large])
             }
         }
         .sheet(isPresented: $previewMegvolt) {
@@ -232,10 +232,7 @@ struct ShellView: View {
                                     set: { if !$0 { router.reminders = nil } })) {
             if let store = ReminderHub.store {
                 ReminderEditSheet(draft: ReminderDraft(), store: store) { router.reminders = nil }
-                    .presentationDetents([.large])
-                    .presentationBackground(NK.ground)
-                    .presentationCornerRadius(34)
-                    .presentationDragIndicator(.visible)
+                    .vkSheetStyle([.large])
             }
         }
         // The Sunday weekly review (`mezo-r36n9.196`): its notification, the Ma wall card, Évad › Most / Hét.

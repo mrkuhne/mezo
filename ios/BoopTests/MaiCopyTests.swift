@@ -40,7 +40,7 @@ struct MaiCopyTests {
         let c = copy(.forma, learning: true)
         #expect(c.score == nil)
         #expect(c.orbDisplay == "–")
-        #expect(c.orbCaption == "még tanulom")
+        #expect(c.orbCaption == "nincs mai adat")
     }
 
     /// `mezo-r36n9.152`: "learning" is about Forma alone — the four other areas keep the score the server sent.

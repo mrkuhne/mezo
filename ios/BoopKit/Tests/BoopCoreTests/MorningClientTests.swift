@@ -39,10 +39,10 @@ struct MorningClientTests {
 
     init() { session = Session(tokens: tokens, transport: stub) }
 
-    func store() -> MorningStore {
+    func store(cache: ServerCache? = nil) -> MorningStore {
         let box = signedOut
         var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Europe/Budapest")!
-        return MorningStore(client: session.client, calendar: cal, onUnauthorized: { box.count += 1; self.session.signOut() })
+        return MorningStore(client: session.client, calendar: cal, cache: cache, onUnauthorized: { box.count += 1; self.session.signOut() })
     }
     func day(_ y: Int, _ m: Int, _ d: Int) -> Date {
         var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "Europe/Budapest")!
@@ -60,6 +60,57 @@ struct MorningClientTests {
             #expect(s.problem == nil, "stamp \(stamp)")
             #expect(s.brief?.date == "2026-11-10", "stamp \(stamp)")
         }
+    }
+
+    // MARK: The saved brief (mezo-r36n9.405)
+
+    private func folder() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent("brief-\(UUID().uuidString)") }
+
+    @Test func savedBriefShowsWhileFreshFails() async {
+        let cache = ServerCache(directory: folder())
+        stub.on("getBoopBrief", .json(200, briefJSON()))
+        await store(cache: cache).load(date: day(2026, 11, 10))
+        stub.on("getBoopBrief", .fail(URLError(.notConnectedToInternet)))
+        let next = store(cache: cache)
+        await next.load(date: day(2026, 11, 10))
+        #expect(next.brief?.date == "2026-11-10")
+        #expect(next.brief?.metric(.forma).score == 72)
+        #expect(next.problem == .offline)
+    }
+
+    @Test func yesterdaysSavedBriefIsNotToday() async {
+        let cache = ServerCache(directory: folder())
+        stub.on("getBoopBrief", .json(200, briefJSON()))
+        await store(cache: cache).load(date: day(2026, 11, 10))
+        stub.on("getBoopBrief", .fail(URLError(.notConnectedToInternet)))
+        let next = store(cache: cache)
+        await next.load(date: day(2026, 11, 11))
+        #expect(next.brief == nil)
+        #expect(next.problem == .offline)
+    }
+
+    @Test func freshBriefReplacesSaved() async {
+        let cache = ServerCache(directory: folder())
+        stub.on("getBoopBrief", .json(200, briefJSON()))
+        await store(cache: cache).load(date: day(2026, 11, 10))
+        stub.on("getBoopBrief", .json(200, briefJSON().replacingOccurrences(of: "\"steps\":3200", with: "\"steps\":5100")))
+        let next = store(cache: cache)
+        await next.load(date: day(2026, 11, 10))
+        #expect(next.brief?.day.steps == 5100)
+        #expect(next.problem == nil)
+    }
+
+    @Test func aJudgedObservationDoesNotComeBackFromTheSavedBrief() async {
+        let cache = ServerCache(directory: folder())
+        stub.on("getBoopBrief", .json(200, briefJSON()))
+        stub.on("decidePattern", .json(200, #"{"id":"6f1d7a52-2b7e-4c0e-8a52-7d9d4c1a0001","kind":"statistical","pairKey":"k","category":"trigger","categoryLabel":"Kiváltó","title":"t","evidence":[],"status":"rejected","lastDetectedAt":"2026-11-10T05:00:00Z","evidenceHits":1,"evidenceMisses":0}"#))
+        let s = store(cache: cache)
+        await s.load(date: day(2026, 11, 10))
+        await s.decide(observation: "6f1d7a52-2b7e-4c0e-8a52-7d9d4c1a0001", true: false)
+        stub.on("getBoopBrief", .fail(URLError(.notConnectedToInternet)))
+        let next = store(cache: cache)
+        await next.load(date: day(2026, 11, 10))
+        #expect(next.brief?.day.observations.isEmpty ?? true)
     }
 
     @Test func loadSendsLocalDate() async throws {
@@ -135,6 +186,21 @@ struct MorningClientTests {
         #expect(s.conflictKept)
         await s.load(date: day(2026, 11, 11))      // a new day starts fresh
         #expect(!s.conflictKept)
+    }
+
+    @Test func aMovedSessionNeverComesBackWithItsOldTime() async {
+        let cache = ServerCache(directory: folder())
+        stub.on("getBoopBrief", .json(200, briefJSON()))
+        let s = store(cache: cache)
+        await s.load(date: day(2026, 11, 10))
+        stub.on("setSessionTime", .json(200, #"{"date":"2026-11-10","time":"18:30"}"#))
+        stub.on("getBoopBrief", .fail(URLError(.notConnectedToInternet)))
+        await s.moveSession(to: "18:30")
+        #expect(s.brief?.day.session?.time == "18:30")
+        stub.on("getBoopBrief", .fail(URLError(.notConnectedToInternet)))
+        let next = store(cache: cache)
+        await next.load(date: day(2026, 11, 10))
+        #expect(next.brief == nil)   // the saved copy still said the old time
     }
 
     @Test func movingIsTrueOnlyWhileAMoveIsInFlight() async {

@@ -239,11 +239,12 @@ struct RootView: View {
             #endif
             let liveTrain = TrainClient(client: session.client)
             link = HealthLink(client: session.client, userId: me.id)
-            morning = MorningStore(client: session.client, onUnauthorized: signOut)
+            let liveCache = ServerCache(directory: RitmusEnvironment.directories(for: me.id).cache)
+            cache = liveCache
+            morning = MorningStore(client: session.client, cache: liveCache, onUnauthorized: signOut)
             ritmus = .live(client: session.client, health: HealthKitReader(), userId: me.id, train: liveTrain, raw: session.raw)
             food = FoodClient(client: session.client, photos: session.photos)
             train = liveTrain
-            cache = ServerCache(directory: RitmusEnvironment.directories(for: me.id).cache)
             penz = PenzStore(client: PenzClient(raw: session.raw), cache: cache)
             level = LevelStore(client: LevelClient(raw: session.raw), cache: cache)
             evad = EvadStore(client: EvadClient(raw: session.raw), cache: cache)

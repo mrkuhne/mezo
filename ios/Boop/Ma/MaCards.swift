@@ -64,12 +64,25 @@ struct MaTimeline: View {
 struct MaPlaceholderCards: View {
     var body: some View {
         VStack(spacing: VK.gap) {
-            ForEach(0..<3, id: \.self) { _ in
-                VKCard { Color.clear.frame(height: 96) }
+            // Boop's message, then the day's first two cards
+            VKSkeleton("A nap betöltése folyamatban") {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(spacing: 14) { VKBone(52, height: 52, radius: 26); VStack(alignment: .leading, spacing: 8) { VKBone(60, height: 11); VKBone(80, height: 11) } }
+                    VKBone(190, height: 26)
+                    VKBone(); VKBone(); VKBone(); VKBone(220)
+                    VKBone(124, height: 40, radius: 20)
+                }
+                .vkShimmer().padding(.vertical, 22).frame(maxWidth: .infinity, alignment: .leading)
             }
+            VKSkeleton("") {
+                VStack(spacing: VK.gap) {
+                    ForEach(0..<2, id: \.self) { _ in
+                        VKSkeletonCard { HStack(spacing: 14) { VKBone(34, height: 34); VStack(alignment: .leading, spacing: 9) { VKBone(140); VKBone(200, height: 11) } } }
+                    }
+                }
+            }
+            .accessibilityHidden(true)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("A nap betöltése folyamatban")
     }
 }
 

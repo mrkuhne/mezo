@@ -112,7 +112,6 @@ struct GymSheet: View {
             if editor.loaded || editor.loading { switches } else if !editor.failed { loadFailedRow }
         }
         .task { await editor.start() }
-        .presentationDetents([.large])
     }
 
     private var switches: some View {
