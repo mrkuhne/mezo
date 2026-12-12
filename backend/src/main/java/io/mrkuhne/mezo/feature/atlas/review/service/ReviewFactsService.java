@@ -144,6 +144,9 @@ public class ReviewFactsService {
                 }
                 Map<LocalDate, Double> extended = reader.series(owner, metric, spanFrom, to);
                 extended.keySet().removeIf(paused::contains);
+                if (metric == ReviewMetric.LOAD && extended.values().stream().allMatch(v -> v == null || v == 0.0)) {
+                    extended.clear(); // the load series reads 0 on every day without a logged session: that is no measurement
+                }
                 allSeries.put(metric, extended);
                 MetricFact fact = metricFact(metric, extended, period, previous);
                 if (fact != null) {

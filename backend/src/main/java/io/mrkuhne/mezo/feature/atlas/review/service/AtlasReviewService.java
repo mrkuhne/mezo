@@ -117,8 +117,9 @@ public class AtlasReviewService {
             row.setInputHash(hash);
             row.setNarrativeSource(built.getNarrativeSource());
             row.setPayload(objectMapper.convertValue(built, MAP));
-            ReviewStoryboardEntity saved = repository.save(row);
+            ReviewStoryboardEntity saved = repository.saveAndFlush(row);
             built.setId(saved.getId());
+            saved.setPayload(objectMapper.convertValue(built, MAP));
             if (stored.isEmpty() && !ReviewPeriod.CUSTOM.equals(period.kind())) {
                 events.record(owner, AtlasEventService.REVIEW_READY, "review", saved.getId(), ownerToday.now(),
                     Map.of("kind", period.kind(), "from", period.from().toString(), "to", period.to().toString()),
@@ -261,7 +262,11 @@ public class AtlasReviewService {
         Set<LocalDate> days = new TreeSet<>();
         for (ReviewMetric metric : List.of(ReviewMetric.SLEEP, ReviewMetric.KCAL, ReviewMetric.MOOD, ReviewMetric.LOAD)) {
             if (dataUse.allowed(owner, metric.domain())) {
-                days.addAll(reader.series(owner, metric, readFrom, today).keySet());
+                reader.series(owner, metric, readFrom, today).forEach((day, value) -> {
+                    if (value != null && !(metric == ReviewMetric.LOAD && value == 0.0)) {
+                        days.add(day);
+                    }
+                });
             }
         }
         if (dataUse.allowed(owner, "training")) {
