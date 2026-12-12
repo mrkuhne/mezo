@@ -22,6 +22,24 @@
       "width": 1024,
       "height": 1024,
       "aspect": "1:1"
+    },
+    "phone-hi": {
+      "width": 1024,
+      "height": 2048,
+      "aspect": "1:2",
+      "megapixels": 2.1
+    },
+    "square-hi": {
+      "width": 1536,
+      "height": 1536,
+      "aspect": "1:1",
+      "megapixels": 2.36
+    },
+    "wide-hi": {
+      "width": 1536,
+      "height": 1152,
+      "aspect": "4:3",
+      "megapixels": 1.77
     }
   },
   "families": {
@@ -412,6 +430,372 @@
       ],
       "purpose": "Nutrition, second pass: seeds and cells instead of roots",
       "text": "Composition: a small organic microcosm seen from above — a loose cluster of many separate round graphite grains and seed-like beads of different sizes, arranged like the cross-section of a seed pod or a group of dividing cells, the largest at the heart and ever smaller ones toward the edge, a few joined by faint hairlines of dust. Natural, orderly, nourishing. No literal food, no leaves, no fruit, no roots. 60 % empty paper."
+    },
+    "force-arc-tall": {
+      "family": "FORCE",
+      "anchor": "graphite",
+      "concepts": [
+        "C",
+        "B"
+      ],
+      "screens": [
+        "workout start",
+        "Edzés"
+      ],
+      "purpose": "Tall training mark for a full-screen moment",
+      "text": "Composition: tall sheet. One single powerful arcing charcoal swing mark rising from the lower left, curving up through the middle of the sheet and whipping over toward the upper right, dense and compressed where the gesture begins, dry-brush streaks along the curve, particles thrown outward along the tangent at its end. Tension and release. The right lower half and the upper left stay empty paper."
+    },
+    "stillness-tall": {
+      "family": "STILLNESS",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "D"
+      ],
+      "screens": [
+        "regeneráció",
+        "alvás",
+        "pihenőnap"
+      ],
+      "purpose": "Tall recovery artwork for a full-screen rest state",
+      "text": "Composition: tall sheet. The very finest graphite dust has settled in a calm, low, softly undulating layer across the bottom fifth of the sheet, like sediment after still water; above it a few solitary grains hang far apart, and the upper three quarters of the sheet are empty paper. No hard edge anywhere. Quiet, weightless, restorative."
+    },
+    "stillness-horizon": {
+      "family": "STILLNESS",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "D",
+        "A"
+      ],
+      "screens": [
+        "regeneráció",
+        "este"
+      ],
+      "purpose": "Recovery band: one settled horizon line",
+      "text": "Composition: one long, perfectly calm, thin horizontal line of settled graphite dust crossing the wide sheet a little below the middle, soft on its upper side, slightly crisper below, like a far horizon at dusk; a faint second, paler line beneath it. Nothing else. 85 % empty paper."
+    },
+    "celebration-streak": {
+      "family": "GRAPHITE",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "C"
+      ],
+      "screens": [
+        "milestone",
+        "heti összegzés"
+      ],
+      "purpose": "Milestone: several rings, one for each completed stage",
+      "text": "Composition: three concentric open rings of graphite dust, the innermost small and dense, the middle one finer, the outer one only a faint broken trace of dust, all sharing one centre; where the rings open, at the upper right, a small burst of flakes escapes outward. Achievement built in layers. The centre is empty paper. No confetti, no fireworks, no stars."
+    },
+    "celebration-rise": {
+      "family": "GRAPHITE",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "C",
+        "D"
+      ],
+      "screens": [
+        "personal best",
+        "milestone"
+      ],
+      "purpose": "Personal best: an upward plume",
+      "text": "Composition: tall narrow plume of graphite dust rising straight up from a small dense base at the bottom centre of the sheet, widening gently and dissolving into the finest scattered particles near the top, like a quiet fountain caught in still air. Controlled, proud, light. Both sides of the plume are empty paper. No confetti, no fireworks, no stars."
+    },
+    "sleep-strata": {
+      "family": "SLEEP",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "D",
+        "A"
+      ],
+      "screens": [
+        "alvás"
+      ],
+      "purpose": "Sleep: quiet layers, like the phases of a night",
+      "text": "Composition: five or six long, thin, horizontal bands of the very finest graphite dust lying one above the other across the wide sheet, like sediment layers or bands of night cloud; each band has a different density — one deep and dark, others pale and barely there — with clear paper between them; all edges soft. Slow, deep, restful. 55 % empty paper."
+    },
+    "sleep-crescent": {
+      "family": "SLEEP",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "D"
+      ],
+      "screens": [
+        "alvás",
+        "este"
+      ],
+      "purpose": "Sleep: a crescent of dust, the rest of the circle only suggested",
+      "text": "Composition: one slender crescent of fine graphite dust, like the lit edge of a thin moon, on the left side of an otherwise almost invisible full circle that is only suggested by the faintest halo of dust; the circle sits right of centre, about a third of the sheet wide. Silent, nocturnal, tender. 80 % empty paper. No stars, no sky, no landscape."
+    },
+    "sleep-drift": {
+      "family": "SLEEP",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "D"
+      ],
+      "screens": [
+        "alvás",
+        "pihenés"
+      ],
+      "purpose": "Sleep: dust slowly settling",
+      "text": "Composition: tall sheet. A sparse, slow fall of fine graphite particles drifting downward, a few hanging high in the empty upper half, slightly more toward the bottom where they gather into the softest, thinnest resting layer along the lower edge. Like snowfall in a windless night. Nothing is dense or black."
+    },
+    "nourish-bowl": {
+      "family": "NOURISH",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "D"
+      ],
+      "screens": [
+        "étel"
+      ],
+      "purpose": "Nutrition: a loose circle of grains, a bowl without a bowl",
+      "text": "Composition: seen from above, coarse graphite grains and seed-like beads of several sizes gathered into one loose, generous round shape with a quieter, emptier middle, like a serving of grain resting on the paper; a few stray grains have rolled away toward the lower right. Natural, orderly, appetising in an abstract way. No bowl, no plate, no cutlery, no literal food. 60 % empty paper."
+    },
+    "nourish-three": {
+      "family": "NOURISH",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "D",
+        "A"
+      ],
+      "screens": [
+        "étel",
+        "makrók"
+      ],
+      "purpose": "Nutrition: three sorted patches — three kinds of fuel",
+      "text": "Composition: three small, soft, clearly separate patches of graphite side by side across the wide sheet: the first made of coarse dark flakes, the second of medium round grains, the third of the palest finest powder; each patch about the same size, each with loose natural edges. Calm, sorted, measured. 65 % empty paper."
+    },
+    "nourish-rub": {
+      "family": "NOURISH",
+      "anchor": "pencil",
+      "concepts": [
+        "D",
+        "E"
+      ],
+      "screens": [
+        "étel"
+      ],
+      "purpose": "Nutrition: a soft pencil rubbing with a natural cell-like grain",
+      "text": "Subject: a soft pencil rubbing of a natural honeycomb-like cellular surface — small rounded cells of slightly different sizes revealed by light even pencil strokes, clear in the centre and fading out to nothing at the edges, forming one loose oval patch in the middle of the sheet. Natural, nourishing, calm. No leaves, no roots, no insects, no literal food."
+    },
+    "sport-route": {
+      "family": "SPORT",
+      "anchor": "graphite",
+      "concepts": [
+        "C",
+        "D",
+        "B"
+      ],
+      "screens": [
+        "sport",
+        "futás"
+      ],
+      "purpose": "Sport: the trace of a route",
+      "text": "Composition: one long, continuous, gently meandering thin line of graphite dust travelling from the left edge area to the right across the wide sheet like the trace of a route seen from high above: a small dense knot where it starts at the left, loose easy curves, the line thinning to the finest dust where it ends at the right. Outdoor, free, steady. 80 % empty paper."
+    },
+    "sport-wind": {
+      "family": "SPORT",
+      "anchor": "graphite",
+      "concepts": [
+        "C",
+        "B"
+      ],
+      "screens": [
+        "sport",
+        "tempó"
+      ],
+      "purpose": "Sport: speed outdoors",
+      "text": "Composition: several long, thin, almost parallel streaks of fine graphite dust swept in one direction, from left to right and very slightly upward, across the wide sheet, as if blown by a steady wind; the streaks begin crisp at the left and fray into loose particles at the right. Speed, air, endurance. 70 % empty paper."
+    },
+    "sport-ridge": {
+      "family": "SPORT",
+      "anchor": "graphite",
+      "concepts": [
+        "D",
+        "C",
+        "A"
+      ],
+      "screens": [
+        "sport",
+        "túra",
+        "szintemelkedés"
+      ],
+      "purpose": "Sport: a ridge line of settled dust",
+      "text": "Composition: one continuous irregular ridge line made of settled graphite dust running across the lower third of the wide sheet, rising and falling like the profile of distant hills, denser just beneath the line and fading downward into empty paper; above the line the paper is empty. Open air, distance, climbing. No trees, no sun, no clouds, no landscape detail."
+    },
+    "sport-bounce": {
+      "family": "SPORT",
+      "anchor": "graphite",
+      "concepts": [
+        "C"
+      ],
+      "screens": [
+        "sport",
+        "labdajáték"
+      ],
+      "purpose": "Sport: rhythm of repeated contacts",
+      "text": "Composition: a row of five separate arcs of graphite dust, each one lower and shorter than the one before, travelling from left to right like the fading trace of a bouncing movement; at each landing point a small scatter of flakes. Playful but precise. 70 % empty paper."
+    },
+    "week-seven-piles": {
+      "family": "WEEK",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "A",
+        "D"
+      ],
+      "screens": [
+        "heti összegzés"
+      ],
+      "purpose": "Weekly summary: seven days as seven deposits of dust",
+      "text": "Composition: exactly seven small separate deposits of graphite powder standing in one even horizontal row across the middle of the wide sheet, evenly spaced, each a soft low mound; they differ clearly in size and darkness — two are large and dark, three are medium, one is small, one is only a faint dusting. Ordered, calm, readable at a glance. 70 % empty paper."
+    },
+    "week-seven-strokes": {
+      "family": "WEEK",
+      "anchor": "graphite",
+      "concepts": [
+        "C",
+        "E",
+        "A"
+      ],
+      "screens": [
+        "heti összegzés"
+      ],
+      "purpose": "Weekly summary: seven strokes of effort",
+      "text": "Composition: exactly seven short vertical charcoal strokes standing side by side in an even row, evenly spaced, like seven tally marks without a crossing line; each pressed with a different force — some heavy, dark and long, some light and short, one barely touching the paper — with a little loose dust at the foot of the heaviest. 70 % empty paper."
+    },
+    "week-seven-rings": {
+      "family": "WEEK",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "D"
+      ],
+      "screens": [
+        "heti összegzés",
+        "streak"
+      ],
+      "purpose": "Weekly summary: seven rings, some complete, some open",
+      "text": "Composition: exactly seven small rings of fine graphite dust in one even horizontal row across the wide sheet, evenly spaced and equal in size; four are complete and crisp, two are open, incomplete arcs, and one is only a faint trace. A week kept, honestly recorded. 70 % empty paper."
+    },
+    "core-ring-listening": {
+      "family": "CORE",
+      "anchor": "graphite",
+      "concepts": [
+        "Boop·A"
+      ],
+      "screens": [
+        "Boop"
+      ],
+      "purpose": "Companion state study: listening",
+      "text": "Subject: one small ring of fine graphite particles — a soft torus about a third of the sheet wide, centred — and one single distinct small round cluster of graphite, its companion spark. The centre of the ring is pale empty paper. No face, no eyes, no glass, no glow. State: attentive. The ring has opened wide toward the upper right like a letter C turned to listen, its band even and calm; the companion spark sits exactly in the opening, slightly larger than usual, with two or three fine grains leaning toward it."
+    },
+    "core-ring-thinking": {
+      "family": "CORE",
+      "anchor": "graphite",
+      "concepts": [
+        "Boop·A"
+      ],
+      "screens": [
+        "Boop"
+      ],
+      "purpose": "Companion state study: thinking",
+      "text": "Subject: one small ring of fine graphite particles — a soft torus about a third of the sheet wide, centred — and one single distinct small round cluster of graphite, its companion spark. The centre of the ring is pale empty paper. No face, no eyes, no glass, no glow. State: thinking. The ring is almost closed and its band carries a visible flow, with dust streaming along it in one direction and a faint second inner trace; the companion spark has moved inside the ring, off-centre toward the lower left, trailing a very short tail of fine dust."
+    },
+    "core-ring-resting": {
+      "family": "CORE",
+      "anchor": "graphite",
+      "concepts": [
+        "Boop·A"
+      ],
+      "screens": [
+        "Boop",
+        "alvás"
+      ],
+      "purpose": "Companion state study: resting",
+      "text": "Subject: one small ring of fine graphite particles — a soft torus about a third of the sheet wide, centred — and one single distinct small round cluster of graphite, its companion spark. The centre of the ring is pale empty paper. No face, no eyes, no glass, no glow. State: at rest. The ring is thin, pale and perfectly quiet, almost a pencil-fine trace of dust; the companion spark rests at the very bottom of the ring, touching it, like a bead that has rolled down and settled."
+    },
+    "core-ring-alert": {
+      "family": "CORE",
+      "anchor": "graphite",
+      "concepts": [
+        "Boop·A"
+      ],
+      "screens": [
+        "Boop",
+        "hiba"
+      ],
+      "purpose": "Companion state study: something is off",
+      "text": "Subject: one small ring of fine graphite particles — a soft torus about a third of the sheet wide, centred — and one single distinct small round cluster of graphite, its companion spark. The centre of the ring is pale empty paper. No face, no eyes, no glass, no glow. State: unsettled. The ring is broken into three separate arcs with clear gaps between them, a few flakes scattered outside; the companion spark stands apart, outside the ring at the upper right, at a small distance."
+    },
+    "print-halftone-disc": {
+      "family": "PRINT",
+      "anchor": "print",
+      "concepts": [
+        "E"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "Daily Print hero: one printed disc",
+      "text": "Subject: one large solid disc of black printing ink placed right of centre, about half the sheet height wide, with uneven letterpress coverage and paper fibre showing through; its lower left edge dissolves into a coarse halftone dot pattern that fades into empty paper. Bold, graphic, printed. The left 40 % of the sheet is empty."
+    },
+    "texture-rub": {
+      "family": "TEXTURE",
+      "anchor": "pencil",
+      "concepts": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "screens": [
+        "adatábrák",
+        "kitöltés"
+      ],
+      "purpose": "Utility texture: an even graphite rubbing to fill charts and marks",
+      "text": "Subject: the whole sheet evenly and densely shaded from edge to edge with the side of a soft graphite stick, a continuous mid-to-dark grey field with fine diagonal hatching grain and small natural variations in pressure; no empty paper, no shapes, no gradient from one side to the other."
+    },
+    "texture-dust": {
+      "family": "TEXTURE",
+      "anchor": "graphite",
+      "concepts": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "screens": [
+        "adatábrák",
+        "kitöltés"
+      ],
+      "purpose": "Utility texture: an even field of dust to fill charts and marks",
+      "text": "Composition: the whole sheet covered edge to edge by an even, medium-dense field of fine graphite dust and small grains, uniformly distributed like a calm night sky of particles, no clusters, no empty areas, no shapes, no gradient from one side to the other."
+    },
+    "origin-start-field": {
+      "family": "GRAPHITE",
+      "anchor": "graphite",
+      "concepts": [
+        "B",
+        "D"
+      ],
+      "screens": [
+        "onboarding",
+        "loading"
+      ],
+      "purpose": "First frame for the Origin motion: an almost empty sheet",
+      "text": "Composition: an almost empty sheet. A very sparse, even scatter of the finest graphite dust and a few single small grains lies across the whole sheet, far apart from each other, with no cluster, no shape and no dense area anywhere. Stillness before something begins."
     }
   }
 }

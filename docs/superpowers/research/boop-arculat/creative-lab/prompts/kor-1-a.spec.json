@@ -1,0 +1,370 @@
+{
+  "name": "kor-1-a",
+  "round": "kor-1",
+  "round_cap_usd": 1.6,
+  "_about": "Round 1, batch A: shared library variants, the six missing families (sleep, food, recovery, sport, weekly summary, celebration), companion state studies, full-screen pieces at high resolution, two utility textures and the first frame of the Origin motion. Model locked to FLUX.3 Klein.",
+  "hi_price_usd": 0.011,
+  "hi_price_source": "measured on origin-hi-01 (1024x2048): 1.2222 billable units x $0.009 = $0.011, and the account balance dropped by exactly $0.011; equals the model page's 1.5K price",
+  "jobs": [
+    {
+      "id": "graphite-state-calm",
+      "prompt": "graphite-hero",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2111,
+      "extra": "Variation: a quiet, low-energy state — the structure is small, light and loose, mostly fine pale dust, very little dark material."
+    },
+    {
+      "id": "graphite-state-balanced",
+      "prompt": "graphite-hero",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2112,
+      "extra": "Variation: a balanced, steady state — a medium-sized, well-ordered structure with a clear dense heart and an even veil of dust around it."
+    },
+    {
+      "id": "graphite-state-charged",
+      "prompt": "graphite-hero",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2113,
+      "extra": "Variation: a charged, high-energy state — a larger, vigorous structure with strong dark flakes and long confident streams of particles leaving it."
+    },
+    {
+      "id": "graphite-hero-wide-02",
+      "prompt": "graphite-hero-wide",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2114
+    },
+    {
+      "id": "force-arc-02",
+      "prompt": "force-arc",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2121
+    },
+    {
+      "id": "force-arc-03",
+      "prompt": "force-arc",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2122
+    },
+    {
+      "id": "force-smear-02",
+      "prompt": "force-smear",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2123
+    },
+    {
+      "id": "force-smear-03",
+      "prompt": "force-smear",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2124
+    },
+    {
+      "id": "force-burst-hi-01",
+      "prompt": "force-burst-v2",
+      "size": "phone-hi",
+      "model": "klein3",
+      "seed": 2125
+    },
+    {
+      "id": "force-burst-hi-02",
+      "prompt": "force-burst-v2",
+      "size": "phone-hi",
+      "model": "klein3",
+      "seed": 2126
+    },
+    {
+      "id": "force-arc-tall-01",
+      "prompt": "force-arc-tall",
+      "size": "phone-hi",
+      "model": "klein3",
+      "seed": 2127
+    },
+    {
+      "id": "bioform-tall-hi-01",
+      "prompt": "bioform-contour-tall",
+      "size": "phone-hi",
+      "model": "klein3",
+      "seed": 2131
+    },
+    {
+      "id": "bioform-tall-hi-02",
+      "prompt": "bioform-contour-tall",
+      "size": "phone-hi",
+      "model": "klein3",
+      "seed": 2132
+    },
+    {
+      "id": "bioform-contour-02",
+      "prompt": "bioform-contour",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2133
+    },
+    {
+      "id": "bioform-mesh-02",
+      "prompt": "bioform-mesh",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2134
+    },
+    {
+      "id": "stillness-wave-02",
+      "prompt": "stillness-wave",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2141
+    },
+    {
+      "id": "stillness-rings-02",
+      "prompt": "stillness-rings",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2142
+    },
+    {
+      "id": "stillness-horizon-01",
+      "prompt": "stillness-horizon",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2143
+    },
+    {
+      "id": "stillness-tall-01",
+      "prompt": "stillness-tall",
+      "size": "phone-hi",
+      "model": "klein3",
+      "seed": 2144
+    },
+    {
+      "id": "celebration-ring-hi-01",
+      "prompt": "celebration-ring",
+      "size": "square-hi",
+      "model": "klein3",
+      "seed": 2151
+    },
+    {
+      "id": "celebration-ring-hi-02",
+      "prompt": "celebration-ring",
+      "size": "square-hi",
+      "model": "klein3",
+      "seed": 2152
+    },
+    {
+      "id": "celebration-streak-01",
+      "prompt": "celebration-streak",
+      "size": "square",
+      "model": "klein3",
+      "seed": 2153
+    },
+    {
+      "id": "celebration-rise-01",
+      "prompt": "celebration-rise",
+      "size": "phone",
+      "model": "klein3",
+      "seed": 2154
+    },
+    {
+      "id": "sleep-strata-01",
+      "prompt": "sleep-strata",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2161
+    },
+    {
+      "id": "sleep-strata-02",
+      "prompt": "sleep-strata",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2162
+    },
+    {
+      "id": "sleep-crescent-01",
+      "prompt": "sleep-crescent",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2163
+    },
+    {
+      "id": "sleep-drift-01",
+      "prompt": "sleep-drift",
+      "size": "phone",
+      "model": "klein3",
+      "seed": 2164
+    },
+    {
+      "id": "nourish-bowl-01",
+      "prompt": "nourish-bowl",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2171
+    },
+    {
+      "id": "nourish-three-01",
+      "prompt": "nourish-three",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2172
+    },
+    {
+      "id": "nourish-rub-01",
+      "prompt": "nourish-rub",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2173
+    },
+    {
+      "id": "nourish-seeds-02",
+      "prompt": "nourish-seeds",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2174
+    },
+    {
+      "id": "sport-route-01",
+      "prompt": "sport-route",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2181
+    },
+    {
+      "id": "sport-wind-01",
+      "prompt": "sport-wind",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2182
+    },
+    {
+      "id": "sport-ridge-01",
+      "prompt": "sport-ridge",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2183
+    },
+    {
+      "id": "sport-bounce-01",
+      "prompt": "sport-bounce",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2184
+    },
+    {
+      "id": "week-seven-piles-01",
+      "prompt": "week-seven-piles",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2191
+    },
+    {
+      "id": "week-seven-strokes-01",
+      "prompt": "week-seven-strokes",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2192
+    },
+    {
+      "id": "week-seven-rings-01",
+      "prompt": "week-seven-rings",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2193
+    },
+    {
+      "id": "origin-hi-02",
+      "prompt": "graphite-origin-v2",
+      "size": "phone-hi",
+      "model": "klein3",
+      "seed": 2102
+    },
+    {
+      "id": "core-ring-hi-01",
+      "prompt": "core-entity-ring",
+      "size": "square-hi",
+      "model": "klein3",
+      "seed": 2201
+    },
+    {
+      "id": "core-ring-listening-01",
+      "prompt": "core-ring-listening",
+      "size": "square",
+      "model": "klein3",
+      "seed": 2202
+    },
+    {
+      "id": "core-ring-thinking-01",
+      "prompt": "core-ring-thinking",
+      "size": "square",
+      "model": "klein3",
+      "seed": 2203
+    },
+    {
+      "id": "core-ring-resting-01",
+      "prompt": "core-ring-resting",
+      "size": "square",
+      "model": "klein3",
+      "seed": 2204
+    },
+    {
+      "id": "core-ring-alert-01",
+      "prompt": "core-ring-alert",
+      "size": "square",
+      "model": "klein3",
+      "seed": 2205
+    },
+    {
+      "id": "core-contour-03",
+      "prompt": "core-contour-v2",
+      "size": "square",
+      "model": "klein3",
+      "seed": 2206
+    },
+    {
+      "id": "trace-marks-02",
+      "prompt": "trace-marks",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2211
+    },
+    {
+      "id": "print-brayer-02",
+      "prompt": "print-brayer",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2212
+    },
+    {
+      "id": "print-halftone-disc-01",
+      "prompt": "print-halftone-disc",
+      "size": "wide",
+      "model": "klein3",
+      "seed": 2213
+    },
+    {
+      "id": "texture-rub-01",
+      "prompt": "texture-rub",
+      "size": "square",
+      "model": "klein3",
+      "seed": 2221
+    },
+    {
+      "id": "texture-dust-01",
+      "prompt": "texture-dust",
+      "size": "square",
+      "model": "klein3",
+      "seed": 2222
+    },
+    {
+      "id": "origin-start-field-01",
+      "prompt": "origin-start-field",
+      "size": "square",
+      "model": "klein3",
+      "seed": 2223
+    }
+  ]
+}

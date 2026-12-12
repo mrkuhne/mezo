@@ -1,0 +1,11 @@
+{
+  "name": "kor-1-t",
+  "round": "kor-1",
+  "round_cap_usd": 1.6,
+  "_about": "Round 1, price test: one high-resolution image to measure how FLUX.3 Klein bills sizes above 1 megapixel (the model page lists tiers, the pricing API says per megapixel). Booked at the worst case: 3 whole megapixels.",
+  "hi_price_usd": 0.027,
+  "hi_price_source": "worst case before measuring: ceil(2.1 MP) x $0.009 (pricing API unit = megapixels)",
+  "jobs": [
+    { "id": "origin-hi-01", "prompt": "graphite-origin-v2", "size": "phone-hi", "model": "klein3", "seed": 2101 }
+  ]
+}

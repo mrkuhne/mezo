@@ -4,13 +4,16 @@
 //   FAL_KEY=… node fal.mjs plan   <batch.json>            # no paid call: prices, totals, does it fit
 //   FAL_KEY=… node fal.mjs run    <batch.json> [--only a,b]
 //   node fal.mjs ledger                                  # what has been committed so far
+//   FAL_KEY=… node fal.mjs balance                       # the account's credit balance (read-only)
 //
 // Rules it enforces:
 //   - the key comes from the environment only and is never written or printed;
 //   - every job carries a list price with its official source; where fal's free estimate API supports the
 //     endpoint, the higher of the two is booked;
 //   - a job is submitted only if (committed + its price) stays within the round cap AND the total cap;
-//   - submitted, completed, failed and unknown jobs all count as committed — nothing is retried automatically.
+//   - submitted, completed, failed and unknown jobs all count as committed — nothing is retried automatically;
+//   - every run reads the account balance before and after and stores the real deduction next to the booked
+//     amount (other projects on the same account would show up in that difference too).
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -21,6 +24,7 @@ const LEDGER = path.join(ROOT, 'manifest/ledger.json');
 const ASSETS = path.join(ROOT, 'manifest/assets.json');
 const QUEUE = 'https://queue.fal.run';
 const API = 'https://api.fal.ai/v1';
+const BALANCE = 'https://rest.alpha.fal.ai/billing/user_balance';
 const TOTAL_CAP = 9.0;
 const TOTAL_TARGET = 8.5;
 const COMMITTED = new Set(['submitted', 'completed', 'failed', 'unknown']);
@@ -40,7 +44,17 @@ function headers() {
 
 const committed = (ledger, round) =>
   ledger.entries.filter((e) => COMMITTED.has(e.status) && (!round || e.round === round))
-    .reduce((sum, e) => sum + e.cost_usd, 0);
+    .reduce((sum, e) => sum + (e.billed_usd ?? e.cost_usd), 0); // billed = measured units x unit price, once known
+
+// Read-only. The key used here may not read fal's billing API, but this endpoint answers with the credit balance.
+async function balance() {
+  try {
+    const res = await fetch(BALANCE, { headers: headers() });
+    const n = Number((await res.text()).trim());
+    return res.ok && Number.isFinite(n) ? n : null;
+  } catch { return null; }
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // One writer at a time for the two JSON files.
 let chain = Promise.resolve();
@@ -179,7 +193,8 @@ async function runJob(job, batch) {
   await fs.mkdir(path.dirname(file), { recursive: true });
   const bytes = Buffer.from(await (await fetch(media.url)).arrayBuffer());
   await fs.writeFile(file, bytes);
-  await update({ status: 'completed', completed_at: now(), billable_units: billable });
+  const billed = job.unit_price_usd && billable ? Number((Number(billable) * job.unit_price_usd).toFixed(4)) : undefined;
+  await update({ status: 'completed', completed_at: now(), billable_units: billable, ...(billed != null ? { billed_usd: billed } : {}) });
 
   await serial(async () => {
     const assets = await readJson(ASSETS, []);
@@ -187,7 +202,7 @@ async function runJob(job, batch) {
       id: job.id, round: batch.round, family: job.family, concepts: job.concepts, screens: job.screens,
       purpose: job.purpose, kind: job.kind, endpoint: job.endpoint, prompt: job.input.prompt, input: job.input,
       seed: result.seed ?? job.input.seed ?? null, request_id: submit.request_id, generated_at: now(),
-      cost_usd: job.cost_usd, billable_units: billable, width: media.width ?? null, height: media.height ?? null,
+      cost_usd: billed ?? job.cost_usd, billable_units: billable, width: media.width ?? null, height: media.height ?? null,
       file: job.out, bytes: bytes.length, references: Object.values(job.files ?? {}), reference_fields: job.files ?? {}, status: 'candidate',
       licence: 'fal.ai endpoint marked "commercial" in the model registry on the generation date',
     });
@@ -201,11 +216,26 @@ async function run(batchFile, only) {
   let jobs = await priced(batch);
   if (only) jobs = jobs.filter((j) => only.includes(j.id));
   const queue = [...jobs];
+  const before = await balance();
+  const bookedBefore = committed(await readJson(LEDGER, { entries: [] }));
   const workers = Array.from({ length: Math.min(4, queue.length) }, async () => {
     for (let job = queue.shift(); job; job = queue.shift()) await runJob(job, batch);
   });
   await Promise.all(workers);
   await chain;
+  await sleep(20_000); // the balance settles a few seconds after the last request
+  const after = await balance();
+  const ledger = await readJson(LEDGER, { entries: [] });
+  const booked = committed(ledger) - bookedBefore;
+  const check = {
+    at: now(), batch: path.basename(batchFile), round: batch.round, jobs: jobs.map((j) => j.id),
+    balance_before: before, balance_after: after,
+    deducted_usd: before != null && after != null ? Number((before - after).toFixed(4)) : null,
+    booked_usd: Number(booked.toFixed(4)),
+  };
+  (ledger.balance_checks ??= []).push(check);
+  await writeJson(LEDGER, ledger);
+  console.log(`\nbalance ${before} -> ${after} · deducted ${check.deducted_usd} · booked ${usd(booked)}`);
   await report();
 }
 
@@ -221,4 +251,5 @@ const [cmd, file, flag, value] = process.argv.slice(2);
 if (cmd === 'plan') await plan(file);
 else if (cmd === 'run') await run(file, flag === '--only' ? value.split(',') : null);
 else if (cmd === 'ledger') await report();
-else console.log('usage: fal.mjs plan|run <batch.json> [--only id,id] | ledger');
+else if (cmd === 'balance') console.log(`balance: ${await balance()}`);
+else console.log('usage: fal.mjs plan|run <batch.json> [--only id,id] | ledger | balance');

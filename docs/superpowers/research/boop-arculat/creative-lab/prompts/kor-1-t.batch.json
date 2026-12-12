@@ -1,0 +1,36 @@
+{
+  "round": "kor-1",
+  "round_cap_usd": 1.6,
+  "jobs": [
+    {
+      "id": "origin-hi-01",
+      "kind": "image",
+      "family": "GRAPHITE",
+      "concepts": [
+        "B",
+        "D"
+      ],
+      "screens": [
+        "onboarding",
+        "loading"
+      ],
+      "purpose": "Onboarding, second pass: a whole field of dust drawing together",
+      "prompt_key": "graphite-origin-v2",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "price_usd": 0.027,
+      "price_source": "worst case before measuring: ceil(2.1 MP) x $0.009 (pricing API unit = megapixels)",
+      "input": {
+        "prompt": "Fine-art macro photograph taken straight from above of real crushed graphite and charcoal powder lying on a sheet of smooth off-white archival cotton paper. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases. Soft, shadowless, even studio light. Strictly monochrome: near-black graphite, natural greys only where the dust thins out. Tactile physical material: individual grains, small flakes and the finest dust are sharp and visible. Restrained, precise, editorial composition with large areas of empty paper. Composition: tall sheet. A wide, sparse field of thousands of graphite particles covers the whole sheet like a slow galaxy of dust and, moving toward the centre, the particles draw together along faint curved paths into one coherent, softly rounded organic structure about a third of the sheet wide; individual grains remain visible everywhere; nothing is solid black. No text, no letters, no numbers, no symbols, no logo, no people, no hands, no tools, no objects, no frame, no border, no drop shadow, no colour, no glow, no 3D render.",
+        "image_size": {
+          "width": 1024,
+          "height": 2048
+        },
+        "num_images": 1,
+        "seed": 2101,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-1/origin-hi-01.jpg"
+    }
+  ]
+}

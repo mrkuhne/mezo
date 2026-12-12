@@ -16,8 +16,9 @@ const spec = JSON.parse(await fs.readFile(process.argv[2], 'utf8'));
 // (https://fal.ai/models/<endpoint>/llms.txt). Sizes are kept at or under 1.0 megapixel on per-megapixel models.
 const MODELS = {
   klein3: {
-    endpoint: 'blackforestlabs/flux-3/klein/text-to-image', price_usd: 0.009,
+    endpoint: 'blackforestlabs/flux-3/klein/text-to-image', price_usd: 0.009, unit_price_usd: 0.009,
     price_source: 'model page: $0.009 per image at 1K',
+    // Larger sizes: the spec's hi_price_usd / hi_price_source (measured on one test image) replace the 1K price.
     input: (p, s, seed) => ({ prompt: p, image_size: { width: s.width, height: s.height }, num_images: 1, seed, enable_prompt_expansion: false, output_format: 'jpeg' }),
   },
   flux2: {
@@ -45,7 +46,9 @@ const jobs = spec.jobs.map((j) => {
   const prompt = [lib.anchors[f.anchor], f.text, j.extra, lib.negative].filter(Boolean).join(' ');
   return {
     id: j.id, kind: 'image', family: f.family, concepts: f.concepts, screens: f.screens, purpose: f.purpose,
-    prompt_key: j.prompt, endpoint: m.endpoint, price_usd: m.price_usd, price_source: m.price_source,
+    prompt_key: j.prompt, endpoint: m.endpoint, ...(m.unit_price_usd ? { unit_price_usd: m.unit_price_usd } : {}),
+    price_usd: j.price_usd ?? (s.megapixels ? spec.hi_price_usd : null) ?? m.price_usd,
+    price_source: j.price_source ?? (s.megapixels ? spec.hi_price_source : null) ?? m.price_source,
     input: m.input(prompt, s, j.seed), out: `raw-generations/${spec.round}/${j.id}.jpg`,
   };
 });
