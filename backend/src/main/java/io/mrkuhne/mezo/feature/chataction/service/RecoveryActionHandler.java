@@ -64,9 +64,9 @@ public class RecoveryActionHandler implements ChatActionHandler {
     @Override
     public Map<String, Object> execute(UUID owner, UUID ref, Map<String, Object> payload) {
         ActionPayload p = new ActionPayload(payload);
-        RecoveryPeriod before = open(owner);
+        RecoveryPeriod before = open(owner); // an open period keeps its own start, however old it is
         RecoveryPeriod after = recovery.upsert(owner, request(p.text("category"), p.text("estimate"),
-            p.date("startDate", null))).getPeriod();
+            before == null ? p.date("startDate", null) : null)).getPeriod();
         return ActionPayload.of("id", after.getId().toString(),
             "category", before == null ? null : before.getCategory().getValue(),
             "estimate", before == null ? null : before.getEstimate().getValue());
@@ -89,7 +89,7 @@ public class RecoveryActionHandler implements ChatActionHandler {
             throw ChatActionErrors.changed();
         }
         if (u.has("category")) {
-            recovery.upsert(owner, request(u.text("category"), u.text("estimate"), now.getStartDate()));
+            recovery.upsert(owner, request(u.text("category"), u.text("estimate"), null));
         } else {
             recovery.discard(owner);
         }

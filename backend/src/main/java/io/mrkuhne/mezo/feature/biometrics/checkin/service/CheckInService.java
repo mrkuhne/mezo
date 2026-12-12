@@ -32,6 +32,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 @Slf4j
@@ -85,12 +86,27 @@ public class CheckInService {
      * retry: the row and its snapshot are created with {@code INSERT … ON CONFLICT DO NOTHING} and read back.
      */
     public CheckInResponse save(UUID createdBy, SaveCheckInRequest req) {
+        return save(createdBy, req, at -> serverValues(createdBy, at));
+    }
+
+    /**
+     * {@link #save} for a caller that does hold a transaction (the chat card, mezo-r36n9.407): the write joins it, the
+     * Health reads run apart from it, so a failing one still only leaves the snapshot empty.
+     */
+    public CheckInResponse saveJoining(UUID createdBy, SaveCheckInRequest req) {
+        TransactionTemplate apart = new TransactionTemplate(transactionManager);
+        apart.setPropagationBehavior(TransactionDefinition.PROPAGATION_NOT_SUPPORTED);
+        return save(createdBy, req, at -> apart.execute(status -> serverValues(createdBy, at)));
+    }
+
+    private CheckInResponse save(UUID createdBy, SaveCheckInRequest req,
+                                 Function<Instant, Optional<CheckInSnapshotValues>> serverSnapshot) {
         requireInWindow(req.getDate());
         Instant savedAt = Optional.ofNullable(req.getCapturedAt()).map(OffsetDateTime::toInstant)
             .orElseGet(() -> clock().instant());
         requireNotAhead(savedAt);
         Optional<CheckInSnapshotValues> serverValues = req.getSnapshot() == null
-            ? serverValues(createdBy, savedAt) : Optional.empty();
+            ? serverSnapshot.apply(savedAt) : Optional.empty();
         return new TransactionTemplate(transactionManager)
             .execute(status -> write(createdBy, req, savedAt, serverValues));
     }

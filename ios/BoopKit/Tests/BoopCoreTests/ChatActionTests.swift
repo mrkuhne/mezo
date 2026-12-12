@@ -55,6 +55,12 @@ struct ChatActionTextTests {
         #expect(ChatActionText.shifted("17:30", by: -15) == "17:15")
     }
 
+    @Test func testWritable_isOffWhenTheEditLeavesNothingToWrite() {
+        #expect(words("journal", ["text": .string("Jó nap.")]).writable && !words("journal", ["text": .string(" \n")]).writable)
+        #expect(!words("workout_time", ["fromTime": .string("17:30"), "time": .string("17:30")]).writable)
+        #expect(words("workout_time", ["fromTime": .string("17:30"), "time": .string("18:00")]).writable)
+    }
+
     @Test func testStatus_expiresByItself_andAnUnknownCardStaysHidden() {
         #expect(card("water", [:], expires: now.addingTimeInterval(-1)).status(at: now) == .expired)
         #expect(card("water", [:], status: "done", expires: now.addingTimeInterval(-1), undo: now.addingTimeInterval(60)).canUndo(at: now))

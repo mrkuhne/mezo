@@ -128,6 +128,19 @@ public class MealAiDraftService {
      * passed {@link #validate}.
      */
     public MealAiDraftResponse draft(UUID userId, LocalDate date, String text, byte[] photo, String mime) {
+        return draft(userId, text, photo, mime, false);
+    }
+
+    /**
+     * The draft of a chat card (mezo-r36n9.407): nothing at all is written. A catalog food he does not have on his
+     * shelf yet carries its CATALOG id as {@code pantryItemId}; saving the card puts it on the shelf first.
+     */
+    public MealAiDraftResponse preview(UUID userId, String text) {
+        validate(text, 0, null);
+        return draft(userId, text, null, null, true);
+    }
+
+    private MealAiDraftResponse draft(UUID userId, String text, byte[] photo, String mime, boolean preview) {
         MealDraftLlm port = requireAvailable();
 
         TransactionTemplate tx = new TransactionTemplate(transactionManager);
@@ -155,7 +168,7 @@ public class MealAiDraftService {
         }
 
         Recognition recognition = MealRecognition.parse(answer);
-        return tx.execute(status -> toResponse(loadContext(userId), prompt.personal(), recognition));
+        return tx.execute(status -> toResponse(loadContext(userId), prompt.personal(), recognition, preview));
     }
 
     /** Rejects an empty capture, an oversized photo or a photo type we do not read — 400 before any model call. */
@@ -194,7 +207,7 @@ public class MealAiDraftService {
     private record Ctx(UUID userId, PantryMatcher matcher, Map<UUID, PantryItemEntity> shelfById,
             List<ShelfRef> shelf, Map<UUID, RecipeEntity> recipeById, List<RecipeRef> recipeRefs,
             Map<UUID, MealPersonalList.Food> foods, Map<UUID, HabitStat> habits,
-            Map<Integer, MealPersonalList.Entry> codes) {
+            Map<Integer, MealPersonalList.Entry> codes, boolean preview) {
     }
 
     /** The old catalog block, ids and all: his shelf rows and recipes (the model copies an id, the server checks it). */
@@ -249,14 +262,15 @@ public class MealAiDraftService {
         }
         recipeById.values().forEach(r -> foods.put(r.getId(), new MealPersonalList.Food(null, r.getId(), r.getName(), "1 adag")));
         return new Ctx(userId, PantryMatcher.of(List.copyOf(pool.values()), shelfCatalogIds), shelfById,
-                shelf, recipeById, recipeRefs, foods, Map.of(), Map.of());
+                shelf, recipeById, recipeRefs, foods, Map.of(), Map.of(), false);
     }
 
-    private MealAiDraftResponse toResponse(Ctx base, List<MealPersonalList.Entry> personal, Recognition recognition) {
+    private MealAiDraftResponse toResponse(Ctx base, List<MealPersonalList.Entry> personal, Recognition recognition,
+            boolean preview) {
         UUID userId = base.userId();
         String slot = recognition.slot() != null && SLOTS.contains(recognition.slot()) ? recognition.slot() : "snack";
         Ctx ctx = new Ctx(userId, base.matcher(), base.shelfById(), base.shelf(), base.recipeById(), base.recipeRefs(),
-                base.foods(), mealHabits.forOwner(userId, slot), MealPersonalList.byCode(personal));
+                base.foods(), mealHabits.forOwner(userId, slot), MealPersonalList.byCode(personal), preview);
 
         MealAiDraftResponse res = new MealAiDraftResponse();
         // Stateless mint (mezo-76f6): no content hash, no persistence — the FE echoes this back
@@ -321,6 +335,16 @@ public class MealAiDraftService {
             return r == null ? null : recipeItem(r, item);
         }
         PantryItemEntity p = pick.pantryItemId() == null ? null : ctx.shelfById().get(pick.pantryItemId());
+        if (p == null && ctx.preview()) {
+            PantryItemEntity unsaved = new PantryItemEntity();
+            unsaved.setCreatedBy(ctx.userId());
+            unsaved.setCatalog(pantryCatalogRepository.getReferenceById(pick.catalogId()));
+            MealAiDraftItem line = pantryItem(ctx.userId(), unsaved, item);
+            if (line != null) {
+                line.setPantryItemId(pick.catalogId());
+            }
+            return line;
+        }
         if (p == null) {
             p = pantryCatalogService.ensureItem(ctx.userId(), pick.catalogId()); // idempotent auto-add to the shelf
             log.info("Meal AI draft: '{}' matched catalog {} -> shelf row {}", item.name(), pick.catalogId(), p.getId());
@@ -401,7 +425,7 @@ public class MealAiDraftService {
                 ? withAmount(recognized, inBasis(recognized, per, basisUnit), basisUnit, recognized.amountSource())
                 : withAmount(recognized, null, basisUnit, AmountSource.ESTIMATED);
         boolean needsPast = !(fits && inBasis.amountSource() == AmountSource.STATED && inBasis.amount() != null);
-        List<BigDecimal> past = needsPast
+        List<BigDecimal> past = needsPast && p.getId() != null
                 ? mealItemRepository.pastAmounts(userId, p.getId(), basisUnit, PageRequest.of(0, PAST_AMOUNTS_LIMIT))
                 : List.of();
         ResolvedAmount amount = MealAmountPrior.resolve(inBasis, past);

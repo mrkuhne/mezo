@@ -50,7 +50,7 @@ public class CheckInSlotState {
         if (previous == null) {
             checkIns.removeSlot(owner, date, slot);
         } else {
-            checkIns.save(owner, toRequest(previous));
+            checkIns.saveJoining(owner, toRequest(previous));
         }
     }
 

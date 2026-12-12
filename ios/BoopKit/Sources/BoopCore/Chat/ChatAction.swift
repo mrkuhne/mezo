@@ -114,6 +114,7 @@ public enum ChatActionProblem: Equatable, Sendable {
         case .conflict("CHAT_ACTION_UNDO_EXPIRED"): .refused("Ezt már nem tudom visszavonni innen.")
         case .conflict("CAPACITY_DAY_STARTED"), .dayWorkoutRunning: .refused("Az edzés már elkezdődött, ezért így marad.")
         case .conflict("TRAIN_SKIP_CAPACITY_OWNED"): .refused("Ez egy elfogadott átrendezés része, ott tudod visszavonni.")
+        case .rejected: .refused("Ezzel az értékkel nem tudom beírni. Nézd át, és módosíts rajta.")
         default: .failed
         }
     }

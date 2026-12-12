@@ -48,7 +48,11 @@ public class MoveWorkoutActionHandler implements ChatActionHandler {
             throw ChatActionErrors.field("toDate");
         }
         LocalTime time = in.time("time");
-        if (Objects.equals(time, gym.time())) {
+        if (time == null) {
+            time = gym.time();
+        }
+        // a moved session falls back to the plan's own start, so a start shifted earlier has to move along explicitly
+        if (Objects.equals(time, gym.time()) && Objects.equals(time, gym.plannedTime())) {
             time = null;
         }
         ledger.checkOwn(owner, steps(gym.templateId(), gym.date(), to, time));

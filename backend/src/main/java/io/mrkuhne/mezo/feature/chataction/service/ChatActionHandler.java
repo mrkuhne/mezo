@@ -40,4 +40,9 @@ public interface ChatActionHandler {
     default String slot(Map<String, Object> payload) {
         return null;
     }
+
+    /** For cards that add up: is {@code b} the one a correction {@code a} most likely means? */
+    default boolean sameThing(Map<String, Object> a, Map<String, Object> b) {
+        return false;
+    }
 }

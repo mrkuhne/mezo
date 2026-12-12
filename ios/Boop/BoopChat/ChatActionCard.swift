@@ -15,6 +15,9 @@ struct ChatActionCards: View {
     let onDismiss: ([ChatAction]) -> Void
     let onReopen: (ChatAction) -> Void
     let onOpen: (String) -> Void
+    /// His changes by card id. Kept here, above the single and the shared card, so a change survives when one of
+    /// several cards closes and the rest is drawn on its own (and a retry writes his number, not the first one).
+    @State private var edited: [String: ChatActionPayload] = [:]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -26,7 +29,7 @@ struct ChatActionCards: View {
                 if open.count > 1 {
                     ChatMultiCard(actions: open, now: now, busy: open.contains { busy.contains($0.id) },
                                   problem: open.lazy.compactMap { problems[$0.id] }.first, online: online,
-                                  onConfirm: onConfirm, onDismiss: onDismiss)
+                                  edited: $edited, onConfirm: onConfirm, onDismiss: onDismiss)
                 }
                 ForEach(actions) { a in
                     if a.kind == .openScreen {
@@ -34,7 +37,7 @@ struct ChatActionCards: View {
                     } else if a.status(at: now) == .pending {
                         if open.count == 1 {
                             ChatSingleCard(action: a, now: now, busy: busy.contains(a.id), problem: problems[a.id],
-                                           online: online, onConfirm: onConfirm, onDismiss: onDismiss)
+                                           online: online, edited: $edited[a.id], onConfirm: onConfirm, onDismiss: onDismiss)
                         }
                     } else {
                         ChatClosedCard(action: a, now: now, busy: busy.contains(a.id), problem: problems[a.id],
@@ -103,6 +106,8 @@ private struct ChatCardFrame<Content: View>: View {
     let online: Bool
     /// nil = nothing to change on the card.
     var editing: Binding<Bool>?
+    /// false = as it stands there is nothing to write (an emptied text, an unchanged time).
+    var writable = true
     let onConfirm: () -> Void
     let onDismiss: () -> Void
     @ViewBuilder let content: () -> Content
@@ -142,7 +147,7 @@ private struct ChatCardFrame<Content: View>: View {
 
     @ViewBuilder private var buttons: some View {
         let main = VKButton(busy ? "Írom…" : problem != nil && online ? "Újra" : confirm, action: onConfirm)
-            .disabled(busy || !online)
+            .disabled(busy || !online || !writable)
         if typeSize.isAccessibilitySize {
             VStack(spacing: 10) { main; edit }
         } else {
@@ -172,9 +177,9 @@ private struct ChatSingleCard: View {
     let busy: Bool
     let problem: ChatActionProblem?
     let online: Bool
+    @Binding var edited: ChatActionPayload?
     let onConfirm: ([ChatAction], [String: ChatActionPayload]) -> Void
     let onDismiss: ([ChatAction]) -> Void
-    @State private var edited: ChatActionPayload?
     @State private var editing = false
 
     private var payload: Binding<ChatActionPayload> {
@@ -184,7 +189,7 @@ private struct ChatSingleCard: View {
     var body: some View {
         if let t = ChatActionText(action, payload: payload.wrappedValue, now: now) {
             ChatCardFrame(art: ChatActionLook.art(t), title: t.title, hue: ChatActionLook.hue(t.kind), confirm: t.confirm,
-                          busy: busy, problem: problem, online: online, editing: $editing,
+                          busy: busy, problem: problem, online: online, editing: $editing, writable: t.writable,
                           onConfirm: { editing = false; onConfirm([action], edited.map { [action.id: $0] } ?? [:]) },
                           onDismiss: { onDismiss([action]) }) {
                 VStack(alignment: .leading, spacing: 14) {
@@ -427,7 +432,7 @@ private struct ChatActionEditor: View {
                 if text.number("eveningEnergy") != nil {
                     number("Esti energia", "eveningEnergy", step: 1, 1...10) { "\(Int($0))" }
                 }
-                if text.text("journalText") != nil { words("journalText", "Amit a napról írsz") }
+                if payload["journalText"] != nil { words("journalText", "Amit a napról írsz") }
             case .meal: foods
             case .moveWorkout, .workoutTime:
                 VKStepper(label: "Kezdés", value: text.time("time") ?? text.time("fromTime") ?? "17:30",
@@ -498,15 +503,18 @@ private struct ChatMultiCard: View {
     let busy: Bool
     let problem: ChatActionProblem?
     let online: Bool
+    @Binding var edited: [String: ChatActionPayload]
     let onConfirm: ([ChatAction], [String: ChatActionPayload]) -> Void
     let onDismiss: ([ChatAction]) -> Void
-    @State private var edited: [String: ChatActionPayload] = [:]
     @State private var off: Set<String> = []
     @State private var opened: String?
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var kept: [ChatAction] { actions.filter { !off.contains($0.id) } }
+    private var writable: Bool {
+        kept.allSatisfy { ChatActionText($0, payload: edited[$0.id], now: now)?.writable ?? true }
+    }
     private var confirm: String {
         guard kept.count == actions.count, !typeSize.isAccessibilitySize else { return "Beírom" }
         return switch actions.count { case 2: "Mindkettőt beírom"; case 3: "Mindhármat beírom"; default: "Mindet beírom" }
@@ -514,7 +522,7 @@ private struct ChatMultiCard: View {
 
     var body: some View {
         ChatCardFrame(art: "kaja-ikon-checkin", title: "\(kept.count) dolog egyszerre", hue: VK.alvas, confirm: confirm,
-                      busy: busy, problem: problem, online: online, editing: nil,
+                      busy: busy, problem: problem, online: online, editing: nil, writable: writable,
                       onConfirm: {
                           opened = nil
                           let left = actions.filter { off.contains($0.id) }

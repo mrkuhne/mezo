@@ -90,12 +90,16 @@ public class ChatActionAdapter implements ChatActionPort {
         String slot = handler.slot(draft.payload());
         List<ChatActionEntity> open = repository.findByCreatedByAndConversationIdAndTypeAndStatusAndDeletedFalse(owner,
             conversationId, draft.type(), ChatActionStatus.PENDING.wire());
-        // a correction of an adding card replaces the newest answer's card(s), never the older untapped ones
+        // a correction of an adding card replaces ONE card: of the newest answer's, the one about the same thing, else
+        // its last. The others stay, he may still mean them.
         UUID newest = open.stream().max(java.util.Comparator.comparing(ChatActionEntity::getCreatedAt))
             .map(ChatActionEntity::getMessageId).orElse(null);
+        ChatActionEntity corrected = slot != null || !draft.correction() ? null : open.stream()
+            .filter(e -> e.getMessageId().equals(newest))
+            .max(java.util.Comparator.comparing((ChatActionEntity e) -> handler.sameThing(draft.payload(), e.getPayload()))
+                .thenComparing(ChatActionEntity::getPosition)).orElse(null);
         open.stream()
-            .filter(e -> slot != null ? slot.equals(handler.slot(e.getPayload()))
-                : draft.correction() && e.getMessageId().equals(newest))
+            .filter(e -> slot != null ? slot.equals(handler.slot(e.getPayload())) : e == corrected)
             .forEach(e -> {
                 e.setStatus(ChatActionStatus.SUPERSEDED.wire());
                 e.setUpdatedAt(now);

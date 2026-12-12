@@ -122,7 +122,7 @@ public class CheckInActionHandler implements ChatActionHandler {
         // the column keeps microseconds; a finer stamp would read as changed when the card is taken back
         merged.put("capturedAt", today.now().truncatedTo(java.time.temporal.ChronoUnit.MICROS).atZone(today.zone()).toOffsetDateTime().toString());
         SaveCheckInRequest request = slots.toRequest(merged);
-        var saved = checkIns.save(owner, request);
+        var saved = checkIns.saveJoining(owner, request);
         return ActionPayload.of("savedAt", saved.getSavedAt().toString(), "previous", previous);
     }
 

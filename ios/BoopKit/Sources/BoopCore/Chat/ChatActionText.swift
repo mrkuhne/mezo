@@ -110,6 +110,15 @@ public struct ChatActionText {
         }
     }
 
+    /// false when the edited card has nothing to write: an emptied text, a start time that is already the planned one.
+    public var writable: Bool {
+        switch kind {
+        case .journal: !(text("text") ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        case .workoutTime: time("time") != nil && time("time") != time("fromTime")
+        default: true
+        }
+    }
+
     // MARK: Parts
 
     public var isToday: Bool { date == nil || date == today }

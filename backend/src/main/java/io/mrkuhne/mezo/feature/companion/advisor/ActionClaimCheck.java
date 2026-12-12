@@ -65,11 +65,13 @@ public class ActionClaimCheck {
 
     /**
      * mezo-r36n9.407: with the turn's context at hand, a claim is honest when the conversation holds a card the owner
-     * really tapped AND this turn prepared none (a fresh, untapped card is exactly what must not be claimed done).
+     * really tapped AND this turn ran no card tool at all: a fresh, untapped card, or one that could not be
+     * made, is exactly what must not be claimed done.
      */
     public Optional<AdvisorViolation> check(String answer, String turnContext) {
         boolean executedHere = turnContext != null && turnContext.contains(ChatActionPort.DONE_MARKER)
-                && !turnContext.contains(ChatActionPort.READY_MARKER);
+                && !turnContext.contains(ChatActionPort.READY_MARKER)
+                && !turnContext.contains(ChatActionPort.TOOL_PREFIX);
         return executedHere ? Optional.empty() : check(answer);
     }
 

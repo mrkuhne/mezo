@@ -32,8 +32,8 @@ public class PlannedWorkouts {
     private final SessionTimeOverrideSource timeOverrides;
     private final OwnerToday today;
 
-    /** A planned gym session as a card names it. */
-    public record Gym(UUID templateId, String label, LocalDate date, LocalTime time, Integer minutes) {
+    /** A planned gym session as a card names it; {@code time} is where it starts today, {@code plannedTime} the plan's own. */
+    public record Gym(UUID templateId, String label, LocalDate date, LocalTime time, LocalTime plannedTime, Integer minutes) {
     }
 
     /** The day's gym session that is still ahead, empty on a rest day, a skipped one or one already trained. */
@@ -41,7 +41,7 @@ public class PlannedWorkouts {
         boolean done = windows.windowsFor(owner, date).stream().anyMatch(w -> GYM.equals(w.kind()) && w.done());
         return done ? Optional.empty() : effectivePlan.plannedSession(owner, date)
             .map(p -> new Gym(p.template().getId(), p.label() == null ? p.template().getType() : p.label(), date,
-                p.time(timeOverrides.movedTime(owner, date)), p.minutes()));
+                p.time(timeOverrides.movedTime(owner, date)), p.plannedTime(), p.minutes()));
     }
 
     /** The asked day's session, or without a day the next one from today to the end of this week. */

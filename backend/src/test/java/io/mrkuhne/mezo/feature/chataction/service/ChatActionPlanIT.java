@@ -67,6 +67,9 @@ class ChatActionPlanIT extends AbstractChatActionIT {
     @Autowired private MealService meals;
     @Autowired private DayPlanService dayPlan;
 
+    @Autowired private io.mrkuhne.mezo.support.populator.PantryCatalogPopulator catalog;
+    @Autowired private io.mrkuhne.mezo.feature.pantry.repository.PantryItemRepository shelf;
+
     private UUID user;
     private WorkoutSessionEntity session;
 
@@ -224,5 +227,63 @@ class ChatActionPlanIT extends AbstractChatActionIT {
             .containsEntry("title", "Súly");
         assertThat(turn(user, conversations.conversation(user), "Kérlek.",
             "propose_open_screen {\"screen\":\"gyogyszer\"}").getActions()).isNullOrEmpty();
+    }
+
+    @Test
+    void testMoveWorkout_shouldTakeTheShiftedStartAlong_whenTheSessionWasShiftedBefore() {
+        LocalDate thursday = onTuesday().plusDays(2);
+        gymOn(thursday);
+        confirm(propose(user, "propose_workout_time", "{\"time\":\"19:00\"}"));
+        ChatAction move = propose(user, "propose_move_workout", "{\"toDate\":\"" + thursday.plusDays(2) + "\"}");
+        assertThat(move.getPayload()).containsEntry("time", "19:00");
+        confirm(move);
+        assertThat(plan.plannedSession(user, thursday.plusDays(2))).get()
+            .satisfies(p -> assertThat(p.time(java.util.Optional.empty())).isEqualTo(LocalTime.of(19, 0)));
+    }
+
+    @Test
+    void testRecovery_shouldStayEditable_whenItBeganMoreThanAWeekAgo() {
+        ChatAction first = propose(user, "propose_recovery", "{\"category\":\"ILLNESS\",\"estimate\":\"FEW_DAYS\"}");
+        confirm(first);
+        LocalDate began = recovery.state(user).getPeriod().getStartDate();
+        clock.delegate = Clock.offset(Clock.systemUTC(), java.time.Duration.ofDays(9));
+
+        ChatAction edit = propose(user, "propose_recovery", "{\"category\":\"ILLNESS\",\"estimate\":\"WEEK\"}");
+        confirm(edit);
+        assertThat(recovery.state(user).getPeriod().getStartDate()).isEqualTo(began);
+        actions.undo(user, edit.getId());
+        assertThat(recovery.state(user).getPeriod().getEstimate().getValue()).isEqualTo("FEW_DAYS");
+    }
+
+    @Test
+    void testMeal_shouldKeepItsUsualHour_whenToldLongAfter() {
+        LocalDate tuesday = onTuesday();
+        clock.delegate = Clock.fixed(tuesday.atTime(20, 0).atZone(BUD).toInstant(), BUD);
+        assertThat(eggs().getPayload()).containsEntry("time", "08:00");
+        clock.delegate = Clock.fixed(tuesday.atTime(8, 40).atZone(BUD).toInstant(), BUD);
+        assertThat(eggs().getPayload()).containsEntry("time", "08:40");
+    }
+
+    @Test
+    void testMeal_shouldReplaceOnlyTheMealMeant_whenOneOfTwoIsCorrected() {
+        var conversation = conversations.conversation(user);
+        String meal = "propose_meal {\"slot\":\"%s\",\"text\":\"két tojás [fake-meal:" + EGGS + "]\"%s}";
+        var both = turn(user, conversation, "Reggeli és ebéd.", meal.formatted("breakfast", ""), meal.formatted("lunch", ""))
+            .getActions();
+        turn(user, conversation, "Mégis.", meal.formatted("breakfast", ",\"correction\":true"));
+        // the two drafts run in parallel, so their order is not fixed
+        assertThat(both).hasSize(2).allSatisfy(card -> assertThat(actions.confirm(user, card.getId(), null).getStatus())
+            .isEqualTo("breakfast".equals(card.getPayload().get("slot")) ? "superseded" : "done"));
+    }
+
+    @Test
+    void testMeal_shouldTouchTheShelfOnlyWithTheTap_whenTheFoodComesFromTheCatalog() {
+        catalog.createFoodDefinition(user, "Zabkása próba", null);
+        String oats = EGGS.replace("Tojás", "Zabkása próba").replace("\\\"db\\\"", "\\\"g\\\"").replace(":2,", ":80,");
+        ChatAction card = propose(user, "propose_meal", "{\"text\":\"zabkása [fake-meal:" + oats + "]\"}");
+        assertThat(card.getPayload().toString()).contains("source=pantry");
+        assertThat(shelf.findAll()).noneMatch(i -> user.equals(i.getCreatedBy()));
+        confirm(card);
+        assertThat(shelf.findAll()).filteredOn(i -> user.equals(i.getCreatedBy())).hasSize(1);
     }
 }

@@ -13,6 +13,8 @@ import io.mrkuhne.mezo.feature.meal.service.MealAiDraftService;
 import io.mrkuhne.mezo.feature.meal.service.MealService;
 import io.mrkuhne.mezo.feature.meal.service.dayplan.DayPlanService;
 import io.mrkuhne.mezo.feature.nutrition.service.dayplan.WindowState;
+import io.mrkuhne.mezo.feature.pantry.repository.PantryItemRepository;
+import io.mrkuhne.mezo.feature.pantry.service.PantryService;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
@@ -21,6 +23,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -52,6 +55,8 @@ public class MealActionHandler implements ChatActionHandler {
 
     private final ObjectProvider<MealAiDraftService> drafts;
     private final MealService meals;
+    private final PantryItemRepository shelf;
+    private final PantryService pantry;
     private final DayPlanService dayPlan;
     private final OwnerToday today;
     private final ObjectMapper objectMapper;
@@ -78,7 +83,7 @@ public class MealActionHandler implements ChatActionHandler {
         if (in.has("items")) {
             items = in.list("items").stream().map(MealActionHandler::checked).toList();
         } else {
-            MealAiDraftResponse draft = estimate(owner, date, in.requireText("text"));
+            MealAiDraftResponse draft = estimate(owner, in.requireText("text"));
             slot = slot != null ? slot : draft.getSlot();
             title = draft.getTitle();
             items = draft.getItems().stream().map(this::line).toList();
@@ -86,23 +91,23 @@ public class MealActionHandler implements ChatActionHandler {
         if (items.isEmpty() || items.size() > MAX_ITEMS || slot == null) {
             throw ChatActionErrors.field("items");
         }
-        return ActionPayload.of("slot", slot, "date", date.toString(),
-            "time", time == null ? null : time.truncatedTo(ChronoUnit.MINUTES).toString(),
+        LocalTime at = time == null ? assumedTime(date, slot) : time;
+        return ActionPayload.of("slot", slot, "date", date.toString(), "time", at.truncatedTo(ChronoUnit.MINUTES).toString(),
             "title", title, "text", in.text("text"), "items", items);
     }
 
-    private MealAiDraftResponse estimate(UUID owner, LocalDate date, String text) {
+    private MealAiDraftResponse estimate(UUID owner, String text) {
         MealAiDraftService service = drafts.getIfAvailable();
         if (service == null) {
             throw ChatActionErrors.unavailable();
         }
-        return service.draft(owner, date, text, null, null);
+        return service.preview(owner, text);
     }
 
     private Map<String, Object> line(MealAiDraftItem item) {
         Map<String, Object> m = objectMapper.convertValue(item, MAP);
         m.keySet().removeAll(Set.of("alternatives", "confidence"));
-        m.values().removeIf(java.util.Objects::isNull);
+        m.values().removeIf(Objects::isNull);
         return m;
     }
 
@@ -127,23 +132,36 @@ public class MealActionHandler implements ChatActionHandler {
         String slot = p.requireText("slot");
         List<MealItemRequest> items = new ArrayList<>();
         for (Map<String, Object> line : p.list("items")) {
-            items.add(objectMapper.convertValue(line, MealItemRequest.class));
+            items.add(onShelf(owner, objectMapper.convertValue(line, MealItemRequest.class)));
         }
-        OffsetDateTime moment = moment(owner, p, date, slot);
+        OffsetDateTime moment = moment(date, p.time("time"));
         MealResponse saved = meals.create(owner, MealRequest.builder().slot(slot).title(p.text("title")).items(items)
             .capturedAt(moment).clientRef(ref).window(window(owner, date, slot, moment.toLocalTime()))
             .provenance(MealProvenance.builder().origin("ai-text").rawText(p.text("text")).build()).build());
         return ActionPayload.of("id", saved.getId().toString(), "state", fingerprint(saved));
     }
 
-    /** The said time, else now for today and the slot's usual hour for an earlier day. */
-    private OffsetDateTime moment(UUID owner, ActionPayload p, LocalDate date, String slot) {
-        LocalTime time = p.time("time");
-        if (time != null) {
-            return moment(date, time);
+    /** A food the draft took from the catalog goes on his shelf now, with the tap (see {@code MealAiDraftService.preview}). */
+    private MealItemRequest onShelf(UUID owner, MealItemRequest item) {
+        UUID id = item.getPantryItemId();
+        if (id != null && shelf.findByIdAndCreatedByAndDeletedFalse(id, owner).isEmpty()) {
+            item.setPantryItemId(pantry.addFromCatalog(owner, id).getId());
         }
-        return date.equals(today.today()) ? today.now().atZone(today.zone()).toOffsetDateTime()
-            : moment(date, USUAL_TIME.get(slot));
+        return item;
+    }
+
+    /**
+     * When he ate it, if he did not say: the draft's moment, or the slot's usual hour when that is long past (a
+     * breakfast told in the evening) or the meal is of an earlier day. Fixed here, so the card shows it and a late tap
+     * does not move the meal.
+     */
+    private LocalTime assumedTime(LocalDate date, String slot) {
+        LocalTime usual = USUAL_TIME.get(slot);
+        if (!date.equals(today.today())) {
+            return usual;
+        }
+        LocalTime now = LocalTime.ofInstant(today.now(), today.zone());
+        return !"snack".equals(slot) && usual.until(now, ChronoUnit.HOURS) >= 3 ? usual : now;
     }
 
     private OffsetDateTime moment(LocalDate date, LocalTime time) {
@@ -178,6 +196,12 @@ public class MealActionHandler implements ChatActionHandler {
         return m.getSlot() + "|" + m.getMealDate() + "|" + m.getTitle() + "|" + m.getItems().stream()
             .map(i -> i.getName() + " " + i.getAmount().stripTrailingZeros().toPlainString() + i.getUnit())
             .collect(Collectors.joining(";"));
+    }
+
+    /** „Mégis három tojás volt reggelire": of several untapped meals the same slot and day is the one meant. */
+    @Override
+    public boolean sameThing(Map<String, Object> a, Map<String, Object> b) {
+        return Objects.equals(a.get("slot"), b.get("slot")) && Objects.equals(a.get("date"), b.get("date"));
     }
 
     @Override

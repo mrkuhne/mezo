@@ -117,4 +117,13 @@ class ActionClaimCheckTest {
         assertThat(check.check("")).isEmpty();
         assertThat(check.check("   ")).isEmpty();
     }
+
+    /** mezo-r36n9.407: a card tapped earlier makes the claim honest, unless this turn tried to make another one. */
+    @Test
+    void testCheck_shouldStillCatchTheClaim_whenThisTurnsCardFailed() {
+        String tapped = "[ELVÉGEZVE A KÁRTYÁN] víz, 500 ml";
+        assertThat(check.check("Igen, felírtam.", tapped)).isEmpty();
+        assertThat(check.check("Felírtam az ebédet.", tapped + "\n- propose_meal({}): [a kimenet nem ismert]")).isPresent();
+        assertThat(check.check("Felírtam az ebédet.", tapped + "\n\"[KÁRTYA KÉSZ] ebéd\"")).isPresent();
+    }
 }
