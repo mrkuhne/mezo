@@ -20,6 +20,7 @@ arculatát keresi. Ez a mappa a megbízás 14–16. fejezetét tartalmazza, kieg
 | 8 | [Living Atlas — a megbízás](08-living-atlas-megbizas.md) | A kiválasztott irány korábbi megbízása (a végleges irányt a 2026-12-12-i Design Handover és a Frontier Addendum adja) | 5 perc |
 | 9 | [A Ma képernyő leltára](09-ma-leltar.md) | A valódi Ma képernyő minden eleme, gombja és útvonala — a megfelelőségi lista alapja | 10 perc |
 | 10 | [Living Atlas — a Ma képernyő az új arculatban](10-living-atlas-ma.md) | Az első mérföldkő bizonyítékcsomagja: előtte–utána képek, videó, megfelelőségi lista, szélső helyzetek, eltérések (ág: `spike/boop-atlas-ma`, jóváhagyásra vár) | 8 perc |
+| 11 | [Living Atlas — illusztrációs kör a Ma képernyőn](11-living-atlas-illusztralt.md) | A második mérföldkő bizonyítékcsomagja: különbségelemzés, a 46 képes illusztrációs család, a három megjelenés egymás mellett, költség, ami még eltér a referenciáktól (ág: `spike/boop-atlas-ma`, jóváhagyásra vár) | 8 perc |
 
 Képek: [`kepek/`](kepek/) (18 kép a mai alkalmazásról, kitalált mintaadattal) · színminták: [`szinek/`](szinek/).
 

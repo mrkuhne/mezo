@@ -17,9 +17,10 @@ import BoopDesign
 // or sport, the sport's kind, the leading expert). A later scene-state mapper can replace `MaPlate` without touching
 // the cards.
 
-/// The artwork inside Boop's hero card: the engraved sunrise fills the card behind the words — the sun in the top
-/// trailing corner where the headline leaves room, the ridges strongest along the lower edge — over a sweep of
-/// sea-glass pigment, with a few fine lines drifting past the sun while the card is on screen.
+/// The artwork inside Boop's hero card: an engraved ridge line rises along the lower edge and thins out behind the
+/// message, a warm sun stands in the top trailing corner — beside the sender line, above the headline, so no
+/// headline can run under it — over a sweep of sea-glass pigment, with a few fine lines drifting past the sun
+/// while the card is on screen.
 struct MaBoopRichArt: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     private let sand = AT.rgb(0xEFEADB)
@@ -27,27 +28,33 @@ struct MaBoopRichArt: View {
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
-            // the plate is a little larger than the card and keeps its sun in the same corner whatever the height
-            let ih = max(w * 0.88, h - 6), iw = ih / 0.75
-            let ox = w - iw * 0.955, oy: CGFloat = 6
-            let sun = CGPoint(x: ox + iw * 0.795, y: oy + ih * 0.171)
-            let r = iw * 0.034
+            let big = typeSize.isAccessibilitySize
+            // the plate keeps its size and sits on the card's lower edge, however tall the message makes the card
+            let iw = w * 1.34, ih = iw * 0.75
+            let ox = w - iw * 0.955, oy = h - ih + w * 0.04
+            // the sun is ours, not the plate's: always the same spot, whatever the card's height
+            let sun = CGPoint(x: w * 0.80, y: w * 0.105), r = w * 0.044
             ZStack {
                 ATPigment("sweep", colors: [AT.seaGlass, AT.glacier], strength: 0.30)
                     .frame(width: w * 1.4, height: w * 1.4 * 0.75)
-                    .position(x: w * 0.54, y: h * 0.70)
-                Circle()
-                    .fill(RadialGradient(colors: [sand.opacity(0.50), sand.opacity(0)], center: .center, startRadius: r * 0.7, endRadius: r * 3.6))
-                    .frame(width: r * 7.2, height: r * 7.2).position(sun)
-                Circle().fill(sand).frame(width: r * 2, height: r * 2).position(sun)
-                ATEngraving("sunrise", deep: true, strength: typeSize.isAccessibilitySize ? 0.3 : 1)
+                    .position(x: w * 0.54, y: h - w * 0.28)
+                if !big {
+                    Circle()
+                        .fill(RadialGradient(colors: [sand.opacity(0.50), sand.opacity(0)], center: .center, startRadius: r * 0.7, endRadius: r * 3.6))
+                        .frame(width: r * 7.2, height: r * 7.2).position(sun)
+                    Circle().fill(sand).frame(width: r * 2, height: r * 2).position(sun)
+                }
+                ATEngraving("sunrise", deep: true, strength: big ? 0.3 : 1)
                     .frame(width: iw, height: ih)
+                    // the plate's own sun and sky stay out: only its land shows
+                    .mask(LinearGradient(stops: [.init(color: .clear, location: 0.30), .init(color: .black, location: 0.50)],
+                                         startPoint: .top, endPoint: .bottom))
                     .position(x: ox + iw / 2, y: oy + ih / 2)
-                    .mask { landMask(sun: sun, radius: r, in: geo.size) }
-                if !typeSize.isAccessibilitySize {
+                    .mask { landMask }
+                if !big {
                     ATFlowLines(colors: [AT.seaGlass.opacity(0.0), AT.seaGlass.opacity(0.26), AT.glacier.opacity(0.34)],
-                                lines: 9, animated: true, seed: 2.6, lineWidth: 0.7, centre: 0.42, spread: 0.2, fill: 0.02, rise: 0.30)
-                        .frame(height: 116)
+                                lines: 9, animated: true, seed: 2.6, lineWidth: 0.7, centre: 0.36, spread: 0.2, fill: 0.02, rise: 0.30)
+                        .frame(height: 104)
                         .mask(LinearGradient(stops: [.init(color: .clear, location: 0.50), .init(color: .black, location: 0.96)],
                                              startPoint: .leading, endPoint: .trailing))
                         .frame(maxHeight: .infinity, alignment: .top)
@@ -59,16 +66,15 @@ struct MaBoopRichArt: View {
         .accessibilityHidden(true)
     }
 
-    /// Where the engraving shows: fully around the sun and along the lower edge, as a faint trace behind the message.
-    private func landMask(sun: CGPoint, radius r: CGFloat, in size: CGSize) -> some View {
+    /// Where the land shows: fully along the lower edge and on the trailing side, as a faint trace behind the message.
+    private var landMask: some View {
         ZStack {
-            LinearGradient(stops: [.init(color: .clear, location: 0.0), .init(color: .clear, location: 0.24),
+            LinearGradient(stops: [.init(color: .clear, location: 0.0), .init(color: .clear, location: 0.20),
                                    .init(color: .black.opacity(0.26), location: 0.40), .init(color: .black.opacity(0.40), location: 0.60),
                                    .init(color: .black.opacity(0.92), location: 0.80), .init(color: .black, location: 1.0)],
                            startPoint: .top, endPoint: .bottom)
-            RadialGradient(colors: [.black, .black.opacity(0.85), .clear],
-                           center: UnitPoint(x: sun.x / max(size.width, 1), y: sun.y / max(size.height, 1)),
-                           startRadius: r, endRadius: size.width * 0.32)
+            LinearGradient(stops: [.init(color: .clear, location: 0.45), .init(color: .black.opacity(0.75), location: 1.0)],
+                           startPoint: .leading, endPoint: .trailing)
         }
     }
 }
@@ -113,7 +119,7 @@ enum MaPlate {
                               strength: 1, washStrength: 0.70, fade: .bottomLeading)
         case (nil, nil):
             return ATPlateArt(subject: "fern", wash: "bloom", washColors: [AT.seaGlass, AT.green],
-                              scale: 0.40, centre: UnitPoint(x: 0.715, y: 0.379), washScale: 1.2, washCentre: UnitPoint(x: 0.66, y: 0.36),
+                              scale: 0.40, centre: UnitPoint(x: 0.74, y: 0.31), tall: 0.46, washScale: 1.2, washCentre: UnitPoint(x: 0.66, y: 0.36),
                               strength: 0.9, washStrength: 0.45, fade: .bottomLeading)
         default:
             return nil   // no drawing of this sport yet: the first pass's line icon stays
