@@ -85,12 +85,18 @@ public class DiscoveryStatsService {
      */
     @Transactional(readOnly = true)
     public List<Fit> fitAll(UUID owner) {
+        return fitAll(owner, LISTED_STATUSES);
+    }
+
+    /** As {@link #fitAll(UUID)} over the pattern rows in the given statuses (the verdict answer also needs a row it just rejected). */
+    @Transactional(readOnly = true)
+    public List<Fit> fitAll(UUID owner, Set<String> statuses) {
         List<Pair> pairs = new ArrayList<>();
         for (PatternEntity p : patterns.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner)) {
             if (pairs.size() >= properties.maxScanned()) {
                 break;
             }
-            pair(owner, p).ifPresent(pairs::add);
+            pair(owner, p, statuses).ifPresent(pairs::add);
         }
         LocalDate to = ownerToday.today().minusDays(1);
         Map<MetricKey, Map<LocalDate, Double>> cache = new EnumMap<>(MetricKey.class);
@@ -169,8 +175,8 @@ public class DiscoveryStatsService {
 
     // -------------------------------------------------------------------------------------------------------------
 
-    private Optional<Pair> pair(UUID owner, PatternEntity p) {
-        if (!LISTED_STATUSES.contains(p.getStatus()) || p.isForgotten() || p.isDrift() || p.getTestPlan() == null) {
+    private Optional<Pair> pair(UUID owner, PatternEntity p, Set<String> statuses) {
+        if (!statuses.contains(p.getStatus()) || p.isForgotten() || p.isDrift() || p.getTestPlan() == null) {
             return Optional.empty();
         }
         TestPlanEnvelope plan = p.getTestPlan();

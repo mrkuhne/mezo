@@ -67,12 +67,12 @@ public final class DiscoveryTexts {
             String when = lag == 0 ? "" : lag == 1 ? " the next day" : " " + lag + " days later";
             String trend = positive ? "higher" : "lower";
             return "A " + strength + " association: when " + xLabel + " is higher, " + yLabel + " tends to be " + trend
-                + when + " (" + stat + ", " + n + " days). It goes together; it does not show that one causes the other.";
+                + when + " (" + stat + ", " + n + " days). The two go together; this alone does not show that one drives the other.";
         }
         String when = lag == 0 ? "" : lag == 1 ? " másnap" : " " + lag + " nappal később";
         String trend = positive ? "magasabb" : "alacsonyabb";
         return "Ez egy " + strength + " együttjárás: amikor a(z) " + xLabel + " magasabb, a(z) " + yLabel + " hajlamos "
-            + trend + " lenni" + when + " (" + stat + ", " + n + " nap). Együtt járnak, de ez nem mutatja, hogy az egyik okozza a másikat.";
+            + trend + " lenni" + when + " (" + stat + ", " + n + " nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.";
     }
 
     public static String uncertaintyNote(boolean survives, boolean confounded, int n, String lang) {
