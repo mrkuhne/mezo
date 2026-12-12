@@ -1,5 +1,8 @@
 package io.mrkuhne.mezo.feature.biometrics.weight.service;
 
+import org.springframework.http.HttpStatus;
+import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.api.dto.LogWeightRequest;
 import io.mrkuhne.mezo.api.dto.WeightLogResponse;
 import io.mrkuhne.mezo.feature.biometrics.weight.entity.WeightLogEntity;
@@ -41,5 +44,22 @@ public class WeightLogService {
         // AFTER_COMMIT listener (CompanionMessageEventListener) reacts once this row is durable.
         eventPublisher.publishEvent(new WeightLogSavedEvent(createdBy, req.getDate()));
         return resp;
+    }
+
+    /** The owner's live weigh-in is still there (the chat card's undo asks before it deletes, mezo-r36n9.407). */
+    public boolean exists(UUID createdBy, UUID id) {
+        return repository.findByIdAndCreatedByAndDeletedFalse(id, createdBy).isPresent();
+    }
+
+    /** Takes a weigh-in back (soft delete) and moves the goal's trend back with it. */
+    @Transactional
+    public void delete(UUID createdBy, UUID id) {
+        WeightLogEntity e = repository.findByIdAndCreatedByAndDeletedFalse(id, createdBy)
+            .orElseThrow(() -> new SystemRuntimeErrorException(
+                SystemMessage.error("RESOURCE_NOT_FOUND").build(), HttpStatus.NOT_FOUND));
+        repository.delete(e); // @SQLDelete → soft delete
+        repository.flush();
+        goalEngineService.recomputeActiveGoal(createdBy);
+        eventPublisher.publishEvent(new WeightLogSavedEvent(createdBy, e.getDate()));
     }
 }

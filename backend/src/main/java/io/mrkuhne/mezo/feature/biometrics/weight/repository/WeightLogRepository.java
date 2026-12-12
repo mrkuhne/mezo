@@ -66,4 +66,6 @@ public interface WeightLogRepository extends OwnedRepository<WeightLogEntity> {
         where created_by = :createdBy and source = 'apple_health' and external_id in (:ids) and is_deleted = false
         """, nativeQuery = true)
     int softDeleteHealthByExternalIds(@Param("createdBy") UUID createdBy, @Param("ids") Collection<String> ids);
+
+    Optional<WeightLogEntity> findByIdAndCreatedByAndDeletedFalse(UUID id, UUID createdBy);
 }

@@ -317,4 +317,17 @@ public class CheckInService {
     private static Instant toInstant(OffsetDateTime at) {
         return at == null ? null : at.toInstant();
     }
+
+    /**
+     * Takes back a slot that had no answers before (the chat card's undo, mezo-r36n9.407). A real delete, unlike every
+     * other store: the slot's unique key covers soft-deleted rows too, so a soft one would block the slot for good.
+     */
+    @org.springframework.transaction.annotation.Transactional
+    public void removeSlot(UUID owner, LocalDate date, String slotTime) {
+        repository.findByCreatedByAndDateAndSlotTime(owner, date, slotTime).ifPresent(e -> {
+            snapshotRepository.hardDeleteByCheckIn(owner, e.getId());
+            repository.hardDelete(owner, e.getId());
+            eventPublisher.publishEvent(new CheckInSavedEvent(owner, date));
+        });
+    }
 }
