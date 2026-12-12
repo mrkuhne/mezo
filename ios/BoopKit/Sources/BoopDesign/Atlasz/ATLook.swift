@@ -17,6 +17,10 @@ public enum VKLook: String, CaseIterable, Sendable, Identifiable {
     /// Living Atlas — the approved direction: a mineral ground with fine contours, quiet porcelain cards, one deep
     /// petrol hero card per view, precision dials, artwork inside the surfaces.
     case atlasz
+    /// Living Atlas with the engraved illustration family composed into the cards (round 2, the visual fidelity
+    /// pass): the same structure and tokens as `.atlasz`, richer art, colour and depth. Kept beside `.atlasz` so the
+    /// two can be compared at run time.
+    case atlaszRajz
 
     public static let storageKey = "boop.look"
     public var id: String { rawValue }
@@ -24,20 +28,24 @@ public enum VKLook: String, CaseIterable, Sendable, Identifiable {
         switch self {
         case .eredeti: "Eredeti"
         case .atlasz: "Living Atlas"
+        case .atlaszRajz: "Living Atlas · illusztrált"
         }
     }
     public var short: String {
-        switch self { case .eredeti: "Eredeti"; case .atlasz: "Atlas" }
+        switch self { case .eredeti: "Eredeti"; case .atlasz: "Atlas"; case .atlaszRajz: "Atlas+" }
     }
-    /// The new look.
-    public var atlas: Bool { self == .atlasz }
+    /// The new look, in either of its two passes.
+    public var atlas: Bool { self != .eredeti }
+    /// The illustrated pass: engraved plates, pigment washes, deeper surfaces.
+    public var rich: Bool { self == .atlaszRajz }
 
-    /// A stored or typed value → the look. Accepts the launch argument (`-look eredeti|atlas`) and the two variant
+    /// A stored or typed value → the look. Accepts the launch argument (`-look eredeti|atlas|atlas2`) and the two variant
     /// names an earlier prototype stored (`finomitott`, `elo`, `a`, `b`), which now all mean Living Atlas.
     public static func parse(_ s: String) -> VKLook? {
         switch s.lowercased() {
         case "eredeti", "original", "0": .eredeti
         case "atlasz", "atlas", "living-atlas", "1", "a", "b", "finomitott", "elo": .atlasz
+        case "atlaszrajz", "atlas2", "atlas+", "rajz", "illusztralt", "studio", "2": .atlaszRajz
         default: nil
         }
     }
