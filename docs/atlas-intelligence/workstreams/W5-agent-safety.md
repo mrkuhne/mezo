@@ -59,11 +59,13 @@ base — keep the `AgentPlan*` prefix everywhere).
   description per `companion_tool_conventions.md`: use it only when one request needs two or more writes that belong
   together or depend on each other; a single write keeps using its own `propose_*` tool). It builds the draft through
   the same mechanism `ProposeTools` uses (`ToolCallAudit.addProposal` with a `ChatActionDraft`; read `ActionDrafter`
-  to mirror its result markers and refusal texts without editing it). The tool reaches the chat through the
-  **existing** `ChatActionPort.tools()` only if that needs no edit to existing files; otherwise expose it through an
-  `AtlasTurnGuidance`-style SPI is **not** possible for tools — in that case implement the tool class and its tests
-  (called directly and through a scripted `[fake-plan:…]` turn if the registry picks up your bean), and report exactly
-  which one-line registration the lead must add and where.
+  to mirror its result markers and refusal texts without editing it). The tool reaches the chat through the core
+  SPI `AtlasTurnTools` (`feature/atlas/core/turn`): expose it as a bean of that type; the typed-answer workstream's
+  chat port collects every such bean, so you edit no chat and no chataction file. Until that workstream is merged
+  the tool is not offered in a real turn — test it by calling the tool class directly and by driving the card
+  through the existing confirm / undo endpoints; the lead adds the end-to-end chat test at integration. Check how the
+  turn planner learns which tools exist (read only) and report whether `propose_agent_plan` will be offered to it
+  without an edit there.
 
 ## 2. The typed view and retry (tag `AtlasAgent`)
 - `GET /api/atlas/action-plans/{actionId}` → `AtlasActionPlan { planId (= card id), title, status (the card's status),

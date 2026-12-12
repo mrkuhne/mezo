@@ -65,8 +65,11 @@ it is missing in your tree, declare an `AtlasBlockPayloads` bean in your package
   Map<UUID, AtlasResponse> forMessages(UUID owner, Collection<UUID> messageIds);
   String withoutMarkers(String answer);                                     // strips the tool's own marker if the model copied it
   ```
-  `turnGuidance` joins the guidance of every `AtlasTurnGuidance` bean (SPI in `feature/atlas/core/turn`, other
-  workstreams implement it) with your own one-paragraph hint on when to call `show_view`.
+  `turnGuidance` = `AtlasTurnGuidanceService.collect(owner, userMessage)` (core; it joins every `AtlasTurnGuidance`
+  bean, other workstreams implement that SPI) — your own one-paragraph hint on when to call `show_view` is one such
+  bean. `tools()` = the union of the tools of **every** `AtlasTurnTools` bean (SPI in `feature/atlas/core/turn`);
+  your `show_view` is exposed as one such bean, and other workstreams (the agent plan) add theirs the same way, so
+  the adapter must not hard-code your tool.
 - Tool `show_view` (class `feature/atlas/view/tools/AtlasViewTools`, Hungarian description with a
   `Használd, amikor …` clause per `companion_tool_conventions.md`): argument = a list of block requests (≤ 6). It
   composes through `AtlasBlockComposer`, records the composition on the turn's `ToolCallAudit` (add a small generic
