@@ -29,6 +29,25 @@ abstract class AbstractAtlasViewIT extends AbstractIntegrationTest {
     @Autowired protected CheckInPopulator checkIns;
     @Autowired protected HabitPopulator habits;
 
+    @Autowired protected io.mrkuhne.mezo.feature.chataction.repository.ChatActionRepository cardRepository;
+    @Autowired protected io.mrkuhne.mezo.support.populator.AiConversationPopulator conversationPopulator;
+    @Autowired protected io.mrkuhne.mezo.support.populator.AiMessagePopulator messagePopulator;
+
+    /** A pending water card of {@code owner} (the way the chat would have stored it). */
+    protected UUID card(UUID owner, String status) {
+        var conversation = conversationPopulator.conversation(owner);
+        var message = messagePopulator.message(conversation, "assistant", "Beírjam a vizet?");
+        var card = new io.mrkuhne.mezo.feature.chataction.entity.ChatActionEntity();
+        card.setCreatedBy(owner);
+        card.setConversationId(conversation.getId());
+        card.setMessageId(message.getId());
+        card.setType("water");
+        card.setPayload(Map.of("amountMl", 250, "date", today().toString()));
+        card.setStatus(status);
+        card.setExpiresAt(java.time.Instant.now().plus(java.time.Duration.ofHours(6)));
+        return cardRepository.saveAndFlush(card).getId();
+    }
+
     protected UUID newOwner() {
         return users.populateUser("view-" + UUID.randomUUID().toString().substring(0, 8) + "@test.local");
     }
