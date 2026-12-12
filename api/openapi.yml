@@ -48442,6 +48442,737 @@ components:
         generatedAt:
           type: string
           format: date-time
+    AtlasValue:
+      type: object
+      description: 'One number with its unit, already formatted for display.'
+      required:
+        - formatted
+      properties:
+        value:
+          type: number
+          description: Absent when there is no data.
+        unit:
+          type: string
+          maxLength: 24
+        formatted:
+          type: string
+          maxLength: 60
+          description: 'For example 7 ó 12 p, 82,4 kg, or a dash when there is no data.'
+    AtlasDelta:
+      type: object
+      description: A change against a named reference.
+      required:
+        - formatted
+        - direction
+        - comparedTo
+      properties:
+        value:
+          type: number
+        percent:
+          type: number
+        formatted:
+          type: string
+          maxLength: 60
+        direction:
+          type: string
+          description: 'Known values: up, down, flat.'
+        comparedTo:
+          type: string
+          maxLength: 80
+          description: 'What it is compared with, for example the previous 14 days.'
+    AtlasMetricPayload:
+      type: object
+      description: Block type `metric` — one headline number.
+      required:
+        - metric
+        - label
+        - value
+      properties:
+        metric:
+          type: string
+          maxLength: 60
+          description: Metric key.
+        label:
+          type: string
+          maxLength: 80
+        value:
+          $ref: '#/components/schemas/AtlasValue'
+        delta:
+          $ref: '#/components/schemas/AtlasDelta'
+        baseline:
+          $ref: '#/components/schemas/AtlasValue'
+        standing:
+          type: string
+          description: >-
+            Against the owner's own baseline. Known values: above, within,
+            below, unknown.
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        sampleSize:
+          type: integer
+          minimum: 0
+    AtlasMetricGroupPayload:
+      type: object
+      description: Block type `metric_group` — a few related numbers side by side.
+      required:
+        - metrics
+      properties:
+        metrics:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            $ref: '#/components/schemas/AtlasMetricPayload'
+    AtlasSeriesPoint:
+      type: object
+      required:
+        - date
+      properties:
+        date:
+          type: string
+          format: date
+        value:
+          type: number
+          description: Absent on a day without data; the gap must stay visible.
+    AtlasSeries:
+      type: object
+      required:
+        - metric
+        - label
+        - points
+      properties:
+        metric:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          maxLength: 80
+        unit:
+          type: string
+          maxLength: 24
+        points:
+          type: array
+          maxItems: 400
+          items:
+            $ref: '#/components/schemas/AtlasSeriesPoint'
+    AtlasTimeSeriesPayload:
+      type: object
+      description: >-
+        Block type `time_series` — one or two day-by-day series over the same
+        period.
+      required:
+        - from
+        - to
+        - series
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        series:
+          type: array
+          minItems: 1
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/AtlasSeries'
+        baseline:
+          type: number
+          description: The owner's own average of the first series before the period.
+        annotations:
+          type: array
+          maxItems: 12
+          items:
+            type: object
+            required:
+              - date
+              - label
+            properties:
+              date:
+                type: string
+                format: date
+              label:
+                type: string
+                maxLength: 60
+    AtlasComparisonSide:
+      type: object
+      required:
+        - label
+        - from
+        - to
+        - value
+        - sampleSize
+      properties:
+        label:
+          type: string
+          maxLength: 60
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        value:
+          $ref: '#/components/schemas/AtlasValue'
+        sampleSize:
+          type: integer
+          minimum: 0
+    AtlasComparisonPayload:
+      type: object
+      description: >-
+        Block type `comparison` — the same metric in two periods (or two groups
+        of days).
+      required:
+        - metric
+        - label
+        - a
+        - b
+      properties:
+        metric:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          maxLength: 80
+        a:
+          $ref: '#/components/schemas/AtlasComparisonSide'
+        b:
+          $ref: '#/components/schemas/AtlasComparisonSide'
+        difference:
+          $ref: '#/components/schemas/AtlasDelta'
+        series:
+          type: array
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/AtlasSeries'
+    AtlasDistributionPayload:
+      type: object
+      description: Block type `distribution` — how the values of a metric spread.
+      required:
+        - metric
+        - label
+        - buckets
+        - sampleSize
+      properties:
+        metric:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          maxLength: 80
+        unit:
+          type: string
+          maxLength: 24
+        sampleSize:
+          type: integer
+          minimum: 0
+        median:
+          $ref: '#/components/schemas/AtlasValue'
+        buckets:
+          type: array
+          maxItems: 12
+          items:
+            type: object
+            required:
+              - label
+              - count
+            properties:
+              label:
+                type: string
+                maxLength: 40
+              from:
+                type: number
+              to:
+                type: number
+              count:
+                type: integer
+                minimum: 0
+    AtlasTimelinePayload:
+      type: object
+      description: 'Block type `timeline` — things that happened, in order.'
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          maxItems: 40
+          items:
+            type: object
+            required:
+              - date
+              - kind
+              - title
+            properties:
+              date:
+                type: string
+                format: date
+              time:
+                type: string
+                maxLength: 5
+                description: 'HH:mm in the owner''s zone, when known.'
+              kind:
+                type: string
+                maxLength: 40
+                description: >-
+                  For example workout, sport, meal, checkin, journal, habit,
+                  sleep, experiment, discovery.
+              title:
+                type: string
+                maxLength: 120
+              detail:
+                type: string
+                maxLength: 240
+    AtlasDailySummaryPayload:
+      type: object
+      description: Block type `daily_summary` — one day at a glance.
+      required:
+        - date
+        - items
+      properties:
+        date:
+          type: string
+          format: date
+        items:
+          type: array
+          maxItems: 12
+          items:
+            type: object
+            required:
+              - key
+              - label
+              - value
+            properties:
+              key:
+                type: string
+                maxLength: 40
+              label:
+                type: string
+                maxLength: 60
+              value:
+                $ref: '#/components/schemas/AtlasValue'
+              state:
+                type: string
+                description: 'Known values: good, okay, low, missing.'
+        missing:
+          type: array
+          description: Labels of what was not logged or measured that day.
+          items:
+            type: string
+            maxLength: 60
+    AtlasInsightPayload:
+      type: object
+      description: Block type `insight` — one statement about the owner's data.
+      required:
+        - text
+        - basis
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 600
+        basis:
+          type: string
+          description: >-
+            Known values: measured (read straight from the data), statistical
+            (an observed association, not a cause), model_text (a model's
+            wording of the cited evidence).
+    AtlasEvidencePayload:
+      type: object
+      description: >-
+        Block type `evidence` — the numbers behind a statement about two things
+        moving together.
+      required:
+        - statement
+        - sampleSize
+      properties:
+        statement:
+          type: string
+          maxLength: 400
+        sampleSize:
+          type: integer
+          minimum: 0
+        coverage:
+          type: number
+          minimum: 0
+          maximum: 1
+        x:
+          type: string
+          maxLength: 80
+          description: Label of the first variable.
+        'y':
+          type: string
+          maxLength: 80
+          description: Label of the second variable.
+        points:
+          type: array
+          maxItems: 200
+          items:
+            type: object
+            required:
+              - date
+            properties:
+              date:
+                type: string
+                format: date
+              x:
+                type: number
+              'y':
+                type: number
+        effect:
+          type: string
+          maxLength: 120
+          description: >-
+            The measured strength in words and number, for example gyenge
+            együttjárás (r = 0,31).
+    AtlasRecommendationPayload:
+      type: object
+      description: >-
+        Block type `recommendation` — a suggestion the owner may ignore. Never a
+        diagnosis or a dose.
+      required:
+        - text
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 600
+        reason:
+          type: string
+          maxLength: 400
+        caution:
+          type: string
+          maxLength: 300
+    AtlasExperimentMetricResult:
+      type: object
+      required:
+        - metric
+        - label
+        - baseline
+        - during
+      properties:
+        metric:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          maxLength: 80
+        baseline:
+          $ref: '#/components/schemas/AtlasComparisonSide'
+        during:
+          $ref: '#/components/schemas/AtlasComparisonSide'
+        difference:
+          $ref: '#/components/schemas/AtlasDelta'
+        effectSize:
+          type: number
+          description: 'Cliff''s delta, -1..1; absent when the sample is too small.'
+        magnitude:
+          type: string
+          description: 'Known values: negligible, small, medium, large, unknown.'
+        outliers:
+          type: integer
+          minimum: 0
+    AtlasExperimentResultPayload:
+      type: object
+      description: >-
+        Block type `experiment_result` — what a personal experiment showed, with
+        its limits.
+      required:
+        - experimentId
+        - title
+        - verdict
+        - metrics
+      properties:
+        experimentId:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 120
+        hypothesis:
+          type: string
+          maxLength: 400
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        verdict:
+          type: string
+          description: >-
+            Known values: supported, not_supported, no_change, inconclusive,
+            insufficient_data, not_followed, aborted, running.
+        adherence:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Share of days the protocol was followed.
+        metrics:
+          type: array
+          maxItems: 6
+          items:
+            $ref: '#/components/schemas/AtlasExperimentMetricResult'
+        confounders:
+          type: array
+          items:
+            type: string
+            maxLength: 160
+        decision:
+          type: string
+          description: >-
+            The owner's decision. Known values: keep, drop, extend, repeat,
+            none.
+    AtlasRoutineProgressPayload:
+      type: object
+      description: >-
+        Block type `routine_progress` — how a habit or routine went over a
+        period.
+      required:
+        - name
+        - from
+        - to
+        - doneDays
+        - plannedDays
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        doneDays:
+          type: integer
+          minimum: 0
+        plannedDays:
+          type: integer
+          minimum: 0
+        streak:
+          type: integer
+          minimum: 0
+        days:
+          type: array
+          maxItems: 120
+          items:
+            type: object
+            required:
+              - date
+              - state
+            properties:
+              date:
+                type: string
+                format: date
+              state:
+                type: string
+                description: 'Known values: done, missed, skipped, not_planned.'
+    AtlasWorkoutSummaryPayload:
+      type: object
+      description: Block type `workout_summary` — one training session.
+      required:
+        - date
+        - title
+      properties:
+        date:
+          type: string
+          format: date
+        title:
+          type: string
+          maxLength: 120
+        kind:
+          type: string
+          description: 'Known values: gym, sport, run.'
+        duration:
+          $ref: '#/components/schemas/AtlasValue'
+        volume:
+          $ref: '#/components/schemas/AtlasValue'
+        sets:
+          type: integer
+          minimum: 0
+        effort:
+          $ref: '#/components/schemas/AtlasValue'
+        highlights:
+          type: array
+          maxItems: 6
+          items:
+            type: string
+            maxLength: 160
+    AtlasActionPreviewPayload:
+      type: object
+      description: >
+        Block type `action_preview` — shows an action card that already exists.
+        It authorises nothing: the action runs only through the card's own
+        confirm endpoint, with the owner's token.
+      required:
+        - actionId
+        - actionType
+        - summary
+        - status
+      properties:
+        actionId:
+          type: string
+          format: uuid
+        actionType:
+          type: string
+          maxLength: 24
+        summary:
+          type: string
+          maxLength: 300
+        status:
+          type: string
+          maxLength: 12
+        reversible:
+          type: boolean
+          description: >-
+            False when the action cannot be taken back; the client must not
+            offer an undo.
+        steps:
+          type: array
+          maxItems: 12
+          items:
+            type: string
+            maxLength: 200
+    AtlasConfirmationPayload:
+      type: object
+      description: >-
+        Block type `confirmation` — asks for a yes or no on an existing action
+        card. The tap calls the card's confirm or dismiss endpoint.
+      required:
+        - actionId
+        - text
+      properties:
+        actionId:
+          type: string
+          format: uuid
+        text:
+          type: string
+          maxLength: 300
+        confirmLabel:
+          type: string
+          maxLength: 40
+        cancelLabel:
+          type: string
+          maxLength: 40
+    AtlasQuestionPayload:
+      type: object
+      description: >-
+        Block type `question` — something the assistant needs to know before it
+        goes on.
+      required:
+        - text
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 300
+        answerKind:
+          type: string
+          description: 'Known values: free_text, yes_no.'
+    AtlasChoicePayload:
+      type: object
+      description: >-
+        Block type `choice` — a question with ready answers; choosing one sends
+        its message to the chat.
+      required:
+        - text
+        - options
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 300
+        options:
+          type: array
+          minItems: 2
+          maxItems: 6
+          items:
+            type: object
+            required:
+              - id
+              - label
+              - message
+            properties:
+              id:
+                type: string
+                maxLength: 24
+              label:
+                type: string
+                maxLength: 80
+              message:
+                type: string
+                maxLength: 300
+    AtlasDataTablePayload:
+      type: object
+      description: Block type `data_table` — a small table of the owner's data.
+      required:
+        - columns
+        - rows
+      properties:
+        columns:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            type: object
+            required:
+              - key
+              - label
+            properties:
+              key:
+                type: string
+                maxLength: 40
+              label:
+                type: string
+                maxLength: 60
+              unit:
+                type: string
+                maxLength: 24
+              numeric:
+                type: boolean
+        rows:
+          type: array
+          maxItems: 60
+          items:
+            type: object
+            required:
+              - cells
+            properties:
+              cells:
+                type: object
+                description: Column key to ready-to-show text.
+                additionalProperties:
+                  type: string
+                  maxLength: 80
+    AtlasSourceListPayload:
+      type: object
+      description: Block type `source_list` — where the answer's numbers come from.
+      required:
+        - sources
+      properties:
+        sources:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            required:
+              - evidenceId
+              - label
+            properties:
+              evidenceId:
+                type: string
+                maxLength: 160
+              label:
+                type: string
+                maxLength: 200
+              detail:
+                type: string
+                maxLength: 200
   parameters:
     SportWeekParam:
       name: week

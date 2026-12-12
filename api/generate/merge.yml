@@ -67,6 +67,7 @@ inputs:
   - inputFile: ../feature/mail/mail.yml
   - inputFile: ../feature/day-marker/day-marker.yml
   - inputFile: ../feature/atlas/atlas-common.yml
+  - inputFile: ../feature/atlas/atlas-blocks.yml
   - inputFile: ../feature/atlas/atlas-view.yml
   - inputFile: ../feature/atlas/atlas-living.yml
   - inputFile: ../feature/atlas/atlas-twin.yml
