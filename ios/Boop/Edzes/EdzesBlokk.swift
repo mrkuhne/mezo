@@ -40,9 +40,9 @@ struct BlockLoadPage: View {
 
     var body: some View {
         let summary = blockWeekSummary(bands)
-        VKFlowFrame(tone: .terheles, crumb: "Edzés · Mezociklus", eyebrow: "A mezociklus terhelése · \(block.currentWeek). hét",
-                    title: "\(summary.muscles) izomcsoportot edzel ezen a héten",
-                    sub: "\(summary.stateLine) \(summary.deltaLine)".trimmingCharacters(in: .whitespaces),
+        VKFlowFrame(tone: .terheles, crumb: "Edzés · Mezociklus", eyebrow: "\(block.currentWeek). hét",
+                    title: "A mezociklus terhelése",
+                    sub: "\(summary.muscles) izomcsoportot edzel ezen a héten. \(summary.stateLine) \(summary.deltaLine)".trimmingCharacters(in: .whitespaces),
                     onBack: onBack, page: true) {
             thisWeek(summary)
             perMuscle

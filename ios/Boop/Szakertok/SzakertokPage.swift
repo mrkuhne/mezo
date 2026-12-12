@@ -60,7 +60,7 @@ struct SzakertokPage: View {
                     }
                     .padding(.horizontal, 16)
                 }
-                .padding(.bottom, 48)
+                .padding(.bottom, 120)   // clear of the „Kérdezd Boopot" bar
             }
             .scrollIndicators(.hidden)
             #if DEBUG

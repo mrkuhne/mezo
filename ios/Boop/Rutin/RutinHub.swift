@@ -302,7 +302,7 @@ struct RutinPage: View {
         let w = o.weight, p = o.pillars
         VStack(spacing: VK.gap) {
             VStack(spacing: 10) {
-                VKPageHead(o.head.title, line: "\(RutinHub.day(o.season.startDate)) – \(RutinHub.day(o.season.endDate))").padding(.top, 6)
+                VKPageHead(o.head.title, line: "\(RutinHub.day(o.season.startDate)) – \(RutinHub.day(o.season.endDate))").padding(.top, 6).padding(.bottom, 8)
                 ZStack {
                     Circle().stroke(Color.white.opacity(0.18), lineWidth: 12)
                     Circle().trim(from: 0, to: ring).stroke(Color.white, style: StrokeStyle(lineWidth: 12, lineCap: .round)).rotationEffect(.degrees(-90))

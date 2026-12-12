@@ -58,6 +58,7 @@ struct AHetedPage: View {
                 #endif
             }
             .background(VK.ground.ignoresSafeArea())
+            .vkPageBar(onBack: onClose)
             if showsDock {
                 AHetedDock(done: store.done(hasHeti: hasHeti), total: store.steps(hasHeti: hasHeti),
                            locked: hasHeti && !store.hetiReviewed, onLocked: { jump = "heti" }) {

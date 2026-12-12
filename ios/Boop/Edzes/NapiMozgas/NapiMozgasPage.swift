@@ -23,7 +23,7 @@ struct NapiMozgasPage: View {
                 hero
                 content
             }
-            .padding(.horizontal, 20).padding(.bottom, 40)
+            .padding(.horizontal, 20).padding(.bottom, 120)   // clear of the „Kérdezd Boopot" bar
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())

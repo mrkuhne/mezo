@@ -64,7 +64,7 @@ struct EdzesFulCustomPage: View {
                 }
                 .padding(.horizontal, 16)
             }
-            .padding(.bottom, 60)
+            .padding(.bottom, 120)   // clear of the „Kérdezd Boopot" bar
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
