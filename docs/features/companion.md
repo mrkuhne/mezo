@@ -2255,7 +2255,11 @@ word must match). Two that fit, or none, is an `EntryChoice`: no card, the tool 
 
 - **A correction is its own service:** `MealCorrectionService` takes a `Content` picture before the write and puts exactly that
   back; score and day totals are recomputed. A photo of a removed meal is gone: the card says so before the tap.
-- **Weight fix = delete and log**, so the goal sees one weigh-in; a row from Apple Health is neither fixed nor removed.
+- **A weigh-in is corrected in place** (`WeightLogService.correct`): a new row would become the day's latest. A row from
+  Apple Health is neither fixed nor removed.
+- **The undo compares what stands there** (meal `fingerprint`, journal day + text, weigh-in, shelf row) with what the card
+  wrote, and refuses when it differs. A habit tick is taken back past the two-day window too (`HabitService.takeBack /
+  putBack`): that window guards new ticks.
 - **Easing a sensitivity** is always a card of its own with a `warning`, and the phone asks once more.
 - **A running Rutin owns the food style:** then style and protein are refused (`CHAT_ACTION_RUTIN_SETS_FOOD`).
 - **Never:** bulk deletion, medicines (refused by name and by the shelf's `med` kind), sets of a workout.
