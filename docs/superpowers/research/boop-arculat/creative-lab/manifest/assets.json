@@ -4264,5 +4264,1823 @@
     "status": "selected",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
     "review": "jó: a kezdő és a záró kép rögzített, a mozgás tiszta; hang nélkül, papír nélkül átalakítva az alkalmazáshoz"
+  },
+  {
+    "id": "k2s-dumbbell-line",
+    "round": "kor-2",
+    "family": "STYLE-TEST",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "style test",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art scientific illustration in hairline black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single classic steel dumbbell with round weight plates and a knurled grip, lying at a slight diagonal, constructed entirely from thin, evenly spaced contour lines that wrap around its form like the isolines of a topographic map, with no solid fills and no shading other than line density. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; a loose field of similar flowing contour lines continues behind it and thins out to empty paper on the left, with a trace of fine graphite dust where the lines crowd. Strictly monochrome. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art scientific illustration in hairline black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single classic steel dumbbell with round weight plates and a knurled grip, lying at a slight diagonal, constructed entirely from thin, evenly spaced contour lines that wrap around its form like the isolines of a topographic map, with no solid fills and no shading other than line density. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; a loose field of similar flowing contour lines continues behind it and thins out to empty paper on the left, with a trace of fine graphite dust where the lines crowd. Strictly monochrome. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 3101,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 3101,
+    "request_id": "01a26b1f-3d11-70a3-881d-82f3246b62c4",
+    "generated_at": "2026-12-12T16:39:02.855Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2s-dumbbell-line.jpg",
+    "bytes": 646936,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2s-dumbbell-eng",
+    "round": "kor-2",
+    "family": "STYLE-TEST",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "style test",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Museum-quality graphite pencil drawing in the manner of a nineteenth-century scientific engraving plate, on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single classic steel dumbbell with round weight plates and a knurled grip, lying at a slight diagonal. Rendered with dense fine parallel hatching, cross-hatching and stippling, crisp precise contour lines, soft silvery graphite mid-tones and a few near-black accents; patient, exquisite draughtsmanship. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; on its left side the drawing gradually breaks apart into drifting graphite dust, fine particles and a few loose hairline strokes, and the left third of the sheet stays empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality graphite pencil drawing in the manner of a nineteenth-century scientific engraving plate, on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single classic steel dumbbell with round weight plates and a knurled grip, lying at a slight diagonal. Rendered with dense fine parallel hatching, cross-hatching and stippling, crisp precise contour lines, soft silvery graphite mid-tones and a few near-black accents; patient, exquisite draughtsmanship. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; on its left side the drawing gradually breaks apart into drifting graphite dust, fine particles and a few loose hairline strokes, and the left third of the sheet stays empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 3100,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 3100,
+    "request_id": "01a26b1f-3cec-75b3-99a8-2939723132e0",
+    "generated_at": "2026-12-12T16:39:03.127Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2s-dumbbell-eng.jpg",
+    "bytes": 614694,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2s-dumbbell-hyb",
+    "round": "kor-2",
+    "family": "STYLE-TEST",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "style test",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single classic steel dumbbell with round weight plates and a knurled grip, lying at a slight diagonal, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single classic steel dumbbell with round weight plates and a knurled grip, lying at a slight diagonal, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 3102,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 3102,
+    "request_id": "01a26b1f-414c-7b32-8871-16081f7cc8f5",
+    "generated_at": "2026-12-12T16:39:03.959Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2s-dumbbell-hyb.jpg",
+    "bytes": 560878,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2s-dumbbell-eng-f31fast",
+    "round": "kor-2",
+    "family": "STYLE-TEST",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "model test",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Museum-quality graphite pencil drawing in the manner of a nineteenth-century scientific engraving plate, on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single classic steel dumbbell with round weight plates and a knurled grip, lying at a slight diagonal. Rendered with dense fine parallel hatching, cross-hatching and stippling, crisp precise contour lines, soft silvery graphite mid-tones and a few near-black accents; patient, exquisite draughtsmanship. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; on its left side the drawing gradually breaks apart into drifting graphite dust, fine particles and a few loose hairline strokes, and the left third of the sheet stays empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality graphite pencil drawing in the manner of a nineteenth-century scientific engraving plate, on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single classic steel dumbbell with round weight plates and a knurled grip, lying at a slight diagonal. Rendered with dense fine parallel hatching, cross-hatching and stippling, crisp precise contour lines, soft silvery graphite mid-tones and a few near-black accents; patient, exquisite draughtsmanship. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; on its left side the drawing gradually breaks apart into drifting graphite dust, fine particles and a few loose hairline strokes, and the left third of the sheet stays empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "resolution": "1k",
+      "aspect_ratio": "4:3",
+      "seed": 3203,
+      "output_format": "jpeg"
+    },
+    "seed": 3203,
+    "request_id": "01a26b1f-3d06-70a3-86f0-83609c68e8e5",
+    "generated_at": "2026-12-12T16:39:04.659Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1184,
+    "height": 880,
+    "file": "raw-generations/kor-2/k2s-dumbbell-eng-f31fast.jpg",
+    "bytes": 362767,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2s-moon-line",
+    "round": "kor-2",
+    "family": "STYLE-TEST",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "style test",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art scientific illustration in hairline black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: the full moon as a sphere, with finely observed maria, craters and rays, constructed entirely from thin, evenly spaced contour lines that wrap around its form like the isolines of a topographic map, with no solid fills and no shading other than line density. Composition: the subject is drawn large in the right two thirds of the sheet; a loose field of similar flowing contour lines continues behind it and thins out to empty paper on the left, with a trace of fine graphite dust where the lines crowd. Strictly monochrome. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art scientific illustration in hairline black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: the full moon as a sphere, with finely observed maria, craters and rays, constructed entirely from thin, evenly spaced contour lines that wrap around its form like the isolines of a topographic map, with no solid fills and no shading other than line density. Composition: the subject is drawn large in the right two thirds of the sheet; a loose field of similar flowing contour lines continues behind it and thins out to empty paper on the left, with a trace of fine graphite dust where the lines crowd. Strictly monochrome. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 3105,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 3105,
+    "request_id": "01a26b1f-4d45-7730-a39d-d1ed51929e46",
+    "generated_at": "2026-12-12T16:39:06.625Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2s-moon-line.jpg",
+    "bytes": 651832,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2s-moon-eng",
+    "round": "kor-2",
+    "family": "STYLE-TEST",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "style test",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Museum-quality graphite pencil drawing in the manner of a nineteenth-century scientific engraving plate, on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: the full moon as a sphere, with finely observed maria, craters and rays. Rendered with dense fine parallel hatching, cross-hatching and stippling, crisp precise contour lines, soft silvery graphite mid-tones and a few near-black accents; patient, exquisite draughtsmanship. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting graphite dust, fine particles and a few loose hairline strokes, and the left third of the sheet stays empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality graphite pencil drawing in the manner of a nineteenth-century scientific engraving plate, on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: the full moon as a sphere, with finely observed maria, craters and rays. Rendered with dense fine parallel hatching, cross-hatching and stippling, crisp precise contour lines, soft silvery graphite mid-tones and a few near-black accents; patient, exquisite draughtsmanship. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting graphite dust, fine particles and a few loose hairline strokes, and the left third of the sheet stays empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 3104,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 3104,
+    "request_id": "01a26b1f-4c3a-7aa2-8245-10b2f5546b43",
+    "generated_at": "2026-12-12T16:39:06.838Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2s-moon-eng.jpg",
+    "bytes": 661929,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2s-moon-hyb",
+    "round": "kor-2",
+    "family": "STYLE-TEST",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "style test",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: the full moon as a sphere, with finely observed maria, craters and rays, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: the full moon as a sphere, with finely observed maria, craters and rays, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 3106,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 3106,
+    "request_id": "01a26b1f-5089-7b40-bae0-a3c4d9806c06",
+    "generated_at": "2026-12-12T16:39:08.289Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2s-moon-hyb.jpg",
+    "bytes": 555902,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2s-dumbbell-chalk",
+    "round": "kor-2",
+    "family": "STYLE-TEST",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "deep-surface variant test",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a single classic steel dumbbell with round weight plates and a knurled grip, lying at a slight diagonal. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a single classic steel dumbbell with round weight plates and a knurled grip, lying at a slight diagonal. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 3301,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 3301,
+    "request_id": "01a26b1f-5aeb-7103-86f8-554088143cd4",
+    "generated_at": "2026-12-12T16:39:10.240Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2s-dumbbell-chalk.jpg",
+    "bytes": 703685,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2s-moon-chalk",
+    "round": "kor-2",
+    "family": "STYLE-TEST",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "deep-surface variant test",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: the full moon as a sphere, with finely observed maria, craters and rays. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: the full moon as a sphere, with finely observed maria, craters and rays. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 3302,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 3302,
+    "request_id": "01a26b1f-5bc2-77c3-a027-5951d41228b8",
+    "generated_at": "2026-12-12T16:39:10.581Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2s-moon-chalk.jpg",
+    "bytes": 715699,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2s-wash-sweep",
+    "round": "kor-2",
+    "family": "STYLE-TEST",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "pigment mask test",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art abstract watercolour study in diluted black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. One broad, flowing S-shaped sweep of wash crossing the sheet from the lower left to the upper right, densest in the lower right, dissolving into clean paper. Real wet-on-wet watercolour: granulating pigment, soft blooms, feathered wet edges, a few darker pooled rims, and a light scatter of fine graphite particles along one edge. Strictly monochrome grey wash; large areas of empty paper. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph. No objects, no landscape.",
+    "input": {
+      "prompt": "Fine-art abstract watercolour study in diluted black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. One broad, flowing S-shaped sweep of wash crossing the sheet from the lower left to the upper right, densest in the lower right, dissolving into clean paper. Real wet-on-wet watercolour: granulating pigment, soft blooms, feathered wet edges, a few darker pooled rims, and a light scatter of fine graphite particles along one edge. Strictly monochrome grey wash; large areas of empty paper. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph. No objects, no landscape.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 3311,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 3311,
+    "request_id": "01a26b1f-6171-70d0-ae6d-9f2c5c7257e1",
+    "generated_at": "2026-12-12T16:39:12.121Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2s-wash-sweep.jpg",
+    "bytes": 457943,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2s-moon-eng-f31fast",
+    "round": "kor-2",
+    "family": "STYLE-TEST",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "model test",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Museum-quality graphite pencil drawing in the manner of a nineteenth-century scientific engraving plate, on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: the full moon as a sphere, with finely observed maria, craters and rays. Rendered with dense fine parallel hatching, cross-hatching and stippling, crisp precise contour lines, soft silvery graphite mid-tones and a few near-black accents; patient, exquisite draughtsmanship. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting graphite dust, fine particles and a few loose hairline strokes, and the left third of the sheet stays empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality graphite pencil drawing in the manner of a nineteenth-century scientific engraving plate, on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: the full moon as a sphere, with finely observed maria, craters and rays. Rendered with dense fine parallel hatching, cross-hatching and stippling, crisp precise contour lines, soft silvery graphite mid-tones and a few near-black accents; patient, exquisite draughtsmanship. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting graphite dust, fine particles and a few loose hairline strokes, and the left third of the sheet stays empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "resolution": "1k",
+      "aspect_ratio": "4:3",
+      "seed": 3207,
+      "output_format": "jpeg"
+    },
+    "seed": 3207,
+    "request_id": "01a26b1f-5344-7890-9904-1667e7263cac",
+    "generated_at": "2026-12-12T16:39:12.569Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1184,
+    "height": 880,
+    "file": "raw-generations/kor-2/k2s-moon-eng-f31fast.jpg",
+    "bytes": 434161,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2s-wash-ring",
+    "round": "kor-2",
+    "family": "STYLE-TEST",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "pigment mask test",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art abstract watercolour study in diluted black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. One loose circular brush sweep, an open ring of wash in the right half of the sheet with a trailing tail to the left. Real wet-on-wet watercolour: granulating pigment, soft blooms, feathered wet edges, a few darker pooled rims, and a light scatter of fine graphite particles along one edge. Strictly monochrome grey wash; large areas of empty paper. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph. No objects, no landscape.",
+    "input": {
+      "prompt": "Fine-art abstract watercolour study in diluted black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. One loose circular brush sweep, an open ring of wash in the right half of the sheet with a trailing tail to the left. Real wet-on-wet watercolour: granulating pigment, soft blooms, feathered wet edges, a few darker pooled rims, and a light scatter of fine graphite particles along one edge. Strictly monochrome grey wash; large areas of empty paper. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph. No objects, no landscape.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 3312,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 3312,
+    "request_id": "01a26b1f-690c-7541-97e3-4e642a46d9bd",
+    "generated_at": "2026-12-12T16:39:14.272Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2s-wash-ring.jpg",
+    "bytes": 479857,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-volleyball-2",
+    "round": "kor-2",
+    "family": "SPORT",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Edzés"
+    ],
+    "purpose": "sport, volleyball",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single volleyball in flight, its curved leather panels and seams finely observed, with a few arcing motion lines behind it, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single volleyball in flight, its curved leather panels and seams finely observed, with a few arcing motion lines behind it, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4103,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4103,
+    "request_id": "01a26b21-7731-7c60-84cd-e1eae3894ca1",
+    "generated_at": "2026-12-12T16:41:28.818Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-volleyball-2.jpg",
+    "bytes": 501363,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-volleyball-1",
+    "round": "kor-2",
+    "family": "SPORT",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Edzés"
+    ],
+    "purpose": "sport, volleyball",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single volleyball in flight, its curved leather panels and seams finely observed, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single volleyball in flight, its curved leather panels and seams finely observed, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4102,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4102,
+    "request_id": "01a26b21-7738-7173-84a8-eeef9f98414f",
+    "generated_at": "2026-12-12T16:41:30.767Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-volleyball-1.jpg",
+    "bytes": 492176,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-bowl-1",
+    "round": "kor-2",
+    "family": "NUTRITION",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Kaja"
+    ],
+    "purpose": "food",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a shallow ceramic bowl filled with cooked grains, leafy greens, sliced vegetables and a halved boiled egg, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view from above; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a shallow ceramic bowl filled with cooked grains, leafy greens, sliced vegetables and a halved boiled egg, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view from above; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4104,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4104,
+    "request_id": "01a26b21-7744-7431-badb-f8ea959cf54e",
+    "generated_at": "2026-12-12T16:41:30.842Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-bowl-1.jpg",
+    "bytes": 582076,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-dumbbell-large",
+    "round": "kor-2",
+    "family": "TRAINING",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Edzés"
+    ],
+    "purpose": "training, gym day",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single heavy steel dumbbell with thick round weight plates and a knurled grip, lying at a slight diagonal, drawn very large so that its right plate is cut off by the right edge of the sheet, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single heavy steel dumbbell with thick round weight plates and a knurled grip, lying at a slight diagonal, drawn very large so that its right plate is cut off by the right edge of the sheet, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4101,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4101,
+    "request_id": "01a26b21-7732-75a2-9f9a-307a19315d02",
+    "generated_at": "2026-12-12T16:41:30.849Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-dumbbell-large.jpg",
+    "bytes": 656751,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-back-1",
+    "round": "kor-2",
+    "family": "BODY",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Test"
+    ],
+    "purpose": "body, health",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: an anatomical écorché study of the muscles of the human back, shoulders and neck seen from behind, cropped below the shoulder blades and at the base of the skull, in the manner of a classical anatomy atlas plate, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no face, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: an anatomical écorché study of the muscles of the human back, shoulders and neck seen from behind, cropped below the shoulder blades and at the base of the skull, in the manner of a classical anatomy atlas plate, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no face, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4106,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4106,
+    "request_id": "01a26b21-8e06-7453-bd63-cbfdc9c580be",
+    "generated_at": "2026-12-12T16:41:34.397Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-back-1.jpg",
+    "bytes": 640784,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-bowl-2",
+    "round": "kor-2",
+    "family": "NUTRITION",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Kaja"
+    ],
+    "purpose": "food",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a shallow ceramic bowl of oat porridge topped with berries, sliced fruit and seeds, a spoon resting beside it, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view from above; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a shallow ceramic bowl of oat porridge topped with berries, sliced fruit and seeds, a spoon resting beside it, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view from above; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4105,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4105,
+    "request_id": "01a26b21-8663-7e51-ad10-ae1303b5b5f2",
+    "generated_at": "2026-12-12T16:41:34.423Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-bowl-2.jpg",
+    "bytes": 607042,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-back-2",
+    "round": "kor-2",
+    "family": "BODY",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Test"
+    ],
+    "purpose": "body, health",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: an anatomical écorché study of the muscles of the human back and shoulders seen from behind, from the neck to the waist, in the manner of a classical anatomy atlas plate, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no face, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: an anatomical écorché study of the muscles of the human back and shoulders seen from behind, from the neck to the waist, in the manner of a classical anatomy atlas plate, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no face, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4107,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4107,
+    "request_id": "01a26b21-8e48-7af3-86cd-696c9744fea2",
+    "generated_at": "2026-12-12T16:41:34.585Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-back-2.jpg",
+    "bytes": 680461,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-heart",
+    "round": "kor-2",
+    "family": "BODY",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Test"
+    ],
+    "purpose": "health, recovery",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: an anatomical human heart with its vessels, in the manner of a classical anatomy atlas plate, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no face, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: an anatomical human heart with its vessels, in the manner of a classical anatomy atlas plate, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no face, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4108,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4108,
+    "request_id": "01a26b21-8e54-7dc2-ae81-d2f301c3c411",
+    "generated_at": "2026-12-12T16:41:36.721Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-heart.jpg",
+    "bytes": 586706,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-fern",
+    "round": "kor-2",
+    "family": "RECOVERY",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Test"
+    ],
+    "purpose": "recovery, regeneration",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a young fern frond slowly unfurling from a tight spiral, in the manner of a botanical atlas plate, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a young fern frond slowly unfurling from a tight spiral, in the manner of a botanical atlas plate, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4109,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4109,
+    "request_id": "01a26b21-9c32-7480-868c-b7da55e31ed7",
+    "generated_at": "2026-12-12T16:41:37.966Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-fern.jpg",
+    "bytes": 605700,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-sunrise",
+    "round": "kor-2",
+    "family": "MORNING",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Napló"
+    ],
+    "purpose": "morning",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: the sun rising behind three layered mountain ridges that recede into mist, fine radiating lines around the sun disc, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: the sun rising behind three layered mountain ridges that recede into mist, fine radiating lines around the sun disc, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4110,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4110,
+    "request_id": "01a26b21-9c4c-7f82-8554-1bcfc20a5b80",
+    "generated_at": "2026-12-12T16:41:38.015Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-sunrise.jpg",
+    "bytes": 523516,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-stones",
+    "round": "kor-2",
+    "family": "HABITS",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Szokások"
+    ],
+    "purpose": "habits, daily chain",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a line of seven smooth stepping stones crossing still water, each with fine concentric ripples around it, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a low three-quarter view; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a line of seven smooth stepping stones crossing still water, each with fine concentric ripples around it, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a low three-quarter view; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4111,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4111,
+    "request_id": "01a26b21-9cea-7953-9e26-4caa5fa32157",
+    "generated_at": "2026-12-12T16:41:38.056Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-stones.jpg",
+    "bytes": 621918,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-compass",
+    "round": "kor-2",
+    "family": "ROUTINE",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Rutin"
+    ],
+    "purpose": "routine, direction",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a vintage brass pocket compass with an open lid, its needle and engraved degree ring finely observed, the dial without any letters, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a vintage brass pocket compass with an open lid, its needle and engraved degree ring finely observed, the dial without any letters, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4112,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4112,
+    "request_id": "01a26b21-a540-70a3-811d-65e6fe5b1044",
+    "generated_at": "2026-12-12T16:41:40.285Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-compass.jpg",
+    "bytes": 594419,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-terrain-1",
+    "round": "kor-2",
+    "family": "CONTOUR",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "all"
+    ],
+    "purpose": "abstract contour composition",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art scientific illustration in hairline black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: an imaginary mountain terrain shown as a topographic contour map: nested irregular isolines around two peaks and the saddle between them, constructed entirely from thin, evenly spaced contour lines that wrap around its form like the isolines of a topographic map, with no solid fills and no shading other than line density. Composition: the subject is drawn large in the right two thirds of the sheet; a loose field of similar flowing contour lines continues behind it and thins out to empty paper on the left, with a trace of fine graphite dust where the lines crowd. Strictly monochrome. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art scientific illustration in hairline black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: an imaginary mountain terrain shown as a topographic contour map: nested irregular isolines around two peaks and the saddle between them, constructed entirely from thin, evenly spaced contour lines that wrap around its form like the isolines of a topographic map, with no solid fills and no shading other than line density. Composition: the subject is drawn large in the right two thirds of the sheet; a loose field of similar flowing contour lines continues behind it and thins out to empty paper on the left, with a trace of fine graphite dust where the lines crowd. Strictly monochrome. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4115,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4115,
+    "request_id": "01a26b21-aa81-7a23-9226-8110ddd92b08",
+    "generated_at": "2026-12-12T16:41:41.559Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-terrain-1.jpg",
+    "bytes": 706261,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-spyglass",
+    "round": "kor-2",
+    "family": "WEEKLY",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "A heted"
+    ],
+    "purpose": "weekly discoveries",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a small vintage brass spyglass telescope with three extended draw tubes, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet, lying at a slight diagonal, seen in a three-quarter view; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a small vintage brass spyglass telescope with three extended draw tubes, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet, lying at a slight diagonal, seen in a three-quarter view; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4113,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4113,
+    "request_id": "01a26b21-aa26-77f1-a60d-a22a9d079ed0",
+    "generated_at": "2026-12-12T16:41:41.728Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-spyglass.jpg",
+    "bytes": 532653,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-terrain-2",
+    "round": "kor-2",
+    "family": "CONTOUR",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "all"
+    ],
+    "purpose": "abstract contour composition",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art scientific illustration in hairline black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: an imaginary river delta and coastline shown as a topographic and bathymetric contour map, nested irregular isolines, constructed entirely from thin, evenly spaced contour lines that wrap around its form like the isolines of a topographic map, with no solid fills and no shading other than line density. Composition: the subject is drawn large in the right two thirds of the sheet; a loose field of similar flowing contour lines continues behind it and thins out to empty paper on the left, with a trace of fine graphite dust where the lines crowd. Strictly monochrome. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art scientific illustration in hairline black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: an imaginary river delta and coastline shown as a topographic and bathymetric contour map, nested irregular isolines, constructed entirely from thin, evenly spaced contour lines that wrap around its form like the isolines of a topographic map, with no solid fills and no shading other than line density. Composition: the subject is drawn large in the right two thirds of the sheet; a loose field of similar flowing contour lines continues behind it and thins out to empty paper on the left, with a trace of fine graphite dust where the lines crowd. Strictly monochrome. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4116,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4116,
+    "request_id": "01a26b21-b332-7bd2-b9e2-ed9d05cedeb1",
+    "generated_at": "2026-12-12T16:41:43.775Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-terrain-2.jpg",
+    "bytes": 760712,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-loupe",
+    "round": "kor-2",
+    "family": "WEEKLY",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "A heted"
+    ],
+    "purpose": "weekly discoveries",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a vintage brass magnifying glass with a turned wooden handle, lying on a sheet covered with faint hairline topographic contour lines that appear enlarged under the lens, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a vintage brass magnifying glass with a turned wooden handle, lying on a sheet covered with faint hairline topographic contour lines that appear enlarged under the lens, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4114,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4114,
+    "request_id": "01a26b21-aa4e-7d63-96a5-6db1326695f4",
+    "generated_at": "2026-12-12T16:41:44.183Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-loupe.jpg",
+    "bytes": 600305,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-sunrise-chalk-1",
+    "round": "kor-2",
+    "family": "MORNING",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "morning hero, deep surface",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: the sun rising behind four layered mountain ridges that recede into mist, fine radiating lines around the sun disc; the ridges fill the lower half of the sheet and the sun stands in the upper right. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: the sun rising behind four layered mountain ridges that recede into mist, fine radiating lines around the sun disc; the ridges fill the lower half of the sheet and the sun stands in the upper right. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4117,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4117,
+    "request_id": "01a26b21-b825-7a02-93dc-28120cbb7723",
+    "generated_at": "2026-12-12T16:41:45.387Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-sunrise-chalk-1.jpg",
+    "bytes": 770127,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-sunrise-chalk-2",
+    "round": "kor-2",
+    "family": "MORNING",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "morning hero, deep surface",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a wide panorama of layered mountain ridges at dawn, drawn with fine parallel hatching that follows the slopes, and the full disc of the rising sun above the farthest ridge in the upper right. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a wide panorama of layered mountain ridges at dawn, drawn with fine parallel hatching that follows the slopes, and the full disc of the rising sun above the farthest ridge in the upper right. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4118,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4118,
+    "request_id": "01a26b21-b8ce-7422-8b49-16d3953042f6",
+    "generated_at": "2026-12-12T16:41:45.506Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-sunrise-chalk-2.jpg",
+    "bytes": 713167,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-evening-chalk",
+    "round": "kor-2",
+    "family": "EVENING",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Napló"
+    ],
+    "purpose": "evening, deep surface",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a thin crescent moon and a few small stars above three layered mountain ridges that recede into mist. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a thin crescent moon and a few small stars above three layered mountain ridges that recede into mist. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4119,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4119,
+    "request_id": "01a26b21-c0d0-7502-9dd0-9a4b6f68b0a7",
+    "generated_at": "2026-12-12T16:41:47.483Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-evening-chalk.jpg",
+    "bytes": 666517,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-wash-ridge",
+    "round": "kor-2",
+    "family": "PIGMENT",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "all"
+    ],
+    "purpose": "pigment mask",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art abstract watercolour study in diluted black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. One soft wash in the shape of two overlapping distant mountain ridges along the lower third of the sheet, the nearer one darker, both fading upward into clean paper. Real wet-on-wet watercolour: granulating pigment, soft blooms, feathered wet edges, a few darker pooled rims, and a light scatter of fine graphite particles along one edge. Strictly monochrome grey wash; large areas of empty paper. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph. No objects, no landscape.",
+    "input": {
+      "prompt": "Fine-art abstract watercolour study in diluted black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. One soft wash in the shape of two overlapping distant mountain ridges along the lower third of the sheet, the nearer one darker, both fading upward into clean paper. Real wet-on-wet watercolour: granulating pigment, soft blooms, feathered wet edges, a few darker pooled rims, and a light scatter of fine graphite particles along one edge. Strictly monochrome grey wash; large areas of empty paper. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph. No objects, no landscape.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4120,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4120,
+    "request_id": "01a26b21-c264-7561-a073-dd956af5e985",
+    "generated_at": "2026-12-12T16:41:47.710Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-wash-ridge.jpg",
+    "bytes": 491015,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-wash-bands",
+    "round": "kor-2",
+    "family": "PIGMENT",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "all"
+    ],
+    "purpose": "pigment mask",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art abstract watercolour study in diluted black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Three long, soft horizontal bands of wash like layers of mist, drifting slightly upward to the right, each fading at both ends. Real wet-on-wet watercolour: granulating pigment, soft blooms, feathered wet edges, a few darker pooled rims, and a light scatter of fine graphite particles along one edge. Strictly monochrome grey wash; large areas of empty paper. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph. No objects, no landscape.",
+    "input": {
+      "prompt": "Fine-art abstract watercolour study in diluted black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Three long, soft horizontal bands of wash like layers of mist, drifting slightly upward to the right, each fading at both ends. Real wet-on-wet watercolour: granulating pigment, soft blooms, feathered wet edges, a few darker pooled rims, and a light scatter of fine graphite particles along one edge. Strictly monochrome grey wash; large areas of empty paper. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph. No objects, no landscape.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4122,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4122,
+    "request_id": "01a26b21-c797-7cf1-a107-4acefa91a96c",
+    "generated_at": "2026-12-12T16:41:49.238Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-wash-bands.jpg",
+    "bytes": 473457,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-wash-bloom",
+    "round": "kor-2",
+    "family": "PIGMENT",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "all"
+    ],
+    "purpose": "pigment mask",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art abstract watercolour study in diluted black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. One soft, cloud-like bloom of wash in the right half of the sheet, darkest at its centre, with feathered edges spreading outward. Real wet-on-wet watercolour: granulating pigment, soft blooms, feathered wet edges, a few darker pooled rims, and a light scatter of fine graphite particles along one edge. Strictly monochrome grey wash; large areas of empty paper. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph. No objects, no landscape.",
+    "input": {
+      "prompt": "Fine-art abstract watercolour study in diluted black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. One soft, cloud-like bloom of wash in the right half of the sheet, darkest at its centre, with feathered edges spreading outward. Real wet-on-wet watercolour: granulating pigment, soft blooms, feathered wet edges, a few darker pooled rims, and a light scatter of fine graphite particles along one edge. Strictly monochrome grey wash; large areas of empty paper. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph. No objects, no landscape.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4121,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4121,
+    "request_id": "01a26b21-c71a-7031-a7ce-168d9eeb336e",
+    "generated_at": "2026-12-12T16:41:49.301Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-wash-bloom.jpg",
+    "bytes": 470421,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-bowl-chalk",
+    "round": "kor-2",
+    "family": "NUTRITION",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Kaja"
+    ],
+    "purpose": "food, dark partner",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a shallow ceramic bowl filled with cooked grains, leafy greens, sliced vegetables and a halved boiled egg. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view from above; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a shallow ceramic bowl filled with cooked grains, leafy greens, sliced vegetables and a halved boiled egg. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view from above; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4201,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4201,
+    "request_id": "01a26b22-e0a4-7532-ba71-9c2e4ebdc2b7",
+    "generated_at": "2026-12-12T16:43:01.370Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-bowl-chalk.jpg",
+    "bytes": 800314,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-back-2-chalk",
+    "round": "kor-2",
+    "family": "BODY",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Test"
+    ],
+    "purpose": "body, health, dark partner",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: an anatomical écorché study of the muscles of the human back and shoulders seen from behind, from the neck to the waist, in the manner of a classical anatomy atlas plate. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no face, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: an anatomical écorché study of the muscles of the human back and shoulders seen from behind, from the neck to the waist, in the manner of a classical anatomy atlas plate. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no face, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4202,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4202,
+    "request_id": "01a26b22-e0a4-7532-8bf3-38d479131d06",
+    "generated_at": "2026-12-12T16:43:01.391Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-back-2-chalk.jpg",
+    "bytes": 755305,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-heart-chalk",
+    "round": "kor-2",
+    "family": "BODY",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Test"
+    ],
+    "purpose": "health, recovery, dark partner",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: an anatomical human heart with its vessels, in the manner of a classical anatomy atlas plate. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no face, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: an anatomical human heart with its vessels, in the manner of a classical anatomy atlas plate. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no face, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4203,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4203,
+    "request_id": "01a26b22-e0bf-7741-94c4-21aee906b6fd",
+    "generated_at": "2026-12-12T16:43:01.404Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-heart-chalk.jpg",
+    "bytes": 761313,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-volleyball-chalk",
+    "round": "kor-2",
+    "family": "SPORT",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Edzés"
+    ],
+    "purpose": "sport, volleyball, dark partner",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a single volleyball in flight, its curved leather panels and seams finely observed. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a single volleyball in flight, its curved leather panels and seams finely observed. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4200,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4200,
+    "request_id": "01a26b22-e09c-77c2-b45a-42b8f2fb7c65",
+    "generated_at": "2026-12-12T16:43:01.621Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-volleyball-chalk.jpg",
+    "bytes": 731547,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-stones-chalk",
+    "round": "kor-2",
+    "family": "HABITS",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Szokások"
+    ],
+    "purpose": "habits, daily chain, dark partner",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a line of seven smooth stepping stones crossing still water, each with fine concentric ripples around it. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a low three-quarter view; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a line of seven smooth stepping stones crossing still water, each with fine concentric ripples around it. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a low three-quarter view; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4205,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4205,
+    "request_id": "01a26b22-effc-7ff2-9457-359256488a59",
+    "generated_at": "2026-12-12T16:43:05.042Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-stones-chalk.jpg",
+    "bytes": 803689,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-fern-chalk",
+    "round": "kor-2",
+    "family": "RECOVERY",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Test"
+    ],
+    "purpose": "recovery, regeneration, dark partner",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a young fern frond slowly unfurling from a tight spiral, in the manner of a botanical atlas plate. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a young fern frond slowly unfurling from a tight spiral, in the manner of a botanical atlas plate. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4204,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4204,
+    "request_id": "01a26b22-efee-7c13-bcc4-a6d093785ff2",
+    "generated_at": "2026-12-12T16:43:05.064Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-fern-chalk.jpg",
+    "bytes": 752230,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-compass-chalk",
+    "round": "kor-2",
+    "family": "ROUTINE",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Rutin"
+    ],
+    "purpose": "routine, direction, dark partner",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a vintage brass pocket compass with an open lid, its needle and engraved degree ring finely observed, the dial without any letters. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a vintage brass pocket compass with an open lid, its needle and engraved degree ring finely observed, the dial without any letters. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4206,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4206,
+    "request_id": "01a26b22-f009-7262-ba7c-a45338d84e80",
+    "generated_at": "2026-12-12T16:43:05.078Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-compass-chalk.jpg",
+    "bytes": 793775,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-loupe-chalk",
+    "round": "kor-2",
+    "family": "WEEKLY",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "A heted"
+    ],
+    "purpose": "weekly discoveries, dark partner",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a vintage brass magnifying glass with a turned wooden handle, lying on a sheet covered with faint hairline topographic contour lines that appear enlarged under the lens. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a vintage brass magnifying glass with a turned wooden handle, lying on a sheet covered with faint hairline topographic contour lines that appear enlarged under the lens. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4207,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4207,
+    "request_id": "01a26b22-f0e9-7460-92cc-c0e9787146d3",
+    "generated_at": "2026-12-12T16:43:05.908Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-loupe-chalk.jpg",
+    "bytes": 814957,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-shoe",
+    "round": "kor-2",
+    "family": "SPORT",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Edzés"
+    ],
+    "purpose": "sport, running and outdoor",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single modern running shoe seen from the side, its mesh upper, laces and ridged sole finely observed, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single modern running shoe seen from the side, its mesh upper, laces and ridged sole finely observed, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4221,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4221,
+    "request_id": "01a26b22-fe65-7352-bc7a-b6808318d4bd",
+    "generated_at": "2026-12-12T16:43:08.596Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-shoe.jpg",
+    "bytes": 551650,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-spyglass-chalk",
+    "round": "kor-2",
+    "family": "WEEKLY",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "A heted"
+    ],
+    "purpose": "weekly discoveries, dark partner",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a small vintage brass spyglass telescope with three extended draw tubes. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet, lying at a slight diagonal, seen in a three-quarter view; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a small vintage brass spyglass telescope with three extended draw tubes. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet, lying at a slight diagonal, seen in a three-quarter view; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4208,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4208,
+    "request_id": "01a26b22-fe45-7e41-8b28-2a8a691724f5",
+    "generated_at": "2026-12-12T16:43:08.756Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-spyglass-chalk.jpg",
+    "bytes": 781568,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-terrain-chalk",
+    "round": "kor-2",
+    "family": "CONTOUR",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "all"
+    ],
+    "purpose": "abstract contour composition, dark partner",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Fine-art scientific illustration in hairline white ink on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: an imaginary mountain terrain shown as a topographic contour map: nested irregular isolines around two peaks and the saddle between them, constructed entirely from thin, evenly spaced white contour lines, with no solid fills. Composition: the subject fills the right two thirds of the sheet and thins out to empty black on the left, with a trace of fine white chalk dust where the lines crowd. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Fine-art scientific illustration in hairline white ink on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: an imaginary mountain terrain shown as a topographic contour map: nested irregular isolines around two peaks and the saddle between them, constructed entirely from thin, evenly spaced white contour lines, with no solid fills. Composition: the subject fills the right two thirds of the sheet and thins out to empty black on the left, with a trace of fine white chalk dust where the lines crowd. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4220,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4220,
+    "request_id": "01a26b22-fe5a-7880-ba4f-0009826e0ca5",
+    "generated_at": "2026-12-12T16:43:08.773Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-terrain-chalk.jpg",
+    "bytes": 753224,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "k2-shoe-chalk",
+    "round": "kor-2",
+    "family": "SPORT",
+    "concepts": [
+      "LIVING-ATLAS"
+    ],
+    "screens": [
+      "Ma",
+      "Edzés"
+    ],
+    "purpose": "sport, running and outdoor, dark partner",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a single modern running shoe seen from the side, its mesh upper, laces and ridged sole finely observed. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+    "input": {
+      "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a single modern running shoe seen from the side, its mesh upper, laces and ridged sole finely observed. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Long flowing hairline contour lines in white sweep behind and past the subject across the sheet like wind over terrain. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+      "image_size": {
+        "width": 1152,
+        "height": 864
+      },
+      "num_images": 1,
+      "seed": 4222,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4222,
+    "request_id": "01a26b23-01a3-7e72-b5bb-e733568338ac",
+    "generated_at": "2026-12-12T16:43:09.469Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1152,
+    "height": 864,
+    "file": "raw-generations/kor-2/k2-shoe-chalk.jpg",
+    "bytes": 698631,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]

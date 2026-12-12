@@ -1,0 +1,561 @@
+[
+  {
+    "name": "eng-dumbbell",
+    "source": "kor-2/k2-dumbbell-large",
+    "kind": "paper",
+    "family": "training",
+    "use": "gym day",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 131490,
+    "in_app": true
+  },
+  {
+    "name": "eng-dumbbell-chalk",
+    "source": "kor-2/k2s-dumbbell-chalk",
+    "kind": "chalk",
+    "family": "training",
+    "use": "gym day, dark",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 127232,
+    "in_app": true
+  },
+  {
+    "name": "eng-dumbbell-2",
+    "source": "kor-2/k2s-dumbbell-eng",
+    "kind": "paper",
+    "family": "training",
+    "use": "alternate, whole object",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 118880,
+    "in_app": false
+  },
+  {
+    "name": "eng-volleyball",
+    "source": "kor-2/k2-volleyball-1",
+    "kind": "paper",
+    "family": "sport",
+    "use": "volleyball",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 60615,
+    "in_app": true
+  },
+  {
+    "name": "eng-volleyball-chalk",
+    "source": "kor-2/k2-volleyball-chalk",
+    "kind": "chalk",
+    "family": "sport",
+    "use": "volleyball, dark",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 127179,
+    "in_app": true
+  },
+  {
+    "name": "eng-volleyball-2",
+    "source": "kor-2/k2-volleyball-2",
+    "kind": "paper",
+    "family": "sport",
+    "use": "alternate",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 60688,
+    "in_app": false
+  },
+  {
+    "name": "eng-shoe",
+    "source": "kor-2/k2-shoe",
+    "kind": "paper",
+    "family": "sport",
+    "use": "running and outdoor",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 94003,
+    "in_app": true
+  },
+  {
+    "name": "eng-shoe-chalk",
+    "source": "kor-2/k2-shoe-chalk",
+    "kind": "chalk",
+    "family": "sport",
+    "use": "running and outdoor, dark",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 124254,
+    "in_app": true
+  },
+  {
+    "name": "eng-bowl",
+    "source": "kor-2/k2-bowl-1",
+    "kind": "paper",
+    "family": "nutrition",
+    "use": "food",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 102650,
+    "in_app": true
+  },
+  {
+    "name": "eng-bowl-chalk",
+    "source": "kor-2/k2-bowl-chalk",
+    "kind": "chalk",
+    "family": "nutrition",
+    "use": "food, dark",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 173720,
+    "in_app": true
+  },
+  {
+    "name": "eng-bowl-2",
+    "source": "kor-2/k2-bowl-2",
+    "kind": "paper",
+    "family": "nutrition",
+    "use": "breakfast, alternate",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 96045,
+    "in_app": false
+  },
+  {
+    "name": "eng-moon",
+    "source": "kor-2/k2s-moon-hyb",
+    "kind": "paper",
+    "family": "sleep",
+    "use": "sleep",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 84462,
+    "in_app": false
+  },
+  {
+    "name": "eng-moon-chalk",
+    "source": "kor-2/k2s-moon-chalk",
+    "kind": "chalk",
+    "family": "sleep",
+    "use": "sleep, dark",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 140346,
+    "in_app": true
+  },
+  {
+    "name": "eng-moon-2",
+    "source": "kor-2/k2s-moon-eng",
+    "kind": "paper",
+    "family": "sleep",
+    "use": "alternate, large",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 154253,
+    "in_app": false
+  },
+  {
+    "name": "eng-moon-line",
+    "source": "kor-2/k2s-moon-line",
+    "kind": "paper",
+    "family": "sleep",
+    "use": "fine-line variant",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 111607,
+    "in_app": false
+  },
+  {
+    "name": "eng-back",
+    "source": "kor-2/k2-back-2",
+    "kind": "paper",
+    "family": "body",
+    "use": "body, health",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 139739,
+    "in_app": true
+  },
+  {
+    "name": "eng-back-chalk",
+    "source": "kor-2/k2-back-2-chalk",
+    "kind": "chalk",
+    "family": "body",
+    "use": "body, health, dark",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 175185,
+    "in_app": true
+  },
+  {
+    "name": "eng-back-2",
+    "source": "kor-2/k2-back-1",
+    "kind": "paper",
+    "family": "body",
+    "use": "alternate, cropped",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 146111,
+    "in_app": false
+  },
+  {
+    "name": "eng-heart",
+    "source": "kor-2/k2-heart",
+    "kind": "paper",
+    "family": "body",
+    "use": "health, recovery",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 101422,
+    "in_app": false
+  },
+  {
+    "name": "eng-heart-chalk",
+    "source": "kor-2/k2-heart-chalk",
+    "kind": "chalk",
+    "family": "body",
+    "use": "health, recovery, dark",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 146955,
+    "in_app": true
+  },
+  {
+    "name": "eng-fern",
+    "source": "kor-2/k2-fern",
+    "kind": "paper",
+    "family": "recovery",
+    "use": "regeneration",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 95566,
+    "in_app": false
+  },
+  {
+    "name": "eng-fern-chalk",
+    "source": "kor-2/k2-fern-chalk",
+    "kind": "chalk",
+    "family": "recovery",
+    "use": "regeneration, dark",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 120900,
+    "in_app": true
+  },
+  {
+    "name": "eng-sunrise",
+    "source": "kor-2/k2-sunrise",
+    "kind": "paper",
+    "family": "morning",
+    "use": "morning",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 71988,
+    "in_app": false
+  },
+  {
+    "name": "eng-sunrise-chalk",
+    "source": "kor-2/k2-sunrise-chalk-2",
+    "kind": "chalk",
+    "family": "morning",
+    "use": "morning hero",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 116671,
+    "in_app": true
+  },
+  {
+    "name": "eng-sunrise-chalk-2",
+    "source": "kor-2/k2-sunrise-chalk-1",
+    "kind": "chalk",
+    "family": "morning",
+    "use": "morning hero, rays",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 136330,
+    "in_app": false
+  },
+  {
+    "name": "eng-evening-chalk",
+    "source": "kor-2/k2-evening-chalk",
+    "kind": "chalk",
+    "family": "evening",
+    "use": "evening",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 118223,
+    "in_app": false
+  },
+  {
+    "name": "eng-stones",
+    "source": "kor-2/k2-stones",
+    "kind": "paper",
+    "family": "habits",
+    "use": "daily chain",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 117758,
+    "in_app": true
+  },
+  {
+    "name": "eng-stones-chalk",
+    "source": "kor-2/k2-stones-chalk",
+    "kind": "chalk",
+    "family": "habits",
+    "use": "daily chain, dark",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 167489,
+    "in_app": true
+  },
+  {
+    "name": "eng-compass",
+    "source": "kor-2/k2-compass",
+    "kind": "paper",
+    "family": "routine",
+    "use": "direction",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 95415,
+    "in_app": true
+  },
+  {
+    "name": "eng-compass-chalk",
+    "source": "kor-2/k2-compass-chalk",
+    "kind": "chalk",
+    "family": "routine",
+    "use": "direction, dark",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 143068,
+    "in_app": true
+  },
+  {
+    "name": "eng-loupe",
+    "source": "kor-2/k2-loupe",
+    "kind": "paper",
+    "family": "weekly",
+    "use": "weekly discoveries",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 83936,
+    "in_app": true
+  },
+  {
+    "name": "eng-loupe-chalk",
+    "source": "kor-2/k2-loupe-chalk",
+    "kind": "chalk",
+    "family": "weekly",
+    "use": "weekly discoveries, dark",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 147419,
+    "in_app": true
+  },
+  {
+    "name": "eng-spyglass",
+    "source": "kor-2/k2-spyglass",
+    "kind": "paper",
+    "family": "weekly",
+    "use": "the week ahead",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 71433,
+    "in_app": true
+  },
+  {
+    "name": "eng-spyglass-chalk",
+    "source": "kor-2/k2-spyglass-chalk",
+    "kind": "chalk",
+    "family": "weekly",
+    "use": "the week ahead, dark",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 147878,
+    "in_app": true
+  },
+  {
+    "name": "eng-terrain",
+    "source": "kor-2/k2-terrain-1",
+    "kind": "paper",
+    "family": "contour",
+    "use": "abstract contour composition",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 96677,
+    "in_app": true
+  },
+  {
+    "name": "eng-terrain-2",
+    "source": "kor-2/k2-terrain-2",
+    "kind": "paper",
+    "family": "contour",
+    "use": "abstract contour composition",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 151465,
+    "in_app": false
+  },
+  {
+    "name": "eng-terrain-chalk",
+    "source": "kor-2/k2-terrain-chalk",
+    "kind": "chalk",
+    "family": "contour",
+    "use": "abstract contour composition, dark",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 121643,
+    "in_app": true
+  },
+  {
+    "name": "eng-dumbbell-line",
+    "source": "kor-2/k2s-dumbbell-line",
+    "kind": "paper",
+    "family": "training",
+    "use": "fine-line variant",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 101958,
+    "in_app": false
+  },
+  {
+    "name": "wash-sweep",
+    "source": "kor-2/k2s-wash-sweep",
+    "kind": "wash",
+    "family": "pigment",
+    "use": "flowing sweep",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 33369,
+    "in_app": true
+  },
+  {
+    "name": "wash-ring",
+    "source": "kor-2/k2s-wash-ring",
+    "kind": "wash",
+    "family": "pigment",
+    "use": "open ring",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 38994,
+    "in_app": true
+  },
+  {
+    "name": "wash-ridge",
+    "source": "kor-2/k2-wash-ridge",
+    "kind": "wash",
+    "family": "pigment",
+    "use": "two ridges",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 26827,
+    "in_app": true
+  },
+  {
+    "name": "wash-bloom",
+    "source": "kor-2/k2-wash-bloom",
+    "kind": "wash",
+    "family": "pigment",
+    "use": "bloom",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 30848,
+    "in_app": true
+  },
+  {
+    "name": "wash-bands",
+    "source": "kor-2/k2-wash-bands",
+    "kind": "wash",
+    "family": "pigment",
+    "use": "mist bands",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 29249,
+    "in_app": true
+  }
+]

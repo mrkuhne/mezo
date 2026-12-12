@@ -1,0 +1,334 @@
+{
+  "round": "kor-2",
+  "round_cap_usd": 1.5,
+  "jobs": [
+    {
+      "id": "k2s-dumbbell-eng",
+      "kind": "image",
+      "family": "STYLE-TEST",
+      "concepts": [
+        "LIVING-ATLAS"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "style test",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Museum-quality graphite pencil drawing in the manner of a nineteenth-century scientific engraving plate, on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single classic steel dumbbell with round weight plates and a knurled grip, lying at a slight diagonal. Rendered with dense fine parallel hatching, cross-hatching and stippling, crisp precise contour lines, soft silvery graphite mid-tones and a few near-black accents; patient, exquisite draughtsmanship. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; on its left side the drawing gradually breaks apart into drifting graphite dust, fine particles and a few loose hairline strokes, and the left third of the sheet stays empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+        "image_size": {
+          "width": 1152,
+          "height": 864
+        },
+        "num_images": 1,
+        "seed": 3100,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-2/k2s-dumbbell-eng.jpg"
+    },
+    {
+      "id": "k2s-dumbbell-line",
+      "kind": "image",
+      "family": "STYLE-TEST",
+      "concepts": [
+        "LIVING-ATLAS"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "style test",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art scientific illustration in hairline black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single classic steel dumbbell with round weight plates and a knurled grip, lying at a slight diagonal, constructed entirely from thin, evenly spaced contour lines that wrap around its form like the isolines of a topographic map, with no solid fills and no shading other than line density. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; a loose field of similar flowing contour lines continues behind it and thins out to empty paper on the left, with a trace of fine graphite dust where the lines crowd. Strictly monochrome. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+        "image_size": {
+          "width": 1152,
+          "height": 864
+        },
+        "num_images": 1,
+        "seed": 3101,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-2/k2s-dumbbell-line.jpg"
+    },
+    {
+      "id": "k2s-dumbbell-hyb",
+      "kind": "image",
+      "family": "STYLE-TEST",
+      "concepts": [
+        "LIVING-ATLAS"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "style test",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single classic steel dumbbell with round weight plates and a knurled grip, lying at a slight diagonal, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+        "image_size": {
+          "width": 1152,
+          "height": 864
+        },
+        "num_images": 1,
+        "seed": 3102,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-2/k2s-dumbbell-hyb.jpg"
+    },
+    {
+      "id": "k2s-dumbbell-eng-f31fast",
+      "kind": "image",
+      "family": "STYLE-TEST",
+      "concepts": [
+        "LIVING-ATLAS"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "model test",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "unit_price_usd": 0.015,
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "Museum-quality graphite pencil drawing in the manner of a nineteenth-century scientific engraving plate, on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: a single classic steel dumbbell with round weight plates and a knurled grip, lying at a slight diagonal. Rendered with dense fine parallel hatching, cross-hatching and stippling, crisp precise contour lines, soft silvery graphite mid-tones and a few near-black accents; patient, exquisite draughtsmanship. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; on its left side the drawing gradually breaks apart into drifting graphite dust, fine particles and a few loose hairline strokes, and the left third of the sheet stays empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+        "resolution": "1k",
+        "aspect_ratio": "4:3",
+        "seed": 3203,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-2/k2s-dumbbell-eng-f31fast.jpg"
+    },
+    {
+      "id": "k2s-moon-eng",
+      "kind": "image",
+      "family": "STYLE-TEST",
+      "concepts": [
+        "LIVING-ATLAS"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "style test",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Museum-quality graphite pencil drawing in the manner of a nineteenth-century scientific engraving plate, on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: the full moon as a sphere, with finely observed maria, craters and rays. Rendered with dense fine parallel hatching, cross-hatching and stippling, crisp precise contour lines, soft silvery graphite mid-tones and a few near-black accents; patient, exquisite draughtsmanship. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting graphite dust, fine particles and a few loose hairline strokes, and the left third of the sheet stays empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+        "image_size": {
+          "width": 1152,
+          "height": 864
+        },
+        "num_images": 1,
+        "seed": 3104,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-2/k2s-moon-eng.jpg"
+    },
+    {
+      "id": "k2s-moon-line",
+      "kind": "image",
+      "family": "STYLE-TEST",
+      "concepts": [
+        "LIVING-ATLAS"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "style test",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art scientific illustration in hairline black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: the full moon as a sphere, with finely observed maria, craters and rays, constructed entirely from thin, evenly spaced contour lines that wrap around its form like the isolines of a topographic map, with no solid fills and no shading other than line density. Composition: the subject is drawn large in the right two thirds of the sheet; a loose field of similar flowing contour lines continues behind it and thins out to empty paper on the left, with a trace of fine graphite dust where the lines crowd. Strictly monochrome. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+        "image_size": {
+          "width": 1152,
+          "height": 864
+        },
+        "num_images": 1,
+        "seed": 3105,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-2/k2s-moon-line.jpg"
+    },
+    {
+      "id": "k2s-moon-hyb",
+      "kind": "image",
+      "family": "STYLE-TEST",
+      "concepts": [
+        "LIVING-ATLAS"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "style test",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art mixed-technique drawing on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: the full moon as a sphere, with finely observed maria, craters and rays, rendered in soft graphite pencil with fine hatching and stippling and precise contour lines. Long flowing hairline topographic contour lines sweep behind and past the subject across the sheet like wind over terrain, and a spray of graphite dust and fine particles trails away from it to the left. Composition: the subject is drawn large in the right two thirds of the sheet; the left third stays almost empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+        "image_size": {
+          "width": 1152,
+          "height": 864
+        },
+        "num_images": 1,
+        "seed": 3106,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-2/k2s-moon-hyb.jpg"
+    },
+    {
+      "id": "k2s-moon-eng-f31fast",
+      "kind": "image",
+      "family": "STYLE-TEST",
+      "concepts": [
+        "LIVING-ATLAS"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "model test",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "unit_price_usd": 0.015,
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "Museum-quality graphite pencil drawing in the manner of a nineteenth-century scientific engraving plate, on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. Subject: the full moon as a sphere, with finely observed maria, craters and rays. Rendered with dense fine parallel hatching, cross-hatching and stippling, crisp precise contour lines, soft silvery graphite mid-tones and a few near-black accents; patient, exquisite draughtsmanship. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting graphite dust, fine particles and a few loose hairline strokes, and the left third of the sheet stays empty paper. Strictly monochrome graphite. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph.",
+        "resolution": "1k",
+        "aspect_ratio": "4:3",
+        "seed": 3207,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-2/k2s-moon-eng-f31fast.jpg"
+    },
+    {
+      "id": "k2s-dumbbell-chalk",
+      "kind": "image",
+      "family": "STYLE-TEST",
+      "concepts": [
+        "LIVING-ATLAS"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "deep-surface variant test",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: a single classic steel dumbbell with round weight plates and a knurled grip, lying at a slight diagonal. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Composition: the subject is drawn large in the right two thirds of the sheet, seen in a three-quarter view; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+        "image_size": {
+          "width": 1152,
+          "height": 864
+        },
+        "num_images": 1,
+        "seed": 3301,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-2/k2s-dumbbell-chalk.jpg"
+    },
+    {
+      "id": "k2s-moon-chalk",
+      "kind": "image",
+      "family": "STYLE-TEST",
+      "concepts": [
+        "LIVING-ATLAS"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "deep-surface variant test",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Museum-quality drawing in white chalk and white pencil on deep matte black paper, viewed straight from above. The paper is one flat, even, pure black that fills the entire frame from edge to edge: no vignette, no paper edge, no grey haze. Subject: the full moon as a sphere, with finely observed maria, craters and rays. Rendered with dense fine parallel hatching, cross-hatching and stippling in white, crisp precise contour lines, the lit surfaces bright and the shadows left as bare black paper. Composition: the subject is drawn large in the right two thirds of the sheet; on its left side the drawing gradually breaks apart into drifting white chalk dust and fine particles, and the left third of the sheet stays empty black. Strictly white on black. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour other than white on black, no glow, no 3D render, no photograph.",
+        "image_size": {
+          "width": 1152,
+          "height": 864
+        },
+        "num_images": 1,
+        "seed": 3302,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-2/k2s-moon-chalk.jpg"
+    },
+    {
+      "id": "k2s-wash-sweep",
+      "kind": "image",
+      "family": "STYLE-TEST",
+      "concepts": [
+        "LIVING-ATLAS"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "pigment mask test",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art abstract watercolour study in diluted black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. One broad, flowing S-shaped sweep of wash crossing the sheet from the lower left to the upper right, densest in the lower right, dissolving into clean paper. Real wet-on-wet watercolour: granulating pigment, soft blooms, feathered wet edges, a few darker pooled rims, and a light scatter of fine graphite particles along one edge. Strictly monochrome grey wash; large areas of empty paper. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph. No objects, no landscape.",
+        "image_size": {
+          "width": 1152,
+          "height": 864
+        },
+        "num_images": 1,
+        "seed": 3311,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-2/k2s-wash-sweep.jpg"
+    },
+    {
+      "id": "k2s-wash-ring",
+      "kind": "image",
+      "family": "STYLE-TEST",
+      "concepts": [
+        "LIVING-ATLAS"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "pigment mask test",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "Fine-art abstract watercolour study in diluted black ink on smooth off-white archival cotton paper, viewed straight from above. The paper is one flat, even, uniform off-white tone that fills the entire frame from edge to edge: no vignette, no shadow gradient, no paper edge, no creases, and no cast shadow under the subject. One loose circular brush sweep, an open ring of wash in the right half of the sheet with a trailing tail to the left. Real wet-on-wet watercolour: granulating pigment, soft blooms, feathered wet edges, a few darker pooled rims, and a light scatter of fine graphite particles along one edge. Strictly monochrome grey wash; large areas of empty paper. No text, no letters, no numbers, no labels, no logo, no people, no faces, no hands, no frame, no border, no drop shadow, no colour, no glow, no 3D render, no photograph. No objects, no landscape.",
+        "image_size": {
+          "width": 1152,
+          "height": 864
+        },
+        "num_images": 1,
+        "seed": 3312,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw-generations/kor-2/k2s-wash-ring.jpg"
+    }
+  ]
+}
