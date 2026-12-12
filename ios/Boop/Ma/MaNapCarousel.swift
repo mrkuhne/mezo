@@ -14,7 +14,16 @@ struct MaNapCarousel: View {
     let onSport: () -> Void
     let onHealth: () -> Void
 
-    private var slides: [Slide] { today ? Slide.allCases : [.kaja, .sport] }
+    private var slides: [Slide] {
+        var all: [Slide] = today ? Slide.allCases : [.kaja, .sport]
+        #if DEBUG
+        // Simulator review: `-maFirstSlide sport|health` shows that slide first, so a screenshot needs no swipe.
+        if let raw = UserDefaults.standard.string(forKey: "maFirstSlide"), let first = Slide(rawValue: raw), let i = all.firstIndex(of: first) {
+            all.remove(at: i); all.insert(first, at: 0)
+        }
+        #endif
+        return all
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {

@@ -34,7 +34,11 @@ struct ATLookTests {
             #expect(ATInkStore.has("eng-" + subject), "pencil \(subject)")
             #expect(ATInkStore.has("eng-" + subject + "-chalk"), "chalk \(subject)")
         }
-        for chalkOnly in ["sunrise", "moon", "heart"] { #expect(ATInkStore.has("eng-" + chalkOnly + "-chalk")) }
+        for chalkOnly in ["sunrise", "evening", "moon", "heart"] { #expect(ATInkStore.has("eng-" + chalkOnly + "-chalk")) }
+        // the non-figurative maps the final pass composes into plates (contours, grain, a sport's movement)
+        for lines in ["contour", "contour-core", "rub", "sport-route", "sport-ridge", "sport-wind", "sport-laps", "force-arc", "sleep-strata"] {
+            #expect(ATInkStore.has(lines), "lines \(lines)")
+        }
         for wash in ["sweep", "ring", "ridge", "bloom", "bands"] { #expect(ATInkStore.has("wash-" + wash)) }
         #expect(ATInkStore.engraving("bowl", dark: false) == "eng-bowl" && ATInkStore.engraving("bowl", dark: true) == "eng-bowl-chalk")
         #expect(ATInkStore.engraving("moon", dark: false) == "eng-moon-chalk")   // no pencil moon: the partner stands in
@@ -74,6 +78,36 @@ struct ATLookTests {
             #expect(contrast(over(rgba(AT.blue, .dark), g), g) >= 4.5)
             #expect(contrast(over(rgba(AT.green, .dark), g), g) >= 4.5)
         }
+    }
+
+    /// The final art direction pass: a pigment card is darker than porcelain (light) and lighter than the night card
+    /// (dark). On the side the words sit on — the tone's paper, and its paper with a fifth of the pooled pigment over
+    /// it — every ink and accent of that look still reaches 4.5 : 1; in dark, on the tone's own night colour.
+    @Test func inksHoldOnThePigmentSurfaces() {
+        let lightInks = [AT.graphite, AT.rgb(0x455154), AT.Rich.metaLight, AT.ocean, AT.Rich.greenLight, AT.Rich.seaLight]
+        let darkInks = [AT.chalk, AT.Rich.ink2Dark, AT.Rich.metaDark, AT.Rich.blueDark, AT.Rich.greenDark, AT.Rich.seaDark]
+        for tone in ATTone.all {
+            let paper = rgb(tone.paper, .light), body = rgba(tone.body, .light)
+            let tinted = over((r: body.r, g: body.g, b: body.b, a: 0.2), paper)
+            for ground in [paper, tinted] {
+                for ink in lightInks { #expect(contrast(over(rgba(ink, .light), ground), ground) >= 4.5) }
+            }
+            // the deepest pigment, under the drawing: the main ink and the graphite drawing still stand clear
+            let core = rgb(tone.core, .light)
+            #expect(contrast(over(rgba(AT.graphite, .light), core), core) >= 4.5)
+            let night = rgb(tone.night, .dark)
+            for ink in darkInks { #expect(contrast(over(rgba(ink, .dark), night), night) >= 4.5) }
+        }
+    }
+
+    /// The first Atlas pass and the shipped look keep their own inks and accents: the final pass's deeper shades
+    /// answer only in its own look.
+    @Test func theOtherLooksKeepTheirInks() {
+        #expect(!VKLook.atlasz.rich && !VKLook.eredeti.rich && VKLook.atlaszRajz.rich)
+        if !VKLook.current.rich {
+            #expect(hex(AT.ink3) == 0x5F6C73 && hex(AT.green) == 0x287B58 && hex(AT.sea) == 0x1B7F86)
+        }
+        #expect(hex(AT.Rich.metaLight) == 0x56636A && hex(AT.Rich.greenLight) == 0x216E4E && hex(AT.Rich.seaLight) == 0x17696F)
     }
 
     /// The hero card and its buttons: chalk text on petrol, petrol ink on the cream pill, the action pill in both modes.

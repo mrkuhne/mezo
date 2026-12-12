@@ -48,6 +48,7 @@ public enum ATPool: Sendable { case corner, crest, band }
 public struct ATSurfaceFill: View {
     let kind: ATSurfaceKind
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var typeSize
     public init(_ kind: ATSurfaceKind) { self.kind = kind }
     public var body: some View {
         let dark = scheme == .dark
@@ -71,6 +72,11 @@ public struct ATSurfaceFill: View {
                         .overlay(RadialGradient(colors: [tone.glow.opacity(0.26), tone.glow.opacity(0.08), tone.glow.opacity(0)],
                                                 center: .topTrailing, startRadius: 0, endRadius: w * (pool == .crest ? 0.62 : 0.84)))
                         .overlay(LinearGradient(colors: [.clear, .black.opacity(0.14)], startPoint: .center, endPoint: .bottom))
+                } else if typeSize.isAccessibilitySize {
+                    // at the largest text sizes the words reach every corner: the pigment stays a light wash, so the
+                    // secondary ink keeps its contrast wherever it lands
+                    Rectangle().fill(tone.paper)
+                        .overlay(LinearGradient(colors: [tone.body.opacity(0.50), tone.body.opacity(0.10)], startPoint: .topTrailing, endPoint: .bottomLeading))
                 } else {
                     Rectangle().fill(tone.paper)
                         .overlay {

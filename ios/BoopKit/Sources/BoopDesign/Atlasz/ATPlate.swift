@@ -242,7 +242,7 @@ public struct ATPlateArt: View {
                 }
                 if let wash {
                     // on an ordinary dark card the pigment glows: a little less of it does the same work
-                    ATPigment(wash, colors: washColors, strength: washStrength * (scheme == .dark && !deep ? 0.72 : 1))
+                    ATPigment(wash, colors: washColors, strength: washStrength * (scheme == .dark && !deep ? 0.72 : 1) * (typeSize.isAccessibilitySize ? 0.5 : 1))
                         .frame(width: w * washScale, height: w * washScale * 0.75)
                         .scaleEffect(x: flip ? -1 : 1)
                         .position(x: w * washCentre.x, y: unit * washCentre.y)

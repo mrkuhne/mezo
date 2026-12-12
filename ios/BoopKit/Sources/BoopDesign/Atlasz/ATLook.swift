@@ -105,17 +105,24 @@ public enum AT {
     // The illustrated pass paints cards in pigment (light) and in their own hue (dark), both less bright or less dark
     // than porcelain and the night card: the meta and secondary inks answer a shade stronger there, so they keep
     // 4.5 : 1 on every tone's text side (`ATLookTests.inksHoldOnThePigmentSurfaces`).
-    public static let metaLight = byLook(rgb(0x5F6C73), rich: rgb(0x56636A))   // 4.9 : 1 on the mineral canvas
-    public static let metaDark = byLook(chalk.opacity(0.46), rich: chalk.opacity(0.58))
-    public static let ink2Dark = byLook(chalk.opacity(0.70), rich: chalk.opacity(0.76))
+    public static let metaLight = byLook(rgb(0x5F6C73), rich: Rich.metaLight)   // 4.9 : 1 on the mineral canvas
+    public static let metaDark = byLook(chalk.opacity(0.46), rich: Rich.metaDark)
+    public static let ink2Dark = byLook(chalk.opacity(0.70), rich: Rich.ink2Dark)
+    /// The illustrated pass's own shades: the tokens answer with these in that look only.
+    enum Rich {
+        static let metaLight = rgb(0x56636A), metaDark = chalk.opacity(0.61), ink2Dark = chalk.opacity(0.78)
+        static let blueDark = rgb(0x7CC3EA)
+        static let greenLight = rgb(0x216E4E), greenDark = rgb(0x6FD3A6)
+        static let seaLight = rgb(0x17696F), seaDark = rgb(0x5CC8CE)
+    }
     public static let line = dyn(graphite.opacity(0.10), dark: chalk.opacity(0.10))
     /// Fine contour lines over the ground.
     public static let contour = dyn(rgb(0x4B6C74).opacity(0.20), dark: rgb(0x9CCFD0).opacity(0.13))
     // accents: in the illustrated pass a shade deeper on light surfaces and more saturated on dark ones, so blue,
     // green and teal read as three colours (jade and sky were two pale neighbours)
-    public static let blue = dyn(ocean, dark: byLook(sky, rich: rgb(0x7CC3EA)))
-    public static let green = dyn(byLook(forest, rich: rgb(0x216E4E)), dark: byLook(jade, rich: rgb(0x6FD3A6)))
-    public static let sea = dyn(byLook(teal, rich: rgb(0x17696F)), dark: byLook(tealLit, rich: rgb(0x5CC8CE)))
+    public static let blue = dyn(ocean, dark: byLook(sky, rich: Rich.blueDark))
+    public static let green = dyn(byLook(forest, rich: Rich.greenLight), dark: byLook(jade, rich: Rich.greenDark))
+    public static let sea = dyn(byLook(teal, rich: Rich.seaLight), dark: byLook(tealLit, rich: Rich.seaDark))
     /// The fill of a primary button and its label: petrol with chalk ink; on the dark ground a jade pill with night ink.
     public static let action = dyn(petrol, dark: jade)
     public static let onAction = dyn(chalk, dark: rgb(0x0C2A2E))
