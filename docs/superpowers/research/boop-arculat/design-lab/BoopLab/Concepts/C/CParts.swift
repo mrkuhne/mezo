@@ -219,7 +219,7 @@ struct CHeader<Trailing: View>: View {
         CBand(.paper, top: 16, bottom: 20) { p in
             HStack(alignment: .top, spacing: 6) {
                 VStack(alignment: .leading, spacing: 6) {
-                    CTitle(text: title, size: 38, lines: 1)
+                    CTitle(text: title, size: 38, lines: 2)
                     if let sub { Text(sub).font(.avenir(15, relativeTo: .subheadline)).foregroundStyle(p.graphite) }
                     Rectangle().fill(p.load).frame(width: 64, height: 6).padding(.top, 2).accessibilityHidden(true)
                 }

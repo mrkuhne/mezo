@@ -42,7 +42,7 @@ struct EBar: View {
                     Button { lab.tab = tab } label: {
                         VStack(spacing: 0) {
                             Rectangle().fill(on ? pal.ink : pal.hair).frame(height: on ? 3 : 1)
-                            Text(tab.title).font(.serif(17, on ? .bold : .regular, relativeTo: .callout))
+                            Text(tab.title).font(.system(size: 17, weight: on ? .bold : .regular, design: .serif))
                                 .foregroundStyle(on ? pal.ink : pal.graphite).lineLimit(1).minimumScaleFactor(0.6)
                                 .frame(maxWidth: .infinity, minHeight: 46)
                         }
@@ -50,6 +50,7 @@ struct EBar: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
+                    .accessibilityShowsLargeContentViewer { Text(tab.title) }
                 }
                 Button { lab.open(.capture) } label: {
                     Image(systemName: "plus").font(.system(size: 20, weight: .regular)).foregroundStyle(pal.ink)
@@ -62,6 +63,6 @@ struct EBar: View {
             .padding(.leading, eMargin - 4).padding(.trailing, 10)
         }
         .background(pal.paper.ignoresSafeArea(edges: .bottom))
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }

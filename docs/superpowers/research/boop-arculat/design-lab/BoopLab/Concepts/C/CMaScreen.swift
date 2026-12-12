@@ -42,7 +42,7 @@ struct CMaScreen: View {
     // MARK: Scores
 
     private func scoreBand(_ s: Fx.Score, kind: CBandKind, art: String, align: Alignment) -> some View {
-        CBand(kind, top: 22, bottom: 30, spacing: 6, art: { _ in InkArt(name: art, opacity: kind == .inverse ? 0.7 : 0.6, alignment: align).offset(y: kind == .paper ? 70 : 0) }) { p in
+        CBand(kind, top: 22, bottom: 30, spacing: 6, art: { _ in InkArt(name: art, opacity: kind == .inverse ? 0.5 : 0.42, alignment: align).offset(y: kind == .paper ? 70 : 0) }) { p in
             Button { lab.open(.score(s.id)) } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {

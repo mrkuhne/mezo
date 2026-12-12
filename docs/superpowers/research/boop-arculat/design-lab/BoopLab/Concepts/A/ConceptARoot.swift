@@ -62,7 +62,7 @@ struct ABar: View {
                         VStack(spacing: 0) {
                             Rectangle().fill(on ? pal.ink : .clear).frame(height: 2)
                             Spacer(minLength: 0)
-                            Text(tab.title).font(.sf(14, on ? .semibold : .regular, relativeTo: .footnote))
+                            Text(tab.title).font(.system(size: 14, weight: on ? .semibold : .regular).monospacedDigit())
                                 .foregroundStyle(on ? pal.ink : pal.graphite).lineLimit(1).minimumScaleFactor(0.7)
                             Spacer(minLength: 0)
                         }
@@ -70,6 +70,7 @@ struct ABar: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
+                    .accessibilityShowsLargeContentViewer { Text(tab.title) }
                 }
                 Button { lab.open(.capture) } label: {
                     AGlyph(kind: .plus, weight: 1.5).frame(width: 18, height: 18)
@@ -83,7 +84,7 @@ struct ABar: View {
             .padding(.horizontal, 12)
         }
         .background(pal.paper.ignoresSafeArea(edges: .bottom))
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 
@@ -354,8 +355,8 @@ struct AWeekStrip<Mark: View>: View {
                 let future = i > Fx.todayIndex && !allowFuture
                 Button { lab.select(day: i, on: tab) } label: {
                     VStack(spacing: 2) {
-                        Text(Fx.weekLetters[i]).font(.sf(11.5, .medium, relativeTo: .caption)).foregroundStyle(on ? pal.ink : pal.graphite)
-                        Text("\(Fx.weekNumbers[i])").font(.sf(17, on ? .semibold : .regular, relativeTo: .body)).foregroundStyle(on ? pal.ink : (future ? pal.faint : pal.ink))
+                        Text(Fx.weekLetters[i]).font(.system(size: 11.5, weight: .medium).monospacedDigit()).foregroundStyle(on ? pal.ink : pal.graphite)
+                        Text("\(Fx.weekNumbers[i])").font(.system(size: 17, weight: on ? .semibold : .regular).monospacedDigit()).foregroundStyle(on ? pal.ink : (future ? pal.faint : pal.ink))
                         mark(i).frame(height: 16)
                         Rectangle().fill(on ? pal.ink : pal.hair).frame(height: on ? 2 : 1).padding(.top, 2)
                     }
@@ -392,7 +393,7 @@ struct AStatePanel: View {
                             }
                             .aRow(minHeight: 40)
                         }
-                        Text(copy.title + (copy.text.isEmpty ? "" : " " + copy.text)).font(.aSmall()).foregroundStyle(pal.graphite).padding(.top, 10)
+                        Text(copy.text.isEmpty || copy.text == copy.title ? copy.title : copy.title + "\n" + copy.text).font(.aSmall()).foregroundStyle(pal.graphite).padding(.top, 10)
                     }
                 } else {
                     VStack(alignment: .leading, spacing: 8) {

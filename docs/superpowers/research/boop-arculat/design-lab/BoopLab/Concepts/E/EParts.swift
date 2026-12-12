@@ -116,7 +116,7 @@ struct EMasthead<Trailing: View>: View {
     }
     private func line(_ s: String) -> some View {
         Text(s).font(.sf(11.5, .bold, relativeTo: .caption)).textCase(.uppercase).tracking(1.0)
-            .foregroundStyle(pal.ink).lineLimit(1).minimumScaleFactor(0.75)
+            .foregroundStyle(pal.ink).lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(typeSize.isAccessibilitySize ? 0.5 : 0.75)
     }
 }
 
@@ -293,8 +293,8 @@ struct EWeekStrip<Mark: View>: View {
                     let selected = interactive ? lab.selectedDay(tab) == i : i == Fx.todayIndex
                     let inactive = i > Fx.todayIndex && !allowFuture
                     let cell = VStack(spacing: 5) {
-                            Text(Fx.weekLetters[i]).font(.sf(11, .bold, relativeTo: .caption)).textCase(.uppercase).tracking(0.8)
-                            Text("\(Fx.weekNumbers[i])").font(.serif(22, .bold, relativeTo: .title3)).monospacedDigit()
+                            Text(Fx.weekLetters[i]).font(.system(size: 11, weight: .bold).monospacedDigit()).textCase(.uppercase).tracking(0.8).lineLimit(1).minimumScaleFactor(0.6)
+                            Text("\(Fx.weekNumbers[i])").font(.system(size: 22, weight: .bold, design: .serif)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                             mark(i, selected).frame(minHeight: 14)
                         }
                         .foregroundStyle(selected ? pal.onInverse : (inactive ? pal.faint : pal.ink))

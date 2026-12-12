@@ -51,12 +51,20 @@ struct EEdzesScreen: View {
                     sportMark(Fx.sportWeek[i], c)
                 }
             }
-            HStack(spacing: 16) {
-                legend(square: true, Fx.legendGym)
-                legend(square: false, Fx.legendSport)
-                Spacer()
-                Rectangle().strokeBorder(pal.ink, style: StrokeStyle(lineWidth: 1.2, dash: [2, 2])).frame(width: 11, height: 11)
-                ECaps("Tervezve", size: 10.5, color: pal.graphite)
+            // One row when it fits; at large type the three keys stack instead of splitting words.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) {
+                    legend(square: true, Fx.legendGym)
+                    legend(square: false, Fx.legendSport)
+                    Spacer(minLength: 8)
+                    plannedKey
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    legend(square: true, Fx.legendGym)
+                    legend(square: false, Fx.legendSport)
+                    plannedKey
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, eMargin)
             .accessibilityElement(children: .combine)
@@ -82,8 +90,16 @@ struct EEdzesScreen: View {
     private func legend(square: Bool, _ text: String) -> some View {
         HStack(spacing: 6) {
             if square { Rectangle().fill(pal.ink).frame(width: 11, height: 11) } else { Circle().fill(pal.ink).frame(width: 11, height: 11) }
-            ECaps(text, size: 10.5, color: pal.graphite)
+            ECaps(text, size: 10.5, color: pal.graphite).lineLimit(1)
         }
+        .fixedSize()
+    }
+    private var plannedKey: some View {
+        HStack(spacing: 6) {
+            Rectangle().strokeBorder(pal.ink, style: StrokeStyle(lineWidth: 1.2, dash: [2, 2])).frame(width: 11, height: 11)
+            ECaps("Tervezve", size: 10.5, color: pal.graphite).lineLimit(1)
+        }
+        .fixedSize()
     }
 
     // MARK: Another day

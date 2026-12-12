@@ -48,11 +48,13 @@ struct BBar: View {
                             Text(tab.title).font(.avenir(12, lab.tab == tab ? .demi : .regular, relativeTo: .caption))
                                 .textCase(.uppercase).tracking(1.4)
                                 .foregroundStyle(lab.tab == tab ? pal.ink : pal.graphite)
+                                .lineLimit(1).minimumScaleFactor(0.6)
                         }
                         .frame(maxWidth: .infinity, minHeight: 52).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(lab.tab == tab ? .isSelected : [])
+                    .accessibilityShowsLargeContentViewer { Text(tab.title) }
                 }
                 Button { lab.open(.capture) } label: {
                     BGlyph(kind: .plus).frame(width: 22, height: 22)
@@ -67,7 +69,7 @@ struct BBar: View {
             .padding(.horizontal, 16).padding(.top, 2)
         }
         .background(pal.paper.ignoresSafeArea(edges: .bottom))
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 
@@ -226,11 +228,13 @@ struct BHeader<Trailing: View>: View {
     var sub: String? = nil
     @ViewBuilder var trailing: () -> Trailing
     @Environment(\.pal) private var pal
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
-        HStack(alignment: .center) {
+        HStack(alignment: typeSize.isAccessibilitySize ? .top : .center) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.avenir(24, .medium, relativeTo: .title2)).foregroundStyle(pal.ink).accessibilityAddTraits(.isHeader)
-                if let sub { Text(sub).font(.avenir(14, relativeTo: .subheadline)).foregroundStyle(pal.graphite) }
+                Text(title).font(.avenir(24, .medium, relativeTo: .title2)).foregroundStyle(pal.ink)
+                    .lineLimit(2).minimumScaleFactor(0.5).accessibilityAddTraits(.isHeader)
+                if let sub { Text(sub).font(.avenir(14, relativeTo: .subheadline)).foregroundStyle(pal.graphite).lineLimit(2).minimumScaleFactor(0.6) }
             }
             Spacer(minLength: 12)
             trailing()

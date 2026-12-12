@@ -197,9 +197,11 @@ struct DNaploScreen: View {
 
     private var averages: some View {
         DSection(index: "03", title: Fx.averageTitle) {
-            VStack(spacing: 10) {
+            // One plate, four rows: four separate plates were mostly empty space while the day has no answers yet.
+            VStack(spacing: 0) {
                 ForEach(Array(Fx.questions.enumerated()), id: \.offset) { q, name in
-                    VStack(alignment: .leading, spacing: 8) {
+                    if q > 0 { Rectangle().fill(pal.hair).frame(height: 1) }
+                    VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text(name).dMono(11, .semibold).foregroundStyle(pal.ink)
                             Spacer(minLength: 8)
@@ -207,7 +209,7 @@ struct DNaploScreen: View {
                             Text(Fx.averageOf).font(.mono(11)).foregroundStyle(pal.graphite).fixedSize(horizontal: false, vertical: true)
                         }
                         RangeBar(value: lab.average(q) ?? 0, top: 10, color: q == 0 ? pal.recovery : pal.ink, track: pal.hair, bandColor: .clear, filled: lab.average(q) != nil, weight: 4)
-                            .frame(height: 20)
+                            .frame(height: 12)
                         HStack(spacing: 0) {
                             ForEach(Array(Fx.slots.enumerated()), id: \.offset) { i, slot in
                                 VStack(spacing: 2) {
@@ -222,10 +224,12 @@ struct DNaploScreen: View {
                                 .dMono(10.5).foregroundStyle(pal.graphite)
                         }
                     }
-                    .dPlate()
+                    .padding(.vertical, 12)
                     .accessibilityElement(children: .combine)
                 }
             }
+            .padding(.vertical, -12)
+            .dPlate()
         }
     }
 

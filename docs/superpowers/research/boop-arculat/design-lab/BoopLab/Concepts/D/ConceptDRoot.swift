@@ -45,8 +45,8 @@ struct DBar: View {
                     let selected = lab.tab == tab
                     Button { lab.tab = tab } label: {
                         VStack(spacing: 2) {
-                            Text(String(format: "%02d", i + 1)).font(.mono(10, .regular)).foregroundStyle(selected ? pal.recovery : pal.faint)
-                            Text(tab.title).font(.mono(11.5, selected ? .semibold : .regular)).foregroundStyle(selected ? pal.ink : pal.graphite)
+                            Text(String(format: "%02d", i + 1)).font(.system(size: 10, design: .monospaced)).lineLimit(1).foregroundStyle(selected ? pal.recovery : pal.faint)
+                            Text(tab.title).font(.system(size: 11.5, weight: selected ? .semibold : .regular, design: .monospaced)).foregroundStyle(selected ? pal.ink : pal.graphite).lineLimit(1).minimumScaleFactor(0.6)
                             Rectangle().fill(selected ? pal.ink : .clear).frame(width: 18, height: 1.5)
                         }
                         .frame(maxWidth: .infinity, minHeight: 48).contentShape(Rectangle())
@@ -54,6 +54,7 @@ struct DBar: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(tab.title)
                     .accessibilityAddTraits(selected ? .isSelected : [])
+                    .accessibilityShowsLargeContentViewer { Text(tab.title) }
                 }
                 Button { lab.open(.capture) } label: {
                     DGlyph(kind: .plus).frame(width: 20, height: 20).frame(width: 46, height: 46)
@@ -68,7 +69,7 @@ struct DBar: View {
         .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 2)
         .background(pal.paper.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { Rectangle().fill(pal.hair).frame(height: 1) }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     /// Glyph colours for the "+" on its dark disc.
@@ -170,11 +171,13 @@ struct DHeader<Trailing: View>: View {
     var sub: String? = nil
     @ViewBuilder var trailing: () -> Trailing
     @Environment(\.pal) private var pal
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
-        HStack(alignment: .center, spacing: 6) {
+        HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 6) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.avenir(27, .medium, relativeTo: .title)).foregroundStyle(pal.ink).accessibilityAddTraits(.isHeader)
-                if let sub { Text(sub).dMono(11, tracking: 0.3).foregroundStyle(pal.graphite) }
+                Text(title).font(.avenir(27, .medium, relativeTo: .title)).foregroundStyle(pal.ink)
+                    .lineLimit(2).minimumScaleFactor(0.5).accessibilityAddTraits(.isHeader)
+                if let sub { Text(sub).dMono(11, tracking: 0.3).foregroundStyle(pal.graphite).lineLimit(2).minimumScaleFactor(0.6) }
             }
             Spacer(minLength: 8)
             trailing()
@@ -428,8 +431,8 @@ struct DWeekStrip<Marks: View>: View {
                 let future = i > Fx.todayIndex && !allowFuture
                 Button { lab.select(day: i, on: tab) } label: {
                     VStack(spacing: 3) {
-                        Text(Fx.weekLetters[i]).font(.mono(10, selected ? .semibold : .regular)).foregroundStyle(selected ? pal.ink : pal.graphite)
-                        Text("\(Fx.weekNumbers[i])").font(.avenir(17, selected ? .demi : .regular, relativeTo: .body)).foregroundStyle(pal.ink)
+                        Text(Fx.weekLetters[i]).font(.system(size: 10, weight: selected ? .semibold : .regular, design: .monospaced)).foregroundStyle(selected ? pal.ink : pal.graphite).lineLimit(1).minimumScaleFactor(0.6)
+                        Text("\(Fx.weekNumbers[i])").font(.avenir(17, selected ? .demi : .regular, relativeTo: .body)).foregroundStyle(pal.ink).lineLimit(1).minimumScaleFactor(0.6)
                         Rectangle().fill(i == Fx.todayIndex ? pal.recovery : .clear).frame(width: 12, height: 1.5)
                         marks(i).frame(height: 13)
                     }

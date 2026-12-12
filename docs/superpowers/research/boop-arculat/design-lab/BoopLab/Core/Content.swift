@@ -415,7 +415,7 @@ enum Fx {
         case (.edzes, .offline), (.edzes, .error): StateCopy(title: "Most nem érem el", text: "A mai edzéstervedet most nem érem el. Ha visszajön a net, itt lesz.", action: nil)
         case (.test, .loading): StateCopy(title: "Betöltöm…", text: "Az Egészség adataidat olvasom.", action: nil)
         case (.test, .empty): StateCopy(title: "Nem látom az Egészség adataidat", text: "Kapcsold össze az Egészség appal, és az órád méréseit itt látod a saját szokásodhoz mérve.", action: "Kapcsold össze")
-        case (.test, .offline), (.test, .error): StateCopy(title: "A súlyodat most nem érem el.", text: "Ha az óra szinkronizált, itt látod, a szokásos sávodban vagy-e.", action: nil)
+        case (.test, .offline), (.test, .error): StateCopy(title: "A súlyodat most nem érem el.", text: "2 órás adat, nincs net.", action: nil)
         }
     }
     static let edzesBuildTitle = "Építsd fel a Rutinod"

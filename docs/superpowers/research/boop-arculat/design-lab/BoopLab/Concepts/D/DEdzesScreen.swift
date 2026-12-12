@@ -33,8 +33,9 @@ struct DEdzesScreen: View {
     }
 
     @ViewBuilder private var content: some View {
-        mapFigure
+        // The day's workout comes before the map: starting it must not need a scroll.
         if lab.isToday(.edzes) { workout } else { dayCard }
+        mapFigure
         block
         freeCards
         week

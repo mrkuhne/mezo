@@ -17,10 +17,10 @@ struct BWeekStrip<Mark: View>: View {
                 let picked = lab.selectedDay(tab) == i
                 Button { lab.select(day: i, on: tab) } label: {
                     VStack(spacing: 5) {
-                        Text(Fx.weekLetters[i]).font(.avenir(10.5, .demi, relativeTo: .caption2)).textCase(.uppercase).tracking(1)
+                        Text(Fx.weekLetters[i]).font(.avenir(10.5, .demi, relativeTo: .caption2)).textCase(.uppercase).tracking(1).lineLimit(1).minimumScaleFactor(0.6)
                             .foregroundStyle(active ? pal.graphite : pal.faint)
                         Text("\(Fx.weekNumbers[i])").font(.avenir(20, picked ? .medium : .regular, relativeTo: .title3))
-                            .foregroundStyle(active ? pal.ink : pal.faint)
+                            .foregroundStyle(active ? pal.ink : pal.faint).lineLimit(1).minimumScaleFactor(0.6)
                         Rectangle().fill(picked ? pal.ink : .clear).frame(width: 18, height: 1)
                         mark(i).frame(height: 12)
                     }
@@ -34,5 +34,6 @@ struct BWeekStrip<Mark: View>: View {
             }
         }
         .padding(.horizontal, 17)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }

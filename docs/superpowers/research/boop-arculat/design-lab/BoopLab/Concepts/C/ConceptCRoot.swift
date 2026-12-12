@@ -44,7 +44,8 @@ struct CBar: View {
                             Text(tab.title)
                                 .font(.condensed(20, .heavy, relativeTo: .title3)).textCase(.uppercase).tracking(0.8)
                                 .foregroundStyle(lab.tab == tab ? p.ink : p.graphite)
-                                .lineLimit(1).minimumScaleFactor(0.7)
+                                .lineLimit(1).minimumScaleFactor(0.5)
+                                .padding(.horizontal, 5)
                                 .frame(minHeight: 46)
                             Rectangle().fill(lab.tab == tab ? p.load : .clear).frame(height: 5)
                         }
@@ -52,6 +53,7 @@ struct CBar: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(lab.tab == tab ? .isSelected : [])
+                    .accessibilityShowsLargeContentViewer { Text(tab.title) }
                 }
                 Button { lab.open(.capture) } label: {
                     CGlyph(kind: .plus, color: p.paper, weight: 3).frame(width: 22, height: 22)
