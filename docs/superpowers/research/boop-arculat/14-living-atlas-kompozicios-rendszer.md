@@ -1,6 +1,9 @@
 # 14. Living Atlas — a végleges kompozíció és a komponensrendszer (ötödik mérföldkő)
 
-> Jegy: `mezo-r36n9.415` · ág: `spike/boop-atlas-ma` (nincs beolvasztva) · 2026-12-13
+> Jegy: `mezo-r36n9.415` · ág: `spike/boop-atlas-ma` (nincs beolvasztva) · 2026-12-12
+> **Jóváhagyva 2026-12-12.** A tulajdonos szavaival: „Jóváhagyom a végleges Ma képernyő vizuális és kompozíciós rendszerét. A Living Atlas és az
+> öt kompozíciós primitív legyen az alkalmazás további redesignjának hivatalos alapja.” A Ma képernyő arculata lezárva. Kiadás előtti
+> követelmény marad (jegy: `mezo-r36n9.418`): teljesítményteszt valódi készüléken, VoiceOver-ellenőrzés, a fennmaradó állapotok tesztje (lásd 6. pont).
 > Megbízás: a tulajdonos döntése a három elrendezés-kísérlet után (szó szerint a jegy megjegyzésében, „OWNER BRIEF —
 > ROUND 5”). Előzmény: [13. elrendezés-kísérlet](13-living-atlas-elrendezes.md).
 > Ez a Living Atlas vizuális és kompozíciós alapjának lezárása: nem új ötletelés, hanem a kiválasztott elemek egy

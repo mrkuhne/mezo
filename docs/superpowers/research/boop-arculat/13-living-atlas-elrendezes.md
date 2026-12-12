@@ -1,6 +1,6 @@
 # 13. Living Atlas — elrendezés-kísérlet a Ma képernyőn (negyedik mérföldkő)
 
-> Jegy: `mezo-r36n9.415` · ág: `spike/boop-atlas-ma` (nincs beolvasztva) · 2026-12-13
+> Jegy: `mezo-r36n9.415` · ág: `spike/boop-atlas-ma` (nincs beolvasztva) · 2026-12-12
 > Megbízás: „BOOP — LIVING ATLAS · FRONTIER LAYOUT & COMPOSITION EXPLORATION” (szó szerinti kivonat a jegy megjegyzésében).
 > Előzmény: [12. végső finomító kör](12-living-atlas-vegso-finomitas.md). A megjelenés (színek, rajzcsalád, betűk)
 > jóváhagyott és nem változik; itt csak az a kérdés, hogy az egyforma kártyák függőleges sora-e a legjobb elrendezés.
