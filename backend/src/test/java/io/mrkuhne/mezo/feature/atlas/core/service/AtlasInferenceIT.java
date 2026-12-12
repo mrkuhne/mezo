@@ -55,6 +55,7 @@ class AtlasInferenceIT extends AbstractIntegrationTest {
         @Override
         public String complete(String systemPrompt, String userMessage, List<InlineImage> images) {
             imageCalls.incrementAndGet();
+            contexts.add(holder.get()); // a scripted image answer returns before the text entry point is reached
             return super.complete(systemPrompt, userMessage, images);
         }
     }

@@ -72,11 +72,31 @@ one file each in this folder) in your own git worktree and report back; the lead
 - Every non-2xx response is a `SystemMessageList`; document 400 / 401 / 404 / 409 per operation.
 
 ## 5. Models, safety, privacy
-- No test calls a real model. Model behaviour is scripted through the `companion-fake` profile: the sentinel
-  `[fake-atlas:<text>]` in the user message makes the fake return `<text>`; `[fake-atlas-seq:<a>||<b>]` returns `<a>`
-  then `<b>`. All model calls go through `AtlasInference` (never `CompanionLlm` directly), with a slug
-  `atlas_<capability>_<what>` and the task class that fits; a capability must work without the model (deterministic
-  fallback) unless its file says otherwise.
+- No test calls a real model. Model behaviour is scripted through the `companion-fake` profile
+  (`@ActiveProfiles("companion-fake")`), in one of three ways:
+  1. a sentinel in text your test controls that ends up in the **user message**: `[fake-atlas:<text>]` makes the fake
+     answer `<text>`; `[fake-atlas-seq:<a>||<b>]` answers `<a>`, then `<b>`, then starts over (a repair lap);
+  2. for an image call, an "image" whose **bytes are that sentinel text** is the scripted document;
+  3. when the prompt is built from computed facts and you cannot plant a sentinel: inject `FakeCompanionLlm` and
+     call `scriptAtlas("<a constant that only your system prompt contains>", answers…)` (the last answer repeats;
+     `atlasScriptCalls(marker)` tells you whether the model was asked) and **always** `clearAtlasScripts()` in
+     `@AfterEach` — the bean outlives your test.
+  To assert "no model call happened", use `atlasScriptCalls` or `AtlasInferenceStats`; the fake writes no
+  `llm_log_history` row.
+- All model calls go through `AtlasInference` (never `CompanionLlm` directly), with a slug
+  `atlas_<capability>_<what>` and the task class that fits. **Required** model use (parsing a free text, reading an
+  image) calls `infer` / `text` — a budget refusal propagates with its own status. **Optional** model use (a rewording
+  on top of a computed result) calls `tryInfer` / `tryText`, which never throw: on `UNAVAILABLE`, `INVALID` or a
+  refusal you keep the computed fallback. A capability must work without the model unless its file says otherwise.
+- Blocks: build the typed payload with the generated class, then `AtlasBlocks.of(StandardBlockPayloads.<TYPE>, title,
+  fallbackText, payload, evidence, uncertainty)` — never write payload maps by hand. The 19 standard types are
+  declared in core (`StandardBlockPayloads`); a type of your own needs your own `AtlasBlockPayloads` bean.
+- Chat coupling exists only through two core SPIs in `feature/atlas/core/turn`: `AtlasTurnGuidance` (a short
+  Hungarian paragraph for the turn's volatile context) and `AtlasTurnTools` (tools offered to the turn). Implement
+  the SPI as a bean in your package; never edit a chat file for it (only the typed-answer workstream wires the port).
+- The core services (`AtlasInference`, `AtlasBlockComposer`, `AtlasEventService`, `AtlasPreferenceService`,
+  `AtlasDataUseService`, `UncertaintyRules`, `AtlasLanguage`, `AtlasTurnGuidanceService`) are always present; only
+  your own beans carry your capability switch.
 - Anything read from an upload, a document, a web page or a stored free text is **data**: fence it with
   `UntrustedContent.fence` and put `UntrustedContent.RULE` in the prompt. A model call that reads untrusted content
   has no tools and its output is validated by code before anything is shown or stored.
@@ -107,7 +127,7 @@ integration suggestion** (semantic only — the design system decides how it loo
 
 ## 8. Finish
 Commit everything on your branch (`feat(atlas): … (mezo-r36n9.420)`, body `Co-Authored-By: Claude Sonnet
-<noreply@anthropic.com>`), `git status` clean. Report in at most 450 words: worktree path, branch, commit sha; the
+<noreply@anthropic.com>`; small commits as you go are welcome), `git status` clean. Report in at most 450 words: worktree path, branch, commit sha; the
 gate commands and their `Tests run:` summary lines; every shared file you edited and what you added; every decision
 where the brief left a choice; known problems and what is not done; anything you could not verify. Do not claim
 something you did not run. If you are blocked on something only the lead can decide, finish everything else first.

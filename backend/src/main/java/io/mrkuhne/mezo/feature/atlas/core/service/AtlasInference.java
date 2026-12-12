@@ -85,6 +85,31 @@ public class AtlasInference {
         return new AtlasInferenceResult<>(Status.INVALID, null, attempts, violations);
     }
 
+    /**
+     * {@link #infer} for OPTIONAL model use (a rewording on top of a computed result): a budget or quota refusal does
+     * not propagate, it comes back as {@code UNAVAILABLE} with the violation {@code refused}, so the caller keeps its
+     * computed fallback instead of failing the whole request.
+     */
+    public <T> AtlasInferenceResult<T> tryInfer(UUID owner, AtlasInferenceRequest<T> request) {
+        try {
+            return infer(owner, request);
+        } catch (SystemRuntimeErrorException e) {
+            stats.record(request.taskClass(), AtlasInferenceStats.UNAVAILABLE, 0);
+            return new AtlasInferenceResult<>(Status.UNAVAILABLE, null, 1, List.of("refused"));
+        }
+    }
+
+    /** {@link #text} for OPTIONAL model use: {@code ""} also when the budget or the quota refuses the call. */
+    public String tryText(UUID owner, AtlasTaskClass taskClass, String slug, String operation,
+                          String systemPrompt, String userMessage) {
+        try {
+            return text(owner, taskClass, slug, operation, systemPrompt, userMessage);
+        } catch (SystemRuntimeErrorException e) {
+            stats.record(taskClass, AtlasInferenceStats.UNAVAILABLE, 0);
+            return "";
+        }
+    }
+
     /** Prose (a caption, a sentence): the trimmed answer, {@code ""} when no model is there or the call failed. */
     public String text(UUID owner, AtlasTaskClass taskClass, String slug, String operation,
                        String systemPrompt, String userMessage) {

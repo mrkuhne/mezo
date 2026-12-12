@@ -385,18 +385,62 @@ public class FakeCompanionLlm implements CompanionLlm {
     public static final String ATLAS_SENTINEL = "[fake-atlas:";
 
     /** {@code [fake-atlas-seq:<a>||<b>]} returns {@code <a>} on the first call and {@code <b>} on the next one with the same
-     *  system prompt and sequence (the last entry repeats) — the shape that tests a repair lap. */
+     *  system prompt and sequence, then starts over — the shape that tests a repair lap. */
     public static final String ATLAS_SEQ_SENTINEL = "[fake-atlas-seq:";
 
     private final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger> atlasSeqCalls =
         new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** Programmatic Atlas scripts (tests that cannot plant a sentinel because the prompt is built from computed
+     *  facts): prompt marker -> the answers to give in order, the last one repeating. */
+    private final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.ConcurrentLinkedDeque<String>> atlasScripts =
+        new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** How many calls each programmatic Atlas script answered — lets a test assert "the model was (not) asked". */
+    private final java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger> atlasScriptCalls =
+        new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Every call whose system prompt CONTAINS {@code promptMarker} answers with the next of {@code answers} (the last
+     *  repeats) until {@link #clearAtlasScripts()}. Checked before the sentinels. */
+    public void scriptAtlas(String promptMarker, String... answers) {
+        atlasScripts.put(promptMarker, new java.util.concurrent.ConcurrentLinkedDeque<>(List.of(answers)));
+        atlasScriptCalls.put(promptMarker, new java.util.concurrent.atomic.AtomicInteger());
+    }
+
+    /** Calls answered by the script registered for {@code promptMarker}; 0 when none was registered or asked. */
+    public int atlasScriptCalls(String promptMarker) {
+        var calls = atlasScriptCalls.get(promptMarker);
+        return calls == null ? 0 : calls.get();
+    }
+
+    /** Drops every programmatic Atlas script and sequence position; call it in a test's {@code @AfterEach}. */
+    public void clearAtlasScripts() {
+        atlasScripts.clear();
+        atlasScriptCalls.clear();
+        atlasSeqCalls.clear();
+    }
+
     private String atlasScripted(String systemPrompt, String userMessage) {
+        for (var script : atlasScripts.entrySet()) {
+            if (systemPrompt.contains(script.getKey())) {
+                atlasScriptCalls.computeIfAbsent(script.getKey(),
+                    key -> new java.util.concurrent.atomic.AtomicInteger()).incrementAndGet();
+                var answers = script.getValue();
+                String next = answers.size() > 1 ? answers.pollFirst() : answers.peekFirst();
+                return next == null ? "" : next;
+            }
+        }
         String seq = bracketPayload(userMessage, ATLAS_SEQ_SENTINEL);
         if (seq != null) {
             String[] parts = seq.split("\\|\\|", -1);
-            int call = atlasSeqCalls.computeIfAbsent(systemPrompt + "|atlas-seq|" + seq,
-                key -> new java.util.concurrent.atomic.AtomicInteger()).getAndIncrement();
+            String key = systemPrompt + "|atlas-seq|" + seq;
+            int call = atlasSeqCalls.computeIfAbsent(key,
+                k -> new java.util.concurrent.atomic.AtomicInteger()).getAndIncrement();
+            if (call >= parts.length - 1) {
+                // The sequence starts over once its last entry was given, so a second test that uses the same
+                // sequence in the same Spring context sees the first entry again (the bean outlives a test).
+                atlasSeqCalls.remove(key);
+            }
             return parts[Math.min(call, parts.length - 1)];
         }
         return bracketPayload(userMessage, ATLAS_SENTINEL);
@@ -1833,6 +1877,18 @@ public class FakeCompanionLlm implements CompanionLlm {
 
     @Override
     public String complete(String systemPrompt, String userMessage, List<InlineImage> images) {
+        // Atlas (mezo-r36n9.420): a scripted answer by prompt marker or by a sentinel in the user message, and — as
+        // for the photo import below — an "image" whose bytes are the sentinel text IS the scripted document.
+        String atlasScripted = atlasScripted(systemPrompt, userMessage);
+        if (atlasScripted != null) {
+            return atlasScripted;
+        }
+        for (InlineImage img : images) {
+            String atlasImage = atlasScripted(systemPrompt, new String(img.bytes(), StandardCharsets.UTF_8));
+            if (atlasImage != null) {
+                return atlasImage;
+            }
+        }
         if (systemPrompt.startsWith(PHOTO_NOTE_MARKER_MIRROR)) { // mezo-r36n9.313
             return "Például: egy tál zabkása áfonyával és egy bögre kávé.";
         }
