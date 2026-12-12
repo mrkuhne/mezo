@@ -24,6 +24,7 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
         assertThat(properties.llm().openai().smartModel()).isEqualTo("gpt-5.6-terra");
         assertThat(properties.llm().openai().requestTimeouts())
             .containsOnly(java.util.Map.entry("recipe_breakdown", java.time.Duration.ofSeconds(150)),
+                java.util.Map.entry("recipe_card", java.time.Duration.ofSeconds(30)),
                 java.util.Map.entry("meal_draft", java.time.Duration.ofSeconds(45)));
     }
 
