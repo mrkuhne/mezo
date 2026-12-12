@@ -34,7 +34,7 @@ struct ATCompositionTests {
     }
 
     /// The decorative ground under a canvas graph may never be strong enough to compete with the data.
-    @Test func theCanvasTextureIsCapped() {
+    @Test @MainActor func theCanvasTextureIsCapped() {
         #expect(ATCanvasTexture.ceiling <= 0.6)
     }
 }

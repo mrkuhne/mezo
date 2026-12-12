@@ -3805,5 +3805,17 @@
     "valasztas": "A Living Atlas megjelenés (színek, rajzcsalád, betűk) jóváhagyva; új arculati irány nem készül. A kérdés már csak az elrendezés: a hasonló kártyák függőleges sora-e a legjobb. Három kipróbálható változat készül a valódi Ma képernyőre: A · Fluid (összefüggő lap, keret nélküli blokkok), B · Organikus bento (változó méretű csempék), C · Hibrid (a kettő és a mostani legjobb elemei). A mostani illusztrált változat marad az összehasonlítási alap.",
     "miert": "Az alkalmazás legyen eredetibb, összefüggőbb és élőbb, mint egy egymástól független kártyákból álló műszerfal; kártya csak ott legyen, ahol a használatot, a csoportosítást vagy a megértést segíti.",
     "kovetkezmeny": "Minden meglévő funkció, adat, gomb, úticél, állapot és akadálymentesség megmarad mind a három változatban; ez kötelező feltétel. Új képgenerálás, szerveroldali változás és éles kiadás nincs. Súlyozott értékelés készül (napi használhatóság 25, eredetiség 20, áttekinthetőség 20, funkcióazonosság 15, natív működés 10, akadálymentesség és sebesség 10); a győztest te választod ki."
+  },
+  "d-2026-12-13-arculat-vegleges-kompozicio": {
+    "datum": "2026-12-13",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "cim": "Új arculat: a C · Hibrid a Living Atlas végleges kompozíciós alapja; öt kompozíciós primitívből álló rendszer",
+    "suly": "Nagy",
+    "levaltotta": "—",
+    "valasztas": "A három elrendezés-kísérletből a C · Hibrid a végleges alap, célzott módosításokkal: a felső körmérők a korábbi szimmetrikus, egy vonalban álló három műszer külső feliratokkal; Boop napi üzenete a B változat, belső kártya helyett elegáns elválasztóvonallal; Heti tanulás és heti összegzés: C; A mai napod: a meglévő illusztrált lapozó; Szokások: C aszimmetrikus bento; Rutin: C, háttérbe integrált adatvizualizációval és grafittextúrával; Szakértők: C; Idővonal: C, önálló kártyák nélkül. A Living Atlas nem kizárólag kártyaalapú: öt primitívből áll — Floating Instruments (önálló mérőműszerek), Narrative Surfaces (karakteres, illusztrált kiemelt felületek), Illustrated Interactive Cards (interaktív kártyák és lapozók), Organic Bento (összetartozó adatok aszimmetrikus csoportja), Fluid Canvas (térképszerű, háttérbe integrált grafikonok, idővonalak, folyamatok).",
+    "miert": "Nem kell újabb teljes tervezési kör; egy kiadásra kész vizuális rendszer felé kell konvergálni, amelynek elemei később az alkalmazás többi képernyőjén is újrahasználhatók.",
+    "kovetkezmeny": "A jóváhagyott arculat, színrendszer, betűk és rajzok megmaradnak; egyetlen funkció, adat, interakció vagy útvonal sem veszhet el. Le van írva, melyik primitív milyen feladatra és milyen vizuális helyzetben való. A háttérgrafika nem csökkentheti az adatok olvashatóságát, és nem lehet adatnak nézni. Világosban és sötétben is működik. Nincs fal.ai-költés, nincs új AI-funkció; az alsó sáv, a chatmező és a többi képernyő nem változik; a korábbi változatok megmaradnak összehasonlításhoz; nincs beolvasztás és kiadás, amíg jóvá nem hagyod."
   }
 }

@@ -357,6 +357,7 @@ struct MaTanulasScene: View {
     let card: TDWeeklyCard
     let onOpen: () -> Void
     let onDismiss: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         switch MaLayout.form(.tanulas) {
@@ -438,9 +439,13 @@ struct MaTanulasScene: View {
     }
 
     private func figure(_ size: CGFloat) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Text(tdSigned(card.stepKcal)).font(.vkFigure(size, weight: .bold)).monospacedDigit().foregroundStyle(VK.ink)
+        // the final composition at the largest text sizes: the number grows with the text and stays larger than its unit
+        let big = MaLayout.isFinal && typeSize.isAccessibilitySize
+        return HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(tdSigned(card.stepKcal)).font(big ? .vkFigure(.largeTitle, weight: .bold) : .vkFigure(size, weight: .bold))
+                .monospacedDigit().foregroundStyle(VK.ink)
             Text("kcal").font(size > 44 ? .title2.weight(.medium) : .headline.weight(.medium)).foregroundStyle(VK.ink2)
+                .dynamicTypeSize(...(big ? DynamicTypeSize.accessibility1 : DynamicTypeSize.accessibility5))
         }
     }
 
