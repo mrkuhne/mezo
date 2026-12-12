@@ -109,7 +109,14 @@ private struct AHetedGround: ViewModifier {
                     RadialGradient(colors: [ATTone.ocean.body.opacity(0.55), ATTone.ocean.body.opacity(0)], center: UnitPoint(x: 0.84, y: 0.22), startRadius: 0, endRadius: 190)
                     MaPlate.aHetedOpen
                 }
-                .padding(.horizontal, -16).padding(.vertical, -14)
+                // the block is still a zoom source, so it is clipped to its own bounds: the pool fades out before every
+                // side of them, and nothing of it reads as a card's edge
+                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.14),
+                                             .init(color: .black, location: 0.72), .init(color: .clear, location: 0.98)],
+                                     startPoint: .top, endPoint: .bottom))
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.86),
+                                             .init(color: .clear, location: 1)],
+                                     startPoint: .leading, endPoint: .trailing))
             }
         } else if form == .module {
             content.atCard(MaTone.aHeted, corners: MaLean.leading.corners) { MaPlate.aHeted }

@@ -186,15 +186,16 @@ struct MaPage: View {
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { dialsWidth = $0 }
         case .module:
-            HStack(alignment: .top, spacing: 0) { ForEach(rings) { dial($0, size: 86) } }
-                .padding(.vertical, 4)
+            // the foot keeps a long caption clear of the zoom source's rounded corners on the narrowest phone
+            HStack(alignment: .top, spacing: 0) { ForEach(rings) { dial($0, size: 86, foot: 10) } }
+                .padding(.top, 4)
                 .maTile(.calm, lean: .top, padding: 10) { MaPlate.dialsModule }
         }
     }
 
-    private func dial(_ ring: ScoreRing, size: CGFloat = 100, named: Bool = false) -> some View {
+    private func dial(_ ring: ScoreRing, size: CGFloat = 100, named: Bool = false, foot: CGFloat = 0) -> some View {
         Button { onScore(ring.kind) } label: {
-            MaDialScore(ring: ring, size: size, waiting: waiting, named: named)
+            MaDialScore(ring: ring, size: size, waiting: waiting, named: named).padding(.bottom, foot)
         }
         .buttonStyle(.plain)
         .vkZoomSource(ShellPage.score(ring.kind))
