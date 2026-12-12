@@ -936,6 +936,17 @@ mezo:
       # OpenAI provider since ADR 0059. An absent key = the active provider.
       per-call-kind:
         TRANSCRIBE: gemini
+    actions:
+      # mezo-r36n9.407: Boop's action cards in the chat — the AI proposes, the owner's tap writes.
+      # Kill switch: false = the chat is read-only again (stored cards are hidden, nothing is lost).
+      # OFF until every card type is live; production turns it on explicitly.
+      enabled: false
+      # A card type left out is neither offered to the model nor executed.
+      types: [water]
+      # How long a tapped card can be taken back.
+      undo-window: 24h
+      # An untapped card lives until the end of the day, but at least this long.
+      min-validity: 3h
     personal-records:
       # Maximum full-source rows per page; character budget can reduce this.
       page-size: 5
@@ -1015,6 +1026,8 @@ mezo:
         # honest "időtúllépés" outcome instead of stalling the turn (spec §6.4).
         parallelism: 4
         step-timeout-ms: 15000
+        # mezo-r36n9.407: a batch that drafts an action card may run a meal estimate (a model call) itself
+        propose-timeout-ms: 45000
       answerer:
         # The CHAT branch carries no tools, so this effort actually reaches the provider
         # (OpenAiCompanionLlm.optionsFor pins effort to `none` only when a request carries tools).

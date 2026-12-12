@@ -525,7 +525,9 @@ public record CompanionProperties(
 
         /** Parallel fan-out width and the per-step wait before a read is declared timed out (spec §6.4). */
         public record Executor(@Min(1) @Max(16) int parallelism,
-                               @Min(100) @Max(60_000) long stepTimeoutMs) {}
+                               @Min(100) @Max(60_000) long stepTimeoutMs,
+                               /** mezo-r36n9.407: the wait of a step batch that drafts an action card. */
+                               @Min(100) @Max(60_000) long proposeTimeoutMs) {}
 
         /**
          * The answerer's outcome-digest budgets (spec §6.5) — NOT the advisor's 700/3000: here the

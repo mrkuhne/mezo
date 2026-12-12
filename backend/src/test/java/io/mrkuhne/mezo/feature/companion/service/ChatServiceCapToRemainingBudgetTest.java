@@ -74,7 +74,8 @@ class ChatServiceCapToRemainingBudgetTest {
         mock(ObjectProvider.class),
         new ObjectMapper(),
         mock(BoopDayContext.class),
-        mock(OwnerToday.class));
+        mock(OwnerToday.class),
+        mock(ObjectProvider.class));
 
     private static TurnPlan.PlanStep step(String tool, String why) {
         return new TurnPlan.PlanStep(tool, Map.of(), why);

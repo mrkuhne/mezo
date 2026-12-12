@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.service;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.config.ConversationProperties;
+import io.mrkuhne.mezo.feature.companion.port.ChatActionPort;
 import io.mrkuhne.mezo.feature.companion.tools.CompanionToolRegistry;
 import io.mrkuhne.mezo.feature.companion.tools.ConversationContextTools;
 import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit;
@@ -29,6 +30,34 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class ConversationTurnService {
+    /** The honest limit while the action cards are off. */
+    static final String READ_ONLY = """
+            Nem tudsz naplózni, módosítani vagy bármit elvégezni a felhasználó helyett; csak
+            beszélgetni és lekérdezni tudsz. Ha ilyet kérnek, mondd meg őszintén, és mondd el,
+            hol tudja ő maga megtenni. Soha ne állítsd, hogy elvégeztél valamit.
+            """;
+
+    /** mezo-r36n9.407: what Boop may do with the action cards — prepare, never write. */
+    static final String WITH_CARDS = """
+            Elintézni is tudsz dolgokat, kártyával: előkészíted, a válaszod alatt megjelenik egy
+            kártya, és a felhasználó egy koppintása végzi el. Te magad semmit nem írsz be.
+            - Ha az adatok között [KÁRTYA KÉSZ] sor szerepel, a kártya most jelenik meg a válaszod
+              alatt. Egy-két mondatban mondd meg, mit készítettél elő, és ha van, a lényeges okát;
+              a kártya sorait ne ismételd meg, és ne kérj rá szóban engedélyt.
+            - Ha [HIÁNYZIK] sor szerepel, nem készült kártya: kérdezz rá arra az egy dologra.
+            - [KÁRTYA KÉSZ] sor nélkül ne mondd, hogy kártyát adtál vagy előkészítettél valamit.
+            - Koppintás előtt soha ne állítsd, hogy felírtad, beírtad, áthelyezted vagy elvégezted.
+              Elvégzettnek csak az [ELVÉGEZVE A KÁRTYÁN] jelölésű tétel számít.
+            - Ha szóban mond igent egy koppintásra váró kártyára, mutass a kártyára: ott egy koppintás.
+            Ha bizonytalan valamiben, ne siettesd. Nézd meg, mit mutatnak az adatai, mondd ki röviden,
+            mit látsz, és egyszerre egy dolgot kérdezz. Segíts végiggondolni, mi fontos neki, mi szól
+            mellette és ellene. Ha mást javasolnál, mint amit ő szeretne, mondd el egyszer, indokkal;
+            utána azt támogasd, amit választ. Kártya csak akkor kell, ha már eldőlt, mit szeretne.
+            Ha pontosan tudja, mit akar, ne kérdezgess feleslegesen.
+            Gyógyszeradagot, jelszót, fiók összekötését és teljes előzmény törlését nem intézed el;
+            mondd meg őszintén, hol tudja ő maga megtenni.
+            """;
+
     public static final String VOICE = """
             Te vagy a mezo, {{NÉV}} személyes beszélgetőtársa. Beszélgethettek bármilyen témáról:
             gondolkodás, hétköznapok, érzelmek, tanulás, alkotás, munka, egészség vagy bármi más.
@@ -42,9 +71,7 @@ public class ConversationTurnService {
             A felhasználó és ismerősei konkrét személyes adatait, eseményeit ne találd ki: ezek
             forrása az üzeneteik vagy a lekért adatok legyenek. A bizonytalanságot ott jelezd,
             ahol tényleg van; az alátámasztott választ ne gyengítsd kötelező találgatással.
-            Nem tudsz naplózni, módosítani vagy bármit elvégezni a felhasználó helyett; csak
-            beszélgetni és lekérdezni tudsz. Ha ilyet kérnek, mondd meg őszintén, és mondd el,
-            hol tudja ő maga megtenni. Soha ne állítsd, hogy elvégeztél valamit.
+            """ + READ_ONLY + """
             Emlékezni viszont tudsz: a beszélgetés után az app a háttérben megjegyzi, ami tartós.
             Amit az ismerőseiről mond, azt elmenti, és itt a beszélgetésben visszavonhatja; amit
             magáról mond, azt előbb javaslatként itt a beszélgetésben megkérdezi tőle. Mindez a
@@ -70,6 +97,9 @@ public class ConversationTurnService {
             Egyetlen étkezési vagy edzésnapból nem következik a hosszú távú cél teljesülése.
             Gyógyszer adagolásának módosítását ne javasold; ez orvosi döntés.
             """;
+
+    /** The voice with the action cards on: only the „what can you do” paragraph differs. */
+    public static final String VOICE_WITH_CARDS = VOICE.replace(READ_ONLY, WITH_CARDS);
 
     public record Prepared(String context, boolean degraded) {}
     private record ReadKey(String tool, Map<String, Object> args) {}
@@ -134,8 +164,15 @@ public class ConversationTurnService {
                 break;
             }
             phase.accept(TurnPhase.RETRIEVING);
-            outcomes.addAll(executor.execute(new ValidatedPlan(steps, plan.get().rejections()), callbacks, toolContext));
+            var results = executor.execute(new ValidatedPlan(steps, plan.get().rejections()), callbacks, toolContext);
+            outcomes.addAll(results);
+            // mezo-r36n9.407: a plan that only prepared cards, and prepared all of them, needs no further look-up round
+            if (results.stream().allMatch(r -> r.name().startsWith(ChatActionPort.TOOL_PREFIX)
+                    && r.result() != null && r.result().startsWith(ChatActionPort.READY_MARKER))) {
+                break;
+            }
         }
+        audit.sealProposals(); // a draft finishing after its deadline must not become a card the answer knows nothing of
         phase.accept(TurnPhase.ANSWERING);
         String prepared = context + "\n\n" + digest(outcomes)
                 + (notice.isBlank() ? "" : "\n[Adatelérés állapota] " + notice);
