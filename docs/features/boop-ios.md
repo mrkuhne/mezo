@@ -1509,6 +1509,7 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
 - **Everyday cards (`mezo-r36n9.417`):** `BoopChat/ChatDailyCards.swift` for the ones that stand alone (tick, supplement,
   food settings, fix, remove); sport, event and pantry share the daily card. A tick row switches off with a tap
   (`ChatActionText.toggling`). A deletion's button is red; easing a sensitivity asks once more in an alert.
+  A supplement moved onto a taken daypart keeps its card and says so (`ChatActionProblem.refused`).
 - **Weekly menu:** `KVWeekCard` on `KajaPage` opens the menu and the list (`HiddenAreas` no longer hides `.menu`); a menu card
   that is done has „Megnyitom a listát”.
 - **Plan refresh:** `RitmusEnvironment.planCardTick` → `PlanCardTriggers` in `RootView` (habits, experiments, menu and list).

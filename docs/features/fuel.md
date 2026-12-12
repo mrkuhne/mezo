@@ -15,7 +15,7 @@ key_files:
 related: [_platform-data-layer, _platform-design-system, train, today, _platform-notifications, goal-engine, me, character, season]
 ---
 
-> **2026-12-12 — Corrections, supplements and settings from the chat (`mezo-r36n9.417`).** `MealCorrectionService` takes a picture of a meal, changes it and puts the same lines back; `WaterLogService`, `IntakeService` and `ProtocolService` (`placed`, `putBack`) restore a deleted row. See [`companion.md`](companion.md) §Everyday cards.
+> **2026-12-12 — Corrections, supplements and settings from the chat (`mezo-r36n9.417`).** `MealCorrectionService` takes a picture of a meal, changes it and puts the same lines and provenance back (`Content.fingerprint` tells whether he edited it since); `WaterLogService`, `IntakeService` and `ProtocolService` (`placed`, `putBack`) restore a deleted row. See [`companion.md`](companion.md) §Everyday cards.
 
 > **2026-12-10 — Macro styles in day targets (`mezo-r36n9.339`).** `DayTargetProjector` follows the diet settings' style (presets `balanced`, `high_protein`, `high_carb`, `low_carb`, `keto`, `custom`; `protein_gkg_x10`); `keto` keeps carbs ≤ 50 g every day, the fat floor is 0.6 g/kg. `MenuPlanner.ratioFits` ranks recipes whose carb share fits the window higher (never filters). Maths order and recommendation rule: [`goal-engine.md`](goal-engine.md), [`season.md`](season.md).
 
