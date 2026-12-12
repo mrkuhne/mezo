@@ -245,10 +245,10 @@ Ugyanitt válthatsz világos és sötét, illetve az eredeti és a két Living A
 
 | Ellenőrzés | Eredmény |
 |---|---|
-| Az alkalmazás teljes tesztköre | @@APP_TESZT@@ |
-| A közös csomag teljes tesztköre | @@KIT_TESZT@@ |
-| Kódtérkép | @@CODEMAP@@ |
-| Dokumentum-ellenőrzés | @@LINT@@ |
+| Az alkalmazás teljes tesztköre | **1102 teszt, 136 csoport, mind átment** (benne az elrendezés-tábla három új tesztje: a végleges kompozíció a te választásod, ez az alapértelmezett és a korábbiak megmaradnak, és mind az öt primitívet használja). Kétszer futott le, másodszor az utolsó javítás után. |
+| A közös csomag teljes tesztköre | 2083 teszt. A megjelenés-készlet **127 tesztje mind átment** (benne a hét új: az öt primitív és a nevük, melyik hoz felületet, a csempék dőlése, a kiemelt felület lekerekítése, a háttérrajz erősségének korlátja, és a díszítő mozgás órája, amely szünet után ugrás nélkül folytat). A teljes körben ugyanaz a három időzítés-érzékeny teszt bukik el, mint az előző mérföldkőnél (sport heti gyorstár, reggeli betöltés sorrendje, tanulási szünet lejárta), ha minden egyszerre fut; külön futtatva mindhárom átmegy (31 teszt, 3 csoport). Ezekhez a részekhez ez a kör nem nyúlt; külön jegyen vannak (`mezo-izh93`, `mezo-r36n9.217`). |
+| Kódtérkép | `node scripts/gen-codemap.mjs` — naprakész, nem kellett módosítani |
+| Dokumentum-ellenőrzés | `node scripts/lint-docs.mjs` — 0 hiba; 1 „elavult” jelzés szándékos (a fő funkcióleírás a `main` ágat írja le, ez a kísérlet nincs beolvasztva) |
 
 ## Technikai melléklet (angolul)
 
