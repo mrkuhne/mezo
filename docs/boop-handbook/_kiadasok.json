@@ -3118,5 +3118,19 @@
       "mezo-r36n9.288.20"
     ],
     "mi_valtozott": "A Terhelés 100 %-a a saját kemény napod az elmúlt 4 hétből. Konditeremben az elvégzett sorozatok számítanak, a pihenő nem; a sport ugyanazon a skálán számít. A lépések egyedül legfeljebb 25 %-ot adnak. A Terhelés lapján új kártya mutatja, hogy az elmúlt 7 nap a szokásosnál kevesebb, szokásos vagy több."
+  },
+  "c7835c5d4": {
+    "cim": "Egységes oldalak: ugyanaz a fejléc, oldalváltás, betöltés, gomb és felugró lap",
+    "datum": "2026-12-12",
+    "tipus": "Funkció és javítás",
+    "hova": [
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.405"
+    ],
+    "mi_valtozott": "Minden oldal tetején ugyanaz a fejléc és vissza gomb van, és minden oldal egy húzással zárható vissza. Betöltéskor nem pörgő jel, hanem az oldal halvány váza látszik; a Ma oldal a mentett napindítóval indul. Egyforma lett a gombok és a felugró lapok kinézete. A világos megjelenésben több kártya és fejléc szövege újra olvasható. Az étel rögzítő, recept, étkezés és kamra oldala a 2. körben jön."
   }
 }
