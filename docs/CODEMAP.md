@@ -337,13 +337,13 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **sub-features:** `tools`
   - **entities→tables:** `ChatActionEntity`→`chat_action`
   - **repositories:** `ChatActionRepository`
-  - **services:** `ActionDays`, `ActionPayload`, `ChatActionAdapter`, `ChatActionErrors`, `ChatActionHandler`,
-    `ChatActionHandlers`, `ChatActionService`, `CheckInActionHandler`, `CheckInSlotState`, `DayCloseActionHandler`,
-    `ExperimentActionHandler`, `HabitActionHandler`, `JournalActionHandler`, `LedgerWrites`, `MealActionHandler`,
-    `MenuActionHandler`, `MoveWorkoutActionHandler`, `OpenCards`, `OpenScreenActionHandler`, `PlanDraft`,
-    `PlannedWorkouts`, `RecipeActionHandler`, `RecipeCardFoods`, `RecoveryActionHandler`, `RutinActionHandler`,
-    `SkipMealActionHandler`, `SkipWorkoutActionHandler`, `SkipWrites`, `WaterActionHandler`, `WeightActionHandler`,
-    `WorkoutTimeActionHandler`
+  - **services:** `ActionDays`, `ActionPayload`, `AllergenWords`, `ChatActionAdapter`, `ChatActionErrors`,
+    `ChatActionHandler`, `ChatActionHandlers`, `ChatActionService`, `CheckInActionHandler`, `CheckInSlotState`,
+    `DayCloseActionHandler`, `ExperimentActionHandler`, `HabitActionHandler`, `JournalActionHandler`, `LedgerWrites`,
+    `MealActionHandler`, `MenuActionHandler`, `MoveWorkoutActionHandler`, `OpenCards`, `OpenScreenActionHandler`,
+    `PlanDraft`, `PlannedWorkouts`, `RecipeActionHandler`, `RecipeCardFoods`, `RecoveryActionHandler`,
+    `RutinActionHandler`, `SkipMealActionHandler`, `SkipWorkoutActionHandler`, `SkipWrites`, `WaterActionHandler`,
+    `WeightActionHandler`, `WorkoutTimeActionHandler`
   - **controllers→contract:** `ChatActionController`→`ChatActionApi`
   - **mappers:** `ChatActionMapper`
   - **config:** `ChatActionProperties`, `ChatActionsEnabled`

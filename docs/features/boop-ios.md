@@ -1496,7 +1496,7 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
 - **Offline:** the card shows, its button does not work. Cards never enter the outbox.
 - **Plan cards (`mezo-r36n9.414`):** `BoopChat/ChatPlanCards.swift`. Each is a card of its own (never in the shared one);
   a recipe and a week open on a page (`ChatPlanPage`, servings and amounts can be changed there); what moved since the
-  previous card carries „változott”. „Kérek másikat” sends a message in his name.
+  previous card carries „változott”. A menu day is named by its date: a day without meals is missing from the list. „Kérek másikat” sends a message in his name.
 - **Rutin hand-over:** „Átnézem a végigvezetőben” never calls the server. `ChatAction.rutinDraft` → `RutinDraft(chat:)` →
   `RutinHub.chatLaunch` saves it as the half-done draft and opens the wizard on the summary; a half-done one asks first
   („Lecseréled a félbehagyott Rutinodat?”), a Rutin changed since gets a toast. The talk picks no programme, so a new one
