@@ -44,8 +44,9 @@ class AtlasViewFixturesTest extends AbstractIntegrationTest {
         assertThat(files).hasSizeGreaterThanOrEqualTo(VIEW_FIXTURES.size());
         for (Path file : files) {
             String json = Files.readString(file);
-            // only typed answers: other contracts (a review storyboard, an action plan) also carry schemaVersion + blocks
-            if (!json.contains("\"responseId\"") || !json.contains("\"schemaVersion\"") || !json.contains("\"blocks\"")) {
+            // only typed answers at the TOP level: other contracts (a review storyboard, an interaction) nest blocks too
+            var top = STRICT.readTree(json);
+            if (!top.isObject() || !top.has("responseId") || !top.has("blocks")) {
                 continue;
             }
             AtlasResponse response = STRICT.readValue(json, AtlasResponse.class);
