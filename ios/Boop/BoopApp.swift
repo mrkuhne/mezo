@@ -24,6 +24,11 @@ struct BoopApp: App {
         if let sw = UserDefaults.standard.string(forKey: "lookSwitch") {
             UserDefaults.standard.set(sw.uppercased() == "YES", forKey: "boop.lookSwitch")
         }
+        // `-maLayout cards|fluid|bento|hybrid` (the layout exploration): Ma's composition in the illustrated look.
+        if let layout = UserDefaults.standard.string(forKey: "maLayout").flatMap(MaLayout.parse) {
+            UserDefaults.standard.set(layout.rawValue, forKey: MaLayout.storageKey)
+            MaLayout.stored = layout
+        }
         // Simulator review of a notification tap from a cold launch: the cover is asked for before any view exists.
         if let cold = UserDefaults.standard.string(forKey: "previewColdTap").flatMap({ RitmusCover(route: "boop://" + $0) }) {
             RitmusRouter.shared.open(cold)

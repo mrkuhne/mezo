@@ -107,10 +107,122 @@ struct MaBoopScene: View {
 struct MaRutinScene: View {
     let overview: EvadOverview
     let tap: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        Group {
+            switch MaLayout.form(.rutin) {
+            case .card: card
+            case .open: canvas
+            case .module: module
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Megnyitja a Rutint")
+    }
+
+    /// On the canvas: the weeks as stations along one line, the weight as a route over a painted ridge with its
+    /// target flagged, the three pillars standing under it. No container; the ridge runs off both edges.
+    private var canvas: some View {
         let h = overview.head, p = overview.pillars
-        Button(action: tap) {
+        return Button(action: tap) {
+            VStack(alignment: .leading, spacing: 14) {
+                MaOpenHead(title: "Rutin", detail: "\(h.week). hét / \(h.weeks)", chevron: true)
+                Text(h.title).font(.vkDisplay(fixed: 30)).foregroundStyle(VK.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                stations(h.week, h.weeks)
+                weightCurve(sparkHeight: 92, flag: true)
+                    .background(alignment: .bottom) {
+                        ZStack {
+                            ATPigment("ridge", colors: ATTone.sea.washes, strength: 0.58)
+                            ATInkPlate("sport-ridge", style: ATTone.sea.lineInk, fill: true).opacity(0.8)
+                        }
+                        .frame(height: 150).padding(.horizontal, -26).offset(y: 22)
+                        .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.35),
+                                                     .init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
+                                             startPoint: .top, endPoint: .bottom).padding(.horizontal, -26).offset(y: 22))
+                        .accessibilityHidden(true)
+                    }
+                pillars(p)
+            }
+            .padding(.horizontal, 6)
+            .contentShape(Rectangle())
+        }
+    }
+
+    /// Two tiles that lean together: the road and the weight on the wide one, the three pillars as a narrow column.
+    private var module: some View {
+        let h = overview.head, p = overview.pillars
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+        return Button(action: tap) {
+            layout {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 8) {
+                        MaChip(text: "Rutin")
+                        MaChip(text: "\(h.week). hét / \(h.weeks)")
+                        Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
+                        Spacer(minLength: 0)
+                    }
+                    Text(h.title).font(.vkDisplay(fixed: 26)).foregroundStyle(VK.ink)
+                        .fixedSize(horizontal: false, vertical: true).padding(.trailing, 44)
+                    weeks(h.week, h.weeks)
+                    weightCurve(sparkHeight: 58)
+                }
+                .maTile(MaTone.rutin, lean: stacked ? .none : .leading) { MaPlate.rutin }
+                VStack(alignment: .leading, spacing: 10) {
+                    figure(p.food.trainDayKcal.map { maThousands($0) } ?? "–", "kcal edzésnapon", art: "kaja-macro-kcal", small: true)
+                    Rectangle().fill(VK.hairline).frame(height: 1)
+                    figure(p.sleep.needMin.map { "\($0 / 60) ó \($0 % 60) p" } ?? "–", p.sleep.bedtime.map { "alvás · \($0)" } ?? "alvás", art: "kaja-ikon-bed", small: true)
+                    Rectangle().fill(VK.hairline).frame(height: 1)
+                    figure("\(p.block.gymDays.count)×", "edzés a héten", art: "kaja-edzes-dumbbell", small: true)
+                }
+                .maTile(.calm, lean: stacked ? .none : .trailing, padding: 14)
+                .frame(width: stacked ? nil : 116)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .contentShape(Rectangle())
+        }
+    }
+
+    private func pillars(_ p: EvadPillars) -> some View {
+        HStack(alignment: .top, spacing: 0) {
+            figure(p.food.trainDayKcal.map { maThousands($0) } ?? "–", "kcal edzésnapon", art: "kaja-macro-kcal")
+            figure(p.sleep.needMin.map { "\($0 / 60) ó \($0 % 60) p" } ?? "–", p.sleep.bedtime.map { "alvás · \($0)" } ?? "alvás", art: "kaja-ikon-bed")
+            figure("\(p.block.gymDays.count)×", "edzés a héten", art: "kaja-edzes-dumbbell")
+        }
+    }
+
+    /// The weeks as stations on one line: the weeks behind filled, this week a lit ring, the weeks ahead open.
+    private func stations(_ w: Int, _ n: Int) -> some View {
+        HStack(spacing: 0) {
+            ForEach(1...max(n, 1), id: \.self) { i in
+                ZStack {
+                    HStack(spacing: 0) {
+                        Rectangle().fill(i == 1 ? Color.clear : (i <= w ? VK.regen : VK.track)).frame(height: 2)
+                        Rectangle().fill(i == max(n, 1) ? Color.clear : (i < w ? VK.regen : VK.track)).frame(height: 2)
+                    }
+                    if i == w {
+                        Circle().fill(VK.ground).frame(width: 15, height: 15)
+                            .overlay(Circle().strokeBorder(VK.regen2, lineWidth: 3))
+                            .shadow(color: VK.regen2.opacity(0.7), radius: 6)
+                    } else {
+                        Circle().fill(i < w ? VK.regen : VK.ground).frame(width: 8, height: 8)
+                            .overlay(Circle().strokeBorder(i < w ? Color.clear : VK.ink3.opacity(0.7), lineWidth: 1.2))
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .frame(height: 18)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(w). hét a \(n)-ből")
+    }
+
+    private var card: some View {
+        let h = overview.head, p = overview.pillars
+        return Button(action: tap) {
             MaPaintedCard(art: "kaja-ikon-trend", artSize: 110, glow: VK.regen2, ink: "sport-ridge",
                           surface: VKLook.current.rich ? MaTone.rutin : .tinted(AT.green), plate: MaPlate.rutin, ground: {
                 LinearGradient(colors: [VK.regen.opacity(0.55), VK.alvas.opacity(0.22), VK.ground.opacity(0.9)],
@@ -125,18 +237,11 @@ struct MaRutinScene: View {
                 Text(h.title).font(.vkDisplay(fixed: 34)).foregroundStyle(VK.ink)
                     .fixedSize(horizontal: false, vertical: true).padding(.trailing, 80)
                 weeks(h.week, h.weeks)
-                weightCurve
-                HStack(alignment: .top, spacing: 0) {
-                    figure(p.food.trainDayKcal.map { maThousands($0) } ?? "–", "kcal edzésnapon", art: "kaja-macro-kcal")
-                    figure(p.sleep.needMin.map { "\($0 / 60) ó \($0 % 60) p" } ?? "–", p.sleep.bedtime.map { "alvás · \($0)" } ?? "alvás", art: "kaja-ikon-bed")
-                    figure("\(p.block.gymDays.count)×", "edzés a héten", art: "kaja-edzes-dumbbell")
-                }
+                weightCurve()
+                pillars(p)
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint("Megnyitja a Rutint")
     }
 
     /// The weeks as a road: done weeks filled, this week glowing, the rest a track.
@@ -151,7 +256,7 @@ struct MaRutinScene: View {
         .accessibilityLabel("\(w). hét a \(n)-ből")
     }
 
-    @ViewBuilder private var weightCurve: some View {
+    @ViewBuilder private func weightCurve(sparkHeight: CGFloat = 70, flag: Bool = false) -> some View {
         let wt = overview.weight
         let pts = (wt.series + wt.projection).map(\.kg)
         if pts.count > 1 {
@@ -166,16 +271,16 @@ struct MaRutinScene: View {
                             .font(.subheadline.weight(.semibold)).foregroundStyle(VKLook.current.rich ? AT.green : VK.regen2)
                     }
                 }
-                MaWeightSpark(series: wt.series.map(\.kg), projection: wt.projection.map(\.kg), target: wt.targetKg)
-                    .frame(height: 70)
+                MaWeightSpark(series: wt.series.map(\.kg), projection: wt.projection.map(\.kg), target: wt.targetKg, flag: flag)
+                    .frame(height: sparkHeight)
             }
         }
     }
 
-    private func figure(_ value: String, _ label: String, art: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            MaSmallArt(art: art, size: 36, tint: VK.regen2)
-            Text(value).font(.vkFigure(.title2)).monospacedDigit().foregroundStyle(VK.ink)
+    private func figure(_ value: String, _ label: String, art: String, small: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: small ? 3 : 6) {
+            MaSmallArt(art: art, size: small ? 26 : 36, tint: VK.regen2)
+            Text(value).font(.vkFigure(small ? .title3 : .title2)).monospacedDigit().foregroundStyle(VK.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
             Text(label).font(.caption).foregroundStyle(VK.ink2).lineLimit(2)
         }
@@ -188,6 +293,8 @@ struct MaWeightSpark: View {
     let series: [Double]
     let projection: [Double]
     let target: Double?
+    /// The route's destination: a small flag where the expected line ends (the open canvas).
+    var flag = false
 
     var body: some View {
         GeometryReader { g in
@@ -210,6 +317,14 @@ struct MaWeightSpark: View {
                     }
                     .stroke(VK.regen2, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5, 5]))
                     Circle().fill(VK.ink).frame(width: 9, height: 9).position(x: x(series.count - 1), y: y(last))
+                    if flag, let end = projection.last {
+                        let fx = x(series.count + projection.count - 1) - 1, fy = y(end)
+                        Path { p in
+                            p.move(to: CGPoint(x: fx, y: fy)); p.addLine(to: CGPoint(x: fx, y: fy - 20))
+                            p.addLine(to: CGPoint(x: fx - 12, y: fy - 15.5)); p.addLine(to: CGPoint(x: fx, y: fy - 11))
+                        }
+                        .stroke(VK.ink, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+                    }
                 }
             }
         }
@@ -227,6 +342,123 @@ struct MaTanulasScene: View {
     let onDismiss: () -> Void
 
     var body: some View {
+        switch MaLayout.form(.tanulas) {
+        case .card: classic
+        case .open: canvas
+        case .module: module
+        }
+    }
+
+    /// On the canvas: the change as the one big figure, the week standing beside it as seven bars, no container.
+    private var canvas: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Button(action: onOpen) {
+                VStack(alignment: .leading, spacing: 10) {
+                    MaOpenHead(title: "Heti tanulás", detail: tdWeekRange(card.weekStart), chevron: true)
+                    HStack(alignment: .bottom, spacing: 16) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            figure(50)
+                            change.font(.subheadline.weight(.semibold).monospacedDigit())
+                        }
+                        Spacer(minLength: 8)
+                        weekBars(tall: 40)
+                    }
+                    Text(tdCardHeadline(card)).font(.vkHeading(.title3)).foregroundStyle(VK.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    note(boxed: false)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint("Megnyitja a heti tanulást")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { tanulasButtons }
+                VStack(spacing: 10) { tanulasButtons }
+            }
+        }
+        .padding(.horizontal, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// A low, wide tile: the figure and its sentence on one side, the week on the other, the two buttons under them.
+    private var module: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button(action: onOpen) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .top, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(spacing: 8) {
+                                slideLabel("HETI TANULÁS")
+                                slidePill(tdWeekRange(card.weekStart))
+                            }
+                            figure(40)
+                            Text(tdCardHeadline(card)).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                            change.font(.footnote.weight(.semibold).monospacedDigit())
+                        }
+                        Spacer(minLength: 6)
+                        weekBars(tall: 34).padding(.top, 38)
+                    }
+                    note(boxed: false)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint("Megnyitja a heti tanulást")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { tanulasButtons }
+                VStack(spacing: 10) { tanulasButtons }
+            }
+        }
+        .maTile(.calm, lean: .leading) { MaPlate.tanulas.opacity(0.7) }
+    }
+
+    private func figure(_ size: CGFloat) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(tdSigned(card.stepKcal)).font(.vkFigure(size, weight: .bold)).monospacedDigit().foregroundStyle(VK.ink)
+            Text("kcal").font(size > 44 ? .title2.weight(.medium) : .headline.weight(.medium)).foregroundStyle(VK.ink2)
+        }
+    }
+
+    /// „2213 → 2183 kcal".
+    private var change: some View {
+        HStack(spacing: 8) {
+            Text("\(tdKcal(card.appliedBaseKcal - card.stepKcal))").strikethrough().foregroundStyle(VK.ink3)
+            Image(systemName: "arrow.right").foregroundStyle(VK.regen2)
+            Text("\(tdKcal(card.appliedBaseKcal)) kcal").foregroundStyle(VK.ink)
+        }
+    }
+
+    /// The question about a suspicious day, in its inset (the card) or as a plain line.
+    @ViewBuilder private func note(boxed: Bool) -> some View {
+        if let line = tdSuspiciousLine(card) {
+            HStack(alignment: .top, spacing: 10) {
+                MaSmallArt(art: "kaja-ikon-question", size: boxed ? 28 : 22, tint: VK.alvas)
+                Text(line).font(boxed ? .subheadline : .footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// The week as seven bars: a usable day stands tall, the rest stay low (the same count the dots show).
+    private func weekBars(tall: CGFloat) -> some View {
+        HStack(alignment: .bottom, spacing: 5) {
+            ForEach(Array(["H", "K", "Sz", "Cs", "P", "Sz", "V"].enumerated()), id: \.offset) { i, d in
+                VStack(spacing: 4) {
+                    Capsule().fill(i < card.usableDays ? VK.better : VK.track)
+                        .frame(width: 7, height: i < card.usableDays ? tall : tall * 0.4)
+                    Text(d).font(.caption2.weight(.semibold)).foregroundStyle(VK.ink3)
+                }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(card.usableDays) jó nap a hétből")
+    }
+
+    private var classic: some View {
         VStack(alignment: .leading, spacing: 16) {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 14) {

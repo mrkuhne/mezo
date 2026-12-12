@@ -40,10 +40,15 @@ struct AHetedMaScene: View {
         let week = store.current ?? AHetedWeek(monday: store.reviewed)
         let steps = store.steps(hasHeti: ahHasHeti(store, testadatok))
         let done = store.done(hasHeti: ahHasHeti(store, testadatok))
+        // the layout exploration (mezo-r36n9.415): the same scene on the canvas, or as a compact tile
+        let form = MaLayout.form(.tanulas)
+        let compact = form == .module
         Button(action: onOpen) {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: compact ? 12 : 16) {
                 HStack(spacing: 8) {
-                    if VKLook.current.atlas {
+                    if form == .open {
+                        MaOpenHead(title: "A heted", detail: store.range, chevron: true)
+                    } else if VKLook.current.atlas {
                         ATChip("A heted")
                         ATChip(store.range, strong: false)
                     } else {
@@ -54,12 +59,12 @@ struct AHetedMaScene: View {
                     Spacer()
                 }
                 Text(week.memoir?.title ?? "Átnézzük a hetedet")
-                    .font(VKLook.current.atlas ? ATType.display(28, VKLook.current.rich ? .bold : .demi, relativeTo: .title) : .system(size: 30, weight: .bold))
+                    .font(VKLook.current.atlas ? ATType.display(compact ? 23 : 28, VKLook.current.rich ? .bold : .demi, relativeTo: .title) : .system(size: 30, weight: .bold))
                     .foregroundStyle(VK.ink)
                     .fixedSize(horizontal: false, vertical: true).padding(.trailing, 70)
                 HStack(spacing: 16) {
                     if steps > 0 {
-                        VKDialRing(value: Double(done), max: Double(steps), word: nil, hue: .alvas, size: 72, endLabels: false,
+                        VKDialRing(value: Double(done), max: Double(steps), word: nil, hue: .alvas, size: compact ? 60 : 72, endLabels: false,
                                    valueText: "\(done)/\(steps)", accessibilityName: "A heted")
                     }
                     VStack(alignment: .leading, spacing: 6) {
@@ -76,12 +81,12 @@ struct AHetedMaScene: View {
                     Image(systemName: "arrow.right").font(.subheadline.weight(.bold))
                 }
                 .foregroundStyle(VKLook.current.atlas ? AT.onAction : VK.ground)
-                .frame(maxWidth: .infinity, minHeight: 50)
+                .frame(maxWidth: .infinity, minHeight: compact ? 46 : 50)
                 .background(Capsule().fill(VKLook.current.atlas ? AT.action : VK.fg))
             }
-            .padding(20)
+            .padding(form == .open ? 6 : compact ? 16 : 20)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .modifier(AHetedGround(glow: glow))
+            .modifier(AHetedGround(glow: glow, form: form))
         }
         .buttonStyle(.plain)
         .accessibilityHint("Megnyitja a heted")
@@ -94,8 +99,16 @@ struct AHetedMaScene: View {
 /// porcelain with a wash of blue, so Boop's message above it stays the page's one deep card.
 private struct AHetedGround: ViewModifier {
     let glow: Bool
+    var form: MaForm = .card
     func body(content: Content) -> some View {
-        if VKLook.current.atlas {
+        if form == .open {
+            // on the canvas: the plate and its pool of ocean stand behind the words, with no edge around them
+            content.background { MaPlate.aHeted.padding(.horizontal, -22).padding(.vertical, -18)
+                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12), .init(color: .black, location: 0.7), .init(color: .clear, location: 1)],
+                                     startPoint: .top, endPoint: .bottom).padding(.horizontal, -22).padding(.vertical, -18)) }
+        } else if form == .module {
+            content.atCard(MaTone.aHeted, corners: MaLean.leading.corners) { MaPlate.aHeted }
+        } else if VKLook.current.atlas {
             content.atCard(VKLook.current.rich ? MaTone.aHeted : .tinted(AT.blue)) {
                 if VKLook.current.rich { MaPlate.aHeted } else {
                 MaAtlasArt(icon: .journal, ink: "trace", tint: AT.blue, size: 128)

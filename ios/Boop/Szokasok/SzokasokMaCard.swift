@@ -54,7 +54,13 @@ struct SzokasokMaCard: View {
     private func filled(_ chains: [SzChainView]) -> some View {
         let lead = HabitChains.active(chains, now: now(), eveningFrom: store.eveningLead)
         let hue = lead?.hue ?? .morning
-        return VStack(alignment: .leading, spacing: 14) {
+        // the layout exploration (mezo-r36n9.415): the same chains, step and button on the canvas, or as two tiles
+        switch MaLayout.form(.szokasok) {
+        case .open: return AnyView(canvas(chains, lead: lead))
+        case .module: return AnyView(tiles(chains, lead: lead))
+        case .card: break
+        }
+        return AnyView(VStack(alignment: .leading, spacing: 14) {
             Button(action: onOpenRoom) {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 8) {
@@ -97,7 +103,118 @@ struct SzokasokMaCard: View {
             }
         }
         .maPainted(hue.color, art: "kaja-\(hue.art)", plate: MaPlate.szokasok)   // the Ma painted card (mezo-r36n9.400)
+        .sensoryFeedback(.success, trigger: lead?.isComplete == true))
+    }
+
+    /// The block's name, the offline mark and the arrow: the head that opens the room (canvas and tiles).
+    private var openHead: some View {
+        Button(action: onOpenRoom) {
+            HStack(spacing: 8) {
+                MaOpenHead(title: "Szokások", chevron: true).fixedSize()
+                if store.phase == .offline {
+                    Text("nincs net").font(.caption2.weight(.semibold)).foregroundStyle(VK.ink3)
+                        .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(VK.track))
+                }
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Megnyitja a Szokások szobát")
+    }
+
+    /// What the leading chain asks for now: the next habit with its button, the finished chain, or the wait.
+    @ViewBuilder private func status(_ lead: SzChainView?, boxed: Bool, stacked: Bool = false) -> some View {
+        if let lead {
+            if let n = HabitChains.next(in: lead, after: store.lastTicked) {
+                nextRow(n, hue: lead.hue, boxed: boxed, stacked: stacked)
+            } else if lead.isComplete {
+                perfect(lead, boxed: boxed)
+            } else {
+                waiting(lead, boxed: boxed)
+            }
+        }
+    }
+
+    /// On the canvas: each chain as a line of segments with its count and streak, then the next step as one line.
+    private func canvas(_ chains: [SzChainView], lead: SzChainView?) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            openHead
+            Button(action: onOpenRoom) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 18) { ForEach(chains.prefix(2)) { strip($0) } }
+                    VStack(alignment: .leading, spacing: 14) { ForEach(chains.prefix(2)) { strip($0) } }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Megnyitja a Szokások szobát")
+            status(lead, boxed: false)
+            if let line = store.errorLine { Text(line).font(.footnote).foregroundStyle(VK.ink2) }
+        }
+        .padding(.horizontal, 6)
         .sensoryFeedback(.success, trigger: lead?.isComplete == true)
+    }
+
+    private func strip(_ c: SzChainView) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(c.title).font(.subheadline.weight(.bold)).foregroundStyle(VK.ink).lineLimit(2).minimumScaleFactor(0.8)
+                Spacer(minLength: 4)
+                Text("\(c.done) / \(c.total)").font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(VK.ink2)
+                    .accessibilityHidden(true)
+            }
+            SzBar(total: c.total, done: c.done, hue: c.hue.color)
+            SzStreakView(streak: c.streak, hue: c.hue.color, compact: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Two tiles leaning together: the chain that leads now is the wide one and carries the next step; the other
+    /// is a narrow tile with its ring and streak.
+    private func tiles(_ chains: [SzChainView], lead: SzChainView?) -> some View {
+        let pair = Array(chains.prefix(2))
+        return VStack(alignment: .leading, spacing: 10) {
+            openHead.padding(.horizontal, 6)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 8) { tilePair(pair, lead: lead, row: true) }
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: 8) { tilePair(pair, lead: lead, row: false) }
+            }
+            if let line = store.errorLine { Text(line).font(.footnote).foregroundStyle(VK.ink2).padding(.horizontal, 6) }
+        }
+        .sensoryFeedback(.success, trigger: lead?.isComplete == true)
+    }
+
+    @ViewBuilder private func tilePair(_ pair: [SzChainView], lead: SzChainView?, row: Bool) -> some View {
+        ForEach(Array(pair.enumerated()), id: \.element.key) { i, c in
+            let leads = c.key == lead?.key || pair.count == 1
+            let lean: MaLean = !row || pair.count == 1 ? .none : (i == 0 ? .leading : .trailing)
+            VStack(alignment: .leading, spacing: 12) {
+                Button(action: onOpenRoom) {
+                    Group {
+                        if leads || !row { half(c) } else {
+                            VStack(alignment: .leading, spacing: 8) {
+                                SzRing(total: c.total, done: c.done, hue: c.hue.color)
+                                Text(c.title).font(.subheadline.weight(.bold)).foregroundStyle(VK.ink).lineLimit(2).minimumScaleFactor(0.8)
+                                SzStreakView(streak: c.streak, hue: c.hue.color, compact: true)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Megnyitja a Szokások szobát")
+                if leads { status(lead, boxed: false, stacked: row) }
+            }
+            .maTile(leads ? .pigment(c.hue == .morning ? .ocean : .sea, .corner) : .calm, lean: lean, padding: 14) {
+                if leads { MaPlate.szokasok }
+            }
+            .frame(minWidth: row && !leads ? 118 : nil, maxWidth: row && !leads ? 128 : .infinity)
+        }
     }
 
     private func half(_ c: SzChainView) -> some View {
@@ -113,9 +230,12 @@ struct SzokasokMaCard: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func nextRow(_ n: SzHabitView, hue: SzHue) -> some View {
+    private func nextRow(_ n: SzHabitView, hue: SzHue, boxed: Bool = true, stacked: Bool = false) -> some View {
         let target = n.derived ? SzLogTarget.of(metric: n.metric) : nil
-        return HStack(spacing: 12) {
+        // in a tile the button stands under the words; elsewhere beside them
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            HStack(spacing: 12) {
             VKGlossIcon(symbol: "circle", hue: hue.color, size: 15, art: n.art(hue)).frame(width: 38, height: 38)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
@@ -126,6 +246,7 @@ struct SzokasokMaCard: View {
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 4)
+            }
             if !n.derived {
                 pill("Megvan", hue: hue) { Task { await store.tick(n.key) } }
                     .accessibilityLabel("\(n.title), \(n.accessibilityState), koppints a pipáláshoz")
@@ -134,7 +255,7 @@ struct SzokasokMaCard: View {
                     .accessibilityLabel("\(n.title), \(n.accessibilityState), koppints a rögzítéshez")
             }
         }
-        .padding(12).background(RoundedRectangle(cornerRadius: 18).fill(VK.track))
+        .modifier(SzInset(on: boxed, fill: VK.track))
     }
 
     private func pill(_ title: String, hue: SzHue, action: @escaping () -> Void) -> some View {
@@ -145,7 +266,7 @@ struct SzokasokMaCard: View {
         .buttonStyle(.plain)
     }
 
-    private func perfect(_ c: SzChainView) -> some View {
+    private func perfect(_ c: SzChainView, boxed: Bool = true) -> some View {
         let cheer = c.habits.compactMap(\.celebration).first { !$0.isEmpty } ?? "„Igen!”"
         return HStack(spacing: 10) {
             RTTick(color: c.hue.color, size: 26)
@@ -154,15 +275,15 @@ struct SzokasokMaCard: View {
                 Text("Ünneplésül: \(cheer)").font(.footnote).foregroundStyle(VK.ink2)
             }
         }
-        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18).fill(c.hue.color.opacity(0.18)))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .modifier(SzInset(on: boxed, fill: c.hue.color.opacity(0.18)))
         .scaleEffect(celebrate || reduceMotion ? 1 : 0.96).opacity(celebrate || reduceMotion ? 1 : 0.6)
         .onAppear { withAnimation(.spring(duration: 0.6, bounce: 0.4)) { celebrate = true } }
         .accessibilityElement(children: .combine)
     }
 
     /// Only habits that decide themselves later are left (the evening): nothing to tap now.
-    private func waiting(_ c: SzChainView) -> some View {
+    private func waiting(_ c: SzChainView, boxed: Bool = true) -> some View {
         HStack(spacing: 10) {
             VKGlossIcon(symbol: "circle", hue: c.hue.color, size: 14, art: c.hue.art).frame(width: 34, height: 34)
                 .accessibilityHidden(true)
@@ -171,8 +292,8 @@ struct SzokasokMaCard: View {
                 Text("A többi este dől el, vagy holnap reggel az alvásodból.").font(.footnote).foregroundStyle(VK.ink2)
             }
         }
-        .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18).fill(VK.track))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .modifier(SzInset(on: boxed, fill: VK.track))
         .accessibilityElement(children: .combine)
     }
 
@@ -199,5 +320,27 @@ struct SzokasokMaCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The inset under a status row (the card), or nothing (the row stands on the canvas or in its tile).
+private struct SzInset: ViewModifier {
+    let on: Bool
+    let fill: Color
+    func body(content: Content) -> some View {
+        if on { content.padding(12).background(RoundedRectangle(cornerRadius: 18).fill(fill)) } else { content }
+    }
+}
+
+/// A chain as a line of segments, one per habit, the done ones lit (the ring, laid out flat).
+struct SzBar: View {
+    let total: Int, done: Int, hue: Color
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(0..<max(total, 1), id: \.self) { i in
+                Capsule().fill(i < done ? hue : VK.track).frame(height: 7)
+            }
+        }
+        .accessibilityElement().accessibilityLabel("\(done) kész a \(total)-ból")
     }
 }

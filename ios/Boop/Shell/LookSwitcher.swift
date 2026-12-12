@@ -9,6 +9,8 @@ struct LookSwitcher: View {
     @AppStorage(VKLook.storageKey) private var lookRaw = VKLook.eredeti.rawValue
     @AppStorage(VKAppearance.storageKey) private var appearanceRaw = VKAppearance.fallback.rawValue
     @AppStorage("boop.lookSwitch") private var shown = true
+    /// The layout exploration (mezo-r36n9.415): Ma's composition, only in the illustrated look.
+    @AppStorage(MaLayout.storageKey) private var layoutRaw = MaLayout.kartyak.rawValue
 
     var body: some View {
         if shown {
@@ -19,13 +21,20 @@ struct LookSwitcher: View {
                         ForEach(VKLook.allCases) { Text($0.label).tag($0.rawValue) }
                     }
                 }
+                if look.rich {
+                    Section("Ma elrendezése") {
+                        Picker("Elrendezés", selection: $layoutRaw) {
+                            ForEach(MaLayout.allCases) { Text($0.label).tag($0.rawValue) }
+                        }
+                    }
+                }
                 Section("Világos / sötét") {
                     Picker("Kinézet", selection: $appearanceRaw) {
                         ForEach(VKAppearance.allCases) { Text($0.label).tag($0.rawValue) }
                     }
                 }
             } label: {
-                Text(look.short)
+                Text(look.short + (look.rich ? (MaLayout.parse(layoutRaw) ?? .kartyak).short : ""))
                     .font(.system(size: 12, weight: .bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 9).frame(height: 30)

@@ -47,8 +47,23 @@ struct SzakertokMaCard: View {
     var body: some View {
         let d = SzMaDigest(cards)
         let e = (d.lead ?? d.experiment)?.expert ?? .boop
-        MaPaintedCard(art: e.art, glow: e.hue, ink: "mesh", surface: VKLook.current.rich ? .deepOcean : .deepPetrol,
-                      plate: MaPlate.szakertok(e), ground: { sky(e) }) {
+        if MaLayout.form(.szakertok) == .open {
+            // the open canvas (mezo-r36n9.415): the same card's content in a deep ocean band that runs off both
+            // edges and dissolves into the page — the second pool of the canvas, after Boop's
+            MaBand(top: AT.rgb(0x2A7099), bottom: AT.rgb(0x143E56), trail: [AT.glacier, AT.seaGlass], seed: 2.3,
+                   art: { MaPlate.szakertok(e) }) {
+                VStack(alignment: .leading, spacing: 16) { content(d, e) }
+                    .padding(.horizontal, 22).padding(.top, 36).padding(.bottom, 42)
+            }
+            .padding(.horizontal, -16)
+        } else {
+            MaPaintedCard(art: e.art, glow: e.hue, ink: "mesh", surface: VKLook.current.rich ? .deepOcean : .deepPetrol,
+                          plate: MaPlate.szakertok(e), ground: { sky(e) }) { content(d, e) }
+        }
+    }
+
+    /// The card's content — the same in every form.
+    @ViewBuilder private func content(_ d: SzMaDigest, _ e: SzExpertKey) -> some View {
             Button(action: onOpenPage) {
                 HStack(spacing: 8) {
                     MaChip(text: "Szakértők")
@@ -93,7 +108,6 @@ struct SzakertokMaCard: View {
                 .accessibilityHint("Megnyitja a szakértők mai kártyáit")
             }
             if let errorLine { Text(errorLine).font(.footnote).foregroundStyle(VK.ink2) }
-        }
     }
 
     /// The expert's painted mesh sky with a glow under the glossy object.

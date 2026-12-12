@@ -27,18 +27,35 @@ struct MaTimeline: View {
     /// The brief the entries came from: a meal's grams and the night's score are read from it.
     var brief: Brief?
     var body: some View {
-        VStack(spacing: VK.gap) {
+        let form = MaLayout.form(.timeline)
+        VStack(spacing: form == .card ? VK.gap : 8) {
             VKSectionTitle("Idővonal")
-            VKGlassCard(padding: 12) {
-                if entries.isEmpty {
-                    Text("Ma még nem történt semmi.").font(.subheadline).foregroundStyle(VK.ink2).padding(6)
-                } else {
-                    VStack(spacing: 8) {
-                        ForEach(entries) { e in
-                            VKTimelineItem(time: e.time, title: e.title, detail: e.detail, hue: e.kind.color,
-                                           symbol: e.kind.symbol, art: e.kind.art, planned: e.planned,
-                                           macros: macros(e), score: score(e))
-                        }
+            switch form {
+            case .card:
+                VKGlassCard(padding: 12) { rows(.glass) }
+            case .module:
+                // one tile, no box inside the box: the moments are lines of it
+                rows(.bare).maTile(.calm, lean: .bottom, padding: 14)
+            case .open:
+                // the day as one continuous line on the canvas, a station for every moment
+                rows(.station).padding(.horizontal, 4)
+            }
+        }
+    }
+
+    @ViewBuilder private func rows(_ chrome: VKTimelineItem.Chrome) -> some View {
+        if entries.isEmpty {
+            Text("Ma még nem történt semmi.").font(.subheadline).foregroundStyle(VK.ink2).padding(6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            VStack(spacing: chrome == .glass ? 8 : 0) {
+                ForEach(Array(entries.enumerated()), id: \.element.id) { i, e in
+                    VKTimelineItem(time: e.time, title: e.title, detail: e.detail, hue: e.kind.color,
+                                   symbol: e.kind.symbol, art: e.kind.art, planned: e.planned,
+                                   macros: macros(e), score: score(e), chrome: chrome,
+                                   first: i == 0, last: i == entries.count - 1)
+                    if chrome == .bare, i < entries.count - 1 {
+                        Rectangle().fill(VK.hairline).frame(height: 1).padding(.leading, 50)
                     }
                 }
             }
