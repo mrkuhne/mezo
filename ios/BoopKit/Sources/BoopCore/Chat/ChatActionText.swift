@@ -34,6 +34,11 @@ public struct ChatActionText {
         case .skipWorkout, .skipMeal: label + " kihagyása"
         case .recovery: "Kímélő mód"
         case .openScreen: text("title") ?? "Megnyitom"
+        case .habit: "Új szokás"
+        case .experiment: "Kísérlet"
+        case .recipe: "Recept"
+        case .menu: "Heti menü · " + dates(text("weekStart"), days: 7)
+        case .rutin: payload["editing"] == .bool(true) ? "A Rutinod módosítása" : "Rutin"
         }
     }
 
@@ -48,6 +53,11 @@ public struct ChatActionText {
         case .skipWorkout, .skipMeal: "Kihagyom"
         case .recovery: payload["editing"] == .bool(true) ? "Átírom" : "Bekapcsolom"
         case .openScreen: "Megnyitom"
+        case .habit: "Felveszem"
+        case .experiment: "Elindítom"
+        case .recipe: "Elmentem"
+        case .menu: "Jóváhagyom"
+        case .rutin: "Átnézem a végigvezetőben"
         }
     }
 
@@ -66,6 +76,10 @@ public struct ChatActionText {
         case .skipMeal: [time("from"), time("to")].compactMap(\.self).joined(separator: "–")
         case .recovery: category
         case .openScreen: ""
+        case .habit, .experiment: text("title") ?? ""
+        case .recipe: text("name") ?? "Recept"
+        case .menu: "\(menuDays.count) nap"
+        case .rutin: rutinGoal
         }
     }
 
@@ -107,12 +121,18 @@ public struct ChatActionText {
         case .skipMeal: label + " kimarad"
         case .recovery: "Kímélő mód: " + category.lowercased() + ", " + estimate
         case .openScreen: title
+        case .habit: "Szokás: " + value
+        case .experiment: "Kísérlet: " + value + ", \(whole("lengthDays") ?? 14) nap"
+        case .recipe: "Recept: " + value
+        case .menu: "Heti menü, " + dates(text("weekStart"), days: 7)
+        case .rutin: "Rutin: " + [rutinGoal, whole("weeks").map { "\($0) hét" }].compactMap(\.self).joined(separator: ", ")
         }
     }
 
     /// false when the edited card has nothing to write: an emptied text, a start time that is already the planned one.
     public var writable: Bool {
         switch kind {
+        case .habit, .experiment: !(text("title") ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         case .journal: !(text("text") ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         case .workoutTime: time("time") != nil && time("time") != time("fromTime")
         default: true
@@ -251,6 +271,65 @@ public struct ChatActionText {
         return out
     }
 
+    // MARK: Plans (mezo-r36n9.414)
+
+    /// A field Boop changed since the card this one replaces.
+    public func changed(_ key: String) -> Bool { (payload["changed"]?.list ?? []).contains(.string(key)) }
+
+    public var servings: Int { max(1, whole("servings") ?? 1) }
+    public var steps: [String] { (payload["steps"]?.list ?? []).compactMap(\.text) }
+
+    public struct MenuMeal: Equatable, Identifiable, Sendable {
+        public let id: Int
+        public let slot: String
+        public let name: String
+        public let kcal: Int
+        public let changed: Bool
+    }
+    public struct MenuDay: Equatable, Identifiable, Sendable {
+        public let id: String
+        public let short: String
+        public let name: String
+        public let meals: [MenuMeal]
+        public var kcal: Int { meals.reduce(0) { $0 + $1.kcal } }
+        /// What the day's line shows: its lunch and dinner.
+        public var main: String { meals.filter { $0.slot == "Ebéd" || $0.slot == "Vacsora" }.map(\.name).joined(separator: ", ") }
+    }
+    public var menuDays: [MenuDay] {
+        let shorts = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
+        return (payload["days"]?.list ?? []).prefix(7).compactMap { v in
+            // a day without meals is left out of the list: the name comes from the date, not from its place
+            guard let o = v.object, let iso = o["date"]?.text, let day = Self.date(iso, calendar) else { return nil }
+            let i = (calendar.component(.weekday, from: day) + 5) % 7
+            let meals = (o["meals"]?.list ?? []).enumerated().compactMap { n, m -> MenuMeal? in
+                guard let m = m.object, let name = m["name"]?.text else { return nil }
+                let slot = switch m["slot"]?.text { case "breakfast": "Reggeli"; case "lunch": "Ebéd"; case "dinner": "Vacsora"; default: "Nasi" }
+                return MenuMeal(id: n, slot: slot, name: name, kcal: Int(m["kcal"]?.number ?? 0), changed: m["changed"] == .bool(true))
+            }
+            return MenuDay(id: iso, short: shorts[i], name: Self.capital(Self.weekday(i)), meals: meals)
+        }
+    }
+
+    public var rutinGoal: String {
+        guard let to = number("targetWeightKg") else { return text("goalKind") == "maintain" ? "Súlytartás" : "Rutin" }
+        return [number("startKg").map(Self.decimal), Self.decimal(to)].compactMap(\.self).joined(separator: " → ") + " kg"
+    }
+    /// Monday-based weekday indexes.
+    public func weekdays(_ key: String) -> Set<Int> { Set((payload[key]?.list ?? []).compactMap { $0.number.map { Int($0) } }) }
+
+    /// An experiment's first and last day.
+    public var span: String {
+        dates(text("startDate") ?? today, days: whole("lengthDays") ?? 14)
+    }
+    /// „dec. 14–20." or „dec. 14. – febr. 7."
+    public func dates(_ from: String?, days: Int) -> String {
+        guard let start = Self.date(from ?? today, calendar),
+              let end = calendar.date(byAdding: .day, value: max(0, days - 1), to: start) else { return "\(days) nap" }
+        let a = calendar.dateComponents([.month, .day], from: start), b = calendar.dateComponents([.month, .day], from: end)
+        return a.month == b.month ? "\(Self.months[(a.month ?? 1) - 1]) \(a.day ?? 1)–\(b.day ?? 1)."
+            : "\(Self.months[(a.month ?? 1) - 1]) \(a.day ?? 1). – \(Self.months[(b.month ?? 1) - 1]) \(b.day ?? 1)."
+    }
+
     // MARK: Moving a workout
 
     public struct WeekDay: Equatable, Identifiable, Sendable {
@@ -288,11 +367,11 @@ public struct ChatActionText {
         case 1: return "holnap"
         case -6 ... -2, 2 ... 6: return Self.weekday((calendar.component(.weekday, from: d) + 5) % 7)
         default:
-            let months = ["jan.", "febr.", "márc.", "ápr.", "máj.", "jún.", "júl.", "aug.", "szept.", "okt.", "nov.", "dec."]
-            return "\(months[calendar.component(.month, from: d) - 1]) \(calendar.component(.day, from: d))."
+            return "\(Self.months[calendar.component(.month, from: d) - 1]) \(calendar.component(.day, from: d))."
         }
     }
 
+    static let months = ["jan.", "febr.", "márc.", "ápr.", "máj.", "jún.", "júl.", "aug.", "szept.", "okt.", "nov.", "dec."]
     static func weekday(_ mondayBased: Int) -> String {
         ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"][mondayBased]
     }

@@ -43,6 +43,7 @@ public struct ChatAction: Equatable, Identifiable, Sendable, Codable {
     /// The card types this version can draw; a newer server's other ones stay hidden.
     public enum Kind: String, Sendable, CaseIterable {
         case water, weight, journal, checkin, meal, recovery
+        case habit, experiment, recipe, menu, rutin
         case dayClose = "day_close", moveWorkout = "move_workout", workoutTime = "workout_time"
         case skipWorkout = "skip_workout", skipMeal = "skip_meal", openScreen = "open_screen"
     }

@@ -422,6 +422,7 @@ F5 translated a domain of about 130 source files with nine parallel builders. Wh
 
 ## 9. Decisions, gotchas & deferred
 
+- **Plan cards (`mezo-r36n9.414`).** What a plan is missing (no running Rutin, no picked recipes, a full chain, too fast a loss, an excluded food) is a `CHAT_ACTION_*` or `MENU_WEEK_CHANGED` key in both catalogues; Boop reads the text and says it in his own words.
 - **Chat action cards (`mezo-r36n9.407`).** Their refusals are `CHAT_ACTION_*` keys in both catalogues; the phone maps the two undo codes itself.
 - **Web-only generator switches off (2026-11-19, `mezo-r36n9.97.8`).** `application.yml` sets `mezo.feature.{feed-reactions,team-chat,team-edition}.enabled` and `mezo.techcore.cron.{feed,challenge,weekly-suggestion,setup-check}-job.enabled` to false; the test profile keeps its own values and kept-code ITs opt back in per class.
 - **`application.yml` trimmed (2026-11-19, `mezo-r36n9.97.4`).** The web-only `mezo.admin.*`, `mezo.telemetry.*` blocks and the tutorial / admin / screen-telemetry switches left with their areas; nothing about language settings changed.

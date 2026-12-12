@@ -337,11 +337,13 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **sub-features:** `tools`
   - **entities→tables:** `ChatActionEntity`→`chat_action`
   - **repositories:** `ChatActionRepository`
-  - **services:** `ActionDays`, `ActionPayload`, `ChatActionAdapter`, `ChatActionErrors`, `ChatActionHandler`,
-    `ChatActionHandlers`, `ChatActionService`, `CheckInActionHandler`, `CheckInSlotState`, `DayCloseActionHandler`,
-    `JournalActionHandler`, `LedgerWrites`, `MealActionHandler`, `MoveWorkoutActionHandler`, `OpenScreenActionHandler`,
-    `PlannedWorkouts`, `RecoveryActionHandler`, `SkipMealActionHandler`, `SkipWorkoutActionHandler`, `SkipWrites`,
-    `WaterActionHandler`, `WeightActionHandler`, `WorkoutTimeActionHandler`
+  - **services:** `ActionDays`, `ActionPayload`, `AllergenWords`, `ChatActionAdapter`, `ChatActionErrors`,
+    `ChatActionHandler`, `ChatActionHandlers`, `ChatActionService`, `CheckInActionHandler`, `CheckInSlotState`,
+    `DayCloseActionHandler`, `ExperimentActionHandler`, `HabitActionHandler`, `JournalActionHandler`, `LedgerWrites`,
+    `MealActionHandler`, `MenuActionHandler`, `MoveWorkoutActionHandler`, `OpenCards`, `OpenScreenActionHandler`,
+    `PlanDraft`, `PlannedWorkouts`, `RecipeActionHandler`, `RecipeCardFoods`, `RecoveryActionHandler`,
+    `RutinActionHandler`, `SkipMealActionHandler`, `SkipWorkoutActionHandler`, `SkipWrites`, `WaterActionHandler`,
+    `WeightActionHandler`, `WorkoutTimeActionHandler`
   - **controllers→contract:** `ChatActionController`→`ChatActionApi`
   - **mappers:** `ChatActionMapper`
   - **config:** `ChatActionProperties`, `ChatActionsEnabled`
@@ -375,9 +377,11 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/companion/memory/similar-days · GET /api/companion/memory/llm-usage ·
     POST /api/companion/actions/{actionId}/confirm · POST /api/companion/actions/{actionId}/undo ·
     POST /api/companion/actions/{actionId}/dismiss
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/chataction` — 5 IT + 0 unit
-  - **ITs:** `AbstractChatActionIT`, `ChatActionApiIT`, `ChatActionLogsIT`, `ChatActionPlanIT`, `ChatActionWaterIT`
-  - **populators:** `AiConversationPopulator`, `DatabasePopulator`, `PantryCatalogPopulator`, `TrainPopulator`
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/chataction` — 6 IT + 0 unit
+  - **ITs:** `AbstractChatActionIT`, `ChatActionApiIT`, `ChatActionBigPlansIT`, `ChatActionLogsIT`, `ChatActionPlanIT`,
+    `ChatActionWaterIT`
+  - **populators:** `AiConversationPopulator`, `DatabasePopulator`, `HabitPopulator`, `PantryCatalogPopulator`,
+    `PantryItemPopulator`, `RecipePopulator`, `TrainPopulator`
 
 ### companion
 
@@ -737,7 +741,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 *BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
   [docs/features/me.md](features/me.md) (updated 2026-12-12, mixed) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-10, in-progress)
+  [docs/features/season.md](features/season.md) (updated 2026-12-12, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/goal`
   - **sub-features:** `engine`
@@ -790,7 +794,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### habit
 
-*BE + API* · read next: [docs/features/habit.md](features/habit.md) (updated 2026-12-11, done)
+*BE + API* · read next: [docs/features/habit.md](features/habit.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/habit`
   - **entities→tables:** `HabitChainEntity`→`habit_chain`, `HabitChainPauseEntity`→`habit_chain_pause`,
@@ -1341,7 +1345,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### recipe
 
-*BE + API* · read next: [docs/features/recipe.md](features/recipe.md) (updated 2026-11-29, done)
+*BE + API* · read next: [docs/features/recipe.md](features/recipe.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/recipe`
   - **entities→tables:** `RecipeEntity`→`recipe`, `RecipeIngredientEntity`→`recipe_ingredient`
@@ -1394,7 +1398,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### season
 
-*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-10, in-progress)
+*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-12, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/season`
   - **sub-features:** `port`
@@ -1446,7 +1450,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 *BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-12, done) ·
   [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-10, in-progress) ·
+  [docs/features/season.md](features/season.md) (updated 2026-12-12, in-progress) ·
   [docs/features/train.md](features/train.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/train`

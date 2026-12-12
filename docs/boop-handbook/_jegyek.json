@@ -4928,5 +4928,16 @@
     "mit_kapsz": "Boop végigbeszéli veled, amiben bizonytalan vagy, aztán egy kártyán megmutatja, mit írna be: étel, víz, súly, kitöltés, napló, edzés áthelyezése vagy kihagyása, kímélő mód, esti zárás. Egy koppintás, és kész; 24 óráig visszavonható.",
     "session": "Boop — teendők a beszélgetésből",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.414": {
+    "cim": "Boop a beszélgetésből el is intézi — nagy tervek",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Boop végigbeszéli veled a nagyobb terveket is: szokás, recept, Rutin, heti menü bevásárlólistával, kísérlet. Pár kérdés után vázlatot ad, szóban javíthatod, a végén te mondasz igent.",
+    "session": "Boop — teendők a beszélgetésből",
+    "szulo": "mezo-r36n9"
   }
 }

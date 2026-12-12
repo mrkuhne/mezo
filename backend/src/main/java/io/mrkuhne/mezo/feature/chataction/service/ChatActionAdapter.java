@@ -68,7 +68,8 @@ public class ChatActionAdapter implements ChatActionPort {
             e.setPosition((short) cards.size());
             e.setType(draft.type());
             e.setPayload(draft.payload());
-            e.setExpiresAt(endOfDay.isAfter(earliest) ? endOfDay : earliest);
+            Duration own = handlers.require(draft.type()).validFor();
+            e.setExpiresAt(own != null ? now.plus(own) : endOfDay.isAfter(earliest) ? endOfDay : earliest);
             e.setUpdatedAt(now);
             cards.add(e);
         }

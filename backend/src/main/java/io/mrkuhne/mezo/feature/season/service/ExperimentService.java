@@ -131,6 +131,24 @@ public class ExperimentService {
         return t;
     }
 
+    /** Could he start one now? Reads only: unlike {@link #list} it neither finishes nor proposes anything. */
+    public enum Startable { YES, NO_SEASON, ONE_RUNNING }
+
+    @Transactional(readOnly = true)
+    public Startable startable(UUID owner, LocalDate today) {
+        SeasonEntity s = seasons.findActive(owner).orElse(null);
+        if (s == null) {
+            return Startable.NO_SEASON;
+        }
+        return experiments.findBySeasonIdAndStatus(s.getId(), SeasonExperimentEntity.STATUS_RUNNING).stream()
+            .anyMatch(e -> e.getStartDate() == null || !e.endDate().isBefore(today)) ? Startable.ONE_RUNNING : Startable.YES;
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<SeasonExperimentEntity> find(UUID owner, UUID id) {
+        return experiments.findByIdAndCreatedBy(id, owner);
+    }
+
     // --- writes ----------------------------------------------------------------------------------------------------
 
     /** His own experiment („Új kísérlet”), running from today; 409 {@code EXPERIMENT_ALREADY_RUNNING} while one runs. */

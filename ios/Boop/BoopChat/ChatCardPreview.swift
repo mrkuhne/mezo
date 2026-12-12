@@ -53,6 +53,50 @@ enum ChatCardPreview {
          "answers": .object(["energy": .number(7), "mood": .number(8), "stress": .number(3)])]
     }
 
+    static var habit: ChatActionPayload {
+        ["title": .string("Nyújtás, 5 perc"), "why": .string("Kevésbé húzódik a hátad edzés után"), "anchorCopy": .string("Reggeli kávé után"),
+         "chainKey": .string("morning"), "chainTitle": .string("Reggeli lánc"), "chains": .list([
+            .object(["key": .string("morning"), "title": .string("Reggeli lánc")]),
+            .object(["key": .string("day"), "title": .string("Napközben"), "full": .bool(true)]),
+            .object(["key": .string("evening"), "title": .string("Esti lánc")])])]
+    }
+    static var experiment: ChatActionPayload {
+        ["title": .string("Nincs kávé 14 óra után"), "lengthDays": .number(14), "startDate": .string(day(0)),
+         "watch": .string("Mennyi idő alatt alszol el, és mennyit alszol mélyen")]
+    }
+    static var recipe: ChatActionPayload {
+        ["name": .string("Citromos csirke kuszkusszal"), "category": .string("dinner"), "servings": .number(2), "items": .list([
+            food("Csirkemell", 350, "g", per: 100, [110, 23, 0, 1.5], "stated"), food("Kuszkusz, száraz", 120, "g", per: 100, [360, 12, 72, 1], "stated"),
+            food("Cukkini", 250, "g", per: 100, [17, 1.2, 3, 0.3], "stated"), food("Görög joghurt", 100, "g", per: 100, [97, 9, 4, 5], "stated"),
+            food("Olívaolaj", 10, "ml", per: 100, [884, 0, 0, 100], "stated"), food("Citrom", 1, "db", per: 1, [17, 0.6, 5, 0.2], "stated"),
+            food("Petrezselyem", 10, "g", per: 100, [36, 3, 6, 0.8], "stated")]),
+         "changed": .list([.string("item:Cukkini")]),
+         "steps": .list([.string("Kockázd fel a csirkét, sózd, és pirítsd 6–8 percig a fele olajon."), .string("Add hozzá a cukkinit, és süsd még 5 percig."),
+                         .string("Öntsd le a kuszkuszt forró vízzel, és hagyd állni lefedve 5 percig."),
+                         .string("Keverd össze a joghurtot a citrom levével, és tálald a tetején a petrezselyemmel.")])]
+    }
+    static var menu: ChatActionPayload {
+        let monday = 7 - (Calendar.current.component(.weekday, from: Date()) + 5) % 7
+        let lunch = ["Csirkés rizs", "Lencsefőzelék", "Pulykás tészta", "Lazac burgonyával", "Zöldséges curry", "Marhapörkölt", "Sült csirkecomb"]
+        let dinner = ["Túrós tál", "Sütőtökkrémleves", "Tojásos szendvics", "Görög saláta", "Humuszos pita", "Tonhalsaláta", "Zöldségleves"]
+        func meal(_ slot: String, _ n: String, _ k: Double, _ c: Bool = false) -> ChatActionValue {
+            .object(["slot": .string(slot), "name": .string(n), "kcal": .number(k), "changed": .bool(c)])
+        }
+        return ["weekStart": .string(day(monday)), "shoppingCount": .number(24), "days": .list((0..<7).map { i in
+            .object(["date": .string(day(monday + i)), "meals": .list([meal("breakfast", i % 2 == 0 ? "Zabkása bogyókkal" : "Tojásrántotta", 420),
+                meal("lunch", lunch[i], 720, i == 1 || i == 4), meal("snack", "Joghurt és alma", 210), meal("dinner", dinner[i], 560)])]) })]
+    }
+    static var rutin: ChatActionPayload {
+        ["goalKind": .string("cut"), "startKg": .number(82.4), "targetWeightKg": .number(79.4), "weeks": .number(8),
+         "startDate": .string(day(2)), "gymDays": .list([.number(0), .number(2), .number(4)]), "sportDays": .list([.number(1)]),
+         "kcal": .number(2350), "sleepMinutes": .number(480), "guess": .string("Három edzésnap, mert az elmúlt hetekben ennyi fért bele"),
+         "draft": .object(["title": .string("Rutin"), "trajectory": .string("cut"), "targetWeightKg": .number(80),
+                           "startDate": .string("2026-12-14"), "weeks": .number(8), "gymDays": .list([.number(0), .number(2), .number(4)]),
+                           "gymTime": .string("17:00"), "sport": .list([]), "allowedRecipeIds": .list([]),
+                           "sleepAnchor": .object(["anchor": .string("WAKE"), "time": .string("06:30")]),
+                           "rutin": .object(["goalKind": .string("cut"), "sleepMinutes": .number(460)])])]
+    }
+
     static var messages: [ChatMessage] {
         func me(_ id: String, _ t: String) -> ChatMessage { ChatMessage(id: id, mine: true, text: t) }
         func boop(_ id: String, _ t: String, _ a: [ChatAction] = []) -> ChatMessage { ChatMessage(id: id, mine: false, text: t, actions: a) }
@@ -72,6 +116,23 @@ enum ChatCardPreview {
                     boop("a2", "Korábbra tehetjük:", [card("workout_time", ["label": .string("Lábnap"), "date": .string(day(0)), "fromTime": .string("17:30"), "time": .string("16:00")])]),
                     boop("a3", "Ezt kihagyhatod:", [card("skip_meal", ["slot": .string("snack"), "ordinal": .number(1), "label": .string("Uzsonna"), "from": .string("15:30"), "to": .string("16:30"), "kcal": .number(320), "date": .string(day(0)), "reason": .string("NOT_HUNGRY")])]),
                     boop("a4", "Pihenj pár napot:", [card("recovery", ["category": .string("ILLNESS"), "estimate": .string("FEW_DAYS"), "startDate": .string(day(0))])])]
+        case "habit":
+            return [me("q1", "Szeretnék többet nyújtani, de mindig elfelejtem."), boop("a1", "Akkor kössük valamihez, ami úgyis megvan. A kávéd minden reggel megvan.", [card("habit", habit)])]
+        case "habit2":
+            return [me("q2", "Inkább este, fogmosás után."), boop("a2", "Áttettem estére.", [card("habit", habit.merging([
+                "anchorCopy": .string("Esti fogmosás után"), "chainKey": .string("evening"), "chainTitle": .string("Esti lánc"),
+                "changed": .list([.string("anchorCopy"), .string("chainKey")])]) { $1 })])]
+        case "experiment":
+            return [me("q1", "Nem tudom, a délutáni kávé miatt alszom-e rosszul."), boop("a1", "Könnyű kipróbálni. Két hét alatt látszani fog, ha számít.", [card("experiment", experiment)])]
+        case "recipe":
+            return [me("q1", "Valami gyors, fehérjés vacsora kéne csirkéből."), boop("a1", "Ezt a kamrádból raktam össze, kb. 25 perc.", [card("recipe", recipe)])]
+        case "menu":
+            return [me("q1", "Tervezd meg a jövő hetem, kevesebb hússal."), boop("a1", "Kedden és pénteken hús nélkül. A többi a kedvenceidből van.", [card("menu", menu)])]
+        case "rutin":
+            return [me("q1", "Leadnék pár kilót, de nem akarok éhezni."), boop("a1", "Akkor lassabb tempót vettem, hogy az edzésed se sínylse meg.", [card("rutin", rutin)])]
+        case "plans":
+            return [boop("a1", "Felvettem:", [card("habit", habit, status: "done"), card("recipe", recipe, status: "done"), card("menu", menu, status: "undone")]),
+                    boop("a2", "Heti menühöz futó Rutin kell, és olyan receptek, amelyeket beválogattál. Összerakjuk most a Rutinodat? Három kérdés.")]
         case "states":
             return [boop("a1", "Beírva:", [card("water", water, status: "done"), card("meal", lunch, status: "undone"), card("weight", weight, status: "dismissed")]),
                     boop("a2", "Lejárt:", [card("move_workout", move, status: "expired", reason: "Azon a napon már van edzés.")]),

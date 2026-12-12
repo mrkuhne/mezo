@@ -5,6 +5,8 @@ import io.mrkuhne.mezo.api.dto.RecipeListResponse;
 import io.mrkuhne.mezo.api.dto.RecipeRequest;
 import io.mrkuhne.mezo.api.dto.RecipeResponse;
 import io.mrkuhne.mezo.common.image.ImageStore;
+import io.mrkuhne.mezo.feature.nutrition.service.MealScoringService;
+import io.mrkuhne.mezo.feature.nutrition.service.MealScoringService.ScoredLine;
 import io.mrkuhne.mezo.feature.pantry.entity.PantryCatalogEntity;
 import io.mrkuhne.mezo.feature.pantry.entity.PantryItemEntity;
 import io.mrkuhne.mezo.feature.pantry.repository.PantryCatalogRepository;
@@ -12,8 +14,6 @@ import io.mrkuhne.mezo.feature.pantry.repository.PantryItemRepository;
 import io.mrkuhne.mezo.feature.pantry.service.PantryCatalogService;
 import io.mrkuhne.mezo.feature.recipe.entity.RecipeEntity;
 import io.mrkuhne.mezo.feature.recipe.entity.RecipeIngredientEntity;
-import io.mrkuhne.mezo.feature.nutrition.service.MealScoringService;
-import io.mrkuhne.mezo.feature.nutrition.service.MealScoringService.ScoredLine;
 import io.mrkuhne.mezo.feature.recipe.mapper.RecipeMapper;
 import io.mrkuhne.mezo.feature.recipe.repository.RecipeIngredientRepository;
 import io.mrkuhne.mezo.feature.recipe.repository.RecipeRepository;
@@ -25,6 +25,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -209,6 +210,13 @@ public class RecipeService {
         rebuildLines(userId, recipe, req.getIngredients()); // dirty-checked; flush on tx commit
         recipe.setBreakdown(null); // template-breakdown cache invalidated on edit (mezo-bw3y D5 —
         recipe.setFitsFor(null);   // catches renames the numeric staleness compare can't see)
+    }
+
+    /** His own live recipe; empty when it is gone. */
+    @Transactional(readOnly = true)
+    public Optional<RecipeResponse> find(UUID userId, UUID id) {
+        return repository.findByIdAndCreatedByAndDeletedFalse(id, userId)
+            .map(r -> withFit(r, mapper.toResponse(r), pantryByIdFor(List.of(r))));
     }
 
     @Transactional

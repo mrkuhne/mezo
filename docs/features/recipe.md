@@ -2,7 +2,7 @@
 title: Recipes (Receptek)
 type: feature-domain
 status: done
-updated: 2026-11-29
+updated: 2026-12-12
 tags: [fuel, recipe, frontend, data-layer, backend, llm, allergens, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/recipe
@@ -11,6 +11,9 @@ related: [fuel, pantry, boop-ios, _platform-data-layer, companion]
 ---
 
 # Recipes (Receptek) — Feature Documentation
+
+> **2026-12-12 — A recipe from the chat (`mezo-r36n9.414`).** `RecipeWorkshopService.preview` drafts without writing and
+> without holding a transaction during the model call; the tap saves ([`companion.md`](companion.md) §Plan cards).
 
 > One-line: the recipe library at `/fuel/recipes` (Fuel → tab **Konyha** → the „Receptek" row of the Konyha hub; the Konyha tab owns `/fuel/recipes*`) — an owned `recipe` + `recipe_ingredient` aggregate whose lines reference the user's `pantry_item` rows with a frozen per-basis macro/nutrient snapshot, a deterministic mezo-fit score at read, a lazily-materialized AI breakdown, and the stateless Receptműhely AI turn. **Status: ✅ backend + FE dual-mode done.**
 >

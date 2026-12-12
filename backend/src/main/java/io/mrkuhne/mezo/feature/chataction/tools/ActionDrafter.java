@@ -3,13 +3,17 @@ package io.mrkuhne.mezo.feature.chataction.tools;
 import io.mrkuhne.mezo.feature.chataction.config.ChatActionsEnabled;
 import io.mrkuhne.mezo.feature.chataction.service.ChatActionHandler;
 import io.mrkuhne.mezo.feature.chataction.service.ChatActionHandlers;
+import io.mrkuhne.mezo.feature.chataction.service.OpenCards;
+import io.mrkuhne.mezo.feature.chataction.service.PlanDraft;
 import io.mrkuhne.mezo.feature.companion.port.ChatActionDraft;
 import io.mrkuhne.mezo.feature.companion.port.ChatActionPort;
+import io.mrkuhne.mezo.feature.companion.tools.ConversationContextTools;
 import io.mrkuhne.mezo.feature.companion.tools.ToolContexts;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import io.mrkuhne.mezo.techcore.message.UserMessages;
 import java.util.Map;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.stereotype.Component;
@@ -22,12 +26,18 @@ public class ActionDrafter {
 
     private final ChatActionHandlers handlers;
     private final UserMessages messages;
+    private final OpenCards openCards;
 
     public String draft(ToolContext context, String type, Map<String, Object> input, Boolean correction) {
         ChatActionHandler handler = handlers.require(type);
         Map<String, Object> payload;
         try {
-            payload = handler.prepare(ToolContexts.userId(context), input);
+            UUID owner = ToolContexts.userId(context);
+            if (Boolean.TRUE.equals(correction) && handler.keepsPrevious()
+                && context.getContext().get(ConversationContextTools.CONVERSATION_ID) instanceof UUID conversation) {
+                input.put(PlanDraft.PREVIOUS, openCards.newest(owner, conversation, type));
+            }
+            payload = handler.prepare(owner, input);
         } catch (SystemRuntimeErrorException e) {
             if (e.getStatus().is5xxServerError()) {
                 return "[NEM SIKERÜLT] A kártya most nem készült el. Mondd meg őszintén, és ajánld fel, hogy próbálja újra.";

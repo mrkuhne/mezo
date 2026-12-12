@@ -118,9 +118,10 @@ import BoopDesign
 
     var goal: Int {
         get { RutinGoal.allCases.firstIndex(of: draft.goal) ?? 0 }
-        set { draft.goal = RutinGoal.allCases[newValue]; draft.paceIndex = min(draft.paceIndex, max(draft.goal.paces.count - 1, 0)) }
+        set { if RutinGoal.allCases[newValue] != draft.goal { draft.targetWeightKg = nil }; draft.goal = RutinGoal.allCases[newValue]; draft.paceIndex = min(draft.paceIndex, max(draft.goal.paces.count - 1, 0)) }
     }
-    var pace: Int { get { draft.paceIndex } set { draft.paceIndex = newValue } }
+    /// A pace he picks here replaces a target weight that came with the draft (it would win on the server).
+    var pace: Int { get { draft.paceIndex } set { if newValue != draft.paceIndex { draft.targetWeightKg = nil }; draft.paceIndex = newValue } }
     var weeks: Double { get { Double(draft.weeks) } set { draft.weeks = min(max(Int(newValue.rounded()), 4), 8) } }
     var activity: Int { get { draft.activity } set { draft.activity = newValue } }
     var steps: Double {

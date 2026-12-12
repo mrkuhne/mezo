@@ -24,6 +24,9 @@ public interface ChatActionRepository extends JpaRepository<ChatActionEntity, UU
     List<ChatActionEntity> findByCreatedByAndConversationIdAndTypeAndStatusAndDeletedFalse(
         UUID owner, UUID conversationId, String type, String status);
 
+    Optional<ChatActionEntity> findFirstByCreatedByAndConversationIdAndTypeAndStatusAndDeletedFalseOrderByCreatedAtDescPositionDesc(
+        UUID owner, UUID conversationId, String type, String status);
+
     /** The conversation's recent cards, newest first (the prompt's block). */
     List<ChatActionEntity> findTop12ByCreatedByAndConversationIdAndCreatedAtAfterAndDeletedFalseOrderByCreatedAtDescPositionDesc(
         UUID owner, UUID conversationId, Instant after);
