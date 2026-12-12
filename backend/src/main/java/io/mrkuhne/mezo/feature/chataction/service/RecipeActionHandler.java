@@ -83,7 +83,7 @@ public class RecipeActionHandler implements ChatActionHandler {
         }
         List<String> unknown = foods.unknownFor(owner, items);
         return ActionPayload.of("name", HabitActionHandler.cut(name, 120),
-            "category", CATEGORIES.contains(category) ? category : "dinner", "servings", servings, "items", items,
+            "category", category != null && CATEGORIES.contains(category) ? category : "dinner", "servings", servings, "items", items,
             "steps", steps.stream().limit(MAX_STEPS).map(s -> HabitActionHandler.cut(s, 2000)).toList(),
             "note", unknown.isEmpty() ? null : "Nincs allergénadatom róla: " + String.join(", ", unknown) + ".");
     }

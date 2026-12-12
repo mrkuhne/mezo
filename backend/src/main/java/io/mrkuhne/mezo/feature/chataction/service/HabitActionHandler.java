@@ -77,7 +77,7 @@ public class HabitActionHandler implements ChatActionHandler {
             "chainTitle", chain.getTitle(),
             "chains", chains.stream().map(c -> ActionPayload.of("key", c.getChainKey(), "title", c.getTitle(),
                 "full", full(habits, owner, c) ? Boolean.TRUE : null)).toList(),
-            "skillKey", SkillTaxonomy.LIFE.contains(in.text("skillKey")) ? in.text("skillKey") : SKILL,
+            "skillKey", in.has("skillKey") && SkillTaxonomy.LIFE.contains(in.text("skillKey")) ? in.text("skillKey") : SKILL,
             "xp", xp == null ? XP : xp), "title", "why", "anchorCopy", "chainKey");
     }
 
