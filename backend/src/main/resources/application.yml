@@ -738,7 +738,8 @@ mezo:
     nights-needed: 14
     # The brief's LLM call is bounded; past this the rule verdicts answer (final review M4).
     llm-timeout: 8s
-    # Terhelés daily score (mezo-r36n9.288.2): 1200 load units = 100 %, log-curve scale 300 (spec §10).
+    # Terhelés daily score (mezo-r36n9.288.20): the common 100 % in load units, used until the owner has 6 training
+    # days in 28 and as the base of the personal scale's limits (half … double); log-curve scale 300.
     terheles-full-units: 1200
     terheles-curve-units: 300
   # LLM call audit log (mezo-2zyu) — binds LlmLogProperties + LlmPricingProperties.

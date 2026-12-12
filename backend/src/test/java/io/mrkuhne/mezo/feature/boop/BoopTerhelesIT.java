@@ -84,7 +84,7 @@ class BoopTerhelesIT extends AbstractIntegrationTest {
             assertThat(i.rpe()).isEqualTo(7.0);
         });
         assertThat(d.todayLoad()).anySatisfy(i -> {
-            assertThat(i.kind()).isEqualTo("health");
+            assertThat(i.kind()).isEqualTo("walk");
             assertThat(i.minutes()).isEqualTo(30);
             assertThat(i.rpe()).isNull();
         });
@@ -140,9 +140,9 @@ class BoopTerhelesIT extends AbstractIntegrationTest {
     @Test
     void sportHistorySetsThePersonalScaleAndTheWeek() {
         UUID user = databasePopulator.populateUser("terheles-personal@test.local");
-        // ten 120-minute matches at RPE 5 in the basis weeks, a clock-less log among them, and one today
-        for (int i = 0; i < 10; i++) {
-            LocalDate d = DAY.minusDays(8 + 2L * i);
+        // nine 120-minute matches at RPE 5 in the basis weeks, a clock-less log among them, and one today
+        for (int i = 0; i < 9; i++) {
+            LocalDate d = DAY.minusDays(8 + 3L * i);
             match(i == 0 ? train.createSportSessionNoTime(user, d, 120) : train.createSportSessionAt(user, d, "18:00", 120));
         }
         match(train.createSportSessionAt(user, DAY, "07:00", 120));

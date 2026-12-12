@@ -445,7 +445,8 @@ public class BoopDayAssembler {
                 lentKcal.merge(match.get().id(), wKcal, Integer::sum);
             } else {
                 out.add(new Load(new BoopDay.LoadItem(
-                    SportWorkoutKinds.isGym(w.getActivityType()) ? "strength" : "health", wMinutes, null, null,
+                    SportWorkoutKinds.isGym(w.getActivityType()) ? "strength"
+                        : "walking".equalsIgnoreCase(w.getActivityType()) ? "walk" : "health", wMinutes, null, null,
                     w.getKcal()), wKcal));
             }
         }

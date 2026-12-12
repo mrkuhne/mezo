@@ -197,7 +197,7 @@ public record BoopDay(
 
     public record WorkoutLoad(int minutes, int kcal) {}
 
-    /** One training session of the day for the Terhelés score: {@code kind} gym / sport (a log), strength / health (a
+    /** One training session of the day for the Terhelés score: {@code kind} gym / sport (a log), strength / walk / health (a
      *  Health workout nobody logged). {@code rpe} is the log's effort, {@code sets} a gym log's working sets,
      *  {@code kcal} the session's active energy; each null when unknown. */
     public record LoadItem(String kind, int minutes, Double rpe, Integer sets, Integer kcal) {

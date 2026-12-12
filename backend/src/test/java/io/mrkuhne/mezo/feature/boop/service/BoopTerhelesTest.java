@@ -164,6 +164,31 @@ class BoopTerhelesTest {
     }
 
     @Test
+    void aFreshStartHasNoWeekYet() {
+        // ten training days, but nothing is known from the basis' first week
+        Terheles t = terheles.compute(withHistory(sport(100, 6.0), history(10, 20, 600)), 80);
+        assertThat(t.personal()).isTrue();
+        assertThat(t.week()).isNull();
+    }
+
+    @Test
+    void aRecordedWalkIsMovementNotTraining() {
+        LoadItem walk = new LoadItem("walk", 120, null, null, 500);
+        assertThat(terheles.compute(day(3000, null, null, List.of(walk)), 80).score()).isEqualTo(11); // its steps count
+        assertThat(terheles.compute(day(null, null, null, List.of(walk)), 80).score()).isEqualTo(25); // capped
+        List<BoopDay.DayLoad> walks = IntStream.rangeClosed(1, 34).mapToObj(i -> new BoopDay.DayLoad(
+            BoopBriefFixtures.DAY.minusDays(35 - i), List.of(walk), null, null)).toList();
+        assertThat(terheles.compute(withHistory(walk, walks), 80).personal()).isFalse();
+    }
+
+    @Test
+    void aSessionOfUnknownLengthIsNoZero() {
+        LoadItem unknown = new LoadItem("sport", 0, 6.0);
+        assertThat(terheles.compute(day(null, null, null, List.of(unknown)), 80).score()).isNull();
+        assertThat(terheles.compute(day(null, 200, null, List.of(unknown)), 80).score()).isEqualTo(21);
+    }
+
+    @Test
     void yesterdayUnitsForRegeneracio() {
         assertThat(terheles.yesterdayUnits(withHistory(sport(100, 6.0), List.of(dayLoad(1, 600))))).isEqualTo(600);
         assertThat(terheles.yesterdayUnits(day(1000, null, null, List.of()))).isNull();
@@ -187,7 +212,7 @@ class BoopTerhelesTest {
     /** Ten 600-unit days in the four basis weeks (a usual week of 1500), {@code recent} in the last six days. */
     private static List<BoopDay.DayLoad> weeks(int recent) {
         return IntStream.iterate(BoopDay.LOAD_HISTORY_DAYS, i -> i >= 1, i -> i - 1)
-            .mapToObj(i -> dayLoad(i, i <= 6 ? (i <= recent ? 600 : 0) : i <= 16 ? 600 : 0)).toList();
+            .mapToObj(i -> dayLoad(i, i <= 6 ? (i <= recent ? 600 : 0) : i >= 25 ? 600 : 0)).toList();
     }
 
     private static BoopDay withHistory(LoadItem today, List<BoopDay.DayLoad> history) {

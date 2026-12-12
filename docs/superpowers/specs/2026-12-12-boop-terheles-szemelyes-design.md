@@ -29,7 +29,7 @@ double counting with Regeneráció).
 
 4 min per set is the owner-shaped pace of a set with its rest at sRPE scale, so a dawdled session does not grow.
 
-**Movement:** `steps/1000 × 20`; no steps **and no session** → `activeKcal × 0.6` (the day's kcal may be the workout's
+**Movement:** `steps/1000 × 20`; an unlogged `walking` workout is movement, not training (it counts only without steps); no steps **and no session** → `activeKcal × 0.6` (the day's kcal may be the workout's
 own, `mezo-r36n9.325`, so it must not count twice). Capped so that movement alone never reads above **25 %**.
 
 **Score:** `round(100 × ln(1 + TE/300) / ln(1 + full/300))`, uncapped; no data → null.
@@ -40,7 +40,7 @@ own, `mezo-r36n9.325`, so it must not count twice). Capped so that movement alon
 normal band. History is already in the logs, so no four-week wait is needed when it suffices.
 
 **Week:** units of the last 7 days (today included) ÷ the average week of the 28 days before them. Needs ≥ 6 training
-days in those 28, else null. `< 0.8` less · `0.8–1.3` usual · `> 1.3` more. Descriptive only (ACWR is contested:
+days in those 28 and data in their first week, else null. `< 0.8` less · `0.8–1.3` usual · `> 1.3` more. Descriptive only (ACWR is contested:
 Impellizzeri 2020), so no colour alarm and no advice.
 
 ## Contract and app

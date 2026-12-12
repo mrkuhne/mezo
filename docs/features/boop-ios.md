@@ -1808,11 +1808,11 @@ All scores are integers 0–100 (`clamp(round(x))`), computed from the assembled
   a day = Σ sessions (each once, the dedupe of `BoopDayAssembler.dayLoads`) + movement. **Gym log:** working sets × 4 min × RPE
   (`10 − mean RIR`, 5–10, default 7), no set → clock minutes. **Sport log:** minutes × own RPE (default 6). **Unlogged Health
   strength:** minutes × 0.8 × `clamp(kcal/min, 6, 9)`. **Other unlogged Health workout:** minutes × `clamp(kcal/min, 3, 9)`, 5 without
-  kcal. **Movement:** `steps/1000 × 20` (no steps and no session: `activeKcal × 0.6`), capped so that alone it reads ≤ 25 %.
+  kcal. **Movement:** `steps/1000 × 20` (no steps: an unlogged `walking` workout, else without a session `activeKcal × 0.6`), capped so that alone it reads ≤ 25 %.
   `score = round(100 × ln(1 + TE/300) / ln(1 + full/300))`, never capped. **`full` (100 %)** = the owner's hard day over the 28 days
   before: `max(p90, 1.75 × median)` of the training days' session units, clamped 600–2400; under 6 training days the common
   `mezo.boop.terheles-full-units` (1200), `personal` = false. **`week`** = the last 7 days' TE (today included) ÷ the average week of the
-  28 days before them: `< 0.8` less · usual · `> 1.3` more; null under 6 training days there; informative only. History arrives as
+  28 days before them: `< 0.8` less · usual · `> 1.3` more; null under 6 training days there or without data in its first week; informative only. History arrives as
   `BoopDay.loadHistory` (34 days, three range reads). `yesterdayUnits(BoopDay)` is public for Regeneráció (`mezo-r36n9.288.21`).
   Nothing known about the day → `score` null. Band from forma:
   85+ → 60–90, 70–84 → 45–75, 50–69 → 30–55, 35–49 → 15–35, < 35 → 0–20, forma null → no band; kímélő mód caps at 0–20.

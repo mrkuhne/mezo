@@ -40,5 +40,14 @@ struct TerhelesWeekCardTests {
     @Test func onlyTheTerhelesPageHasIt() throws {
         #expect(try content(.alvas, #""terheles":{"score":73,"state":"learning"},"#).week == nil)
         #expect(try content(.terheles, "").week == nil)
+        // an older server without the personal scale
+        #expect(try content(.terheles, #""terheles":{"score":73,"state":"learning"},"#).week == nil)
+    }
+
+    @Test func aWalkIsOfferedOnlyWhereItCanHelp() throws {
+        let low = try content(.terheles, #""terheles":{"score":10,"targetMin":15,"targetMax":35,"state":"under"},"#)
+        let high = try content(.terheles, #""terheles":{"score":25,"targetMin":45,"targetMax":75,"state":"under"},"#)
+        #expect(low.reading?.text.contains("séta") == true)
+        #expect(high.reading?.text.contains("séta") == false)
     }
 }

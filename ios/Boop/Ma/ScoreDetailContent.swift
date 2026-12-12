@@ -46,7 +46,7 @@ struct ScoreDetailContent {
         let ring = dailyScores(brief).first { $0.kind == kind }!
         self.ring = ring
         let all = brief.map(dayTimeline) ?? []
-        week = kind == .terheles ? brief?.terheles.map(Self.weekValue) : nil
+        week = kind == .terheles ? brief?.terheles.flatMap { $0.personal == nil ? nil : Self.weekValue($0) } : nil
         switch kind {
         case .regeneracio:
             hue = .regeneracio; tone = .regeneracio
@@ -130,8 +130,8 @@ struct ScoreDetailContent {
         // one calm colour for all three: a heavier or lighter week is no verdict
         return Value(icon: "figure.strengthtraining.traditional", title: "Az elmúlt 7 nap", value: t.week.map { "\($0.percent)" },
                      unit: t.week == nil ? "" : "%", delta: word, deltaColor: VK.ink2,
-                     note: t.week == nil ? "Akkor hasonlítom össze, ha az előző 4 hétben legalább 6 napon edzettél vagy sportoltál."
-                                         : "100 % a szokásos heted: az előző 4 hét átlaga, edzéssel, sporttal és lépésekkel.")
+                     note: t.week == nil ? "Akkor hasonlítom össze, ha az ezt megelőző 4 hétben legalább 6 napon edzettél vagy sportoltál."
+                                         : "100 % a szokásos heted: az ezt megelőző 4 hét átlaga, edzéssel, sporttal és lépésekkel.")
     }
 
     private static func terhelesReading(ring: ScoreRing, state: Brief.Terheles.State?) -> Reading? {
@@ -140,7 +140,9 @@ struct ScoreDetailContent {
             return Reading(title: "Ma eddig \(p) %", text: "A mai célsávodat a Regenerációdból számolom; amíg azt még tanulom, csak a terhelést mutatom.")
         }
         let text: String = switch state {
-        case .under: "Ma eddig \(p) %, a mai célod \(band.lowerBound)–\(band.upperBound) %. Belefér még egy edzés vagy egy hosszabb séta."
+        // walking alone tops out at 25 % (the server's movement cap), so it is offered only where it can help
+        case .under: "Ma eddig \(p) %, a mai célod \(band.lowerBound)–\(band.upperBound) %. "
+            + (band.lowerBound <= 25 ? "Belefér még egy edzés vagy egy hosszabb séta." : "Belefér még egy edzés vagy sport.")
         case .over: "Ma eddig \(p) %, ez a mai célod (\(band.lowerBound)–\(band.upperBound) %) felett van. Este pihenj, és feküdj le időben."
         default: "Ma eddig \(p) %, épp a mai célodban (\(band.lowerBound)–\(band.upperBound) %). Ezt a szintet érdemes tartani."
         }

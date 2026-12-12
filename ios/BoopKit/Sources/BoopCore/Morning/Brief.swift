@@ -130,9 +130,10 @@ public struct Brief: Sendable, Equatable {
         public let targetMin: Int?
         public let targetMax: Int?
         public let state: State
-        /// 100 % is the owner's own hard day of the last 28 days (`mezo-r36n9.288.20`); false on the common scale.
-        public let personal: Bool
-        /// Nil while the last weeks hold too few training days (or from an older server).
+        /// 100 % is the owner's own hard day of the last 28 days (`mezo-r36n9.288.20`); false on the common scale;
+        /// nil from an older server, which knows no week either.
+        public let personal: Bool?
+        /// Nil while the last weeks hold too few training days.
         public let week: Week?
 
         /// The last 7 days against the average week of the 28 days before them; informative only.
@@ -143,7 +144,7 @@ public struct Brief: Sendable, Equatable {
             public init(percent: Int, state: State) { self.percent = percent; self.state = state }
         }
 
-        public init(score: Int?, targetMin: Int?, targetMax: Int?, state: State, personal: Bool = false, week: Week? = nil) {
+        public init(score: Int?, targetMin: Int?, targetMax: Int?, state: State, personal: Bool? = nil, week: Week? = nil) {
             self.score = score; self.targetMin = targetMin; self.targetMax = targetMax; self.state = state
             self.personal = personal; self.week = week
         }
@@ -206,7 +207,7 @@ extension Brief {
             terheles: b.terheles.map(\.value1).map {
                 Terheles(score: $0.score, targetMin: $0.targetMin, targetMax: $0.targetMax,
                          state: Terheles.State(rawValue: $0.state.rawValue) ?? .nodata,
-                         personal: $0.personal ?? false,
+                         personal: $0.personal,
                          week: $0.week.map(\.value1).flatMap { w in
                              Terheles.Week.State(rawValue: w.state.rawValue).map { Terheles.Week(percent: w.percent, state: $0) }
                          })

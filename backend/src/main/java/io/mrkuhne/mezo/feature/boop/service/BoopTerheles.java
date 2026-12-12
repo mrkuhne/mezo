@@ -92,23 +92,35 @@ public class BoopTerheles {
     }
 
     private Double units(List<BoopDay.LoadItem> items, Integer steps, Integer activeKcal, double full) {
-        if (steps == null && activeKcal == null && items.isEmpty()) {
-            return null;
+        double training = training(items);
+        double walks = items.stream().filter(BoopTerheles::walk).mapToDouble(BoopTerheles::sessionUnits).sum();
+        if (steps == null && activeKcal == null && training == 0 && walks == 0) {
+            return null; // also a lone session of unknown length: nothing measured is not a 0 % day
         }
         double movement = 0;
         if (steps != null) {
             movement = Math.max(0, steps) / 1000.0 * UNITS_PER_1000_STEPS;
-        } else if (activeKcal != null && items.isEmpty()) {
+        } else if (walks > 0) {
+            movement = walks;
+        } else if (activeKcal != null && training == 0) {
             // only without a session: the day's kcal may be the workout's own (BurnedEnergy), already counted
             movement = Math.max(0, activeKcal) * UNITS_PER_ACTIVE_KCAL;
         }
         double movementMax = curveUnits * Math.expm1(MOVEMENT_MAX_PERCENT / 100.0 * Math.log1p(full / curveUnits));
-        return training(items) + Math.min(movementMax, movement);
+        return training + Math.min(movementMax, movement);
     }
 
     private static double training(List<BoopDay.LoadItem> items) {
-        return items.stream()
-            .mapToDouble(i -> SessionLoad.units(kind(i.kind()), i.minutes(), i.rpe(), i.sets(), i.kcal())).sum();
+        return items.stream().filter(i -> !walk(i)).mapToDouble(BoopTerheles::sessionUnits).sum();
+    }
+
+    private static double sessionUnits(BoopDay.LoadItem i) {
+        return SessionLoad.units(kind(i.kind()), i.minutes(), i.rpe(), i.sets(), i.kcal());
+    }
+
+    /** A recorded walk is movement, not training: its steps already count, and it stays under the movement cap. */
+    private static boolean walk(BoopDay.LoadItem i) {
+        return "walk".equals(i.kind());
     }
 
     private Integer score(BoopDay d, double full) {
@@ -142,7 +154,9 @@ public class BoopTerheles {
             return null;
         }
         List<BoopDay.DayLoad> basis = h.subList(recentFrom - BASIS_DAYS, recentFrom);
-        if (trainingDays(basis).size() < MIN_TRAINING_DAYS) {
+        // data must reach back to the basis' first week, else a fresh start reads as a heavy week
+        boolean reachesBack = basis.subList(0, WEEK_DAYS).stream().anyMatch(x -> units(x, fullUnits) != null);
+        if (!reachesBack || trainingDays(basis).size() < MIN_TRAINING_DAYS) {
             return null;
         }
         double usual = sum(basis) * WEEK_DAYS / BASIS_DAYS;
