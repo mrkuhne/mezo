@@ -36,6 +36,13 @@ class AtlasMovementApiIT extends VisionApiTestBase {
     @Autowired private FakeCompanionLlm fake;
     @Autowired private AtlasDataUseService dataUse;
 
+    @Autowired private MovementAnalysisService service;
+
+    @org.junit.jupiter.api.BeforeEach
+    void resetCap() {
+        service.resetDailyCounts();
+    }
+
     @AfterEach
     void clearScripts() {
         fake.clearAtlasScripts();
@@ -79,7 +86,7 @@ class AtlasMovementApiIT extends VisionApiTestBase {
         assertThat(a.getObservations().get(1).getPhase()).isNull();                  // a phase that does not exist
         assertThat(a.getObservations()).allMatch(o -> o.getBasis().equals("visible"));
         assertThat(a.getLimitations()).hasSize(3);
-        assertThat(String.join(" ", a.getLimitations())).contains("speed, load or pain").contains("biomechanical").contains("medical");
+        assertThat(String.join(" ", a.getLimitations())).contains("sebességet").contains("biomechanikai").contains("orvosi");
         assertThat(a.getDisclaimer()).isNotBlank();
         assertThat(a.getUncertainty().getLevel()).isNotBlank();
     }

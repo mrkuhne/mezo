@@ -21,8 +21,8 @@ public class AtlasMovementController implements AtlasMovementApi {
     private final CurrentUserId currentUserId;
 
     @Override
-    public AtlasMovementAnalysis createAtlasMovementAnalysis(List<MultipartFile> frames, String exercise, Boolean consent,
-                                                             String frameTimesMs, String view) {
+    public AtlasMovementAnalysis createAtlasMovementAnalysis(List<MultipartFile> frames, String exercise, String frameTimesMs,
+                                                             String view, Boolean consent) {
         return service.analyze(currentUserId.get(), frames, exercise, frameTimesMs, view, consent);
     }
 }

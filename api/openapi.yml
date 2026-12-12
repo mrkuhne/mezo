@@ -20873,23 +20873,21 @@ paths:
         Describe what is visible in a few still frames of one exercise
         (AtlasMovement)
       description: >-
-        The client samples 3 to 12 JPEG stills from a clip that never leaves the
-        phone. Validation runs in code before any model call; an unsupported
-        request answers `supported=false` with reasons and costs nothing. The
-        answer describes only what is visible, never joint angles, forces,
-        loads, injuries or diagnoses, and always carries its limitations.
-        Nothing is stored. The switch `atlas-movement` is off by default; with
-        it off the endpoint does not exist (404).
+        The client samples 3 to 12 JPEG stills (every part is optional on the
+        wire so a missing one is answered by the service, not by a framework
+        error) from a clip that never leaves the phone. Validation runs in code
+        before any model call; an unsupported request answers `supported=false`
+        with reasons and costs nothing. The answer describes only what is
+        visible, never joint angles, forces, loads, injuries or diagnoses, and
+        always carries its limitations. Nothing is stored. The switch
+        `atlas-movement` is off by default; with it off the endpoint does not
+        exist (404).
       requestBody:
         required: true
         content:
           multipart/form-data:
             schema:
               type: object
-              required:
-                - frames
-                - exercise
-                - consent
               properties:
                 frames:
                   type: array

@@ -76,6 +76,11 @@ public class MovementAnalysisService {
     private record DayCount(LocalDate day, int count) {
     }
 
+    /** Forgets today's counts (the counter is in memory by design; tests share one application context). */
+    public void resetDailyCounts() {
+        perOwner.clear();
+    }
+
     public AtlasMovementAnalysis analyze(UUID owner, List<MultipartFile> frames, String exercise, String frameTimesMs,
                                          String view, Boolean consent) {
         if (!dataUse.allowed(owner, "training")) {

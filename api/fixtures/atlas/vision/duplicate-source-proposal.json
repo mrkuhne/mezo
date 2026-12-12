@@ -1,0 +1,93 @@
+{
+  "id": "00000000-0000-4000-8000-000000000004",
+  "schemaVersion": 1,
+  "kind": "measurement_table",
+  "status": "draft",
+  "source": {
+    "fileName": "testsuly-2026-12.csv",
+    "mimeType": "text/csv",
+    "sizeBytes": 412,
+    "sha256": "9f2c1e5a7b3d4c6e8a0b1d2f3e4a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6",
+    "uploadedAt": "2026-12-12T08:15:00Z"
+  },
+  "target": "weight_log",
+  "fields": [
+    {
+      "id": "f1",
+      "key": "weight",
+      "label": "Súly",
+      "row": 1,
+      "originalValue": "82,4",
+      "confidence": 0.9,
+      "confidenceSource": "parsed_table",
+      "needsReview": false,
+      "include": false,
+      "edited": false,
+      "writable": true,
+      "originalUnit": "kg",
+      "normalizedValue": 82.4,
+      "normalizedUnit": "kg",
+      "measuredOn": "2026-12-01",
+      "duplicateOf": {
+        "id": "measurement:weight:00000000-0000-4000-8000-000000000090",
+        "kind": "measurement",
+        "label": "weight 2026-12-01",
+        "entityId": "00000000-0000-4000-8000-000000000090"
+      }
+    },
+    {
+      "id": "f2",
+      "key": "weight",
+      "label": "Súly",
+      "row": 2,
+      "originalValue": "82,1",
+      "confidence": 0.9,
+      "confidenceSource": "parsed_table",
+      "needsReview": false,
+      "include": false,
+      "edited": false,
+      "writable": true,
+      "originalUnit": "kg",
+      "normalizedValue": 82.1,
+      "normalizedUnit": "kg",
+      "measuredOn": "2026-12-02"
+    }
+  ],
+  "duplicates": [
+    {
+      "kind": "same_source",
+      "message": "Ezt a fájlt már jóváhagytad egyszer, ezért alapból nem írok be belőle semmit."
+    },
+    {
+      "kind": "same_value",
+      "fieldId": "f1",
+      "evidenceId": "measurement:weight:00000000-0000-4000-8000-000000000090",
+      "message": "Erre a napra már van ilyen súlyod, ezért alapból kihagyom."
+    }
+  ],
+  "warnings": [],
+  "uncertainty": {
+    "level": "insufficient",
+    "reasons": [
+      "small_sample"
+    ],
+    "sampleSize": 2,
+    "coverage": 1.0
+  },
+  "importable": false,
+  "expiresAt": "2026-12-19T08:15:00Z",
+  "evidenceRefs": [
+    {
+      "id": "import:00000000-0000-4000-8000-000000000004",
+      "kind": "import",
+      "label": "testsuly-2026-12.csv",
+      "entityId": "00000000-0000-4000-8000-000000000004"
+    },
+    {
+      "id": "measurement:weight:00000000-0000-4000-8000-000000000090",
+      "kind": "measurement",
+      "label": "weight 2026-12-01",
+      "entityId": "00000000-0000-4000-8000-000000000090"
+    }
+  ]
+}
