@@ -61,7 +61,7 @@ class AtlasChainAgentThroughChatIT extends ApiIntegrationTest {
         assertThat(before.getConfirmationRequired()).isTrue();
         assertThat(before.getFallbackText()).isNotBlank();
         assertThat(before.getSteps()).extracting(AtlasActionPlanStep::getActionType).containsExactly("water", "water");
-        assertThat(before.getSteps()).extracting(AtlasActionPlanStep::getExecutionState).containsOnly("not_started");
+        assertThat(before.getSteps()).extracting(AtlasActionPlanStep::getExecutionState).containsOnly("pending");
 
         // the card is the owner's alone
         RegisteredUser other = registerUser("chain-plan-other");
