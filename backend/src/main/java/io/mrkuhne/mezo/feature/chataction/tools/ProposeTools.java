@@ -93,4 +93,96 @@ public class ProposeTools {
         return drafter.draft(context, "day_close", ActionPayload.of("dayBalance", dayBalance, "eveningEnergy",
                 eveningEnergy, "journalText", journalText, "date", date), correction);
     }
+
+    @Tool(name = "propose_meal", description = "Kártyát készít egy megevett étkezéshez; a kalóriát és a tápanyagokat az app "
+            + "becsüli a szövegből. Használd, ha a user közli, mit evett vagy ivott (a víz kivételével), vagy kéri a beírását. "
+            + "Egy étkezés = egy hívás, minden étellel együtt. Amit csak tervez megenni, arra ne készíts kártyát.")
+    public String meal(
+            @ToolParam(description = "Minden étel és ital a user saját szavaival, mennyiséggel, ha mondta.") String text,
+            @ToolParam(required = false, description = "breakfast, lunch, dinner vagy snack; csak ha kiderül.") String slot,
+            @ToolParam(required = false, description = "HH:mm, mikor ette; csak ha mondta.") String time,
+            @ToolParam(required = false, description = "ISO dátum, alapértelmezés: ma.") String date,
+            @ToolParam(required = false, description = CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "meal", ActionPayload.of("text", text, "slot", slot, "time", time, "date", date),
+                correction);
+    }
+
+    @Tool(name = "propose_move_workout", description = "Kártyát készít egy tervezett konditermi edzés áttételéhez ugyanazon a "
+            + "héten egy olyan napra, amelyiken nincs edzés. Csak ha a user kérte, vagy kimondta, hogy ezt választja.")
+    public String moveWorkout(
+            @ToolParam(description = "ISO dátum, ahová kerül.") String toDate,
+            @ToolParam(required = false, description = "ISO dátum, ahol most van; alapértelmezés: a legközelebbi edzés.")
+            String fromDate,
+            @ToolParam(required = false, description = "HH:mm, ha más órában is kezdődne.") String time,
+            @ToolParam(required = false, description = CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "move_workout",
+                ActionPayload.of("toDate", toDate, "fromDate", fromDate, "time", time), correction);
+    }
+
+    @Tool(name = "propose_workout_time", description = "Kártyát készít egy tervezett konditermi edzés kezdésének "
+            + "átírásához ugyanazon a napon.")
+    public String workoutTime(
+            @ToolParam(description = "Az új kezdés, HH:mm.") String time,
+            @ToolParam(required = false, description = "ISO dátum; alapértelmezés: a legközelebbi edzés.") String date,
+            @ToolParam(required = false, description = CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "workout_time", ActionPayload.of("time", time, "date", date), correction);
+    }
+
+    @Tool(name = "propose_skip_workout", description = "Kártyát készít egy tervezett edzés kihagyásához (konditerem vagy "
+            + "sport, mától a hét végéig). Csak ha a user kimondta, hogy kihagyja.")
+    public String skipWorkout(
+            @ToolParam(required = false, description = "gym vagy sport; csak ha aznap mindkettő van.") String kind,
+            @ToolParam(required = false, description = "ISO dátum, alapértelmezés: ma.") String date,
+            @ToolParam(required = false, description = "HH:mm, csak ha aznap több sport van.") String time,
+            @ToolParam(required = false, description = "ILLNESS, STOMACH, INJURY, TRAVEL, TIRED, NO_TIME, NO_MOOD, OTHER; "
+                    + "csak ha mondta az okot.") String reason,
+            @ToolParam(required = false, description = "OTHER oknál a user szavai.") String reasonText,
+            @ToolParam(required = false, description = CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "skip_workout", ActionPayload.of("kind", kind, "date", date, "time", time,
+                "reason", reason, "reasonText", reasonText), correction);
+    }
+
+    @Tool(name = "propose_skip_meal", description = "Kártyát készít a mai terv egyik étkezésének kihagyásához. Csak ha a user "
+            + "kimondta, hogy kihagyja vagy kihagyta.")
+    public String skipMeal(
+            @ToolParam(description = "breakfast, lunch, dinner vagy snack.") String slot,
+            @ToolParam(required = false, description = "Hányadik az ilyen étkezések közül a napon (1-től); csak ha több van.")
+            Integer ordinal,
+            @ToolParam(required = false, description = "NOT_HUNGRY, NO_TIME, STOMACH, ILLNESS, TRAVEL, OTHER; csak ha "
+                    + "mondta az okot.") String reason,
+            @ToolParam(required = false, description = "OTHER oknál a user szavai.") String reasonText,
+            @ToolParam(required = false, description = CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "skip_meal", ActionPayload.of("slot", slot, "ordinal", ordinal,
+                "reason", reason, "reasonText", reasonText), correction);
+    }
+
+    @Tool(name = "propose_recovery", description = "Kártyát készít a kímélő mód bekapcsolásához (több napos betegség, "
+            + "gyomorrontás, sérülés vagy utazás), vagy a már bekapcsolt okának, hosszának átírásához. Egyetlen kihagyott "
+            + "edzésre ne ezt használd.")
+    public String recovery(
+            @ToolParam(description = "ILLNESS, STOMACH, INJURY vagy TRAVEL.") String category,
+            @ToolParam(required = false, description = "TODAY (csak ma), FEW_DAYS (pár nap), WEEK (kb. egy hét), UNKNOWN.")
+            String estimate,
+            @ToolParam(required = false, description = "ISO dátum, mikor kezdődött; alapértelmezés: ma.") String startDate,
+            @ToolParam(required = false, description = CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "recovery",
+                ActionPayload.of("category", category, "estimate", estimate, "startDate", startDate), correction);
+    }
+
+    @Tool(name = "propose_open_screen", description = "Gombot készít, amely megnyitja azt a képernyőt, ahol a user maga "
+            + "elvégezheti, amire itt nincs kártya. Használd, ha olyat kér, amihez nincs másik propose_ eszköz (például célsúly, "
+            + "heti menü, recept, edzésblokk), vagy fotóról kér étkezést. Képernyők: ma (a nap), naplo (naplóbejegyzések), "
+            + "edzes (edzésterv, gyakorlatok, előzmények), etel (étkezések, receptek, kamra, heti menü), alvas, suly "
+            + "(testsúly, súlycél), test (alvás és súly összefoglaló), testadatok (pulzus, mért adatok), a_heted (heti összegzés).")
+    public String openScreen(
+            @ToolParam(description = "A képernyő neve a felsoroltak közül.") String screen,
+            ToolContext context) {
+        return drafter.draft(context, "open_screen", ActionPayload.of("screen", screen), false);
+    }
 }

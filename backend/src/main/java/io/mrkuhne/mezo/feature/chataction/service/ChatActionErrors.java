@@ -29,6 +29,12 @@ public final class ChatActionErrors {
         return stale(CHANGED);
     }
 
+    /** The card cannot be drafted right now (a switched-off or failing dependency). */
+    public static SystemRuntimeErrorException unavailable() {
+        return new SystemRuntimeErrorException(SystemMessage.error("CHAT_ACTION_UNAVAILABLE").build(),
+            HttpStatus.SERVICE_UNAVAILABLE);
+    }
+
     public static SystemRuntimeErrorException notFound() {
         return new SystemRuntimeErrorException(SystemMessage.error("RESOURCE_NOT_FOUND").build(), HttpStatus.NOT_FOUND);
     }

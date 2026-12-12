@@ -116,22 +116,99 @@ public class DayAdjustmentService {
             throw error("CAPACITY_PROPOSAL_STALE", HttpStatus.CONFLICT);
         }
 
+        validateAll(owner, steps);
+        Instant now = clock().instant();
+        List<DayAdjustmentEntity> saved = writeBundle(owner, steps, proposalId, clientRef, now);
+        proposal.setStatus(ProposalStatus.ACCEPTED.wire());
+        proposal.setDecidedAt(now);
+        proposal.setUpdatedAt(now);
+        proposals.save(proposal);
+        return saved.stream().map(DayAdjustmentService::view).toList();
+    }
+
+    /**
+     * The owner's own change, with no proposal behind it (the chat's action card, mezo-r36n9.407): the same rules, the
+     * same lock, the same one bundle and the same undo as an accepted proposal. Same {@code clientRef} again → the rows
+     * already written.
+     */
+    @Transactional
+    public List<DayAdjustmentView> applyOwn(UUID owner, List<AdjustmentPayload> steps, UUID clientRef) {
+        Objects.requireNonNull(clientRef, "clientRef");
+        lock.lock(owner);
+        Optional<DayAdjustmentEntity> replay = rows.findByCreatedByAndClientRefAndDeletedFalse(owner, clientRef);
+        if (replay.isPresent()) {
+            return rows.findByCreatedByAndBundleIdAndDeletedFalseOrderByCreatedAtAsc(owner, replay.get().getBundleId())
+                .stream().map(DayAdjustmentService::view).toList();
+        }
+        validateAll(owner, steps);
+        return writeBundle(owner, steps, null, clientRef, clock().instant()).stream()
+            .map(DayAdjustmentService::view).toList();
+    }
+
+    /** Would {@link #applyOwn} take these steps now? Throws the same refusal, writes nothing. */
+    @Transactional(readOnly = true)
+    public void checkOwn(UUID owner, List<AdjustmentPayload> steps) {
+        validateAll(owner, steps);
+    }
+
+    /** The plan's own (never an already moved) template of {@code date}: the session a move would take. */
+    @Transactional(readOnly = true)
+    public Optional<UUID> plannedTemplate(UUID owner, LocalDate date) {
+        return train.plannedTemplate(owner, date);
+    }
+
+    /** The days of {@code from}'s week that session could be moved to now, in order. */
+    @Transactional(readOnly = true)
+    public List<LocalDate> moveTargets(UUID owner, UUID templateSessionId, LocalDate from) {
+        LocalDate monday = AdjustmentRules.monday(from);
         LocalDate today = today();
-        List<DayAdjustmentEntity> live = rows.findByCreatedByAndStateInAndDeletedFalse(owner, LIVE);
+        List<LocalDate> out = new ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            LocalDate to = monday.plusDays(i);
+            if (!to.equals(from) && violation(owner, List.of(new MoveSessionDay(templateSessionId, from, to)), today)
+                .isEmpty()) {
+                out.add(to);
+            }
+        }
+        return out;
+    }
+
+    /** The row's state, empty when there is no such row of the owner. */
+    @Transactional(readOnly = true)
+    public Optional<AdjustmentState> stateOf(UUID owner, UUID adjustmentId) {
+        return rows.findByIdAndCreatedByAndDeletedFalse(adjustmentId, owner)
+            .map(e -> AdjustmentState.fromWire(e.getState()));
+    }
+
+    /** Every step against the plan and the live ledger; the first refusal is thrown. */
+    private void validateAll(UUID owner, List<AdjustmentPayload> steps) {
+        violation(owner, steps, today()).ifPresent(v -> {
+            throw error(v.code(), v.status());
+        });
+    }
+
+    private Optional<AdjustmentRules.Violation> violation(UUID owner, List<AdjustmentPayload> steps, LocalDate today) {
         Set<LocalDate> claimedTargets = new HashSet<>();
         Set<LocalDate> movedFrom = new HashSet<>();
-        for (DayAdjustmentEntity e : live) {
+        for (DayAdjustmentEntity e : rows.findByCreatedByAndStateInAndDeletedFalse(owner, LIVE)) {
             if (view(e).payload() instanceof MoveSessionDay m) {
                 claimedTargets.add(m.toDate());
                 movedFrom.add(m.fromDate());
             }
         }
         for (AdjustmentPayload step : steps) {
-            validate(owner, step, today, claimedTargets, movedFrom);
+            Optional<AdjustmentRules.Violation> v =
+                AdjustmentRules.check(step, today, planView(owner), claimedTargets, movedFrom);
+            if (v.isPresent()) {
+                return v;
+            }
         }
+        return Optional.empty();
+    }
 
+    private List<DayAdjustmentEntity> writeBundle(UUID owner, List<AdjustmentPayload> steps, UUID proposalId,
+                                                  UUID clientRef, Instant now) {
         UUID bundleId = UUID.randomUUID();
-        Instant now = clock().instant();
         List<DayAdjustmentEntity> written = new ArrayList<>();
         for (int i = 0; i < steps.size(); i++) {
             AdjustmentPayload step = steps.get(i);
@@ -151,12 +228,7 @@ public class DayAdjustmentService {
             e.setUpdatedAt(now);
             written.add(e);
         }
-        List<DayAdjustmentEntity> saved = rows.saveAllAndFlush(written);
-        proposal.setStatus(ProposalStatus.ACCEPTED.wire());
-        proposal.setDecidedAt(now);
-        proposal.setUpdatedAt(now);
-        proposals.save(proposal);
-        return saved.stream().map(DayAdjustmentService::view).toList();
+        return rows.saveAllAndFlush(written);
     }
 
     /**
@@ -165,14 +237,6 @@ public class DayAdjustmentService {
      */
     static UUID stepRef(UUID clientRef, int index) {
         return index == 0 ? clientRef : UUID.nameUUIDFromBytes((clientRef + ":" + index).getBytes());
-    }
-
-    private void validate(UUID owner, AdjustmentPayload step, LocalDate today, Set<LocalDate> claimedTargets,
-                          Set<LocalDate> movedFrom) {
-        AdjustmentRules.check(step, today, planView(owner), claimedTargets, movedFrom)
-            .ifPresent(v -> {
-                throw error(v.code(), v.status());
-            });
     }
 
     /** The accept rules' view of the plan: the raw-plan ports (never the ledger itself). */

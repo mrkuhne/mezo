@@ -50,7 +50,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
@@ -95,6 +96,7 @@ public class MealAiDraftService {
     private final MealItemRepository mealItemRepository;
     private final LlmCallContextHolder llmCallContextHolder;
     private final UserMessages messages;
+    private final PlatformTransactionManager transactionManager;
 
     /**
      * Returns the LLM port, or fails with a clean 503 when the companion switch is off (no adapter
@@ -109,12 +111,11 @@ public class MealAiDraftService {
         return port;
     }
 
-    // Read-write since S4: logging a catalog food for the first time creates the user's shelf row (ensureItem); a
-    // read-only tx would silently skip that flush. Still spans the whole call: the recipe arm's
-    // per-serving rollup walks the LAZY recipe.lines through RecipeMapper (open-in-view is false).
-    // Single-user app, so holding one pooled connection across the LLM call is acceptable (cf.
-    // MealService's method-level txns).
-    @Transactional
+    /**
+     * Two short transactions around the model call (mezo-r36n9.407), so no pooled connection waits for the model: one
+     * reads the prompt's inputs, the other maps the answer. The second is read-write: logging a catalog food for the
+     * first time creates the owner's shelf row (ensureItem), and the recipe arm walks the LAZY recipe.lines.
+     */
     public MealAiDraftResponse draft(UUID userId, LocalDate date, String text, MultipartFile photo) {
         requireAvailable();
         boolean hasPhoto = photo != null && !photo.isEmpty();
@@ -124,17 +125,20 @@ public class MealAiDraftService {
 
     /**
      * The same draft from raw bytes — the background job path (mezo-r36n9.303 Task 7). Inputs must already have
-     * passed {@link #validate}. Joins the caller's transaction or opens one.
+     * passed {@link #validate}.
      */
-    @Transactional
     public MealAiDraftResponse draft(UUID userId, LocalDate date, String text, byte[] photo, String mime) {
         MealDraftLlm port = requireAvailable();
 
-        Ctx base = loadContext(userId);
-        List<MealPersonalList.Entry> personal = MealPersonalList.top(
-                mealHabits.forOwner(userId, null), base.foods(), MealPersonalList.LIMIT);
-        String systemPrompt = MealRecognition.hybridPrompt(catalogSection(base),
-                MealPersonalList.promptSection(personal), "hu".equals(messages.language()));
+        TransactionTemplate tx = new TransactionTemplate(transactionManager);
+        Prompt prompt = tx.execute(status -> {
+            Ctx base = loadContext(userId);
+            List<MealPersonalList.Entry> personal = MealPersonalList.top(
+                    mealHabits.forOwner(userId, null), base.foods(), MealPersonalList.LIMIT);
+            return new Prompt(MealRecognition.hybridPrompt(catalogSection(base),
+                    MealPersonalList.promptSection(personal), "hu".equals(messages.language())), personal);
+        });
+        String systemPrompt = prompt.system();
         String userMessage = text == null ? "" : text;
 
         String answer;
@@ -150,7 +154,8 @@ public class MealAiDraftService {
                     () -> port.complete(systemPrompt, userMessage));
         }
 
-        return toResponse(base, personal, MealRecognition.parse(answer));
+        Recognition recognition = MealRecognition.parse(answer);
+        return tx.execute(status -> toResponse(loadContext(userId), prompt.personal(), recognition));
     }
 
     /** Rejects an empty capture, an oversized photo or a photo type we do not read — 400 before any model call. */
@@ -180,6 +185,9 @@ public class MealAiDraftService {
             throw new SystemRuntimeErrorException(
                     SystemMessage.field("VALIDATION_INVALID_VALUE", "photo").build(), HttpStatus.BAD_REQUEST);
         }
+    }
+
+    private record Prompt(String system, List<MealPersonalList.Entry> personal) {
     }
 
     /** Everything the per-line mapping needs, loaded once per draft. */

@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.api.dto.WeightLogResponse;
 import io.mrkuhne.mezo.feature.biometrics.weight.service.WeightLogService;
 import io.mrkuhne.mezo.feature.chataction.config.ChatActionsEnabled;
 import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
+import io.mrkuhne.mezo.feature.goal.engine.service.GoalEngineService;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Component;
 public class WeightActionHandler implements ChatActionHandler {
 
     private final WeightLogService weights;
+    private final GoalEngineService goals;
     private final OwnerToday today;
 
     @Override
@@ -55,6 +57,7 @@ public class WeightActionHandler implements ChatActionHandler {
         UUID id = new ActionPayload(undo).requireUuid("id");
         if (weights.exists(owner, id)) {
             weights.delete(owner, id);
+            goals.recomputeActiveGoal(owner); // the goal's trend moves back with the weigh-in
         }
     }
 
