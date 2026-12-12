@@ -37,6 +37,8 @@ final class LabState: ObservableObject {
     @Published var sheet: LabSheet?
     @Published var workout: WorkoutPhase = .idle
     @Published var setsDone = 0
+    /// The player was closed while the workout runs ("Folytatom" reopens it).
+    @Published var playerHidden = false
     /// Selected day of the week strip per tab (0 = Monday … 6 = Sunday).
     @Published var day: [LabTab: Int] = [:]
     @Published var waterMl = Fx.waterStart
@@ -145,9 +147,10 @@ final class LabState: ObservableObject {
         switch workout {
         case .idle: workout = .briefing
         case .done: sheet = .outside(Fx.seeResult)
-        default: break
+        default: playerHidden = false
         }
     }
+    var workoutOnScreen: Bool { workout != .idle && workout != .done && !playerHidden }
     func tickSet() {
         guard setsDone < Fx.totalSets else { return }
         withAnimation(.snappy(duration: 0.2)) { setsDone += 1 }
