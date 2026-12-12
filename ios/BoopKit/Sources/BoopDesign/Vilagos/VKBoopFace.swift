@@ -14,6 +14,14 @@ public struct VKBoopFace: View {
     }
 
     public var body: some View {
+        if VKLook.current.atlas {
+            // Living Atlas (mezo-r36n9.415): the open ring and its companion dot; it moves only in variant B
+            ATBoopMark(state: thinking ? .gondolkodik : .jelen, color: VK.ink, dot: AT.sea, still: !VKLook.current.living)
+                .frame(width: size, height: size)
+                .accessibilityHidden(true)
+        } else { face }
+    }
+    private var face: some View {
         ZStack {
             Circle().fill(VK.terheles.opacity(0.32)).blur(radius: size * 0.28).frame(width: size * 1.35, height: size * 1.35)
             Circle()

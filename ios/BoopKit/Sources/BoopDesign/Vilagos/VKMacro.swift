@@ -37,7 +37,14 @@ public struct VKMacroIcon: View {
     var size: CGFloat
     public init(macro: VKMacro, size: CGFloat = 18) { self.macro = macro; self.size = size }
     public var body: some View {
-        Image(macro.art).resizable().scaledToFit().frame(width: size, height: size).accessibilityHidden(true)
+        if VKLook.current.atlas {
+            // Living Atlas: a small mark in the macro's colour instead of the 3D picture
+            Circle().fill(macro.hue).frame(width: size * 0.5, height: size * 0.5)
+                .overlay(Circle().strokeBorder(macro.hue.opacity(0.35), lineWidth: size * 0.14).frame(width: size * 0.86, height: size * 0.86))
+                .frame(width: size, height: size).accessibilityHidden(true)
+        } else {
+            Image(macro.art).resizable().scaledToFit().frame(width: size, height: size).accessibilityHidden(true)
+        }
     }
 }
 

@@ -69,6 +69,13 @@ public struct VKHeroPanel: View {
     public init(tone: VKHeroTone) { self.tone = tone }
     public var body: some View {
         let shape = UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40, style: .continuous)
+        if VKLook.current.atlas {
+            // Living Atlas (mezo-r36n9.415): the dials sit on the page's own ground
+            LinearGradient(colors: [Color.vk(.white.opacity(0.05), light: .white.opacity(0.55)), .clear], startPoint: .top, endPoint: .bottom)
+                .padding(.top, -400)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        } else {
         shape.fill(MeshGradient(width: 3, height: 3, points: [
             [0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.6, 0.45], [1, 0.55], [0, 1], [0.5, 1], [1, 1],
         ], colors: tone.colors))
@@ -77,5 +84,6 @@ public struct VKHeroPanel: View {
             .padding(.top, -400)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+        }
     }
 }

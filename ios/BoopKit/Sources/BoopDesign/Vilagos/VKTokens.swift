@@ -42,9 +42,13 @@ public enum VK {
     public static let worse = Color(red: 0.93, green: 0.36, blue: 0.27)           // #ED5C45
 
     // macros
-    public static let protein = Color(red: 0.95, green: 0.38, blue: 0.52)         // #F26185
-    public static let carbs = Color(red: 0.98, green: 0.72, blue: 0.20)           // #FAB833
-    public static let fat = Color(red: 0.40, green: 0.62, blue: 0.98)             // #669EFA
+    // Atlas looks: the three macros stay three marks, inside the palette — ocean, forest and one warm sand.
+    public static let protein = Color.vk(fixed: Color(red: 0.95, green: 0.38, blue: 0.52),         // #F26185
+                                         atlasDark: AT.oceanLit, atlasLight: AT.ocean)
+    public static let carbs = Color.vk(fixed: Color(red: 0.98, green: 0.72, blue: 0.20),           // #FAB833
+                                       atlasDark: AT.rgb(0xD9B36A), atlasLight: AT.rgb(0xB8873A))
+    public static let fat = Color.vk(fixed: Color(red: 0.40, green: 0.62, blue: 0.98),             // #669EFA
+                                     atlasDark: AT.forestLit, atlasLight: AT.forest)
 
     /// The quiet blue-grey of a curve's base line.
     public static let curveBase = Color.vk(Color(red: 0.62, green: 0.74, blue: 0.78).opacity(0.85),   // #9EBDC7 85 %

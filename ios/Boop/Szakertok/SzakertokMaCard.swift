@@ -47,7 +47,7 @@ struct SzakertokMaCard: View {
     var body: some View {
         let d = SzMaDigest(cards)
         let e = (d.lead ?? d.experiment)?.expert ?? .boop
-        MaPaintedCard(art: e.art, glow: e.hue, ground: { sky(e) }) {
+        MaPaintedCard(art: e.art, glow: e.hue, ink: "mesh", surface: .deepPetrol, ground: { sky(e) }) {
             Button(action: onOpenPage) {
                 HStack(spacing: 8) {
                     MaChip(text: "Szakértők")
@@ -65,7 +65,7 @@ struct SzakertokMaCard: View {
                 Button(action: onOpenToday) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(t.label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                        Text(t.text).font(.system(size: 30, weight: .semibold, design: .serif)).foregroundStyle(VK.ink)
+                        Text(t.text).font(.vkDisplay(fixed: 30)).foregroundStyle(VK.ink)
                             .fixedSize(horizontal: false, vertical: true).minimumScaleFactor(0.7)
                     }
                     .padding(.trailing, 92)   // clear of the glossy object
@@ -149,7 +149,7 @@ struct SzakertokMaCard: View {
         Button(action: action) {
             Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(primary ? VK.ground : VK.ink)
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .background(Capsule().fill(primary ? AnyShapeStyle(VK.fg) : AnyShapeStyle(Color.black.opacity(0.25))))
+                .background(Capsule().fill(primary ? AnyShapeStyle(VK.fg) : AnyShapeStyle(VKLook.current.atlas ? VK.fg.opacity(0.12) : Color.black.opacity(0.25))))
                 .contentShape(.capsule)
         }
         .buttonStyle(.plain)

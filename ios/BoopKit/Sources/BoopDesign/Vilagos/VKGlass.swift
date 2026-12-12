@@ -120,7 +120,9 @@ public struct VKGlossIcon: View {
     }
 
     public var body: some View {
-        if let name = (art ?? Self.bySymbol[symbol]).map({ "kaja-" + $0 }), UIImage(named: name) != nil {
+        if VKLook.current.atlas, let icon = (art ?? Self.bySymbol[symbol]).flatMap(ATIcon.forArt) {
+            ATIconPlate(icon, size: size * 1.8, tint: hue)
+        } else if let name = (art ?? Self.bySymbol[symbol]).map({ "kaja-" + $0 }), UIImage(named: name) != nil {
             Image(name).resizable().scaledToFit().frame(width: size * 1.8, height: size * 1.8).accessibilityHidden(true)
         } else {
             gloss

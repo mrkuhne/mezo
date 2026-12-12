@@ -42,7 +42,7 @@ struct VilagosShell: View {
             VK.ground.ignoresSafeArea()
             TabView(selection: shellSelection) {
                 ForEach(VKTab.allCases) { t in
-                    Tab(t.title, systemImage: t.symbol, value: ShellTab.tab(t)) {
+                    Tab(value: ShellTab.tab(t)) {
                         NavigationStack(path: path(t)) {
                             tabPage(t)
                                 .overlay(alignment: .bottom) { BarFloor() }
@@ -53,6 +53,9 @@ struct VilagosShell: View {
                                 }
                         }
                         .vkZoomScope(zoom)
+                    } label: {
+                        // Living Atlas (mezo-r36n9.415): the fine-line icon family in the two new looks
+                        Label { Text(t.title) } icon: { VKLook.current.atlas ? t.atlasIcon.image() : Image(systemName: t.symbol) }
                     }
                 }
                 // the „+" is a separate circle on the right of the bar and stays there when the bar folds (iOS 27's

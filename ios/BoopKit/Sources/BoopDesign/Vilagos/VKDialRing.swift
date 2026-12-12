@@ -114,6 +114,11 @@ public struct VKDialRing: View {
 
     public var body: some View {
         ZStack {
+            if VKLook.current.atlas {
+                // Living Atlas (mezo-r36n9.415): a layered glossy arc instead of the tick dial
+                ATDialFace(shown: shown, max: max, hue: hue, band: band, lit: state == .normal,
+                           over: over && state == .normal && value != nil, size: size, dark: scheme == .dark)
+            } else {
             VKDialPlate(size: size, dark: scheme == .dark)
             Circle().fill(RadialGradient(colors: [Color.vk(.white.opacity(0.10), light: .white), Color.vk(.white.opacity(0.03), light: .white.opacity(0.75))],
                                          center: .init(x: 0.4, y: 0.3), startRadius: 4, endRadius: size * 0.7))
@@ -122,8 +127,9 @@ public struct VKDialRing: View {
             VKDialTicks(shown: shown, max: max, hue: hue, band: band, lit: state == .normal,
                         over: over && state == .normal && value != nil)
             VKDialGloss(size: size, dark: scheme == .dark)
+            }
             centre
-            if endLabels {
+            if endLabels && !VKLook.current.atlas {
                 Text("0").font(.system(size: Swift.max(9, size * 0.06))).foregroundStyle(VK.ink3)
                     .offset(x: -size * 0.22, y: size * 0.30)
                 Text(VKDialRing.format(max)).font(.system(size: Swift.max(9, size * 0.06))).foregroundStyle(VK.ink3)
@@ -156,7 +162,8 @@ public struct VKDialRing: View {
         case .normal:
             if let value {
                 VStack(spacing: 0) {
-                    Text(valueText ?? VKDialRing.format(value)).font(.system(size: size * 0.27, weight: .light))
+                    Text(valueText ?? VKDialRing.format(value))
+                        .font(VKLook.current.atlas ? ATType.fixed(size * (word == nil ? 0.27 : 0.23), .demi) : .system(size: size * 0.27, weight: .light))
                         .monospacedDigit().foregroundStyle(VK.ink).minimumScaleFactor(0.6).lineLimit(1)
                     if let word {
                         Text(word).font(.system(size: Swift.max(10, size * 0.08), weight: .medium))

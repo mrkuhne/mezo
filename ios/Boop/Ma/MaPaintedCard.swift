@@ -8,10 +8,29 @@ struct MaPaintedCard<Ground: View, Content: View>: View {
     let art: String?
     var artSize: CGFloat = 120
     var glow: Color = .clear
+    /// Living Atlas (mezo-r36n9.415): the graphite texture behind the card's drawing, and the card's surface.
+    var ink: String = "contour"
+    var surface: ATSurfaceKind = .calm
     @ViewBuilder let ground: () -> Ground
     @ViewBuilder let content: () -> Content
 
     var body: some View {
+        if VKLook.current.atlas {
+            VStack(alignment: .leading, spacing: 16) { content() }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .atCard(surface) {
+                    if let art {
+                        MaAtlasArt(icon: ATIcon.forArt(art) ?? .spark, ink: ink, tint: surface.isDeep ? AT.chalk : glow, size: artSize)
+                            .environment(\.colorScheme, surface.isDeep ? .dark : .light)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                            .offset(x: 14, y: -4)
+                    }
+                }
+        } else { painted }
+    }
+
+    private var painted: some View {
         VStack(alignment: .leading, spacing: 16) { content() }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -37,6 +56,10 @@ struct MaChip: View {
     let text: String
     var tint: Color = VK.ink
     var body: some View {
+        if VKLook.current.atlas { ATChip(text, tint: tint) } else { chip }
+    }
+
+    private var chip: some View {
         Text(text.uppercased()).font(.caption.weight(.bold)).tracking(1.4).foregroundStyle(tint)
             .lineLimit(1).minimumScaleFactor(0.8)
             .padding(.horizontal, 10).padding(.vertical, 5)
@@ -47,7 +70,20 @@ struct MaChip: View {
 extension View {
     /// The painted card as a modifier for a card that lays out its own content (the Szokások card): the hue's
     /// gradient, a small glossy object tucked into the top right corner, radius 28.
-    func maPainted(_ hue: Color, art: String?, artSize: CGFloat = 76) -> some View {
+    @ViewBuilder func maPainted(_ hue: Color, art: String?, artSize: CGFloat = 76) -> some View {
+        if VKLook.current.atlas {
+            // Living Atlas: a calm card with a faint wash of the block's colour and its small line icon
+            padding(18)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .atCard(.tinted(hue.opacity(0.55))) {
+                    if let art, let icon = ATIcon.forArt(art) {
+                        ATIconPlate(icon, size: 46, tint: hue)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).padding(14)
+                    }
+                }
+        } else { maPaintedShipped(hue, art: art, artSize: artSize) }
+    }
+    func maPaintedShipped(_ hue: Color, art: String?, artSize: CGFloat = 76) -> some View {
         padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {

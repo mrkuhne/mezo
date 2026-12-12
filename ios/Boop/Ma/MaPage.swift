@@ -71,6 +71,7 @@ struct MaPage: View {
                 .padding(.horizontal, 16)
             }
             .padding(.bottom, 170)   // room for the Boop bar and the tab bar
+            .atParallaxContours(VKLook.current.living)
         }
         .scrollIndicators(.hidden)
         #if DEBUG
@@ -82,7 +83,7 @@ struct MaPage: View {
         }
         #endif
         }
-        .background(VK.ground.ignoresSafeArea())
+        .background { if VKLook.current.atlas { ATBackground(contours: !VKLook.current.living) } else { VK.ground.ignoresSafeArea() } }
         .task(id: vitals != nil) { await vitals?.load() }   // re-runs once the store arrives after sign-in
         .task { await loadFood() }
         .task(id: testadatok != nil) { await testadatok?.loadCard() }

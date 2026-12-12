@@ -40,10 +40,27 @@ struct MaNapCarousel: View {
 private struct MaSlideShell<Art: View, Content: View>: View {
     let hue: Color
     let hue2: Color
+    /// Living Atlas (mezo-r36n9.415): the slide's surface in variant A and in variant B.
+    var calm: ATSurfaceKind = .calm
+    var living: ATSurfaceKind? = nil
     @ViewBuilder let art: () -> Art
     @ViewBuilder let content: () -> Content
 
     var body: some View {
+        if VKLook.current.atlas {
+            ZStack(alignment: .bottomLeading) {
+                Color.clear
+                art()
+                content()
+                    .padding(20)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .atCard(VKLook.current.living ? (living ?? calm) : calm)
+            .padding(.bottom, 14)   // room for the card's own shadow inside the carousel
+        } else { painted }
+    }
+
+    private var painted: some View {
         ZStack(alignment: .bottomLeading) {
             LinearGradient(colors: [hue.opacity(0.55), hue2.opacity(0.22), VK.ground.opacity(0.9)],
                            startPoint: .topTrailing, endPoint: .bottomLeading)
@@ -67,13 +84,11 @@ private struct MaKajaSlide: View {
     var body: some View {
         let d = brief.day
         Button(action: onOpen) {
-            MaSlideShell(hue: VKHue.kaja.strong, hue2: VK.protein) {
-                Image("kaja-meal-main").resizable().scaledToFit()
-                    .frame(width: 180, height: 180)
-                    .rotationEffect(.degrees(10))
-                    .shadow(color: VKHue.kaja.strong.opacity(0.5), radius: 30)
+            MaSlideShell(hue: VKHue.kaja.strong, hue2: VK.protein, calm: .tinted(VKHue.kaja.strong)) {
+                MaSlideArt(art: "kaja-meal-main", size: 180, turn: 10, glow: VKHue.kaja.strong, icon: .bowl, ink: "food-bowl")
+                    .maCarouselDrift()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .offset(x: 34, y: -26)
+                    .offset(x: VKLook.current.atlas ? 10 : 34, y: VKLook.current.atlas ? -4 : -26)
                     .accessibilityHidden(true)
                     .overlay(alignment: .topLeading) {
                         HStack(spacing: 8) {
@@ -85,7 +100,7 @@ private struct MaKajaSlide: View {
             } content: {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(maThousands(d.kcalSoFar)).font(.system(size: 46, weight: .semibold, design: .rounded))
+                        Text(maThousands(d.kcalSoFar)).font(.vkFigure(46))
                             .monospacedDigit().foregroundStyle(VK.ink)
                         Text("/ \(maThousands(d.kcalTarget)) kcal").font(.title3.weight(.medium)).foregroundStyle(VK.ink2)
                     }
@@ -142,13 +157,12 @@ private struct MaSportSlide: View {
         let d = brief.day
         let it = item
         Button(action: onOpen) {
-            MaSlideShell(hue: VK.terheles, hue2: VK.terheles2) {
-                Image(it?.gym == true ? "kaja-edzes-dumbbell" : "kaja-ikon-steps").resizable().scaledToFit()
-                    .frame(width: 190, height: 190)
-                    .rotationEffect(.degrees(-14))
-                    .shadow(color: VK.terheles.opacity(0.5), radius: 30)
+            MaSlideShell(hue: VK.terheles, hue2: VK.terheles2, calm: .tinted(AT.blue), living: .deepOcean) {
+                MaSlideArt(art: it?.gym == true ? "kaja-edzes-dumbbell" : "kaja-ikon-steps", size: 190, turn: -14, glow: VK.terheles,
+                           icon: it?.gym == true ? .dumbbell : .route, ink: it?.gym == true ? "force-arc-2" : "sport-route")
+                    .maCarouselDrift()
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .offset(x: 40, y: -30)
+                    .offset(x: VKLook.current.atlas ? 10 : 40, y: VKLook.current.atlas ? -4 : -30)
                     .accessibilityHidden(true)
                     .overlay(alignment: .topLeading) {
                         HStack(spacing: 8) {
@@ -159,7 +173,7 @@ private struct MaSportSlide: View {
                     }
             } content: {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(it?.title ?? "Ma pihenőnap").font(.system(.title, design: .serif).weight(.semibold))
+                    Text(it?.title ?? "Ma pihenőnap").font(.vkDisplay(.title, size: 28))
                         .foregroundStyle(VK.ink).lineLimit(2).minimumScaleFactor(0.8)
                     if let it, !it.detail.isEmpty {
                         Text(it.detail).font(.subheadline).foregroundStyle(VK.ink2)
@@ -168,8 +182,12 @@ private struct MaSportSlide: View {
                         if let it, it.done {
                             Label("Kész", systemImage: "checkmark").font(.subheadline.weight(.semibold)).foregroundStyle(VK.better)
                         } else if it != nil, today {
+                            if VKLook.current.atlas {
+                                ATCapsuleLabel("Indítás", arrow: true, onDeep: VKLook.current.living)
+                            } else {
                             Text("Indítás").font(.headline).foregroundStyle(VK.onHue)
                                 .padding(.horizontal, 20).frame(minHeight: 44).background(.white, in: .capsule)
+                            }
                         }
                         if let steps = d.steps {
                             VStack(alignment: .leading, spacing: 4) {
@@ -214,10 +232,15 @@ private struct MaHealthSlide: View {
         let sub = summary.map(maHealthSub) ?? gapSub
         let waiting = if summary == nil, case .loading = gap { true } else { false }
         Button(action: onOpen) {
-            MaSlideShell(hue: VK.regen, hue2: VK.alvas) {
+            MaSlideShell(hue: VK.regen, hue2: VK.alvas, calm: .tinted(AT.green)) {
                 ZStack(alignment: .topTrailing) {
+                    if VKLook.current.atlas {
+                        ATInkArt("contour-core", color: VK.regen.opacity(0.5), fill: false)
+                            .frame(width: 250, height: 250).offset(x: 46, y: -30).maCarouselDrift()
+                    } else {
                     Circle().fill(VK.regen.opacity(0.35)).frame(width: 220).blur(radius: 50)
                         .offset(x: 40, y: 10).accessibilityHidden(true)
+                    }
                     if let summary {
                         VKDialRing(value: Double(summary.normal), max: Double(max(summary.checked, 1)), word: "normál",
                                    hue: .regeneracio, size: 130, endLabels: false,
@@ -286,12 +309,16 @@ private struct MaHealthSlide: View {
     }
 }
 
-func slideLabel(_ t: String) -> some View {
+@ViewBuilder func slideLabel(_ t: String) -> some View {
+    if VKLook.current.atlas { ATChip(maAtlasCase(t)) } else {
     Text(t).font(.caption.weight(.bold)).tracking(1.6).foregroundStyle(VK.ink)
         .padding(.horizontal, 10).padding(.vertical, 6).background(.black.opacity(0.28), in: .capsule)
+    }
 }
 
-func slidePill(_ t: String) -> some View {
+@ViewBuilder func slidePill(_ t: String) -> some View {
+    if VKLook.current.atlas { ATChip(t, strong: false) } else {
     Text(t).font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
         .padding(.horizontal, 10).padding(.vertical, 6).background(.ultraThinMaterial, in: .capsule)
+    }
 }

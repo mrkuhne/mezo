@@ -17,6 +17,13 @@ struct MaBoopScene: View {
     let onOpen: () -> Void
 
     var body: some View {
+        if VKLook.current.atlas {
+            // Living Atlas (mezo-r36n9.415): the same message, button and row as a hero card
+            MaBoopAtlasCard(title: title, text: text, time: time, today: today, row: row, onRow: onRow, onOpen: onOpen)
+        } else { scene }
+    }
+
+    private var scene: some View {
         VStack(alignment: .leading, spacing: 0) {
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 18) {
@@ -104,17 +111,18 @@ struct MaRutinScene: View {
     var body: some View {
         let h = overview.head, p = overview.pillars
         Button(action: tap) {
-            MaPaintedCard(art: "kaja-ikon-trend", artSize: 110, glow: VK.regen2, ground: {
+            MaPaintedCard(art: "kaja-ikon-trend", artSize: 110, glow: VK.regen2, ink: "week-piles",
+                          surface: VKLook.current.living ? .deepForest : .tinted(AT.green), ground: {
                 LinearGradient(colors: [VK.regen.opacity(0.55), VK.alvas.opacity(0.22), VK.ground.opacity(0.9)],
                                startPoint: .topTrailing, endPoint: .bottomLeading)
             }) {
                 HStack(spacing: 8) {
                     MaChip(text: "Rutin")
-                    MaChip(text: "\(h.week). hét / \(h.weeks)", tint: VK.regen2)
+                    MaChip(text: "\(h.week). hét / \(h.weeks)", tint: VKLook.current.atlas ? VK.ink : VK.regen2)
                     Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
                     Spacer(minLength: 0)
                 }
-                Text(h.title).font(.system(size: 34, weight: .semibold, design: .serif)).foregroundStyle(VK.ink)
+                Text(h.title).font(.vkDisplay(fixed: 34)).foregroundStyle(VK.ink)
                     .fixedSize(horizontal: false, vertical: true).padding(.trailing, 80)
                 weeks(h.week, h.weeks)
                 weightCurve
@@ -150,7 +158,7 @@ struct MaRutinScene: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(wt.trendKg.map { String(format: "%.1f", $0).replacingOccurrences(of: ".", with: ",") } ?? "–")
-                        .font(.system(size: 34, weight: .semibold, design: .rounded)).monospacedDigit().foregroundStyle(VK.ink)
+                        .font(.vkFigure(34)).monospacedDigit().foregroundStyle(VK.ink)
                     Text("kg").font(.title3).foregroundStyle(VK.ink2)
                     Spacer()
                     if let t = wt.targetKg {
@@ -166,8 +174,8 @@ struct MaRutinScene: View {
 
     private func figure(_ value: String, _ label: String, art: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Image(art).resizable().scaledToFit().frame(width: 36, height: 36).accessibilityHidden(true)
-            Text(value).font(.system(.title2, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
+            MaSmallArt(art: art, size: 36, tint: VK.regen2)
+            Text(value).font(.vkFigure(.title2)).monospacedDigit().foregroundStyle(VK.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
             Text(label).font(.caption).foregroundStyle(VK.ink2).lineLimit(2)
         }
@@ -227,7 +235,7 @@ struct MaTanulasScene: View {
                         slidePill(tdWeekRange(card.weekStart))
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(tdSigned(card.stepKcal)).font(.system(size: 54, weight: .bold, design: .rounded)).monospacedDigit()
+                        Text(tdSigned(card.stepKcal)).font(.vkFigure(54, weight: .bold)).monospacedDigit()
                             .foregroundStyle(VK.ink)
                         Text("kcal").font(.title2.weight(.medium)).foregroundStyle(VK.ink2)
                     }
@@ -242,11 +250,11 @@ struct MaTanulasScene: View {
                     week
                     if let line = tdSuspiciousLine(card) {
                         HStack(alignment: .top, spacing: 10) {
-                            Image("kaja-ikon-question").resizable().scaledToFit().frame(width: 28, height: 28).accessibilityHidden(true)
+                            MaSmallArt(art: "kaja-ikon-question", size: 28, tint: VK.alvas)
                             Text(line).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                         }
                         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.black.opacity(0.22)))
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.maInset))
                     }
                 }
                 .contentShape(Rectangle())
@@ -266,12 +274,13 @@ struct MaTanulasScene: View {
     @ViewBuilder private var tanulasButtons: some View {
                 Button(action: onOpen) {
                     Label("Megnézem", systemImage: "arrow.right").font(.subheadline.weight(.semibold))
-                        .foregroundStyle(VK.ground).frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(VK.fg))
+                        .foregroundStyle(VKLook.current.atlas ? AT.onAction : VK.ground).frame(maxWidth: .infinity, minHeight: 46)
+                        .background(Capsule().fill(VKLook.current.atlas ? AT.action : VK.fg))
                 }
                 .buttonStyle(.plain)
                 Button(action: onDismiss) {
                     Text("Rendben").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                        .frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(.black.opacity(0.22)))
+                        .frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(VK.maInset))
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Elrejti a kártyát")
@@ -279,7 +288,16 @@ struct MaTanulasScene: View {
 }
 
 private extension View {
-    func tanulasRest() -> some View { self
+    @ViewBuilder func tanulasRest() -> some View {
+        if VKLook.current.atlas {
+            frame(maxWidth: .infinity, alignment: .leading)
+                .atCard(.tinted(AT.sea)) {
+                    MaAtlasArt(icon: .target, ink: "ring-2", tint: AT.sea, size: 130)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing).offset(x: 18, y: -6)
+                }
+        } else { tanulasPainted() }
+    }
+    func tanulasPainted() -> some View { self
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             ZStack(alignment: .topTrailing) {
