@@ -100,7 +100,6 @@ struct RTWizard: View {
         if page == .jovahagy, draft.draft.needsProgramme {
             // a Rutin talked through with Boop arrives without a programme
             index = rtFlow.firstIndex(of: .hangsuly) ?? index
-            problem = "Egy dolog maradt: válaszd ki az edzésprogramodat."
             return
         }
         if page == .jovahagy { approve(); return }
@@ -278,7 +277,7 @@ struct RTStepFrame<H: View, C: View>: View {
         case .alvas: ("Alvás", "Mennyit aludj?", "A heti terhelésedből számoltam, de te döntesz.", .alvas, "Tovább")
         case .lancaid: ("Szokások", "A láncaid", "Reggel és este pár pici szokás, ami a célodat viszi.", .alvas, "Tovább")
         default: ("Jóváhagyás", "Így néz ki a Rutinod", "Koppints bármelyik sorra, ha változtatnál.", .regeneracio,
-                  d.draft.seasonId != nil ? "Jóváhagyom a változást" : d.draft.startToday ? "Jóváhagyom — ma indul" : "Jóváhagyom — hétfőn indul")
+                  d.draft.needsProgramme ? "Edzésprogramot választok" : d.draft.seasonId != nil ? "Jóváhagyom a változást" : d.draft.startToday ? "Jóváhagyom — ma indul" : "Jóváhagyom — hétfőn indul")
         }
     }
 

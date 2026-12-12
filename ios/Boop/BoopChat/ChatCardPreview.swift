@@ -89,7 +89,12 @@ enum ChatCardPreview {
     static var rutin: ChatActionPayload {
         ["goalKind": .string("cut"), "startKg": .number(82.4), "targetWeightKg": .number(79.4), "weeks": .number(8),
          "startDate": .string(day(2)), "gymDays": .list([.number(0), .number(2), .number(4)]), "sportDays": .list([.number(1)]),
-         "kcal": .number(2350), "sleepMinutes": .number(480), "guess": .string("Három edzésnap, mert az elmúlt hetekben ennyi fért bele")]
+         "kcal": .number(2350), "sleepMinutes": .number(480), "guess": .string("Három edzésnap, mert az elmúlt hetekben ennyi fért bele"),
+         "draft": .object(["title": .string("Rutin"), "trajectory": .string("cut"), "targetWeightKg": .number(80),
+                           "startDate": .string("2026-12-14"), "weeks": .number(8), "gymDays": .list([.number(0), .number(2), .number(4)]),
+                           "gymTime": .string("17:00"), "sport": .list([]), "allowedRecipeIds": .list([]),
+                           "sleepAnchor": .object(["anchor": .string("WAKE"), "time": .string("06:30")]),
+                           "rutin": .object(["goalKind": .string("cut"), "sleepMinutes": .number(460)])])]
     }
 
     static var messages: [ChatMessage] {

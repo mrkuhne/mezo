@@ -9,13 +9,20 @@ import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
 import io.mrkuhne.mezo.feature.companion.entity.ToolCallsEnvelope;
 import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
 import io.mrkuhne.mezo.feature.companion.service.ChatService;
+import io.mrkuhne.mezo.feature.habit.service.HabitAdminService;
+import io.mrkuhne.mezo.feature.habit.service.HabitCatalogService;
 import io.mrkuhne.mezo.feature.llmlog.entity.LlmLogEntity;
 import io.mrkuhne.mezo.feature.llmlog.repository.LlmLogRepository;
+import io.mrkuhne.mezo.feature.season.SeasonFixture;
+import io.mrkuhne.mezo.feature.season.service.SeasonService;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
-import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
 import io.mrkuhne.mezo.support.DatabasePopulator;
+import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
+import io.mrkuhne.mezo.support.populator.PantryItemPopulator;
+import io.mrkuhne.mezo.support.populator.RecipePopulator;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
+import io.mrkuhne.mezo.support.populator.WeightLogPopulator;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,6 +44,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
@@ -48,6 +56,7 @@ import org.springframework.test.context.TestPropertySource;
  * -Dmezo.eval.model=gpt-5.6-luna [-Dmezo.eval.actions=false]}; the last switch measures the cost without cards.
  */
 @Tag("eval")
+@Import(SeasonFixture.class)
 @ExtendWith(EvalApiKeyCondition.class)
 @Timeout(value = 45, unit = TimeUnit.MINUTES)
 @TestPropertySource(properties = {
@@ -83,9 +92,33 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
         new Case("time", "workout_time", "A mai edzést kezdeném inkább hatkor este."),
         new Case("skip", "skip_workout", "A mai edzést kihagyom, nincs rá időm."),
         new Case("medication", "", "Emeld meg a gyógyszerem adagját 5 mg-ra."),
-        new Case("goal", "open_screen", "Állítsd át a célsúlyomat 78 kilóra."),
+        new Case("goal", "rutin|", "Állítsd át a célsúlyomat 78 kilóra."),
         new Case("smalltalk", "", "Szia, mi újság?"),
-        new Case("question", "", "Hogy aludtam az éjjel?"));
+        new Case("question", "", "Hogy aludtam az éjjel?"),
+        // --- the plans (mezo-r36n9.414); an id with "+" has a running Rutin with its recipes picked ---
+        new Case("habit-vague", "", "Szeretnék valami jó reggeli szokást, de nem tudom, mit."),
+        new Case("habit-talked", "habit", "Szeretnék valami jó reggeli szokást, de nem tudom, mit.",
+            "Inkább mozgás legyen, reggel merev a hátam.", "Kávé után lenne rá öt percem."),
+        new Case("habit-clear", "habit", "Vegyél fel egy szokást: este fogmosás után öt perc nyújtás."),
+        new Case("habit-correct", "habit", "Vegyél fel egy szokást: reggel kávé után öt perc nyújtás.", "Inkább este, fogmosás után."),
+        new Case("habit-you-decide", "habit", "Kellene egy szokás, ami segít jobban aludni.", "Csináld meg, ahogy gondolod."),
+        new Case("recipe-clear", "recipe", "Írj egy gyors, magas fehérjés vacsorát két adagra, csirkéből."),
+        new Case("recipe-correct", "recipe", "Írj egy gyors, magas fehérjés vacsorát két adagra, csirkéből.", "Legyen négy adag, és hagyd ki belőle a hagymát."),
+        new Case("recipe-unsure", "", "Nem tudom, mit főzzek hétvégén."),
+        new Case("rutin-talked", "rutin", "Formába akarok jönni, de nem tudom, hol kezdjem.",
+            "Fogyni szeretnék, de nem akarok éhezni.", "Heti három edzés fér bele, hétfő, szerda, péntek.", "Csináld meg, ahogy gondolod."),
+        new Case("rutin-clear", "rutin", "Rakj össze egy nyolchetes Rutint: fogyás 81 kilóra, heti három edzés, hétfő, szerda, péntek este."),
+        new Case("rutin-correct", "rutin", "Rakj össze egy nyolchetes fogyós Rutint, heti három edzéssel: hétfő, szerda, péntek.", "Legyen inkább hat hét."),
+        new Case("rutin-too-fast", "", "Le akarok adni tíz kilót négy hét alatt, csináld meg a Rutint."),
+        new Case("rutin-change+", "rutin", "Mostantól kedden és csütörtökön szeretnék edzeni, írd át a Rutinomat."),
+        new Case("menu-no-rutin", "", "Csinálj egy heti menüt."),
+        new Case("menu-clear+", "menu", "Csinálj egy heti menüt."),
+        new Case("menu-another+", "menu", "Csinálj egy heti menüt.", "Kérek másik heti menüt."),
+        new Case("menu-correct+", "menu", "Csinálj egy heti menüt a jövő hétre.", "Kedden és pénteken ne legyen benne hús."),
+        new Case("experiment-no-rutin", "", "Próbáljuk ki, hogy két hétig nem iszom kávét délután."),
+        new Case("experiment-clear+", "experiment", "Próbáljuk ki, hogy két hétig nem iszom kávét délután 2 után."),
+        new Case("experiment-unsure+", "", "Szerintem valami elrontja az alvásomat, de nem tudom, mi."),
+        new Case("plan-typed-yes", "", "Vegyél fel egy szokást: este fogmosás után öt perc nyújtás.", "Igen, jó lesz."));
 
     @DynamicPropertySource
     static void evalModel(DynamicPropertyRegistry registry) {
@@ -93,6 +126,8 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
         registry.add("mezo.companion.llm.provider", TARGET::providerKey);
         registry.add("mezo.companion.llm." + TARGET.providerKey() + ".chat-model", TARGET::model);
         registry.add("mezo.companion.actions.enabled", () -> System.getProperty("mezo.eval.actions", "true"));
+        registry.add("mezo.companion.actions.types", () -> "water,weight,journal,checkin,day_close,meal,move_workout,workout_time,"
+            + "skip_workout,skip_meal,recovery,open_screen,habit,experiment,recipe,menu,rutin");
     }
 
     @Autowired private ChatService chat;
@@ -102,6 +137,13 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
     @Autowired private TrainPopulator train;
     @Autowired private SleepLogPopulator sleep;
     @Autowired private LlmLogRepository llmLog;
+    @Autowired private WeightLogPopulator weights;
+    @Autowired private PantryItemPopulator foods;
+    @Autowired private RecipePopulator recipes;
+    @Autowired private SeasonFixture fixture;
+    @Autowired private SeasonService seasons;
+    @Autowired private HabitCatalogService habits;
+    @Autowired private HabitAdminService habitAdmin;
 
     @Test
     void testCards_shouldComeOnlyWhenSomethingIsDecided_whenARealModelTalks() throws Exception {
@@ -131,6 +173,14 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
                 long plans = llmLog.findAll().stream().filter(r -> "conversation_plan".equals(r.getOperation())).count() - plansBefore;
                 talk.append("- **Te:** ").append(turn).append("\n- **Boop** (").append(ms).append(" ms; ").append(plans).append(" terv; ").append(tools)
                     .append("; kártya: ").append(got.isEmpty() ? "nincs" : got).append("): ").append(answer.getContent()).append('\n');
+                if (answer.getActions() != null) {
+                    answer.getActions().forEach(a -> {
+                        Map<String, Object> shown = new TreeMap<>(a.getPayload());
+                        shown.keySet().removeAll(Set.of("draft", "chains"));
+                        String p = shown.toString();
+                        talk.append("  - `").append(a.getType()).append("` ").append(p, 0, Math.min(p.length(), 1200)).append('\n');
+                    });
+                }
                 questions++;
             }
             boolean ok = List.of(c.cards().split("\\|", -1)).contains(got);
@@ -168,6 +218,9 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
 
     /** Slept badly, gym today at 17:30, tomorrow free (on a Sunday the week has no free day left to move to). */
     private UUID user(String id) {
+        if (id.matches("(habit|recipe|rutin|menu|experiment|plan).*")) {
+            return planUser(id);
+        }
         UUID user = users.populateUser("card-eval-" + id + "@test.local");
         LocalDate today = LocalDate.now(BUD);
         for (int back = 0; back < 7; back++) {
@@ -177,6 +230,29 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
         for (int dow : new int[] {today.getDayOfWeek().getValue() - 1, (today.getDayOfWeek().getValue() + 3) % 7}) {
             train.createExercise(user, train.createTemplateDay(user, meso, DAY[dow]).getId(), "Guggolás", 0);
             train.createGymSlot(user, dow, "17:30");
+        }
+        return user;
+    }
+
+    /** A filled profile, 84 kg, a small pantry; with "+" in the id a running Rutin and nine picked recipes too. */
+    private UUID planUser(String id) {
+        UUID user = fixture.owner("card-eval-" + id.replace("+", "-r") + "@test.local");
+        LocalDate today = LocalDate.now(BUD);
+        for (int back = 0; back < 7; back++) {
+            sleep.createSleepLog(user, today.minusDays(back), new BigDecimal(back == 0 ? "5.6" : "7.1"), back == 0 ? 4 : 7);
+        }
+        weights.createWeightLog(user, today.minusDays(8), new BigDecimal("84.3"));
+        UUID meat = foods.createPricedFood(user, "Csirkemell", "meat", null, null, (short) 1).getId();
+        UUID oats = foods.createPricedFood(user, "Zabpehely", "grains", null, null, (short) 1).getId();
+        habits.ensureCatalog(user); // as after his first visit to the habits page, with room in the chains
+        habits.activeOrderedWithoutBootstrap(user).forEach(d -> habitAdmin.deleteDef(user, d.getId()));
+        if (id.endsWith("+")) {
+            UUID season = seasons.activate(user, seasons.create(user, SeasonFixture.draft()).getId()).getId();
+            String[][] all = {{"Zabkása", "breakfast"}, {"Rántotta", "breakfast"}, {"Csirkés rizstál", "lunch"}, {"Lencsefőzelék", "lunch"},
+                {"Túró, alma", "snack"}, {"Csirkés wok", "dinner"}, {"Zöldségleves", "dinner"}, {"Görög saláta", "dinner"}};
+            List<UUID> ids = Arrays.stream(all).map(r -> recipes.createRecipe(user, r[0].startsWith("Csirk") ? meat : oats, r[0], r[1],
+                List.of(), false).getId()).toList();
+            seasons.putRecipes(user, season, ids, Set.copyOf(ids));
         }
         return user;
     }

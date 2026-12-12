@@ -251,7 +251,8 @@ public class ProposeTools {
                     + "(este).") String gymTime,
             @ToolParam(required = false, description = "Saját alváshossz órában, 5–10; csak ha mondta.") Double sleepHours,
             @ToolParam(required = false, description = "Ébredés, HH:mm; csak ha mondta.") String wakeTime,
-            @ToolParam(required = false, description = "true, ha ma induljon; alapértelmezés: jövő hétfő.") Boolean startToday,
+            @ToolParam(required = false, description = "true CSAK akkor, ha kifejezetten mai indulást kér; "
+                    + "különben hagyd üresen, és a következő hétfőn indul.") Boolean startToday,
             @ToolParam(required = false, description = "Amit te feltételeztél és miért, egy rövid mondat.") String guess,
             @ToolParam(required = false, description = PLAN_CORRECTION) Boolean correction,
             ToolContext context) {

@@ -241,7 +241,8 @@ struct BoopTabView: View {
                             isPresented: Binding { rutinWaiting != nil } set: { if !$0 { rutinWaiting = nil } },
                             titleVisibility: .visible, presenting: rutinWaiting) { draft in
             Button("Lecserélem", role: .destructive) { if let rutin { rutinLaunch = rutin.chatLaunch(draft) } }
-            Button("Megtartom a régit", role: .cancel) {}
+            Button("Folytatom a félbehagyottat") { if let saved = rutin?.saved { rutinLaunch = RutinLaunch(draft: saved) } }
+            Button("Mégse", role: .cancel) {}
         } message: { _ in Text("Van egy elkezdett, de el nem fogadott Rutinod. Ha lecseréled, az elvész.") }
         .task {
             await chat?.openDaily()
