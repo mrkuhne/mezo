@@ -22,6 +22,7 @@ arculatát keresi. Ez a mappa a megbízás 14–16. fejezetét tartalmazza, kieg
 | 10 | [Living Atlas — a Ma képernyő az új arculatban](10-living-atlas-ma.md) | Az első mérföldkő bizonyítékcsomagja: előtte–utána képek, videó, megfelelőségi lista, szélső helyzetek, eltérések (ág: `spike/boop-atlas-ma`, jóváhagyásra vár) | 8 perc |
 | 11 | [Living Atlas — illusztrációs kör a Ma képernyőn](11-living-atlas-illusztralt.md) | A második mérföldkő bizonyítékcsomagja: különbségelemzés, a 46 képes illusztrációs család, a három megjelenés egymás mellett, költség, ami még eltér a referenciáktól (ág: `spike/boop-atlas-ma`, jóváhagyásra vár) | 8 perc |
 | 12 | [Living Atlas — végső finomító kör a Ma képernyőn](12-living-atlas-vegso-finomitas.md) | A harmadik mérföldkő: a jóváhagyott illusztrált irány nyolcpontos finomítása (gazdagabb színek, három kártyaszint, a rajz a kompozíció része, betűk, mélység, sötét mód, körmérők, tartalomhoz illő rajzok), előtte–utána képek világosban és sötétben. Új képgenerálás nélkül. |
+| 13 | [Living Atlas — elrendezés-kísérlet a Ma képernyőn](13-living-atlas-elrendezes.md) | A negyedik mérföldkő: a jóváhagyott megjelenésen belül három kipróbálható elrendezés a valódi Ma képernyőre (A · Fluid, B · Organikus bento, C · Hibrid) a mostani mellé — kompozíciós átnézés, azonossági lista, súlyozott értékelés, képek világosban és sötétben, kis telefon, legnagyobb betű, felvételek. A győztest a megrendelő választja. |
 
 Képek: [`kepek/`](kepek/) (18 kép a mai alkalmazásról, kitalált mintaadattal) · színminták: [`szinek/`](szinek/).
 

@@ -146,7 +146,8 @@ struct MaRutinScene: View {
                     }
                 pillars(p, reflow: true)
             }
-            .padding(.horizontal, 6)
+            // the block is a zoom source with rounded corners: the foot keeps the last line's first letters out of them
+            .padding(.horizontal, 6).padding(.bottom, 16)
             .contentShape(Rectangle())
         }
     }
