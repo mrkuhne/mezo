@@ -13,11 +13,11 @@ Branch `feat/boop-terheles-szemelyes`. The owner's go for plan and build: 2026-1
 Merge to main, push, server deploy, phone install, Notion sync. **No production data change**, no migration, no spending.
 
 ## Kész, ha…
-- [ ] Gym rest no longer adds load; sport counts in the score, the scale and the week (unit + IT).
-- [ ] Movement alone never exceeds 25 % on the common scale or the personal one.
-- [ ] Under 6 training days: common scale, no weekly label; never a fake 0.
-- [ ] Terhelés page shows the weekly card with, without data, at the largest text size, with one VoiceOver sentence.
-- [ ] Older-server brief still decodes; every existing field stays.
-- [ ] Backend focused ITs + ArchitectureTest; BoopKit + Boop tests; codemap; docs lint 0 errors / 0 stale.
-- [ ] Docs, handbook page, `_funkciok`, `_dontesek`, `_kiadasok`, `_jegyek`.
+- [x] Gym rest no longer adds load; sport counts in the score, the scale and the week (unit + IT).
+- [x] Movement alone never exceeds 25 % on the common scale or the personal one.
+- [x] Under 6 training days: common scale, no weekly label; never a fake 0.
+- [x] Terhelés page shows the weekly card with, without data, at the largest text size, with one VoiceOver sentence.
+- [x] Older-server brief still decodes; every existing field stays.
+- [x] Backend focused ITs + ArchitectureTest; BoopKit + Boop tests; codemap; docs lint 0 errors / 0 stale.
+- [x] Docs, handbook page, `_funkciok`, `_dontesek`, `_kiadasok`, `_jegyek`.
 - [ ] Main green, deploy green, live version checked, live score sane on real data, app on the phone.
