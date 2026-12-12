@@ -45,10 +45,6 @@ spec:
             # their intended Budapest wall-clock. Matches k8s/postgres/backup-cronjob's zone.
             - name: TZ
               value: Europe/Budapest
-            # mezo-r36n9.403: one-shot rewording of the old arrow-titled patterns and facts; the
-            # env is removed right after the run.
-            - name: MEZO_COMPANION_FACTTEXTBACKFILL_MODE
-              value: "apply"
             # mezo-5h9: refuse to boot with dev-default owner password / JWT secret in production.
             - name: MEZO_AUTH_STRICT
               value: "true"
