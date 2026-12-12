@@ -3162,5 +3162,20 @@
       "mezo-r36n9.407"
     ],
     "mi_valtozott": "Ha bizonytalan vagy, Boop előbb megnézi, amit rólad tud, kérdez egyet, és csak akkor ad kártyát, ha van mit eldönteni. Ha pontosan tudod, mit akarsz, rögtön jön a kártya: étel, víz, súly, kitöltés, napló, esti zárás, edzés áthelyezése, időpontja vagy kihagyása, étkezés kihagyása, kímélő mód. Egy mondatból több dolog is lehet, egy koppintással. Koppintás nélkül semmi nem íródik be, minden szám átírható, és 24 óráig visszavonhatod. Amihez még nincs kártya, ahhoz Boop a megfelelő képernyőt ajánlja fel."
+  },
+  "a061ca432": {
+    "cim": "Boop a nagyobb terveket is végigbeszéli veled",
+    "datum": "2026-12-12",
+    "tipus": "Új funkció",
+    "hova": [
+      "Háttérrendszer",
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.414"
+    ],
+    "mi_valtozott": "Szokást, receptet, heti menüt, kísérletet és Rutint is kérhetsz a beszélgetésben, akkor is, ha még bizonytalan vagy. Boop megnézi, amit rólad tud, legfeljebb három dolgot kérdez, aztán kártyán adja a vázlatot. Szóban javíthatod, a megváltozott sort megjelöli. Semmi nem íródik be a koppintásod nélkül, és 24 óráig visszavonhatod. A Rutin a végigvezetőben nyílik meg, és ott fogadod el."
   }
 }
