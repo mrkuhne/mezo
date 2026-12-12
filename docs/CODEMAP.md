@@ -145,7 +145,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### boop
 
 *BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-12, in-progress) ·
-  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-10, done)
+  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/boop`
   - **sub-features:** `port`
@@ -171,7 +171,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### capacity
 
-*BE + API* · read next: [docs/features/capacity.md](features/capacity.md) (updated 2026-12-10, done)
+*BE + API* · read next: [docs/features/capacity.md](features/capacity.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/capacity`
   - **sub-features:** `port`
@@ -1571,7 +1571,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### wearable
 
 *BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-12, in-progress) ·
-  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-10, done)
+  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/wearable`
   - **entities→tables:** `CalendarEventEntity`→`calendar_event`, `DailyMetricEntity`→`daily_metric`,
