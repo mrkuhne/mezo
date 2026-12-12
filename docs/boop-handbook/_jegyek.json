@@ -5005,5 +5005,19 @@
     "mit_kapsz": "Mielőtt az új Ma képernyő kiadásra kerül, valódi telefonon is ellenőrizve lesz a görgetés és az érintés, a felolvasó végigmegy az oldalon, és a próbaadatokkal el nem érhető három állapot is ki lesz próbálva.",
     "session": "Boop arculat — Living Atlas, Ma képernyő",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.419": {
+    "cim": "Atlas — Graphite & Living Forms: a négy főoldal a végleges arculatban",
+    "tipus": "Kinézet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok",
+      "Ma",
+      "Napló",
+      "Edzés"
+    ],
+    "mit_kapsz": "A Ma, a Napló, az Edzés és a Test főoldal a jóváhagyott négy referenciakép szerint épül meg: nyitott, szerkesztett felület, finom grafitrajzok, új rajzcsalád, férfi és női testábrák, az alkalmazás új neve Atlas. Minden meglévő funkció megmarad. Kísérleti változat, nincs kiadva.",
+    "session": "Atlas arculat — a négy főoldal",
+    "szulo": "mezo-r36n9"
   }
 }

@@ -3829,5 +3829,17 @@
     "valasztas": "A tulajdonos szavaival: „Jóváhagyom a végleges Ma képernyő vizuális és kompozíciós rendszerét. A Living Atlas és az öt kompozíciós primitív legyen az alkalmazás további redesignjának hivatalos alapja. A Ma képernyő arculatát most lezárjuk.”",
     "miert": "Öt kör után a Ma képernyő megjelenése és kompozíciója elkészült és ellenőrizve van; a további képernyők erre a rendszerre épülnek, nem új vizuális irányokra.",
     "kovetkezmeny": "A Ma képernyő arculata lezárva. Kiadás előtti követelmény marad: teljesítményteszt valódi készüléken, VoiceOver-ellenőrzés, és a próbaadatokkal el nem érhető állapotok tesztje (mezo-r36n9.418). A következő fázis az Edzés teljes felhasználói élményének áttervezése a Living Atlas öt eleméből; előbb terv készül, jóváhagyásra. Nincs beolvasztás és kiadás."
+  },
+  "d-2026-12-12-atlas-graphite-living-forms": {
+    "datum": "2026-12-12",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "cim": "Végleges arculat: ATLAS — Graphite & Living Forms; az alkalmazás új neve Atlas",
+    "suly": "Nagy",
+    "levaltotta": "—",
+    "valasztas": "A tervezési felfedezés lezárva. A négy jóváhagyott referenciakép (Ma, Napló, Edzés, Test) a vizuális cél: modern tudományos atlasz, grafitmetszet-szerű finom vonalas rajzok, ásványi papír, visszafogott mélyzöld és óceánkék, nyitott felület, szándékos aszimmetria. Az alkalmazás felhasználónak látható új neve Atlas (a Boop helyett). Férfi és női testábra-rendszer készül, a megjelenítés a profilbeállítást követi, semleges tartalékkal. Új rajzok legfeljebb 3 USD költéssel.",
+    "miert": "A tulajdonos szavaival: „Nem szeretnék további alternatív designirányokat, A/B/C kísérleteket vagy generikus kártyás dashboardokat. A négy referencia vizuális nyelve és kompozíciója az, amit szeretnék megvalósítani a valódi alkalmazásban.”",
+    "kovetkezmeny": "A négy főoldal ebben az arculatban épül meg a kísérleti ágon; a végső jóváhagyás a négy oldal együttes elkészülése után jön. A tényleges kód és a funkcióleltár marad a működés mércéje: a referenciák példaszámai és hiányzó funkciói nem írják felül. Nem változik a csomagazonosító, az adatbázis és a szerver felülete. Nincs beolvasztás, kiadás, éles adat módosítása."
   }
 }
