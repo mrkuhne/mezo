@@ -124,7 +124,7 @@ components:
       required: [kind, blockType, dataKind, description, params]
       properties:
         kind: { type: string }
-        blockType: { type: string, description: The block type the request resolves to. }
+        blockType: { type: string, description: 'The block type the request resolves to.' }
         dataKind:
           type: boolean
           description: True when the block is read from the owner's data (accepted by POST /api/atlas/views); false for the text kinds a chat answer may add.
@@ -143,13 +143,13 @@ components:
       type: object
       required: [key, label, unit, domain, allowed]
       properties:
-        key: { type: string, description: The metric key to pass as `metric`, for example SLEEP_DURATION_H. }
+        key: { type: string, description: 'The metric key to pass as `metric`, for example SLEEP_DURATION_H.' }
         label: { type: string, description: "In the owner's language." }
-        unit: { type: string, description: Empty when the metric has no unit. }
+        unit: { type: string, description: 'Empty when the metric has no unit.' }
         domain:
           type: string
           description: "Data-use domain. Known values: sleep, recovery, training, nutrition, body, mood, habits, journal, memory, people, documents."
-        allowed: { type: boolean, description: False when the owner switched this domain off for Atlas; asking for it is refused. }
+        allowed: { type: boolean, description: 'False when the owner switched this domain off for Atlas; asking for it is refused.' }
     AtlasViewMetricList:
       type: object
       required: [metrics]

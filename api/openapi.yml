@@ -49586,8 +49586,7 @@ components:
       properties:
         key:
           type: string
-          description: The metric key to pass as `metric`
-          for example SLEEP_DURATION_H.: null
+          description: 'The metric key to pass as `metric`, for example SLEEP_DURATION_H.'
         label:
           type: string
           description: In the owner's language.
