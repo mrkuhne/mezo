@@ -373,7 +373,15 @@ mezo:
       events:
         window-days: 7               # an unseen discovery / experiment / review event this young still counts
     # interaction:
-    # twin:
+    twin:
+      default-page: 50              # nodes in a page when the client sends no limit
+      max-page: 200                 # most nodes one page may hold
+      memory-limit: 100             # newest memory items listed in the twin (older ones stay readable by id)
+      baseline-days: 28             # days behind a measured baseline (the owner's own normal)
+      usage-days: 30                # days a fact's "where was it used" is read back
+      # MetricKey names shown as measured baselines (a name that is not a MetricKey is ignored)
+      baseline-metrics: [SLEEP_DURATION_H, SLEEP_QUALITY, RESTING_HR, HRV_MS, STEPS, DAILY_KCAL, DAILY_PROTEIN_G,
+                         DAILY_WATER_ML, TRAINING_RPE, CHECKIN_ENERGY, CHECKIN_STRESS]
     # discovery:
     # experiment:
     agent:

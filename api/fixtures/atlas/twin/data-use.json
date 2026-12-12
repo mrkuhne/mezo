@@ -1,0 +1,92 @@
+{
+  "domains": [
+    {
+      "domain": "sleep",
+      "label": "Alvás",
+      "allowed": true,
+      "affects": [
+        "twin"
+      ]
+    },
+    {
+      "domain": "recovery",
+      "label": "Regeneráció",
+      "allowed": true,
+      "affects": [
+        "twin"
+      ]
+    },
+    {
+      "domain": "training",
+      "label": "Edzés",
+      "allowed": true,
+      "affects": [
+        "twin"
+      ]
+    },
+    {
+      "domain": "nutrition",
+      "label": "Étkezés",
+      "allowed": true,
+      "affects": [
+        "twin"
+      ]
+    },
+    {
+      "domain": "body",
+      "label": "Test",
+      "allowed": true,
+      "affects": [
+        "twin"
+      ]
+    },
+    {
+      "domain": "mood",
+      "label": "Hangulat",
+      "allowed": true,
+      "affects": [
+        "twin"
+      ]
+    },
+    {
+      "domain": "habits",
+      "label": "Szokások",
+      "allowed": true,
+      "affects": [
+        "twin"
+      ]
+    },
+    {
+      "domain": "journal",
+      "label": "Napló",
+      "allowed": false,
+      "affects": [
+        "twin"
+      ]
+    },
+    {
+      "domain": "memory",
+      "label": "Emlékezet",
+      "allowed": true,
+      "affects": [
+        "twin"
+      ]
+    },
+    {
+      "domain": "people",
+      "label": "Emberek",
+      "allowed": true,
+      "affects": [
+        "twin"
+      ]
+    },
+    {
+      "domain": "documents",
+      "label": "Dokumentumok",
+      "allowed": true,
+      "affects": [
+        "twin"
+      ]
+    }
+  ]
+}

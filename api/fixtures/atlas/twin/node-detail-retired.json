@@ -1,0 +1,30 @@
+{
+  "node": {
+    "id": "pattern:11111111-1111-4111-8111-000000000007",
+    "kind": "pattern",
+    "category": "retired",
+    "label": "például: a kávé hatása az alvásra.",
+    "provenance": {
+      "source": "retired",
+      "origin": "pattern:statistical",
+      "createdAt": "2026-11-10T21:00:00Z",
+      "confirmation": "rejected"
+    },
+    "evidenceRefs": [],
+    "revocable": false,
+    "allowedActions": [],
+    "sourceStore": "pattern",
+    "domain": "sleep",
+    "status": "rejected",
+    "retiredReason": "rejected"
+  },
+  "evidence": [],
+  "history": [
+    {
+      "at": "2026-11-10T21:00:00Z",
+      "label": "Elutasítottad",
+      "detail": "például: nem igaz"
+    }
+  ],
+  "related": []
+}

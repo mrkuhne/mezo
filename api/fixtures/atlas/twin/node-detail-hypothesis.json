@@ -1,0 +1,50 @@
+{
+  "node": {
+    "id": "pattern:11111111-1111-4111-8111-000000000004",
+    "kind": "pattern",
+    "category": "hypothesis",
+    "label": "például: a késői képernyőidő rontja az alvásminőséget.",
+    "provenance": {
+      "source": "hypothesis",
+      "origin": "pattern:reflection",
+      "createdAt": "2026-12-05T21:00:00Z",
+      "confirmation": "unconfirmed",
+      "confidence": 0.7
+    },
+    "evidenceRefs": [],
+    "revocable": true,
+    "allowedActions": [
+      "confirm",
+      "reject",
+      "delete"
+    ],
+    "sourceStore": "pattern",
+    "domain": "sleep",
+    "status": "monitoring"
+  },
+  "evidence": [
+    {
+      "id": "row:1",
+      "kind": "log",
+      "label": "például: 22:40 utáni képernyő",
+      "date": "2026-12-02",
+      "fields": {
+        "alvás": "6,1 óra"
+      }
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-12-05T21:00:00Z",
+      "label": "Atlas javasolta"
+    }
+  ],
+  "related": [
+    {
+      "id": "metric:SLEEP_DURATION_H",
+      "kind": "metric",
+      "label": "például: az alvásod átlaga az elmúlt 28 napban",
+      "relation": "tested_by"
+    }
+  ]
+}
