@@ -18,7 +18,8 @@
 
 ## Hogyan próbálhatod ki
 
-A Lab a telefon-szimulátorban fut ezen a gépen, **„Boop · Arculat Lab”** néven, és nyitva hagytam neked.
+A Lab a telefon-szimulátorban fut ezen a gépen, **„Boop · Arculat Lab”** néven, és nyitva hagytam neked: a Claude
+alkalmazásban, ennek a beszélgetésnek az iPhone-szimulátor paneljén látod (ezen a gépen nincs külön szimulátor-ablak).
 
 1. A nyitóoldal a **galéria**: öt sor, soronként egy irány. A sor négy gombja a négy képernyőt nyitja.
 2. Bármelyik képernyő tetején van egy kis **„X · Lab” fül**. Ezzel váltasz irányt, világos/sötét módot és
