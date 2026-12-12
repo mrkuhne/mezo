@@ -2193,6 +2193,12 @@ catalogue next to the read tools. A tool checks and drafts (`ActionDrafter` → 
 - **A plan of only ready cards ends the look-up loop** — one planning call less. A tool's result arrives as a JSON string
   in quotes: match the marker with `contains`, not `startsWith`.
 - `ChatActionPort.withoutMarkers` cleans a marker the model copied into its answer.
+- **A correction replaces one card** of the newest answer: the same slot and day for a meal, else the last one. Types
+  with a `slot` (one weight a day) always replace the earlier untapped one.
+- **A meal card writes nothing while drafting** (`MealAiDraftService.preview`): a catalogue food carries its catalogue id,
+  and the tap puts it on the shelf. No time said: the moment of the draft, or the slot's usual hour when that is ≥ 3 h past.
+- **`ActionClaimCheck` stays on** in a turn that ran any card tool, even when an earlier card is done.
+- The check-in card saves through `CheckInService.saveJoining`: the Health reads run apart from the card's transaction.
 - **Excluded:** medication dose, passwords and account links, deleting a whole history, logging sets.
 - **Trial:** `ChatActionEvalIT` (opt-in, real model) — 23 invented conversations, 23 right on 2026-12-12; $0.030 per
   question with cards, $0.024 without (`-Dmezo.eval.actions=false`), 5.4 s on average both ways.
