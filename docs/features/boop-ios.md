@@ -18,6 +18,10 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
+> **2026-12-12 — Everyday cards in the chat, and the weekly menu is back (`mezo-r36n9.417`).** Ticks, sport, pantry,
+> supplements, food settings, corrections and deletions as cards; the week's menu and its shopping list open from the Kaja
+> page. Details: §Action cards.
+
 > **2026-12-12 — Plan cards in the chat (`mezo-r36n9.414`).** A habit, an experiment, a recipe, a weekly menu and a Rutin
 > draft as cards; the Rutin opens in the guided flow on its summary. Details: §Action cards.
 
@@ -1502,8 +1506,13 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
   („Lecseréled a félbehagyott Rutinodat?”), a Rutin changed since gets a toast. The talk picks no programme, so a new one
   cannot be approved until he does (`RutinDraft.needsProgramme` → the muscle step).
 - **A goal or pace picked in the wizard drops the draft's target weight** (`RTModel.goal / pace`); it used to win silently.
+- **Everyday cards (`mezo-r36n9.417`):** `BoopChat/ChatDailyCards.swift` for the ones that stand alone (tick, supplement,
+  food settings, fix, remove); sport, event and pantry share the daily card. A tick row switches off with a tap
+  (`ChatActionText.toggling`). A deletion's button is red; easing a sensitivity asks once more in an alert.
+- **Weekly menu:** `KVWeekCard` on `KajaPage` opens the menu and the list (`HiddenAreas` no longer hides `.menu`); a menu card
+  that is done has „Megnyitom a listát”.
 - **Plan refresh:** `RitmusEnvironment.planCardTick` → `PlanCardTriggers` in `RootView` (habits, experiments, menu and list).
-- **Simulator:** `-preview shell -previewLayer chat -previewOpen chatCards -chatCard move|meal|multi|more|skips|states|habit|habit2|experiment|recipe|menu|rutin|plans` (the Rutin hand-over needs `-evadState empty`),
+- **Simulator:** `-preview shell -previewLayer chat -previewOpen chatCards -chatCard move|meal|multi|more|skips|states|habit|habit2|experiment|recipe|menu|rutin|plans|tick|sport|event|shelf|supplement|settings|weaken|fix|remove|dailydone` (the Rutin hand-over needs `-evadState empty`),
   `-chatCardEdit YES`, `-chatCardFail YES`, `-previewOffline YES`.
 
 ### Szokások — the two habit chains (`mezo-r36n9.380`, S1–S3 2026-12-11, `SzokasokFeature` on by default; `-szokasokEnabled NO` hides it)
