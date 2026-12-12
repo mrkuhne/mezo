@@ -61,6 +61,8 @@ public class ResetDatabase {
                 + "penz_paper_trade, penz_proposal, penz_product, penz_weekly_review, penz_digest, penz_holding_event, penz_invest_txn, penz_holding, penz_news_article, penz_quote, penz_provider_status, "
                 + "penz_savings_goal, penz_transaction, penz_month_close, penz_recurring_rule, penz_category, penz_account, penz_settings, penz_sms_message, penz_api_key, penz_fx_rate, "
                 + "proactive_memory_use, effect_link, effect_mute, memory_forget_veto, person_fact, mention, person CASCADE"));
+        // Atlas vision (mezo-r36n9.420, W6): the import proposals.
+        truncate.executeWithoutResult(status -> jdbc.execute("TRUNCATE TABLE atlas_import_proposal CASCADE"));
         // Hybrid catalog (S4, mezo-qw37.4): user-authored definitions go, loader master rows
         // (created_by IS NULL) survive. MUST run before the app_user delete — the FK is ON DELETE
         // SET NULL, so a deleted test user's rows would otherwise be promoted to master and leak.

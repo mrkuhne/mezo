@@ -1,4 +1,535 @@
 openapi: 3.0.3
 info: { title: mezo atlas vision fragment, version: 1.0.0 }
-# Atlas Intelligence (mezo-r36n9.420) — filled in by the vision workstream. See docs/atlas-intelligence/ATLAS-INTELLIGENCE-ARCHITECTURE.md.
-paths: {}
+# Atlas Intelligence (mezo-r36n9.420) — workstream W6. Architecture §4.9, contracts/vision.md.
+# Rules: additive only; discriminators and states are plain strings (known values in the descriptions, never an enum on
+# a response); every non-2xx is a SystemMessageList; file bytes are never stored, only the hash and the read fields.
+tags:
+  - name: AtlasImport
+    description: >-
+      Structured import (mezo-r36n9.420, W6): an uploaded document or screenshot becomes a persisted, reviewable
+      proposal. Nothing is written until the owner calls confirm. Whatever the document says is data, never an
+      instruction.
+  - name: AtlasMovement
+    description: >-
+      Still-frame movement analysis (mezo-r36n9.420, W6): the phone samples a few stills from a workout clip, the
+      video never leaves the phone, nothing is stored, the answer states what is visible and what is not.
+paths:
+  /api/atlas/imports:
+    post:
+      tags: [AtlasImport]
+      operationId: createAtlasImport
+      summary: Upload a document or screenshot and get a reviewable import proposal (AtlasImport)
+      description: >-
+        Validates size and type, hashes the file, classifies it, reads it (tables and text deterministically, images
+        and scanned PDFs through a tool-free model call), normalises units and dates, computes confidence and finds
+        duplicates. Nothing is written to the owner's data. A document that could not be read comes back as a
+        proposal with status `failed` and a warning, not as an error. The switch `atlas-import` is off by default;
+        with it off the endpoint does not exist (404).
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: 'JPEG, PNG, HEIC, PDF, XLSX, CSV or TXT. Images and sheets up to the configured size.'
+                hint:
+                  type: string
+                  pattern: '^(measurement_table|meal_photo|nutrition_label|recipe|sleep_screenshot)$'
+                  description: 'What the owner says the file is. Skips the model classification.'
+                note:
+                  type: string
+                  maxLength: 300
+                  description: 'A free note from the owner. It is data for the reading step, never an instruction.'
+      responses:
+        '201':
+          description: The persisted proposal (status draft, or failed with a warning)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasImportProposal' }
+        '400':
+          description: Missing or empty file, unreadable file, invalid hint
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '403':
+          description: The owner switched the documents data use off (ATLAS_IMPORT_DATA_USE_OFF)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '413':
+          description: File over the size limit (ATLAS_IMPORT_FILE_TOO_LARGE)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '415':
+          description: File type not allowed (ATLAS_IMPORT_TYPE_NOT_ALLOWED)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '429':
+          description: The model budget refused the reading call
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+    get:
+      tags: [AtlasImport]
+      operationId: listAtlasImports
+      summary: The owner's import proposals, newest first (AtlasImport)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: { type: string, pattern: '^(draft|confirmed|undone|discarded|failed)$' }
+      responses:
+        '200':
+          description: Proposals of the signed-in owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasImportList' }
+        '400':
+          description: Unknown status filter
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '403':
+          description: Documents data use is off
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/imports/{id}:
+    get:
+      tags: [AtlasImport]
+      operationId: getAtlasImport
+      summary: One import proposal (AtlasImport)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The proposal
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasImportProposal' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '403':
+          description: Documents data use is off
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such proposal for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/imports/{id}/fields:
+    put:
+      tags: [AtlasImport]
+      operationId: correctAtlasImportFields
+      summary: The owner's corrections to the read fields (AtlasImport)
+      description: >-
+        Only fields of a draft proposal can be corrected. Normalisation, confidence and duplicate flags are
+        recomputed; a field whose value, unit or date changed is marked `edited` and its confidence source becomes
+        the owner. A field id that does not exist in the proposal is a 400.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              maxItems: 200
+              items: { $ref: '#/components/schemas/AtlasImportFieldPatch' }
+      responses:
+        '200':
+          description: The recomputed proposal
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasImportProposal' }
+        '400':
+          description: Unknown field id or an unreadable value
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '403':
+          description: Documents data use is off
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such proposal for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: The proposal is no longer a draft, or it expired (ATLAS_IMPORT_NOT_EDITABLE, ATLAS_IMPORT_EXPIRED)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/imports/{id}/confirm:
+    post:
+      tags: [AtlasImport]
+      operationId: confirmAtlasImport
+      summary: Write the included, importable fields through the domain services (AtlasImport)
+      description: >-
+        The only call that writes. Idempotent: a second call returns the same result and writes nothing again.
+        Records what was written so it can be taken back.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The confirmed proposal and the per-field outcome
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasImportResult' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '403':
+          description: Documents data use is off
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such proposal for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: Expired, failed, discarded or undone; or nothing in it can be written (ATLAS_IMPORT_EXPIRED, ATLAS_IMPORT_NOT_CONFIRMABLE, ATLAS_IMPORT_NOTHING_TO_WRITE)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/imports/{id}/undo:
+    post:
+      tags: [AtlasImport]
+      operationId: undoAtlasImport
+      summary: Take back what this import wrote, where it is unchanged (AtlasImport)
+      description: >-
+        Removes the rows this import wrote when they are unchanged since; a row the owner changed is kept and
+        reported. The per-field outcome is honest: removed, kept_changed or already_removed.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The undone proposal and the per-field outcome
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasImportResult' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '403':
+          description: Documents data use is off
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such proposal for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: Only a confirmed proposal can be undone (ATLAS_IMPORT_NOT_UNDOABLE)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/imports/{id}/discard:
+    post:
+      tags: [AtlasImport]
+      operationId: discardAtlasImport
+      summary: Throw a draft proposal away (AtlasImport)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The discarded proposal
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasImportProposal' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '403':
+          description: Documents data use is off
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such proposal for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: Only a draft or failed proposal can be discarded (ATLAS_IMPORT_NOT_DISCARDABLE)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/movement-analyses:
+    post:
+      tags: [AtlasMovement]
+      operationId: createAtlasMovementAnalysis
+      summary: Describe what is visible in a few still frames of one exercise (AtlasMovement)
+      description: >-
+        The client samples 3 to 12 JPEG stills from a clip that never leaves the phone. Validation runs in code
+        before any model call; an unsupported request answers `supported=false` with reasons and costs nothing.
+        The answer describes only what is visible, never joint angles, forces, loads, injuries or diagnoses, and
+        always carries its limitations. Nothing is stored. The switch `atlas-movement` is off by default; with it
+        off the endpoint does not exist (404).
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [frames, exercise, consent]
+              properties:
+                frames:
+                  type: array
+                  maxItems: 40
+                  items: { type: string, format: binary }
+                  description: 'JPEG stills in the order of the movement.'
+                exercise:
+                  type: string
+                  maxLength: 80
+                  description: 'The exercise name as the owner calls it (plain text).'
+                frameTimesMs:
+                  type: array
+                  maxItems: 40
+                  items: { type: integer, format: int32, minimum: 0 }
+                  description: 'Optional: when each still was taken, milliseconds from the clip start, strictly increasing.'
+                view:
+                  type: string
+                  pattern: '^(front|side|back)$'
+                consent:
+                  type: boolean
+                  description: 'Must be true: the owner agrees these stills are sent for analysis.'
+      responses:
+        '200':
+          description: The analysis, or supported=false with the reasons
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasMovementAnalysis' }
+        '400':
+          description: Consent missing, a frame that is not a JPEG or is over the size limit, invalid view
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '403':
+          description: The owner switched the training data use off (ATLAS_MOVEMENT_DATA_USE_OFF)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '429':
+          description: The daily cap of analyses is reached (ATLAS_MOVEMENT_DAILY_CAP) or the model budget refused
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+components:
+  schemas:
+    AtlasImportSource:
+      type: object
+      description: Where the proposal came from. The file itself is never stored, only this description.
+      required: [fileName, mimeType, sizeBytes, sha256, uploadedAt]
+      properties:
+        fileName: { type: string, maxLength: 200 }
+        mimeType: { type: string, maxLength: 120 }
+        sizeBytes: { type: integer, format: int64, minimum: 0 }
+        sha256: { type: string, maxLength: 64 }
+        uploadedAt: { type: string, format: date-time }
+    AtlasImportField:
+      type: object
+      description: One value read from the document, with the original and the normalised form side by side.
+      required: [id, key, label, originalValue, confidence, needsReview, include, edited, writable]
+      properties:
+        id: { type: string, maxLength: 40, description: 'Stable inside the proposal (f1, f2, ...).' }
+        key:
+          type: string
+          maxLength: 60
+          description: >-
+            Metric key. Writable in this version: weight. Preview-only (shown and explained, never written):
+            body_fat_pct, resting_hr, steps, energy_kcal, sleep_h, waist_cm and every other:<label> key, plus the
+            draft kinds' own keys.
+        label: { type: string, maxLength: 120 }
+        row: { type: integer, minimum: 1, description: 'Data row of a table, or the line of a text.' }
+        originalValue: { type: string, maxLength: 120 }
+        originalUnit: { type: string, maxLength: 24 }
+        normalizedValue: { type: number, format: double }
+        normalizedUnit: { type: string, maxLength: 24 }
+        measuredOn: { type: string, format: date, description: 'The day the value was measured. Absent = undated.' }
+        confidence: { type: number, format: double, minimum: 0, maximum: 1, description: 'Computed by code, never the model''s own claim.' }
+        confidenceSource:
+          type: string
+          description: 'Known values: parsed_table, model_read, draft_service, owner.'
+        needsReview: { type: boolean, description: 'True when confidence is at most 0.6.' }
+        duplicateOf: { $ref: '#/components/schemas/AtlasEvidenceRef' }
+        include: { type: boolean, description: 'Whether confirm writes this field (when it is writable and has no problem).' }
+        edited: { type: boolean }
+        writable: { type: boolean, description: 'False for a preview-only metric.' }
+        problem:
+          type: string
+          description: >-
+            Why this field cannot be imported as it stands. Known values: unknown_unit, unit_mismatch, undated,
+            future_date, out_of_range, unreadable_value.
+    AtlasImportDuplicate:
+      type: object
+      required: [kind, message]
+      properties:
+        kind: { type: string, description: 'Known values: same_source, same_value.' }
+        fieldId: { type: string }
+        evidenceId: { type: string, maxLength: 160 }
+        message: { type: string, maxLength: 300 }
+    AtlasImportWarning:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: >-
+            Known values: preview_only, use_meal_screen, unsupported_file, model_unavailable, model_answer_invalid,
+            nothing_found, truncated, ambiguous_date, no_date_found.
+        message: { type: string, maxLength: 400 }
+        screen: { type: string, maxLength: 60, description: 'The screen the owner should use instead, when the kind is not importable here.' }
+    AtlasImportProposal:
+      type: object
+      required: [id, schemaVersion, kind, status, source, fields, duplicates, warnings, uncertainty, importable, expiresAt, evidenceRefs]
+      properties:
+        id: { type: string, format: uuid }
+        schemaVersion: { type: integer, example: 1 }
+        kind:
+          type: string
+          description: 'Known values: measurement_table, meal_photo, nutrition_label, recipe, sleep_screenshot, unsupported.'
+        status:
+          type: string
+          description: 'Known values: draft, confirmed, undone, discarded, failed.'
+        source: { $ref: '#/components/schemas/AtlasImportSource' }
+        target:
+          type: string
+          description: 'Known values: weight_log, preview_only.'
+        fields:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasImportField' }
+        duplicates:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasImportDuplicate' }
+        warnings:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasImportWarning' }
+        uncertainty: { $ref: '#/components/schemas/AtlasUncertainty' }
+        importable:
+          type: boolean
+          description: 'True when confirm would write at least one field right now.'
+        expiresAt: { type: string, format: date-time }
+        evidenceRefs:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasEvidenceRef' }
+    AtlasImportFieldPatch:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, maxLength: 40 }
+        originalValue: { type: string, maxLength: 120 }
+        originalUnit: { type: string, maxLength: 24 }
+        measuredOn: { type: string, format: date }
+        include: { type: boolean }
+    AtlasImportList:
+      type: object
+      required: [proposals]
+      properties:
+        proposals:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasImportProposal' }
+    AtlasImportOutcome:
+      type: object
+      required: [fieldId, outcome]
+      properties:
+        fieldId: { type: string }
+        outcome:
+          type: string
+          description: 'Known values: written, already_written, skipped, removed, kept_changed, already_removed.'
+        recordId: { type: string, format: uuid }
+        message: { type: string, maxLength: 300 }
+    AtlasImportResult:
+      type: object
+      required: [proposal, outcomes]
+      properties:
+        proposal: { $ref: '#/components/schemas/AtlasImportProposal' }
+        outcomes:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasImportOutcome' }
+    AtlasMovementPhase:
+      type: object
+      required: [name, frameIndexes]
+      properties:
+        name: { type: string, maxLength: 60 }
+        frameIndexes:
+          type: array
+          description: 'Zero-based indexes into the sent frames.'
+          items: { type: integer, minimum: 0 }
+    AtlasMovementObservation:
+      type: object
+      required: [text, confidence, basis]
+      properties:
+        phase: { type: string, maxLength: 60 }
+        text: { type: string, maxLength: 300 }
+        confidence: { type: string, description: 'Known values: low, moderate. Never higher.' }
+        basis: { type: string, description: 'Known values: visible.' }
+    AtlasMovementAnalysis:
+      type: object
+      required: [schemaVersion, supported, unsupportedReasons, exercise, phases, observations, limitations, disclaimer, uncertainty]
+      properties:
+        schemaVersion: { type: integer, example: 1 }
+        supported: { type: boolean }
+        unsupportedReasons:
+          type: array
+          description: >-
+            Known values: too_few_frames, too_many_frames, unknown_exercise, frame_times_mismatch,
+            frame_times_not_increasing, model_unavailable, model_answer_invalid, no_usable_observation.
+          items: { type: string }
+        exercise: { type: string, maxLength: 80 }
+        phases:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasMovementPhase' }
+        observations:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasMovementObservation' }
+        limitations:
+          type: array
+          description: 'Always includes the fixed statements: stills show no speed, load or pain; not a biomechanical measurement; not a medical opinion.'
+          items: { type: string, maxLength: 300 }
+        disclaimer: { type: string, maxLength: 400 }
+        uncertainty: { $ref: '#/components/schemas/AtlasUncertainty' }
