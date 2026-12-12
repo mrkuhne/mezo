@@ -66,7 +66,7 @@ enum MaLayout: String, CaseIterable, Identifiable {
     nonisolated(unsafe) static var stored: MaLayout = parse(UserDefaults.standard.string(forKey: storageKey) ?? "") ?? standard
 
     /// The layout the page paints: the stored one in the illustrated look, the control everywhere else.
-    static var current: MaLayout { VKLook.current.rich ? stored : .kartyak }
+    static var current: MaLayout { VKLook.current.grafit ? .vegleges : VKLook.current.rich ? stored : .kartyak }
 
     /// The form of a block in this layout. Pure: the whole exploration is this table.
     func form(_ block: MaBlock) -> MaForm {

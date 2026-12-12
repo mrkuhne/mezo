@@ -62,23 +62,27 @@ struct MaPage: View {
         let _ = (MaLayout.stored = MaLayout.parse(layoutRaw) ?? .standard)
         ScrollViewReader { proxy in
         ScrollView {
-            VStack(spacing: VK.gap) {
+            VStack(spacing: grafit ? 0 : VK.gap) {
                 hero.id("top")
-                VStack(spacing: MaLayout.explores ? 22 : VK.gap) {
+                VStack(spacing: grafit ? 24 : MaLayout.explores ? 22 : VK.gap) {
                     if waiting { MaPlaceholderCards().transition(.opacity) }
-                    ForEach(sections, id: \.self) { section($0).maArrive() }
+                    ForEach(sections, id: \.self) { s in
+                        // Graphite: open sections divided by hairlines (the message follows the gauges unbroken)
+                        if grafit, s != .boop, s != sections.first { GRRule() }
+                        section(s).maArrive()
+                    }
                     if brief == nil {
                         if !waiting, pastDay == nil, problemNote == nil {
                             emptyCard(napEmptyState(link))
                         }
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, grafit ? GR.margin : 16)
             }
             .padding(.bottom, 170)   // room for the Boop bar and the tab bar
             // the explored layouts: one wandering line behind every block, at its own scroll rate
-            .background(alignment: .top) { if MaLayout.explores { ATThread() } }
-            .atParallaxContours(VKLook.current.atlas)
+            .background(alignment: .top) { if MaLayout.explores, !grafit { ATThread() } }
+            .atParallaxContours(VKLook.current.atlas && !grafit)
             .id(layoutRaw)
         }
         .scrollIndicators(.hidden)
@@ -96,7 +100,9 @@ struct MaPage: View {
         #endif
         }
         .background {
-            if VKLook.current.atlas {
+            if grafit {
+                GR.canvas.ignoresSafeArea()
+            } else if VKLook.current.atlas {
                 ATBackground(contours: false).overlay(alignment: .top) { if VKLook.current.rich { MaPageHeaderArt() } }
             } else { VK.ground.ignoresSafeArea() }
         }
@@ -155,7 +161,25 @@ struct MaPage: View {
 
     // MARK: - Hero: date, greeting, profile, the three rings
 
-    private var hero: some View {
+    private var grafit: Bool { VKLook.current.grafit }
+
+    /// Graphite: the head, a hairline, the three open gauges — on the bare canvas.
+    private var grHero: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            MaGrHeader(pastDay: pastDay, onAccount: openAccount, onCalendar: { calendarOpen = true }, onToday: { pick(nil) })
+            GRRule()
+            MaGrGauges(rings: dailyScores(brief), waiting: waiting, enabled: pastDay == nil, onScore: onScore)
+                .padding(.top, 4)
+        }
+        .padding(.horizontal, GR.margin)
+        .zIndex(1)
+    }
+
+    @ViewBuilder private var hero: some View {
+        if grafit { grHero } else { heroClassic }
+    }
+
+    private var heroClassic: some View {
         VStack(alignment: .leading, spacing: 22) {
             header
             dials
@@ -331,11 +355,17 @@ struct MaPage: View {
             VKBoopCardRow(title: "Boop a tegnapodról", subtitle: $0.preview,
                           hint: "Megnyitja Boop rövid értékelését a tegnapi napról")
         }
-        return MaBoopScene(title: head.isEmpty ? "Boop üzenete" : head,
+        if grafit {
+            return AnyView(MaGrNarrative(title: head.isEmpty ? "Atlas üzenete" : head,
+                                         text: text.isEmpty ? "Még gyűjtöm a mai képet." : text,
+                                         time: maClock(brief.generatedAt), today: pastDay == nil, row: row,
+                                         onRow: { yesterdayOpen = yesterdayReview }, onOpen: onChat).id("scene"))
+        }
+        return AnyView(MaBoopScene(title: head.isEmpty ? "Boop üzenete" : head,
                            text: text.isEmpty ? "Még gyűjtöm a mai képet." : text,
                            time: maClock(brief.generatedAt), today: pastDay == nil, row: row,
                            onRow: { yesterdayOpen = yesterdayReview }, onOpen: onChat)
-            .padding(.horizontal, -16).id("scene")
+            .padding(.horizontal, -16).id("scene"))
     }
 
 
