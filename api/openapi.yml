@@ -50449,7 +50449,8 @@ components:
           description: >-
             Known values: measured (read straight from the data), statistical
             (an observed association, not a cause), model_text (a model's
-            wording of the cited evidence).
+            wording of the cited evidence), stated (the owner said or confirmed
+            it; a `twin_node` request).
     AtlasEvidencePayload:
       type: object
       description: >-

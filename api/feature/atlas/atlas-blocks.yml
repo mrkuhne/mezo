@@ -176,7 +176,7 @@ components:
       required: [text, basis]
       properties:
         text: { type: string, minLength: 1, maxLength: 600 }
-        basis: { type: string, description: "Known values: measured (read straight from the data), statistical (an observed association, not a cause), model_text (a model's wording of the cited evidence)." }
+        basis: { type: string, description: "Known values: measured (read straight from the data), statistical (an observed association, not a cause), model_text (a model's wording of the cited evidence), stated (the owner said or confirmed it; a `twin_node` request)." }
     AtlasEvidencePayload:
       type: object
       description: Block type `evidence` — the numbers behind a statement about two things moving together.
