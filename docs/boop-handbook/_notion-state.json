@@ -538,19 +538,19 @@
     },
     "kezikonyv:02-ma/reggeli-itelet": {
       "page_id": "4168968e-752b-8167-8daf-d7efe8c867b5",
-      "hash": "80d004c77450"
+      "hash": "893b71f5f55e"
     },
     "kezikonyv:02-ma/reggeli-terv": {
       "page_id": "4168968e-752b-81aa-89c9-db4df6156dba",
-      "hash": "70a8ab417bcb"
+      "hash": "21db56fe86e7"
     },
     "kezikonyv:02-ma/reszletes-lapok": {
       "page_id": "4168968e-752b-81c5-a750-e28777cbca77",
-      "hash": "ab464705dedc"
+      "hash": "e77067a77c21"
     },
     "kezikonyv:02-ma/szobak": {
       "page_id": "4168968e-752b-816f-96ea-fccbf8410c7c",
-      "hash": "8b8775af52ca"
+      "hash": "9c99dd8981ea"
     },
     "kezikonyv:03-naplo/00-attekintes": {
       "page_id": "4168968e-752b-816a-a192-d4caddbb782e",
@@ -638,7 +638,7 @@
     },
     "kezikonyv:05-alvas/00-attekintes": {
       "page_id": "4168968e-752b-81a9-98ef-c41118a98d20",
-      "hash": "17dbc675af4e"
+      "hash": "34e9da1da662"
     },
     "kezikonyv:05-alvas/01-ejszakak-apple-healthbol": {
       "page_id": "4168968e-752b-816a-97f0-f606aa2f3610",
@@ -666,7 +666,7 @@
     },
     "kezikonyv:05-alvas/07-alvas-pontszam-es-forma": {
       "page_id": "4168968e-752b-8120-a533-fd811f2135b0",
-      "hash": "3848961c39a6"
+      "hash": "4e8b99b6ca98"
     },
     "kezikonyv:06-etel/00-attekintes": {
       "page_id": "4168968e-752b-81b5-8ed3-eb04ae60d411",
@@ -898,7 +898,7 @@
     },
     "kezikonyv:10-ai/reggeli-osszefoglalo-szovege": {
       "page_id": "4168968e-752b-8156-9425-c9ec28064116",
-      "hash": "3e893b4997a1"
+      "hash": "11d6615dd670"
     },
     "kezikonyv:10-ai/riasztasok": {
       "page_id": "4168968e-752b-816f-b528-ded60d5a17d3",
@@ -3410,7 +3410,7 @@
     },
     "kezikonyv:02-ma/widgetek": {
       "page_id": "4258968e-752b-81b0-a626-d2f5b937dfc9",
-      "hash": "c1e264243d87"
+      "hash": "5e01880b1d9d"
     },
     "jegyek:mezo-r36n9.194": {
       "page_id": "4258968e-752b-811b-a3f1-fb9748757c9e",
@@ -4338,7 +4338,7 @@
     },
     "kezikonyv:02-ma/terheles-pontszam": {
       "page_id": "42f8968e-752b-81a0-ae75-c15ce7c34367",
-      "hash": "d13538f275e2"
+      "hash": "1a1d4300ffbe"
     },
     "funkciok:boop-terheles-pontszam": {
       "page_id": "42f8968e-752b-810e-80e7-d324323fa996",
@@ -4514,7 +4514,7 @@
     },
     "kezikonyv:02-ma/uj-ma-oldal": {
       "page_id": "42f8968e-752b-81f7-9987-e9b784fdf72d",
-      "hash": "e94cb11ba172"
+      "hash": "b3a866686a78"
     },
     "jegyek:mezo-r36n9.290": {
       "page_id": "42f8968e-752b-81fb-919a-c216e5ffc49b",
@@ -5782,7 +5782,7 @@
     },
     "kezikonyv:02-ma/szokasok": {
       "page_id": "4338968e-752b-8116-9b74-ff3aa70dbbb0",
-      "hash": "68460c937625"
+      "hash": "fa6615fd32e4"
     },
     "kiadasok:fc6604dbc": {
       "page_id": "4338968e-752b-81a4-b5f7-c30ea716c8b0",
@@ -5886,7 +5886,7 @@
     },
     "jegyek:mezo-r36n9.409": {
       "page_id": "4348968e-752b-816e-abe0-fcb868cac578",
-      "hash": "7497dc930633"
+      "hash": "26f1867d1e11"
     },
     "jegyek:mezo-r36n9.405": {
       "page_id": "4348968e-752b-8192-863d-ec28d4877287",
@@ -5911,6 +5911,26 @@
     "kezikonyv:01-alapok/egyseges-oldalak": {
       "page_id": "4348968e-752b-8126-9d56-cdb1829edc23",
       "hash": "982718e6e07f"
+    },
+    "jegyek:mezo-r36n9.288.21": {
+      "page_id": "4348968e-752b-81b0-a540-ca9715ac8bd3",
+      "hash": "306a6d52fe60"
+    },
+    "dontesek:d-2026-12-12-regeneracio-v2": {
+      "page_id": "4348968e-752b-815a-bf6a-f4171bfa4420",
+      "hash": "1af9e9786d97"
+    },
+    "kiadasok:4c7d6ee22": {
+      "page_id": "4348968e-752b-8186-8988-c9ba13d29f95",
+      "hash": "acbc8edfa671"
+    },
+    "kezikonyv:02-ma/regeneracio-pontszam": {
+      "page_id": "4348968e-752b-8168-8cdd-d1458bfb1baf",
+      "hash": "f884fdfb7f09"
+    },
+    "funkciok:boop-regeneracio-pontszam": {
+      "page_id": "4348968e-752b-8161-be99-f55683e69dbf",
+      "hash": "779eaebe6699"
     }
   }
 }
