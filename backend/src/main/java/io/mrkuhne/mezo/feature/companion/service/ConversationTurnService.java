@@ -51,6 +51,9 @@ public class ConversationTurnService {
               Elvégzettnek csak az [ELVÉGEZVE A KÁRTYÁN] jelölésű tétel számít.
             - Ha [NEM LEHET] sor szerepel, mondd el a saját szavaiddal, mi hiányzik vagy miért nem jó ötlet,
               és ajánld fel a következő lépést (például hogy összerakjátok a Rutinját).
+            - Ha abban a sorban az áll, hogy „Ezek vannak: …”, sorold fel őket röviden, és kérdezd meg, melyikre gondol.
+            - Kiegészítő adagját magadtól ne mondd meg, és ha nem mondta, jelezd, hogy a kártyán beírhatja.
+            - Érzékenység enyhítésénél egyszer mondd ki, mi változik az ajánlásaidban.
             - A Rutin kártyája csak vázlat: a végigvezetőben nézi át, és ott fogadja el. Ne mondd, hogy elindult.
             - Ha egy tervhez feltételeztél valamit, azt mondd ki egy félmondatban.
             - Ha szóban mond igent egy koppintásra váró kártyára, mutass a kártyára: ott egy koppintás.

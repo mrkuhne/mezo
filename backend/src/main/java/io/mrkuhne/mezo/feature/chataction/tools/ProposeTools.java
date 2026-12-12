@@ -23,6 +23,13 @@ public class ProposeTools {
     private static final String PLAN_CORRECTION = "true, ha egy még koppintásra váró tervet javít: ilyenkor csak azt add "
             + "meg, ami változik, a többi marad (alapértelmezés: false).";
 
+    private static final String SPORTS = "volleyball, running, bike, swim, football, basketball, tennis, hike, cross, trx "
+            + "vagy other.";
+
+    private static final String WORDS = "Pár szó, amiről felismerhető (pl. vacsora, csirke, 500, futás); üresen, ha aznap csak egy van.";
+
+    private static final String LAST = "true, ha a legutóbbit mondta (\"az utolsó\", \"az előbbi\").";
+
     private final ActionDrafter drafter;
 
     @Tool(name = "propose_water", description = "Kártyát készít egy vízbejegyzéshez. Használd, ha a user közli, "
@@ -259,6 +266,134 @@ public class ProposeTools {
         return drafter.draft(context, "rutin", ActionPayload.of("goalKind", goalKind, "targetWeightKg", targetWeightKg,
                 "weeks", weeks, "gymWeekdays", gymWeekdays, "gymTime", gymTime, "sleepHours", sleepHours, "wakeTime",
                 wakeTime, "startToday", startToday, "guess", guess), correction);
+    }
+
+    @Tool(name = "propose_tick", description = "Kártyát készít pipáláshoz: kézzel pipált szokás, bevett kiegészítő, megvett "
+            + "tétel a bevásárlólistáról. Egy mondat = egyetlen hívás, minden névvel együtt. Gyógyszerhez soha.")
+    public String tick(
+            @ToolParam(required = false, description = "Amit megcsinált, bevett vagy megvett, egyenként, pl. "
+                    + "[\"D-vitamin\",\"nyújtás\"].") List<String> names,
+            @ToolParam(required = false, description = "Ha egy napszak összes kiegészítőjét bevette: wake, breakfast, "
+                    + "pre_workout, post_workout, lunch, dinner, evening vagy bedtime.") String slot,
+            @ToolParam(required = false, description = "ISO dátum, alapértelmezés: ma.") String date,
+            @ToolParam(required = false, description = CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "tick", ActionPayload.of("names", names, "slot", slot, "date", date), correction);
+    }
+
+    @Tool(name = "propose_sport", description = "Kártyát készít egy MÁR MEGTÖRTÉNT sporthoz (nem konditerem). A kalóriát az "
+            + "app becsüli.")
+    public String sport(
+            @ToolParam(description = SPORTS) String sport,
+            @ToolParam(required = false, description = "Hossz percben; ha nem mondta, hagyd üresen.") Integer durationMin,
+            @ToolParam(required = false, description = "Nehézség 1–10, csak ha mondta.") Double rpe,
+            @ToolParam(required = false, description = "Kezdés, HH:mm, csak ha mondta.") String time,
+            @ToolParam(required = false, description = "ISO dátum, alapértelmezés: ma.") String date,
+            @ToolParam(required = false, description = CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "sport", ActionPayload.of("sport", sport, "durationMin", durationMin, "rpe", rpe,
+                "time", time, "date", date), correction);
+    }
+
+    @Tool(name = "propose_sport_event", description = "Kártyát készít egy JÖVŐBELI, egyszeri sporteseményhez a naptárába "
+            + "(meccs, edzés, túra).")
+    public String sportEvent(
+            @ToolParam(description = SPORTS) String sport,
+            @ToolParam(description = "ISO dátum.") String date,
+            @ToolParam(description = "Kezdés, HH:mm.") String time,
+            @ToolParam(required = false, description = "Hossz percben, 15–360; alapértelmezés: 90.") Integer durationMin,
+            @ToolParam(required = false, description = "training vagy match.") String kind,
+            @ToolParam(required = false, description = "Helyszín, csak ha mondta.") String location,
+            @ToolParam(required = false, description = CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "sport_event", ActionPayload.of("sport", sport, "date", date, "time", time,
+                "durationMin", durationMin, "kind", kind, "location", location), correction);
+    }
+
+    @Tool(name = "propose_pantry", description = "Kártyát készít egy étel vagy alapanyag felvételéhez a kamrájába. A "
+            + "tápértéket az app keresi meg vagy becsüli. Egy hívás = egy étel. Kiegészítőhöz a propose_supplement való.")
+    public String pantry(
+            @ToolParam(description = "Az étel neve, mennyiség nélkül.") String name,
+            @ToolParam(required = false, description = CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "pantry", ActionPayload.of("name", name), correction);
+    }
+
+    @Tool(name = "propose_supplement", description = "Kártyát készít a napi kiegészítőihez: új felvétele, meglévő adagjának "
+            + "vagy napszakának átírása, vagy levétele. Ha csak bevette, az propose_tick. Gyógyszerhez soha.")
+    public String supplement(
+            @ToolParam(description = "add, change vagy remove.") String action,
+            @ToolParam(description = "A kiegészítő neve.") String name,
+            @ToolParam(required = false, description = "Adag a user szavaival, pl. \"2 kapszula\". CSAK ha kimondta; te ne "
+                    + "találj ki adagot.") String dose,
+            @ToolParam(required = false, description = "Napszak: wake, breakfast, pre_workout, post_workout, lunch, dinner, "
+                    + "evening vagy bedtime. Felvételnél mindig add meg: amit mondott, vagy ami szokásos hozzá.") String slotKey,
+            @ToolParam(required = false, description = "A mostani napszaka, ha több helyen is szerepel.") String fromSlotKey,
+            @ToolParam(required = false, description = CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "supplement", ActionPayload.of("action", action, "name", name, "dose", dose,
+                "slotKey", slotKey, "fromSlotKey", fromSlotKey), correction);
+    }
+
+    @Tool(name = "propose_food_settings", description = "Kártyát készít az étrendi beállításaihoz. Csak azt add meg, amit "
+            + "változtatna. Egy érzékenység enyhítése vagy levétele mindig önálló hívás, csak egyértelmű kérésre.")
+    public String foodSettings(
+            @ToolParam(required = false, description = "Étrendi stílus: balanced, low_fat, low_carb, high_carb, "
+                    + "high_protein vagy keto.") String style,
+            @ToolParam(required = false, description = "Fehérjeszint: low, moderate vagy high.") String proteinTier,
+            @ToolParam(required = false, description = "Étkezések száma naponta, 3–6.") Integer mealsPerDay,
+            @ToolParam(required = false, description = "Az utolsó kávé ideje, HH:mm.") String caffeineCutoff,
+            @ToolParam(required = false, description = "Amire érzékeny: gluten, milk, eggs, fish, nuts, peanuts, soybeans, "
+                    + "sesame, celery, mustard, crustaceans, molluscs, sulphites, lupin, vagy az étel neve.") String sensitivity,
+            @ToolParam(required = false, description = "Az érzékenység új szintje: allergy, intolerance, avoid (kerüli) vagy "
+                    + "none (nincs korlátozás).") String level,
+            @ToolParam(required = false, description = CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "food_settings", ActionPayload.of("style", style, "proteinTier", proteinTier,
+                "mealsPerDay", mealsPerDay, "caffeineCutoff", caffeineCutoff, "sensitivity", sensitivity, "level", level),
+                correction);
+    }
+
+    @Tool(name = "propose_fix", description = "Kártyát készít egy MÁR BEÍRT étkezés, súly, naplóbejegyzés vagy sport "
+            + "kijavításához (legfeljebb egy hétre vissza). Csak a változást add meg, a többi marad. Egy még koppintásra váró "
+            + "kártyát nem ezzel javítasz, hanem a saját eszközével, correction=true értékkel.")
+    public String fix(
+            @ToolParam(description = "meal, weight, journal vagy sport.") String target,
+            @ToolParam(required = false, description = "ISO dátum, amelyik napon be van írva; alapértelmezés: ma.") String date,
+            @ToolParam(required = false, description = WORDS) String words,
+            @ToolParam(required = false, description = LAST) Boolean last,
+            @ToolParam(required = false, description = "Étkezésnél: az egyik étel neve, amelynek a mennyisége más.") String item,
+            @ToolParam(required = false, description = "Az étel helyes mennyisége; 0, ha nem is volt benne.") Double amount,
+            @ToolParam(required = false, description = "A mennyiség egysége, ahogy a user mondta: g, ml, db.") String unit,
+            @ToolParam(required = false, description = "Étkezésnél, ha mást evett: a TELJES étkezés helyesen, minden étellel.")
+            String newText,
+            @ToolParam(required = false, description = "Étkezésnél a helyes fajta: breakfast, lunch, dinner, snack.") String slot,
+            @ToolParam(required = false, description = "Étkezésnél, sportnál a helyes idő, HH:mm.") String time,
+            @ToolParam(required = false, description = "Ha másik napra való: a helyes nap, ISO dátum.") String newDate,
+            @ToolParam(required = false, description = "A helyes testsúly kg-ban.") Double weightKg,
+            @ToolParam(required = false, description = "A naplóbejegyzés teljes, javított szövege.") String text,
+            @ToolParam(required = false, description = "Sportnál a helyes hossz percben.") Integer durationMin,
+            @ToolParam(required = false, description = "Sportnál a helyes nehézség, 1–10.") Double rpe,
+            @ToolParam(required = false, description = "Sportnál a helyes sportág. " + SPORTS) String sport,
+            @ToolParam(required = false, description = CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "fix", ActionPayload.of("target", target, "date", date, "words", words, "last", last,
+                "item", item, "amount", amount, "unit", unit, "newText", newText, "slot", slot, "time", time, "newDate",
+                newDate, "weightKg", weightKg, "text", text, "durationMin", durationMin, "rpe", rpe, "sport", sport), correction);
+    }
+
+    @Tool(name = "propose_remove", description = "Kártyát készít EGY beírt bejegyzés törléséhez (legfeljebb egy hétre "
+            + "vissza). Csak ha a user kérte. Több vagy minden bejegyzés törlésére nincs mód.")
+    public String remove(
+            @ToolParam(description = "meal, water, weight, journal, sport, supplement (bevett kiegészítő) vagy habit (pipa).")
+            String target,
+            @ToolParam(required = false, description = "ISO dátum, amelyik napon be van írva; alapértelmezés: ma.") String date,
+            @ToolParam(required = false, description = WORDS) String words,
+            @ToolParam(required = false, description = LAST) Boolean last,
+            @ToolParam(required = false, description = CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "remove", ActionPayload.of("target", target, "date", date, "words", words, "last",
+                last), correction);
     }
 
     @Tool(name = "propose_open_screen", description = "Gombot készít, amely megnyitja azt a képernyőt, ahol a user maga "
