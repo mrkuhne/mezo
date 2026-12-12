@@ -1,0 +1,4 @@
+openapi: 3.0.3
+info: { title: mezo atlas twin fragment, version: 1.0.0 }
+# Atlas Intelligence (mezo-r36n9.420) — filled in by the twin workstream. See docs/atlas-intelligence/ATLAS-INTELLIGENCE-ARCHITECTURE.md.
+paths: {}
