@@ -53,6 +53,6 @@ class AtlasLivingFixturesTest {
         assertThat(d.getRationale()).isNotEmpty();
         assertThat(d.getExpiresAt()).isAfter(d.getComputedAt());
         List<String> hiddenIds = d.getModules().stream().filter(m -> !m.getVisible()).map(m -> m.getId()).toList();
-        assertThat(d.getSectionOrder()).doesNotContainAnyElementsOf(hiddenIds);
+        hiddenIds.forEach(id -> assertThat(d.getSectionOrder()).doesNotContain(id));
     }
 }

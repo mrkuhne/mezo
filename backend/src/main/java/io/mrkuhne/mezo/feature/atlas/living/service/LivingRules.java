@@ -429,8 +429,17 @@ public final class LivingRules {
         List<Instant> candidates = new ArrayList<>();
         candidates.add(nextMidnight);
         for (LocalTime time : List.of(b.earlyMorning(), b.morning(), b.midday(), b.afternoon(), b.evening(), b.lateEvening(),
-            b.night(), b.riseFrom(), b.dayFrom(), b.windDownFrom(), props.missing().sleepAfter(), props.missing().mealsAfter())) {
+            b.night(), b.riseFrom(), b.dayFrom(), b.windDownFrom())) {
             candidates.add(at(in, time));
+        }
+        // a missing-signal threshold only flips something while that signal is still absent
+        if (in.day() != null) {
+            if (!in.withheld().contains("sleep") && in.day().sleep() == null) {
+                candidates.add(at(in, props.missing().sleepAfter()));
+            }
+            if (!in.withheld().contains("nutrition") && in.day().meals().stream().noneMatch(m -> m.logged())) {
+                candidates.add(at(in, props.missing().mealsAfter()));
+            }
         }
         Duration lead = Duration.ofMinutes(props.workout().leadMinutes());
         Duration post = Duration.ofMinutes(props.workout().postMinutes());
@@ -449,6 +458,9 @@ public final class LivingRules {
         }
         if (in.checkins().readable()) {
             for (LocalTime slot : in.checkins().slots()) {
+                if (in.checkins().done().contains(slot)) {
+                    continue; // an answered slot is never due again
+                }
                 candidates.add(at(in, slot));
                 candidates.add(at(in, slot).plus(Duration.ofMinutes(props.checkin().dueWindowMinutes())));
             }
