@@ -29,7 +29,7 @@ import org.springframework.stereotype.Service;
 /** The people in the owner's inner circle. A candidate the extractor proposed is a hypothesis until he accepts it. */
 @Service
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = FeaturesConfiguration.ATLAS_TWIN_SWITCH, havingValue = "true")
+@ConditionalOnProperty(name = {FeaturesConfiguration.ATLAS_TWIN_SWITCH, FeaturesConfiguration.COMPANION_SWITCH}, havingValue = "true")
 public class PersonSource implements TwinSource {
 
     public static final String STORE = "person";

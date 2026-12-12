@@ -30,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** One node: where it comes from (detail) and what the owner does to it (confirm, reject, correct, delete). */
 @Service
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = FeaturesConfiguration.ATLAS_TWIN_SWITCH, havingValue = "true")
+@ConditionalOnProperty(name = {FeaturesConfiguration.ATLAS_TWIN_SWITCH, FeaturesConfiguration.COMPANION_SWITCH}, havingValue = "true")
 public class TwinNodeService {
 
     static final int MAX_REASON = 300;

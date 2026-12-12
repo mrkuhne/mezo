@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 /** /api/atlas/twin/** (mezo-r36n9.420) — mappings and validation come from the generated {@link AtlasTwinApi}. */
 @RestController
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = FeaturesConfiguration.ATLAS_TWIN_SWITCH, havingValue = "true")
+@ConditionalOnProperty(name = {FeaturesConfiguration.ATLAS_TWIN_SWITCH, FeaturesConfiguration.COMPANION_SWITCH}, havingValue = "true")
 public class AtlasTwinController implements AtlasTwinApi {
 
     private final TwinAssembler assembler;

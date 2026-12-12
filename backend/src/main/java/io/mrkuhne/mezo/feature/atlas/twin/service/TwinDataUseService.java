@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** The owner's per-domain switches (preference key {@code data_use}) as the twin shows them, with what each one feeds. */
 @Service
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = FeaturesConfiguration.ATLAS_TWIN_SWITCH, havingValue = "true")
+@ConditionalOnProperty(name = {FeaturesConfiguration.ATLAS_TWIN_SWITCH, FeaturesConfiguration.COMPANION_SWITCH}, havingValue = "true")
 public class TwinDataUseService {
 
     private final AtlasDataUseService dataUse;
