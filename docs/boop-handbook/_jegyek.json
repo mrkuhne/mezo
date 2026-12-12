@@ -4856,5 +4856,16 @@
     "mit_kapsz": "A Notion kézikönyv a Szokások legutóbbi apró javításait is mutatja.",
     "session": "Ma oldal — kompakt Szakértők",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.406": {
+    "cim": "Új arculat felfedezése: felmérés, kritika, öt irány, grafikaigények",
+    "tipus": "Kutatás",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Leírva látod, hogyan néz ki ma a Ma, Napló, Edzés és Test, mi a gyenge pontja a komolyabb, fekete-fehér elképzelésednek, és öt különböző irányt, mindegyikhez a szükséges grafikák listájával és a 9 dolláros keret beosztásával. Az alkalmazás nem változik.",
+    "session": "Boop — új arculat felfedezése",
+    "szulo": "mezo-r36n9"
   }
 }

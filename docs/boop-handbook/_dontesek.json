@@ -3648,5 +3648,29 @@
     "valasztas": "A reggeli és az esti láncból kikerült az „Ébredés időben” és a „Lefekvés időben”, és a Rutin „A láncaid” lépése sem javasolja őket többé.",
     "miert": "A tulajdonos szerint nem kell oda: az alvás az Alvás terület és a Rutin alvásidői dolga, a láncokban a napi apró tettek maradnak.",
     "kovetkezmeny": "A reggeli lánc: napfény, mérlegelés, fehérjés reggeli; az esti: koffein-határ, napzárás, képernyő le. A régi napjaik megmaradnak, visszahozhatók."
+  },
+  "d-2026-12-12-arculat-prototipus-szimulator": {
+    "cim": "Az új arculat próbaváltozatai is a telefon-szimulátorban készülnek",
+    "datum": "2026-12-12",
+    "suly": "Közepes",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "levaltotta": "A megbízás eredeti szövege, amely böngészőben nézhető maketteket kért.",
+    "valasztas": "Az öt arculati irány próbaváltozatai később natív iPhone-szimulátorban készülnek, nem böngészős makettként.",
+    "miert": "A Boop iPhone-alkalmazás; a böngészős makett mást mutatna, mint amit a telefon tud, és a korábbi szabály is ez volt.",
+    "kovetkezmeny": "Az irányok leírása és a grafikák listája eleve iPhone-képarányokra és alkalmazásba építhető formátumokra készül."
+  },
+  "d-2026-12-12-arculat-falai-keret": {
+    "cim": "Az arculati grafikákra 9 dollár a keret, és külön ágon marad a munka",
+    "datum": "2026-12-12",
+    "suly": "Kicsi",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "levaltotta": "—",
+    "valasztas": "A grafikakönyvtár a fal.ai szolgáltatással készül, összesen 9 dollárból; ami több irányban is használható, azt egyszer készítjük el. A felfedezés anyaga külön munkaágon marad, nem kerül automatikusan a fő változatba.",
+    "miert": "Kis keretből kell a legtöbbet kihozni, és a párhuzamosan futó fejlesztéseket nem zavarhatja.",
+    "kovetkezmeny": "Minden irányhoz fontossági sorrendbe tett grafikaigény-lista készül képek, videók és kódból rajzolt grafikák bontásban; a generálás külön indul."
   }
 }
