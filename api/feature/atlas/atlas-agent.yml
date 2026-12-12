@@ -112,7 +112,7 @@ components:
       required: [schemaVersion, planId, title, status, executionState, steps, confirmationRequired, fallbackText]
       properties:
         schemaVersion: { type: integer, description: 'Always 1.' }
-        planId: { type: string, format: uuid, description: The id of the card (type agent_plan). }
+        planId: { type: string, format: uuid, description: 'The id of the card (type agent_plan).' }
         title: { type: string }
         status:
           type: string
@@ -130,14 +130,14 @@ components:
         confirmationRequired:
           type: boolean
           description: Always true - nothing in a plan runs before the owner taps it.
-        undoUntil: { type: string, format: date-time, description: Until when the executed plan can be taken back. }
-        fallbackText: { type: string, description: The whole plan in one plain sentence. }
+        undoUntil: { type: string, format: date-time, description: 'Until when the executed plan can be taken back.' }
+        fallbackText: { type: string, description: 'The whole plan in one plain sentence.' }
     AtlasActionPlanStep:
       type: object
       required: [index, actionType, validatedArguments, dependencies, line, impact, confirmationRequired, reversibility, executionState, idempotencyKey]
       properties:
         index: { type: integer, minimum: 1, description: 'Position and id of the step inside the plan, 1..n.' }
-        actionType: { type: string, description: The card type the step runs (water, weight, move_workout, ...). }
+        actionType: { type: string, description: 'The card type the step runs (water, weight, move_workout, ...).' }
         validatedArguments:
           type: object
           additionalProperties: true
@@ -146,7 +146,7 @@ components:
           type: array
           items: { type: integer }
           description: Indices of earlier steps that must be done before this one runs.
-        line: { type: string, description: The step in one plain Hungarian line. }
+        line: { type: string, description: 'The step in one plain Hungarian line.' }
         impact:
           type: string
           description: 'Known values: adds_entry, changes_schedule, changes_plan, changes_state.'
@@ -159,9 +159,9 @@ components:
         executionState:
           type: string
           description: 'Known values: pending, done, failed, skipped, undone, undo_refused.'
-        idempotencyKey: { type: string, format: uuid, description: The key the step runs under; the same on every retry. }
-        undoReference: { type: string, description: Opaque reference to the stored undo data of a done reversible step. }
-        errorCode: { type: string, description: Message code of why a step failed or could not be taken back. }
+        idempotencyKey: { type: string, format: uuid, description: 'The key the step runs under; the same on every retry.' }
+        undoReference: { type: string, description: 'Opaque reference to the stored undo data of a done reversible step.' }
+        errorCode: { type: string, description: 'Message code of why a step failed or could not be taken back.' }
         executedAt: { type: string, format: date-time }
         safetyReasons:
           type: array
@@ -183,7 +183,7 @@ components:
       required: [allowed, confirmationRequired, reasons]
       properties:
         allowed: { type: boolean, description: 'False when the entry would be harmful to do.' }
-        confirmationRequired: { type: boolean, description: True when the entry is unusual and needs the owner's explicit confirmation. }
+        confirmationRequired: { type: boolean, description: 'True when the entry is unusual and needs the owner''s explicit confirmation.' }
         reasons:
           type: array
           items: { $ref: '#/components/schemas/AtlasSafetyReason' }
@@ -193,5 +193,5 @@ components:
       properties:
         code: { type: string, description: 'Stable message code, e.g. ATLAS_SAFETY_WATER_DAILY_CAP.' }
         kind: { type: string, description: 'Known values: blocked, needs_confirmation.' }
-        message: { type: string, description: Short, non-judging reason in the owner's language. }
-        field: { type: string, description: The payload field the reason is about, when there is one. }
+        message: { type: string, description: 'Short, non-judging reason in the owner''s language.' }
+        field: { type: string, description: 'The payload field the reason is about, when there is one.' }

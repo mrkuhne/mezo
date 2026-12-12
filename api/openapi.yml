@@ -49583,10 +49583,7 @@ components:
           description: 'Position and id of the step inside the plan, 1..n.'
         actionType:
           type: string
-          description: The card type the step runs (water
-          weight: null
-          move_workout: null
-          ...).: null
+          description: 'The card type the step runs (water, weight, move_workout, ...).'
         validatedArguments:
           type: object
           additionalProperties: true
@@ -49684,12 +49681,10 @@ components:
           description: 'Known values: blocked, needs_confirmation.'
         message:
           type: string
-          description: Short
-          non-judging reason in the owner's language.: null
+          description: 'Short, non-judging reason in the owner''s language.'
         field:
           type: string
-          description: The payload field the reason is about
-          when there is one.: null
+          description: 'The payload field the reason is about, when there is one.'
   parameters:
     SportWeekParam:
       name: week

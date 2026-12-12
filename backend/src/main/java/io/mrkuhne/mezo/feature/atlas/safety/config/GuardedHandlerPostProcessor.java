@@ -72,7 +72,7 @@ public class GuardedHandlerPostProcessor implements BeanPostProcessor {
         return out;
     }
 
-    private static List<Map<String, Object>> reasons(SafetyVerdict verdict) {
+    public static List<Map<String, Object>> reasons(SafetyVerdict verdict) {
         List<Map<String, Object>> out = new ArrayList<>();
         for (SafetyFinding f : verdict.findings()) {
             Map<String, Object> m = new LinkedHashMap<>();
