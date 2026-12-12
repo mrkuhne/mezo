@@ -281,14 +281,15 @@ public class BoopBriefService {
      */
     /**
      * With the Terhelés state (mezo-r36n9.288.2): Boop's words refresh when the day crosses its target band, not
-     * on every step (the number itself is overlaid fresh on each read). Past days keep the plain hash.
+     * on every step (the number itself is overlaid fresh on each read), and when the weekly word changes. Past days keep the plain hash.
      */
     static String inputHash(BoopDay d, LocalTime localNow, BoopCapacityPort.View capacity,
                             BoopTerheles.Terheles terheles) {
         String base = inputHash(d, localNow, capacity);
         // A past day (judged as of its end) keeps its stored words: no regeneration of history on deploy.
         return terheles == null || END_OF_DAY.equals(localNow) ? base
-            : sha256(base + "|terheles:" + terheles.state());
+            : sha256(base + "|terheles:" + terheles.state()
+                + (terheles.week() == null ? "" : "|week:" + terheles.week().state()));
     }
 
     static String inputHash(BoopDay d, LocalTime localNow, BoopCapacityPort.View capacity) {

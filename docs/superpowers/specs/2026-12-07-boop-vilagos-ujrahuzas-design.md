@@ -184,6 +184,8 @@ Settled after the builder check; none changes what the owner gets.
 
 ## 10. S2 — the Terhelés formula and target band (builder, 2026-12-07, `mezo-r36n9.288.2`)
 
+> **Formula superseded 2026-12-12** by [`2026-12-12-boop-terheles-szemelyes-design.md`](2026-12-12-boop-terheles-szemelyes-design.md); the target band below still holds.
+
 Production shape checked read-only (2026-12-07, no values copied): gym instances carry per-set RIR on most done sets
 and active seconds; sport logs (volleyball) carry RPE and minutes; Health workouts are few (strength, minutes, kcal,
 rarely HR); the daily metric row has steps on every synced day and active energy on about half of them. **HR-zone

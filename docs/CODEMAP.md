@@ -1393,7 +1393,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 *BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-10, done) ·
   [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
   [docs/features/season.md](features/season.md) (updated 2026-12-10, in-progress) ·
-  [docs/features/train.md](features/train.md) (updated 2026-12-10, done)
+  [docs/features/train.md](features/train.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/train`
   - **sub-features:** `port`
@@ -1435,8 +1435,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `PlannedBlockStarter`, `PlannedSkipLock`, `PlannedSkipPolicy`, `PlannedSkipService`, `Prescription`,
     `PriorityGuard`, `PriorityTier`, `ProgressionDecider`, `ReadinessAssessor`, `ReadinessService`, `RecoveryFuelMode`,
     `RecoveryPeriodService`, `RecoveryReturnPolicy`, `RecoveryReturnService`, `RunningService`,
-    `SessionExerciseAssembler`, `SessionTimingCalculator`, `SetLegService`, `SetRecommendationService`, `SetSlots`,
-    `SetTonnage`, `SlotHistory`, `SlotHistoryResolver`, `SplitCatalog`, `SportGroups`, `SportService`,
+    `SessionExerciseAssembler`, `SessionLoad`, `SessionTimingCalculator`, `SetLegService`, `SetRecommendationService`,
+    `SetSlots`, `SetTonnage`, `SlotHistory`, `SlotHistoryResolver`, `SplitCatalog`, `SportGroups`, `SportService`,
     `SportSessionLoggedEvent`, `SportSlotSkipService`, `StallOffers`, `StyleContext`, `StyleStamper`, `StyleTable`,
     `SubstituteReads`, `SubstituteReason`, `Technique`, `TechniqueAiRefiner`, `TechniqueGuard`, `TechniqueLines`,
     `TechniqueLlm`, `TechniqueMerger`, `TechniquePlanService`, `TechniquePlanner`, `TechniquePrescriber`,
@@ -1521,7 +1521,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/train/run-sessions · POST /api/train/run-sessions · GET /api/train/timing-profile ·
     POST /api/train/year-plans/preview · POST /api/train/year-plans · GET /api/train/year-plans/active ·
     PATCH /api/train/year-plans/blocks/{blockId} · POST /api/train/year-plans/{id}/archive
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/train` — 160 IT + 73 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/train` — 160 IT + 74 unit
   - **ITs:** `BlockCoverageIT`, `BlockExerciseSuggestionsIT`, `CatalogMediaResolutionIT`, `CatalogWriteContractIT`,
     `ClosingBlockIT`, `ClosingBlockSwitchOffIT`, `ClosingBlockVolumeFlagIT`, `ComebackTodayIT`, `CrossDayWorkoutIT`,
     `CustomWorkoutIT`, `DayMovementApiIT`, `ExerciseCatalogContractIT`, `ExerciseCatalogLoaderIT`,

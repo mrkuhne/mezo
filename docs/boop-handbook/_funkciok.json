@@ -4285,11 +4285,12 @@
   "boop-terheles-pontszam": {
     "cim": "Terhelés napi pontszám és mai célsáv",
     "terulet": "Boop és AI",
-    "app": "Épül",
-    "mit_tud": "Az edzések nehézségéből és perceiből, a lépésekből és az aktív kalóriából napi Terhelés-százalékot számol (nincs plafon), és a Regenerációból mai célsávot ad; adat nélkül „nincs adat”.",
-    "app_megjegyzes": "A napi összefoglaló már hozza; a gyűrűt a világos újrahúzás S1 szelete rajzolja ki.",
+    "app": "Kész",
+    "mit_tud": "A konditermi sorozatokból, a sportból és a lépésekből napi Terhelés-százalékot számol a saját 4 heti kemény napodhoz mérve (nincs plafon), a Regenerációból mai célsávot ad, és összeveti az elmúlt 7 napot a szokásos héttel; adat nélkül „nincs adat”.",
+    "app_megjegyzes": "A Ma oldal gyűrűje és a Terhelés lapja mutatja, az elmúlt 7 nap kártyájával (2026-12-12).",
     "jegyek": [
-      "mezo-r36n9.288.2"
+      "mezo-r36n9.288.2",
+      "mezo-r36n9.288.20"
     ],
     "kezikonyv": [
       "02-ma/terheles-pontszam"

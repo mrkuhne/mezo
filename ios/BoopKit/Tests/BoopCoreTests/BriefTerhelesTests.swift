@@ -21,4 +21,18 @@ struct BriefTerhelesTests {
         #expect(b.terheles?.score == nil)
         #expect(b.terheles?.state == .nodata)
     }
+
+    @Test func theWeekAndThePersonalScaleMap() throws {
+        let block = #""terheles":{"score":73,"targetMin":45,"targetMax":75,"state":"in","personal":true,"week":{"percent":112,"state":"usual"}},"#
+        let t = try #require(try Brief(json: Data(briefJSON(conflict: block).utf8)).terheles)
+        #expect(t.personal == true)
+        #expect(t.week == .init(percent: 112, state: .usual))
+    }
+
+    @Test func anOlderServerHasNoWeek() throws {
+        let block = #""terheles":{"score":34,"targetMin":20,"targetMax":40,"state":"in"},"#
+        let t = try #require(try Brief(json: Data(briefJSON(conflict: block).utf8)).terheles)
+        #expect(t.personal == nil)
+        #expect(t.week == nil)
+    }
 }

@@ -182,7 +182,7 @@ Unit: `DemandCalculatorTest`, `CapacityCalculatorTest`, `RuleEventScoreTest`, `L
 
 ## 9. Decisions, gotchas & deferred
 
-- 2026-12-07 (`mezo-r36n9.288.2`): the Boop brief now also carries the Terhelés daily score ([`boop-ios.md`](boop-ios.md) §Formulas). It is independent of capacity: neither reads the other.
+- 2026-12-07 (`mezo-r36n9.288.2`): the Boop brief now also carries the Terhelés daily score ([`boop-ios.md`](boop-ios.md) §Formulas). It is independent of capacity: neither reads the other. Since 2026-12-12 (`mezo-r36n9.288.20`) it is on the owner's own 28-day scale and carries a weekly label (an unlogged walk counts as movement there, not training); still independent.
 
 - Decisions 2026-11-21 (spec §2): learns from everything; moves only with approval and never touch the Évad plan; the calendar is never written; the model sees all fields.
 - **Gotcha:** scoring is async — the first read after a calendar change shows rule scores; tests must use Awaitility. A 3-day timed event loads a middle day with 24 h worth (clipping, not capped to waking hours).

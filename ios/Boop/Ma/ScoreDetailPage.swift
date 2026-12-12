@@ -39,6 +39,7 @@ struct ScoreDetailPage: View {
                     } else {
                         HStack(alignment: .top, spacing: 12) { valueCards(c) }
                     }
+                    if let week = c.week { ScoreValueCard(value: week, hue: c.hue) }
                     if let reading = c.reading {
                         VKBoopMessageCard(title: reading.title, text: reading.text, time: brief.map { maClock($0.generatedAt) },
                                           lineLimit: 8, onOpen: onChat)
@@ -175,8 +176,10 @@ struct ScoreInfoSheet: View {
             "Az éjszakád pontszáma: 70 %-ban az, hogy mennyit aludtál a célodhoz képest, 30 %-ban a minősége "
             + "(mélyalvás, ébredések). Az órádról vagy a kézzel rögzített alvásból jön."
         case .terheles:
-            "A mai terhelésed: az edzéseid (mennyire voltak nehezek és meddig tartottak), a sport és a lépéseid. "
-            + "Logaritmikus, így a nehéz napok sem szaladnak el; 100 % egy kemény nap, de túl is mehet rajta. "
+            "A mai terhelésed: az edzéseid, a sport és a lépéseid. Konditeremben az elvégzett sorozatok és a nehézségük "
+            + "számít, a pihenő nem; sportnál az idő és az, mennyire érezted keménynek. A lépések magukban legfeljebb 25 %-ot adnak. "
+            + "100 % a te kemény napod az elmúlt 4 hétből, de túl is mehetsz rajta; amíg kevés az edzésnapod, egy közös "
+            + "skálát használok. Az elmúlt 7 nap összevetése tájékoztató, nem jelez sérülésveszélyt. "
             + "A számlap szélén világító sáv a mai célod, a Regenerációdból számolva: kipihenten több fér bele, fáradtan kevesebb."
         }
     }

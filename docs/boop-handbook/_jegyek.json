@@ -4857,6 +4857,16 @@
     "session": "Ma oldal — kompakt Szakértők",
     "szulo": "mezo-r36n9"
   },
+  "mezo-r36n9.288.20": {
+    "cim": "Terhelés: saját skála, valódi edzésmunka, heti jelzés",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma"
+    ],
+    "mit_kapsz": "A Terhelés a te kemény napodhoz mér. A pihenő nem számít edzésnek, a sport ugyanúgy beleszámít, mint a kondi, a séta nem látszik kemény edzésnek, és látod, hogy a heted a szokásosnál több vagy kevesebb.",
+    "munkamenet": "Terhelés — számítás bővítése"
+  },
   "mezo-r36n9.405": {
     "cim": "Egységes oldalak: fejléc, oldalváltás, betöltés, gombok, felugró lapok",
     "tipus": "Feladat",

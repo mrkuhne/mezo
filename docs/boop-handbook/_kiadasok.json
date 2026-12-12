@@ -3103,5 +3103,20 @@
       "mezo-r36n9.403"
     ],
     "mi_valtozott": "A minták nem „valami ↔ valami” formában jönnek, hanem rendes mondatként, ami kimondja, mit mutatott az adat és mennyire (például: „A jobb alvás után érezhetően könnyebbnek érződött az edzés.”). Alattuk egy sor arról, miért érdemes figyelni, és hány nap adatából jött ki. 2026-12-12-én a régi nyilas minták, a belőlük lett tények, a régi értesítések és a heti összefoglalók is átíródtak."
+  },
+  "f712f404f": {
+    "cim": "Terhelés: a te kemény napodhoz mér, és a sport is beleszámít",
+    "datum": "2026-12-12",
+    "tipus": "Funkció és javítás",
+    "hova": [
+      "Háttérrendszer",
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.288.20"
+    ],
+    "mi_valtozott": "A Terhelés 100 %-a a saját kemény napod az elmúlt 4 hétből. Konditeremben az elvégzett sorozatok számítanak, a pihenő nem; a sport ugyanazon a skálán számít. A lépések egyedül legfeljebb 25 %-ot adnak. A Terhelés lapján új kártya mutatja, hogy az elmúlt 7 nap a szokásosnál kevesebb, szokásos vagy több."
   }
 }
