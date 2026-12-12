@@ -412,8 +412,24 @@ final class RitmusEnvironment {
     func attachChat2(api: ChatAPI, stream: ChatStreamClient?) {
         let store = ChatStore2(api: api, stream: stream, outbox: outbox, directory: userDirectory, clock: clock,
                                calendar: calendar)
+        store.onActionWritten = { [weak self] card in self?.cardWritten(card) }
         chatStore = store
         chatRef.store2 = store
+    }
+
+    /// One of Boop's chat cards wrote (or took back) something on the server (mezo-r36n9.407): the screens of that area
+    /// re-read, the same way as after a delivery from the phone's own queue.
+    func cardWritten(_ card: ChatAction) {
+        switch card.kind {
+        case .meal, .water, .skipMeal: mealDraftsChanged()
+        case .weight: weightChanged()
+        case .moveWorkout, .workoutTime, .skipWorkout: edzesChanged(); kapacitasChanged()
+        case .recovery: edzesChanged(); mealDraftsChanged()
+        case .journal, .checkin, .dayClose:
+            lastNaploRefresh = nil   // the Napló list asks the server again at its next show
+            Task { await refreshDay(card.date ?? today) }
+        case .openScreen, nil: break
+        }
     }
 
     /// The user's own folder, the parent of `ledger`, `outbox`, `cache` (and the reminders file).

@@ -13,6 +13,7 @@ struct TestTab: View {
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
     @Environment(VitalsStore.self) private var vitals: VitalsStore?
     @Environment(SulyStore.self) private var suly: SulyStore?
+    @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(HealthLink.self) private var link: HealthLink?
     @Environment(\.openPick) private var openPick
@@ -66,6 +67,7 @@ struct TestTab: View {
                 }
             }
             .task(id: suly != nil) { await suly?.load() }
+            .onChange(of: ritmus?.weightTick) { Task { await suly?.load(force: true) } }
             .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load() } } }
             .connectCover(link, isPresented: $connecting)
             .sheet(isPresented: $calendarOpen) {

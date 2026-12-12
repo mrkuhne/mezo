@@ -83,6 +83,7 @@ enum ChatPreview {
             threads: { open == "chatEmpty" ? [] : threads },
             create: { title in ChatThread(id: "p-new", title: title ?? ChatStore2Title.today, daily: title == nil, web: false, lastAt: Date()) },
             messages: { id in
+                if open == "chatCards" { return id == today.id ? ChatCardPreview.messages : [] }
                 guard answered, id == today.id else { return [] }
                 return [ChatMessage(id: "p-q1", mine: true, text: question), answer]
             },
@@ -95,6 +96,7 @@ enum ChatPreview {
             preferences: { ChatPreferences(personality: .supportive, stepsOpen: false, followUps: true) })
             .withQuestions(["Hogyan aludtam a héten?", "Mennyire lesz nehéz a mai napom?", "Mit egyek edzés előtt?"])
             .withPreviewPhotos()
+            .withPreviewCards()
     }
 
     /// The answer arriving word by word; `chatBroken` stops halfway.
