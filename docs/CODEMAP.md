@@ -1377,7 +1377,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### ritual
 
-*BE + API* · read next: [docs/features/ritual.md](features/ritual.md) (updated 2026-11-19, done)
+*BE + API* · read next: [docs/features/ritual.md](features/ritual.md) (updated 2026-12-12, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/ritual`
   - **entities→tables:** `RitualDayEntity`→`ritual_day`

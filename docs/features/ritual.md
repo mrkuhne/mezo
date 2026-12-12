@@ -2,7 +2,7 @@
 title: Ritual — Napzárás Sleep-Anchored Daily Closing
 type: feature-domain
 status: done
-updated: 2026-11-19
+updated: 2026-12-12
 tags: [today, habit, growth, intention, proactive, companion, backend, frontend, data-layer, progression, needs, phase-5]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/ritual
@@ -223,6 +223,7 @@ const { events, checkinsDone, thinDay, closingNote } = useDayRecap(date)  // pur
 
 ## 9. Decisions, gotchas & deferred
 
+- **A closed day can be reopened (`mezo-r36n9.407`).** `RitualService.reopen` clears `closed_at` for the chat card's undo ([`companion.md`](companion.md) §Action cards).
 - **Web screens retired 2026-11-19 (#52, mezo-r36n9.97.3).** The web app was switched off; the frontend paths this doc used to list are in git history.
 - **Decision (owner, 2026-10-10, Folyadék F2) — Napzárás is light.** The dark takeover was the ritual's signature since the first build; the Folyadék identity is light only (bible §1.1), and the evening is told by the dusk liquid instead. Consequences: `useForceTheme('dark')` left `RitualPage`; the per-act sky tokens, the stars and the confetti are gone; the test that pinned the dark lock pins „not dark" now. Removing a lock is a decision, not a refactor (bible appendix F2).
 - **Decision (F2) — the hand-off lands on the evening routine.** „Esti rutin indítása" navigates to `/nap/rutin?dp=este`, where the evening chain leads, instead of `/nap` — Mai no longer has a daypart face to preselect.
