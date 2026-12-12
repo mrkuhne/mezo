@@ -190,7 +190,9 @@ public class MenuService {
 
     /** What to leave out: words of a recipe's or an ingredient's name, or an ingredient category ({@code meat}). */
     public record Avoid(List<String> words, Set<Integer> weekdays) {
-        public static final Avoid NOTHING = new Avoid(List.of(), Set.of());
+        boolean on(LocalDate date) {
+            return weekdays.isEmpty() || weekdays.contains(date.getDayOfWeek().getValue());
+        }
     }
 
     @Transactional(readOnly = true)
@@ -208,43 +210,41 @@ public class MenuService {
 
     /** Plans a week from scratch; {@code variant} null = the one after what he was last shown for this week. */
     @Transactional(readOnly = true)
-    public Proposal propose(UUID owner, LocalDate weekStart, Integer variant, Avoid avoid) {
+    public Proposal propose(UUID owner, LocalDate weekStart, Integer variant, List<Avoid> rules) {
         requireMonday(weekStart);
         SeasonEntity s = requireActive(owner);
         int v = variant != null ? variant : weeks.findByCreatedByAndWeekStart(owner, weekStart)
             .map(w -> w.getVariant() + 1).orElse(0);
         List<MenuPlanner.DayBudget> days = days(owner, weekStart, weekStart.plusDays(6));
         List<RecipeCandidate> allowed = allowedCandidates(owner, s);
-        Set<UUID> out = avoided(owner, allowed, avoid);
-        List<RecipeCandidate> pool = avoid.weekdays().isEmpty()
-            ? allowed.stream().filter(r -> !out.contains(r.id())).toList() : allowed;
+        Map<Avoid, Set<UUID>> out = avoided(owner, allowed, rules);
+        List<RecipeCandidate> pool = allowed.stream().filter(r -> out.entrySet().stream()
+            .noneMatch(a -> a.getKey().weekdays().isEmpty() && a.getValue().contains(r.id()))).toList();
         List<MenuPlanner.Pick> picks = pool.isEmpty()
             ? days.stream().flatMap(d -> MenuPlanner.withPreSession(d).stream()
                 .map(w -> MenuPlanner.tip(d, w, source.profile(owner)))).toList()
             : MenuPlanner.plan(days, pool, source.profile(owner), s.getProcessedFoodMaxNova(), v).meals();
-        return proposal(owner, weekStart, v, without(owner, s, days, picks, allowed, out, avoid.weekdays()));
+        return proposal(owner, weekStart, v, without(owner, s, days, picks, allowed, out));
     }
 
     /** The shown week with some recipes left out and/or one meal changed; everything else stays as it was. */
     @Transactional(readOnly = true)
-    public Proposal adjust(UUID owner, LocalDate weekStart, int variant, List<Chosen> shown, Avoid avoid, LocalDate swapDate,
+    public Proposal adjust(UUID owner, LocalDate weekStart, int variant, List<Chosen> shown, List<Avoid> rules, LocalDate swapDate,
                            String swapSlot, String swapRecipe) {
         SeasonEntity s = requireActive(owner);
         List<MenuPlanner.DayBudget> days = days(owner, weekStart, weekStart.plusDays(6));
         List<RecipeCandidate> allowed = allowedCandidates(owner, s);
-        List<MenuPlanner.Pick> picks = without(owner, s, days, fitted(owner, s, days, shown), allowed,
-            avoided(owner, allowed, avoid), avoid.weekdays());
-        if (swapRecipe != null) {
-            String name = swapRecipe.toLowerCase(Locale.ROOT);
-            RecipeCandidate r = allowed.stream().filter(c -> c.name().equalsIgnoreCase(swapRecipe)).findFirst()
-                .or(() -> allowed.stream().filter(c -> c.name().toLowerCase(Locale.ROOT).contains(name)).findFirst())
-                .orElseThrow(MenuService::doesNotFit);
+        Map<Avoid, Set<UUID>> out = avoided(owner, allowed, rules);
+        List<MenuPlanner.Pick> picks = without(owner, s, days, fitted(owner, s, days, shown), allowed, out);
+        if (swapRecipe != null || swapDate != null && swapSlot != null) {
+            RecipeCandidate r = swapRecipe == null ? null : named(allowed, swapRecipe);
             List<MenuPlanner.Pick> swapped = new ArrayList<>(picks);
             boolean done = false;
             for (MenuPlanner.DayBudget d : days) {
                 for (MenuPlanner.Window w : MenuPlanner.withPreSession(d)) {
                     if (!done && d.date().equals(swapDate) && w.slot().wire().equals(swapSlot)) {
-                        MenuPlanner.Pick p = MenuPlanner.fit(r, d, w, source.profile(owner), s.getProcessedFoodMaxNova())
+                        MenuPlanner.Pick p = (r == null ? other(owner, s, d, w, swapped, allowed, out)
+                            : MenuPlanner.fit(r, d, w, source.profile(owner), s.getProcessedFoodMaxNova()))
                             .orElseThrow(MenuService::doesNotFit);
                         swapped.replaceAll(x -> same(x, d, w) ? p : x);
                         done = true;
@@ -259,8 +259,37 @@ public class MenuService {
         return proposal(owner, weekStart, variant, picks);
     }
 
-    /** What {@link #revert} needs: the week, whether a proposal of it was already there, and its state as approved. */
-    public record Approved(UUID weekId, boolean replaced, String state) {
+    private static RecipeCandidate named(List<RecipeCandidate> allowed, String recipe) {
+        String name = recipe.toLowerCase(Locale.ROOT);
+        return allowed.stream().filter(c -> c.name().equalsIgnoreCase(recipe)).findFirst()
+            .or(() -> allowed.stream().filter(c -> c.name().toLowerCase(Locale.ROOT).contains(name)).findFirst())
+            .orElseThrow(MenuService::doesNotFit);
+    }
+
+    /** Another recipe for this meal than the one there: one that fits and is used least in the week. */
+    private Optional<MenuPlanner.Pick> other(UUID owner, SeasonEntity s, MenuPlanner.DayBudget d, MenuPlanner.Window w,
+                                             List<MenuPlanner.Pick> picks, List<RecipeCandidate> allowed,
+                                             Map<Avoid, Set<UUID>> avoided) {
+        UUID now = picks.stream().filter(p -> same(p, d, w)).map(MenuPlanner.Pick::recipeId).filter(Objects::nonNull)
+            .findFirst().orElse(null);
+        Map<UUID, Long> used = picks.stream().filter(x -> x.recipeId() != null)
+            .collect(Collectors.groupingBy(MenuPlanner.Pick::recipeId, Collectors.counting()));
+        return MenuPlanner.alternatives(d, w, allowedOn(d.date(), allowed, avoided), source.profile(owner),
+                s.getProcessedFoodMaxNova(), now, ALTERNATIVES).stream()
+            .min(java.util.Comparator.comparingLong(a -> used.getOrDefault(a.recipeId(), 0L)));
+    }
+
+    private static List<RecipeCandidate> allowedOn(LocalDate date, List<RecipeCandidate> allowed, Map<Avoid, Set<UUID>> avoided) {
+        return allowed.stream().filter(r -> avoided.entrySet().stream()
+            .noneMatch(a -> a.getKey().on(date) && a.getValue().contains(r.id()))).toList();
+    }
+
+    /** The proposal the approval took the place of: undo puts exactly this back, his own swaps included. */
+    public record Before(int variant, boolean repeated, List<UUID> mealIds) {
+    }
+
+    /** What {@link #revert} needs: the week, the proposal that was already there (or null), its state as approved. */
+    public record Approved(UUID weekId, Before before, String state) {
     }
 
     /**
@@ -277,6 +306,8 @@ public class MenuService {
         if (existing.isPresent() && existing.get().approved()) {
             throw new SystemRuntimeErrorException(SystemMessage.error("MENU_NOT_PROPOSED").build(), HttpStatus.CONFLICT);
         }
+        Before before = existing.map(w -> new Before(w.getVariant(), w.isRepeated(),
+            meals.findByWeekIdOrderByMealDateAscIdAsc(w.getId()).stream().map(SeasonMenuMealEntity::getId).toList())).orElse(null);
         SeasonMenuWeekEntity week = existing.orElseGet(SeasonMenuWeekEntity::new);
         week.setCreatedBy(owner);
         week.setSeasonId(s.getId());
@@ -289,12 +320,12 @@ public class MenuService {
         replaceMeals(owner, id, days, picks);
         meals.flush();
         approve(owner, id);
-        return new Approved(id, existing.isPresent(), state(id));
+        return new Approved(id, before, state(id));
     }
 
     /** Takes an approval back; false = he has used it since (a ticked list line, a swapped meal), nothing is touched. */
     @Transactional
-    public boolean revert(UUID owner, UUID weekId, boolean replaced, String state) {
+    public boolean revert(UUID owner, UUID weekId, Before before, String state) {
         SeasonMenuWeekEntity week = weeks.findByIdAndCreatedBy(weekId, owner).orElse(null);
         if (week == null || !week.approved()) {
             return true;
@@ -303,13 +334,19 @@ public class MenuService {
             return false;
         }
         shopping.remove(weekId);
-        if (replaced) { // the scheduled proposal was there before: it waits for him again
+        meals.deleteAll(meals.findByWeekIdOrderByMealDateAscIdAsc(weekId));
+        meals.flush();
+        if (before != null) { // the scheduled proposal was there before: it waits for him again
+            if (!before.mealIds().isEmpty()) {
+                meals.restore(before.mealIds(), weekId);
+            }
+            week.setVariant(before.variant());
+            week.setRepeated(before.repeated());
             week.setStatus(SeasonMenuWeekEntity.STATUS_PROPOSED);
             week.setApprovedAt(null);
             week.setUpdatedAt(Instant.now());
             weeks.save(week);
         } else {
-            meals.deleteAll(meals.findByWeekIdOrderByMealDateAscIdAsc(weekId));
             weeks.delete(week);
         }
         return true;
@@ -353,46 +390,40 @@ public class MenuService {
         return out;
     }
 
-    private Set<UUID> avoided(UUID owner, List<RecipeCandidate> allowed, Avoid avoid) {
-        List<String> words = avoid.words().stream().map(w -> w.strip().toLowerCase(Locale.ROOT))
-            .filter(w -> !w.isEmpty()).toList();
-        if (words.isEmpty()) {
-            return Set.of();
+    /** The recipes each rule leaves out. */
+    private Map<Avoid, Set<UUID>> avoided(UUID owner, List<RecipeCandidate> allowed, List<Avoid> rules) {
+        Map<Avoid, Set<UUID>> out = new LinkedHashMap<>();
+        if (rules.isEmpty()) {
+            return out;
         }
-        Set<UUID> out = allowed.stream().filter(r -> words.stream().anyMatch(r.name().toLowerCase(Locale.ROOT)::contains))
-            .map(RecipeCandidate::id).collect(Collectors.toCollection(java.util.HashSet::new));
-        source.ingredients(owner, allowed.stream().map(RecipeCandidate::id).toList()).stream()
-            .filter(i -> words.stream().anyMatch(w -> w.equalsIgnoreCase(i.category())
-                || i.name().toLowerCase(Locale.ROOT).contains(w)))
-            .forEach(i -> out.add(i.recipeId()));
+        var ingredients = source.ingredients(owner, allowed.stream().map(RecipeCandidate::id).toList());
+        for (Avoid rule : rules) {
+            List<String> words = rule.words().stream().map(w -> w.strip().toLowerCase(Locale.ROOT))
+                .filter(w -> !w.isEmpty()).toList();
+            Set<UUID> ids = allowed.stream()
+                .filter(r -> words.stream().anyMatch(r.name().toLowerCase(Locale.ROOT)::contains))
+                .map(RecipeCandidate::id).collect(Collectors.toCollection(java.util.HashSet::new));
+            ingredients.stream().filter(i -> words.stream().anyMatch(w -> w.equalsIgnoreCase(i.category())
+                || i.name().toLowerCase(Locale.ROOT).contains(w))).forEach(i -> ids.add(i.recipeId()));
+            out.put(rule, ids);
+        }
         return out;
     }
 
-    /** Swaps the avoided recipes of these weekdays (none named = all) for the least used one that fits. */
+    /** Swaps every recipe a rule leaves out on its day for the least used one that fits, else an ingredient tip. */
     private List<MenuPlanner.Pick> without(UUID owner, SeasonEntity s, List<MenuPlanner.DayBudget> days,
-                                           List<MenuPlanner.Pick> picks, List<RecipeCandidate> allowed, Set<UUID> avoided,
-                                           Set<Integer> weekdays) {
-        if (avoided.isEmpty()) {
-            return picks;
-        }
-        List<RecipeCandidate> rest = allowed.stream().filter(r -> !avoided.contains(r.id())).toList();
-        SensitivityProfile profile = source.profile(owner);
+                                           List<MenuPlanner.Pick> picks, List<RecipeCandidate> allowed,
+                                           Map<Avoid, Set<UUID>> avoided) {
         List<MenuPlanner.Pick> out = new ArrayList<>(picks);
         for (MenuPlanner.DayBudget d : days) {
-            if (!weekdays.isEmpty() && !weekdays.contains(d.date().getDayOfWeek().getValue())) {
-                continue;
-            }
+            Set<UUID> ok = allowedOn(d.date(), allowed, avoided).stream().map(RecipeCandidate::id).collect(Collectors.toSet());
             for (MenuPlanner.Window w : MenuPlanner.withPreSession(d)) {
                 for (int i = 0; i < out.size(); i++) {
                     MenuPlanner.Pick p = out.get(i);
-                    if (!same(p, d, w) || p.recipeId() == null || !avoided.contains(p.recipeId())) {
-                        continue;
+                    if (same(p, d, w) && p.recipeId() != null && !ok.contains(p.recipeId())) {
+                        out.set(i, other(owner, s, d, w, out, allowed, avoided)
+                            .orElseGet(() -> MenuPlanner.tip(d, w, source.profile(owner))));
                     }
-                    Map<UUID, Long> used = out.stream().filter(x -> x.recipeId() != null)
-                        .collect(Collectors.groupingBy(MenuPlanner.Pick::recipeId, Collectors.counting()));
-                    out.set(i, MenuPlanner.alternatives(d, w, rest, profile, s.getProcessedFoodMaxNova(), null, ALTERNATIVES)
-                        .stream().min(java.util.Comparator.comparingLong(a -> used.getOrDefault(a.recipeId(), 0L)))
-                        .orElseGet(() -> MenuPlanner.tip(d, w, profile)));
                 }
             }
         }

@@ -69,7 +69,11 @@ public class MenuActionHandler implements ChatActionHandler {
             card.remove(PlanDraft.CHANGED);
             return card;
         }
-        MenuService.Avoid avoid = new MenuService.Avoid(words(in.text("avoid")), weekdays(input.get("avoidWeekdays")));
+        List<Map<String, Object>> rules = new ArrayList<>(previous.list("avoidRules")); // what he once left out stays out
+        if (in.has("avoid")) {
+            rules.add(ActionPayload.of("words", words(in.text("avoid")), "weekdays", List.copyOf(weekdays(input.get("avoidWeekdays")))));
+        }
+        List<MenuService.Avoid> avoid = rules.stream().map(MenuActionHandler::rule).toList();
         boolean same = previous.has("days") && monday.toString().equals(previous.text("weekStart"));
         boolean another = Boolean.parseBoolean(in.text("another"));
         MenuService.Proposal week;
@@ -79,7 +83,16 @@ public class MenuActionHandler implements ChatActionHandler {
         } else {
             week = menu.propose(owner, monday, same ? previous.requireInteger("variant", 0, 100_000) + 1 : null, avoid);
         }
-        return card(week, same ? previous : new ActionPayload(Map.of()));
+        Map<String, Object> card = card(week, same ? previous : new ActionPayload(Map.of()));
+        if (!rules.isEmpty()) {
+            card.put("avoidRules", rules);
+        }
+        return card;
+    }
+
+    private static MenuService.Avoid rule(Map<String, Object> rule) {
+        return new MenuService.Avoid(((List<?>) rule.getOrDefault("words", List.of())).stream().map(String::valueOf).toList(),
+            weekdays(rule.get("weekdays")));
     }
 
     private static Map<String, Object> card(MenuService.Proposal week, ActionPayload previous) {
@@ -138,12 +151,17 @@ public class MenuActionHandler implements ChatActionHandler {
         ActionPayload p = new ActionPayload(payload);
         MenuService.Approved a = menu.approveChosen(owner, p.date("weekStart", null),
             p.requireInteger("variant", 0, 100_000), chosen(p));
-        return ActionPayload.of("weekId", a.weekId().toString(), "replaced", a.replaced(), "state", a.state());
+        return ActionPayload.of("weekId", a.weekId().toString(), "before", a.before() == null ? null
+            : ActionPayload.of("variant", a.before().variant(), "repeated", a.before().repeated(),
+                "mealIds", a.before().mealIds().stream().map(UUID::toString).toList()), "state", a.state());
     }
 
     @Override
     public void undo(UUID owner, Map<String, Object> payload, Map<String, Object> undo) {
-        if (!menu.revert(owner, new ActionPayload(undo).requireUuid("weekId"), Boolean.TRUE.equals(undo.get("replaced")),
+        MenuService.Before before = undo.get("before") instanceof Map<?, ?> b ? new MenuService.Before(
+            ((Number) b.get("variant")).intValue(), Boolean.TRUE.equals(b.get("repeated")),
+            ((List<?>) b.get("mealIds")).stream().map(id -> UUID.fromString(id.toString())).toList()) : null;
+        if (!menu.revert(owner, new ActionPayload(undo).requireUuid("weekId"), before,
                 String.valueOf(undo.get("state")))) {
             throw ChatActionErrors.changed();
         }

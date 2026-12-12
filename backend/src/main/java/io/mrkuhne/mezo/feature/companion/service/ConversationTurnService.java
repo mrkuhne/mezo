@@ -62,6 +62,7 @@ public class ConversationTurnService {
             Nagyobb tervnél (szokás, recept, heti menü, kísérlet, Rutin) amit az adataiból tudsz, azt ne
             kérdezd meg, hanem mondd ki, és építs rá. Legfeljebb három kérdést tegyél fel összesen, aztán
             vázlat jön. Ha azt mondja, csináld, ahogy gondolod, ne kérdezz többet.
+            Heti menüt soha ne sorolj fel szövegben: az csak kártyán készül, a saját receptjeiből.
             Gyógyszeradagot, jelszót, fiók összekötését és teljes előzmény törlését nem intézed el;
             mondd meg őszintén, hol tudja ő maga megtenni.
             """;

@@ -248,6 +248,24 @@ class ChatActionBigPlansIT extends AbstractChatActionIT {
             .contains("Kuszkusz");
     }
 
+    @Test
+    void testRecipe_shouldLeaveHisShelfRowAlone_whenTheEstimateHasItsName() {
+        foods.createPricedFood(user, "Tojás", "eggs", 900, "db", (short) 1);
+        tap(card("propose_recipe", wish(estimate("Tojás", 2, "db")) + "}"));
+        assertThat(shelf.findByCreatedByAndDeletedFalseOrderByNameAsc(user))
+            .filteredOn(i -> "Tojás".equals(i.getCatalog().getName())).singleElement()
+            .satisfies(i -> assertThat(i.getPriceHuf()).isEqualTo(900));
+    }
+
+    @Test
+    void testRecipe_shouldReadTheAllergenFromTheName_whenAnEstimateHasNoData() {
+        sensitivities.save(user, new SensitivityProfile(
+            List.of(new Sensitivity("milk", SensitivityLevel.INTOLERANCE, null)), NovaRule.defaults()));
+        assertThat(say("propose_recipe", wish(estimate("Tejszín", 100, "ml")) + "}")).isEmpty();
+        assertThat(say("propose_recipe", wish(estimate("Kókusztej", 100, "ml")) + "}")).hasSize(1);
+        assertThat(say("propose_recipe", wish(estimate("Laktózmentes tejszín", 100, "ml")) + "}")).hasSize(1);
+    }
+
     // --- menu ---
 
     private void library() {
@@ -335,7 +353,74 @@ class ChatActionBigPlansIT extends AbstractChatActionIT {
         assertThat(shopping.lists(user)).isEmpty();
     }
 
+    @Test
+    void testMenu_shouldPickAnotherMeal_whenHeNamesNoRecipe() {
+        rutin();
+        library();
+        LocalDate tuesday = today.today().with(TemporalAdjusters.next(DayOfWeek.MONDAY)).plusDays(1);
+        Object before = dinner(card("propose_menu", "{}"), tuesday);
+        ChatAction other = card("propose_menu",
+            "{\"swapDate\":\"" + tuesday + "\",\"swapSlot\":\"dinner\",\"correction\":true}");
+        assertThat(dinner(other, tuesday)).isNotEqualTo(before);
+        assertThat(meals(other)).filteredOn(m -> m.containsKey("changed")).hasSize(1);
+    }
+
+    private static Object dinner(ChatAction card, LocalDate date) {
+        return new ActionPayload(card.getPayload()).list("days").stream().filter(d -> date.toString().equals(d.get("date")))
+            .flatMap(d -> new ActionPayload(d).list("meals").stream()).filter(m -> "dinner".equals(m.get("slot")))
+            .map(m -> m.get("name")).findFirst().orElseThrow();
+    }
+
+    @Test
+    void testMenu_shouldKeepWhatHeLeftOut_whenHeAsksForAnotherWeek() {
+        rutin();
+        library();
+        assertThat(meals(card("propose_menu", "{\"avoid\":\"lazac\"}"))).noneMatch(m -> "Lazac".equals(m.get("name")));
+        for (int i = 0; i < 3; i++) {
+            assertThat(meals(card("propose_menu", "{\"another\":true,\"correction\":true}")))
+                .noneMatch(m -> "Lazac".equals(m.get("name")));
+        }
+    }
+
+    @Autowired private io.mrkuhne.mezo.feature.season.service.MenuService menus;
+
+    @Test
+    void testMenu_shouldGiveBackHisEditedProposal_whenUndone() {
+        rutin();
+        library();
+        LocalDate monday = today.today().with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        var meal = menus.generate(user, monday).getDays().getFirst().getMeals().getLast();
+        menus.swap(user, meal.getId(), menus.alternatives(user, meal.getId()).getFirst().getRecipeId());
+        String his = menus.get(user, monday).getDays().toString();
+
+        ChatAction card = card("propose_menu", "{\"another\":true}");
+        tap(card);
+        actions.undo(user, card.getId());
+        assertThat(menus.get(user, monday).getDays().toString()).isEqualTo(his);
+        assertThat(shopping.lists(user)).isEmpty();
+    }
+
+    @Test
+    void testCorrection_shouldStartFresh_whenTheOldCardExpired() {
+        ChatAction old = card("propose_rutin", "{\"goalKind\":\"cut\",\"targetWeightKg\":81.0,\"weeks\":6}");
+        jdbc.update("update chat_action set expires_at = now() - interval '1 hour' where id = ?", old.getId());
+        assertThat(card("propose_rutin", "{\"goalKind\":\"cut\",\"correction\":true}").getPayload())
+            .containsEntry("weeks", 8).doesNotContainKey("changed");
+    }
+
+    @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
     // --- Rutin ---
+
+    @Test
+    void testRutin_shouldKeepItsOwnPace_whenOnlyTheLengthChanges() {
+        seasons.activate(user, seasons.create(user, SeasonFixture.draft("cut", null, new java.math.BigDecimal("0.25"),
+            SeasonFixture.GYM, SeasonFixture.SPORT)).getId());
+        Map<?, ?> draft = (Map<?, ?>) card("propose_rutin", "{\"weeks\":8}").getPayload().get("draft");
+        assertThat(draft.get("weeks")).isEqualTo(8);
+        assertThat(((Number) draft.get("ratePctPerWeek")).doubleValue()).isEqualTo(0.25);
+        assertThat(draft.get("targetWeightKg")).isNull();
+    }
 
     @Test
     void testRutin_shouldDraftFromWhatTheAppKnowsAndWriteNothing() {

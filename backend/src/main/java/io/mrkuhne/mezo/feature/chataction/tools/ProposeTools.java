@@ -228,7 +228,7 @@ public class ProposeTools {
                     + "egész héten.") List<Integer> avoidWeekdays,
             @ToolParam(required = false, description = "Egy étkezés cseréje javításkor: a nap ISO dátuma.") String swapDate,
             @ToolParam(required = false, description = "A cserélt étkezés: breakfast, lunch, dinner vagy snack.") String swapSlot,
-            @ToolParam(required = false, description = "A helyére kerülő beválogatott recept neve.") String swapRecipe,
+            @ToolParam(required = false, description = "A helyére kerülő beválogatott recept neve; üresen az app választ másikat.") String swapRecipe,
             @ToolParam(required = false, description = "true, ha teljesen másik hetet kér (\"kérek másikat\").") Boolean another,
             @ToolParam(required = false, description = PLAN_CORRECTION) Boolean correction,
             ToolContext context) {
@@ -264,7 +264,7 @@ public class ProposeTools {
     @Tool(name = "propose_open_screen", description = "Gombot készít, amely megnyitja azt a képernyőt, ahol a user maga "
             + "elvégezheti, amire itt nincs kártya. Használd, ha olyat kér, amihez nincs másik propose_ eszköz (például meglévő "
             + "recept vagy szokás átírása, edzésblokk), vagy fotóról kér étkezést. Gyógyszeradaghoz soha. Képernyők: ma (a nap), naplo (naplóbejegyzések), "
-            + "edzes (edzésterv, gyakorlatok, előzmények), etel (étkezések, receptek, kamra, heti menü), alvas, suly "
+            + "edzes (edzésterv, gyakorlatok, előzmények), etel (étkezések, receptek, kamra), alvas, suly "
             + "(testsúly, súlycél), test (alvás és súly összefoglaló), testadatok (pulzus, mért adatok), a_heted (heti összegzés).")
     public String openScreen(
             @ToolParam(description = "A képernyő neve a felsoroltak közül.") String screen,

@@ -82,6 +82,8 @@ public class TurnPlanner {
               azzal, amit tudsz.
             - „Csináld meg, ahogy gondolod”, „mehet”, „válassz te” = azonnal készítsd el, a hiányzókat feltételezd.
             - Kész recept vagy heti menü kérésénél nem kell kérdés: rögtön készíthető.
+            - Heti menüre mindig a propose_menu való, azonnal, lekérdezés nélkül: a Rutint, a recepteket és a
+              kereteket maga ellenőrzi, és megmondja, ha valami hiányzik. Ilyenkor propose_open_screen nem kell.
             - Ha egy még koppintásra váró tervet javít („inkább este”, „legyen két hét”, „a keddi vacsora legyen más”),
               ugyanazt az eszközt hívd correction=true értékkel, és csak a változást add meg.
             - Ha egy terv [NEM LEHET] eredményt adott, ne próbáld újra ugyanazt ebben a körben.

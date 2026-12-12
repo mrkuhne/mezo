@@ -34,6 +34,14 @@ struct ChatActionRutinTests {
         #expect(d.seasonId == "s1" && d.fixedStart == "2026-12-14" && d.lancaid == .skip && !d.needsProgramme)
     }
 
+    @Test func aMenuDayIsNamedByItsDate_notItsPlace() throws {
+        let a = try JSONDecoder().decode(ChatAction.self, from: Data("""
+        {"id":"m","type":"menu","rawStatus":"pending","payload":{"days":[{"date":"2026-12-16","meals":[]},{"date":"2026-12-20","meals":[]}]}}
+        """.utf8))
+        let text = try #require(ChatActionText(a, now: Date(timeIntervalSince1970: 1_781_000_000)))
+        #expect(text.menuDays.map(\.name) == ["Szerda", "Vasárnap"] && text.menuDays.map(\.short) == ["Sze", "V"])
+    }
+
     @Test func anUnreadableDraftIsNoDraft() throws {
         var c = try card()
         c.payload["draft"] = .string("x")

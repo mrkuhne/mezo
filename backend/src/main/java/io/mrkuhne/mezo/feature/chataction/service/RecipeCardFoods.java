@@ -1,7 +1,6 @@
 package io.mrkuhne.mezo.feature.chataction.service;
 
 import io.mrkuhne.mezo.api.dto.PantryItemRequest;
-import io.mrkuhne.mezo.api.dto.PantryItemResponse;
 import io.mrkuhne.mezo.api.dto.PantrySource;
 import io.mrkuhne.mezo.api.dto.RecipeIngredientRequest;
 import io.mrkuhne.mezo.api.dto.WorkshopDraftLine;
@@ -17,6 +16,7 @@ import io.mrkuhne.mezo.feature.pantry.entity.PantryCatalogEntity;
 import io.mrkuhne.mezo.feature.pantry.entity.PantryItemEntity;
 import io.mrkuhne.mezo.feature.pantry.repository.PantryCatalogRepository;
 import io.mrkuhne.mezo.feature.pantry.repository.PantryItemRepository;
+import io.mrkuhne.mezo.feature.pantry.service.CatalogAllergenDefaults;
 import io.mrkuhne.mezo.feature.pantry.service.PantryNameIndex;
 import io.mrkuhne.mezo.feature.pantry.service.PantryService;
 import java.math.BigDecimal;
@@ -57,6 +57,11 @@ public class RecipeCardFoods {
                     food.getServingUnit() == null || food.getServingUnit().isBlank() ? "g" : food.getServingUnit(),
                     food.getServingAmount() == null ? BigDecimal.valueOf(100) : food.getServingAmount(),
                     food.getKcal(), food.getProteinG(), food.getCarbsG(), food.getFatG()));
+            } else if (l.getKcal() != null && known(owner, l.getName(), l.getUnit()).isPresent()) {
+                // the same name in the same unit exists (the workshop only skips it when unsure): its facts are the truth
+                PantryCatalogEntity own = known(owner, l.getName(), l.getUnit()).get();
+                out.add(line("pantry", own.getId(), own.getName(), l.getAmount(), own.getServingUnit(), own.getServingAmount(),
+                    own.getKcal(), own.getProteinG(), own.getCarbsG(), own.getFatG()));
             } else if (l.getKcal() != null) {
                 out.add(line("estimate", null, l.getName(), l.getAmount(), l.getUnit(), l.getAmount(),
                     l.getKcal(), l.getProteinG(), l.getCarbsG(), l.getFatG()));
@@ -96,6 +101,7 @@ public class RecipeCardFoods {
             String name = p.requireText("name");
             PantryCatalogEntity food = food(owner, p.uuid("pantryItemId")).orElse(null);
             Map<String, AllergenState> states = food == null || food.getAllergens() == null ? Map.of() : food.getAllergens();
+            boolean lactoseFree = food != null && food.isLactoseFree() || CatalogAllergenDefaults.isLactoseFree(name);
             for (Sensitivity s : profile.items()) {
                 if (!AllergenKeys.isEu14(s.key())) {
                     if (name.toLowerCase(Locale.ROOT).contains(s.key().toLowerCase(Locale.ROOT))) {
@@ -103,11 +109,15 @@ public class RecipeCardFoods {
                     }
                     continue;
                 }
+                AllergenState state = states.getOrDefault(s.key(), AllergenState.UNKNOWN);
+                if (state == AllergenState.UNKNOWN && AllergenWords.says(s.key(), name)) {
+                    state = AllergenState.CONTAINS; // an estimate has no data, but „tejszín" is milk
+                }
                 var one = new SensitivityProfile(List.of(s), profile.novaRule());
-                if (!SensitivityService.verdict(one, states, null, food == null ? null : food.isLactoseFree()).blocksSuggestion()) {
+                if (!SensitivityService.verdict(one, Map.of(s.key(), state), null, lactoseFree).blocksSuggestion()) {
                     continue;
                 }
-                if (states.getOrDefault(s.key(), AllergenState.UNKNOWN) != AllergenState.UNKNOWN) {
+                if (state != AllergenState.UNKNOWN) {
                     throw ChatActionErrors.stale("CHAT_ACTION_FORBIDDEN_FOOD");
                 }
                 if (s.level() == SensitivityLevel.ALLERGY) {
@@ -140,28 +150,47 @@ public class RecipeCardFoods {
         return out;
     }
 
-    /** An estimated ingredient becomes a shelf food marked as an estimate, its facts per 100 g/ml or per piece. */
+    /** A live food of exactly this name and unit he may use, with facts; another author's unreviewed draft is not his. */
+    private Optional<PantryCatalogEntity> known(UUID owner, String name, String unit) {
+        return catalog.findByNaturalKey(name, null).filter(c -> !c.isDeleted() && c.getKcal() != null
+            && c.getServingAmount() != null && PantryNameIndex.sameUnit(unit, c.getServingUnit())
+            && (!PantryCatalogEntity.STATUS_DRAFT.equals(c.getStatus()) || owner.equals(c.getCreatedBy())));
+    }
+
+    /**
+     * An estimated ingredient becomes a shelf food marked as an estimate, its facts per 100 g/ml or per piece. A food
+     * that already has the name is never written over (its price, stock and notes are his): the estimate takes a name of
+     * its own, and the next recipe finds it there.
+     */
     private UUID estimated(UUID owner, ActionPayload p) {
+        String name = p.requireText("name");
         String unit = p.requireText("unit");
+        for (String free : List.of(name, name + " (" + unit + ")", name + " (becslés)", name + " (becslés, " + unit + ")")) {
+            Optional<PantryCatalogEntity> same = known(owner, free, unit);
+            if (same.isPresent()) {
+                return pantry.addFromCatalog(owner, same.get().getId()).getId();
+            }
+            if (catalog.findByNaturalKey(free, null).isEmpty()) {
+                return created(owner, p, free, unit);
+            }
+        }
+        throw ChatActionErrors.field("items");
+    }
+
+    private UUID created(UUID owner, ActionPayload p, String name, String unit) {
         BigDecimal basis = Set.of("g", "ml").contains(unit) ? BigDecimal.valueOf(100) : BigDecimal.ONE;
         BigDecimal per = p.requireDecimal("per", "0.01", "20000");
         PantryItemRequest req = new PantryItemRequest();
         req.setKind(PantryItemRequest.KindEnum.FOOD);
         req.setSource(PantrySource.AI_ESTIMATE);
-        req.setName(p.requireText("name"));
+        req.setName(name);
         req.setPer(basis);
         req.setUnit(unit);
         req.setKcal(scaled(p, "kcal", basis, per));
         req.setProteinG(scaled(p, "proteinG", basis, per));
         req.setCarbsG(scaled(p, "carbsG", basis, per));
         req.setFatG(scaled(p, "fatG", basis, per));
-        PantryItemResponse saved = pantry.createItem(owner, req);
-        if (!PantryNameIndex.sameUnit(unit, saved.getUnit())) {
-            // a food of this name exists in another unit: 2 pieces must not turn into 2 grams of it
-            req.setName(p.requireText("name") + " (" + unit + ")");
-            saved = pantry.createItem(owner, req);
-        }
-        return saved.getId();
+        return pantry.createItem(owner, req).getId();
     }
 
     private static BigDecimal scaled(ActionPayload p, String key, BigDecimal basis, BigDecimal per) {

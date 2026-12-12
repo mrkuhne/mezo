@@ -297,8 +297,10 @@ public struct ChatActionText {
     }
     public var menuDays: [MenuDay] {
         let shorts = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
-        return (payload["days"]?.list ?? []).prefix(7).enumerated().compactMap { i, v in
-            guard let o = v.object, let iso = o["date"]?.text else { return nil }
+        return (payload["days"]?.list ?? []).prefix(7).compactMap { v in
+            // a day without meals is left out of the list: the name comes from the date, not from its place
+            guard let o = v.object, let iso = o["date"]?.text, let day = Self.date(iso, calendar) else { return nil }
+            let i = (calendar.component(.weekday, from: day) + 5) % 7
             let meals = (o["meals"]?.list ?? []).enumerated().compactMap { n, m -> MenuMeal? in
                 guard let m = m.object, let name = m["name"]?.text else { return nil }
                 let slot = switch m["slot"]?.text { case "breakfast": "Reggeli"; case "lunch": "Ebéd"; case "dinner": "Vacsora"; default: "Nasi" }
