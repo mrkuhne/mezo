@@ -95,13 +95,12 @@ struct UjBlokkHead: View {
     let eyebrow: String
     let title: String
     var sentence: String? = nil
-    var back = false
     let onClose: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                VKCloseButton(symbol: back ? "chevron.left" : "chevron.down", label: back ? "Vissza" : "Bezárás", action: onClose)
+                VKCloseButton(symbol: "chevron.left", label: "Vissza", action: onClose)
                 Text(eyebrow).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
                     .lineLimit(1).minimumScaleFactor(0.8)
                 Spacer(minLength: 0)

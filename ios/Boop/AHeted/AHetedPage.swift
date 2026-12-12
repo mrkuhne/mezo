@@ -143,16 +143,17 @@ struct AHetedPage: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 18) {
+            VKPageHead("A heted", line: isReviewed ? nil : "Korábbi hét").padding(.horizontal, -4)
             HStack(spacing: 12) {
-                KVBackButton(onClose: onClose)
-                Spacer()
                 pager("chevron.left", "Előző hét", target: older)
                 Text(store.range(monday)).font(.headline).foregroundStyle(VK.ink).monospacedDigit()
                 pager("chevron.right", "Következő hét", target: newer)
+                Spacer(minLength: 0)
             }
-            VKEyebrow(isReviewed ? "A heted" : "Korábbi hét", VK.alvas2)
-            Text(week?.memoir?.title ?? "A heted").font(.system(size: 34, weight: .bold)).foregroundStyle(VK.ink)
-                .fixedSize(horizontal: false, vertical: true).padding(.trailing, 96)
+            if let story = week?.memoir?.title {
+                Text(story).font(.title.weight(.bold)).foregroundStyle(VK.ink)
+                    .fixedSize(horizontal: false, vertical: true).padding(.trailing, 96)
+            }
             if isReviewed, let week {
                 VStack(alignment: .leading, spacing: 8) {
                     if store.isDone {
@@ -167,7 +168,7 @@ struct AHetedPage: View {
                 }
             }
         }
-        .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 28)
+        .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 28)
         .background {
             ZStack(alignment: .topTrailing) {
                 VKHeroPanel(tone: .alvas)
@@ -188,7 +189,7 @@ struct AHetedPage: View {
     private func pager(_ icon: String, _ label: String, target: String?) -> some View {
         Button { shown = target == store.reviewed ? nil : target } label: {
             Image(systemName: icon).font(.body.weight(.semibold)).foregroundStyle(VK.ink)
-                .frame(width: 44, height: 44).background(Circle().fill(.black.opacity(0.22)))
+                .frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle)
         }
         .buttonStyle(.plain)
         .disabled(target == nil).opacity(target == nil ? 0.3 : 1)

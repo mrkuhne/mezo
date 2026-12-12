@@ -22,13 +22,7 @@ struct EdzesFulCustomPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: VK.gap) {
                 VStack(alignment: .leading, spacing: 14) {
-                    Button(action: onBack) {
-                        Image(systemName: "chevron.left").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
-                            .frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Vissza")
-                    Text("Egyedi edzés").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
+                    VKPageHead("Egyedi edzés")
                     Text("A mezociklustól függetlenül, bármikor. A súlyokat és a rekordokat ugyanúgy megjegyzem.")
                         .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 }
@@ -74,5 +68,6 @@ struct EdzesFulCustomPage: View {
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: onBack)
     }
 }

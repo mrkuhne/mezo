@@ -52,9 +52,7 @@ struct MezoDetailPage: View {
             actionBar
         }
         .vkScheme()
-        .overlay(alignment: .topLeading) {
-            VKCloseButton(symbol: "chevron.left", label: "Vissza", action: onBack).padding(.top, 8).padding(.leading, 12)
-        }
+        .vkPageBar(onBack: onBack)
         .sheet(isPresented: $menu) { menuSheet }
         .confirmationDialog(closed ? "Újrafuttatod: \(card.title)?" : "Elindítod: \(card.title)?",
                             isPresented: $confirmStart, titleVisibility: .visible) {
@@ -115,20 +113,15 @@ struct MezoDetailPage: View {
 
     private var heroPanel: some View {
         VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(eyebrow.uppercased()).font(.caption.weight(.bold).monospaced()).foregroundStyle(vh.text)
-                Text(card.title).font(.title.weight(.bold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                if !meta.isEmpty { Text(meta).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true) }
-            }
-            .padding(.leading, 52)
+            VKPageHead(card.title, line: eyebrow).padding(.horizontal, -4)
+            if !meta.isEmpty { Text(meta).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true) }
             if !card.loads.isEmpty {
                 MezoWeekBars(loads: card.loads, phases: card.phases, hue: vh).frame(height: 130).padding(.top, 8)
             }
             Text(sentence).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, 20).padding(.top, 56).padding(.bottom, 24)
+        .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 24)
         .background { VKHeroPanel(tone: .terheles) }
     }
 

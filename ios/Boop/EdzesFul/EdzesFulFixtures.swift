@@ -87,14 +87,12 @@ struct EdzesFulFixtureTab: View {
     var body: some View {
         ZStack {
             EdzesFulView(model: EdzesFulFixture.model(variant, selected: selected), actions: EdzesFulActions(
-                openMezo: {}, buildOrStart: {}, customWorkout: { show("custom") },
+                openMezo: {}, buildOrStart: {}, customWorkout: { layer = "custom" },
                 calendar: { calendar = true },
                 pickDay: { d in selected = (Int(d.suffix(2)) ?? 10) - 7 }))
-            if let layer {
-                EdzesFulCustomPage(workouts: EdzesFulFixture.customs, onBack: { show(nil) })
-                .transition(.move(edge: .trailing))
-                .zIndex(2)
-            }
+        }
+        .navigationDestination(item: $layer) { _ in
+            EdzesFulCustomPage(workouts: EdzesFulFixture.customs, onBack: { layer = nil }).vkPage()
         }
         .sheet(isPresented: $calendar) {
             VKCalendarSheet(selected: Date(), hue: .terheles, marks: [], latest: nil) { _ in }
@@ -107,6 +105,5 @@ struct EdzesFulFixtureTab: View {
         }
     }
 
-    private func show(_ l: String?) { withAnimation(.smooth(duration: 0.3)) { layer = l } }
 }
 #endif

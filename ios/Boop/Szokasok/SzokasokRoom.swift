@@ -40,10 +40,8 @@ struct SzokasokRoom: View {
             }
             .padding(.bottom, 60)
         }
-        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea()).ignoresSafeArea(edges: .top)
-        .overlay(alignment: .topLeading) {
-            VKCloseButton(symbol: "chevron.left", label: "Vissza") { dismiss() }.padding(.leading, 16).padding(.top, 8)
-        }
+        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: { dismiss() })
         .navigationBarBackButtonHidden()
         .task { await store.refresh(); await store.loadYesterday() }
         .refreshable { await store.refresh(); await store.loadYesterday() }
@@ -62,9 +60,7 @@ struct SzokasokRoom: View {
 
     private var hero: some View {
         VStack(spacing: 12) {
-            Spacer().frame(height: 64)
-            Text("Szokások").font(.largeTitle.weight(.bold)).foregroundStyle(.white)
-            Text("Pici lépések, egymásra fűzve").font(.subheadline).foregroundStyle(.white.opacity(0.85))
+            VKPageHead("Szokások", line: "Pici lépések, egymásra fűzve").padding(.top, 6)
             if !store.chains.isEmpty {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 28) { ForEach(store.chains) { heroChain($0) } }

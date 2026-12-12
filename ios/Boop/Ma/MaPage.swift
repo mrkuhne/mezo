@@ -51,7 +51,8 @@ struct MaPage: View {
     /// „Boop a tegnapodról” sheet (`mezo-r36n9.327`).
     @State private var yesterdayOpen: DayReview?
 
-    private var brief: Brief? { pastDay == nil ? morning?.brief : pastBrief }
+    private var waiting: Bool { brief == nil && (ReviewSwitch.holdLoading || morning?.loading ?? false || (pastDay != nil && !pastFailed)) }
+    private var brief: Brief? { ReviewSwitch.holdLoading ? nil : pastDay == nil ? morning?.brief : pastBrief }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -59,11 +60,10 @@ struct MaPage: View {
             VStack(spacing: VK.gap) {
                 hero.id("top")
                 VStack(spacing: VK.gap) {
+                    if waiting { MaPlaceholderCards().transition(.opacity) }
                     ForEach(sections, id: \.self) { section($0) }
                     if brief == nil {
-                        if morning?.loading ?? false || (pastDay != nil && !pastFailed) {
-                            MaPlaceholderCards()
-                        } else if pastDay == nil, problemNote == nil {
+                        if !waiting, pastDay == nil, problemNote == nil {
                             emptyCard(napEmptyState(link))
                         }
                     }
@@ -144,7 +144,7 @@ struct MaPage: View {
             HStack(alignment: .top, spacing: 4) {
                 ForEach(dailyScores(brief)) { ring in
                     Button { onScore(ring.kind) } label: {
-                        MaDialScore(ring: ring)
+                        MaDialScore(ring: ring, waiting: waiting)
                     }
                     .buttonStyle(.plain)
                     .vkZoomSource(ShellPage.score(ring.kind))
@@ -365,6 +365,8 @@ extension ScoreRing {
 struct MaDialScore: View {
     let ring: ScoreRing
     var size: CGFloat = 100
+    /// The first brief is on its way: a bone instead of „Nincs mai adat”.
+    var waiting = false
 
     var body: some View {
         VStack(spacing: 10) {
@@ -374,14 +376,16 @@ struct MaDialScore: View {
             VStack(spacing: 2) {
                 Text(ring.kind.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
+                if waiting { VKBone(62, height: 10).vkShimmer().padding(.top, 4) } else {
                 Text(ring.caption).font(.caption).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .frame(maxWidth: .infinity)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(ring.accessibility)
+        .accessibilityLabel(waiting ? "\(ring.kind.title), töltöm" : ring.accessibility)
     }
 }
 

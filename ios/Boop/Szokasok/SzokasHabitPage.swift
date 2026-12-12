@@ -19,9 +19,7 @@ struct SzokasHabitPage: View {
         ScrollView {
             VStack(spacing: VK.gap) {
                 VStack(spacing: 12) {
-                    Spacer().frame(height: 64)
-                    Text(chainLine).font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
-                    Text(habit.title).font(.largeTitle.weight(.bold)).foregroundStyle(.white).multilineTextAlignment(.center)
+                    VKPageHead(habit.title, line: chainLine).padding(.top, 6).padding(.horizontal, -4)
                     recipe.padding(.top, 4)
                 }
                 .padding(.horizontal, 20).padding(.bottom, 26).frame(maxWidth: .infinity)
@@ -59,10 +57,8 @@ struct SzokasHabitPage: View {
             }
             .padding(.bottom, 60)
         }
-        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea()).ignoresSafeArea(edges: .top)
-        .overlay(alignment: .topLeading) {
-            VKCloseButton(symbol: "chevron.left", label: "Vissza") { dismiss() }.padding(.leading, 16).padding(.top, 8)
-        }
+        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: { dismiss() })
         .navigationBarBackButtonHidden()
         .task { formation = await store.formation(habit.key); loaded = true }
         .fullScreenCover(item: $wizard) { l in SzokasVarazslo(store: store, draft: l.draft) { wizard = nil } }

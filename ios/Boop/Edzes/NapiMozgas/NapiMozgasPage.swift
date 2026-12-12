@@ -27,7 +27,8 @@ struct NapiMozgasPage: View {
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
-        .preferredColorScheme(.dark)
+        .vkPageBar(onBack: onBack)
+        .vkScheme()
         .task(id: store.date) { await store.load() }
     }
 
@@ -60,19 +61,7 @@ struct NapiMozgasPage: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left").font(.headline).foregroundStyle(VK.ink)
-                        .frame(width: 44, height: 44).background(Circle().fill(.white.opacity(0.12)))
-                }
-                .accessibilityLabel("Vissza")
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Aznapi mozgás").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(EdzesFulBuild.dateLine(store.date)).font(.subheadline).foregroundStyle(VK.ink2)
-                }
-                Spacer()
-            }
+            VKPageHead("Aznapi mozgás", line: EdzesFulBuild.dateLine(store.date)).padding(.horizontal, -4)
             weekStrip
             if let day {
                 // The largest text sizes stack the three numbers instead of breaking them mid-word.
@@ -84,7 +73,7 @@ struct NapiMozgasPage: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        .padding(.horizontal, 20).padding(.top, 60).padding(.bottom, 26)
+        .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 26)
         .background { VKHeroPanel(tone: .terheles) }
         .padding(.horizontal, -20)
     }
@@ -104,10 +93,10 @@ struct NapiMozgasPage: View {
                     VStack(spacing: 4) {
                         Text(EdzesFulBuild.letters[i]).font(.caption).foregroundStyle(VK.ink3)
                         Text(String(Int(date.suffix(2)) ?? 0)).font(.headline).foregroundStyle(selected ? VK.ink : VK.ink2)
-                        Circle().fill(marked ? VK.terheles : .white.opacity(0.15)).frame(width: 6, height: 6)
+                        Circle().fill(marked ? VK.terheles : VK.fg.opacity(0.15)).frame(width: 6, height: 6)
                     }
                     .frame(maxWidth: .infinity).padding(.vertical, 8)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(.white.opacity(selected ? 0.14 : 0)))
+                    .background(RoundedRectangle(cornerRadius: 16).fill(VK.fg.opacity(selected ? 0.14 : 0)))
                 }
                 .buttonStyle(.plain)
                 .disabled(!marked || selected)

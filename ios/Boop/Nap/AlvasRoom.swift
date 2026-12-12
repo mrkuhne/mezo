@@ -39,10 +39,7 @@ struct AlvasRoom: View {
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
-        .overlay(alignment: .top) {
-            VKTopButtons(onBack: back, onInfo: { info = true })
-                .padding(.horizontal, 16).padding(.top, 4)
-        }
+        .vkPageBar(onBack: back) { VKRoundButton("info.circle", label: "Mit jelent ez a pontszám?") { info = true } }
         .toolbar(.hidden, for: .navigationBar)
         .background(RoomSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true))
         .sheet(isPresented: $info) {
@@ -63,9 +60,7 @@ struct AlvasRoom: View {
 
     private func hero(_ c: MaiCopy) -> some View {
         VStack(spacing: 12) {
-            Text("Alvás").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, 58)
+            VKPageHead("Alvás", line: "Tegnap éjjel").padding(.top, 6).padding(.horizontal, -4)
             // the app's one dial (owner 2026-12-07, `.288.16`)
             VKDialRing(value: c.score.map(Double.init), word: nil, hue: .alvas,
                        state: c.score == nil ? .nodata : .normal, size: 190, accessibilityName: "Alvás pontszám")

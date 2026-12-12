@@ -85,9 +85,9 @@ private struct EdzesFulHero: View {
             HStack(alignment: .center, spacing: 12) {
                 VKCalendarButton(action: actions.calendar)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(model.dayTitle).font(.title2.weight(.bold)).foregroundStyle(VK.ink)
+                    Text("Edzés").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
                         .accessibilityAddTraits(.isHeader)
-                    Text(model.dateLine).font(.subheadline).foregroundStyle(VK.ink2)
+                    Text("\(model.dayTitle) · \(model.dateLine)").font(.subheadline).foregroundStyle(VK.ink2)
                 }
                 Spacer()
                 Button(action: actions.openSettings) {

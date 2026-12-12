@@ -7,14 +7,7 @@ import BoopDesign
 struct KVSubHead: View {
     let title: String
     let onClose: () -> Void
-    var body: some View {
-        HStack(spacing: 12) {
-            KVBackButton(onClose: onClose)
-            Text(title).font(.title2.weight(.bold)).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
-                .lineLimit(2).minimumScaleFactor(0.8)
-            Spacer()
-        }
-    }
+    var body: some View { VKPageHead(title).padding(.top, 4).padding(.bottom, 6) }
 }
 
 // MARK: - Score detail: why this number, what it is made of
@@ -127,6 +120,7 @@ struct KajaScorePage: View {
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: onClose)
     }
 
     private var averageLine: String {
@@ -248,6 +242,7 @@ struct KajaFactorPage: View {
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: onClose)
     }
 
     private var heroCard: some View {
@@ -505,6 +500,7 @@ struct KajaSearchPage: View {
         }
         .padding(.horizontal, 16)
         .background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: onClose)
         .task { await load() }
         .task(id: query) {
             guard let food, !query.isEmpty else { return }
@@ -548,6 +544,7 @@ struct KajaGoalsPage: View {
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: onClose)
         .sheet(item: $editing) { g in
             KVGoalEditor(goal: g, onSet: onSet) { editing = nil }
                 .presentationDetents([.medium])

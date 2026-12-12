@@ -29,7 +29,7 @@ struct PlanSky: View {
 struct PlanCloseButton: View {
     let action: () -> Void
     var body: some View {
-        VKCloseButton(symbol: "chevron.down", label: "Bezárás", action: action)
+        VKCloseButton(symbol: "chevron.left", label: "Vissza", action: action)
     }
 }
 

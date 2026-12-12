@@ -17,7 +17,7 @@ struct UjBlokkJeloltek: View {
 
     var body: some View {
         ScrollView {
-            UjBlokkPage(eyebrow: "Új blokk · 2/2", title: headText.title, sentence: headText.sentence, back: true, onClose: onBack) {
+            UjBlokkPage(eyebrow: "Új blokk · 2/2", title: headText.title, sentence: headText.sentence, onClose: onBack) {
                 content
             }
             .nkTopBounceLock()

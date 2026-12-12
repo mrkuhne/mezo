@@ -16,8 +16,9 @@ extension EnvironmentValues {
     }
 }
 
-/// The in-place pages over the Edzés tab.
-enum EdzesFulLayer: Equatable { case custom, movement(String) }
+/// The pages pushed from the Edzés tab. The movement page's day is state of its own: a day hop changes the page in
+/// place instead of pushing another one.
+enum EdzesFulLayer: Hashable { case custom, movement }
 
 // MARK: - Egyedi edzés (pure builder)
 

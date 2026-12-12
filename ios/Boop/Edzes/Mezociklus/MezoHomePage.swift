@@ -75,6 +75,7 @@ struct MezoHomePage: View {
             }
             .scrollIndicators(.hidden)
         }
+        .vkPageBar(onBack: onBack) { MezoMoreButton(label: "Könyvtár és új mezociklus") { library = true } }
         .vkScheme()
         .vkToast($toast, action: toastAction) { undo?() }
         .task { await model.load() }
@@ -174,17 +175,7 @@ struct MezoHomePage: View {
 
     private var hero: some View {
         VStack(spacing: 18) {
-            HStack(spacing: 12) {
-                KVBackButton(onClose: onBack)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Mezociklusaim").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(subtitle).font(.subheadline).foregroundStyle(VK.ink2).lineLimit(2)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                MezoMoreButton(label: "Könyvtár és új mezociklus") { library = true }
-            }
-            .padding(.top, 8)
+            VKPageHead("Mezociklusaim", line: subtitle).padding(.top, 6)
 
             if let c = current {
                 let now = currentWeek(c)

@@ -34,14 +34,9 @@ struct TestadatokRoot: View {
             if let store {
                 if start != .het {
                     TestadatokPage(store: store, suly: suly, onClose: onClose,
-                                   onHeti: { withAnimation(anim) { heti = true } }, onWizard: { wizard = true })
+                                   onHeti: { heti = true }, onWizard: { wizard = true })
                 }
-                if heti || start == .het {
-                    HetiTanulasPage(store: store, suly: suly, onClose: {
-                        if start == .het { onClose() } else { withAnimation(anim) { heti = false } }
-                    })
-                    .transition(reduceMotion ? .opacity : .move(edge: .trailing)).zIndex(2)
-                }
+                if start == .het { HetiTanulasPage(store: store, suly: suly, onClose: onClose) }
             } else {
                 VStack(spacing: 16) {
                     TDPageHead(title: "Testadatok és célok", eyebrow: "Test", onBack: onClose)
@@ -49,9 +44,13 @@ struct TestadatokRoot: View {
                     Spacer()
                 }
                 .padding(16)
+                .vkPageBar(onBack: onClose)
             }
         }
         .background(VK.ground.ignoresSafeArea())
+        .navigationDestination(isPresented: $heti) {
+            if let store { HetiTanulasPage(store: store, suly: suly, onClose: { heti = false }).vkPage() }
+        }
         .fullScreenCover(isPresented: $wizard) {
             if RutinFeature.enabled, let rutin {
                 RutinWizardCover(launch: rutinLaunch(rutin), hub: rutin) { Task { await store?.load() } }
@@ -115,7 +114,7 @@ struct TestadatokPage: View {
         let v = s.value <= 1 ? s.value * 100 : s.value
         return ((v * 10).rounded() / 10, s.date)
     }
-    private var firstLoad: Bool { store.profile == nil && store.problem == nil }
+    private var firstLoad: Bool { (store.profile == nil && store.problem == nil) || ReviewSwitch.holdLoading }
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -158,6 +157,7 @@ struct TestadatokPage: View {
         #endif
         }
         .background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: onClose)
         .sheet(item: $sheet) { s in sheetView(s) }
         .vkToast($toast)
         .task(id: store.history?.weeks.isEmpty ?? true) {
@@ -224,7 +224,7 @@ struct TestadatokPage: View {
     private var hero: some View {
         VStack(alignment: .leading, spacing: 18) {
             TDPageHead(title: "Testadatok és célok", eyebrow: "Test", onBack: onClose)
-            if let e = store.energy {
+            if let e = store.energy, !firstLoad {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Napi alapod").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -255,7 +255,7 @@ struct TestadatokPage: View {
                     }
                 }
             } else {
-                RoundedRectangle(cornerRadius: 12).fill(VK.track).frame(height: 120).accessibilityLabel("Betöltés")
+                VKSkeleton("Betöltés") { VStack(alignment: .leading, spacing: 14) { VKBone(90); VKBone(190, height: 46); VKBone(150, height: 26); VKBone(height: 12); VKBone(220, height: 12) }.frame(maxWidth: .infinity, alignment: .leading).vkShimmer() }
             }
         }
         .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 26)

@@ -143,9 +143,9 @@ struct NapView: View {
             VStack(spacing: VK.gap) {
                 VStack(spacing: 14) {
                     HStack {
-                        if let onHome { VKCloseButton(symbol: "chevron.left", label: "Vissza") { onHome() } }
+                        if let onHome { VKRoundButton("chevron.left", label: "Vissza") { onHome() } }
                         Spacer()
-                        VKCloseButton(symbol: "person.crop.circle", label: "A fiókod", action: openAccount)
+                        VKRoundButton("person.crop.circle", label: "A fiókod", action: openAccount)
                     }
                     .padding(.top, 8)
                     ZStack {

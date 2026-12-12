@@ -43,7 +43,7 @@ struct BlockLoadPage: View {
         VKFlowFrame(tone: .terheles, crumb: "Edzés · Mezociklus", eyebrow: "A mezociklus terhelése · \(block.currentWeek). hét",
                     title: "\(summary.muscles) izomcsoportot edzel ezen a héten",
                     sub: "\(summary.stateLine) \(summary.deltaLine)".trimmingCharacters(in: .whitespaces),
-                    onBack: onBack) {
+                    onBack: onBack, page: true) {
             thisWeek(summary)
             perMuscle
             VKNote(title: "Hogyan olvasd",
@@ -177,9 +177,9 @@ private struct MuscleWeeksPage: View {
 
     var body: some View {
         VKFlowFrame(tone: .terheles, crumb: "Edzés · A mezociklus terhelése",
-                    eyebrow: "\(muscleName(band.muscle).capitalizedFirst) · \(band.tier.hungarian.lowercased())",
+                    eyebrow: band.tier.hungarian,
                     title: muscleName(band.muscle).capitalizedFirst,
-                    sub: sentence, onBack: onBack) {
+                    sub: sentence, onBack: onBack, page: true) {
             // Edzés redesign (spec 2026-11-27 §5.4, mezo-r36n9.197.4): the hero is this muscle's weeks as a chart,
             // then its limits and where it is; the week-by-week rows keep every number in one card.
             MezoPageHero(label: "Hetenként", hue: hue) {

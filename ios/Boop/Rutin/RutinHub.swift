@@ -221,8 +221,8 @@ struct RutinPage: View {
                 }.padding(24).padding(.top, 120)
             }
         }
-        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea()).ignoresSafeArea(edges: .top)
-        .overlay(alignment: .topLeading) { VKCloseButton(symbol: "chevron.left", label: "Vissza") { dismiss() }.padding(.leading, 16).padding(.top, 8) }
+        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: { dismiss() })
         .fullScreenCover(item: $launch) { l in RutinWizardCover(launch: l, hub: hub) }
         .navigationDestination(isPresented: $szokasokRoom) { if let szokasok { SzokasokRoom(store: szokasok).vkPage() } }
         .confirmationDialog("Lezárod a Rutint?", isPresented: $confirmClose, titleVisibility: .visible) {
@@ -302,7 +302,7 @@ struct RutinPage: View {
         let w = o.weight, p = o.pillars
         VStack(spacing: VK.gap) {
             VStack(spacing: 10) {
-                Spacer().frame(height: 60)
+                VKPageHead(o.head.title, line: "\(RutinHub.day(o.season.startDate)) – \(RutinHub.day(o.season.endDate))").padding(.top, 6)
                 ZStack {
                     Circle().stroke(Color.white.opacity(0.18), lineWidth: 12)
                     Circle().trim(from: 0, to: ring).stroke(Color.white, style: StrokeStyle(lineWidth: 12, lineCap: .round)).rotationEffect(.degrees(-90))
@@ -310,9 +310,7 @@ struct RutinPage: View {
                         .foregroundStyle(.white)
                 }
                 .frame(width: 140, height: 140).accessibilityElement(children: .combine).accessibilityLabel("\(o.head.week). hét a \(o.head.weeks)-ból")
-                Text(o.head.title).font(.largeTitle.weight(.bold)).foregroundStyle(.white).multilineTextAlignment(.center)
-                Text("\(RutinHub.day(o.season.startDate)) – \(RutinHub.day(o.season.endDate))" + (w.trendKg.map { " · trend \(rtDec($0)) kg" } ?? ""))
-                    .font(.subheadline).foregroundStyle(.white.opacity(0.85))
+                if let kg = w.trendKg { Text("Trend \(rtDec(kg)) kg").font(.subheadline).foregroundStyle(VK.ink2) }
                 Text(Self.pace(o.head.status)).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
                     .padding(.horizontal, 14).padding(.vertical, 7).background(Capsule().fill(Color.white.opacity(0.2)))
             }

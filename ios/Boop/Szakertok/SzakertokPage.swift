@@ -72,6 +72,7 @@ struct SzakertokPage: View {
             #endif
         }
         .background(VK.ground.ignoresSafeArea())
+        .vkPageBar(onBack: onClose)
         .task { await store.loadPage() }
     }
 
@@ -90,11 +91,7 @@ struct SzakertokPage: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 16) {
-            KVBackButton(onClose: onClose)
-            VKEyebrow("Boop szakértői", VK.alvas2)
-            Text("Hét szakértő figyel rád").font(.system(size: 34, weight: .bold)).foregroundStyle(VK.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+            VKPageHead("Boop szakértői", line: "Hét szakértő figyel rád").padding(.horizontal, -4)
             SzCouncilArc()
                 .padding(.vertical, 6)
             VStack(alignment: .leading, spacing: 6) {
@@ -105,7 +102,7 @@ struct SzakertokPage: View {
                     .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 28)
+        .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 28)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { VKHeroPanel(tone: .alvas) }
     }
