@@ -38,7 +38,7 @@ class ChatActionPlanIT extends AbstractChatActionIT {
 
     private static final ZoneId BUD = ZoneId.of("Europe/Budapest");
     private static final String[] DAY = {"Hét", "Ked", "Sze", "Csü", "Pén", "Szo", "Vas"};
-    private static final String EGGS = "{\\\"slot\\\":\\\"breakfast\\\",\\\"title\\\":\\\"Reggeli\\\",\\\"note\\\":null,"
+    static final String EGGS = "{\\\"slot\\\":\\\"breakfast\\\",\\\"title\\\":\\\"Reggeli\\\",\\\"note\\\":null,"
         + "\\\"items\\\":[{\\\"name\\\":\\\"Tojás\\\",\\\"amount\\\":2,\\\"unit\\\":\\\"db\\\",\\\"kcal\\\":156,"
         + "\\\"proteinG\\\":13,\\\"carbsG\\\":1,\\\"fatG\\\":11}]}";
 

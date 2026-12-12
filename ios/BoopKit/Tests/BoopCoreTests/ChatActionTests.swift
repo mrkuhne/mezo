@@ -69,6 +69,39 @@ struct ChatActionTextTests {
         #expect(m.actions.map(\.type) == ["water"])
     }
 
+    @Test func testTick_countsWhatIsStillToWrite_andARowCanBeSwitchedOff() {
+        let rows: ChatActionPayload = ["date": .string("2026-12-09"), "rows": .list([
+            .object(["kind": .string("habit"), "name": .string("Nyújtás"), "id": .string("h1")]),
+            .object(["kind": .string("supplement"), "name": .string("Omega-3"), "sub": .string("Reggeli mellé")]),
+            .object(["kind": .string("supplement"), "name": .string("Cink"), "done": .bool(true)])])]
+        #expect(words("tick", rows).value == "2" && words("tick", rows).line == "Nyújtás, Omega-3")
+        let one = ChatActionText.toggling(rows, tick: 0)
+        #expect(words("tick", one).value == "1" && words("tick", one).writable)
+        #expect(!words("tick", ChatActionText.toggling(one, tick: 1)).writable)
+        #expect(ChatActionText.toggling(one, tick: 0) == rows && ChatActionText.toggling(rows, tick: 9) == rows)
+    }
+
+    @Test func testEverydayCards_readAsTheCardSaysThem() {
+        let sport = words("sport", ["sport": .string("volleyball"), "date": .string("2026-12-08"), "time": .string("18:30"),
+                                    "durationMin": .number(90), "rpe": .number(7), "kcal": .number(612.4)])
+        #expect(sport.title == "Sport · tegnap" && sport.value == "1 óra 30 perc" && sport.line == "Röplabda, 1 óra 30 perc, tegnap")
+        #expect(sport.note == "18:30 · kb. 612 kcal · erősség 7 / 10")
+        let event = words("sport_event", ["sport": .string("basketball"), "date": .string("2026-12-12"), "time": .string("16:00"), "durationMin": .number(90)])
+        #expect(event.value == "Szombat 16:00" && event.confirm == "Beteszem")
+        let shelf = words("pantry", ["name": .string("Skyr"), "kcal": .number(63), "per": .number(100), "unit": .string("g")])
+        #expect(shelf.note == "63 kcal / 100 g" && shelf.line == "Kamra: Skyr")
+        for (action, confirm) in [("add", "Felveszem"), ("change", "Átírom"), ("remove", "Leveszem")] {
+            #expect(words("supplement", ["action": .string(action), "name": .string("Cink")]).confirm == confirm)
+        }
+        let change: ChatActionValue = .list([.object(["label": .string("Tojás"), "from": .string("2 db"), "to": .string("3 db")])])
+        let fix = words("fix", ["target": .string("meal"), "rows": change])
+        #expect(fix.title == "Étkezés javítása" && fix.line == "Tojás: 3 db" && fix.changes[0].from == "2 db")
+        #expect(words("food_settings", ["rows": change]).confirm == "Átállítom")
+        let remove = words("remove", ["target": .string("habit"), "name": .string("Nyújtás")])
+        #expect(remove.title == "Szokáspipa törlése" && remove.line == "Törölve: Nyújtás" && remove.confirm == "Törlöm")
+        #expect(ChatActionText.length(45) == "45 perc" && ChatActionText.length(120) == "2 óra")
+    }
+
     @Test func testPayload_survivesTheWayThereAndBack() throws {
         let back = try JSONDecoder().decode(ChatActionPayload.self, from: JSONEncoder().encode(meal))
         #expect(back == meal)

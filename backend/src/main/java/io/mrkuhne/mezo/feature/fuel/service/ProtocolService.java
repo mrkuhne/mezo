@@ -25,6 +25,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -153,6 +154,34 @@ public class ProtocolService {
         }
         touch(protocol);
         return toItemResponse(item, pantryName(item.getPantryItemId()));
+    }
+
+    /** A place in the day as it stands, for a later {@link #putBack} (a chat card's undo, mezo-r36n9.417). */
+    public record Placed(UUID id, UUID pantryItemId, String slotKey, String dose, boolean pinned, String source, String reason, String restDay) {
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<Placed> placed(UUID userId, UUID id) {
+        return protocolRepository.findByCreatedByAndStatusAndDeletedFalse(userId, STATUS_ACTIVE)
+            .flatMap(p -> itemRepository.findById(id).filter(i -> i.getProtocolId().equals(p.getId())))
+            .map(i -> new Placed(i.getId(), i.getPantryItemId(), i.getSlotKey(), i.getDose(), i.isPinned(), i.getPlacementSource(),
+                i.getPlacementReason(), i.getRestDayFallback()));
+    }
+
+    /** The place exactly as it was, brought back if it was taken out; 409 when he filled that daypart with it since. */
+    @Transactional
+    public void putBack(UUID userId, Placed was) {
+        ProtocolEntity protocol = requireActiveOwned(userId);
+        rejectDuplicateExcept(protocol.getId(), was.pantryItemId(), was.slotKey(), was.id()); // before the unique index would
+        itemRepository.restore(was.id(), userId);
+        ProtocolItemEntity item = requireItem(protocol.getId(), was.id());
+        item.setSlotKey(was.slotKey());
+        item.setDose(was.dose());
+        item.setPinned(was.pinned());
+        item.setPlacementSource(was.source());
+        item.setPlacementReason(was.reason());
+        item.setRestDayFallback(was.restDay());
+        touch(protocol);
     }
 
     @Transactional

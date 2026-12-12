@@ -40,4 +40,11 @@ public interface SupplementIntakeRepository extends JpaRepository<SupplementInta
                                 @Param("takenAt") Instant takenAt, @Param("takenDate") LocalDate takenDate,
                                 @Param("slotKey") String slotKey, @Param("dose") String dose,
                                 @Param("note") String note, @Param("clientRef") UUID clientRef);
+
+    /** Takes a soft delete back (a chat card's undo, mezo-r36n9.417). */
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
+    @org.springframework.data.jpa.repository.Query(
+        value = "update supplement_intake set is_deleted = false where id = :id and created_by = :owner", nativeQuery = true)
+    int restore(@org.springframework.data.repository.query.Param("id") UUID id,
+                @org.springframework.data.repository.query.Param("owner") UUID owner);
 }

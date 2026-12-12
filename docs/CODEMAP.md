@@ -337,12 +337,15 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **sub-features:** `tools`
   - **entities→tables:** `ChatActionEntity`→`chat_action`
   - **repositories:** `ChatActionRepository`
-  - **services:** `ActionDays`, `ActionPayload`, `AllergenWords`, `ChatActionAdapter`, `ChatActionErrors`,
+  - **services:** `ActionDays`, `ActionPayload`, `AllergenWords`, `CardWords`, `ChatActionAdapter`, `ChatActionErrors`,
     `ChatActionHandler`, `ChatActionHandlers`, `ChatActionService`, `CheckInActionHandler`, `CheckInSlotState`,
-    `DayCloseActionHandler`, `ExperimentActionHandler`, `HabitActionHandler`, `JournalActionHandler`, `LedgerWrites`,
+    `DayCloseActionHandler`, `EntryChoice`, `EntryWords`, `ExperimentActionHandler`, `FixActionHandler`,
+    `FoodSettingsActionHandler`, `HabitActionHandler`, `JournalActionHandler`, `LedgerWrites`, `LoggedEntries`,
     `MealActionHandler`, `MenuActionHandler`, `MoveWorkoutActionHandler`, `OpenCards`, `OpenScreenActionHandler`,
-    `PlanDraft`, `PlannedWorkouts`, `RecipeActionHandler`, `RecipeCardFoods`, `RecoveryActionHandler`,
-    `RutinActionHandler`, `SkipMealActionHandler`, `SkipWorkoutActionHandler`, `SkipWrites`, `WaterActionHandler`,
+    `PantryActionHandler`, `PlanDraft`, `PlannedWorkouts`, `RecipeActionHandler`, `RecipeCardFoods`,
+    `RecoveryActionHandler`, `RemoveActionHandler`, `RutinActionHandler`, `SkipMealActionHandler`,
+    `SkipWorkoutActionHandler`, `SkipWrites`, `SportActionHandler`, `SportEventActionHandler`, `SportNames`,
+    `StackSlots`, `SupplementActionHandler`, `TickActionHandler`, `TickList`, `WaterActionHandler`,
     `WeightActionHandler`, `WorkoutTimeActionHandler`
   - **controllers→contract:** `ChatActionController`→`ChatActionApi`
   - **mappers:** `ChatActionMapper`
@@ -377,11 +380,12 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/companion/memory/similar-days · GET /api/companion/memory/llm-usage ·
     POST /api/companion/actions/{actionId}/confirm · POST /api/companion/actions/{actionId}/undo ·
     POST /api/companion/actions/{actionId}/dismiss
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/chataction` — 6 IT + 0 unit
-  - **ITs:** `AbstractChatActionIT`, `ChatActionApiIT`, `ChatActionBigPlansIT`, `ChatActionLogsIT`, `ChatActionPlanIT`,
-    `ChatActionWaterIT`
-  - **populators:** `AiConversationPopulator`, `DatabasePopulator`, `HabitPopulator`, `PantryCatalogPopulator`,
-    `PantryItemPopulator`, `RecipePopulator`, `TrainPopulator`
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/chataction` — 7 IT + 1 unit
+  - **ITs:** `AbstractChatActionIT`, `ChatActionApiIT`, `ChatActionBigPlansIT`, `ChatActionDailyIT`,
+    `ChatActionLogsIT`, `ChatActionPlanIT`, `ChatActionWaterIT`
+  - **populators:** `AiConversationPopulator`, `DatabasePopulator`, `HabitPopulator`, `MealPopulator`,
+    `PantryCatalogPopulator`, `PantryItemPopulator`, `ProtocolPopulator`, `RecipePopulator`, `TrainPopulator`,
+    `WaterLogPopulator`
 
 ### companion
 
@@ -976,9 +980,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **services:** `FoodAliasService`, `FuelDayService`, `GoalDailyIntakeAdapter`, `GoalIntakeAdherenceAdapter`,
     `MealAiDraftService`, `MealAiDraftValidator`, `MealAmountPrior`, `MealCoachContextReader`,
     `MealCoachEagerListener`, `MealCoachLlm`, `MealCoachPrompt`, `MealCoachService`, `MealCoachStore`,
-    `MealCompositeLines`, `MealDraftJobRetentionJob`, `MealDraftJobService`, `MealDraftLlm`, `MealDraftReady`,
-    `MealHabits`, `MealImageDownscaler`, `MealLineMatcher`, `MealPersonalList`, `MealPhotoService`, `MealRecognition`,
-    `MealSavedEvent`, `MealService`, `WaterLogService`
+    `MealCompositeLines`, `MealCorrectionService`, `MealDraftJobRetentionJob`, `MealDraftJobService`, `MealDraftLlm`,
+    `MealDraftReady`, `MealHabits`, `MealImageDownscaler`, `MealLineMatcher`, `MealPersonalList`, `MealPhotoService`,
+    `MealRecognition`, `MealSavedEvent`, `MealService`, `WaterLogService`
   - **controllers→contract:** `FuelPlanController`→`FuelPlanApi`, `KajaController`→`KajaApi`,
     `MealAiDraftController`→`MealAiLogApi`, `MealController`→`MealApi`, `MealPhotoController`→`MealPhotoApi`
   - **mappers:** `MealMapper`

@@ -325,7 +325,7 @@ public class MealService {
      * maradékához mér, nem a statikus slot-arányhoz. A saját sor id alapján ki van zárva, mert ez
      * a metódus update-kor és re-score-kor is fut, amikor az étkezés már a napban van.
      */
-    private void applyScore(UUID userId, MealEntity meal, OffsetDateTime loggedAt) {
+    void applyScore(UUID userId, MealEntity meal, OffsetDateTime loggedAt) {
         // A drink is not judged (Boop, mezo-r36n9.160): it counts in the day, never in the meal score.
         if (SlotKey.DRINK.wire().equals(meal.getSlot())) {
             meal.setScore(null);

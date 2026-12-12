@@ -39,6 +39,15 @@ public struct ChatActionText {
         case .recipe: "Recept"
         case .menu: "Heti menü · " + dates(text("weekStart"), days: 7)
         case .rutin: payload["editing"] == .bool(true) ? "A Rutinod módosítása" : "Rutin"
+        case .tick: "Kipipálom" + daySuffix
+        case .sport: "Sport · " + day
+        case .sportEvent: "Sport a naptárba"
+        case .pantry: "Kamra"
+        case .supplement:
+            switch text("action") { case "change": "Kiegészítő módosítása"; case "remove": "Kiegészítő levétele"; default: "Új kiegészítő" }
+        case .foodSettings: "Étrendi beállítás"
+        case .fix: "\(targetName) javítása"
+        case .remove: "\(targetName) törlése"
         }
     }
 
@@ -58,6 +67,15 @@ public struct ChatActionText {
         case .recipe: "Elmentem"
         case .menu: "Jóváhagyom"
         case .rutin: "Átnézem a végigvezetőben"
+        case .tick: "Kipipálom"
+        case .sport: "Rögzítem"
+        case .sportEvent: "Beteszem"
+        case .pantry: "Felveszem"
+        case .supplement:
+            switch text("action") { case "change": "Átírom"; case "remove": "Leveszem"; default: "Felveszem" }
+        case .foodSettings: "Átállítom"
+        case .fix: "Kijavítom"
+        case .remove: "Törlöm"
         }
     }
 
@@ -74,6 +92,11 @@ public struct ChatActionText {
         case .workoutTime: time("time") ?? ""
         case .skipWorkout: Self.capital(day) + (time("time").map { " " + $0 } ?? "")
         case .skipMeal: [time("from"), time("to")].compactMap(\.self).joined(separator: "–")
+        case .tick: "\(ticks.count { $0.on && !$0.done })"
+        case .sport: Self.length(whole("durationMin") ?? 60)
+        case .sportEvent: Self.capital(day) + (time("time").map { " " + $0 } ?? "")
+        case .pantry, .supplement, .remove: text("name") ?? ""
+        case .foodSettings, .fix: changes.first?.to ?? ""
         case .recovery: category
         case .openScreen: ""
         case .habit, .experiment: text("title") ?? ""
@@ -102,6 +125,12 @@ public struct ChatActionText {
             return [kcal, reason].compactMap(\.self).joined(separator: "\n").nilIfEmpty
         case .recovery:
             return Self.capital(estimate) + (text("startDate") == today ? "" : ", \(dayName(text("startDate"))) óta")
+        case .sport:
+            let kcal = number("kcal").map { "kb. \(Int($0.rounded())) kcal" }
+            return [time("time"), kcal, whole("rpe").map { "erősség \($0) / 10" }].compactMap(\.self).joined(separator: " · ")
+        case .sportEvent:
+            return [Self.length(whole("durationMin") ?? 90), text("location")].compactMap(\.self).joined(separator: " · ")
+        case .pantry: return "\(Int((number("kcal") ?? 0).rounded())) kcal / \(Self.decimal(number("per") ?? 100)) \(text("unit") ?? "g")"
         default: return nil
         }
     }
@@ -125,6 +154,13 @@ public struct ChatActionText {
         case .experiment: "Kísérlet: " + value + ", \(whole("lengthDays") ?? 14) nap"
         case .recipe: "Recept: " + value
         case .menu: "Heti menü, " + dates(text("weekStart"), days: 7)
+        case .tick: ticks.filter { $0.on && !$0.done }.map(\.name).joined(separator: ", ")
+        case .sport: sportName + ", " + value + (isToday ? "" : ", " + day)
+        case .sportEvent: sportName + ": " + value
+        case .pantry: "Kamra: " + value
+        case .supplement: "Kiegészítő: " + value
+        case .foodSettings, .fix: changes.map { "\($0.label): \($0.to)" }.joined(separator: ", ")
+        case .remove: "Törölve: " + value
         case .rutin: "Rutin: " + [rutinGoal, whole("weeks").map { "\($0) hét" }].compactMap(\.self).joined(separator: ", ")
         }
     }
@@ -133,6 +169,7 @@ public struct ChatActionText {
     public var writable: Bool {
         switch kind {
         case .habit, .experiment: !(text("title") ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        case .tick: ticks.contains { $0.on && !$0.done }
         case .journal: !(text("text") ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         case .workoutTime: time("time") != nil && time("time") != time("fromTime")
         default: true
@@ -310,6 +347,65 @@ public struct ChatActionText {
         }
     }
 
+    // MARK: Everyday cards (mezo-r36n9.417)
+
+    /// One thing to tick: a habit, a supplement, a line of the shopping list.
+    public struct Tick: Identifiable, Equatable, Sendable {
+        public let id: Int
+        public let kind: String
+        public let name: String
+        public let sub: String?
+        /// Already ticked: shown, nothing to write.
+        public let done: Bool
+        public let on: Bool
+    }
+    public var ticks: [Tick] {
+        (payload["rows"]?.list ?? []).enumerated().compactMap { i, v in
+            guard let o = v.object, let name = o["name"]?.text else { return nil }
+            return Tick(id: i, kind: o["kind"]?.text ?? "habit", name: name, sub: o["sub"]?.text,
+                        done: o["done"] == .bool(true), on: o["off"] != .bool(true))
+        }
+    }
+    /// The payload with one row taken off the card, or put back.
+    public static func toggling(_ payload: ChatActionPayload, tick: Int) -> ChatActionPayload {
+        guard var rows = payload["rows"]?.list, rows.indices.contains(tick), var o = rows[tick].object else { return payload }
+        if o["off"] == .bool(true) { o["off"] = nil } else { o["off"] = .bool(true) }
+        rows[tick] = .object(o)
+        var p = payload
+        p["rows"] = .list(rows)
+        return p
+    }
+
+    /// What a setting or a correction changes: „Étkezések naponta, 4 → 3".
+    public struct Change: Identifiable, Equatable, Sendable {
+        public let id: Int
+        public let label: String
+        public let from: String?
+        public let to: String
+    }
+    public var changes: [Change] {
+        (payload["rows"]?.list ?? []).enumerated().compactMap { i, v in
+            guard let o = v.object, let label = o["label"]?.text, let to = o["to"]?.text else { return nil }
+            return Change(id: i, label: label, from: o["from"]?.text, to: to)
+        }
+    }
+
+    public var sportName: String { SportKind(wire: text("sport")).name }
+
+    /// What a correction or a deletion is about.
+    public var targetName: String {
+        switch text("target") {
+        case "meal": "Étkezés"; case "water": "Víz"; case "weight": "Súly"; case "journal": "Naplóbejegyzés"
+        case "sport": "Sport"; case "supplement": "Kiegészítő-pipa"; case "habit": "Szokáspipa"; default: "Bejegyzés"
+        }
+    }
+
+    /// „1 óra 30 perc", „45 perc"
+    public static func length(_ minutes: Int) -> String {
+        [minutes >= 60 ? "\(minutes / 60) óra" : nil, minutes % 60 > 0 || minutes < 60 ? "\(minutes % 60) perc" : nil]
+            .compactMap(\.self).joined(separator: " ")
+    }
+
     public var rutinGoal: String {
         guard let to = number("targetWeightKg") else { return text("goalKind") == "maintain" ? "Súlytartás" : "Rutin" }
         return [number("startKg").map(Self.decimal), Self.decimal(to)].compactMap(\.self).joined(separator: " → ") + " kg"
@@ -397,7 +493,7 @@ public struct ChatActionText {
         return s.replacingOccurrences(of: ".", with: ",")
     }
 
-    static func capital(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
+    public static func capital(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
     static func short(_ s: String, _ n: Int) -> String {
         let one = s.replacingOccurrences(of: "\n", with: " ")
         return one.count <= n ? one : String(one.prefix(n)).trimmingCharacters(in: .whitespaces) + "…"

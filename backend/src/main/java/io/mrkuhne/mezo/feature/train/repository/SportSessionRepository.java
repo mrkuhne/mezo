@@ -59,4 +59,11 @@ public interface SportSessionRepository extends JpaRepository<SportSessionEntity
         @org.springframework.data.repository.query.Param("createdBy") UUID createdBy,
         @org.springframework.data.repository.query.Param("date") LocalDate date,
         @org.springframework.data.repository.query.Param("clientRef") UUID clientRef);
+
+    /** Takes a soft delete back (a chat card's undo, mezo-r36n9.417). */
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
+    @org.springframework.data.jpa.repository.Query(
+        value = "update sport_session set is_deleted = false where id = :id and created_by = :owner", nativeQuery = true)
+    int restore(@org.springframework.data.repository.query.Param("id") UUID id,
+                @org.springframework.data.repository.query.Param("owner") UUID owner);
 }

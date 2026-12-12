@@ -69,6 +69,10 @@ public class TurnPlanner {
               javított tartalommal, correction=true értékkel.
             - Puszta „igen”, „oké”, „mehet” egy koppintásra váró kártyára: ne készíts újat.
             - Ami már [ELVÉGEZVE A KÁRTYÁN], azt ne készítsd el újra.
+            - Ha egy már [ELVÉGEZVE A KÁRTYÁN] vagy régebben beírt dolgot javít vagy töröltet („a reggeli két tojás volt”,
+              „a tegnapi vacsora nem volt”), arra a propose_fix vagy a propose_remove való, ha van ilyen eszközöd; a tételt
+              az eszköz maga keresi meg, előtte lekérdezés nem kell.
+            - Ha egy eszköz azt írja, „Ezek vannak: …”, ne tippelj közülük: a válasz majd megkérdezi, melyik az.
             - Egy már elkészült ([KÁRTYA KÉSZ]) kártyát ebben a körben ne készíts el még egyszer.
             """;
 
