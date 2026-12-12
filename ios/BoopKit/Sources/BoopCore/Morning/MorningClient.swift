@@ -31,6 +31,9 @@ public final class MorningStore {
 
     @ObservationIgnored private let client: Client
     @ObservationIgnored private let cal: Calendar
+    /// The day's last answer from the server, so the Ma page opens with it instead of a skeleton (mezo-r36n9.405).
+    @ObservationIgnored private let cache: ServerCache?
+    static let cacheEndpoint = "brief"
     /// Bumped by every call that replaces the brief; a response applies only while it is still the latest.
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private let onUnauthorized: @MainActor () -> Void
@@ -40,12 +43,13 @@ public final class MorningStore {
     /// locally (so it can never be decided twice) until a brief arrives without it.
     @ObservationIgnored private var decidedIds: Set<String> = []
 
-    public init(client: Client, calendar: Calendar = .current, onUnauthorized: @escaping @MainActor () -> Void) {
+    public init(client: Client, calendar: Calendar = .current, cache: ServerCache? = nil,
+                onUnauthorized: @escaping @MainActor () -> Void) {
         // Dates on the wire are always Gregorian (a Buddhist/Japanese device calendar would send year 2569), in the device zone.
         var greg = Calendar(identifier: .gregorian)
         greg.timeZone = calendar.timeZone
         greg.locale = Locale(identifier: "en_US_POSIX")
-        self.client = client; self.cal = greg; self.onUnauthorized = onUnauthorized
+        self.client = client; self.cal = greg; self.cache = cache; self.onUnauthorized = onUnauthorized
     }
 
     private enum Failure: Error { case unauthorized, offline, server, limit, noSession, badDate }
@@ -60,6 +64,7 @@ public final class MorningStore {
     public func load(date: Date) async {
         generation += 1; let mine = generation
         inFlight += 1; defer { inFlight -= 1 }
+        await showSaved(ymd(date), mine)
         do {
             let result: Brief
             do { result = try await fetch(.get, ymd(date)) }
@@ -70,6 +75,22 @@ public final class MorningStore {
             guard mine == generation else { return }
             brief = accept(result); problem = nil; movedFrom = nil
         } catch { if mine == generation { fail(error) } }
+    }
+
+    /// This very day's saved brief, only while nothing is on screen. Another day's copy is never shown as today.
+    private func showSaved(_ day: String, _ mine: Int) async {
+        guard brief == nil, let cache,
+              let saved = await cache.get(Components.Schemas.BoopBrief.self, endpoint: Self.cacheEndpoint, date: day,
+                                          maxAge: 24 * 3600) else { return }
+        guard mine == generation, brief == nil else { return }
+        let restored = Brief(saved.value)
+        if restored.date == day { brief = accept(restored) }
+    }
+
+    /// Keeps the server's answer for the next start; a failed write only means a skeleton then.
+    private func keep(_ payload: Components.Schemas.BoopBrief, _ day: String) async -> Brief {
+        try? await cache?.put(payload, endpoint: Self.cacheEndpoint, date: day)
+        return Brief(payload)
     }
 
     /// One day's brief, fetched and handed back without becoming the store's own (`mezo-r36n9.159`): the Napló's
@@ -143,6 +164,8 @@ public final class MorningStore {
                                                   body: .json(.init(decision: confirmed ? "confirm" : "reject"))) {
             case .ok:
                 decidedIds.insert(id)
+                // the saved copy still carries the card; without it the next start cannot offer it a second time
+                if let day = brief?.date { await cache?.remove(endpoint: Self.cacheEndpoint, date: day) }
                 brief?.day.observations.removeAll { $0.id == id }
                 problem = nil
             case .unauthorized: throw Failure.unauthorized
@@ -169,14 +192,14 @@ public final class MorningStore {
             switch op {
             case .get:
                 switch try await client.getBoopBrief(query: .init(date: day)) {
-                case .ok(let ok): return Brief(try ok.body.json)
+                case .ok(let ok): return await keep(try ok.body.json, day)
                 case .badRequest(let r): throw isDateError((try? r.body.json) ?? []) ? Failure.badDate : Failure.server
                 case .unauthorized: throw Failure.unauthorized
                 case .undocumented: throw Failure.server
                 }
             case .regenerate:
                 switch try await client.regenerateBoopBrief(query: .init(date: day)) {
-                case .ok(let ok): return Brief(try ok.body.json)
+                case .ok(let ok): return await keep(try ok.body.json, day)
                 case .badRequest: throw Failure.server
                 case .unauthorized: throw Failure.unauthorized
                 case .conflict: throw Failure.limit
