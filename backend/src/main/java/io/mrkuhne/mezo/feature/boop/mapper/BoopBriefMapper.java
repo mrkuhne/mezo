@@ -9,8 +9,10 @@ import io.mrkuhne.mezo.api.dto.BoopCheckin;
 import io.mrkuhne.mezo.api.dto.BoopConflict;
 import io.mrkuhne.mezo.api.dto.BoopEnergy;
 import io.mrkuhne.mezo.api.dto.BoopMetric;
+import io.mrkuhne.mezo.api.dto.BoopRegeneracioContributor;
 import io.mrkuhne.mezo.feature.boop.port.BoopCapacityPort;
 import io.mrkuhne.mezo.feature.boop.service.BoopDay;
+import io.mrkuhne.mezo.feature.boop.service.BoopRegeneracio;
 import io.mrkuhne.mezo.feature.boop.service.BoopScores.Scores;
 import io.mrkuhne.mezo.feature.boop.service.BoopVerdictWriter.BriefLine;
 import io.mrkuhne.mezo.feature.boop.service.BoopVerdictWriter.Conflict;
@@ -22,6 +24,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -42,9 +45,9 @@ public interface BoopBriefMapper {
     DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 
     /** The brief itself; {@code hourly} is the raw model curve (clamped to 0..1 here). */
-    default BoopBrief toBrief(BoopDay d, Scores s, Verdicts v, double[] hourly, int stepsGoal, int nightsNeeded,
+    default BoopBrief toBrief(BoopDay d, Scores s, Verdicts v, double[] hourly, int stepsGoal,
                               Instant generatedAt) {
-        return toBrief(d, s, v, hourly, hourly, null, stepsGoal, nightsNeeded, generatedAt);
+        return toBrief(d, s, v, hourly, hourly, null, stepsGoal, generatedAt);
     }
 
     /**
@@ -52,13 +55,13 @@ public interface BoopBriefMapper {
      * hour is read from it, so the demand bends the height of the curve and never its timing.
      */
     default BoopBrief toBrief(BoopDay d, Scores s, Verdicts v, double[] hourly, double[] timingCurve,
-                              BoopCapacityPort.View capacity, int stepsGoal, int nightsNeeded, Instant generatedAt) {
+                              BoopCapacityPort.View capacity, int stepsGoal, Instant generatedAt) {
         BoopBrief b = new BoopBrief();
         b.setDate(d.date().toString());
         b.setGeneratedAt(generatedAt.atOffset(ZoneOffset.UTC));
         b.setState(BoopBrief.StateEnum.fromValue(s.state()));
         b.setNightsKnown(d.nightsKnown());
-        b.setMetrics(metrics(d, s, v, stepsGoal, nightsNeeded));
+        b.setMetrics(metrics(d, s, v, stepsGoal));
         b.setBrief(v.brief().stream().map(this::briefLine).toList());
         b.setEnergy(energy(hourly, timingCurve));
         b.setCapacity(capacity == null ? null : capacity(capacity, v.capacityReason()));
@@ -66,6 +69,7 @@ public interface BoopBriefMapper {
         b.setNextMealTip(v.nextMealTip());
         b.setConflict(conflict(v.conflict()));
         b.setTerheles(terheles(s.terheles()));
+        b.setRegeneracio(regeneracio(s.regeneracio()));
         b.setDay(toDay(d, stepsGoal));
         return b;
     }
@@ -86,15 +90,78 @@ public interface BoopBriefMapper {
         return out;
     }
 
+    /** The Regeneráció breakdown (mezo-r36n9.288.21); null only when the scores carry none. */
+    default io.mrkuhne.mezo.api.dto.BoopRegeneracio regeneracio(BoopRegeneracio.Result r) {
+        if (r == null) {
+            return null;
+        }
+        var out = new io.mrkuhne.mezo.api.dto.BoopRegeneracio();
+        out.setState(io.mrkuhne.mezo.api.dto.BoopRegeneracio.StateEnum.fromValue(
+            r.state().name().toLowerCase(Locale.ROOT)));
+        out.setUsedSignals(r.usedSignals());
+        out.setPossibleSignals(BoopRegeneracio.POSSIBLE_SIGNALS);
+        out.setWarning(r.warning());
+        out.setContributors(r.contributors().stream().map(c -> {
+            var row = new BoopRegeneracioContributor();
+            row.setKey(c.key());
+            row.setLabel(c.label());
+            row.setPoints(c.points());
+            row.setDetail(c.detail());
+            row.setStatus(BoopRegeneracioContributor.StatusEnum.fromValue(c.status().name().toLowerCase(Locale.ROOT)));
+            return row;
+        }).toList());
+        return out;
+    }
+
+    /**
+     * Today's live recovery laid over the stored brief (its words stay): the state, the Regeneráció and pulse
+     * numbers, the breakdown and Terhelés, so a late pulse or an edited check-in shows at the next open.
+     */
+    default BoopBrief overlay(BoopBrief stored, BoopDay d, Scores live) {
+        stored.setState(BoopBrief.StateEnum.fromValue(live.state()));
+        stored.setRegeneracio(regeneracio(live.regeneracio()));
+        stored.setTerheles(terheles(live.terheles()));
+        stored.getDay().setRestingHrWeek(d.restingHrWeek());
+        for (BoopMetric m : stored.getMetrics()) {
+            if (m.getKey() == BoopMetric.KeyEnum.FORMA) {
+                m.setScore(live.forma());
+                m.setDisplay(formaDisplay(live.forma()));
+                m.setCaption(formaCaption(live));
+            } else if (m.getKey() == BoopMetric.KeyEnum.PULZUS) {
+                m.setScore(live.pulzus());
+                m.setDisplay(pulzusDisplay(d));
+                m.setCaption(pulzusCaption(d));
+                m.setTrendUp(above(d.restingHr(), d.baselineRestingHr()));
+            }
+        }
+        return stored;
+    }
+
+    private static String formaDisplay(Integer forma) {
+        return forma == null ? NO_DATA : String.valueOf(forma);
+    }
+
+    private static String formaCaption(Scores s) {
+        return s.regeneracio() != null && s.regeneracio().state() == BoopRegeneracio.State.ESTIMATE
+            ? "Becslés, " + s.regeneracio().usedSignals() + " adatból" : null;
+    }
+
+    private static String pulzusDisplay(BoopDay d) {
+        return d.restingHr() == null ? NO_DATA : d.restingHr() + " bpm";
+    }
+
+    private static String pulzusCaption(BoopDay d) {
+        return d.restingHr() == null ? null : "nyugalmi pulzus";
+    }
+
     /** Day sheet; null steps / active kcal stay null on the wire ("no wearable day", never a fake 0). */
     @Mapping(target = "stepsGoal", source = "stepsGoal")
     io.mrkuhne.mezo.api.dto.BoopDay toDay(BoopDay day, int stepsGoal);
 
-    default List<BoopMetric> metrics(BoopDay d, Scores s, Verdicts v, int stepsGoal, int nightsNeeded) {
+    default List<BoopMetric> metrics(BoopDay d, Scores s, Verdicts v, int stepsGoal) {
         List<BoopMetric> out = new ArrayList<>(5);
-        boolean learningNights = s.forma() == null && d.nightsKnown() < nightsNeeded;
-        out.add(metric(BoopMetric.KeyEnum.FORMA, s.forma(), s.forma() == null ? NO_DATA : String.valueOf(s.forma()),
-            learningNights ? d.nightsKnown() + "/" + nightsNeeded + " éjszaka" : null, null, v.forma()));
+        out.add(metric(BoopMetric.KeyEnum.FORMA, s.forma(), formaDisplay(s.forma()),
+            formaCaption(s), null, v.forma()));
 
         BoopDay.Sleep sleep = d.sleep();
         out.add(metric(BoopMetric.KeyEnum.ALVAS, s.alvas(),
@@ -110,8 +177,7 @@ public interface BoopBriefMapper {
             d.kcalTarget() > 0 ? "cél " + grouped(d.kcalTarget()) + " kcal" : null, null, v.fuel()));
 
         out.add(metric(BoopMetric.KeyEnum.PULZUS, s.pulzus(),
-            d.restingHr() == null ? NO_DATA : d.restingHr() + " bpm",
-            d.restingHr() == null ? null : "nyugalmi pulzus",
+            pulzusDisplay(d), pulzusCaption(d),
             above(d.restingHr(), d.baselineRestingHr()), v.pulzus()));
         return out;
     }

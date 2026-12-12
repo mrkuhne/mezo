@@ -65,7 +65,9 @@ public record BoopDay(
         List<LoadItem> todayLoad,
         /** Boop Terhelés (mezo-r36n9.288.20): the {@link #LOAD_HISTORY_DAYS} days before {@link #date}, oldest first,
          *  every day present (a day nothing is known about carries no items and null movement); empty when unread. */
-        List<DayLoad> loadHistory) {
+        List<DayLoad> loadHistory,
+        /** Boop Regeneráció v2 (mezo-r36n9.288.21): what the recovery score reads beyond the day itself; never null. */
+        RegenInputs regen) {
 
     /** 28 days of personal basis before the last 7 (which include today). */
     public static final int LOAD_HISTORY_DAYS = 34;
@@ -74,6 +76,21 @@ public record BoopDay(
         sport = sport == null ? List.of() : List.copyOf(sport);
         todayLoad = todayLoad == null ? List.of() : List.copyOf(todayLoad);
         loadHistory = loadHistory == null ? List.of() : List.copyOf(loadHistory);
+        regen = regen == null ? RegenInputs.EMPTY : regen;
+    }
+
+    /** Without the recovery inputs — no earlier nights, no pulse history, no morning answers. */
+    public BoopDay(LocalDate date, Sleep sleep, int sleepTargetMin, LocalTime bedtimeTarget, int nightsKnown,
+                   List<Integer> deepSleepWeek, List<Integer> restingHrWeek, Double baselineRestingHr,
+                   Double baselineDeepMin, Integer restingHr, HrToday hrToday, Integer steps, Integer activeKcal,
+                   Session session, WorkoutLoad yesterdayLoad, List<Meal> meals, int kcalSoFar, int kcalTarget,
+                   int proteinG, int proteinTarget, int carbsG, int fatG, List<Checkin> checkins, Intention intention,
+                   List<Observation> observations, Calendar calendar, Weight weight, Recovery recovery,
+                   String seasonRules, List<Sport> sport, List<LoadItem> todayLoad, List<DayLoad> loadHistory) {
+        this(date, sleep, sleepTargetMin, bedtimeTarget, nightsKnown, deepSleepWeek, restingHrWeek, baselineRestingHr,
+            baselineDeepMin, restingHr, hrToday, steps, activeKcal, session, yesterdayLoad, meals, kcalSoFar,
+            kcalTarget, proteinG, proteinTarget, carbsG, fatG, checkins, intention, observations, calendar, weight,
+            recovery, seasonRules, sport, todayLoad, loadHistory, RegenInputs.EMPTY);
     }
 
     /** Without the load history — the common scale, no weekly label. */
@@ -136,7 +153,15 @@ public record BoopDay(
         return new BoopDay(date, sleep, sleepTargetMin, bedtimeTarget, nightsKnown, deepSleepWeek, restingHrWeek,
             baselineRestingHr, baselineDeepMin, restingHr, hrToday, steps, activeKcal, session, yesterdayLoad, meals,
             kcalSoFar, kcalTarget, proteinG, proteinTarget, carbsG, fatG, checkins, intention, observations, calendar,
-            weight, recovery, rules == null ? "" : rules, sport, todayLoad, loadHistory);
+            weight, recovery, rules == null ? "" : rules, sport, todayLoad, loadHistory, regen);
+    }
+
+    /** The same day with the recovery inputs. */
+    public BoopDay withRegen(RegenInputs inputs) {
+        return new BoopDay(date, sleep, sleepTargetMin, bedtimeTarget, nightsKnown, deepSleepWeek, restingHrWeek,
+            baselineRestingHr, baselineDeepMin, restingHr, hrToday, steps, activeKcal, session, yesterdayLoad, meals,
+            kcalSoFar, kcalTarget, proteinG, proteinTarget, carbsG, fatG, checkins, intention, observations, calendar,
+            weight, recovery, seasonRules, sport, todayLoad, loadHistory, inputs);
     }
 
     /** Number of quarter-hour busy slots covering 06:00–24:00. */
@@ -230,4 +255,24 @@ public record BoopDay(
 
     /** Kímélő mód covering the day: Hungarian reason label and 1-based day index. */
     public record Recovery(String reason, int day) {}
+
+    /** {@code previousNights}: minutes of the known nights among the 6 days before {@link #date}; {@code
+     *  restingHistory}: the resting pulses of the 60 days before it; {@code morning} null = the morning check-in is not
+     *  done; {@code kimelo} null = none, and a day released for training still counts (the body is recovering). */
+    public record RegenInputs(List<Integer> previousNights, List<Integer> restingHistory, Morning morning,
+                              Kimelo kimelo) {
+        public static final RegenInputs EMPTY = new RegenInputs(List.of(), List.of(), null, null);
+
+        public RegenInputs {
+            previousNights = List.copyOf(previousNights);
+            restingHistory = List.copyOf(restingHistory);
+        }
+    }
+
+    /** The morning check-in's answers, 1..10; null = skipped. Soreness and stress: higher is worse. */
+    public record Morning(Integer rested, Integer energy, Integer soreness, Integer stress, Boolean pain,
+                          Integer painIntensity) {}
+
+    /** Kímélő mód for Regeneráció: {@code BETEG} illness and stomach bug, {@code EGYEB} every other reason. */
+    public enum Kimelo { BETEG, EGYEB }
 }

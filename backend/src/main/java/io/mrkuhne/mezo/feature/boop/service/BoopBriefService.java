@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.boop.service;
 
 import io.mrkuhne.mezo.api.dto.BoopBrief;
+import io.mrkuhne.mezo.api.dto.BoopMetric;
 import io.mrkuhne.mezo.feature.boop.config.BoopProperties;
 import io.mrkuhne.mezo.feature.boop.entity.BoopBriefEntity;
 import io.mrkuhne.mezo.feature.boop.mapper.BoopBriefMapper;
@@ -113,21 +114,32 @@ public class BoopBriefService {
         BoopCapacityPort.View capacity = capacity(owner, date);
         LocalTime localNow = localNow(date, now);
         Scores live = scores.compute(day, localNow);
-        String hash = inputHash(day, localNow, capacity, live.terheles());
+        String hash = inputHash(day, localNow, capacity, live);
         Optional<BoopBriefEntity> existing = briefs.findByCreatedByAndDate(owner, date);
         if (existing.isPresent() && hash.equals(existing.get().getInputHash())) {
             BoopBriefEntity row = existing.get();
             // A rule-only row is still waiting for its late model words; past RULE_RETRY its call failed
             // and this open asks the model again.
             if (row.isAiWords() || row.getGeneratedAt().isAfter(now.minus(RULE_RETRY))) {
-                // The stored brief only refreshes on an input-hash change; Terhelés follows the live day
-                // (steps, a just-logged session) on every read (mezo-r36n9.288.2).
-                BoopBrief stored = read(row);
-                stored.setTerheles(mapper.terheles(live.terheles()));
-                return stored;
+                return fresh(read(row), day, localNow, live);
             }
         }
         return generateAndStore(owner, day, capacity, hash, now, false);
+    }
+
+    /**
+     * The stored brief only refreshes on an input-hash change; today's Regeneráció and Terhelés follow the live day
+     * on every read (a late pulse, steps, a just-logged session). A past day keeps its stored recovery score, and its
+     * Terhelés band comes from that score (mezo-r36n9.288.21).
+     */
+    private BoopBrief fresh(BoopBrief stored, BoopDay day, LocalTime localNow, Scores live) {
+        if (!END_OF_DAY.equals(localNow)) {
+            return mapper.overlay(stored, day, live);
+        }
+        Integer storedForma = stored.getMetrics().stream().filter(m -> m.getKey() == BoopMetric.KeyEnum.FORMA)
+            .map(BoopMetric::getScore).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+        stored.setTerheles(mapper.terheles(scores.terheles(day, storedForma)));
+        return stored;
     }
 
     public BoopBrief regenerate(UUID owner, LocalDate date) {
@@ -145,7 +157,7 @@ public class BoopBriefService {
         BoopCapacityPort.View capacity = capacity(owner, date);
         LocalTime localNow = localNow(date, now);
         return generateAndStore(owner, day, capacity,
-            inputHash(day, localNow, capacity, scores.compute(day, localNow).terheles()), now, true);
+            inputHash(day, localNow, capacity, scores.compute(day, localNow)), now, true);
     }
 
     /**
@@ -177,7 +189,7 @@ public class BoopBriefService {
         Verdicts v = verdictWriter.await(words, rules);
         boolean aiWords = v != rules;
         Instant generatedAt = now.truncatedTo(ChronoUnit.MICROS);
-        BoopBrief brief = mapper.toBrief(day, s, v, hourly, timing, capacity, props.stepsGoal(), props.nightsNeeded(),
+        BoopBrief brief = mapper.toBrief(day, s, v, hourly, timing, capacity, props.stepsGoal(),
             generatedAt);
         String payload = objectMapper.writeValueAsString(brief);
         BoopBrief answer = brief;
@@ -194,8 +206,7 @@ public class BoopBriefService {
                 // A manual regeneration still has to be counted (and capped) on the winner's row.
                 store.upsert(owner, day.date(), hash, payload, generatedAt, aiWords, true, props.regenPerDay());
             } else {
-                answer = read(winner.get());
-                answer.setTerheles(mapper.terheles(s.terheles()));
+                answer = fresh(read(winner.get()), day, localNow, s);
             }
         }
         if (!aiWords) {
@@ -215,7 +226,7 @@ public class BoopBriefService {
             }
             try {
                 BoopBrief brief = mapper.toBrief(day, s, late, hourly, timing, capacity, props.stepsGoal(),
-                    props.nightsNeeded(), generatedAt);
+                    generatedAt);
                 store.fillWords(owner, day.date(), hash, objectMapper.writeValueAsString(brief), generatedAt);
             } catch (RuntimeException e) {
                 log.warn("Boop brief late words not stored: {}", e.getMessage());
@@ -281,15 +292,22 @@ public class BoopBriefService {
      */
     /**
      * With the Terhelés state (mezo-r36n9.288.2): Boop's words refresh when the day crosses its target band, not
-     * on every step (the number itself is overlaid fresh on each read), and when the weekly word changes. Past days keep the plain hash.
+     * on every step (the number itself is overlaid fresh on each read), and when the weekly word changes. With the
+     * Regeneráció word, its ok / estimate / nodata state and its warning the same way (mezo-r36n9.288.21). Past days
+     * keep the plain hash.
      */
     static String inputHash(BoopDay d, LocalTime localNow, BoopCapacityPort.View capacity,
-                            BoopTerheles.Terheles terheles) {
+                            Scores live) {
         String base = inputHash(d, localNow, capacity);
         // A past day (judged as of its end) keeps its stored words: no regeneration of history on deploy.
-        return terheles == null || END_OF_DAY.equals(localNow) ? base
-            : sha256(base + "|terheles:" + terheles.state()
-                + (terheles.week() == null ? "" : "|week:" + terheles.week().state()));
+        if (live == null || live.terheles() == null || END_OF_DAY.equals(localNow)) {
+            return base;
+        }
+        BoopTerheles.Terheles t = live.terheles();
+        BoopRegeneracio.Result r = live.regeneracio();
+        return sha256(base + "|terheles:" + t.state() + (t.week() == null ? "" : "|week:" + t.week().state())
+            + (r == null ? "" : "|regen:" + (r.score() == null ? "none" : live.state()) + ","
+                + r.state().name().toLowerCase(java.util.Locale.ROOT) + "," + (r.warning() == null ? "n" : "y")));
     }
 
     static String inputHash(BoopDay d, LocalTime localNow, BoopCapacityPort.View capacity) {

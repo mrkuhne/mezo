@@ -41901,8 +41901,82 @@ components:
           description: >-
             The Terhelés daily load score (mezo-r36n9.288.2); absent from older
             servers. Recomputed on every read, so it follows the live day.
+        regeneracio:
+          allOf:
+            - $ref: '#/components/schemas/BoopRegeneracio'
+          nullable: true
+          description: >-
+            What today's Regeneráció (metric forma) is made of
+            (mezo-r36n9.288.21); absent from older servers and from past days
+            stored before it. Recomputed on every read of today.
         day:
           $ref: '#/components/schemas/BoopDay'
+    BoopRegeneracio:
+      type: object
+      description: >-
+        The recovery score as a sum: 70 (an ordinary good day) + every
+        contributor's points = the forma score. A missing signal has null
+        points.
+      required:
+        - state
+        - usedSignals
+        - possibleSignals
+        - contributors
+      properties:
+        state:
+          type: string
+          enum:
+            - ok
+            - estimate
+            - nodata
+          description: >-
+            estimate = neither last night nor today's pulse is known; nodata =
+            no score
+        usedSignals:
+          type: integer
+          minimum: 0
+          description: Signals in the score (kímélő mód is not one)
+        possibleSignals:
+          type: integer
+          minimum: 0
+        warning:
+          type: string
+          nullable: true
+          description: >-
+            One Hungarian line when several signals are off at once; never a
+            medical claim
+        contributors:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoopRegeneracioContributor'
+    BoopRegeneracioContributor:
+      type: object
+      required:
+        - key
+        - label
+        - detail
+        - status
+      properties:
+        key:
+          type: string
+          description: >-
+            alvas | pulzus | terheles | checkin, and kimelo while kímélő mód is
+            active; open for new signals
+        label:
+          type: string
+        points:
+          type: integer
+          nullable: true
+          description: What it added or took away; null when it took no part
+        detail:
+          type: string
+          description: A short Hungarian fact
+        status:
+          type: string
+          enum:
+            - used
+            - missing
+            - learning
     BoopTerheles:
       type: object
       description: >-

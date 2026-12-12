@@ -27,7 +27,9 @@ final class BoopPrompts {
         tegezed, melegen és közvetlenül beszélsz, szakszavak nélkül, magyarul. A pontszámokat már
         kiszámoltuk — NE számolj és NE pontozz újra, csak mondd el szavakkal, mit jelentenek.
         Soha ne találj ki számot: ha egy adatnál "nincs adat" áll, mondd ki egyszerűen, hogy erről
-        nincs adatod. Ha az állapot "learning", a forma címe pontosan "Még tanulom a ritmusod".
+        nincs adatod. Ha a [Regeneráció] sor szerint nincs elég
+        adat, a forma címe pontosan "Ma még nincs elég adatom", a mondat pedig mondja ki, mi hiányzik.
+        A regeneráció pontszámát és a pontokat soha ne írd le számmal, mert napközben változhatnak.
         Minden mutatónál a headline legfeljebb 5 szó, a sentence legfeljebb 2 rövid mondat.
         A brief 2–4 rövid mondat a napról; mindegyikhez link: "sleep" (alvásról szól), "heart"
         (pulzusról szól), "day" (a nap programjáról szól), vagy null.
@@ -44,15 +46,38 @@ final class BoopPrompts {
         okot fogalmazd át, új számot vagy új okot ne tegyél hozzá. Ha nincs [Kapacitás] sor, hagyd el.""";
 
     private final int stepsGoal;
-    private final int nightsNeeded;
 
     BoopPrompts(int stepsGoal) {
-        this(stepsGoal, BoopScores.MIN_NIGHTS_FOR_FORMA);
+        this.stepsGoal = stepsGoal;
     }
 
-    BoopPrompts(int stepsGoal, int nightsNeeded) {
-        this.stepsGoal = stepsGoal;
-        this.nightsNeeded = nightsNeeded;
+    /**
+     * The Regeneráció line (mezo-r36n9.288.21): the word of the score and which way each signal pulled — never the
+     * number, which can move at any open while these words stay cached.
+     */
+    static String regeneracio(Scores s) {
+        StringBuilder b = new StringBuilder("[Regeneráció] ").append(switch (s.state()) {
+            case "good" -> "jó";
+            case "okay" -> "átlagos";
+            case "tired" -> "fáradt";
+            default -> "nincs elég adat";
+        });
+        BoopRegeneracio.Result r = s.regeneracio();
+        if (r != null) {
+            if (r.state() == BoopRegeneracio.State.ESTIMATE) {
+                b.append(" (becslés, a tegnapi éjszaka és a mai pulzus hiányzik)");
+            }
+            for (BoopRegeneracio.Contributor c : r.contributors()) {
+                b.append("; ").append(c.label()).append(": ").append(c.detail());
+                if (c.points() != null && c.points() != 0) {
+                    b.append(c.points() > 0 ? " (felfelé húzza)" : " (lefelé húzza)");
+                }
+            }
+            if (r.warning() != null) {
+                b.append("; több jel egyszerre tér el a szokásostól, visszavenni érdemes (nem diagnózis)");
+            }
+        }
+        return b.append('\n').toString();
     }
 
     /**
@@ -77,7 +102,7 @@ final class BoopPrompts {
                 });
             }
         } else {
-            b.append(", mai cél: még nincs (a regenerációt még tanulom)");
+            b.append(", mai cél: még nincs (ma nincs elég adat a regenerációhoz)");
         }
         if (t != null && t.week() != null) {
             b.append(", az elmúlt 7 nap terhelése ").append(switch (t.week().state()) {
@@ -96,13 +121,7 @@ final class BoopPrompts {
     String context(BoopDay d, Scores s, LocalTime now, Conflict conflict, BoopCapacityPort.View capacity) {
         StringBuilder b = new StringBuilder();
         b.append("[Idő] ").append(d.date()).append(' ').append(RuleVerdicts.hhmm(now)).append('\n');
-        b.append("[Állapot] ").append(s.state()).append('\n');
-        b.append("[Forma] ").append(score(s.forma()));
-        if (s.forma() == null) {
-            b.append(" (ismert éjszakák: ").append(d.nightsKnown()).append(", kell legalább ")
-                .append(nightsNeeded).append(')');
-        }
-        b.append('\n');
+        b.append(regeneracio(s));
 
         b.append("[Alvás] pontszám ").append(score(s.alvas()));
         if (d.sleep() == null) {

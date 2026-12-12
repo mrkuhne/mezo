@@ -162,6 +162,10 @@ class BoopDayAssemblerIT extends AbstractIntegrationTest {
         // Heart + movement
         assertThat(d.restingHrWeek()).containsExactly(58, 58, 58, null, 58, 58, 55);
         assertThat(d.baselineRestingHr()).isEqualTo(58.0);
+        assertThat(d.regen().previousNights()).hasSize(6).containsOnly(480);
+        assertThat(d.regen().restingHistory()).hasSize(13).containsOnly(58);
+        assertThat(d.regen().morning()).isEqualTo(new BoopDay.Morning(null, 4, null, 2, null, null));
+        assertThat(d.regen().kimelo()).isNull();
         assertThat(d.restingHr()).isEqualTo(55);
         assertThat(d.hrToday()).isEqualTo(new BoopDay.HrToday(50, 70, 140));
         assertThat(d.steps()).isEqualTo(4200);
@@ -272,6 +276,31 @@ class BoopDayAssemblerIT extends AbstractIntegrationTest {
         } finally {
             TimeZone.setDefault(original);
         }
+    }
+
+    /** Regeneráció v2 (mezo-r36n9.288.21): only the first slot, 60 days of pulse, and a released day still heals. */
+    @Test
+    void regenInputsReadTheMorningSlotTheLongPulseWindowAndTheReleasedDay() {
+        UUID user = databasePopulator.populateUser("regen-inputs@test.local");
+        for (int i = 50; i < 57; i++) {
+            metricPopulator.createDay(user, DAY.minusDays(i), 8000, 60);
+        }
+        metricPopulator.createDay(user, DAY.minusDays(61), 8000, 90); // outside the window
+        sleepLogs.createSleepLog(user, DAY.minusDays(6), new BigDecimal("7.00"), 7);
+        sleepLogs.createSleepLog(user, DAY.minusDays(7), new BigDecimal("3.00"), 7); // outside the week
+        checkIns.createCheckIn(user, DAY, "10:00", c -> c.setRested(1));
+        var period = recoveries.open(user,
+            PlannedSkipEntity.Reason.STOMACH, DAY.minusDays(1), RecoveryPeriodEntity.Estimate.FEW_DAYS);
+        recoveries.release(period, DAY, false);
+
+        BoopDay d = assembler.assemble(user, DAY);
+
+        assertThat(d.recovery()).isNull();
+        assertThat(d.regen().kimelo()).isEqualTo(BoopDay.Kimelo.BETEG);
+        assertThat(d.regen().morning()).isNull();
+        assertThat(d.regen().previousNights()).containsExactly(420);
+        assertThat(d.regen().restingHistory()).hasSize(7).containsOnly(60);
+        assertThat(d.baselineRestingHr()).isEqualTo(60.0);
     }
 
     @Test
