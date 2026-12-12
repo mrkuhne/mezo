@@ -4940,6 +4940,17 @@
     "session": "Boop — teendők a beszélgetésből",
     "szulo": "mezo-r36n9"
   },
+  "mezo-r36n9.417": {
+    "cim": "Boop a beszélgetésből el is intézi — mindennapi dolgok",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Egy mondatból kipipálja a szokásaidat és a kiegészítőidet, rögzíti a sportot, bővíti a kamrát, átállítja az étrendi beállításaidat, és kijavítja vagy törli, ami rosszul került be. A heti menü és a bevásárlólista újra megnyitható.",
+    "session": "Boop — teendők a beszélgetésből",
+    "szulo": "mezo-r36n9"
+  },
   "mezo-r36n9.420": {
     "cim": "Atlas intelligencia — az okos funkciók szerveroldala",
     "tipus": "Funkció",

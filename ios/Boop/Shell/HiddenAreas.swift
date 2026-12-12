@@ -11,7 +11,8 @@ enum HiddenArea: CaseIterable {
 
 enum HiddenAreas {
     /// Everything the redesign hid. One place: every guard reads this.
-    static let hidden: Set<HiddenArea> = Set(HiddenArea.allCases)
+    /// The weekly menu is back (`mezo-r36n9.417`): Boop makes one in the chat, so it has to open somewhere.
+    static let hidden: Set<HiddenArea> = Set(HiddenArea.allCases).subtracting([.menu])
 
     static func isHidden(_ area: HiddenArea) -> Bool { hidden.contains(area) }
 
@@ -39,7 +40,7 @@ enum HiddenAreas {
         case .penzExpense: isHidden(HiddenArea.penz)
         case .reminder: isHidden(.emlekeztetok)
         case .area(let hue): isHidden(hue)
-        // Recipes and the pantry are back (Kaja, `mezo-r36n9.288.8`); only the weekly menu stays hidden.
+        // Recipes and the pantry are back (Kaja, `mezo-r36n9.288.8`).
         case .meal: false
         case .cover, .quick: false
         }

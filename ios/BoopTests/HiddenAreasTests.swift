@@ -34,9 +34,9 @@ struct HiddenAreasTests {
         #expect(!HiddenAreas.isHidden(CapturePick.area(.mozgas)))
     }
 
-    /// Kaja (`mezo-r36n9.288.8`): recipes and the pantry are visible again; only the weekly menu stays hidden.
-    @Test func recipesAndPantryAreBackOnlyTheMenuIsHidden() {
-        #expect(HiddenAreas.isHidden(HiddenArea.menu))
+    /// Kaja (`mezo-r36n9.288.8`): recipes and the pantry are visible again; the weekly menu too (`mezo-r36n9.417`).
+    @Test func recipesPantryAndTheMenuAreBack() {
+        #expect(!HiddenAreas.isHidden(HiddenArea.menu))
         #expect(!HiddenAreas.isHidden(CapturePick.meal(.recipe, text: "")))
         #expect(!HiddenAreas.isHidden(CapturePick.meal(.pantry, text: "")))
     }

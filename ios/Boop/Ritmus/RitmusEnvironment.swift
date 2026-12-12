@@ -440,6 +440,17 @@ final class RitmusEnvironment {
         case .recipe: shellMealTick += 1
         case .habit, .experiment, .menu: planCard = card; planCardTick += 1   // their stores live beside this one (RootView)
         case .rutin: break   // written by the guided flow, which refreshes its own
+        case .tick: planCard = card; planCardTick += 1; mealDraftsChanged()
+        case .sport, .sportEvent: edzesChanged()
+        case .pantry, .supplement, .foodSettings: mealDraftsChanged()
+        case .fix, .remove:
+            switch card.payload["target"]?.text {
+            case "weight": weightChanged()
+            case "sport": edzesChanged()
+            case "journal": lastNaploRefresh = nil; Task { await refreshDay(card.date ?? today) }
+            case "habit": planCard = card; planCardTick += 1
+            default: mealDraftsChanged()
+            }
         case .openScreen, nil: break
         }
     }

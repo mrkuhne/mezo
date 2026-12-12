@@ -250,6 +250,7 @@ struct EtelMenuPage: View {
     let close: @MainActor @Sendable () -> Void
     var openRecipes: (@MainActor @Sendable () -> Void)? = nil
     var picture: (EvadMenuMeal) -> UIImage? = { _ in nil }
+    var look = EtelLook.room
     @Environment(EvadStore.self) private var store: EvadStore?
     @State private var swapMeal: EvadMenuMeal?
 
@@ -269,7 +270,7 @@ struct EtelMenuPage: View {
             if let menu = store?.menu { EvadSwapSheet(meal: meal, menu: menu, close: { swapMeal = nil }) }
         }
         // The page wears Étel's look wherever it opens (the Sunday review too).
-        .environment(\.nkRoomLook, EtelLook.room)
+        .environment(\.nkRoomLook, look)
     }
 }
 

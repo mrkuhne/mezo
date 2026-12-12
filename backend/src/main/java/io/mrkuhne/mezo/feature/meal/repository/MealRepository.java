@@ -151,4 +151,10 @@ public interface MealRepository extends OwnedRepository<MealEntity> {
     int insertIfClientRefAbsent(@Param("createdBy") UUID createdBy, @Param("loggedAt") Instant loggedAt,
                                 @Param("mealDate") LocalDate mealDate, @Param("slot") String slot,
                                 @Param("title") String title, @Param("clientRef") UUID clientRef);
+
+    /** Takes a soft delete back; its photo's bytes are gone, so the meal no longer points to one (mezo-r36n9.417). */
+    @Modifying(flushAutomatically = true)
+    @Query(value = "update meal set is_deleted = false, photo_id = null where id = :id and created_by = :owner and is_deleted = true",
+        nativeQuery = true)
+    int restore(@Param("id") UUID id, @Param("owner") UUID owner);
 }
