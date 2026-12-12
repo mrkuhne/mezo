@@ -151,8 +151,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **sub-features:** `port`
   - **entities→tables:** `BoopBriefEntity`→`boop_brief`, `WorkoutTimeOverrideEntity`→`workout_time_override`
   - **repositories:** `BoopBriefRepository`, `WorkoutTimeOverrideRepository`
-  - **services:** `BoopBriefService`, `BoopBriefStore`, `BoopDay`, `BoopDayAssembler`, `BoopPrompts`, `BoopScores`,
-    `BoopTerheles`, `BoopVerdictWriter`, `EnergyCurveModel`, `RuleVerdicts`, `SessionTimeService`
+  - **services:** `BoopBriefService`, `BoopBriefStore`, `BoopDay`, `BoopDayAssembler`, `BoopPrompts`,
+    `BoopRegeneracio`, `BoopScores`, `BoopTerheles`, `BoopVerdictWriter`, `EnergyCurveModel`, `RuleVerdicts`,
+    `SessionTimeService`
   - **controllers→contract:** `BoopController`→`BoopApi`
   - **mappers:** `BoopBriefMapper`
   - **config:** `BoopProperties`
@@ -160,7 +161,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/boop/boop.yml` — 4 operations
   - **endpoints:** GET /api/boop/brief · POST /api/boop/brief/regenerate · PUT /api/boop/session-time ·
     DELETE /api/boop/session-time
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/boop` — 13 IT + 9 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/boop` — 13 IT + 10 unit
   - **ITs:** `BoopBriefCapacityIT`, `BoopBriefCapacityOffIT`, `BoopBriefConcurrencyIT`, `BoopBriefLateWordsIT`,
     `BoopBriefServiceIT`, `BoopContractIT`, `BoopDayAssemblerIT`, `BoopRepositoriesIT`, `BoopSessionDoneIT`,
     `BoopSportLayerIT`, `BoopTerhelesIT`, `BoopVerdictWriterIT`, `SessionTimeIT`

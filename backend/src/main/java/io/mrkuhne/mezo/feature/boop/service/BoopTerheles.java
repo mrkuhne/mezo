@@ -78,6 +78,12 @@ public class BoopTerheles {
         return units(d.todayLoad(), d.steps(), d.activeKcal(), personal == null ? fullUnits : personal);
     }
 
+    /** Yesterday's % on the same curve and the same personal 100 % as {@link #compute}; null when it is unknown. */
+    public Integer yesterdayPercent(BoopDay d) {
+        Double personal = personalFull(d.loadHistory());
+        return percent(yesterdayUnits(d), personal == null ? fullUnits : personal);
+    }
+
     /** Yesterday's load units for Regeneráció (mezo-r36n9.288.21); null when yesterday is unknown. */
     public Double yesterdayUnits(BoopDay d) {
         if (d.loadHistory().isEmpty()) {
@@ -124,7 +130,10 @@ public class BoopTerheles {
     }
 
     private Integer score(BoopDay d, double full) {
-        Double units = units(d.todayLoad(), d.steps(), d.activeKcal(), full);
+        return percent(units(d.todayLoad(), d.steps(), d.activeKcal(), full), full);
+    }
+
+    private Integer percent(Double units, double full) {
         return units == null ? null
             : (int) Math.round(100 * Math.log1p(units / curveUnits) / Math.log1p(full / curveUnits));
     }

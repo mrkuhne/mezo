@@ -50,4 +50,22 @@ struct RitmusTickTests {
         env.retire()
         try? FileManager.default.removeItem(at: root)
     }
+
+    /// The morning answers move Regeneráció (`mezo-r36n9.288.21`): the brief re-reads once the server has them.
+    @MainActor @Test func deliveredCheckInBumpsTheCheckInTick() async throws {
+        let sender = KeepingSender()
+        let at = Date(timeIntervalSince1970: 1_795_089_600)
+        let env = RitmusEnvironment(ledgerDirectory: root.appendingPathComponent("ledger"),
+                                    outboxDirectory: root.appendingPathComponent("outbox"),
+                                    sender: sender, line: { _, _ in "" }, snapshot: { _ in CheckInSnapshotValue() }, plans: nil,
+                                    clock: { at }, calendar: .current)
+        let c = LedgerCheckIn(id: UUID(), slot: "06:30", capturedAt: at, values: ["rested": 3])
+        try await env.capture(c, payload: CheckInPayload(slot: c.slot, values: c.values), date: "2026-11-18")
+        #expect(env.checkInTick == 0) // kept on the phone, not yet on the server
+        #expect(await env.deliver(c.id))
+        #expect(await sender.sent.map(\.kind) == [.checkIn])
+        #expect(env.checkInTick == 1)
+        env.retire()
+        try? FileManager.default.removeItem(at: root)
+    }
 }

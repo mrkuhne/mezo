@@ -265,6 +265,8 @@ struct MorningTriggers: View {
             .task { await store.load(date: Date()) }
             // A night typed by hand reached the server: the brief carries it now (`mezo-r36n9.334`).
             .onChange(of: ritmus?.sleepTick) { Task { await store.load(date: Date()) } }
+            // A check-in reached the server: its answers are in the score now (`mezo-r36n9.288.21`).
+            .onChange(of: ritmus?.checkInTick) { Task { await store.load(date: Date()) } }
             .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await store.load(date: Date()) } } }
             // left open past midnight: the new day's brief
             .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged)) { _ in
@@ -316,8 +318,8 @@ func napCopy(_ s: NapEmptyState) -> NapCopy {
         NapCopy(orb: "–", orbCaption: nil, caps: "MEGAKADTAM", title: "Nem sikerült frissíteni",
                 sentence: "Az utolsó frissítés közben hibát kaptam. Amit eddig behúztam, megvan; próbáljuk újra.", action: "Újra próbálom")
     case .learning(let n):
-        NapCopy(orb: "\(n) / \(NapEmptyState.nightsNeeded)", orbCaption: "éjszaka", caps: "MÉG TANULOM", title: "Még tanulom a ritmusod",
-                sentence: "\(n) éjszakát látok, \(NapEmptyState.nightsNeeded) kell, hogy pontos legyek. Addig is mutatom, amit már tudok, de pontszámot még nem adok.",
+        NapCopy(orb: "\(n)", orbCaption: "éjszaka", caps: "ISMERKEDÜNK", title: "Még ismerkedem a ritmusoddal",
+                sentence: "Minden éjszakával pontosabb leszek. Ha hordod az órát, vagy beírod az alvásod, reggel már kapsz pontszámot.",
                 action: nil)
     case .noCalendar:
         NapCopy(orb: "✓", orbCaption: nil, caps: "MAJDNEM KÉSZ", title: "Már csak a naptárad hiányzik",

@@ -24,22 +24,19 @@ import java.util.Locale;
  */
 public class RuleVerdicts {
 
-    public static final String LEARNING_HEADLINE = "Még tanulom a ritmusod";
+    public static final String NO_DATA_HEADLINE = "Ma még nincs elég adatom";
+    private static final int PULSE_CALM = 75;
+    private static final int PULSE_USUAL = 66;
+    private static final int PULSE_HIGH = 52;
     static final int CONFLICT_GAP_MIN = 45;
     static final int SUGGEST_AFTER_MIN = 60;
     private static final LocalTime NOON = LocalTime.NOON;
     private static final LocalTime LAST_MEAL_TIP = LocalTime.of(20, 0);
 
     private final int stepsGoal;
-    private final int nightsNeeded;
 
     public RuleVerdicts(int stepsGoal) {
-        this(stepsGoal, BoopScores.MIN_NIGHTS_FOR_FORMA);
-    }
-
-    public RuleVerdicts(int stepsGoal, int nightsNeeded) {
         this.stepsGoal = stepsGoal;
-        this.nightsNeeded = nightsNeeded;
     }
 
     public Verdicts write(BoopDay d, Scores s, LocalTime now) {
@@ -52,14 +49,7 @@ public class RuleVerdicts {
 
     private Verdict forma(BoopDay d, Scores s) {
         if (s.forma() == null || "learning".equals(s.state())) {
-            if (d.nightsKnown() < nightsNeeded) {
-                String known = d.nightsKnown() <= 0 ? "Még egyetlen éjszakádat sem ismerem"
-                    : "Eddig " + d.nightsKnown() + " éjszakádat ismerem";
-                return new Verdict(LEARNING_HEADLINE, known + ", " + nightsNeeded
-                    + " kell, hogy megbízható formát mondjak. Addig az alvásodat és a pulzusodat figyelem.");
-            }
-            return new Verdict(LEARNING_HEADLINE,
-                "Ma éjjelről nincs alvásadatom, ezért most nem mondok formát. Ha aludtál, írd be, és újraszámolom.");
+            return new Verdict(NO_DATA_HEADLINE, missing(d));
         }
         String headline = switch (s.state()) {
             case "good" -> "Jó formában vagy";
@@ -70,12 +60,25 @@ public class RuleVerdicts {
             return new Verdict(headline, "Kímélő módban vagy (" + d.recovery().reason() + ", "
                 + d.recovery().day() + ". nap). Ma a pihenés a feladat, nem a teljesítmény.");
         }
+        if (s.regeneracio() != null && s.regeneracio().state() == BoopRegeneracio.State.ESTIMATE) {
+            return new Verdict(headline, "A tegnapi éjszakádat nem látom, ezért az előző napokból becsülök. "
+                + "Ha beírod az alvásod, pontosabb lesz.");
+        }
         String sentence = switch (s.state()) {
             case "good" -> "Ma bírni fogod a terhelést. Nyugodtan mehetsz bele a napba.";
             case "okay" -> "Rendben vagy, de nem csúcsformában. Ma a tempót te diktáld, ne a nap.";
             default -> "A tested ma pihenést kér. Inkább könnyebben, mint sehogy.";
         };
         return new Verdict(headline, sentence);
+    }
+
+    /** What a score would need today. */
+    private static String missing(BoopDay d) {
+        String pulse = d.restingHr() == null ? "pulzus sem jött ma az órádról"
+            : "a szokásos pulzusodat még tanulom";
+        return d.sleepTargetMin() <= 0
+            ? "Nincs beállított alváscélod, és " + pulse + ". Ha megadod a célod, kiszámolom."
+            : "Nem látom a tegnapi éjszakádat, és " + pulse + ". Ha beírod az alvásod, azonnal kiszámolom.";
     }
 
     private static Verdict alvas(BoopDay d, Scores s) {
@@ -145,17 +148,19 @@ public class RuleVerdicts {
             return new Verdict(d.restingHr() + " bpm nyugalomban",
                 "Még nincs elég korábbi adatom, hogy összevessem a szokásossal.");
         }
-        long base = Math.round(d.baselineRestingHr());
-        if (s.pulzus() >= 70) {
-            return new Verdict("Nyugodt a szíved",
-                "A nyugalmi pulzusod " + d.restingHr() + ", a szokásos " + base + ". Ez jó jel.");
+        String today = "A nyugalmi pulzusod " + d.restingHr();
+        long usual = Math.round(d.baselineRestingHr());
+        String than = today + (usual == d.restingHr() ? ". " : " a szokásos " + usual + " helyett. ");
+        // the bands of the Regeneráció row (70 + 18 z): a quarter z around the usual, then one z up
+        if (s.pulzus() >= PULSE_CALM) {
+            return new Verdict("Nyugodt a szíved", than + "Ez jó jel.");
         }
-        if (s.pulzus() >= 50) {
-            return new Verdict("Kicsit magasabb a pulzusod", "A nyugalmi pulzusod " + d.restingHr()
-                + " a szokásos " + base + " helyett. Ma figyelj jobban a pihenésre.");
+        if (s.pulzus() >= PULSE_USUAL) {
+            return new Verdict("A pulzusod a szokásos", today + ", a szokásosod körül van.");
         }
-        return new Verdict("Magas a nyugalmi pulzusod", "A nyugalmi pulzusod " + d.restingHr() + " a szokásos "
-            + base + " helyett, ez fáradtságra vagy kezdődő betegségre utalhat. Ma ne hajtsd túl magad.");
+        return s.pulzus() > PULSE_HIGH
+            ? new Verdict("Kicsit magasabb a pulzusod", than + "Ma figyelj jobban a pihenésre.")
+            : new Verdict("Magasabb a nyugalmi pulzusod", than + "Ma ne hajtsd túl magad.");
     }
 
     // --- the spoken brief and the tips -------------------------------------------------------
@@ -163,7 +168,7 @@ public class RuleVerdicts {
     private static List<BriefLine> brief(BoopDay d, Scores s, Conflict conflict) {
         List<BriefLine> lines = new ArrayList<>();
         if ("learning".equals(s.state())) {
-            lines.add(new BriefLine("Még tanulom a ritmusod, ezért ma formát nem mondok.", null));
+            lines.add(new BriefLine("Ma még nincs elég adatom a regenerációdhoz.", null));
         }
         if (d.sleep() == null) {
             lines.add(new BriefLine("Ma éjjelről nincs alvásadatom.", "sleep"));
@@ -174,7 +179,8 @@ public class RuleVerdicts {
         }
         if (d.restingHr() != null) {
             String text = s.pulzus() == null ? "A nyugalmi pulzusod " + d.restingHr() + "."
-                : s.pulzus() >= 70 ? "A szíved nyugodt, " + d.restingHr() + " a nyugalmi pulzusod."
+                : s.pulzus() >= PULSE_CALM ? "A szíved nyugodt, " + d.restingHr() + " a nyugalmi pulzusod."
+                : s.pulzus() >= PULSE_USUAL ? "A nyugalmi pulzusod " + d.restingHr() + ", a szokásosod körül."
                 : "A nyugalmi pulzusod " + d.restingHr() + ", a szokásosnál magasabb.";
             lines.add(new BriefLine(text, "heart"));
         }

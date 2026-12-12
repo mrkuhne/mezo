@@ -111,13 +111,33 @@ class BoopBriefHashTest {
     @Test
     void terhelesStateMovesTodaysHashButNeverAPastDays() {
         BoopDay d = BoopBriefFixtures.day(null, 4000, java.util.List.of());
-        var under = new BoopTerheles.Terheles(10, 45, 75, "under");
-        var in = new BoopTerheles.Terheles(50, 45, 75, "in");
+        var under = live(new BoopTerheles.Terheles(10, 45, 75, "under"), 80, BoopRegeneracio.State.OK, null);
+        var in = live(new BoopTerheles.Terheles(50, 45, 75, "in"), 80, BoopRegeneracio.State.OK, null);
         java.time.LocalTime morning = java.time.LocalTime.of(9, 0);
         org.assertj.core.api.Assertions.assertThat(BoopBriefService.inputHash(d, morning, null, under))
             .isNotEqualTo(BoopBriefService.inputHash(d, morning, null, in));
         java.time.LocalTime endOfDay = java.time.LocalTime.of(23, 59);
         org.assertj.core.api.Assertions.assertThat(BoopBriefService.inputHash(d, endOfDay, null, under))
             .isEqualTo(BoopBriefService.inputHash(d, endOfDay, null));
+    }
+
+    private static BoopScores.Scores live(BoopTerheles.Terheles t, Integer forma, BoopRegeneracio.State state,
+                                          String warning) {
+        return new BoopScores.Scores(forma, null, null, null, null, null, BoopScores.stateOf(forma), t,
+            new BoopRegeneracio.Result(forma, state, 2, List.of(), warning, null));
+    }
+
+    @Test
+    void regeneracioRefreshesTheWordsOnlyWhenItsMeaningChanges() {
+        BoopDay d = BoopBriefFixtures.day(null, 4000, List.of());
+        var t = new BoopTerheles.Terheles(50, 45, 75, "in");
+        java.util.function.Function<BoopScores.Scores, String> h =
+            s -> BoopBriefService.inputHash(d, LocalTime.of(9, 0), null, s);
+        String good = h.apply(live(t, 80, BoopRegeneracio.State.OK, null));
+        assertThat(h.apply(live(t, 72, BoopRegeneracio.State.OK, null))).isEqualTo(good);
+        assertThat(h.apply(live(t, 69, BoopRegeneracio.State.OK, null))).isNotEqualTo(good);
+        assertThat(h.apply(live(t, 80, BoopRegeneracio.State.ESTIMATE, null))).isNotEqualTo(good);
+        assertThat(h.apply(live(t, 80, BoopRegeneracio.State.OK, "x"))).isNotEqualTo(good);
+        assertThat(h.apply(live(t, null, BoopRegeneracio.State.NODATA, null))).isNotEqualTo(good);
     }
 }

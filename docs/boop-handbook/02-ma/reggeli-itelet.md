@@ -27,7 +27,8 @@ mai edzés, Fuel: fotó, Pulzus: egyperces légzés rezgéssel). Ahol még nincs
 ## Hogyan működik
 1. A telefon elküldi a helyi dátumát; a szerver összegyűjti az éjszakát, a pulzust, a lépéseket, az étkezéseket,
    a naptárat és a tervet.
-2. Szabályok számolják a pontokat (nem az AI). A Forma csak **14 rögzített éjszaka** után jelenik meg.
+2. Szabályok számolják a pontokat (nem az AI). A Forma (új nevén Regeneráció) abból számol, ami
+   megérkezett; ha se éjszaka, se pulzus nincs, megmondja, mi hiányzik.
 3. Egy olcsó AI-modell magyar mondatokat ír a számokhoz — 8 másodpercet vár rá; ha addig nem válaszol, a
    szabály-alapú szöveg megy ki, és a késve érkező AI-mondatok a következő megnyitáskor jelennek meg.
 4. Az összefoglaló naponta el van tárolva; csak akkor készül újra, ha a bemenet változott (új éjszaka, étkezés,
@@ -42,7 +43,6 @@ ha az AI nem elérhető, a Boop akkor is működik. A naptár eseménycímei nem
 | Beállítás | Mit állít | Alapérték |
 |---|---|---|
 | `mezo.boop.steps-goal` | Hány lépés ad teljes Mozgás-pontot | 9000 |
-| `mezo.boop.nights-needed` | Hány éjszaka kell, mielőtt a Forma megjelenik | 14 |
 | `mezo.boop.llm-timeout` | Meddig vár az AI mondataira | 8 mp |
 | `mezo.boop.regen-per-day` | Naponta hányszor kérhető kézzel új összefoglaló | 3 |
 

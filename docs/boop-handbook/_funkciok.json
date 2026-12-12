@@ -4352,5 +4352,19 @@
       "10-ai/szakertok"
     ],
     "csomag": "character"
+  },
+  "boop-regeneracio-pontszam": {
+    "cim": "Regeneráció napi pontszám, tételes bontással",
+    "terulet": "Boop és AI",
+    "app": "Kész",
+    "mit_tud": "Alvásból, nyugalmi pulzusból, a tegnapi terhelésből és a reggeli válaszokból számol 0–100-as pontszámot abból, ami megérkezett; soronként megadja a pontokat, jelzi a becslést, a hiányzó adatot, és ha több jel egyszerre tér el a szokásostól.",
+    "app_megjegyzes": "A Ma oldal gyűrűje, a Regeneráció lapja („Miből jött össze”) és a bejelentkezés összefoglalója mutatja (2026-12-12).",
+    "jegyek": [
+      "mezo-r36n9.288.21"
+    ],
+    "kezikonyv": [
+      "02-ma/regeneracio-pontszam"
+    ],
+    "csomag": "boop"
   }
 }

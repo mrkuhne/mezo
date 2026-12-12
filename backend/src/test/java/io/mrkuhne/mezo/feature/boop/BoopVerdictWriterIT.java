@@ -96,7 +96,7 @@ class BoopVerdictWriterIT extends AbstractIntegrationTest {
 
         Verdicts v = writer.write(empty, LEARNING, LocalTime.of(7, 0));
 
-        assertThat(v.forma().headline()).isEqualTo("Még tanulom a ritmusod");
+        assertThat(v.forma().headline()).isEqualTo("Ma még nincs elég adatom");
         assertComplete(v);
         assertThat(allText(v)).noneMatch(t -> t.contains("null"));
         assertThat(v.alvas().headline()).isEqualTo("Nincs adat az éjszakáról");
@@ -107,7 +107,7 @@ class BoopVerdictWriterIT extends AbstractIntegrationTest {
     void learningStateForcesTheFormaHeadlineEvenWhenTheLlmAnswers() {
         Verdicts v = writer.write(emptyDay(null), LEARNING, LocalTime.of(7, 0));
 
-        assertThat(v.forma().headline()).isEqualTo("Még tanulom a ritmusod");
+        assertThat(v.forma().headline()).isEqualTo("Ma még nincs elég adatom");
         assertComplete(v);
     }
 

@@ -81,6 +81,7 @@ struct CheckinDone: View {
             await model.load()
             if let kapacitas, kapacitas.weeks[monday] == nil { await kapacitas.loadWeek(monday: monday); refreshProposals() }
         }
+        .onChange(of: morning?.brief) { _, b in summary?.briefChanged(b) }
         .sensoryFeedback(.success, trigger: ringIn) { _, new in new && (summary?.celebrate ?? false) }
         .onDisappear {
             if case .recording = voice, let recorder = env.recorder { Task { if let c = await recorder.stop() { recorder.discard(c) } } }

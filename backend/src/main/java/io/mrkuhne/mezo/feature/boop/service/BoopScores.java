@@ -11,16 +11,25 @@ import java.time.LocalTime;
  */
 public class BoopScores {
 
-    /** Default of {@code mezo.boop.nights-needed}: logged nights before Forma is computed. */
-    static final int MIN_NIGHTS_FOR_FORMA = 14;
     private static final double MIN_FUEL_SHARE = 0.05;
     private static final LocalTime FUEL_FROM = LocalTime.of(7, 0);
     private static final LocalTime FUEL_TO = LocalTime.of(21, 0);
 
-    /** {@code state}: good (>=70), okay (50-69), tired (<50) or learning (forma unknown). */
-    /** {@code terheles} (mezo-r36n9.288.2) is never null from {@link #compute}; its own fields carry "no data". */
+    /**
+     * {@code state}: good (>=70), okay (50-69), tired (<50) or learning (forma unknown; the old word stays on the
+     * wire, the {@code regeneracio} block says ok / estimate / nodata). {@code forma} and {@code pulzus} come from
+     * {@code regeneracio} (mezo-r36n9.288.21). {@code terheles} and {@code regeneracio} are never null from
+     * {@link #compute}; their own fields carry "no data".
+     */
     public record Scores(Integer forma, Integer alvas, Integer mozgas, Integer fuel, Integer pulzus,
-                         Integer pulzusBpm, String state, BoopTerheles.Terheles terheles) {
+                         Integer pulzusBpm, String state, BoopTerheles.Terheles terheles,
+                         BoopRegeneracio.Result regeneracio) {
+
+        /** Without the Regeneráció breakdown. */
+        public Scores(Integer forma, Integer alvas, Integer mozgas, Integer fuel, Integer pulzus, Integer pulzusBpm,
+                      String state, BoopTerheles.Terheles terheles) {
+            this(forma, alvas, mozgas, fuel, pulzus, pulzusBpm, state, terheles, null);
+        }
 
         /** Without a Terhelés score. */
         public Scores(Integer forma, Integer alvas, Integer mozgas, Integer fuel, Integer pulzus, Integer pulzusBpm,
@@ -34,47 +43,39 @@ public class BoopScores {
     private static final int TERHELES_CURVE_UNITS = 300;
 
     private final int stepsGoal;
-    private final int nightsNeeded;
     private final BoopTerheles terheles;
+    private final BoopRegeneracio regeneracio = new BoopRegeneracio();
 
     public BoopScores(int stepsGoal) {
-        this(stepsGoal, MIN_NIGHTS_FOR_FORMA);
+        this(stepsGoal, new BoopTerheles(TERHELES_FULL_UNITS, TERHELES_CURVE_UNITS));
     }
 
-    public BoopScores(int stepsGoal, int nightsNeeded) {
-        this(stepsGoal, nightsNeeded, new BoopTerheles(TERHELES_FULL_UNITS, TERHELES_CURVE_UNITS));
-    }
-
-    private BoopScores(int stepsGoal, int nightsNeeded, BoopTerheles terheles) {
+    private BoopScores(int stepsGoal, BoopTerheles terheles) {
         this.stepsGoal = stepsGoal;
-        this.nightsNeeded = nightsNeeded;
         this.terheles = terheles;
     }
 
     public BoopScores(BoopProperties props) {
-        this(props.stepsGoal(), props.nightsNeeded(), new BoopTerheles(props));
+        this(props.stepsGoal(), new BoopTerheles(props));
     }
 
     public Scores compute(BoopDay d, LocalTime now) {
         Integer alvas = alvas(d);
-        Integer pulzus = null;
-        if (d.restingHr() != null && d.baselineRestingHr() != null) {
-            pulzus = clamp(Math.round(70 + (d.baselineRestingHr() - d.restingHr()) * 6));
-        }
         // No wearable day (steps null) = no score, never a fake 0; a non-positive goal is a
         // misconfiguration: no score rather than a divide-by-zero 100.
         Integer mozgas = d.steps() == null || stepsGoal <= 0 ? null
             : clamp(Math.round(d.steps() * 100.0 / stepsGoal));
         Integer fuel = fuel(d, now);
 
-        Integer forma = null;
-        if (alvas != null && d.nightsKnown() >= nightsNeeded) {
-            double load = 100 - Math.min(60, d.yesterdayLoad().minutes() / 2.0); // unrounded; only forma rounds
-            double p = pulzus == null ? 70 : pulzus; // no resting HR: neutral
-            forma = (int) Math.round(0.45 * alvas + 0.35 * p + 0.20 * load);
-        }
-        return new Scores(forma, alvas, mozgas, fuel, pulzus, d.restingHr(), stateOf(forma),
-            terheles.compute(d, forma));
+        BoopRegeneracio.Result regen = regeneracio.compute(d, terheles.yesterdayPercent(d));
+        Integer forma = regen.score();
+        return new Scores(forma, alvas, mozgas, fuel, regen.pulzus(), d.restingHr(), stateOf(forma),
+            terheles.compute(d, forma), regen);
+    }
+
+    /** Today's load against the band of a given Regeneráció — a past day's band follows its stored score. */
+    public BoopTerheles.Terheles terheles(BoopDay d, Integer forma) {
+        return terheles.compute(d, forma);
     }
 
     static String stateOf(Integer forma) {

@@ -4907,5 +4907,15 @@
     ],
     "mit_kapsz": "A gépi ellenőrzések leterhelt gépen sem jeleznek téves hibát. Az appban nem változik semmi.",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.288.21": {
+    "cim": "Regeneráció: a valódi adatokból, tételes bontással",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma"
+    ],
+    "mit_kapsz": "A Regeneráció a legtöbb napon létezik, soronként megmutatja, mi adott és mi vett el belőle, kiírja, mi hiányzik, és szól, ha több jel egyszerre tér el a szokásostól.",
+    "munkamenet": "Regeneráció — számítás bővítése"
   }
 }

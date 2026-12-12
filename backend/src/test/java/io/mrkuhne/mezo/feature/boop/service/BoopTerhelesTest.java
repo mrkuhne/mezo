@@ -194,6 +194,17 @@ class BoopTerhelesTest {
         assertThat(terheles.yesterdayUnits(day(1000, null, null, List.of()))).isNull();
     }
 
+    @Test
+    void yesterdayPercentOnTheCommonAndOnThePersonalScale() {
+        assertThat(terheles.yesterdayPercent(day(1000, null, null, List.of()))).isNull();
+        BoopDay common = withHistory(sport(100, 6.0), List.of(dayLoad(1, 600)));
+        assertThat(terheles.yesterdayPercent(common)).isEqualTo(68); // ln(3) / ln(5)
+        // ten 600-unit days: the owner's own 100 % is 1.75 × 600 = 1050
+        BoopDay personal = withHistory(sport(100, 6.0), weeks(6));
+        assertThat(terheles.yesterdayPercent(personal)).isEqualTo(73); // ln(3) / ln(4.5)
+        assertThat(terheles.yesterdayPercent(personal)).isEqualTo(terheles.compute(personal, 70).score());
+    }
+
     private static LoadItem sport(int minutes, double rpe) {
         return new LoadItem("sport", minutes, rpe);
     }

@@ -3672,5 +3672,17 @@
     "valasztas": "Öt közös szabály: egyféle fejléc rögzített vissza gombbal, egyféle oldalváltás, egyféle betöltési kép, egyféle fő gomb, egyféle felugró lap. Az Étel rögzítő, recept, étkezés és kamra oldalai a második körben.",
     "miert": "Az átnézés tízféle fejlécet és ötféle betöltést talált; a tulajdonos a minta után jóváhagyta: „mehet a terv és végrehajtás”.",
     "kovetkezmeny": "Új oldal csak a közös elemekből épülhet; a Ma oldal a mentett napindítóval indul."
+  },
+  "d-2026-12-12-regeneracio-v2": {
+    "cim": "A Regeneráció abból számol, ami megérkezik, és megmutatja a részeit",
+    "datum": "2026-12-12",
+    "suly": "Közepes",
+    "terulet": [
+      "Ma"
+    ],
+    "levaltotta": "A 14 éjszakát váró számítás, ami a tegnapi éjszaka nélkül üres maradt, és hiányzó pulzusnál semleges értékkel számolt.",
+    "valasztas": "A „B” irány: alvás, nyugalmi pulzus, tegnapi terhelés és a reggeli válaszok, tételes pontokkal, becsléssel és jelzéssel, ha több jel egyszerre tér el.",
+    "miert": "A pontszám a legtöbb napon létezzen, és látszódjon, miért annyi. A tulajdonos szava: „B - és be van kapcsolva, csak nem hordtam órát”.",
+    "kovetkezmeny": "Több napon lesz pontszám; a régi napok száma nem változik. Pulzusváltozékonyság csak akkor kerül be, ha lesz forrása."
   }
 }

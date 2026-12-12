@@ -47,7 +47,7 @@ func maiCopy(key: MetricKey, score: Int?, display: String, caption: String?, hea
     let s = visibleScore(score, key: key, learning: learning)
     return MaiCopy(
         name: h.name, caps: h.name.uppercased(),
-        headline: headline.isEmpty ? (learning ? "Még tanulom a ritmusod" : "Még nincs adat") : headline,
+        headline: headline.isEmpty ? (learning ? "Ma még nincs elég adatom" : "Még nincs adat") : headline,
         sentence: sentence,
         score: s,
         orbDisplay: s == nil ? "–" : display,
