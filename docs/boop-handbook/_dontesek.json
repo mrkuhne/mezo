@@ -3697,5 +3697,17 @@
     "valasztas": "Boop új megjelenését külön kísérletként vizsgáljuk három irányban: grafitrészecskékből álló forma, egymást metsző pályák, mozgó szintvonalak. Boop viselkedése, hangja és emlékezete nem változik.",
     "miert": "Boop a termék közepe; komolyabb megjelenést kaphat, de nem válhat személytelenné.",
     "kovetkezmeny": "A kísérletek kis méretben és mozgásban is össze lesznek vetve; az állapotok (gondolkodik, figyel, válaszol) kódból készülnek, nem videóból. Választás még nincs."
+  },
+  "d-2026-12-12-arculat-elso-kor": {
+    "datum": "2026-12-12",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "cim": "Új arculat: három erős irány, Boop jele gyűrű és pont, mindkét tónus marad",
+    "suly": "Közepes",
+    "valasztas": "A 0. kör eredményét elfogadtad. A Grafitműhely, a Mozgásvonal és az Élő térkép a három erős irány; a Szén-főkönyv és a Napi lenyomat összehasonlítási alapnak marad. Megmarad a világos grafit és a sötét kréta változat is. Boop elsődleges jele a nyitott grafitgyűrű a kis ponttal, a szintvonalas változat tartalék. Az öt irány a telefon-szimulátorban készül el kipróbálható formában, a mostani teljes tartalommal.",
+    "miert": "Boop ne hasson töltésjelzőnek: a pontnak saját jelleme és állapotfüggő viselkedése legyen. A betűkezelés legyen egységesebb, a letisztultság pedig ne menjen az információ és a használhatóság rovására.",
+    "levaltotta": "—",
+    "kovetkezmeny": "Az 1. generálási kör 1,60 dolláros plafonnal futott (1,19 dollár lett), több fizetős generálás nincs. Az éles alkalmazás változatlan, a munka külön ágon marad; irányt a szimulátoros összehasonlítás után választasz."
   }
 }
