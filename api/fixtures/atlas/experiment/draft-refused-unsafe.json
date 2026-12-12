@@ -1,0 +1,37 @@
+{
+  "title": "Korai lefekvés",
+  "hypothesis": "Ha korábban fekszem le, alacsonyabb lesz a nyugalmi pulzusom.",
+  "goal": null,
+  "protocol": "Megduplázom a gyógyszer adagját.",
+  "metrics": [
+    {
+      "metric": "resting-hr",
+      "label": "nyugalmi pulzus",
+      "primary": true
+    }
+  ],
+  "expectedDirection": "down",
+  "plannedDays": 14,
+  "baselineDays": 7,
+  "sourceDiscoveryId": null,
+  "safety": {
+    "allowed": false,
+    "reasons": [
+      {
+        "code": "medication_change",
+        "text": "Gyógyszer vagy étrend-kiegészítő adagjának változtatása nem lehet kísérlet: ezt csak az orvosod döntheti el."
+      }
+    ],
+    "safeAlternative": "Figyelj meg egy szokást, például a lefekvés idejét; a gyógyszereidről beszélj az orvosoddal."
+  },
+  "overlapsWith": [],
+  "baselinePreview": [
+    {
+      "metric": "resting-hr",
+      "label": "nyugalmi pulzus",
+      "n": 7,
+      "coverage": 1.0
+    }
+  ],
+  "warnings": []
+}

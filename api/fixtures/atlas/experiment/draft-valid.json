@@ -1,0 +1,32 @@
+{
+  "title": "Korai lefekvés",
+  "hypothesis": "Ha korábban fekszem le, alacsonyabb lesz a nyugalmi pulzusom.",
+  "goal": null,
+  "protocol": "Este 30 perccel korábban fekszem le, és legalább 8 órát alszom.",
+  "metrics": [
+    {
+      "metric": "resting-hr",
+      "label": "nyugalmi pulzus",
+      "primary": true
+    }
+  ],
+  "expectedDirection": "down",
+  "plannedDays": 14,
+  "baselineDays": 7,
+  "sourceDiscoveryId": null,
+  "safety": {
+    "allowed": true,
+    "reasons": [],
+    "safeAlternative": null
+  },
+  "overlapsWith": [],
+  "baselinePreview": [
+    {
+      "metric": "resting-hr",
+      "label": "nyugalmi pulzus",
+      "n": 7,
+      "coverage": 1.0
+    }
+  ],
+  "warnings": []
+}
