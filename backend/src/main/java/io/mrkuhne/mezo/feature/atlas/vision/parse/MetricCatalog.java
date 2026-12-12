@@ -20,7 +20,7 @@ public final class MetricCatalog {
     public static final String WEIGHT = "weight";
 
     private static final List<Metric> METRICS = List.of(
-        new Metric(WEIGHT, "kg", Dimension.MASS, 30, 300, 0, 999.99, 0.1, true,
+        new Metric(WEIGHT, "kg", Dimension.MASS, 30, 300, 0, 400, 0.1, true,
             List.of("weight", "body weight", "weight kg", "suly", "testsuly", "testtomeg", "meres", "mass")),
         new Metric("body_fat_pct", "%", Dimension.PERCENT, 3, 60, 0, 100, 0.5, false,
             List.of("body fat", "fat", "bodyfat", "testzsir", "zsir", "testzsirszazalek")),

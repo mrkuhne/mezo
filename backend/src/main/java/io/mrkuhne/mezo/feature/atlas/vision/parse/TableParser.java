@@ -248,7 +248,7 @@ public final class TableParser {
                     fromHeader = true;
                 }
                 cells.add(new RawCell(rowNo, label.strip(), vu.get().numberText(), unit, fromHeader,
-                    dateText, date.orElse(documentDate), true));
+                    dateText, date.orElse(documentDate), ImportNumbers.parse(vu.get().numberText()).isPresent()));
             }
         }
         return cells;
