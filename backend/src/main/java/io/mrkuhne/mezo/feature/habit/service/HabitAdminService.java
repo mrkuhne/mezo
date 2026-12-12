@@ -9,24 +9,26 @@ import io.mrkuhne.mezo.api.dto.HabitDefCreateRequest;
 import io.mrkuhne.mezo.api.dto.HabitDefUpdateRequest;
 import io.mrkuhne.mezo.api.dto.HabitReorderRequest;
 import io.mrkuhne.mezo.feature.habit.HabitCatalog;
+import io.mrkuhne.mezo.feature.habit.SkillTaxonomy;
 import io.mrkuhne.mezo.feature.habit.entity.HabitChainEntity;
+import io.mrkuhne.mezo.feature.habit.entity.HabitChainPauseEntity;
+import io.mrkuhne.mezo.feature.habit.entity.HabitDayEntity;
 import io.mrkuhne.mezo.feature.habit.entity.HabitDefEntity;
 import io.mrkuhne.mezo.feature.habit.mapper.HabitMapper;
-import io.mrkuhne.mezo.feature.habit.entity.HabitChainPauseEntity;
 import io.mrkuhne.mezo.feature.habit.repository.HabitChainPauseRepository;
 import io.mrkuhne.mezo.feature.habit.repository.HabitChainRepository;
+import io.mrkuhne.mezo.feature.habit.repository.HabitDayRepository;
 import io.mrkuhne.mezo.feature.habit.repository.HabitDefRepository;
-import io.mrkuhne.mezo.feature.habit.SkillTaxonomy;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-import java.time.LocalDate;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -52,6 +54,7 @@ public class HabitAdminService {
     private final HabitChainRepository chainRepository;
     private final HabitDefRepository defRepository;
     private final HabitChainPauseRepository pauseRepository;
+    private final HabitDayRepository dayRepository;
     private final HabitMapper mapper;
     private final HabitFrameworkValidator frameworkValidator;
 
@@ -290,6 +293,18 @@ public class HabitAdminService {
         HabitDefEntity def = requireDef(userId, id);
         releaseAnchors(userId, def);
         defRepository.delete(def); // @SQLDelete soft-deletes
+    }
+
+    /** His own live habit; empty when it is gone. */
+    @Transactional(readOnly = true)
+    public Optional<HabitDefEntity> find(UUID userId, UUID id) {
+        return defRepository.findByIdAndCreatedByAndDeletedFalse(id, userId);
+    }
+
+    /** Has he ticked it on any day? */
+    @Transactional(readOnly = true)
+    public boolean everDone(UUID userId, HabitDefEntity def) {
+        return dayRepository.existsByCreatedByAndHabitKeyAndStatus(userId, def.getHabitKey(), HabitDayEntity.STATUS_DONE);
     }
 
     /**

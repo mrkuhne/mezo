@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.chataction.tools;
 
 import io.mrkuhne.mezo.feature.chataction.config.ChatActionsEnabled;
 import io.mrkuhne.mezo.feature.chataction.service.ActionPayload;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
@@ -18,6 +19,9 @@ import org.springframework.stereotype.Component;
 public class ProposeTools {
 
     private static final String CORRECTION = "true, ha egy még koppintásra váró kártyát javít (alapértelmezés: false).";
+
+    private static final String PLAN_CORRECTION = "true, ha egy még koppintásra váró tervet javít: ilyenkor csak azt add "
+            + "meg, ami változik, a többi marad (alapértelmezés: false).";
 
     private final ActionDrafter drafter;
 
@@ -175,9 +179,89 @@ public class ProposeTools {
                 ActionPayload.of("category", category, "estimate", estimate, "startDate", startDate), correction);
     }
 
+    @Tool(name = "propose_habit", description = "Kártyát készít egy új, kézzel pipálható szokáshoz. Csak ha már eldőlt, mi "
+            + "legyen a szokás és mihez kötve. Kicsi, egy mozdulattal megtehető dologként fogalmazd meg.")
+    public String habit(
+            @ToolParam(required = false, description = "A szokás röviden, legfeljebb 80 karakter, pl. \"Nyújtás, 5 perc\".")
+            String title,
+            @ToolParam(required = false, description = "Mikor, mi után, pl. \"Reggeli kávé után\".") String anchorCopy,
+            @ToolParam(required = false, description = "Miért jó neki, egy rövid félmondat, hozzá szólva.") String why,
+            @ToolParam(required = false, description = "Melyik láncába: MORNING, DAY, EVENING, vagy a lánc neve.") String chainKey,
+            @ToolParam(required = false, description = "mindfulness, mindset, cooking, financial, productivity, learning, "
+                    + "connection vagy recovery.") String skillKey,
+            @ToolParam(required = false, description = PLAN_CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "habit", ActionPayload.of("title", title, "anchorCopy", anchorCopy, "why", why,
+                "chainKey", chainKey, "skillKey", skillKey), correction);
+    }
+
+    @Tool(name = "propose_experiment", description = "Kártyát készít egy kísérlethez: pár hétig kipróbál valamit, és a végén "
+            + "Boop összeveti az előtte lévő időszakkal. Futó Rutin kell hozzá, és egyszerre csak egy futhat.")
+    public String experiment(
+            @ToolParam(required = false, description = "Mit próbál ki, legfeljebb 80 karakter, pl. \"Nincs kávé 14 óra után\".")
+            String title,
+            @ToolParam(required = false, description = "Hossz napokban, 7–28; alapértelmezés: 14.") Integer lengthDays,
+            @ToolParam(required = false, description = "Mire figyeltek közben, egy rövid félmondat.") String watch,
+            @ToolParam(required = false, description = PLAN_CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "experiment",
+                ActionPayload.of("title", title, "lengthDays", lengthDays, "watch", watch), correction);
+    }
+
+    @Tool(name = "propose_recipe", description = "Kártyát készít egy új recepthez; a hozzávalókat, a lépéseket és a "
+            + "tápanyagokat az app írja meg a kamrájából. Egy meglévő receptet nem módosít.")
+    public String recipe(
+            @ToolParam(description = "Mit szeretne, a beszélgetésből összefoglalva: melyik étkezés, hány adag, idő, cél, "
+                    + "miből legyen, mi ne legyen benne. Javításnál csak a változtatás.") String wish,
+            @ToolParam(required = false, description = PLAN_CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "recipe", ActionPayload.of("wish", wish), correction);
+    }
+
+    @Tool(name = "propose_menu", description = "Kártyát készít egy heti menühöz a Rutinjába beválogatott receptekből; a "
+            + "koppintás a bevásárlólistát is elkészíti. Futó Rutin és beválogatott receptek kellenek hozzá.")
+    public String menu(
+            @ToolParam(required = false, description = "ISO dátum a kért hétből; alapértelmezés: a jövő hét.") String weekStart,
+            @ToolParam(required = false, description = "Mi ne legyen benne, vesszővel: étel neve (pl. tonhal), vagy "
+                    + "kategória: meat, fish, dairy, eggs, pasta, legumes.") String avoid,
+            @ToolParam(required = false, description = "Csak ezeken a napokon maradjon ki: 1 = hétfő … 7 = vasárnap; üresen "
+                    + "egész héten.") List<Integer> avoidWeekdays,
+            @ToolParam(required = false, description = "Egy étkezés cseréje javításkor: a nap ISO dátuma.") String swapDate,
+            @ToolParam(required = false, description = "A cserélt étkezés: breakfast, lunch, dinner vagy snack.") String swapSlot,
+            @ToolParam(required = false, description = "A helyére kerülő beválogatott recept neve.") String swapRecipe,
+            @ToolParam(required = false, description = "true, ha teljesen másik hetet kér (\"kérek másikat\").") Boolean another,
+            @ToolParam(required = false, description = PLAN_CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "menu", ActionPayload.of("weekStart", weekStart, "avoid", avoid, "avoidWeekdays",
+                avoidWeekdays, "swapDate", swapDate, "swapSlot", swapSlot, "swapRecipe", swapRecipe, "another", another),
+                Boolean.TRUE.equals(correction) || Boolean.TRUE.equals(another));
+    }
+
+    @Tool(name = "propose_rutin", description = "Vázlatkártyát készít egy új Rutinhoz (cél, súly, edzésnapok, étel, alvás "
+            + "4–8 hétre), vagy a futó Rutin módosításához. A kártya a végigvezetőbe viszi át, ott nézi át és fogadja el. "
+            + "Súlycélhoz, edzésnapok vagy napi kalória átállításához is ez való. A kalóriát az app számolja. "
+            + "Csak azt add meg, amit a user mondott vagy amit feltételezel; a többit az app kitölti abból, amit tud.")
+    public String rutin(
+            @ToolParam(required = false, description = "cut (fogyás), maintain (tartás), lean_bulk (lassú izomépítés) vagy "
+                    + "bulk (gyorsabb izomépítés).") String goalKind,
+            @ToolParam(required = false, description = "Célsúly kg-ban, csak ha mondta.") Double targetWeightKg,
+            @ToolParam(required = false, description = "Hossz hetekben, 4–8.") Integer weeks,
+            @ToolParam(required = false, description = "Edzésnapok: 1 = hétfő … 7 = vasárnap.") List<Integer> gymWeekdays,
+            @ToolParam(required = false, description = "Edzés kezdése, HH:mm.") String gymTime,
+            @ToolParam(required = false, description = "Saját alváshossz órában, 5–10; csak ha mondta.") Double sleepHours,
+            @ToolParam(required = false, description = "Ébredés, HH:mm; csak ha mondta.") String wakeTime,
+            @ToolParam(required = false, description = "true, ha ma induljon; alapértelmezés: jövő hétfő.") Boolean startToday,
+            @ToolParam(required = false, description = "Amit te feltételeztél és miért, egy rövid mondat.") String guess,
+            @ToolParam(required = false, description = PLAN_CORRECTION) Boolean correction,
+            ToolContext context) {
+        return drafter.draft(context, "rutin", ActionPayload.of("goalKind", goalKind, "targetWeightKg", targetWeightKg,
+                "weeks", weeks, "gymWeekdays", gymWeekdays, "gymTime", gymTime, "sleepHours", sleepHours, "wakeTime",
+                wakeTime, "startToday", startToday, "guess", guess), correction);
+    }
+
     @Tool(name = "propose_open_screen", description = "Gombot készít, amely megnyitja azt a képernyőt, ahol a user maga "
-            + "elvégezheti, amire itt nincs kártya. Használd, ha olyat kér, amihez nincs másik propose_ eszköz (például célsúly, "
-            + "heti menü, recept, edzésblokk), vagy fotóról kér étkezést. Gyógyszeradaghoz soha. Képernyők: ma (a nap), naplo (naplóbejegyzések), "
+            + "elvégezheti, amire itt nincs kártya. Használd, ha olyat kér, amihez nincs másik propose_ eszköz (például meglévő "
+            + "recept vagy szokás átírása, edzésblokk), vagy fotóról kér étkezést. Gyógyszeradaghoz soha. Képernyők: ma (a nap), naplo (naplóbejegyzések), "
             + "edzes (edzésterv, gyakorlatok, előzmények), etel (étkezések, receptek, kamra, heti menü), alvas, suly "
             + "(testsúly, súlycél), test (alvás és súly összefoglaló), testadatok (pulzus, mért adatok), a_heted (heti összegzés).")
     public String openScreen(

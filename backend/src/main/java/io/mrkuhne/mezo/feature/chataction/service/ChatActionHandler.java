@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.chataction.service;
 
+import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
 
@@ -39,6 +40,19 @@ public interface ChatActionHandler {
      */
     default String slot(Map<String, Object> payload) {
         return null;
+    }
+
+    /** How long an untapped card lives; null = until the end of the owner's day. */
+    default Duration validFor() {
+        return null;
+    }
+
+    /**
+     * A plan (mezo-r36n9.414): on a correction {@link #prepare} also gets the open card's payload under
+     * {@link PlanDraft#PREVIOUS}, keeps what was not mentioned and names what moved under {@link PlanDraft#CHANGED}.
+     */
+    default boolean keepsPrevious() {
+        return false;
     }
 
     /** For cards that add up: is {@code b} the one a correction {@code a} most likely means? */

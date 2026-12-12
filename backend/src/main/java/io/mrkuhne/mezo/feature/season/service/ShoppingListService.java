@@ -215,9 +215,35 @@ public class ShoppingListService {
     // --- internals -----------------------------------------------------------------------------------------------
 
     private List<ShoppingListBuilder.Item> build(UUID owner, List<SeasonMenuMealEntity> meals) {
-        List<ShoppingListBuilder.Use> uses = meals.stream()
-            .map(m -> new ShoppingListBuilder.Use(m.getRecipeId(), m.getServings())).toList();
-        Set<UUID> recipeIds = meals.stream().map(SeasonMenuMealEntity::getRecipeId).filter(Objects::nonNull)
+        return items(owner, meals.stream()
+            .map(m -> new ShoppingListBuilder.Use(m.getRecipeId(), m.getServings())).toList());
+    }
+
+    /** What a week of these recipes would put on the list; writes nothing. */
+    @Transactional(readOnly = true)
+    public int count(UUID owner, List<ShoppingListBuilder.Use> uses) {
+        return items(owner, uses).size();
+    }
+
+    /** An approval taken back: the week's list goes with it. */
+    @Transactional
+    public void remove(UUID weekId) {
+        lists.findByWeekId(weekId).ifPresent(list -> {
+            items.deleteAll(items.findByListId(list.getId()));
+            lists.delete(list);
+            lists.flush();
+        });
+    }
+
+    /** What he has touched on the week's list: the ticks and his own staples. */
+    @Transactional(readOnly = true)
+    public long touched(UUID weekId) {
+        return lists.findByWeekId(weekId).map(list -> items.findByListId(list.getId()).stream()
+            .filter(i -> i.isChecked() || i.isStaple()).count()).orElse(0L);
+    }
+
+    private List<ShoppingListBuilder.Item> items(UUID owner, List<ShoppingListBuilder.Use> uses) {
+        Set<UUID> recipeIds = uses.stream().map(ShoppingListBuilder.Use::recipeId).filter(Objects::nonNull)
             .collect(Collectors.toSet());
         List<ShoppingListBuilder.Line> lines = recipeIds.isEmpty() ? List.of()
             : source.ingredients(owner, recipeIds).stream()

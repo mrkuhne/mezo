@@ -7,6 +7,8 @@ import io.mrkuhne.mezo.api.dto.WorkshopTurnResponse;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
+import io.mrkuhne.mezo.feature.nutrition.service.Sensitivity;
+import io.mrkuhne.mezo.feature.nutrition.service.SensitivityService;
 import io.mrkuhne.mezo.feature.pantry.entity.PantryCatalogEntity;
 import io.mrkuhne.mezo.feature.pantry.entity.PantryItemEntity;
 import io.mrkuhne.mezo.feature.pantry.repository.PantryCatalogRepository;
@@ -28,7 +30,9 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -84,6 +88,8 @@ public class RecipeWorkshopService {
     private final ObjectMapper objectMapper;
     private final LlmCallContextHolder llmCallContextHolder;
     private final UserMessages messages;
+    private final SensitivityService sensitivities;
+    private final PlatformTransactionManager transactionManager;
 
     record LlmAnswer(String reply, RawDraft draft) {
     }
@@ -122,6 +128,49 @@ public class RecipeWorkshopService {
                 ? messages.text("RECIPE_WORKSHOP_REPLY_FALLBACK") : parsed.reply());
         res.setDraft(draft);
         return res;
+    }
+
+    /**
+     * The draft of a chat card (mezo-r36n9.414): nothing at all is written, and no database connection is held during
+     * the model call. A catalog food he does not have on his shelf yet carries its CATALOG id as {@code pantryItemId};
+     * saving the card puts it on the shelf first (like {@code MealAiDraftService.preview}).
+     */
+    public WorkshopDraft preview(UUID userId, String message, WorkshopDraft previous) {
+        RecipeWorkshopLlm port = requireAvailable();
+        TransactionTemplate read = new TransactionTemplate(transactionManager);
+        read.setReadOnly(true);
+        String systemPrompt = read.execute(tx -> buildSystemPrompt(userId, null) + forbidden(userId));
+        WorkshopTurnRequest req = new WorkshopTurnRequest();
+        req.setMessage(message);
+        req.setDraft(previous);
+        String userMessage = buildUserMessage(req);
+        String answer = llmCallContextHolder.runWith(
+                new LlmCallContext("recipe_card", "preview", null, null),
+                () -> port.complete(systemPrompt, userMessage));
+        LlmAnswer parsed = parse(answer);
+        if (parsed.draft() == null) {
+            throw new SystemRuntimeErrorException(
+                    SystemMessage.error("RECIPE_WORKSHOP_EXTRACT_FAILED").build(), HttpStatus.BAD_GATEWAY);
+        }
+        return read.execute(tx -> {
+            PantryNameIndex nameIndex = PantryNameIndex.of(pantryCatalogRepository
+                .findByDeletedFalseAndStatusOrderByNameAsc(PantryCatalogEntity.STATUS_VERIFIED));
+            return validator.sanitize(parsed.draft(),
+                id -> pantryItemRepository.findByIdAndCreatedByAndDeletedFalse(id, userId),
+                (name, unit) -> nameIndex.match(name, unit).map(c -> {
+                    PantryItemEntity unsaved = new PantryItemEntity();
+                    unsaved.setId(c.getId());
+                    unsaved.setCatalog(c);
+                    return unsaved;
+                }));
+        });
+    }
+
+    /** What he does not eat, so the first draft already leaves it out (the card checks it again). */
+    private String forbidden(UUID userId) {
+        List<String> keys = sensitivities.profile(userId).items().stream().map(Sensitivity::key).toList();
+        return keys.isEmpty() ? "" : "\nTILOS HOZZÁVALÓK (soha ne tedd bele, és olyat se, ami ezt tartalmazza): "
+            + String.join(", ", keys) + "\n";
     }
 
     private String buildSystemPrompt(UUID userId, String goal) {
