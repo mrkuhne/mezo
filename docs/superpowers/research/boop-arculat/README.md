@@ -15,7 +15,7 @@ arculatát keresi. Ez a mappa a megbízás 14–16. fejezetét tartalmazza, kieg
 | 3 | [Öt kreatív irány](03-ot-irany.md) | Öt, egymástól eltérő arculat leírása, színmintával, fülenként | 15 perc |
 | 4 | [Grafikaigények és a 9 dolláros keret](04-asset-igenyek.md) | Irányonkénti lista (kép / videó / kódból rajzolt), a közös készlet, költségterv | 8 perc |
 
-Képek: [`kepek/`](kepek/) (15 kép a mai alkalmazásról, kitalált mintaadattal) · színminták: [`szinek/`](szinek/).
+Képek: [`kepek/`](kepek/) (18 kép a mai alkalmazásról, kitalált mintaadattal) · színminták: [`szinek/`](szinek/).
 
 ## A lényeg fél percben
 
