@@ -12,6 +12,7 @@ import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import io.mrkuhne.mezo.feature.companion.port.AtlasTurnPort;
 import io.mrkuhne.mezo.feature.companion.port.ChatActionPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
@@ -50,6 +51,7 @@ public class ConversationService {
     private final io.mrkuhne.mezo.feature.companion.repository.ChatFileRepository chatFiles;
     /** mezo-r36n9.407: the action cards under the answers; no bean = none. */
     private final ObjectProvider<ChatActionPort> chatActions;
+    private final ObjectProvider<AtlasTurnPort> atlasTurn;
 
     /** "2026. november 12." — the title of the day's Boop conversation (spec §7.6). */
     static final DateTimeFormatter BOOP_TITLE = DateTimeFormatter.ofPattern("yyyy. MMMM d.", Locale.of("hu"));
@@ -168,9 +170,16 @@ public class ConversationService {
                 ? java.util.Map.<UUID, List<io.mrkuhne.mezo.api.dto.ChatAction>>of()
                 : actionPort.forMessages(userId, rows.stream()
                         .map(io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity::getId).toList());
+        // mezo-r36n9.420: the typed answers under the answers, one query
+        AtlasTurnPort atlasPort = atlasTurn.getIfAvailable();
+        var views = atlasPort == null
+                ? java.util.Map.<UUID, io.mrkuhne.mezo.api.dto.AtlasResponse>of()
+                : atlasPort.forMessages(userId, rows.stream()
+                        .map(io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity::getId).toList());
         return rows.stream().map(row -> {
             MessageResponse response = mapper.toMessageResponse(row);
             response.setActions(actions.getOrDefault(row.getId(), List.of()));
+            response.setAtlas(views.get(row.getId()));
             var ref = row.getFileId() == null ? null : refs.get(row.getFileId());
             if (ref != null) {
                 response.setFile(io.mrkuhne.mezo.api.dto.ChatFileRef.builder().id(ref.getId()).name(ref.getName()).pages(ref.getPageCount()).build());

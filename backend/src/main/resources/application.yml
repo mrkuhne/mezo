@@ -318,7 +318,29 @@ mezo:
     events:
       max-page: 100                 # most events one read returns
     # --- per-capability regions (each workstream fills its own, nothing else) ---
-    # view:
+    view:
+      max-blocks-per-call: 6        # block requests one show_view call may carry
+      max-metrics-per-block: 6      # metrics in one metric_group / data_table
+      baseline-days: 28             # days before a period that make up the owner's own baseline
+      periods:                      # default and maximum period lengths, in days
+        default-metric-days: 7
+        max-metric-days: 90
+        default-series-days: 14
+        max-series-days: 180
+        default-distribution-days: 60
+        max-distribution-days: 180
+        default-relationship-days: 60
+        max-relationship-days: 180
+        default-timeline-days: 7
+        max-timeline-days: 31
+        default-routine-days: 14
+        max-routine-days: 120
+        max-table-days: 31
+        max-comparison-days: 90
+      terms:                        # wording a model-written text block may not use (substring, case-insensitive)
+        causal: [okozza, okozza, miatt van, ettől, emiatt, következménye, causes, caused by, because of, leads to, results in, due to, makes you]
+        medication: [mg-os, adag, dózis, gyógyszert szed, gyógyszert vegy, tablett, injekció, dose, dosage, take your medication, prescription, milligram]
+        diagnosis: [diagnózis, diagnosztizál, betegséged van, depresszió van, cukorbeteg vagy, diagnosis, you have diabetes, you are depressed, disorder]
     # living:
     # dashboard:
     # interaction:
