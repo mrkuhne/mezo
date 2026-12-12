@@ -18,6 +18,10 @@ struct EdzesFulView: View {
     var body: some View {
         ScrollViewReader { proxy in
         ScrollView {
+            if VKLook.current.grafit {
+                // the Graphite look (mezo-r36n9.419): the same model and actions in their new forms
+                EdzesGrPage(model: model, actions: actions).padding(.bottom, 170)
+            } else {
             VStack(spacing: 22) {
                 EdzesFulHero(model: model, actions: actions)
                 VStack(spacing: 30) {
@@ -57,6 +61,7 @@ struct EdzesFulView: View {
                 .padding(.horizontal, 16)
             }
             .padding(.bottom, 170)   // room for the Boop bar and the tab bar
+            }
         }
         .scrollIndicators(.hidden)
         #if DEBUG
@@ -68,7 +73,7 @@ struct EdzesFulView: View {
         }
         #endif
         }
-        .background(VK.ground.ignoresSafeArea())
+        .background((VKLook.current.grafit ? GR.canvas : VK.ground).ignoresSafeArea())
     }
 }
 

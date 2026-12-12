@@ -111,8 +111,17 @@ public struct GRSegmentBar: View {
     private let count: Int
     private let current: Int
     private let numbers: Bool
-    /// `current`: 1-based; segments before it are done.
-    public init(count: Int, current: Int, numbers: Bool = true) { self.count = count; self.current = current; self.numbers = numbers }
+    private let levels: [Double]
+    private let rest: Set<Int>
+    /// `current`: 1-based; segments before it are done. `levels` (0…1 per segment, optional) lets a segment stand
+    /// taller for a heavier week; `rest` (1-based) marks the lighter weeks with a dashed edge.
+    public init(count: Int, current: Int, numbers: Bool = true, levels: [Double] = [], rest: Set<Int> = []) {
+        self.count = count; self.current = current; self.numbers = numbers; self.levels = levels; self.rest = rest
+    }
+    private func height(_ i: Int) -> CGFloat {
+        guard levels.indices.contains(i - 1) else { return 15 }
+        return 9 + 13 * min(max(levels[i - 1], 0), 1)
+    }
     public var body: some View {
         HStack(alignment: .top, spacing: 7) {
             ForEach(1...max(count, 1), id: \.self) { i in
@@ -121,8 +130,16 @@ public struct GRSegmentBar: View {
                         .fill(i < current ? AnyShapeStyle(GR.forest)
                               : i == current ? AnyShapeStyle(LinearGradient(colors: [GR.forest, GRTone.forest.pale, GR.forest], startPoint: .leading, endPoint: .trailing))
                               : AnyShapeStyle(GR.washGreen))
-                        .overlay { if i > current { RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(GR.rule, lineWidth: 0.6) } }
-                        .frame(height: 15)
+                        .overlay {
+                            if rest.contains(i) && i != current {
+                                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                    .strokeBorder(GR.ink3, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                            } else if i > current {
+                                RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(GR.rule, lineWidth: 0.6)
+                            }
+                        }
+                        .frame(height: height(i))
+                        .frame(height: levels.isEmpty ? 15 : 22, alignment: .bottom)
                     if numbers {
                         Text("\(i)").font(i == current ? .footnote.weight(.bold) : .footnote)
                             .foregroundStyle(i == current ? GR.ink : GR.ink2)

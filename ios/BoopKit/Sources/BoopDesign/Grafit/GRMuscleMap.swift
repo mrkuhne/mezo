@@ -121,7 +121,9 @@ public struct GRMuscleFigure: View {
         if let art = GRArtStore.image(plate.asset, dark: dark) {
             let mask = GRArtStore.image(plate.asset + "-mask", dark: false)
             let crop = plate.crop
-            let gym = GR.ocean, sport = dark ? GR.go : GR.forest
+            // the wash's own pair: a little livelier than the legend's ocean and forest, so it reads on the engraving
+            let gym = dark ? Color(red: 0.45, green: 0.73, blue: 0.85) : Color(red: 0.13, green: 0.46, blue: 0.66)
+            let sport = dark ? Color(red: 0.50, green: 0.82, blue: 0.66) : Color(red: 0.16, green: 0.62, blue: 0.40)
             Canvas { ctx, size in
                 // the whole plate's rect, placed so that the crop fills the canvas
                 let w = size.width / crop.width, h = size.height / crop.height
@@ -130,8 +132,9 @@ public struct GRMuscleFigure: View {
                     if let mask { layer.clipToLayer { $0.draw(Image(uiImage: mask), in: full) } }
                     layer.addFilter(.blur(radius: max(1.5, size.width * 0.014)))
                     for load in loads where load.level > 0.02 {
+                        // a light load is a breath of colour, a heavy one a deep wash
                         let tint = gym.mix(with: sport, by: min(max(load.sportShare, 0), 1))
-                            .opacity(0.22 + 0.58 * min(max(load.level, 0), 1))
+                            .opacity(0.06 + 0.80 * pow(min(max(load.level, 0), 1), 1.3))
                         for b in plate.blobs(load.group) {
                             let r = CGRect(x: full.minX + (b.x - b.rx) * full.width, y: full.minY + (b.y - b.ry) * full.height,
                                            width: 2 * b.rx * full.width, height: 2 * b.ry * full.height)
