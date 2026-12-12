@@ -3132,5 +3132,20 @@
       "mezo-r36n9.405"
     ],
     "mi_valtozott": "Minden oldal tetején ugyanaz a fejléc és vissza gomb van, és minden oldal egy húzással zárható vissza. Betöltéskor nem pörgő jel, hanem az oldal halvány váza látszik; a Ma oldal a mentett napindítóval indul. Egyforma lett a gombok és a felugró lapok kinézete. A világos megjelenésben több kártya és fejléc szövege újra olvasható. Az étel rögzítő, recept, étkezés és kamra oldala a 2. körben jön."
+  },
+  "4c7d6ee22": {
+    "cim": "Regeneráció: abból számol, ami megérkezett, és megmutatja a részeit",
+    "datum": "2026-12-12",
+    "tipus": "Funkció és javítás",
+    "hova": [
+      "Háttérrendszer",
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.288.21"
+    ],
+    "mi_valtozott": "A Regeneráció nem vár többé 14 éjszakát, és nem marad üres egy hiányzó éjszaka miatt. Az alvásodból, a nyugalmi pulzusodból, a tegnapi terhelésből és a reggeli válaszaidból számol, abból, ami megérkezett. A lapján új kártya mutatja, melyik mennyit adott vagy vett el, és mi hiányzik; kiírja, ha a szám becslés, és szól, ha több jel egyszerre tér el a szokásostól. A reggeli bejelentkezés után rögtön frissül."
   }
 }
