@@ -1,0 +1,62 @@
+{
+  "interactionId" : "51b27d07-0085-4457-9f86-e2da859f12de",
+  "origin" : {
+    "surface" : "discovery",
+    "objectKind" : "discovery",
+    "objectId" : "eb53c283-fddf-4ad9-aa3d-56dd81852e92",
+    "metric" : null,
+    "from" : null,
+    "to" : null,
+    "sceneId" : null,
+    "reviewKind" : null
+  },
+  "intent" : "plan_next",
+  "destination" : {
+    "kind" : "chat",
+    "objectId" : null
+  },
+  "opener" : {
+    "title" : "Mi következik: A jobb alvás után érezhetően könnyebbnek érződött az edzés.",
+    "suggestedMessage" : "Mi legyen a következő lépés ezután: A jobb alvás után érezhetően könnyebbnek érződött az edzés.?",
+    "view" : {
+      "responseId" : "94f7bf31-2a31-49d6-8a1e-b18ce4846d5c",
+      "schemaVersion" : 1,
+      "narrative" : null,
+      "blocks" : [ {
+        "id" : "b1",
+        "type" : "insight",
+        "title" : "Mi következik: A jobb alvás után érezhetően könnyebbnek érződött az edzés.",
+        "fallbackText" : "Mi legyen a következő lépés ezután: A jobb alvás után érezhetően könnyebbnek érződött az edzés.?",
+        "payload" : {
+          "text" : "Mi legyen a következő lépés ezután: A jobb alvás után érezhetően könnyebbnek érződött az edzés.?",
+          "basis" : "measured"
+        },
+        "evidenceRefs" : [ "pattern:eb53c283-fddf-4ad9-aa3d-56dd81852e92" ],
+        "uncertainty" : null
+      } ],
+      "evidence" : [ {
+        "id" : "pattern:eb53c283-fddf-4ad9-aa3d-56dd81852e92",
+        "kind" : "pattern",
+        "label" : "A jobb alvás után érezhetően könnyebbnek érződött az edzés.",
+        "entityId" : "eb53c283-fddf-4ad9-aa3d-56dd81852e92",
+        "metric" : null,
+        "from" : null,
+        "to" : null
+      } ],
+      "suggestedActions" : [ ],
+      "uncertainty" : null,
+      "followUpQuestions" : [ ],
+      "generatedAt" : "2026-12-14T06:00:00Z"
+    }
+  },
+  "contextRefs" : [ {
+    "id" : "pattern:eb53c283-fddf-4ad9-aa3d-56dd81852e92",
+    "kind" : "pattern",
+    "label" : "A jobb alvás után érezhetően könnyebbnek érződött az edzés.",
+    "entityId" : "eb53c283-fddf-4ad9-aa3d-56dd81852e92",
+    "metric" : null,
+    "from" : null,
+    "to" : null
+  } ],
+  "expiresAt" : "2026-12-15T06:00:00Z"
+}

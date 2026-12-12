@@ -1,0 +1,103 @@
+{
+  "id" : "6baa2588-d61d-4a99-8a96-5de942ae2414",
+  "schemaVersion" : 1,
+  "kind" : "week",
+  "periodState" : "completed",
+  "period" : {
+    "from" : "2026-12-07",
+    "to" : "2026-12-13"
+  },
+  "comparedWith" : {
+    "from" : "2026-11-30",
+    "to" : "2026-12-06"
+  },
+  "title" : "Heti áttekintés: dec. 7. – dec. 13.",
+  "scenes" : [ {
+    "id" : "opening_summary",
+    "kind" : "opening_summary",
+    "title" : "Összkép",
+    "narrative" : "Erre az időszakra (dec. 7. – dec. 13.) nincs rögzített adat, ezért nincs mit összehasonlítani.",
+    "narrativeSource" : "computed",
+    "blocks" : [ {
+      "id" : "opening_summary-1",
+      "type" : "insight",
+      "title" : "Nincs adat az időszakban",
+      "fallbackText" : "Erre az időszakra (dec. 7. – dec. 13.) nincs rögzített adat, ezért nincs mit összehasonlítani.",
+      "payload" : {
+        "text" : "Erre az időszakra (dec. 7. – dec. 13.) nincs rögzített adat, ezért nincs mit összehasonlítani.",
+        "basis" : "measured"
+      },
+      "evidenceRefs" : [ "review:week:2026-12-07..2026-12-13" ],
+      "uncertainty" : {
+        "level" : "insufficient",
+        "reasons" : [ "small_sample", "low_coverage" ],
+        "sampleSize" : 0,
+        "coverage" : 0.0,
+        "note" : null
+      }
+    } ],
+    "evidenceRefs" : [ "review:week:2026-12-07..2026-12-13" ],
+    "emphasis" : "lead"
+  }, {
+    "id" : "next_actions",
+    "kind" : "next_actions",
+    "title" : "Hogyan tovább",
+    "narrative" : "Innen 2 irányba mehetsz tovább; egyik sem történik meg, amíg te el nem indítod.",
+    "narrativeSource" : "computed",
+    "blocks" : [ {
+      "id" : "next_actions-1",
+      "type" : "choice",
+      "title" : "Következő lépések",
+      "fallbackText" : "Innen így mehetsz tovább: Mit naplózzak?, Melyik időszakról van adat?",
+      "payload" : {
+        "text" : "Innen így mehetsz tovább:",
+        "options" : [ {
+          "id" : "n1",
+          "label" : "Mit naplózzak?",
+          "message" : "Mit érdemes naplóznom, hogy a(z) dec. 7. – dec. 13. időszakról is legyen áttekintés?"
+        }, {
+          "id" : "n2",
+          "label" : "Melyik időszakról van adat?",
+          "message" : "Melyik időszakaimról van elég adat egy áttekintéshez?"
+        } ]
+      },
+      "evidenceRefs" : [ ],
+      "uncertainty" : null
+    } ],
+    "evidenceRefs" : [ ],
+    "emphasis" : "quiet"
+  } ],
+  "uncertainty" : {
+    "level" : "insufficient",
+    "reasons" : [ "small_sample", "low_coverage" ],
+    "sampleSize" : 0,
+    "coverage" : 0.0,
+    "note" : "Kevés adat miatt kimaradt: alvás, nyugalmi pulzus, hangulat."
+  },
+  "narrativeSource" : "computed",
+  "evidence" : [ {
+    "id" : "review:week:2026-12-07..2026-12-13",
+    "kind" : "review",
+    "label" : "A teljes időszak",
+    "entityId" : null,
+    "metric" : null,
+    "from" : "2026-12-07",
+    "to" : "2026-12-13"
+  } ],
+  "suggestedActions" : [ {
+    "id" : "a1",
+    "kind" : "chat",
+    "label" : "Mit naplózzak?",
+    "message" : "Mit érdemes naplóznom, hogy a(z) dec. 7. – dec. 13. időszakról is legyen áttekintés?",
+    "actionId" : null,
+    "destination" : null
+  }, {
+    "id" : "a2",
+    "kind" : "chat",
+    "label" : "Melyik időszakról van adat?",
+    "message" : "Melyik időszakaimról van elég adat egy áttekintéshez?",
+    "actionId" : null,
+    "destination" : null
+  } ],
+  "generatedAt" : "2026-12-14T06:00:00Z"
+}

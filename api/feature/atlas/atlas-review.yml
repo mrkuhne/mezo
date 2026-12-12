@@ -1,4 +1,305 @@
 openapi: 3.0.3
 info: { title: mezo atlas review fragment, version: 1.0.0 }
-# Atlas Intelligence (mezo-r36n9.420) — filled in by the review workstream. See docs/atlas-intelligence/ATLAS-INTELLIGENCE-ARCHITECTURE.md.
-paths: {}
+# Atlas Intelligence (mezo-r36n9.420) — workstream W7: the period review storyboard and the interaction contexts.
+# See docs/atlas-intelligence/contracts/review.md and interaction.md. Shared shapes (AtlasBlock, AtlasEvidenceRef,
+# AtlasUncertainty, AtlasSuggestedAction, AtlasResponse) live in atlas-common.yml. Discriminators are plain strings.
+tags:
+  - name: AtlasReview
+    description: >-
+      Atlas period review (mezo-r36n9.420) — a week, a month, a year or any range told as a short story of scenes,
+      every number computed from the owner's own data.
+  - name: AtlasInteraction
+    description: >-
+      Atlas interaction contexts (mezo-r36n9.420) — what the owner means when he moves from one thing (an insight, a
+      chart, a finished workout) into a conversation or an analysis. The client owns every transition and animation.
+paths:
+  /api/atlas/reviews/storyboard:
+    get:
+      tags: [AtlasReview]
+      operationId: getAtlasReviewStoryboard
+      summary: The review of a week, month, year or custom range as a storyboard (AtlasReview)
+      description: >-
+        For week, month and year the period is the calendar one (Monday to Sunday, the calendar month, the calendar
+        year, cut in the owner's zone) that contains `from`; without `from` it is the last completed one. `custom`
+        needs both `from` and `to` and spans 3 to 366 days. A period that starts in the future is a 400. A completed
+        period is stored and reused while the data behind it is unchanged; a running period is computed on every call.
+      parameters:
+        - { name: kind, in: query, required: true, schema: { type: string, pattern: '^(week|month|year|custom)$' } }
+        - { name: from, in: query, required: false, schema: { type: string, format: date } }
+        - { name: to, in: query, required: false, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: The storyboard
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasReviewStoryboard' }
+        '400':
+          description: Unknown kind, a custom range without both dates or outside 3-366 days, or a period in the future
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/reviews/storyboard/refresh:
+    post:
+      tags: [AtlasReview]
+      operationId: refreshAtlasReviewStoryboard
+      summary: Recompute the storyboard of a period and store it again (AtlasReview)
+      description: Same parameters and answer as the read; a completed period is rebuilt from the data as it is now.
+      parameters:
+        - { name: kind, in: query, required: true, schema: { type: string, pattern: '^(week|month|year|custom)$' } }
+        - { name: from, in: query, required: false, schema: { type: string, format: date } }
+        - { name: to, in: query, required: false, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: The recomputed storyboard
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasReviewStoryboard' }
+        '400':
+          description: As for the read
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/reviews/periods:
+    get:
+      tags: [AtlasReview]
+      operationId: listAtlasReviewPeriods
+      summary: The periods with enough data to be worth a review, newest first (AtlasReview)
+      responses:
+        '200':
+          description: Periods
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasReviewPeriodList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/interactions:
+    post:
+      tags: [AtlasInteraction]
+      operationId: createAtlasInteraction
+      summary: Turn "the owner tapped X on surface Y with intent Z" into a destination and an opener (AtlasInteraction)
+      description: >-
+        No model call. The server checks that the object exists and belongs to the caller (a missing or foreign one is
+        a 404), builds the context a conversation about it should rest on, a ready suggested message and, where a
+        deterministic view makes sense, an opening view. The interaction is kept for a short time so that the first
+        chat message can carry the marker `[atlas-interaction:<interactionId>]` at its start.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtlasInteractionRequest' }
+      responses:
+        '200':
+          description: The interaction
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasInteraction' }
+        '400':
+          description: Unknown surface, object kind or intent, or a missing / unreadable part of the origin
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: The object does not exist for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/interactions/{interactionId}:
+    get:
+      tags: [AtlasInteraction]
+      operationId: getAtlasInteraction
+      summary: One stored interaction (AtlasInteraction)
+      parameters:
+        - { name: interactionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The same object the create call returned
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasInteraction' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: Unknown, expired or someone else's interaction
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+components:
+  schemas:
+    AtlasReviewDateRange:
+      type: object
+      required: [from, to]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date, description: "Last day, inclusive." }
+    AtlasReviewScene:
+      type: object
+      description: >-
+        One scene of the story. A scene exists only when the data gives it something to say. `narrative` is plain
+        text (computed by code, or a model's wording accepted only after every number and name was checked against the
+        scene's facts); `blocks` carry the same facts as typed blocks.
+      required: [id, kind, title, narrative, blocks, evidenceRefs, emphasis]
+      properties:
+        id: { type: string, maxLength: 64 }
+        kind:
+          type: string
+          description: >-
+            Known values, in story order: opening_summary, key_metrics, significant_events, milestones,
+            trend_comparison, discoveries, experiment_results, routine_development, reflection, upcoming_focus,
+            next_actions. A client that does not know a kind still shows title, narrative and the blocks' fallbackText.
+        title: { type: string, maxLength: 120 }
+        narrative: { type: string, maxLength: 1200 }
+        narrativeSource:
+          type: string
+          description: "Known values: computed, model. Which text `narrative` is."
+        blocks:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasBlock' }
+        evidenceRefs:
+          type: array
+          description: Ids of the entries of the storyboard's `evidence`.
+          items: { type: string }
+        emphasis:
+          type: string
+          description: "Known values: lead, normal, quiet. How much weight the story gives the scene."
+    AtlasReviewStoryboard:
+      type: object
+      required: [id, schemaVersion, kind, period, title, scenes, narrativeSource, evidence, suggestedActions, generatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        schemaVersion: { type: integer, minimum: 1, description: 1 today. }
+        kind: { type: string, description: "Known values: week, month, year, custom." }
+        periodState:
+          type: string
+          description: "Known values: completed (stored and reused), running (computed on every call)."
+        period: { $ref: '#/components/schemas/AtlasReviewDateRange' }
+        comparedWith: { $ref: '#/components/schemas/AtlasReviewDateRange' }
+        title: { type: string, maxLength: 120 }
+        scenes:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasReviewScene' }
+        uncertainty: { $ref: '#/components/schemas/AtlasUncertainty' }
+        narrativeSource:
+          type: string
+          description: "Known values: computed (every scene's text was written by code), model (at least one scene's text is a checked model wording)."
+        evidence:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasEvidenceRef' }
+        suggestedActions:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasSuggestedAction' }
+        generatedAt: { type: string, format: date-time }
+    AtlasReviewPeriodOption:
+      type: object
+      required: [kind, from, to, coverage, daysWithData]
+      properties:
+        kind: { type: string, description: "Known values: week, month, year." }
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+        coverage: { type: number, minimum: 0, maximum: 1, description: Share of the period's days that had data. }
+        daysWithData: { type: integer, minimum: 0 }
+    AtlasReviewPeriodList:
+      type: object
+      required: [periods]
+      properties:
+        periods:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasReviewPeriodOption' }
+    AtlasInteractionOrigin:
+      type: object
+      description: What the owner tapped.
+      required: [surface, objectKind]
+      properties:
+        surface:
+          type: string
+          pattern: '^(dashboard|chart|discovery|experiment|review|twin|workout|habit|chat)$'
+          description: "Known values: dashboard, chart, discovery, experiment, review, twin, workout, habit, chat."
+        objectKind:
+          type: string
+          pattern: '^(metric|discovery|experiment|review_scene|twin_node|workout|habit|day|import|action_plan)$'
+          description: "Known values: metric, discovery, experiment, review_scene, twin_node, workout, habit, day, import, action_plan."
+        objectId:
+          type: string
+          format: uuid
+          description: Id of the object (a discovery, an experiment, a workout, a habit chain, a twin node, an import, an action card).
+        metric:
+          type: string
+          maxLength: 60
+          description: For a metric, its key (for example SLEEP_DURATION_H).
+        from:
+          type: string
+          format: date
+          description: For a metric, a review scene or a day, the start of the period (the day itself for a day).
+        to: { type: string, format: date }
+        sceneId:
+          type: string
+          maxLength: 64
+          description: For a review scene, the scene's kind (for example key_metrics); `from` and `to` give the period.
+        reviewKind:
+          type: string
+          pattern: '^(week|month|year|custom)$'
+          description: For a review scene, the kind of the review; custom when absent.
+    AtlasInteractionRequest:
+      type: object
+      required: [origin, intent]
+      properties:
+        origin: { $ref: '#/components/schemas/AtlasInteractionOrigin' }
+        intent:
+          type: string
+          pattern: '^(discuss|analyze|compare|explain_source|celebrate|plan_next)$'
+          description: "Known values: discuss, analyze, compare, explain_source, celebrate, plan_next."
+    AtlasInteractionDestination:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          description: "Known values: chat, view, review, experiment, discovery, twin_node. Where the client should take the owner."
+        objectId: { type: string, format: uuid }
+    AtlasInteractionOpener:
+      type: object
+      required: [title, suggestedMessage]
+      properties:
+        title: { type: string, maxLength: 120 }
+        suggestedMessage:
+          type: string
+          maxLength: 400
+          description: A message the owner may send; it names the object and the period precisely.
+        view:
+          description: An opening view built by code (no model), when a deterministic view makes sense.
+          allOf:
+            - $ref: '#/components/schemas/AtlasResponse'
+    AtlasInteraction:
+      type: object
+      required: [interactionId, origin, intent, destination, opener, contextRefs, expiresAt]
+      properties:
+        interactionId: { type: string, format: uuid }
+        origin: { $ref: '#/components/schemas/AtlasInteractionOrigin' }
+        intent: { type: string }
+        destination: { $ref: '#/components/schemas/AtlasInteractionDestination' }
+        opener: { $ref: '#/components/schemas/AtlasInteractionOpener' }
+        contextRefs:
+          type: array
+          description: What a conversation about the object should be grounded in.
+          items: { $ref: '#/components/schemas/AtlasEvidenceRef' }
+        expiresAt: { type: string, format: date-time }

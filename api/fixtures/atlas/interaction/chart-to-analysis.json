@@ -1,0 +1,62 @@
+{
+  "interactionId" : "a7538ac2-41e4-472e-9ff8-b5814cbd0f95",
+  "origin" : {
+    "surface" : "chart",
+    "objectKind" : "metric",
+    "objectId" : null,
+    "metric" : "SLEEP_DURATION_H",
+    "from" : "2026-12-01",
+    "to" : "2026-12-13",
+    "sceneId" : null,
+    "reviewKind" : null
+  },
+  "intent" : "analyze",
+  "destination" : {
+    "kind" : "view",
+    "objectId" : null
+  },
+  "opener" : {
+    "title" : "Elemzés: alvás",
+    "suggestedMessage" : "Elemezd részletesen: alvás (dec. 1. – dec. 13.). Csak összefüggést mondj, okot ne.",
+    "view" : {
+      "responseId" : "704ea3a2-453f-4c27-ada4-343cda6c57d9",
+      "schemaVersion" : 1,
+      "narrative" : null,
+      "blocks" : [ {
+        "id" : "b1",
+        "type" : "insight",
+        "title" : "Elemzés: alvás",
+        "fallbackText" : "Elemezd részletesen: alvás (dec. 1. – dec. 13.). Csak összefüggést mondj, okot ne.",
+        "payload" : {
+          "text" : "Elemezd részletesen: alvás (dec. 1. – dec. 13.). Csak összefüggést mondj, okot ne.",
+          "basis" : "measured"
+        },
+        "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2026-12-01..2026-12-13" ],
+        "uncertainty" : null
+      } ],
+      "evidence" : [ {
+        "id" : "metric:SLEEP_DURATION_H:2026-12-01..2026-12-13",
+        "kind" : "metric_series",
+        "label" : "alvás",
+        "entityId" : null,
+        "metric" : "SLEEP_DURATION_H",
+        "from" : "2026-12-01",
+        "to" : "2026-12-13"
+      } ],
+      "suggestedActions" : [ ],
+      "uncertainty" : null,
+      "followUpQuestions" : [ ],
+      "generatedAt" : "2026-12-14T06:00:00Z"
+    }
+  },
+  "contextRefs" : [ {
+    "id" : "metric:SLEEP_DURATION_H:2026-12-01..2026-12-13",
+    "kind" : "metric_series",
+    "label" : "alvás",
+    "entityId" : null,
+    "metric" : "SLEEP_DURATION_H",
+    "from" : "2026-12-01",
+    "to" : "2026-12-13"
+  } ],
+  "expiresAt" : "2026-12-15T06:00:00Z"
+}

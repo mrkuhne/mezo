@@ -372,7 +372,10 @@ mezo:
         streak-milestones: [3, 7, 14, 30, 60, 100]   # consecutive closed days that make a routine milestone
       events:
         window-days: 7               # an unseen discovery / experiment / review event this young still counts
-    # interaction:
+    interaction:
+      ttl-minutes: 1440             # how long a stored interaction can be read again / picked up by a chat turn
+      default-days: 14              # the period a metric or routine interaction looks at when the origin names none
+      max-guidance-chars: 1500      # the most characters of guidance a chat turn receives
     twin:
       default-page: 50              # nodes in a page when the client sends no limit
       max-page: 200                 # most nodes one page may hold
@@ -483,7 +486,29 @@ mezo:
           - hernia
           - fájdalom
           - pain
-    # review:
+    review:
+      min-coverage: 0.3             # a metric joins the review only with this share of the period's days measured
+      min-days: 3                   # ... and at least this many measured days
+      baseline-days: 28             # the window before the period that defines his own normal
+      standing-band: 0.5            # above / below his normal when the period mean is this many baseline SDs away
+      flat-percent: 3.0             # a change smaller than this many percent is "flat"
+      min-change: 0.2               # smallest standardised change that makes a metric a trend candidate
+      max-trends: 3                 # trend scene: at most this many metrics
+      day-score-max-days: 92        # best / hardest day needs day scores; longer ranges (a year) go without
+      gap-days: 3                   # consecutive days with nothing logged that count as a logging gap
+      upcoming-days: 7              # the next period is looked at this many days ahead
+      upcoming-max-age-days: 14     # a review of a period that ended longer ago has no upcoming scene
+      max-routines: 6               # routine scene: at most this many routines
+      max-quotes: 4                 # reflection scene: at most this many quoted notes
+      quote-chars: 110              # one quoted note is cut to this length
+      period-list-min-days: 3       # days with data a period needs to be offered in the periods list
+      period-list-weeks: 26         # how far back the periods list looks
+      guard:                        # what the narration guard refuses in a model's wording (lower-case substrings)
+        max-chars: 600
+        causal-terms: [miatt, ezért, emiatt, okozta, okozza, hatására, következtében, eredményeként, köszönhetően, because, caused, "due to", "led to", "results in", "thanks to", therefore, consequently]
+        drama-terms: [legjobb, legrosszabb, hihetetlen, katasztrofális, drámai, tragikus, csodálatos, példátlan, rendkívüli, elképesztő, fantasztikus, borzasztó, "best ever", worst, incredible, amazing, disaster, dramatic, tragic, fantastic, awful, unprecedented]
+        medical-terms: [diagnózis, diagnosztiz, betegség, depresszió, szorongás, kóros, gyógyszer, terápia, tünet, szindróma, diagnos, disease, depress, anxiety, pathological, medication, therapy, symptom, syndrome]
+        claim-terms: [rekord, mérföldkő, "személyes legjobb", record, milestone, "personal best"]
   feature:
     # ---- Atlas Intelligence (mezo-r36n9.420): one switch per capability ----
     # Atlas core: the event log + preferences endpoints, the after-commit event listener. Off => no /api/atlas/events|inference-stats and no listener.
