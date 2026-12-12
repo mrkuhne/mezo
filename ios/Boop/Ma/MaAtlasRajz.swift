@@ -217,6 +217,13 @@ enum MaPlate {
             .grain(0.5)
     }
 
+    /// A heted on the open canvas: the drawing and its contour lines only — the pool under it is painted by the block.
+    static var aHetedOpen: ATPlateArt {
+        ATPlateArt(subject: "spyglass", scale: 0.37, centre: UnitPoint(x: 0.815, y: 0.20), tall: 0.30,
+                   strength: 1, fade: .leading, fromTop: true)
+            .lines("contour", color: ATTone.ocean.lineInk, scale: 1.1, centre: UnitPoint(x: 0.82, y: 0.22))
+    }
+
     /// Rutin: expressive, sea — the compass over the rings of a destination.
     static var rutin: ATPlateArt {
         ATPlateArt(subject: "compass", wash: "ridge", washColors: ATTone.sea.washes,

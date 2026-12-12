@@ -120,8 +120,8 @@ struct MaBand<Art: View, Content: View>: View {
                         RadialGradient(colors: [AT.rgb(0x2C7DA8).opacity(0.30), .clear], center: .bottomLeading, startRadius: 0, endRadius: 380)
                         art()
                     }
-                    .mask { MaShore(seed: seed).fill(.black).blur(radius: 9).padding(.vertical, -4) }
-                    .shadow(color: bottom.opacity(scheme == .dark ? 0.5 : 0.28), radius: 18, x: 0, y: 10)
+                    .mask { MaShore(seed: seed).fill(.black).blur(radius: 7).padding(.vertical, 5) }
+                    .shadow(color: bottom.opacity(scheme == .dark ? 0.45 : 0.20), radius: 16, x: 0, y: 8)
                 }
             }
     }
@@ -132,7 +132,7 @@ struct MaShore: Shape {
     var seed: Double = 0
     func path(in r: CGRect) -> Path {
         var p = Path()
-        let n = 28, amp: CGFloat = 9
+        let n = 36, amp: CGFloat = 13
         func top(_ t: Double) -> CGFloat { amp * CGFloat(sin(t * 5.1 + seed) * 0.6 + sin(t * 11.3 + seed * 1.7) * 0.4) + amp + 2 }
         func bot(_ t: Double) -> CGFloat { amp * CGFloat(sin(t * 4.3 + seed + 1.9) * 0.65 + sin(t * 9.1 - seed) * 0.35) + amp + 2 }
         p.move(to: CGPoint(x: r.minX - 20, y: r.minY + top(0)))
@@ -152,20 +152,21 @@ struct MaThread: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         Canvas { ctx, size in
-            let lines = 5, steps = 220
+            let lines = 5, steps = 420
             for l in 0..<lines {
                 var p = Path()
                 let u = Double(l) / Double(lines - 1) - 0.5
                 for s in 0...steps {
                     let t = Double(s) / Double(steps)
                     // the ribbon swings from the trailing side to the leading side and back, and turns over on the way
-                    let mid = 0.5 + 0.34 * sin(t * 7.4 + 0.8) + 0.08 * sin(t * 19.0)
-                    let turn = cos(t * 9.0 + 0.4) * 0.9 + 0.25 * sin(t * 4.0)
+                    let mid = 0.5 + 0.36 * sin(t * 12.6 + 0.8) + 0.07 * sin(t * 31.0)
+                    let turn = cos(t * 15.0 + 0.4) * 0.9 + 0.25 * sin(t * 6.0)
                     let x = (mid + u * 0.16 * turn) * size.width
                     let pt = CGPoint(x: x, y: t * size.height)
                     s == 0 ? p.move(to: pt) : p.addLine(to: pt)
                 }
-                ctx.stroke(p, with: .color(AT.contour.opacity(l == 2 ? 0.95 : 0.6)), lineWidth: l == 2 ? 0.9 : 0.6)
+                let ink = AT.dyn(l % 2 == 0 ? AT.ocean : AT.forest, dark: l % 2 == 0 ? AT.oceanLit : AT.forestLit)
+                ctx.stroke(p, with: .color(ink.opacity(l == 2 ? 0.26 : 0.15)), lineWidth: l == 2 ? 0.9 : 0.6)
             }
         }
         .frame(height: 2300)
@@ -213,8 +214,9 @@ private struct MaArrive: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     func body(content: Content) -> some View {
         if MaLayout.explores, !reduceMotion {
-            content.scrollTransition(.animated(.easeOut(duration: 0.35)), axis: .vertical) { c, phase in
-                c.opacity(phase == .bottomTrailing ? 0.55 : 1).offset(y: phase == .bottomTrailing ? 14 : 0)
+            // settled as soon as a sliver of the block is on screen: a block that is only partly visible never looks disabled
+            content.scrollTransition(.animated(.easeOut(duration: 0.35)).threshold(.visible(0.08)), axis: .vertical) { c, phase in
+                c.opacity(phase == .bottomTrailing ? 0.6 : 1).offset(y: phase == .bottomTrailing ? 12 : 0)
             }
         } else { content }
     }

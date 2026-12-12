@@ -103,9 +103,14 @@ private struct AHetedGround: ViewModifier {
     func body(content: Content) -> some View {
         if form == .open {
             // on the canvas: the plate and its pool of ocean stand behind the words, with no edge around them
-            content.background { MaPlate.aHeted.padding(.horizontal, -22).padding(.vertical, -18)
-                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12), .init(color: .black, location: 0.7), .init(color: .clear, location: 1)],
-                                     startPoint: .top, endPoint: .bottom).padding(.horizontal, -22).padding(.vertical, -18)) }
+            content.background {
+                ZStack {
+                    // a pool of ocean with no edge, and the drawing in it
+                    RadialGradient(colors: [ATTone.ocean.body.opacity(0.55), ATTone.ocean.body.opacity(0)], center: UnitPoint(x: 0.84, y: 0.22), startRadius: 0, endRadius: 190)
+                    MaPlate.aHetedOpen
+                }
+                .padding(.horizontal, -16).padding(.vertical, -14)
+            }
         } else if form == .module {
             content.atCard(MaTone.aHeted, corners: MaLean.leading.corners) { MaPlate.aHeted }
         } else if VKLook.current.atlas {

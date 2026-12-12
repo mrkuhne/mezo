@@ -19,7 +19,9 @@ struct SzakertokRow: View {
                                 onTick: { did in Task { await store.tick(did: did) } },
                                 onCheckin: router.map { r in { r.open(.checkin) } })
                 .environment(\.colorScheme, .dark)   // the card's sky stays night in the light look, so its words stay light
-                .vkZoomSource(Self.zoom)
+                // the open band runs off both edges: its zoom source has no rounded clip, and it reaches past the page's margin
+                .vkZoomSource(Self.zoom, radius: MaLayout.form(.szakertok) == .open ? 0 : VK.cardRadius)
+                .padding(.horizontal, MaLayout.form(.szakertok) == .open ? -16 : 0)
             } else if let line = store.errorLine {
                 Text(line).font(.footnote).foregroundStyle(VK.ink2).padding(.horizontal, 4)
             }

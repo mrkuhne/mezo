@@ -146,7 +146,7 @@ public struct VKTimelineItem: View {
                 Rectangle().fill(last ? Color.clear : VK.ink3.opacity(0.45)).frame(width: 1.5)
             }
             Circle().fill(planned ? VK.ground : hue).frame(width: 11, height: 11)
-                .overlay(Circle().strokeBorder(planned ? VK.ink3 : VK.ground, lineWidth: planned ? 1.5 : 2))
+                .overlay(Circle().strokeBorder(planned ? VK.ink3 : Color.clear, lineWidth: 1.5))
         }
         .frame(width: 14)
         .frame(maxHeight: .infinity)

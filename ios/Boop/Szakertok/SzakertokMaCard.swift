@@ -55,7 +55,6 @@ struct SzakertokMaCard: View {
                 VStack(alignment: .leading, spacing: 16) { content(d, e) }
                     .padding(.horizontal, 22).padding(.top, 36).padding(.bottom, 42)
             }
-            .padding(.horizontal, -16)
         } else {
             MaPaintedCard(art: e.art, glow: e.hue, ink: "mesh", surface: VKLook.current.rich ? .deepOcean : .deepPetrol,
                           plate: MaPlate.szakertok(e), ground: { sky(e) }) { content(d, e) }

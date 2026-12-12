@@ -135,10 +135,10 @@ struct MaRutinScene: View {
                 weightCurve(sparkHeight: 92, flag: true)
                     .background(alignment: .bottom) {
                         ZStack {
-                            ATPigment("ridge", colors: ATTone.sea.washes, strength: 0.58)
-                            ATInkPlate("sport-ridge", style: ATTone.sea.lineInk, fill: true).opacity(0.8)
+                            ATPigment("ridge", colors: ATTone.sea.washes, strength: 0.85)
+                            ATInkPlate("sport-ridge", style: AT.dyn(ATTone.sea.edge.opacity(0.75), dark: ATTone.sea.glow.opacity(0.7)), fill: true)
                         }
-                        .frame(height: 150).padding(.horizontal, -26).offset(y: 22)
+                        .frame(height: 170).padding(.horizontal, -26).offset(y: 22)
                         .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.35),
                                                      .init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
                                              startPoint: .top, endPoint: .bottom).padding(.horizontal, -26).offset(y: 22))
