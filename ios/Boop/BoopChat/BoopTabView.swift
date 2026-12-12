@@ -72,6 +72,11 @@ struct BoopTabView: View {
     @State private var recording = false
     @State private var transcribing = false
     @State private var toast: String?
+    @Environment(RutinHub.self) private var rutin: RutinHub?
+    @Environment(EvadStore.self) private var evad: EvadStore?
+    @State private var rutinLaunch: RutinLaunch?
+    /// Boop's Rutin waiting for „Lecseréled a félbehagyott Rutinodat?"
+    @State private var rutinWaiting: RutinDraft?
     /// mezo-r36n9.315: the message a search hit opened, lit up for a moment.
     @State private var highlighted: String?
     @State private var drawer = false
@@ -231,6 +236,13 @@ struct BoopTabView: View {
             if let chat { ChatSettingsSheet(preferences: chat.preferences) { p in Task { await chat.save(p) } }.vkSheetStyle([.large]) }
         }
         .nkToast($toast)
+        .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
+        .confirmationDialog("Lecseréled a félbehagyott Rutinodat?",
+                            isPresented: Binding { rutinWaiting != nil } set: { if !$0 { rutinWaiting = nil } },
+                            titleVisibility: .visible, presenting: rutinWaiting) { draft in
+            Button("Lecserélem", role: .destructive) { if let rutin { rutinLaunch = rutin.chatLaunch(draft) } }
+            Button("Megtartom a régit", role: .cancel) {}
+        } message: { _ in Text("Van egy elkezdett, de el nem fogadott Rutinod. Ha lecseréled, az elvész.") }
         .task {
             await chat?.openDaily()
             #if DEBUG
@@ -375,10 +387,31 @@ struct BoopTabView: View {
         let online = ritmus?.online ?? true
         return ChatActionCards(
             actions: m.actions, busy: chat.busyActions, problems: chat.actionProblems, online: online,
-            onConfirm: { list, edited in Task { await chat.confirm(list, edited: edited, online: ritmus?.online ?? true) } },
+            onConfirm: { list, edited in
+                if let card = list.first, card.kind == .rutin { handOver(card) } else {
+                    Task { await chat.confirm(list, edited: edited, online: ritmus?.online ?? true) }
+                }
+            },
             onUndo: { a in Task { await chat.undo(a, online: ritmus?.online ?? true) } },
             onDismiss: { list in Task { await chat.dismiss(list) } },
-            onReopen: { chat.reopen($0) }, onOpen: onScreen)
+            onReopen: { chat.reopen($0) }, onOpen: onScreen,
+            onSay: { words in if !chat.answering { Task { _ = await chat.ask(words, online: ritmus?.online ?? true) } } })
+    }
+
+    /// „Átnézem a végigvezetőben": the talked-through Rutin opens on the guided flow's summary; only there is it accepted.
+    private func handOver(_ card: ChatAction) {
+        guard let rutin, let draft = card.rutinDraft(today: RutinHub.today(BoopClock.now())) else {
+            toast = "Most nem tudom megnyitni. Kérj új vázlatot."; return
+        }
+        Task {
+            await evad?.load()
+            let running = evad?.overview.flatMap { $0.season.status == "active" ? $0.season.id : nil }
+            guard evad?.overview == nil && evad?.empty != true || running == card.rutinSeasonId else {
+                toast = "Közben változott a Rutinod. Kérj új vázlatot."; return
+            }
+            rutin.reload()
+            if let saved = rutin.saved, saved != draft { rutinWaiting = draft } else { rutinLaunch = rutin.chatLaunch(draft) }
+        }
     }
 
     // MARK: - The conversation

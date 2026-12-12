@@ -248,6 +248,9 @@ final class RitmusEnvironment {
     /// Bumped when a queued Átrendezés accept reaches the server (B7 K3).
     private(set) var kapacitasTick = 0
     func kapacitasChanged() { kapacitasTick += 1 }
+    /// A habit, an experiment or a weekly menu written (or taken back) from the chat (mezo-r36n9.414).
+    private(set) var planCardTick = 0
+    @ObservationIgnored private(set) var planCard: ChatAction?
 
     /// Queues a cash expense typed on the phone (`OutboxKind.penzExpense`) and sends it at once if the net allows.
     /// Throws when the phone could not keep it — the capture then says so instead of pretending.
@@ -434,7 +437,9 @@ final class RitmusEnvironment {
         case .journal, .checkin, .dayClose:
             lastNaploRefresh = nil   // the Napló list asks the server again at its next show
             Task { await refreshDay(card.date ?? today) }
-        case .habit, .experiment, .recipe, .menu, .rutin: break   // spike: wired with the server side
+        case .recipe: shellMealTick += 1
+        case .habit, .experiment, .menu: planCard = card; planCardTick += 1   // their stores live beside this one (RootView)
+        case .rutin: break   // written by the guided flow, which refreshes its own
         case .openScreen, nil: break
         }
     }

@@ -88,21 +88,41 @@ public class RutinActionHandler implements ChatActionHandler {
         SeasonRutin r = d.getRutin() == null ? new SeasonRutin() : d.getRutin();
         d.setRutin(r);
 
-        String before = goalKind(d);
+        SeasonDraft origin = running.map(SeasonResponse::getDraft).orElse(null);
+        String before = goalKind(origin != null ? origin : d);
         String goal = in.has("goalKind") ? in.text("goalKind") : before;
         if (!TRAJECTORY.containsKey(goal)) {
             throw ChatActionErrors.field("goalKind");
         }
         Integer weeks = in.integer("weeks", MIN_WEEKS, MAX_WEEKS);
-        d.setWeeks(weeks != null ? weeks : running.isPresent() ? Math.min(MAX_WEEKS, d.getWeeks()) : MAX_WEEKS);
+        if (weeks != null || origin == null) {
+            d.setWeeks(weeks != null ? weeks : MAX_WEEKS);
+        }
         double start = latestKg(owner);
-        Double target = target(in, input.get("targetWeightKg") != null, d, goal, before, start);
+        // Changing only the days of a running Rutin leaves its goal alone, however far along he is with it.
+        boolean sameGoal = origin != null && goal.equals(before) && d.getWeeks().equals(origin.getWeeks())
+            && (in.decimal("targetWeightKg") == null || origin.getTargetWeightKg() != null
+                && in.decimal("targetWeightKg").compareTo(origin.getTargetWeightKg()) == 0);
+        boolean saidNow = input.get("targetWeightKg") != null;
+        boolean own = saidNow || Boolean.TRUE.equals(previous.get("ownTarget"));
+        int left = origin == null ? d.getWeeks() : weeksLeft(d);
+        Double target;
+        if (sameGoal) {
+            target = origin.getTargetWeightKg() == null ? null : origin.getTargetWeightKg().doubleValue();
+            d.setTargetWeightKg(origin.getTargetWeightKg());
+            d.setRatePctPerWeek(origin.getRatePctPerWeek());
+            d.setKgPerWeek(origin.getKgPerWeek());
+        } else {
+            BigDecimal asked = own ? in.decimal("targetWeightKg")
+                : origin != null && goal.equals(before) ? origin.getTargetWeightKg() : null;
+            target = target(asked, saidNow, goal, start, left);
+            d.setTargetWeightKg(target == null ? null : BigDecimal.valueOf(target));
+            d.setRatePctPerWeek(null);
+            d.setKgPerWeek(null);
+        }
         r.setGoalKind(SeasonRutin.GoalKindEnum.fromValue(goal));
         d.setTrajectory(SeasonDraft.TrajectoryEnum.fromValue(TRAJECTORY.get(goal)));
-        d.setTargetWeightKg(target == null ? null : BigDecimal.valueOf(target));
-        d.setRatePctPerWeek(null);
-        d.setKgPerWeek(null);
-        if ("cut".equals(goal) && (start - target) / start * 100 / d.getWeeks() > MAX_CUT_PCT) {
+        if (!sameGoal && "cut".equals(goal) && (start - target) / start * 100 / left > MAX_CUT_PCT) {
             throw ChatActionErrors.stale("CHAT_ACTION_PACE_UNSAFE");
         }
         if (running.isEmpty()) {
@@ -117,7 +137,7 @@ public class RutinActionHandler implements ChatActionHandler {
 
         SeasonPreview preview = running.isPresent() ? seasons.preview(owner, running.get().getId(), d)
             : seasons.previewDraft(owner, d);
-        if ("cut".equals(goal) && preview.getWarnings().stream().anyMatch(w -> "rate".equals(w.getKey()))) {
+        if (!sameGoal && "cut".equals(goal) && preview.getWarnings().stream().anyMatch(w -> "rate".equals(w.getKey()))) {
             throw ChatActionErrors.stale("CHAT_ACTION_PACE_UNSAFE");
         }
         SeasonNumbers n = preview.getAfter();
@@ -127,6 +147,7 @@ public class RutinActionHandler implements ChatActionHandler {
             "goalKind", goal,
             "startKg", start,
             "targetWeightKg", target,
+            "ownTarget", own && !sameGoal ? Boolean.TRUE : null,
             "weeks", d.getWeeks(),
             "startDate", d.getStartDate().toString(),
             "gymDays", d.getGymDays().stream().sorted().toList(),
@@ -156,22 +177,24 @@ public class RutinActionHandler implements ChatActionHandler {
             .orElseThrow(() -> ChatActionErrors.stale("CHAT_ACTION_NEEDS_WEIGHT"));
     }
 
-    /** What he said, else the running goal's own target, else the guided flow's middle pace; none when he maintains. */
-    private static Double target(ActionPayload in, boolean saidNow, SeasonDraft d, String goal, String before, double start) {
+    /** The asked target when it lies in the goal's direction, else the guided flow's middle pace; none when he maintains. */
+    private static Double target(BigDecimal asked, boolean saidNow, String goal, double start, int weeks) {
         if ("maintain".equals(goal)) {
             return null;
         }
-        boolean down = "cut".equals(goal);
-        BigDecimal said = in.decimal("targetWeightKg");
-        Double own = said != null ? said.doubleValue()
-            : goal.equals(before) && d.getTargetWeightKg() != null ? d.getTargetWeightKg().doubleValue() : null;
-        if (own != null && (down ? own < start : own > start)) {
-            return rounded(own);
+        if (asked != null && ("cut".equals(goal) ? asked.doubleValue() < start : asked.doubleValue() > start)) {
+            return rounded(asked.doubleValue());
         }
         if (saidNow) {
             throw ChatActionErrors.field("targetWeightKg");
         }
-        return rounded(start * (1 + PACE.get(goal) * d.getWeeks() / 100));
+        return rounded(start * (1 + PACE.get(goal) * weeks / 100));
+    }
+
+    /** The whole weeks a running Rutin still has, at least one. */
+    private int weeksLeft(SeasonDraft d) {
+        long gone = Math.max(0, java.time.temporal.ChronoUnit.WEEKS.between(d.getStartDate(), today.today()));
+        return (int) Math.max(1, d.getWeeks() - gone);
     }
 
     private static double rounded(double kg) {

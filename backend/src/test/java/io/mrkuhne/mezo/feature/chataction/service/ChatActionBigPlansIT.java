@@ -353,6 +353,14 @@ class ChatActionBigPlansIT extends AbstractChatActionIT {
     }
 
     @Test
+    void testRutin_shouldCountTheTargetAgain_whenHeNeverNamedOne() {
+        double eight = ((Number) card("propose_rutin", "{\"goalKind\":\"cut\"}").getPayload().get("targetWeightKg")).doubleValue();
+        double four = ((Number) card("propose_rutin", "{\"weeks\":4,\"correction\":true}").getPayload().get("targetWeightKg"))
+            .doubleValue();
+        assertThat(84 - eight).isCloseTo(2 * (84 - four), org.assertj.core.api.Assertions.within(0.11));
+    }
+
+    @Test
     void testRutin_shouldGiveNoCard_whenTheLossWouldBeTooFast() {
         assertThat(say("propose_rutin", "{\"goalKind\":\"cut\",\"targetWeightKg\":74.0,\"weeks\":8}")).isEmpty();
         assertThat(say("propose_rutin", "{\"goalKind\":\"cut\",\"targetWeightKg\":90.0}")).isEmpty();
@@ -363,6 +371,9 @@ class ChatActionBigPlansIT extends AbstractChatActionIT {
         rutin();
         ChatAction card = card("propose_rutin", "{\"gymWeekdays\":[2,4],\"gymTime\":\"07:00\"}");
         assertThat(card.getPayload()).containsEntry("editing", true).containsEntry("gymDays", List.of(1, 3))
-            .containsEntry("seasonId", seasonRows.findActive(user).orElseThrow().getId().toString());
+            .containsEntry("seasonId", seasonRows.findActive(user).orElseThrow().getId().toString())
+            .containsEntry("targetWeightKg", 80.0).containsEntry("weeks", 12).doesNotContainKey("changed");
+        assertThat(card("propose_rutin", "{\"weeks\":8,\"targetWeightKg\":81.5,\"correction\":true}").getPayload())
+            .containsEntry("targetWeightKg", 81.5).containsEntry("gymDays", List.of(1, 3));
     }
 }

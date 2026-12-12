@@ -97,6 +97,12 @@ struct RTWizard: View {
     }
 
     func next() {
+        if page == .jovahagy, draft.draft.needsProgramme {
+            // a Rutin talked through with Boop arrives without a programme
+            index = rtFlow.firstIndex(of: .hangsuly) ?? index
+            problem = "Egy dolog maradt: válaszd ki az edzésprogramodat."
+            return
+        }
         if page == .jovahagy { approve(); return }
         if page == .program { makeTemplate(); return }
         if page == .arany { draft.commitStyle() }
@@ -1470,8 +1476,8 @@ struct RTJovahagy: View {
             sum("ikon-facts", VK.protein, "Arány: \(rtStyleName(d.macroStyle))",
                 { let g = d.styleGrams(d.macroStyle); return "F \(rtNum(g.p)) g · Sz \(rtNum(g.c)) g · Zs \(rtNum(g.f)) g" }(), .arany)
             RTLine()
-            sum("ikon-load", VK.terheles, d.draft.gymDays.isEmpty ? "Még nincs edzésnap" : "\(d.draft.blockName ?? "Edzésblokk"), heti \(d.draft.gymDays.count) nap",
-                "\(["Kiegyensúlyozott", "Volumen", "Erő"][d.style]) · \(d.draft.sessionMinutes) perc" + (d.volley > 0 ? " · + \(d.volley) sport" : ""), .program)
+            sum("ikon-load", VK.terheles, d.draft.gymDays.isEmpty ? "Még nincs edzésnap" : d.draft.needsProgramme ? "Válassz edzésprogramot · heti \(d.draft.gymDays.count) nap" : "\(d.draft.blockName ?? "Edzésblokk"), heti \(d.draft.gymDays.count) nap",
+                "\(["Kiegyensúlyozott", "Volumen", "Erő"][d.style]) · \(d.draft.sessionMinutes) perc" + (d.volley > 0 ? " · + \(d.volley) sport" : ""), d.draft.needsProgramme ? .hangsuly : .program)
             RTLine()
             sum("ikon-facts", VKHue.kaja.strong, "\(d.meals) étkezés · heti menü",
                 ([d.pickedRecipes.isEmpty ? "Boop választ receptet" : "\(d.pickedRecipes.count) recept"] + (avoid.isEmpty ? [] : ["kerülöd: " + avoid.joined(separator: ", ")])).joined(separator: " · "), .receptek)

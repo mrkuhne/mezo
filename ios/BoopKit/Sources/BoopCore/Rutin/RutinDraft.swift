@@ -166,6 +166,25 @@ public struct RutinDraft: Codable, Equatable, Sendable {
         allowedRecipeIds = d.allowedRecipeIds
     }
 
+    /// A Rutin talked through with Boop (mezo-r36n9.414), back in the wizard: a running one opens as a change of it, a
+    /// new one as if he had filled the steps himself. Both open on the summary.
+    public init(chat d: EvadDraft, seasonId: String?, startKg: Double?, today: String) {
+        self.init(modifying: d, seasonId: seasonId ?? "")
+        // the wizard shows a pace, the talk gave a weight: the nearest pace stands for it
+        if d.ratePctPerWeek == nil, let target = d.targetWeightKg, let startKg, startKg > 0, d.weeks > 0 {
+            let rate = abs(target - startKg) / startKg * 100 / Double(d.weeks)
+            paceIndex = goal.paces.enumerated().min { abs($0.element - rate) < abs($1.element - rate) }?.offset ?? paceIndex
+        }
+        guard seasonId == nil else { return }
+        self.seasonId = nil
+        lancaid = nil
+        fixedStart = nil
+        startToday = d.startDate == today
+    }
+
+    /// A new Rutin whose programme he has not picked yet: it cannot be approved like this (the talk never picks one).
+    public var needsProgramme: Bool { seasonId == nil && !gymDays.isEmpty && blockTemplateId == nil }
+
     /// The gym slot's clock time.
     public static func slotMinute(_ slot: Int) -> Int { [7 * 60, 17 * 60, 19 * 60 + 30][min(max(slot, 0), 2)] }
 

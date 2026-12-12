@@ -142,6 +142,7 @@ struct RootView: View {
         .background {
             if let ritmus, let kapacitasStore, case .ready = session.state { KapacitasTriggers(env: ritmus, store: kapacitasStore) }
         }
+        .background { if let ritmus, case .ready = session.state { PlanCardTriggers(env: ritmus, habits: szokasok, evad: evad) } }
         .background {
             // Évad is hidden (`mezo-r36n9.288.3`): its Sunday notification is not armed, and a pending one is removed
             if let evad, case .ready(let me) = session.state {
@@ -458,6 +459,29 @@ private struct OfflineView: View {
                 Text("A belépésed megvan, csak most nem jön válasz. Nézd meg a netet, és próbáld újra.")
                     .font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
                 VKButton("Újra próbálom") { Task { await session.retry() } }.padding(.top, 14)
+            }
+        }
+    }
+}
+
+/// A plan card of the chat wrote or took back something (mezo-r36n9.414): the store of its area reads again.
+private struct PlanCardTriggers: View {
+    let env: RitmusEnvironment
+    let habits: HabitStore?
+    let evad: EvadStore?
+    var body: some View {
+        Color.clear.onChange(of: env.planCardTick) {
+            let kind = env.planCard?.kind
+            Task {
+                switch kind {
+                case .habit: if SzokasokFeature.enabled { await habits?.refresh() }
+                case .experiment: await evad?.experiments.load(force: true)
+                case .menu:
+                    await evad?.menu.loadMenu(force: true)
+                    await evad?.menu.loadList(force: true)
+                    await evad?.load(force: true)
+                default: break
+                }
             }
         }
     }

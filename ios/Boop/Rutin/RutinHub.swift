@@ -44,6 +44,13 @@ struct RutinLaunch: Identifiable {
         return RutinLaunch(draft: RutinDraft(modifying: season.draft, seasonId: season.id), startAt: RutinStep.flow.firstIndex(of: .jovahagy))
     }
 
+    /// Boop's draft from the chat takes the half-done one's place (he was asked first when there was one).
+    func chatLaunch(_ draft: RutinDraft) -> RutinLaunch {
+        drafts?.save(draft)
+        reload()
+        return RutinLaunch(draft: draft, startAt: RutinStep.flow.firstIndex(of: .jovahagy))
+    }
+
     func close(_ season: EvadSeason) async throws(PlanFetchError) {
         guard let evad else { throw .offline }
         _ = try await evad.close(id: season.id)

@@ -247,7 +247,8 @@ public class ProposeTools {
             @ToolParam(required = false, description = "Célsúly kg-ban, csak ha mondta.") Double targetWeightKg,
             @ToolParam(required = false, description = "Hossz hetekben, 4–8.") Integer weeks,
             @ToolParam(required = false, description = "Edzésnapok: 1 = hétfő … 7 = vasárnap.") List<Integer> gymWeekdays,
-            @ToolParam(required = false, description = "Edzés kezdése, HH:mm.") String gymTime,
+            @ToolParam(required = false, description = "Edzés kezdése: 07:00 (reggel), 17:00 (délután) vagy 19:30 "
+                    + "(este).") String gymTime,
             @ToolParam(required = false, description = "Saját alváshossz órában, 5–10; csak ha mondta.") Double sleepHours,
             @ToolParam(required = false, description = "Ébredés, HH:mm; csak ha mondta.") String wakeTime,
             @ToolParam(required = false, description = "true, ha ma induljon; alapértelmezés: jövő hétfő.") Boolean startToday,
