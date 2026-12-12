@@ -106,10 +106,13 @@ public struct ATSurfaceFill: View {
 struct ATCard<Art: View>: ViewModifier {
     let kind: ATSurfaceKind
     let radius: CGFloat
+    /// Uneven corners (the layout exploration's organic tiles); nil → `radius` on all four.
+    var corners: RectangleCornerRadii? = nil
     @ViewBuilder let art: () -> Art
     @Environment(\.colorScheme) private var scheme
     func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        let shape = UnevenRoundedRectangle(cornerRadii: corners ?? RectangleCornerRadii(topLeading: radius, bottomLeading: radius, bottomTrailing: radius, topTrailing: radius),
+                                           style: .continuous)
         let dark = scheme == .dark
         let rich = VKLook.current.rich
         content
@@ -161,6 +164,10 @@ extension View {
     }
     public func atCard(_ kind: ATSurfaceKind, radius: CGFloat = 24) -> some View {
         modifier(ATCard(kind: kind, radius: radius, art: { EmptyView() }))
+    }
+    /// A card with uneven corners: a tile that leans toward its neighbour (the layout exploration, mezo-r36n9.415).
+    public func atCard<Art: View>(_ kind: ATSurfaceKind, corners: RectangleCornerRadii, @ViewBuilder art: @escaping () -> Art) -> some View {
+        modifier(ATCard(kind: kind, radius: 0, corners: corners, art: art))
     }
 }
 

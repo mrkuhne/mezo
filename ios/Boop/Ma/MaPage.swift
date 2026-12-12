@@ -50,18 +50,23 @@ struct MaPage: View {
     @State private var calendarOpen = false
     /// „Boop a tegnapodról” sheet (`mezo-r36n9.327`).
     @State private var yesterdayOpen: DayReview?
+    /// The layout exploration (mezo-r36n9.415): the composition picked on the look switcher; the page is rebuilt on a change.
+    @AppStorage(MaLayout.storageKey) private var layoutRaw = MaLayout.kartyak.rawValue
+    /// The dial row's width: the open form sizes its dials from it.
+    @State private var dialsWidth: CGFloat = 361
 
     private var waiting: Bool { brief == nil && (ReviewSwitch.holdLoading || morning?.loading ?? false || (pastDay != nil && !pastFailed)) }
     private var brief: Brief? { ReviewSwitch.holdLoading || ReviewSwitch.maState == "empty" ? nil : pastDay == nil ? morning?.brief : pastBrief }
 
     var body: some View {
+        let _ = (MaLayout.stored = MaLayout.parse(layoutRaw) ?? .kartyak)
         ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: VK.gap) {
                 hero.id("top")
-                VStack(spacing: VK.gap) {
+                VStack(spacing: MaLayout.explores ? 22 : VK.gap) {
                     if waiting { MaPlaceholderCards().transition(.opacity) }
-                    ForEach(sections, id: \.self) { section($0) }
+                    ForEach(sections, id: \.self) { section($0).maArrive() }
                     if brief == nil {
                         if !waiting, pastDay == nil, problemNote == nil {
                             emptyCard(napEmptyState(link))
@@ -71,7 +76,10 @@ struct MaPage: View {
                 .padding(.horizontal, 16)
             }
             .padding(.bottom, 170)   // room for the Boop bar and the tab bar
+            // the explored layouts: one wandering line behind every block, at its own scroll rate
+            .background(alignment: .top) { if MaLayout.explores { MaThread() } }
             .atParallaxContours(VKLook.current.atlas)
+            .id(layoutRaw)
         }
         .scrollIndicators(.hidden)
         #if DEBUG
@@ -149,21 +157,48 @@ struct MaPage: View {
     private var hero: some View {
         VStack(alignment: .leading, spacing: 22) {
             header
-            HStack(alignment: .top, spacing: 4) {
-                ForEach(dailyScores(brief)) { ring in
-                    Button { onScore(ring.kind) } label: {
-                        MaDialScore(ring: ring, waiting: waiting)
-                    }
-                    .buttonStyle(.plain)
-                    .vkZoomSource(ShellPage.score(ring.kind))
-                    .accessibilityHint("Megnyitja a \(ring.kind.title) részleteit")
-                    .disabled(pastDay != nil)
-                }
-            }
+            dials
         }
         .padding(.horizontal, 16)
-        .padding(.bottom, 26)
+        .padding(.bottom, MaLayout.form(.dials) == .card ? 26 : 12)
         .background { VKHeroPanel(tone: brief == nil ? .nodata : .ma) }
+    }
+
+    /// The three daily scores: in a row on the ground (the control), larger and carrying their own names on the
+    /// open canvas, or gathered into one module.
+    @ViewBuilder private var dials: some View {
+        let rings = dailyScores(brief)
+        switch MaLayout.form(.dials) {
+        case .card:
+            HStack(alignment: .top, spacing: 4) { ForEach(rings) { dial($0) } }
+        case .open:
+            let size = min(126, max(92, (dialsWidth - 16) / 3))
+            HStack(alignment: .top, spacing: 8) {
+                ForEach(Array(rings.enumerated()), id: \.element.id) { i, ring in
+                    // the middle dial sits a little lower: three stations on one line, not three boxes in a row
+                    dial(ring, size: size, named: true).padding(.top, i == 1 ? 16 : 0)
+                }
+            }
+            .background {
+                ATFlowLines(colors: [AT.ocean.opacity(0.0), AT.ocean.opacity(0.30), AT.forest.opacity(0.34), AT.teal.opacity(0.0)],
+                            lines: 7, seed: 4.2, lineWidth: 0.7, centre: 0.40, spread: 0.16, fill: 0.03)
+                    .padding(.horizontal, -16)
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { dialsWidth = $0 }
+        case .module:
+            HStack(alignment: .top, spacing: 2) { ForEach(rings) { dial($0, size: 88) } }
+                .maTile(.calm, lean: .top, padding: 14) { MaPlate.dialsModule }
+        }
+    }
+
+    private func dial(_ ring: ScoreRing, size: CGFloat = 100, named: Bool = false) -> some View {
+        Button { onScore(ring.kind) } label: {
+            MaDialScore(ring: ring, size: size, waiting: waiting, named: named)
+        }
+        .buttonStyle(.plain)
+        .vkZoomSource(ShellPage.score(ring.kind))
+        .accessibilityHint("Megnyitja a \(ring.kind.title) részleteit")
+        .disabled(pastDay != nil)
     }
 
     private var header: some View {
@@ -379,15 +414,21 @@ struct MaDialScore: View {
     var size: CGFloat = 100
     /// The first brief is on its way: a bone instead of „Nincs mai adat”.
     var waiting = false
+    /// The dial carries its own name inside (the open canvas): only the caption stands under it.
+    var named = false
 
     var body: some View {
-        VStack(spacing: 10) {
-            VKDialRing(value: ring.percent.map(Double.init), word: nil, hue: ring.dialHue, band: ring.dialBand,
+        // with no value there is no word in the dial: the name then stays under it
+        let inside = named && ring.percent != nil
+        VStack(spacing: inside ? 6 : 10) {
+            VKDialRing(value: ring.percent.map(Double.init), word: inside ? ring.kind.title : nil, hue: ring.dialHue, band: ring.dialBand,
                        state: ring.dialState, size: size, endLabels: false, valueText: ring.dialText,
-                       accessibilityName: ring.kind.title, over: ring.over)
+                       accessibilityName: ring.kind.title, over: ring.over, wordScale: inside ? 0.105 : 0.08)
             VStack(spacing: 2) {
+                if !inside {
                 Text(ring.kind.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
+                }
                 if waiting { VKBone(62, height: 10).vkShimmer().padding(.top, 4) } else {
                 Text(ring.caption).font(.caption).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)

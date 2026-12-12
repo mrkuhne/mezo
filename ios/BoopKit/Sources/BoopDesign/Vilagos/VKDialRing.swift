@@ -84,6 +84,8 @@ public struct VKDialRing: View {
     /// The dial is an answer being dragged (the check-in): after the first fill-in, changes follow the finger with a
     /// quick spring instead of the 1 s score fill (`mezo-r36n9.365`).
     let followsTouch: Bool
+    /// The word's size as a share of the dial (0.08 by default; larger when the word is the dial's own name).
+    var wordScale: CGFloat = 0.08
 
     @State private var shown: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -95,7 +97,8 @@ public struct VKDialRing: View {
 
     public init(value: Double?, max: Double = 100, word: String?, hue: VKHue, band: ClosedRange<Double>? = nil,
                 state: VKDialState = .normal, size: CGFloat, endLabels: Bool = true, valueText: String? = nil,
-                accessibilityName: String = "Pontszám", over: Bool = false, followsTouch: Bool = false) {
+                accessibilityName: String = "Pontszám", over: Bool = false, followsTouch: Bool = false, wordScale: CGFloat = 0.08) {
+        self.wordScale = wordScale
         self.value = value
         self.max = max
         self.word = word
@@ -166,8 +169,8 @@ public struct VKDialRing: View {
                         .font(VKLook.current.atlas ? ATType.fixed(size * (word == nil ? 0.30 : 0.24), VKLook.current.rich ? .medium : .regular) : .system(size: size * 0.27, weight: .light))
                         .monospacedDigit().foregroundStyle(VK.ink).minimumScaleFactor(0.6).lineLimit(1)
                     if let word {
-                        Text(word).font(.system(size: Swift.max(10, size * 0.08), weight: .medium))
-                            .foregroundStyle(hue.text).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(word).font(.system(size: Swift.max(10, size * wordScale), weight: .medium))
+                            .foregroundStyle(wordScale > 0.08 ? VK.ink : hue.text).lineLimit(1).minimumScaleFactor(0.7)
                     }
                 }
                 .padding(.horizontal, size * 0.18)

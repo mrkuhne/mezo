@@ -65,6 +65,19 @@ public struct VKTimelineItem: View {
     var macros: [(VKMacro, Double)]
     var score: Int?
     var scoreHue: Color?
+    /// How the row is drawn: in its own glass box, bare (inside one module), or as a station on a continuous line.
+    public enum Chrome: Sendable { case glass, bare, station }
+    var chrome: Chrome = .glass
+    /// A station's place on the line: the line starts at the first and ends at the last station.
+    var first = false, last = false
+
+    public init(time: String, title: String, detail: String, hue: Color, symbol: String, art: String? = nil,
+                planned: Bool = false, macros: [(VKMacro, Double)] = [], score: Int? = nil, scoreHue: Color? = nil,
+                chrome: Chrome, first: Bool = false, last: Bool = false) {
+        self.init(time: time, title: title, detail: detail, hue: hue, symbol: symbol, art: art, planned: planned,
+                  macros: macros, score: score, scoreHue: scoreHue)
+        self.chrome = chrome; self.first = first; self.last = last
+    }
 
     public init(time: String, title: String, detail: String, hue: Color, symbol: String, art: String? = nil,
                 planned: Bool = false, macros: [(VKMacro, Double)] = [], score: Int? = nil, scoreHue: Color? = nil) {
@@ -79,9 +92,10 @@ public struct VKTimelineItem: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                                                   : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
         layout {
-            Text(time).font(.caption).monospacedDigit().foregroundStyle(VK.ink3)
+            Text(time).font(chrome == .station ? .caption.weight(.semibold) : .caption).monospacedDigit().foregroundStyle(chrome == .station ? VK.ink2 : VK.ink3)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .frame(width: typeSize.isAccessibilitySize ? nil : 40, alignment: .leading)
+            if chrome == .station, !typeSize.isAccessibilitySize { rail }
             item
         }
         .accessibilityElement(children: .ignore)
@@ -108,10 +122,34 @@ public struct VKTimelineItem: View {
             Spacer(minLength: 4)
             if let score { VKMiniScore(score: score, hue: scoreHue ?? hue) }
         }
-        .padding(.horizontal, 10).padding(.vertical, 8)
-        .frame(minHeight: 48)
-        .background { VKGlass(radius: 16).opacity(planned ? 0.6 : 1) }
-        .vkTint(hue, at: .leading, strength: planned ? 0.07 : 0.14, radius: 16)
+        .padding(.horizontal, chrome == .glass ? 10 : 0).padding(.vertical, 8)
+        .frame(minHeight: chrome == .station ? 56 : 48)
+        .modifier(Box(on: chrome == .glass, planned: planned, hue: hue))
+    }
+
+    /// The row's own glass box with its tint (the shipped form), or nothing.
+    private struct Box: ViewModifier {
+        let on: Bool, planned: Bool, hue: Color
+        func body(content: Content) -> some View {
+            if on {
+                content.background { VKGlass(radius: 16).opacity(planned ? 0.6 : 1) }
+                    .vkTint(hue, at: .leading, strength: planned ? 0.07 : 0.14, radius: 16)
+            } else { content }
+        }
+    }
+
+    /// The station's piece of the continuous line: the line itself and this moment's dot (hollow while only planned).
+    private var rail: some View {
+        ZStack {
+            VStack(spacing: 0) {
+                Rectangle().fill(first ? Color.clear : VK.ink3.opacity(0.45)).frame(width: 1.5)
+                Rectangle().fill(last ? Color.clear : VK.ink3.opacity(0.45)).frame(width: 1.5)
+            }
+            Circle().fill(planned ? VK.ground : hue).frame(width: 11, height: 11)
+                .overlay(Circle().strokeBorder(planned ? VK.ink3 : VK.ground, lineWidth: planned ? 1.5 : 2))
+        }
+        .frame(width: 14)
+        .frame(maxHeight: .infinity)
     }
 
     @ViewBuilder private var chips: some View {

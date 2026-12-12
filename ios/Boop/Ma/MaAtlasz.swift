@@ -19,72 +19,118 @@ struct MaBoopAtlasCard: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        switch MaLayout.form(.boop) {
+        case .card: card(nested: true)
+        case .module: card(nested: false)
+        case .open: band
+        }
+    }
+
+    /// The hero card. `nested`: the „Boop a tegnapodról" row in its own pane (the control), or as the card's own
+    /// last line under a hairline (no box inside the box).
+    private func card(nested: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Button(action: onOpen) {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(alignment: .center, spacing: 10) {
-                        VKBoopFace(size: 30)
-                        // „BOOP · ma 06:40": the sender and the real time of the message, as one quiet caption
-                        (Text("BOOP").font(.caption.weight(.semibold)).tracking(1.6)
-                         + Text(time.map { "  ·  " + (today ? "ma \($0)" : $0) } ?? "").font(.caption))
-                            .foregroundStyle(VK.ink.opacity(0.74))
-                        Spacer(minLength: 0)
-                    }
-                    Text(title)
-                        .font(ATType.display(28, VKLook.current.rich ? .bold : .demi, relativeTo: .title))
-                        .foregroundStyle(VK.ink)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 2)
-                        // the disc sits in the top trailing corner: the headline wraps before it
-                        .padding(.trailing, typeSize.isAccessibilitySize ? 0 : 84)
-                    Text(text)
-                        .font(.callout).lineSpacing(3)
-                        .foregroundStyle(VK.ink.opacity(0.90))
-                        .multilineTextAlignment(.leading)
-                        .lineLimit(5)
-                        .fixedSize(horizontal: false, vertical: true)
-                    ATCapsuleLabel("Beszéljük meg", onDeep: true)
-                        .padding(.top, 6)
-                        .accessibilityHidden(true)
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 18)
-                .padding(.bottom, row == nil ? 22 : 16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(ATPressStyle())
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Boop üzenete: \(title). \(text)")
-            .accessibilityHint("Megnyitja a beszélgetést Booppal")
-            .accessibilityAddTraits(.isButton)
+            message(top: 18, bottom: row == nil ? 22 : 16, side: 20)
             if let row {
-                Button(action: onRow) {
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(row.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                            Text(row.subtitle).font(.footnote).foregroundStyle(VK.ink.opacity(0.78)).lineLimit(2)
-                        }
-                        Spacer(minLength: 0)
-                        Image(systemName: "arrow.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink.opacity(0.78))
+                if nested {
+                    rowButton(row) {
+                        $0.padding(.horizontal, 14).padding(.vertical, 11).frame(minHeight: 48)
+                            // a pane of darker glass over the landscape, so the row reads whatever runs behind it
+                            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(AT.rgb(0x0C2F33).opacity(0.62)))
+                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.14)))
                     }
-                    .padding(.horizontal, 14).padding(.vertical, 11).frame(minHeight: 48)
-                    // a pane of darker glass over the landscape, so the row reads whatever runs behind it
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(AT.rgb(0x0C2F33).opacity(0.62)))
-                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.white.opacity(0.14)))
-                    .contentShape(Rectangle())
+                    .padding(.horizontal, 12).padding(.bottom, 12)
+                } else {
+                    rowButton(row) {
+                        $0.padding(.horizontal, 20).padding(.vertical, 14).frame(minHeight: 52)
+                            .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.18)).frame(height: 1).padding(.horizontal, 20) }
+                            // the card's own base darkens under the line: it reads over the landscape without a box
+                            .background(LinearGradient(colors: [AT.rgb(0x0C2F33).opacity(0.0), AT.rgb(0x0C2F33).opacity(0.72)], startPoint: .top, endPoint: .bottom))
+                    }
                 }
-                .buttonStyle(ATPressStyle())
-                .accessibilityElement(children: .combine)
-                .accessibilityHint(row.hint)
-                .padding(.horizontal, 12).padding(.bottom, 12)
             }
         }
         .atCard(.deepPetrol, radius: 26) {
             if VKLook.current.rich { MaBoopRichArt(time: time) } else { MaBoopAtlasArt() }
         }
         .padding(.horizontal, 16)
+    }
+
+    /// The open canvas: the message in a deep band that runs off both edges and dissolves into the page; the
+    /// „Boop a tegnapodról" line stands under it on the canvas itself, in the page's own ink.
+    private var band: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            MaBand(top: AT.rgb(0x1B5A5F), bottom: AT.rgb(0x113F44), seed: 0.6, art: { MaBoopRichArt(time: time) }) {
+                message(top: 34, bottom: 40, side: 22)
+            }
+            if let row {
+                rowButton(row, onCanvas: true) { $0.padding(.horizontal, 22).padding(.vertical, 10).frame(minHeight: 52) }
+            }
+        }
+    }
+
+    private func message(top: CGFloat, bottom: CGFloat, side: CGFloat) -> some View {
+        Button(action: onOpen) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .center, spacing: 10) {
+                    VKBoopFace(size: 30)
+                    // „BOOP · ma 06:40": the sender and the real time of the message, as one quiet caption
+                    (Text("BOOP").font(.caption.weight(.semibold)).tracking(1.6)
+                     + Text(time.map { "  ·  " + (today ? "ma \($0)" : $0) } ?? "").font(.caption))
+                        .foregroundStyle(VK.ink.opacity(0.74))
+                    Spacer(minLength: 0)
+                }
+                Text(title)
+                    .font(ATType.display(28, VKLook.current.rich ? .bold : .demi, relativeTo: .title))
+                    .foregroundStyle(VK.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 2)
+                    // the disc sits in the top trailing corner: the headline wraps before it
+                    .padding(.trailing, typeSize.isAccessibilitySize ? 0 : 84)
+                Text(text)
+                    .font(.callout).lineSpacing(3)
+                    .foregroundStyle(VK.ink.opacity(0.90))
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(5)
+                    .fixedSize(horizontal: false, vertical: true)
+                ATCapsuleLabel("Beszéljük meg", onDeep: true)
+                    .padding(.top, 6)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, side)
+            .padding(.top, top)
+            .padding(.bottom, bottom)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(ATPressStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Boop üzenete: \(title). \(text)")
+        .accessibilityHint("Megnyitja a beszélgetést Booppal")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// The „Boop a tegnapodról" row: the same words, action and hint in every form; `chrome` dresses it.
+    private func rowButton<Dressed: View>(_ row: VKBoopCardRow, onCanvas: Bool = false,
+                                          chrome: (AnyView) -> Dressed) -> some View {
+        Button(action: onRow) {
+            chrome(AnyView(
+                HStack(spacing: 12) {
+                    if onCanvas { ATDomainIcon(.journal, size: 20, color: VK.ink, accent: AT.sea).accessibilityHidden(true) }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(row.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                        Text(row.subtitle).font(.footnote).foregroundStyle(onCanvas ? VK.ink2 : VK.ink.opacity(0.78)).lineLimit(2)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "arrow.right").font(.footnote.weight(.semibold)).foregroundStyle(onCanvas ? VK.ink2 : VK.ink.opacity(0.78))
+                }
+            ))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(ATPressStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(row.hint)
     }
 }
 

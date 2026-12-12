@@ -190,6 +190,15 @@ enum MaPlate {
             .grain(0.5)
     }
 
+    // — the layout exploration's modules —
+
+    /// The dial module: a faint ridge of the terrain study in its trailing corner, under the third dial.
+    static var dialsModule: ATPlateArt {
+        ATPlateArt(subject: "terrain", wash: "ridge", washColors: ATTone.sea.washes,
+                   scale: 0.62, centre: UnitPoint(x: 0.84, y: 0.78), washScale: 0.9, washCentre: UnitPoint(x: 0.84, y: 0.9),
+                   strength: 0.34, washStrength: 0.30, fade: .leading)
+    }
+
     // — the full-width cards (their height follows the text: positions are measured from the top) —
 
     /// Heti tanulás is a quiet card (figures, a week of dots, a question): a faint drawing on porcelain, no pigment.
