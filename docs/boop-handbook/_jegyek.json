@@ -4939,5 +4939,17 @@
     "mit_kapsz": "Boop végigbeszéli veled a nagyobb terveket is: szokás, recept, Rutin, heti menü bevásárlólistával, kísérlet. Pár kérdés után vázlatot ad, szóban javíthatod, a végén te mondasz igent.",
     "session": "Boop — teendők a beszélgetésből",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.420": {
+    "cim": "Atlas intelligencia — az okos funkciók szerveroldala",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "AI és memória",
+      "Boop"
+    ],
+    "mit_kapsz": "A szerver felkészül arra, hogy az asszisztens ne csak szöveggel, hanem ábrákkal, összehasonlításokkal és megerősíthető lépésekkel válaszoljon; a nyitóoldal az állapotodhoz igazodjon; lásd, mit tud rólad és honnan; a felfedezések mellé bizonyíték és bizonytalanság kerüljön; saját kísérleteket futtass; dokumentumból adatot olvasson be; és heti, havi, éves áttekintőt kapj. Külön ágon készül, az élő alkalmazáshoz és az új kinézethez nem nyúl; az iPhone-ba kötés külön lépés.",
+    "session": "Atlas — intelligencia program",
+    "szulo": "mezo-r36n9"
   }
 }
