@@ -4338,11 +4338,11 @@
     },
     "kezikonyv:02-ma/terheles-pontszam": {
       "page_id": "42f8968e-752b-81a0-ae75-c15ce7c34367",
-      "hash": "b932614bdc56"
+      "hash": "d13538f275e2"
     },
     "funkciok:boop-terheles-pontszam": {
       "page_id": "42f8968e-752b-810e-80e7-d324323fa996",
-      "hash": "1ca3fbf1a12a"
+      "hash": "65b09f6723ca"
     },
     "jegyek:mezo-r36n9.288": {
       "page_id": "42f8968e-752b-819a-be68-f1e2a4f8aaa6",
@@ -5871,6 +5871,18 @@
     "kiadasok:1ba86fe9b": {
       "page_id": "4338968e-752b-8115-9199-eb49be9397d9",
       "hash": "c47ebcf410d3"
+    },
+    "jegyek:mezo-r36n9.288.20": {
+      "page_id": "4348968e-752b-81de-900a-e07ced80adf1",
+      "hash": "73d16442f217"
+    },
+    "dontesek:d-2026-12-12-terheles-sajat-skala": {
+      "page_id": "4348968e-752b-81b3-ab18-f3111b084cb5",
+      "hash": "e7a11db4aba3"
+    },
+    "kiadasok:f712f404f": {
+      "page_id": "4348968e-752b-81dd-9ea8-d9c45fc5dfd6",
+      "hash": "501d3c970aef"
     }
   }
 }
