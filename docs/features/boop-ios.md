@@ -1487,6 +1487,9 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
 - **Refresh:** `RitmusEnvironment.cardWritten` raises the area's existing tick (food, weight, workouts, the day), so the
   screens re-read as after a delivery from the phone's own queue.
 - **Open a screen:** `VilagosShell.openScreen`, a closed list: ma, naplo, edzes, test, etel, alvas, suly, testadatok, a_heted.
+- **Edits live above the cards** (`ChatActionCards.edited`, by card id), so they survive when one of several cards closes
+  and the rest redraws as a single card. `ChatActionText.writable` turns the button off when an edit leaves nothing to
+  write (emptied text, unchanged start); a 400 asks him to look at the value, not to try again.
 - **Offline:** the card shows, its button does not work. Cards never enter the outbox.
 - **Simulator:** `-preview shell -previewLayer chat -previewOpen chatCards -chatCard move|meal|multi|more|skips|states`,
   `-chatCardEdit YES`, `-chatCardFail YES`, `-previewOffline YES`.
