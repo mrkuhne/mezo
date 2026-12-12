@@ -20903,15 +20903,13 @@ paths:
                   maxLength: 80
                   description: The exercise name as the owner calls it (plain text).
                 frameTimesMs:
-                  type: array
-                  maxItems: 40
-                  items:
-                    type: integer
-                    format: int32
-                    minimum: 0
+                  type: string
+                  pattern: '^\d+(,\d+)*$'
+                  maxLength: 400
                   description: >-
                     Optional: when each still was taken, milliseconds from the
-                    clip start, strictly increasing.
+                    clip start, comma separated, strictly increasing, one per
+                    frame.
                 view:
                   type: string
                   pattern: ^(front|side|back)$

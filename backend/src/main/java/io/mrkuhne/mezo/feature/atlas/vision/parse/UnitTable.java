@@ -7,6 +7,9 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import io.mrkuhne.mezo.techcore.exception.SystemMessage;
+import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import org.springframework.http.HttpStatus;
 
 /**
  * The unit table of the import (kg / lb / st, cm / in / m, kcal / kJ, g / oz, ml / l / fl oz, bpm, %, hours / minutes,
@@ -92,6 +95,7 @@ public final class UnitTable {
 
     /** The canonical unit by name ("kg", "bpm"), for the metric catalogue. */
     public static Unit canonical(String canonical) {
-        return find(canonical).orElseThrow(() -> new IllegalStateException("unit missing from the table: " + canonical));
+        return find(canonical).orElseThrow(() -> new SystemRuntimeErrorException(
+            SystemMessage.error("INTERNAL_ERROR").build(), HttpStatus.INTERNAL_SERVER_ERROR));
     }
 }
