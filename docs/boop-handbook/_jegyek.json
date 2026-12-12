@@ -4974,14 +4974,14 @@
     "szulo": "mezo-r36n9"
   },
   "mezo-r36n9.415": {
-    "cim": "Új arculat: Living Atlas — a Ma képernyő két változata a valódi alkalmazáson",
+    "cim": "Új arculat: Living Atlas — a Ma képernyő az új megjelenésben, a valódi alkalmazáson",
     "tipus": "Kutatás",
     "szakasz": "Újratervezés",
     "terulet": [
       "Alapok"
     ],
-    "mit_kapsz": "A mostani Ma képernyőt nézheted meg két új megjelenésben (A · Finomított Boop, B · Élő Boop), a valódi alkalmazáson, minden meglévő kártyával, lapozósorral és gombbal. Futás közben válthatsz az eredeti és a két új kinézet között, világosban és sötétben. Az éles alkalmazás nem változik, amíg jóvá nem hagyod.",
-    "session": "Boop — új arculat felfedezése",
+    "mit_kapsz": "A mostani Ma képernyőt nézheted meg a jóváhagyott Living Atlas megjelenésben, a valódi alkalmazáson, minden meglévő kártyával, lapozósorral és gombbal. Futás közben válthatsz az eredeti és az új kinézet között, világosban és sötétben. Az éles alkalmazás nem változik, amíg jóvá nem hagyod.",
+    "session": "Boop arculat — Living Atlas, Ma képernyő",
     "szulo": "mezo-r36n9"
   }
 }
