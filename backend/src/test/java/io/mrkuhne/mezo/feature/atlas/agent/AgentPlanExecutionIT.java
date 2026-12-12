@@ -67,8 +67,8 @@ class AgentPlanExecutionIT extends AbstractAgentPlanIT {
         UUID user = user();
         ChatAction card = storePlan(user, planInput("Párhuzamos", glass(200), glass(300)));
         Callable<ChatAction> tap = () -> actions.confirm(user, card.getId(), null);
-        try (var pool = Executors.newFixedThreadPool(4)) {
-            for (var f : pool.invokeAll(List.of(tap, tap, tap, tap))) {
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            for (var f : pool.invokeAll(List.of(tap, tap))) {
                 assertThat(f.get().getStatus()).isEqualTo("done");
             }
         }

@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 /** The registry must match reality: a type promised reversible really returns undo data; every handler is classified. */
 class AgentStepRegistryIT extends AbstractAgentPlanIT {
 
-    private static final Set<String> TEST_ONLY = Set.of("test_probe", "test_note");
+    private static final Set<String> TEST_ONLY = Set.of("test_probe", "test_note", "test_dose");
 
     @Autowired private List<ChatActionHandler> allHandlers;
 
