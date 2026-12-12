@@ -62,11 +62,32 @@ public record BoopDay(
         List<Sport> sport,
         /** Boop Terhelés (mezo-r36n9.288.2): today's training sessions, each once (logs are the truth, a matched
          *  Health workout only lends minutes; unmatched Health workouts count as their own item); empty when none. */
-        List<LoadItem> todayLoad) {
+        List<LoadItem> todayLoad,
+        /** Boop Terhelés (mezo-r36n9.288.20): the {@link #LOAD_HISTORY_DAYS} days before {@link #date}, oldest first,
+         *  every day present (a day nothing is known about carries no items and null movement); empty when unread. */
+        List<DayLoad> loadHistory) {
+
+    /** 28 days of personal basis before the last 7 (which include today). */
+    public static final int LOAD_HISTORY_DAYS = 34;
 
     public BoopDay {
         sport = sport == null ? List.of() : List.copyOf(sport);
         todayLoad = todayLoad == null ? List.of() : List.copyOf(todayLoad);
+        loadHistory = loadHistory == null ? List.of() : List.copyOf(loadHistory);
+    }
+
+    /** Without the load history — the common scale, no weekly label. */
+    public BoopDay(LocalDate date, Sleep sleep, int sleepTargetMin, LocalTime bedtimeTarget, int nightsKnown,
+                   List<Integer> deepSleepWeek, List<Integer> restingHrWeek, Double baselineRestingHr,
+                   Double baselineDeepMin, Integer restingHr, HrToday hrToday, Integer steps, Integer activeKcal,
+                   Session session, WorkoutLoad yesterdayLoad, List<Meal> meals, int kcalSoFar, int kcalTarget,
+                   int proteinG, int proteinTarget, int carbsG, int fatG, List<Checkin> checkins, Intention intention,
+                   List<Observation> observations, Calendar calendar, Weight weight, Recovery recovery,
+                   String seasonRules, List<Sport> sport, List<LoadItem> todayLoad) {
+        this(date, sleep, sleepTargetMin, bedtimeTarget, nightsKnown, deepSleepWeek, restingHrWeek, baselineRestingHr,
+            baselineDeepMin, restingHr, hrToday, steps, activeKcal, session, yesterdayLoad, meals, kcalSoFar,
+            kcalTarget, proteinG, proteinTarget, carbsG, fatG, checkins, intention, observations, calendar, weight,
+            recovery, seasonRules, sport, todayLoad, List.of());
     }
 
     /** The pre-Terhelés shape — no today's load list. */
@@ -115,7 +136,7 @@ public record BoopDay(
         return new BoopDay(date, sleep, sleepTargetMin, bedtimeTarget, nightsKnown, deepSleepWeek, restingHrWeek,
             baselineRestingHr, baselineDeepMin, restingHr, hrToday, steps, activeKcal, session, yesterdayLoad, meals,
             kcalSoFar, kcalTarget, proteinG, proteinTarget, carbsG, fatG, checkins, intention, observations, calendar,
-            weight, recovery, rules == null ? "" : rules, sport, todayLoad);
+            weight, recovery, rules == null ? "" : rules, sport, todayLoad, loadHistory);
     }
 
     /** Number of quarter-hour busy slots covering 06:00–24:00. */
@@ -176,9 +197,17 @@ public record BoopDay(
 
     public record WorkoutLoad(int minutes, int kcal) {}
 
-    /** One training session of the day for the Terhelés score: {@code kind} gym|sport|health, {@code minutes} its
-     *  length (0 when unknown), {@code rpe} its effort 1–10 or null (the score then uses the kind's default). */
-    public record LoadItem(String kind, int minutes, Double rpe) {}
+    /** One training session of the day for the Terhelés score: {@code kind} gym / sport (a log), strength / walk / health (a
+     *  Health workout nobody logged). {@code rpe} is the log's effort, {@code sets} a gym log's working sets,
+     *  {@code kcal} the session's active energy; each null when unknown. */
+    public record LoadItem(String kind, int minutes, Double rpe, Integer sets, Integer kcal) {
+        public LoadItem(String kind, int minutes, Double rpe) {
+            this(kind, minutes, rpe, null, null);
+        }
+    }
+
+    /** What loaded one past day (mezo-r36n9.288.20). */
+    public record DayLoad(LocalDate date, List<LoadItem> items, Integer steps, Integer activeKcal) {}
 
     public record Meal(LocalTime time, String title, String slot, int kcal, int proteinG, boolean logged) {}
 

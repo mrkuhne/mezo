@@ -15,6 +15,9 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.OptionalDouble;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -44,35 +47,39 @@ public class LoggedSessionReadPort {
 
     /** Completed gym instances and sport sessions dated in {@code [from, to]}; clock times read in {@code zone}. */
     public List<LoggedSession> loggedSessions(UUID user, LocalDate from, LocalDate to, ZoneId zone) {
-        List<LoggedSession> out = new ArrayList<>();
-        List<WorkoutSessionEntity> gyms = workoutSessions.findDoneInstancesBetween(user, from, to);
-        Map<UUID, Double> rpe = gymRpe(user, gyms);
-        for (WorkoutSessionEntity w : gyms) {
-            out.add(gym(w).withRpe(rpe.get(w.getId())));
-        }
-        for (SportSessionEntity s : sportSessions.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(
-                user, from, to)) {
-            out.add(sport(s, zone));
-        }
-        return List.copyOf(out);
+        return loggedSessionsByDay(user, from, to, zone).values().stream().flatMap(List::stream).toList();
     }
 
     /**
-     * Gym effort per instance: {@code 10 − mean RIR} of its working sets that carry a RIR, clamped
-     * {@value #MIN_GYM_RPE}–{@value #MAX_RPE}; an instance without any RIR has no entry. One read for all instances.
+     * The same sessions under the day each was logged on (a sport log may carry no clock time, so the day cannot be
+     * read back from it). Three reads whatever the range; days without a session have no entry (mezo-r36n9.288.20).
      */
-    private Map<UUID, Double> gymRpe(UUID user, List<WorkoutSessionEntity> gyms) {
-        if (gyms.isEmpty()) {
-            return Map.of();
+    public Map<LocalDate, List<LoggedSession>> loggedSessionsByDay(UUID user, LocalDate from, LocalDate to,
+            ZoneId zone) {
+        Map<LocalDate, List<LoggedSession>> out = new TreeMap<>();
+        List<WorkoutSessionEntity> gyms = workoutSessions.findDoneInstancesBetween(user, from, to);
+        Map<UUID, List<ExerciseSetEntity>> working = gyms.isEmpty() ? Map.of()
+            : sets.findWorkingSetsInSessions(user, gyms.stream().map(WorkoutSessionEntity::getId).toList()).stream()
+                .collect(Collectors.groupingBy(ExerciseSetEntity::getWorkoutSessionId));
+        for (WorkoutSessionEntity w : gyms) {
+            List<ExerciseSetEntity> done = working.getOrDefault(w.getId(), List.of());
+            out.computeIfAbsent(w.getDate(), d -> new ArrayList<>()).add(gym(w).withEffort(gymRpe(done), done.size()));
         }
-        return sets.findWorkingSetsInSessions(user, gyms.stream().map(WorkoutSessionEntity::getId).toList())
-            .stream()
-            .filter(s -> s.getRir() != null)
-            .collect(Collectors.groupingBy(ExerciseSetEntity::getWorkoutSessionId,
-                Collectors.averagingInt(ExerciseSetEntity::getRir)))
-            .entrySet().stream()
-            .collect(Collectors.toMap(Map.Entry::getKey,
-                e -> Math.max(MIN_GYM_RPE, Math.min(MAX_RPE, MAX_RPE - e.getValue()))));
+        for (SportSessionEntity s : sportSessions.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(
+                user, from, to)) {
+            out.computeIfAbsent(s.getDate(), d -> new ArrayList<>()).add(sport(s, zone));
+        }
+        return out;
+    }
+
+    /**
+     * Gym effort: {@code 10 − mean RIR} of the working sets that carry a RIR, clamped
+     * {@value #MIN_GYM_RPE}–{@value #MAX_RPE}; null without any RIR.
+     */
+    private static Double gymRpe(List<ExerciseSetEntity> working) {
+        OptionalDouble rir = working.stream().map(ExerciseSetEntity::getRir).filter(Objects::nonNull)
+            .mapToInt(Integer::intValue).average();
+        return rir.isEmpty() ? null : Math.max(MIN_GYM_RPE, Math.min(MAX_RPE, MAX_RPE - rir.getAsDouble()));
     }
 
     /** One gym instance flattened — also the session {@link WorkoutEnergyService} asks the watch about. */

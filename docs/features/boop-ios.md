@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-11
+updated: 2026-12-12
 tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -17,6 +17,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 ---
 
 # Boop — native iOS app — Feature Documentation
+
+> **2026-12-12 — Terhelés on the owner's own scale (`mezo-r36n9.288.20`, plan [`2026-12-12-boop-terheles-szemelyes.md`](../superpowers/plans/2026-12-12-boop-terheles-szemelyes.md)).** Gym load counts working sets instead of clock minutes; sport and gym share one scale; an unlogged Health workout's effort comes from its kcal per minute; movement alone reads at most 25 %; 100 % is the owner's hard day of the last 28 days. The Terhelés page (`ScoreDetailContent.week`) shows „Az elmúlt 7 nap” against the usual week, with a new ⓘ text. Heart rate is not used: the Huawei watch's workouts carry none, and its day samples arrive only when it is worn (back since 2026-12-01, with gaps). Formula: §Formulas.
 
 > **2026-12-11 — Ma painted cards (`mezo-r36n9.400`, owner: „Boop a hős, minden más festett kártya”).** Boop's message is the only open scene; under it every block shares the Heti tanulás shape: `MaPaintedCard` / `MaChip` / `.maPainted(_:art:)` (`ios/Boop/Ma/MaPaintedCard.swift` — painted ground, glossy object top right, dark chip eyebrow, radius 28, hairline stroke). `SzakertokMaCard` is that card in the lead expert's mesh sky (chips „Szakértők” + expert name open the page; serif headline = the lead card; mini graphic = experiment `SzDayDots` / prediction `SzHitDots` / council orbs; wide buttons); `MaRutinScene` is the green card (art `kaja-ikon-trend`, no more full-bleed); `SzokasokMaCard` uses `.maPainted(hue.color, art: "kaja-ikon-morning|evening")` with a „Szokások” chip (agreed with the habits session). The timeline stays a glass list.
 
@@ -1684,7 +1686,7 @@ Details: [`capacity.md`](capacity.md) §4.
 iOS also uses the existing `decidePattern` for the observation swipes. `BoopBrief` carries `date`, `generatedAt`, `state`
 (`good|okay|tired|learning`), `nightsKnown`, `metrics[5]` (`forma|alvas|mozgas|fuel|pulzus`: nullable `score`, `display`, `caption`,
 `headline`, `sentence`, `trendUp`), `brief[]` (text + link), `energy{hourly[19], dipHour}`, `tonightTip`, `nextMealTip`, `conflict`,
-`terheles{score,targetMin,targetMax,state}` (optional, S2 `mezo-r36n9.288.2`, see §Formulas), and `day` (sleep + hypnogram stages 0 awake · 1 REM · 2 light · 3 deep, week series, `hrToday{min,avg,max}`, steps, session, meals,
+`terheles{score,targetMin,targetMax,state,personal,week{percent,state}}` (optional, S2 `mezo-r36n9.288.2`, `.288.20`, see §Formulas), and `day` (sleep + hypnogram stages 0 awake · 1 REM · 2 light · 3 deep, week series, `hrToday{min,avg,max}`, steps, session, meals,
 check-ins, intention, observations, calendar `busySlots[72]` = 06:00–24:00 in 15-minute slots, weight, recovery). Nullable by design:
 session minutes/time/plannedTime, sleep stage minutes, sleep `bedtime`/`wakeup` (a night may be logged without times) and `day.steps` /
 `day.activeKcal` (null without a wearable day, never a fake 0).
@@ -1801,15 +1803,21 @@ All scores are integers 0–100 (`clamp(round(x))`), computed from the assembled
   **neutral 70 when resting HR is missing** (a missing watch reading must not blank the hero); only the final forma is rounded.
   `null` when `nightsKnown < 14` (60-day window) or alvás is null.
 - **state** (the **forma thresholds**): `≥ 70` good · `50–69` okay · `< 50` tired · forma null → learning (still orb, "még tanulom", no rise).
-- **terheles** (S2 of the light redesign, `mezo-r36n9.288.2`, 2026-12-07; `BoopTerheles`, spec
-  [`2026-12-07-boop-vilagos-ujrahuzas-design.md`](../superpowers/specs/2026-12-07-boop-vilagos-ujrahuzas-design.md) §10) — load units
-  `TE = Σ RPE × minutes` over `BoopDay.todayLoad` (each session once, the `yesterdayLoad` dedupe; gym RPE = `10 − mean RIR` of the
-  instance's working sets, clamped 5–10, default 7; sport = the log's RPE, default 6; unmatched Health workout 5) `+ steps/1000 × 20`
-  (no steps: `activeKcal × 0.6`). `score = round(100 × ln(1 + TE/300) / ln(1 + 1200/300))`, never capped (constants
-  `mezo.boop.terheles-full-units` / `-curve-units`). No steps, no active energy and no session → `score` null. Band from forma:
+- **terheles** (S2 `mezo-r36n9.288.2`, personal since 2026-12-12 `mezo-r36n9.288.20`; `BoopTerheles` + train's pure `SessionLoad`, spec
+  [`2026-12-12-boop-terheles-szemelyes-design.md`](../superpowers/specs/2026-12-12-boop-terheles-szemelyes-design.md)) — load units TE of
+  a day = Σ sessions (each once, the dedupe of `BoopDayAssembler.dayLoads`) + movement. **Gym log:** working sets × 4 min × RPE
+  (`10 − mean RIR`, 5–10, default 7), no set → clock minutes. **Sport log:** minutes × own RPE (default 6). **Unlogged Health
+  strength:** minutes × 0.8 × `clamp(kcal/min, 6, 9)`. **Other unlogged Health workout:** minutes × `clamp(kcal/min, 3, 9)`, 5 without
+  kcal. **Movement:** `steps/1000 × 20` (no steps: an unlogged `walking` workout, else without a session `activeKcal × 0.6`), capped so that alone it reads ≤ 25 %.
+  `score = round(100 × ln(1 + TE/300) / ln(1 + full/300))`, never capped. **`full` (100 %)** = the owner's hard day over the 28 days
+  before: `max(p90, 1.75 × median)` of the training days' session units, clamped 600–2400; under 6 training days the common
+  `mezo.boop.terheles-full-units` (1200), `personal` = false. **`week`** = the last 7 days' TE (today included) ÷ the average week of the
+  28 days before them: `< 0.8` less · usual · `> 1.3` more; null under 6 training days there or without data in its first week; informative only. History arrives as
+  `BoopDay.loadHistory` (34 days, three range reads). `yesterdayUnits(BoopDay)` is public for Regeneráció (`mezo-r36n9.288.21`).
+  Nothing known about the day → `score` null. Band from forma:
   85+ → 60–90, 70–84 → 45–75, 50–69 → 30–55, 35–49 → 15–35, < 35 → 0–20, forma null → no band; kímélő mód caps at 0–20.
   `state` = `nodata | learning | under | in | over`. **Overlaid fresh on every brief read** (the stored payload only refreshes on an
-  input-hash change); the hash carries only the state, so Boop's words (the prompt's `[Terhelés]` line) refresh when the day crosses
+  input-hash change); the hash carries only the state and the week's word, so Boop's words (the prompt's `[Terhelés]` line) refresh when the day crosses
   the band. The prompt line gives a word level (könnyű / közepes / erős / kemény napnál is több) and the band, never the exact % (the
   words stay cached while the ring grows). Past days keep their plain hash (no word regeneration of history). A log without a clock
   time takes the same-kind unmatched Health workout of that day as its own (no double count; also tightens `yesterdayLoad`).

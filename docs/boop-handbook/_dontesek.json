@@ -3648,5 +3648,17 @@
     "valasztas": "A reggeli és az esti láncból kikerült az „Ébredés időben” és a „Lefekvés időben”, és a Rutin „A láncaid” lépése sem javasolja őket többé.",
     "miert": "A tulajdonos szerint nem kell oda: az alvás az Alvás terület és a Rutin alvásidői dolga, a láncokban a napi apró tettek maradnak.",
     "kovetkezmeny": "A reggeli lánc: napfény, mérlegelés, fehérjés reggeli; az esti: koffein-határ, napzárás, képernyő le. A régi napjaik megmaradnak, visszahozhatók."
+  },
+  "d-2026-12-12-terheles-sajat-skala": {
+    "cim": "A Terhelés a saját kemény napodhoz mér, és a sport is beleszámít",
+    "datum": "2026-12-12",
+    "suly": "Közepes",
+    "terulet": [
+      "Ma"
+    ],
+    "levaltotta": "A mindenkinek közös skála, ahol a konditermi pihenő is terhelésnek számított.",
+    "valasztas": "A „személyre szabott” irány: 100 % a saját kemény napod az elmúlt 4 hétből, heti összevetéssel. A sport a kondival egy skálán számít.",
+    "miert": "A szám rólad szóljon, ne egy átlagemberről. A tulajdonos kérése: „a sportokat is bele kéne számolni szerintem, nem csak a gym edzést”.",
+    "kovetkezmeny": "A sétálós napok alacsonyabbak, a hosszú pihenős edzés nem látszik keményebbnek. A naptár és a stressz a Regenerációhoz tartozik."
   }
 }

@@ -17,7 +17,8 @@ import org.springframework.validation.annotation.Validated;
  *                     fewer means the "learning" state.
  * @param llmTimeout   how long the brief waits for the LLM's words before it answers with the rule
  *                     verdicts (the phone gives up after 20 s; a slow model must not cost the brief).
- * @param terhelesFullUnits  load units (RPE × minutes + movement) that read as 100 % Terhelés (mezo-r36n9.288.2).
+ * @param terhelesFullUnits  load units that read as 100 % Terhelés while the owner's own last 28 days are too few
+ *                           to set it (mezo-r36n9.288.20).
  * @param terhelesCurveUnits the log curve's scale: {@code 100 × ln(1 + TE/curve) / ln(1 + full/curve)}.
  */
 @Validated

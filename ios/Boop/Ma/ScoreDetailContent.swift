@@ -15,6 +15,7 @@ struct ScoreDetailContent {
             case "heart.fill": "ikon-heart-rate"
             case "bed.double.fill": "ikon-sleep-time"
             case "moon.zzz.fill": "ikon-deep-sleep"
+            case "figure.strengthtraining.traditional": "ikon-load"
             default: nil
             }
         }
@@ -33,6 +34,8 @@ struct ScoreDetailContent {
     let heroWord: String
     let baseline: String
     let values: [Value]
+    /// Terhelés only: the last 7 days against the usual week, full width under the two values (`mezo-r36n9.288.20`).
+    let week: Value?
     let reading: Reading?
     let whyNoData: String?
     let timeline: [TimelineEntry]
@@ -43,6 +46,7 @@ struct ScoreDetailContent {
         let ring = dailyScores(brief).first { $0.kind == kind }!
         self.ring = ring
         let all = brief.map(dayTimeline) ?? []
+        week = kind == .terheles ? brief?.terheles.flatMap { $0.personal == nil ? nil : Self.weekValue($0) } : nil
         switch kind {
         case .regeneracio:
             hue = .regeneracio; tone = .regeneracio
@@ -116,13 +120,29 @@ struct ScoreDetailContent {
         _ = vitalsUnavailable
     }
 
+    private static func weekValue(_ t: Brief.Terheles) -> Value {
+        let word: String? = switch t.week?.state {
+        case .less: "A szokásosnál kevesebb"
+        case .usual: "A szokásos szinten"
+        case .more: "A szokásosnál több"
+        case nil: nil
+        }
+        // one calm colour for all three: a heavier or lighter week is no verdict
+        return Value(icon: "figure.strengthtraining.traditional", title: "Az elmúlt 7 nap", value: t.week.map { "\($0.percent)" },
+                     unit: t.week == nil ? "" : "%", delta: word, deltaColor: VK.ink2,
+                     note: t.week == nil ? "Akkor hasonlítom össze, ha az ezt megelőző 4 hétben legalább 6 napon edzettél vagy sportoltál."
+                                         : "100 % a szokásos heted: az ezt megelőző 4 hét átlaga, edzéssel, sporttal és lépésekkel.")
+    }
+
     private static func terhelesReading(ring: ScoreRing, state: Brief.Terheles.State?) -> Reading? {
         guard let p = ring.percent else { return nil }
         guard let band = ring.band else {
             return Reading(title: "Ma eddig \(p) %", text: "A mai célsávodat a Regenerációdból számolom; amíg azt még tanulom, csak a terhelést mutatom.")
         }
         let text: String = switch state {
-        case .under: "Ma eddig \(p) %, a mai célod \(band.lowerBound)–\(band.upperBound) %. Belefér még egy edzés vagy egy hosszabb séta."
+        // walking alone tops out at 25 % (the server's movement cap), so it is offered only where it can help
+        case .under: "Ma eddig \(p) %, a mai célod \(band.lowerBound)–\(band.upperBound) %. "
+            + (band.lowerBound <= 25 ? "Belefér még egy edzés vagy egy hosszabb séta." : "Belefér még egy edzés vagy sport.")
         case .over: "Ma eddig \(p) %, ez a mai célod (\(band.lowerBound)–\(band.upperBound) %) felett van. Este pihenj, és feküdj le időben."
         default: "Ma eddig \(p) %, épp a mai célodban (\(band.lowerBound)–\(band.upperBound) %). Ezt a szintet érdemes tartani."
         }
