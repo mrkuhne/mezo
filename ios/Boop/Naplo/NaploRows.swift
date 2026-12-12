@@ -222,6 +222,7 @@ struct NaploRow: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(ATType.display(17, .demi, relativeTo: .body)).foregroundStyle(GR.ink).lineLimit(3)
+                    .minimumScaleFactor(0.65)
                 if under { grValue(.subheadline) }
             }
             Spacer(minLength: 8)

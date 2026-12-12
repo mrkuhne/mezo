@@ -43,8 +43,12 @@ public struct GRSectionHead<Trailing: View>: View {
     }
     public var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
+            // the title keeps its words whole at the largest sizes: it wins the width over the hairline, and a
+            // word wider than the page shrinks instead of breaking
             Text(title).font(.grTitle(size)).foregroundStyle(GR.ink)
+                .lineLimit(3).minimumScaleFactor(0.6)
                 .fixedSize(horizontal: false, vertical: true)
+                .layoutPriority(1)
                 .accessibilityAddTraits(.isHeader)
             if rule {
                 Rectangle().fill(GR.rule).frame(height: 1).frame(maxWidth: .infinity)

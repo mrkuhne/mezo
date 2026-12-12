@@ -51,7 +51,7 @@ private struct TestGrHead: View {
                 HStack(spacing: 12) {
                     Image(systemName: "calendar").font(.title3).foregroundStyle(GR.ink)
                     Text(dateLine).font(ATType.display(17, .medium, relativeTo: .body)).foregroundStyle(GR.ink)
-                        .multilineTextAlignment(.leading)
+                        .multilineTextAlignment(.leading).lineLimit(3).minimumScaleFactor(0.6)
                     Image(systemName: "chevron.down").font(.caption.weight(.semibold)).foregroundStyle(GR.ink2)
                 }
                 .frame(minHeight: 44).contentShape(Rectangle())

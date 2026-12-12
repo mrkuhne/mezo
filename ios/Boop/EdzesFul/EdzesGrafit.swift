@@ -563,16 +563,17 @@ private struct EdzesGrMuscles: View {
     }
 
     private var legend: some View {
-        HStack(spacing: 16) {
-            swatch("Edzőterem", GR.ocean)
-            swatch("Sport", GR.forest)
+        // side by side where both fit; one under the other at the largest text sizes
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 16) { swatch("Edzőterem", GR.ocean); swatch("Sport", GR.forest) }
+            VStack(alignment: .leading, spacing: 6) { swatch("Edzőterem", GR.ocean); swatch("Sport", GR.forest) }
         }
     }
 
     private func swatch(_ text: String, _ color: Color) -> some View {
         HStack(spacing: 7) {
             RoundedRectangle(cornerRadius: 3, style: .continuous).fill(color).frame(width: 14, height: 14)
-            Text(text).font(.footnote).foregroundStyle(GR.ink)
+            Text(text).font(.footnote).foregroundStyle(GR.ink).lineLimit(1)
         }
         .accessibilityElement(children: .combine)
     }

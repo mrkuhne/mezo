@@ -36,7 +36,7 @@ struct NaploGrHead: View {
                     HStack(spacing: 12) {
                         Image(systemName: "calendar").font(.title3).foregroundStyle(GR.ink)
                         Text(date).font(ATType.display(17, .medium, relativeTo: .body)).foregroundStyle(GR.ink)
-                            .multilineTextAlignment(.leading)
+                            .multilineTextAlignment(.leading).lineLimit(3).minimumScaleFactor(0.6)
                     }
                     .frame(minHeight: 44).contentShape(Rectangle())
                 }

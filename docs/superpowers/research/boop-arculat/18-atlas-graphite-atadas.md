@@ -142,6 +142,71 @@ hullámvonalas dombormű · rajztár (világos / sötét) · alakrajz-választó
 | Közös | „+” gyorsrögzítő menü teljes tartalma | igen |
 | Közös | Útvonalak, visszalépés, lapváltás | igen |
 
+## 7. Ellenőrzések és eredményük
+
+> **A kör végén azt kérted, hogy a további szimulátoros ellenőrzést, teszteket és méréseket hagyjam ki, mert látni
+> akarod, milyen lett.** Ami addig lefutott, az itt áll; ami kimaradt, a 10. pontban.
+
+| Mit néztem | Eredmény |
+|---|---|
+| Az alkalmazás saját tesztjei | **1102 / 1102 rendben** |
+| A közös készlet tesztjei | 2083 teszt; három ismert, időzítésre érzékeny teszt a nagy futásban elbukott, külön futtatva mindhárom rendben van (nem ehhez a körhöz tartoznak) |
+| Új tesztek ebben a körben | színek olvashatósága mindkét módban, minden alapon (betű ≥ 4,5:1, főszöveg ≥ 7:1, gombfelirat a gombon ≥ 4,5:1); az alakrajz-szabály (profil → rajz, választás felülírja, semleges sosem mutat nemhez kötött testet); az izomtérkép táblázata (minden régió a kép látható részén belül, a férfi és a női térkép ugyanazokat az izomcsoportokat fedi) — mind rendben |
+| Névcsere | a látható szövegekben nem maradt „Boop”; a ragozott alakok és a névelők kézzel átnézve |
+| Fordítás és telepítés a szimulátorba | rendben |
+| A négy oldal világos és sötét módban, szemmel | rendben (2. pont képei) |
+| Állapotok szemmel: kapcsolat nélkül, nem frissült, üres nap, betöltés, nincs blokk, pihenőnap, üres Test, nincs Egészség-kapcsolat, kikapcsolt mérések, múltbeli nap | lefotózva: `kepek-atlas-graphite/allapotok-1.jpg`, `allapotok-2.jpg`; az első lapot átnéztem (rendben), a másodikat a kérésedre már nem |
+| Legnagyobb betűméret | első kör lefotózva, öt helyen szó tört ketté (szakaszcím, dátumsor, jelmagyarázat, naplósor); kijavítottam és újra lefotóztam (`nagy-betu-1.jpg`, `nagy-betu-2.jpg`), de a javított képeket a kérésedre már **nem néztem át** |
+| Érintési méret | a gombok legalább 44 pont magasak vagy ekkora érintési területet kapnak (kódból ellenőrizve) |
+| Kódtérkép | naprakész |
+
+## 8. Akadálymentesség
+
+- Minden új gombnak, műszernek és kártyának van felolvasható neve; a díszítő rajzok és szintvonalak a felolvasó elől rejtve vannak.
+- Az állapotot mindig jel vagy szó is hordozza (pipa, „Kimaradt”, „Magas”, „Normál tartomány”), nem csak a szín.
+- Az izomtérkép mellett megmarad a számokkal írt izomcsoportlista és a jelmagyarázat; a térkép maga dísz a felolvasónak, az adatot a lista mondja el.
+- A betűméret a telefon beállítását követi; a legnagyobb méreteknél a díszítő rajzok egy része eltűnik, hogy a szöveg kapjon helyet.
+
+## 9. Eltérések a megbízástól és a referenciától
+
+1. **Nincs „Kérdezd…” sor** a Ma oldalon: a beszélgetés a sáv közepén az Atlas (a megbízás 10. pontja szerint).
+2. **A „+” lebeg** a tartalom felett, a sáv fölött jobbra; görgetéskor néha rátakar egy gomb szélére.
+3. **Napléptető nyilak** a Naplón (a referencián nincs; hasznos, és a meglévő napválasztást használja).
+4. **Izomtérkép:** letölthető kész térképet nem használtam (külső fájl letöltéséhez külön engedélyed kellene); a saját metszeteken kézzel megírt, ellenőrző lapon megnézett régiók vannak.
+5. **Edzés:** a heti kártyákból másfél látszik egyszerre; az izomtérkép egész alakos; a mezociklus szegmensei a tervezett heti terhelést is mutatják.
+6. **Test:** nincs angol díszfelirat; a grafikonok alatt nincs dátum; „Szokásos sávod” a felirat; a „Testadatok és célok” két helyről nyílik.
+7. **A számok, napok, hetek a valódi működésből jönnek**, nem a referenciaképek példáiból.
+8. **A szerver által írt szövegekben még előfordulhat a régi név** (például egy korábban elmentett üzenetben), mert ebben a körben a szerverhez nem nyúlhattam.
+9. **A mélyebb aloldalak** (részletek, rögzítő lapok, beszélgetés, beállítások) a korábbi illusztrált megjelenésben maradtak — a megbízás szerint ezeket most nem építettem át. Az átmenet a négy főoldal és ezek között ezért érezhető.
+10. Néhány exportált rajzon halvány szürke folt maradt a kivágás szélén; a női egészségfigyelő-rajz vonalai lazábbak a többinél.
+11. A dokumentáció-ellenőrző három régebbi leírást elavultnak jelez (a kísérleti ágon a kód előrébb jár a leírásnál); ezeket a fő ágra kerüléskor kell frissíteni.
+
+## 10. Amit nem ellenőriztem
+
+- **Valódi telefonon semmit** — a megbízás szerint nem telepítettem a telefonodra. Teljesítmény (görgetés simasága, memória), a felolvasó (VoiceOver) végigjárása és a csökkentett mozgás beállítás csak készüléken mérhető hitelesen; ezek kiadás előtti követelmények maradnak (a Ma oldalnál ugyanígy döntöttél).
+- **A kérésedre kihagyva:** a javított nagybetűs képek és a második állapotlap átnézése; a koppintásos végigjárás a szimulátorban (Atlas elem → beszélgetés, „+” menü minden sora, visszalépések, a sáv viselkedése görgetéskor) — ezek kódja nem változott, csak a megjelenés, de szemmel most nem jártam végig.
+- A közös készlet teljes tesztfutását a legutolsó apró javítások (szótörések) után nem ismételtem meg; az alkalmazás fordul és elindul.
+- Valódi adatokkal (a saját fiókoddal) nem néztem meg az oldalakat: a szimulátorból a hálózati hívásokat a géped tűzfala blokkolja, ezért mintaadatokkal dolgoztam.
+- A referenciaképekkel való egyezést szemmel, normál méretben vetettem össze, nem képpontra.
+
+## 11. Ellenőrzőlista
+
+| Pont | Állapot |
+|---|---|
+| Visszaállítási pont a kör előtt | kész (a jóváhagyott Ma állapota címkézve) |
+| Referenciák elemzése, terv | kész |
+| Színek, betűk, építőelemek | kész |
+| Rajzok: jegyzék, stíluspróba, generálás a kereten belül | kész (1,335 / 3,00 USD) |
+| Férfi és női alakrajzok, központi választó | kész |
+| Ma · Napló · Edzés · Test az új arculatban | kész |
+| Adatvezérelt izomtérkép, ellenőrzött illeszkedéssel | kész |
+| Atlas név a látható szövegekben | kész |
+| Navigáció, „+” menü, beszélgetés megtartva | kész (koppintásos végigjárás nélkül, lásd 10. pont) |
+| Világos és sötét képek, összevetés, rajzlapok, jegyzék | kész |
+| Tesztek | az alkalmazásé rendben; a készleté a három ismert kivétellel |
+| Valódi készülékes teljesítmény, felolvasó, csökkentett mozgás | **nyitva — kiadás előtt** |
+| Fő ágra kerülés, kiadás, telepítés a telefonra | **nem történt meg — a döntésedre vár** |
+
 ## 12. Hol találod a kódban (technikai függelék)
 
 - Közös készlet: `ios/BoopKit/Sources/BoopDesign/Grafit/` — `GRTokens` (színek, betűk), `GRKit` (elemek), `GRInstruments`
