@@ -377,7 +377,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     POST /api/companion/actions/{actionId}/dismiss
 - **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/chataction` — 5 IT + 0 unit
   - **ITs:** `AbstractChatActionIT`, `ChatActionApiIT`, `ChatActionLogsIT`, `ChatActionPlanIT`, `ChatActionWaterIT`
-  - **populators:** `AiConversationPopulator`, `DatabasePopulator`, `TrainPopulator`
+  - **populators:** `AiConversationPopulator`, `DatabasePopulator`, `PantryCatalogPopulator`, `TrainPopulator`
 
 ### companion
 
