@@ -1489,6 +1489,57 @@
       "completed_at": "2026-12-12T13:03:50.281Z",
       "billable_units": "1.0",
       "billed_usd": 0.009
+    },
+    {
+      "id": "motion-origin",
+      "round": "kor-1",
+      "endpoint": "minimax/h3-max-turbo/image-to-video",
+      "kind": "video",
+      "cost_usd": 0.228,
+      "price_source": "model page: $0.04 per second at 768P; 5 s requested and the output may run up to 0.7 s longer, so the worst case 5.7 s is booked",
+      "estimate_usd": 0.2,
+      "status": "completed",
+      "submitted_at": "2026-12-12T13:04:13.309Z",
+      "request_id": "01a26a5a-a2ee-7e43-a280-b392b727fced",
+      "completed_at": "2026-12-12T13:04:25.056Z",
+      "billable_units": "8.0",
+      "billed_usd": 0.2,
+      "unit_price_usd": 0.025,
+      "billing_note": "8.0 billable units x $0.025 = $0.20 (768P counts 1.6 units per second); the balance dropped by exactly $0.60 for the three clips"
+    },
+    {
+      "id": "motion-ignition",
+      "round": "kor-1",
+      "endpoint": "minimax/h3-max-turbo/image-to-video",
+      "kind": "video",
+      "cost_usd": 0.228,
+      "price_source": "model page: $0.04 per second at 768P; 5 s requested and the output may run up to 0.7 s longer, so the worst case 5.7 s is booked",
+      "estimate_usd": 0.2,
+      "status": "completed",
+      "submitted_at": "2026-12-12T13:04:13.309Z",
+      "request_id": "01a26a5a-a2fb-7c32-b4af-e92b73cdc482",
+      "completed_at": "2026-12-12T13:04:24.807Z",
+      "billable_units": "8.0",
+      "billed_usd": 0.2,
+      "unit_price_usd": 0.025,
+      "billing_note": "8.0 billable units x $0.025 = $0.20 (768P counts 1.6 units per second); the balance dropped by exactly $0.60 for the three clips"
+    },
+    {
+      "id": "motion-completion",
+      "round": "kor-1",
+      "endpoint": "minimax/h3-max-turbo/image-to-video",
+      "kind": "video",
+      "cost_usd": 0.228,
+      "price_source": "model page: $0.04 per second at 768P; 5 s requested and the output may run up to 0.7 s longer, so the worst case 5.7 s is booked",
+      "estimate_usd": 0.2,
+      "status": "completed",
+      "submitted_at": "2026-12-12T13:04:13.309Z",
+      "request_id": "01a26a5a-a30a-7562-a5ee-8c8a3aacc9d7",
+      "completed_at": "2026-12-12T13:04:24.993Z",
+      "billable_units": "8.0",
+      "billed_usd": 0.2,
+      "unit_price_usd": 0.025,
+      "billing_note": "8.0 billable units x $0.025 = $0.20 (768P counts 1.6 units per second); the balance dropped by exactly $0.60 for the three clips"
     }
   ],
   "summary": {
@@ -1578,6 +1629,55 @@
       "balance_after": 8.8720022,
       "deducted_usd": 0.479,
       "booked_usd": 0.479
+    },
+    {
+      "at": "2026-12-12T13:04:11.654Z",
+      "batch": "kor-1-b.batch.json",
+      "round": "kor-1",
+      "jobs": [
+        "week-seven-piles-02",
+        "week-seven-rings-02",
+        "sleep-crescent-tall-01",
+        "nourish-three-02",
+        "sport-laps-01",
+        "empty-drift-01",
+        "offline-line-01",
+        "texture-rub-02",
+        "texture-paper-01",
+        "core-ring-02",
+        "core-ring-03"
+      ],
+      "balance_before": 8.8720022,
+      "balance_after": 8.7710024,
+      "deducted_usd": 0.101,
+      "booked_usd": 0.101
+    },
+    {
+      "at": "2026-12-12T13:04:46.235Z",
+      "batch": "kor-1-v.batch.json",
+      "round": "kor-1",
+      "jobs": [
+        "motion-origin",
+        "motion-ignition",
+        "motion-completion"
+      ],
+      "balance_before": 8.7710024,
+      "balance_after": 8.1710024,
+      "deducted_usd": 0.6,
+      "booked_usd": 0.684
     }
-  ]
+  ],
+  "summary_kor1": {
+    "round": "kor-1",
+    "round_cap_usd": 1.6,
+    "estimate_usd": 1.4,
+    "requests": 66,
+    "completed": 66,
+    "failed_or_unknown": 0,
+    "billed_usd": 1.191,
+    "balance_before": 9.362,
+    "balance_after": 8.171,
+    "deducted_by_balance_usd": 1.191,
+    "note": "From round 1 the account balance is read before and after every run (GET rest.alpha.fal.ai/billing/user_balance); the deductions match the billed amounts to the cent."
+  }
 }

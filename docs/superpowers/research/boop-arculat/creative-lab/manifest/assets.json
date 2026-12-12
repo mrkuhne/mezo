@@ -4067,5 +4067,136 @@
     "reference_fields": {},
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "motion-ignition",
+    "round": "kor-1",
+    "family": "FORCE",
+    "concepts": [
+      "C",
+      "B"
+    ],
+    "screens": [
+      "workout start"
+    ],
+    "purpose": "Ignition: workout start — the resting knot of graphite releases one fast jet",
+    "kind": "video",
+    "endpoint": "minimax/h3-max-turbo/image-to-video",
+    "prompt": "Locked-off static camera looking straight down at a sheet of off-white paper; the camera never moves, never zooms, the paper and the light stay perfectly still. Real graphite dust, physically plausible, monochrome. No text, no hands, no tools, no objects, no new shapes. A small dense knot of graphite rests near the lower left corner. For the first second it only trembles very slightly, a few grains loosening. Then, in one sudden explosive release, a long narrow jet of dust shoots out of the knot diagonally up toward the upper right, fast and straight, streaks first and the finest dust at its far end. The jet reaches its full length in under a second; the dust then settles and the whole trace comes to rest and stays still for the final two seconds.",
+    "input": {
+      "prompt": "Locked-off static camera looking straight down at a sheet of off-white paper; the camera never moves, never zooms, the paper and the light stay perfectly still. Real graphite dust, physically plausible, monochrome. No text, no hands, no tools, no objects, no new shapes. A small dense knot of graphite rests near the lower left corner. For the first second it only trembles very slightly, a few grains loosening. Then, in one sudden explosive release, a long narrow jet of dust shoots out of the knot diagonally up toward the upper right, fast and straight, streaks first and the finest dust at its far end. The jet reaches its full length in under a second; the dust then settles and the whole trace comes to rest and stays still for the final two seconds.",
+      "duration": 5,
+      "resolution": "768P",
+      "prompt_expansion_mode": "disabled",
+      "seed": 2302
+    },
+    "seed": 2302,
+    "request_id": "01a26a5a-a2fb-7c32-b4af-e92b73cdc482",
+    "generated_at": "2026-12-12T13:04:24.808Z",
+    "cost_usd": 0.2,
+    "billable_units": "8.0",
+    "width": null,
+    "height": null,
+    "file": "motion/kor-1/motion-ignition.mp4",
+    "bytes": 5003470,
+    "references": [
+      "motion/kor-1/frames/ignition-first.jpg",
+      "motion/kor-1/frames/ignition-last.jpg"
+    ],
+    "reference_fields": {
+      "image_url": "motion/kor-1/frames/ignition-first.jpg",
+      "end_image_url": "motion/kor-1/frames/ignition-last.jpg"
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "motion-completion",
+    "round": "kor-1",
+    "family": "GRAPHITE",
+    "concepts": [
+      "B",
+      "C",
+      "E"
+    ],
+    "screens": [
+      "workout complete",
+      "milestone"
+    ],
+    "purpose": "Completion: workout complete — the short arc runs around and closes into a ring",
+    "kind": "video",
+    "endpoint": "minimax/h3-max-turbo/image-to-video",
+    "prompt": "Locked-off static camera looking straight down at a sheet of off-white paper; the camera never moves, never zooms, the paper and the light stay perfectly still. Real graphite dust, physically plausible, monochrome. No text, no hands, no tools, no objects, no new shapes. A short arc of graphite dust lies on the left. Dust begins to travel from the top end of the arc, clockwise, along a circular path, like powder poured in one steady continuous motion, and over about three seconds the path closes into one complete ring. At the moment the ring closes, a small soft burst of flakes scatters outward at the lower right. Then the ring rests, complete and still, for the final second.",
+    "input": {
+      "prompt": "Locked-off static camera looking straight down at a sheet of off-white paper; the camera never moves, never zooms, the paper and the light stay perfectly still. Real graphite dust, physically plausible, monochrome. No text, no hands, no tools, no objects, no new shapes. A short arc of graphite dust lies on the left. Dust begins to travel from the top end of the arc, clockwise, along a circular path, like powder poured in one steady continuous motion, and over about three seconds the path closes into one complete ring. At the moment the ring closes, a small soft burst of flakes scatters outward at the lower right. Then the ring rests, complete and still, for the final second.",
+      "duration": 5,
+      "resolution": "768P",
+      "prompt_expansion_mode": "disabled",
+      "seed": 2303
+    },
+    "seed": 2303,
+    "request_id": "01a26a5a-a30a-7562-a5ee-8c8a3aacc9d7",
+    "generated_at": "2026-12-12T13:04:24.996Z",
+    "cost_usd": 0.2,
+    "billable_units": "8.0",
+    "width": null,
+    "height": null,
+    "file": "motion/kor-1/motion-completion.mp4",
+    "bytes": 3923279,
+    "references": [
+      "motion/kor-1/frames/completion-first.jpg",
+      "motion/kor-1/frames/completion-last.jpg"
+    ],
+    "reference_fields": {
+      "image_url": "motion/kor-1/frames/completion-first.jpg",
+      "end_image_url": "motion/kor-1/frames/completion-last.jpg"
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "motion-origin",
+    "round": "kor-1",
+    "family": "CORE",
+    "concepts": [
+      "Boop·A",
+      "B",
+      "D"
+    ],
+    "screens": [
+      "onboarding",
+      "loading",
+      "Boop"
+    ],
+    "purpose": "Origin: the first launch — scattered dust draws together into the open ring and its companion dot",
+    "kind": "video",
+    "endpoint": "minimax/h3-max-turbo/image-to-video",
+    "prompt": "Locked-off static camera looking straight down at a sheet of off-white paper; the camera never moves, never zooms, the paper and the light stay perfectly still. Real graphite dust, physically plausible, monochrome. No text, no hands, no tools, no objects, no new shapes. The sparse grains of dust scattered across the sheet begin to drift slowly, as if drawn by a quiet invisible current, and gather along one circular path in the middle of the sheet. Over about three seconds the path fills with dust and becomes an open ring; the last small cluster of grains rolls into place as a single dot at the upper right of the ring. The motion is calm, continuous and unhurried, and the form builds exactly where it will rest. In the final second everything has settled and nothing moves.",
+    "input": {
+      "prompt": "Locked-off static camera looking straight down at a sheet of off-white paper; the camera never moves, never zooms, the paper and the light stay perfectly still. Real graphite dust, physically plausible, monochrome. No text, no hands, no tools, no objects, no new shapes. The sparse grains of dust scattered across the sheet begin to drift slowly, as if drawn by a quiet invisible current, and gather along one circular path in the middle of the sheet. Over about three seconds the path fills with dust and becomes an open ring; the last small cluster of grains rolls into place as a single dot at the upper right of the ring. The motion is calm, continuous and unhurried, and the form builds exactly where it will rest. In the final second everything has settled and nothing moves.",
+      "duration": 5,
+      "resolution": "768P",
+      "prompt_expansion_mode": "disabled",
+      "seed": 2301
+    },
+    "seed": 2301,
+    "request_id": "01a26a5a-a2ee-7e43-a280-b392b727fced",
+    "generated_at": "2026-12-12T13:04:25.057Z",
+    "cost_usd": 0.2,
+    "billable_units": "8.0",
+    "width": null,
+    "height": null,
+    "file": "motion/kor-1/motion-origin.mp4",
+    "bytes": 4859741,
+    "references": [
+      "motion/kor-1/frames/origin-first.jpg",
+      "motion/kor-1/frames/origin-last.jpg"
+    ],
+    "reference_fields": {
+      "image_url": "motion/kor-1/frames/origin-first.jpg",
+      "end_image_url": "motion/kor-1/frames/origin-last.jpg"
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]

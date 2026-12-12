@@ -1,0 +1,529 @@
+[
+  {
+    "name": "ink-origin",
+    "source": "kor-1/origin-hi-01",
+    "family": "origin",
+    "use": "morning / Ma plate, onboarding",
+    "pixels": [
+      700,
+      1400
+    ],
+    "bytes": 150509,
+    "source_bytes": 1601734
+  },
+  {
+    "name": "ink-origin-2",
+    "source": "kor-1/origin-hi-02",
+    "family": "origin",
+    "use": "alternate morning plate",
+    "pixels": [
+      700,
+      1400
+    ],
+    "bytes": 144444,
+    "source_bytes": 1628649
+  },
+  {
+    "name": "ink-state-calm",
+    "source": "kor-1/graphite-state-calm",
+    "family": "state",
+    "use": "one structure, low energy",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 61382,
+    "source_bytes": 606487
+  },
+  {
+    "name": "ink-state-balanced",
+    "source": "kor-1/graphite-state-balanced",
+    "family": "state",
+    "use": "one structure, mid energy",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 99595,
+    "source_bytes": 668538
+  },
+  {
+    "name": "ink-state-charged",
+    "source": "kor-1/graphite-state-charged",
+    "family": "state",
+    "use": "one structure, high energy",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 97937,
+    "source_bytes": 655271
+  },
+  {
+    "name": "ink-force-arc",
+    "source": "kor-1/force-arc-02",
+    "family": "force",
+    "use": "workout, load",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 83115,
+    "source_bytes": 651474
+  },
+  {
+    "name": "ink-force-arc-2",
+    "source": "kor-1/force-arc-03",
+    "family": "force",
+    "use": "workout, load",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 75317,
+    "source_bytes": 588315
+  },
+  {
+    "name": "ink-force-smear",
+    "source": "kor-1/force-smear-02",
+    "family": "force",
+    "use": "workout band",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 107257,
+    "source_bytes": 643429
+  },
+  {
+    "name": "ink-force-burst",
+    "source": "kor-1/force-burst-hi-01",
+    "family": "force",
+    "use": "workout start, tall",
+    "pixels": [
+      700,
+      1400
+    ],
+    "bytes": 95745,
+    "source_bytes": 1242844
+  },
+  {
+    "name": "ink-force-tall",
+    "source": "kor-1/force-arc-tall-01",
+    "family": "force",
+    "use": "workout, tall",
+    "pixels": [
+      700,
+      1400
+    ],
+    "bytes": 104758,
+    "source_bytes": 1313398
+  },
+  {
+    "name": "ink-bioform",
+    "source": "kor-1/bioform-tall-hi-01",
+    "family": "bioform",
+    "use": "body figure, tall",
+    "pixels": [
+      700,
+      1400
+    ],
+    "bytes": 120120,
+    "source_bytes": 1409564
+  },
+  {
+    "name": "ink-bioform-2",
+    "source": "kor-1/bioform-tall-hi-02",
+    "family": "bioform",
+    "use": "body figure, tall",
+    "pixels": [
+      700,
+      1400
+    ],
+    "bytes": 106790,
+    "source_bytes": 1369697
+  },
+  {
+    "name": "ink-contour",
+    "source": "kor-1/bioform-contour-02",
+    "family": "bioform",
+    "use": "contour field",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 104611,
+    "source_bytes": 676742
+  },
+  {
+    "name": "ink-mesh",
+    "source": "kor-1/bioform-mesh-02",
+    "family": "bioform",
+    "use": "mesh field",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 82946,
+    "source_bytes": 539660
+  },
+  {
+    "name": "ink-still-horizon",
+    "source": "kor-1/stillness-horizon-01",
+    "family": "recovery",
+    "use": "recovery, rest day",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 57321,
+    "source_bytes": 578475
+  },
+  {
+    "name": "ink-still-rings",
+    "source": "kor-1/stillness-rings-02",
+    "family": "recovery",
+    "use": "recovery",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 169918,
+    "source_bytes": 811915
+  },
+  {
+    "name": "ink-still-wave",
+    "source": "kor-1/stillness-wave-02",
+    "family": "recovery",
+    "use": "recovery, journal",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 72874,
+    "source_bytes": 643410
+  },
+  {
+    "name": "ink-still-tall",
+    "source": "kor-1/stillness-tall-01",
+    "family": "recovery",
+    "use": "recovery, tall",
+    "pixels": [
+      700,
+      1400
+    ],
+    "bytes": 84275,
+    "source_bytes": 1309505
+  },
+  {
+    "name": "ink-sleep-crescent",
+    "source": "kor-1/sleep-crescent-01",
+    "family": "sleep",
+    "use": "sleep",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 41951,
+    "source_bytes": 503712
+  },
+  {
+    "name": "ink-sleep-strata",
+    "source": "kor-1/sleep-strata-01",
+    "family": "sleep",
+    "use": "sleep stages",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 137579,
+    "source_bytes": 745658
+  },
+  {
+    "name": "ink-sleep-tall",
+    "source": "kor-1/sleep-crescent-tall-01",
+    "family": "sleep",
+    "use": "sleep, tall",
+    "pixels": [
+      700,
+      1400
+    ],
+    "bytes": 59133,
+    "source_bytes": 1103920
+  },
+  {
+    "name": "ink-sleep-drift",
+    "source": "kor-1/sleep-drift-01",
+    "family": "sleep",
+    "use": "sleep, quiet",
+    "pixels": [
+      700,
+      1400
+    ],
+    "bytes": 56133,
+    "source_bytes": 611947
+  },
+  {
+    "name": "ink-food-bowl",
+    "source": "kor-1/nourish-bowl-01",
+    "family": "food",
+    "use": "food",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 156083,
+    "source_bytes": 850162
+  },
+  {
+    "name": "ink-food-three",
+    "source": "kor-1/nourish-three-02",
+    "family": "food",
+    "use": "three macros",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 92074,
+    "source_bytes": 651896
+  },
+  {
+    "name": "ink-food-seeds",
+    "source": "kor-1/nourish-seeds-02",
+    "family": "food",
+    "use": "food",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 96030,
+    "source_bytes": 678770
+  },
+  {
+    "name": "ink-sport-ridge",
+    "source": "kor-1/sport-ridge-01",
+    "family": "sport",
+    "use": "sport, terrain",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 97859,
+    "source_bytes": 703203
+  },
+  {
+    "name": "ink-sport-route",
+    "source": "kor-1/sport-route-01",
+    "family": "sport",
+    "use": "sport, route",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 43496,
+    "source_bytes": 549442
+  },
+  {
+    "name": "ink-sport-wind",
+    "source": "kor-1/sport-wind-01",
+    "family": "sport",
+    "use": "sport, speed",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 132251,
+    "source_bytes": 707721
+  },
+  {
+    "name": "ink-sport-laps",
+    "source": "kor-1/sport-laps-01",
+    "family": "sport",
+    "use": "sport, laps",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 147085,
+    "source_bytes": 812241
+  },
+  {
+    "name": "ink-week-piles",
+    "source": "kor-1/week-seven-piles-02",
+    "family": "week",
+    "use": "weekly summary, seven days",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 67405,
+    "source_bytes": 526052
+  },
+  {
+    "name": "ink-week-rings",
+    "source": "kor-1/week-seven-rings-02",
+    "family": "week",
+    "use": "weekly summary, seven days",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 68896,
+    "source_bytes": 570032
+  },
+  {
+    "name": "ink-celebration",
+    "source": "kor-1/celebration-ring-hi-01",
+    "family": "celebration",
+    "use": "closed ring",
+    "pixels": [
+      1400,
+      1400
+    ],
+    "bytes": 178380,
+    "source_bytes": 1593389
+  },
+  {
+    "name": "ink-celebration-2",
+    "source": "kor-1/celebration-ring-hi-02",
+    "family": "celebration",
+    "use": "closed ring",
+    "pixels": [
+      1400,
+      1400
+    ],
+    "bytes": 206102,
+    "source_bytes": 1599449
+  },
+  {
+    "name": "ink-celebration-rise",
+    "source": "kor-1/celebration-rise-01",
+    "family": "celebration",
+    "use": "rise",
+    "pixels": [
+      700,
+      1400
+    ],
+    "bytes": 87056,
+    "source_bytes": 629712
+  },
+  {
+    "name": "ink-empty",
+    "source": "kor-1/empty-drift-01",
+    "family": "state",
+    "use": "empty state",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 47498,
+    "source_bytes": 540316
+  },
+  {
+    "name": "ink-offline",
+    "source": "kor-1/offline-line-01",
+    "family": "state",
+    "use": "offline / error state",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 34237,
+    "source_bytes": 508417
+  },
+  {
+    "name": "ink-halftone",
+    "source": "kor-1/print-halftone-disc-01",
+    "family": "print",
+    "use": "Daily Print disc",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 108125,
+    "source_bytes": 687506
+  },
+  {
+    "name": "ink-brayer",
+    "source": "kor-1/print-brayer-02",
+    "family": "print",
+    "use": "Daily Print roller mark",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 119564,
+    "source_bytes": 649641
+  },
+  {
+    "name": "ink-trace",
+    "source": "kor-1/trace-marks-02",
+    "family": "journal",
+    "use": "journal marks",
+    "pixels": [
+      1152,
+      864
+    ],
+    "bytes": 36146,
+    "source_bytes": 471016
+  },
+  {
+    "name": "ink-ring",
+    "source": "kor-1/core-ring-02",
+    "family": "companion",
+    "use": "companion reference, large",
+    "pixels": [
+      1024,
+      1024
+    ],
+    "bytes": 99728,
+    "source_bytes": 652172
+  },
+  {
+    "name": "ink-ring-2",
+    "source": "kor-1/core-ring-03",
+    "family": "companion",
+    "use": "companion reference, large",
+    "pixels": [
+      1024,
+      1024
+    ],
+    "bytes": 90680,
+    "source_bytes": 656427
+  },
+  {
+    "name": "ink-contour-core",
+    "source": "kor-1/core-contour-03",
+    "family": "companion",
+    "use": "contour alternative",
+    "pixels": [
+      1024,
+      1024
+    ],
+    "bytes": 91167,
+    "source_bytes": 615643
+  },
+  {
+    "name": "ink-rub",
+    "source": "kor-1/texture-rub-02",
+    "family": "texture",
+    "use": "hatch texture",
+    "pixels": [
+      1024,
+      1024
+    ],
+    "bytes": 133613,
+    "source_bytes": 840446
+  },
+  {
+    "name": "tex-paper",
+    "source": "kor-1/texture-paper-01",
+    "family": "texture",
+    "use": "paper grain, tiled",
+    "pixels": [
+      768,
+      768
+    ],
+    "bytes": 110902
+  }
+]
