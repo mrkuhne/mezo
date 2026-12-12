@@ -42,7 +42,7 @@ struct BMaScreen: View {
                     InkArt(name: "ink-empty", opacity: 0.8, alignment: .trailing)
                 } else {
                     InkArt(name: "ink-origin")
-                    DustField(count: Int(80 + load * 5), gather: recovery / 100 * 0.7, focus: UnitPoint(x: 0.62, y: 0.46), seed: UInt64(Fx.dayOfYear), color: pal.ink)
+                    DustField(count: Int(40 + load * 2.2), gather: 0.45 + recovery / 100 * 0.5, focus: UnitPoint(x: 0.62, y: 0.46), seed: UInt64(Fx.dayOfYear), color: pal.ink)
                     if lab.chrome && !originPlayed {
                         ZStack {
                             pal.plate

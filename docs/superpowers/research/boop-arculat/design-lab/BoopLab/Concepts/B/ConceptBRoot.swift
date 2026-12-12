@@ -76,6 +76,8 @@ struct BBar: View {
 struct BSection<Content: View>: View {
     let label: String
     var note: String? = nil
+    /// The label sits above the content instead of hanging in the margin (long labels, wide content).
+    var stacked = false
     @ViewBuilder var content: () -> Content
     @Environment(\.pal) private var pal
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -83,8 +85,8 @@ struct BSection<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Rectangle().fill(pal.hair).frame(height: 1)
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 10) { head; content() }
+            if typeSize.isAccessibilitySize || stacked {
+                VStack(alignment: .leading, spacing: stacked ? 8 : 10) { head; content() }
             } else {
                 HStack(alignment: .top, spacing: 14) {
                     head.frame(width: 84, alignment: .leading)
@@ -249,8 +251,3 @@ struct BIconButton: View {
             .accessibilityHint(hint ?? "")
     }
 }
-
-// Placeholders: the remaining three screens of the concept.
-struct BNaploScreen: View { var body: some View { LabScroll { BHeader(title: Fx.naploTitle) { EmptyView() } } } }
-struct BEdzesScreen: View { var body: some View { LabScroll { BHeader(title: Fx.edzesTitle) { EmptyView() } } } }
-struct BTestScreen: View { var body: some View { LabScroll { BHeader(title: Fx.testTitle) { EmptyView() } } } }
