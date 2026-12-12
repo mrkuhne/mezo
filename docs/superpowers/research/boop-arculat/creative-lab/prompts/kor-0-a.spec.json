@@ -1,0 +1,32 @@
+{
+  "name": "kor-0-a",
+  "round": "kor-0",
+  "round_cap_usd": 0.5,
+  "_about": "Round 0, batch A: a four-model bake-off on one prompt, then one draft per family on the cheapest capable model.",
+  "jobs": [
+    { "id": "bo-graphite-klein3", "prompt": "graphite-hero", "size": "phone", "model": "klein3", "seed": 1201 },
+    { "id": "bo-graphite-flux2", "prompt": "graphite-hero", "size": "phone", "model": "flux2", "seed": 1201 },
+    { "id": "bo-graphite-f31fast", "prompt": "graphite-hero", "size": "phone", "model": "f31fast" },
+    { "id": "bo-graphite-f31", "prompt": "graphite-hero", "size": "phone", "model": "f31" },
+    { "id": "bo-bioform-f31fast", "prompt": "bioform-contour", "size": "square", "model": "f31fast" },
+
+    { "id": "graphite-hero-wide-01", "prompt": "graphite-hero-wide", "size": "wide", "model": "klein3", "seed": 1210 },
+    { "id": "graphite-origin-01", "prompt": "graphite-origin", "size": "phone", "model": "klein3", "seed": 1211 },
+    { "id": "force-smear-01", "prompt": "force-smear", "size": "wide", "model": "klein3", "seed": 1220 },
+    { "id": "force-arc-01", "prompt": "force-arc", "size": "square", "model": "klein3", "seed": 1221 },
+    { "id": "force-burst-01", "prompt": "force-burst", "size": "phone", "model": "klein3", "seed": 1222 },
+    { "id": "bioform-contour-01", "prompt": "bioform-contour", "size": "square", "model": "klein3", "seed": 1230 },
+    { "id": "bioform-mesh-01", "prompt": "bioform-mesh", "size": "phone", "model": "klein3", "seed": 1231 },
+    { "id": "trace-marks-01", "prompt": "trace-marks", "size": "wide", "model": "klein3", "seed": 1240 },
+    { "id": "stillness-wave-01", "prompt": "stillness-wave", "size": "wide", "model": "klein3", "seed": 1250 },
+    { "id": "stillness-rings-01", "prompt": "stillness-rings", "size": "square", "model": "klein3", "seed": 1251 },
+    { "id": "nourish-branching-01", "prompt": "nourish-branching", "size": "square", "model": "klein3", "seed": 1260 },
+    { "id": "pulse-interference-01", "prompt": "pulse-interference", "size": "wide", "model": "klein3", "seed": 1270 },
+    { "id": "core-entity-01", "prompt": "core-entity", "size": "square", "model": "klein3", "seed": 1280 },
+    { "id": "core-orbital-01", "prompt": "core-orbital", "size": "square", "model": "klein3", "seed": 1281 },
+    { "id": "core-contour-01", "prompt": "core-contour", "size": "square", "model": "klein3", "seed": 1282 },
+    { "id": "celebration-ring-01", "prompt": "celebration-ring", "size": "square", "model": "klein3", "seed": 1290 },
+    { "id": "print-brayer-01", "prompt": "print-brayer", "size": "wide", "model": "klein3", "seed": 1300 },
+    { "id": "ledger-plate-01", "prompt": "ledger-plate", "size": "wide", "model": "klein3", "seed": 1310 }
+  ]
+}
