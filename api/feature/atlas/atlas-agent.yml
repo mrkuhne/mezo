@@ -1,4 +1,197 @@
 openapi: 3.0.3
 info: { title: mezo atlas agent fragment, version: 1.0.0 }
-# Atlas Intelligence (mezo-r36n9.420) — filled in by the agent workstream. See docs/atlas-intelligence/ATLAS-INTELLIGENCE-ARCHITECTURE.md.
-paths: {}
+# Atlas Intelligence (mezo-r36n9.420), workstream W5: multi-step agent plans and the central health safety guard.
+# A plan is an ordinary action card (type "agent_plan", ChatAction in companion.yml) whose payload carries the steps.
+# Confirm, undo and dismiss stay the card's own endpoints (/api/companion/actions/{id}/confirm|undo|dismiss); the
+# plan view below only reads, and retry only re-runs steps that did not run.
+tags:
+  - name: AtlasAgent
+    description: >-
+      Typed view and retry of a multi-step agent plan (mezo-r36n9.420). The plan is one card: the owner confirms it once,
+      the server runs its steps in dependency order with a ledger.
+  - name: AtlasSafety
+    description: >-
+      The central health guard that stands in front of every action card, as a read-only check for manual entries
+      (mezo-r36n9.420).
+paths:
+  /api/atlas/action-plans/{actionId}:
+    get:
+      tags: [AtlasAgent]
+      operationId: getAtlasActionPlan
+      summary: The typed view of a plan card, assembled from the card and its step ledger (AtlasAgent)
+      description: >-
+        Read-only: it never executes anything. `actionId` is the id of a chat action card of type `agent_plan`; a card
+        that belongs to someone else, does not exist or is of another type is a 404.
+      parameters:
+        - { name: actionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The plan as it is now
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasActionPlan' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such plan card for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/action-plans/{actionId}/retry:
+    post:
+      tags: [AtlasAgent]
+      operationId: retryAtlasActionPlan
+      summary: Runs the steps of an executed plan that failed or were skipped again (AtlasAgent)
+      description: >-
+        Only for a plan card that is `done`. Steps already `done` are never run again (every step keeps its idempotency
+        key and its ledger row); only `failed` and `skipped` steps run, in dependency order, and a step whose
+        dependency is still not done is skipped again. Repeating the call after everything ran changes nothing.
+      parameters:
+        - { name: actionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The plan after the retry
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasActionPlan' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such plan card for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: The card is not executed (or is already taken back), so there is nothing to retry
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/safety/check:
+    post:
+      tags: [AtlasSafety]
+      operationId: checkAtlasSafety
+      summary: Runs the health guard on a manual entry without writing anything (AtlasSafety)
+      description: >-
+        The same guard that stands in front of every action card. `allowed=false` means the entry would be harmful to do
+        and is refused; `confirmationRequired=true` means it is unusual but allowed once the owner confirms it
+        explicitly. The guard never refuses to record what already happened just because it is unusual.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtlasSafetyCheckRequest' }
+      responses:
+        '200':
+          description: The verdict
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasSafetyCheck' }
+        '400':
+          description: actionType or payload missing or malformed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+components:
+  schemas:
+    AtlasActionPlan:
+      type: object
+      description: >-
+        One multi-step plan card as the server executes it. Numbers and dates are the validated ones the handlers
+        produced; a model never supplies them. Confirm / undo / dismiss are the card's own endpoints.
+      required: [schemaVersion, planId, title, status, executionState, steps, confirmationRequired, fallbackText]
+      properties:
+        schemaVersion: { type: integer, description: 'Always 1.' }
+        planId: { type: string, format: uuid, description: 'The id of the card (type agent_plan).' }
+        title: { type: string }
+        status:
+          type: string
+          description: 'The card''s own status: pending, done, undone, dismissed, superseded or expired.'
+        executionState:
+          type: string
+          description: >-
+            Known values: not_started, running (an interrupted earlier attempt left steps behind), done, partial (some
+            steps done and some failed or skipped), failed (no step done), undone, partially_undone (some done steps
+            were taken back, others were left: irreversible or changed since). A client that does not know a value
+            shows the step list.
+        steps:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasActionPlanStep' }
+        confirmationRequired:
+          type: boolean
+          description: Always true - nothing in a plan runs before the owner taps it.
+        undoUntil: { type: string, format: date-time, description: 'Until when the executed plan can be taken back.' }
+        fallbackText: { type: string, description: 'The whole plan in one plain sentence.' }
+    AtlasActionPlanStep:
+      type: object
+      required: [index, actionType, validatedArguments, dependencies, line, impact, confirmationRequired, reversibility, executionState, idempotencyKey]
+      properties:
+        index: { type: integer, minimum: 1, description: 'Position and id of the step inside the plan, 1..n.' }
+        actionType: { type: string, description: 'The card type the step runs (water, weight, move_workout, ...).' }
+        validatedArguments:
+          type: object
+          additionalProperties: true
+          description: The step's payload exactly as its own handler validated it.
+        dependencies:
+          type: array
+          items: { type: integer }
+          description: Indices of earlier steps that must be done before this one runs.
+        line: { type: string, description: 'The step in one plain Hungarian line.' }
+        impact:
+          type: string
+          description: 'Known values: adds_entry, changes_schedule, changes_plan, changes_state.'
+        confirmationRequired:
+          type: boolean
+          description: True when the guard found the step unusual; the owner confirms it explicitly (it is shown, never hidden).
+        reversibility:
+          type: string
+          description: 'Known values: reversible, irreversible. Never reversible unless the step''s handler really takes it back.'
+        executionState:
+          type: string
+          description: 'Known values: pending, done, failed, skipped, undone, undo_refused.'
+        idempotencyKey: { type: string, format: uuid, description: 'The key the step runs under; the same on every retry.' }
+        undoReference: { type: string, description: 'Opaque reference to the stored undo data of a done reversible step.' }
+        errorCode: { type: string, description: 'Message code of why a step failed or could not be taken back.' }
+        executedAt: { type: string, format: date-time }
+        safetyReasons:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasSafetyReason' }
+    AtlasSafetyCheckRequest:
+      type: object
+      required: [actionType, payload]
+      properties:
+        actionType:
+          type: string
+          pattern: '^[a-z][a-z_]{0,23}$'
+          description: The card type the entry would be (water, weight, meal, sport, ...).
+        payload:
+          type: object
+          additionalProperties: true
+          description: The entry's fields as the matching card carries them (amountMl, weightKg, date, durationMin, ...).
+    AtlasSafetyCheck:
+      type: object
+      required: [allowed, confirmationRequired, reasons]
+      properties:
+        allowed: { type: boolean, description: 'False when the entry would be harmful to do.' }
+        confirmationRequired: { type: boolean, description: 'True when the entry is unusual and needs the owner''s explicit confirmation.' }
+        reasons:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasSafetyReason' }
+    AtlasSafetyReason:
+      type: object
+      required: [code, kind, message]
+      properties:
+        code: { type: string, description: 'Stable message code, e.g. ATLAS_SAFETY_WATER_DAILY_CAP.' }
+        kind: { type: string, description: 'Known values: blocked, needs_confirmation.' }
+        message: { type: string, description: 'Short, non-judging reason in the owner''s language.' }
+        field: { type: string, description: 'The payload field the reason is about, when there is one.' }

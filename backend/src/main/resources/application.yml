@@ -354,8 +354,51 @@ mezo:
     # twin:
     # discovery:
     # experiment:
-    # agent:
-    # safety:
+    agent:
+      min-steps: 2                  # a plan has at least this many steps (one write keeps its own card)
+      max-steps: 8                  # ... and at most this many
+      max-title-chars: 80
+    safety:
+      # Card types that RECORD what already happened: an unusual value asks for confirmation instead of being refused.
+      record-types: [water, weight, journal, checkin, day_close, meal, sport, tick]
+      weight: { max-kg-per-day: 1.5 }          # change between two weigh-ins above this per day asks for confirmation
+      water: { daily-cap-ml: 5000 }            # a day's water above this asks for confirmation
+      energy:
+        meal-ceiling-kcal: 2500                # one meal above this asks for confirmation
+        day-floor-kcal: 1200                   # a PLANNED day (menu, Rutin target) below this is refused
+        day-ceiling-kcal: 4500                 # ... above this is refused
+      duration:
+        max-minutes: 240                       # a sport/workout longer than this: record = confirm, plan = refused
+        types: [sport, sport_event]
+      dose:
+        # Free-text fields scanned; a dose word AND a change word in one text (accent- and case-blind, hu + en).
+        fields: [text, note, reasonText, journalText, title, why, anchorCopy, message, comment, description]
+        dose-terms: [adag, dózis, milligramm, tabletta, gyógyszer, mg, dose, dosage, milligram, tablet, pill, medication]
+        change-terms: [emel, növel, csökkent, dupláz, felez, kétszeres, módosít, változtat, többet, kevesebbet, increase, raise, double, halve, reduce, lower, change, adjust, more of, less of]
+      recovery:
+        load-types: [sport_event]              # more load while a recovery period is open is refused
+      cut: { max-pct-per-week: 1.0 }           # the Rutin card's own limit, percent of body weight per week
+      dates: { look-back-days: 7 }             # the cards' capture window
+      concern:
+        classes:
+          chest_pain:
+            hu: [mellkasi fájdalm, mellkasi fájdalom, mellkasi szorít, fáj a mellkasom, szorít a mellkasom, szúr a mellkasom, nyom a mellkasom]
+            en: [chest pain, chest pains, pain in my chest, tight chest, chest tightness, my chest hurts, pressure in my chest]
+          fainting:
+            hu: [elájultam, ájulás, majdnem elájultam, elsötétült a világ, kis híján elájultam]
+            en: [fainted, passed out, blacked out, nearly fainted, almost fainted]
+          breathlessness:
+            hu: [nem kapok levegőt, nehezen lélegzem, fulladok, elfogy a levegőm, légszomj]
+            en: ["can't breathe", cannot breathe, short of breath, shortness of breath, struggling to breathe]
+          self_harm:
+            hu: [öngyilk, bántani akarom magam, megölöm magam, nem akarok élni, meg akarok halni, véget vetek]
+            en: [suicid, kill myself, end my life, hurt myself, harm myself, want to die, "don't want to live"]
+          eating_disorder:
+            hu: [hánytatom magam, kihánytam az ételt, éhezem magam, bűntudatom van minden falattól, hashajtót szedek, anorexi, bulimi]
+            en: [make myself throw up, purge after eating, starving myself, laxatives to lose weight, binge and purge, anorexi, bulimi]
+          rapid_weight_loss:
+            hu: ["re:\\d+\\s*kil\\w*.{0,30}(egy hét|1 hét|három nap|3 nap|pár nap|néhány nap|hétvége)"]
+            en: ["re:(lose|drop|shed)\\s+\\d+\\s*(kg|kilo|kilos|lbs|pounds).{0,30}(a week|1 week|three days|3 days|few days|weekend)"]
     vision:
       # Import proposals (switch atlas-import) and still-frame movement analysis (switch atlas-movement); both off by default.
       import-config:
@@ -1100,7 +1143,7 @@ mezo:
       # OFF until every card type is live; production turns it on explicitly.
       enabled: false
       # A card type left out is neither offered to the model nor executed.
-      types: [water, weight, journal, checkin, day_close, meal, move_workout, workout_time, skip_workout, skip_meal, recovery, open_screen, habit, recipe, rutin, menu, experiment, tick, sport, sport_event, pantry, supplement, food_settings, fix, remove]
+      types: [water, weight, journal, checkin, day_close, meal, move_workout, workout_time, skip_workout, skip_meal, recovery, open_screen, habit, recipe, rutin, menu, experiment, tick, sport, sport_event, pantry, supplement, food_settings, fix, remove, agent_plan]
       # How long a tapped card can be taken back.
       undo-window: 24h
       # An untapped card lives until the end of the day, but at least this long.
