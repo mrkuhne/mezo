@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.tools;
 import io.mrkuhne.mezo.feature.companion.entity.RefsEnvelope;
 import io.mrkuhne.mezo.feature.companion.entity.RecalledMemoriesEnvelope;
 import io.mrkuhne.mezo.feature.companion.entity.ToolCallsEnvelope;
+import io.mrkuhne.mezo.feature.companion.port.ChatActionDraft;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -54,6 +55,25 @@ public class ToolCallAudit {
     /** Positionally parallel to {@link #calls}; a null entry is a call whose output never arrived. */
     private final List<String> results = new ArrayList<>();
     private final List<RecalledMemoriesEnvelope.Item> recalled = new ArrayList<>();
+
+    /** mezo-r36n9.407: the action cards this turn prepared, in the order they were proposed. */
+    private final List<ChatActionDraft> proposals = new ArrayList<>();
+    private boolean proposalsSealed;
+
+    public synchronized void addProposal(ChatActionDraft draft) {
+        if (!proposalsSealed) {
+            proposals.add(draft);
+        }
+    }
+
+    /** No card may join the turn any more: the answer is being written from what is known now. */
+    public synchronized void sealProposals() {
+        proposalsSealed = true;
+    }
+
+    public synchronized List<ChatActionDraft> proposals() {
+        return List.copyOf(proposals);
+    }
 
     public synchronized void addRecalled(RecalledMemoriesEnvelope envelope) {
         if (envelope != null) {

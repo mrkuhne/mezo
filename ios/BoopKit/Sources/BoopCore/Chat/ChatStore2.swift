@@ -23,6 +23,11 @@ public final class ChatStore2 {
     public private(set) var preferences = ChatPreferences()
     /// What each answered question taught Boop, by answer id.
     public private(set) var turnMemory: [String: TurnMemory] = [:]
+    /// The action cards a tap is on its way for, and what went wrong with the last one, by card id (mezo-r36n9.407).
+    public private(set) var busyActions: Set<String> = []
+    public private(set) var actionProblems: [String: ChatActionProblem] = [:]
+    /// A card wrote or took back something: whoever shows that area re-reads.
+    @ObservationIgnored public var onActionWritten: ((ChatAction) -> Void)?
     public var mode: ChatMode = .adaptive
     /// A question waits on the phone for the net.
     public var hasQueued: Bool { messages.contains { $0.state == .queued } }
@@ -366,6 +371,7 @@ public final class ChatStore2 {
             mark(questionId, .shown)
         }
         messages.append(answer)
+        if !answer.actions.isEmpty { Task { await self.refreshActions() } }   // a corrected card replaced an earlier one
         if let t = thread, let i = threads.firstIndex(where: { $0.id == t.id }) { threads[i].lastAt = clock() }
         saveCache()
         if let t = thread, let q = answer.turnUserMessageId {
@@ -594,6 +600,76 @@ public final class ChatStore2 {
     }
 
     // MARK: - Reactions, memories, learning
+
+    // MARK: Action cards (mezo-r36n9.407)
+
+    /// The tap: writes the cards one after the other and shows them together once all are through, so a card of several
+    /// things never falls apart half-way. `edited` holds only the cards he changed. A repeated tap is harmless: the
+    /// server writes a card once.
+    public func confirm(_ cards: [ChatAction], edited: [String: ChatActionPayload] = [:], online: Bool) async {
+        let confirm = api.confirmAction
+        await run(cards, online: online, writes: .done) { try await confirm($0.id, edited[$0.id]) }
+    }
+
+    /// *Visszavonom*. A refusal (changed elsewhere since, too late) keeps the card as it is and says why.
+    public func undo(_ card: ChatAction, online: Bool) async {
+        let undo = api.undoAction
+        await run([card], online: online, writes: .undone) { try await undo($0.id) }
+    }
+
+    /// *Mégse*: put away at once; the server is told quietly (a card it missed only comes back as untapped).
+    public func dismiss(_ cards: [ChatAction]) async {
+        for c in cards {
+            actionProblems[c.id] = nil
+            var put = c
+            put.rawStatus = ChatAction.Status.dismissed.rawValue
+            replace(put)
+        }
+        saveCache()
+        for c in cards { _ = try? await api.dismissAction(c.id) }
+    }
+
+    /// *Mégis* on a put-away card: it opens again (the server takes the tap on it as it is).
+    public func reopen(_ card: ChatAction) {
+        var open = card
+        open.rawStatus = ChatAction.Status.pending.rawValue
+        replace(open)
+        saveCache()
+    }
+
+    private func run(_ cards: [ChatAction], online: Bool, writes: ChatAction.Status,
+                     _ call: @Sendable (ChatAction) async throws -> ChatAction) async {
+        let ids = cards.map(\.id)
+        guard !cards.isEmpty, busyActions.isDisjoint(with: ids) else { return }
+        guard online else { for id in ids { actionProblems[id] = .offline }; return }
+        for id in ids { actionProblems[id] = nil }
+        busyActions.formUnion(ids)
+        var answers: [ChatAction] = []
+        for card in cards {
+            do {
+                answers.append(try await call(card))
+            } catch {
+                actionProblems[card.id] = .of(error)
+            }
+        }
+        for card in answers { replace(card) }
+        busyActions.subtract(ids)
+        saveCache()
+        for card in answers where card.rawStatus == writes.rawValue { onActionWritten?(card) }
+    }
+
+    private func replace(_ card: ChatAction) {
+        for i in messages.indices {
+            if let k = messages[i].actionCards?.firstIndex(where: { $0.id == card.id }) { messages[i].actionCards?[k] = card }
+        }
+    }
+
+    /// Brings over every card's state from the server (a card with a tap on its way stays).
+    func refreshActions() async {
+        guard let t = thread, let loaded = try? await api.messages(t.id), thread?.id == t.id else { return }
+        for card in loaded.flatMap({ $0.actionCards ?? [] }) where !busyActions.contains(card.id) { replace(card) }
+        saveCache()
+    }
 
     /// Sets his reaction; the same again clears it. Shown at once, undone when the server refuses.
     public func react(_ reaction: ChatReaction, to messageId: String) async {

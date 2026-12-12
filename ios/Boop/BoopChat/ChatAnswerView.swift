@@ -11,6 +11,8 @@ struct ChatAnswerView: View {
     let newest: Bool
     let stepsOpen: Bool
     let learned: TurnMemory?
+    /// Boop's action cards (mezo-r36n9.407), nil when the answer has none.
+    var cards: ChatActionCards?
     let onReact: (ChatReaction) -> Void
     let onHide: (ChatMemory, Bool) -> Void
     let onDecide: (TurnMemory.Item, Bool) -> Void
@@ -33,6 +35,7 @@ struct ChatAnswerView: View {
                 if message.degraded {
                     Text("Most rövidebben válaszoltam, mert ma már sokat kérdeztél.").font(.caption).foregroundStyle(VK.ink3)
                 }
+                cards
                 row
                 if stepsOpen && !message.sources.isEmpty {
                     Text("Utánanéztem: " + message.sources.map(\.title).joined(separator: ", "))

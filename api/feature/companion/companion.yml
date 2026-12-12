@@ -17,6 +17,10 @@ tags:
       is outside the generator's vocabulary, so the endpoint is hand-written
       (CompanionStreamController) while the contract stays the single source of truth.
       See docs/features/_platform-api-backend.md §9.
+  - name: ChatAction
+    description: >-
+      Boop's action cards (mezo-r36n9.407) — the owner's tap on a card an answer proposed. Own tag: the chataction
+      feature implements it, the companion only stores and lists the cards through a port.
   - name: CompanionVoice
     description: >-
       Phase-3 companion voice input (mezo-at8x.4) — stateless speech-to-text for the chat
@@ -1544,6 +1548,97 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/companion/actions/{actionId}/confirm:
+    post:
+      tags: [ChatAction]
+      operationId: confirmChatAction
+      summary: >-
+        The tap: executes the card once. A repeated call returns the card unchanged; a card that no longer fits
+        comes back as expired with a reason and nothing is written.
+      parameters:
+        - { name: actionId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChatActionConfirmRequest' }
+      responses:
+        '200':
+          description: The card as it is now
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChatAction' }
+        '400':
+          description: The edited content is not valid (confirm)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such card
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: CHAT_ACTION_CHANGED / CHAT_ACTION_UNDO_EXPIRED (undo)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/companion/actions/{actionId}/undo:
+    post:
+      tags: [ChatAction]
+      operationId: undoChatAction
+      summary: Takes the executed card back within the undo window
+      parameters:
+        - { name: actionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The card as it is now
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChatAction' }
+        '400':
+          description: The edited content is not valid (confirm)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such card
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: CHAT_ACTION_CHANGED / CHAT_ACTION_UNDO_EXPIRED (undo)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/companion/actions/{actionId}/dismiss:
+    post:
+      tags: [ChatAction]
+      operationId: dismissChatAction
+      summary: Puts an untapped card away; confirm still works until it expires
+      parameters:
+        - { name: actionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: The card as it is now
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChatAction' }
+        '400':
+          description: The edited content is not valid (confirm)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such card
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: CHAT_ACTION_CHANGED / CHAT_ACTION_UNDO_EXPIRED (undo)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
 components:
   schemas:
     CompanionPreferencesRequest:
@@ -1726,6 +1821,10 @@ components:
             (a row pending for over 2 minutes reads as failed); done = the recalled memories carry
             used flags and the used facts are listed as knowledge_fact items; failed = only what was
             offered is known; skipped (fast mode, blank answer) or absent (older rows) = no check.
+        actions:
+          type: array
+          description: 'mezo-r36n9.407 — the action cards under this answer, in order; empty on user rows and without one.'
+          items: { $ref: '#/components/schemas/ChatAction' }
         turnUserMessageId:
           type: string
           format: uuid
@@ -1734,6 +1833,25 @@ components:
             S8 (mezo-d6ivw.12) — only on the answer a send returns (sync response and the stream
             done event): the id of the USER row of the same turn, so the client anchors the
             turn-memory chips without a refetch. Absent on listed history rows.
+    ChatAction:
+      type: object
+      required: [id, type, status, payload, expiresAt]
+      description: >-
+        mezo-r36n9.407 — something Boop prepared; only the owner's tap writes it. A client that does not know the type
+        shows nothing.
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, description: 'water | weight | journal | checkin | day_close | meal | move_workout | workout_time | skip_workout | skip_meal | recovery | open_screen' }
+        status: { type: string, description: 'pending | done | undone | dismissed | superseded | expired' }
+        payload: { type: object, additionalProperties: true, description: 'What the card shows and the tap executes; its shape depends on type (docs/features/companion.md)' }
+        reason: { type: string, nullable: true, description: 'Why it expired, as a sentence in the account language' }
+        expiresAt: { type: string, format: date-time }
+        executedAt: { type: string, format: date-time, nullable: true }
+        undoUntil: { type: string, format: date-time, nullable: true, description: 'Set while an executed card can still be taken back' }
+    ChatActionConfirmRequest:
+      type: object
+      properties:
+        payload: { type: object, additionalProperties: true, nullable: true, description: The card as the owner edited it; absent = as proposed }
     RecalledMemory:
       type: object
       required: [kind, label, gist, similarity]

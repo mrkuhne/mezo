@@ -114,7 +114,7 @@ struct VilagosShell: View {
         case .score(let kind):
             ScoreDetailPage(kind: kind, onBack: pop, onChat: { open(.chat) })
         case .chat:
-            BoopTabView(onBack: pop)
+            BoopTabView(onBack: pop, onScreen: openScreen)
         }
     }
 
@@ -134,6 +134,22 @@ struct VilagosShell: View {
         NapView(initialRoom: entry.hue, onHome: pop)
             .environment(\.roomEntry, entry)
             .environment(\.closeRoom, pop)
+    }
+
+    /// The screen one of Boop's chat cards points to (mezo-r36n9.407); the server's closed list of names.
+    private func openScreen(_ name: String) {
+        switch name {
+        case "ma": open(.tab(.ma))
+        case "naplo": open(.tab(.naplo))
+        case "edzes": open(.tab(.edzes))
+        case "test": open(.tab(.test))
+        case "etel": push(.room(RoomEntry(.fuel)))
+        case "alvas": push(.room(RoomEntry(.alvas)))
+        case "suly": push(.room(RoomEntry(.suly)))
+        case "testadatok": push(.testadatok(.page))
+        case "a_heted": push(.aHeted)
+        default: break
+        }
     }
 
     private func select(_ t: VKTab) {

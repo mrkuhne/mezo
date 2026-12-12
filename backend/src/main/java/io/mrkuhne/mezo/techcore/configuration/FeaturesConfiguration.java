@@ -405,4 +405,8 @@ public class FeaturesConfiguration {
 
     /** Monday adaptive-review job (diet-plan slice 5) — weekly_correction goal suggestions. */
     public static final String ADAPTIVE_REVIEW_JOB_SWITCH = "mezo.techcore.cron.adaptive-review-job.enabled";
+
+    /** Boop's action cards in the chat (mezo-r36n9.407). Off ⇒ no ChatActionPort bean: the chat has no proposing
+     *  tool, shows no card, and the confirm/undo endpoints do not exist. Needs COMPANION_SWITCH too. */
+    public static final String CHAT_ACTIONS_SWITCH = "mezo.companion.actions.enabled";
 }

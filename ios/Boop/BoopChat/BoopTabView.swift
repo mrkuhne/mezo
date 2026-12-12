@@ -62,6 +62,8 @@ struct ChipFace: Equatable {
 struct BoopTabView: View {
     /// The way back to the ring (`mezo-r36n9.196`): the chat is a room the ring's centre orb opens. nil = no back button.
     var onBack: (@MainActor @Sendable () -> Void)? = nil
+    /// Opens the screen a card points to (mezo-r36n9.407), by its wire name.
+    var onScreen: (String) -> Void = { _ in }
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openCapture) private var openCapture
@@ -366,6 +368,19 @@ struct BoopTabView: View {
         }
     }
 
+    // MARK: - Boop's action cards
+
+    private func cards(_ m: ChatMessage, _ chat: ChatStore2) -> ChatActionCards? {
+        guard !m.actions.isEmpty else { return nil }
+        let online = ritmus?.online ?? true
+        return ChatActionCards(
+            actions: m.actions, busy: chat.busyActions, problems: chat.actionProblems, online: online,
+            onConfirm: { list, edited in Task { await chat.confirm(list, edited: edited, online: ritmus?.online ?? true) } },
+            onUndo: { a in Task { await chat.undo(a, online: ritmus?.online ?? true) } },
+            onDismiss: { list in Task { await chat.dismiss(list) } },
+            onReopen: { chat.reopen($0) }, onOpen: onScreen)
+    }
+
     // MARK: - The conversation
 
     @ViewBuilder private func conversation(_ chat: ChatStore2) -> some View {
@@ -378,7 +393,7 @@ struct BoopTabView: View {
                 streaming(m.text)
             } else {
                 ChatAnswerView(message: m, newest: m.id == newestAnswer, stepsOpen: chat.preferences.stepsOpen,
-                               learned: chat.turnMemory[m.id],
+                               learned: chat.turnMemory[m.id], cards: cards(m, chat),
                                onReact: { r in Task { await chat.react(r, to: m.id) } },
                                onHide: { mem, undo in Task { await chat.hide(mem, in: m.id, undo: undo) } },
                                onDecide: { item, yes in Task { await chat.decide(item, accept: yes, answerId: m.id) } },

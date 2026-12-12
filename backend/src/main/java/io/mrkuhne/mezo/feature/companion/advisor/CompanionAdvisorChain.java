@@ -85,7 +85,7 @@ public class CompanionAdvisorChain {
     public AdvisedAnswer review(String systemPrompt, String turnContext, List<Turn> history, String userMessage,
             String answer, List<ToolCallback> tools, Map<String, Object> toolContext) {
         long startedAt = System.currentTimeMillis();
-        List<AdvisorViolation> violations = runChecks(answer);
+        List<AdvisorViolation> violations = runChecks(answer, turnContext);
         int retries = 0;
         while (!violations.isEmpty() && retries < properties.advisors().maxRetries()) {
             retries++;
@@ -101,7 +101,7 @@ public class CompanionAdvisorChain {
                     () -> tools == null
                             ? companionLlm.completeSmart(systemPrompt, retryContext, history, userMessage)
                             : companionLlm.complete(systemPrompt, retryContext, history, userMessage, tools, toolContext));
-            violations = runChecks(answer);
+            violations = runChecks(answer, turnContext);
         }
         boolean degraded = !violations.isEmpty();
         if (degraded) {
@@ -117,12 +117,12 @@ public class CompanionAdvisorChain {
      * fabricated-action-claim backstop (mezo-q0p5a) — both deterministic and ~0 ms. The LLM verdict
      * that used to run third here left the live path in S9.8; see {@link TurnVerdictCheck}.
      */
-    private List<AdvisorViolation> runChecks(String answer) {
+    private List<AdvisorViolation> runChecks(String answer, String turnContext) {
         Optional<AdvisorViolation> clinical = clinicalOutputCheck.check(answer);
         if (clinical.isPresent()) {
             return List.of(clinical.get());
         }
-        Optional<AdvisorViolation> actionClaim = actionClaimCheck.check(answer);
+        Optional<AdvisorViolation> actionClaim = actionClaimCheck.check(answer, turnContext);
         if (actionClaim.isPresent()) {
             return List.of(actionClaim.get());
         }

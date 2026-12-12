@@ -70,6 +70,11 @@ public class WaterLogService {
         repository.delete(e); // @SQLDelete → soft delete
     }
 
+    /** The owner's live entry is still there (the chat card's undo asks before it deletes, mezo-r36n9.407). */
+    public boolean exists(UUID userId, UUID id) {
+        return repository.findByIdAndCreatedByAndDeletedFalse(id, userId).isPresent();
+    }
+
     public int sumForDay(UUID userId, LocalDate date) {
         return repository.sumAmountForDay(userId, date);
     }

@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.advisor;
 
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
+import io.mrkuhne.mezo.feature.companion.port.ChatActionPort;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -15,8 +16,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * mezo-q0p5a: the companion has NO write tools (ArchUnit-enforced) — every registered tool is a
- * read — yet in production it answered "Felírtam: taco, fehérjeszelet, banán." and the user
+ * mezo-q0p5a: the companion has NO write tools — every registered tool is a read or (mezo-r36n9.407)
+ * drafts a card only the owner's tap executes — yet in production it answered "Felírtam: taco, fehérjeszelet, banán." and the user
  * believed the food was logged. It was not: silent data loss. Task 1 (mezo-rj214.7) told the live
  * voice not to fabricate action claims; this check is the backstop, because the prompt ALREADY
  * forbade it when that answer shipped — asking nicely has a demonstrated failure rate here.
@@ -62,6 +63,18 @@ public class ActionClaimCheck {
         this.actionClaimTerms = actionClaimTerms.stream().map(ActionClaimCheck::fold).toList();
     }
 
+    /**
+     * mezo-r36n9.407: with the turn's context at hand, a claim is honest when the conversation holds a card the owner
+     * really tapped AND this turn ran no card tool at all: a fresh, untapped card, or one that could not be
+     * made, is exactly what must not be claimed done.
+     */
+    public Optional<AdvisorViolation> check(String answer, String turnContext) {
+        boolean executedHere = turnContext != null && turnContext.contains(ChatActionPort.DONE_MARKER)
+                && !turnContext.contains(ChatActionPort.READY_MARKER)
+                && !turnContext.contains(ChatActionPort.TOOL_PREFIX);
+        return executedHere ? Optional.empty() : check(answer);
+    }
+
     public Optional<AdvisorViolation> check(String answer) {
         if (answer == null || answer.isBlank()) {
             return Optional.empty();
@@ -70,9 +83,9 @@ public class ActionClaimCheck {
         if (hasUnnegatedClaim(folded)) {
             return Optional.of(new AdvisorViolation(CHECK_NAME,
                     "A válasz múlt idejű, első személyű cselekvés-állítást tartalmaz (pl. "
-                            + "\"felírtam\"), de a companion-nak nincs írási eszköze — nem hajtott "
-                            + "végre semmilyen módosítást. Fogalmazd át ajánlásként vagy útmutatásként "
-                            + "(pl. \"ezt te tudod felírni\"), ne kész tényként."));
+                            + "\"felírtam\"), de te semmit nem írtál be: legfeljebb kártyát készítettél elő, amelyet a "
+                            + "felhasználó koppintása végez el. Fogalmazd át útmutatásként vagy előkészítésként "
+                            + "(pl. \"előkészítettem, koppints rá\" vagy \"ezt te tudod felírni\"), ne kész tényként."));
         }
         return Optional.empty();
     }

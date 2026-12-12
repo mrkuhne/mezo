@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
+import io.mrkuhne.mezo.feature.companion.port.ChatActionPort;
 import io.mrkuhne.mezo.feature.companion.tools.CompanionToolRegistry;
 import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -87,7 +88,9 @@ public class PlanExecutor {
                 return a;
             }));
         ToolContext toolContext = new ToolContext(context);
-        long timeoutMs = properties.turn().executor().stepTimeoutMs();
+        // mezo-r36n9.407: drafting a card may run a model call of its own (a meal estimate), a look-up never waits that long
+        long timeoutMs = plan.steps().stream().anyMatch(s -> s.tool().startsWith(ChatActionPort.TOOL_PREFIX))
+                ? properties.turn().executor().proposeTimeoutMs() : properties.turn().executor().stepTimeoutMs();
         Semaphore permits = new Semaphore(properties.turn().executor().parallelism());
 
         // Captured ONCE on the submitting thread — see the class javadoc. Every submitted task

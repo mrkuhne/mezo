@@ -27,4 +27,10 @@ public interface CheckInSnapshotRepository extends JpaRepository<CheckInSnapshot
         """, nativeQuery = true)
     int insertIfAbsent(@Param("createdBy") UUID createdBy, @Param("checkInId") UUID checkInId,
                        @Param("computedBy") String computedBy);
+
+    /** Goes with its check-in ({@code CheckInService.removeSlot}). */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(value = "delete from check_in_snapshot where check_in_id = :checkInId and created_by = :createdBy",
+        nativeQuery = true)
+    int hardDeleteByCheckIn(@Param("createdBy") UUID createdBy, @Param("checkInId") UUID checkInId);
 }

@@ -50,6 +50,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -207,6 +208,12 @@ public class MealService {
         repository.saveAndFlush(meal);
         log.debug("Re-scored meal {} ({}): {} -> {}", mealId, meal.getMealDate(), before, meal.getScore());
         return true;
+    }
+
+    /** One live meal of the owner (the chat card's undo compares before it deletes, mezo-r36n9.407). */
+    @Transactional(readOnly = true)
+    public Optional<MealResponse> find(UUID userId, UUID id) {
+        return repository.findByIdAndCreatedByAndDeletedFalse(id, userId).map(mapper::toResponse);
     }
 
     /** Thin delegation so the controller depends on {@code MealService} only (cf. recipe slice). */

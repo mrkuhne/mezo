@@ -370,4 +370,26 @@ public class DayCloseService {
         return new SystemRuntimeErrorException(SystemMessage.error("DAY_CLOSE_LINE_UNAVAILABLE").build(),
             HttpStatus.SERVICE_UNAVAILABLE);
     }
+
+    /**
+     * Takes back a close that this {@code clientRef} made on a day that was not closed before (the chat card's undo,
+     * mezo-r36n9.407): the day is open again. The evening check-in is the caller's to restore. False, and nothing
+     * changes, when the day was closed again since by another write.
+     */
+    @Transactional
+    public boolean takeBack(UUID owner, LocalDate date, UUID clientRef) {
+        Optional<DayCloseEntity> row = repository.findByCreatedByAndCloseDate(owner, date);
+        if (row.isPresent()) {
+            if (!row.get().getClientRef().equals(clientRef)) {
+                return false;
+            }
+            repository.delete(row.get()); // @SQLDelete → soft delete
+            repository.flush();
+        }
+        RitualService ritualService = ritual.getIfAvailable();
+        if (ritualService != null) {
+            ritualService.reopen(owner, date);
+        }
+        return true;
+    }
 }

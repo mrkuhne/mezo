@@ -4917,5 +4917,16 @@
     ],
     "mit_kapsz": "A Regeneráció a legtöbb napon létezik, soronként megmutatja, mi adott és mi vett el belőle, kiírja, mi hiányzik, és szól, ha több jel egyszerre tér el a szokásostól.",
     "munkamenet": "Regeneráció — számítás bővítése"
+  },
+  "mezo-r36n9.407": {
+    "cim": "Boop a beszélgetésből el is intézi — napi dolgok",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "mit_kapsz": "Boop végigbeszéli veled, amiben bizonytalan vagy, aztán egy kártyán megmutatja, mit írna be: étel, víz, súly, kitöltés, napló, edzés áthelyezése vagy kihagyása, kímélő mód, esti zárás. Egy koppintás, és kész; 24 óráig visszavonható.",
+    "session": "Boop — teendők a beszélgetésből",
+    "szulo": "mezo-r36n9"
   }
 }
