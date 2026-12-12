@@ -111,6 +111,16 @@ dolgozhat; ami itt nincs, azt nem találhatja ki.
 | 8 | **Tárcsa mindenre** (pontszám, terhelés, egészség, átlag) | Egy oldalon 3–5 kör: pont az a fitneszalkalmazás-séma, amitől el akarsz távolodni |
 | 9 | **Rajzos, színvilágonként más jelenetek** | Minden jelenet külön kis világ; együtt tarkák |
 
+Hol látszik: 1 — [Ma közepe](kepek/ma-vilagos-2-kozepe.jpg), [Napló teteje](kepek/naplo-vilagos-1-teteje.jpg) ·
+2 — [Test közepe](kepek/test-vilagos-2-kozepe.jpg), [Edzés sötétben](kepek/edzes-sotet-1-teteje.jpg) ·
+3 — [Napló közepe](kepek/naplo-vilagos-2-kozepe.jpg) · 4 — [Ma alja](kepek/ma-vilagos-3-also.jpg),
+[Edzés alja](kepek/edzes-vilagos-3-also.jpg) · 5 — [Test teteje](kepek/test-vilagos-1-teteje.jpg) ·
+6 — [Ma teteje](kepek/ma-vilagos-1-teteje.jpg) (talpas cím, lekerekített számok, rendszerbetű egy képernyőn) ·
+7 — [Ma teteje](kepek/ma-vilagos-1-teteje.jpg) · 8 — [Edzés közepe](kepek/edzes-vilagos-2-kozepe.jpg) ·
+9 — [Test teteje](kepek/test-vilagos-1-teteje.jpg), [Edzés teteje](kepek/edzes-vilagos-1-teteje.jpg).
+A legnagyobb betűméretnél a tárcsák nem nőnek, a szöveg viszont kitölti a képernyőt:
+[kép](kepek/ma-nagy-betu.jpg).
+
 Röviden: a mostani kinézet **meleg, barátságos és gazdag**, de a komolyság három jelét nélkülözi —
 visszafogott színhasználat, egységes tipográfia, díszítés helyett adat.
 

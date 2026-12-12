@@ -142,6 +142,20 @@ valók), és van ultravékonytól a vaskosig minden fokozata, sűrített változ
 | **Neue Haas Grotesk, Helvetica Now, Suisse Int'l, ABC Diatype** | Fizetős; ár ? | ? | ? | Galéria- és magazinszint; egy egyszemélyes projektnek drága és körülményes |
 | Optima, Gill Sans | — | ✘ nincs ő/ű | — | Kiesnek |
 
+Források és ellenőrzések: az iPhone-ban lévő betűk listája a szimulátor iOS 27.2 rendszeréből (Avenir,
+Avenir Next, Avenir Next Condensed, Helvetica Neue, New York, Didot, Charter, Menlo megvan); a magyar ő/ű és a
+számjegy-szélesség gépi próbával ezen a gépen; a rendszerbetűk használati szabálya:
+[Apple — Fonts](https://developer.apple.com/fonts/); a vékony betű kerülése:
+[Apple — Typography](https://developer.apple.com/design/human-interface-guidelines/typography);
+[Inter](https://rsms.me/inter/); [Geist](https://api.fontsource.org/v1/fonts/geist),
+[Hanken Grotesk](https://api.fontsource.org/v1/fonts/hanken-grotesk),
+[Manrope](https://api.fontsource.org/v1/fonts/manrope),
+[Instrument Sans](https://api.fontsource.org/v1/fonts/instrument-sans) (nyílt licenc, súlyok, kiterjesztett
+latin készlet); [Söhne — alkalmazáslicenc](https://klim.co.nz/licences/app-fonts/);
+[Suisse Int'l — licencelés](https://www.swisstypefaces.com/licensing/). A kontrasztértékeket a szabványos
+képlettel számoltam; a színtévesztésről: [WebAIM](https://webaim.org/articles/visual/colorblind),
+[National Eye Institute](https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/color-blindness/types-color-vision-deficiency).
+
 **Ajánlásom:** az első körben **csak az iPhone-ban meglévő betűkkel** dolgozzunk (Avenir Next, Avenir Next
 Condensed, SF Pro, New York). Nulla forint, nulla licenckockázat, és az öt irány így is öt különböző hangot
 kap. Fizetős betűről akkor érdemes beszélni, ha a kiválasztott irány már bizonyított.

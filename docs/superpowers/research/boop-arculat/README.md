@@ -1,0 +1,54 @@
+# Boop — új arculat felfedezése
+
+> Állapot: 2026-12-12 · jegy `mezo-r36n9.406` · munkaág `docs/boop-arculat-felfedezes` (a fő változatba
+> **nincs** beolvasztva) · az alkalmazás nem változott, pénz nem lett elköltve.
+
+A megbízásod a Ma, Napló, Edzés és Test fülek komolyabb, világos, szinte fekete-fehér, szerkesztőségi
+arculatát keresi. Ez a mappa a megbízás 14–16. fejezetét tartalmazza, kiegészítve a grafikaigényekkel.
+
+## Hogyan olvasd
+
+| # | Lap | Mit találsz benne | Olvasási idő |
+|---|---|---|---|
+| 1 | [A mai Boop felmérése](01-jelenlegi-allapot.md) | Mi van ma a négy fülön, mi működik jól, mitől hat játékosnak; friss képek a szimulátorból | 8 perc |
+| 2 | [Kíméletlen kritika](02-kritika.md) | Nyolc ítélet az elképzelésedről + három vakfolt + betűtípus-táblázat | 10 perc |
+| 3 | [Öt kreatív irány](03-ot-irany.md) | Öt, egymástól eltérő arculat leírása, színmintával, fülenként | 15 perc |
+| 4 | [Grafikaigények és a 9 dolláros keret](04-asset-igenyek.md) | Irányonkénti lista (kép / videó / kódból rajzolt), a közös készlet, költségterv | 8 perc |
+
+Képek: [`kepek/`](kepek/) (15 kép a mai alkalmazásról, kitalált mintaadattal) · színminták: [`szinek/`](szinek/).
+
+## A lényeg fél percben
+
+- **A mai kinézet** meleg és gazdag, de játékos: fényes 3D ikonok, izzás, párnás kártyák, nyolc szín, három
+  betűhang, tárcsa mindenre. A szerkezet (négy hely, a Ma sorrendje, Boop mondata, a személyes viszonyítás)
+  jó — azt meg kell tartani.
+- **Az elképzelésed alapja jó, de öt ponton igazítanék:** papír és éjszakai pár a csupasz fehér helyett;
+  mélyebb, sajátabb kék és zöld (a javasolt zöld papíron nem elég sötét); színátmenet helyett két tinta
+  egymásra nyomása, és csak Boop jelénél; vékony betű csak nagy számokra; a grafika a saját adataidból
+  szülessen, különben egy hét után tapéta.
+- **Jó hír:** az Avenir Next az iPhone része — ingyen van, magyar ékezetekkel.
+- **Az öt irány:** A · Carbon Ledger (mérőlap) · B · Graphite Atelier (galéria) · C · Kinetic Line
+  (plakát) · D · Bioform Atlas (atlasz) · E · Daily Print (újság — a szabad lapom).
+- **A 9 dollár:** 3,74 $ a három generálási körre, 2,25 $ tartalék, 3,01 $ félretéve a kiválasztott
+  irányra. A legtöbb kézjegy ingyen, kódból készül.
+
+## Mi jön utána
+
+1. **0. generálási kör (0,34 $)** — stíluspróba; utána megállok és megmutatom.
+2. **Közös grafikakészlet (1,53 $)**, majd irányonkénti kiegészítések.
+3. **Próbaváltozatok a telefon-szimulátorban** — nem böngészős makettként (döntésed, 2026-12-12).
+4. Képernyőképes összevetés, súlyozott értékelés, ajánlás — és a te választásod.
+
+## Döntéseid ebben a körben (2026-12-12)
+
+- A próbaváltozatok natív iPhone-szimulátorban készülnek.
+- A fal.ai keret 9 dollár; a közös grafikákat egyszer készítjük el.
+- A munka külön ágon marad, nincs automatikus beolvasztás.
+
+## Amit ez a kör nem fed le
+
+- A legkisebb iPhone-ról nincs kép (a prototípus-körben lesz ellenőrizve).
+- Néhány betűtípus-adat nem volt megerősíthető az interneten (a kritika táblázatában „?” jelöli); a
+  fizetős betűk pontos ára nincs meg — az első körben nem is kellenek.
+- A fal.ai árak a szolgáltató oldalairól származnak, de két oldala egy tételnél ellentmond egymásnak; a
+  0. kör után a tényleges levonásból pontosítom.
