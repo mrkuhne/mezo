@@ -38,3 +38,32 @@ struct ATCompositionTests {
         #expect(ATCanvasTexture.ceiling <= 0.6)
     }
 }
+
+@Suite("Living Atlas — decorative motion holds still under a moving page")
+struct ATMotionClockTests {
+    @Test func theClockStandsStillWhilePaused() {
+        var clock = ATMotionClock()
+        let start = Date(timeIntervalSinceReferenceDate: 1_000)
+        #expect(clock.time(at: start.addingTimeInterval(50)) == 0)
+        clock.set(running: true, at: start)
+        #expect(clock.time(at: start.addingTimeInterval(3)) == 3)
+        clock.set(running: false, at: start.addingTimeInterval(3))
+        #expect(clock.running == false)
+        // a pause of any length adds nothing
+        #expect(clock.time(at: start.addingTimeInterval(60)) == 3)
+    }
+
+    @Test func itCarriesOnFromTheSameMoment() {
+        var clock = ATMotionClock()
+        let start = Date(timeIntervalSinceReferenceDate: 1_000)
+        clock.set(running: true, at: start)
+        clock.set(running: false, at: start.addingTimeInterval(3))
+        clock.set(running: true, at: start.addingTimeInterval(10))
+        #expect(clock.time(at: start.addingTimeInterval(10)) == 3)
+        #expect(clock.time(at: start.addingTimeInterval(12)) == 5)
+        // asking twice to run does not restart it, and a frame stamped before the restart never runs backwards
+        clock.set(running: true, at: start.addingTimeInterval(11))
+        #expect(clock.time(at: start.addingTimeInterval(12)) == 5)
+        #expect(clock.time(at: start.addingTimeInterval(9)) == 3)
+    }
+}

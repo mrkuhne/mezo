@@ -38,7 +38,8 @@ public struct ATBoopMark: View {
     @State private var lively = false
     @State private var changedAt = Date()
     @State private var previous: ATBoopState = .jelen
-    private let born = Date()
+    /// The mark's own time: it rests at one calm moment and carries on from where it stopped.
+    @State private var clock = ATMotionClock()
 
     public var body: some View {
         // the calm states only breathe: 30 frames a second is enough; answering and celebrating pulse faster
@@ -46,7 +47,7 @@ public struct ATBoopMark: View {
         TimelineView(.animation(minimumInterval: 1.0 / (fast ? 60.0 : 30.0), paused: still || !lively)) { timeline in
             Canvas { ctx, size in
                 let frozen = still || !lively
-                let t = frozen ? 2.4 : timeline.date.timeIntervalSince(born)
+                let t = still ? 2.4 : 2.4 + clock.time(at: timeline.date)
                 let k = frozen ? 1 : ATBoopMath.ease(min(1, timeline.date.timeIntervalSince(changedAt) / 0.7))
                 let sinceChange = frozen ? 10 : timeline.date.timeIntervalSince(changedAt)
                 ATBoopRenderer.draw(in: &ctx, size: size, from: previous, to: state, blend: k, time: t,
@@ -58,7 +59,7 @@ public struct ATBoopMark: View {
             changedAt = Date()
         }
         .aspectRatio(1, contentMode: .fit)
-        .atLivelyMotion { lively = $0 }
+        .atLivelyMotion { lively = $0; clock.set(running: $0) }
         .accessibilityElement()
         .accessibilityLabel("Boop")
         .accessibilityValue(state.title)

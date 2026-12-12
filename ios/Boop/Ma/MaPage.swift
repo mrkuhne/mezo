@@ -82,6 +82,7 @@ struct MaPage: View {
             .id(layoutRaw)
         }
         .scrollIndicators(.hidden)
+        .atCalmWhileScrolling()
         #if DEBUG
         // Simulator review: `-maScroll mid|bottom`.
         .task {

@@ -107,11 +107,13 @@ public struct ATPressStyle: ButtonStyle {
     }
 }
 
-/// Whether slow decorative motion may run right now: not under Reduce Motion, not in Low Power Mode, and only while
-/// the view is on screen. A view asks with `.atLivelyMotion { on in … }`.
+/// Whether slow decorative motion may run right now: not under Reduce Motion, not in Low Power Mode, only while
+/// the view is on screen, and not while its page is being scrolled (`atCalmWhileScrolling`). A view asks with
+/// `.atLivelyMotion { on in … }`.
 struct ATLively: ViewModifier {
     let report: (Bool) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.atPageMoving) private var pageMoving
     @State private var visible = false
     @State private var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
     func body(content: Content) -> some View {
@@ -121,12 +123,49 @@ struct ATLively: ViewModifier {
                 lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled; push()
             }
             .onChange(of: reduceMotion) { _, _ in push() }
+            .onChange(of: pageMoving) { _, _ in push() }
             .onAppear { push() }
     }
-    private func push() { report(visible && !lowPower && !reduceMotion) }
+    private func push() { report(visible && !lowPower && !reduceMotion && !pageMoving) }
+}
+
+extension EnvironmentValues {
+    /// The page under a decoration is being scrolled right now (set by `atCalmWhileScrolling`).
+    @Entry var atPageMoving: Bool = false
+}
+
+/// A drawing that redraws itself under a moving page costs frames (mezo-r36n9.415, the scroll probe: the flowing
+/// lines and Boop's breathing mark were the page's slow frames). So while the page moves they hold still.
+struct ATScrollCalm: ViewModifier {
+    @State private var moving = false
+    func body(content: Content) -> some View {
+        content
+            .onScrollPhaseChange { _, phase in moving = phase.isScrolling }
+            .environment(\.atPageMoving, moving)
+    }
+}
+
+/// A clock for slow decorative motion: it stands still while the drawing may not move and carries on from the same
+/// moment afterwards, so a pause never shows as a jump.
+struct ATMotionClock {
+    private var gathered: TimeInterval = 0
+    private var since: Date?
+    var running: Bool { since != nil }
+    mutating func set(running: Bool, at now: Date = Date()) {
+        if running {
+            if since == nil { since = now }
+        } else if let s = since {
+            gathered += max(0, now.timeIntervalSince(s))
+            since = nil
+        }
+    }
+    func time(at now: Date) -> TimeInterval { gathered + (since.map { max(0, now.timeIntervalSince($0)) } ?? 0) }
 }
 
 extension View {
-    /// Reports whether decorative motion may run (on screen, no Reduce Motion, no Low Power Mode).
+    /// Reports whether decorative motion may run (on screen, no Reduce Motion, no Low Power Mode, page at rest).
     public func atLivelyMotion(_ report: @escaping (Bool) -> Void) -> some View { modifier(ATLively(report: report)) }
+    /// On a page's scroll view: the slow decorations inside hold still while the page moves, and carry on from the
+    /// same moment when it comes to rest.
+    public func atCalmWhileScrolling() -> some View { modifier(ATScrollCalm()) }
 }

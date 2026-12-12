@@ -100,6 +100,8 @@ public struct ATFlowLines: View {
     var rise: Double
     /// On screen, no Reduce Motion, no Low Power Mode: only then do the lines flow.
     @State private var lively = false
+    /// The flow's own time: it rests at the still moment and carries on from where it stopped.
+    @State private var clock = ATMotionClock()
     public init(colors: [Color], lines: Int = 22, animated: Bool = false, seed: Double = 0, lineWidth: CGFloat = 0.9,
                 centre: Double = 0.5, spread: Double = 0.32, fill: Double = 0.12, rise: Double = 0) {
         self.colors = colors; self.lines = lines; self.animated = animated; self.seed = seed; self.lineWidth = lineWidth
@@ -109,11 +111,10 @@ public struct ATFlowLines: View {
         let moving = animated && lively
         TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !moving)) { timeline in
             Canvas { ctx, size in
-                let t = moving ? timeline.date.timeIntervalSinceReferenceDate * 0.16 : 2.1
-                draw(&ctx, size, t + seed)
+                draw(&ctx, size, 2.1 + clock.time(at: timeline.date) * 0.16 + seed)
             }
         }
-        .atLivelyMotion { lively = $0 }
+        .atLivelyMotion { lively = $0; clock.set(running: animated && $0) }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }

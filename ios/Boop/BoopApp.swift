@@ -24,11 +24,19 @@ struct BoopApp: App {
         if let sw = UserDefaults.standard.string(forKey: "lookSwitch") {
             UserDefaults.standard.set(sw.uppercased() == "YES", forKey: "boop.lookSwitch")
         }
-        // `-maLayout cards|fluid|bento|hybrid` (the layout exploration): Ma's composition in the illustrated look.
+        // `-maLayout final|cards|fluid|bento|hybrid` (the final composition and the four earlier ones): Ma's composition in the illustrated look.
         if let layout = UserDefaults.standard.string(forKey: "maLayout").flatMap(MaLayout.parse) {
             UserDefaults.standard.set(layout.rawValue, forKey: MaLayout.storageKey)
             MaLayout.stored = layout
         }
+        #if DEBUG
+        // `-maScrollProbe YES`: scrolls the Ma page by itself and writes the frame times to Documents/scroll-probe.json;
+        // `-maScrollProbe passive`: only listens for 45 seconds while real swipes move the page.
+        if let probe = UserDefaults.standard.string(forKey: "maScrollProbe") {
+            if probe == "passive" { MaScrollProbe.shared.start(passive: true) }
+            else if UserDefaults.standard.bool(forKey: "maScrollProbe") { MaScrollProbe.shared.start() }
+        }
+        #endif
         // Simulator review of a notification tap from a cold launch: the cover is asked for before any view exists.
         if let cold = UserDefaults.standard.string(forKey: "previewColdTap").flatMap({ RitmusCover(route: "boop://" + $0) }) {
             RitmusRouter.shared.open(cold)
