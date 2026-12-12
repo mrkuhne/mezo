@@ -51,7 +51,7 @@ struct MaPage: View {
     /// „Boop a tegnapodról” sheet (`mezo-r36n9.327`).
     @State private var yesterdayOpen: DayReview?
     /// The layout exploration (mezo-r36n9.415): the composition picked on the look switcher; the page is rebuilt on a change.
-    @AppStorage(MaLayout.storageKey) private var layoutRaw = MaLayout.kartyak.rawValue
+    @AppStorage(MaLayout.storageKey) private var layoutRaw = MaLayout.standard.rawValue
     /// The dial row's width: the open form sizes its dials from it.
     @State private var dialsWidth: CGFloat = 361
 
@@ -59,7 +59,7 @@ struct MaPage: View {
     private var brief: Brief? { ReviewSwitch.holdLoading || ReviewSwitch.maState == "empty" ? nil : pastDay == nil ? morning?.brief : pastBrief }
 
     var body: some View {
-        let _ = (MaLayout.stored = MaLayout.parse(layoutRaw) ?? .kartyak)
+        let _ = (MaLayout.stored = MaLayout.parse(layoutRaw) ?? .standard)
         ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: VK.gap) {
@@ -77,7 +77,7 @@ struct MaPage: View {
             }
             .padding(.bottom, 170)   // room for the Boop bar and the tab bar
             // the explored layouts: one wandering line behind every block, at its own scroll rate
-            .background(alignment: .top) { if MaLayout.explores { MaThread() } }
+            .background(alignment: .top) { if MaLayout.explores { ATThread() } }
             .atParallaxContours(VKLook.current.atlas)
             .id(layoutRaw)
         }
@@ -170,7 +170,8 @@ struct MaPage: View {
         let rings = dailyScores(brief)
         switch MaLayout.form(.dials) {
         case .card:
-            HStack(alignment: .top, spacing: 4) { ForEach(rings) { dial($0) } }
+            // floating instruments: three equal dials in one line on the ground, their labels outside
+            ATInstrumentRow { ForEach(rings) { dial($0) } }
         case .open:
             let size = min(126, max(92, (dialsWidth - 16) / 3))
             HStack(alignment: .top, spacing: 8) {
@@ -189,7 +190,7 @@ struct MaPage: View {
             // the foot keeps a long caption clear of the zoom source's rounded corners on the narrowest phone
             HStack(alignment: .top, spacing: 0) { ForEach(rings) { dial($0, size: 86, foot: 10) } }
                 .padding(.top, 4)
-                .maTile(.calm, lean: .top, padding: 10) { MaPlate.dialsModule }
+                .atTile(.calm, lean: .top, padding: 10) { MaPlate.dialsModule }
         }
     }
 
@@ -422,25 +423,28 @@ struct MaDialScore: View {
     var body: some View {
         // with no value there is no word in the dial: the name then stays under it
         let inside = named && ring.percent != nil
-        VStack(spacing: inside ? 6 : 10) {
-            VKDialRing(value: ring.percent.map(Double.init), word: inside ? ring.kind.title : nil, hue: ring.dialHue, band: ring.dialBand,
-                       state: ring.dialState, size: size, endLabels: false, valueText: ring.dialText,
-                       accessibilityName: ring.kind.title, over: ring.over, wordScale: inside ? 0.105 : 0.08)
-            VStack(spacing: 2) {
-                if !inside {
-                Text(ring.kind.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                }
-                if waiting { VKBone(62, height: 10).vkShimmer().padding(.top, 4) } else {
-                Text(ring.caption).font(.caption).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
-                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                }
+        let dial = VKDialRing(value: ring.percent.map(Double.init), word: inside ? ring.kind.title : nil, hue: ring.dialHue, band: ring.dialBand,
+                              state: ring.dialState, size: size, endLabels: false, valueText: ring.dialText,
+                              accessibilityName: ring.kind.title, over: ring.over, wordScale: inside ? 0.105 : 0.08)
+        Group {
+            if inside {
+                VStack(spacing: 6) { dial; note }
+            } else {
+                // the instrument of the shared kit: the dial, its name under it, one quiet line
+                ATInstrument(ring.kind.title) { dial } note: { note }
             }
         }
         .frame(maxWidth: .infinity)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(waiting ? "\(ring.kind.title), töltöm" : ring.accessibility)
+    }
+}
+
+extension MaDialScore {
+    /// The quiet line under the dial: its caption, or a bone while the first brief is on its way.
+    @ViewBuilder fileprivate var note: some View {
+        if waiting { VKBone(62, height: 10).vkShimmer().padding(.top, 4) } else { ATInstrumentNote(ring.caption) }
     }
 }
 

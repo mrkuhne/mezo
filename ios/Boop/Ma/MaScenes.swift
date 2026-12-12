@@ -128,12 +128,18 @@ struct MaRutinScene: View {
         let h = overview.head, p = overview.pillars
         return Button(action: tap) {
             VStack(alignment: .leading, spacing: 14) {
-                MaOpenHead(title: "Rutin", detail: "\(h.week). hét / \(h.weeks)", chevron: true)
+                ATCanvasHead(title: "Rutin", detail: "\(h.week). hét / \(h.weeks)", chevron: true)
                 Text(h.title).font(.vkDisplay(fixed: 30)).foregroundStyle(VK.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 stations(h.week, h.weeks)
                 weightCurve(sparkHeight: 92, flag: true)
                     .background(alignment: .bottom) {
+                        if MaLayout.isFinal {
+                            // the final composition: the graph is drawn into the ground over a graphite texture that
+                            // can never be read as data (no outline, capped strength, fades out; `ATCanvasTexture`)
+                            ATCanvasTexture(plate: "sport-ridge", pigment: "ridge", tone: .sea, strength: 0.56)
+                                .frame(height: 170).padding(.horizontal, -26).offset(y: 30)
+                        } else {
                         ZStack {
                             ATPigment("ridge", colors: ATTone.sea.washes, strength: 0.85)
                             ATInkPlate("sport-ridge", style: AT.dyn(ATTone.sea.edge.opacity(0.75), dark: ATTone.sea.glow.opacity(0.7)), fill: true)
@@ -143,6 +149,7 @@ struct MaRutinScene: View {
                                                      .init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
                                              startPoint: .top, endPoint: .bottom).padding(.horizontal, -26).offset(y: 22))
                         .accessibilityHidden(true)
+                        }
                     }
                 pillars(p, reflow: true)
             }
@@ -171,7 +178,7 @@ struct MaRutinScene: View {
                     weeks(h.week, h.weeks)
                     weightCurve(sparkHeight: 58)
                 }
-                .maTile(MaTone.rutin, lean: stacked ? .none : .leading) { MaPlate.rutin }
+                .atTile(MaTone.rutin, lean: stacked ? .none : .leading) { MaPlate.rutin }
                 VStack(alignment: .leading, spacing: 10) {
                     figure(p.food.trainDayKcal.map { maThousands($0) } ?? "–", "kcal edzésnapon", art: "kaja-macro-kcal", small: true)
                     Rectangle().fill(VK.hairline).frame(height: 1)
@@ -179,7 +186,7 @@ struct MaRutinScene: View {
                     Rectangle().fill(VK.hairline).frame(height: 1)
                     figure("\(p.block.gymDays.count)×", "edzés a héten", art: "kaja-edzes-dumbbell", small: true)
                 }
-                .maTile(.calm, lean: stacked ? .none : .trailing, padding: 14)
+                .atTile(.calm, lean: stacked ? .none : .trailing, padding: 14)
                 .frame(width: stacked ? nil : 116)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -358,7 +365,7 @@ struct MaTanulasScene: View {
         VStack(alignment: .leading, spacing: 14) {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 10) {
-                    MaOpenHead(title: "Heti tanulás", detail: tdWeekRange(card.weekStart), chevron: true)
+                    ATCanvasHead(title: "Heti tanulás", detail: tdWeekRange(card.weekStart), chevron: true)
                     HStack(alignment: .bottom, spacing: 16) {
                         VStack(alignment: .leading, spacing: 2) {
                             figure(50)
@@ -416,7 +423,7 @@ struct MaTanulasScene: View {
                 VStack(spacing: 10) { tanulasButtons }
             }
         }
-        .maTile(.calm, lean: .leading) { MaPlate.tanulas.opacity(0.7) }
+        .atTile(.calm, lean: .leading) { MaPlate.tanulas.opacity(0.7) }
     }
 
     private func figure(_ size: CGFloat) -> some View {

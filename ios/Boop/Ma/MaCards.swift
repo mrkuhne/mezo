@@ -35,7 +35,7 @@ struct MaTimeline: View {
                 VKGlassCard(padding: 12) { rows(.glass) }
             case .module:
                 // one tile, no box inside the box: the moments are lines of it
-                rows(.bare).maTile(.calm, lean: .bottom, padding: 14)
+                rows(.bare).atTile(.calm, lean: .bottom, padding: 14)
             case .open:
                 // the day as one continuous line on the canvas, a station for every moment
                 rows(.station).padding(.horizontal, 4)

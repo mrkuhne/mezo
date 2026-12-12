@@ -43,7 +43,11 @@ struct MaBoopAtlasCard: View {
                 } else {
                     rowButton(row) {
                         $0.padding(.horizontal, 20).padding(.vertical, 14).frame(minHeight: 52)
-                            .overlay(alignment: .top) { Rectangle().fill(.white.opacity(0.18)).frame(height: 1).padding(.horizontal, 20) }
+                            // one box never sits inside another: the second thought stands under a fine rule
+                            .overlay(alignment: .top) {
+                                if MaLayout.isFinal { ATRule(onDeep: true).padding(.horizontal, 14) }
+                                else { Rectangle().fill(.white.opacity(0.18)).frame(height: 1).padding(.horizontal, 20) }
+                            }
                             // the card's own base darkens under the line: it reads over the landscape without a box
                             .background(LinearGradient(colors: [AT.rgb(0x0C2F33).opacity(0.0), AT.rgb(0x0C2F33).opacity(0.72)], startPoint: .top, endPoint: .bottom))
                     }

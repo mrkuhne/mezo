@@ -39,6 +39,44 @@ struct MaLayoutTests {
         #expect(MaLayout.parse("nonsense") == nil)
     }
 
+    /// The final composition (owner decision 2026-12-13): C · Hibrid with the symmetric instruments and B's Boop surface.
+    @Test func theFinalCompositionIsTheOwnersChoice() {
+        let f = MaLayout.vegleges
+        #expect(f.form(.dials) == .card)        // the symmetric row of instruments, labels outside
+        #expect(f.form(.boop) == .module)       // B: the second thought under a rule, no box in the box
+        #expect(f.form(.tanulas) == .module)
+        #expect(f.form(.napCarousel) == .card)
+        #expect(f.form(.szokasok) == .module)
+        #expect(f.form(.rutin) == .open)
+        #expect(f.form(.szakertok) == .card)
+        #expect(f.form(.timeline) == .open)     // no cards of its own
+        // apart from the two owner changes it is C
+        for block in MaBlock.allCases where block != .dials && block != .boop { #expect(f.form(block) == MaLayout.hibrid.form(block)) }
+    }
+
+    /// The illustrated look opens on the final composition; the four earlier ones stay for comparison.
+    @Test func theFinalCompositionIsTheStandardAndTheEarlierOnesStay() {
+        #expect(MaLayout.standard == .vegleges)
+        #expect(MaLayout.allCases == [.vegleges, .kartyak, .fluid, .bento, .hibrid])
+        #expect(MaLayout.parse("final") == .vegleges)
+        #expect(MaLayout.parse("vegleges") == .vegleges)
+        #expect(Set(MaLayout.allCases.map(\.label)).count == MaLayout.allCases.count)
+    }
+
+    /// Every block is built from one of the five primitives, every primitive is used, and the form follows it.
+    @Test func theFinalCompositionUsesAllFivePrimitives() {
+        #expect(Set(MaBlock.allCases.map(\.primitive)) == Set(ATPrimitive.allCases))
+        for block in MaBlock.allCases {
+            let form = MaLayout.vegleges.form(block)
+            switch block.primitive {
+            case .instrument, .card: #expect(form == .card)
+            case .bento: #expect(form == .module)
+            case .canvas: #expect(form == .open)
+            case .narrative: #expect(form != .open)   // a narrative surface always has a surface
+            }
+        }
+    }
+
     /// Outside the illustrated look there is only the control, whatever is stored.
     @Test func onlyTheIllustratedLookExplores() {
         let look = VKLook.current, stored = MaLayout.stored

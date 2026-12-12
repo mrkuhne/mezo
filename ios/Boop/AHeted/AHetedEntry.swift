@@ -47,7 +47,7 @@ struct AHetedMaScene: View {
             VStack(alignment: .leading, spacing: compact ? 12 : 16) {
                 HStack(spacing: 8) {
                     if form == .open {
-                        MaOpenHead(title: "A heted", detail: store.range, chevron: true)
+                        ATCanvasHead(title: "A heted", detail: store.range, chevron: true)
                     } else if VKLook.current.atlas {
                         ATChip("A heted")
                         ATChip(store.range, strong: false)
@@ -119,7 +119,7 @@ private struct AHetedGround: ViewModifier {
                                      startPoint: .leading, endPoint: .trailing))
             }
         } else if form == .module {
-            content.atCard(MaTone.aHeted, corners: MaLean.leading.corners) { MaPlate.aHeted }
+            content.atCard(MaTone.aHeted, corners: ATLean.leading.corners) { MaPlate.aHeted }
         } else if VKLook.current.atlas {
             content.atCard(VKLook.current.rich ? MaTone.aHeted : .tinted(AT.blue)) {
                 if VKLook.current.rich { MaPlate.aHeted } else {

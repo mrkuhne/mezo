@@ -111,7 +111,7 @@ struct SzokasokMaCard: View {
     private var openHead: some View {
         Button(action: onOpenRoom) {
             HStack(spacing: 8) {
-                MaOpenHead(title: "Szokások", chevron: true).fixedSize()
+                ATCanvasHead(title: "Szokások", chevron: true).fixedSize()
                 if store.phase == .offline {
                     Text("nincs net").font(.caption2.weight(.semibold)).foregroundStyle(VK.ink3)
                         .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(VK.track))
@@ -178,11 +178,8 @@ struct SzokasokMaCard: View {
         let pair = Array(chains.prefix(2))
         return VStack(alignment: .leading, spacing: 10) {
             openHead.padding(.horizontal, 6)
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 8) { tilePair(pair, lead: lead, row: true) }
-                    .fixedSize(horizontal: false, vertical: true)
-                VStack(spacing: 8) { tilePair(pair, lead: lead, row: false) }
-            }
+            // the organic bento of the shared kit: side by side while the tiles fit, stacked when they do not
+            ATBento { row in tilePair(pair, lead: lead, row: row) }
             if let line = store.errorLine { Text(line).font(.footnote).foregroundStyle(VK.ink2).padding(.horizontal, 6) }
         }
         .sensoryFeedback(.success, trigger: lead?.isComplete == true)
@@ -191,7 +188,7 @@ struct SzokasokMaCard: View {
     @ViewBuilder private func tilePair(_ pair: [SzChainView], lead: SzChainView?, row: Bool) -> some View {
         ForEach(Array(pair.enumerated()), id: \.element.key) { i, c in
             let leads = c.key == lead?.key || pair.count == 1
-            let lean: MaLean = !row || pair.count == 1 ? .none : (i == 0 ? .leading : .trailing)
+            let lean: ATLean = !row || pair.count == 1 ? .none : (i == 0 ? .leading : .trailing)
             VStack(alignment: .leading, spacing: 12) {
                 Button(action: onOpenRoom) {
                     Group {
@@ -211,7 +208,7 @@ struct SzokasokMaCard: View {
                 .accessibilityHint("Megnyitja a Szokások szobát")
                 if leads { status(lead, boxed: false, stacked: row || typeSize.isAccessibilitySize) }
             }
-            .maTile(leads ? .pigment(c.hue == .morning ? .ocean : .sea, .corner) : .calm, lean: lean, padding: 14) {
+            .atTile(leads ? .pigment(c.hue == .morning ? .ocean : .sea, .corner) : .calm, lean: lean, padding: 14) {
                 if leads { MaPlate.szokasok }
             }
             .frame(minWidth: row && !leads ? 118 : nil, maxWidth: row && !leads ? 128 : .infinity)

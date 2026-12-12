@@ -10,7 +10,7 @@ struct LookSwitcher: View {
     @AppStorage(VKAppearance.storageKey) private var appearanceRaw = VKAppearance.fallback.rawValue
     @AppStorage("boop.lookSwitch") private var shown = true
     /// The layout exploration (mezo-r36n9.415): Ma's composition, only in the illustrated look.
-    @AppStorage(MaLayout.storageKey) private var layoutRaw = MaLayout.kartyak.rawValue
+    @AppStorage(MaLayout.storageKey) private var layoutRaw = MaLayout.standard.rawValue
 
     var body: some View {
         if shown {
@@ -34,7 +34,7 @@ struct LookSwitcher: View {
                     }
                 }
             } label: {
-                Text(look.short + (look.rich ? (MaLayout.parse(layoutRaw) ?? .kartyak).short : ""))
+                Text(look.short + (look.rich ? (MaLayout.parse(layoutRaw) ?? .standard).short : ""))
                     .font(.system(size: 12, weight: .bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 9).frame(height: 30)

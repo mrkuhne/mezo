@@ -8,6 +8,10 @@ import BoopDesign
 //   open   — the block lives on the page's canvas, no container
 //   module — a tile of its own size and weight
 // The variants only exist in the illustrated look; every other look is the control.
+//
+// Round 5 (owner decision 2026-12-13): the exploration is closed. The final composition is C · Hibrid with the
+// symmetric row of instruments and B's Boop surface, built from the five primitives of the shared kit
+// (`ATPrimitive`, BoopDesign/Atlasz/ATComposition.swift). The four earlier compositions stay for comparison.
 
 /// How a block of the Ma page is presented.
 enum MaForm: Equatable { case card, open, module }
@@ -17,7 +21,10 @@ enum MaBlock: CaseIterable { case dials, boop, tanulas, napCarousel, szokasok, r
 
 /// The Ma page's composition.
 enum MaLayout: String, CaseIterable, Identifiable {
-    /// The approved illustrated Ma: the control.
+    /// The final composition: instruments on the ground, narrative surfaces, the illustrated carousel, an organic
+    /// bento for the habits, the routine and the day's line drawn into the canvas.
+    case vegleges
+    /// The illustrated Ma as a stack of cards: the control of the exploration.
     case kartyak
     /// A — one continuous canvas: borderless blocks, two deep bands that dissolve into the page, one line of time.
     case fluid
@@ -27,22 +34,26 @@ enum MaLayout: String, CaseIterable, Identifiable {
     case hibrid
 
     static let storageKey = "boop.maLayout"
+    /// What the illustrated look shows when nothing was picked.
+    static let standard = MaLayout.vegleges
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .kartyak: "Kártyák (a mostani)"
-        case .fluid: "A · Fluid"
-        case .bento: "B · Organikus bento"
-        case .hibrid: "C · Hibrid"
+        case .vegleges: "Végleges"
+        case .kartyak: "Korábbi · Kártyák"
+        case .fluid: "Korábbi · A Fluid"
+        case .bento: "Korábbi · B Organikus bento"
+        case .hibrid: "Korábbi · C Hibrid"
         }
     }
     var short: String {
-        switch self { case .kartyak: ""; case .fluid: "·A"; case .bento: "·B"; case .hibrid: "·C" }
+        switch self { case .vegleges: ""; case .kartyak: "·K"; case .fluid: "·A"; case .bento: "·B"; case .hibrid: "·C" }
     }
 
-    /// A stored or typed value → the layout (`-maLayout cards|fluid|bento|hybrid`).
+    /// A stored or typed value → the layout (`-maLayout final|cards|fluid|bento|hybrid`).
     static func parse(_ s: String) -> MaLayout? {
         switch s.lowercased() {
+        case "vegleges", "final", "f": .vegleges
         case "kartyak", "cards", "control", "kontroll", "0": .kartyak
         case "fluid", "a", "1": .fluid
         case "bento", "b", "2": .bento
@@ -52,7 +63,7 @@ enum MaLayout: String, CaseIterable, Identifiable {
     }
 
     /// The stored choice. Written by the Ma page, on the main thread.
-    nonisolated(unsafe) static var stored: MaLayout = parse(UserDefaults.standard.string(forKey: storageKey) ?? "") ?? .kartyak
+    nonisolated(unsafe) static var stored: MaLayout = parse(UserDefaults.standard.string(forKey: storageKey) ?? "") ?? standard
 
     /// The layout the page paints: the stored one in the illustrated look, the control everywhere else.
     static var current: MaLayout { VKLook.current.rich ? stored : .kartyak }
@@ -61,6 +72,10 @@ enum MaLayout: String, CaseIterable, Identifiable {
     func form(_ block: MaBlock) -> MaForm {
         switch (self, block) {
         case (.kartyak, _), (_, .napCarousel): .card
+        // the final composition: the symmetric instruments, B's Boop surface, the rest as in C
+        case (.vegleges, .dials), (.vegleges, .szakertok): .card
+        case (.vegleges, .boop), (.vegleges, .tanulas), (.vegleges, .szokasok): .module
+        case (.vegleges, .rutin), (.vegleges, .timeline): .open
         case (.fluid, _): .open
         case (.bento, .szakertok): .card
         case (.bento, _): .module
@@ -74,41 +89,24 @@ enum MaLayout: String, CaseIterable, Identifiable {
     static func form(_ block: MaBlock) -> MaForm { current.form(block) }
     /// A composition other than the control is on: the canvas carries the connecting line.
     static var explores: Bool { current != .kartyak }
+    /// The final composition is on: its refinements (the rule in Boop's surface, the routine's graphite ground) apply.
+    static var isFinal: Bool { current == .vegleges }
 }
 
-// MARK: - Shared pieces of the open and module forms
-
-/// The head of a block that lives on the canvas: its name in the heading face, a quiet detail, an arrow when it opens.
-struct MaOpenHead: View {
-    let title: String
-    var detail: String? = nil
-    var chevron = false
-    @Environment(\.dynamicTypeSize) private var typeSize
-    var body: some View {
-        Group {
-            if typeSize.isAccessibilitySize {
-                // at the largest sizes the detail gets its own line, whole
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) { name; mark; Spacer(minLength: 0) }
-                    if let detail { Text(detail).font(.footnote.weight(.medium)).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true) }
-                }
-            } else {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    name
-                    if let detail { Text(detail).font(.footnote.weight(.medium)).foregroundStyle(VK.ink2).lineLimit(1) }
-                    mark
-                    Spacer(minLength: 0)
-                }
-            }
+extension MaBlock {
+    /// The primitive the block is built from in the final composition.
+    var primitive: ATPrimitive {
+        switch self {
+        case .dials: .instrument
+        case .boop, .tanulas, .szakertok: .narrative
+        case .napCarousel: .card
+        case .szokasok: .bento
+        case .rutin, .timeline: .canvas
         }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var name: some View { Text(title).font(.vkHeading(.title3, weight: .bold)).foregroundStyle(VK.ink) }
-    @ViewBuilder private var mark: some View {
-        if chevron { Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2) }
     }
 }
+
+// MARK: - Pieces of the earlier variants
 
 /// A deep band across the page: no card, no corners — a pool of the hero colour with soft, uneven shores that
 /// dissolves into the canvas above and below. The content reads in chalk, like on a deep card.
@@ -162,78 +160,7 @@ struct MaShore: Shape {
     }
 }
 
-/// The line that ties the canvas together: a few fine lines wandering down the whole page, behind every block, moving
-/// a little slower than the content as the page scrolls. One still drawing; under Reduce Motion it scrolls with the page.
-struct MaThread: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    var body: some View {
-        Canvas { ctx, size in
-            let lines = 5, steps = 420
-            for l in 0..<lines {
-                var p = Path()
-                let u = Double(l) / Double(lines - 1) - 0.5
-                for s in 0...steps {
-                    let t = Double(s) / Double(steps)
-                    // the ribbon swings from the trailing side to the leading side and back, and turns over on the way
-                    let mid = 0.5 + 0.36 * sin(t * 12.6 + 0.8) + 0.07 * sin(t * 31.0)
-                    let turn = cos(t * 15.0 + 0.4) * 0.9 + 0.25 * sin(t * 6.0)
-                    let x = (mid + u * 0.16 * turn) * size.width
-                    let pt = CGPoint(x: x, y: t * size.height)
-                    s == 0 ? p.move(to: pt) : p.addLine(to: pt)
-                }
-                let ink = AT.dyn(l % 2 == 0 ? AT.ocean : AT.forest, dark: l % 2 == 0 ? AT.oceanLit : AT.forestLit)
-                ctx.stroke(p, with: .color(ink.opacity(l == 2 ? 0.26 : 0.15)), lineWidth: l == 2 ? 0.9 : 0.6)
-            }
-        }
-        .frame(height: 2300)
-        .drawingGroup()
-        .visualEffect { [reduceMotion] c, p in
-            c.offset(y: reduceMotion ? 0 : -p.frame(in: .scrollView(axis: .vertical)).minY * 0.10)
-        }
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}
-
 extension View {
-    /// A block arriving on the canvas: it settles as it enters the screen (a few points and a little light), with the
-    /// native scroll untouched. Only in the explored layouts, never under Reduce Motion.
-    func maArrive() -> some View { modifier(MaArrive()) }
-
-    /// A tile of the modular layouts: its own surface, and corners that lean toward its neighbour.
-    func maTile<Art: View>(_ kind: ATSurfaceKind, lean: MaLean = .none, padding: CGFloat = 16, @ViewBuilder art: @escaping () -> Art) -> some View {
-        self.padding(padding)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .atCard(kind, corners: lean.corners, art: art)
-    }
-    func maTile(_ kind: ATSurfaceKind, lean: MaLean = .none, padding: CGFloat = 16) -> some View {
-        maTile(kind, lean: lean, padding: padding) { EmptyView() }
-    }
-}
-
-/// Which way a tile leans: the corners that face its neighbour are tight, the outer ones generous.
-enum MaLean {
-    case none, leading, trailing, top, bottom
-    var corners: RectangleCornerRadii {
-        let big: CGFloat = 30, small: CGFloat = 12, mid: CGFloat = 24
-        return switch self {
-        case .none: RectangleCornerRadii(topLeading: mid, bottomLeading: mid, bottomTrailing: mid, topTrailing: mid)
-        case .leading: RectangleCornerRadii(topLeading: big, bottomLeading: big, bottomTrailing: small, topTrailing: small)
-        case .trailing: RectangleCornerRadii(topLeading: small, bottomLeading: small, bottomTrailing: big, topTrailing: big)
-        case .top: RectangleCornerRadii(topLeading: big, bottomLeading: small, bottomTrailing: small, topTrailing: big)
-        case .bottom: RectangleCornerRadii(topLeading: small, bottomLeading: big, bottomTrailing: big, topTrailing: small)
-        }
-    }
-}
-
-private struct MaArrive: ViewModifier {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    func body(content: Content) -> some View {
-        if MaLayout.explores, !reduceMotion {
-            // settled as soon as a sliver of the block is on screen: a block that is only partly visible never looks disabled
-            content.scrollTransition(.animated(.easeOut(duration: 0.35)).threshold(.visible(0.08)), axis: .vertical) { c, phase in
-                c.opacity(phase == .bottomTrailing ? 0.6 : 1).offset(y: phase == .bottomTrailing ? 12 : 0)
-            }
-        } else { content }
-    }
+    /// A block settling on the canvas as it enters the screen, in every composition but the control.
+    func maArrive() -> some View { atSettle(MaLayout.explores) }
 }
