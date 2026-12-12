@@ -42,7 +42,7 @@ Weak points:
 |---|---|---|
 | Sleep duration | Sleep Cycle via Health, or by hand | 20 of 60 nights, 9 of 30. The gaps were never measured; the ingest is fine (`mezo-r36n9.389`) |
 | Resting pulse | Huawei via Health | 22 of 60 days; gap 11-17…12-07 because the watch was not worn; arriving again 12-08 |
-| HRV | none ongoing | 6 samples, from a borrowed-era Apple Watch week |
+| HRV | none ongoing | 6 samples, all from one week (11-10…11-16) on an Apple Watch |
 | Respiratory rate, wrist temperature | none | 0 |
 | SpO2 | Huawei | occasional |
 | Morning check-in | app | new four-check-in flow live since 12-11; rested, soreness, pain, energy, stress are always asked |
@@ -70,7 +70,7 @@ Weak points:
 - Contract `api/feature/boop/boop.yml`; the wire key stays `forma`.
 - iOS: `BoopCore/Scores/DailyScores.swift`, `BoopCore/Morning/Brief.swift`, `Boop/Ma/ScoreDetailContent.swift`,
   `ScoreDetailPage.swift`, `Boop/Ritmus/Checkin/CheckinSummaryModel.swift`.
-- Traps: ArchUnit layers; codemap regeneration; `regeneracioNightsNeeded = 14` mirrored in iOS; ports for
+- Traps: ArchUnit layers; codemap regeneration; `regeneracioNightsNeeded = 14` mirrored in iOS (removed here); ports for
   cross-feature reads.
 
 ## 5. Approaches
@@ -95,13 +95,18 @@ the contributors and the warning. Result 0–100 or null. Thresholds stay: ≥70
 
 | Key | Weight | Sub-score (clamped 0–100) | Present when |
 |---|---|---|---|
-| `alvas` | 45 | one night: `100 − 150·(1 − min(1, minutes / target))`, so 80 % of the target = 70. Value = mean of *last night* and *the mean of the other known nights of the previous 6 days*; if only one side exists, that side | last night is known, or at least 2 of the previous 6 nights are |
+| `alvas` | 45 | one night: `100 − 150·(1 − min(1, minutes / target))`, so 80 % of the target = 70. Value = 70 % *last night* + 30 % *the mean of the other known nights of the previous 6 days*; if only one side exists, that side | last night is known, or at least 2 of the previous 6 nights are |
 | `pulzus` | 35 | `70 + 18·z`, `z = (baseline − today) / max(2, SD)`; baseline and SD over the previous 60 days | today's resting pulse exists and there are at least 7 earlier readings |
-| `terheles` | 20 | `100 − 0.6·p`, `p` = yesterday's load % on the Terhelés curve, capped at 100 | yesterday has steps, active energy or a session |
+| `terheles` | 20 | `100 − 0.6·p`, `p` = yesterday's Terhelés % on the owner's own scale (§10), capped at 100 | yesterday has steps, active energy or a session |
 
 - Only duration feeds `alvas`. Quality and deep sleep stay in the Alvás score, so the two rings stop being the same number.
 - The 60-day pulse window lets the October–November readings serve as the baseline at once.
 - `base = Σ(weight · sub) / Σ(weight)` over the present signals.
+- **Short-night ceiling.** One very bad night must not read as "good" because the week was fine. With `r` = last night /
+  target, `base` is at most 49 when `r ≤ 0.5`, rising in a straight line to 100 at `r = 0.75`. With an 8 h target: 4 h or
+  less → at most 49 (tired), 4.5 h → 62, 5 h → 74, 6 h or more → no ceiling. What it takes away belongs to `alvas`.
+- The existing `pulzus` metric moves to the same baseline and sub-score, so Boop's pulse sentence and the contributor
+  row cannot disagree (today: 14 days, one reading is enough). Under 7 readings it has no score.
 
 **Availability:** a score exists when `alvas` or `pulzus` is present. Yesterday's load or a check-in alone is not
 enough to speak about recovery. On the owner's last 60 days this gives a score on **50 days instead of 20**.
@@ -124,7 +129,7 @@ Unanswered items are left out. No check-in → no change, and the row says so.
 ### 6.4 Contributor points
 
 `points = round(normalised weight · (sub − 70))` for base signals; check-in and kímélő as above. **70 + all points =
-the shown score**; a rounding or 0–100 clamping remainder goes to the contributor with the largest absolute points. So the page can be read
+the shown score**; the order is base, ceiling, check-in, kímélő cap, 0–100 clamp. A rounding or clamping remainder goes to the contributor with the largest absolute points. So the page can be read
 as a sum.
 
 ### 6.5 States
@@ -133,11 +138,12 @@ as a sum.
 |---|---|---|
 | `ok` | a score, with last night or today's pulse in it | the score |
 | `estimate` | a score, but neither last night nor today's pulse | the score, caption „Becslés, N adatból" |
-| `learning` | no score and fewer than 14 nights known in 60 days | dots, as today |
-| `nodata` | no score otherwise | „Nincs mai adat" (this fixes the „14/14" bug) |
+| `nodata` | no score | „Nincs mai adat", and the page says what is missing (this fixes the „14/14" bug) |
 
-The 14-night gate no longer blocks a score. `BoopBrief.state` keeps its four values for older readers (null score →
-`learning`); new screens read the new block's state.
+The 14-night gate and the n/14 dots go away: one night is enough for a score, so a counter would promise something untrue.
+Only the pulse still learns (7 readings), and its own row says so. `BoopBrief.state` keeps its four values for older
+readers (null score → `learning`); the app reads the new block's state. The rule sentence and the pinned headline
+„Még tanulom a ritmusod" become „Ma még nincs elég adatom", naming what is missing.
 
 ### 6.6 Several signals at once
 
@@ -150,14 +156,17 @@ extra points (the signals already did) and sends no notification.
 
 - `BoopBrief.regeneracio`, nullable, additive: `state`, `usedSignals`, `possibleSignals` (4), `warning` (nullable) and
   `contributors[] {key, label, points (nullable), detail, status: used | missing | learning}`. All four signals are
-  always listed, `kimelo` only while active. `key=checkin` is agreed with the check-in summary card.
+  always listed, `kimelo` only while active. `key=checkin` is agreed with the check-in summary card. The block's `state` is ok | estimate | nodata.
 - `detail` is a short Hungarian fact, for example „Tegnap 6 ó 40 p, a heti átlagod 7 ó 5 p", „Ma még nem jött pulzus az
   órádról" or „Még tanulom a szokásosat (3/7 nap)".
-- **Today:** the score, `state`, the block and the Terhelés band are recomputed on every read, like Terhelés, so a late
-  pulse or the check-in shows at once without a model call. The input hash gets the coarse picture only (state word,
-  ok/estimate, warning, which signals are in), so Boop's words refresh when the meaning changes, not on every point.
-  The words must not quote the score number, because it can move under them.
-- **Past days** keep their stored brief and its old score. Nothing is recalculated in the database.
+- **Today:** the score, `state`, the block and the Terhelés band are recomputed on every read and laid over the stored
+  brief, as Terhelés is now. So a late pulse shows at the next open without a model call. The input hash gets only
+  the state word (good / okay / tired / none), ok or estimate, and the warning, so Boop's words refresh when the meaning
+  changes. Completing a check-in already refreshes the words today, and that stays. The words must not quote the score
+  number, because it can move under them.
+- **Past days** are not recalculated on deploy. A past day that is read as stored keeps its old score, and its Terhelés
+  band is derived from that stored score. If it is regenerated for a reason that exists today (an edited night, a manual
+  regeneration), it is made with the new formula.
 - No database change, no production data write, no new cost per use beyond the few extra word refreshes a day.
 
 ## 8. What he sees
@@ -174,11 +183,11 @@ Regeneráció page: header and ring unchanged, then (example numbers):
 (only when it applies)  Több jel egyszerre tér el …
 
 Miből jött össze                    4 adatból 3
-  Alvás               +3    Tegnap 6 ó 40 p, a heti átlagod 6 ó 50 p
+  Alvás               +4    Tegnap 6 ó 40 p, a heti átlagod 6 ó 50 p
   Nyugalmi pulzus      –    Ma még nem jött pulzus az órádról
   Tegnapi terhelés    +2    Közepes nap volt
   Reggeli kérdések    −4    Fáradtan ébredtél
-  Kiindulás 70, ebből lett 71
+  Kiindulás 70, ebből lett 72
 
 Boop olvasata · idővonal · trendek (as today)
 ```
@@ -204,18 +213,19 @@ Boop olvasata · idővonal · trendek (as today)
 
 ## 10. Coordination
 
-- **Terhelés session** owns `BoopTerheles`, its score, band and wire block. This work needs yesterday's load in the
-  agreed names: `BoopDay.yesterdayLoadItems` and `BoopTerheles.yesterdayUnits(BoopDay)` (yesterday's steps and active
-  energy included). It has been proposed that whoever builds first adds them; its answer is needed before the plan.
+- **Terhelés session** merges first (`feat/boop-terheles-szemelyes`, built, in its final checks on 2026-12-12). It owns
+  `BoopTerheles`, its score, band and wire block, and gives yesterday's load through `BoopTerheles.yesterdayUnits` on
+  the owner's own scale. This work starts from main after that merge and adds only a read of the same value as a
+  percentage.
 - Shared files (`BoopScores`, `BoopDay`, `BoopBriefService`, `BoopBriefMapper`, `boop.yml`) are edited by one session at a time.
 - **Check-in session:** done and on main. Only the summary card's line above changes there.
 
 ## 11. Testing
 
-- `BoopRegeneracioTest`: every row of §6, each signal missing in turn, the sum rule of §6.4 over generated inputs, clamps, states.
+- `BoopRegeneracioTest`: every row of §6, each signal missing in turn, the short-night ceiling, the sum rule of §6.4 over generated inputs, clamps, states.
 - Assembler, brief service and hash ITs: late pulse and late check-in show without a new model call; past day untouched;
   a released kímélő day still caps. `ArchitectureTest`.
-- iOS: ring states including the „14/14" bug, contributor rows, missing block, check-in summary line.
+- iOS: ring states (no „14/14" any more), contributor rows, missing block, check-in summary line.
 - After deploy: today's live brief has the block and its points add up to the score; checked without recording values.
 
 ## 12. Left to the builder
