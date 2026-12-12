@@ -116,4 +116,9 @@ public interface MealItemRepository extends JpaRepository<MealItemEntity, UUID> 
         + "order by m.loggedAt desc")
     List<java.math.BigDecimal> pastAmounts(@Param("owner") UUID owner, @Param("pantryItemId") UUID pantryItemId,
         @Param("unit") String unit, org.springframework.data.domain.Pageable page);
+
+    /** Brings a meal's lines back to exactly {@code keep}, deleted or not (a chat card's undo, mezo-r36n9.417). */
+    @Modifying(flushAutomatically = true)
+    @Query(value = "update meal_item set is_deleted = (id not in (:keep)) where meal_id = :mealId", nativeQuery = true)
+    int keepOnly(@Param("mealId") UUID mealId, @Param("keep") List<UUID> keep);
 }

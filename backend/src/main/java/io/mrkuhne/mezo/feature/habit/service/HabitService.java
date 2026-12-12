@@ -179,13 +179,43 @@ public class HabitService {
             || !HabitDayEntity.SOURCE_MANUAL.equals(row.getSource())) {
             throw conflict("HABIT_NOT_DONE");
         }
+        reset(row);
+        String chainKey = chainKeyById(userId).get(def.getChainId());
+        return mapper.toResponse(def, chainKey, row, null, null);
+    }
+
+    /**
+     * A chat card's undo (mezo-r36n9.417) runs up to a day after the tap, so midnight may have moved the day past the
+     * backfill window; that window guards new ticks, not taking one's own back. A tick that is gone already is fine.
+     */
+    @Transactional
+    public void takeBack(UUID userId, String key, LocalDate date) {
+        repository.findByCreatedByAndHabitDateAndHabitKey(userId, date, key)
+            .filter(row -> HabitDayEntity.STATUS_DONE.equals(row.getStatus())
+                && HabitDayEntity.SOURCE_MANUAL.equals(row.getSource()))
+            .ifPresent(this::reset);
+    }
+
+    /** The reverse: a removed tick comes back with the moment it had. One ticked again since stays as it is. */
+    @Transactional
+    public void putBack(UUID userId, String key, LocalDate date, Instant doneAt) {
+        HabitDefEntity def = requireDef(userId, key);
+        ensureRow(userId, date, def);
+        repository.findByCreatedByAndHabitDateAndHabitKey(userId, date, key)
+            .filter(row -> !HabitDayEntity.STATUS_DONE.equals(row.getStatus())).ifPresent(row -> {
+                complete(row, def, HabitDayEntity.SOURCE_MANUAL);
+                if (doneAt != null) {
+                    row.setDoneAt(doneAt);
+                }
+            });
+    }
+
+    private void reset(HabitDayEntity row) {
         row.setStatus(HabitDayEntity.STATUS_PENDING);
         row.setDoneAt(null);
         row.setXpAwarded(0);
         row.setSource(null);
         repository.save(row);
-        String chainKey = chainKeyById(userId).get(def.getChainId());
-        return mapper.toResponse(def, chainKey, row, null, null);
     }
 
     /**

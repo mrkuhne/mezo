@@ -106,4 +106,10 @@ public class IntakeService {
             .dose(e.getDose())
             .note(e.getNote());
     }
+
+    /** Takes {@link #deleteIntake} back; one not deleted, or of someone else, is untouched. */
+    @Transactional
+    public void restoreIntake(UUID userId, UUID id) {
+        repository.restore(id, userId);
+    }
 }
