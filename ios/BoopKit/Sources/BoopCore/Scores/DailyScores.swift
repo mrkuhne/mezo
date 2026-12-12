@@ -72,7 +72,9 @@ private func regeneracioRing(_ brief: Brief?) -> ScoreRing {
         return ScoreRing(kind: .regeneracio, percent: nil, band: nil, caption: noData,
                          accessibility: "Regeneráció: ma még nincs adat")
     }
-    let caption = (m.caption?.isEmpty == false ? m.caption : nil) ?? (m.headline.isEmpty ? "" : m.headline)
+    // „Becslés, 2 adatból" is cut off under the small ring of Ma; the score's own page shows it whole
+    let caption = brief.regeneracio?.state == .estimate ? "Becslés"
+        : (m.caption?.isEmpty == false ? m.caption : nil) ?? (m.headline.isEmpty ? "" : m.headline)
     return ScoreRing(kind: .regeneracio, percent: score, band: nil, caption: caption,
                      accessibility: "Regeneráció: \(score) százalék. \(caption)")
 }

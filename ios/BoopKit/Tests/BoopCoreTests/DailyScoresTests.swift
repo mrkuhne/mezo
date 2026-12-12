@@ -67,10 +67,11 @@ struct DailyScoresTests {
     }
 
     @Test func regeneracioEstimateSaysSoUnderTheRing() throws {
-        let b = try brief(forma: #"{"key":"forma","score":77,"display":"77","caption":"Becslés, 2 adatból","headline":"Jó alap","sentence":"Becsülök."}"#)
+        let b = try brief(terheles: #""regeneracio":{"state":"estimate","usedSignals":2,"possibleSignals":4,"contributors":[]},"#,
+                          forma: #"{"key":"forma","score":77,"display":"77","caption":"Becslés, 2 adatból","headline":"Jó alap","sentence":"Becsülök."}"#)
         let r = ring(dailyScores(b), .regeneracio)
         #expect(r.percent == 77)
-        #expect(r.caption == "Becslés, 2 adatból")
+        #expect(r.caption == "Becslés") // the whole sentence does not fit under the ring; the page has it
         #expect(r.accessibility.contains("Becslés"))
     }
 
