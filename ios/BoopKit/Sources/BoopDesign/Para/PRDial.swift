@@ -59,7 +59,7 @@ public struct PRDial<Knob: View>: View {
     }
 }
 
-private struct PRDialKnob<Knob: View>: View, Animatable {
+private struct PRDialKnob<Knob: View>: View, @preconcurrency Animatable {
     var value: Double
     let geometry: PRDialGeometry
     @ViewBuilder var knob: Knob
@@ -67,7 +67,7 @@ private struct PRDialKnob<Knob: View>: View, Animatable {
     var body: some View { knob.position(geometry.point(value)) }
 }
 
-private struct PRDialFace: View, Animatable {
+private struct PRDialFace: View, @preconcurrency Animatable {
     var value: Double
     let has: Bool
     let history: [Double]
@@ -214,15 +214,26 @@ public struct PRMistChart: View {
     let values: [Double?]
     var hue: Color
     var baseline: Double?
+    /// Your usual range, drawn as a faint strip behind the line.
+    var band: ClosedRange<Double>?
     @State private var drawn: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduce
     @Environment(\.prOnPorcelain) private var porcelain
-    public init(values: [Double?], hue: Color = .white, baseline: Double? = nil) { self.values = values; self.hue = hue; self.baseline = baseline }
+    public init(values: [Double?], hue: Color = .white, baseline: Double? = nil, band: ClosedRange<Double>? = nil) {
+        self.values = values; self.hue = hue; self.baseline = baseline; self.band = band
+    }
 
     public var body: some View {
         GeometryReader { geo in
             let pts = points(in: geo.size)
             ZStack {
+                if let band, let range {
+                    let span = max(range.upperBound - range.lowerBound, 0.0001)
+                    let top = geo.size.height * (1 - CGFloat((band.upperBound - range.lowerBound) / span))
+                    let bottom = geo.size.height * (1 - CGFloat((band.lowerBound - range.lowerBound) / span))
+                    RoundedRectangle(cornerRadius: 4).fill((porcelain ? PR.onPorcelain : .white).opacity(0.12))
+                        .frame(height: max(bottom - top, 2)).position(x: geo.size.width / 2, y: (top + bottom) / 2)
+                }
                 if let baseline, let range {
                     let y = geo.size.height * (1 - CGFloat((baseline - range.lowerBound) / max(range.upperBound - range.lowerBound, 0.0001)))
                     Path { p in p.move(to: CGPoint(x: 0, y: y)); p.addLine(to: CGPoint(x: geo.size.width, y: y)) }
@@ -244,7 +255,7 @@ public struct PRMistChart: View {
     }
 
     private var range: ClosedRange<Double>? {
-        let v = values.compactMap { $0 }
+        let v = values.compactMap { $0 } + (band.map { [$0.lowerBound, $0.upperBound] } ?? [])
         guard let lo = v.min(), let hi = v.max() else { return nil }
         let pad = max((hi - lo) * 0.15, 0.0001)
         return (lo - pad)...(hi + pad)

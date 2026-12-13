@@ -1,1 +1,462 @@
-[]
+[
+  {
+    "id": "ma-nap-f31fast-s11",
+    "round": "para-0",
+    "family": "para-backdrop",
+    "concepts": [
+      "para"
+    ],
+    "screens": [
+      "ma"
+    ],
+    "purpose": "page backdrop",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "A still mountain lake at dawn seen through drifting mist, pale silver and steel-blue light, a faint ridgeline dissolving into fog, soft glow near the top of the frame, smooth quiet water below. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+    "input": {
+      "prompt": "A still mountain lake at dawn seen through drifting mist, pale silver and steel-blue light, a faint ridgeline dissolving into fog, soft glow near the top of the frame, smooth quiet water below. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+      "resolution": "1k",
+      "aspect_ratio": "9:16",
+      "output_format": "jpeg",
+      "seed": 11
+    },
+    "seed": 11,
+    "request_id": "01a26fc9-45bf-7442-b91d-5ca8b11cf5b9",
+    "generated_at": "2026-12-13T14:23:18.627Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 768,
+    "height": 1360,
+    "file": "raw/ma-nap-f31fast-s11.jpg",
+    "bytes": 179742,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ma-nap-klein-s11",
+    "round": "para-0",
+    "family": "para-backdrop",
+    "concepts": [
+      "para"
+    ],
+    "screens": [
+      "ma"
+    ],
+    "purpose": "page backdrop",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A still mountain lake at dawn seen through drifting mist, pale silver and steel-blue light, a faint ridgeline dissolving into fog, soft glow near the top of the frame, smooth quiet water below. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+    "input": {
+      "prompt": "A still mountain lake at dawn seen through drifting mist, pale silver and steel-blue light, a faint ridgeline dissolving into fog, soft glow near the top of the frame, smooth quiet water below. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+      "image_size": {
+        "width": 672,
+        "height": 1456
+      },
+      "num_images": 1,
+      "seed": 11,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 11,
+    "request_id": "01a26fc9-45ba-71e1-a1d6-834f460b477d",
+    "generated_at": "2026-12-13T14:23:18.850Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 672,
+    "height": 1456,
+    "file": "raw/ma-nap-klein-s11.jpg",
+    "bytes": 453131,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "naplo-ej-klein-s11",
+    "round": "para-0",
+    "family": "para-backdrop",
+    "concepts": [
+      "para"
+    ],
+    "screens": [
+      "naplo"
+    ],
+    "purpose": "page backdrop",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A quiet city street at night seen through a rain-misted window, deep indigo and near-black, scattered soft bokeh lights in violet and pale amber, wet pavement reflections. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+    "input": {
+      "prompt": "A quiet city street at night seen through a rain-misted window, deep indigo and near-black, scattered soft bokeh lights in violet and pale amber, wet pavement reflections. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+      "image_size": {
+        "width": 672,
+        "height": 1456
+      },
+      "num_images": 1,
+      "seed": 11,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 11,
+    "request_id": "01a26fc9-45a7-70b0-8762-6bd5391e98f7",
+    "generated_at": "2026-12-13T14:23:18.872Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 672,
+    "height": 1456,
+    "file": "raw/naplo-ej-klein-s11.jpg",
+    "bytes": 638734,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "naplo-ej-f31fast-s11",
+    "round": "para-0",
+    "family": "para-backdrop",
+    "concepts": [
+      "para"
+    ],
+    "screens": [
+      "naplo"
+    ],
+    "purpose": "page backdrop",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "A quiet city street at night seen through a rain-misted window, deep indigo and near-black, scattered soft bokeh lights in violet and pale amber, wet pavement reflections. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+    "input": {
+      "prompt": "A quiet city street at night seen through a rain-misted window, deep indigo and near-black, scattered soft bokeh lights in violet and pale amber, wet pavement reflections. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+      "resolution": "1k",
+      "aspect_ratio": "9:16",
+      "output_format": "jpeg",
+      "seed": 11
+    },
+    "seed": 11,
+    "request_id": "01a26fc9-45c8-7392-a16c-dca7e915b094",
+    "generated_at": "2026-12-13T14:23:20.026Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 768,
+    "height": 1360,
+    "file": "raw/naplo-ej-f31fast-s11.jpg",
+    "bytes": 316684,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "etel-nap-klein-s11",
+    "round": "para-1",
+    "family": "para-backdrop",
+    "concepts": [
+      "para"
+    ],
+    "screens": [
+      "etel"
+    ],
+    "purpose": "page backdrop",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A herb garden and olive branches in early morning mist, soft sage-green and silver light, dew on out-of-focus leaves in the foreground, pale diffuse sun behind fog. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+    "input": {
+      "prompt": "A herb garden and olive branches in early morning mist, soft sage-green and silver light, dew on out-of-focus leaves in the foreground, pale diffuse sun behind fog. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+      "image_size": {
+        "width": 672,
+        "height": 1456
+      },
+      "num_images": 1,
+      "seed": 11,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 11,
+    "request_id": "01a26fca-995a-7d02-9c8c-a6874351efe7",
+    "generated_at": "2026-12-13T14:24:42.685Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 672,
+    "height": 1456,
+    "file": "raw/etel-nap-klein-s11.jpg",
+    "bytes": 920913,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ma-ej-klein-s11",
+    "round": "para-1",
+    "family": "para-backdrop",
+    "concepts": [
+      "para"
+    ],
+    "screens": [
+      "ma"
+    ],
+    "purpose": "page backdrop",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A still mountain lake at night seen through drifting mist, deep navy and slate-blue, faint cold moonlight glowing through fog near the top of the frame, dark quiet water below. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+    "input": {
+      "prompt": "A still mountain lake at night seen through drifting mist, deep navy and slate-blue, faint cold moonlight glowing through fog near the top of the frame, dark quiet water below. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+      "image_size": {
+        "width": 672,
+        "height": 1456
+      },
+      "num_images": 1,
+      "seed": 11,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 11,
+    "request_id": "01a26fca-98a5-7fb2-80a4-07b681fe03f6",
+    "generated_at": "2026-12-13T14:24:44.818Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 672,
+    "height": 1456,
+    "file": "raw/ma-ej-klein-s11.jpg",
+    "bytes": 435228,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "etel-ej-klein-s11",
+    "round": "para-1",
+    "family": "para-backdrop",
+    "concepts": [
+      "para"
+    ],
+    "screens": [
+      "etel"
+    ],
+    "purpose": "page backdrop",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A herb garden and olive branches at late dusk in mist, deep green-black shadows, one small warm lantern glow far away and out of focus. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+    "input": {
+      "prompt": "A herb garden and olive branches at late dusk in mist, deep green-black shadows, one small warm lantern glow far away and out of focus. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+      "image_size": {
+        "width": 672,
+        "height": 1456
+      },
+      "num_images": 1,
+      "seed": 11,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 11,
+    "request_id": "01a26fca-99e7-7732-b472-9c9e27b30ba1",
+    "generated_at": "2026-12-13T14:24:45.444Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 672,
+    "height": 1456,
+    "file": "raw/etel-ej-klein-s11.jpg",
+    "bytes": 810895,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "naplo-nap-klein-s11",
+    "round": "para-1",
+    "family": "para-backdrop",
+    "concepts": [
+      "para"
+    ],
+    "screens": [
+      "naplo"
+    ],
+    "purpose": "page backdrop",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A quiet city street at blue hour seen through a rain-misted window, indigo and violet-grey tones, a few soft out-of-focus street lights as bokeh, wet pavement reflections. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+    "input": {
+      "prompt": "A quiet city street at blue hour seen through a rain-misted window, indigo and violet-grey tones, a few soft out-of-focus street lights as bokeh, wet pavement reflections. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+      "image_size": {
+        "width": 672,
+        "height": 1456
+      },
+      "num_images": 1,
+      "seed": 11,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 11,
+    "request_id": "01a26fca-9a9c-7782-beb0-2e7300b97a86",
+    "generated_at": "2026-12-13T14:24:45.813Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 672,
+    "height": 1456,
+    "file": "raw/naplo-nap-klein-s11.jpg",
+    "bytes": 701718,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "edzes-nap-klein-s11",
+    "round": "para-1",
+    "family": "para-backdrop",
+    "concepts": [
+      "para"
+    ],
+    "screens": [
+      "edzes"
+    ],
+    "purpose": "page backdrop",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A forest trail at sunrise in thick fog, warm amber light breaking through cool grey mist between tall trees, soft golden glow near the top of the frame. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+    "input": {
+      "prompt": "A forest trail at sunrise in thick fog, warm amber light breaking through cool grey mist between tall trees, soft golden glow near the top of the frame. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+      "image_size": {
+        "width": 672,
+        "height": 1456
+      },
+      "num_images": 1,
+      "seed": 11,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 11,
+    "request_id": "01a26fca-ab41-71c1-a53c-e7534a86684a",
+    "generated_at": "2026-12-13T14:24:47.113Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 672,
+    "height": 1456,
+    "file": "raw/edzes-nap-klein-s11.jpg",
+    "bytes": 950869,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "edzes-ej-klein-s11",
+    "round": "para-1",
+    "family": "para-backdrop",
+    "concepts": [
+      "para"
+    ],
+    "screens": [
+      "edzes"
+    ],
+    "purpose": "page backdrop",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "An empty road through fog at night, a single warm amber street light glowing softly through the mist, deep brown-black shadows. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+    "input": {
+      "prompt": "An empty road through fog at night, a single warm amber street light glowing softly through the mist, deep brown-black shadows. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+      "image_size": {
+        "width": 672,
+        "height": 1456
+      },
+      "num_images": 1,
+      "seed": 11,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 11,
+    "request_id": "01a26fca-b386-7271-a92a-1acadb9d5811",
+    "generated_at": "2026-12-13T14:24:49.332Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 672,
+    "height": 1456,
+    "file": "raw/edzes-ej-klein-s11.jpg",
+    "bytes": 559220,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "test-nap-klein-s11",
+    "round": "para-1",
+    "family": "para-backdrop",
+    "concepts": [
+      "para"
+    ],
+    "screens": [
+      "test"
+    ],
+    "purpose": "page backdrop",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A calm sea surface in morning mist, petrol-teal water fading into a soft pale horizon, very gentle ripples, diffuse silver light. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+    "input": {
+      "prompt": "A calm sea surface in morning mist, petrol-teal water fading into a soft pale horizon, very gentle ripples, diffuse silver light. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+      "image_size": {
+        "width": 672,
+        "height": 1456
+      },
+      "num_images": 1,
+      "seed": 11,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 11,
+    "request_id": "01a26fca-b742-72c2-ab14-8b28f451f161",
+    "generated_at": "2026-12-13T14:24:51.712Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 672,
+    "height": 1456,
+    "file": "raw/test-nap-klein-s11.jpg",
+    "bytes": 743755,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "test-ej-klein-s11",
+    "round": "para-1",
+    "family": "para-backdrop",
+    "concepts": [
+      "para"
+    ],
+    "screens": [
+      "test"
+    ],
+    "purpose": "page backdrop",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A calm sea surface at night in mist, deep teal and black-green water, a faint line of pale light on the horizon. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+    "input": {
+      "prompt": "A calm sea surface at night in mist, deep teal and black-green water, a faint line of pale light on the horizon. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+      "image_size": {
+        "width": 672,
+        "height": 1456
+      },
+      "num_images": 1,
+      "seed": 11,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 11,
+    "request_id": "01a26fca-b796-7511-98d0-51d47a24c9a4",
+    "generated_at": "2026-12-13T14:24:52.541Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 672,
+    "height": 1456,
+    "file": "raw/test-ej-klein-s11.jpg",
+    "bytes": 458602,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  }
+]

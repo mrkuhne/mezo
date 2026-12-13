@@ -44,10 +44,16 @@ public struct PRHeaderDay: Equatable, Sendable {
 /// The week's seven days. The chosen day is a white pill; a mark under the number says what that day holds.
 public struct PRWeekStrip: View {
     let days: [VKWeekDay]
+    /// Days that cannot be picked (the future, on pages that only look back).
+    var disabled: Set<String>
     let onPick: (String) -> Void
+    /// −1 = the week before, +1 = the week after (a swipe across the strip, or the VoiceOver actions).
+    var onWeek: ((Int) -> Void)?
     @Environment(\.prTone) private var tone
     @Namespace private var pill
-    public init(days: [VKWeekDay], onPick: @escaping (String) -> Void) { self.days = days; self.onPick = onPick }
+    public init(days: [VKWeekDay], disabled: Set<String> = [], onPick: @escaping (String) -> Void, onWeek: ((Int) -> Void)? = nil) {
+        self.days = days; self.disabled = disabled; self.onPick = onPick; self.onWeek = onWeek
+    }
 
     public var body: some View {
         HStack(spacing: 0) {
@@ -72,12 +78,21 @@ public struct PRWeekStrip: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PRPressStyle(scale: 0.94))
+                .disabled(disabled.contains(day.date))
+                .opacity(disabled.contains(day.date) ? 0.4 : 1)
                 .accessibilityLabel(day.accessibility)
                 .accessibilityAddTraits(day.isSelected ? .isSelected : [])
             }
         }
         .prAnimation(PRMotion.component, value: days.first(where: \.isSelected)?.date)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .contentShape(Rectangle())
+        .simultaneousGesture(DragGesture(minimumDistance: 28).onEnded { g in
+            guard let onWeek, abs(g.translation.width) > abs(g.translation.height) * 1.5, abs(g.translation.width) > 48 else { return }
+            onWeek(g.translation.width < 0 ? 1 : -1)
+        })
+        .accessibilityAction(named: "Előző hét") { onWeek?(-1) }
+        .accessibilityAction(named: "Következő hét") { onWeek?(1) }
     }
 
     @ViewBuilder private func mark(_ day: VKWeekDay) -> some View {
@@ -105,6 +120,8 @@ public struct PRPage<Controls: View, Content: View>: View {
     let title: String
     let day: PRHeaderDay
     var week: [VKWeekDay]
+    var disabledDays: Set<String> = []
+    var onWeek: ((Int) -> Void)?
     var onPickDay: (String) -> Void
     var onCalendar: () -> Void
     var onToday: (() -> Void)?
@@ -119,11 +136,13 @@ public struct PRPage<Controls: View, Content: View>: View {
     @State private var pinned: Double = 0
     @State private var travel: CGFloat = 0
 
-    public init(tone: PRTone, title: String, day: PRHeaderDay, week: [VKWeekDay] = [], onPickDay: @escaping (String) -> Void = { _ in },
+    public init(tone: PRTone, title: String, day: PRHeaderDay, week: [VKWeekDay] = [], disabledDays: Set<String> = [],
+                onPickDay: @escaping (String) -> Void = { _ in }, onWeek: ((Int) -> Void)? = nil,
                 onCalendar: @escaping () -> Void, onToday: (() -> Void)? = nil, refresh: (@Sendable () async -> Void)? = nil,
                 bottomInset: CGFloat = 96, scrollTo: Binding<String?>? = nil,
                 @ViewBuilder controls: () -> Controls, @ViewBuilder content: () -> Content) {
         self.tone = tone; self.title = title; self.day = day; self.week = week; self.onPickDay = onPickDay
+        self.disabledDays = disabledDays; self.onWeek = onWeek
         self.onCalendar = onCalendar; self.onToday = onToday; self.refresh = refresh; self.bottomInset = bottomInset
         self.scrollTo = scrollTo; self.controls = controls(); self.content = content()
     }
@@ -205,7 +224,7 @@ public struct PRPage<Controls: View, Content: View>: View {
             .padding(.horizontal, 12)
             .shadow(color: .black.opacity(0.28), radius: 8, y: 1)
             .opacity(1 - pinned)
-            if !week.isEmpty { PRWeekStrip(days: week, onPick: onPickDay).padding(.bottom, 6) }
+            if !week.isEmpty { PRWeekStrip(days: week, disabled: disabledDays, onPick: onPickDay, onWeek: onWeek).padding(.bottom, 6) }
         }
         .padding(.top, 8)
         .prAnimation(PRMotion.component, value: day.isToday)
@@ -245,10 +264,12 @@ public struct PRPage<Controls: View, Content: View>: View {
 }
 
 public extension PRPage where Controls == EmptyView {
-    init(tone: PRTone, title: String, day: PRHeaderDay, week: [VKWeekDay] = [], onPickDay: @escaping (String) -> Void = { _ in },
+    init(tone: PRTone, title: String, day: PRHeaderDay, week: [VKWeekDay] = [], disabledDays: Set<String> = [],
+         onPickDay: @escaping (String) -> Void = { _ in }, onWeek: ((Int) -> Void)? = nil,
          onCalendar: @escaping () -> Void, onToday: (() -> Void)? = nil, refresh: (@Sendable () async -> Void)? = nil,
          bottomInset: CGFloat = 96, scrollTo: Binding<String?>? = nil, @ViewBuilder content: () -> Content) {
-        self.init(tone: tone, title: title, day: day, week: week, onPickDay: onPickDay, onCalendar: onCalendar, onToday: onToday,
+        self.init(tone: tone, title: title, day: day, week: week, disabledDays: disabledDays, onPickDay: onPickDay, onWeek: onWeek,
+                  onCalendar: onCalendar, onToday: onToday,
                   refresh: refresh, bottomInset: bottomInset, scrollTo: scrollTo, controls: { EmptyView() }, content: content)
     }
 }
