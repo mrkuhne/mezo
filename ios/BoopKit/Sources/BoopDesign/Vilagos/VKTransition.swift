@@ -42,6 +42,7 @@ public extension View {
             .toolbar(.hidden, for: .navigationBar)
             .toolbarVisibility(.hidden, for: .tabBar)
             .background { VKSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true) }
+            .preference(key: HMInnerPageKey.self, value: true)   // the Harmat dock steps aside (mezo-r36n9.433)
         #else
         self
         #endif

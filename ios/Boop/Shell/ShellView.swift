@@ -134,7 +134,8 @@ struct ShellView: View {
 
     var body: some View {
         // The four-tab shell (`mezo-r36n9.288.3`); the orb-ring home (`KezdolapView`) stays in the code, unreferenced.
-        VilagosShell()
+        // the Atlas design experiment (mezo-r36n9.433): `-atlas.look harmat` opens the five-page Harmat shell
+        Group { if HM.on { HarmatShell() } else { VilagosShell() } }
             .environment(router)
             // The „+" panel is a layer, not a sheet (owner 2026-12-07): a pick opens its target at once.
             .overlay {
