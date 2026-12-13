@@ -33,56 +33,57 @@ public enum TS {
 
     // Ground and surfaces
     /// The page ground: fog white / deep lake.
-    public static let ground = dyn(light: 0xEDF2F0, dark: 0x0F171B)
-    /// A raised solid surface ("part" — the shore): cards that hold facts.
-    public static let shore = dyn(light: 0xF9FBFA, dark: 0x18232A)
-    /// A sunk surface: tracks, wells, inactive chips.
-    public static let well = dyn(light: 0xE2E9E6, dark: 0x1F2C33)
+    public static let ground = dyn(light: 0xF1F5F4, dark: 0x10181C)
+    /// Round 2: the shore is glass too — a translucent white (light) / slate (dark) wash; the backdrop shows
+    /// through it. Use `tsGlass` for real frosted panes; this colour is for plain fills inside them.
+    public static let shore = dyn(light: 0xFFFFFF, dark: 0x22303A, la: 0.55, da: 0.50)
+    /// Nested glass: fields, rows and inactive chips inside a pane.
+    public static let well = dyn(light: 0xFFFFFF, dark: 0xFFFFFF, la: 0.46, da: 0.08)
     public static let hairline = dyn(light: 0x22313A, dark: 0xE9F0EE, la: 0.10, da: 0.10)
     public static let track = dyn(light: 0x22313A, dark: 0xE9F0EE, la: 0.08, da: 0.10)
 
     // Ink
-    public static let ink = dyn(light: 0x1E2C34, dark: 0xECF2F0)
-    public static let ink2 = dyn(light: 0x47585F, dark: 0xB7C5C6)
+    public static let ink = dyn(light: 0x2F3E46, dark: 0xEEF3F2)
+    public static let ink2 = dyn(light: 0x4A5B63, dark: 0xBFCCCD)
     public static let ink3 = dyn(light: 0x5C6C74, dark: 0x8A9DA1)
 
     // The action colour (sage) and its companions
     /// Fills: primary buttons, the selected pebble, filled gauge rings.
-    public static let sage = dyn(light: 0x4F7D70, dark: 0x7FB5A5)
+    public static let sage = dyn(light: 0x5E8B7E, dark: 0x86B8A9)
     /// Text and line icons in sage on the ground (AA).
-    public static let sageText = dyn(light: 0x3A6558, dark: 0x93C7B8)
+    public static let sageText = dyn(light: 0x3F6A5E, dark: 0x9CCDBE)
     /// A soft sage wash behind selected or calm-positive things.
-    public static let sageSoft = dyn(light: 0x4F7D70, dark: 0x7FB5A5, la: 0.14, da: 0.18)
+    public static let sageSoft = dyn(light: 0x5E8B7E, dark: 0x86B8A9, la: 0.18, da: 0.22)
     /// Text on a sage fill.
     public static let onSage = dyn(light: 0xFFFFFF, dark: 0x0D1B18)
 
     // The weather tints: decorative fills and their AA text partners
-    public static let sky = dyn(light: 0x8FB6DC, dark: 0x9CC2E8)
+    public static let sky = dyn(light: 0xA7C7E7, dark: 0xA7C7E7)
     public static let skyText = dyn(light: 0x3A6791, dark: 0xA9CCEE)
-    public static let blush = dyn(light: 0xE3A3AE, dark: 0xEDB5BE)
+    public static let blush = dyn(light: 0xE8AEB7, dark: 0xE8AEB7)
     public static let blushText = dyn(light: 0xA24A5A, dark: 0xF0BDC6)
-    public static let sand = dyn(light: 0xD3BF98, dark: 0xDCCBA8)
+    public static let sand = dyn(light: 0xE4CBA8, dark: 0xE4CBA8)
     public static let sandText = dyn(light: 0x7A6636, dark: 0xE3D3B2)
     public static let slate = dyn(light: 0x2F3E46, dark: 0xC9D6D8)
 
     // Data hues — one hue per domain, the same as the page weathers, tuned to read as fills on the ground and on the shore (≥ 3 : 1, WCAG non-text contrast) in both looks
     /// Load and training: lake stone.
-    public static let stone = dyn(light: 0x566E7C, dark: 0xAFC2C9)
-    public static let stoneLight = dyn(light: 0x8FA3AE, dark: 0xCBD9DD)
+    public static let stone = dyn(light: 0x6B8290, dark: 0xB4C5CC)
+    public static let stoneLight = dyn(light: 0xA9B9C2, dark: 0xCFDCE0)
     public static let stoneText = dyn(light: 0x3E5562, dark: 0xC3D2D7)
     /// Recovery: moss — the sage of the action colour, a step lighter so dark ink still reads on it.
-    public static let moss = dyn(light: 0x5E9082, dark: 0x7FB5A5)
-    public static let mossLight = dyn(light: 0x8DB5A8, dark: 0xA9D3C6)
+    public static let moss = dyn(light: 0x5E8B7E, dark: 0x86B8A9)
+    public static let mossLight = dyn(light: 0x9FC2B7, dark: 0xB0D6CA)
     /// Sleep and mind: the dusk sky.
-    public static let dusk = dyn(light: 0x5E86B4, dark: 0x9CC2E8)
-    public static let duskLight = dyn(light: 0xA3C2E0, dark: 0xBED8F2)
+    public static let dusk = dyn(light: 0x6E95C2, dark: 0xA7C7E7)
+    public static let duskLight = dyn(light: 0xA7C7E7, dark: 0xC4DAF0)
     public static let duskText = dyn(light: 0x34608A, dark: 0xA9CCEE)
     /// Food: ochre, the deeper sand.
-    public static let ochre = dyn(light: 0xA8823A, dark: 0xDCC08A)
-    public static let ochreLight = dyn(light: 0xD9BE8A, dark: 0xEAD7AE)
-    public static let ochreText = dyn(light: 0x7A5C1E, dark: 0xE6CF9E)
+    public static let ochre = dyn(light: 0xB98057, dark: 0xE6B795)
+    public static let ochreLight = dyn(light: 0xE8C4A8, dark: 0xF0D2BC)
+    public static let ochreText = dyn(light: 0x80502F, dark: 0xF0C8AA)
     /// Protein, and the fill behind "look at this": a deeper blush.
-    public static let rose = dyn(light: 0xBE6D7C, dark: 0xEDB5BE)
+    public static let rose = dyn(light: 0xC47C89, dark: 0xE8AEB7)
 
     /// Attention without alarm (a thing to look at): blush. Real problems use `blushText` + an icon, never red.
     public static let notice = blushText
@@ -92,8 +93,8 @@ public enum TS {
     public static let gap: CGFloat = 16
     public static let gapL: CGFloat = 28
     public static let rChip: CGFloat = 12
-    public static let rInner: CGFloat = 16
-    public static let rCard: CGFloat = 26
+    public static let rInner: CGFloat = 14
+    public static let rCard: CGFloat = 22
     public static let rSheet: CGFloat = 34
     /// The smallest touch target.
     public static let touch: CGFloat = 44
@@ -125,6 +126,8 @@ public enum TSWeather: String, Sendable, CaseIterable {
     }
     /// Bundled plate image (light; the dark one has the `-d` suffix). Missing → the drawn plate.
     public var plateAsset: String { "ts-plate-\(rawValue)" }
+    /// Round 2: the tall full-bleed photograph behind the whole page (light and dark in one image set).
+    public var backdropAsset: String { "ts-bg-\(rawValue)" }
 }
 
 /// Motion tokens. Calm, water-damped springs; nothing bounces twice.

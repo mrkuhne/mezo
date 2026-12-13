@@ -1,0 +1,81 @@
+{
+  "round": "ts2-d",
+  "round_cap_usd": 0.95,
+  "jobs": [
+    {
+      "id": "ts2-d-il-moon-fast",
+      "kind": "image",
+      "family": "illustration",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "il-moon"
+      ],
+      "purpose": "soft painted illustration \"moon\" for cards and empty states",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "unit_price_usd": 0.015,
+      "price_usd": 0.015,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "Soft gouache illustration of a crescent moon above a still lake with soft mist and two small hills. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "seed": 5302,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts2-d/ts2-d-il-moon-fast.jpg"
+    },
+    {
+      "id": "ts2-d-il-cairn-fast",
+      "kind": "image",
+      "family": "illustration",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "il-cairn"
+      ],
+      "purpose": "soft painted illustration \"cairn\" for cards and empty states",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "unit_price_usd": 0.015,
+      "price_usd": 0.015,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "Soft gouache illustration of a small balanced stack of smooth river stones on a misty lakeshore. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "seed": 5303,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts2-d/ts2-d-il-cairn-fast.jpg"
+    },
+    {
+      "id": "ts2-d-il-reeds-fast",
+      "kind": "image",
+      "family": "illustration",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "il-reeds"
+      ],
+      "purpose": "soft painted illustration \"reeds\" for cards and empty states",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "unit_price_usd": 0.015,
+      "price_usd": 0.015,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "Soft gouache illustration of a few tall reeds and grasses by calm water with a soft mist behind. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "seed": 5304,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts2-d/ts2-d-il-reeds-fast.jpg"
+    }
+  ]
+}

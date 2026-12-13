@@ -1,0 +1,56 @@
+{
+  "round": "ts2-b",
+  "round_cap_usd": 0.95,
+  "jobs": [
+    {
+      "id": "ts2-b-il-sun-fast",
+      "kind": "image",
+      "family": "illustration",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "il-sun"
+      ],
+      "purpose": "soft painted illustration \"sun\" for cards and empty states",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "unit_price_usd": 0.015,
+      "price_usd": 0.015,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "Soft gouache illustration of a pale sun rising behind layered misty mountains with a pink morning sky. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "seed": 5300,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts2-b/ts2-b-il-sun-fast.jpg"
+    },
+    {
+      "id": "ts2-b-il-leaf-fast",
+      "kind": "image",
+      "family": "illustration",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "il-leaf"
+      ],
+      "purpose": "soft painted illustration \"leaf\" for cards and empty states",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "unit_price_usd": 0.015,
+      "price_usd": 0.015,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "Soft gouache illustration of three slender leafy plant sprigs in a small round cream vase. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "seed": 5301,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts2-b/ts2-b-il-leaf-fast.jpg"
+    }
+  ]
+}

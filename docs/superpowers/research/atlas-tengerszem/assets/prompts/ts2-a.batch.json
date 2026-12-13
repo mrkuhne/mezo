@@ -1,0 +1,56 @@
+{
+  "round": "ts2-a",
+  "round_cap_usd": 0.95,
+  "jobs": [
+    {
+      "id": "ts2-a-bg-ma-full",
+      "kind": "image",
+      "family": "backdrop",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "bg-ma"
+      ],
+      "purpose": "full-bleed backdrop behind the ma page (light appearance)",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "unit_price_usd": 0.03,
+      "price_usd": 0.03,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "Tall vertical fine-art photograph of a misty alpine lake at dawn, a faint pale sun glow behind the fog. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of misty sage green, grey-green, pale teal and fog white. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare.",
+        "resolution": "1k",
+        "aspect_ratio": "9:16",
+        "seed": 5200,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts2-a/ts2-a-bg-ma-full.jpg"
+    },
+    {
+      "id": "ts2-a-bg-ma-d-full",
+      "kind": "image",
+      "family": "backdrop",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "bg-ma-d"
+      ],
+      "purpose": "full-bleed backdrop behind the ma page (dark appearance)",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "unit_price_usd": 0.03,
+      "price_usd": 0.03,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "Tall vertical fine-art photograph of a misty alpine lake at night under a low moon, moonlit mist. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of deep slate, dark pine green, dim silver. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare. The whole image is dark and low-key but soft: deep slate tones, a dim glow in the mist, nothing bright, no pure black areas.",
+        "resolution": "1k",
+        "aspect_ratio": "9:16",
+        "seed": 5200,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts2-a/ts2-a-bg-ma-d-full.jpg"
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "round": "ts2-c",
+  "round_cap_usd": 0.95,
+  "jobs": [
+    {
+      "id": "ts2-c-bg-etel-full",
+      "kind": "image",
+      "family": "backdrop",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "bg-etel"
+      ],
+      "purpose": "full-bleed backdrop behind the etel page (light appearance)",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "unit_price_usd": 0.03,
+      "price_usd": 0.03,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "Tall vertical fine-art photograph of a misty alpine lake at a soft warm morning, low sun haze. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of pale peach, blush pink, soft sage and fog white. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare.",
+        "resolution": "1k",
+        "aspect_ratio": "9:16",
+        "seed": 5201,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts2-c/ts2-c-bg-etel-full.jpg"
+    },
+    {
+      "id": "ts2-c-bg-naplo-full",
+      "kind": "image",
+      "family": "backdrop",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "bg-naplo"
+      ],
+      "purpose": "full-bleed backdrop behind the naplo page (light appearance)",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "unit_price_usd": 0.03,
+      "price_usd": 0.03,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "Tall vertical fine-art photograph of a misty alpine lake at the calm blue hour, thin mist lying on the water. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of pale sky blue, soft periwinkle grey and fog white. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare.",
+        "resolution": "1k",
+        "aspect_ratio": "9:16",
+        "seed": 5202,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts2-c/ts2-c-bg-naplo-full.jpg"
+    },
+    {
+      "id": "ts2-c-bg-edzes-full",
+      "kind": "image",
+      "family": "backdrop",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "bg-edzes"
+      ],
+      "purpose": "full-bleed backdrop behind the edzes page (light appearance)",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "unit_price_usd": 0.03,
+      "price_usd": 0.03,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "Tall vertical fine-art photograph of a misty alpine lake at an overcast cool morning, rugged granite cliffs above the pines. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of cool slate blue-grey, stone grey and fog white. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare.",
+        "resolution": "1k",
+        "aspect_ratio": "9:16",
+        "seed": 5203,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts2-c/ts2-c-bg-edzes-full.jpg"
+    },
+    {
+      "id": "ts2-c-bg-test-full",
+      "kind": "image",
+      "family": "backdrop",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "bg-test"
+      ],
+      "purpose": "full-bleed backdrop behind the test page (light appearance)",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "unit_price_usd": 0.03,
+      "price_usd": 0.03,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "Tall vertical fine-art photograph of a misty alpine lake at first light, a faint rose glow on the misty peaks. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of dusty blush pink, pale mauve grey, soft sage and fog white. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare.",
+        "resolution": "1k",
+        "aspect_ratio": "9:16",
+        "seed": 5204,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts2-c/ts2-c-bg-test-full.jpg"
+    },
+    {
+      "id": "ts2-c-bg-etel-d-full",
+      "kind": "image",
+      "family": "backdrop",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "bg-etel-d"
+      ],
+      "purpose": "full-bleed backdrop behind the etel page (dark appearance)",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "unit_price_usd": 0.03,
+      "price_usd": 0.03,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "Tall vertical fine-art photograph of a misty alpine lake at a warm late dusk, last amber light in the mist. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of deep slate, muted plum, dim amber. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare. The whole image is dark and low-key but soft: deep slate tones, a dim glow in the mist, nothing bright, no pure black areas.",
+        "resolution": "1k",
+        "aspect_ratio": "9:16",
+        "seed": 5201,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts2-c/ts2-c-bg-etel-d-full.jpg"
+    },
+    {
+      "id": "ts2-c-bg-naplo-d-full",
+      "kind": "image",
+      "family": "backdrop",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "bg-naplo-d"
+      ],
+      "purpose": "full-bleed backdrop behind the naplo page (dark appearance)",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "unit_price_usd": 0.03,
+      "price_usd": 0.03,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "Tall vertical fine-art photograph of a misty alpine lake at deep blue night, luminous mist on the water, a few faint stars. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of deep slate, midnight blue, dim silver blue. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare. The whole image is dark and low-key but soft: deep slate tones, a dim glow in the mist, nothing bright, no pure black areas.",
+        "resolution": "1k",
+        "aspect_ratio": "9:16",
+        "seed": 5202,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts2-c/ts2-c-bg-naplo-d-full.jpg"
+    },
+    {
+      "id": "ts2-c-bg-edzes-d-full",
+      "kind": "image",
+      "family": "backdrop",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "bg-edzes-d"
+      ],
+      "purpose": "full-bleed backdrop behind the edzes page (dark appearance)",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "unit_price_usd": 0.03,
+      "price_usd": 0.03,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "Tall vertical fine-art photograph of a misty alpine lake at a moonless overcast night, granite cliffs above the pines. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of deep slate, graphite, dim steel grey. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare. The whole image is dark and low-key but soft: deep slate tones, a dim glow in the mist, nothing bright, no pure black areas.",
+        "resolution": "1k",
+        "aspect_ratio": "9:16",
+        "seed": 5203,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts2-c/ts2-c-bg-edzes-d-full.jpg"
+    },
+    {
+      "id": "ts2-c-bg-test-d-full",
+      "kind": "image",
+      "family": "backdrop",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "bg-test-d"
+      ],
+      "purpose": "full-bleed backdrop behind the test page (dark appearance)",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "unit_price_usd": 0.03,
+      "price_usd": 0.03,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "Tall vertical fine-art photograph of a misty alpine lake at the last dusk, a faint rose afterglow on the peaks. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of deep slate, deep plum, dim dusty rose. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare. The whole image is dark and low-key but soft: deep slate tones, a dim glow in the mist, nothing bright, no pure black areas.",
+        "resolution": "1k",
+        "aspect_ratio": "9:16",
+        "seed": 5204,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts2-c/ts2-c-bg-test-d-full.jpg"
+    }
+  ]
+}

@@ -348,5 +348,530 @@
     "reference_fields": {},
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts2-a-bg-ma-full",
+    "round": "ts2-a",
+    "family": "backdrop",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "bg-ma"
+    ],
+    "purpose": "full-bleed backdrop behind the ma page (light appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+    "prompt": "Tall vertical fine-art photograph of a misty alpine lake at dawn, a faint pale sun glow behind the fog. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of misty sage green, grey-green, pale teal and fog white. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare.",
+    "input": {
+      "prompt": "Tall vertical fine-art photograph of a misty alpine lake at dawn, a faint pale sun glow behind the fog. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of misty sage green, grey-green, pale teal and fog white. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare.",
+      "resolution": "1k",
+      "aspect_ratio": "9:16",
+      "seed": 5200,
+      "output_format": "jpeg"
+    },
+    "seed": 5200,
+    "request_id": "01a27139-1c4b-7593-9132-93a841233dbe",
+    "generated_at": "2026-12-13T21:05:04.945Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 768,
+    "height": 1360,
+    "file": "raw/ts2-a/ts2-a-bg-ma-full.jpg",
+    "bytes": 203203,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts2-a-bg-ma-d-full",
+    "round": "ts2-a",
+    "family": "backdrop",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "bg-ma-d"
+    ],
+    "purpose": "full-bleed backdrop behind the ma page (dark appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+    "prompt": "Tall vertical fine-art photograph of a misty alpine lake at night under a low moon, moonlit mist. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of deep slate, dark pine green, dim silver. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare. The whole image is dark and low-key but soft: deep slate tones, a dim glow in the mist, nothing bright, no pure black areas.",
+    "input": {
+      "prompt": "Tall vertical fine-art photograph of a misty alpine lake at night under a low moon, moonlit mist. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of deep slate, dark pine green, dim silver. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare. The whole image is dark and low-key but soft: deep slate tones, a dim glow in the mist, nothing bright, no pure black areas.",
+      "resolution": "1k",
+      "aspect_ratio": "9:16",
+      "seed": 5200,
+      "output_format": "jpeg"
+    },
+    "seed": 5200,
+    "request_id": "01a27139-1c06-7402-922e-63dec02b7a0a",
+    "generated_at": "2026-12-13T21:05:05.376Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 768,
+    "height": 1360,
+    "file": "raw/ts2-a/ts2-a-bg-ma-d-full.jpg",
+    "bytes": 175706,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts2-b-il-leaf-fast",
+    "round": "ts2-b",
+    "family": "illustration",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "il-leaf"
+    ],
+    "purpose": "soft painted illustration \"leaf\" for cards and empty states",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Soft gouache illustration of three slender leafy plant sprigs in a small round cream vase. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+    "input": {
+      "prompt": "Soft gouache illustration of three slender leafy plant sprigs in a small round cream vase. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+      "resolution": "1k",
+      "aspect_ratio": "1:1",
+      "seed": 5301,
+      "output_format": "jpeg"
+    },
+    "seed": 5301,
+    "request_id": "01a27139-b0a8-7930-9b3e-5f3322f29110",
+    "generated_at": "2026-12-13T21:05:42.670Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/ts2-b/ts2-b-il-leaf-fast.jpg",
+    "bytes": 295084,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts2-b-il-sun-fast",
+    "round": "ts2-b",
+    "family": "illustration",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "il-sun"
+    ],
+    "purpose": "soft painted illustration \"sun\" for cards and empty states",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Soft gouache illustration of a pale sun rising behind layered misty mountains with a pink morning sky. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+    "input": {
+      "prompt": "Soft gouache illustration of a pale sun rising behind layered misty mountains with a pink morning sky. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+      "resolution": "1k",
+      "aspect_ratio": "1:1",
+      "seed": 5300,
+      "output_format": "jpeg"
+    },
+    "seed": 5300,
+    "request_id": "01a27139-af75-73e3-b6b7-b615c338a434",
+    "generated_at": "2026-12-13T21:05:42.801Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/ts2-b/ts2-b-il-sun-fast.jpg",
+    "bytes": 344200,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts2-c-bg-test-full",
+    "round": "ts2-c",
+    "family": "backdrop",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "bg-test"
+    ],
+    "purpose": "full-bleed backdrop behind the test page (light appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+    "prompt": "Tall vertical fine-art photograph of a misty alpine lake at first light, a faint rose glow on the misty peaks. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of dusty blush pink, pale mauve grey, soft sage and fog white. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare.",
+    "input": {
+      "prompt": "Tall vertical fine-art photograph of a misty alpine lake at first light, a faint rose glow on the misty peaks. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of dusty blush pink, pale mauve grey, soft sage and fog white. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare.",
+      "resolution": "1k",
+      "aspect_ratio": "9:16",
+      "seed": 5204,
+      "output_format": "jpeg"
+    },
+    "seed": 5204,
+    "request_id": "01a2713a-9e21-7001-a74f-966f7f3537cb",
+    "generated_at": "2026-12-13T21:06:46.606Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 768,
+    "height": 1360,
+    "file": "raw/ts2-c/ts2-c-bg-test-full.jpg",
+    "bytes": 184123,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts2-c-bg-naplo-full",
+    "round": "ts2-c",
+    "family": "backdrop",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "bg-naplo"
+    ],
+    "purpose": "full-bleed backdrop behind the naplo page (light appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+    "prompt": "Tall vertical fine-art photograph of a misty alpine lake at the calm blue hour, thin mist lying on the water. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of pale sky blue, soft periwinkle grey and fog white. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare.",
+    "input": {
+      "prompt": "Tall vertical fine-art photograph of a misty alpine lake at the calm blue hour, thin mist lying on the water. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of pale sky blue, soft periwinkle grey and fog white. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare.",
+      "resolution": "1k",
+      "aspect_ratio": "9:16",
+      "seed": 5202,
+      "output_format": "jpeg"
+    },
+    "seed": 5202,
+    "request_id": "01a2713a-9e1c-71c1-a693-2e5b9e76075b",
+    "generated_at": "2026-12-13T21:06:46.645Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 768,
+    "height": 1360,
+    "file": "raw/ts2-c/ts2-c-bg-naplo-full.jpg",
+    "bytes": 172829,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts2-c-bg-etel-full",
+    "round": "ts2-c",
+    "family": "backdrop",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "bg-etel"
+    ],
+    "purpose": "full-bleed backdrop behind the etel page (light appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+    "prompt": "Tall vertical fine-art photograph of a misty alpine lake at a soft warm morning, low sun haze. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of pale peach, blush pink, soft sage and fog white. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare.",
+    "input": {
+      "prompt": "Tall vertical fine-art photograph of a misty alpine lake at a soft warm morning, low sun haze. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of pale peach, blush pink, soft sage and fog white. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare.",
+      "resolution": "1k",
+      "aspect_ratio": "9:16",
+      "seed": 5201,
+      "output_format": "jpeg"
+    },
+    "seed": 5201,
+    "request_id": "01a2713a-9e2d-7f21-96d5-6ee24dabdce3",
+    "generated_at": "2026-12-13T21:06:46.701Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 768,
+    "height": 1360,
+    "file": "raw/ts2-c/ts2-c-bg-etel-full.jpg",
+    "bytes": 189692,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts2-c-bg-edzes-full",
+    "round": "ts2-c",
+    "family": "backdrop",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "bg-edzes"
+    ],
+    "purpose": "full-bleed backdrop behind the edzes page (light appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+    "prompt": "Tall vertical fine-art photograph of a misty alpine lake at an overcast cool morning, rugged granite cliffs above the pines. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of cool slate blue-grey, stone grey and fog white. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare.",
+    "input": {
+      "prompt": "Tall vertical fine-art photograph of a misty alpine lake at an overcast cool morning, rugged granite cliffs above the pines. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of cool slate blue-grey, stone grey and fog white. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare.",
+      "resolution": "1k",
+      "aspect_ratio": "9:16",
+      "seed": 5203,
+      "output_format": "jpeg"
+    },
+    "seed": 5203,
+    "request_id": "01a2713a-9e1c-7241-838f-ecc792fdae58",
+    "generated_at": "2026-12-13T21:06:47.023Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 768,
+    "height": 1360,
+    "file": "raw/ts2-c/ts2-c-bg-edzes-full.jpg",
+    "bytes": 224835,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts2-c-bg-test-d-full",
+    "round": "ts2-c",
+    "family": "backdrop",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "bg-test-d"
+    ],
+    "purpose": "full-bleed backdrop behind the test page (dark appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+    "prompt": "Tall vertical fine-art photograph of a misty alpine lake at the last dusk, a faint rose afterglow on the peaks. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of deep slate, deep plum, dim dusty rose. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare. The whole image is dark and low-key but soft: deep slate tones, a dim glow in the mist, nothing bright, no pure black areas.",
+    "input": {
+      "prompt": "Tall vertical fine-art photograph of a misty alpine lake at the last dusk, a faint rose afterglow on the peaks. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of deep slate, deep plum, dim dusty rose. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare. The whole image is dark and low-key but soft: deep slate tones, a dim glow in the mist, nothing bright, no pure black areas.",
+      "resolution": "1k",
+      "aspect_ratio": "9:16",
+      "seed": 5204,
+      "output_format": "jpeg"
+    },
+    "seed": 5204,
+    "request_id": "01a2713a-c733-71f2-b815-99640c52aaf4",
+    "generated_at": "2026-12-13T21:06:57.161Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 768,
+    "height": 1360,
+    "file": "raw/ts2-c/ts2-c-bg-test-d-full.jpg",
+    "bytes": 171782,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts2-c-bg-naplo-d-full",
+    "round": "ts2-c",
+    "family": "backdrop",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "bg-naplo-d"
+    ],
+    "purpose": "full-bleed backdrop behind the naplo page (dark appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+    "prompt": "Tall vertical fine-art photograph of a misty alpine lake at deep blue night, luminous mist on the water, a few faint stars. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of deep slate, midnight blue, dim silver blue. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare. The whole image is dark and low-key but soft: deep slate tones, a dim glow in the mist, nothing bright, no pure black areas.",
+    "input": {
+      "prompt": "Tall vertical fine-art photograph of a misty alpine lake at deep blue night, luminous mist on the water, a few faint stars. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of deep slate, midnight blue, dim silver blue. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare. The whole image is dark and low-key but soft: deep slate tones, a dim glow in the mist, nothing bright, no pure black areas.",
+      "resolution": "1k",
+      "aspect_ratio": "9:16",
+      "seed": 5202,
+      "output_format": "jpeg"
+    },
+    "seed": 5202,
+    "request_id": "01a2713a-c5c0-7590-bb05-878f2f02fa01",
+    "generated_at": "2026-12-13T21:06:58.866Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 768,
+    "height": 1360,
+    "file": "raw/ts2-c/ts2-c-bg-naplo-d-full.jpg",
+    "bytes": 203283,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts2-c-bg-edzes-d-full",
+    "round": "ts2-c",
+    "family": "backdrop",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "bg-edzes-d"
+    ],
+    "purpose": "full-bleed backdrop behind the edzes page (dark appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+    "prompt": "Tall vertical fine-art photograph of a misty alpine lake at a moonless overcast night, granite cliffs above the pines. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of deep slate, graphite, dim steel grey. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare. The whole image is dark and low-key but soft: deep slate tones, a dim glow in the mist, nothing bright, no pure black areas.",
+    "input": {
+      "prompt": "Tall vertical fine-art photograph of a misty alpine lake at a moonless overcast night, granite cliffs above the pines. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of deep slate, graphite, dim steel grey. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare. The whole image is dark and low-key but soft: deep slate tones, a dim glow in the mist, nothing bright, no pure black areas.",
+      "resolution": "1k",
+      "aspect_ratio": "9:16",
+      "seed": 5203,
+      "output_format": "jpeg"
+    },
+    "seed": 5203,
+    "request_id": "01a2713a-c5f1-75c2-8464-a66a20bd9c5e",
+    "generated_at": "2026-12-13T21:06:59.063Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 768,
+    "height": 1360,
+    "file": "raw/ts2-c/ts2-c-bg-edzes-d-full.jpg",
+    "bytes": 199389,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts2-c-bg-etel-d-full",
+    "round": "ts2-c",
+    "family": "backdrop",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "bg-etel-d"
+    ],
+    "purpose": "full-bleed backdrop behind the etel page (dark appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+    "prompt": "Tall vertical fine-art photograph of a misty alpine lake at a warm late dusk, last amber light in the mist. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of deep slate, muted plum, dim amber. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare. The whole image is dark and low-key but soft: deep slate tones, a dim glow in the mist, nothing bright, no pure black areas.",
+    "input": {
+      "prompt": "Tall vertical fine-art photograph of a misty alpine lake at a warm late dusk, last amber light in the mist. Soft fog fills the valley; layered mountain slopes covered in dark pine forest fade into the mist on both sides; a perfectly still lake in the lower part of the frame mirrors the slopes and the pale sky. Upper half: a soft, almost empty misty sky. Very low contrast, airy, dreamy, gentle gradients, everything slightly hazy as if seen through frosted glass, restrained palette of deep slate, muted plum, dim amber. Photographic, calm, serene. No people, no animals, no buildings, no boats, no text, no watermark, no border, no frame, no lens flare. The whole image is dark and low-key but soft: deep slate tones, a dim glow in the mist, nothing bright, no pure black areas.",
+      "resolution": "1k",
+      "aspect_ratio": "9:16",
+      "seed": 5201,
+      "output_format": "jpeg"
+    },
+    "seed": 5201,
+    "request_id": "01a2713a-c5a8-7f60-b48f-79848fbab5b3",
+    "generated_at": "2026-12-13T21:06:59.281Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 768,
+    "height": 1360,
+    "file": "raw/ts2-c/ts2-c-bg-etel-d-full.jpg",
+    "bytes": 168569,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts2-d-il-moon-fast",
+    "round": "ts2-d",
+    "family": "illustration",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "il-moon"
+    ],
+    "purpose": "soft painted illustration \"moon\" for cards and empty states",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Soft gouache illustration of a crescent moon above a still lake with soft mist and two small hills. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+    "input": {
+      "prompt": "Soft gouache illustration of a crescent moon above a still lake with soft mist and two small hills. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+      "resolution": "1k",
+      "aspect_ratio": "1:1",
+      "seed": 5302,
+      "output_format": "jpeg"
+    },
+    "seed": 5302,
+    "request_id": "01a2713b-5a07-74a1-b12e-729ec45fa3e5",
+    "generated_at": "2026-12-13T21:07:32.960Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/ts2-d/ts2-d-il-moon-fast.jpg",
+    "bytes": 335918,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts2-d-il-reeds-fast",
+    "round": "ts2-d",
+    "family": "illustration",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "il-reeds"
+    ],
+    "purpose": "soft painted illustration \"reeds\" for cards and empty states",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Soft gouache illustration of a few tall reeds and grasses by calm water with a soft mist behind. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+    "input": {
+      "prompt": "Soft gouache illustration of a few tall reeds and grasses by calm water with a soft mist behind. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+      "resolution": "1k",
+      "aspect_ratio": "1:1",
+      "seed": 5304,
+      "output_format": "jpeg"
+    },
+    "seed": 5304,
+    "request_id": "01a2713b-5a53-7ac2-b904-a43776123fc8",
+    "generated_at": "2026-12-13T21:07:33.108Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/ts2-d/ts2-d-il-reeds-fast.jpg",
+    "bytes": 386360,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts2-d-il-cairn-fast",
+    "round": "ts2-d",
+    "family": "illustration",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "il-cairn"
+    ],
+    "purpose": "soft painted illustration \"cairn\" for cards and empty states",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Soft gouache illustration of a small balanced stack of smooth river stones on a misty lakeshore. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+    "input": {
+      "prompt": "Soft gouache illustration of a small balanced stack of smooth river stones on a misty lakeshore. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+      "resolution": "1k",
+      "aspect_ratio": "1:1",
+      "seed": 5303,
+      "output_format": "jpeg"
+    },
+    "seed": 5303,
+    "request_id": "01a2713b-5a59-7e81-94ce-fee10de8f96e",
+    "generated_at": "2026-12-13T21:07:34.505Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/ts2-d/ts2-d-il-cairn-fast.jpg",
+    "bytes": 336925,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]
