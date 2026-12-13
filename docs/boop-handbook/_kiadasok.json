@@ -3192,5 +3192,20 @@
       "mezo-r36n9.417"
     ],
     "mi_valtozott": "Egy mondattal kipipálhatod a szokásaidat és a kiegészítőidet, rögzítheted a sportot, bővítheted a kamrát, és átírhatod a kiegészítőidet meg az étrendi beállításaidat. Ha valami rosszul került be, Boop kijavítja vagy törli. Ha több bejegyzés is illik a kérésre, megkérdezi, melyikre gondolsz. A heti menü és a bevásárlólista újra megnyílik a Kaja oldalról."
+  },
+  "f0617063d": {
+    "cim": "Boop őszintén megmondja, mit nem tud még",
+    "datum": "2026-12-13",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer",
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.447"
+    ],
+    "mi_valtozott": "Ha valamire még nincs kártyája, például saját edzés összeállítására, Boop ezt az első válaszában kimondja, és a gombja egyenesen az Egyedi edzés oldalra visz. Nem állítja többé, hogy egy megnyitó gomb létre is hoz valamit."
   }
 }
