@@ -1,5 +1,5 @@
 {
- "_leiras": "Curated outside references for the Atlas look research (mezo-r36n9.426). d = direction: ob = organic bento, fc = fluid canvas, im = immersive interface. fit: jo = fits the Atlas look as is, elv = take the principle only (tone or colour does not fit). Dribbble image = https://cdn.dribbble.com/userupload/<img>?resize=1000x ; shot = https://dribbble.com/shots/<shot>. Pictures are hotlinked from their owners, never copied into the repo. tabla.html is generated from this file by _epit.mjs.",
+ "_leiras": "Curated outside references for the Atlas look research (mezo-r36n9.426). d = direction: ob = organic bento, fc = fluid canvas, im = immersive interface. fit: jo = fits the Atlas look as is, elv = take the principle only (tone or colour does not fit). Dribbble image = https://cdn.dribbble.com/userupload/<img>?resize=1000x ; shot = https://dribbble.com/shots/<shot>. Pinterest pin = https://www.pinterest.com/pin/<pin>/ ; image = https://i.pinimg.com/736x/<img> ; by = the uploader (rarely the designer), src = the original source where a real one exists. Pictures are hotlinked from their owners, never copied into the repo. tabla.html is generated from this file by _epit.mjs.",
  "dribbble": [
   {
    "d": "ob",

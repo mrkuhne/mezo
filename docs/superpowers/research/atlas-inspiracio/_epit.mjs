@@ -50,10 +50,12 @@ const dribbble = (d) => data.dribbble.filter((x) => x.d === d).sort(order).map((
 const apps = (d) => (data.apps || []).filter((x) => x.d === d).sort(order).map((x) => card({
   href: x.url, img: x.img, title: x.name, by: x.seller + ' · App Store', hu: x.hu, fit: x.fit, kind: 'Megjelent app', cls: 'app',
 })).join('\n');
-const pins = (data.pins || []).filter((x) => x.hu).map((x) => card({
+const pinList = (data.pins || []).filter((x) => x.hu);
+const pinsOf = (d) => pinList.filter((x) => x.d === d).sort(order).map((x) => card({
   href: 'https://www.pinterest.com/pin/' + x.pin + '/', img: 'https://i.pinimg.com/736x/' + x.img,
-  title: x.title, by: 'Pinterest' + (x.src ? ' · eredeti: ' + new URL(x.src).hostname.replace('www.', '') : ''), hu: x.hu, fit: x.fit || 'elv', kind: 'Pinterest-pin',
+  title: x.title, by: (x.by ? 'Feltöltötte: ' + x.by + ' · ' : '') + 'Pinterest' + (x.src ? ' · eredeti: ' + new URL(x.src).hostname.replace('www.', '') : ''), hu: x.hu, fit: x.fit || 'elv', kind: 'Pinterest-pin',
 })).join('\n');
+const pins = pinList.length;
 
 const count = (d) => data.dribbble.filter((x) => x.d === d).length + (data.apps || []).filter((x) => x.d === d).length;
 const total = data.dribbble.length + (data.apps || []).length + (data.pins || []).filter((x) => x.hu).length;
@@ -132,10 +134,13 @@ footer{color:var(--muted);font-size:13.5px;padding:30px 0 70px}
 <p class="lead">${total} válogatott példa arra, hogyan néz ki jól megcsinálva a <b>fluid canvas</b>, az <b>organic bento</b> és az <b>immersive interface</b>, megszűrve arra, ami az Atlas világához illik: világos papír alap, grafit és akvarell rajzok, kék–zöld–petrol, vékony gyűrűk, pirula gombok.</p>
 <p class="legend"><span><b>Illik hozzánk</b> = hangulatban és színben is közel van.</span><span><b>Csak az elv</b> = az elrendezés ötlete jó, a színe vagy a hangja nem a miénk.</span><span>Minden kép a forrására visz.</span></p>
 </div></header>
-<nav><div class="wrap"><a href="#fc">1 · Fluid canvas</a><a href="#ob">2 · Organic bento</a><a href="#im">3 · Immersive interface</a>${pins ? '<a href="#pin">Pinterest</a>' : ''}<a href="#ajanlas">Ajánlás</a><a href="#tovabb">Hol nézz még körül</a></div></nav>
+<nav><div class="wrap"><a href="#fc">1 · Fluid canvas</a><a href="#ob">2 · Organic bento</a><a href="#im">3 · Immersive interface</a>${pins ? '<a href="#pin">Pinterest · ' + pins + '</a>' : ''}<a href="#ajanlas">Ajánlás</a><a href="#tovabb">Hol nézz még körül</a></div></nav>
 <main class="wrap">
 ${SECTIONS.map(section).join('\n')}
-${pins ? `<section id="pin"><p class="eyebrow">Kiegészítés</p><h2>Pinterest-találatok</h2><p>A Pinterest belépés nélkül nem adja ki a keresési találatok forrását, ezért innen csak egyenként megnyitott és ellenőrzött pinek kerültek a táblára. A legtöbb pin egyébként Dribbble- vagy Behance-munkát mutat tovább; ahol megvan, az eredeti forrást is jelöltem. Lent, a „Hol nézz még körül” résznél kész keresőlinkeket találsz, ezek a saját belépéseddel működnek.</p><div class="grid" style="margin-top:20px">${pins}</div></section>` : ''}
+${pins ? `<section id="pin"><p class="eyebrow">Pinterest · ${pins} példa</p><h2>Pinterest-válogatás</h2>
+<p>A saját belépéseddel 12 keresést futtattam a három irányra: 1075 találat jött, ebből 405-öt néztem át, és ezeket választottam ki. Elsőként ezt az ötöt nézd meg: <b>Botany Learning App</b>, <b>Mindleau</b>, <b>Hi, creative</b>, <b>Breathe In</b> és a <b>Bevel</b> két képernyője.</p>
+<p>Fontos tudni: a Pinteresten a legtöbb kép újraközlés, a feltöltő ritkán az eredeti tervező. Ahol megtaláltam az eredeti forrást, a kártyán jelöltem; a többinél a kép a Pinterest-oldalára visz. Három kép még a belépés előtti körből való.</p>
+${SECTIONS.map((s) => `<h3 class="group">${s.name} · ${pinList.filter((x) => x.d === s.d).length} kép</h3>\n<div class="grid">${pinsOf(s.d)}</div>`).join('\n')}</section>` : ''}
 <section id="ajanlas"><p class="eyebrow">Összegzés</p><h2>Az ajánlásom</h2>
 <p class="lead">A három irány nem egymás vetélytársa: mindegyiknek más a dolga. A kutatás megerősíti azt a felosztást, amit a kompozíciós rendszeredben már kijelöltél.</p>
 <table><tr><th>Irány</th><th>Hol használjuk</th><th>Mennyit belőle</th><th>A három legjobb minta</th></tr>
@@ -162,7 +167,7 @@ ${pins ? `<section id="pin"><p class="eyebrow">Kiegészítés</p><h2>Pinterest-t
 </main>
 <footer><div class="wrap">
 <p>A képeket nem másoltuk le: mindegyik a szerzője oldaláról töltődik be, és a forrására mutat. A „megjelent app” képek az App Store nyilvános képernyőképei. A koncepciók tervezői tanulmányok, nem megjelent termékek; arra jók, hogy egy ötletet lássunk, nem arra, hogy egy az egyben átvegyük.</p>
-<p>Források: Dribbble (13 keresés, kb. 390 találat átnézve), App Store (38 app megnézve), Pinterest (csak egyenként ellenőrzött pinek), szakmai cikkek. A Behance keresője belépés nélkül nem a keresett témát adja vissza, ezért onnan nincs külön válogatás.</p>
+<p>Források: Dribbble (13 keresés, kb. 390 találat átnézve), App Store (38 app megnézve), Pinterest (12 keresés a tulajdonos saját belépésével, 1075 találat, ebből 405 átnézve), szakmai cikkek. A Behance keresője belépés nélkül nem a keresett témát adja vissza, ezért onnan nincs külön válogatás.</p>
 </div></footer>
 </body></html>
 `;
