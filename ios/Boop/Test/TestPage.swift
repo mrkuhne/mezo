@@ -17,6 +17,7 @@ struct TestTab: View {
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(HealthLink.self) private var link: HealthLink?
     @Environment(\.openPick) private var openPick
+    @Environment(KVShell.self) private var kvShell: KVShell?
     @Environment(\.scenePhase) private var scenePhase
     @State private var connecting = false
     /// A past day picked from the calendar (`.288.15`), and its brief once it is here; nil = today.
@@ -42,15 +43,21 @@ struct TestTab: View {
 
     var body: some View {
         let selected = pastDay ?? today
-        TestPage(state: state, onCalendar: { calendarOpen = true },
-                 dateLine: EdzesFulBuild.dateLine(selected), week: TestWeek.days(today: today, selected: selected, weighIns: weighIns),
-                 onPickDay: { pick(testNoon($0)) },
-                 onWeek: { pick(testNoon(NaploWeek.shift(selected, weeks: $0, today: today))) },
-                 onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
-                 onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },
-                 testadatok: testadatok, showNudge: showNudge,
-                 onTestadatok: onTestadatok, onWizard: { wizard = true },
-                 onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
+        let date = KVDates.date(selected) ?? .now
+        let head = KVHead(tab: .test, dateTitle: KVDates.title(date), dateShort: KVDates.short(date), isToday: pastDay == nil,
+                          week: KVDates.week(selected: selected, today: today,
+                                             mark: { weighIns.contains($0) ? .dot : .none },
+                                             word: { id, m in id > today ? "" : (m == .dot ? "Volt mérlegelés." : "Nem volt mérlegelés.") }))
+        KVTestPage(state: state, head: head,
+                   onPickDay: { pick(testNoon($0)) },
+                   onWeek: { pick(testNoon(KVDates.shift(selected, weeks: $0, today: today))) },
+                   onCalendar: { calendarOpen = true }, onToday: { pick(nil) },
+                   onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
+                   onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },
+                   testadatok: testadatok, showNudge: showNudge,
+                   onTestadatok: onTestadatok, onWizard: { wizard = true },
+                   onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
+            .kvFollowDay(mine: pastDay) { day in pick(day.flatMap(testNoon)) }
             .task(id: vitals != nil) { await vitals?.load() }
             .task(id: testadatok != nil) {
                 if let id = link?.userId { nudgeDone = UserDefaults.standard.bool(forKey: TDNudge.key(id)) }
@@ -71,11 +78,11 @@ struct TestTab: View {
             .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load() } } }
             .connectCover(link, isPresented: $connecting)
             .sheet(isPresented: $calendarOpen) {
-                VKCalendarSheet(selected: pastDay.flatMap(testNoon) ?? Date(), hue: .regeneracio, latest: Date()) { picked in
+                KVCalendarSheet(selected: pastDay.flatMap(testNoon) ?? Date(), hue: .lavender, marks: weighIns, latest: Date()) { picked in
                     calendarOpen = false
                     pick(picked)
                 }
-                .vkSheetStyle()
+                .kvSheetStyle()
             }
             #if DEBUG
             // Simulator review: `-testDay yyyy-MM-dd` opens a past day, `-testCalendar YES` the calendar.
@@ -96,6 +103,7 @@ struct TestTab: View {
     private func pick(_ date: Date?) {
         let day = date.map { testDay($0) }
         let next = (day == nil || day! >= testDay(Date())) ? nil : day
+        kvShell?.day = next
         guard next != pastDay else { return }
         pastDay = next
         pastBrief = nil
