@@ -29,7 +29,7 @@ struct ParaEdzesPage: View {
     var body: some View {
         PRPage(tone: .edzes, title: "Edzés", day: Para.headerDay(selected, today: today), week: week,
                onPickDay: actions.pickDay, onWeek: onWeek, onCalendar: actions.calendar, onToday: onToday, scrollTo: $scrollTo,
-               controls: { PRRoundButton("slider.horizontal.3", label: "Mi van a termemben", size: 38, action: actions.openSettings) }) {
+               controls: { PRRoundButton("dumbbell", label: "Mi van a termemben", size: 38, action: actions.openSettings) }) {
             if model.today.kind == .loading {
                 PRTile(.porcelain) {
                     VStack(alignment: .leading, spacing: 14) { PRSkeleton(width: 90, height: 12); PRSkeleton(width: 240, height: 30); PRSkeleton(width: 130); PRSkeleton(height: 48) }

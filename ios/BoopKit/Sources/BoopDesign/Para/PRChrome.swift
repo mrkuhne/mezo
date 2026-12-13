@@ -31,6 +31,15 @@ public struct PRAtlasMark: View {
     }
 }
 
+/// The app's settings, opened from every page's header (the app hands it in; nil hides the button).
+private struct PROpenSettingsKey: EnvironmentKey { static let defaultValue: (@MainActor @Sendable () -> Void)? = nil }
+public extension EnvironmentValues {
+    var prOpenSettings: (@MainActor @Sendable () -> Void)? {
+        get { self[PROpenSettingsKey.self] }
+        set { self[PROpenSettingsKey.self] = newValue }
+    }
+}
+
 // ── the header ───────────────────────────────────────────────────────────────────────────────────────────────
 
 /// The header's day: what the big line says, what the folded row says, and whether it is today.
@@ -113,8 +122,8 @@ public struct PRWeekStrip: View {
     }
 }
 
-/// A main page: backdrop, the ATLAS header (large at the top of the scroll, folded into a pinned glass row below
-/// it), the week strip, and the content as a column of tiles.
+/// A main page: backdrop, the one-row ATLAS header pinned at the top, the week strip right under it, and the
+/// content as a column of tiles. `title` is never drawn: VoiceOver and the bar say it.
 public struct PRPage<Controls: View, Content: View>: View {
     let tone: PRTone
     let title: String
@@ -133,6 +142,7 @@ public struct PRPage<Controls: View, Content: View>: View {
 
     @Environment(PRChromeState.self) private var chrome: PRChromeState?
     @Environment(\.accessibilityReduceMotion) private var reduce
+    @Environment(\.prOpenSettings) private var settings
     @State private var pinned: Double = 0
     @State private var travel: CGFloat = 0
 
@@ -170,7 +180,7 @@ public struct PRPage<Controls: View, Content: View>: View {
                 content
             }
             .padding(.horizontal, PR.margin)
-            .padding(.top, 46)
+            .padding(.top, 52)
             .padding(.bottom, bottomInset)
         }
         .scrollIndicators(.hidden)
@@ -180,10 +190,10 @@ public struct PRPage<Controls: View, Content: View>: View {
         if let refresh { view.refreshable { await refresh() } } else { view }
     }
 
-    /// The header pins between 56 and 104 points of travel; the bar folds after 28 points down and opens after
+    /// The row's glass grows over the first 40 points of travel; the bar folds after 28 points down and opens after
     /// 18 points up (or near the top) — state changes on direction, never per frame.
     private func track(old: CGFloat, new: CGFloat) {
-        let p = Double(min(max((new - 56) / 48, 0), 1))
+        let p = Double(min(max((new - 4) / 36, 0), 1))
         let stepped = (p * 12).rounded() / 12
         if stepped != pinned { pinned = stepped }
         guard let chrome else { return }
@@ -195,70 +205,53 @@ public struct PRPage<Controls: View, Content: View>: View {
         if travel < -18, chrome.folded { withAnimation(reduce ? PRMotion.still : PRMotion.component) { chrome.folded = false } }
     }
 
+    /// Under the row: the week, then the content. No page name and no date line (owner, 2026-12-13: „A headed legyen
+    /// nagyon rövid egy sor … és egybol jöjjön alatta a tartalom vagy nap választó"). The name is still spoken.
     private var largeHeader: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.pr(46, .light, relativeTo: .largeTitle)).foregroundStyle(PR.ink)
-                    .accessibilityAddTraits(.isHeader)
-                HStack(spacing: 10) {
-                    Button(action: onCalendar) {
-                        HStack(spacing: 6) {
-                            Text(day.long).font(.pr(16, .regular, relativeTo: .body)).foregroundStyle(PR.ink2)
-                            Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(PR.ink3)
-                        }
-                        .frame(minHeight: PR.touch, alignment: .leading).contentShape(Rectangle())
-                    }
-                    .buttonStyle(PRPressStyle())
-                    .accessibilityLabel("\(day.long). Másik nap választása")
-                    if !day.isToday, let onToday {
-                        Button(action: onToday) {
-                            Text("Vissza a mára").font(.pr(13.5, .medium, relativeTo: .subheadline)).foregroundStyle(PR.onPorcelain)
-                                .padding(.horizontal, 12).frame(minHeight: 30).background(Capsule().fill(.white))
-                                .frame(minHeight: PR.touch).contentShape(Rectangle())
-                        }
-                        .buttonStyle(PRPressStyle())
-                        .transition(.scale(scale: 0.8).combined(with: .opacity))
-                    }
-                }
+        Group {
+            if !week.isEmpty {
+                PRWeekStrip(days: week, disabled: disabledDays, onPick: onPickDay, onWeek: onWeek)
             }
-            .padding(.horizontal, 12)
-            .shadow(color: .black.opacity(0.28), radius: 8, y: 1)
-            .opacity(1 - pinned)
-            if !week.isEmpty { PRWeekStrip(days: week, disabled: disabledDays, onPick: onPickDay, onWeek: onWeek).padding(.bottom, 6) }
         }
-        .padding(.top, 8)
-        .prAnimation(PRMotion.component, value: day.isToday)
+        .padding(.top, 2)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("\(title), \(day.long)")
     }
 
-    /// Always on screen: ATLAS on the left, the page's controls on the right. As the page scrolls, the page name
-    /// and the day slide in beside the wordmark and a strip of glass grows behind the row.
+    /// The header: one short row, always on screen — ATLAS, the page's own controls, „Ma" when another day is shown,
+    /// the calendar and the settings. A strip of glass grows behind it once the content scrolls under it.
     private var pinnedRow: some View {
         HStack(spacing: 8) {
-            HStack(spacing: 8) {
-                Text("ATLAS").font(.pr(13, .semibold, relativeTo: .caption)).tracking(3.2).foregroundStyle(PR.ink)
-                if pinned > 0 {
-                    HStack(spacing: 6) {
-                        Text("·").foregroundStyle(PR.ink3)
-                        Text(title).font(.pr(15, .medium, relativeTo: .subheadline)).foregroundStyle(PR.ink)
-                        Text(day.short).font(.pr(14, .regular, relativeTo: .subheadline)).foregroundStyle(PR.ink2)
-                    }
-                    .lineLimit(1)
-                    .opacity(pinned).offset(y: (1 - pinned) * 6)
-                }
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("ATLAS, \(title), \(day.long)")
+            Text("ATLAS").font(.pr(14, .semibold, relativeTo: .caption)).tracking(3.4).foregroundStyle(PR.ink)
+                .accessibilityLabel("ATLAS, \(title)").accessibilityAddTraits(.isHeader)
             Spacer(minLength: 4)
             controls
-            PRRoundButton("calendar", label: "Naptár", size: 38, action: onCalendar)
+            if !day.isToday, let onToday {
+                Button(action: onToday) {
+                    HStack(spacing: 5) {
+                        Image(systemName: "arrow.uturn.backward").font(.system(size: 11, weight: .semibold))
+                        Text("Ma").font(.pr(14, .medium, relativeTo: .subheadline))
+                    }
+                    .foregroundStyle(PR.onPorcelain)
+                    .padding(.horizontal, 12).frame(height: 34).background(Capsule().fill(.white))
+                    .frame(minHeight: PR.touch).contentShape(Rectangle())
+                }
+                .buttonStyle(PRPressStyle())
+                .accessibilityLabel("Vissza a mára")
+                .accessibilityHint("Most \(day.long) látszik")
+                .transition(.scale(scale: 0.8).combined(with: .opacity))
+            }
+            PRRoundButton("calendar", label: "Naptár, \(day.long)", size: 38, action: onCalendar)
+            if let settings { PRRoundButton("gearshape", label: "Beállítások", size: 38, action: settings) }
         }
-        .padding(.leading, 16).padding(.trailing, 8)
+        .padding(.leading, 16).padding(.trailing, 6)
         .frame(height: 50)
         .background {
             Capsule().fill(.clear).glassEffect(.regular, in: .capsule).opacity(pinned)
         }
         .padding(.horizontal, PR.margin - 2)
         .shadow(color: .black.opacity(0.25 * (1 - pinned)), radius: 6, y: 1)
+        .prAnimation(PRMotion.component, value: day.isToday)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 }
@@ -271,6 +264,65 @@ public extension PRPage where Controls == EmptyView {
         self.init(tone: tone, title: title, day: day, week: week, disabledDays: disabledDays, onPickDay: onPickDay, onWeek: onWeek,
                   onCalendar: onCalendar, onToday: onToday,
                   refresh: refresh, bottomInset: bottomInset, scrollTo: scrollTo, controls: { EmptyView() }, content: content)
+    }
+}
+
+// ── a pushed page: the compact header ────────────────────────────────────────────────────────────────────────
+
+/// A page one step in: the same backdrop and glass, and the header's compact form — back, ATLAS, the page's own
+/// controls. What the page is about is said by its first tile, not by a title line.
+public struct PRSubPage<Controls: View, Content: View>: View {
+    let tone: PRTone
+    let title: String
+    var line: String?
+    let onBack: () -> Void
+    @ViewBuilder var controls: Controls
+    @ViewBuilder var content: Content
+    @State private var pinned: Double = 0
+
+    public init(tone: PRTone, title: String, line: String? = nil, onBack: @escaping () -> Void,
+                @ViewBuilder controls: () -> Controls, @ViewBuilder content: () -> Content) {
+        self.tone = tone; self.title = title; self.line = line; self.onBack = onBack
+        self.controls = controls(); self.content = content()
+    }
+
+    public var body: some View {
+        ZStack(alignment: .top) {
+            PRBackdrop(tone)
+            ScrollView {
+                VStack(spacing: PR.gap) { content }
+                    .padding(.horizontal, PR.margin)
+                    .padding(.top, 56)
+                    .padding(.bottom, 48)
+            }
+            .scrollIndicators(.hidden)
+            .onScrollGeometryChange(for: CGFloat.self) { geo in geo.contentOffset.y + geo.contentInsets.top } action: { _, new in
+                let p = Double(min(max((new - 4) / 36, 0), 1))
+                let stepped = (p * 10).rounded() / 10
+                if stepped != pinned { pinned = stepped }
+            }
+            HStack(spacing: 8) {
+                PRRoundButton("chevron.left", label: "Vissza", size: 38, action: onBack)
+                Text("ATLAS").font(.pr(14, .semibold, relativeTo: .caption)).tracking(3.4).foregroundStyle(PR.ink)
+                    .accessibilityLabel("ATLAS, \(title)\(line.map { ", \($0)" } ?? "")").accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 4)
+                controls
+            }
+            .padding(.horizontal, 6)
+            .frame(height: 50)
+            .background { Capsule().fill(.clear).glassEffect(.regular, in: .capsule).opacity(pinned) }
+            .padding(.horizontal, PR.margin - 2)
+            .shadow(color: .black.opacity(0.25 * (1 - pinned)), radius: 6, y: 1)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        }
+        .environment(\.prTone, tone)
+        .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+public extension PRSubPage where Controls == EmptyView {
+    init(tone: PRTone, title: String, line: String? = nil, onBack: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+        self.init(tone: tone, title: title, line: line, onBack: onBack, controls: { EmptyView() }, content: content)
     }
 }
 

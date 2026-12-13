@@ -154,8 +154,7 @@ struct MaPage: View {
                       disabledDays: Para.future(week),
                       onPickDay: { pick(testNoon($0)) },
                       onWeek: { pick(testNoon(NaploWeek.shift(paraSelected, weeks: $0, today: paraToday))) },
-                      onCalendar: { calendarOpen = true }, onToday: { pick(nil) }, scrollTo: $paraScroll,
-                      controls: { PRRoundButton("person", label: "Fiók", size: 38, action: openAccount) }) {
+                      onCalendar: { calendarOpen = true }, onToday: { pick(nil) }, scrollTo: $paraScroll) {
             ParaMaScores(rings: dailyScores(brief), waiting: waiting, disabled: pastDay != nil, onScore: onScore).id("top").prArrive(0)
             if waiting { ParaMaPlaceholder().transition(.opacity) }
             ForEach(sections, id: \.self) { paraSection($0) }

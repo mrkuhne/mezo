@@ -44,6 +44,7 @@ struct ParaShell: View {
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(\.openCapture) private var openCapture
+    @Environment(\.openAccount) private var openAccount
     @Environment(\.accessibilityReduceMotion) private var reduce
 
     private var tab: PRTab { PRTab(rawValue: tabRaw) ?? .ma }
@@ -85,6 +86,7 @@ struct ParaShell: View {
         .animation(reduce ? PRMotion.still : PRMotion.navigation, value: barShown)
         .environment(chrome)
         .environment(day)
+        .environment(\.prOpenSettings, openAccount)
         .tint(.white)
         .sensoryFeedback(.selection, trigger: tabRaw)
         .background { if let morning { MorningTriggers(store: morning) } }

@@ -140,8 +140,8 @@ struct ShellView: View {
             // The „+" panel is a layer, not a sheet (owner 2026-12-07): a pick opens its target at once.
             .overlay {
                 if capturing {
-                    CapturePanel(onPick: { pick in capturing = false; handle(pick, afterSheet: false) },
-                                 onClose: { capturing = false })
+                    ParaCapturePanel(onPick: { pick in capturing = false; handle(pick, afterSheet: false) },
+                                     onClose: { capturing = false })
                         .transition(reduceMotion ? .opacity
                                     : .opacity.combined(with: .scale(scale: 0.85, anchor: .bottomTrailing)))
                 }

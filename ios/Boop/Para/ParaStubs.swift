@@ -2,7 +2,7 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// Temporary hosts: each main page first runs in the new shell as it is, then gets its own Pára composition.
+// The hosts of the pages that keep their own logic: Ma and Napló wear their Pára face, Étel is the food root as a place.
 
 struct ParaMaPage: View {
     let onScore: (ScoreKind) -> Void
@@ -29,11 +29,4 @@ struct ParaNaploPage: View {
     var body: some View {
         NaploPage(onTab: onTab, onHeted: onHeted, para: true)
     }
-}
-
-struct ParaScorePage: View {
-    let kind: ScoreKind
-    let onBack: () -> Void
-    let onChat: () -> Void
-    var body: some View { ScoreDetailPage(kind: kind, onBack: onBack, onChat: onChat) }
 }

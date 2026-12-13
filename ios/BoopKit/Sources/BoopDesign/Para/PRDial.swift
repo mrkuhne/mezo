@@ -25,6 +25,8 @@ public struct PRDial<Knob: View>: View {
     var hue: Color
     var lowLabel: String?
     var highLabel: String?
+    /// A target range 0…1, drawn as a soft wide arc under the track.
+    var band: ClosedRange<Double>?
     @ViewBuilder var knob: Knob
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var shown: Double = 0
@@ -33,16 +35,16 @@ public struct PRDial<Knob: View>: View {
     ///   - value: 0…1, or nil when there is nothing to show (the knob rests at the start, hollow).
     ///   - history: recent values 0…1, oldest first; drawn as tick heights along the arc.
     public init(value: Double?, history: [Double] = [], hue: Color = .white, lowLabel: String? = nil, highLabel: String? = nil,
-                @ViewBuilder knob: () -> Knob) {
+                band: ClosedRange<Double>? = nil, @ViewBuilder knob: () -> Knob) {
         self.value = value; self.history = history; self.hue = hue
-        self.lowLabel = lowLabel; self.highLabel = highLabel; self.knob = knob()
+        self.lowLabel = lowLabel; self.highLabel = highLabel; self.band = band; self.knob = knob()
     }
 
     public var body: some View {
         GeometryReader { geo in
             let g = PRDialGeometry(size: geo.size)
             ZStack {
-                PRDialFace(value: shown, has: value != nil, history: history, hue: hue).frame(width: geo.size.width, height: geo.size.height)
+                PRDialFace(value: shown, has: value != nil, history: history, hue: hue, band: band).frame(width: geo.size.width, height: geo.size.height)
                 PRDialKnob(value: shown, geometry: g) {
                     knob.frame(width: 52, height: 52)
                         .background { Circle().fill(.white).shadow(color: .black.opacity(0.22), radius: 8, y: 4) }
@@ -72,6 +74,7 @@ private struct PRDialFace: View, @preconcurrency Animatable {
     let has: Bool
     let history: [Double]
     let hue: Color
+    var band: ClosedRange<Double>? = nil
     var animatableData: Double { get { value } set { value = newValue } }
 
     var body: some View {
@@ -88,6 +91,11 @@ private struct PRDialFace: View, @preconcurrency Animatable {
             var track = Path()
             track.addArc(center: c, radius: r, startAngle: PRDialGeometry.start, endAngle: g.angle(1), clockwise: false)
             ctx.stroke(track, with: .color(.white.opacity(0.26)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            if let band {
+                var b = Path()
+                b.addArc(center: c, radius: r, startAngle: g.angle(band.lowerBound), endAngle: g.angle(band.upperBound), clockwise: false)
+                ctx.stroke(b, with: .color(.white.opacity(0.28)), style: StrokeStyle(lineWidth: 11, lineCap: .round))
+            }
             if has {
                 var done = Path()
                 done.addArc(center: c, radius: r, startAngle: PRDialGeometry.start, endAngle: g.angle(value), clockwise: false)
