@@ -54,7 +54,7 @@
 | Hierarchy | 15 | 12 | Glance → explore → deep dive is clear on every page |
 | Motion | 10 | 6 | Coherent tokens and real transitions; unmeasured, gestures unrecorded |
 | Value | 15 | 10 | No invented features; a few real gains (weight ridge, sleep bars, Atlas's close line in Napló) |
-| Technical | 10 | 7 | Host/face split, no duplicated logic, old look intact, builds green; tests: see 05 |
+| Technical | 10 | 7 | Host/face split, no duplicated logic, old look intact, builds green; 3175 of 3184 tests pass, the 9 timing tests pass on re-run (05 §2) |
 | **Total** | **100** | **70** | |
 
 ## If this direction is chosen, next
