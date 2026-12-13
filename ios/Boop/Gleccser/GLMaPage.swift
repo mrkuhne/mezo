@@ -674,7 +674,7 @@ struct GLMaTimeline: View {
                 }
                 if let m = meal(e) {
                     HStack(spacing: 10) {
-                        chip("\(maThousands(m.kcal))", "kcal", GL.amber)
+                        chip("\(maThousands(m.kcal))", "kcal", GLTint.etel.strong)
                         chip("\(m.proteinG)", "g fehérje", GL.protein)
                     }
                     .padding(.top, 3)

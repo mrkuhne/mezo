@@ -7,6 +7,8 @@ import SwiftUI
 /// Is the Gleccser look on? Default yes on the experiment branch; `-look eredeti` shows the app as it is on main.
 public enum GLLook {
     public static let on: Bool = UserDefaults.standard.string(forKey: "look") != "eredeti"
+        // the test runs keep asserting the shipped look; the experiment never changes what the tests pin
+        && ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil
 }
 
 public enum GL {

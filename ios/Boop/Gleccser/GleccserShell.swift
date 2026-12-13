@@ -249,6 +249,7 @@ struct GleccserShell: View {
         if let g = d.string(forKey: "glDay") { day.pick(g) }
         if let k = d.string(forKey: "previewScore").flatMap(ScoreKind.init(rawValue:)) { push(.score(k)) }
         if d.bool(forKey: "glCapture") { openCapture() }   // `-glCapture YES`: the „+" panel open
+        if d.bool(forKey: "glDemo") { Task { await motionDemo() } }
         if d.string(forKey: "previewLayer") == "chat" { push(.chat) }
         switch d.string(forKey: "previewAHeted") {
         case "page", "reward", "empty", "offline": select(.ma); push(.aHeted, on: .ma)
@@ -272,6 +273,20 @@ struct GleccserShell: View {
             default: break
             }
         }
+    }
+
+    /// `-glDemo YES`: a scripted walk through the motion for the screen recordings (mezo-r36n9.430): Ma scrolls down
+    /// (the tab bar folds, the Ask row goes inline) and back, a score lens zooms into its page and back, the five tabs,
+    /// the „+" panel.
+    private func motionDemo() async {
+        func wait(_ s: Double) async { try? await Task.sleep(for: .milliseconds(Int(s * 1000))) }
+        await wait(3)
+        GLDemo.scroll("Ma", to: "bottom"); await wait(3)
+        GLDemo.scroll("Ma", to: "gl-top"); await wait(2.5)
+        push(.score(.regeneracio)); await wait(3.5)
+        pop(); await wait(2.5)
+        for t in [GLTab.etel, .naplo, .edzes, .test, .ma] { select(t); await wait(2.2) }
+        openCapture(); await wait(3)
     }
     #endif
 }

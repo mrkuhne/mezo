@@ -123,6 +123,7 @@ public struct VKGlossIcon: View {
     public var body: some View {
         if let name = (art ?? Self.bySymbol[symbol]).map({ "kaja-" + $0 }), UIImage(named: name) != nil {
             Image(name).resizable().scaledToFit().frame(width: size * 1.8, height: size * 1.8).accessibilityHidden(true)
+                .glPorcelain()   // Gleccser (mezo-r36n9.430): the drawn colour icons turn to ice porcelain
         } else {
             gloss
         }

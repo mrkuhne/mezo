@@ -276,8 +276,9 @@ struct GLNaploPage: View {
 
     private func markRow(_ env: RitmusEnvironment, _ kind: DayMarkKind, day d: String, count: Int?, canWrite: Bool) -> some View {
         let (icon, tint, title, unit, one): (String, Color, String, String, String) = switch kind {
-        case .caffeine: ("cup.and.heat.waves.fill", GL.amberText, "Koffein", "csésze", "Egy csésze")
-        case .alcohol: ("wineglass.fill", GL.protein, "Alkohol", "ital", "Egy ital")
+        // the one cold family: amber stays the warning signal only
+        case .caffeine: ("cup.and.heat.waves.fill", GLTint.naplo.strong, "Koffein", "csésze", "Egy csésze")
+        case .alcohol: ("wineglass.fill", GL.hAlvas, "Alkohol", "ital", "Egy ital")
         }
         let c = count ?? 0
         return GLRow(icon, title: title, note: count.map { "\($0) \(unit)" } ?? "– \(unit)", tint: tint) {

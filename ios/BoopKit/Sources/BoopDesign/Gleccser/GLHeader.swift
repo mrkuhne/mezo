@@ -54,10 +54,25 @@ public struct GLScaffold<Content: View>: View {
                 try? await Task.sleep(for: .milliseconds(700))
                 proxy.scrollTo(id, anchor: .top)
             }
+            // the motion demo (`-glDemo YES`, GleccserShell) scrolls the visible page through this note
+            .onReceive(NotificationCenter.default.publisher(for: GLDemo.scroll)) { note in
+                guard let id = note.object as? String, (note.userInfo?["page"] as? String) == page else { return }
+                withAnimation(.smooth(duration: 1.4)) { proxy.scrollTo(id, anchor: .top) }
+            }
             #endif
         }
     }
 }
+
+#if DEBUG
+/// The simulator motion demo's notes (DEBUG only): scroll a page to a section id.
+public enum GLDemo {
+    public static let scroll = Notification.Name("gl.demo.scroll")
+    @MainActor public static func scroll(_ page: String, to id: String) {
+        NotificationCenter.default.post(name: scroll, object: id, userInfo: ["page": page])
+    }
+}
+#endif
 
 /// The pinned row: wordmark (tap = to the top) · „Ma” · calendar · settings.
 public struct GLTopBar: View {

@@ -285,7 +285,7 @@ private extension View {
             ZStack(alignment: .topTrailing) {
                 LinearGradient(colors: [VK.alvas.opacity(0.55), VK.regen.opacity(0.25), VK.ground.opacity(0.9)],
                                startPoint: .topTrailing, endPoint: .bottomLeading)
-                Image("kaja-ikon-target").resizable().scaledToFit().frame(width: 130, height: 130)
+                Image("kaja-ikon-target").resizable().scaledToFit().frame(width: 130, height: 130).glPorcelain()
                     .rotationEffect(.degrees(-8)).shadow(color: VK.alvas.opacity(0.5), radius: 30)
                     .offset(x: 30, y: 26).accessibilityHidden(true)
             }

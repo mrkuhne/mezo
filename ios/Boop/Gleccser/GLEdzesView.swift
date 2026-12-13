@@ -38,7 +38,7 @@ struct GLEdzesView: View {
             let level: Double? = switch d.gym { case .done: 1; case .planned: 0.28; case .missed, .rest: nil }
             return GLCoreDay(id: d.date, letter: d.letter, number: d.number, isToday: d.isToday, isSelected: d.isSelected,
                              level: level, dot: byDay[d.date].map { $0.sport == .done || $0.sport == .planned } ?? false,
-                             accessibility: d.accessibility)
+                             missed: d.gym == .missed || d.sport == .missed, accessibility: d.accessibility)
         }
     }
 

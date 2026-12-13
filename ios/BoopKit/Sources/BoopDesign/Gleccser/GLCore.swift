@@ -16,13 +16,15 @@ public struct GLCoreDay: Identifiable, Sendable, Equatable {
     public var isLocked: Bool
     /// 0…1: how high the band's fill stands; nil = nothing to show.
     public var level: Double?
-    /// A small bead over the number (a second fact: a sport session, a weigh-in).
+    /// A small bead under the number (the page's second fact: a sport session, a weigh-in, an entry).
     public var dot: Bool
+    /// Something planned did not happen (a missed workout or sport session): the bead turns amber, the one warm signal.
+    public var missed: Bool
     public var accessibility: String
     public init(id: String, letter: String, number: String, isToday: Bool = false, isSelected: Bool = false,
-                isLocked: Bool = false, level: Double? = nil, dot: Bool = false, accessibility: String) {
+                isLocked: Bool = false, level: Double? = nil, dot: Bool = false, missed: Bool = false, accessibility: String) {
         self.id = id; self.letter = letter; self.number = number; self.isToday = isToday; self.isSelected = isSelected
-        self.isLocked = isLocked; self.level = level; self.dot = dot; self.accessibility = accessibility
+        self.isLocked = isLocked; self.level = level; self.dot = dot; self.missed = missed; self.accessibility = accessibility
     }
 }
 
@@ -89,9 +91,10 @@ public struct GLCore: View {
                         .foregroundStyle(day.isSelected ? GL.onFill.opacity(0.86) : GL.ink3)
                     Text(day.number).font(GLType.display(17, .semibold, relativeTo: .body)).monospacedDigit()
                         .foregroundStyle(day.isSelected ? GL.onFill : (day.isToday ? GL.azure : GL.ink))
-                    Circle().fill(day.isSelected ? GL.onFill : (day.isToday ? GL.azure : tint.strong))
-                        .frame(width: 4, height: 4)
-                        .opacity(day.dot || (day.isToday && !day.isSelected) ? 1 : 0)
+                    // the bead means only the page's second fact; today is told by the azure number
+                    Circle().fill(day.missed ? GL.amber : (day.isSelected ? GL.onFill : tint.strong))
+                        .frame(width: day.missed ? 5 : 4, height: day.missed ? 5 : 4)
+                        .opacity(day.dot || day.missed ? 1 : 0)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .opacity(day.isLocked ? 0.38 : 1)
@@ -103,5 +106,12 @@ public struct GLCore: View {
         .disabled(day.isLocked)
         .accessibilityLabel(day.accessibility)
         .accessibilityAddTraits(day.isSelected ? .isSelected : [])
+        // the swipe's VoiceOver twin: change the week from any day
+        .accessibilityActions {
+            if let onWeek {
+                Button("Előző hét") { onWeek(-1) }
+                Button("Következő hét") { onWeek(1) }
+            }
+        }
     }
 }
