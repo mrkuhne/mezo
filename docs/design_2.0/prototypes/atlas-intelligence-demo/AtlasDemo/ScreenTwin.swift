@@ -274,7 +274,7 @@ struct TwinScreen: View {
                 }
                 HStack(spacing: 8) {
                     DemoTag(n.cat.label, color: VK.ink2)
-                    DemoTag(n.confirmation, color: VK.regen2)
+                    DemoTag(n.confirmation, color: n.confirmation == "Nincs megerősítve" ? VK.ink2 : VK.regen2)
                     UncertaintyChip(level: n.cert)
                 }
                 Text(n.source).font(.subheadline).foregroundStyle(VK.ink2)

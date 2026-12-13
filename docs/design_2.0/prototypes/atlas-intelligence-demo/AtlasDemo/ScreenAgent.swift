@@ -253,7 +253,7 @@ private struct StepRow: View {
                     if let (text, color) = status { DemoTag(text, color: color) }
                 }
                 if spec.yes != nil, kind == .waiting {
-                    reasonLine("hand.raised.fill", spec.yes!, VK.terheles2)
+                    reasonLine("exclamationmark.circle", spec.yes!, VK.terheles2)
                 }
                 if let reason { reasonLine(kind == .failed ? "exclamationmark.circle" : "info.circle", reason, kind == .failed ? VK.worse : VK.ink2) }
             }

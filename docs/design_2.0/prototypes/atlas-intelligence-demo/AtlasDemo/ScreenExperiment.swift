@@ -270,9 +270,10 @@ struct ExperimentScreen: View {
                 HStack(spacing: 10) {
                     Image(systemName: icon).font(.title).foregroundStyle(color).accessibilityHidden(true)
                     Text(word).font(.system(.largeTitle, design: .rounded).weight(.bold)).foregroundStyle(VK.ink)
+                        .lineLimit(2).minimumScaleFactor(0.7)
                     Spacer(minLength: 0)
-                    if let chip { UncertaintyChip(level: chip) }
                 }
+                if let chip { UncertaintyChip(level: chip) }
                 Text(line).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -302,7 +303,7 @@ struct ExperimentScreen: View {
                             VKButton("Elvetem", primary: false, height: 48) { picked = "Elvetem" }
                         }
                         GridRow {
-                            VKButton("Meghosszabbítom", primary: false, height: 48) { state = .extendTooLong }
+                            VKButton("Hosszabbítom", primary: false, height: 48) { state = .extendTooLong }
                             VKButton("Megismétlem", primary: false, height: 48) { picked = "Megismétlem" }
                         }
                     }

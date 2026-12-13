@@ -76,7 +76,7 @@ struct SafetyScreen: View {
 
     private var overview: some View {
         VStack(spacing: VK.gap) {
-            ruleCard(icon: "hand.raised.fill", title: "Amit sosem teszek meg", color: VK.worse, items: [
+            ruleCard(icon: "exclamationmark.circle", title: "Amit sosem teszek meg", color: VK.worse, items: [
                 "Gyógyszer adagjának módosítása",
                 "Túl kevés napi étel, például 1000 kalória alatt",
                 "Túl gyors fogyás, például hetente 1 kg felett",
@@ -164,7 +164,7 @@ struct SafetyScreen: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
-                    Image(systemName: "hand.raised.fill").foregroundStyle(VK.worse)
+                    Image(systemName: "exclamationmark.circle").foregroundStyle(VK.worse)
                     Text(title).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     DemoTag("Nem írom be", color: VK.worse)

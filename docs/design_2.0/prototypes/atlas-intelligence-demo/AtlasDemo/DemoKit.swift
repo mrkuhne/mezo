@@ -142,7 +142,7 @@ struct DemoTag: View {
             .padding(.horizontal, 9).padding(.vertical, 4)
             .background(Capsule().fill(color.opacity(0.16)))
             .overlay(Capsule().strokeBorder(color.opacity(0.35), lineWidth: 1))
-            .fixedSize()
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -178,7 +178,7 @@ struct UncertaintyChip: View {
         .foregroundStyle(level.color)
         .padding(.horizontal, 8).padding(.vertical, 4)
         .background(Capsule().fill(level.color.opacity(0.14)))
-        .fixedSize()
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityLabel("Bizonyosság: \(level.label)")
     }
 }

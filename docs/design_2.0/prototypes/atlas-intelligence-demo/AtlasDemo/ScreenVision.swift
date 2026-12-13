@@ -324,7 +324,16 @@ struct VisionScreen: View {
 
     private var failed: some View {
         VStack(spacing: VK.gap) {
-            DemoErrorCard(title: "Nem sikerült elolvasni", line: "A fájl (szkenneles.pdf) nem olvasható: elmosódott vagy sérült. Semmit nem írtam be.")
+            VKCard {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 10) {
+                        Image(systemName: "exclamationmark.triangle").font(.headline).foregroundStyle(VK.worse)
+                        Text("Nem sikerült elolvasni").font(.headline).foregroundStyle(VK.ink)
+                    }
+                    Text("A fájl (szkenneles.pdf) nem olvasható: elmosódott vagy sérült. Semmit nem írtam be.")
+                        .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                }
+            }
             HStack(spacing: 10) {
                 VKButton("Újra próbálom", primary: true) { state = .reading }
                 VKButton("Elvetem", primary: false) { state = .pick }

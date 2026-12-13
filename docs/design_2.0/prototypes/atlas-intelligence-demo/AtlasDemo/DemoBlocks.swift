@@ -13,12 +13,22 @@ struct BlockCard<Content: View>: View {
     var body: some View {
         VKCard(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 8) {
-                    Image(systemName: icon).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
-                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    if let uncertainty { UncertaintyChip(level: uncertainty) }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        Image(systemName: icon).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+                        Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        if let uncertainty { UncertaintyChip(level: uncertainty) }
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 8) {
+                            Image(systemName: icon).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+                            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        if let uncertainty { UncertaintyChip(level: uncertainty) }
+                    }
                 }
                 content()
             }
@@ -124,9 +134,15 @@ struct EvidenceBlock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(statement).font(.body.weight(.medium)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 8) {
-                DemoTag(strength, color: VK.alvas2)
-                DemoTag("\(days) nap alapján", color: VK.ink2)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    DemoTag(strength, color: VK.alvas2)
+                    DemoTag("\(days) nap alapján", color: VK.ink2)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    DemoTag(strength, color: VK.alvas2)
+                    DemoTag("\(days) nap alapján", color: VK.ink2)
+                }
             }
             DemoFinePrint(text: "Együtt jár, de ez nem bizonyítja, hogy az egyik okozza a másikat.", icon: "arrow.left.arrow.right")
             if let note { Text(note).font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true) }
