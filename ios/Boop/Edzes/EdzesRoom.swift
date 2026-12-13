@@ -56,6 +56,7 @@ struct EdzesRoom: View {
     @Environment(\.closeRoom) private var closeRoom
     @Environment(\.openDestination) private var openDestination
     @Environment(\.trainClient) private var train
+    @Environment(GLDay.self) private var glDay: GLDay?
     @Environment(\.planClient) private var plan
     @Environment(\.serverCache) private var cache
     @Environment(\.workoutFolder) private var workoutFolder
@@ -503,12 +504,21 @@ struct EdzesRoom: View {
     // MARK: - Világos face (S4)
 
     @ViewBuilder private var vilagosFace: some View {
-        EdzesFulView(model: fulModel, actions: fulActions)
+        Group {
+            // Gleccser (mezo-r36n9.430): the same model and actions in the new composition, on the shell's shared day
+            if GLLook.on { GLEdzesView(model: fulModel, actions: fulActions, onToday: { fulPick(fulToday) }) }
+            else { EdzesFulView(model: fulModel, actions: fulActions) }
+        }
+        .onChange(of: glDay?.ymd, initial: true) { _, ymd in
+            guard GLLook.on, glDay != nil else { return }
+            let d = ymd ?? fulToday
+            if (fulDay ?? fulToday) != d { withAnimation(.smooth(duration: 0.25)) { fulDay = d == fulToday ? nil : d } }
+        }
         .navigationDestination(item: $fulLayer) { layer in
             fulLayerView(layer).environment(store?.videos).nkToast($toast).vkPage()
         }
         .sheet(isPresented: $fulCalendar) {
-            VKCalendarSheet(selected: EdzesFulBuild.date(fulDay ?? fulToday) ?? Date(), hue: .terheles,
+            VKCalendarSheet(selected: EdzesFulBuild.date(fulDay ?? fulToday) ?? Date(), hue: GLLook.on ? .glacier : .terheles,
                             marks: fulCalendarMarks, latest: block.flatMap { EdzesFulBuild.date($0.endDate) }) { picked in
                 fulCalendar = false
                 fulPick(EdzesFulBuild.ymd(picked))
@@ -539,6 +549,7 @@ struct EdzesRoom: View {
 
     private func fulPick(_ date: String) {
         withAnimation(.smooth(duration: 0.25)) { fulDay = date == fulToday ? nil : date }
+        if GLLook.on { glDay?.pick(date) }
     }
 
     /// The cached marks at once, the fresh read behind them; a failed read keeps what was there.

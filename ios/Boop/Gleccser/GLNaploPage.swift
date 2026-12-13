@@ -34,13 +34,10 @@ struct GLNaploPage: View {
     private var shown: String { selected ?? env?.today ?? GLDay.today() }
 
     var body: some View {
-        GLScaffold(page: "Napló", shortDate: GLDates.short(shown), tint: .naplo,
-                   onCalendar: env == nil ? nil : { calendarOpen = true }, onRefresh: { @MainActor in await refresh() }) {
-            GLHeader(page: "Napló", dateLine: GLDates.headLine(shown), tint: .naplo, object: .feather,
-                     backToToday: selected == nil ? nil : { choose(env?.today ?? GLDay.today()) }) {
-                GLIconButton("calendar", label: "Naptár") { calendarOpen = true }.disabled(env == nil)
-                GLIconButton("person.crop.circle", label: "Fiók") { openAccount() }
-            }
+        GLScaffold(page: "Napló", tint: .naplo, onCalendar: env == nil ? nil : { calendarOpen = true },
+                   onSettings: { openAccount() },
+                   backToToday: selected == nil ? nil : { choose(env?.today ?? GLDay.today()) },
+                   onRefresh: { @MainActor in await refresh() }) {
             if let env {
                 GLCore(days: weekDays(env), tint: .naplo, onPick: { choose($0) },
                        onWeek: { choose(NaploWeek.shift(day(env), weeks: $0, today: env.today)) })
@@ -423,12 +420,7 @@ struct GLNaploFour: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: GL.s5) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("A nap négy bejelentkezése").glLabel()
-                Text(sentence).font(GLType.reading).foregroundStyle(GL.ink).fixedSize(horizontal: false, vertical: true)
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
+            GLGlance(sentence, label: "A nap négy bejelentkezése", object: .feather, tint: .naplo)
 
             let columns = typeSize.isAccessibilitySize
                 ? [GridItem(.flexible(), alignment: .top), GridItem(.flexible(), alignment: .top)]

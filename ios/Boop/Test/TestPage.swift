@@ -17,6 +17,7 @@ struct TestTab: View {
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(HealthLink.self) private var link: HealthLink?
     @Environment(\.openPick) private var openPick
+    @Environment(GLDay.self) private var glDay: GLDay?
     @Environment(\.scenePhase) private var scenePhase
     @State private var connecting = false
     /// A past day picked from the calendar (`.288.15`), and its brief once it is here; nil = today.
@@ -42,15 +43,35 @@ struct TestTab: View {
 
     var body: some View {
         let selected = pastDay ?? today
-        TestPage(state: state, onCalendar: { calendarOpen = true },
-                 dateLine: EdzesFulBuild.dateLine(selected), week: TestWeek.days(today: today, selected: selected, weighIns: weighIns),
-                 onPickDay: { pick(testNoon($0)) },
-                 onWeek: { pick(testNoon(NaploWeek.shift(selected, weeks: $0, today: today))) },
-                 onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
-                 onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },
-                 testadatok: testadatok, showNudge: showNudge,
-                 onTestadatok: onTestadatok, onWizard: { wizard = true },
-                 onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
+        Group {
+            if GLLook.on {
+                // Gleccser (mezo-r36n9.430): the same state and closures in the new composition, on the shared day
+                GLTestPage(state: state, week: TestWeek.days(today: today, selected: selected, weighIns: weighIns),
+                           onCalendar: { calendarOpen = true },
+                           onPickDay: { pick(testNoon($0)) },
+                           onWeek: { pick(testNoon(NaploWeek.shift(selected, weeks: $0, today: today))) },
+                           backToToday: pastDay == nil ? nil : { pick(Date()) },
+                           onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
+                           onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },
+                           testadatok: testadatok, showNudge: showNudge,
+                           onTestadatok: onTestadatok, onWizard: { wizard = true },
+                           onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
+            } else {
+                TestPage(state: state, onCalendar: { calendarOpen = true },
+                         dateLine: EdzesFulBuild.dateLine(selected), week: TestWeek.days(today: today, selected: selected, weighIns: weighIns),
+                         onPickDay: { pick(testNoon($0)) },
+                         onWeek: { pick(testNoon(NaploWeek.shift(selected, weeks: $0, today: today))) },
+                         onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
+                         onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },
+                         testadatok: testadatok, showNudge: showNudge,
+                         onTestadatok: onTestadatok, onWizard: { wizard = true },
+                         onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
+            }
+        }
+            .onChange(of: glDay?.ymd, initial: true) { _, ymd in
+                guard GLLook.on, glDay != nil else { return }
+                pick(ymd.flatMap(testNoon) ?? Date(), share: false)
+            }
             .task(id: vitals != nil) { await vitals?.load() }
             .task(id: testadatok != nil) {
                 if let id = link?.userId { nudgeDone = UserDefaults.standard.bool(forKey: TDNudge.key(id)) }
@@ -71,7 +92,7 @@ struct TestTab: View {
             .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load() } } }
             .connectCover(link, isPresented: $connecting)
             .sheet(isPresented: $calendarOpen) {
-                VKCalendarSheet(selected: pastDay.flatMap(testNoon) ?? Date(), hue: .regeneracio, latest: Date()) { picked in
+                VKCalendarSheet(selected: pastDay.flatMap(testNoon) ?? Date(), hue: GLLook.on ? .glacier : .regeneracio, latest: Date()) { picked in
                     calendarOpen = false
                     pick(picked)
                 }
@@ -93,9 +114,10 @@ struct TestTab: View {
     private var weighIns: Set<String> { Set((suly?.snapshot?.logs ?? []).map { String($0.date.prefix(10)) }) }
 
     /// A picked day: today (or later) goes back to the live page; a past day is judged from what is already read.
-    private func pick(_ date: Date?) {
+    private func pick(_ date: Date?, share: Bool = true) {
         let day = date.map { testDay($0) }
         let next = (day == nil || day! >= testDay(Date())) ? nil : day
+        if share, GLLook.on, let glDay { glDay.pick(next ?? testDay(Date())) }
         guard next != pastDay else { return }
         pastDay = next
         pastBrief = nil

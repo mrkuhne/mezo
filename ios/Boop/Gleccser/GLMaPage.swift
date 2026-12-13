@@ -54,13 +54,8 @@ struct GLMaPage: View {
     private var isToday: Bool { pastYmd == nil }
 
     var body: some View {
-        GLScaffold(page: "Ma", shortDate: GLDates.short(shown), tint: .ma, onCalendar: { calendarOpen = true },
-                   onRefresh: { @MainActor in await refresh() }) {
-            GLHeader(page: "Ma", dateLine: isToday ? GLDates.long(shown) : GLDates.headLine(shown), tint: .ma,
-                     object: .globe, backToToday: isToday ? nil : { choose(nil) }) {
-                GLIconButton("calendar", label: "Naptár") { calendarOpen = true }
-                GLIconButton("person.crop.circle", label: "Fiók") { openAccount() }
-            }
+        GLScaffold(page: "Ma", tint: .ma, onCalendar: { calendarOpen = true }, onSettings: { openAccount() },
+                   backToToday: isToday ? nil : { choose(nil) }, onRefresh: { @MainActor in await refresh() }) {
             GLCore(days: weekDays, tint: .ma, onPick: { choose($0) },
                    onWeek: { choose(GLDates.swipe(from: shown, by: $0, lockFuture: true)) })
             glance.id("glance")
@@ -180,12 +175,7 @@ struct GLMaPage: View {
                     .glGlint().accessibilityHidden(true)
             } else if let brief {
                 let head = maiCopy(brief, .forma).headline
-                if !head.isEmpty {
-                    Text(head).font(GLType.reading).foregroundStyle(GL.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                        .transition(.opacity)
-                }
+                GLGlance(head.isEmpty ? "Atlas üzenete" : head, object: .globe, tint: .ma).transition(.opacity)
             }
             lenses
         }
@@ -210,7 +200,6 @@ struct GLMaPage: View {
     private func lensButton(_ ring: ScoreRing, size: CGFloat, row: Bool) -> some View {
         Button { onScore(ring.kind) } label: { GLMaLens(ring: ring, size: size, row: row, waiting: waiting) }
             .buttonStyle(GLPressStyle())
-            .vkZoomSource(ShellPage.score(ring.kind), radius: size / 2)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(waiting ? "\(ring.kind.title), töltöm" : ring.accessibility)
             .accessibilityHint("Megnyitja a \(ring.kind.title) részleteit")
@@ -373,6 +362,7 @@ struct GLMaLens: View {
     private var lens: some View {
         GLLens(value: ring.fraction, text: ring.percent.map { "\($0)" } ?? "–", tint: ring.kind.glTint, size: size,
                band: ring.dialBand.map { ($0.lowerBound / 100)...($0.upperBound / 100) }, over: ring.over)
+            .vkZoomSource(ShellPage.score(ring.kind), radius: size / 2)
     }
 
     private func words(_ alignment: HorizontalAlignment) -> some View {

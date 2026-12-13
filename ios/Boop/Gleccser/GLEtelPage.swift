@@ -31,12 +31,8 @@ struct GLEtelPage: View {
     @Environment(\.accessibilityReduceMotion) private var reduce
 
     var body: some View {
-        GLScaffold(page: "Étel", shortDate: GLDates.short(model.date), tint: .etel, onCalendar: onCalendar, onRefresh: onRefresh) {
-            GLHeader(page: "Étel", dateLine: GLDates.headLine(model.date), tint: .etel, object: .pear,
-                     backToToday: model.isToday ? nil : onToday) {
-                GLIconButton("calendar", label: "Naptár", action: onCalendar)
-                GLIconButton("person.crop.circle", label: "Fiók") { openAccount() }
-            }
+        GLScaffold(page: "Étel", tint: .etel, onCalendar: onCalendar, onSettings: { openAccount() },
+                   backToToday: model.isToday ? nil : onToday, onRefresh: onRefresh) {
             GLCore(days: coreDays, tint: .etel, onPick: onPick,
                    onWeek: { onPick(GLDates.swipe(from: model.date, by: $0, lockFuture: true)) })
             if stale { GLStaleLine("Nincs net — a legutóbb mentett állapot") }
@@ -101,8 +97,7 @@ struct GLEtelPage: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Evett energia: \(model.eaten) a \(model.kcalGoal) kilokalóriából. \(remaining)")
         return VStack(alignment: .leading, spacing: GL.s5) {
-            Text(sentence).font(GLType.reading).foregroundStyle(GL.ink).fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+            GLGlance(sentence, object: .pear, tint: .etel)
             if stack { VStack(alignment: .leading, spacing: GL.s5) { lens; energy } }
             else { HStack(alignment: .center, spacing: GL.s5) { lens; energy } }
         }
@@ -403,11 +398,8 @@ struct GLEtelEmpty: View {
     private var waiting: Bool { (loading && problem == nil) || ReviewSwitch.holdLoading }
 
     var body: some View {
-        GLScaffold(page: "Étel", shortDate: GLDates.short(day), tint: .etel, onCalendar: onCalendar) {
-            GLHeader(page: "Étel", dateLine: waiting ? "Töltöm a napot" : GLDates.headLine(day), tint: .etel, object: .pear) {
-                GLIconButton("calendar", label: "Naptár", action: onCalendar)
-                GLIconButton("person.crop.circle", label: "Fiók") { openAccount() }
-            }
+        GLScaffold(page: "Étel", tint: .etel, onCalendar: onCalendar, onSettings: { openAccount() }) {
+            GLGlance(waiting ? "Töltöm a napot" : GLDates.headLine(day), object: .pear, tint: .etel)
             if waiting {
                 GLSkeletonPage(label: "A nap betöltése folyamatban")
             } else {

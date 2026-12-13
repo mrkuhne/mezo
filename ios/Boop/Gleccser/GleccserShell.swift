@@ -99,10 +99,9 @@ struct GleccserShell: View {
                     .vkZoomScope(zoom)
                 }
             }
-            Tab("Rögzítés", systemImage: "plus", value: GLShellTab.plus, role: plusRole) { Color.clear }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
-        .askAtlasAccessory(shown: (paths[tab] ?? []).isEmpty) { open(.chat) }
+        .askAtlasAccessory(shown: (paths[tab] ?? []).isEmpty, onAsk: { open(.chat) }, onPlus: { openCapture() })
         .tint(GL.azure)
         .environment(day)
         .sensoryFeedback(.selection, trigger: tabRaw)
@@ -115,9 +114,6 @@ struct GleccserShell: View {
         #endif
     }
 
-    private var plusRole: TabRole {
-        if #available(iOS 27.0, *) { .prominent } else { .search }
-    }
 
     @ViewBuilder private func tabPage(_ t: GLTab) -> some View {
         switch t {
@@ -282,37 +278,51 @@ struct GleccserShell: View {
 private extension View {
     /// „Kérdezd Atlastól" as the tab bar's bottom accessory, off while a page is pushed on the visible tab (a pushed
     /// page hides the bar; an accessory left on stays behind as a lone row — mezo-r36n9.367).
-    @ViewBuilder func askAtlasAccessory(shown: Bool, onAsk: @escaping () -> Void) -> some View {
+    @ViewBuilder func askAtlasAccessory(shown: Bool, onAsk: @escaping () -> Void, onPlus: @escaping () -> Void) -> some View {
         if #available(iOS 26.1, *) {
-            tabViewBottomAccessory(isEnabled: shown) { AskAtlasAccessory(onAsk: onAsk) }
+            tabViewBottomAccessory(isEnabled: shown) { AskAtlasAccessory(onAsk: onAsk, onPlus: onPlus) }
         } else {
-            tabViewBottomAccessory { AskAtlasAccessory(onAsk: onAsk) }
+            tabViewBottomAccessory { AskAtlasAccessory(onAsk: onAsk, onPlus: onPlus) }
         }
     }
 }
 
 /// „Kérdezd Atlastól": a full-width row above the bar, and the long field in the middle of the folded row.
-/// Atlas's orb on the left, the mic on the right in both placements.
+/// Atlas's orb on the left; the mic and the global „+” on the right in both placements. Five tabs fill the bar
+/// (a sixth item turns into „Továbbiak” on iOS 27), so the „+” lives here and stays when the bar folds.
 private struct AskAtlasAccessory: View {
     let onAsk: () -> Void
+    let onPlus: () -> Void
     @Environment(\.tabViewBottomAccessoryPlacement) private var placement
     var body: some View {
-        Button(action: onAsk) {
-            HStack(spacing: 10) {
-                GLAtlasOrb(size: placement == .inline ? 22 : 26)
-                Text("Kérdezd Atlastól").font(GLType.callout).foregroundStyle(GL.ink2).lineLimit(1).minimumScaleFactor(0.8)
-                Spacer(minLength: 4)
-                Image(systemName: "mic.fill").font(.callout.weight(.medium)).foregroundStyle(GL.azure)
+        HStack(spacing: 4) {
+            Button(action: onAsk) {
+                HStack(spacing: 10) {
+                    GLAtlasOrb(size: placement == .inline ? 22 : 26)
+                    Text("Kérdezd Atlastól").font(GLType.callout).foregroundStyle(GL.ink2).lineLimit(1).minimumScaleFactor(0.8)
+                    Spacer(minLength: 4)
+                    Image(systemName: "mic.fill").font(.callout.weight(.medium)).foregroundStyle(GL.azure)
+                        .frame(width: 32)
+                }
+                .padding(.leading, 14)
+                .frame(maxHeight: .infinity)
+                .contentShape(.rect)
             }
-            .padding(.horizontal, 14)
-            .frame(maxHeight: .infinity)
-            .contentShape(.rect)
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Kérdezd Atlastól")
+            .accessibilityHint("Megnyitja a beszélgetést Atlasszal; ott gépelhetsz vagy diktálhatsz")
+            .accessibilityAddTraits(.isButton)
+            Capsule().fill(GL.hairline).frame(width: 1.5, height: 20).accessibilityHidden(true)
+            Button(action: onPlus) {
+                Image(systemName: "plus").font(.system(size: 17, weight: .semibold)).foregroundStyle(GL.azure)
+                    .frame(width: 44).frame(maxHeight: .infinity).contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .padding(.trailing, 6)
+            .accessibilityLabel("Rögzítés")
+            .accessibilityHint("Étel, edzés, sport, víz vagy napló gyors rögzítése")
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Kérdezd Atlastól")
-        .accessibilityHint("Megnyitja a beszélgetést Atlasszal; ott gépelhetsz vagy diktálhatsz")
-        .accessibilityAddTraits(.isButton)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }
