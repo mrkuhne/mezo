@@ -158,13 +158,20 @@ struct FADoor: Identifiable {
     let action: () -> Void
 }
 
-/// The tile row under the stage: up to four doors side by side, more than four scroll sideways.
+/// The module row under the stage (second round): each door a small hologram of its room's object, up to four side
+/// by side, more than four scroll sideways; at the accessibility text sizes two to a row.
 struct FADoors: View {
     let doors: [FADoor]
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
-        if doors.count > 4 {
+        if typeSize.isAccessibilitySize, !doors.isEmpty {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                ForEach(doors) { tile($0) }
+            }
+            .padding(.horizontal, FA.margin)
+        } else if doors.count > 4 {
             ScrollView(.horizontal) {
-                HStack(spacing: 8) { ForEach(doors) { tile($0).frame(width: 104) } }.padding(.horizontal, FA.margin)
+                HStack(spacing: 8) { ForEach(doors) { tile($0).frame(width: 96) } }.padding(.horizontal, FA.margin)
             }
             .scrollIndicators(.hidden)
         } else if !doors.isEmpty {
@@ -174,9 +181,14 @@ struct FADoors: View {
 
     private func tile(_ d: FADoor) -> some View {
         Button { FAHaptics.tap(); d.action() } label: {
-            FATile(d.title, icon: d.icon, value: d.value, note: d.note, image: d.image.flatMap(faImage))
+            FAModule(d.title, icon: d.icon, value: d.value, note: d.note, image: d.image.flatMap { faImage(faIcon($0)) })
         }
         .buttonStyle(FAPressStyle())
         .accessibilityHint(d.hint ?? "Megnyitja")
     }
+}
+
+/// A door's hologram object: the first round's photo name mapped to its hologram icon ("fa-tile-x" → "fa-ico-x").
+func faIcon(_ name: String) -> String {
+    name.hasPrefix("fa-tile-") ? "fa-ico-" + name.dropFirst("fa-tile-".count) : name
 }

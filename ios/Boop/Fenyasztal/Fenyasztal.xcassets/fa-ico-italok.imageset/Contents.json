@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "fa-ico-italok.jpg",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

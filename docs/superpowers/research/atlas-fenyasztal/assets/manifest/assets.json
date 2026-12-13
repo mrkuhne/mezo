@@ -1211,5 +1211,824 @@
     "reference_fields": {},
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-heted",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Ma, Napló"
+    ],
+    "purpose": "Module icon (hologram): A heted",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a desk calendar page with a grid of seven columns of small square cells, one cell brighter than the others, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a desk calendar page with a grid of seven columns of small square cells, one cell brighter than the others, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4504,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4504,
+    "request_id": "01a27128-05ea-7150-a784-3eea77cb0018",
+    "generated_at": "2026-12-13T20:46:22.807Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-heted.jpg",
+    "bytes": 380140,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-rutin",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "Module icon (hologram): Rutin",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a navigation compass with a round dial, tick marks around the edge and a diamond-shaped needle, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a navigation compass with a round dial, tick marks around the edge and a diamond-shaped needle, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4502,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4502,
+    "request_id": "01a27128-0544-7d12-9cec-76508ac33211",
+    "generated_at": "2026-12-13T20:46:23.070Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-rutin.jpg",
+    "bytes": 351932,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-szokasok",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "Module icon (hologram): Szokások",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of three interlocking oval chain links forming a short horizontal chain, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of three interlocking oval chain links forming a short horizontal chain, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4501,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4501,
+    "request_id": "01a27128-0544-7c72-ba15-18678714a513",
+    "generated_at": "2026-12-13T20:46:23.078Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-szokasok.jpg",
+    "bytes": 286704,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-szakertok",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "Module icon (hologram): Szakértők",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of three glowing spheres of different sizes connected by thin straight beams into a triangle, like a tiny constellation, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of three glowing spheres of different sizes connected by thin straight beams into a triangle, like a tiny constellation, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4503,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4503,
+    "request_id": "01a27128-0548-7ce3-af1c-b827ff7c26dc",
+    "generated_at": "2026-12-13T20:46:23.197Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-szakertok.jpg",
+    "bytes": 189121,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-este",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Napló"
+    ],
+    "purpose": "Module icon (hologram): Esti zárás",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a crescent moon with two small four-pointed stars beside it, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a crescent moon with two small four-pointed stars beside it, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4506,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4506,
+    "request_id": "01a27128-1a8d-7302-bf8e-ca40bdc95e32",
+    "generated_at": "2026-12-13T20:46:26.837Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-este.jpg",
+    "bytes": 287284,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-checkin",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Napló"
+    ],
+    "purpose": "Module icon (hologram): Bejelentkezés",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a round badge with a bold check mark inside it, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a round badge with a bold check mark inside it, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4505,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4505,
+    "request_id": "01a27128-1a74-7640-bef6-bfa5e94f434b",
+    "generated_at": "2026-12-13T20:46:28.271Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-checkin.jpg",
+    "bytes": 323067,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-mezo",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Edzés"
+    ],
+    "purpose": "Module icon (hologram): Mezociklus",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of four rectangular blocks of rising height standing in a row like a three-dimensional bar chart, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of four rectangular blocks of rising height standing in a row like a three-dimensional bar chart, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4508,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4508,
+    "request_id": "01a27128-1bdc-7fa1-9d5e-e5d5bbb8971a",
+    "generated_at": "2026-12-13T20:46:28.307Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-mezo.jpg",
+    "bytes": 407576,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-iras",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Napló"
+    ],
+    "purpose": "Module icon (hologram): Naplóírás",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a fountain pen lying diagonally across an open notebook, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a fountain pen lying diagonally across an open notebook, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4507,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4507,
+    "request_id": "01a27128-1a8f-74e1-88f0-4e0138d35852",
+    "generated_at": "2026-12-13T20:46:28.323Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-iras.jpg",
+    "bytes": 313822,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-egyedi",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Edzés"
+    ],
+    "purpose": "Module icon (hologram): Egyedi edzés",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a single dumbbell lying horizontally, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a single dumbbell lying horizontally, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4509,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4509,
+    "request_id": "01a27128-28d3-7b80-8ff1-7169e069f670",
+    "generated_at": "2026-12-13T20:46:32.784Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-egyedi.jpg",
+    "bytes": 306463,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-sport",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Edzés"
+    ],
+    "purpose": "Module icon (hologram): Egyedi sport",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a running shoe seen from the side, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a running shoe seen from the side, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4510,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4510,
+    "request_id": "01a27128-2e8c-7463-93e8-787293f08568",
+    "generated_at": "2026-12-13T20:46:33.137Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-sport.jpg",
+    "bytes": 358974,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-kereses",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Module icon (hologram): Keresés",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a magnifying glass tilted diagonally, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a magnifying glass tilted diagonally, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4511,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4511,
+    "request_id": "01a27128-2ea1-76c1-95e1-9dbcf02472a4",
+    "generated_at": "2026-12-13T20:46:33.830Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-kereses.jpg",
+    "bytes": 275801,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-menu",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Module icon (hologram): Heti menü",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a small cloche food cover on a round plate, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a small cloche food cover on a round plate, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4512,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4512,
+    "request_id": "01a27128-2ea7-7c33-9c43-c03df866f1c5",
+    "generated_at": "2026-12-13T20:46:33.877Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-menu.jpg",
+    "bytes": 322230,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-lista",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Module icon (hologram): Bevásárlólista",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a shopping basket with two handles, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a shopping basket with two handles, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4513,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4513,
+    "request_id": "01a27128-4024-7f51-aadc-c613eaf28e4f",
+    "generated_at": "2026-12-13T20:46:36.523Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-lista.jpg",
+    "bytes": 388161,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-receptek",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Module icon (hologram): Receptek",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of an open cookbook with a whisk lying across its pages, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of an open cookbook with a whisk lying across its pages, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4514,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4514,
+    "request_id": "01a27128-416c-7813-b995-6e50f7162052",
+    "generated_at": "2026-12-13T20:46:37.132Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-receptek.jpg",
+    "bytes": 388052,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-kamra",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Module icon (hologram): Kamra",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of three lidded glass storage jars of different heights standing side by side, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of three lidded glass storage jars of different heights standing side by side, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4515,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4515,
+    "request_id": "01a27128-442d-7d62-8f6c-dda4e053b55b",
+    "generated_at": "2026-12-13T20:46:38.226Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-kamra.jpg",
+    "bytes": 438998,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-italok",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Module icon (hologram): Italok",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a tall drinking glass with a bent straw, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a tall drinking glass with a bent straw, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4516,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4516,
+    "request_id": "01a27128-444e-7713-a989-b6838c57a1d8",
+    "generated_at": "2026-12-13T20:46:38.712Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-italok.jpg",
+    "bytes": 295114,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-viz",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Module icon (hologram): Víz",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a single large water droplet, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a single large water droplet, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4517,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4517,
+    "request_id": "01a27128-4ea7-7d72-ad20-2fe604559cab",
+    "generated_at": "2026-12-13T20:46:40.961Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-viz.jpg",
+    "bytes": 267270,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-kiegeszitok",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Module icon (hologram): Kiegészítők",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of three capsules and one small round tablet lying loosely together, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of three capsules and one small round tablet lying loosely together, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4518,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4518,
+    "request_id": "01a27128-5104-7d43-bcd5-42e279e04121",
+    "generated_at": "2026-12-13T20:46:40.987Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-kiegeszitok.jpg",
+    "bytes": 380214,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-alvas",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Module icon (hologram): Alvás",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a soft pillow with a small crescent moon floating above it, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a soft pillow with a small crescent moon floating above it, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4519,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4519,
+    "request_id": "01a27128-5558-75f3-8254-d0ca19866a30",
+    "generated_at": "2026-12-13T20:46:43.327Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-alvas.jpg",
+    "bytes": 327527,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-suly",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Module icon (hologram): Súly",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a flat square bathroom scale with a blank round display, seen from above at an angle, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a flat square bathroom scale with a blank round display, seen from above at an angle, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4520,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4520,
+    "request_id": "01a27128-572e-73d2-865c-0647f2a799fe",
+    "generated_at": "2026-12-13T20:46:43.333Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-suly.jpg",
+    "bytes": 404206,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s4-ico-testadatok",
+    "round": "kor-4-ikonok",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal 2"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Module icon (hologram): Testadatok",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a loosely coiled measuring tape with plain tick marks, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a loosely coiled measuring tape with plain tick marks, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, seen at a slight three-quarter angle from above, a simple bold readable silhouette like an icon. A soft volumetric glow close around the lines. The object is perfectly centred, fills about sixty percent of the frame with generous empty margin on every side, and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no people, no hands, no faces, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 768
+      },
+      "num_images": 1,
+      "seed": 4521,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4521,
+    "request_id": "01a27128-6004-7602-be79-068053cfe0c6",
+    "generated_at": "2026-12-13T20:46:43.788Z",
+    "cost_usd": 0.008,
+    "billable_units": "0.8889",
+    "width": 768,
+    "height": 768,
+    "file": "raw/s4-ico-testadatok.jpg",
+    "bytes": 445414,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]
