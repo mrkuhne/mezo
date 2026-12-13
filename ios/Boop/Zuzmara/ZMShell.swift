@@ -45,7 +45,10 @@ struct ZMShell: View {
     @Environment(\.accessibilityReduceMotion) private var reduce
 
     private var tab: ZMTab { ZMTab(rawValue: tabRaw) ?? .ma }
-    private var barShown: Bool { (paths[tab] ?? []).isEmpty }
+    /// A tab's root is covered by a page its own view pushed (`navigationDestination(isPresented:)` — Szokások, Rutin,
+    /// Szakértők, the Étel sub-pages), which the path does not see; the root's appear/disappear does.
+    @State private var rootCovered: Set<ZMTab> = []
+    private var barShown: Bool { (paths[tab] ?? []).isEmpty && !rootCovered.contains(tab) }
 
     private func path(_ t: ZMTab) -> Binding<[ShellPage]> {
         Binding(get: { paths[t] ?? [] }, set: { paths[t] = $0 })
@@ -97,6 +100,8 @@ struct ZMShell: View {
     private func stack(_ t: ZMTab) -> some View {
         NavigationStack(path: path(t)) {
             tabPage(t)
+                .onAppear { rootCovered.remove(t) }
+                .onDisappear { if (paths[t] ?? []).isEmpty { rootCovered.insert(t) } }
                 .environment(\.zmTabRoot, true)
                 .environment(\.zmScrollSink, { y in scrolled(t, y) })
                 .environment(\.zmDemoScroll, demoY[t])
