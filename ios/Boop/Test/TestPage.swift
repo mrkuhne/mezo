@@ -23,6 +23,9 @@ struct TestTab: View {
     @State private var pastDay: String?
     @State private var pastBrief: Brief?
     @State private var calendarOpen = false
+    /// The look experiment (`mezo-r36n9.436`): its switch and the day the five pages share.
+    @Environment(\.ckLook) private var ckLook
+    @Environment(CKDay.self) private var ckDay: CKDay?
     /// The guided setup from the card or the nudge (a page-level cover).
     @State private var wizard = false
     @Environment(RutinHub.self) private var rutin: RutinHub?
@@ -42,6 +45,23 @@ struct TestTab: View {
 
     var body: some View {
         let selected = pastDay ?? today
+        Group {
+            if ckLook {
+                // the Csillagkép look experiment (`mezo-r36n9.436`): the same state and routes, another face
+                CKTestFace(state: state, onCalendar: { calendarOpen = true },
+                           selected: selected, week: TestWeek.days(today: today, selected: selected, weighIns: weighIns),
+                           onPickDay: { pick(testNoon($0)) },
+                           onWeek: { pick(testNoon(NaploWeek.shift(selected, weeks: $0, today: today))) },
+                           onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
+                           onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },
+                           testadatok: testadatok, showNudge: showNudge,
+                           onTestadatok: onTestadatok, onWizard: { wizard = true },
+                           onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
+                    .onChange(of: ckDay?.ymd, initial: true) { _, shared in
+                        if shared != pastDay { pick(shared.flatMap { testNoon($0) }) }
+                    }
+                    .onChange(of: pastDay) { _, d in ckDay?.share(d, today: today) }
+            } else {
         TestPage(state: state, onCalendar: { calendarOpen = true },
                  dateLine: EdzesFulBuild.dateLine(selected), week: TestWeek.days(today: today, selected: selected, weighIns: weighIns),
                  onPickDay: { pick(testNoon($0)) },
@@ -51,6 +71,8 @@ struct TestTab: View {
                  testadatok: testadatok, showNudge: showNudge,
                  onTestadatok: onTestadatok, onWizard: { wizard = true },
                  onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
+            }
+        }
             .task(id: vitals != nil) { await vitals?.load() }
             .task(id: testadatok != nil) {
                 if let id = link?.userId { nudgeDone = UserDefaults.standard.bool(forKey: TDNudge.key(id)) }

@@ -19,13 +19,11 @@ struct CKEdzesFace: View {
     private var shown: Date { CKWeek.date(selected) ?? Date() }
 
     var body: some View {
-        CKPage(tab: .edzes, dateLine: CKWeek.shortLine(shown), active: active, onCompactTap: actions.calendar) {
-            CKHeader(page: "Edzés", dateLine: CKWeek.dateLine(shown), days: days, hue: CK.amber,
-                     onCalendar: actions.calendar,
+        CKPage(tab: .edzes, dateLine: CKWeek.dateLine(shown), active: active, onCalendar: actions.calendar,
+               onToday: selected == today ? nil : { actions.pickDay(today) }) {
+            CKHeader(page: "Edzés", days: days, hue: CK.amber,
                      onPick: actions.pickDay,
-                     onWeek: { step in actions.pickDay(CKWeek.ymd(CKWeek.shifted(shown, weeks: step, future: true))) },
-                     onToday: selected == today ? nil : { actions.pickDay(today) },
-                     actions: [CKHeaderAction("slider.horizontal.3", label: "Mi van a termemben", action: actions.openSettings)])
+                     onWeek: { step in actions.pickDay(CKWeek.ymd(CKWeek.shifted(shown, weeks: step, future: true))) })
         } content: {
             VStack(alignment: .leading, spacing: CK.section) {
                 if model.today.kind == .loading {
@@ -82,6 +80,10 @@ struct CKEdzesFace: View {
                 door("dumbbell", CK.amber, "Egyedi edzés", "Egy saját edzésed, a blokkon kívül.", "Választok", actions.customWorkout)
                 door("figure.run", CK.sky, "Egyedi sport", "Futás, röplabda, bármi, amit mozogtál.", "Rögzítem", actions.customSport)
             }
+            // the gym's kit (the shipped head button; the one-line top row has no room for page tools, owner 2026-12-13)
+            Button(action: actions.openSettings) { Label("Mi van a termemben", systemImage: "slider.horizontal.3") }
+                .buttonStyle(CKSecondaryButtonStyle(compact: true))
+                .accessibilityHint("Megnyitja a terem felszerelését")
         }
     }
 

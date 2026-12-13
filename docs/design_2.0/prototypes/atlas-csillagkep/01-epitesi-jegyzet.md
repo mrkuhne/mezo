@@ -45,6 +45,29 @@ App side `ios/Boop/Csillag/CKShell.swift`: `AtlasLook`, `CKDay` (shared day, `@E
 - Pushed pages keep the shipped look; `CapturePanel` pads 92 pt for the old bar (needs a Csillag `+` panel).
 - Mic in the bar opens the chat (the shipped accessory's mic was decorative); `BoopTabView.mic()` is private.
 
+## Owner decision 2026-12-13 (relayed by the „ATLAS · Horizont" session, his words)
+„Nekem nem tetszik, hogy a headerben ki van írva szöveg meg subtitle. Mármint alatta a Napló meg ilyenek. A header legyen
+nagyon rövid, egy sor kb.: app név, naptár ikon és beállítások, és egyből jöjjön alatta a tartalom vagy napválasztó."
+→ `CKTopRow` (wordmark · „Ma" while another day is shown · calendar · gear = the shipped account sheet via `\.ckSettings`)
+is pinned over every main page; no page title and no date line on screen, also not on scroll (the compact strip is gone;
+the row gets a night shade once the page runs under it). `CKHeader` is only the week strip; the page name stays as a
+VoiceOver heading, the shown day is the calendar button's VoiceOver value. Page tools left the header: Étel search is in
+the hero, Edzés „Mi van a termemben" sits under the „Szabadon" doors, Ma's „Fiók" is the gear.
+Also: the model moved to Opus 5.5 (Fable weekly limit); check the shared weekly limit after each big step, stop at 90 %.
+
+## State of the five faces (2026-12-13 evening)
+All five are written and wired behind `\.ckLook` (set by `CKShell`):
+- Ma `Csillag/Ma/CKMa.swift` (`extension MaPage.ckFace`; shared `MaSportItem`, `MaHealthLens` in `MaNapCarousel.swift`).
+- Étel `Csillag/Etel/CKEtel.swift` (`CKEtelFace`, `CKEtelWaiting`; branch in `KajaRoot.page`; `\.ckOpenRoom` doors →
+  legacy room tabs Receptek / Kamra / Hét / Ma).
+- Napló `Csillag/Naplo/CKNaplo.swift` (`extension NaploPage.ckFace`; `CKFourPath`, `CKLogRow`, `CKJournal`); kit
+  `CKRitmus.swift` (`CKCheckInDetail`, `CKPathStep`).
+- Edzés `Csillag/Edzes/CKEdzes.swift` (`CKEdzesFace(model:actions:)`; branch in `EdzesRoom.vilagosFace` + fixture tab).
+- Test `Csillag/Test/CKTest.swift` (`CKTestFace`, `CKMetricPage` = the value's own page; branch in `TestTab.body`).
+- Shared day: every face follows `CKDay.ymd` and shares its own pick; Edzés keeps a future day to itself.
+- The bar hides under any pushed page: `CKPushedKey` lives in the kit and `vkPage()` sets it.
+Detail pages still to do: Ma score (`ScoreDetailPage`), Étel score (`KajaScorePage`), Edzés muscles (new page).
+
 ## Not done yet / ideas queued
 Week strip is swipe + slide (not finger-following paging) · remove unused `CKNight` in CKTokens · capture panel
 re-skin · metric detail (Test) · five detail pages: Ma score, Étel score, Napló check-in detail, Edzés muscles, Test

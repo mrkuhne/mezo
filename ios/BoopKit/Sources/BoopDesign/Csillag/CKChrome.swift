@@ -83,7 +83,7 @@ public struct CKTabGlyph: View {
 public final class CKChromeState {
     /// The tab row is folded into the active tab's star.
     public var folded = false
-    /// The page's own header has scrolled away; the compact strip stands in.
+    /// The page has scrolled under the top row; the row closes the night over it.
     public var compact = false
     @ObservationIgnored private var anchor: CGFloat = 0
     @ObservationIgnored private var last: CGFloat = 0
@@ -102,7 +102,7 @@ public final class CKChromeState {
     func scrolled(to y: CGFloat, limit: CGFloat) {
         let offset = min(max(y, 0), max(limit, 0))   // ignore both rubber bands
         defer { last = offset }
-        let headerGone = offset > 150
+        let headerGone = offset > 12   // the page runs under the top row: the row gets its shade
         if headerGone != compact { compact = headerGone }
         // the direction turned: measure from here
         if (offset - last) * (last - anchor) < 0 { anchor = last }
@@ -261,4 +261,16 @@ public struct CKBar: View {
     }
 
     private func index(_ tab: CKTab) -> Int { CKTab.allCases.firstIndex(of: tab) ?? 0 }
+}
+
+/// A pushed page is on top of a tab's stack: the Csillagkép bar leaves. Every pushed page carries it through
+/// `vkPage()` (the shipped pushed-page modifier), so the shipped shell ignores it and the new one needs no list.
+public struct CKPushedKey: PreferenceKey {
+    public static let defaultValue = false
+    public static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
+public extension View {
+    /// Marks a pushed page (the Csillagkép shell hides its bar while one is up).
+    func ckPushed() -> some View { preference(key: CKPushedKey.self, value: true) }
 }

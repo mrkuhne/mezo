@@ -11,13 +11,12 @@ extension NaploPage {
     private var ckShown: Date { env.flatMap { CKWeek.date(day($0)) } ?? Date() }
 
     var ckFace: some View {
-        CKPage(tab: .naplo, dateLine: CKWeek.shortLine(ckShown), active: ckActive, onCompactTap: { calendarOpen = true }) {
-            CKHeader(page: "Napló", dateLine: CKWeek.dateLine(ckShown), days: ckDays, hue: CK.rose,
-                     onCalendar: { if env != nil { calendarOpen = true } },
+        CKPage(tab: .naplo, dateLine: CKWeek.dateLine(ckShown), active: ckActive,
+               onCalendar: { if env != nil { calendarOpen = true } },
+               onToday: selected == nil ? nil : { if let env { pick(env.today) } }) {
+            CKHeader(page: "Napló", days: ckDays, hue: CK.rose,
                      onPick: pick,
-                     onWeek: { step in pick(CKWeek.ymd(CKWeek.shifted(ckShown, weeks: step))) },
-                     onToday: selected == nil ? nil : { if let env { pick(env.today) } },
-                     actions: [])
+                     onWeek: { step in pick(CKWeek.ymd(CKWeek.shifted(ckShown, weeks: step))) })
         } content: {
             VStack(alignment: .leading, spacing: CK.section) {
                 if let env {

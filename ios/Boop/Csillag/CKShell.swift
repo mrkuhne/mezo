@@ -23,18 +23,6 @@ final class CKDay {
     }
 }
 
-/// A pushed page is on top of a tab's stack: the bar leaves. Set by every pushed page through `ckPushed()`.
-struct CKPushedKey: PreferenceKey {
-    static let defaultValue = false
-    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
-}
-
-extension View {
-    /// Marks a pushed page (the shell hides the bar while one is up). The experiment's pages and the shipped
-    /// pushed pages (through `shellPage`) both carry it.
-    func ckPushed() -> some View { preference(key: CKPushedKey.self, value: true) }
-}
-
 /// **The Csillagkép shell** — five equal pages (Ma · Étel · Napló · Edzés · Test), each on its own navigation stack,
 /// under one custom bar (`CKBar`) that folds while the page scrolls. It replaces `VilagosShell` when the look is on;
 /// `ShellView` around it keeps every sheet, cover and the capture panel exactly as shipped. Routing mirrors
@@ -53,6 +41,7 @@ struct CKShell: View {
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(\.openCapture) private var openCapture
+    @Environment(\.openAccount) private var openAccount
     @Environment(\.accessibilityReduceMotion) private var reduce
 
     private var tab: CKTab { CKTab(rawValue: tabRaw) ?? .ma }
@@ -102,6 +91,7 @@ struct CKShell: View {
         .environment(\.ckLook, true)
         .environment(\.ckChrome, chrome)
         .environment(\.ckOpenRoom, { e in push(.room(e)) })
+        .environment(\.ckSettings, { openAccount() })   // the top row's gear: the shipped account sheet
         .environment(day)
         .tint(CK.cyan)
         .background { if let morning { MorningTriggers(store: morning) } }

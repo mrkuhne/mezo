@@ -127,4 +127,6 @@ public struct CKNight: Sendable {
 public extension EnvironmentValues {
     /// The Csillagkép look is active for this subtree (set by the experiment's shell; false everywhere else).
     @Entry var ckLook: Bool = false
+    /// The settings behind the top row's gear (the shell hands in the account sheet); nil hides the gear.
+    @Entry var ckSettings: (@MainActor () -> Void)? = nil
 }

@@ -17,15 +17,13 @@ extension MaPage {
     private var ckShown: Date { pastDay ?? Date() }
 
     var ckFace: some View {
-        CKPage(tab: .ma, dateLine: CKWeek.shortLine(ckShown), active: ckActive, onCompactTap: { calendarOpen = true }) {
-            CKHeader(page: "Ma", dateLine: CKWeek.dateLine(ckShown),
+        CKPage(tab: .ma, dateLine: CKWeek.dateLine(ckShown), active: ckActive, onCalendar: { calendarOpen = true },
+               onToday: pastDay == nil ? nil : { pick(nil) }) {
+            CKHeader(page: "Ma",
                      days: CKWeek.days(selected: ckShown, mark: { $0 == CKWeek.ymd(Date()) ? .now : .none }),
                      hue: CK.cyan,
-                     onCalendar: { calendarOpen = true },
                      onPick: { ymd in pick(CKWeek.date(ymd)) },
-                     onWeek: { step in pick(CKWeek.shifted(ckShown, weeks: step)) },
-                     onToday: pastDay == nil ? nil : { pick(nil) },
-                     actions: [CKHeaderAction("person", label: "Fiók", action: openAccount)])
+                     onWeek: { step in pick(CKWeek.shifted(ckShown, weeks: step)) })
         } content: {
             VStack(alignment: .leading, spacing: CK.section) {
                 ckHero

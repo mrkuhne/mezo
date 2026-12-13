@@ -42,6 +42,7 @@ public extension View {
             .toolbar(.hidden, for: .navigationBar)
             .toolbarVisibility(.hidden, for: .tabBar)
             .background { VKSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true) }
+            .preference(key: CKPushedKey.self, value: true)   // the Csillagkép shell's bar leaves under a pushed page
         #else
         self
         #endif

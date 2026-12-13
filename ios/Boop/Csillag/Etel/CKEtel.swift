@@ -38,13 +38,11 @@ struct CKEtelFace: View {
     private var shown: Date { CKWeek.date(model.date) ?? Date() }
 
     var body: some View {
-        CKPage(tab: .etel, dateLine: CKWeek.shortLine(shown), active: active, onCompactTap: onCalendar) {
-            CKHeader(page: "Étel", dateLine: CKWeek.dateLine(shown), days: days, hue: CK.gold,
-                     onCalendar: onCalendar,
+        CKPage(tab: .etel, dateLine: CKWeek.dateLine(shown), active: active, onCalendar: onCalendar,
+               onToday: model.isToday ? nil : { onPick(CKWeek.ymd(Date())) }) {
+            CKHeader(page: "Étel", days: days, hue: CK.gold,
                      onPick: onPick,
-                     onWeek: { step in onPick(CKWeek.ymd(CKWeek.shifted(shown, weeks: step))) },
-                     onToday: model.isToday ? nil : { onPick(CKWeek.ymd(Date())) },
-                     actions: [CKHeaderAction("magnifyingglass", label: "Keresés: receptek, ételek, kamra") { onOpen(.search) }])
+                     onWeek: { step in onPick(CKWeek.ymd(CKWeek.shifted(shown, weeks: step))) })
         } content: {
             VStack(alignment: .leading, spacing: CK.section) {
                 hero
@@ -607,10 +605,8 @@ struct CKEtelWaiting: View {
     private var waiting: Bool { (loading && problem == nil) || ReviewSwitch.holdLoading }
 
     var body: some View {
-        CKPage(tab: .etel, dateLine: CKWeek.shortLine(Date()), active: active, onCompactTap: {}) {
-            CKHeader(page: "Étel", dateLine: waiting ? "Töltöm a napot" : CKWeek.dateLine(Date()),
-                     days: CKWeek.days(selected: Date()), hue: CK.gold, onCalendar: {}, onPick: { _ in }, onWeek: { _ in },
-                     onToday: nil, actions: [])
+        CKPage(tab: .etel, dateLine: waiting ? "Töltöm a napot" : CKWeek.dateLine(Date()), active: active, onCalendar: {}) {
+            CKHeader(page: "Étel", days: CKWeek.days(selected: Date()), hue: CK.gold, onPick: { _ in })
         } content: {
             VStack(alignment: .leading, spacing: CK.section) {
                 if waiting {

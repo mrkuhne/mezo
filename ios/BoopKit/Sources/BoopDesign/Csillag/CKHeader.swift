@@ -25,87 +25,35 @@ public struct CKWeekDay: Identifiable, Equatable, Sendable {
     }
 }
 
-/// A contextual control in the header's corner.
-public struct CKHeaderAction: Identifiable {
-    public let id: String
-    let symbol: String
-    let label: String
-    let action: () -> Void
-    public init(_ symbol: String, label: String, action: @escaping () -> Void) {
-        self.id = label; self.symbol = symbol; self.label = label; self.action = action
-    }
-}
-
-/// **The header** — the same on all five pages: the ATLAS wordmark, the page's name, the selected date (it opens the
-/// one calendar), the one week strip, and at most two contextual controls. Only the marks and the controls differ.
+/// **The header** (owner 2026-12-13: „A header legyen nagyon rövid, egy sor: app név, naptár ikon és beállítások, és
+/// egyből jöjjön alatta a tartalom vagy a napválasztó"). No page name and no date line on screen: the bottom bar says
+/// which page this is, the lit day on the strip says which day. This view is the week strip under the top row; the page
+/// name stays for VoiceOver as the page's heading.
 public struct CKHeader: View {
     let page: String
-    let dateLine: String
     let days: [CKWeekDay]
     let hue: Color
-    let onCalendar: () -> Void
     let onPick: (String) -> Void
     let onWeek: ((Int) -> Void)?
-    let onToday: (() -> Void)?
-    let actions: [CKHeaderAction]
     @State private var direction = 1
     @Namespace private var lens
     @Environment(\.accessibilityReduceMotion) private var reduce
 
     /// - Parameters:
+    ///   - page: read by VoiceOver as the page's heading; never drawn.
     ///   - onWeek: steps the strip a week back (−1) or forward (+1); nil = the strip does not page.
-    ///   - onToday: shown as „Vissza a mára" when the selected day is not today; nil hides it.
-    public init(page: String, dateLine: String, days: [CKWeekDay], hue: Color, onCalendar: @escaping () -> Void,
-                onPick: @escaping (String) -> Void, onWeek: ((Int) -> Void)? = nil, onToday: (() -> Void)? = nil,
-                actions: [CKHeaderAction] = []) {
-        self.page = page; self.dateLine = dateLine; self.days = days; self.hue = hue
-        self.onCalendar = onCalendar; self.onPick = onPick; self.onWeek = onWeek; self.onToday = onToday
-        self.actions = actions
+    public init(page: String, days: [CKWeekDay], hue: Color, onPick: @escaping (String) -> Void,
+                onWeek: ((Int) -> Void)? = nil) {
+        self.page = page; self.days = days; self.hue = hue; self.onPick = onPick; self.onWeek = onWeek
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                CKWordmark()
-                Spacer(minLength: 8)
-                ForEach(actions) { a in CKIconButton(a.symbol, label: a.label, action: a.action) }
-            }
-            .frame(minHeight: CK.hit)
-
-            Text(page)
-                .font(.ckDisplay(40, .light, relativeTo: .largeTitle))
-                .foregroundStyle(CK.ink)
+            Color.clear.frame(height: 0)
+                .accessibilityElement()
+                .accessibilityLabel(page)
                 .accessibilityAddTraits(.isHeader)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .padding(.top, 6)
-
-            HStack(spacing: 10) {
-                Button(action: onCalendar) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "calendar").font(.footnote)
-                        Text(dateLine).font(.subheadline).lineLimit(1).minimumScaleFactor(0.8)
-                            .contentTransition(.opacity)
-                        Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
-                    }
-                    .foregroundStyle(CK.ink2)
-                    .frame(minHeight: CK.hit)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(CKPressStyle())
-                .accessibilityLabel("Dátum: \(dateLine)")
-                .accessibilityHint("Megnyitja a naptárat")
-                Spacer(minLength: 0)
-                if let onToday {
-                    Button("Vissza a mára", action: onToday)
-                        .buttonStyle(CKSecondaryButtonStyle(compact: true))
-                        .transition(.opacity.combined(with: .scale(scale: 0.9)))
-                }
-            }
-            .animation(CK.motion(CK.component, reduce: reduce), value: onToday == nil)
-
-            if !days.isEmpty {
-                strip.padding(.top, 6)
-            }
+            if !days.isEmpty { strip }
         }
         .padding(.horizontal, CK.margin)
     }
@@ -190,58 +138,66 @@ public struct CKWordmark: View {
     }
 }
 
-/// The compact strip that stands in once the header has scrolled away: `ATLAS · page · date`. A tap opens the calendar.
-public struct CKCompactHeader: View {
-    let page: String
+/// **The top row** — the only header line, the same on all five pages: the ATLAS wordmark, then „Ma" while another day
+/// is shown, the one calendar and the settings. It stays put while the page scrolls under it.
+public struct CKTopRow: View {
     let dateLine: String
-    let onTap: () -> Void
-    public init(page: String, dateLine: String, onTap: @escaping () -> Void) {
-        self.page = page; self.dateLine = dateLine; self.onTap = onTap
+    let onCalendar: () -> Void
+    let onToday: (() -> Void)?
+    @Environment(\.ckSettings) private var settings
+    @Environment(\.accessibilityReduceMotion) private var reduce
+
+    public init(dateLine: String, onCalendar: @escaping () -> Void, onToday: (() -> Void)? = nil) {
+        self.dateLine = dateLine; self.onCalendar = onCalendar; self.onToday = onToday
     }
+
     public var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: 8) {
-                CKAtlasMark(size: 13)
-                Text("ATLAS").font(.ckFixed(12, .medium)).tracking(3.5).foregroundStyle(CK.ink)
-                Circle().fill(CK.ink3).frame(width: 3, height: 3)
-                Text(page).font(.ckFixed(14, .medium)).foregroundStyle(CK.ink)
-                Circle().fill(CK.ink3).frame(width: 3, height: 3)
-                Text(dateLine).font(.ckFixed(13)).foregroundStyle(CK.ink2).lineLimit(1)
+        HStack(spacing: 8) {
+            CKWordmark()
+            Spacer(minLength: 8)
+            if let onToday {
+                Button("Ma", action: onToday)
+                    .buttonStyle(CKSecondaryButtonStyle(compact: true))
+                    .accessibilityLabel("Vissza a mára")
+                    .transition(.opacity.combined(with: .scale(scale: 0.9)))
             }
-            .padding(.horizontal, 16)
-            .frame(height: 40)
-            .ckChrome(in: Capsule())
-            .contentShape(.capsule)
+            CKIconButton("calendar", label: "Naptár", action: onCalendar)
+                .accessibilityValue(dateLine)
+                .accessibilityHint("Megnyitja a naptárat")
+            if let settings { CKIconButton("gearshape", label: "Beállítások", action: settings) }
         }
-        .buttonStyle(CKPressStyle())
-        .accessibilityLabel("Atlas, \(page), \(dateLine)")
-        .accessibilityHint("Megnyitja a naptárat")
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .frame(height: CK.hit)
+        .animation(CK.motion(CK.component, reduce: reduce), value: onToday == nil)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }
 
-/// A main page's frame: the sky, the scroll view that reports to the chrome, the header on top of the content, and
-/// the compact strip once the header is gone. Every main page is built inside one of these.
+/// A main page's frame: the sky, the scroll view that reports to the chrome, the one-line top row pinned over it, the
+/// page's strip and content under it. Every main page is built inside one of these.
 public struct CKPage<Header: View, Content: View>: View {
     let tab: CKTab
     let dateLine: String
     let active: Bool
-    let onCompactTap: () -> Void
+    let onCalendar: () -> Void
+    let onToday: (() -> Void)?
     let header: Header
     let content: Content
     @Environment(\.ckChrome) private var chrome
     @Environment(\.accessibilityReduceMotion) private var reduce
 
-    public init(tab: CKTab, dateLine: String, active: Bool = true, onCompactTap: @escaping () -> Void,
-                @ViewBuilder header: () -> Header, @ViewBuilder content: () -> Content) {
-        self.tab = tab; self.dateLine = dateLine; self.active = active; self.onCompactTap = onCompactTap
-        self.header = header(); self.content = content()
+    /// - Parameters:
+    ///   - dateLine: the shown day, read by VoiceOver on the calendar button.
+    ///   - onToday: back to today; nil while today is shown.
+    public init(tab: CKTab, dateLine: String, active: Bool = true, onCalendar: @escaping () -> Void,
+                onToday: (() -> Void)? = nil, @ViewBuilder header: () -> Header, @ViewBuilder content: () -> Content) {
+        self.tab = tab; self.dateLine = dateLine; self.active = active; self.onCalendar = onCalendar
+        self.onToday = onToday; self.header = header(); self.content = content()
     }
 
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                header.padding(.top, 4)
+                header.padding(.top, CK.hit + 6)
                 content
             }
             .padding(.bottom, CKBar.expandedHeight + 56)
@@ -250,11 +206,18 @@ public struct CKPage<Header: View, Content: View>: View {
         .ckChromeScroll(chrome, active: active)
         .background { CKSky(hue: tab.hue, seed: UInt64(CKTab.allCases.firstIndex(of: tab) ?? 0) + 3) }
         .overlay(alignment: .top) {
-            if chrome?.compact == true, active {
-                CKCompactHeader(page: tab.title, dateLine: dateLine, onTap: onCompactTap)
-                    .padding(.top, 2)
-                    .transition(reduce ? .opacity : .move(edge: .top).combined(with: .opacity))
-            }
+            CKTopRow(dateLine: dateLine, onCalendar: onCalendar, onToday: onToday)
+                .padding(.horizontal, CK.margin - 2)
+                .background(alignment: .top) {
+                    // once the page runs under the row, the night closes over it so the row stays readable
+                    LinearGradient(stops: [.init(color: CK.ground0, location: 0), .init(color: CK.ground0.opacity(0.92), location: 0.55),
+                                           .init(color: CK.ground0.opacity(0), location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .padding(.bottom, -22)
+                        .ignoresSafeArea(edges: .top)
+                        .opacity(chrome?.compact == true ? 1 : 0)
+                        .allowsHitTesting(false)
+                }
         }
         .animation(CK.motion(CK.component, reduce: reduce), value: chrome?.compact)
     }
