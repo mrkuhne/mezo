@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// A page's ground: at night the sky (deep navy, a fixed star field, two quiet washes of the page's hue), by day the
 /// printed chart (porcelain paper, a faint coordinate grid, ink dots). It is fixed to the viewport and drawn once per
@@ -15,6 +18,7 @@ public struct CKSky: View {
     public var body: some View {
         ZStack {
             LinearGradient(colors: [CK.ground0, CK.ground1], startPoint: .top, endPoint: .bottom)
+            plate
             GeometryReader { geo in
                 let w = geo.size.width
                 ZStack {
@@ -31,6 +35,23 @@ public struct CKSky: View {
         .ignoresSafeArea()
         .accessibilityHidden(true)
         .allowsHitTesting(false)
+    }
+
+    /// The generated plate under the drawn sky (`ck-sky-night` / `ck-sky-chart` in the app's `CsillagArt` catalogue):
+    /// night glows through, the chart prints onto the paper. Missing (another app, a test bundle) → nothing; the drawn
+    /// sky is complete on its own.
+    @ViewBuilder private var plate: some View {
+        #if canImport(UIKit)
+        if let image = UIImage(named: scheme == .dark ? "ck-sky-night" : "ck-sky-chart") {
+            Color.clear
+                .overlay {
+                    Image(uiImage: image).resizable().scaledToFill()
+                        .opacity(scheme == .dark ? 0.42 : 0.5)
+                        .blendMode(scheme == .dark ? .screen : .multiply)
+                }
+                .clipped()
+        }
+        #endif
     }
 
     /// The night: ~150 small stars, a handful brighter with a four-point glint.

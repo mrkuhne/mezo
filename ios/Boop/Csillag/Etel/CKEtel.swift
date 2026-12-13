@@ -111,10 +111,13 @@ struct CKEtelFace: View {
             if model.burned != nil || model.eaten > 0 { CKNetScale(net: Double(net)) }
             Text(sentence).ckBody().fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
-                Button { onAdd(Int(model.nowHour ?? 12)) } label: { Label("Étkezés rögzítése", systemImage: "plus") }
-                    .buttonStyle(CKPrimaryButtonStyle())
-                Button { onOpen(.search) } label: { Label("Keresés", systemImage: "magnifyingglass") }
-                    .buttonStyle(CKSecondaryButtonStyle())
+                Button { onAdd(Int(model.nowHour ?? 12)) } label: {
+                    Label("Étkezés rögzítése", systemImage: "plus").lineLimit(1).minimumScaleFactor(0.8)
+                }
+                .buttonStyle(CKPrimaryButtonStyle())
+                .layoutPriority(1)
+                Button { onOpen(.search) } label: { Label("Keresés", systemImage: "magnifyingglass").lineLimit(1) }
+                    .buttonStyle(CKSecondaryButtonStyle(compact: true))
                     .accessibilityHint("Receptek, ételek és a kamra egy helyen")
             }
         }

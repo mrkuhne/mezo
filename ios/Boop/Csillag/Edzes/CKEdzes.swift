@@ -13,6 +13,7 @@ struct CKEdzesFace: View {
     let actions: EdzesFulActions
     @Environment(\.ckActive) private var active
     @State private var musclesOpen = false
+    @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
     @Environment(CKDay.self) private var ckDay: CKDay?
 
     private var today: String { model.week.first(where: \.isToday)?.date ?? EdzesFulBuild.ymd(Date()) }
@@ -31,7 +32,7 @@ struct CKEdzesFace: View {
                     CKEdzesLoading()
                 } else if model.mezo != nil || model.today.kind != .none {
                     // with no mezociklus and nothing today the build notice says it all (shipped rule)
-                    CKSession(today: model.today, ageText: model.ageText, actions: actions)
+                    CKSession(today: model.today, ageText: model.ageText, actions: actions, sex: testadatok?.profile?.sex)
                 }
                 if let mezo = model.mezo {
                     CKMezo(mezo: mezo, onOpen: actions.openMezo)
@@ -49,6 +50,8 @@ struct CKEdzesFace: View {
             .padding(.horizontal, CK.margin)
             .padding(.top, 14)
         }
+        // the figure follows the profile's sex; read it if no other page has yet (it is the Test page's store)
+        .task { if testadatok?.profile == nil { await testadatok?.load() } }
         .navigationDestination(isPresented: $musclesOpen) {
             CKMusclePage(muscles: model.muscles, onBack: { musclesOpen = false }).vkPage()
         }
@@ -125,6 +128,10 @@ private struct CKSession: View {
     let today: EdzesFulToday
     let ageText: String?
     let actions: EdzesFulActions
+    var sex: String? = nil
+
+    /// A gym day (planned, running, made up or done) carries the constellation figure; rest, sport and the rest do not.
+    private var gym: Bool { [.workout, .potlas, .done, .past, .future].contains(today.kind) }
 
     private var hue: Color { today.kind == .rest ? CK.mint : today.kind == .sport ? CK.sky : CK.amber }
     private var symbol: String {
@@ -144,6 +151,7 @@ private struct CKSession: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
+            if gym, sex == "F" || sex == "M" { CKFigurePlate(sex: sex).padding(.horizontal, -CK.margin).padding(.bottom, -36) }
             HStack(alignment: .top, spacing: 16) {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
@@ -542,7 +550,7 @@ struct CKMusclePage: View {
     private var headline: String {
         guard let top = ranked.first, top.level > 0 else { return "Ezen a héten még nincs terhelés." }
         let rested = fresh.count
-        return "Most a(z) \(top.name.lowercased()) a legterheltebb" + (rested > 0 ? ", \(rested) csoport kipihent." : ".")
+        return "A legterheltebb most: \(top.name.lowercased())" + (rested > 0 ? ". \(rested) csoport kipihent." : ".")
     }
 
     private func legend(_ t: String, _ c: Color) -> some View {

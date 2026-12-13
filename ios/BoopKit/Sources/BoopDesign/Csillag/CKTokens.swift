@@ -117,12 +117,6 @@ public extension View {
     }
 }
 
-// MARK: - look reading
-
-/// Whether the view is on the night sky (dark) or the day chart (light).
-public struct CKNight: Sendable {
-    public let on: Bool
-}
 
 public extension EnvironmentValues {
     /// The Csillagkép look is active for this subtree (set by the experiment's shell; false everywhere else).

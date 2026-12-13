@@ -73,7 +73,7 @@ public struct CKPrimaryButtonStyle: ButtonStyle {
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(CK.onLight)
             .padding(.horizontal, compact ? 16 : 22)
-            .frame(minHeight: compact ? 36 : 48)
+            .frame(minHeight: compact ? 44 : 48)
             .frame(maxWidth: compact ? nil : .infinity)
             .background { Capsule().fill(CK.lightFill) }
             .shadow(color: CK.cyan.opacity(configuration.isPressed ? 0.12 : 0.30), radius: 14, y: 4)
@@ -92,7 +92,7 @@ public struct CKSecondaryButtonStyle: ButtonStyle {
             .font(.subheadline.weight(.medium))
             .foregroundStyle(CK.ink)
             .padding(.horizontal, compact ? 14 : 20)
-            .frame(minHeight: compact ? 36 : 48)
+            .frame(minHeight: compact ? 44 : 48)
             .frame(maxWidth: compact ? nil : .infinity)
             .background { Capsule().fill(configuration.isPressed ? CK.panelHi : CK.panel) }
             .overlay { Capsule().strokeBorder(CK.hairline, lineWidth: 1) }

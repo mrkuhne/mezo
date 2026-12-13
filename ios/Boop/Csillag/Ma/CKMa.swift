@@ -63,8 +63,8 @@ extension MaPage {
                 CKOrbitValue(id: r.kind.rawValue, value: r.fraction,
                              band: r.dialBand.map { ($0.lowerBound / 100)...($0.upperBound / 100) }, hue: r.kind.ckHue)
             }, turning: ckActive)
-            .containerRelativeFrame(.horizontal) { w, _ in min(w * 0.52, 236) }
-            .offset(x: 22)
+            .containerRelativeFrame(.horizontal) { w, _ in min(w * 0.46, 210) }
+            .padding(.trailing, CK.margin)
             .accessibilityHidden(true)
         }
         .padding(.leading, CK.margin)
