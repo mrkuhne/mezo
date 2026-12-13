@@ -128,7 +128,11 @@ public struct ZMWindow<Content: View>: View {
     public var body: some View {
         ZStack(alignment: .bottomLeading) {
             ZMWindowArt(scene: scene)
-            LinearGradient(colors: [.clear, .black.opacity(0.45)], startPoint: .center, endPoint: .bottom)
+            // a deep slate veil from a fifth of the way down, so white words read over snow as well as over pines
+            LinearGradient(stops: [.init(color: .clear, location: 0.18),
+                                   .init(color: ZM.hex(0x0B1A28, 0.30), location: 0.48),
+                                   .init(color: ZM.hex(0x0B1A28, 0.66), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
             content.padding(16).environment(\.zmOnSlate, false).foregroundStyle(.white)
         }
         .frame(height: height)
