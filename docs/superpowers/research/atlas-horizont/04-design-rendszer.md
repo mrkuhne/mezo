@@ -33,7 +33,7 @@ inverted.
 | `HZRing`, `HZDonut`, `HZBar`, `HZColumns`, `HZCurve`, `HZOrbits`, `HZLegendRow` | Charts | ring gauge, segmented donut, gradient bar, rising columns, trend line, orbit diagram |
 | `HZPrimaryButton`, `HZGhostButton`, `HZIconButton`, `HZPromptPill`, `HZPlayButton`, `HZCheck`, `HZChips` | Controls | all ≥ 44 pt, press scale via `HZPressStyle` |
 | `HZScheduleRow`, `HZLinkRow`, `HZDisclosure`, `HZSectionHead` | Controls | list rows of the reference schedule |
-| `HZHeader`, `HZCompactBar`, `HZWeekStrip`, `HZPageScroll` | Chrome | the shared header and its scroll-driven compact form |
+| `HZHeader`, `HZCompactBar`, `HZWeekStrip`, `HZPageScroll` | Chrome | the shared one-row header (wordmark · page controls · calendar · settings; no page name or date — owner, 2026-12-13; both spoken to VoiceOver), the slim pinned bar on scroll (mark + calendar) |
 | `HZDock`, `HZDockFloor` | Chrome | the five-tab nav, its folded form, the Atlas field and „+” |
 | `HZGlyph` | Glyphs | own drawn icon family (tabs, header, small marks); SF Symbols only for chevrons, arrows, plus, mic, play |
 | `HZShimmer`, `HZSkeletonPanel`, `HZEmptyState`, `HZErrorPanel`, `HZOfflineChip`, `HZPreviewTag` | States | loading, empty, error, offline, and the preview marker for unbuilt intelligence features |

@@ -10,9 +10,9 @@ A kapcsoló: az új arc az alapértelmezett ezen az ágon; `-atlasLook eredeti` 
 |---|---|---|
 | Natív alsó fülsor: Ma · Edzés · Napló · Test, + külön Boop-mező és „+” a fülsor fölött | Saját alsó sáv: **Ma · Étel · Napló · Edzés · Test**, mellette a csillag (Atlas) és a „+” | A megbízás öt egyenrangú oldalt kér; az Étel saját fület kap |
 | Lefelé görgetésre a natív fülsor összehúzódik, a Boop-mező megmarad | Lefelé görgetésre a fülek az aktív fül ikonjába húzódnak (balra), a csillag hosszú „Kérdezd Atlastól” mezővé nyílik mikrofonnal, a „+” marad; visszagörgetésre vagy az ikonra koppintva visszanyílik | A meglévő viselkedés megmarad, a referencia ritmusában |
-| Minden oldalnak saját fejléce (naptárgomb balra, cím, dátum, egyes oldalakon hétsáv) | **Egy közös fejléc** mind az öt oldalon: ATLAS márkajel, naptár- és fiókgomb, nagy oldalcím, dátumsor, hétsáv; görgetéskor kis sávvá zsugorodik | Egységes dátumválasztás, a márka mindig látszik |
+| Minden oldalnak saját fejléce (naptárgomb balra, cím, dátum, egyes oldalakon hétsáv) | **Egy közös, egysoros fejléc** mind az öt oldalon: ATLAS márkajel, naptár és beállítások (Edzésen még a „Termem”); oldalcím és dátumsor nincs, közvetlenül alatta a hétsáv vagy a tartalom; görgetéskor vékony sáv marad a márkajellel és a naptárral | A tulaj kérése (2026-12-13): a fejléc legyen nagyon rövid, egy sor |
 | A kiválasztott nap oldalanként külön él | **Közös kiválasztott nap**: ha az egyik oldalon másik napot választasz, a többi is arra áll, ahol ennek értelme van (Ma, Napló, Test: csak múlt; Edzés: csak a blokk hetén belül) | A megbízás szinkron napot kér |
-| Fiók: a Ma fejlécében | Fiók: a közös fejléc jobb felső gombja minden oldalon | Mindenhonnan elérhető |
+| Fiók: a Ma fejlécében | Beállítások és fiók: a közös fejléc fogaskerék gombja minden oldalon | Mindenhonnan elérhető |
 | Atlas csevegés: a Boop-mezőből | Atlas csevegés: a csillagból; a mikrofon egyenesen hangfelvétellel nyitja | Az AI külön belépési pont, nem fül |
 
 ## 2. Oldalanként

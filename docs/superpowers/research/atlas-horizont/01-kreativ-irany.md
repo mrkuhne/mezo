@@ -92,3 +92,4 @@ flow (text meal capture restyle) · 10 assets (fal.ai ≤ 1 USD: 5 worlds + 2 fi
 ## 7. Implementation notes (append while building)
 
 - Night panels use `.environment(\.colorScheme, .dark)`; never hard-code white text in components.
+- **Owner rule 2026-12-13 — the header is one short row:** „A headed legyen nagyon rövid egy sor kb app név naptár ikon és beállítások és egybol jöjjön alatta a tartalom vagy nap választó.” No page name, no date/subtitle line, not even on scroll; the page name and date live only in the VoiceOver label. Sent to every other ATLAS experiment session the same day.

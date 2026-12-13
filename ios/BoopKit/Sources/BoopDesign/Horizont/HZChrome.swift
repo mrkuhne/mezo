@@ -137,8 +137,9 @@ public struct HZGround: View {
 
 // MARK: - header
 
-/// The one ATLAS header of every main page: wordmark + the page's controls + calendar + account, the page name in
-/// condensed caps with the date beside it, and — where the page has days — the shared week strip under it.
+/// The one ATLAS header of every main page: a single short row — wordmark, the page's controls, calendar, settings —
+/// and, where the page has days, the shared week strip right under it. The page name and the date are spoken to
+/// VoiceOver only.
 public struct HZHeader<Controls: View>: View {
     let title: String
     let dateLine: String
@@ -163,22 +164,14 @@ public struct HZHeader<Controls: View>: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: HZSpace.m) {
+            // one short row, nothing under it but the week strip or the content (owner, 2026-12-13): no page name,
+            // no date line — the dock says which page this is, the week strip which day
             HStack(spacing: 8) {
                 HZWordmark()
-                Spacer(minLength: 8)
-                controls
-                HZIconButton("Naptár", action: onCalendar) { HZGlyph.calendar.view(size: 20) }
-                HZIconButton("Fiók és beállítások", action: onAccount) { HZGlyph.account.view(size: 20) }
-            }
-            HStack(alignment: .lastTextBaseline, spacing: HZSpace.m) {
-                Text(title.uppercased(with: Locale(identifier: "hu_HU")))
-                    .font(HZFont.pageTitle).foregroundStyle(HZ.ink)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Atlas, \(title). \(dateLine)")
                     .accessibilityAddTraits(.isHeader)
-                VStack(alignment: .leading, spacing: 2) {
-                    HZLabel(dateLine, color: isToday ? HZ.ink3 : HZ.amberText)
-                        .contentTransition(.numericText())
-                }
-                Spacer(minLength: 4)
+                Spacer(minLength: 8)
                 if !isToday, let onToday {
                     Button(action: onToday) {
                         HStack(spacing: 4) {
@@ -194,6 +187,9 @@ public struct HZHeader<Controls: View>: View {
                     .accessibilityLabel("Vissza a mai napra")
                     .transition(.scale.combined(with: .opacity))
                 }
+                controls
+                HZIconButton("Naptár", action: onCalendar) { HZGlyph.calendar.view(size: 20) }
+                HZIconButton("Beállítások és fiók", action: onAccount) { HZGlyph.settings.view(size: 21) }
             }
             if let week {
                 HZWeekStrip(days: week, hue: hue, onPick: onPick, onShift: onShift)
@@ -213,7 +209,7 @@ public extension HZHeader where Controls == EmptyView {
     }
 }
 
-/// The header once the page has scrolled: one slim bar, pinned — the mark, the page name, the date, the calendar.
+/// The header once the page has scrolled: one slim bar, pinned — the mark and the calendar; no page name, no date.
 public struct HZCompactBar: View {
     let title: String
     let dateLine: String
@@ -223,10 +219,12 @@ public struct HZCompactBar: View {
     }
     public var body: some View {
         HStack(spacing: 10) {
-            HZOrbitMark(size: 18)
-            Text(title.uppercased(with: Locale(identifier: "hu_HU"))).font(HZFont.title3.weight(.heavy).width(.condensed))
-                .foregroundStyle(HZ.ink)
-            HZLabel(dateLine)
+            HStack(spacing: 7) {
+                HZOrbitMark(size: 18)
+                Text("ATLAS").font(HZFont.wordmark).tracking(4).foregroundStyle(HZ.ink).scaleEffect(0.82, anchor: .leading)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Atlas, \(title). \(dateLine)")
             Spacer()
             if let onCalendar {
                 Button(action: onCalendar) {

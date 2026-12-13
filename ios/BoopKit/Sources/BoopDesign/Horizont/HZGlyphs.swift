@@ -5,7 +5,7 @@ import SwiftUI
 
 /// The tab glyphs and a few page glyphs.
 public enum HZGlyph: String, CaseIterable, Sendable {
-    case ma, etel, naplo, edzes, test, calendar, account, spark, moon, flame, drop, scale, heart
+    case ma, etel, naplo, edzes, test, calendar, account, settings, spark, moon, flame, drop, scale, heart
 
     @MainActor public func view(size: CGFloat = 24, weight: CGFloat = 1.7) -> some View {
         HZGlyphShape(glyph: self)
@@ -68,6 +68,14 @@ public struct HZGlyphShape: Shape {
             p.addRoundedRect(in: CGRect(origin: pt(7, 8.5), size: CGSize(width: 10 * s, height: 6 * s)),
                              cornerSize: CGSize(width: 3 * s, height: 3 * s))
             p.move(to: pt(8, 21)); p.addLine(to: pt(16, 21))
+        case .settings:   // a gear: the hub, the wheel and eight short teeth
+            p.addEllipse(in: CGRect(origin: pt(9.2, 9.2), size: CGSize(width: 5.6 * s, height: 5.6 * s)))
+            p.addEllipse(in: CGRect(origin: pt(5.5, 5.5), size: CGSize(width: 13 * s, height: 13 * s)))
+            for k in 0..<8 {
+                let a = CGFloat(k) * .pi / 4
+                p.move(to: pt(12 + 6.5 * cos(a), 12 + 6.5 * sin(a)))
+                p.addLine(to: pt(12 + 9.3 * cos(a), 12 + 9.3 * sin(a)))
+            }
         case .spark:   // the four-point star of Atlas
             p.move(to: pt(12, 2.5))
             p.addQuadCurve(to: pt(21.5, 12), control: pt(13.2, 10.8))
