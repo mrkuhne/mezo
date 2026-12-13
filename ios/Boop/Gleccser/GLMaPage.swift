@@ -371,7 +371,7 @@ struct GLMaLens: View {
     }
 
     private var lens: some View {
-        GLLens(value: ring.fraction, text: ring.percent.map { "\($0)" } ?? "–", tint: .ma, size: size,
+        GLLens(value: ring.fraction, text: ring.percent.map { "\($0)" } ?? "–", tint: ring.kind.glTint, size: size,
                band: ring.dialBand.map { ($0.lowerBound / 100)...($0.upperBound / 100) }, over: ring.over)
     }
 
@@ -741,6 +741,17 @@ extension TimelineEntry.Kind {
         case .checkin: GLTint.naplo.strong
         case .meal: GLTint.etel.strong
         case .workout, .sport: GLTint.edzes.strong
+        }
+    }
+}
+
+extension ScoreKind {
+    /// The score's own cold hue: load is Edzés's cyan, recovery Ma's azure, sleep Test's violet.
+    var glTint: GLTint {
+        switch self {
+        case .terheles: .edzes
+        case .regeneracio: .ma
+        case .alvas: .test
         }
     }
 }

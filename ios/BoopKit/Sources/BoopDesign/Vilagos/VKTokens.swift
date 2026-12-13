@@ -17,21 +17,21 @@ public enum VK {
     public static let hairline = GLLook.on ? GL.hairline : Color.vk(.white.opacity(0.08), light: .black.opacity(0.08))
 
     // score hues: strong end, light end
-    public static let terheles = Color(red: 0.98, green: 0.52, blue: 0.13)        // #FA8521
-    public static let terheles2 = Color.vk(Color(red: 1.00, green: 0.78, blue: 0.30), light: Color(red: 1.00, green: 0.69, blue: 0.24))   // #FFC74D / #FFB03D
-    public static let regen = Color(red: 0.13, green: 0.72, blue: 0.50)           // #21B880
-    public static let regen2 = Color.vk(Color(red: 0.55, green: 0.90, blue: 0.66), light: Color(red: 0.31, green: 0.83, blue: 0.60))      // #8CE6A8 / #4FD399
-    public static let alvas = Color(red: 0.43, green: 0.36, blue: 0.95)           // #6E5CF2
-    public static let alvas2 = Color.vk(Color(red: 0.70, green: 0.62, blue: 1.00), light: Color(red: 0.58, green: 0.52, blue: 1.00))      // #B39EFF / #9485FF
+    public static let terheles = GLLook.on ? GL.hTerheles : Color(red: 0.98, green: 0.52, blue: 0.13)        // #FA8521
+    public static let terheles2 = GLLook.on ? GL.hTerheles2 : Color.vk(Color(red: 1.00, green: 0.78, blue: 0.30), light: Color(red: 1.00, green: 0.69, blue: 0.24))   // #FFC74D / #FFB03D
+    public static let regen = GLLook.on ? GL.hRegen : Color(red: 0.13, green: 0.72, blue: 0.50)           // #21B880
+    public static let regen2 = GLLook.on ? GL.hRegen2 : Color.vk(Color(red: 0.55, green: 0.90, blue: 0.66), light: Color(red: 0.31, green: 0.83, blue: 0.60))      // #8CE6A8 / #4FD399
+    public static let alvas = GLLook.on ? GL.hAlvas : Color(red: 0.43, green: 0.36, blue: 0.95)           // #6E5CF2
+    public static let alvas2 = GLLook.on ? GL.hAlvas2 : Color.vk(Color(red: 0.70, green: 0.62, blue: 1.00), light: Color(red: 0.58, green: 0.52, blue: 1.00))      // #B39EFF / #9485FF
 
     // semantic
-    public static let better = Color(red: 0.13, green: 0.66, blue: 0.42)          // #21A86B
-    public static let worse = Color(red: 0.93, green: 0.36, blue: 0.27)           // #ED5C45
+    public static let better = GLLook.on ? GL.done : Color(red: 0.13, green: 0.66, blue: 0.42)          // #21A86B
+    public static let worse = GLLook.on ? GL.worse : Color(red: 0.93, green: 0.36, blue: 0.27)           // #ED5C45
 
     // macros
-    public static let protein = Color(red: 0.95, green: 0.38, blue: 0.52)         // #F26185
-    public static let carbs = Color(red: 0.98, green: 0.72, blue: 0.20)           // #FAB833
-    public static let fat = Color(red: 0.40, green: 0.62, blue: 0.98)             // #669EFA
+    public static let protein = GLLook.on ? GL.protein : Color(red: 0.95, green: 0.38, blue: 0.52)         // #F26185
+    public static let carbs = GLLook.on ? GL.carbs : Color(red: 0.98, green: 0.72, blue: 0.20)           // #FAB833
+    public static let fat = GLLook.on ? GL.fat : Color(red: 0.40, green: 0.62, blue: 0.98)             // #669EFA
 
     /// The quiet blue-grey of a curve's base line.
     public static let curveBase = Color.vk(Color(red: 0.62, green: 0.74, blue: 0.78).opacity(0.85),   // #9EBDC7 85 %
@@ -65,11 +65,11 @@ public struct VKHue: Sendable, Equatable {
         self.text = Color.vk(light, light: textOnLight ?? strong)
     }
 
-    public static let terheles = VKHue(strong: VK.terheles, light: VK.terheles2, textOnLight: Color(red: 0.66, green: 0.29, blue: 0.0))   // #A84A00
-    public static let regeneracio = VKHue(strong: VK.regen, light: VK.regen2, textOnLight: Color(red: 0.03, green: 0.45, blue: 0.29))   // #08734A
+    public static let terheles = VKHue(strong: VK.terheles, light: VK.terheles2, textOnLight: GLLook.on ? Color(hex: 0x086C96) : Color(red: 0.66, green: 0.29, blue: 0.0))   // #A84A00
+    public static let regeneracio = VKHue(strong: VK.regen, light: VK.regen2, textOnLight: GLLook.on ? Color(hex: 0x0F5FB5) : Color(red: 0.03, green: 0.45, blue: 0.29))   // #08734A
     public static let alvas = VKHue(strong: VK.alvas, light: VK.alvas2, textOnLight: Color(red: 0.33, green: 0.25, blue: 0.84))   // #5440D6
     /// Kaja (mezo-r36n9.288.8): spring leaf into lime.
-    public static let kaja = VKHue(strong: Color.vk(Color(red: 0.55, green: 0.80, blue: 0.22), light: Color(red: 0.42, green: 0.70, blue: 0.12)),
+    public static let kaja = GLLook.on ? VKHue(strong: GL.hKaja, light: GL.hKaja2, textOnLight: Color(hex: 0x0A6E68)) : VKHue(strong: Color.vk(Color(red: 0.55, green: 0.80, blue: 0.22), light: Color(red: 0.42, green: 0.70, blue: 0.12)),
                                    light: Color.vk(Color(red: 0.84, green: 0.95, blue: 0.48), light: Color(red: 0.66, green: 0.86, blue: 0.30)),
                                    textOnLight: Color(red: 0.24, green: 0.44, blue: 0.03))   // #3D7008
     public static let neutral = VKHue(strong: Color.vk(.white.opacity(0.55), light: .black.opacity(0.45)),

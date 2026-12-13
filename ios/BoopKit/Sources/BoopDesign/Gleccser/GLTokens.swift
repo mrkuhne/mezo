@@ -49,6 +49,17 @@ public enum GL {
     public static let hairline = Color.vk(.white.opacity(0.09), light: Color(hex: 0x0F2944).opacity(0.09))
 
     // MARK: macro colours (data, not decoration), tuned to sit in the cold family
+    // The old kit's identity hues, moved into the cold family (the look switch remaps `VK.terheles` … to these):
+    // load = cyan (Edzés), recovery = azure (Ma), sleep = polar violet (Test), food = teal (Étel).
+    public static let hTerheles = Color.vk(Color(hex: 0x4FD4F7), light: Color(hex: 0x1BA3D6))
+    public static let hTerheles2 = Color.vk(Color(hex: 0x9BE7FB), light: Color(hex: 0x56C2E8))
+    public static let hRegen = Color.vk(Color(hex: 0x4FB3FF), light: Color(hex: 0x2A8AE6))
+    public static let hRegen2 = Color.vk(Color(hex: 0x9AD3FF), light: Color(hex: 0x5AA9F0))
+    public static let hAlvas = Color.vk(Color(hex: 0x9D8CFF), light: Color(hex: 0x6E5CF2))
+    public static let hAlvas2 = Color.vk(Color(hex: 0xC2B5FF), light: Color(hex: 0x9485FF))
+    public static let hKaja = Color.vk(Color(hex: 0x45D9C8), light: Color(hex: 0x12A898))
+    public static let hKaja2 = Color.vk(Color(hex: 0x9AEBDF), light: Color(hex: 0x4CC9BA))
+
     public static let protein = Color.vk(Color(hex: 0xF58FAE), light: Color(hex: 0xD9557F))
     public static let carbs = Color.vk(Color(hex: 0xFFC96B), light: Color(hex: 0xDE9A26))
     public static let fat = Color.vk(Color(hex: 0x7FB8FF), light: Color(hex: 0x3F8BE8))

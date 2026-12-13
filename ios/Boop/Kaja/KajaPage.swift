@@ -11,6 +11,11 @@ struct KajaRoot: View {
     let onClose: () -> Void
     /// Opened for the weekly menu or the shopping list (`mezo-r36n9.417`): that page follows at once.
     var start: Week?
+    /// Gleccser (mezo-r36n9.430): the page is the Étel tab's root — no back, the shell's shared day, the new look.
+    var asTab = false
+    /// The tab's one-shot deep link (menu / list), set by the shell while the tab is already alive.
+    var startLink: Binding<Week?>?
+    @Environment(GLDay.self) private var glDay: GLDay?
     @Environment(\.foodClient) private var food
     @Environment(\.serverCache) private var cache
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
@@ -173,9 +178,9 @@ struct KajaRoot: View {
         }
         .mealMoment(moment)
         .sheet(isPresented: $calendarOpen) {
-            VKCalendarSheet(selected: date(store?.date ?? today), hue: .kaja, latest: Date()) { picked in
+            VKCalendarSheet(selected: date(store?.date ?? today), hue: asTab && GLLook.on ? .glacier : .kaja, latest: Date()) { picked in
                 calendarOpen = false
-                Task { await select(ymd(picked)) }
+                choose(ymd(picked))
             }
             .vkSheetStyle()
         }
@@ -196,7 +201,20 @@ struct KajaRoot: View {
             default: break
             }
         }
+        .onChange(of: glDay?.ymd) { _, _ in
+            guard asTab, let store, store.date != shellDay else { return }
+            Task { await select(shellDay) }
+        }
+        .onChange(of: startLink?.wrappedValue, initial: true) { _, link in
+            guard let link else { return }
+            startLink?.wrappedValue = nil
+            Task { try? await Task.sleep(for: .milliseconds(450)); week = link }
+        }
+        .onChange(of: ritmus?.shellMealTick) { if asTab { Task { await reload() } } }
+        .onChange(of: ritmus?.mealDraftsTick) { if asTab { Task { await reload(); await refreshJobs() } } }
         .task {
+            // the tab coming back to the front (it stays alive off screen): re-read the day quietly
+            if asTab, store != nil { await reload(); return }
             guard store == nil, let food else { return }
             undo.onToast = { toast = $0 }
             undo.onClear = { if toast == $0 { toast = nil } }
@@ -207,14 +225,44 @@ struct KajaRoot: View {
             moment.onRefresh = { Task { await reload() } }
             let s = KajaStore(cache: cache) { try await food.kajaDay($0) }
             store = s
-            await s.load(date: today)
-            await etel.loadDay(food: food, now: Date())
+            await s.load(date: asTab ? shellDay : today)
+            await etel.loadDay(food: food, now: asTab ? date(shellDay) : Date())
             await etel.loadWords(food: food)   // Boop's written verdicts on the meal pages
         }
     }
 
+    /// The shell's shared day as this page shows it: the food day has no future.
+    private var shellDay: String { min(glDay?.shown ?? today, today) }
+
+    /// A day picked on the page: as the tab root it becomes the shell's day (which loads it here), else it loads here.
+    private func choose(_ d: String) {
+        if asTab, let glDay { glDay.pick(d) }
+        else { Task { await select(d) } }
+    }
+
     @ViewBuilder private var page: some View {
-        if let model, !ReviewSwitch.holdLoading {
+        if asTab, GLLook.on {
+            if let model, !ReviewSwitch.holdLoading {
+                GLEtelPage(model: model, stale: store?.stale ?? false,
+                           onPick: { choose($0) }, onToday: { choose(today) },
+                           onCalendar: { calendarOpen = true },
+                           onOpen: { s in sub = s },
+                           onMeal: openMeal,
+                           onFactor: { f in
+                               factor = f
+                               Task { await loadFactorWeek() }
+                           },
+                           onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
+                           pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
+                           menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 },
+                           onRefresh: { @MainActor in await reload() })
+            } else {
+                GLEtelEmpty(problem: store?.problem, loading: store?.loading ?? true, day: store?.date ?? shellDay,
+                            onCalendar: { calendarOpen = true }) {
+                    Task { await reload() }
+                }
+            }
+        } else if let model, !ReviewSwitch.holdLoading {
             KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,
                      onPick: { d in Task { await select(d) } },
                      onCalendar: { calendarOpen = true },
@@ -916,7 +964,9 @@ struct KVGlucoseCurve: View {
     var onMeal: (UUID) -> Void = { _ in }
 
     private func color(_ level: GlucoseLevel) -> Color {
-        switch level { case .low: VKHue.kaja.strong; case .mid: VK.terheles2; case .high: VK.terheles }
+        // Gleccser keeps the three shapes a signal (calm · watch · high), not the cold identity hues
+        if GLLook.on { return switch level { case .low: GL.done; case .mid: GL.amber; case .high: GL.worse } }
+        return switch level { case .low: VKHue.kaja.strong; case .mid: VK.terheles2; case .high: VK.terheles }
     }
 
     var body: some View {
