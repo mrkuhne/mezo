@@ -251,6 +251,29 @@ struct ParaShell: View {
             if hue == .fuel, d.string(forKey: "previewRoomSub") == nil { select(.etel) }
             else if let hue { push(.room(RoomEntry(hue, sub: d.string(forKey: "previewRoomSub")))) }
         }
+        // `-paraDay yyyy-MM-dd`: every page opens on that day (the shared day picker).
+        if let ymd = d.string(forKey: "paraDay") { day.picked = ymd }
+        // `-paraTour YES`: a hands-free walk through the app for the screen recording — the five places, a fold and
+        // unfold of the bar, a score page and back, a day in the past and back, the „+".
+        if d.bool(forKey: "paraTour") { Task { await tour() } }
+    }
+
+    private func tour() async {
+        func wait(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
+        func anim(_ body: () -> Void) { withAnimation(reduce ? PRMotion.still : PRMotion.component, body) }
+        await wait(2.5)
+        anim { chrome.folded = true }; await wait(1.8)
+        anim { chrome.folded = false }; await wait(1.2)
+        push(.score(.terheles)); await wait(2.8)
+        pop(); await wait(1.6)
+        for t in [PRTab.etel, .naplo, .edzes, .test] { tap(t); await wait(2.4) }
+        let cal = Calendar.current
+        if let past = cal.date(byAdding: .day, value: -3, to: Date()) { day.picked = maDayString(past) }
+        await wait(2.6)
+        tap(.edzes); await wait(2.2)
+        day.picked = nil; await wait(1.8)
+        tap(.ma); await wait(1.6)
+        openCapture(); await wait(3)
     }
     #endif
 }

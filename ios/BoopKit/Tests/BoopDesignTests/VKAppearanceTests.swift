@@ -17,7 +17,8 @@ struct VKAppearanceTests {
 
     @Test func groundAnswersPerLook() {
         let dark = rgba(VK.ground, .dark), light = rgba(VK.ground, .light)
-        #expect(abs(dark.r - 0.125) < 0.01 && abs(dark.b - 0.145) < 0.01)
+        // Pára spike: the dark ground is the night mist's base #17212B (it shows only where the backdrop has not loaded)
+        #expect(abs(dark.r - 0.090) < 0.01 && abs(dark.b - 0.169) < 0.01)
         #expect(abs(light.r - 0.941) < 0.01 && abs(light.b - 0.961) < 0.01)
     }
 
