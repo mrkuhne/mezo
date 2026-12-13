@@ -129,18 +129,22 @@ struct MTMetricTile<Support: View>: View {
 
     var body: some View {
         let tile = VStack(alignment: .leading, spacing: MT.s2) {
-            HStack(alignment: .top) {
-                Text(label).font(MT.label).foregroundStyle(MT.ink2).lineLimit(1).minimumScaleFactor(0.8)
-                Spacer(minLength: 0)
-                if let object { MTObject(name: object, size: 34, grounded: false) }
-            }
-            .frame(minHeight: 34, alignment: .top)
+            // the object climbs out of the tile's corner, so the label keeps the whole width
+            Text(label).font(MT.label).foregroundStyle(MT.ink2).lineLimit(1).minimumScaleFactor(0.8)
+                .padding(.trailing, object == nil ? 0 : 22)
+                .frame(minHeight: 22, alignment: .topLeading)
             MTPriceTag(value: value, unit: unit, small: true, ink: value == nil ? MT.ink3 : MT.ink)
             support()
         }
         .padding(MT.s4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .mtMilk(radius: 24)
+        .overlay(alignment: .topTrailing) {
+            if let object {
+                MTObject(name: object, size: 44, grounded: false).offset(x: 6, y: -18).allowsHitTesting(false)
+            }
+        }
+        .padding(.top, object == nil ? 0 : 14)
         .contentShape(.rect(cornerRadius: 24))
 
         if let action {

@@ -35,6 +35,16 @@ struct MTPage<Trailing: View, Content: View>: View {
                 let now = new.y > 150
                 if now != compact { withAnimation(MTMotion.pick(MTMotion.component, reduce: reduce)) { compact = now } }
             }
+            // once scrolled, the status bar gets a soft veil of the ground so text never runs under the clock
+            .overlay(alignment: .top) {
+                if compact {
+                    LinearGradient(colors: [MT.groundMint, MT.groundMint.opacity(0)], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 64)
+                        .ignoresSafeArea(edges: .top)
+                        .allowsHitTesting(false)
+                        .transition(.opacity)
+                }
+            }
             .overlay(alignment: .top) {
                 if compact {
                     MTCompactHeader(tab: tab, onCalendar: { calendar = true }) {

@@ -20,8 +20,8 @@ enum MT {
     }
 
     /// The ground: mint end, the milky middle, the warm end (the warm end is swapped per page — `MTTone`).
-    static let groundMint = dyn(0xD9F0E3, 0x0A1511)
-    static let groundMid = dyn(0xF2F8F3, 0x0E1B16)
+    static let groundMint = dyn(0xD9F0E3, 0x10271D)
+    static let groundMid = dyn(0xF2F8F3, 0x0C1A14)
     static let groundPeach = dyn(0xFCE4D4, 0x2B1A13)
 
     /// Milk glass: the slab every group of content sits on.
