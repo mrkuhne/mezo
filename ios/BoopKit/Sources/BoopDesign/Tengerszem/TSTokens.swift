@@ -141,6 +141,12 @@ public enum TSMotion {
     public static let draw: Animation = .easeOut(duration: 0.80)
     /// Staggered entrance step between siblings.
     public static let stagger: Double = 0.045
+    /// A gauge's water following a finger (scrub, drag): almost no lag, no overshoot.
+    public static let follow: Animation = .spring(response: 0.15, dampingFraction: 0.95)
+    /// A gauge filling to its value: slower than a component, so the level reads as water settling.
+    public static let fill: Animation = .spring(response: 0.70, dampingFraction: 0.82)
+    /// One ring of a tap ripple spreading out on the water.
+    public static let ripple: Animation = .easeOut(duration: 0.90)
 }
 
 /// Type roles. System faces only (full Dynamic Type, Hungarian accents): New York for names and for Atlas's own

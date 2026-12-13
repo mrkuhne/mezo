@@ -80,7 +80,7 @@ private struct TSRippleModifier<T: Equatable>: ViewModifier {
                         ForEach(0..<3, id: \.self) { i in
                             Circle().strokeBorder(tint.opacity(spread ? 0 : 0.55), lineWidth: 1.5)
                                 .scaleEffect(spread ? 1.9 + CGFloat(i) * 0.5 : 0.6)
-                                .animation(.easeOut(duration: 0.9).delay(Double(i) * 0.12), value: spread)
+                                .animation(TSMotion.ripple.delay(Double(i) * 0.12), value: spread)
                         }
                     }
                     .id(run)

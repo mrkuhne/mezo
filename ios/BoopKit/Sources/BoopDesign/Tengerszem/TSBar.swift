@@ -102,6 +102,9 @@ public struct TSBar: View {
                 .accessibilityHidden(!on && p > 0.4)
                 .accessibilityLabel(p > 0.5 ? "\(t.title), a menü megnyitása" : t.title)
                 .accessibilityAddTraits(on ? .isSelected : [])
+                // the bar keeps fixed sizes like the system tab bar; at accessibility text sizes a long press shows
+                // the tab big in the centre of the screen (large content viewer), as the system bar does
+                .accessibilityShowsLargeContentViewer { Label(t.title, systemImage: t.symbol) }
             }
         }
         .frame(width: width, height: h, alignment: .leading)
@@ -166,6 +169,7 @@ public struct TSBar: View {
                 .contentShape(Circle())
         }
         .buttonStyle(TSPressStyle())
+        .accessibilityShowsLargeContentViewer { Label("Rögzítés", systemImage: "plus") }
         .accessibilityLabel("Rögzítés")
         .accessibilityHint("Megnyitja a gyors rögzítést")
     }

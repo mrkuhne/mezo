@@ -278,7 +278,7 @@ public struct TSDepthGauge<Label: View>: View {
     private func settle(animated: Bool) {
         let target = min(max(value ?? 0, 0), 1)
         if animated {
-            withAnimation(quick ? .spring(response: 0.15, dampingFraction: 0.95) : .spring(response: 0.7, dampingFraction: 0.82)) { shown = target }
+            withAnimation(quick ? TSMotion.follow : TSMotion.fill) { shown = target }
         } else { shown = target }
     }
 }
