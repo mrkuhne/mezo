@@ -1,0 +1,435 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+/// ATLAS · Fényasztal (mezo-r36n9.434): **Test** on the light table. The wiring is `TestTab`'s own (stores, loads, the
+/// calendar's past day, the guided setup, the connect flow); this is only its second composition: the human figure on
+/// the stage with Alvás · Súlytrend · Egészség beside it, the doors to the three rooms, then the body's data as a wall
+/// of instruments — the same values, states and tap targets as the old page.
+extension TestTab {
+    private var faDay: Date { testNoon(pastDay ?? today) ?? Date() }
+
+    var faBody: some View {
+        let s = state
+        return FAPage(page: "Test", day: faDay,
+                      week: faWeek(of: faDay, mark: { weighIns.contains($0) ? .dot : .none }),
+                      onPick: { pick($0) },
+                      onWeek: { pick(faWeekStep(from: faDay, by: $0)) },
+                      onCalendar: { calendarOpen = true },
+                      controls: { EmptyView() }) { proxy in
+            faStage(s, proxy)
+            FADoors(doors: faDoors(s))
+            VStack(spacing: FA.gap) {
+                faSummary(s.hero).id("summary").faArrive(0, shown: faArrived)
+                faSleep(s.sleep).id("sleep").faArrive(1, shown: faArrived)
+                faWeight(s.weight).id("weight").faArrive(2, shown: faArrived)
+                faBodyData().faArrive(3, shown: faArrived)
+                if showNudge {
+                    faNudge().transition(.opacity.combined(with: .scale(scale: 0.97)))
+                }
+                ForEach(Array(s.groups.enumerated()), id: \.element.id) { i, g in
+                    faGroup(g, loading: s.hero.loading).id(g.id).faArrive(4 + i, shown: faArrived)
+                }
+            }
+            .padding(.horizontal, FA.margin)
+        }
+        .task { faArrived = true }
+    }
+
+    // MARK: - Stage: the figure, the three readouts
+
+    private func faStage(_ s: TestState, _ proxy: ScrollViewProxy) -> some View {
+        let h = s.hero
+        return FAStageRow(rail: faRail, paused: scenePhase != .active,
+                          onRail: { id in withAnimation(reduceMotion ? nil : FAMotion.nav) { proxy.scrollTo(id, anchor: .top) } }) {
+            FAHolo(Image(faFigureAsset(sex: testadatok?.profile?.sex)))
+        } cells: {
+            Button { FAHaptics.tap(); onSleep() } label: {
+                FAScoreCell("Alvás", value: s.sleep.score.map { "\($0)" }, caption: s.sleep.lastNight ?? "Nincs éjszaka",
+                            fraction: s.sleep.score.map { min(Double($0), 100) / 100 },
+                            tone: s.sleep.status.map { faStatus($0).tone } ?? .normal, waiting: h.loading && s.sleep.lastNight == nil)
+            }
+            .buttonStyle(FAPressStyle())
+            .vkZoomSource(ShellPage.room(RoomEntry(.alvas)))
+            .accessibilityHint("Megnyitja az éjszaka részleteit")
+            Button { FAHaptics.tap(); onWeight() } label: {
+                FAScoreCell("Súlytrend", value: s.weight.kg, caption: s.weight.kg == nil ? "Nincs adat" : (s.weight.pace ?? "kg"))
+            }
+            .buttonStyle(FAPressStyle())
+            .vkZoomSource(ShellPage.room(RoomEntry(.suly)))
+            .accessibilityHint("Megnyitja a Súly részleteit")
+            Button {
+                FAHaptics.tap()
+                withAnimation(reduceMotion ? nil : FAMotion.nav) { proxy.scrollTo("summary", anchor: .top) }
+            } label: {
+                FAScoreCell("Egészség", value: h.dial.map { "\($0.normal)/\($0.checked)" },
+                            caption: h.dial != nil ? "normál" : (h.connect ? "Nem látom" : (h.headline.hasPrefix("Még tanulom") ? "Még tanulom" : "Nincs friss mérés")),
+                            fraction: h.dial.map { Double($0.normal) / Double(max($0.checked, 1)) },
+                            tone: h.dial == nil ? .nodata : (h.off.isEmpty ? .ok : .warm), waiting: h.loading)
+            }
+            .buttonStyle(FAPressStyle())
+            .accessibilityHint("Az Egészségfigyelőhöz görget")
+        }
+        .padding(.horizontal, FA.margin)
+    }
+
+    private var faRail: [FARailItem] {
+        [FARailItem("summary", "Figyelő", icon: "shield.lefthalf.filled"),
+         FARailItem("comp", "Összetétel", icon: "scalemass"),
+         FARailItem("heart", "Szív", icon: "heart"),
+         FARailItem("other", "Erőnlét", icon: "figure.run")]
+    }
+
+    // MARK: - Doors
+
+    private func faDoors(_ s: TestState) -> [FADoor] {
+        [FADoor(id: "alvas", title: "Alvás", icon: "moon.zzz", value: s.sleep.lastNight, note: "tegnap éjjel",
+                image: "fa-tile-alvas", hint: "Megnyitja az Alvás oldalt", action: onSleep),
+         FADoor(id: "suly", title: "Súly", icon: "scalemass", value: s.weight.kg.map { "\($0) kg" }, note: "trend",
+                image: "fa-tile-suly", hint: "Megnyitja a Súly szobát", action: onWeight),
+         FADoor(id: "testadatok", title: "Testadatok", icon: "target", note: "és célok", image: "fa-tile-testadatok",
+                hint: "Megnyitja a Testadatok és célok oldalt", action: onTestadatok)]
+    }
+
+    // MARK: - Egészségfigyelő
+
+    @ViewBuilder private func faSummary(_ h: TestState.Hero) -> some View {
+        if h.loading {
+            FASkeletonPanel("Egészségfigyelő", icon: "shield.lefthalf.filled", lines: 3)
+        } else {
+            FAPanel("Egészségfigyelő", icon: "shield.lefthalf.filled", style: h.off.isEmpty ? .standard : .active) {
+                VStack(alignment: .leading, spacing: 12) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .center, spacing: 14) { faRing(h); faSummaryText(h) }
+                        VStack(alignment: .leading, spacing: 12) { faRing(h); faSummaryText(h) }
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Egészségfigyelő. " + h.headline + ". " + h.sentence
+                                        + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? ""))
+                    if !h.off.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            ForEach(h.off, id: \.self) { FACheckRow($0, mark: .warn) }
+                        }
+                    }
+                    if h.connect {
+                        Button { FAHaptics.tap(); connecting = true } label: { Label("Kapcsold össze", systemImage: "link") }
+                            .buttonStyle(.fa(.primary, wide: true))
+                            .accessibilityHint("Megnyitja az Egészség app összekapcsolását")
+                    }
+                }
+            }
+        }
+    }
+
+    private func faRing(_ h: TestState.Hero) -> some View {
+        FARing(value: h.dial.map { Double($0.normal) / Double(max($0.checked, 1)) },
+               tone: h.dial == nil ? .nodata : (h.off.isEmpty ? .ok : .warm)) {
+            if let d = h.dial {
+                VStack(spacing: -2) {
+                    Text("\(d.normal)/\(d.checked)").font(FAFont.num(21, .regular, relativeTo: .title3))
+                        .monospacedDigit().foregroundStyle(FA.ink).lineLimit(1).minimumScaleFactor(0.6)
+                    Text("normál").faMicro(FA.ink2)
+                }
+            } else {
+                Image(systemName: "shield").font(.system(size: 24, weight: .ultraLight)).foregroundStyle(FA.ink3)
+            }
+        }
+        .frame(width: 84, height: 84)
+    }
+
+    private func faSummaryText(_ h: TestState.Hero) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(h.headline).font(FAFont.headline).foregroundStyle(FA.ink).fixedSize(horizontal: false, vertical: true)
+            Text(h.sentence).font(FAFont.body).foregroundStyle(FA.ink2).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: - Alvás
+
+    private func faSleep(_ s: TestState.Sleep) -> some View {
+        FAPanel("Alvás · tegnap éjjel", icon: "moon.zzz", trailing: s.score.map { "\($0) pont" }) {
+            VStack(alignment: .leading, spacing: 12) {
+                Button { FAHaptics.tap(); onSleep() } label: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if let n = s.lastNight { FAReadout(n, size: 36) } else {
+                            Text("Nincs éjszaka").font(FAFont.headline).foregroundStyle(FA.ink2)
+                        }
+                        if let t = s.times { Text(t).font(FAFont.body).foregroundStyle(FA.ink2) }
+                        if let st = s.status { faStatusLine(st) }
+                        if !s.nights.compactMap({ $0 }).isEmpty {
+                            FATestNights(nights: s.nights, band: s.band).frame(height: 84).padding(.top, 4)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(FAPressStyle())
+                .accessibilityElement(children: .combine)
+                .accessibilityHint("Megnyitja az éjszaka részleteit")
+                faActions(primary: "Részletek", onPrimary: onSleep, secondary: "Rögzítés", onSecondary: { openPick(.quick(.sleep)) })
+            }
+        }
+    }
+
+    // MARK: - Súly
+
+    private func faWeight(_ w: TestState.Weight) -> some View {
+        FAPanel("Súly", icon: "scalemass", trailing: w.lastWeighIn.map { "mérve: \($0)" }) {
+            VStack(alignment: .leading, spacing: 12) {
+                Button { FAHaptics.tap(); onWeight() } label: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if let g = w.goal { Text(g).font(FAFont.bodyStrong).foregroundStyle(FA.ink).fixedSize(horizontal: false, vertical: true) }
+                        if let kg = w.kg { FAReadout(kg, unit: "kg", size: 36) } else { FAReadout("–", size: 36, tone: .nodata) }
+                        if let p = w.pace {
+                            HStack(spacing: 6) {
+                                if let up = w.paceUp {
+                                    Image(systemName: up ? "arrow.up.right" : "arrow.down.right")
+                                        .font(.system(size: 13, weight: .semibold)).accessibilityHidden(true)
+                                }
+                                Text("Trend · \(p)").font(FAFont.bodyStrong).fixedSize(horizontal: false, vertical: true)
+                            }
+                            .foregroundStyle(faPaceTone(w).color)
+                        }
+                        if let when = w.latestWhen, let kg = w.latestKg {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("\(when): \(kg) kg").font(FAFont.bodyStrong).foregroundStyle(FA.ink)
+                                if let d = w.latestDelta { Text(d).font(FAFont.body).foregroundStyle(FA.ink2) }
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                        }
+                        if let t = w.toGoal {
+                            HStack(spacing: 7) {
+                                Image(systemName: "flag.checkered").font(.system(size: 14, weight: .light)).foregroundStyle(FA.light)
+                                    .accessibilityHidden(true)
+                                Text(t).font(FAFont.bodyStrong).foregroundStyle(FA.ink).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        if let n = w.note { Text(n).font(FAFont.caption).foregroundStyle(FA.ink3).fixedSize(horizontal: false, vertical: true) }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(FAPressStyle())
+                .accessibilityElement(children: .combine)
+                .accessibilityHint("Megnyitja a Súly részleteit")
+                faActions(primary: "Részletek", onPrimary: onWeight, secondary: "Mérés", onSecondary: { openPick(.quick(.weight)) })
+            }
+        }
+    }
+
+    private func faPaceTone(_ w: TestState.Weight) -> FATone {
+        if w.paceColor == VK.better { return .ok }
+        if w.paceColor == VK.worse { return .warm }
+        return .normal
+    }
+
+    // MARK: - Testadatok és célok
+
+    private func faBodyData() -> some View {
+        let (goal, series, m, hasData) = testBodyParts(testadatok)
+        return FAPanel("Testadatok és célok", icon: "target") {
+            VStack(alignment: .leading, spacing: 12) {
+                Button { FAHaptics.tap(); onTestadatok() } label: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if hasData {
+                            Text("Napi alap").font(FAFont.caption).foregroundStyle(FA.ink2)
+                            FAReadout(m.base, unit: "kcal", size: 36)
+                            if let goal { FAChip(goal.pill, icon: goal.trajectory.symbol) }
+                            if let line = m.sourceLine {
+                                Text(line).font(FAFont.body).foregroundStyle(FA.ink2).fixedSize(horizontal: false, vertical: true)
+                            }
+                            if series.count > 1 { FASpark(series).frame(height: 56) }
+                            if let f = m.footnote {
+                                Text(f).font(FAFont.caption).foregroundStyle(FA.ink2).fixedSize(horizontal: false, vertical: true)
+                            }
+                        } else if testadatok?.loading ?? false {
+                            FABone(140, height: 30).faShimmer().accessibilityLabel("Betöltés")
+                        } else {
+                            Text("Itt adod meg a testadataidat, a célodat és az alvásod időpontját. Ebből számolom a napi keretedet.")
+                                .font(FAFont.body).foregroundStyle(FA.ink).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(FAPressStyle())
+                .accessibilityElement(children: .combine)
+                .accessibilityHint("Megnyitja a testadatokat és a célokat")
+                Button { FAHaptics.tap(); if m.wizard { wizard = true } else { onTestadatok() } } label: {
+                    Label(m.primaryLabel, systemImage: "arrow.right")
+                }
+                .buttonStyle(.fa(.primary, wide: true))
+                .accessibilityHint(m.wizard ? "Elindítja a vezetett beállítást" : "Megnyitja a testadatokat és a célokat")
+            }
+        }
+    }
+
+    private func faNudge() -> some View {
+        FAPanel("Pontosabb napi keret pár perc alatt", icon: "sparkle", style: .active) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Hiányzik a célod vagy az életmódod. Ha végigmegyünk rajta együtt, pontosan tudom, mennyit egyél.")
+                    .font(FAFont.body).foregroundStyle(FA.ink2).fixedSize(horizontal: false, vertical: true)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { nudgeButtons }
+                    VStack(spacing: 10) { nudgeButtons }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var nudgeButtons: some View {
+        Button { FAHaptics.tap(); answerNudge(); wizard = true } label: { Text("Beállítom") }
+            .buttonStyle(.fa(.primary, wide: true))
+            .accessibilityHint("Elindítja a vezetett beállítást")
+        Button { FAHaptics.tap(); answerNudge() } label: { Text("Most nem") }
+            .buttonStyle(.fa(.secondary, wide: true))
+            .accessibilityHint("Elrejti ezt a kártyát. A Testadatok oldalon később is beállíthatod.")
+    }
+
+    // MARK: - The measured groups
+
+    @ViewBuilder private func faGroup(_ g: TestState.Group, loading: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            FASectionLabel(g.title)
+            if g.metrics.contains(where: \.measured) {
+                let rows = stride(from: 0, to: g.metrics.count, by: 2).map { Array(g.metrics[$0..<min($0 + 2, g.metrics.count)]) }
+                ForEach(rows, id: \.first?.id) { row in
+                    if row.count == 2 {
+                        FAPair { FATestMetric(metric: row[0]) } right: { FATestMetric(metric: row[1]) }
+                    } else {
+                        FATestMetric(metric: row[0])
+                    }
+                }
+            } else if loading {
+                FAPair { FASkeletonPanel(lines: 3) } right: { FASkeletonPanel(lines: 3) }
+            } else {
+                FAPanel(style: .quiet) {
+                    Text(g.empty).font(FAFont.body).foregroundStyle(FA.ink2).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    // MARK: - Pieces
+
+    private func faStatusLine(_ st: TestStatus) -> some View {
+        let t = faStatus(st)
+        return HStack(spacing: 6) {
+            Image(systemName: st.icon).font(.system(size: 13, weight: .regular)).accessibilityHidden(true)
+            Text(st.text).font(FAFont.bodyStrong).fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(t.tone == .normal ? FA.ink2 : t.tone.color)
+    }
+
+    private func faActions(primary: String, onPrimary: @escaping () -> Void, secondary: String, onSecondary: @escaping () -> Void) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { faActionButtons(primary, onPrimary, secondary, onSecondary) }
+            VStack(spacing: 10) { faActionButtons(primary, onPrimary, secondary, onSecondary) }
+        }
+    }
+
+    @ViewBuilder private func faActionButtons(_ p: String, _ onP: @escaping () -> Void, _ s: String, _ onS: @escaping () -> Void) -> some View {
+        Button { FAHaptics.tap(); onP() } label: { Label(p, systemImage: "arrow.right") }
+            .buttonStyle(.fa(.primary, wide: true))
+        Button { FAHaptics.tap(); onS() } label: { Label(s, systemImage: "plus") }
+            .buttonStyle(.fa(.secondary, wide: true))
+    }
+}
+
+// MARK: - The figure
+
+/// The stage figure by the profile's sex field ("M" / "F"); anything else, unknown or not loaded is the neutral figure.
+func faFigureAsset(sex: String?) -> String {
+    switch sex?.uppercased() {
+    case "M": "fa-holo-figure-m"
+    case "F": "fa-holo-figure-f"
+    default: "fa-holo-figure-n"
+    }
+}
+
+// MARK: - Status mapping
+
+/// The old status line's colour as the wall's signal: green-ish normal, warm out of range, quiet otherwise.
+private func faStatus(_ s: TestStatus) -> (tone: FATone, mark: FACheckRow.Mark) {
+    if s.text == TestStatus.normal.text || s.text == TestStatus.better.text { return (.ok, .ok) }
+    if s.icon == "exclamationmark.circle.fill" { return (.warm, .warn) }
+    return (.normal, .idle)
+}
+
+// MARK: - One measured value
+
+/// A small instrument panel: name and span, the value with its unit, the state word, the trend over the usual band.
+/// Not tappable, as today.
+private struct FATestMetric: View {
+    let metric: TestState.Metric
+
+    var body: some View {
+        let m = metric
+        let parts = m.title.components(separatedBy: " · ")
+        let name = parts.first ?? m.title
+        let span = parts.count > 1 ? parts[1] : nil
+        let tone = m.status.map { faStatus($0).tone } ?? .normal
+        let series = m.series.compactMap { $0 }
+        FAPanel(name, icon: m.icon, trailing: span) {
+            VStack(alignment: .leading, spacing: 8) {
+                FAReadout(m.value ?? "–", unit: m.value == nil ? nil : m.unit, size: 30, tone: m.value == nil ? .nodata : .normal)
+                if let st = m.status {
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
+                        Image(systemName: st.icon).font(.system(size: 11, weight: .regular)).accessibilityHidden(true)
+                        Text(st.text).font(FAFont.caption).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .foregroundStyle(tone == .normal ? FA.ink2 : tone.color)
+                }
+                if series.count > 1 {
+                    FASpark(series, band: m.band, tone: tone == .warm ? .warm : .normal).frame(height: 44)
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(m.accessibility)
+    }
+}
+
+// MARK: - Fourteen nights
+
+/// The last fourteen nights as bars over your usual length; the last night lit, a missing night a dotted stub.
+private struct FATestNights: View {
+    let nights: [Double?]
+    let band: ClosedRange<Double>?
+
+    var body: some View {
+        Canvas { ctx, size in
+            guard !nights.isEmpty else { return }
+            let vs = nights.compactMap { $0 } + (band.map { [$0.lowerBound, $0.upperBound] } ?? [])
+            let hi = (vs.max() ?? 480) * 1.12
+            func y(_ v: Double) -> CGFloat { size.height * CGFloat(1 - v / max(hi, 1)) }
+            let slot = size.width / CGFloat(nights.count), w = max(slot * 0.56, 3)
+            if let band {
+                let top = y(band.upperBound), bottom = y(band.lowerBound)
+                ctx.fill(Path(roundedRect: CGRect(x: 0, y: top, width: size.width, height: max(bottom - top, 1)), cornerRadius: 3),
+                         with: .color(FA.light.opacity(0.14)))
+            }
+            for (i, v) in nights.enumerated() {
+                let x = slot * CGFloat(i) + (slot - w) / 2
+                guard let v else {
+                    ctx.stroke(Path { p in p.move(to: CGPoint(x: x + w / 2, y: size.height - 2)); p.addLine(to: CGPoint(x: x + w / 2, y: size.height - 12)) },
+                               with: .color(FA.ink3), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [1.5, 3]))
+                    continue
+                }
+                let rect = CGRect(x: x, y: y(v), width: w, height: size.height - y(v))
+                let path = Path(roundedRect: rect, cornerRadius: w / 2)
+                if i == nights.count - 1 {
+                    var glow = ctx
+                    glow.addFilter(.blur(radius: 5))
+                    glow.fill(path, with: .color(FA.light.opacity(0.7)))
+                    ctx.fill(path, with: .color(FA.light))
+                } else {
+                    let inBand = band?.contains(v) ?? true
+                    ctx.fill(path, with: .color(inBand ? FA.ink3.opacity(0.55) : FA.warm.opacity(0.8)))
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}

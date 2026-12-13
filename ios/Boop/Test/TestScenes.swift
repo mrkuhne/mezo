@@ -158,14 +158,8 @@ struct TestSceneCarousel: View {
     }
 
     private var bodyTile: some View {
+        let (goal, series, m, hasData) = testBodyParts(testadatok)
         let store = testadatok
-        let goal = TDGoalSummary(season: store?.season)
-        let series = (store?.history?.weeks ?? []).map { Double($0.appliedBaseKcal) }
-        let missing = store?.profile.map { tdMissing(profile: $0, hasGoal: store?.hasGoal ?? false, sleep: store?.sleep) } ?? []
-        let hasData = store?.profile != nil || store?.energy != nil
-        let m = testBodyScene(baseKcal: store?.energy?.baseKcal, targetKcal: store?.energy?.targetKcal,
-                              learned: store?.energy?.baseSource == "learned", hasGoal: goal != nil, missing: missing.count,
-                              needMin: store?.sleep?.targetMinutes ?? store?.season?.season.sleepNeedMin, ageText: store?.ageText)
         return TestSceneTile(a: VK.regen, b: VK.alvas, art: "kaja-ikon-target") {
             VStack(alignment: .leading, spacing: 12) {
                 Button(action: onTestadatok) {
@@ -200,4 +194,18 @@ struct TestSceneCarousel: View {
             }
         }
     }
+}
+
+
+/// What the Testadatok scene reads from the store, shared by both looks (the old scene and Fényasztal's panel).
+@MainActor
+func testBodyParts(_ store: TestadatokStore?) -> (goal: TDGoalSummary?, series: [Double], scene: TestBodyScene, hasData: Bool) {
+    let goal = TDGoalSummary(season: store?.season)
+    let series = (store?.history?.weeks ?? []).map { Double($0.appliedBaseKcal) }
+    let missing = store?.profile.map { tdMissing(profile: $0, hasGoal: store?.hasGoal ?? false, sleep: store?.sleep) } ?? []
+    let hasData = store?.profile != nil || store?.energy != nil
+    let m = testBodyScene(baseKcal: store?.energy?.baseKcal, targetKcal: store?.energy?.targetKcal,
+                          learned: store?.energy?.baseSource == "learned", hasGoal: goal != nil, missing: missing.count,
+                          needMin: store?.sleep?.targetMinutes ?? store?.season?.season.sleepNeedMin, ageText: store?.ageText)
+    return (goal, series, m, hasData)
 }

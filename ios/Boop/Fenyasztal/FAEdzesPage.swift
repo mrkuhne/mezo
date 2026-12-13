@@ -1,0 +1,426 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+/// ATLAS · Fényasztal (mezo-r36n9.434): **Edzés** on the light table. `EdzesFulView` stays the pure page the Edzés room
+/// feeds (model + actions); this is only its second composition: the kettlebell on the stage with the week's loads
+/// beside it, the doors to the rooms the tab owns, then today's workout, the mezociklus, the week and the muscles as a
+/// wall of instruments. Every act is one of the old `EdzesFulActions`.
+extension EdzesFulView {
+    var faBody: some View { FAEdzesPage(model: model, actions: actions) }
+}
+
+private struct FAEdzesPage: View {
+    let model: EdzesFulModel
+    let actions: EdzesFulActions
+
+    @State private var arrived = false
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    // MARK: Day, week
+
+    private var selected: Date {
+        model.week.first(where: \.isSelected).flatMap { faDate($0.date) } ?? Date()
+    }
+
+    private func mark(_ m: EdzesFulDay.Mark) -> FADayMark {
+        switch m {
+        case .done: .done
+        case .planned: .planned
+        case .missed: .missed
+        case .rest: .dot
+        }
+    }
+
+    private func sportMark(_ m: EdzesFulDay.Mark) -> FADayMark {
+        switch m {
+        case .done: .done
+        case .planned: .planned
+        case .missed: .missed
+        case .rest: .none
+        }
+    }
+
+    private var week: [FAWeekDay] {
+        let by = Dictionary(model.week.map { ($0.date, $0) }, uniquingKeysWith: { a, _ in a })
+        return faWeek(of: selected, future: true,
+                      mark: { by[$0].map { mark($0.gym) } ?? .none },
+                      second: { by[$0].map { sportMark($0.sport) } ?? .none })
+    }
+
+    var body: some View {
+        FAPage(page: "Edzés", day: selected, week: week,
+               onPick: { actions.pickDay(maDayString($0)) },
+               onWeek: { actions.pickDay(maDayString(faWeekStep(from: selected, by: $0, future: true))) },
+               onCalendar: actions.calendar,
+               controls: {
+                   FAIconButton("slider.horizontal.3", label: "Mi van a termemben", action: actions.openSettings)
+                       .accessibilityHint("Megnyitja a termed felszerelését")
+               }) { proxy in
+            stage(proxy)
+            FADoors(doors: doors)
+            VStack(spacing: FA.gap) {
+                todayPanel.faArrive(0, shown: arrived)
+                mezoPanel.faArrive(1, shown: arrived)
+                weekPanels.faArrive(2, shown: arrived)
+                musclesPanel.faArrive(3, shown: arrived)
+            }
+            .padding(.horizontal, FA.margin)
+        }
+        .task { arrived = true }
+    }
+
+    // MARK: Stage
+
+    private var cardio: EdzesFulLoad? { model.loads.first { $0.title.lowercased().contains("kard") } }
+    private var muscle: EdzesFulLoad? { model.loads.first { !$0.title.lowercased().contains("kard") } }
+
+    private func stage(_ proxy: ScrollViewProxy) -> some View {
+        FAStageRow(rail: [FARailItem("mai", "Mai edzés", icon: "dumbbell"),
+                          FARailItem("mezo", "Mezociklus", icon: "chart.bar"),
+                          FARailItem("heted", "A heted", icon: "calendar.day.timeline.left"),
+                          FARailItem("izmok", "Izmok", icon: "figure.strengthtraining.traditional")],
+                   paused: scenePhase != .active,
+                   onRail: { id in withAnimation(reduceMotion ? nil : FAMotion.nav) { proxy.scrollTo(id, anchor: .top) } }) {
+            FAHolo(Image("fa-holo-kettlebell"))
+        } cells: {
+            loadCell("Kardió terhelés", cardio)
+            loadCell("Izom terhelés", muscle)
+            weekSessionsCell
+        }
+        .padding(.horizontal, FA.margin)
+    }
+
+    private func statusWord(_ l: EdzesFulLoad) -> String {
+        switch l.status {
+        case .calibrating: "Tanulom"
+        case .low: "Alacsony"
+        case .optimal: "Optimális"
+        case .high: "Magas"
+        }
+    }
+
+    private func tone(_ l: EdzesFulLoad) -> FATone {
+        switch l.status {
+        case .optimal: .ok
+        case .high: .warm
+        default: .normal
+        }
+    }
+
+    private func loadCell(_ title: String, _ l: EdzesFulLoad?) -> some View {
+        let top = Double(max(1, l?.top ?? 1))
+        return FAScoreCell(title, value: l.map { "\($0.value)" }, caption: l.map(statusWord),
+                           fraction: l.map { min(Double($0.value) / top, 1) },
+                           band: l.flatMap { $0.status == .calibrating ? nil : (Double($0.low) / top)...(Double($0.high) / top) },
+                           tone: l.map(tone) ?? .nodata)
+    }
+
+    /// Heti edzések: the gym days of the week strip, kept against the ones planned or missed.
+    private var weekSessionsCell: some View {
+        let done = model.week.filter { $0.gym == .done }.count
+        let total = model.week.filter { $0.gym == .done || $0.gym == .planned || $0.gym == .missed }.count
+        return FAScoreCell("Heti edzések", value: "\(done)", caption: total > 0 ? "\(total)-ből" : "nincs tervezve",
+                           fraction: total > 0 ? Double(done) / Double(total) : nil)
+    }
+
+    // MARK: Doors
+
+    private var doors: [FADoor] {
+        var out: [FADoor] = []
+        if let m = model.mezo {
+            out.append(FADoor(id: "mezo", title: "Mezociklus", icon: "chart.bar", value: "\(m.week)/\(m.weeks)", note: "hét",
+                              image: "fa-tile-mezo", hint: "Megnyitja a mezociklus részleteit", action: actions.openMezo))
+        } else {
+            out.append(FADoor(id: "mezo", title: "Mezociklus", icon: "calendar.badge.plus", note: "nincs futó",
+                              image: "fa-tile-mezo", hint: buildHint, action: actions.buildOrStart))
+        }
+        out.append(FADoor(id: "egyedi", title: "Egyedi edzés", icon: "dumbbell", note: "a blokkon kívül",
+                          image: "fa-tile-egyedi", hint: "Megnyitja a saját edzéseidet", action: actions.customWorkout))
+        out.append(FADoor(id: "sport", title: "Egyedi sport", icon: "figure.run", note: "rögzítés",
+                          image: "fa-tile-sport", hint: "Megnyitja a sportrögzítőt", action: actions.customSport))
+        return out
+    }
+
+    private var buildHint: String { RutinFeature.enabled ? "Megnyitja a Rutin építését" : "Megnyitja a mezociklus építését" }
+
+    // MARK: Mai edzés
+
+    @ViewBuilder private var todayPanel: some View {
+        let t = model.today
+        if t.kind == .loading {
+            FASkeletonPanel("Mai edzés", icon: "dumbbell", lines: 4)
+                .accessibilityElement(children: .ignore).accessibilityLabel("A mai edzésed betöltése folyamatban")
+                .id("mai")
+        } else if t.showsPoster || model.mezo != nil || t.kind != .none {
+            todayCard(t).id("mai")
+        } else {
+            // no mezociklus and nothing today: the build panel below says it all
+            Color.clear.frame(height: 0).id("mai")
+        }
+    }
+
+    private func todayIcon(_ t: EdzesFulToday) -> String {
+        switch t.kind {
+        case .rest: "moon.zzz"
+        case .sport: "figure.volleyball"
+        case .done, .past: "checkmark"
+        default: "dumbbell"
+        }
+    }
+
+    private func todayCard(_ t: EdzesFulToday) -> some View {
+        let label = t.label.isEmpty ? "Mai edzés" : t.label.prefix(1).uppercased() + t.label.dropFirst().lowercased()
+        return FAPanel(label, icon: todayIcon(t), trailing: t.badge ?? model.ageText, style: .active) {
+            VStack(alignment: .leading, spacing: 12) {
+                if t.progress != nil { FAChip("Fut", icon: "play.fill", tone: .ok) }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(t.title).font(FAFont.display).foregroundStyle(FA.ink).fixedSize(horizontal: false, vertical: true)
+                    if let sub = t.focus ?? t.line {
+                        Text(sub).font(FAFont.body).foregroundStyle(FA.ink2).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                if !t.facts.isEmpty {
+                    FAPair {
+                        FAStat(t.facts[0].label, t.facts[0].value)
+                    } right: {
+                        if t.facts.count > 1 { FAStat(t.facts[1].label, t.facts[1].value) }
+                        if t.facts.count > 2 { FAStat(t.facts[2].label, t.facts[2].value) }
+                    }
+                }
+                if let p = t.progress {
+                    VStack(alignment: .leading, spacing: 5) {
+                        FAProgress(min(max(p, 0), 1), tone: .ok, height: 5)
+                        Text("\(Int((p * 100).rounded())) % megvan").faMicro(FA.ink2)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(Int((p * 100).rounded())) százalék megvan")
+                }
+                acts(t)
+            }
+        }
+    }
+
+    @ViewBuilder private func acts(_ t: EdzesFulToday) -> some View {
+        VStack(spacing: 8) {
+            switch t.primary {
+            case .start:
+                Button { FAHaptics.tap(); actions.start() } label: { Label("Indítás", systemImage: "play.fill") }
+                    .buttonStyle(.fa(.primary, wide: true)).accessibilityHint("Megnyitja az edzés eligazítását")
+            case .resume:
+                Button { FAHaptics.tap(); actions.start() } label: { Label("Folytatom", systemImage: "play.fill") }
+                    .buttonStyle(.fa(.primary, wide: true)).accessibilityHint("Folytatja a megkezdett edzést")
+            case .result:
+                Button { FAHaptics.tap(); actions.result() } label: { Label("Megnézem a mai eredményt", systemImage: "medal") }
+                    .buttonStyle(.fa(.secondary, wide: true)).accessibilityHint("Megnyitja az eredményoldalt")
+            case .none:
+                EmptyView()
+            }
+            if t.canPickOtherDay {
+                Button { FAHaptics.tap(); actions.otherDay() } label: {
+                    Label(t.primary == .none ? "Másik napot csinálok ma" : "Másik nap", systemImage: "arrow.left.arrow.right")
+                }
+                .buttonStyle(.fa(.secondary, wide: true)).accessibilityHint("Másik edzésnapot választasz mára")
+            }
+            if t.movement {
+                Button { FAHaptics.tap(); actions.movement() } label: { Label("Aznapi mozgás", systemImage: "figure.mixed.cardio") }
+                    .buttonStyle(.fa(.ghost, wide: true)).accessibilityHint("Megnyitja az aznapi mozgás oldalt")
+            }
+            if t.canTakeToday {
+                Button { FAHaptics.tap(); actions.takeToday() } label: { Label("Mégis a mai napot csinálom", systemImage: "arrow.uturn.backward") }
+                    .buttonStyle(.fa(.ghost, wide: true))
+            }
+        }
+    }
+
+    // MARK: Mezociklus
+
+    @ViewBuilder private var mezoPanel: some View {
+        Group {
+            if let m = model.mezo { mezoCard(m) } else { buildCard }
+        }
+        .id("mezo")
+    }
+
+    private func mezoCard(_ m: EdzesFulMezo) -> some View {
+        let deload = Set(m.phases.enumerated().filter { $0.element == "Pihenőhét" }.map(\.offset))
+        return Button { FAHaptics.tap(); actions.openMezo() } label: {
+            FAPanel("Mezociklus", icon: "chart.bar", trailing: "\(m.week). hét / \(m.weeks)", arrow: true) {
+                VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(m.title).font(FAFont.headline).foregroundStyle(FA.ink).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        let sub = [m.split, m.dateText].compactMap { $0 }.joined(separator: " · ")
+                        if !sub.isEmpty { Text(sub).font(FAFont.caption).foregroundStyle(FA.ink2).multilineTextAlignment(.leading) }
+                    }
+                    FABars(m.loads.map { Optional($0) }, highlight: m.week - 1, dashed: deload, maxValue: 1, spacing: 5)
+                        .frame(height: 64)
+                    HStack(spacing: 5) {
+                        ForEach(Array(m.loads.indices), id: \.self) { i in
+                            let n = i + 1
+                            Text(n == m.week ? (m.phases[safe: i] ?? "\(n).") : "\(n).")
+                                .font(FAFont.micro).foregroundStyle(n == m.week ? FA.light : FA.ink3)
+                                .lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity)
+                        }
+                    }
+                    .accessibilityHidden(true)
+                }
+            }
+        }
+        .buttonStyle(FAPressStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Mezociklus: \(m.title), \(m.week). hét a \(m.weeks)-ből. \(m.phases[safe: m.week - 1] ?? "")")
+        .accessibilityHint("Megnyitja a mezociklus részleteit")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// No running mezociklus: the one page where he builds a new one or starts one he has.
+    private var buildCard: some View {
+        FAPanel("Mezociklus", icon: "calendar.badge.plus") {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(RutinFeature.enabled ? "Építsd fel a Rutinod" : "Mezociklus építése / indítása")
+                    .font(FAFont.headline).foregroundStyle(FA.ink).fixedSize(horizontal: false, vertical: true)
+                Text(RutinFeature.enabled
+                     ? "Most nincs futó mezociklusod. Az edzésblokk a Rutinnal indul: cél, edzés, étel és alvás egyben."
+                     : "Most nincs futó mezociklusod. Építs újat az évad edzésnapjaira, vagy indíts el egyet a sablonjaid közül.")
+                    .font(FAFont.body).foregroundStyle(FA.ink2).fixedSize(horizontal: false, vertical: true)
+                Button { FAHaptics.tap(); actions.buildOrStart() } label: {
+                    Label(RutinFeature.enabled ? "Rutin építése" : "Építés vagy indítás", systemImage: "plus")
+                }
+                .buttonStyle(.fa(.primary, wide: true)).accessibilityHint(buildHint)
+            }
+        }
+    }
+
+    // MARK: A heted
+
+    private var weekPanels: some View {
+        VStack(spacing: FA.gap) {
+            if !model.loads.isEmpty {
+                FAPanel("A heted", icon: "calendar.day.timeline.left") {
+                    FAPair {
+                        loadInstrument(cardio, name: "Kardió")
+                    } right: {
+                        loadInstrument(muscle, name: "Izom")
+                    }
+                    .padding(.horizontal, -4)
+                }
+            }
+            sportPanel
+        }
+        .id("heted")
+    }
+
+    @ViewBuilder private func loadInstrument(_ l: EdzesFulLoad?, name: String) -> some View {
+        if let l {
+            let top = Double(max(1, l.top))
+            VStack(spacing: 6) {
+                Text("\(name) terhelés").font(FAFont.title).foregroundStyle(FA.ink).lineLimit(1).minimumScaleFactor(0.7)
+                FAGauge(value: min(Double(l.value) / top, 1),
+                        band: l.status == .calibrating ? nil : (Double(l.low) / top)...(Double(l.high) / top),
+                        tone: tone(l), lineWidth: 5) {
+                    Text("\(l.value)").font(FAFont.num(30, .light, relativeTo: .title)).monospacedDigit()
+                        .foregroundStyle(FA.ink).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, 14)
+                }
+                .frame(maxWidth: 124)
+                FAChip(statusWord(l), tone: tone(l))
+                Text(l.status == .calibrating ? "Még tanulom, kell néhány hét adat" : "Optimális sáv: \(l.low)–\(l.high)")
+                    .faMicro(FA.ink2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(l.accessibility)
+        }
+    }
+
+    private var sportPanel: some View {
+        let s = model.sport
+        return FAPanel("Sport a héten", icon: "figure.run", trailing: s.planned > 0 ? "\(s.done) / \(s.planned) alkalom" : "\(s.done) alkalom") {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    FAReadout("\(s.done)", unit: s.planned > 0 ? "/ \(s.planned) alkalom" : "alkalom", size: 34)
+                }
+                if s.rows.isEmpty {
+                    Text("Ezen a héten nincs tervezett sport.").font(FAFont.body).foregroundStyle(FA.ink2)
+                } else {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(s.rows.prefix(3)) { r in
+                            FACheckRow(r.name, mark: r.done ? .ok : .idle, trailing: r.when)
+                        }
+                    }
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { sportButtons }
+                    VStack(spacing: 8) { sportButtons }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var sportButtons: some View {
+        Button { FAHaptics.tap(); actions.openSport() } label: { Label("Részletek", systemImage: "arrow.right") }
+            .buttonStyle(.fa(.secondary, wide: true)).accessibilityHint("Megnyitja a Sport szobát")
+        Button { FAHaptics.tap(); actions.logSport() } label: { Label("Rögzítés", systemImage: "plus") }
+            .buttonStyle(.fa(.secondary, wide: true)).accessibilityHint("Megnyitja a sportrögzítőt")
+    }
+
+    // MARK: Izmok
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var musclesPanel: some View {
+        FAPanel("Izmok terhelése", icon: "figure.strengthtraining.traditional") {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
+                    legend("terem", FA.light)
+                    legend("sport", FA.second)
+                }
+                if model.muscles.isEmpty {
+                    Text("Ezen a héten még nincs terhelés. Az első edzés vagy sport után itt látod, melyik izmod mennyire terhelt.")
+                        .font(FAFont.body).foregroundStyle(FA.ink2).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .leading),
+                                             count: typeSize.isAccessibilitySize ? 1 : 2), alignment: .leading, spacing: 16) {
+                        ForEach(model.muscles) { muscleRow($0) }
+                    }
+                }
+            }
+        }
+        .id("izmok")
+    }
+
+    private func legend(_ t: String, _ c: Color) -> some View {
+        HStack(spacing: 4) { Circle().fill(c).frame(width: 7, height: 7); Text(t).faMicro(FA.ink2) }
+            .accessibilityHidden(true)
+    }
+
+    private func muscleRow(_ m: EdzesFulMuscle) -> some View {
+        let total = max(1, m.gymShare + m.sportShare)
+        let gymPart = Double(m.gymShare) / Double(total)
+        return HStack(alignment: .center, spacing: 8) {
+            VKMuscleMark(muscles: m.tokens, level: 1, first: FA.light, second: FA.second, firstShare: gymPart, crop: true)
+                .frame(width: 42, height: 42)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(m.name).font(FAFont.title).foregroundStyle(FA.ink).lineLimit(1).minimumScaleFactor(0.8)
+                Text("\(Int((min(m.level, 1) * 100).rounded())) % terhelés").font(FAFont.caption).monospacedDigit()
+                    .foregroundStyle(FA.ink2).lineLimit(1).minimumScaleFactor(0.7)
+                segments(used: m.level, gymPart: gymPart)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(m.accessibility)
+    }
+
+    /// Ten pills: the used part lit, the gym first and the sport after it, the rested part dim.
+    private func segments(used: Double, gymPart: Double) -> some View {
+        let lit = Int((max(0, min(1, used)) * 10).rounded())
+        let gym = Int((Double(lit) * gymPart).rounded())
+        return HStack(spacing: 2) {
+            ForEach(0..<10, id: \.self) { i in
+                Capsule().fill(i < gym ? FA.light : i < lit ? FA.second : FA.track).frame(height: 6)
+            }
+        }
+    }
+}

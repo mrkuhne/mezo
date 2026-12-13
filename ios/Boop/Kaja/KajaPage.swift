@@ -215,19 +215,43 @@ struct KajaRoot: View {
 
     @ViewBuilder private var page: some View {
         if let model, !ReviewSwitch.holdLoading {
-            KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,
-                     onPick: { d in Task { await select(d) } },
-                     onCalendar: { calendarOpen = true },
-                     onOpen: { s in sub = s },
-                     onMeal: openMeal,
-                     onFactor: { f in
-                         factor = f
-                         Task { await loadFactorWeek() }
-                     },
-                     onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
-                     pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
-                     menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 })
-                .refreshable { await reload() }
+            Group {
+                // the look picks the composition; the wiring (closures below) is the same for both
+                if FALook.enabled {
+                    FAEtelPage(model: model, stale: store?.stale ?? false, onClose: onClose,
+                               onPick: { d in Task { await select(d) } },
+                               onCalendar: { calendarOpen = true },
+                               onOpen: { s in sub = s },
+                               onMeal: openMeal,
+                               onFactor: { f in
+                                   factor = f
+                                   Task { await loadFactorWeek() }
+                               },
+                               onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
+                               pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
+                               menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 })
+                } else {
+                    KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,
+                             onPick: { d in Task { await select(d) } },
+                             onCalendar: { calendarOpen = true },
+                             onOpen: { s in sub = s },
+                             onMeal: openMeal,
+                             onFactor: { f in
+                                 factor = f
+                                 Task { await loadFactorWeek() }
+                             },
+                             onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
+                             pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
+                             menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 })
+                }
+            }
+            .refreshable { await reload() }
+        } else if FALook.enabled {
+            FAEtelEmptyState(problem: store?.problem, loading: store?.loading ?? true, date: store?.date,
+                             onPick: { d in Task { await select(d) } },
+                             onCalendar: { calendarOpen = true }) {
+                Task { await reload() }
+            }
         } else {
             KajaEmptyState(problem: store?.problem, loading: store?.loading ?? true, onClose: onClose) {
                 Task { await reload() }
@@ -646,6 +670,18 @@ private struct KVSearchButton: View {
 
 // MARK: - The week: menu and shopping list
 
+/// The weekly menu's status line — shared by both looks (Fényasztal lifts it from the card).
+@MainActor func kajaMenuLine(_ menu: EvadMenuStore) -> String {
+    guard let w = menu.week else { return menu.menuProblem == nil ? "Töltöm" : "Most nem tudom betölteni" }
+    let when = menu.showsNextWeek ? "Jövő hét" : "E hét"
+    return switch w.status {
+    case "seeding": "Válaszd ki a recepteket hozzá"
+    case "none": when + " · még nincs menü"
+    case "proposed": when + " · jóváhagyásra vár"
+    default: when + " · jóváhagyva"
+    }
+}
+
 private struct KVWeekCard: View {
     let menu: EvadMenuStore
     let onOpen: (KajaRoot.Week) -> Void
@@ -663,16 +699,7 @@ private struct KVWeekCard: View {
         .vkTint(VKHue.kaja.strong, at: .trailing, strength: 0.14)
     }
 
-    private var menuLine: String {
-        guard let w = menu.week else { return menu.menuProblem == nil ? "Töltöm" : "Most nem tudom betölteni" }
-        let when = menu.showsNextWeek ? "Jövő hét" : "E hét"
-        return switch w.status {
-        case "seeding": "Válaszd ki a recepteket hozzá"
-        case "none": when + " · még nincs menü"
-        case "proposed": when + " · jóváhagyásra vár"
-        default: when + " · jóváhagyva"
-        }
-    }
+    private var menuLine: String { kajaMenuLine(menu) }
 
     private func door(_ art: String, _ title: String, _ line: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {

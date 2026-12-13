@@ -16,6 +16,10 @@ struct EdzesFulView: View {
     let actions: EdzesFulActions
 
     var body: some View {
+        if FALook.enabled { faBody } else { vkBody }
+    }
+
+    private var vkBody: some View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: 22) {

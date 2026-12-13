@@ -10,39 +10,43 @@ struct TestTab: View {
     /// Opens the Testadatok és célok page (a shell layer, `mezo-r36n9.288.29`).
     var onTestadatok: () -> Void = {}
 
-    @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
-    @Environment(VitalsStore.self) private var vitals: VitalsStore?
-    @Environment(SulyStore.self) private var suly: SulyStore?
+    @Environment(TestadatokStore.self) var testadatok: TestadatokStore?
+    @Environment(VitalsStore.self) var vitals: VitalsStore?
+    @Environment(SulyStore.self) var suly: SulyStore?
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(HealthLink.self) private var link: HealthLink?
-    @Environment(\.openPick) private var openPick
-    @Environment(\.scenePhase) private var scenePhase
-    @State private var connecting = false
+    @Environment(\.openPick) var openPick
+    @Environment(\.scenePhase) var scenePhase
+    @State var connecting = false
     /// A past day picked from the calendar (`.288.15`), and its brief once it is here; nil = today.
-    @State private var pastDay: String?
+    @State var pastDay: String?
     @State private var pastBrief: Brief?
-    @State private var calendarOpen = false
+    @State var calendarOpen = false
     /// The guided setup from the card or the nudge (a page-level cover).
-    @State private var wizard = false
+    @State var wizard = false
     @Environment(RutinHub.self) private var rutin: RutinHub?
     /// The once-only nudge was answered on this phone for this account.
     @State private var nudgeDone = true
+    /// Fényasztal: the wall has arrived (the first-load cascade).
+    @State var faArrived = false
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
 
-    private var showNudge: Bool {
+    var showNudge: Bool {
         guard let t = testadatok else { return false }
         return TDNudge.shouldShow(profile: t.profile, hasGoal: t.hasGoal, seasonKnown: t.seasonKnown, loaded: !t.loading && t.profile != nil,
                                   offline: t.offline, done: nudgeDone)
     }
 
-    private func answerNudge() {
+    func answerNudge() {
         if let id = link?.userId { UserDefaults.standard.set(true, forKey: TDNudge.key(id)) }
         withAnimation(.smooth) { nudgeDone = true }
     }
 
-    var body: some View {
+    /// The original composition (`-look eredeti`).
+    private var vkBody: some View {
         let selected = pastDay ?? today
-        TestPage(state: state, onCalendar: { calendarOpen = true },
+        return TestPage(state: state, onCalendar: { calendarOpen = true },
                  dateLine: EdzesFulBuild.dateLine(selected), week: TestWeek.days(today: today, selected: selected, weighIns: weighIns),
                  onPickDay: { pick(testNoon($0)) },
                  onWeek: { pick(testNoon(NaploWeek.shift(selected, weeks: $0, today: today))) },
@@ -51,6 +55,10 @@ struct TestTab: View {
                  testadatok: testadatok, showNudge: showNudge,
                  onTestadatok: onTestadatok, onWizard: { wizard = true },
                  onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
+    }
+
+    var body: some View {
+        Group { if FALook.enabled { faBody } else { vkBody } }
             .task(id: vitals != nil) { await vitals?.load() }
             .task(id: testadatok != nil) {
                 if let id = link?.userId { nudgeDone = UserDefaults.standard.bool(forKey: TDNudge.key(id)) }
@@ -87,13 +95,13 @@ struct TestTab: View {
             #endif
     }
 
-    private var today: String { vitals?.today.isEmpty == false ? vitals!.today : testDay(Date()) }
+    var today: String { vitals?.today.isEmpty == false ? vitals!.today : testDay(Date()) }
 
     /// The days with a weigh-in — the strip's mark on the Test tab (`.349`).
-    private var weighIns: Set<String> { Set((suly?.snapshot?.logs ?? []).map { String($0.date.prefix(10)) }) }
+    var weighIns: Set<String> { Set((suly?.snapshot?.logs ?? []).map { String($0.date.prefix(10)) }) }
 
     /// A picked day: today (or later) goes back to the live page; a past day is judged from what is already read.
-    private func pick(_ date: Date?) {
+    func pick(_ date: Date?) {
         let day = date.map { testDay($0) }
         let next = (day == nil || day! >= testDay(Date())) ? nil : day
         guard next != pastDay else { return }
@@ -106,7 +114,7 @@ struct TestTab: View {
         }
     }
 
-    private var state: TestState {
+    var state: TestState {
         #if DEBUG
         if let mode = UserDefaults.standard.string(forKey: "previewTest") { return .preview(mode) }
         #endif
