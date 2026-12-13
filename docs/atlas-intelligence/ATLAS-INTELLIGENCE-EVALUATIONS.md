@@ -188,8 +188,7 @@ All chains are over HTTP with a synthetic owner; none calls a real model.
 ## 7. Results
 
 All runs: lead's machine, Testcontainers Postgres, fake model, synthetic owners. Logs are kept outside the repo.
-Not run on the final code locally: the dashboard, safety and import test classes (their code did not change after gate 13's
-round; they were green in gates 6 and 7, the dashboard also in gate 11) — the cloud run covers them.
+A whole-suite run was not possible on the lead's machine (overloaded by other work); the whole suite ran in the cloud.
 
 | When | What ran | Result |
 |---|---|---|
@@ -199,7 +198,8 @@ round; they were green in gates 6 and 7, the dashboard also in gate 11) — the 
 | Final code before the review fixes, local (gate 14, stopped) | the Atlas set, the changed existing areas and the whole-application rule tests | stopped after 18 classes: all green except one timing error ("async work did not drain within 30 s") in an existing action-card test that had passed in gate 6; the machine was overloaded |
 | After the final review's fixes (gate 15) | `AgentPlan*, AgentStep*, AtlasStatsTest, AtlasExperiment*, AtlasDiscovery*, AtlasInteraction*, AtlasLiving*, AtlasReview*, AtlasView*, AtlasChain*, AtlasTwin*, AtlasW4*, MessageBundleParityTest, LearningPauseRegistryTest, ArchitectureTest` (46 classes) | **462 tests, 460 green**; the 2 errors were both in tests written for the fixes (a fixture whose pair was itself recovery data; a shared test helper that needed the habit feature), not in product code |
 | The two corrected tests plus a habit test (gate 16) | `AtlasDiscoveryApiIT, AtlasViewHabitOffIT, HabitServiceIT` | **37 tests, 0 failures** |
-| Final code, whole backend suite | all tests | **not completed locally** (see below); it runs in the cloud on a draft, do-not-merge pull request of the branch, and its result is recorded on that pull request and in bd `mezo-r36n9.420` |
+| The Atlas areas not in gate 15 (gate 17) | the 30 test classes of `core`, `dashboard`, `safety` and `vision` | **266 tests, 265 green**; the one error was infrastructure (`HealthSafetyGuardOffIT` could not create its throwaway database on the overloaded machine); re-run alone (gate 18): green |
+| **Final code, whole backend suite, in the cloud** (`ci.yml` on draft pull request #695, run 49058848540, commit `285f785a2`) | all tests on a clean machine | **11212 tests, 2 failures, 1 skipped.** Every Atlas test passed. The 2 failures are existing tests outside this program that depend on the time of day and fail on `main` at the same hours (the run was at 04:09–04:27 local): `HabitJobMaterializeIT` (a "bed next day" habit closes only after noon) and `LearningPauseNightlyIT` (a 20:00 control note falls inside a "10 to 5 hours ago" pause window in the small hours). The branch does not touch either area; filed as bd `mezo-jt9k1` |
 
 What the attempt at a whole-suite run on the lead's machine found before it was stopped:
 

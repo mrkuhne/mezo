@@ -302,8 +302,8 @@ or animation was written by this program.
 
 ### Actually tested
 
-- Whole backend suite: green on `main` before the program (10500 tests). On the integrated branch a local whole-suite run was **not completed** — the machine was overloaded by other work and infrastructure waits timed out — so the whole suite runs in the cloud on a draft, do-not-merge pull request; its result is on that pull request and in bd `mezo-r36n9.420`.
-- Locally on the final code: the touched areas (46 test classes, 462 tests; the two failures were new tests with a wrong fixture, corrected and re-run green together with a habit test: 37 tests).
+- **Whole backend suite on the final code, in the cloud** (draft, do-not-merge pull request #695, run 49058848540): **11212 tests, 2 failures, 1 skipped.** Every Atlas test passed. The two failures are existing tests outside this program that depend on the time of day (the run was at 04:09–04:27 local) and fail on `main` at the same hours; the branch does not touch those areas (bd `mezo-jt9k1`). Before the program `main` was green with 10500 tests.
+- Locally on the final code (the machine was overloaded by other work, so no whole-suite run was possible): the touched areas (46 classes, 462 tests; the two failures were new tests with a wrong fixture, corrected and re-run green: 37 tests) and the remaining Atlas areas (30 classes, 266 tests; one infrastructure error, re-run green).
 - Atlas tests: 73 test classes, 526 test methods (see the inventory in the evaluations document).
 - Four end-to-end chain tests over HTTP: plan through a chat turn → confirm → undo; twin item → typed answer; review → dashboard highlight → seen; discovery → experiment → result → review → twin.
 - Architecture rules (`ArchitectureTest`, 11 rules) on the integrated branch.
