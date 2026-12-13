@@ -73,16 +73,20 @@ struct DemoStateChips<S: DemoState>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Állapot").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    ForEach(Array(S.allCases), id: \.self) { s in
-                        VKChip(s.label, on: s == state) { state = s }
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal) {
+                    HStack(spacing: 8) {
+                        ForEach(Array(S.allCases), id: \.self) { s in
+                            VKChip(s.label, on: s == state) { state = s }.id(s)
+                        }
                     }
+                    .padding(.vertical, 2)
                 }
-                .padding(.vertical, 2)
+                .scrollIndicators(.hidden)
+                .scrollClipDisabled()
+                .onAppear { proxy.scrollTo(state, anchor: .center) }
+                .onChange(of: state) { withAnimation(.smooth(duration: 0.3)) { proxy.scrollTo(state, anchor: .center) } }
             }
-            .scrollIndicators(.hidden)
-            .scrollClipDisabled()
         }
     }
 }
