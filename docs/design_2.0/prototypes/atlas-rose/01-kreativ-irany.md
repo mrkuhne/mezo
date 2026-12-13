@@ -47,7 +47,8 @@ and the compact bar. No decorative animation loops.
 
 ## 3. Components
 
-`RZPage` (scaffold: ground + shared header in the scroll + compact bar + dock folding) · `RZHeaderSpec` ·
+`RZPage` (scaffold: ground + the one-line header held at the top + dock folding) · `RZHeaderSpec` · `RZHeader` ·
+`RZCalendarButton` (a small calendar page with the chosen day's number) ·
 `RZWeekStrip` / `RZWeekDay` · `RZSectionHead` · `.rzPane()` · `.rzHeroPane()` · `.rzWell()` · `RZPillRow` ·
 `RZPillButton` (primary / secondary / quiet) · `RZCircleButton` · `RZChip` · `RZTag` · `RZValue` · `RZMedal` ·
 `RZGaugeMedal` · `RZMeter` · `RZDisclosure` · `RZLinkButton` · `RZEmblem` · `RZDock` · `.rzEnter(i)` ·
@@ -110,7 +111,8 @@ RZPage(tone: .naplo, header: RZHeaderSpec(title: "Napló", dateLine: AtlasWeek.d
     hero            // one pane with .rzHeroPane()
     section blocks  // RZSectionHead("Cím") then panes / tiles / pearl rows
 }
-// `RZPage(…, extra: { extra header buttons }, content: { … })` when the header needs one more round button.
+// The header is ONE short line (owner 2026-12-13): ATLAS · [„Ma" pill on another day] · calendar · settings. The title
+// and date line are spoken by VoiceOver, never drawn; a page's own extra control goes into its content, not the header.
 // A ScrollViewReader may wrap RZPage (proxy.scrollTo works) — keep the page's DEBUG scroll flags that way.
 
 RZSectionHead("A napod átlaga", eyebrow: "MA") { RZLinkButton("Mind") { … } }
@@ -147,3 +149,23 @@ when the page can show that day.
 `ios/Boop/Ma/MaPage.swift` (body, `hero`, `headerSpec`, `weekStrip`, `adopt`, `refresh`, `emptyCard`, `problemCard`,
 `MaDialScore`), `ios/Boop/Ma/MaScenes.swift` (`MaBoopScene` — Atlas's landscape pane), `ios/Boop/Ma/MaNapCarousel.swift`
 (the three tiles). It shows the pattern: same stores and actions, same type names, new bodies on `RZPage`.
+
+## 8. The header lesson (owner, 2026-12-13, relayed from the Horizont experiment)
+
+His words: „Nekem nem tetszik hogy a headerben ki van írva szöveg meg subtitle. … A header legyen nagyon rövid egy sor
+kb app név naptár ikon és beállítások és egybol jöjjön alatta a tartalom vagy nap választó."
+
+What Rosé does since then:
+
+- **One line, held at the top:** the ATLAS mark and name on the left; on the right the calendar and the settings
+  (gear, opens the account and settings sheet). While another day is open a small copper **„Ma"** pill sits before
+  the calendar and the calendar itself turns copper.
+- **No page name, no date line, not even on scroll.** The dock names the page; the week strip right under the header
+  marks the chosen day; the calendar's little page carries the day's number. VoiceOver hears „Atlas, Napló,
+  Ma · december 13., szombat" on the mark, and the calendar's label names the full date.
+- **Directly under it** comes the week strip (Ma, Étel, Napló, Edzés, Test), then the hero.
+- Once the page moves under the line it turns to frosted glass with a hairline (the control layer — real material
+  is allowed there), and clears again at the top.
+- Edzés's „Mi van a termemben" left the header for a pill row on the page.
+- Deeper pages keep their back control and their own title — the title is the content's heading there, not a header
+  subtitle; the compact ATLAS mark above it stays.

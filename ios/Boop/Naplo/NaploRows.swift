@@ -154,43 +154,37 @@ enum NaploRowAccessory {
     case none
 }
 
-/// One line: a tinted glyph, the title, the value and the accessory — Napló's manual and automatic rows alike.
+/// One pearl row (ATLAS Rosé): a medallion, the title with the value as its one line, the figure and the accessory on
+/// the right — Napló's manual and automatic rows alike. `hue` is kept for the call sites; the medallions are pearl.
 struct NaploRow: View {
     let icon: String
     let hue: Color
     let title: String
     let value: String?
-    var valueColor: Color = VK.ink2
+    var valueColor: Color = RZ.ink2
     var accessory: NaploRowAccessory = .none
     var a11y: String? = nil
     var onTap: (() -> Void)? = nil
+    /// A number struck large on the right (minutes, a stress level) with its small unit.
+    var figure: String? = nil
+    var figureUnit: String? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    var body: some View {
-        let content = HStack(spacing: 12) {
-            VKGlyphDisc(icon: icon, hue: hue, size: 34)
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)   // the icon keeps its size; the words grow
-                .accessibilityHidden(true)
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 4) { titleText; valueText }
-                Spacer(minLength: 6)
-            } else {
-                titleText
-                Spacer(minLength: 8)
-                valueText
-            }
-            accessoryView.dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        }
-        .padding(.leading, 14).padding(.trailing, 10)
-        .frame(minHeight: 58)
-        .background { VKCardBackground(radius: 18) }
-        .vkTint(hue, at: .leading, strength: 0.13, radius: 18)   // §12.2: a list row wears its own hue
+    /// A stepper or an add button needs its own width: at accessibility sizes it moves under the row.
+    private var controlUnder: Bool {
+        guard typeSize.isAccessibilitySize else { return false }
+        switch accessory { case .stepper, .add: return true; default: return false }
+    }
 
+    var body: some View {
         Group {
-            if let onTap {
-                Button(action: onTap) { content.contentShape(.rect) }.buttonStyle(VKPressStyle())
+            if controlUnder {
+                VStack(alignment: .leading, spacing: 8) {
+                    row(trailing: false)
+                    accessoryView.padding(.leading, 62)
+                }
             } else {
-                content
+                row(trailing: true)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -199,51 +193,43 @@ struct NaploRow: View {
         .accessibilityActions { actions }
     }
 
-    private var titleText: some View {
-        Text(title).font(.body.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(3)
-    }
-
-    @ViewBuilder private var valueText: some View {
-        if let value {
-            Text(value).font(.subheadline).monospacedDigit().foregroundStyle(valueColor)
-                .lineLimit(typeSize.isAccessibilitySize ? 3 : 1).minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.75)
-                .contentTransition(.numericText())
+    @ViewBuilder private func row(trailing: Bool) -> some View {
+        RZPillRow(symbol: icon, medal: .pearl, title: title, detail: value, action: onTap) {
+            HStack(spacing: 8) {
+                if let figure { RZValue(figure, unit: figureUnit, color: valueColor) }
+                if trailing { accessoryView }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
     }
 
     @ViewBuilder private var accessoryView: some View {
         switch accessory {
         case .stepper(let minus, let plus, _, _):
-            HStack(spacing: 0) {
-                smallButton("minus", enabled: minus != nil) { minus?() }
-                Rectangle().fill(VK.hairline).frame(width: 1, height: 22)
-                smallButton("plus", enabled: true, action: plus)
+            HStack(spacing: 6) {
+                RZCircleButton("minus", label: "Levonás") { minus?() }.disabled(minus == nil).opacity(minus == nil ? 0.45 : 1)
+                RZCircleButton("plus", label: "Hozzáadás", action: plus)
             }
-            .background(VK.fg.opacity(0.07), in: .capsule)
             .accessibilityHidden(true)
         case .add(let label, _, let action):
             Button(action: action) {
-                Text(label).font(.footnote.weight(.bold)).foregroundStyle(VK.ink)
-                    .padding(.horizontal, 12).frame(minHeight: 36)
-                    .background(VK.fg.opacity(0.10), in: .capsule)
+                Text(label).font(.footnote.weight(.bold)).foregroundStyle(RZ.copperText)
+                    .padding(.horizontal, 14).frame(minHeight: 44)
+                    .background(RZ.well, in: Capsule())
+                    .contentShape(Capsule())
             }
-            .buttonStyle(VKPressStyle())
+            .buttonStyle(RZPress())
             .accessibilityHidden(true)
-        case .arrow:
-            Image(systemName: "arrow.right").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3)
-                .frame(width: 36, height: 36)
-                .overlay(Circle().strokeBorder(VK.hairline, lineWidth: 1))
-                .accessibilityHidden(true)
         case .ring(let fraction):
             ZStack {
-                Circle().stroke(VK.track, lineWidth: 4)
+                Circle().stroke(RZ.well, lineWidth: 4)
                 Circle().trim(from: 0, to: max(0, min(fraction, 1)))
-                    .stroke(hue, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .stroke(RZ.copper, style: StrokeStyle(lineWidth: 4, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
-            .frame(width: 26, height: 26).padding(5)
+            .frame(width: 28, height: 28).padding(4)
             .accessibilityHidden(true)
-        case .none:
+        case .arrow, .none:
             EmptyView()
         }
     }
@@ -258,17 +244,6 @@ struct NaploRow: View {
         default:
             EmptyView()
         }
-    }
-
-    private func smallButton(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol).font(.footnote.weight(.bold))
-                .foregroundStyle(enabled ? VK.ink : VK.ink3.opacity(0.5))
-                .frame(width: 40, height: 36)
-                .contentShape(.rect)
-        }
-        .buttonStyle(VKPressStyle())
-        .disabled(!enabled)
     }
 }
 

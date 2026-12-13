@@ -44,6 +44,8 @@ struct KajaRoot: View {
     @State private var watcher = MealJobWatcher()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openCapture) private var openCapture
+    @Environment(\.atlasTabRoot) private var tabRoot
+    @Environment(AtlasDay.self) private var atlasDay: AtlasDay?
 
     enum Sub: String, Identifiable { case score, search, goals; var id: String { rawValue } }
     /// The weekly menu and its shopping list, back with `mezo-r36n9.417`.
@@ -71,7 +73,10 @@ struct KajaRoot: View {
     var body: some View {
         page
         .animation(reduceMotion ? nil : VKMotion.reveal, value: store?.day == nil)   // the skeleton fades into the day
-        .background(VK.ground.ignoresSafeArea())
+        // the shared day of the five places (mezo-r36n9.429): follow another page's pick, and a meal saved from the
+        // shell's global „+" shows without a refresh (the old Étel room did the same, `mezo-r36n9.239`)
+        .onChange(of: atlasDay?.picked, initial: true) { _, picked in adopt(picked) }
+        .onChange(of: ritmus?.shellMealTick) { Task { await reload() } }
         .navigationDestination(item: $sub) { which in
             if let model {
                 Group {
@@ -107,9 +112,9 @@ struct KajaRoot: View {
         .navigationDestination(item: $week) { w in
             Group {
                 switch w {
-                case .menu: EtelMenuPage(crumb: "Kaja", close: { week = nil }, openRecipes: { week = nil; sub = .search },
+                case .menu: EtelMenuPage(crumb: "Étel", close: { week = nil }, openRecipes: { week = nil; sub = .search },
                                          picture: { etel.picture(of: $0) }, look: EtelLook.kaja)
-                case .list: EtelListPage(crumb: "Kaja", close: { week = nil }, openMenu: { week = .menu })
+                case .list: EtelListPage(crumb: "Étel", close: { week = nil }, openMenu: { week = .menu })
                 }
             }
             .environment(evad)
@@ -207,8 +212,9 @@ struct KajaRoot: View {
             moment.onRefresh = { Task { await reload() } }
             let s = KajaStore(cache: cache) { try await food.kajaDay($0) }
             store = s
-            await s.load(date: today)
-            await etel.loadDay(food: food, now: Date())
+            let first = atlasDay?.picked.flatMap { $0 <= today ? $0 : nil } ?? today   // a day another page picked
+            await s.load(date: first)
+            await etel.loadDay(food: food, now: date(first))
             await etel.loadWords(food: food)   // Boop's written verdicts on the meal pages
         }
     }
@@ -226,12 +232,13 @@ struct KajaRoot: View {
                      },
                      onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
                      pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
-                     menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 })
-                .refreshable { await reload() }
+                     menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 },
+                     onToday: { Task { await select(today) } },
+                     onRefresh: { await reload() })
         } else {
-            KajaEmptyState(problem: store?.problem, loading: store?.loading ?? true, onClose: onClose) {
-                Task { await reload() }
-            }
+            KajaEmptyState(problem: store?.problem, loading: store?.loading ?? true, onClose: onClose,
+                           onRetry: { Task { await reload() } }, date: store?.date,
+                           onCalendar: { calendarOpen = true })
         }
     }
 
@@ -241,7 +248,17 @@ struct KajaRoot: View {
         return t < Date() ? t : nil
     }
 
+    /// Another page picked a day (or went back to today): follow it when this page can show it (never a future day).
+    private func adopt(_ picked: String?) {
+        guard let store else { return }   // the first read picks it up (`.task` below)
+        let target = picked ?? today
+        guard target <= today, target != store.date else { return }
+        Task { await select(target) }
+    }
+
     private func select(_ d: String) async {
+        let shared: String? = d == today ? nil : d
+        if atlasDay?.picked != shared { atlasDay?.picked = shared }
         await store?.select(date: d)
         if let food { await etel.loadDay(food: food, now: date(d)); await etel.loadWords(food: food) }
     }
@@ -393,336 +410,6 @@ private struct KajaSubPageChrome: ViewModifier {
     }
 }
 
-struct KajaEmptyState: View {
-    let problem: FoodFetchError?
-    let loading: Bool
-    let onClose: () -> Void
-    let onRetry: () -> Void
-    private var waiting: Bool { (loading && problem == nil) || ReviewSwitch.holdLoading }
-    var body: some View {
-        ScrollView {
-            if waiting { skeleton } else {
-                VStack(spacing: 12) {
-                    VKPageHead("Kaja").padding(.top, 6)
-                    Image(systemName: problem == .offline ? "wifi.slash" : "exclamationmark.triangle")
-                        .font(.title).foregroundStyle(VK.ink3).padding(.top, 140)
-                    Text(problem == .offline ? "Nincs net, és ez a nap még nincs elmentve." : "Most nem tudom betölteni a napot.")
-                        .font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
-                    VKButton("Újra", primary: false, action: onRetry).frame(width: 160)
-                }
-                .padding(.horizontal, 16)
-            }
-        }
-        .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
-        .vkPageBar(onBack: onClose)
-    }
-
-    /// The Kaja page's own shape: the week, the dial, the two small cards, the search row, the goals.
-    private var skeleton: some View {
-        VStack(spacing: VK.gap) {
-            VStack(spacing: 18) {
-                VKPageHead("Kaja", line: "Töltöm a napot").padding(.top, 6)
-                VKSkeleton("Töltöm a napot") {
-                    VStack(spacing: 32) {
-                        HStack { ForEach(0..<7, id: \.self) { _ in VStack(spacing: 10) { VKBone(16, height: 10); VKBone(26, height: 26) }.frame(maxWidth: .infinity) } }
-                        VKBone(168, height: 168, radius: 84)
-                        VKBone(230, height: 12)
-                    }
-                    .vkShimmer()
-                }
-                .padding(.vertical, 10)
-            }
-            .padding(.horizontal, 16).padding(.bottom, 22)
-            .background { VKHeroPanel(tone: .kaja) }
-            VKSkeleton("") {
-                VStack(spacing: VK.gap) {
-                    HStack(spacing: VK.gap) {
-                        ForEach(0..<2, id: \.self) { _ in
-                            VKSkeletonCard { VStack(alignment: .leading, spacing: 12) { VKBone(80); VKBone(50); VKBone(height: 18) } }
-                        }
-                    }
-                    VKSkeletonCard { VStack(alignment: .leading, spacing: 8) { VKBone(190, height: 16); VKBone(230, height: 11) } }
-                    VKSkeletonCard {
-                        VStack(alignment: .leading, spacing: 18) {
-                            VKBone(110)
-                            ForEach(0..<4, id: \.self) { _ in
-                                VStack(spacing: 8) { HStack { VKBone(90); Spacer(); VKBone(100) }; VKBone(height: 5) }
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, 16)
-            }
-            .accessibilityHidden(true)
-        }
-    }
-}
-
-struct KajaPage: View {
-    let model: KVModel
-    let stale: Bool
-    let onClose: () -> Void
-    let onPick: (String) -> Void
-    let onCalendar: () -> Void
-    let onOpen: (KajaRoot.Sub) -> Void
-    let onMeal: (UUID) -> Void
-    let onFactor: (KVFactor) -> Void
-    let onAdd: (Int) -> Void
-    var pending: [PendingDraft] = []
-    var online = true
-    var onCard: (PendingCardAction, PendingDraft) -> Void = { _, _ in }
-    /// nil = no running Rutin, so there is no weekly menu.
-    var menu: EvadMenuStore?
-    var onWeek: (KajaRoot.Week) -> Void = { _ in }
-    @State private var grams = true
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: VK.gap) {
-                KVHero(model: model, stale: stale, onClose: onClose, onPick: onPick, onCalendar: onCalendar,
-                       onScore: { onOpen(.score) })
-                VStack(spacing: VK.gap) {
-                    if !pending.isEmpty { KajaJobCards(cards: pending, online: online, onAction: onCard) }
-                    KVSmallCards(model: model)
-                    KVSearchButton(onOpen: { onOpen(.search) })
-                    if let menu { KVWeekCard(menu: menu, onOpen: onWeek) }
-                    KVGoalsCard(model: model, onOpen: { onOpen(.goals) }).vkTint(VKHue.kaja.strong, at: .topTrailing, strength: 0.16)
-                    KVMacroCard(model: model, grams: $grams).vkTint(VK.fat, at: .topLeading, strength: 0.16).vkTint(VK.protein, at: .bottomTrailing, strength: 0.14)
-                    KVNetEnergyCard(model: model).vkTint(VK.terheles, at: .bottomLeading, strength: 0.16).vkTint(VK.alvas, at: .topTrailing, strength: 0.14)
-                    if !model.meals.isEmpty {
-                        KVGlucoseCard(model: model, onMeal: onMeal).vkTint(VK.terheles2, at: .top, strength: 0.14)
-                    }
-                    VKSectionTitle("Minőségi tényezők")
-                    KVFactorList(factors: KVFactor.all(model.factors), onTap: onFactor)
-                    VKSectionTitle("Idővonal")
-                    if model.meals.isEmpty {
-                        Text(model.isToday ? "Még nem rögzítettél ma. Az órák melletti + jellel bármikorra beírhatod." : "Erre a napra nincs rögzített étkezés.")
-                            .font(.subheadline).foregroundStyle(VK.ink3).frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    KVDayGrid(model: model, onMeal: onMeal, onAdd: onAdd)
-                }
-                .padding(.horizontal, 16)
-            }
-            .padding(.bottom, 120)
-        }
-        .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
-        .vkPageBar(onBack: onClose) { VKCalendarButton(action: onCalendar) }
-    }
-}
-
-// MARK: - Hero: back, title + date, calendar, week strip, the dial
-
-private struct KVHero: View {
-    let model: KVModel
-    let stale: Bool
-    let onClose: () -> Void
-    let onPick: (String) -> Void
-    let onCalendar: () -> Void
-    let onScore: () -> Void
-
-    private static let letters = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
-
-    private var dateLine: String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "hu_HU")
-        f.dateFormat = "yyyy-MM-dd"
-        guard let d = f.date(from: model.date) else { return model.date }
-        f.dateFormat = "MMMM d., EEEE"
-        return (model.isToday ? "Ma · " : "") + f.string(from: d)
-    }
-
-    private var days: [VKWeekDay] {
-        model.week.enumerated().map { i, d in
-            let number = String(Int(d.date.suffix(2)) ?? 0)
-            let mark: VKWeekDay.Mark = d.score.map { .ring(Double($0) / 100) } ?? .none
-            let spoken = d.score.map { "pontszám \($0)" } ?? (d.locked ? "zárva" : "nincs pontszám")
-            return VKWeekDay(date: d.date, letter: Self.letters[i % 7], number: number, isToday: d.date == todayKey,
-                             isSelected: d.date == model.date, mark: mark, accessibility: "\(Self.letters[i % 7]) \(number), \(spoken)")
-        }
-    }
-    private var todayKey: String { model.isToday ? model.date : "" }
-
-    var body: some View {
-        VStack(spacing: 18) {
-            VKPageHead("Kaja", line: dateLine).padding(.top, 6)
-            if !days.isEmpty { VKWeekStrip(days: days, hue: .kaja, onPick: onPick) }
-            if stale {
-                Label("Nincs net — a legutóbb mentett állapot", systemImage: "wifi.slash")
-                    .font(.caption).foregroundStyle(VK.ink3)
-            }
-            HStack(spacing: 26) {
-                KVFork()
-                VKDialRing(value: model.score.map(Double.init), word: model.dayWord, hue: .kaja,
-                           state: model.locked ? .locked : (model.score == nil ? .nodata : .normal), size: 168,
-                           accessibilityName: "Kaja-pontszám")
-                KVKnife()
-            }
-            .padding(.top, 14)
-            .padding(.bottom, 4)
-            .contentShape(Rectangle())
-            .onTapGesture(perform: onScore)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityHint("Megnyitja, miből áll a pontszám")
-            Group {
-                if model.locked {
-                    if model.isToday {
-                        (Text("Rögzíts még ") + Text("\(model.kcalToUnlock) kcal").bold().foregroundStyle(VK.ink)
-                         + Text("-t a mai pontszámhoz."))
-                    } else {
-                        Text("Kevés rögzítés ezen a napon.")
-                    }
-                } else if model.score != nil {
-                    Text(model.summary)
-                } else {
-                    Text(model.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzítés.")
-                }
-            }
-            .font(.subheadline).foregroundStyle(VK.ink2).multilineTextAlignment(.center).padding(.horizontal, 24)
-        }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 26)
-        .background { VKHeroPanel(tone: .kaja) }
-    }
-}
-
-// MARK: - Small cards: Minőség · Vércukorhatás
-
-private struct KVSmallCards: View {
-    let model: KVModel
-    var body: some View {
-        HStack(spacing: VK.gap) {
-            small(icon: "rosette", title: "Minőség", value: model.locked ? nil : model.qualityWord.map(kajaSentence),
-                  sub: "\(model.factors.filter { $0.points > 0 }.count) pozitív tényező", fraction: model.qualityFraction)
-            small(icon: "waveform.path.ecg", title: "Vércukorhatás", value: model.locked ? nil : model.glucoseWord.map(kajaSentence),
-                  sub: model.spikes == 0 ? "nem volt nagy kiugrás" : "\(model.spikes) várható kiugrás",
-                  fraction: max(0.05, 1 - Double(model.spikes) / 3))
-        }
-    }
-    private func small(icon: String, title: String, value: String?, sub: String, fraction: Double) -> some View {
-        VKGlassCard(padding: 14) {
-            VStack(alignment: .leading, spacing: 10) {
-                VKCardHead(icon: icon, title: title, arrow: false)
-                if let value {
-                    Text(value).font(.system(.title2, design: .rounded).weight(.semibold)).foregroundStyle(VK.ink)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                    VKTickBar(fraction: fraction, hue: VKHue.kaja.strong, count: 22)
-                    Text(sub).font(.footnote).foregroundStyle(VK.ink3)
-                } else {
-                    Text("–").font(.system(.title2, design: .rounded).weight(.semibold)).foregroundStyle(VK.ink3)
-                    Text(model.locked ? "zárva" : "nincs adat").font(.footnote).foregroundStyle(VK.ink3)
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: - One search door: Receptek · Ételek · Kamra
-
-private struct KVSearchButton: View {
-    let onOpen: () -> Void
-    var body: some View {
-        Button(action: onOpen) {
-            HStack(spacing: 12) {
-                Image(systemName: "magnifyingglass").font(.headline).foregroundStyle(VKHue.kaja.text)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Receptek, ételek, kamra").font(.headline).foregroundStyle(VK.ink)
-                    Text("Keress, és egy érintéssel rögzítsd").font(.footnote).foregroundStyle(VK.ink3)
-                }
-                Spacer()
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3)
-            }
-            .padding(16)
-            .background { VKGlass(radius: 22) }
-            .vkTint(VKHue.kaja.strong, at: .leading, strength: 0.18)
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint("Megnyitja a kereső oldalt")
-    }
-}
-
-// MARK: - The week: menu and shopping list
-
-private struct KVWeekCard: View {
-    let menu: EvadMenuStore
-    let onOpen: (KajaRoot.Week) -> Void
-
-    var body: some View {
-        VStack(spacing: 0) {
-            door("kaja-edzes-calendar", "Heti menü", menuLine) { onOpen(.menu) }
-            if let l = menu.list {
-                let live = l.items.filter { !$0.removed }
-                Rectangle().fill(VK.track).frame(height: 1).padding(.leading, 62)
-                door("kaja-veg-fruit", "Bevásárlólista", live.isEmpty ? "Még üres" : "\(live.count(where: \.checked)) / \(live.count) a kosárban") { onOpen(.list) }
-            }
-        }
-        .background { VKGlass(radius: 22) }
-        .vkTint(VKHue.kaja.strong, at: .trailing, strength: 0.14)
-    }
-
-    private var menuLine: String {
-        guard let w = menu.week else { return menu.menuProblem == nil ? "Töltöm" : "Most nem tudom betölteni" }
-        let when = menu.showsNextWeek ? "Jövő hét" : "E hét"
-        return switch w.status {
-        case "seeding": "Válaszd ki a recepteket hozzá"
-        case "none": when + " · még nincs menü"
-        case "proposed": when + " · jóváhagyásra vár"
-        default: when + " · jóváhagyva"
-        }
-    }
-
-    private func door(_ art: String, _ title: String, _ line: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                Image(art).resizable().scaledToFit().frame(width: 34, height: 34).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.headline).foregroundStyle(VK.ink)
-                    Text(line).font(.footnote).foregroundStyle(VK.ink2)
-                }
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3).accessibilityHidden(true)
-            }
-            .padding(.horizontal, 16).padding(.vertical, 13).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain).accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: - Kaja-célok
-
-private struct KVGoalsCard: View {
-    let model: KVModel
-    let onOpen: () -> Void
-    var body: some View {
-        let (met, of) = model.goalsMet
-        Button(action: onOpen) {
-            VKGlassCard {
-                VStack(alignment: .leading, spacing: 14) {
-                    VKCardHead(icon: "target", title: "Kaja-célok", trailing: "\(met) / \(of) teljesült")
-                    group("Energia és makrók", model.goalsEnergy)
-                    group("Érd el", Array(model.goalsTarget.prefix(3)), more: model.goalsTarget.count - 3)
-                    group("Ne lépd túl", model.goalsLimit)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-    }
-    private func group(_ title: String, _ goals: [KVGoal], more: Int = 0) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(title.uppercased()).font(.caption2.weight(.bold)).tracking(0.8).foregroundStyle(VK.ink3)
-                Spacer()
-                if more > 0 { Text("+\(more) további cél").font(.caption2).foregroundStyle(VK.ink3) }
-            }
-            ForEach(goals) { g in KVGoalBar(goal: g, compact: true) }
-        }
-    }
-}
-
 struct KVGoalBar: View {
     let goal: KVGoal
     var compact = false
@@ -764,148 +451,7 @@ struct KVGoalBar: View {
     }
 }
 
-// MARK: - Makrók
-
-private struct KVMacroCard: View {
-    let model: KVModel
-    @Binding var grams: Bool
-    var body: some View {
-        VKGlassCard {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack {
-                    Text("Makrók").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
-                    Spacer()
-                    HStack(spacing: 0) {
-                        seg("g", grams) { grams = true }
-                        seg("%", !grams) { grams = false }
-                    }
-                    .padding(3).background(Capsule().fill(VK.fg.opacity(0.08)))
-                }
-                HStack(alignment: .top, spacing: 14) {
-                    col(model.fat, model.fatGoal, .fat, kcalPer: 9)
-                    col(model.carbs, model.carbsGoal, .carbs, kcalPer: 4)
-                    col(model.protein, model.proteinGoal, .protein, kcalPer: 4)
-                }
-            }
-        }
-    }
-    private func seg(_ t: String, _ on: Bool, _ a: @escaping () -> Void) -> some View {
-        Button(action: a) {
-            Text(t).font(.subheadline.weight(.semibold)).foregroundStyle(on ? VK.ink : VK.ink3)
-                .frame(width: 40, height: 30).background(Capsule().fill(on ? VK.fg.opacity(0.16) : .clear))
-        }.buttonStyle(.plain)
-    }
-    private func col(_ v: Double, _ goal: Double, _ macro: DayMacro, kcalPer: Double) -> some View {
-        let hue = macro.hue
-        let total = model.fat * 9 + model.carbs * 4 + model.protein * 4
-        return VStack(alignment: .leading, spacing: 10) {
-            VKDots(fraction: v / goal, hue: hue, cols: 8, rows: 6)
-            Text(grams ? "\(Int(v)) g" : "\(Int((v * kcalPer / max(total, 1) * 100).rounded())) %")
-                .font(.system(.title3, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
-            HStack(spacing: 5) {
-                VKMacroIcon(macro: macro, size: 18)
-                Text(macro.word.prefix(1).uppercased() + macro.word.dropFirst()).font(.subheadline.weight(.medium)).foregroundStyle(hue)
-            }
-            Text("cél \(Int(goal)) g").font(.caption).foregroundStyle(VK.ink3)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-// MARK: - Nettó energia
-
-private struct KVNetEnergyCard: View {
-    let model: KVModel
-    var body: some View {
-        let net = model.net ?? model.eaten - (model.burned ?? 0)
-        VKGlassCard {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        VKNumber("\(net)", unit: "kcal")
-                        Text(model.burned == nil ? "Evett energia (nincs mozgásadat)" : "Nettó energia").font(.subheadline).foregroundStyle(VK.ink2)
-                    }
-                    Spacer()
-                    HStack(spacing: 14) {
-                        label(burnedEnergyArt, model.burned.map(String.init) ?? "–", "égetett")
-                        label(DayMacro.kcal.art, "\(model.eaten)", "evett")
-                    }
-                }
-                // The scale shows as soon as either side has a number: a morning with no movement yet still
-                // places what was eaten on it, and a day with only movement places the burn (owner 2026-12-08).
-                if model.burned != nil || model.eaten > 0 { KVNetScale(net: Double(net)) }
-            }
-        }
-    }
-    /// Burned is the bolt, eaten the kcal flame: the same drawn icons as everywhere else (owner 2026-12-08).
-    private func label(_ art: String, _ v: String, _ t: String) -> some View {
-        VStack(alignment: .trailing, spacing: 2) {
-            HStack(spacing: 4) {
-                Image(art).resizable().scaledToFit().frame(width: 18, height: 18).accessibilityHidden(true)
-                Text(v).font(.headline).monospacedDigit().foregroundStyle(VK.ink)
-            }
-            Text(t).font(.caption).foregroundStyle(VK.ink3)
-        }
-    }
-}
-
-private struct KVNetScale: View {
-    let net: Double
-    var body: some View {
-        VStack(spacing: 8) {
-            GeometryReader { geo in
-                let w = geo.size.width
-                let x = (min(max(net, -1500), 1500) + 1500) / 3000 * w
-                ZStack(alignment: .leading) {
-                    Capsule().fill(LinearGradient(colors: [VK.worse, VK.terheles, VK.terheles2, .white.opacity(0.85), VK.fat, VK.alvas],
-                                                  startPoint: .leading, endPoint: .trailing))
-                        .frame(height: 10)
-                        .shadow(color: VK.fat.opacity(0.4), radius: 6)
-                    Circle().fill(VK.ground).frame(width: 20, height: 20)
-                        .overlay(Circle().strokeBorder(.white, lineWidth: 3))
-                        .offset(x: x - 10)
-                }
-                .frame(height: 20)
-            }
-            .frame(height: 20)
-            HStack {
-                ForEach(["−1500", "−750", "0", "+750", "+1500"], id: \.self) { t in
-                    Text(t).font(.caption2).monospacedDigit().foregroundStyle(VK.ink3)
-                    if t != "+1500" { Spacer() }
-                }
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
 // MARK: - Vércukorhatás day curve (estimated)
-
-private struct KVGlucoseCard: View {
-    let model: KVModel
-    let onMeal: (UUID) -> Void
-    var body: some View {
-        VKGlassCard {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    VKCardHead(icon: "waveform.path.ecg", title: "Vércukorhatás ma", arrow: false)
-                    Text("becsült").font(.caption2.weight(.bold)).foregroundStyle(VK.ink3)
-                        .padding(.horizontal, 8).padding(.vertical, 3).background(Capsule().strokeBorder(VK.ink3, lineWidth: 1))
-                }
-                KVGlucoseCurve(meals: model.meals, from: 6, to: 23, now: model.nowHour ?? 23, onMeal: onMeal)
-                    .frame(height: 120)
-                HStack(spacing: 14) {
-                    legend(VKHue.kaja.strong, "szépen simít")
-                    legend(VK.terheles2, "szelídebb domb")
-                    legend(VK.terheles, "megdobja")
-                }
-            }
-        }
-    }
-    private func legend(_ c: Color, _ t: String) -> some View {
-        HStack(spacing: 5) { Circle().fill(c).frame(width: 7, height: 7); Text(t).font(.caption2).foregroundStyle(VK.ink3) }
-    }
-}
 
 struct KVGlucoseCurve: View {
     let meals: [KVMeal]
@@ -981,38 +527,23 @@ struct KVGlucoseCurve: View {
     }
 }
 
-// MARK: - Minőségi tényezők — all on the page, each its own colour, tap → detail sheet
-
-struct KVFactorList: View {
-    let factors: [KVFactor]
-    let onTap: (KVFactor) -> Void
-    var body: some View {
-        VStack(spacing: 8) {
-            ForEach(factors) { f in
-                Button { onTap(f) } label: { KVFactorRow(factor: f) }.buttonStyle(.plain)
-            }
-        }
-    }
-}
-
 struct KVFactorRow: View {
     let factor: KVFactor
     var body: some View {
         HStack(spacing: 12) {
             VKGlossIcon(symbol: factor.icon, hue: factor.hue, size: 19, art: factor.key).frame(width: 34, height: 34)
                 .opacity(factor.hasData ? 1 : 0.5)
-            Text(factor.name).font(.body.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.75)
+            Text(factor.name).font(.subheadline.weight(.semibold)).foregroundStyle(RZ.ink).lineLimit(2).minimumScaleFactor(0.8)
             Spacer(minLength: 6)
-            KVFactorBar(points: factor.points, max: factor.max, limit: factor.isLimit, hue: factor.hue).frame(width: 70, height: 12)
+            KVFactorBar(points: factor.points, max: factor.max, limit: factor.isLimit, hue: factor.hue).frame(width: 56, height: 12)
                 .opacity(factor.hasData ? 1 : 0.35)
             Text(factor.hasData ? rounded : "–").accessibilityLabel(factor.hasData ? rounded : "nincs adat").font(.subheadline.weight(.semibold)).monospacedDigit().lineLimit(1).fixedSize()
                 .foregroundStyle(factor.points > 0 ? VK.better : (factor.points < 0 ? VK.worse : VK.ink3))
                 .frame(minWidth: 36, alignment: .trailing)
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3)
         }
-        .padding(.horizontal, 14).padding(.vertical, 12)
-        .background { VKGlass(radius: 18) }
-        .vkTint(factor.hue, at: .leading, strength: 0.12)
+        .frame(minHeight: 44)
+        .rzWell(padding: 10, radius: 16)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -1054,73 +585,6 @@ struct KVFactorBar: View {
             .frame(height: 12)
         }
         .accessibilityHidden(true)
-    }
-}
-
-// MARK: - Idővonal — the full day on the page: hour grid, „+" on every hour, meals as small cards
-
-struct KVDayGrid: View {
-    let model: KVModel
-    let onMeal: (UUID) -> Void
-    let onAdd: (Int) -> Void
-    private let hourHeight: CGFloat = 58
-    private let from = 6, to = 23
-
-    var body: some View {
-        VKGlassCard(padding: 12) {
-            ZStack(alignment: .topLeading) {
-                VStack(spacing: 0) {
-                    ForEach(from..<to, id: \.self) { h in
-                        HStack(spacing: 8) {
-                            Text(String(format: "%02d:00", h)).font(.caption).monospacedDigit()
-                                .foregroundStyle(VK.ink3).frame(width: 40, alignment: .leading)
-                            Button { onAdd(h) } label: {
-                                Image(systemName: "plus").font(.caption2.weight(.bold)).foregroundStyle(VK.ink3)
-                                    .frame(width: 24, height: 24).background(Circle().fill(VK.fg.opacity(0.06)))
-                                    .frame(width: 34, height: 34).contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("Étkezés rögzítése \(h) órára")
-                            Rectangle().fill(VK.hairline).frame(height: 1)
-                        }
-                        .frame(height: hourHeight, alignment: .top)
-                    }
-                }
-                if let now = model.nowHour, now >= Double(from), now < Double(to) {
-                    Rectangle().fill(KajaHue.water).frame(height: 1.5)
-                        .offset(y: y(now) + 11).padding(.leading, 40)
-                        .accessibilityHidden(true)
-                }
-                ForEach(model.meals) { m in
-                    Button { onMeal(m.id) } label: { mealCard(m) }.buttonStyle(.plain)
-                        .padding(.leading, 74).offset(y: y(m.hour) + 2)
-                }
-            }
-        }
-    }
-
-    private func y(_ hour: Double) -> CGFloat { CGFloat(min(max(hour, Double(from)), Double(to) - 0.5) - Double(from)) * hourHeight }
-
-    private func mealCard(_ m: KVMeal) -> some View {
-        HStack(spacing: 10) {
-            VKGlossIcon(symbol: m.icon, hue: VKHue.kaja.light, size: 17).frame(width: 32, height: 32)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.8)
-                HStack(spacing: 7) {
-                    VKMacroChip(macro: .kcal, amount: Double(m.kcal), iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
-                    VKMacroChip(macro: .protein, amount: Double(m.p), iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
-                    VKMacroChip(macro: .carbs, amount: Double(m.c), iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
-                    VKMacroChip(macro: .fat, amount: Double(m.f), iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
-                }
-            }
-            Spacer(minLength: 4)
-            VKMiniScore(score: m.score)
-        }
-        .padding(.horizontal, 10).padding(.vertical, 7)
-        .background { VKGlass(radius: 16) }
-        .vkTint(VKHue.kaja.strong, at: .leading, strength: 0.14)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(KVModel.time(m.hour)), \(m.name), \(m.kcal) kilokalória" + (m.score.map { ", pontszám \($0)" } ?? ""))
     }
 }
 

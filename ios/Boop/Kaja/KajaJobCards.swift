@@ -12,7 +12,7 @@ struct KajaJobCards: View {
     @State private var discarding: PendingDraft?
 
     var body: some View {
-        VStack(spacing: VK.gap) {
+        VStack(spacing: 12) {
             ForEach(cards) { card in
                 KajaJobCard(card: card, online: online, onAction: { action in
                     if action == .discard { discarding = card } else { onAction(action, card) }
@@ -35,45 +35,51 @@ private struct KajaJobCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Image(systemName: icon).font(.subheadline.weight(.semibold)).foregroundStyle(VKHue.kaja.light)
-                    .accessibilityHidden(true)
-                Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+            HStack(spacing: 10) {
+                RZMedal(icon, size: 34, style: failed ? .hue(RZ.watch) : .pearl)
+                Text(label).font(RZType.rowTitle).foregroundStyle(RZ.ink2)
                 Spacer()
-                Text(card.capturedAt, format: .dateTime.hour().minute()).font(.footnote).foregroundStyle(VK.ink3)
+                Text(card.capturedAt, format: .dateTime.hour().minute()).font(.footnote).foregroundStyle(RZ.ink3)
             }
-            Text(kajaJobTitle(card)).font(.title3.weight(.bold)).foregroundStyle(VK.ink)
+            Text(kajaJobTitle(card)).font(RZType.title).foregroundStyle(RZ.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(kajaJobLine(card, online: online)).font(.subheadline).foregroundStyle(VK.ink3)
+            Text(kajaJobLine(card, online: online)).font(.subheadline).foregroundStyle(RZ.ink2)
                 .fixedSize(horizontal: false, vertical: true)
             switch card.state {
             case .waiting:
                 if online { KajaJobProgress() }
             case .ready:
-                HStack(spacing: 10) {
-                    VKButton("Megnézem") { onAction(.edit) }
-                    VKButton("Elvetem", primary: false) { onAction(.discard) }
-                }
+                buttons("Megnézem", .edit)
             case .failed:
-                HStack(spacing: 10) {
-                    VKButton("Újra") { onAction(.retry) }
-                    VKButton("Elvetem", primary: false) { onAction(.discard) }
-                }
+                buttons("Újra", .retry)
             case .photoWaiting:
-                VKButton("Fotó feltöltése") { onAction(.retryPhoto) }
+                RZPillButton("Fotó feltöltése", style: .secondary, fill: false) { onAction(.retryPhoto) }
             }
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background { VKGlass(radius: 22) }
-        .vkTint(VKHue.kaja.strong, at: .topLeading, strength: 0.18)
+        .rzPane()
         .accessibilityElement(children: .contain)
     }
+
+    /// The card's main action beside „Elvetem"; they stack when the text is large.
+    private func buttons(_ title: String, _ main: PendingCardAction) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                RZPillButton(title, style: .secondary, fill: false) { onAction(main) }
+                RZPillButton("Elvetem", style: .quiet, fill: false) { onAction(.discard) }
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                RZPillButton(title, style: .secondary, fill: false) { onAction(main) }
+                RZPillButton("Elvetem", style: .quiet, fill: false) { onAction(.discard) }
+            }
+        }
+    }
+
+    private var failed: Bool { if case .failed = card.state { true } else { false } }
 
     private var icon: String {
         switch card.state {
         case .waiting: online ? "sparkles" : "wifi.slash"
-        case .ready: "checkmark.circle.fill"
+        case .ready: "checkmark"
         case .failed: "exclamationmark.triangle"
         case .photoWaiting: "photo"
         }
@@ -81,7 +87,7 @@ private struct KajaJobCard: View {
 
     private var label: String {
         switch card.state {
-        case .waiting: online ? "Boop elemzi" : "A telefonon van"
+        case .waiting: online ? "Atlas elemzi" : "A telefonon van"
         case .ready: "Kész · jóváhagyásra vár"
         case .failed: "Nem sikerült"
         case .photoWaiting: "A fotó még a telefonon van"
@@ -133,7 +139,7 @@ struct KajaJobProgress: View {
             guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: false)) { phase = 1.0 }
         }
-        .accessibilityLabel("Boop elemzi az étkezést")
+        .accessibilityLabel("Atlas elemzi az étkezést")
     }
 }
 
@@ -146,7 +152,7 @@ struct KajaReadyDrawer: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(VKHue.kaja.light).accessibilityHidden(true)
-                Text("Boop · kész").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                Text("Atlas · kész").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
             }
             Text("Kész a naplózás — megnézed?").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
                 .fixedSize(horizontal: false, vertical: true)

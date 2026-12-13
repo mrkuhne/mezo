@@ -135,6 +135,7 @@ struct MaPage: View {
     /// The three daily scores as gauge medallions on the page's one hero pane: Regeneráció in the middle and larger
     /// (it is the day's verdict), Terhelés and Alvás beside it. Each opens its own page, as before.
     private var hero: some View {
+        VStack(spacing: 14) {
         HStack(alignment: .bottom, spacing: 4) {
             ForEach(dailyScores(brief)) { ring in
                 Button { onScore(ring.kind) } label: {
@@ -147,6 +148,9 @@ struct MaPage: View {
             }
         }
         .frame(maxWidth: .infinity)
+        // the Intelligence programme's one call to action lands here; design preview only (`-atlasIntel YES`)
+        if AtlasIntelPreview.on, pastDay == nil { MaIntelAction() }
+        }
         .rzHeroPane(padding: 18)
     }
 
@@ -231,6 +235,7 @@ struct MaPage: View {
             if let note = problemNote { problemCard(note) }
         case .boop:
             if let brief { boopScene(brief) }
+            if AtlasIntelPreview.on, pastDay == nil { MaDiscoveryCard() }   // design preview only
         case .szakertok:
             if let szakertok { SzakertokRow(store: szakertok).id("szakertok") }
         case .szokasok:

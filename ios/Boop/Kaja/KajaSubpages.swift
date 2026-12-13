@@ -29,11 +29,11 @@ struct KajaScorePage: View {
         let minus = model.factors.filter { $0.points < 0 }.reduce(0) { $0 + $1.points }
         ScrollView {
             VStack(alignment: .leading, spacing: VK.gap) {
-                KVSubHead(title: "Kaja-pontszám", onClose: onClose)
+                KVSubHead(title: "Étel-pontszám", onClose: onClose)
                 HStack(spacing: 18) {
                     VKDialRing(value: model.score.map(Double.init), word: model.dayWord, hue: .kaja,
                                state: model.locked ? .locked : (model.score == nil ? .nodata : .normal), size: 130,
-                               endLabels: false, accessibilityName: "Kaja-pontszám")
+                               endLabels: false, accessibilityName: "Étel-pontszám")
                     VStack(alignment: .leading, spacing: 6) {
                         Text(model.dayWord.map(kajaSentence) ?? (model.locked ? "Még zárva" : "Nincs pontszám"))
                             .font(.title2.weight(.bold)).foregroundStyle(VK.ink)
@@ -48,7 +48,7 @@ struct KajaScorePage: View {
                             line("Ami felfelé vitte", String(format: "+%.0f", plus), VK.better)
                             line("Ami lehúzta", String(format: "−%.0f", abs(minus)), VK.worse)
                             Rectangle().fill(VK.hairline).frame(height: 1)
-                            line("Kaja-pontszám", "\(score)", VK.ink)
+                            line("Étel-pontszám", "\(score)", VK.ink)
                             GeometryReader { geo in
                                 HStack(spacing: 2) {
                                     ForEach(model.factors.filter { $0.points > 0 }.sorted { $0.points > $1.points }) { f in
@@ -545,7 +545,7 @@ struct KajaGoalsPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: VK.gap) {
-                KVSubHead(title: "Kaja-célok", onClose: onClose)
+                KVSubHead(title: "Étel-célok", onClose: onClose)
                 Text("A célokat a korod, a súlyod és az edzésnapjaid alapján számoljuk az európai ajánlásból. Bármelyiket átírhatod.")
                     .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 section("Energia és makrók", model.goalsEnergy)

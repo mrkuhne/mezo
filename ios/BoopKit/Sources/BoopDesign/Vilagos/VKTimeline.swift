@@ -90,10 +90,11 @@ public struct VKTimelineItem: View {
 
     private var item: some View {
         HStack(spacing: 10) {
-            VKGlossIcon(symbol: symbol, hue: hue, size: 17, art: art).frame(width: 32, height: 32)
-                .saturation(planned ? 0.3 : 1).opacity(planned ? 0.7 : 1)
+            // Rosé: the item's glyph struck on a small coin in its hue (a planned item's coin is quiet)
+            RZMedal(RZMedal.line(symbol), size: 32, style: planned ? .pearl : .hue(hue))
+                .opacity(planned ? 0.7 : 1)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(planned ? VK.ink2 : VK.ink)
+                Text(title).font(RZType.rowTitle).foregroundStyle(planned ? RZ.ink2 : RZ.ink)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 2).fixedSize(horizontal: false, vertical: true)
                 if !macros.isEmpty {
                     ViewThatFits(in: .horizontal) {
@@ -108,10 +109,14 @@ public struct VKTimelineItem: View {
             Spacer(minLength: 4)
             if let score { VKMiniScore(score: score, hue: scoreHue ?? hue) }
         }
-        .padding(.horizontal, 10).padding(.vertical, 8)
-        .frame(minHeight: 48)
-        .background { VKGlass(radius: 16).opacity(planned ? 0.6 : 1) }
-        .vkTint(hue, at: .leading, strength: planned ? 0.07 : 0.14, radius: 16)
+        .padding(.leading, 9).padding(.trailing, 12).padding(.vertical, 8)
+        .frame(minHeight: 50)
+        .background {
+            Capsule().fill(LinearGradient(colors: [RZ.glassTop, RZ.glassLow], startPoint: .top, endPoint: .bottom))
+                .overlay(Capsule().strokeBorder(planned ? AnyShapeStyle(RZ.hairline) : AnyShapeStyle(RZ.glassEdge),
+                                                style: StrokeStyle(lineWidth: 0.8, dash: planned ? [4, 3] : [])))
+                .opacity(planned ? 0.7 : 1)
+        }
     }
 
     @ViewBuilder private var chips: some View {
@@ -145,8 +150,8 @@ public struct VKGlossCardHead: View {
     }
     public var body: some View {
         HStack(spacing: 8) {
-            VKGlossIcon(symbol: symbol, hue: hue, size: 15, art: art).frame(width: 28, height: 28)
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+            RZMedal(RZMedal.line(symbol), size: 28, style: .hue(hue))
+            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(RZ.ink2)
             Spacer(minLength: 8)
             if let trailing { Text(trailing).font(.footnote.weight(.medium)).foregroundStyle(VK.ink3) }
             if arrow {

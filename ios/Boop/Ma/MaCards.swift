@@ -27,18 +27,18 @@ struct MaTimeline: View {
     /// The brief the entries came from: a meal's grams and the night's score are read from it.
     var brief: Brief?
     var body: some View {
-        VStack(spacing: VK.gap) {
-            VKSectionTitle("Idővonal")
-            VKGlassCard(padding: 12) {
-                if entries.isEmpty {
-                    Text("Ma még nem történt semmi.").font(.subheadline).foregroundStyle(VK.ink2).padding(6)
-                } else {
-                    VStack(spacing: 8) {
-                        ForEach(entries) { e in
-                            VKTimelineItem(time: e.time, title: e.title, detail: e.detail, hue: e.kind.color,
-                                           symbol: e.kind.symbol, art: e.kind.art, planned: e.planned,
-                                           macros: macros(e), score: score(e))
-                        }
+        // Rosé: the day's items as pearl rows on the open ground — no card around them
+        VStack(alignment: .leading, spacing: RZ.Space.m) {
+            RZSectionHead("Idővonal")
+            if entries.isEmpty {
+                Text("Ma még nem történt semmi.").font(.subheadline).foregroundStyle(RZ.ink2)
+                    .frame(maxWidth: .infinity, alignment: .leading).rzPane(padding: 16, lift: .flat)
+            } else {
+                VStack(spacing: 8) {
+                    ForEach(entries) { e in
+                        VKTimelineItem(time: e.time, title: e.title, detail: e.detail, hue: e.kind.color,
+                                       symbol: e.kind.symbol, art: e.kind.art, planned: e.planned,
+                                       macros: macros(e), score: score(e))
                     }
                 }
             }

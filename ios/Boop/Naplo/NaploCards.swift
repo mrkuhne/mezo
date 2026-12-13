@@ -50,54 +50,84 @@ struct NaploJournalCard: View {
     private var words: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        VKTintCard(hue: VK.alvas2, strength: 0.18) {
-            VStack(alignment: .leading, spacing: 14) {
-                if isToday {
-                TextField("", text: $draft, prompt: Text("Mi történt ma?").foregroundStyle(VK.ink3), axis: .vertical)
+        VStack(alignment: .leading, spacing: 14) {
+            if isToday {
+                TextField("", text: $draft, prompt: Text("Mi történt ma?").foregroundStyle(RZ.ink3), axis: .vertical)
                     .lineLimit(2...6)
-                    .font(.body).foregroundStyle(VK.ink)
+                    .font(.body).foregroundStyle(RZ.ink)
                     .focused(typing)
-                    .padding(14)
-                    .background(VK.fg.opacity(0.06), in: .rect(cornerRadius: 16, style: .continuous))
+                    .rzWell(padding: 14)
                     .accessibilityLabel("Napló sor")
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 10) { actions }
                     VStack(alignment: .leading, spacing: 10) { actions }
                 }
-                } else {
-                    VKButton("Hozzáírás", primary: false, icon: "square.and.pencil", action: onLonger).vkHug()
-                }
-                if let problem { Text(problem).font(.footnote).foregroundStyle(VK.worse) }
-                if shown.isEmpty {
-                    Text(isToday ? "Ma még nincs napló-sor." : "Erre a napra nincs napló-sor.").font(.footnote).foregroundStyle(VK.ink3)
-                } else {
-                    VStack(alignment: .leading, spacing: 12) {
-                        ForEach(shown) { line in row(line) }
+            } else {
+                RZPillButton("Hozzáírás", symbol: "square.and.pencil", style: .secondary, fill: false, action: onLonger)
+            }
+            if let problem { Text(problem).font(.footnote).foregroundStyle(RZ.alert) }
+            if shown.isEmpty {
+                Text(isToday ? "Ma még nincs napló-sor." : "Erre a napra nincs napló-sor.").font(.footnote).foregroundStyle(RZ.ink3)
+            } else {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(Array(shown.enumerated()), id: \.element.id) { i, line in
+                        if i > 0 || isToday || problem != nil { Rectangle().fill(RZ.hairline).frame(height: 0.6) }
+                        row(line)
                     }
                 }
             }
         }
+        .rzPane()
     }
 
     @ViewBuilder private var actions: some View {
-        VKButton(saving ? "Mentés…" : "Mentés", primary: !words.isEmpty, icon: "checkmark", action: onSave).vkHug()
+        RZPillButton(saving ? "Mentés…" : "Mentés", symbol: "checkmark", style: .secondary, fill: false, action: onSave)
             .disabled(words.isEmpty || saving)
-        VKButton("Másik napra", primary: false, icon: "calendar", action: onLonger).vkHug()
+        RZPillButton("Másik napra", symbol: "calendar", style: .quiet, fill: false, action: onLonger)
     }
 
     private func row(_ line: LedgerJournal) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(naploTime(line.capturedAt, calendar: calendar)).font(.footnote.weight(.semibold)).monospacedDigit()
-                .foregroundStyle(VK.ink3)
-            Text(line.text ?? "").font(.body).foregroundStyle(VK.ink.opacity(0.9)).lineSpacing(3)
+                .foregroundStyle(RZ.copperText)
+            Text(line.text ?? "").font(.body).foregroundStyle(RZ.ink).lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             if line.pending {
-                Image(systemName: "icloud.slash").font(.footnote).foregroundStyle(VK.ink3)
+                Image(systemName: "icloud.slash").font(.footnote).foregroundStyle(RZ.ink3)
                     .accessibilityLabel("Még nincs elküldve")
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// „Atlas a napról" — a past day's review (the same chips, good and next as the review card) as a Rosé pane.
+/// Built here from the review data, because the review card itself says „Boop" (mezo-r36n9.327).
+struct NaploAtlasReview: View {
+    let review: DayReview
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                RZEmblem(size: 28).accessibilityHidden(true)
+                Text("Atlas a napról").font(RZType.title).foregroundStyle(RZ.ink).accessibilityAddTraits(.isHeader)
+            }
+            if !review.chips.isEmpty { NapErtekelesChips(chips: review.chips) }
+            Text(review.good).font(.body).lineSpacing(3).foregroundStyle(RZ.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if let next = review.next {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Másnapra").font(.footnote.weight(.semibold)).foregroundStyle(RZ.ink2)
+                    Text(next).font(.body).lineSpacing(3).foregroundStyle(RZ.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .rzWell(padding: 14)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .rzPane()
     }
 }
 

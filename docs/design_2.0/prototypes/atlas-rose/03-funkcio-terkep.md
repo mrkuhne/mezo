@@ -1,0 +1,100 @@
+# ATLAS Rosé — funkciótérkép (régi → új)
+
+Kiinduló állapot: `origin/main` `ebdd02570` (2026-12-13). Ág: `spike/atlas-rose`. Minden funkció, adat és útvonal
+megmaradt; ami máshová került, itt szerepel. Az aloldalak (tolt oldalak, lapok) funkciója változatlan, csak a közös
+elemeik (fejléc, szakaszcím, gombok, chipek, Atlas-érme) kapták meg az új anyagot.
+
+## 0. Ami minden oldalon közös
+
+| Régen | Most |
+|---|---|
+| Négy fül + külön „+” és Boop-gömb az alsó sávban | **Öt egyenrangú fül: Ma · Étel · Napló · Edzés · Test**, mellette az Atlas-érme (beszélgetés) és a „+”. Görgetéskor a fülek az aktív fül ikonjába húzódnak, az Atlas-érme „Kérdezd Atlastól” mezővé nyúlik, a mikrofon és a „+” marad; egy koppintás az ikonra vagy felfelé görgetés visszanyitja |
+| Oldalanként saját fejléc (cím, dátumsor, naptár) | **Egy közös, egysoros fejléc** mind az öt oldalon: ATLAS jel és név · (más napon „Ma” gomb) · naptár (a lapján a kiválasztott nap száma) · beállítások. Nincs oldalcím és dátumsor (tulaj, 2026-12-13); a felolvasó kimondja az oldal nevét és a dátumot |
+| Oldalanként saját hétsáv | **Egy közös hétsáv** közvetlenül a fejléc alatt, oldalanként saját jelölésekkel (Étel: pontszám-gyűrű, Napló: bejegyzés-pötty, Edzés: terem + sport, Test: mérés-pötty, Ma: semmi) |
+| Kiválasztott nap oldalanként külön | **Közös kiválasztott nap**: ha egy oldalon másik napot választasz, a többi oldal is azt nyitja meg, ahol a meglévő szabályok engedik (jövőbeli napot egyik sem nyit meg) |
+| Boop-gömb / „Napszem” arc | **Atlas-érme** (réz érme délkörökkel; gondolkodás közben forog, csökkentett mozgásnál áll) |
+| „Boop” a látható szövegekben | „Atlas” a Ma, Étel, Napló oldalon és a közös kártyákon (lásd 7. pont: ahol még maradt) |
+
+## 1. Ma
+
+| Régen | Most |
+|---|---|
+| Hős: dátum, köszönés, három gyűrű | Hős: **három pontszám-érme** (Regeneráció középen, nagyobb), mindegyik a saját részletoldalát nyitja (nagyító átmenettel, mint eddig) |
+| Boop üzenete kártya | **Atlas üzenete**: tájképes lap (saját rajzolt hajnal–nappal–alkony–éjjel táj), cím, szöveg, „Beszéljük meg”, alatta „Atlas a tegnapodról” |
+| Nap-körhinta (Étel · Mozgás · Egészség lapozó) | Széles **Étel-lap** (pontérme, kcal, három makrómérő → megnyitja az Étel fület), alatta **Mozgás és Egészség** egymás mellett (nagy betűnél egymás alatt) |
+| Idővonal üvegkártyán | Idővonal gyöngyház sorokban, kártya nélkül; minden elem saját színű érmén |
+| Rutin, Szokások, Szakértők, Tanulás, A heted, Testadatok, hiba- és üres állapot | Mind megvan, ugyanabban a sorrendben (`MaSection`), új anyagban |
+| Lehúzásos frissítés | Megvan |
+
+## 2. Étel (régen: Kaja oldal az Étel szobán belül)
+
+| Régen | Most |
+|---|---|
+| Vissza nyíl, lebegő „+” | Fülként nincs vissza nyíl; aloldalként (Ma-ból megnyitva) megmarad. Az aloldalak saját „+”-a megmaradt |
+| Pontszám-tárcsa, szó, felirat | Hős: **pontszám-érme** („pont”), a szó, a felirat pontosan a régi szabályokkal („Rögzíts még N kcal-t…”), kcal / cél, **három makrómérő**. Az egész pontszám-rész egy gomb a pontszám-oldalra |
+| Étkezés-rögzítés gombjai (a „+” lapon) | **Rögzítés** rács az oldalon is (Fotó, Szöveg, Vonalkód, Ital…, ugyanaz a láthatósági szabály, mint a „+”-nál) |
+| Elemzés alatti étkezések kártyái (öt állapot) | Megvannak, minden gombbal és a megerősítéssel |
+| Idővonal (legalul) | **Étkezések** — feljebb került, közvetlenül a rögzítés után; órarács, most-vonal, „+” minden órán (44 pt) |
+| Minőség, Vércukorhatás kártyák | Két lap egymás mellett mérővel |
+| Nettó energia, makrók (g / %), célok, vércukorgörbe | Megvannak (makróknál pöttyrács helyett mérő) |
+| 24 minőségi tényező listája | **„Minőségi tényezők”** lenyitható, alapból csukva, összegzéssel („N pozitív, M negatív”); mind a 24 megnyitható |
+| Kereső gomb, Heti menü, Bevásárlólista | „Tervezés és keresés” szakasz az oldal alján, ugyanazokkal a feltételekkel |
+| „Kaja” cím, „Kaja-célok”, „Kaja-pontszám”, „Boop elemzi” | „Étel”, „Étel-célok”, „Étel-pontszám”, „Atlas elemzi” |
+
+## 3. Napló
+
+| Régen | Most |
+|---|---|
+| Négy bejelentkezés jelenete | Hős: „N / 4 kész”, négy érme (kész: energia-érme; most nyitva: réz; kimaradt: szaggatott, „Pótlom” 7 napig; később: halvány). Egy fő gomb: „Most kitöltöm · …” |
+| Kész alkalom válaszai | Koppintásra külön lapon a hős alatt |
+| Boop a napról (múltbeli nap) | **Atlas a napról** a hős alatt, ugyanazokból az adatokból |
+| Napod átlaga körhinta | 2×2 csempe (nagy betűnél egy oszlop), hét-összehasonlítás iránynyíllal is (nem csak színnel) |
+| Kézi rögzítés (víz, koffein, alkohol, kiegészítők, sport) | Gyöngyház sorok, ugyanazokkal a gombokkal és írási szabályokkal |
+| Bejegyzések | Egy lap: szövegmező, „Mentés”, „Másik napra”, „Hozzáírás”, bejegyzések időponttal |
+| Automatikus sorok, A heted sor | Megvannak |
+| „Vissza a mai napra” | Új: múltbeli napon a fejléc „Ma” gombja |
+
+## 4. Edzés
+
+| Régen | Most |
+|---|---|
+| Mai kártya / plakát, tíz állapot | Hős-plakát: címke, cím, három adat, futó edzés mérője, **egy** réz fő gomb (Indítás / Folytatom / Megnézem a mai eredményt), másodlagos és csendes gombok a régi szabállyal |
+| „Mi van a termemben” a fejlécben | Külön sor az oldalon (a fejléc egysoros lett) |
+| Mezociklus kártya | „Mezociklus” szakasz, heti oszlopokkal (aktuális: réz, könnyítő hét: szaggatott) |
+| Szabad edzések körhinta | Két csempe egymás mellett |
+| A heted körhinta | „Heti terhelés”: terhelés-érmék sávval és állapottal, alatta a sportlap minden sorral (régen 3 látszott) és a „Részletek” / „Rögzítés” gombokkal |
+| Izmok terhelése | Lap a jelmagyarázattal, két oszlop (nagy betűnél egy) |
+
+## 5. Test
+
+| Régen | Most |
+|---|---|
+| Egészségfigyelő kártya (lent) | **Hős a tetején**: „n / m normál” érme, mondat, eltérő értékek címkéi; „Kapcsold össze” az egyetlen fő gomb |
+| Javaslat-kártya | Változatlanul a hős alatt |
+| Alvás jelenet | „Alvás” szakasz: széles lap, utolsó éjszaka, 14 éjszaka oszlopai, „Részletek” és „Rögzítés” |
+| Súly és Testadatok jelenetek | „Súly és testadatok” szakasz: két csempe egymás mellett, minden adat és gomb megvan |
+| Három mérőszám-körhinta | Szakaszonként gyöngyház sorok; koppintásra a sor alatt nyílik a görbe (egyszerre egy) |
+| Lehúzásos frissítés | Új: frissíti az egészség-, testadat- és súlyadatokat |
+
+## 6. Részletoldalak és lapok (a közös elemeken keresztül)
+
+| Elem | Változás |
+|---|---|
+| Minden tolt oldal fejléce | Kis ATLAS jel a cím fölött, Outfit betűs cím |
+| Pontszám-részletoldal (Terhelés, Regeneráció, Alvás) | Nagy pontszám-érme a hős lapon, értékcsempék gyöngyház lapon, „Miért nincs adat?” lap — **teljesen átdolgozva, mintaoldal** |
+| „+” panel | Gyöngyház üveg, réz étkezés-érmék, gyöngyház gyors-rögzítő érmék, réz csoportcímek |
+| Lapok fejléce, választó chipek | Réz felső címke, Outfit cím; bekapcsolt chip réz |
+| Szakaszcímek, idővonal-elemek, kártyafejek | Rosé címbetű, érmés ikonok |
+
+## 7. Ismert maradványok (nem a fő oldalak része)
+
+- A „Napértékelés” lap belül még „Boop a napról” feliratú, és régi színeket használ (a Napló saját Atlas-lapot kapott).
+- Az étkezés-részletoldal morzsája még „Kaja”; a mély Étel-aloldalak (étkezés, recept, kamra) a régi Étel-színvilágban maradtak.
+- A beszélgetés-oldal fejléce és a mélyebb szobák (Rutin, Szokások, Testadatok varázsló) nincsenek újrarajzolva — a
+  megbízás szerint a jóváhagyás után következnének.
+
+## 8. Fejlesztői kapcsolók a bemutatóhoz (csak fejlesztői változatban)
+
+`-preview shell` mellett: `-vtab ma|etel|naplo|edzes|test` · `-appearance light|dark` · `-dock folded` ·
+`-atlasIntel YES` (az intelligencia-helyek mintája a Ma oldalon: egy fő gomb a hősben „Miért látom ezt?”-tel és egy
+„Atlas észrevette” kártya; kitalált minta-szöveg, szerverhívás nélkül).

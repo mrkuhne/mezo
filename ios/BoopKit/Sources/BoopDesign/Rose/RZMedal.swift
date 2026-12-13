@@ -7,6 +7,11 @@ public struct RZMedal: View {
     let symbol: String
     let size: CGFloat
     let style: Style
+    /// A filled or circled system glyph as its plain line form — a coin already is the circle and the fill.
+    public static func line(_ symbol: String) -> String {
+        symbol.replacingOccurrences(of: ".circle.fill", with: "").replacingOccurrences(of: ".fill", with: "")
+            .replacingOccurrences(of: ".circle", with: "")
+    }
     public init(_ symbol: String, size: CGFloat = 40, style: Style = .copper) {
         self.symbol = symbol; self.size = size; self.style = style
     }

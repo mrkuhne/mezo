@@ -2,194 +2,258 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// Today's workout as a poster: the name big, the drawn dumbbell bleeding off the edge, the facts as big figures, the
-/// main button at hand. For a day that has a workout to start / resume / see — and for a rest day, in the recovery
-/// green with the drawn rest art (owner 2026-12-10, `mezo-r36n9.368`).
+/// **The hero** — today's workout (or rest day, sport day, a past / future day, the loading and unreachable states)
+/// on the page's one hero pane: the small-caps label, the name big, the three facts, the running progress, the one
+/// copper primary button and the quiet secondary acts. The drawn dumbbell (or the rest art) sits modestly at the
+/// right, never under text. Kept under its old name: the stateful host and the tests know it.
 struct EdzesPosterScene: View {
     let today: EdzesFulToday
     var ageText: String? = nil
     let actions: EdzesFulActions
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isRest: Bool { today.kind == .rest }
-    private var hue: VKHue { isRest ? .regeneracio : EdzesFulHue.gym }
     private var art: String { isRest ? "kaja-ikon-sleep" : "kaja-edzes-dumbbell" }
+    private var icon: String {
+        switch today.kind {
+        case .rest: "moon.zzz.fill"
+        case .sport: "figure.volleyball"
+        case .done, .past: "checkmark"
+        default: "dumbbell.fill"
+        }
+    }
+    private var stacked: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 8) {
-                VKEyebrow(today.label, hue.light)
-                if let b = today.badge { Text(b).font(.caption.weight(.semibold)).foregroundStyle(VK.ink2) }
-            }
-            .accessibilityElement(children: .combine)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(today.title).font(.system(size: 42, weight: .semibold, design: .serif)).foregroundStyle(VK.ink)
-                    .fixedSize(horizontal: false, vertical: true).padding(.trailing, 110)
-                if let f = today.focus ?? today.line { Text(f).font(.title3).foregroundStyle(VK.ink2) }
-            }
-            if !today.facts.isEmpty {
-                HStack(alignment: .top, spacing: 0) {
-                    ForEach(today.facts) { f in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(f.value).font(.system(.title, design: .rounded).weight(.semibold)).monospacedDigit()
-                                .foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.7)
-                            Text(f.label).font(.caption).foregroundStyle(VK.ink2)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-            }
-            if let p = today.progress {
-                VStack(alignment: .leading, spacing: 6) {
-                    ProgressView(value: p).tint(hue.light)
-                    Text("\(Int((p * 100).rounded())) % megvan").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
-                }
-                .accessibilityElement(children: .combine)
-            }
-            if today.primary != .none {
-                Button(action: today.primary == .result ? actions.result : actions.start) {
-                    HStack(spacing: 10) {
-                        Image(systemName: today.primary == .result ? "arrow.right" : "play.fill")
-                        Text(today.primary == .start ? "Indítás" : today.primary == .resume ? "Folytatom" : "Megnézem a mai eredményt")
-                    }
-                    .font(.headline).foregroundStyle(VK.onHue)
-                    .frame(maxWidth: .infinity, minHeight: 54)
-                    .background(hue.light, in: .capsule)
-                    .shadow(color: hue.strong.opacity(0.5), radius: 16, y: 6)
-                }
-                .buttonStyle(.plain)
-            }
-            // the card's secondary acts stay (parity): another day, the day's movement, back to today
-            if today.canPickOtherDay {
-                VKButton("Másik nap", primary: false, icon: "arrow.left.arrow.right", height: 46, action: actions.otherDay)
-            }
-            if today.movement { posterLink("Aznapi mozgás", action: actions.movement) }
-            if today.canTakeToday { posterLink("Mégis a mai napot csinálom", action: actions.takeToday) }
-            if let ageText { Text(ageText).font(.footnote).foregroundStyle(VK.ink3) }
+        Group {
+            if today.kind == .loading { skeleton } else { content }
         }
-        .padding(.horizontal, 24).padding(.vertical, 30)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            VKSceneBand(hue.strong, hue.light)
-                .overlay(alignment: .topTrailing) {
-                    Image(art).resizable().scaledToFit().frame(width: 200, height: 200)
-                        .rotationEffect(.degrees(isRest ? 8 : -16)).shadow(color: hue.strong.opacity(0.5), radius: 30)
-                        .offset(x: 50, y: 10).accessibilityHidden(true)
-                }
-                .padding(.vertical, -30)
-                .vkSceneFade()
+        .rzHeroPane()
+    }
+
+    // MARK: loading
+
+    private var skeleton: some View {
+        VKSkeleton("Töltöm a mai edzésedet") {
+            VStack(alignment: .leading, spacing: 18) {
+                VKBone(90, height: 12); VKBone(250, height: 34); VKBone(130)
+                HStack(spacing: 24) { ForEach(0..<3, id: \.self) { _ in VKBone(height: 40, radius: 12) } }
+                VKBone(height: 48)
+            }
+            .vkShimmer()
         }
     }
 
-    private func posterLink(_ text: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 4) {
-                Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(VK.ink3)
+    // MARK: the workout
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: RZ.Space.l) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 10) {
+                    labelRow
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(today.title).font(RZType.hero).foregroundStyle(RZ.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let f = today.focus ?? today.line {
+                            Text(f).font(.subheadline).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                if today.showsPoster && !stacked {
+                    Spacer(minLength: 0)
+                    Image(art).resizable().scaledToFit().frame(width: 84, height: 84)
+                        .rotationEffect(.degrees(isRest ? 8 : -12))
+                        .accessibilityHidden(true)
+                }
             }
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .contentShape(Rectangle())
+            if !today.facts.isEmpty { facts }
+            if let p = today.progress { progress(p) }
+            acts
+            if let ageText { Text(ageText).font(.footnote).foregroundStyle(RZ.ink3) }
         }
-        .buttonStyle(.plain)
+    }
+
+    private var labelRow: some View {
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                             : AnyLayout(HStackLayout(alignment: .center, spacing: 8))
+        return layout {
+            RZMedal(icon, size: 30, style: isRest ? .teal : .copper)
+            Text(today.label.uppercased()).rzLabel(RZTone.edzes.accent).lineLimit(2)
+            if today.progress != nil { RZTag("FUT", color: RZ.copperText) }
+            if let badge = today.badge { RZTag(badge, color: RZ.ink2) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var facts: some View {
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                             : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
+        return layout {
+            ForEach(Array(today.facts.enumerated()), id: \.element.id) { i, f in
+                if i > 0 && !stacked { Rectangle().fill(RZ.hairline).frame(width: 1, height: 34) }
+                VStack(spacing: 2) {
+                    Text(f.value).font(RZType.number(22, relativeTo: .title2)).monospacedDigit()
+                        .foregroundStyle(RZ.ink).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(f.label).font(.caption).foregroundStyle(RZ.ink2).lineLimit(1).minimumScaleFactor(0.8)
+                }
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .rzWell()
+    }
+
+    private func progress(_ p: Double) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            RZMeter(value: p, hue: EdzesFulHue.gym.strong)
+            Text("\(Int((p * 100).rounded())) % megvan").font(.footnote.weight(.semibold)).foregroundStyle(RZ.ink2)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(Int((p * 100).rounded())) százalék megvan")
+    }
+
+    // MARK: the acts
+
+    @ViewBuilder private var acts: some View {
+        VStack(spacing: 8) {
+            switch today.primary {
+            case .start: RZPillButton("Indítás", symbol: "play.fill", action: actions.start)
+            case .resume: RZPillButton("Folytatom", symbol: "play.fill", action: actions.start)
+            case .result: RZPillButton("Megnézem a mai eredményt", symbol: "medal.fill", action: actions.result)
+            case .none: EmptyView()
+            }
+            let hasPrimary = today.primary != .none
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { secondary(hasPrimary) }
+                VStack(spacing: 8) { secondary(hasPrimary) }
+            }
+        }
+    }
+
+    /// Másik nap · Aznapi mozgás · Mégis a mai napot csinálom — secondary pills beside a primary, quiet ones under it.
+    @ViewBuilder private func secondary(_ hasPrimary: Bool) -> some View {
+        if today.canPickOtherDay {
+            RZPillButton(hasPrimary ? "Másik nap" : "Másik napot csinálok ma", symbol: "arrow.left.arrow.right",
+                         style: hasPrimary ? .secondary : .quiet, action: actions.otherDay)
+        }
+        if today.movement {
+            RZPillButton("Aznapi mozgás", symbol: "figure.mixed.cardio", style: hasPrimary ? .quiet : .secondary, action: actions.movement)
+        }
+        if today.canTakeToday {
+            RZPillButton("Mégis a mai napot csinálom", style: .quiet, action: actions.takeToday)
+        }
     }
 }
 
-/// „A heted”: cardio load, muscle load and the week's sport as three slides, each its own colour and shape.
+/// **Heti terhelés** — the Kardió and Izom load as gauge medallions side by side in one pane (each against the band
+/// the past weeks set), and the week's sport as a pane of rows under it.
 struct EdzesWeekCarousel: View {
     let loads: [EdzesFulLoad]
     let sport: EdzesFulSport
     let actions: EdzesFulActions
-
-    private enum Slide: Identifiable {
-        case load(EdzesFulLoad), sport
-        var id: String { if case .load(let l) = self { return l.id }; return "sport" }
-    }
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VKSectionTitle("A heted")
-            VKSceneCarousel(items: loads.map(Slide.load) + [.sport], height: 330) { s in
-                switch s {
-                case .load(let l): loadSlide(l)
-                case .sport: sportSlide
-                }
-            }
+        VStack(alignment: .leading, spacing: RZ.Space.m) {
+            RZSectionHead("Heti terhelés")
+            if !loads.isEmpty { loadPane }
+            sportPane
         }
     }
 
-    private func tile<C: View>(_ a: Color, _ b: Color, @ViewBuilder _ c: () -> C) -> some View {
-        c().padding(20).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background {
-                LinearGradient(colors: [a.opacity(0.5), b.opacity(0.18), VK.ground.opacity(0.9)], startPoint: .topTrailing,
-                               endPoint: .bottomLeading).background(VK.ground)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(VK.fg.opacity(0.10)))
+    // MARK: loads
+
+    private var loadPane: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: RZ.Space.xl))
+                                                  : AnyLayout(HStackLayout(alignment: .top, spacing: RZ.Space.m))
+        return layout { ForEach(loads) { gauge($0) } }.rzPane()
     }
 
     private func status(_ l: EdzesFulLoad) -> (String, Color) {
         switch l.status {
-        case .calibrating: ("Tanulom", VK.ink3)
-        case .low: ("Alacsony", VK.ink2)
-        case .optimal: ("Optimális", EdzesFulHue.gym.light)
-        case .high: ("Magas", VK.worse)
+        case .calibrating: ("Tanulom", RZ.ink3)
+        case .low: ("Alacsony", RZ.watch)
+        case .optimal: ("Optimális", RZ.good)
+        case .high: ("Magas", RZ.alert)
         }
     }
 
-    private func loadSlide(_ l: EdzesFulLoad) -> some View {
+    private func gauge(_ l: EdzesFulLoad) -> some View {
         let (text, color) = status(l)
-        let cardio = l.title.lowercased().contains("kard")
-        return tile(cardio ? VK.worse : EdzesFulHue.gym.strong, cardio ? EdzesFulHue.gym.light : VK.alvas) {
-            VStack(alignment: .leading, spacing: 4) {
-                VKEyebrow(l.title + " terhelés", VK.ink)
-                Text(text).font(.system(.title, design: .serif).weight(.semibold)).foregroundStyle(color)
-                HStack {
-                    Spacer()
-                    VKDialRing(value: Double(l.value), max: Double(max(1, l.top)), word: nil, hue: .terheles,
-                               band: l.status == .calibrating ? nil : Double(l.low)...Double(l.high),
-                               size: 170, valueText: "\(l.value)", accessibilityName: l.title)
-                    Spacer()
-                }
-                .padding(.top, 8)
-                Spacer(minLength: 0)
+        let top = Double(max(1, l.top))
+        let lo = min(max(Double(l.low) / top, 0), 1), hi = min(max(Double(l.high) / top, 0), 1)
+        return VStack(spacing: 8) {
+            RZGaugeMedal(value: min(max(Double(l.value) / top, 0), 1), text: "\(l.value)", hue: EdzesFulHue.gym.strong,
+                         hue2: EdzesFulHue.gym.light, band: l.status == .calibrating ? nil : lo...max(lo, hi), size: 120)
+            VStack(spacing: 4) {
+                Text(l.title + " terhelés").font(RZType.rowTitle).foregroundStyle(RZ.ink)
+                    .lineLimit(2).multilineTextAlignment(.center)
+                RZTag(text, color: color)
                 Text(l.status == .calibrating ? "Még tanulom, kell néhány hét adat" : "Optimális sáv: \(l.low)–\(l.high)")
-                    .font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2).frame(maxWidth: .infinity)
+                    .font(.caption).foregroundStyle(RZ.ink2).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .accessibilityElement(children: .ignore).accessibilityLabel(l.accessibility)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(l.accessibility)
     }
 
-    private var sportSlide: some View {
-            tile(EdzesFulHue.sport.strong, VK.regen) {
-                ZStack(alignment: .topTrailing) {
-                    Image("kaja-ikon-steps").resizable().scaledToFit().frame(width: 130, height: 130)
-                        .rotationEffect(.degrees(12)).offset(x: 40, y: -30).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 10) {
-                        VKEyebrow("Sport a héten", VK.ink)
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text("\(sport.done)").font(.system(size: 56, weight: .bold, design: .rounded)).foregroundStyle(VK.ink)
-                            Text(sport.planned > 0 ? "/ \(sport.planned) alkalom" : "alkalom").font(.title3).foregroundStyle(VK.ink2)
-                        }
-                        Spacer(minLength: 0)
-                        ForEach(sport.rows.prefix(3)) { r in
-                            HStack(spacing: 10) {
-                                Image(systemName: r.done ? "checkmark.circle.fill" : "circle").foregroundStyle(r.done ? VK.better : VK.ink3)
-                                Text(r.name).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                                Spacer()
-                                Text(r.when).font(.footnote).foregroundStyle(VK.ink2)
-                            }
-                        }
-                        if sport.rows.isEmpty { Text("Ezen a héten nincs tervezett sport.").font(.subheadline).foregroundStyle(VK.ink2) }
-                        TestActionRow(primary: "Részletek", onPrimary: actions.openSport,
-                                      secondary: "Rögzítés", onSecondary: actions.logSport)
+    // MARK: sport
+
+    private var sportPane: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center, spacing: 12) {
+                RZMedal("figure.run", size: 40, style: .hue(EdzesFulHue.sport.strong))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("SPORT A HÉTEN").rzLabel(RZTone.edzes.accent)
+                    RZValue("\(sport.done)", unit: sport.planned > 0 ? "/ \(sport.planned) alkalom" : "alkalom")
+                }
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .combine)
+            if sport.rows.isEmpty {
+                Text("Ezen a héten nincs tervezett sport.").font(.subheadline).foregroundStyle(RZ.ink2)
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(Array(sport.rows.enumerated()), id: \.element.id) { i, r in
+                        if i > 0 { Rectangle().fill(RZ.hairline).frame(height: 1) }
+                        row(r)
                     }
                 }
             }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { sportActs }
+                VStack(spacing: 8) { sportActs }
+            }
+        }
+        .rzPane()
+    }
+
+    @ViewBuilder private var sportActs: some View {
+        RZPillButton("Részletek", symbol: "chevron.right", style: .secondary, action: actions.openSport)
+        RZPillButton("Rögzítés", symbol: "plus", style: .secondary, action: actions.logSport)
+    }
+
+    private func row(_ r: EdzesFulSport.Row) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: r.done ? "checkmark.circle.fill" : "circle")
+                .font(.title3).foregroundStyle(r.done ? RZ.good : RZ.ink3).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(r.name).font(RZType.rowTitle).foregroundStyle(RZ.ink).lineLimit(2)
+                if let d = r.detail { Text(d).font(.footnote).foregroundStyle(RZ.ink2).lineLimit(2) }
+            }
+            Spacer(minLength: 6)
+            Text(r.when).font(.footnote).foregroundStyle(RZ.ink2).multilineTextAlignment(.trailing)
+        }
+        .frame(minHeight: 48)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(r.done ? "megvolt" : "tervezve")
     }
 }
 
 extension EdzesFulToday {
-    /// Today gets the full-width poster when there is a workout to start, resume or see, or when it is a rest day;
-    /// an empty day or a loading/unreachable state keeps the plain card.
+    /// Today gets the poster art when there is a workout to start, resume or see, or when it is a rest day;
+    /// an empty day or a loading/unreachable state shows the hero without it.
     var showsPoster: Bool { kind == .rest || (primary != .none && (kind == .workout || kind == .potlas)) }
 }

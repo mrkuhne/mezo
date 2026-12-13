@@ -18,6 +18,7 @@ struct TestTab: View {
     @Environment(HealthLink.self) private var link: HealthLink?
     @Environment(\.openPick) private var openPick
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(AtlasDay.self) private var atlasDay: AtlasDay?
     @State private var connecting = false
     /// A past day picked from the calendar (`.288.15`), and its brief once it is here; nil = today.
     @State private var pastDay: String?
@@ -43,14 +44,17 @@ struct TestTab: View {
     var body: some View {
         let selected = pastDay ?? today
         TestPage(state: state, onCalendar: { calendarOpen = true },
-                 dateLine: EdzesFulBuild.dateLine(selected), week: TestWeek.days(today: today, selected: selected, weighIns: weighIns),
+                 dateLine: AtlasWeek.dateLine(testNoon(selected) ?? Date()), isToday: pastDay == nil, onToday: { pick(nil) },
+                 week: TestWeek.days(today: today, selected: selected, weighIns: weighIns),
                  onPickDay: { pick(testNoon($0)) },
                  onWeek: { pick(testNoon(NaploWeek.shift(selected, weeks: $0, today: today))) },
                  onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
                  onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },
                  testadatok: testadatok, showNudge: showNudge,
                  onTestadatok: onTestadatok, onWizard: { wizard = true },
-                 onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
+                 onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge,
+                 refresh: { await reload() })
+            .onChange(of: atlasDay?.picked, initial: true) { _, day in adopt(day) }
             .task(id: vitals != nil) { await vitals?.load() }
             .task(id: testadatok != nil) {
                 if let id = link?.userId { nudgeDone = UserDefaults.standard.bool(forKey: TDNudge.key(id)) }
@@ -92,6 +96,20 @@ struct TestTab: View {
     /// The days with a weigh-in — the strip's mark on the Test tab (`.349`).
     private var weighIns: Set<String> { Set((suly?.snapshot?.logs ?? []).map { String($0.date.prefix(10)) }) }
 
+    /// Pull to refresh: the same reads the tab makes when it appears.
+    private func reload() async {
+        await vitals?.load()
+        await testadatok?.load()
+        await suly?.load(force: true)
+    }
+
+    /// Another main page picked a day: follow it when the Test tab can show it (today or any earlier day).
+    private func adopt(_ ymd: String?) {
+        guard ymd != pastDay else { return }
+        if let ymd, ymd > testDay(Date()) { return }
+        pick(ymd.flatMap(testNoon))
+    }
+
     /// A picked day: today (or later) goes back to the live page; a past day is judged from what is already read.
     private func pick(_ date: Date?) {
         let day = date.map { testDay($0) }
@@ -99,6 +117,7 @@ struct TestTab: View {
         guard next != pastDay else { return }
         pastDay = next
         pastBrief = nil
+        if atlasDay?.picked != next { atlasDay?.picked = next }
         guard let next, let morning else { return }
         Task {
             let b = try? await morning.brief(for: next)
@@ -119,13 +138,16 @@ struct TestTab: View {
     }
 }
 
-/// **Test** — the body tab (spec §5.7, §11, `mezo-r36n9.288.7`): the Egészségfigyelő summary in the lit top panel,
-/// then Alvás and Súly first (owner), then every other body value as a trend card against your own usual range.
+/// **Test** — the body tab on the Rosé page scaffold (`mezo-r36n9.429`): the Egészségfigyelő verdict as the hero,
+/// then Alvás as one wide pane, Súly and Testadatok as two tiles, and every other body value as a pearl row that
+/// opens its trend chart in place.
 struct TestPage: View {
     let state: TestState
     var onCalendar: () -> Void = {}
-    /// The shown day in the Edzés head's wording („december 10., csütörtök"), and its Mon–Sun week (`.349`).
+    /// The shown day in the shared header's wording („Ma · december 13., szombat"), and its Mon–Sun week (`.349`).
     var dateLine: String = ""
+    var isToday: Bool = true
+    var onToday: () -> Void = {}
     var week: [NaploWeekDay] = []
     var onPickDay: (String) -> Void = { _ in }
     var onWeek: (Int) -> Void = { _ in }
@@ -140,127 +162,102 @@ struct TestPage: View {
     var onWizard: () -> Void = {}
     var onNudgeStart: () -> Void = {}
     var onNudgeLater: () -> Void = {}
+    var refresh: (@MainActor () async -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.openAccount) private var openAccount
 
     var body: some View {
         ScrollViewReader { proxy in
-        ScrollView {
-            VStack(spacing: VK.gap) {
-                hero
-                VStack(spacing: VK.gap) {
-                    TestSceneCarousel(state: state, testadatok: testadatok, onSleep: onSleep, onSleepLog: onSleepLog,
-                                      onWeight: onWeight, onWeightLog: onWeightLog, onTestadatok: onTestadatok,
-                                      onWizard: onWizard).id("sleep")
-                    summaryCard.id("summary")
-                    if showNudge {
-                        TDNudgeCard(onStart: onNudgeStart, onLater: onNudgeLater)
-                            .transition(.opacity.combined(with: .scale(scale: 0.97)))
-                    }
-                    ForEach(state.groups) { g in TestGroupCarousel(group: g).id(g.id) }
+            RZPage(tone: .test, header: headerSpec, week: weekStrip, refresh: refresh) {
+                hero.id("summary")
+                if showNudge {
+                    TDNudgeCard(onStart: onNudgeStart, onLater: onNudgeLater)
+                        .transition(.opacity.combined(with: .scale(scale: 0.97)))
                 }
-                .padding(.horizontal, 16)
+                TestSceneCarousel(state: state, testadatok: testadatok, onSleep: onSleep, onSleepLog: onSleepLog,
+                                  onWeight: onWeight, onWeightLog: onWeightLog, onTestadatok: onTestadatok,
+                                  onWizard: onWizard)
+                ForEach(state.groups) { g in TestGroupCarousel(group: g).id(g.id) }
             }
-            .padding(.bottom, 170)
+            #if DEBUG
+            // Simulator review: `-testScroll sleep|summary|comp|heart|other`.
+            .task {
+                guard let to = UserDefaults.standard.string(forKey: "testScroll") else { return }
+                try? await Task.sleep(for: .milliseconds(900))
+                proxy.scrollTo(to, anchor: .top)
+            }
+            #endif
         }
-        .scrollIndicators(.hidden)
-        #if DEBUG
-        // Simulator review: `-testScroll sleep|comp|heart|other`.
-        .task {
-            guard let to = UserDefaults.standard.string(forKey: "testScroll") else { return }
-            try? await Task.sleep(for: .milliseconds(900))
-            proxy.scrollTo(to, anchor: .top)
-        }
-        #endif
-        }
-        .background(VK.ground.ignoresSafeArea())
     }
 
-    /// The head (owner 2026-12-10, `.349`): only the calendar button, the name with the day, and the week strip —
-    /// the same height as Napló's and Edzés's. The Egészségfigyelő summary sits under the Alvás scenes.
+    private var headerSpec: RZHeaderSpec {
+        RZHeaderSpec(title: "Test", dateLine: dateLine, isToday: isToday, onCalendar: onCalendar, onToday: onToday, onAccount: openAccount)
+    }
+
+    /// Napló's week model drawn on the shared strip: a weigh-in is a dot, a future day cannot be opened.
+    private var weekStrip: RZWeekStrip? {
+        guard !week.isEmpty else { return nil }
+        let days = week.map { d in
+            RZWeekDay(id: d.id, letter: String(d.letter.prefix(2)), number: d.number, isToday: d.isToday, isSelected: d.isSelected,
+                      isDisabled: d.isFuture, mark: d.hasEntry ? .dot : .none,
+                      accessibility: d.accessibility(yes: "Volt mérlegelés.", no: "Nem volt mérlegelés."))
+        }
+        return RZWeekStrip(days: days, accent: RZTone.test.accent, onPick: onPickDay, onShift: onWeek)
+    }
+
+    /// The Egészségfigyelő verdict (the page's question): a gauge medallion beside the words; the hero pane is
+    /// tinted quietly with the state (calm / something off / no data).
     private var hero: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HStack(alignment: .center, spacing: 12) {
-                VKCalendarButton(action: onCalendar)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Test").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(dateLine).font(.subheadline).foregroundStyle(VK.ink2)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.top, 6)
-            if !week.isEmpty {
-                NaploWeekStrip(days: week, onPick: onPickDay, onWeek: onWeek, hue: .regeneracio,
-                               markWords: ("Volt mérlegelés.", "Nem volt mérlegelés."))
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 24)
-        .background { VKHeroPanel(tone: state.hero.tone) }
-    }
-
-    /// The Egészségfigyelő summary as its own card under the Alvás scenes (owner 2026-12-10, `.349`).
-    private var summaryCard: some View {
         let h = state.hero
-        return VKGlassCard(padding: 20) {
-            VStack(alignment: .leading, spacing: 16) {
-                // at the accessibility sizes the dial goes under the words instead of squeezing them
-                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
-                                                          : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
-                layout {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("EGÉSZSÉGFIGYELŐ").font(.caption.weight(.bold)).tracking(1.2).foregroundStyle(VKHue.regeneracio.light)
-                        if h.loading {
-                            VKSkeleton(h.sentence) {
-                                VStack(alignment: .leading, spacing: 10) { VKBone(210, height: 18); VKBone(height: 12); VKBone(160, height: 12) }
-                                    .vkShimmer()
-                            }
-                        } else {
-                            Text(h.headline).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Text(h.sentence).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+        let tint: Color? = switch h.tone {
+        case .regeneracio: RZ.good.opacity(0.07)
+        case .terheles: RZ.watch.opacity(0.09)
+        default: nil
+        }
+        return VStack(alignment: .leading, spacing: 16) {
+            // at the accessibility sizes the medallion goes above the words instead of squeezing them
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+                                                      : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
+            layout {
+                if let d = h.dial {
+                    RZGaugeMedal(value: Double(d.normal) / Double(max(d.checked, 1)), text: "\(d.normal)/\(d.checked)", unit: "normál",
+                                 hue: VK.regen, hue2: VK.regen2, size: typeSize.isAccessibilitySize ? 120 : 112)
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Egészségfigyelő").rzLabel(RZTone.test.accent)
+                    if h.loading {
+                        VKSkeleton(h.sentence) {
+                            VStack(alignment: .leading, spacing: 10) { VKBone(210, height: 18); VKBone(height: 12); VKBone(160, height: 12) }
+                                .vkShimmer()
                         }
+                    } else {
+                        Text(h.headline).font(RZType.hero).foregroundStyle(RZ.ink)
+                            .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                        Text(h.sentence).font(.subheadline).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
                     }
-                    if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
-                    if let d = h.dial {
-                        VKDialRing(value: Double(d.normal), max: Double(max(d.checked, 1)), word: "normál", hue: .regeneracio,
-                                   size: 96, endLabels: false, valueText: "\(d.normal)/\(d.checked)",
-                                   accessibilityName: "Egészségfigyelő")
-                    }
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Egészségfigyelő. " + h.headline + ". " + h.sentence
-                                    + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? ""))
-                if !h.off.isEmpty {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 8) { chips(h.off) }
-                        VStack(alignment: .leading, spacing: 8) { chips(h.off) }
-                    }
-                    .accessibilityHidden(true)
-                }
-                if h.connect {
-                    Button(action: onConnect) {
-                        Text("Kapcsold össze").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ground)
-                            .padding(.horizontal, 18).frame(minHeight: 44)
-                            .background(Capsule().fill(VK.ink))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("Megnyitja az Egészség app összekapcsolását")
                 }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Egészségfigyelő. " + h.headline + ". " + h.sentence
+                                + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? "")
+                                + (h.off.isEmpty ? "" : " Eltér: " + h.off.joined(separator: ", ") + "."))
+            if !h.off.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { tags(h.off) }
+                    VStack(alignment: .leading, spacing: 8) { tags(h.off) }
+                }
+                .accessibilityHidden(true)
+            }
+            if h.connect {
+                RZPillButton("Kapcsold össze", symbol: "link", style: .primary, fill: false, action: onConnect)
+                    .accessibilityHint("Megnyitja az Egészség app összekapcsolását")
+            }
         }
+        .rzHeroPane(tint: tint)
     }
 
-    @ViewBuilder private func chips(_ names: [String]) -> some View {
-        ForEach(names, id: \.self) { name in
-            HStack(spacing: 5) {
-                Circle().fill(VK.worse).frame(width: 7, height: 7)
-                Text(name).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink)
-            }
-            .padding(.horizontal, 10).padding(.vertical, 6)
-            .background(Capsule().fill(VK.worse.opacity(0.18)))
-        }
+    @ViewBuilder private func tags(_ names: [String]) -> some View {
+        ForEach(names, id: \.self) { RZTag($0, color: RZ.watch) }
     }
 }
 
@@ -326,7 +323,7 @@ struct TestNightBars: View {
                 let last = i == nights.count - 1
                 guard let v else {
                     ctx.stroke(Path { p in p.move(to: CGPoint(x: x + w / 2, y: size.height - 2)); p.addLine(to: CGPoint(x: x + w / 2, y: size.height - 12)) },
-                               with: .color(VK.ink3), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [1.5, 3]))
+                               with: .color(RZ.ink3), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [1.5, 3]))
                     continue
                 }
                 let rect = CGRect(x: x, y: y(v), width: w, height: size.height - y(v))
@@ -339,7 +336,7 @@ struct TestNightBars: View {
                                                          endPoint: CGPoint(x: 0, y: rect.maxY)))
                 } else {
                     let inBand = band?.contains(v) ?? true
-                    ctx.fill(path, with: .color(inBand ? VK.curveBase.opacity(0.55) : light.opacity(0.75)))
+                    ctx.fill(path, with: .color(inBand ? RZ.ink3.opacity(0.45) : light.opacity(0.75)))
                 }
             }
         }

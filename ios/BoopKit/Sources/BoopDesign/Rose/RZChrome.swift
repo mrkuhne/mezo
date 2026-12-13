@@ -113,14 +113,16 @@ public struct RZWeekStrip: View {
     }
 }
 
-/// What a page hands the shared header.
+/// What a page hands the shared header. The title and the date line are no longer drawn (owner 2026-12-13: „a header
+/// legyen nagyon rövid egy sor kb app név naptár ikon és beállítások"); VoiceOver still hears them, and the calendar
+/// shows the chosen day's number on its page.
 public struct RZHeaderSpec {
     public var title: String
-    /// „Ma · december 13., szombat" — the page writes it.
+    /// „Ma · december 13., szombat" — the page writes it; spoken, not drawn.
     public var dateLine: String
     public var isToday: Bool
     public var onCalendar: () -> Void
-    /// Shown as a „Vissza a mai napra" pill while another day is open.
+    /// Shown as a small „Ma" pill while another day is open.
     public var onToday: (() -> Void)?
     public var onAccount: (() -> Void)?
     public init(title: String, dateLine: String, isToday: Bool = true, onCalendar: @escaping () -> Void,
@@ -128,55 +130,101 @@ public struct RZHeaderSpec {
         self.title = title; self.dateLine = dateLine; self.isToday = isToday; self.onCalendar = onCalendar
         self.onToday = onToday; self.onAccount = onAccount
     }
+    /// The chosen day's number for the calendar's page: the first one- or two-digit number of the date line.
+    public var dayNumber: String? {
+        dateLine.split(whereSeparator: { !$0.isNumber }).map(String.init).first { $0.count <= 2 }
+    }
 }
 
-/// **The shared header** of the five main pages: the ATLAS mark and name (always there), the page's controls on the
-/// right in one place, then the page name with the chosen day under it, and — where the page has one — the week.
-public struct RZHeader<Extra: View>: View {
+/// **The shared header** of the five main pages — one short line: the ATLAS mark and name, then the calendar (its page
+/// shows the chosen day) and the settings. No page name and no date line under it: the dock names the page, the week
+/// strip and the calendar show the day. It stays at the top; once the page moves under it, it turns to frosted glass.
+public struct RZHeader: View {
     let spec: RZHeaderSpec
-    let tone: RZTone
-    let week: RZWeekStrip?
-    let extra: Extra
-    public init(_ spec: RZHeaderSpec, tone: RZTone, week: RZWeekStrip? = nil, @ViewBuilder extra: () -> Extra) {
-        self.spec = spec; self.tone = tone; self.week = week; self.extra = extra()
-    }
+    let scrolled: Bool
+    public init(_ spec: RZHeaderSpec, scrolled: Bool = false) { self.spec = spec; self.scrolled = scrolled }
     public var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 8) {
-                RZBrand()
-                Spacer(minLength: 8)
-                extra
-                RZCircleButton("calendar", label: "Naptár, másik nap választása", action: spec.onCalendar)
-                if let onAccount = spec.onAccount { RZCircleButton("person", label: "Fiók", action: onAccount) }
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(spec.title).font(RZType.page).foregroundStyle(RZ.ink).accessibilityAddTraits(.isHeader)
-                HStack(spacing: 10) {
-                    Text(spec.dateLine).font(.subheadline.weight(.medium)).foregroundStyle(spec.isToday ? RZ.ink2 : tone.accent)
-                        .contentTransition(.opacity)
-                    if !spec.isToday, let onToday = spec.onToday {
-                        Button(action: onToday) {
-                            Label("Vissza a mai napra", systemImage: "arrow.uturn.backward").font(.caption.weight(.semibold))
-                                .foregroundStyle(RZ.copperText).padding(.horizontal, 10).frame(minHeight: 30)
-                                .background(RZ.copper.opacity(0.14), in: Capsule())
-                                .frame(minHeight: 44).contentShape(.rect)
-                        }
-                        .buttonStyle(RZPress())
-                        .transition(.opacity.combined(with: .scale(scale: 0.9)))
-                    }
+        HStack(spacing: 8) {
+            RZBrand(spoken: "Atlas, \(spec.title), \(spec.dateLine)")
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            if !spec.isToday, let onToday = spec.onToday {
+                Button(action: onToday) {
+                    Label("Ma", systemImage: "arrow.uturn.backward").font(.subheadline.weight(.semibold))
+                        .foregroundStyle(RZ.copperText).padding(.horizontal, 12).frame(minHeight: 34)
+                        .background(RZ.copper.opacity(0.14), in: Capsule())
+                        .frame(minHeight: 44).contentShape(.rect)
                 }
+                .buttonStyle(RZPress())
+                .accessibilityLabel("Vissza a mai napra")
+                .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing)))
             }
-            .padding(.leading, 4)
-            if let week { week }
+            RZCalendarButton(day: spec.dayNumber, picked: !spec.isToday, label: "Naptár, \(spec.dateLine)", action: spec.onCalendar)
+            if let onAccount = spec.onAccount { RZCircleButton("gearshape", label: "Beállítások és fiók", action: onAccount) }
+        }
+        .padding(.horizontal, RZ.Space.page)
+        .padding(.top, 2).padding(.bottom, 6)
+        .background(alignment: .bottom) {
+            Rectangle().fill(.ultraThinMaterial).overlay(RZ.groundTop.opacity(0.35))
+                .overlay(alignment: .bottom) { Rectangle().fill(RZ.hairline).frame(height: 0.6) }
+                .ignoresSafeArea(edges: .top)
+                .opacity(scrolled ? 1 : 0)
         }
         .rzAnimation(RZMotion.component, value: spec.isToday)
+        .rzAnimation(RZMotion.component, value: scrolled)
     }
 }
 
-/// The ATLAS mark and name, as they stand at the top of every main page and in the compact bar.
+/// The calendar control: a small calendar page with the chosen day's number on it. Copper while another day is open.
+public struct RZCalendarButton: View {
+    let day: String?
+    let picked: Bool
+    let label: String
+    let action: () -> Void
+    public init(day: String?, picked: Bool, label: String, action: @escaping () -> Void) {
+        self.day = day; self.picked = picked; self.label = label; self.action = action
+    }
+    public var body: some View {
+        Button(action: action) {
+            page
+                .frame(width: 44, height: 44)
+                .background {
+                    if picked { Circle().fill(RZ.metal).shadow(color: RZ.glassShadow, radius: 8, x: 0, y: 4) }
+                    else {
+                        Circle().fill(LinearGradient(colors: [RZ.glassTop, RZ.glassLow], startPoint: .top, endPoint: .bottom))
+                            .overlay(Circle().strokeBorder(RZ.glassEdge, lineWidth: 0.8))
+                            .shadow(color: RZ.glassShadow.opacity(0.6), radius: 6, x: 0, y: 3)
+                    }
+                }
+                .contentShape(.rect)
+        }
+        .buttonStyle(RZPress())
+        .accessibilityLabel(label)
+    }
+    @ViewBuilder private var page: some View {
+        let ink = picked ? RZ.onMetal : RZ.ink
+        if let day {
+            VStack(spacing: 0) {
+                Rectangle().fill(picked ? RZ.onMetal.opacity(0.9) : RZ.copper).frame(height: 5)
+                Text(day).font(.system(size: 11, weight: .bold, design: .rounded)).monospacedDigit()
+                    .foregroundStyle(ink).frame(maxHeight: .infinity)
+                    .contentTransition(.numericText())
+            }
+            .frame(width: 21, height: 21)
+            .clipShape(RoundedRectangle(cornerRadius: 4.5, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 4.5, style: .continuous).strokeBorder(ink.opacity(0.85), lineWidth: 1.3))
+            .rzAnimation(RZMotion.micro, value: day)
+        } else {
+            Image(systemName: "calendar").font(.system(size: 17, weight: .semibold)).foregroundStyle(ink)
+        }
+    }
+}
+
+/// The ATLAS mark and name, as they stand at the top of every main page and above every deeper page's title.
 public struct RZBrand: View {
     var compact: Bool
-    public init(compact: Bool = false) { self.compact = compact }
+    var spoken: String
+    public init(compact: Bool = false, spoken: String = "Atlas") { self.compact = compact; self.spoken = spoken }
     public var body: some View {
         HStack(spacing: 8) {
             RZEmblem(size: compact ? 20 : 26)
@@ -184,40 +232,39 @@ public struct RZBrand: View {
                 .foregroundStyle(RZ.copperText)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Atlas")
+        .accessibilityLabel(spoken)
     }
 }
 
-/// **The page scaffold** of a main page: the dawn ground, the shared header as the first thing in the scroll, a
-/// compact bar that takes over once the header has scrolled away, and the scroll watcher that folds the dock.
-/// The page's own blocks go in `content`; they get the page margins and the room for the dock.
-public struct RZPage<Extra: View, Content: View>: View {
+/// **The page scaffold** of a main page: the dawn ground, the one-line header held at the top, the week right under it
+/// as the first thing in the scroll, and the scroll watcher that folds the dock. The page's own blocks go in
+/// `content`; they get the page margins and the room for the dock.
+public struct RZPage<Content: View>: View {
     let tone: RZTone
     let spec: RZHeaderSpec
     let week: RZWeekStrip?
     let refresh: (@MainActor () async -> Void)?
-    let extra: Extra
     let content: Content
     @Environment(RZChrome.self) private var chrome: RZChrome?
-    @State private var compact = false
+    @State private var scrolled = false
     @State private var probe = RZScrollProbe()
 
     public init(tone: RZTone, header: RZHeaderSpec, week: RZWeekStrip? = nil, refresh: (@MainActor () async -> Void)? = nil,
-                @ViewBuilder extra: () -> Extra, @ViewBuilder content: () -> Content) {
-        self.tone = tone; self.spec = header; self.week = week; self.refresh = refresh; self.extra = extra(); self.content = content()
+                @ViewBuilder content: () -> Content) {
+        self.tone = tone; self.spec = header; self.week = week; self.refresh = refresh; self.content = content()
     }
 
     public var body: some View {
         scroll
+            .safeAreaInset(edge: .top, spacing: 0) { RZHeader(spec, scrolled: scrolled) }
             .background { RZGround(tone) }
-            .overlay(alignment: .top) { RZCompactBar(spec: spec, shown: compact) }
             .onDisappear { chrome?.expand() }
     }
 
     @ViewBuilder private var scroll: some View {
         let s = ScrollView {
             VStack(alignment: .leading, spacing: RZ.Space.xl) {
-                RZHeader(spec, tone: tone, week: week) { extra }
+                if let week { week }
                 content
             }
             .padding(.horizontal, RZ.Space.page)
@@ -237,8 +284,8 @@ public struct RZPage<Extra: View, Content: View>: View {
     private func track(_ s: RZScrollSample) {
         let dy = s.y - probe.last
         probe.last = s.y
-        let nowCompact = s.y > 92
-        if nowCompact != compact { withAnimation(RZMotion.component) { compact = nowCompact } }
+        let nowScrolled = s.y > 4
+        if nowScrolled != scrolled { scrolled = nowScrolled }
         guard let chrome else { return }
         if s.y <= 12 { probe.anchor = s.y; set(chrome, false); return }
         guard dy != 0, !s.atEnd else { return }
@@ -253,47 +300,5 @@ public struct RZPage<Extra: View, Content: View>: View {
     }
 }
 
-public extension RZPage where Extra == EmptyView {
-    init(tone: RZTone, header: RZHeaderSpec, week: RZWeekStrip? = nil, refresh: (@MainActor () async -> Void)? = nil,
-         @ViewBuilder content: () -> Content) {
-        self.init(tone: tone, header: header, week: week, refresh: refresh, extra: { EmptyView() }, content: content)
-    }
-}
-
 struct RZScrollSample: Equatable { let y: CGFloat; let atEnd: Bool }
 final class RZScrollProbe { var last: CGFloat = 0; var anchor: CGFloat = 0; var down = false }
-
-/// The bar that stays when the header has scrolled away: the mark, the page and the day in one line, the calendar.
-/// Real frosted material — it is the control layer, the page moves under it.
-struct RZCompactBar: View {
-    let spec: RZHeaderSpec
-    let shown: Bool
-    var body: some View {
-        HStack(spacing: 10) {
-            RZBrand(compact: true)
-            Rectangle().fill(RZ.hairline).frame(width: 1, height: 16)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(spec.title).font(.subheadline.weight(.semibold)).foregroundStyle(RZ.ink)
-                Text(spec.dateLine).font(.caption2).foregroundStyle(RZ.ink2).lineLimit(1)
-            }
-            Spacer(minLength: 6)
-            Button(action: spec.onCalendar) {
-                Image(systemName: "calendar").font(.subheadline.weight(.semibold)).foregroundStyle(RZ.ink)
-                    .frame(width: 44, height: 44).contentShape(.rect)
-            }
-            .buttonStyle(RZPress())
-            .accessibilityLabel("Naptár, másik nap választása")
-        }
-        .padding(.leading, RZ.Space.page).padding(.trailing, 8)
-        .frame(height: 48)
-        .background(alignment: .bottom) {
-            Rectangle().fill(.ultraThinMaterial).overlay(RZ.groundTop.opacity(0.35))
-                .overlay(alignment: .bottom) { Rectangle().fill(RZ.hairline).frame(height: 0.6) }
-                .ignoresSafeArea(edges: .top)
-        }
-        .opacity(shown ? 1 : 0)
-        .offset(y: shown ? 0 : -8)
-        .allowsHitTesting(shown)
-        .accessibilityHidden(!shown)
-    }
-}
