@@ -37,19 +37,12 @@ public struct GLScaffold<Content: View>: View {
                 .padding(.bottom, GL.barRoom)
             }
             .scrollIndicators(.hidden)
+            // the system's own edge treatment: a safe-area *bar* (not an inset) takes part in the scroll edge effect, so
+            // what scrolls under the row blurs into the page's own sky instead of meeting a painted band
             .scrollEdgeEffectStyle(.soft, for: .top)
-            .safeAreaInset(edge: .top, spacing: 0) {
+            .safeAreaBar(edge: .top, spacing: 0) {
                 GLTopBar(page: page, onCalendar: onCalendar, onSettings: onSettings, backToToday: backToToday) {
                     withAnimation(GLMotion.pick(GLMotion.navigation, reduce: reduce)) { proxy.scrollTo("gl-top", anchor: .top) }
-                }
-                // a band of the sky's own top colour behind the row: what scrolls under it fades into the ice
-                .background(alignment: .top) {
-                    LinearGradient(stops: [.init(color: GL.skyTop, location: 0), .init(color: GL.skyTop, location: 0.7),
-                                           .init(color: GL.skyTop.opacity(0), location: 1)],
-                                   startPoint: .top, endPoint: .bottom)
-                        .padding(.bottom, -22)
-                        .ignoresSafeArea(edges: .top)
-                        .allowsHitTesting(false)
                 }
             }
             .glRefreshable(onRefresh)

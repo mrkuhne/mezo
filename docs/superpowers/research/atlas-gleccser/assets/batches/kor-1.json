@@ -1,0 +1,283 @@
+{
+ "round": "kor-1",
+ "round_cap_usd": 0.15,
+ "note": "six porcelain page objects, two seeds each; cut out locally with Apple Vision (no paid background removal)",
+ "jobs": [
+  {
+   "id": "gl-globe-a",
+   "kind": "image",
+   "family": "porcelain-object",
+   "purpose": "page object globe (glance, right of the sentence)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "price_usd": 0.009,
+   "unit_price_usd": 0.009,
+   "estimate": true,
+   "price_source": "model page (as booked by mezo-r36n9.408 on 2026-12-12): $0.009 per image at 1K; 1024x1024 = 1.0 MP",
+   "input": {
+    "prompt": "Studio product photograph of one single small sculptural object made of glossy white porcelain with a very faint pale ice-blue glaze, smooth glazed surface with soft specular highlights, soft diffuse light from the upper left and a thin cool cyan rim light on the right edge. The object stands alone in the exact centre and fills about sixty percent of the frame. Plain pure white seamless background filling the whole frame, no floor line, no cast shadow, no text, no logo, no other objects. Calm, minimal, precise, high detail, three-quarter view. The object: a small porcelain globe of the Earth on a slim curved porcelain stand, continents in very low relief, no lettering.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 4301,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/gl-globe-a.png"
+  },
+  {
+   "id": "gl-globe-b",
+   "kind": "image",
+   "family": "porcelain-object",
+   "purpose": "page object globe (glance, right of the sentence)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "price_usd": 0.009,
+   "unit_price_usd": 0.009,
+   "estimate": true,
+   "price_source": "model page (as booked by mezo-r36n9.408 on 2026-12-12): $0.009 per image at 1K; 1024x1024 = 1.0 MP",
+   "input": {
+    "prompt": "Studio product photograph of one single small sculptural object made of glossy white porcelain with a very faint pale ice-blue glaze, smooth glazed surface with soft specular highlights, soft diffuse light from the upper left and a thin cool cyan rim light on the right edge. The object stands alone in the exact centre and fills about sixty percent of the frame. Plain pure white seamless background filling the whole frame, no floor line, no cast shadow, no text, no logo, no other objects. Calm, minimal, precise, high detail, three-quarter view. The object: a small porcelain globe of the Earth on a slim curved porcelain stand, continents in very low relief, no lettering.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 4302,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/gl-globe-b.png"
+  },
+  {
+   "id": "gl-pear-a",
+   "kind": "image",
+   "family": "porcelain-object",
+   "purpose": "page object pear (glance, right of the sentence)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "price_usd": 0.009,
+   "unit_price_usd": 0.009,
+   "estimate": true,
+   "price_source": "model page (as booked by mezo-r36n9.408 on 2026-12-12): $0.009 per image at 1K; 1024x1024 = 1.0 MP",
+   "input": {
+    "prompt": "Studio product photograph of one single small sculptural object made of glossy white porcelain with a very faint pale ice-blue glaze, smooth glazed surface with soft specular highlights, soft diffuse light from the upper left and a thin cool cyan rim light on the right edge. The object stands alone in the exact centre and fills about sixty percent of the frame. Plain pure white seamless background filling the whole frame, no floor line, no cast shadow, no text, no logo, no other objects. Calm, minimal, precise, high detail, three-quarter view. The object: a single ripe pear with a short stem and one small leaf, all in porcelain.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 4301,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/gl-pear-a.png"
+  },
+  {
+   "id": "gl-pear-b",
+   "kind": "image",
+   "family": "porcelain-object",
+   "purpose": "page object pear (glance, right of the sentence)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "price_usd": 0.009,
+   "unit_price_usd": 0.009,
+   "estimate": true,
+   "price_source": "model page (as booked by mezo-r36n9.408 on 2026-12-12): $0.009 per image at 1K; 1024x1024 = 1.0 MP",
+   "input": {
+    "prompt": "Studio product photograph of one single small sculptural object made of glossy white porcelain with a very faint pale ice-blue glaze, smooth glazed surface with soft specular highlights, soft diffuse light from the upper left and a thin cool cyan rim light on the right edge. The object stands alone in the exact centre and fills about sixty percent of the frame. Plain pure white seamless background filling the whole frame, no floor line, no cast shadow, no text, no logo, no other objects. Calm, minimal, precise, high detail, three-quarter view. The object: a single ripe pear with a short stem and one small leaf, all in porcelain.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 4302,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/gl-pear-b.png"
+  },
+  {
+   "id": "gl-feather-a",
+   "kind": "image",
+   "family": "porcelain-object",
+   "purpose": "page object feather (glance, right of the sentence)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "price_usd": 0.009,
+   "unit_price_usd": 0.009,
+   "estimate": true,
+   "price_source": "model page (as booked by mezo-r36n9.408 on 2026-12-12): $0.009 per image at 1K; 1024x1024 = 1.0 MP",
+   "input": {
+    "prompt": "Studio product photograph of one single small sculptural object made of glossy white porcelain with a very faint pale ice-blue glaze, smooth glazed surface with soft specular highlights, soft diffuse light from the upper left and a thin cool cyan rim light on the right edge. The object stands alone in the exact centre and fills about sixty percent of the frame. Plain pure white seamless background filling the whole frame, no floor line, no cast shadow, no text, no logo, no other objects. Calm, minimal, precise, high detail, three-quarter view. The object: a single long quill feather lying diagonally, delicate porcelain barbs.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 4301,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/gl-feather-a.png"
+  },
+  {
+   "id": "gl-feather-b",
+   "kind": "image",
+   "family": "porcelain-object",
+   "purpose": "page object feather (glance, right of the sentence)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "price_usd": 0.009,
+   "unit_price_usd": 0.009,
+   "estimate": true,
+   "price_source": "model page (as booked by mezo-r36n9.408 on 2026-12-12): $0.009 per image at 1K; 1024x1024 = 1.0 MP",
+   "input": {
+    "prompt": "Studio product photograph of one single small sculptural object made of glossy white porcelain with a very faint pale ice-blue glaze, smooth glazed surface with soft specular highlights, soft diffuse light from the upper left and a thin cool cyan rim light on the right edge. The object stands alone in the exact centre and fills about sixty percent of the frame. Plain pure white seamless background filling the whole frame, no floor line, no cast shadow, no text, no logo, no other objects. Calm, minimal, precise, high detail, three-quarter view. The object: a single long quill feather lying diagonally, delicate porcelain barbs.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 4302,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/gl-feather-b.png"
+  },
+  {
+   "id": "gl-kettlebell-a",
+   "kind": "image",
+   "family": "porcelain-object",
+   "purpose": "page object kettlebell (glance, right of the sentence)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "price_usd": 0.009,
+   "unit_price_usd": 0.009,
+   "estimate": true,
+   "price_source": "model page (as booked by mezo-r36n9.408 on 2026-12-12): $0.009 per image at 1K; 1024x1024 = 1.0 MP",
+   "input": {
+    "prompt": "Studio product photograph of one single small sculptural object made of glossy white porcelain with a very faint pale ice-blue glaze, smooth glazed surface with soft specular highlights, soft diffuse light from the upper left and a thin cool cyan rim light on the right edge. The object stands alone in the exact centre and fills about sixty percent of the frame. Plain pure white seamless background filling the whole frame, no floor line, no cast shadow, no text, no logo, no other objects. Calm, minimal, precise, high detail, three-quarter view. The object: a compact kettlebell with a rounded handle, porcelain.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 4301,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/gl-kettlebell-a.png"
+  },
+  {
+   "id": "gl-kettlebell-b",
+   "kind": "image",
+   "family": "porcelain-object",
+   "purpose": "page object kettlebell (glance, right of the sentence)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "price_usd": 0.009,
+   "unit_price_usd": 0.009,
+   "estimate": true,
+   "price_source": "model page (as booked by mezo-r36n9.408 on 2026-12-12): $0.009 per image at 1K; 1024x1024 = 1.0 MP",
+   "input": {
+    "prompt": "Studio product photograph of one single small sculptural object made of glossy white porcelain with a very faint pale ice-blue glaze, smooth glazed surface with soft specular highlights, soft diffuse light from the upper left and a thin cool cyan rim light on the right edge. The object stands alone in the exact centre and fills about sixty percent of the frame. Plain pure white seamless background filling the whole frame, no floor line, no cast shadow, no text, no logo, no other objects. Calm, minimal, precise, high detail, three-quarter view. The object: a compact kettlebell with a rounded handle, porcelain.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 4302,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/gl-kettlebell-b.png"
+  },
+  {
+   "id": "gl-torso-m-a",
+   "kind": "image",
+   "family": "porcelain-object",
+   "purpose": "page object torso-m (glance, right of the sentence)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "price_usd": 0.009,
+   "unit_price_usd": 0.009,
+   "estimate": true,
+   "price_source": "model page (as booked by mezo-r36n9.408 on 2026-12-12): $0.009 per image at 1K; 1024x1024 = 1.0 MP",
+   "input": {
+    "prompt": "Studio product photograph of one single small sculptural object made of glossy white porcelain with a very faint pale ice-blue glaze, smooth glazed surface with soft specular highlights, soft diffuse light from the upper left and a thin cool cyan rim light on the right edge. The object stands alone in the exact centre and fills about sixty percent of the frame. Plain pure white seamless background filling the whole frame, no floor line, no cast shadow, no text, no logo, no other objects. Calm, minimal, precise, high detail, three-quarter view. The object: a classical sculpted athletic male torso bust, shoulders and chest only, no head, arms cut above the elbows, calm museum statue style.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 4301,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/gl-torso-m-a.png"
+  },
+  {
+   "id": "gl-torso-m-b",
+   "kind": "image",
+   "family": "porcelain-object",
+   "purpose": "page object torso-m (glance, right of the sentence)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "price_usd": 0.009,
+   "unit_price_usd": 0.009,
+   "estimate": true,
+   "price_source": "model page (as booked by mezo-r36n9.408 on 2026-12-12): $0.009 per image at 1K; 1024x1024 = 1.0 MP",
+   "input": {
+    "prompt": "Studio product photograph of one single small sculptural object made of glossy white porcelain with a very faint pale ice-blue glaze, smooth glazed surface with soft specular highlights, soft diffuse light from the upper left and a thin cool cyan rim light on the right edge. The object stands alone in the exact centre and fills about sixty percent of the frame. Plain pure white seamless background filling the whole frame, no floor line, no cast shadow, no text, no logo, no other objects. Calm, minimal, precise, high detail, three-quarter view. The object: a classical sculpted athletic male torso bust, shoulders and chest only, no head, arms cut above the elbows, calm museum statue style.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 4302,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/gl-torso-m-b.png"
+  },
+  {
+   "id": "gl-torso-f-a",
+   "kind": "image",
+   "family": "porcelain-object",
+   "purpose": "page object torso-f (glance, right of the sentence)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "price_usd": 0.009,
+   "unit_price_usd": 0.009,
+   "estimate": true,
+   "price_source": "model page (as booked by mezo-r36n9.408 on 2026-12-12): $0.009 per image at 1K; 1024x1024 = 1.0 MP",
+   "input": {
+    "prompt": "Studio product photograph of one single small sculptural object made of glossy white porcelain with a very faint pale ice-blue glaze, smooth glazed surface with soft specular highlights, soft diffuse light from the upper left and a thin cool cyan rim light on the right edge. The object stands alone in the exact centre and fills about sixty percent of the frame. Plain pure white seamless background filling the whole frame, no floor line, no cast shadow, no text, no logo, no other objects. Calm, minimal, precise, high detail, three-quarter view. The object: a classical sculpted athletic female torso bust wearing a smooth fitted sports top, shoulders and chest only, no head, arms cut above the elbows, calm museum statue style.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 4301,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/gl-torso-f-a.png"
+  },
+  {
+   "id": "gl-torso-f-b",
+   "kind": "image",
+   "family": "porcelain-object",
+   "purpose": "page object torso-f (glance, right of the sentence)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "price_usd": 0.009,
+   "unit_price_usd": 0.009,
+   "estimate": true,
+   "price_source": "model page (as booked by mezo-r36n9.408 on 2026-12-12): $0.009 per image at 1K; 1024x1024 = 1.0 MP",
+   "input": {
+    "prompt": "Studio product photograph of one single small sculptural object made of glossy white porcelain with a very faint pale ice-blue glaze, smooth glazed surface with soft specular highlights, soft diffuse light from the upper left and a thin cool cyan rim light on the right edge. The object stands alone in the exact centre and fills about sixty percent of the frame. Plain pure white seamless background filling the whole frame, no floor line, no cast shadow, no text, no logo, no other objects. Calm, minimal, precise, high detail, three-quarter view. The object: a classical sculpted athletic female torso bust wearing a smooth fitted sports top, shoulders and chest only, no head, arms cut above the elbows, calm museum statue style.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 4302,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/gl-torso-f-b.png"
+  }
+ ]
+}
