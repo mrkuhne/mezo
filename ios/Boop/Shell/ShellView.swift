@@ -142,8 +142,15 @@ struct ShellView: View {
             // The „+" panel is a layer, not a sheet (owner 2026-12-07): a pick opens its target at once.
             .overlay {
                 if capturing {
-                    CapturePanel(onPick: { pick in capturing = false; handle(pick, afterSheet: false) },
-                                 onClose: { capturing = false })
+                    Group {
+                        if ZMLook.isOn {   // Atlas · Zúzmara experiment (mezo-r36n9.439)
+                            ZMCapturePanel(onPick: { pick in capturing = false; handle(pick, afterSheet: false) },
+                                           onClose: { capturing = false })
+                        } else {
+                            CapturePanel(onPick: { pick in capturing = false; handle(pick, afterSheet: false) },
+                                         onClose: { capturing = false })
+                        }
+                    }
                         .transition(reduceMotion ? .opacity
                                     : .opacity.combined(with: .scale(scale: 0.85, anchor: .bottomTrailing)))
                 }

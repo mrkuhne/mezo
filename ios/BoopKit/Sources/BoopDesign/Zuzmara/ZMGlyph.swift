@@ -6,6 +6,7 @@ public enum ZMGlyph: String, CaseIterable, Sendable {
     case ma, etel, naplo, edzes, test
     case atlas, plus, calendar, person, mic, chevron, back, close, check, settings
     case sleep, water, weight, heart, pulse, steps, flame, leaf, spark, clock, book, coffee, glass, pill, run, search, list, target, wave
+    case camera, pen, barcode, wallet, bell
 }
 
 public struct ZMGlyphView: View {
@@ -140,6 +141,20 @@ public struct ZMGlyphShape: Shape {
             path.addPath(line([(5, 11), (9, 8.5), (13, 9), (11, 14), (15, 17), (13.5, 21)]))
             path.addPath(line([(11, 14), (7, 17), (4, 16.5)])); path.addPath(line([(13, 9), (16, 12), (19.5, 11.5)]))
         case .search: path.addPath(circle(10.5, 10.5, 6)); path.addPath(line([(15, 15), (20, 20)]))
+        case .camera:
+            path.addPath(rrect(3, 7, 18, 12.5, 3)); path.addPath(circle(12, 13.2, 3.6))
+            path.addPath(line([(8.5, 7), (10, 4.5), (14, 4.5), (15.5, 7)]))
+        case .pen:
+            path.addPath(line([(5, 19), (6, 15), (16, 5), (19, 8), (9, 18), (5, 19)])); path.addPath(line([(14, 7), (17, 10)]))
+        case .barcode:
+            for x: CGFloat in [5, 8, 10.5, 13.5, 16, 19] { path.addPath(line([(x, 5), (x, 19)])) }
+        case .wallet:
+            path.addPath(rrect(3.5, 6.5, 17, 12.5, 3)); path.addPath(line([(5, 6.5), (16, 3.5), (17, 6.5)]))
+            path.addPath(rrect(14.5, 11, 6, 4, 2))
+        case .bell:
+            var b = Path(); b.move(to: p(6, 16.5)); b.addLine(to: p(6, 11)); b.addCurve(to: p(18, 11), control1: p(6, 4), control2: p(18, 4))
+            b.addLine(to: p(18, 16.5)); b.addLine(to: p(19.5, 18)); b.addLine(to: p(4.5, 18)); b.closeSubpath(); path.addPath(b)
+            path.addPath(line([(10.5, 20.5), (13.5, 20.5)]))
         case .list:
             for y in [7.0, 12.0, 17.0] { path.addPath(line([(9, y), (20, y)])); path.addPath(circle(5, y, 0.9)) }
         case .target: path.addPath(circle(12, 12, 8.5)); path.addPath(circle(12, 12, 4.5)); path.addPath(circle(12, 12, 0.8))
