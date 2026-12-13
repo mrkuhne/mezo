@@ -21,7 +21,10 @@ struct CheckinView: View {
 
     var body: some View {
         Group {
-            if flow.saved != nil { CheckinDone(env: env, flow: flow, motion: motion, onClose: onClose).transition(.opacity) }
+            if flow.saved != nil {
+                if ZMLook.isOn { ZMCheckinDone(env: env, flow: flow, onClose: onClose).transition(.opacity) }   // Atlas · Zúzmara
+                else { CheckinDone(env: env, flow: flow, motion: motion, onClose: onClose).transition(.opacity) }
+            } else if ZMLook.isOn { zmQuestion }
             else { question }
         }
         .animation(.easeInOut(duration: 0.5), value: flow.saved != nil)
@@ -37,6 +40,21 @@ struct CheckinView: View {
     }
 
     // MARK: - The question
+
+    /// The same inputs in the Zúzmara look (+ the answers so far, for the window's weather).
+    private var zmQuestion: some View {
+        ZMCheckinQuestionScreen(
+            questions: flow.questions, index: flow.index, value: flow.value, painGate: flow.painStage == .gate,
+            picked: flow.picked, canGoBack: flow.canGoBack, canQuickExit: flow.canQuickExit && !flow.isCatchUp,
+            saving: flow.saving, isLast: flow.isLast, trailingLabel: flow.momentLabel,
+            subtitle: flow.isCatchUp ? "Ahogy akkor voltál." : nil,
+            notice: flow.index == 0 ? flow.overwriteNotice : nil, problem: flow.saveProblem,
+            answered: flow.run.values,
+            onClose: onClose, onBack: { flow.back() }, onSetValue: { flow.setValue($0) },
+            onNext: { Task { await flow.next() } }, onSkip: { Task { await flow.skip() } },
+            onPain: { yes in Task { await flow.answerPain(yes) } }, onToggle: { flow.toggleOption($0) },
+            onQuickExit: { Task { await flow.quickExit() } })
+    }
 
     private var question: some View {
         CheckinQuestionScreen(
