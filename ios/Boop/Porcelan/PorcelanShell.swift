@@ -124,7 +124,7 @@ struct PorcelanShell: View {
             // the food page is a main page here: the same root and plumbing, the Porcelán face inside it
             KajaRoot(onClose: {}, start: nil)
         case .naplo:
-            NaploPage(onTab: { select($0.pc) }, onHeted: { push(.aHeted) })
+            PNaploPage(onTab: { select($0.pc) }, onHeted: { push(.aHeted) })
         case .edzes:
             #if DEBUG
             if let v = EdzesFulFixture.asked { EdzesFulFixtureTab(variant: v) } else { edzesTab }
@@ -158,7 +158,7 @@ struct PorcelanShell: View {
         case .testadatok(let start):
             TestadatokRoot(start: start, onClose: pop)
         case .score(let kind):
-            ScoreDetailPage(kind: kind, onBack: pop, onChat: { open(.chat) })
+            PScoreDetailPage(kind: kind, onBack: pop, onChat: { open(.chat) })
         case .chat:
             BoopTabView(onBack: pop, onScreen: openScreen)
         }
@@ -167,6 +167,9 @@ struct PorcelanShell: View {
     @ViewBuilder private func roomPage(_ entry: RoomEntry) -> some View {
         if entry.hue == .fuel {
             KajaRoot(onClose: pop, start: entry.sub.flatMap(KajaRoot.Week.init(rawValue:)))
+        } else if entry.hue == .suly {
+            // the representative Test detail: the weight trend in Porcelán (same store and log action as the room)
+            PTestWeightPage(onBack: pop)
         } else {
             NapView(initialRoom: entry.hue, onHome: pop)
                 .environment(\.roomEntry, entry)

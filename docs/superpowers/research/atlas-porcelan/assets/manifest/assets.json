@@ -1,0 +1,562 @@
+[
+  {
+    "id": "pc-body-female",
+    "round": "s0",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Test: body hero (female)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A calm standing stylised human figure like a smooth porcelain art mannequin, simplified sculpted body with no facial features, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with female body proportions, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A calm standing stylised human figure like a smooth porcelain art mannequin, simplified sculpted body with no facial features, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with female body proportions, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 768,
+        "height": 1152
+      },
+      "num_images": 1,
+      "seed": 4380,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4380,
+    "request_id": "01a27045-68b2-75b2-8ee2-c7c47ca50627",
+    "generated_at": "2026-12-13T16:38:50.341Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 1152,
+    "file": "raw/s0/pc-body-female.jpg",
+    "bytes": 910524,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "note": "raw generation stored as JPEG q84 (PNG from fal)"
+  },
+  {
+    "id": "pc-obj-edzes",
+    "round": "s0",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Edzés"
+    ],
+    "purpose": "Edzés: page hero object",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A single rounded kettlebell with a soft peach-coral glaze and a milky white handle. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A single rounded kettlebell with a soft peach-coral glaze and a milky white handle. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 4380,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4380,
+    "request_id": "01a27045-68d6-7a01-b379-dfc88f120712",
+    "generated_at": "2026-12-13T16:38:50.387Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s0/pc-obj-edzes.jpg",
+    "bytes": 1064570,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "note": "raw generation stored as JPEG q84 (PNG from fal)"
+  },
+  {
+    "id": "pc-obj-etel",
+    "round": "s0",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Étel: page hero object",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A shallow round porcelain bowl holding a few stylised whole foods: a soft green leaf, two cherry tomatoes, a small heap of grains and an avocado half. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A shallow round porcelain bowl holding a few stylised whole foods: a soft green leaf, two cherry tomatoes, a small heap of grains and an avocado half. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 4380,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4380,
+    "request_id": "01a27045-68b0-7831-bf79-83e7d4301a9b",
+    "generated_at": "2026-12-13T16:38:50.623Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s0/pc-obj-etel.jpg",
+    "bytes": 1079168,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "note": "raw generation stored as JPEG q84 (PNG from fal)"
+  },
+  {
+    "id": "pc-body-male",
+    "round": "s0",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Test: body hero (male)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A calm standing stylised human figure like a smooth porcelain art mannequin, simplified sculpted body with no facial features, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with male body proportions, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A calm standing stylised human figure like a smooth porcelain art mannequin, simplified sculpted body with no facial features, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with male body proportions, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 768,
+        "height": 1152
+      },
+      "num_images": 1,
+      "seed": 4380,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4380,
+    "request_id": "01a27045-68c8-7793-8ce2-7343cdfcb47f",
+    "generated_at": "2026-12-13T16:38:52.417Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 1152,
+    "file": "raw/s0/pc-body-male.jpg",
+    "bytes": 916182,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "note": "raw generation stored as JPEG q84 (PNG from fal)"
+  },
+  {
+    "id": "pc-obj-naplo",
+    "round": "s1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Napló"
+    ],
+    "purpose": "Napló: page hero object",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A closed soft-cover journal with a mint cover, a peach ribbon bookmark and a rounded porcelain pen lying across it. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A closed soft-cover journal with a mint cover, a peach ribbon bookmark and a rounded porcelain pen lying across it. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 4381,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4381,
+    "request_id": "01a27046-643f-7113-8cd1-bee52cf54a18",
+    "generated_at": "2026-12-13T16:39:55.337Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s1/pc-obj-naplo.jpg",
+    "bytes": 1195817,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "note": "raw generation stored as JPEG q84 (PNG from fal)"
+  },
+  {
+    "id": "pc-obj-water",
+    "round": "s1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Étel: water quick log",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A rounded porcelain tumbler filled with clear water, a single soft water droplet resting beside it. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A rounded porcelain tumbler filled with clear water, a single soft water droplet resting beside it. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 4381,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4381,
+    "request_id": "01a27046-6437-78e1-9471-30ea28c5a825",
+    "generated_at": "2026-12-13T16:39:55.339Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s1/pc-obj-water.jpg",
+    "bytes": 1117234,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "note": "raw generation stored as JPEG q84 (PNG from fal)"
+  },
+  {
+    "id": "pc-obj-etel-v2",
+    "round": "s1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Étel: page hero object",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A shallow round porcelain bowl holding a few whole foods that are themselves sculpted from glazed porcelain: a soft green leaf, two peach-red cherry tomatoes, a small heap of cream grains and a mint-green avocado half. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A shallow round porcelain bowl holding a few whole foods that are themselves sculpted from glazed porcelain: a soft green leaf, two peach-red cherry tomatoes, a small heap of cream grains and a mint-green avocado half. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 4381,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4381,
+    "request_id": "01a27046-643f-7b51-be5c-56b996f056b5",
+    "generated_at": "2026-12-13T16:39:56.144Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s1/pc-obj-etel-v2.jpg",
+    "bytes": 1211549,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "note": "raw generation stored as JPEG q84 (PNG from fal)"
+  },
+  {
+    "id": "pc-obj-sleep",
+    "round": "s1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Test/Napló"
+    ],
+    "purpose": "Test/Napló: sleep",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A smooth crescent moon resting on a small soft pillow. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A smooth crescent moon resting on a small soft pillow. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 4381,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4381,
+    "request_id": "01a27046-643e-7481-9858-e0811a8f01db",
+    "generated_at": "2026-12-13T16:39:56.147Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s1/pc-obj-sleep.jpg",
+    "bytes": 1084313,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "note": "raw generation stored as JPEG q84 (PNG from fal)"
+  },
+  {
+    "id": "pc-obj-test",
+    "round": "s1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Test: weight",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A rounded low bathroom scale with a blank face and a soft mint top. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A rounded low bathroom scale with a blank face and a soft mint top. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 4381,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4381,
+    "request_id": "01a27046-7589-7811-a035-40e437a8f445",
+    "generated_at": "2026-12-13T16:39:59.522Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s1/pc-obj-test.jpg",
+    "bytes": 1069531,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "note": "raw generation stored as JPEG q84 (PNG from fal)"
+  },
+  {
+    "id": "pc-body-male-v2",
+    "round": "s1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Test: body hero (male)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A calm standing stylised adult human figure like a smooth porcelain art mannequin, realistic adult proportions with a small head, simplified sculpted body with no facial features, no ears, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with adult male body proportions, broad shoulders, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A calm standing stylised adult human figure like a smooth porcelain art mannequin, realistic adult proportions with a small head, simplified sculpted body with no facial features, no ears, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with adult male body proportions, broad shoulders, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 768,
+        "height": 1152
+      },
+      "num_images": 1,
+      "seed": 4381,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4381,
+    "request_id": "01a27046-759a-7cd3-9ba8-87f8cd348d3f",
+    "generated_at": "2026-12-13T16:39:59.831Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 1152,
+    "file": "raw/s1/pc-body-male-v2.jpg",
+    "bytes": 931591,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "note": "raw generation stored as JPEG q84 (PNG from fal)"
+  },
+  {
+    "id": "pc-body-female-v2",
+    "round": "s1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Test: body hero (female)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A calm standing stylised adult human figure like a smooth porcelain art mannequin, realistic adult proportions with a small head, simplified sculpted body with no facial features, no ears, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with adult female body proportions, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A calm standing stylised adult human figure like a smooth porcelain art mannequin, realistic adult proportions with a small head, simplified sculpted body with no facial features, no ears, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with adult female body proportions, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 768,
+        "height": 1152
+      },
+      "num_images": 1,
+      "seed": 4381,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4381,
+    "request_id": "01a27046-78b2-7bf3-b285-4a2ccf713bd4",
+    "generated_at": "2026-12-13T16:40:00.189Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 1152,
+    "file": "raw/s1/pc-body-female-v2.jpg",
+    "bytes": 930592,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "note": "raw generation stored as JPEG q84 (PNG from fal)"
+  },
+  {
+    "id": "pc-body-neutral",
+    "round": "s1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Test: body hero (neutral)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A calm standing stylised adult human figure like a smooth porcelain art mannequin, realistic adult proportions with a small head, simplified sculpted body with no facial features, no ears, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with neutral androgynous adult proportions, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A calm standing stylised adult human figure like a smooth porcelain art mannequin, realistic adult proportions with a small head, simplified sculpted body with no facial features, no ears, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with neutral androgynous adult proportions, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 768,
+        "height": 1152
+      },
+      "num_images": 1,
+      "seed": 4381,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4381,
+    "request_id": "01a27046-78c0-7f02-bc11-b634ad88337e",
+    "generated_at": "2026-12-13T16:40:02.199Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 1152,
+    "file": "raw/s1/pc-body-neutral.jpg",
+    "bytes": 922150,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "note": "raw generation stored as JPEG q84 (PNG from fal)"
+  },
+  {
+    "id": "pc-body-neutral-v2a",
+    "round": "s2",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Test: body hero (neutral)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A calm standing stylised adult human figure like a smooth porcelain art mannequin, realistic adult proportions with a small head, simplified sculpted body with no facial features, no ears, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with neutral androgynous adult proportions: completely flat smooth chest, straight waist, narrow hips, no gendered features at all, like a plain wooden artist's mannequin, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A calm standing stylised adult human figure like a smooth porcelain art mannequin, realistic adult proportions with a small head, simplified sculpted body with no facial features, no ears, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with neutral androgynous adult proportions: completely flat smooth chest, straight waist, narrow hips, no gendered features at all, like a plain wooden artist's mannequin, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 768,
+        "height": 1152
+      },
+      "num_images": 1,
+      "seed": 4390,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4390,
+    "request_id": "01a27047-59b5-7f63-90c5-cb279244d097",
+    "generated_at": "2026-12-13T16:40:58.305Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 1152,
+    "file": "raw/s2/pc-body-neutral-v2a.jpg",
+    "bytes": 860025,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "note": "raw generation stored as JPEG q84 (PNG from fal)"
+  },
+  {
+    "id": "pc-body-neutral-v2b",
+    "round": "s2",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Test: body hero (neutral)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A calm standing stylised adult human figure like a smooth porcelain art mannequin, realistic adult proportions with a small head, simplified sculpted body with no facial features, no ears, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with neutral androgynous adult proportions: completely flat smooth chest, straight waist, narrow hips, no gendered features at all, like a plain wooden artist's mannequin, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A calm standing stylised adult human figure like a smooth porcelain art mannequin, realistic adult proportions with a small head, simplified sculpted body with no facial features, no ears, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with neutral androgynous adult proportions: completely flat smooth chest, straight waist, narrow hips, no gendered features at all, like a plain wooden artist's mannequin, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 768,
+        "height": 1152
+      },
+      "num_images": 1,
+      "seed": 4391,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4391,
+    "request_id": "01a27047-59cd-7ac3-bc62-1b844b290582",
+    "generated_at": "2026-12-13T16:41:00.086Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 1152,
+    "file": "raw/s2/pc-body-neutral-v2b.jpg",
+    "bytes": 874719,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
+    "note": "raw generation stored as JPEG q84 (PNG from fal)"
+  }
+]

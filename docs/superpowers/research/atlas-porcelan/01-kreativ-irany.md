@@ -92,12 +92,15 @@ gestures that keep their velocity. Reduce Motion: cross-fades only, no travel, n
 
 ## 4. The frame
 
-- **Header (`PCHeader`)**, same on all five pages: `ATLAS` wordmark (small, tracked, always visible) · page name
-  (large) · selected date line · calendar button · account button · a slot for one page control. Under it the
-  shared **week strip (`PCWeekStrip`)** with page-specific marks. Scrolling condenses it to one row (wordmark ·
-  page · date) — the week strip folds away, the calendar stays.
-- **One selected day for the whole app** (`PCDay`, shared across tabs); "Vissza a mai napra" appears whenever a
-  past day is shown.
+- **Header (`PCHeader`)**, same on all five pages — **one short row** (owner, 2026-12-13: „A header legyen nagyon
+  rövid egy sor kb app név naptár ikon és beállítások és egyből jöjjön alatta a tartalom vagy nap választó"):
+  `ATLAS` wordmark · (on a past day a small „Ma" chip) · a slot for one page control · calendar · settings. **No page
+  title, no date or subtitle line — not even on scroll.** The row is pinned; once content runs under it a porcelain
+  shelf (the page's ground, fading at its lower edge) appears behind it. Right under it: the shared **week strip
+  (`PCWeekStrip`)** with page-specific marks, or the content. (The first draft had a large page name and a date line,
+  and a condensed bar with the page name on scroll; both were removed by this decision.)
+- **One selected day for the whole app** (`PCChromeState.day`, nil = today, shared across tabs); the „Ma" chip
+  appears whenever a past day is shown and returns every page to today.
 - **Bottom navigation (`PCNavBar`)**: one floating porcelain bar with the five tabs; left of nothing, right of it
   the **Atlas AI entry** (pearl orb) and the **"+"** (teal). On scroll down: the five tabs fold into the active
   tab's icon (left), the Atlas entry stretches into the **"Kérdezd Atlastól"** field with the microphone, "+" stays.

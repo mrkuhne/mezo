@@ -44,6 +44,10 @@ struct KajaRoot: View {
     @State private var watcher = MealJobWatcher()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openCapture) private var openCapture
+    // Porcelán (mezo-r36n9.438): the one day all five pages share, and whether this is a tab root (no back bar).
+    @Environment(PCChromeState.self) private var chrome: PCChromeState?
+    /// A day this page asked the shared day for, so its own change is not answered twice.
+    @State private var asked: String?
 
     enum Sub: String, Identifiable { case score, search, goals; var id: String { rawValue } }
     /// The weekly menu and its shopping list, back with `mezo-r36n9.417`.
@@ -71,7 +75,7 @@ struct KajaRoot: View {
     var body: some View {
         page
         .animation(reduceMotion ? nil : VKMotion.reveal, value: store?.day == nil)   // the skeleton fades into the day
-        .background(VK.ground.ignoresSafeArea())
+        .background((PorcelanLook.on ? PC.ground : VK.ground).ignoresSafeArea())
         .navigationDestination(item: $sub) { which in
             if let model {
                 Group {
@@ -85,8 +89,9 @@ struct KajaRoot: View {
                                                  onOpenPantry: { row in subPantry = KajaPantryRef(row: row) })
                     case .goals: KajaGoalsPage(model: model, onClose: { sub = nil },
                                                onSet: setGoal)
-                    case .score: KajaScorePage(model: model, onClose: { sub = nil },
-                                               onMeal: openMeal)
+                    case .score:
+                        if PorcelanLook.on { PEtelScorePage(model: model, onClose: { sub = nil }, onMeal: openMeal) }
+                        else { KajaScorePage(model: model, onClose: { sub = nil }, onMeal: openMeal) }
                     }
                 }
                 .modifier(itemPages(meal: $subMeal, recipe: $subRecipe, pantry: $subPantry))
@@ -175,7 +180,7 @@ struct KajaRoot: View {
         .sheet(isPresented: $calendarOpen) {
             VKCalendarSheet(selected: date(store?.date ?? today), hue: .kaja, latest: Date()) { picked in
                 calendarOpen = false
-                Task { await select(ymd(picked)) }
+                if PorcelanLook.on { pickDay(ymd(picked)) } else { Task { await select(ymd(picked)) } }
             }
             .vkSheetStyle()
         }
@@ -188,6 +193,14 @@ struct KajaRoot: View {
             .vkSheetStyle([.height(330)])
         }
         .task { await watchJobs() }
+        // Porcelán: another page picked a day — this one moves to it (its own picks are answered in `pickDay`)
+        .onChange(of: chrome?.day) { _, shared in
+            let target = shared.map(ymd) ?? today
+            let mine = asked
+            asked = nil
+            guard target != mine, let store, store.date != target else { return }
+            Task { await select(target) }
+        }
         .onChange(of: scenePhase) { _, phase in
             guard let box = ritmus?.food else { return }
             switch phase {
@@ -207,32 +220,76 @@ struct KajaRoot: View {
             moment.onRefresh = { Task { await reload() } }
             let s = KajaStore(cache: cache) { try await food.kajaDay($0) }
             store = s
-            await s.load(date: today)
-            await etel.loadDay(food: food, now: Date())
+            // Porcelán: a page opened later starts on the day the whole app looks at
+            let first = chrome?.day.map(ymd) ?? today
+            await s.load(date: first)
+            await etel.loadDay(food: food, now: first == today ? Date() : date(first))
             await etel.loadWords(food: food)   // Boop's written verdicts on the meal pages
         }
     }
 
     @ViewBuilder private var page: some View {
         if let model, !ReviewSwitch.holdLoading {
-            KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,
-                     onPick: { d in Task { await select(d) } },
-                     onCalendar: { calendarOpen = true },
-                     onOpen: { s in sub = s },
-                     onMeal: openMeal,
-                     onFactor: { f in
-                         factor = f
-                         Task { await loadFactorWeek() }
-                     },
-                     onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
-                     pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
-                     menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 })
+            if PorcelanLook.on {
+                PEtelPage(model: model, stale: store?.stale ?? false, onClose: onClose,
+                          onPick: { pickDay($0) },
+                          onCalendar: { calendarOpen = true },
+                          onOpen: { s in sub = s },
+                          onMeal: openMeal,
+                          onFactor: { f in
+                              factor = f
+                              Task { await loadFactorWeek() }
+                          },
+                          onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
+                          pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
+                          menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 },
+                          today: today, onToday: { pickDay(today) }, onShift: shiftWeek)
+                    .refreshable { await reload() }
+            } else {
+                KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,
+                         onPick: { d in Task { await select(d) } },
+                         onCalendar: { calendarOpen = true },
+                         onOpen: { s in sub = s },
+                         onMeal: openMeal,
+                         onFactor: { f in
+                             factor = f
+                             Task { await loadFactorWeek() }
+                         },
+                         onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
+                         pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
+                         menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 })
+                    .refreshable { await reload() }
+            }
+        } else if PorcelanLook.on {
+            let shown = store?.date ?? today
+            PEtelStateFace(problem: store?.problem, loading: store?.loading ?? true, shown: date(shown), isToday: shown == today,
+                           onClose: onClose, onPick: { pickDay($0) }, onShift: shiftWeek,
+                           onCalendar: { calendarOpen = true }, onToday: { pickDay(today) },
+                           onRetry: { Task { await reload() } })
                 .refreshable { await reload() }
         } else {
             KajaEmptyState(problem: store?.problem, loading: store?.loading ?? true, onClose: onClose) {
                 Task { await reload() }
             }
         }
+    }
+
+    /// Porcelán: a day picked on this page (strip, „Ma" chip, calendar). A day after today means today (the shared day
+    /// cannot lie in the future); the shared day follows, and this page reads the day at once.
+    private func pickDay(_ d: String) {
+        let capped = d > today ? today : d   // yyyy-MM-dd compares like dates
+        let shared = chrome?.day.map(ymd) ?? today
+        if let chrome {
+            if capped != shared { asked = capped }
+            chrome.pick(capped == today ? nil : date(capped))
+        }
+        Task { await select(capped) }
+    }
+
+    /// Porcelán: a drag on the strip — the same weekday a week before or after (never past today).
+    private func shiftWeek(_ weeks: Int) {
+        guard let moved = cal.date(byAdding: .day, value: 7 * weeks, to: date(store?.date ?? today)) else { return }
+        pickDay(ymd(moved))
     }
 
     /// A „+" on an hour: today in the past hours, or any hour of a past day; a future hour opens as now.

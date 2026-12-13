@@ -17,6 +17,8 @@ struct TestTab: View {
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(HealthLink.self) private var link: HealthLink?
     @Environment(\.openPick) private var openPick
+    /// Porcelán: the one day the whole app looks at (nil = today).
+    @Environment(PCChromeState.self) private var chrome: PCChromeState?
     @Environment(\.scenePhase) private var scenePhase
     @State private var connecting = false
     /// A past day picked from the calendar (`.288.15`), and its brief once it is here; nil = today.
@@ -42,15 +44,8 @@ struct TestTab: View {
 
     var body: some View {
         let selected = pastDay ?? today
-        TestPage(state: state, onCalendar: { calendarOpen = true },
-                 dateLine: EdzesFulBuild.dateLine(selected), week: TestWeek.days(today: today, selected: selected, weighIns: weighIns),
-                 onPickDay: { pick(testNoon($0)) },
-                 onWeek: { pick(testNoon(NaploWeek.shift(selected, weeks: $0, today: today))) },
-                 onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
-                 onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },
-                 testadatok: testadatok, showNudge: showNudge,
-                 onTestadatok: onTestadatok, onWizard: { wizard = true },
-                 onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
+        face(selected)
+            .task(id: chrome?.day) { followChrome() }
             .task(id: vitals != nil) { await vitals?.load() }
             .task(id: testadatok != nil) {
                 if let id = link?.userId { nudgeDone = UserDefaults.standard.bool(forKey: TDNudge.key(id)) }
@@ -87,6 +82,39 @@ struct TestTab: View {
             #endif
     }
 
+    /// The page's face: Porcelán's, or the shipping one (`-porcelan NO`).
+    @ViewBuilder private func face(_ selected: String) -> some View {
+        if PorcelanLook.on {
+            PTestPage(state: state, isToday: pastDay == nil,
+                      week: pcWeek(selected: pastDay.flatMap(testNoon) ?? Date(), mark: { ymd, _ in weighIns.contains(ymd) ? VKWeekDay.Mark.done : VKWeekDay.Mark.none }),
+                      onCalendar: { calendarOpen = true },
+                      onPickDay: { pick(pcDate($0)) },
+                      onShift: { pick(testNoon(NaploWeek.shift(selected, weeks: $0, today: today))) },
+                      onToday: { pick(nil) },
+                      onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
+                      onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },
+                      testadatok: testadatok, showNudge: showNudge,
+                      onTestadatok: onTestadatok, onWizard: { wizard = true },
+                      onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
+        } else {
+            TestPage(state: state, onCalendar: { calendarOpen = true },
+                     dateLine: EdzesFulBuild.dateLine(selected), week: TestWeek.days(today: today, selected: selected, weighIns: weighIns),
+                     onPickDay: { pick(testNoon($0)) },
+                     onWeek: { pick(testNoon(NaploWeek.shift(selected, weeks: $0, today: today))) },
+                     onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
+                     onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },
+                     testadatok: testadatok, showNudge: showNudge,
+                     onTestadatok: onTestadatok, onWizard: { wizard = true },
+                     onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
+        }
+    }
+
+    /// The shared day moved (another page, or this one): follow it.
+    private func followChrome() {
+        guard PorcelanLook.on, let chrome else { return }
+        apply(chrome.day)
+    }
+
     private var today: String { vitals?.today.isEmpty == false ? vitals!.today : testDay(Date()) }
 
     /// The days with a weigh-in — the strip's mark on the Test tab (`.349`).
@@ -94,6 +122,11 @@ struct TestTab: View {
 
     /// A picked day: today (or later) goes back to the live page; a past day is judged from what is already read.
     private func pick(_ date: Date?) {
+        if PorcelanLook.on { chrome?.pick(date) }
+        apply(date)
+    }
+
+    private func apply(_ date: Date?) {
         let day = date.map { testDay($0) }
         let next = (day == nil || day! >= testDay(Date())) ? nil : day
         guard next != pastDay else { return }

@@ -1,0 +1,118 @@
+{
+  "round": "s0",
+  "round_cap_usd": 0.06,
+  "jobs": [
+    {
+      "id": "pc-obj-etel",
+      "kind": "image",
+      "family": "PORCELAN",
+      "concepts": [
+        "porcelan"
+      ],
+      "screens": [
+        "Étel"
+      ],
+      "purpose": "Étel: page hero object",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (earlier lab booked 0.011 above 1 MP)",
+      "input": {
+        "prompt": "A shallow round porcelain bowl holding a few stylised whole foods: a soft green leaf, two cherry tomatoes, a small heap of grains and an avocado half. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 4380,
+        "enable_prompt_expansion": false,
+        "output_format": "png"
+      },
+      "out": "raw/s0/pc-obj-etel.png"
+    },
+    {
+      "id": "pc-obj-edzes",
+      "kind": "image",
+      "family": "PORCELAN",
+      "concepts": [
+        "porcelan"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "Edzés: page hero object",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (earlier lab booked 0.011 above 1 MP)",
+      "input": {
+        "prompt": "A single rounded kettlebell with a soft peach-coral glaze and a milky white handle. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 4380,
+        "enable_prompt_expansion": false,
+        "output_format": "png"
+      },
+      "out": "raw/s0/pc-obj-edzes.png"
+    },
+    {
+      "id": "pc-body-female",
+      "kind": "image",
+      "family": "PORCELAN",
+      "concepts": [
+        "porcelan"
+      ],
+      "screens": [
+        "Test"
+      ],
+      "purpose": "Test: body hero (female)",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (earlier lab booked 0.011 above 1 MP)",
+      "input": {
+        "prompt": "A calm standing stylised human figure like a smooth porcelain art mannequin, simplified sculpted body with no facial features, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with female body proportions, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+        "image_size": {
+          "width": 768,
+          "height": 1152
+        },
+        "num_images": 1,
+        "seed": 4380,
+        "enable_prompt_expansion": false,
+        "output_format": "png"
+      },
+      "out": "raw/s0/pc-body-female.png"
+    },
+    {
+      "id": "pc-body-male",
+      "kind": "image",
+      "family": "PORCELAN",
+      "concepts": [
+        "porcelan"
+      ],
+      "screens": [
+        "Test"
+      ],
+      "purpose": "Test: body hero (male)",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (earlier lab booked 0.011 above 1 MP)",
+      "input": {
+        "prompt": "A calm standing stylised human figure like a smooth porcelain art mannequin, simplified sculpted body with no facial features, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with male body proportions, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+        "image_size": {
+          "width": 768,
+          "height": 1152
+        },
+        "num_images": 1,
+        "seed": 4380,
+        "enable_prompt_expansion": false,
+        "output_format": "png"
+      },
+      "out": "raw/s0/pc-body-male.png"
+    }
+  ]
+}

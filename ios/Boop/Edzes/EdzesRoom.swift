@@ -503,7 +503,11 @@ struct EdzesRoom: View {
     // MARK: - Világos face (S4)
 
     @ViewBuilder private var vilagosFace: some View {
-        EdzesFulView(model: fulModel, actions: fulActions)
+        Group {
+            // Porcelán experiment (mezo-r36n9.438): the same model and actions, the new face (`-porcelan NO` = shipping).
+            if PorcelanLook.on { PEdzesView(model: fulModel, actions: fulActions) }
+            else { EdzesFulView(model: fulModel, actions: fulActions) }
+        }
         .navigationDestination(item: $fulLayer) { layer in
             fulLayerView(layer).environment(store?.videos).nkToast($toast).vkPage()
         }
