@@ -212,7 +212,7 @@ struct ZMCheckinDone: View {
                     withAnimation(ZMMotion.resolve(ZMMotion.weather, reduce: reduce)) { shownSlot = m.slot }
                 } label: {
                     Text(m.name).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
-                        .foregroundStyle(on ? ZM.onSlate : Color.white.opacity(done ? 0.95 : 0.45))
+                        .foregroundStyle(on ? Color(red: 0.17, green: 0.28, blue: 0.38) : Color.white.opacity(done ? 0.95 : 0.45))
                         .frame(maxWidth: .infinity).frame(minHeight: 40)
                         .background { if on { Capsule().fill(.white.opacity(0.92)) } }
                         .contentShape(Capsule())

@@ -18,6 +18,8 @@
 | `paritas-*.md` | oldalankénti tételes paritás |
 | [`04-assetek.md`](04-assetek.md) | képek és ikonok leltára, költségnapló |
 | [`05-onkritika.md`](05-onkritika.md) | őszinte önkritika, súlyozott pontszám, ismert hibák |
+| [`06-belso-idojaras.md`](06-belso-idojaras.md) | 2. kör: a „Belső időjárás” történet, a referencia új elemei, bejelentkezés, esti zárás, bevezető |
+| [tervezési rekord](../../specs/2026-12-13-atlas-zuzmara-idojaras-design.md) | a 2. kör jóváhagyott terve |
 | `audit/` | a kiinduló app funkcióleltára (oldalanként) |
 | `kepek/attekintes.png` | egy táblán: az öt oldal világosan, sötéten és az öt részletoldal |
 | `kepek/` | szimulátoros képernyőképek: mind az öt oldal világos / sötét / legörgetve, öt részletoldal (`*-reszlet.png`), „+” panel, az öt ablakkép nappal és éjjel |
@@ -52,6 +54,11 @@ Kapcsolók (mind csak fejlesztői buildben):
 | `-zmEtelSub score\|search\|goals` | Étel aloldal nyitva (a `score` az Étel részletoldala) |
 | `-naploSlot 10:00` | Napló: egy kész bejelentkezés válaszai nyitva |
 | `-zmEdzesState problem\|offline` | Edzés: hiba / nincs net állapot |
+| `-zmWeather "sun=0.2,clouds=0.9,wind=0.8,fog=0.3"` | 2. kör: az ablakok időjárása kézzel (mezők: sun, clouds, wind, fog, dawn, trail, lights, glow, sparkle; 0–1) |
+| `-zmGallery YES -zmGallerySection ablakok\|jelek` | az időjárás-tábla: öt jelenet több időjárásban, és az időjárás-jelek |
+| `-preview shell -previewOpen checkin\|checkinDone\|este\|esteDone` | a bejelentkezés kérdése / eredménylapja, az esti zárás nyitva / lezárva (`-previewCatchup YES` pótlás, `-previewOffline YES`, `-previewRefuse YES`) |
+| `-zmCheckinAt 3 -zmCheckinAnswers 8,3,7 -zmCheckinValue 2` | a bejelentkezés a 4. kérdésen, az első hármat megválaszolva (a táj ezekből áll össze) |
+| `-preview onboarding -previewStep profile\|weight\|connect\|hello` | a bevezető egy lépése (Rólad, Első súly, Health, Köszönés) |
 
 `-preview shell` kitalált, valósnak látszó mintaadatokkal fut (nincs valós egészségadat).
 
