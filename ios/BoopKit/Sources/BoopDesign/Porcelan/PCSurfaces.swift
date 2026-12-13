@@ -1,0 +1,427 @@
+import SwiftUI
+
+// ATLAS · Porcelán — the surfaces. The grammar (01-kreativ-irany.md §2): raised = tappable, pressed-in = read-only,
+// flat = text. Depth is physical — light from the top-left, teal-grey shadows — never blur.
+
+/// A page's ground: porcelain white with a cool wash from the top-left and a warm one from the bottom-right.
+/// Two radial gradients, no blur: free to scroll over.
+public struct PCGround: View {
+    var lean: PCLean
+    public init(lean: PCLean = .balanced) { self.lean = lean }
+    public var body: some View {
+        let w = lean.weights
+        ZStack {
+            PC.ground
+            RadialGradient(colors: [PC.washCool.opacity(w.cool), PC.washCool.opacity(0)],
+                           center: .init(x: 0.05, y: 0.02), startRadius: 0, endRadius: 520)
+            RadialGradient(colors: [PC.washWarm.opacity(w.warm), PC.washWarm.opacity(0)],
+                           center: .init(x: 1.0, y: 0.78), startRadius: 0, endRadius: 560)
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+}
+
+/// The raised surface: glazed white with a bright top rim and a two-layer teal-grey shadow.
+public struct PCRaised: View {
+    var radius: CGFloat
+    var floating: Bool
+    public init(radius: CGFloat = PC.tileRadius, floating: Bool = false) { self.radius = radius; self.floating = floating }
+    public var body: some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        shape.fill(LinearGradient(colors: [PC.tile, PC.tileLow], startPoint: .top, endPoint: .bottom))
+            .overlay(shape.strokeBorder(LinearGradient(colors: [PC.rim, PC.rim.opacity(0)], startPoint: .top, endPoint: .center),
+                                        lineWidth: 1))
+            .overlay(shape.strokeBorder(PC.hairline, lineWidth: 0.5))
+            .shadow(color: PC.shade(floating ? 0.16 : 0.10), radius: floating ? 22 : 16, x: 0, y: floating ? 12 : 8)
+            .shadow(color: PC.shade(0.06), radius: 1.5, x: 0, y: 1)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The pressed-in surface: a shade gathering under the top edge, a light catching the bottom one.
+public struct PCPressed: View {
+    var radius: CGFloat
+    public init(radius: CGFloat = PC.wellRadius) { self.radius = radius }
+    public var body: some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        shape.fill(PC.well.shadow(.inner(color: PC.shade(0.16), radius: 5, x: 0, y: 3)))
+            .overlay(shape.strokeBorder(LinearGradient(colors: [PC.rim.opacity(0), PC.rim.opacity(0.9)],
+                                                       startPoint: .center, endPoint: .bottom), lineWidth: 1))
+            .accessibilityHidden(true)
+    }
+}
+
+/// A raised tile. Use it only for something that opens or does something (wrap it in a `Button` with `PCPress`).
+public struct PCTile<Content: View>: View {
+    var padding: CGFloat
+    var radius: CGFloat
+    @ViewBuilder var content: Content
+    public init(padding: CGFloat = PC.tilePadding, radius: CGFloat = PC.tileRadius, @ViewBuilder content: () -> Content) {
+        self.padding = padding; self.radius = radius; self.content = content()
+    }
+    public var body: some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(padding)
+            .background { PCRaised(radius: radius) }
+            .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+    }
+}
+
+/// A pressed-in well: a reading to look at, never to tap.
+public struct PCWell<Content: View>: View {
+    var padding: CGFloat
+    var radius: CGFloat
+    @ViewBuilder var content: Content
+    public init(padding: CGFloat = 14, radius: CGFloat = PC.wellRadius, @ViewBuilder content: () -> Content) {
+        self.padding = padding; self.radius = radius; self.content = content()
+    }
+    public var body: some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(padding)
+            .background { PCPressed(radius: radius) }
+    }
+}
+
+/// A tray: one raised surface holding open rows (a shelf), so a list is never a stack of little cards.
+public struct PCTray<Content: View>: View {
+    @ViewBuilder var content: Content
+    public init(@ViewBuilder content: () -> Content) { self.content = content() }
+    public var body: some View {
+        VStack(spacing: 0) { content }
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity)
+            .background { PCRaised() }
+    }
+}
+
+/// The hairline between two rows of a tray.
+public struct PCRule: View {
+    var inset: CGFloat
+    public init(inset: CGFloat = 18) { self.inset = inset }
+    public var body: some View {
+        Rectangle().fill(PC.hairline).frame(height: 1).padding(.leading, inset).accessibilityHidden(true)
+    }
+}
+
+// MARK: - Press
+
+/// The press feel of every raised thing: it sinks into the table, and ticks. Reduce Motion: it only dims.
+public struct PCPress: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let tick: Bool
+    public init(tick: Bool = true) { self.tick = tick }
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
+            .brightness(configuration.isPressed ? -0.03 : 0)
+            .animation(PCMotion.micro, value: configuration.isPressed)
+            .sensoryFeedback(.impact(weight: .light), trigger: configuration.isPressed) { _, now in now && tick }
+    }
+}
+
+/// The primary action: the one teal pill on a page.
+public struct PCPrimaryButton: View {
+    let title: String
+    var symbol: String?
+    var compact: Bool
+    let action: () -> Void
+    public init(_ title: String, symbol: String? = nil, compact: Bool = false, action: @escaping () -> Void) {
+        self.title = title; self.symbol = symbol; self.compact = compact; self.action = action
+    }
+    public var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                if let symbol { Image(systemName: symbol).font(.subheadline.weight(.bold)).accessibilityHidden(true) }
+                Text(title).font(.system(.body, design: .rounded).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(PC.onAction)
+            .padding(.horizontal, compact ? 18 : 24)
+            .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 44 : 52)
+            .background {
+                Capsule().fill(LinearGradient(colors: [PC.actionGlow, PC.action], startPoint: .top, endPoint: .bottom))
+                    .overlay(Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.45), .white.opacity(0)],
+                                                                   startPoint: .top, endPoint: .center), lineWidth: 1))
+                    .shadow(color: PC.action.opacity(0.32), radius: 12, x: 0, y: 7)
+            }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PCPress())
+    }
+}
+
+/// A quiet second action: a raised white pill with action-coloured ink.
+public struct PCSecondaryButton: View {
+    let title: String
+    var symbol: String?
+    let action: () -> Void
+    public init(_ title: String, symbol: String? = nil, action: @escaping () -> Void) {
+        self.title = title; self.symbol = symbol; self.action = action
+    }
+    public var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                if let symbol { Image(systemName: symbol).font(.footnote.weight(.bold)).accessibilityHidden(true) }
+                Text(title).font(.system(.subheadline, design: .rounded).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(PC.actionText)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 44)
+            .background { PCRaised(radius: 22) }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PCPress())
+    }
+}
+
+/// A round raised button, 44 pt to the finger (header corners, a tile's small action).
+public struct PCRoundButton: View {
+    let symbol: String
+    let label: String
+    var filled: Bool
+    var size: CGFloat
+    let action: () -> Void
+    public init(_ symbol: String, label: String, filled: Bool = false, size: CGFloat = 44, action: @escaping () -> Void) {
+        self.symbol = symbol; self.label = label; self.filled = filled; self.size = size; self.action = action
+    }
+    public var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: size * 0.38, weight: .semibold, design: .rounded))
+                .foregroundStyle(filled ? PC.onAction : PC.ink)
+                .frame(width: size, height: size)
+                .background {
+                    if filled {
+                        Circle().fill(LinearGradient(colors: [PC.actionGlow, PC.action], startPoint: .top, endPoint: .bottom))
+                            .shadow(color: PC.action.opacity(0.32), radius: 10, x: 0, y: 6)
+                    } else {
+                        PCRaised(radius: size / 2)
+                    }
+                }
+                .contentShape(Circle())
+        }
+        .buttonStyle(PCPress())
+        .accessibilityLabel(label)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+}
+
+/// A choice chip: pressed-in when idle, teal when chosen.
+public struct PCChip: View {
+    let title: String
+    let selected: Bool
+    let action: () -> Void
+    public init(_ title: String, selected: Bool, action: @escaping () -> Void) {
+        self.title = title; self.selected = selected; self.action = action
+    }
+    public var body: some View {
+        Button(action: action) {
+            Text(title).font(.system(.subheadline, design: .rounded).weight(.semibold))
+                .foregroundStyle(selected ? PC.onAction : PC.ink2)
+                .padding(.horizontal, 16).frame(minHeight: 40)
+                .background {
+                    if selected { Capsule().fill(PC.action) } else { PCPressed(radius: 20) }
+                }
+                .contentShape(Capsule())
+                .frame(minHeight: 44)
+        }
+        .buttonStyle(PCPress(tick: false))
+        .sensoryFeedback(.selection, trigger: selected)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+// MARK: - Small pieces
+
+/// A round seat for a glyph: the icon family is SF Symbols, rounded and semibold, always in a seat like this.
+public struct PCGlyphSeat: View {
+    let symbol: String
+    var hue: PCHue
+    var size: CGFloat
+    public init(_ symbol: String, hue: PCHue = .neutral, size: CGFloat = 40) {
+        self.symbol = symbol; self.hue = hue; self.size = size
+    }
+    public var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: size * 0.42, weight: .semibold, design: .rounded))
+            .foregroundStyle(hue.text)
+            .frame(width: size, height: size)
+            .background(Circle().fill(hue.soft))
+            .accessibilityHidden(true)
+    }
+}
+
+/// A group's head: its title, an optional quiet line, an optional door on the right.
+public struct PCGroupHead: View {
+    let title: String
+    var line: String?
+    var door: String?
+    var onDoor: (() -> Void)?
+    public init(_ title: String, line: String? = nil, door: String? = nil, onDoor: (() -> Void)? = nil) {
+        self.title = title; self.line = line; self.door = door; self.onDoor = onDoor
+    }
+    public var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(PCFont.group).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
+                if let line { Text(line).font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true) }
+            }
+            Spacer(minLength: 8)
+            if let door, let onDoor {
+                Button(action: onDoor) {
+                    HStack(spacing: 3) {
+                        Text(door).font(.system(.subheadline, design: .rounded).weight(.semibold))
+                        Image(systemName: "chevron.right").font(.caption.weight(.bold)).accessibilityHidden(true)
+                    }
+                    .foregroundStyle(PC.actionText)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PCPress(tick: false))
+            }
+        }
+    }
+}
+
+/// A status word in a soft capsule (in range, needs you, done).
+public struct PCStatusPill: View {
+    let text: String
+    var hue: PCHue
+    public init(_ text: String, hue: PCHue = .recovery) { self.text = text; self.hue = hue }
+    public var body: some View {
+        Text(text).font(.system(.caption, design: .rounded).weight(.semibold)).foregroundStyle(hue.text)
+            .padding(.horizontal, 10).padding(.vertical, 5)
+            .background(Capsule().fill(hue.soft))
+            .lineLimit(1)
+    }
+}
+
+/// A row of a shelf: a glyph seat, a title with a quiet line, a trailing value, and the chevron when it opens.
+public struct PCShelfRow<Trailing: View>: View {
+    let symbol: String?
+    var hue: PCHue
+    let title: String
+    var line: String?
+    var opens: Bool
+    @ViewBuilder var trailing: Trailing
+    public init(symbol: String? = nil, hue: PCHue = .neutral, title: String, line: String? = nil, opens: Bool = false,
+                @ViewBuilder trailing: () -> Trailing) {
+        self.symbol = symbol; self.hue = hue; self.title = title; self.line = line; self.opens = opens
+        self.trailing = trailing()
+    }
+    public var body: some View {
+        HStack(spacing: 12) {
+            if let symbol { PCGlyphSeat(symbol, hue: hue, size: 38) }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                if let line {
+                    Text(line).font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 8)
+            trailing
+            if opens {
+                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+        .frame(minHeight: 56)
+        .contentShape(Rectangle())
+    }
+}
+
+public extension PCShelfRow where Trailing == EmptyView {
+    init(symbol: String? = nil, hue: PCHue = .neutral, title: String, line: String? = nil, opens: Bool = false) {
+        self.init(symbol: symbol, hue: hue, title: title, line: line, opens: opens) { EmptyView() }
+    }
+}
+
+/// Atlas speaking outside the chat: a pearl ribbon with the Atlas mark. One per group at most.
+public struct PCAtlasNote: View {
+    let title: String?
+    let text: String
+    var door: String?
+    var onOpen: (() -> Void)?
+    public init(title: String? = nil, text: String, door: String? = nil, onOpen: (() -> Void)? = nil) {
+        self.title = title; self.text = text; self.door = door; self.onOpen = onOpen
+    }
+    public var body: some View {
+        let body = HStack(alignment: .top, spacing: 12) {
+            PCAtlasMark(size: 34)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("ATLAS").font(PCFont.display(11, .semibold, relativeTo: .caption2)).tracking(2.4).foregroundStyle(PC.actionText)
+                if let title {
+                    Text(title).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                }
+                Text(text).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    .lineSpacing(2)
+                if let door, onOpen != nil {
+                    HStack(spacing: 3) {
+                        Text(door).font(.system(.subheadline, design: .rounded).weight(.semibold))
+                        Image(systemName: "chevron.right").font(.caption.weight(.bold)).accessibilityHidden(true)
+                    }
+                    .foregroundStyle(PC.actionText).padding(.top, 4)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous)
+            shape.fill(LinearGradient(colors: [PC.coolSoft, PC.tile.opacity(0.7), PC.warmSoft],
+                                      startPoint: .topLeading, endPoint: .bottomTrailing))
+                .background(shape.fill(PC.tile))
+                .overlay(shape.strokeBorder(PC.rim, lineWidth: 1))
+                .shadow(color: PC.shade(onOpen == nil ? 0.05 : 0.10), radius: onOpen == nil ? 8 : 16, x: 0, y: onOpen == nil ? 4 : 8)
+        }
+        if let onOpen {
+            Button(action: onOpen) { body }.buttonStyle(PCPress())
+        } else {
+            body.accessibilityElement(children: .combine)
+        }
+    }
+}
+
+/// The Atlas mark: a pearl with a cool and a warm side — the two temperatures in one drop.
+public struct PCAtlasMark: View {
+    var size: CGFloat
+    public init(size: CGFloat = 32) { self.size = size }
+    public var body: some View {
+        Circle()
+            .fill(AngularGradient(colors: [PC.actionGlow, PC.cool, PC.warm, PC.coral, PC.actionGlow], center: .center,
+                                  angle: .degrees(210)))
+            .overlay(Circle().fill(RadialGradient(colors: [.white.opacity(0.95), .white.opacity(0)],
+                                                  center: .init(x: 0.32, y: 0.28), startRadius: 0, endRadius: size * 0.5)))
+            .overlay(Circle().strokeBorder(.white.opacity(0.7), lineWidth: 1))
+            .frame(width: size, height: size)
+            .shadow(color: PC.action.opacity(0.28), radius: size * 0.2, x: 0, y: size * 0.1)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A loading bone on the porcelain.
+public struct PCBone: View {
+    var width: CGFloat?
+    var height: CGFloat
+    var radius: CGFloat
+    @State private var lit = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    public init(width: CGFloat? = nil, height: CGFloat = 14, radius: CGFloat = 7) {
+        self.width = width; self.height = height; self.radius = radius
+    }
+    public var body: some View {
+        RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .fill(PC.well)
+            .frame(width: width, height: height)
+            .frame(maxWidth: width == nil ? .infinity : nil)
+            .opacity(lit ? 0.55 : 1)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { lit = true }
+            }
+            .accessibilityHidden(true)
+    }
+}

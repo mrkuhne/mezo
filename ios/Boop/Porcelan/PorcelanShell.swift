@@ -1,0 +1,309 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+// ATLAS · Porcelán (design experiment mezo-r36n9.438, never merged): the look switch and the five-tab shell.
+// Creative direction: docs/superpowers/research/atlas-porcelan/01-kreativ-irany.md.
+
+/// The look switch of this experiment branch. On unless launched with `-porcelan NO` (the shipping look).
+enum PorcelanLook {
+    static var on: Bool {
+        let d = UserDefaults.standard
+        return d.object(forKey: "porcelan") == nil ? true : d.bool(forKey: "porcelan")
+    }
+}
+
+/// The shell `ShellView` hosts: Porcelán's, or the shipping one.
+struct ShellFace: View {
+    var body: some View {
+        if PorcelanLook.on { PorcelanShell() } else { VilagosShell() }
+    }
+}
+
+private struct PCTabRootKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// The page is a main page of the Porcelán shell (not pushed): it draws the shared header and no back button.
+    var pcTabRoot: Bool {
+        get { self[PCTabRootKey.self] }
+        set { self[PCTabRootKey.self] = newValue }
+    }
+}
+
+extension VKTab {
+    /// The Porcelán page an old four-tab value means.
+    var pc: PCTab {
+        switch self {
+        case .ma: .ma
+        case .naplo: .naplo
+        case .edzes: .edzes
+        case .test: .test
+        }
+    }
+}
+
+/// **The Porcelán shell**: five equal main pages — Ma · Étel · Napló · Edzés · Test — each with its own navigation
+/// stack, under one floating bar (`PCNavBar`) that also carries the Atlas entry and the „+". Scrolling a page down
+/// folds the bar into the active page's icon and the „Kérdezd Atlastól" field. Everything a page pushes is the
+/// existing `ShellPage` set, so no route of the shipping shell is lost; `ShellView` still owns every sheet and cover.
+struct PorcelanShell: View {
+    @SceneStorage("ptab") private var tabRaw = PCTab.ma.rawValue
+    @State private var paths: [PCTab: [ShellPage]] = [:]
+    /// A page is mounted the first time it is opened, then kept (its scroll place and state stay).
+    @State private var visited: Set<PCTab> = [.ma]
+    @State private var chrome = PCChromeState()
+    @Namespace private var zoom
+    @Environment(AHetedStore.self) private var aHetedStore: AHetedStore?
+    @Environment(RitmusRouter.self) private var router: RitmusRouter?
+    @Environment(MorningStore.self) private var morning: MorningStore?
+    @Environment(\.openCapture) private var openCapture
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var tab: PCTab { PCTab(rawValue: tabRaw) ?? .ma }
+    private var pushed: Bool { !(paths[tab] ?? []).isEmpty }
+
+    private func path(_ t: PCTab) -> Binding<[ShellPage]> {
+        Binding(get: { paths[t] ?? [] }, set: { paths[t] = $0 })
+    }
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            PC.ground.ignoresSafeArea()
+            ForEach(PCTab.allCases) { t in
+                if visited.contains(t) {
+                    NavigationStack(path: path(t)) {
+                        tabPage(t)
+                            .environment(\.pcTabRoot, true)
+                            .toolbar(.hidden, for: .navigationBar)
+                            .navigationDestination(for: ShellPage.self) { p in
+                                shellPage(p).vkZoomPage(p).vkPage()
+                            }
+                    }
+                    .vkZoomScope(zoom)
+                    .opacity(t == tab ? 1 : 0)
+                    .offset(x: t == tab || reduceMotion ? 0 : (t.index < tab.index ? -32 : 32))
+                    .allowsHitTesting(t == tab)
+                    .accessibilityHidden(t != tab)
+                    .zIndex(t == tab ? 1 : 0)
+                }
+            }
+            if !pushed {
+                PCBarFloor()
+                    .overlay(alignment: .bottom) {
+                        PCNavBar(selected: tab, folded: chrome.folded,
+                                 onSelect: { t in if t == tab { paths[t] = [] } else { select(t) } },
+                                 onUnfold: { chrome.folded = false },
+                                 onAsk: { open(.chat) },
+                                 onPlus: { openCapture() })
+                            .padding(.bottom, 6)
+                    }
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
+                    .zIndex(2)
+            }
+        }
+        .ignoresSafeArea(.keyboard)
+        .environment(chrome)
+        .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: tabRaw)
+        .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: pushed)
+        .background { if let morning { MorningTriggers(store: morning) } }
+        .onAppear { if let d = router?.takeDestination() { route(d) } }
+        .onChange(of: router?.destination) { _, d in if d != nil, let d = router?.takeDestination() { route(d) } }
+        // „back to the workout": the player lives on the Edzés page
+        .onChange(of: router?.workoutAsked) { _, asked in if asked == true { open(.tab(.edzes)) } }
+        #if DEBUG
+        .onAppear(perform: applyPreview)
+        #endif
+    }
+
+    @ViewBuilder private func tabPage(_ t: PCTab) -> some View {
+        switch t {
+        case .ma:
+            PMaPage(onScore: { k in open(.score(k)) }, onTab: { select($0.pc) }, onRoom: openRoom,
+                    onChat: { open(.chat) }, onHeti: { push(.testadatok(.het)) }, onHeted: { push(.aHeted) },
+                    onEtel: { select(.etel) })
+        case .etel:
+            // the food page is a main page here: the same root and plumbing, the Porcelán face inside it
+            KajaRoot(onClose: {}, start: nil)
+        case .naplo:
+            NaploPage(onTab: { select($0.pc) }, onHeted: { push(.aHeted) })
+        case .edzes:
+            #if DEBUG
+            if let v = EdzesFulFixture.asked { EdzesFulFixtureTab(variant: v) } else { edzesTab }
+            #else
+            edzesTab
+            #endif
+        case .test:
+            TestTab(onSleep: { open(.room(RoomEntry(.alvas), over: .test)) },
+                    onWeight: { open(.room(RoomEntry(.suly), over: .test)) },
+                    onTestadatok: { push(.testadatok(.page)) })
+        }
+    }
+
+    private var edzesTab: some View {
+        NapView(initialRoom: .mozgas, onHome: { select(.ma) })
+            .environment(\.roomEntry, RoomEntry(.mozgas))
+            .environment(\.edzesVilagos, true)
+    }
+
+    /// A page pushed onto a tab's stack: the shipping shell's set, unchanged.
+    @ViewBuilder private func shellPage(_ p: ShellPage) -> some View {
+        switch p {
+        case .room(let entry):
+            roomPage(entry)
+                .environment(\.nkFloatingPlus, true)
+                .overlay(alignment: .bottom) { VKFloatingPlus(raised: true) { openCapture() } }
+        case .aHeted:
+            if let aHetedStore {
+                AHetedPage(store: aHetedStore, onClose: pop, onHeti: { push(.testadatok(.het)) })
+            }
+        case .testadatok(let start):
+            TestadatokRoot(start: start, onClose: pop)
+        case .score(let kind):
+            ScoreDetailPage(kind: kind, onBack: pop, onChat: { open(.chat) })
+        case .chat:
+            BoopTabView(onBack: pop, onScreen: openScreen)
+        }
+    }
+
+    @ViewBuilder private func roomPage(_ entry: RoomEntry) -> some View {
+        if entry.hue == .fuel {
+            KajaRoot(onClose: pop, start: entry.sub.flatMap(KajaRoot.Week.init(rawValue:)))
+        } else {
+            NapView(initialRoom: entry.hue, onHome: pop)
+                .environment(\.roomEntry, entry)
+                .environment(\.closeRoom, pop)
+        }
+    }
+
+    /// A room a page asks for. The plain food room is the Étel main page here.
+    private func openRoom(_ e: RoomEntry) {
+        if e.hue == .fuel, e.sub == nil, e.tab == nil { select(.etel) } else { open(.room(e, over: nil)) }
+    }
+
+    /// The screen one of the chat's cards points to (the server's closed list of names).
+    private func openScreen(_ name: String) {
+        switch name {
+        case "ma": open(.tab(.ma))
+        case "naplo": open(.tab(.naplo))
+        case "edzes": open(.tab(.edzes))
+        case "test": open(.tab(.test))
+        case "etel": paths = [:]; select(.etel)
+        case "lista": push(.room(RoomEntry(.fuel, sub: "list")))
+        case "menu": push(.room(RoomEntry(.fuel, sub: "menu")))
+        case "alvas": push(.room(RoomEntry(.alvas)))
+        case "suly": push(.room(RoomEntry(.suly)))
+        case "testadatok": push(.testadatok(.page))
+        case "a_heted": push(.aHeted)
+        default: break
+        }
+    }
+
+    private func select(_ t: PCTab) {
+        visited.insert(t)
+        chrome.folded = false
+        tabRaw = t.rawValue
+    }
+
+    /// A destination from outside the shell (a page, the „+" panel, a notification).
+    private func route(_ d: BoopDestination) {
+        if case .room(let e) = d, e.hue == .fuel, e.sub == nil, e.tab == nil, !HiddenAreas.isHidden(d) {
+            paths = [:]; select(.etel); return
+        }
+        guard let place = shellPlace(for: d) else { return }
+        open(place)
+    }
+
+    private func open(_ place: ShellPlace) {
+        switch place {
+        case .tab(let t):
+            paths = [:]   // going to a main page closes every open page
+            select(t.pc)
+        case .room(let e, let over):
+            if let over { select(over.pc) }
+            push(.room(e), on: over?.pc ?? tab)
+        case .score(let k): push(.score(k))
+        case .chat: push(.chat)
+        }
+    }
+
+    /// Pushes onto the visible page's stack; the same page twice in a row is not stacked.
+    private func push(_ p: ShellPage, on target: PCTab? = nil) {
+        let t = target ?? tab
+        var stack = paths[t] ?? []
+        guard stack.last != p else { return }
+        stack.append(p)
+        paths[t] = stack
+    }
+
+    private func pop() {
+        guard var stack = paths[tab], !stack.isEmpty else { return }
+        stack.removeLast()
+        paths[tab] = stack
+    }
+
+    #if DEBUG
+    /// Simulator review: `-ptab ma|etel|naplo|edzes|test` (the old `-vtab` works too), `-pcFolded YES` the folded
+    /// bar, `-pcDay yyyy-MM-dd` a past day, `-previewScore …`, `-previewLayer chat`, `-previewRoom …`.
+    private func applyPreview() {
+        let d = UserDefaults.standard
+        if let t = d.string(forKey: "ptab").flatMap(PCTab.init(rawValue:)) { select(t) }
+        else if let t = d.string(forKey: "vtab").flatMap(VKTab.init(rawValue:)) { select(t.pc) }
+        if d.bool(forKey: "pcFolded") { chrome.folded = true }
+        if let day = d.string(forKey: "pcDay") {
+            let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.timeZone = .current
+            chrome.pick(f.date(from: day))
+        }
+        if let k = d.string(forKey: "previewScore").flatMap(ScoreKind.init(rawValue:)) { push(.score(k)) }
+        if d.string(forKey: "previewLayer") == "chat" { push(.chat) }
+        switch d.string(forKey: "previewAHeted") {
+        case "page", "reward", "empty", "offline": select(.ma); push(.aHeted, on: .ma)
+        case "naplo": select(.naplo)
+        default: break
+        }
+        switch d.string(forKey: "previewTestadatok") {
+        case "page": select(.test); push(.testadatok(.page), on: .test)
+        case "wizard": select(.test); push(.testadatok(.wizard), on: .test)
+        case "het": select(.test); push(.testadatok(.het), on: .test)
+        case "macard": select(.ma)
+        case "empty", "nudge": select(.test); if d.string(forKey: "tdOpen") == "page" { push(.testadatok(.page), on: .test) }
+        default: break
+        }
+        if let h = d.string(forKey: "previewRoom") {
+            let hue: Hue? = switch h { case "alvas": .alvas; case "suly": .suly; case "etel": .fuel; case "sport": .sport; default: nil }
+            if hue == .fuel, d.string(forKey: "previewRoomSub") == nil { select(.etel) }
+            else if let hue { push(.room(RoomEntry(hue, sub: d.string(forKey: "previewRoomSub")))) }
+        }
+    }
+    #endif
+}
+
+/// „Dec. 13., Vasárnap" — the header's date line on every page.
+func pcDateLine(_ date: Date) -> String { maHeadDate(date) }
+
+/// „yyyy-MM-dd" → a date at noon in the device's zone (nil for a malformed day).
+func pcDate(_ ymd: String) -> Date? {
+    let p = ymd.split(separator: "-").compactMap { Int($0) }
+    guard p.count == 3 else { return nil }
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = .current
+    return cal.date(from: DateComponents(year: p[0], month: p[1], day: p[2], hour: 12))
+}
+
+/// The week (Monday first) around `selected`, as the shared strip's days, with a page's own marks.
+func pcWeek(selected: Date, today: Date = Date(), mark: (String, Bool) -> VKWeekDay.Mark = { _, _ in .none },
+            dot: (String) -> Color? = { _ in nil }) -> [VKWeekDay] {
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = .current
+    cal.firstWeekday = 2
+    let start = cal.dateInterval(of: .weekOfYear, for: selected)?.start ?? selected
+    let letters = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
+    let names = ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"]
+    return (0..<7).compactMap { i in
+        guard let d = cal.date(byAdding: .day, value: i, to: start) else { return nil }
+        let ymd = maDayString(d)
+        let isToday = cal.isDate(d, inSameDayAs: today)
+        let future = cal.startOfDay(for: d) > cal.startOfDay(for: today)
+        return VKWeekDay(date: ymd, letter: letters[i], number: "\(cal.component(.day, from: d))", isToday: isToday,
+                         isSelected: cal.isDate(d, inSameDayAs: selected), mark: mark(ymd, future), dot: dot(ymd),
+                         accessibility: "\(names[i]), \(maDateLabel(d))" + (isToday ? ", ma" : ""))
+    }
+}

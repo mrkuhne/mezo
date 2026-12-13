@@ -1,0 +1,299 @@
+import SwiftUI
+
+// ATLAS · Porcelán — data on the porcelain: the dial, bars, a spark line, a stat, the free carousel.
+// Marks are native vector, glazed: a pressed-in groove, a filled arc with a bright bead at its head.
+
+/// The Porcelán dial: a groove pressed into the tile and a glazed arc filling it. `value == nil` is "no data"
+/// (a dash, never a zero). The arc draws itself in on appear and follows every change.
+public struct PCDial: View {
+    let value: Double?
+    var max: Double
+    var hue: PCHue
+    /// A target band on the same scale: a thin arc outside the groove.
+    var band: ClosedRange<Double>?
+    var size: CGFloat
+    var valueText: String?
+    var unit: String?
+    /// The value ran past `max`: the bead turns coral.
+    var over: Bool
+    var accessibilityName: String
+
+    @State private var drawn = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    public init(value: Double?, max: Double = 100, hue: PCHue, band: ClosedRange<Double>? = nil, size: CGFloat = 120,
+                valueText: String? = nil, unit: String? = nil, over: Bool = false, accessibilityName: String = "Pontszám") {
+        self.value = value; self.max = max; self.hue = hue; self.band = band; self.size = size
+        self.valueText = valueText; self.unit = unit; self.over = over; self.accessibilityName = accessibilityName
+    }
+
+    private var line: CGFloat { Swift.max(8, size * 0.105) }
+    private var fraction: Double {
+        guard let value, max > 0 else { return 0 }
+        return Swift.min(Swift.max(value / max, 0), 1)
+    }
+
+    public var body: some View {
+        let shown = drawn || reduceMotion ? fraction : 0
+        ZStack {
+            // the groove
+            Circle().stroke(PC.well, lineWidth: line)
+            Circle().stroke(PC.shade(0.10), lineWidth: 1).padding(-line / 2 + 0.5)
+            Circle().stroke(PC.rim.opacity(0.8), lineWidth: 1).padding(line / 2 - 0.5)
+            // the target band, outside the groove
+            if let band, max > 0 {
+                Circle().trim(from: Swift.max(0, band.lowerBound / max), to: Swift.min(1, band.upperBound / max))
+                    .stroke(hue.text.opacity(0.55), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .padding(-line / 2 - 5)
+            }
+            // the glazed arc
+            if value != nil {
+                Circle().trim(from: 0, to: shown)
+                    .stroke(AngularGradient(colors: [hue.strong.opacity(0.72), hue.strong], center: .center,
+                                            startAngle: .degrees(0), endAngle: .degrees(360 * Swift.max(shown, 0.01))),
+                            style: StrokeStyle(lineWidth: line, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                // the bead at the head
+                Circle().fill(over ? PC.coral : .white)
+                    .frame(width: line * 0.46, height: line * 0.46)
+                    .shadow(color: PC.shade(0.2), radius: 1.5, y: 1)
+                    .offset(y: -size / 2 + line / 2)
+                    .rotationEffect(.degrees(360 * shown))
+                    .opacity(shown > 0.02 ? 1 : 0)
+            }
+            // the reading
+            VStack(spacing: -2) {
+                Text(value == nil ? "–" : (valueText ?? "\(Int((value ?? 0).rounded()))"))
+                    .font(PCFont.number(size * 0.30, .semibold, relativeTo: .title))
+                    .foregroundStyle(value == nil ? PC.ink3 : PC.ink)
+                    .contentTransition(.numericText())
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                if let unit, value != nil {
+                    Text(unit).font(.system(size: Swift.max(10, size * 0.10), weight: .semibold, design: .rounded))
+                        .foregroundStyle(PC.ink3)
+                }
+            }
+            .padding(line + 4)
+        }
+        .padding(line / 2 + (band == nil ? 0 : 7))
+        .frame(width: size, height: size)
+        .animation(reduceMotion ? nil : .spring(response: 0.9, dampingFraction: 0.86), value: shown)
+        .animation(reduceMotion ? nil : PCMotion.component, value: valueText)
+        .onAppear { drawn = true }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityName)
+        .accessibilityValue(value == nil ? "nincs adat" : (valueText ?? "\(Int((value ?? 0).rounded()))") + (unit.map { " \($0)" } ?? ""))
+    }
+}
+
+/// A horizontal measure in a pressed groove.
+public struct PCBar: View {
+    let fraction: Double
+    var hue: PCHue
+    var height: CGFloat
+    @State private var drawn = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    public init(fraction: Double, hue: PCHue, height: CGFloat = 8) {
+        self.fraction = fraction; self.hue = hue; self.height = height
+    }
+    public var body: some View {
+        let f = min(max(fraction, 0), 1)
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(PC.well.shadow(.inner(color: PC.shade(0.14), radius: 2, y: 1)))
+                Capsule().fill(LinearGradient(colors: [hue.strong.opacity(0.75), hue.strong], startPoint: .leading, endPoint: .trailing))
+                    .frame(width: max(f > 0 ? height : 0, geo.size.width * (drawn || reduceMotion ? f : 0)))
+            }
+        }
+        .frame(height: height)
+        .animation(reduceMotion ? nil : .spring(response: 0.7, dampingFraction: 0.88), value: f)
+        .animation(reduceMotion ? nil : .spring(response: 0.7, dampingFraction: 0.88), value: drawn)
+        .onAppear { drawn = true }
+        .accessibilityHidden(true)
+    }
+}
+
+/// A quiet trend line with a soft fill under it; the last point carries a bead. Gaps (nil) are skipped.
+public struct PCSpark: View {
+    let values: [Double?]
+    var hue: PCHue
+    var target: Double?
+    public init(values: [Double?], hue: PCHue, target: Double? = nil) { self.values = values; self.hue = hue; self.target = target }
+
+    public var body: some View {
+        GeometryReader { geo in
+            let pts = points(in: geo.size)
+            ZStack {
+                if let target, let y = yFor(target, in: geo.size) {
+                    Path { p in p.move(to: CGPoint(x: 0, y: y)); p.addLine(to: CGPoint(x: geo.size.width, y: y)) }
+                        .stroke(PC.ink3.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                }
+                if pts.count > 1 {
+                    Path { p in
+                        p.move(to: CGPoint(x: pts[0].x, y: geo.size.height))
+                        pts.forEach { p.addLine(to: $0) }
+                        p.addLine(to: CGPoint(x: pts[pts.count - 1].x, y: geo.size.height))
+                        p.closeSubpath()
+                    }
+                    .fill(LinearGradient(colors: [hue.strong.opacity(0.26), hue.strong.opacity(0)], startPoint: .top, endPoint: .bottom))
+                    Path { p in p.move(to: pts[0]); pts.dropFirst().forEach { p.addLine(to: $0) } }
+                        .stroke(hue.strong, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                }
+                if let last = pts.last {
+                    Circle().fill(PC.tile).frame(width: 10, height: 10)
+                        .overlay(Circle().strokeBorder(hue.strong, lineWidth: 2.5))
+                        .position(last)
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var range: (lo: Double, hi: Double)? {
+        var all = values.compactMap { $0 }
+        if let target { all.append(target) }
+        guard let lo = all.min(), let hi = all.max() else { return nil }
+        let pad = max((hi - lo) * 0.15, 0.0001)
+        return (lo - pad, hi + pad)
+    }
+    private func yFor(_ v: Double, in size: CGSize) -> CGFloat? {
+        guard let r = range else { return nil }
+        return size.height * (1 - CGFloat((v - r.lo) / (r.hi - r.lo)))
+    }
+    private func points(in size: CGSize) -> [CGPoint] {
+        guard values.count > 1 else { return [] }
+        let step = size.width / CGFloat(values.count - 1)
+        return values.enumerated().compactMap { i, v in
+            guard let v, let y = yFor(v, in: size) else { return nil }
+            return CGPoint(x: CGFloat(i) * step, y: y)
+        }
+    }
+}
+
+/// A reading: the quiet label over a number with its unit.
+public struct PCStat: View {
+    let label: String
+    let value: String
+    var unit: String?
+    var hue: PCHue?
+    var size: CGFloat
+    public init(_ label: String, value: String, unit: String? = nil, hue: PCHue? = nil, size: CGFloat = 24) {
+        self.label = label; self.value = value; self.unit = unit; self.hue = hue; self.size = size
+    }
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).pcLabel()
+                .lineLimit(1).minimumScaleFactor(0.8)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(value).font(PCFont.number(size, .semibold, relativeTo: .title3)).foregroundStyle(hue?.text ?? PC.ink)
+                    .contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.6)
+                if let unit {
+                    Text(unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3).lineLimit(1)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The dots under a free carousel.
+public struct PCDots: View {
+    let count: Int
+    let index: Int
+    public init(count: Int, index: Int) { self.count = count; self.index = index }
+    public var body: some View {
+        HStack(spacing: 6) {
+            ForEach(0..<max(count, 0), id: \.self) { i in
+                Capsule().fill(i == index ? PC.action : PC.ink3.opacity(0.3))
+                    .frame(width: i == index ? 18 : 6, height: 6)
+            }
+        }
+        .animation(PCMotion.component, value: index)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A free carousel: tiles that swipe on the bare ground, snapping one by one, with the dots under them.
+/// (Owner rule: a carousel never sits inside a card.) At accessibility type sizes it becomes a plain stack.
+public struct PCCarousel<Item: Identifiable, Page: View>: View {
+    let items: [Item]
+    var pageWidthFraction: CGFloat
+    @ViewBuilder var page: (Item) -> Page
+    @State private var current: Item.ID?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    public init(items: [Item], pageWidthFraction: CGFloat = 0.86, @ViewBuilder page: @escaping (Item) -> Page) {
+        self.items = items; self.pageWidthFraction = pageWidthFraction; self.page = page
+    }
+
+    public var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: PC.gap) { ForEach(items) { page($0) } }
+        } else {
+            VStack(spacing: 12) {
+                ScrollView(.horizontal) {
+                    LazyHStack(spacing: PC.gap) {
+                        ForEach(items) { item in
+                            page(item).containerRelativeFrame(.horizontal) { w, _ in w * pageWidthFraction }
+                        }
+                    }
+                    .scrollTargetLayout()
+                    .padding(.vertical, 14)   // room for the tiles' shadows
+                }
+                .contentMargins(.horizontal, PC.margin, for: .scrollContent)
+                .scrollTargetBehavior(.viewAligned)
+                .scrollPosition(id: $current)
+                .scrollIndicators(.hidden)
+                .padding(.horizontal, -PC.margin)
+                .padding(.vertical, -14)
+                if items.count > 1 {
+                    PCDots(count: items.count, index: items.firstIndex { $0.id == current } ?? 0)
+                }
+            }
+            .sensoryFeedback(.selection, trigger: current)
+        }
+    }
+}
+
+/// A generated soft-3D object on its plinth. Falls back to a glyph seat when the picture is missing, so a page is
+/// right with no artwork at all.
+public struct PCObject: View {
+    let name: String
+    var fallback: String
+    var hue: PCHue
+    var size: CGFloat
+    var plinth: Bool
+    public init(_ name: String, fallback: String, hue: PCHue = .action, size: CGFloat = 120, plinth: Bool = true) {
+        self.name = name; self.fallback = fallback; self.hue = hue; self.size = size; self.plinth = plinth
+    }
+    public var body: some View {
+        ZStack(alignment: .bottom) {
+            if plinth {
+                Ellipse().fill(LinearGradient(colors: [PC.tile, PC.tileLow], startPoint: .top, endPoint: .bottom))
+                    .overlay(Ellipse().strokeBorder(PC.rim, lineWidth: 1))
+                    .frame(width: size * 0.92, height: size * 0.26)
+                    .shadow(color: PC.shade(0.14), radius: 10, y: 8)
+            }
+            Group {
+                if PCObject.exists(name) {
+                    Image(name, bundle: .main).resizable().scaledToFit()
+                } else {
+                    PCGlyphSeat(fallback, hue: hue, size: size * 0.62)
+                }
+            }
+            .frame(width: size, height: size)
+            .padding(.bottom, plinth ? size * 0.10 : 0)
+        }
+        .frame(width: size, height: size * (plinth ? 1.12 : 1))
+        .accessibilityHidden(true)
+    }
+
+    static func exists(_ name: String) -> Bool {
+        #if canImport(UIKit)
+        return UIImage(named: name, in: .main, with: nil) != nil
+        #else
+        return false
+        #endif
+    }
+}
