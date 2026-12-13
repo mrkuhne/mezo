@@ -128,5 +128,18 @@ public extension EnvironmentValues {
     /// The Csillagkép look is active for this subtree (set by the experiment's shell; false everywhere else).
     @Entry var ckLook: Bool = false
     /// The settings behind the top row's gear (the shell hands in the account sheet); nil hides the gear.
-    @Entry var ckSettings: (@MainActor () -> Void)? = nil
+    @Entry var ckSettings: CKEnvAction<Void>? = nil
+}
+
+/// A closure handed down the environment. Equal to any other, so a shell that hands in a fresh one on every update
+/// does not redraw every page that reads it (a bare closure would).
+public struct CKEnvAction<Input>: Equatable {
+    let run: @MainActor (Input) -> Void
+    public init(_ run: @escaping @MainActor (Input) -> Void) { self.run = run }
+    @MainActor public func callAsFunction(_ input: Input) { run(input) }
+    public static func == (a: CKEnvAction, b: CKEnvAction) -> Bool { true }
+}
+
+public extension CKEnvAction where Input == Void {
+    @MainActor func callAsFunction() { run(()) }
 }

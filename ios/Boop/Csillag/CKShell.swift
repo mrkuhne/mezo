@@ -90,8 +90,8 @@ struct CKShell: View {
         .animation(CK.motion(CK.navigation, reduce: reduce), value: barHidden)
         .environment(\.ckLook, true)
         .environment(\.ckChrome, chrome)
-        .environment(\.ckOpenRoom, { e in push(.room(e)) })
-        .environment(\.ckSettings, { openAccount() })   // the top row's gear: the shipped account sheet
+        .environment(\.ckOpenRoom, CKEnvAction { e in push(.room(e)) })
+        .environment(\.ckSettings, CKEnvAction { openAccount() })   // the top row's gear: the shipped account sheet
         .environment(day)
         .tint(CK.cyan)
         .background { if let morning { MorningTriggers(store: morning) } }
@@ -150,7 +150,7 @@ struct CKShell: View {
         case .testadatok(let start):
             TestadatokRoot(start: start, onClose: pop)
         case .score(let kind):
-            ScoreDetailPage(kind: kind, onBack: pop, onChat: { open(.chat) })
+            CKScorePage(kind: kind, onBack: pop, onChat: { open(.chat) })
         case .chat:
             BoopTabView(onBack: pop, onScreen: openScreen)
         }

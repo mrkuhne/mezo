@@ -242,14 +242,7 @@ struct CKTestFace: View {
 
 extension TestStatus {
     /// The status in the Csillagkép status tones (told from its glyph, which the builder sets per case).
-    var ckTone: CKStatus.Tone {
-        switch icon {
-        case "checkmark.circle.fill", "arrow.up.circle.fill": .good
-        case "exclamationmark.circle.fill": .off
-        case "clock": .learning
-        default: .plain
-        }
-    }
+    var ckTone: CKStatus.Tone { ckStatusTone(icon: icon) }
 }
 
 /// Two quiet buttons at the foot of an instrument.

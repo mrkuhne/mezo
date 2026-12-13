@@ -364,7 +364,7 @@ private struct CKMaHealthLens: View {
 }
 
 /// The day's stations on one line: time, a point of light (hollow while only planned), what happened.
-private struct CKMaTimeline: View {
+struct CKMaTimeline: View {
     let entries: [TimelineEntry]
     let brief: Brief
 

@@ -1,0 +1,103 @@
+{
+  "entries": [
+    {
+      "id": "ck-sky-night",
+      "round": "ck-1",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (same endpoint and price as the creative-lab ledger, kor-0)",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-13T16:35:18.422Z",
+      "request_id": "01a27042-3d47-7a82-8f45-59ed2c3053f8",
+      "completed_at": "2026-12-13T16:35:25.236Z",
+      "billable_units": "1.0"
+    },
+    {
+      "id": "ck-sky-chart",
+      "round": "ck-1",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (same endpoint and price as the creative-lab ledger, kor-0)",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-13T16:35:18.427Z",
+      "request_id": "01a27042-3d5b-7971-b0c4-ddc5439f56a4",
+      "completed_at": "2026-12-13T16:35:24.707Z",
+      "billable_units": "1.0"
+    },
+    {
+      "id": "ck-figure-lift-f",
+      "round": "ck-1",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.03,
+      "price_source": "pricing API: $0.03 per image (1K) (same endpoint and price as the creative-lab ledger)",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-13T16:35:18.427Z",
+      "request_id": "01a27042-3d54-75f2-b205-ae44bf86e03d",
+      "completed_at": "2026-12-13T16:35:26.770Z",
+      "billable_units": "1"
+    },
+    {
+      "id": "ck-figure-lift-m",
+      "round": "ck-1",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.03,
+      "price_source": "pricing API: $0.03 per image (1K) (same endpoint and price as the creative-lab ledger)",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-13T16:35:18.427Z",
+      "request_id": "01a27042-3d4e-73b2-bdf3-bb2dd3ac169e",
+      "completed_at": "2026-12-13T16:35:27.093Z",
+      "billable_units": "1"
+    },
+    {
+      "id": "ck-figure-lift-f2",
+      "round": "ck-2",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.03,
+      "price_source": "pricing API: $0.03 per image (1K) (same endpoint and price as the creative-lab ledger)",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-13T16:36:32.296Z",
+      "request_id": "01a27043-5daa-7ad3-bc57-6ccf6745bfed",
+      "completed_at": "2026-12-13T16:36:41.278Z",
+      "billable_units": "1"
+    }
+  ],
+  "balance_checks": [
+    {
+      "at": "2026-12-13T16:35:48.748Z",
+      "batch": "kor-1.batch.json",
+      "round": "ck-1",
+      "jobs": [
+        "ck-sky-night",
+        "ck-sky-chart",
+        "ck-figure-lift-f",
+        "ck-figure-lift-m"
+      ],
+      "balance_before": 14.8420024,
+      "balance_after": 14.764002399999999,
+      "deducted_usd": 0.078,
+      "booked_usd": 0.078
+    },
+    {
+      "at": "2026-12-13T16:37:02.493Z",
+      "batch": "kor-2.batch.json",
+      "round": "ck-2",
+      "jobs": [
+        "ck-figure-lift-f2"
+      ],
+      "balance_before": 14.764002399999999,
+      "balance_after": 14.7340024,
+      "deducted_usd": 0.03,
+      "booked_usd": 0.03
+    }
+  ]
+}

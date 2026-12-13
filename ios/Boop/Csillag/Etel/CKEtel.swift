@@ -9,7 +9,7 @@ import BoopDesign
 
 extension EnvironmentValues {
     /// Opens a room on top of the visible page (the Csillagkép shell pushes it). Used by the pages that re-home doors.
-    @Entry var ckOpenRoom: (RoomEntry) -> Void = { _ in }
+    @Entry var ckOpenRoom: CKEnvAction<RoomEntry> = CKEnvAction { _ in }
 }
 
 struct CKEtelFace: View {

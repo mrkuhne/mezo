@@ -1,0 +1,32 @@
+{
+  "round": "ck-2",
+  "round_cap_usd": 0.1,
+  "jobs": [
+    {
+      "id": "ck-figure-lift-f2",
+      "kind": "image",
+      "family": "FIGURE",
+      "concepts": [
+        "Csillagkép"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "Edzés session plate, female variant, second try: ck-figure-lift-f failed the anatomy check (no head silhouette)",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "price_usd": 0.03,
+      "price_source": "pricing API: $0.03 per image (1K) (same endpoint and price as the creative-lab ledger)",
+      "input": {
+        "prompt": "A constellation star map of a woman performing a barbell back squat, side view, drawn the way classical sky atlases draw constellation figures: about twenty bright white pin-point stars placed exactly on her joints (head, shoulders, elbows, wrists, hips, knees, ankles, the two ends of the barbell), connected by thin straight glowing pale-cyan lines that follow a correct human skeleton with one clearly visible head with a ponytail above the shoulders, a neck, two arms and two legs, the barbell resting across the upper back, feet flat on the floor, knees bent, back straight. Behind the lines a very faint translucent pale-violet silhouette of the figure. Deep navy night-sky background with a few tiny distant stars. Centered, generous empty space around the figure. Clean, minimal, scientific, elegant. No text, no letters, no numbers, no labels, no grid, no frame, no face details, no clothing details.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "output_format": "png",
+        "seed": 4413
+      },
+      "out": "raw/ck-figure-lift-f2.png"
+    }
+  ]
+}

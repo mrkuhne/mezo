@@ -12,6 +12,7 @@ struct CKEdzesFace: View {
     let model: EdzesFulModel
     let actions: EdzesFulActions
     @Environment(\.ckActive) private var active
+    @State private var musclesOpen = false
     @Environment(CKDay.self) private var ckDay: CKDay?
 
     private var today: String { model.week.first(where: \.isToday)?.date ?? EdzesFulBuild.ymd(Date()) }
@@ -43,10 +44,13 @@ struct CKEdzesFace: View {
                 }
                 free
                 CKWeekLoad(loads: model.loads, sport: model.sport, actions: actions)
-                CKMuscles(muscles: model.muscles)
+                CKMuscles(muscles: model.muscles, onOpen: { musclesOpen = true })
             }
             .padding(.horizontal, CK.margin)
             .padding(.top, 14)
+        }
+        .navigationDestination(isPresented: $musclesOpen) {
+            CKMusclePage(muscles: model.muscles, onBack: { musclesOpen = false }).vkPage()
         }
         // the shared day: a past day follows the other pages; a planned future day stays this page's own
         .onChange(of: ckDay?.ymd, initial: true) { _, shared in
@@ -392,6 +396,7 @@ private struct CKWeekLoad: View {
 /// the group) in the two layer hues, the share as a number and ten ticks.
 private struct CKMuscles: View {
     let muscles: [EdzesFulMuscle]
+    var onOpen: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -400,6 +405,28 @@ private struct CKMuscles: View {
                 CKSectionHead("Izmok terhelése")
                 Spacer()
                 HStack(spacing: 10) { dot("terem", CK.amber); dot("sport", CK.sky) }
+            }
+            if !muscles.isEmpty, let onOpen {
+                // the whole body, front and back: the deep view of the same numbers
+                Button(action: onOpen) {
+                    HStack(spacing: 14) {
+                        CKBodyMap(marks: muscles.map(\.ckMark), first: CK.amber, second: CK.sky).frame(height: 92).fixedSize()
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("A tested térképe").font(.body.weight(.medium)).foregroundStyle(CK.ink)
+                            Text("Elöl és hátul, izomcsoportonként").font(.footnote).foregroundStyle(CK.ink2)
+                        }
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(CK.ink3)
+                    }
+                    .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(CKPressStyle())
+                .ckPanel()
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("A tested térképe")
+                .accessibilityHint("Megnyitja az izmok terhelését a testen")
+                .accessibilityAddTraits(.isButton)
             }
             if muscles.isEmpty {
                 Text("Ezen a héten még nincs terhelés. Az első edzés vagy sport után itt látod, melyik izmod mennyire terhelt.")
@@ -444,6 +471,108 @@ private struct CKMuscles: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(m.accessibility)
+    }
+}
+
+extension EdzesFulMuscle {
+    /// The group on the body map: its tokens, how used up it is, and how much of that the gym carried.
+    var ckMark: CKBodyMark {
+        CKBodyMark(muscles: tokens, level: level, firstShare: Double(gymShare) / Double(max(1, gymShare + sportShare)))
+    }
+}
+
+// MARK: - deep — the body map
+
+/// **Izmok** opened up (`mezo-r36n9.436`): the representative detail page of Edzés. The week's muscle load as one
+/// star chart of the body, front and back; under it every group ranked by how used up it is, and a tap lights that
+/// group on the body. The same numbers the page shows — nothing new is measured here.
+struct CKMusclePage: View {
+    let muscles: [EdzesFulMuscle]
+    let onBack: () -> Void
+    @State private var selected: String?
+    @Environment(\.accessibilityReduceMotion) private var reduce
+
+    private var ranked: [EdzesFulMuscle] { muscles.sorted { $0.level > $1.level } }
+    private var fresh: [EdzesFulMuscle] { muscles.filter { $0.level < 0.34 } }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: CK.section) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Izmok terhelése").ckLabel(CK.amber).accessibilityAddTraits(.isHeader)
+                    Text(headline).font(.ckDisplay(28, .light, relativeTo: .title)).foregroundStyle(CK.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 14) { legend("terem", CK.amber); legend("sport", CK.sky); legend("pihent", CK.ink.opacity(0.25)) }
+                }
+                CKBodyMap(marks: muscles.map(\.ckMark), first: CK.amber, second: CK.sky,
+                          selected: muscles.first { $0.id == selected }?.tokens ?? [])
+                    .frame(maxWidth: .infinity).frame(height: 360)
+                    .padding(.vertical, 8)
+                    .animation(CK.motion(CK.component, reduce: reduce), value: selected)
+                VStack(alignment: .leading, spacing: 14) {
+                    CKSectionHead("Csoportonként", detail: "koppints, és a testen is látod")
+                    VStack(spacing: 0) {
+                        ForEach(Array(ranked.enumerated()), id: \.element.id) { i, m in
+                            if i > 0 { Rectangle().fill(CK.hairline).frame(height: 1).padding(.leading, 16) }
+                            Button { selected = selected == m.id ? nil : m.id } label: { row(m) }
+                                .buttonStyle(CKPressStyle())
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(m.accessibility)
+                                .accessibilityAddTraits(selected == m.id ? [.isButton, .isSelected] : .isButton)
+                                .accessibilityHint("Kiemeli a testen")
+                        }
+                    }
+                    .ckPanel()
+                }
+                Text("A sáv azt mutatja, mennyire terhelt most az izom: ahogy pihen, napról napra fogy. A színe elárulja, honnan jött: teremből vagy sportból.")
+                    .ckBody().fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, CK.margin)
+            .padding(.top, CK.hit + 18)
+            .padding(.bottom, 60)
+        }
+        .scrollIndicators(.hidden)
+        .background { CKSky(hue: CK.amber, seed: 17) }
+        .overlay(alignment: .topLeading) {
+            CKIconButton("chevron.left", label: "Vissza", action: onBack).padding(.leading, CK.margin - 6).padding(.top, 4)
+        }
+    }
+
+    /// The page's one sentence: the most used-up group, and how many are rested.
+    private var headline: String {
+        guard let top = ranked.first, top.level > 0 else { return "Ezen a héten még nincs terhelés." }
+        let rested = fresh.count
+        return "Most a(z) \(top.name.lowercased()) a legterheltebb" + (rested > 0 ? ", \(rested) csoport kipihent." : ".")
+    }
+
+    private func legend(_ t: String, _ c: Color) -> some View {
+        HStack(spacing: 5) { Circle().fill(c).frame(width: 7, height: 7); Text(t).font(.caption).foregroundStyle(CK.ink2) }
+    }
+
+    private func row(_ m: EdzesFulMuscle) -> some View {
+        let total = max(1, m.gymShare + m.sportShare)
+        let lit = Int((max(0, min(1, m.level)) * 10).rounded())
+        let gym = Int((Double(lit) * Double(m.gymShare) / Double(total)).rounded())
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(m.name).font(.body).foregroundStyle(CK.ink)
+                    Spacer(minLength: 4)
+                    Text("\(Int((min(m.level, 1) * 100).rounded()))%").font(.ckFixed(15)).foregroundStyle(selected == m.id ? CK.ink : CK.ink2)
+                }
+                HStack(spacing: 3) {
+                    ForEach(0..<10, id: \.self) { i in
+                        Capsule().fill(i < gym ? AnyShapeStyle(CK.amber) : i < lit ? AnyShapeStyle(CK.sky) : AnyShapeStyle(CK.track))
+                            .frame(height: 4)
+                    }
+                }
+            }
+            Image(systemName: selected == m.id ? "scope" : "circle.dotted").font(.footnote).foregroundStyle(selected == m.id ? CK.amber : CK.ink3)
+                .frame(width: 20)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 12)
+        .background(selected == m.id ? CK.amber.opacity(0.08) : .clear)
+        .contentShape(Rectangle())
     }
 }
 

@@ -88,8 +88,9 @@ struct KajaRoot: View {
                                                  onOpenPantry: { row in subPantry = KajaPantryRef(row: row) })
                     case .goals: KajaGoalsPage(model: model, onClose: { sub = nil },
                                                onSet: setGoal)
-                    case .score: KajaScorePage(model: model, onClose: { sub = nil },
-                                               onMeal: openMeal)
+                    case .score:
+                        if ckLook { CKEtelScorePage(model: model, onClose: { sub = nil }, onMeal: openMeal) }
+                        else { KajaScorePage(model: model, onClose: { sub = nil }, onMeal: openMeal) }
                     }
                 }
                 .modifier(itemPages(meal: $subMeal, recipe: $subRecipe, pantry: $subPantry))

@@ -1,0 +1,200 @@
+[
+  {
+    "id": "ck-sky-chart",
+    "round": "ck-1",
+    "family": "SKY",
+    "concepts": [
+      "Csillagkép"
+    ],
+    "screens": [
+      "Ma",
+      "Étel",
+      "Napló",
+      "Edzés",
+      "Test"
+    ],
+    "purpose": "Light-mode plate: the printed star chart (the light look is a printed chart, not an inverted night)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Flat scan of an antique celestial star chart printed on smooth warm off-white paper, portrait frame, seen straight from above, evenly lit. Very fine pale grey-blue engraved lines: a few thin concentric circles of a coordinate grid, faint meridian lines, small printed dots and tiny star symbols of different sizes, most of the sheet nearly empty paper. Extremely light and airy, low contrast, all marks pale and delicate so dark text can sit on top. No figures, no animals, no zodiac drawings, no constellation illustrations, no text, no letters, no numbers, no labels, no title, no border, no stains, no folds, no shadow.",
+    "input": {
+      "prompt": "Flat scan of an antique celestial star chart printed on smooth warm off-white paper, portrait frame, seen straight from above, evenly lit. Very fine pale grey-blue engraved lines: a few thin concentric circles of a coordinate grid, faint meridian lines, small printed dots and tiny star symbols of different sizes, most of the sheet nearly empty paper. Extremely light and airy, low contrast, all marks pale and delicate so dark text can sit on top. No figures, no animals, no zodiac drawings, no constellation illustrations, no text, no letters, no numbers, no labels, no title, no border, no stains, no folds, no shadow.",
+      "image_size": {
+        "width": 768,
+        "height": 1360
+      },
+      "num_images": 1,
+      "output_format": "jpeg",
+      "seed": 4402
+    },
+    "seed": 4402,
+    "request_id": "01a27042-3d5b-7971-b0c4-ddc5439f56a4",
+    "generated_at": "2026-12-13T16:35:25.015Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 1360,
+    "file": "raw/ck-sky-chart.jpg",
+    "bytes": 426768,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ck-sky-night",
+    "round": "ck-1",
+    "family": "SKY",
+    "concepts": [
+      "Csillagkép"
+    ],
+    "screens": [
+      "Ma",
+      "Étel",
+      "Napló",
+      "Edzés",
+      "Test"
+    ],
+    "purpose": "Dark-mode sky plate under every main page, at low opacity over the native gradient (depth the gradient alone does not give)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Astrophotography of a calm deep night sky seen from a dark mountain site, portrait frame. Deep navy to near-black background, a faint soft band of the Milky Way crossing diagonally from upper right to lower left, very subtle teal and violet nebula haze, thousands of tiny sharp pin-point stars of varying brightness, a few slightly brighter stars. Large calm areas of almost empty dark sky in the lower third and in the centre so text can sit on top. Quiet, restrained, premium, no lens flare, no horizon, no landscape, no trees, no people, no planets, no moon, no text, no letters, no logo, no frame.",
+    "input": {
+      "prompt": "Astrophotography of a calm deep night sky seen from a dark mountain site, portrait frame. Deep navy to near-black background, a faint soft band of the Milky Way crossing diagonally from upper right to lower left, very subtle teal and violet nebula haze, thousands of tiny sharp pin-point stars of varying brightness, a few slightly brighter stars. Large calm areas of almost empty dark sky in the lower third and in the centre so text can sit on top. Quiet, restrained, premium, no lens flare, no horizon, no landscape, no trees, no people, no planets, no moon, no text, no letters, no logo, no frame.",
+      "image_size": {
+        "width": 768,
+        "height": 1360
+      },
+      "num_images": 1,
+      "output_format": "jpeg",
+      "seed": 4401
+    },
+    "seed": 4401,
+    "request_id": "01a27042-3d47-7a82-8f45-59ed2c3053f8",
+    "generated_at": "2026-12-13T16:35:25.240Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 1360,
+    "file": "raw/ck-sky-night.jpg",
+    "bytes": 912781,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ck-figure-lift-f",
+    "round": "ck-1",
+    "family": "FIGURE",
+    "concepts": [
+      "Csillagkép"
+    ],
+    "screens": [
+      "Edzés"
+    ],
+    "purpose": "Edzés session plate, female variant: the training as a constellation figure (chosen by the profile's sex; neutral fallback = no figure, native orbit only)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+    "prompt": "A constellation star map of a woman performing a barbell back squat, side view, drawn the way classical sky atlases draw constellation figures: about twenty bright white pin-point stars placed exactly on her joints (head, shoulders, elbows, wrists, hips, knees, ankles, the two ends of the barbell), connected by thin straight glowing pale-cyan lines that follow a correct human skeleton with two arms and two legs, the barbell resting across the upper back, feet flat on the floor, knees bent, back straight. Behind the lines a very faint translucent pale-violet silhouette of the figure. Deep navy night-sky background with a few tiny distant stars. Centered, generous empty space around the figure. Clean, minimal, scientific, elegant. No text, no letters, no numbers, no labels, no grid, no frame, no face details, no clothing details.",
+    "input": {
+      "prompt": "A constellation star map of a woman performing a barbell back squat, side view, drawn the way classical sky atlases draw constellation figures: about twenty bright white pin-point stars placed exactly on her joints (head, shoulders, elbows, wrists, hips, knees, ankles, the two ends of the barbell), connected by thin straight glowing pale-cyan lines that follow a correct human skeleton with two arms and two legs, the barbell resting across the upper back, feet flat on the floor, knees bent, back straight. Behind the lines a very faint translucent pale-violet silhouette of the figure. Deep navy night-sky background with a few tiny distant stars. Centered, generous empty space around the figure. Clean, minimal, scientific, elegant. No text, no letters, no numbers, no labels, no grid, no frame, no face details, no clothing details.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "output_format": "png",
+      "seed": 4403
+    },
+    "seed": 4403,
+    "request_id": "01a27042-3d54-75f2-b205-ae44bf86e03d",
+    "generated_at": "2026-12-13T16:35:27.060Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 1360,
+    "height": 768,
+    "file": "raw/ck-figure-lift-f.png",
+    "bytes": 905482,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ck-figure-lift-m",
+    "round": "ck-1",
+    "family": "FIGURE",
+    "concepts": [
+      "Csillagkép"
+    ],
+    "screens": [
+      "Edzés"
+    ],
+    "purpose": "Edzés session plate, male variant (see the female variant)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+    "prompt": "A constellation star map of a man performing a barbell back squat, side view, drawn the way classical sky atlases draw constellation figures: about twenty bright white pin-point stars placed exactly on his joints (head, shoulders, elbows, wrists, hips, knees, ankles, the two ends of the barbell), connected by thin straight glowing pale-cyan lines that follow a correct human skeleton with two arms and two legs, the barbell resting across the upper back, feet flat on the floor, knees bent, back straight. Behind the lines a very faint translucent pale-violet silhouette of the figure. Deep navy night-sky background with a few tiny distant stars. Centered, generous empty space around the figure. Clean, minimal, scientific, elegant. No text, no letters, no numbers, no labels, no grid, no frame, no face details, no clothing details.",
+    "input": {
+      "prompt": "A constellation star map of a man performing a barbell back squat, side view, drawn the way classical sky atlases draw constellation figures: about twenty bright white pin-point stars placed exactly on his joints (head, shoulders, elbows, wrists, hips, knees, ankles, the two ends of the barbell), connected by thin straight glowing pale-cyan lines that follow a correct human skeleton with two arms and two legs, the barbell resting across the upper back, feet flat on the floor, knees bent, back straight. Behind the lines a very faint translucent pale-violet silhouette of the figure. Deep navy night-sky background with a few tiny distant stars. Centered, generous empty space around the figure. Clean, minimal, scientific, elegant. No text, no letters, no numbers, no labels, no grid, no frame, no face details, no clothing details.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "output_format": "png",
+      "seed": 4404
+    },
+    "seed": 4404,
+    "request_id": "01a27042-3d4e-73b2-bdf3-bb2dd3ac169e",
+    "generated_at": "2026-12-13T16:35:27.178Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 1360,
+    "height": 768,
+    "file": "raw/ck-figure-lift-m.png",
+    "bytes": 945657,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ck-figure-lift-f2",
+    "round": "ck-2",
+    "family": "FIGURE",
+    "concepts": [
+      "Csillagkép"
+    ],
+    "screens": [
+      "Edzés"
+    ],
+    "purpose": "Edzés session plate, female variant, second try: ck-figure-lift-f failed the anatomy check (no head silhouette)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+    "prompt": "A constellation star map of a woman performing a barbell back squat, side view, drawn the way classical sky atlases draw constellation figures: about twenty bright white pin-point stars placed exactly on her joints (head, shoulders, elbows, wrists, hips, knees, ankles, the two ends of the barbell), connected by thin straight glowing pale-cyan lines that follow a correct human skeleton with one clearly visible head with a ponytail above the shoulders, a neck, two arms and two legs, the barbell resting across the upper back, feet flat on the floor, knees bent, back straight. Behind the lines a very faint translucent pale-violet silhouette of the figure. Deep navy night-sky background with a few tiny distant stars. Centered, generous empty space around the figure. Clean, minimal, scientific, elegant. No text, no letters, no numbers, no labels, no grid, no frame, no face details, no clothing details.",
+    "input": {
+      "prompt": "A constellation star map of a woman performing a barbell back squat, side view, drawn the way classical sky atlases draw constellation figures: about twenty bright white pin-point stars placed exactly on her joints (head, shoulders, elbows, wrists, hips, knees, ankles, the two ends of the barbell), connected by thin straight glowing pale-cyan lines that follow a correct human skeleton with one clearly visible head with a ponytail above the shoulders, a neck, two arms and two legs, the barbell resting across the upper back, feet flat on the floor, knees bent, back straight. Behind the lines a very faint translucent pale-violet silhouette of the figure. Deep navy night-sky background with a few tiny distant stars. Centered, generous empty space around the figure. Clean, minimal, scientific, elegant. No text, no letters, no numbers, no labels, no grid, no frame, no face details, no clothing details.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "output_format": "png",
+      "seed": 4413
+    },
+    "seed": 4413,
+    "request_id": "01a27043-5daa-7ad3-bc57-6ccf6745bfed",
+    "generated_at": "2026-12-13T16:36:41.349Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 1360,
+    "height": 768,
+    "file": "raw/ck-figure-lift-f2.png",
+    "bytes": 961335,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  }
+]

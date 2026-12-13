@@ -164,7 +164,7 @@ public struct CKTopRow: View {
             CKIconButton("calendar", label: "Naptár", action: onCalendar)
                 .accessibilityValue(dateLine)
                 .accessibilityHint("Megnyitja a naptárat")
-            if let settings { CKIconButton("gearshape", label: "Beállítások", action: settings) }
+            if let settings { CKIconButton("gearshape", label: "Beállítások") { settings() } }
         }
         .frame(height: CK.hit)
         .animation(CK.motion(CK.component, reduce: reduce), value: onToday == nil)

@@ -17,12 +17,7 @@ struct KajaScorePage: View {
     let onClose: () -> Void
     let onMeal: (UUID) -> Void
 
-    private static let letters = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
-
-    private var weekAverage: Int? {
-        let s = model.week.compactMap(\.score)
-        return s.isEmpty ? nil : Int((Double(s.reduce(0, +)) / Double(s.count)).rounded())
-    }
+    static let letters = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
 
     var body: some View {
         let plus = model.factors.filter { $0.points > 0 }.reduce(0) { $0 + $1.points }
@@ -37,7 +32,7 @@ struct KajaScorePage: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(model.dayWord.map(kajaSentence) ?? (model.locked ? "Még zárva" : "Nincs pontszám"))
                             .font(.title2.weight(.bold)).foregroundStyle(VK.ink)
-                        Text(averageLine).font(.subheadline).foregroundStyle(VK.ink2)
+                        Text(model.scoreAverageLine).font(.subheadline).foregroundStyle(VK.ink2)
                     }
                 }
                 .padding(.vertical, 8)
@@ -121,13 +116,6 @@ struct KajaScorePage: View {
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
         .vkPageBar(onBack: onClose)
-    }
-
-    private var averageLine: String {
-        guard let avg = weekAverage else { return "Ezen a héten még nincs több pontszám." }
-        guard let s = model.score else { return "A heti átlagod \(avg)." }
-        let d = s - avg
-        return d == 0 ? "Pont a heti átlagod (\(avg))." : "A heti átlagod \(avg) — ez \(abs(d)) ponttal \(d > 0 ? "jobb" : "gyengébb")."
     }
 
     private func line(_ t: String, _ v: String, _ c: Color) -> some View {
@@ -829,3 +817,15 @@ struct KVFactorWeekChart: View {
     }
 }
 
+
+extension KVModel {
+    /// The day's score against the week's average — one sentence under the score (both looks).
+    var scoreAverageLine: String {
+        let s = week.compactMap(\.score)
+        guard !s.isEmpty else { return "Ezen a héten még nincs több pontszám." }
+        let avg = Int((Double(s.reduce(0, +)) / Double(s.count)).rounded())
+        guard let score else { return "A heti átlagod \(avg)." }
+        let d = score - avg
+        return d == 0 ? "Pont a heti átlagod (\(avg))." : "A heti átlagod \(avg) — ez \(abs(d)) ponttal \(d > 0 ? "jobb" : "gyengébb")."
+    }
+}
