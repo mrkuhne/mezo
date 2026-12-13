@@ -2,10 +2,9 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// ATLAS · Tengerszem — the Napló face (design experiment `mezo-r36n9.432`, guide §6 and §10). The quietest of the five:
-// a written page, not a dashboard. The blue-hour plate, the shared header, ONE mist pane with the day as a strip of
-// moments and the one thing still open, then open ground — Atlas on a past day, the day's lines, the averages as
-// stones — and the long tails folded (Kézi rögzítés, Automatikus) with A heted last. `NaploPage` keeps every state,
+// ATLAS · Tengerszem round 2 — the Napló face (design experiment `mezo-r36n9.432`). Glass panels on the lake photo:
+// the day's four check-ins as numbered steps, Atlas on a past day, the day's lines, the averages as soft bars, and the
+// long tails as folding panels (Kézi rögzítés, Automatikus) with A heted last. `NaploPage` keeps every state,
 // loader, sheet and cover; this file only draws, calling the host's own builders and actions.
 
 extension NaploPage {
@@ -103,17 +102,15 @@ extension NaploPage {
 
         // Deep dive — the long tails fold, A heted last
         VStack(alignment: .leading, spacing: TS.gap) {
-            TSWaterline()
             TSNaploFold(isToday ? "Kézi rögzítés" : "Kézi rögzítés · ezen a napon", startOpen: Self.tsStartsOpen("manual")) {
-                VStack(alignment: .leading, spacing: 4) { tsManualRows(env, day: d, isToday: isToday) }
+                VStack(alignment: .leading, spacing: 8) { tsManualRows(env, day: d, isToday: isToday) }
             }
             .id("manual")
-            TSWaterline()
             TSNaploFold("Automatikus", startOpen: Self.tsStartsOpen("auto")) {
-                VStack(alignment: .leading, spacing: 4) { tsAutoRows(env, day: d, brief: brief?.date == d ? brief : nil) }
+                VStack(alignment: .leading, spacing: 8) { tsAutoRows(env, day: d, brief: brief?.date == d ? brief : nil) }
             }
             .id("auto")
-            hetedRow.padding(.top, 8)
+            hetedRow
         }
         .tsRise(4, shown: shown)
     }
@@ -261,8 +258,8 @@ extension NaploPage {
     var tsLoading: some View {
         TSSkeleton("Napló") {
             VStack(alignment: .leading, spacing: TS.gap) {
-                TSBone(height: 230, radius: TS.rCard)
-                TSBone(180, height: 22)
+                TSBone(height: 200, radius: TS.rCard)
+                TSBone(height: 160, radius: TS.rCard)
                 TSBone(height: 72, radius: TS.rInner)
                 TSBone(height: 52, radius: TS.rInner)
                 TSBone(height: 52, radius: TS.rInner)

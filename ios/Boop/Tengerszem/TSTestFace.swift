@@ -76,19 +76,16 @@ struct TSTestFace: View {
                    hour: day.plateHour, refresh: nil) {
                 TSMainHeader(tab: .test, marks: marks, markHint: "Pipa: aznap volt mérés", onCalendar: onCalendar)
             } content: {
-                VStack(alignment: .leading, spacing: TS.gapL) {
+                VStack(alignment: .leading, spacing: TS.gap) {
                     glance.id("summary").tsRise(0, shown: shown)
                     sleepSection.id("sleep").tsRise(1, shown: shown)
-                    TSWaterline()
                     weightSection.id("weight").tsRise(2, shown: shown)
-                    TSWaterline()
                     bodySection.id("body").tsRise(3, shown: shown)
                     if showNudge {
                         // embedded unchanged (it follows the look through the old kit)
                         TDNudgeCard(onStart: onNudgeStart, onLater: onNudgeLater)
                             .transition(.opacity.combined(with: .scale(scale: 0.97)))
                     }
-                    TSWaterline()
                     TSTestTrends(groups: state.groups, loading: state.hero.loading, focus: focus)
                         .tsRise(4, shown: shown)
                 }
@@ -106,15 +103,12 @@ struct TSTestFace: View {
         }
     }
 
-    // MARK: - Glance: the Egészségfigyelő verdict over the lake
+    // MARK: - Glance: the Egészségfigyelő verdict as the reference's success modal
 
     private var glance: some View {
         let h = state.hero
-        return TSMistPane(padding: 20) {
-            VStack(alignment: .leading, spacing: 14) {
-                Text("Egészségfigyelő").tsEyebrow(TS.ink2)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityHidden(h.dial != nil)   // the verdict's own label starts with the name
+        return TSPanel("Egészségfigyelő") {
+            VStack(alignment: .center, spacing: 14) {
                 if h.loading {
                     TSSkeleton("Egészségfigyelő") {
                         VStack(alignment: .leading, spacing: 10) {
@@ -137,36 +131,26 @@ struct TSTestFace: View {
                     }
                 }
             }
+            .frame(maxWidth: .infinity)
             .animation(still ? nil : TSMotion.fog, value: h.loading)
         }
     }
 
     private func verdict(_ h: TestState.Hero, normal: Int, checked: Int) -> some View {
-        let ax = typeSize.isAccessibilitySize
-        // at the accessibility sizes the tarn goes under the words instead of squeezing them
-        let layout = ax ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
-                        : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
-        return VStack(alignment: .leading, spacing: 14) {
-            layout {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(h.headline).font(TSType.voiceL).foregroundStyle(TS.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(h.sentence).font(TSType.label).foregroundStyle(TS.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if !ax { Spacer(minLength: 4) }
-                TSDepthGauge(value: Double(normal) / Double(max(checked, 1)), tint: TS.moss, size: 104) {
-                    VStack(spacing: 0) {
-                        Text("\(normal)/\(checked)").font(TSType.numberS).foregroundStyle(TS.ink)
-                            .contentTransition(.numericText())
-                            .lineLimit(1).minimumScaleFactor(0.6)
-                        Text("normál").font(TSType.small).foregroundStyle(TS.ink2)
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                    }
-                    .padding(.horizontal, 10)
-                }
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        VStack(spacing: 12) {
+            VStack(spacing: 12) {
+                if h.off.isEmpty { TSSuccessMark(size: 64) } else { TSBlushMark(size: 64) }
+                Text(h.headline).font(.system(.title2, design: .default).weight(.bold)).foregroundStyle(TS.ink)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                Text(h.sentence).font(TSType.label).foregroundStyle(TS.ink2)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                Text("\(normal)/\(checked) normál").font(TSType.labelStrong).monospacedDigit()
+                    .foregroundStyle(TS.sageText)
+                    .padding(.horizontal, 14).padding(.vertical, 6)
+                    .tsGlass(in: Capsule(), .inner)
+                    .contentTransition(.numericText())
             }
+            .frame(maxWidth: .infinity)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Egészségfigyelő. " + h.headline + ". " + h.sentence
                                 + " \(normal) a \(checked) értékből normál.")
@@ -174,7 +158,7 @@ struct TSTestFace: View {
                 // what is off, in blush (the headline names them for VoiceOver)
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) { offBadges(h.off) }
-                    VStack(alignment: .leading, spacing: 8) { offBadges(h.off) }
+                    VStack(spacing: 8) { offBadges(h.off) }
                 }
                 .accessibilityHidden(true)
             }
@@ -185,50 +169,57 @@ struct TSTestFace: View {
         ForEach(names, id: \.self) { TSBadge($0, tint: TS.blushText) }
     }
 
-    // MARK: - Alvás: last night, and fourteen nights as stones against the usual band
+    // MARK: - Alvás: the reference's progress card
 
     private var sleepSection: some View {
         let s = state.sleep
         let measured = s.nights.contains { $0 != nil }
         let waiting = state.hero.loading && s.lastNight == nil && !measured
-        return VStack(alignment: .leading, spacing: 14) {
-            head("Alvás", sub: "tegnap éjjel")
-            if waiting {
-                TSSkeleton("Alvás") {
-                    VStack(alignment: .leading, spacing: 12) {
-                        TSBone(150, height: 30)
-                        TSBone(120, height: 14)
-                        TSBone(height: 88, radius: 12)
+        return TSPanel("Alvás") {
+            VStack(alignment: .leading, spacing: 14) {
+                if waiting {
+                    TSSkeleton("Alvás") {
+                        VStack(alignment: .leading, spacing: 12) {
+                            TSBone(150, height: 30)
+                            TSBone(120, height: 14)
+                            TSBone(height: 88, radius: 12)
+                        }
                     }
-                }
-                .transition(.opacity)
-            } else {
-                Button(action: onSleep) { sleepFacts(s, measured: measured) }
-                    .buttonStyle(TSPressStyle())
-                    .vkZoomSource(ShellPage.room(RoomEntry(.alvas)), radius: TS.rInner)
-                    .accessibilityLabel(sleepSpoken(s, measured: measured))
-                    .accessibilityHint("Megnyitja az éjszaka részleteit")
                     .transition(.opacity)
+                } else {
+                    Button(action: onSleep) { sleepFacts(s, measured: measured) }
+                        .buttonStyle(TSPressStyle())
+                        .vkZoomSource(ShellPage.room(RoomEntry(.alvas)), radius: TS.rInner)
+                        .accessibilityLabel(sleepSpoken(s, measured: measured))
+                        .accessibilityHint("Megnyitja az éjszaka részleteit")
+                        .transition(.opacity)
+                }
+                actions(log: "Alvás rögzítése", logHint: "Megnyitja az alvás rögzítését", onLog: onSleepLog,
+                        detailsLabel: "Alvás részletei", detailsHint: "Megnyitja az éjszaka részleteit", onDetails: onSleep)
             }
-            actions(log: "Alvás rögzítése", logHint: "Megnyitja az alvás rögzítését", onLog: onSleepLog,
-                    detailsLabel: "Alvás részletei", detailsHint: "Megnyitja az éjszaka részleteit", onDetails: onSleep)
+            .animation(still ? nil : TSMotion.fog, value: waiting)
         }
-        .animation(still ? nil : TSMotion.fog, value: waiting)
     }
 
     private func sleepFacts(_ s: TestState.Sleep, measured: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(s.lastNight ?? "Nincs éjszaka").font(TSType.number)
-                    .foregroundStyle(s.lastNight == nil ? TS.ink2 : TS.ink)
-                    .contentTransition(.numericText())
-                    .animation(still ? nil : TSMotion.component, value: s.lastNight)
-                    .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(s.lastNight ?? "Nincs éjszaka").font(TSType.hero)
+                        .foregroundStyle(s.lastNight == nil ? TS.ink2 : TS.ink)
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                        .contentTransition(.numericText())
+                        .animation(still ? nil : TSMotion.component, value: s.lastNight)
+                    Text("tegnap éjjel").font(TSType.label).foregroundStyle(TS.ink2)
+                    if let t = s.times {
+                        Text(t).font(TSType.label).monospacedDigit().foregroundStyle(TS.ink2)
+                    }
+                }
                 Spacer(minLength: 8)
-                chevron
-            }
-            if let t = s.times {
-                Text(t).font(TSType.label).monospacedDigit().foregroundStyle(TS.ink2)
+                if !typeSize.isAccessibilitySize {
+                    TSIllustration(.moon, radius: 14).frame(width: 56, height: 56)
+                }
+                chevron.padding(.top, 4)
             }
             if s.status != nil || s.score != nil {
                 ViewThatFits(in: .horizontal) {
@@ -237,13 +228,35 @@ struct TSTestFace: View {
                 }
             }
             if measured {
-                TSBars(s.nights, tint: TS.dusk, highlight: s.nights.count - 1, band: s.band, height: 88)
-                    .padding(.top, 4)
+                softNights(s)
                 nightsLegend(count: s.nights.count, band: s.band)
             }
         }
+        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
         .contentShape(Rectangle())
+    }
+
+    /// Fourteen nights as soft bars (last night solid), the usual band as a faint wash behind them.
+    private func softNights(_ s: TestState.Sleep) -> some View {
+        let values = s.nights.map { $0 ?? 0 }
+        let top = max(values.max() ?? 1, 0.0001)
+        let h: CGFloat = 88
+        return ZStack(alignment: .bottom) {
+            if let band = s.band {
+                let lo = CGFloat(min(max(band.lowerBound / top, 0), 1))
+                let hi = CGFloat(min(max(band.upperBound / top, 0), 1))
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(TS.dusk.opacity(0.16))
+                    .frame(height: max((hi - lo) * h, 6))
+                    .offset(y: -lo * h)
+                    .accessibilityHidden(true)
+            }
+            TSSoftBars(values, highlight: s.nights.count - 1, tint: TS.dusk, height: h)
+        }
+        .frame(height: h, alignment: .bottom)
+        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder private func sleepStatus(_ s: TestState.Sleep) -> some View {
@@ -294,47 +307,52 @@ struct TSTestFace: View {
 
     private var weightSection: some View {
         let w = state.weight
-        return VStack(alignment: .leading, spacing: 14) {
-            head("Súly", sub: w.goal)
-            if sulyWaiting {
-                TSSkeleton("Súly") {
-                    VStack(alignment: .leading, spacing: 12) {
-                        TSBone(130, height: 30)
-                        TSBone(170, height: 14)
-                        TSBone(height: 84, radius: 12)
+        return TSPanel("Súly") {
+            VStack(alignment: .leading, spacing: 14) {
+                if sulyWaiting {
+                    TSSkeleton("Súly") {
+                        VStack(alignment: .leading, spacing: 12) {
+                            TSBone(130, height: 30)
+                            TSBone(170, height: 14)
+                            TSBone(height: 84, radius: 12)
+                        }
+                    }
+                    .transition(.opacity)
+                } else if sulyProblem, w.kg == nil, let n = w.note {
+                    TSProblem(n, retry: retrySuly)
+                        .transition(.opacity)
+                } else {
+                    Button(action: onWeight) { weightFacts(w) }
+                        .buttonStyle(TSPressStyle())
+                        .vkZoomSource(ShellPage.room(RoomEntry(.suly)), radius: TS.rInner)
+                        .accessibilityLabel(weightSpoken(w))
+                        .accessibilityHint("Megnyitja a Súly részleteit")
+                        .transition(.opacity)
+                    if w.series.count > 1 { weightRidge(w.series) }
+                    if let n = w.note {
+                        Text(n).font(TSType.small).foregroundStyle(TS.ink2).fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .transition(.opacity)
-            } else if sulyProblem, w.kg == nil, let n = w.note {
-                TSProblem(n, retry: retrySuly)
-                    .transition(.opacity)
-            } else {
-                Button(action: onWeight) { weightFacts(w) }
-                    .buttonStyle(TSPressStyle())
-                    .vkZoomSource(ShellPage.room(RoomEntry(.suly)), radius: TS.rInner)
-                    .accessibilityLabel(weightSpoken(w))
-                    .accessibilityHint("Megnyitja a Súly részleteit")
-                    .transition(.opacity)
-                if w.series.count > 1 { weightRidge(w.series) }
-                if let n = w.note {
-                    Text(n).font(TSType.small).foregroundStyle(TS.ink2).fixedSize(horizontal: false, vertical: true)
-                }
+                actions(log: "Mérés rögzítése", logHint: "Megnyitja a súlymérés rögzítését", onLog: onWeightLog,
+                        detailsLabel: "Súly részletei", detailsHint: "Megnyitja a Súly részleteit", onDetails: onWeight)
             }
-            actions(log: "Mérés rögzítése", logHint: "Megnyitja a súlymérés rögzítését", onLog: onWeightLog,
-                    detailsLabel: "Súly részletei", detailsHint: "Megnyitja a Súly részleteit", onDetails: onWeight)
+            .animation(still ? nil : TSMotion.fog, value: sulyWaiting)
         }
-        .animation(still ? nil : TSMotion.fog, value: sulyWaiting)
     }
 
     private func weightFacts(_ w: TestState.Weight) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(w.kg ?? "–").font(TSType.number).foregroundStyle(TS.ink)
+                Text(w.kg ?? "–").font(TSType.hero).foregroundStyle(TS.ink)
+                    .minimumScaleFactor(0.6).lineLimit(1)
                     .contentTransition(.numericText())
                     .animation(still ? nil : TSMotion.component, value: w.kg)
                 if w.kg != nil { Text("kg").font(TSType.label).foregroundStyle(TS.ink2) }
                 Spacer(minLength: 8)
                 chevron
+            }
+            if let g = w.goal {
+                Text(g).font(TSType.label).foregroundStyle(TS.ink2).fixedSize(horizontal: false, vertical: true)
             }
             if let p = w.pace {
                 HStack(spacing: 6) {
@@ -361,16 +379,41 @@ struct TSTestFace: View {
                 }
             }
         }
+        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
         .contentShape(Rectangle())
     }
 
-    /// The 30-day trend the host already builds (`Weight.series`) as a ridge; tap or hold to read a day.
+    /// The 30-day trend the host already builds (`Weight.series`) as a ridge, and where today's value sits in its
+    /// 30-day range as a thin soft track with a white knob; tap or hold the ridge to read a day.
     private func weightRidge(_ series: [Double]) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        let lo = series.min() ?? 0, hi = series.max() ?? 1
+        let at = hi > lo ? (series.last ?? lo) - lo : 0
+        let frac = hi > lo ? at / (hi - lo) : 0.5
+        return VStack(alignment: .leading, spacing: 8) {
             TSRidge(series.map { Optional($0) }, tint: TS.rose, highlight: series.count - 1, height: 84,
                     valueText: { i in "\(testNum(series[i])) kg" })
             Text("Trend · 30 nap").font(TSType.small).foregroundStyle(TS.ink2)
+            VStack(spacing: 4) {
+                GeometryReader { g in
+                    let x = g.size.width * CGFloat(frac)
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(TS.sage.opacity(0.22)).frame(height: 6)
+                        Circle().fill(.white).frame(width: 20, height: 20)
+                            .shadow(color: .black.opacity(0.18), radius: 3, y: 1)
+                            .offset(x: min(max(x - 10, 0), max(g.size.width - 20, 0)))
+                    }
+                    .frame(maxHeight: .infinity)
+                }
+                .frame(height: 22)
+                HStack {
+                    Text("\(testNum(lo)) kg").font(TSType.small).monospacedDigit().foregroundStyle(TS.ink2)
+                    Spacer()
+                    Text("\(testNum(hi)) kg").font(TSType.small).monospacedDigit().foregroundStyle(TS.ink2)
+                }
+            }
+            .accessibilityHidden(true)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Súlytrend, 30 nap: \(testNum(series.first ?? 0)) kilogrammról \(testNum(series.last ?? 0)) kilogrammra")
@@ -401,32 +444,33 @@ struct TSTestFace: View {
                               needMin: store?.sleep?.targetMinutes ?? store?.season?.season.sleepNeedMin, ageText: store?.ageText)
         let waiting = !hasData && (store?.loading ?? false)
         let problem = !hasData && !waiting && store?.problem != nil
-        return VStack(alignment: .leading, spacing: 14) {
-            head("Testadatok és célok", sub: nil)
-            if waiting {
-                TSSkeleton("Testadatok") {
-                    VStack(alignment: .leading, spacing: 12) {
-                        TSBone(90, height: 12)
-                        TSBone(height: 54, radius: 12)
+        return TSPanel("Testadatok és célok") {
+            VStack(alignment: .leading, spacing: 14) {
+                if waiting {
+                    TSSkeleton("Testadatok") {
+                        VStack(alignment: .leading, spacing: 12) {
+                            TSBone(90, height: 12)
+                            TSBone(height: 54, radius: 12)
+                        }
                     }
+                    .transition(.opacity)
+                } else if problem {
+                    TSProblem("A testadataidat most nem érem el.", retry: retryTestadatok)
+                        .transition(.opacity)
+                } else {
+                    Button(action: onTestadatok) { bodyFacts(m, goal: goal, series: series, hasData: hasData) }
+                        .buttonStyle(TSPressStyle())
+                        .vkZoomSource(ShellPage.testadatok(.page), radius: TS.rInner)
+                        .accessibilityLabel(bodySpoken(m, goal: goal, series: series, hasData: hasData))
+                        .accessibilityHint("Megnyitja a testadatokat és a célokat")
+                        .transition(.opacity)
                 }
-                .transition(.opacity)
-            } else if problem {
-                TSProblem("A testadataidat most nem érem el.", retry: retryTestadatok)
-                    .transition(.opacity)
-            } else {
-                Button(action: onTestadatok) { bodyFacts(m, goal: goal, series: series, hasData: hasData) }
-                    .buttonStyle(TSPressStyle())
-                    .vkZoomSource(ShellPage.testadatok(.page), radius: TS.rInner)
-                    .accessibilityLabel(bodySpoken(m, goal: goal, series: series, hasData: hasData))
-                    .accessibilityHint("Megnyitja a testadatokat és a célokat")
-                    .transition(.opacity)
+                TSButton(m.primaryLabel, kind: m.wizard ? .primary : .secondary, icon: "arrow.right",
+                         action: m.wizard ? onWizard : onTestadatok)
+                    .accessibilityHint(m.wizard ? "Elindítja a vezetett beállítást" : "Megnyitja a testadatokat és a célokat")
             }
-            TSButton(m.primaryLabel, kind: m.wizard ? .primary : .secondary, icon: "arrow.right",
-                     action: m.wizard ? onWizard : onTestadatok)
-                .accessibilityHint(m.wizard ? "Elindítja a vezetett beállítást" : "Megnyitja a testadatokat és a célokat")
+            .animation(still ? nil : TSMotion.fog, value: waiting)
         }
-        .animation(still ? nil : TSMotion.fog, value: waiting)
     }
 
     private func bodyFacts(_ m: TestBodyScene, goal: TDGoalSummary?, series: [Double], hasData: Bool) -> some View {
@@ -454,7 +498,7 @@ struct TSTestFace: View {
             }
             if series.count > 1 {
                 // the learned base week by week; read-only here (a tap opens the page)
-                TSRidge(series.map { Optional($0) }, tint: TS.moss, highlight: series.count - 1, height: 56)
+                TSRidge(series.map { Optional($0) }, tint: TS.mossLight, highlight: series.count - 1, height: 56)
                     .allowsHitTesting(false)
                     .padding(.top, 4)
                 Text("A napi alap hétről hétre · \(series.count) hét").font(TSType.small).foregroundStyle(TS.ink2)
@@ -463,7 +507,9 @@ struct TSTestFace: View {
                 Text(f).font(TSType.small).foregroundStyle(TS.ink2).fixedSize(horizontal: false, vertical: true)
             }
         }
+        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
         .contentShape(Rectangle())
     }
 
@@ -474,8 +520,7 @@ struct TSTestFace: View {
         }
         .foregroundStyle(TS.ink)
         .padding(.horizontal, 12).padding(.vertical, 6)
-        .background { Capsule().fill(TS.stone.opacity(0.16)) }
-        .overlay { Capsule().strokeBorder(TS.stone.opacity(0.35), lineWidth: 1) }
+        .background { Capsule().fill(TS.sky.opacity(0.28)) }
     }
 
     private func bodySpoken(_ m: TestBodyScene, goal: TDGoalSummary?, series: [Double], hasData: Bool) -> String {
@@ -495,16 +540,6 @@ struct TSTestFace: View {
     }
 
     // MARK: - Shared pieces
-
-    /// A serif section name on the open ground, with a quiet second line in `ink2` (the kit's note is `ink3`).
-    private func head(_ title: String, sub: String?) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            TSSectionHead(title)
-            if let sub {
-                Text(sub).font(TSType.label).foregroundStyle(TS.ink2).fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
 
     /// The log button (one tap, the shell's quick sheet) and the way into the room.
     private func actions(log: String, logHint: String, onLog: @escaping () -> Void,
@@ -534,6 +569,19 @@ struct TSTestFace: View {
 
     private var chevron: some View {
         Image(systemName: "chevron.right").font(TSType.small.weight(.semibold)).foregroundStyle(TS.ink2)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The success mark's blush sibling, for a verdict with something out of range.
+private struct TSBlushMark: View {
+    let size: CGFloat
+    var body: some View {
+        Image(systemName: "exclamationmark").font(.system(size: size * 0.38, weight: .semibold))
+            .foregroundStyle(TS.blushText)
+            .frame(width: size, height: size)
+            .background { Circle().fill(TS.blush.opacity(0.28)) }
+            .overlay { Circle().strokeBorder(TS.blush.opacity(0.8), lineWidth: 1.5) }
             .accessibilityHidden(true)
     }
 }

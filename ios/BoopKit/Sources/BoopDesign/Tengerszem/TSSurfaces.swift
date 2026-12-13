@@ -1,62 +1,77 @@
 import SwiftUI
 
-// Surfaces and controls. Two materials only:
-//  · mist — frosted glass, for what floats over the plate or over content (header, bar, hero panes, sheets)
-//  · shore — a calm solid card, for facts. Most sections need neither: they sit on the open ground under a
-//    serif section head, separated by the waterline.
+// Surfaces and controls. Round 2 (owner 2026-12-13: "glassier, more translucent, softer"): everything that holds
+// content is frosted glass over the page's full-bleed photograph, as in the reference.
+//  · pane   — a section panel: frosted, a translucent white (light) / slate (dark) veil, a light rim
+//  · inner  — glass inside glass: fields, rows, inactive chips (no second blur, a whiter wash)
+//  · chrome — the header capsule, the bottom bar, sheets: a stronger frost so type over any photo stays readable
+//  · clear  — a thin frost for small floating controls
+
+public enum TSGlassLevel: Sendable { case pane, inner, chrome, clear }
 
 extension View {
-    /// Frosted mist glass in a shape, with the light rim the reference's panes have.
-    public func tsMist<S: InsettableShape>(in shape: S, strong: Bool = false) -> some View {
-        modifier(TSMistModifier(shape: shape, strong: strong))
+    /// Frosted glass in a shape, with the reference's light rim.
+    public func tsGlass<S: InsettableShape>(in shape: S, _ level: TSGlassLevel = .pane) -> some View {
+        modifier(TSGlassModifier(shape: shape, level: level))
     }
 
-    /// The solid shore surface.
+    /// Frosted mist glass (round 1 name): `strong` is the chrome level, otherwise the clear level.
+    public func tsMist<S: InsettableShape>(in shape: S, strong: Bool = false) -> some View {
+        modifier(TSGlassModifier(shape: shape, level: strong ? .chrome : .clear))
+    }
+
+    /// The card surface (round 1 name). Round 2: a glass pane.
     public func tsShore(radius: CGFloat = TS.rCard) -> some View {
-        modifier(TSShoreModifier(radius: radius))
+        modifier(TSGlassModifier(shape: RoundedRectangle(cornerRadius: radius, style: .continuous), level: .pane))
+    }
+
+    /// The reference's panel title: small, semibold, tracked caps.
+    public func tsPanelTitle(_ color: Color = TS.ink2) -> some View {
+        font(TSType.panel).tracking(0.9).textCase(.uppercase).foregroundStyle(color)
     }
 }
 
-private struct TSMistModifier<S: InsettableShape>: ViewModifier {
+private struct TSGlassModifier<S: InsettableShape>: ViewModifier {
     let shape: S
-    let strong: Bool
+    let level: TSGlassLevel
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceTransparency) private var solid
     func body(content: Content) -> some View {
+        let dark = scheme == .dark
         content
             .background {
                 if solid {
-                    shape.fill(TS.shore)
+                    shape.fill(level == .inner ? TS.well : TS.ground)
                 } else {
-                    shape.fill(strong ? AnyShapeStyle(.regularMaterial) : AnyShapeStyle(.ultraThinMaterial))
-                    // a veil so type stays readable over any plate
-                    shape.fill(scheme == .dark ? Color.black.opacity(0.16) : Color.white.opacity(strong ? 0.30 : 0.18))
+                    switch level {
+                    case .pane:
+                        shape.fill(.ultraThinMaterial)
+                        shape.fill(dark ? Color(red: 0.10, green: 0.15, blue: 0.18).opacity(0.40) : Color.white.opacity(0.36))
+                    case .inner:
+                        shape.fill(dark ? Color.white.opacity(0.07) : Color.white.opacity(0.44))
+                    case .chrome:
+                        shape.fill(.regularMaterial)
+                        shape.fill(dark ? Color(red: 0.10, green: 0.15, blue: 0.18).opacity(0.30) : Color.white.opacity(0.30))
+                    case .clear:
+                        shape.fill(.ultraThinMaterial)
+                        shape.fill(dark ? Color.black.opacity(0.10) : Color.white.opacity(0.16))
+                    }
                 }
             }
             .overlay {
                 shape.strokeBorder(
-                    LinearGradient(colors: scheme == .dark
-                                   ? [.white.opacity(0.22), .white.opacity(0.05)]
-                                   : [.white.opacity(0.85), .white.opacity(0.25)],
+                    LinearGradient(colors: dark
+                                   ? [.white.opacity(level == .inner ? 0.10 : 0.20), .white.opacity(0.04)]
+                                   : [.white.opacity(level == .inner ? 0.70 : 0.85), .white.opacity(0.22)],
                                    startPoint: .top, endPoint: .bottom),
-                    lineWidth: 1)
+                    lineWidth: level == .inner ? 0.75 : 1)
             }
+            .shadow(color: level == .pane && !dark ? Color(red: 0.18, green: 0.24, blue: 0.27).opacity(0.08) : .clear,
+                    radius: 18, y: 8)
     }
 }
 
-private struct TSShoreModifier: ViewModifier {
-    let radius: CGFloat
-    @Environment(\.colorScheme) private var scheme
-    func body(content: Content) -> some View {
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        content
-            .background { shape.fill(TS.shore) }
-            .overlay { shape.strokeBorder(TS.hairline, lineWidth: scheme == .dark ? 1 : 0.5) }
-            .shadow(color: scheme == .dark ? .clear : Color(red: 0.12, green: 0.19, blue: 0.22).opacity(0.07), radius: 16, y: 8)
-    }
-}
-
-/// A solid card for facts.
+/// A glass card for facts (round 2: a pane).
 public struct TSCard<Content: View>: View {
     private let padding: CGFloat
     private let content: Content
@@ -68,7 +83,7 @@ public struct TSCard<Content: View>: View {
     }
 }
 
-/// A frosted pane floating over the plate.
+/// A frosted pane (round 2: the same pane as the card).
 public struct TSMistPane<Content: View>: View {
     private let padding: CGFloat
     private let radius: CGFloat
@@ -78,7 +93,7 @@ public struct TSMistPane<Content: View>: View {
     }
     public var body: some View {
         content.padding(padding).frame(maxWidth: .infinity, alignment: .leading)
-            .tsMist(in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .tsGlass(in: RoundedRectangle(cornerRadius: radius, style: .continuous), .pane)
     }
 }
 
@@ -121,9 +136,8 @@ public struct TSButton: View {
             }
             .foregroundStyle(fg)
             .padding(.horizontal, 20)
-            .frame(maxWidth: wide ? .infinity : nil, minHeight: 50)
-            .background { shape.fill(bg) }
-            .overlay { if kind == .secondary { shape.strokeBorder(TS.sageText.opacity(0.55), lineWidth: 1.2) } }
+            .frame(maxWidth: wide ? .infinity : nil, minHeight: 48)
+            .background { if kind == .secondary { shape.fill(.clear).tsGlass(in: shape, .inner) } else { shape.fill(bg) } }
             .opacity(enabled ? 1 : 0.45)
             .contentShape(shape)
         }
@@ -131,19 +145,19 @@ public struct TSButton: View {
         .disabled(busy)
     }
 
-    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 16, style: .continuous) }
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 12, style: .continuous) }
     private var fg: Color {
         switch kind {
         case .primary: TS.onSage
         case .secondary, .ghost: TS.sageText
-        case .blush: TS.blushText
+        case .blush: TS.ink
         }
     }
     private var bg: Color {
         switch kind {
         case .primary: TS.sage
         case .secondary, .ghost: .clear
-        case .blush: TS.blush.opacity(0.28)
+        case .blush: TS.blush
         }
     }
 }
@@ -173,8 +187,8 @@ public struct TSIconButton: View {
     private struct PebbleGround: ViewModifier {
         let onPlate: Bool
         func body(content: Content) -> some View {
-            if onPlate { content.tsMist(in: Circle()) }
-            else { content.background { Circle().fill(TS.well) } }
+            if onPlate { content.tsGlass(in: Circle(), .clear) }
+            else { content.tsGlass(in: Circle(), .inner) }
         }
     }
 }
@@ -197,7 +211,7 @@ public struct TSChip: View {
             .foregroundStyle(on ? TS.onSage : TS.ink2)
             .padding(.horizontal, 14)
             .frame(minHeight: 36)
-            .background { Capsule().fill(on ? TS.sage : TS.well) }
+            .background { if on { Capsule().fill(TS.sage) } else { Color.clear.tsGlass(in: Capsule(), .inner) } }
             .frame(minHeight: TS.touch)
             .contentShape(Rectangle())
         }

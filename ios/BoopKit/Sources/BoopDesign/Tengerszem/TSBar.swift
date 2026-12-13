@@ -70,11 +70,12 @@ public struct TSBar: View {
         let slot = open / CGFloat(all.count)
         let active = CGFloat(all.firstIndex(of: tab) ?? 0)
         return ZStack(alignment: .leading) {
-            // the pebble under the active page
-            TSPebble(seed: Int(active))
+            // the reference's nav: a soft sage tile under the active page (icon and label)
+            let tw = lerp(min(slot - 6, 64), 46, p), th = lerp(h - 10, 46, p)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(TS.sageSoft)
-                .frame(width: 46, height: 46)
-                .offset(x: lerp(slot * active + (slot - 46) / 2, (h - 46) / 2, p))
+                .frame(width: tw, height: th)
+                .offset(x: lerp(slot * active + (slot - tw) / 2, (h - tw) / 2, p))
                 .animation(TSMotion.component, value: tab)
             ForEach(Array(all.enumerated()), id: \.element.id) { i, t in
                 let on = t == tab
@@ -181,8 +182,9 @@ public struct TSBar: View {
 public struct TSBarFloor: View {
     public init() {}
     public var body: some View {
-        LinearGradient(colors: [TS.ground.opacity(0), TS.ground.opacity(0.86), TS.ground.opacity(0.97)],
-                       startPoint: .top, endPoint: .init(x: 0.5, y: 0.7))
+        // round 2: a light veil only — the photograph stays visible under the glass bar, as in the reference
+        LinearGradient(colors: [TS.ground.opacity(0), TS.ground.opacity(0.40), TS.ground.opacity(0.62)],
+                       startPoint: .top, endPoint: .init(x: 0.5, y: 0.8))
             .frame(height: 132)
             .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)

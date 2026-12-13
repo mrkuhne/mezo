@@ -19,14 +19,11 @@ struct TSMaDayRows: View {
     let onHealth: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            TSSectionHead("A mai napod")
-            VStack(spacing: 0) {
+        TSPanel("A mai napod") {
+            VStack(spacing: 10) {
                 TSMaFoodRow(day: brief.day, points: kajaPoints, onOpen: onKaja)
-                TSMaRule()
                 TSMaMoveRow(day: brief.day, today: today, onOpen: onSport)
                 if today {
-                    TSMaRule()
                     TSMaHealthRow(vitals: vitals, onOpen: onHealth)
                 }
             }
@@ -80,8 +77,9 @@ private struct TSMaDayRow<Detail: View>: View {
                     .padding(.top, 4)
                     .accessibilityHidden(true)
             }
-            .padding(.vertical, 14)
+            .padding(12)
             .frame(minHeight: TS.touch)
+            .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
             .contentShape(Rectangle())
         }
         .buttonStyle(TSPressStyle())
@@ -105,12 +103,6 @@ private struct TSMaDayRow<Detail: View>: View {
                 if let unit { Text(unit).font(TSType.small).foregroundStyle(TS.ink2) }
             }
         }
-    }
-}
-
-private struct TSMaRule: View {
-    var body: some View {
-        Rectangle().fill(TS.hairline).frame(height: 1).padding(.leading, 64).accessibilityHidden(true)
     }
 }
 
@@ -266,8 +258,7 @@ struct TSMaTimeline: View {
     private let timeWidth: CGFloat = 46
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TS.gap) {
-            TSSectionHead("Idővonal")
+        TSPanel("Idővonal") {
             if entries.isEmpty {
                 Text("Ma még nem történt semmi.").font(TSType.label).foregroundStyle(TS.ink2)
             } else {

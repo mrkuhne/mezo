@@ -36,7 +36,7 @@ struct TSEdzesFul: View {
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 underHeader
-                VStack(alignment: .leading, spacing: TS.gapL) {
+                VStack(alignment: .leading, spacing: TS.gap) {
                     TSEdzesGlance(model: model, actions: actions)
                         .tsRise(0, shown: shown)
                     TSEdzesHeted(loads: model.loads, sport: model.sport, actions: actions)
@@ -162,11 +162,13 @@ struct TSEdzesLanes: View {
     }
 }
 
+
 // MARK: - The glance
 
-/// Today's session in the one mist pane: what it is, how long, where it stands — and the one thing to start
-/// (Indítás / Folytatás / Eredmény, in sage). Every other act of the day is a quiet link under it. A loading day is the
-/// fog skeleton, an unreachable one a calm problem; with no mezociklus and nothing today the pane offers building one.
+/// Today's session as the reference's photo card: the workout's name over a stone-grey photograph, a round play
+/// button to start (Indítás / Folytatás / Eredmény), and under it a glass panel with the facts as three tiles and the
+/// quiet acts. A loading day is the fog skeleton, an unreachable one a calm problem; a rest day or nothing planned is
+/// a panel with a painted picture; with no mezociklus and nothing today the panel offers building one.
 struct TSEdzesGlance: View {
     let model: EdzesFulModel
     let actions: EdzesFulActions
@@ -179,15 +181,18 @@ struct TSEdzesGlance: View {
         Group {
             switch today.kind {
             case .loading:
-                TSMistPane { skeleton }
+                TSPanel("Mai edzés") { skeleton }
                     .transition(.opacity)
             case .unreachable:
                 TSProblem(today.title, line: today.line)
             default:
                 if model.tsBuildInGlance {
-                    TSMistPane { build }
+                    build
+                } else if today.primary != .none {
+                    session
+                        .transition(.opacity)
                 } else {
-                    TSMistPane { session }
+                    calm
                         .transition(.opacity)
                 }
             }
@@ -207,58 +212,60 @@ struct TSEdzesGlance: View {
         }
     }
 
-    // MARK: a day
+    private var tileShape: RoundedRectangle { RoundedRectangle(cornerRadius: TS.rInner, style: .continuous) }
+
+    // MARK: a day with something to start
 
     private var session: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            head
-            VStack(alignment: .leading, spacing: 6) {
-                Text(today.title).font(TSType.voiceL).foregroundStyle(TS.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let sub = today.focus ?? today.line {
-                    Text(sub).font(TSType.label).foregroundStyle(TS.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: TS.gap) {
+            TSPhotoCard(image: nil, eyebrow: eyebrow, title: today.title, subtitle: today.focus ?? today.line,
+                        symbol: today.primary == .result ? "arrow.right" : "play.fill", height: 230,
+                        fallback: .edzes, action: primaryAction)
+                .accessibilityHint(primaryHint)
+            TSPanel {
+                VStack(alignment: .leading, spacing: 14) {
+                    if let p = today.progress { progress(p) }
+                    if !today.facts.isEmpty { tiles }
+                    primaryButton
+                    TSEdzesActs(acts: quietActs, leadSecondary: false)
                 }
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
-            if !today.facts.isEmpty { facts }
-            if let p = today.progress { progress(p) }
-            acts
         }
     }
 
-    private var head: some View {
+    private var eyebrow: String { [today.label, today.badge].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ") }
+
+    private var primaryAction: () -> Void {
+        today.primary == .result ? actions.result : actions.start
+    }
+
+    private var primaryHint: String {
+        switch today.primary {
+        case .start: "Megnyitja a mai edzés eligazítását, onnan indul"
+        case .resume: "Visszavisz a futó edzéshez"
+        case .result: "Megmutatja a mai edzés eredményét"
+        case .none: ""
+        }
+    }
+
+    @ViewBuilder private var primaryButton: some View {
+        switch today.primary {
+        case .start:
+            TSButton("Indítás", icon: "play.fill", action: actions.start).accessibilityHint(primaryHint)
+        case .resume:
+            TSButton("Folytatás", icon: "play.fill", action: actions.start).accessibilityHint(primaryHint)
+        case .result:
+            TSButton("Eredmény", icon: "medal", action: actions.result).accessibilityHint(primaryHint)
+        case .none:
+            EmptyView()
+        }
+    }
+
+    /// Start, length, exercise count: each a value with its small label, on its own inner glass tile.
+    private var tiles: some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-            : AnyLayout(HStackLayout(spacing: 10))
-        return layout {
-            HStack(spacing: 10) {
-                TSEdzesGlyph(icon: icon)
-                Text(today.label).tsEyebrow(TS.ink2)
-                if today.progress != nil { TSBadge("Fut", tint: TS.sageText, filled: true) }
-            }
-            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-            if let badge = today.badge { TSBadge(badge, tint: TS.stoneText).lineLimit(1) }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var icon: String {
-        switch today.kind {
-        case .rest: "moon.zzz"
-        case .sport: "figure.run"
-        case .done, .past: "checkmark"
-        case .future: "calendar"
-        default: "dumbbell"
-        }
-    }
-
-    /// Start, length, exercise count: each a value with its small label (the fact's own icon beside the label).
-    private var facts: some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
         return layout {
             ForEach(today.facts) { f in
                 VStack(alignment: .leading, spacing: 4) {
@@ -268,10 +275,12 @@ struct TSEdzesGlance: View {
                     }
                     .tsEyebrow(TS.ink2)
                     Text(f.value).font(TSType.numberS).foregroundStyle(TS.ink)
-                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .lineLimit(1).minimumScaleFactor(0.7)
                         .contentTransition(.numericText())
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12)
+                .tsGlass(in: tileShape, .inner)
                 .accessibilityElement(children: .combine)
             }
         }
@@ -280,40 +289,57 @@ struct TSEdzesGlance: View {
     private func progress(_ p: Double) -> some View {
         let pct = Int((p * 100).rounded())
         return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                TSBadge("Fut", tint: TS.sageText, filled: true)
+                Text("\(pct) % megvan").font(TSType.small.weight(.semibold)).monospacedDigit()
+                    .foregroundStyle(TS.ink2).contentTransition(.numericText())
+            }
             TSLevel(p, tint: TS.sage, height: 8)
-            Text("\(pct) % megvan").font(TSType.small.weight(.semibold)).monospacedDigit()
-                .foregroundStyle(TS.ink2).contentTransition(.numericText())
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(pct) százalék megvan")
+        .accessibilityLabel("Fut az edzés, \(pct) százalék megvan")
     }
 
-    // MARK: the acts
+    // MARK: a day with nothing to start (rest, done, sport, past, future, no plan)
 
-    @ViewBuilder private var acts: some View {
-        let quiet = quietActs
-        VStack(alignment: .leading, spacing: 6) {
-            switch today.primary {
-            case .start:
-                TSButton("Indítás", icon: "play", action: actions.start)
-                    .accessibilityHint("Megnyitja a mai edzés eligazítását, onnan indul")
-            case .resume:
-                TSButton("Folytatás", icon: "play", action: actions.start)
-                    .accessibilityHint("Visszavisz a futó edzéshez")
-            case .result:
-                TSButton("Eredmény", icon: "medal", action: actions.result)
-                    .accessibilityHint("Megmutatja a mai edzés eredményét")
-            case .none:
-                EmptyView()
+    private var calm: some View {
+        TSPanel(today.label) {
+            VStack(alignment: .leading, spacing: 14) {
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                    : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
+                layout {
+                    picture
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(today.title).font(.title2.bold()).foregroundStyle(TS.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let sub = today.focus ?? today.line {
+                            Text(sub).font(TSType.label).foregroundStyle(TS.ink2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        if let badge = today.badge { TSBadge(badge, tint: TS.stoneText).lineLimit(1) }
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isHeader)
+                }
+                if !today.facts.isEmpty { tiles }
+                TSEdzesActs(acts: quietActs, leadSecondary: true)
             }
-            // With nothing to start, the day's first act is the clear one (outlined); the rest stay quiet links.
-            if today.primary == .none, let lead = quiet.first {
-                TSButton(lead.id, kind: .secondary, icon: lead.icon, action: lead.action)
-                    .accessibilityHint(lead.hint)
-                TSEdzesLinks(acts: Array(quiet.dropFirst()))
-            } else {
-                TSEdzesLinks(acts: quiet)
-            }
+        }
+    }
+
+    @ViewBuilder private var picture: some View {
+        switch today.kind {
+        case .done, .past:
+            TSSuccessMark(size: 64, symbol: "checkmark")
+        case .rest:
+            TSIllustration(.cairn, radius: 18).frame(width: 84, height: 84)
+        case .sport:
+            TSIllustration(.reeds, radius: 18).frame(width: 84, height: 84)
+        case .future:
+            TSIllustration(.sun, radius: 18).frame(width: 84, height: 84)
+        default:
+            TSIllustration(.leaf, radius: 18).frame(width: 84, height: 84)
         }
     }
 
@@ -344,24 +370,52 @@ struct TSEdzesGlance: View {
     // MARK: no mezociklus, nothing today
 
     private var build: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
-                TSEdzesGlyph(icon: "calendar.badge.plus")
-                Text("Mezociklus").tsEyebrow(TS.ink2)
+        TSPanel("Mezociklus") {
+            VStack(alignment: .leading, spacing: 14) {
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                    : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
+                layout {
+                    TSIllustration(.leaf, radius: 18).frame(width: 84, height: 84)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(TSEdzesCopy.buildTitle).font(.title2.bold()).foregroundStyle(TS.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(TSEdzesCopy.buildLine).font(TSType.label).foregroundStyle(TS.ink2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                TSButton(TSEdzesCopy.buildButton, icon: "plus", action: actions.buildOrStart)
+                    .accessibilityHint(TSEdzesCopy.buildHint)
+                TSEdzesActs(acts: [TSEdzesAct(id: "Egyedi edzés", icon: "dumbbell",
+                                              hint: "Megnyitja a saját edzéseidet", action: actions.customWorkout)],
+                            leadSecondary: false)
             }
-            .accessibilityElement(children: .combine)
-            Text(TSEdzesCopy.buildTitle).font(TSType.voiceL).foregroundStyle(TS.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Text(TSEdzesCopy.buildLine).font(TSType.label).foregroundStyle(TS.ink2)
-                .fixedSize(horizontal: false, vertical: true)
-            TSButton(TSEdzesCopy.buildButton, icon: "plus", action: actions.buildOrStart)
-                .accessibilityHint(TSEdzesCopy.buildHint)
-            TSEdzesLinks(acts: [TSEdzesAct(id: "Egyedi edzés", icon: "dumbbell",
-                                           hint: "Megnyitja a saját edzéseidet", action: actions.customWorkout)])
         }
     }
 }
+
+/// The glance's quiet acts: ghost buttons side by side, stacked when they do not fit. With nothing to start
+/// (`leadSecondary`) the first one is the clear glass button.
+struct TSEdzesActs: View {
+    let acts: [TSEdzesAct]
+    let leadSecondary: Bool
+
+    var body: some View {
+        if !acts.isEmpty {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { ForEach(Array(acts.enumerated()), id: \.element.id) { i, a in button(a, i, wide: false) } }
+                VStack(spacing: 6) { ForEach(Array(acts.enumerated()), id: \.element.id) { i, a in button(a, i, wide: true) } }
+            }
+        }
+    }
+
+    private func button(_ a: TSEdzesAct, _ i: Int, wide: Bool) -> some View {
+        TSButton(a.id, kind: leadSecondary && i == 0 ? .secondary : .ghost, icon: a.icon, wide: wide, action: a.action)
+            .accessibilityHint(a.hint)
+    }
+}
+
 
 extension EdzesFulModel {
     /// No running mezociklus and nothing today: the glance is the build card (the shipped face showed only it).

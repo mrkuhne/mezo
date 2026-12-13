@@ -15,20 +15,14 @@ struct TSNaploAverages: View {
     private static let moments = ["Reggel", "Délben", "Délután", "Este"]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TS.gap) {
-            VStack(alignment: .leading, spacing: 4) {
-                TSSectionHead("A napod átlaga")
+        TSPanel("A napod átlaga") {
+            VStack(alignment: .leading, spacing: 12) {
                 Text(items.contains(where: { $0.week != nil })
                      ? "A nap négy pillanata; a szaggatott vonal a heti átlagod."
                      : "A nap négy pillanata.")
                     .font(TSType.small).foregroundStyle(TS.ink2)
                     .fixedSize(horizontal: false, vertical: true)
-            }
-            ForEach(Array(items.enumerated()), id: \.element.id) { i, a in
-                VStack(alignment: .leading, spacing: TS.gap) {
-                    if i > 0 { TSWaterline() }
-                    block(a)
-                }
+                ForEach(items) { a in block(a) }
             }
         }
     }
@@ -51,6 +45,9 @@ struct TSNaploAverages: View {
             stones(a)
             momentValues(a)
         }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken(a))
     }
@@ -67,22 +64,31 @@ struct TSNaploAverages: View {
         }
     }
 
+    /// Soft rounded bars, one per moment (0…10), the week's mean as a dashed line over them.
     private func stones(_ a: NaploDayAverage) -> some View {
-        TSBars(a.moments.map { $0.map { Double($0) } }, tint: TS.dusk, range: 0...10, height: 48)
-            .overlay {
-                if let week = a.week {
-                    // the week's mean as a dashed waterline over the stones (same 0…10 scale as the bars)
-                    GeometryReader { g in
-                        let y = g.size.height * (1 - CGFloat(min(max(week / 10, 0), 1)))
-                        Path { p in
-                            p.move(to: CGPoint(x: 0, y: y))
-                            p.addLine(to: CGPoint(x: g.size.width, y: y))
-                        }
-                        .stroke(TS.ink2.opacity(0.65), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+        let height: CGFloat = 56
+        return HStack(alignment: .bottom, spacing: 0) {
+            ForEach(Array(a.moments.enumerated()), id: \.offset) { _, v in
+                Capsule()
+                    .fill(v == nil ? TS.ink3.opacity(0.15) : TS.sky.opacity(0.85))
+                    .frame(width: 14, height: max(height * CGFloat(min(max(Double(v ?? 0) / 10, 0), 1)), 6))
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
+        }
+        .frame(height: height, alignment: .bottom)
+        .overlay {
+            if let week = a.week {
+                GeometryReader { g in
+                    let y = g.size.height * (1 - CGFloat(min(max(week / 10, 0), 1)))
+                    Path { p in
+                        p.move(to: CGPoint(x: 0, y: y))
+                        p.addLine(to: CGPoint(x: g.size.width, y: y))
                     }
+                    .stroke(TS.ink2.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
                 }
             }
-            .accessibilityHidden(true)
+        }
+        .accessibilityHidden(true)
     }
 
     @ViewBuilder private func momentValues(_ a: NaploDayAverage) -> some View {
@@ -122,11 +128,13 @@ struct TSNaploAverages: View {
 
 // MARK: - Deep dive: folds and rows
 
-/// A `TSFold` that keeps its own open state (the face is an extension of the host and has no state of its own).
+/// A glass panel whose small caps title opens and closes it; it keeps its own open state (the face is an extension of
+/// the host and has no state of its own).
 struct TSNaploFold<Content: View>: View {
     private let title: String
     private let content: Content
     @State private var open: Bool
+    @Environment(\.accessibilityReduceMotion) private var still
 
     init(_ title: String, startOpen: Bool = false, @ViewBuilder content: () -> Content) {
         self.title = title
@@ -135,7 +143,32 @@ struct TSNaploFold<Content: View>: View {
     }
 
     var body: some View {
-        TSFold(title, open: $open) { content }
+        VStack(alignment: .leading, spacing: 12) {
+            Button {
+                withAnimation(still ? nil : TSMotion.component) { open.toggle() }
+            } label: {
+                HStack(spacing: 8) {
+                    Text(title).tsPanelTitle().multilineTextAlignment(.leading)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3)
+                        .rotationEffect(.degrees(open ? 180 : 0))
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: TS.touch)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(TSPressStyle(tick: false))
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityValue(open ? "nyitva" : "csukva")
+            .accessibilityHint(open ? "Összecsukja" : "Kinyitja")
+            if open {
+                content.transition(still ? .opacity : .opacity.combined(with: .offset(y: -6)))
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 6)
+        .padding(.bottom, open ? 10 : 0)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .tsGlass(in: RoundedRectangle(cornerRadius: TS.rCard, style: .continuous), .pane)
     }
 }
 
@@ -193,7 +226,7 @@ struct TSNaploLine<Trailing: View>: View {
         HStack(spacing: 12) {
             Image(systemName: icon).font(.body.weight(.regular)).foregroundStyle(tint)
                 .frame(width: 38, height: 38)
-                .background { TSPebble(seed: title.count).fill(tint.opacity(0.14)) }
+                .background { Circle().fill(tint.opacity(0.16)) }
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(TSType.bodyStrong).foregroundStyle(TS.ink).multilineTextAlignment(.leading)
@@ -209,7 +242,9 @@ struct TSNaploLine<Trailing: View>: View {
                 Image(systemName: "chevron.right").font(TSType.small.weight(.semibold)).foregroundStyle(TS.ink2)
             }
         }
+        .padding(.horizontal, 12).padding(.vertical, 4)
         .frame(minHeight: 52)
+        .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
     }
 }
 

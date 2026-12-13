@@ -2,13 +2,13 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// The Tengerszem face of Ma (design experiment `mezo-r36n9.432`). `MaPage` keeps its state, loaders, sheets, covers
-// and destinations; this only draws them.
-//  · glance (one mist pane over the lake): Atlas's headline for the day and the three tarns — Regeneráció large,
-//    Terhelés and Alvás beside it, each opening its score page
-//  · explore (open ground): Atlas's message + „Atlas a tegnapodról", „A mai napod" as three rows, and the existing
-//    weekly / Szokások / Rutin / Szakértők components, in the host's own section order (`maSections`)
-//  · deep: the Idővonal as a waterline
+// The Tengerszem face of Ma (design experiment `mezo-r36n9.432`, round 2). `MaPage` keeps its state, loaders, sheets,
+// covers and destinations; this only draws them. Top to bottom, on the sage lake photograph:
+//  · the day's verdict in bold sans straight on the photo, then the „Mai állapot" progress panel: Regeneráció as the
+//    big number, Terhelés and Alvás as nested glass tiles (each opens its score page)
+//  · „Atlas üzenete" panel (serif note, time + sun illustration, „Beszéljük meg") and „Atlas a tegnapról" as a photo card
+//  · „A mai napod" panel (three rows on inner glass) and the „Idővonal" panel; the existing weekly / Szokások / Rutin /
+//    Szakértők components follow in the host's own section order (`maSections`)
 // The rows and the timeline live in `TSMaDay.swift`.
 
 extension MaPage {
@@ -72,42 +72,23 @@ extension MaPage {
                 }
             }
         case .boop:
-            if let brief { tsOpen(after: prev) { tsMessage(brief) }.id("scene") }
+            if let brief { tsMessage(brief).id("scene") }
         case .napCarousel:
             if let brief {
-                tsOpen(after: prev) {
-                    TSMaDayRows(brief: brief, kajaPoints: pastDay == nil ? kaja?.score : nil, today: pastDay == nil,
-                                vitals: pastDay == nil ? vitals : nil, onKaja: { onRoom(RoomEntry(.fuel)) },
-                                onSport: { onTab(.edzes) }, onHealth: { onTab(.test) })
-                }
-                .id("mid")
+                TSMaDayRows(brief: brief, kajaPoints: pastDay == nil ? kaja?.score : nil, today: pastDay == nil,
+                            vitals: pastDay == nil ? vitals : nil, onKaja: { onRoom(RoomEntry(.fuel)) },
+                            onSport: { onTab(.edzes) }, onHealth: { onTab(.test) })
+                    .id("mid")
             }
         case .timeline:
             if let brief {
-                tsOpen(after: prev) {
-                    TSMaTimeline(entries: dayTimeline(brief),
-                                 sleepScore: dailyScores(brief).first { $0.kind == .alvas }?.percent.map { min($0, 100) })
-                }
-                .id("bottom")
+                TSMaTimeline(entries: dayTimeline(brief),
+                             sleepScore: dailyScores(brief).first { $0.kind == .alvas }?.percent.map { min($0, 100) })
+                    .id("bottom")
             }
         case .tanulas, .szokasok, .rutinCard, .rutinScene, .szakertok:
             // the existing components, unchanged: the host's own builder, with its closures, ids and zoom sources
             section(s)
-        }
-    }
-
-    /// An open-ground section: a waterline above it when the one before was open ground too (cards bring their edge).
-    private func tsOpen<V: View>(after prev: MaSection?, @ViewBuilder _ content: () -> V) -> some View {
-        VStack(alignment: .leading, spacing: TS.gapL) {
-            if tsIsOpen(prev) { TSWaterline() }
-            content()
-        }
-    }
-
-    private func tsIsOpen(_ s: MaSection?) -> Bool {
-        switch s {
-        case .boop?, .napCarousel?, .timeline?: true
-        default: false
         }
     }
 
@@ -162,8 +143,9 @@ extension MaPage {
 
 // MARK: - The glance
 
-/// Atlas's headline and the three tarns, in one mist pane over the lake. Regeneráció is the large tarn; Terhelés and
-/// Alvás sit beside it (under it at the accessibility text sizes). Each opens its score page; a past day only shows.
+/// The day's verdict on the photo, then the progress panel: Regeneráció as the big number, Terhelés and Alvás as two
+/// nested glass tiles beside it (under it at the accessibility text sizes). Each opens its score page; a past day only
+/// shows. (The host gives no per-day levels for the week here, so no bars.)
 struct TSMaGlance: View {
     let rings: [ScoreRing]
     let headline: String?
@@ -176,54 +158,64 @@ struct TSMaGlance: View {
     private var others: [ScoreRing] { rings.filter { $0.kind != .regeneracio } }
 
     var body: some View {
-        TSMistPane(padding: 18) {
-            VStack(alignment: .leading, spacing: 18) {
-                if waiting {
-                    VStack(alignment: .leading, spacing: 8) { TSBone(230, height: 22); TSBone(160, height: 22) }
-                        .tsFog()
-                        .accessibilityHidden(true)
-                } else if let headline, !headline.isEmpty {
-                    TSAtlasNote(headline, large: true)
-                }
+        VStack(alignment: .leading, spacing: TS.gap) {
+            greeting
+            TSPanel("Mai állapot") {
                 if typeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 16) {
-                        if let lead { tile(lead, large: true).frame(maxWidth: .infinity) }
-                        ForEach(others) { tile($0, large: false) }
+                    VStack(alignment: .leading, spacing: 12) {
+                        if let lead { hero(lead) }
+                        ForEach(others) { tile($0) }
                     }
                 } else {
                     HStack(alignment: .center, spacing: 12) {
-                        if let lead { tile(lead, large: true) }
-                        VStack(alignment: .leading, spacing: 10) {
-                            ForEach(others) { tile($0, large: false) }
+                        if let lead { hero(lead).frame(maxWidth: .infinity, alignment: .leading) }
+                        VStack(spacing: 10) {
+                            ForEach(others) { tile($0) }
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(maxWidth: .infinity)
                     }
                 }
             }
         }
     }
 
-    private func tile(_ ring: ScoreRing, large: Bool) -> some View {
+    @ViewBuilder private var greeting: some View {
+        if waiting {
+            VStack(alignment: .leading, spacing: 8) { TSBone(230, height: 26); TSBone(150, height: 26) }
+                .tsFog()
+                .accessibilityHidden(true)
+        } else if let headline, !headline.isEmpty {
+            Text(headline)
+                .font(.system(.title, design: .default).weight(.bold))
+                .foregroundStyle(TS.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+        }
+    }
+
+    private func figure(_ ring: ScoreRing) -> String { ring.dialText ?? "–" }
+
+    /// Regeneráció: the big number with its label and state.
+    private func hero(_ ring: ScoreRing) -> some View {
         Button { onScore(ring.kind) } label: {
-            let layout = large ? AnyLayout(VStackLayout(alignment: .center, spacing: 8))
-                               : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-            layout {
-                TSMaTarn(ring: ring, size: large ? 124 : 58, large: large, waiting: waiting)
-                VStack(alignment: large ? .center : .leading, spacing: 2) {
-                    Text(ring.kind.title).font(TSType.labelStrong).foregroundStyle(TS.ink)
-                        .lineLimit(1).minimumScaleFactor(0.8)
-                    if waiting {
-                        TSBone(60, height: 10).tsFog().padding(.top, 3)
-                    } else if !ring.caption.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(ring.kind.title).font(TSType.labelStrong).foregroundStyle(TS.ink2)
+                if waiting {
+                    TSBone(90, height: 48).tsFog()
+                } else {
+                    Text(figure(ring))
+                        .font(TSType.hero).foregroundStyle(TS.ink)
+                        .lineLimit(1).minimumScaleFactor(0.55)
+                        .contentTransition(.numericText())
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    if !ring.caption.isEmpty {
                         Text(ring.caption).font(TSType.small).foregroundStyle(TS.ink2)
-                            .multilineTextAlignment(large ? .center : .leading)
-                            .lineLimit(3)
-                            .fixedSize(horizontal: false, vertical: true)
+                            .lineLimit(3).fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .frame(maxWidth: large ? 140 : nil, alignment: large ? .center : .leading)
             }
-            .padding(6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(minHeight: TS.touch)
             .contentShape(Rectangle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(waiting ? "\(ring.kind.title), töltöm" : ring.accessibility)
@@ -231,76 +223,51 @@ struct TSMaGlance: View {
         .buttonStyle(TSPressStyle())
         .vkZoomSource(ShellPage.score(ring.kind), radius: TS.rInner)
         .disabled(past)
-        .accessibilityHint(past ? "A részletek a mai napnál nyílnak meg"
-                                : "Megnyitja \(ring.kind == .alvas ? "az" : "a") \(ring.kind.title) részleteit")
-    }
-}
-
-/// One daily score as a tarn seen from above: the pool is the score, a ring of mist marks Terhelés's target band, a
-/// thin outer ring says it went past 100. Drawn from the ring the host already built (`ScoreRing`), nothing new.
-struct TSMaTarn: View {
-    let ring: ScoreRing
-    let size: CGFloat
-    let large: Bool
-    let waiting: Bool
-    @Environment(\.accessibilityReduceMotion) private var still
-
-    private var tint: Color {
-        switch ring.kind {
-        case .regeneracio: TS.moss
-        case .terheles: TS.stone
-        case .alvas: TS.dusk
-        }
-    }
-    private var seed: Double {
-        switch ring.kind {
-        case .terheles: 0.7
-        case .regeneracio: 2.1
-        case .alvas: 3.6
-        }
+        .accessibilityHint(hint(ring))
     }
 
-    var body: some View {
-        ZStack {
-            TSDepthGauge(value: waiting ? nil : ring.fraction, tint: tint, rings: large ? 5 : 3, seed: seed, size: size) {
-                centre
+    /// Terhelés / Alvás: a nested glass tile with the number and its note.
+    private func tile(_ ring: ScoreRing) -> some View {
+        let shape = RoundedRectangle(cornerRadius: TS.rInner, style: .continuous)
+        return Button { onScore(ring.kind) } label: {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(ring.kind.title).font(TSType.small.weight(.semibold)).foregroundStyle(TS.ink2)
+                if waiting {
+                    TSBone(50, height: 22).tsFog()
+                } else {
+                    Text(figure(ring)).font(TSType.number).foregroundStyle(TS.ink)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .contentTransition(.numericText())
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    if !ring.caption.isEmpty {
+                        Text(ring.caption).font(TSType.small).foregroundStyle(TS.ink2)
+                            .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
-            if !waiting, let band = ring.dialBand {
-                // the target band: a soft ring of mist at the band's depth
-                let lo = band.lowerBound / 100, hi = band.upperBound / 100
-                TSContour(inset: CGFloat(1 - (lo + hi) / 2), seed: seed)
-                    .stroke(tint.opacity(0.2), lineWidth: max(3, size * CGFloat(hi - lo) * 0.43))
-            }
-            if !waiting, ring.over {
-                // past the top: one thin ring just outside the shore
-                Circle().stroke(tint, lineWidth: 1.5).frame(width: size + 8, height: size + 8)
-            }
+            .padding(12)
+            .frame(maxWidth: .infinity, minHeight: TS.touch, alignment: .leading)
+            .tsGlass(in: shape, .inner)
+            .contentShape(shape)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(waiting ? "\(ring.kind.title), töltöm" : ring.accessibility)
         }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
+        .buttonStyle(TSPressStyle())
+        .vkZoomSource(ShellPage.score(ring.kind), radius: TS.rInner)
+        .disabled(past)
+        .accessibilityHint(hint(ring))
     }
 
-    @ViewBuilder private var centre: some View {
-        if !waiting, let text = ring.dialText {
-            Text(text)
-                .font(large ? TSType.hero : TSType.numberS)
-                .foregroundStyle(TS.ink)
-                .lineLimit(1).minimumScaleFactor(0.55)
-                .frame(maxWidth: size * 0.8)
-                .contentTransition(.numericText())
-                .animation(still ? nil : TSMotion.component, value: ring.percent)
-                .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        } else {
-            Text("–").font(large ? TSType.number : TSType.body).foregroundStyle(TS.ink2)
-                .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        }
+    private func hint(_ ring: ScoreRing) -> String {
+        past ? "A részletek a mai napnál nyílnak meg"
+             : "Megnyitja \(ring.kind == .alvas ? "az" : "a") \(ring.kind.title) részleteit"
     }
 }
 
 // MARK: - Atlas's message
 
-/// Atlas's message on the open ground: its words in serif, the time, one quiet way into the chat, and the
-/// „Atlas a tegnapodról" row when yesterday's review exists.
+/// „Atlas üzenete": its words in serif, the time beside a small painted sun, the way into the chat; and „Atlas a
+/// tegnapról" as a photo card when yesterday's review exists.
 struct TSMaMessage: View {
     let text: String
     let time: String
@@ -310,19 +277,27 @@ struct TSMaMessage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TS.gap) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text("Atlas üzenete").font(TSType.section).foregroundStyle(TS.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                Text(time).font(TSType.small).monospacedDigit().foregroundStyle(TS.ink2)
+            TSPanel("Atlas üzenete") {
+                TSAtlasNote(text)
+                    .accessibilityLabel("Atlas üzenete: \(text)")
+                HStack(spacing: 12) {
+                    TSIllustration(.sun, radius: 14).frame(width: 64, height: 64)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Elkészült").font(TSType.small).foregroundStyle(TS.ink3)
+                        Text(time).font(TSType.numberS).foregroundStyle(TS.ink)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
+                .accessibilityElement(children: .combine)
+                TSButton("Beszéljük meg", kind: .secondary, icon: "bubble.left.and.bubble.right", action: onChat)
+                    .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
             }
-            TSAtlasNote(text)
-                .accessibilityLabel("Atlas üzenete: \(text)")
-            TSButton("Beszéljük meg", kind: .secondary, icon: "bubble.left.and.bubble.right", wide: false, action: onChat)
-                .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
             if let yesterday {
-                TSRow(icon: "clock.arrow.circlepath", tint: TS.duskText, title: "Atlas a tegnapodról", sub: yesterday,
-                      action: onYesterday)
+                TSPhotoCard(image: nil, eyebrow: "Tegnap", title: "Atlas a tegnapról", subtitle: yesterday,
+                            symbol: "arrow.right", height: 150, fallback: .naplo, action: onYesterday)
                     .accessibilityHint("Megnyitja Atlas rövid értékelését a tegnapi napról")
             }
         }

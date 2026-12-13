@@ -2,7 +2,7 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// The glance-adjacent sections of the Étel face (`TSEtelFace.swift`, mezo-r36n9.432): jobs, the day's meals and the
+// The upper panels of the Étel face (`TSEtelFace.swift`, mezo-r36n9.432, round 2): jobs, the meal photo cards and the
 // hour grid. Each is a pure view of the day (`KVModel`) and the host's routes; nothing here loads, saves or presents.
 
 // MARK: - Jobs: what Atlas is analysing, or has finished and waits for one look
@@ -16,11 +16,10 @@ struct TSEtelJobs: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        TSCard(padding: 16) {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(cards.enumerated()), id: \.element.id) { i, card in
-                    if i > 0 { TSEtelDivider(inset: 50).padding(.vertical, 4) }
-                    row(card)
+        TSPanel("Függőben") {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(cards) { card in
+                    row(card).tsEtelInner()
                 }
             }
         }
@@ -35,9 +34,9 @@ struct TSEtelJobs: View {
     private func row(_ card: PendingDraft) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: icon(card)).font(.body).foregroundStyle(TS.ochreText)
+                Image(systemName: icon(card)).font(.body).foregroundStyle(TS.blushText)
                     .frame(width: 38, height: 38)
-                    .background { TSPebble(seed: 3).fill(TS.ochre.opacity(0.16)) }
+                    .background { TSPebble(seed: 3).fill(TS.blush.opacity(0.35)) }
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -56,7 +55,6 @@ struct TSEtelJobs: View {
             actions(card)
                 .padding(.leading, typeSize.isAccessibilitySize ? 0 : 50)
         }
-        .padding(.vertical, 8)
     }
 
     @ViewBuilder private func actions(_ card: PendingDraft) -> some View {
@@ -113,7 +111,7 @@ struct TSEtelJobProgress: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(TS.track)
                 Capsule()
-                    .fill(LinearGradient(colors: [TS.ochre.opacity(0), TS.ochre, TS.ochre.opacity(0)],
+                    .fill(LinearGradient(colors: [TS.sage.opacity(0), TS.sage, TS.sage.opacity(0)],
                                          startPoint: .leading, endPoint: .trailing))
                     .frame(width: geo.size.width * 0.4)
                     .offset(x: still ? geo.size.width * 0.3 : geo.size.width * phase)
@@ -130,93 +128,102 @@ struct TSEtelJobProgress: View {
     }
 }
 
-// MARK: - Mai étkezések: the hours with meals first, the full day one tap away
+// MARK: - Mai étkezések: photo cards of the meals, or the whole day hour by hour (a segment switches)
 
 struct TSEtelMeals: View {
     let model: KVModel
     @Binding var gridOpen: Bool
     let onMeal: (UUID) -> Void
     let onAdd: (Int) -> Void
-    /// The fold's id: the past day's „Étkezés rögzítése" scrolls here.
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// The panel's id: the past day's „Étkezés rögzítése" scrolls here, to the hours.
     static let gridID = "etel.grid"
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TS.gap) {
-            TSSectionHead(model.isToday ? "Mai étkezések" : "A nap étkezései")
-            if model.meals.isEmpty {
-                Text(model.isToday ? "Még nem rögzítettél ma. Az órák melletti + jellel bármikorra beírhatod."
-                                   : "Erre a napra nincs rögzített étkezés.")
-                    .font(TSType.label).foregroundStyle(TS.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                VStack(spacing: 0) {
-                    ForEach(Array(model.meals.enumerated()), id: \.element.id) { i, m in
-                        if i > 0 { TSEtelDivider(inset: 56) }
-                        TSEtelMealRow(meal: m, seed: i) { onMeal(m.id) }
+        TSPanel(model.isToday ? "Mai étkezések" : "A nap étkezései") {
+            VStack(alignment: .leading, spacing: 14) {
+                TSSegment([(false, "Étkezések"), (true, "Óránként")], selected: gridOpen) { gridOpen = $0 }
+                if gridOpen {
+                    TSEtelHourGrid(model: model, onMeal: onMeal, onAdd: onAdd)
+                } else if model.meals.isEmpty {
+                    Text(model.isToday ? "Még nem rögzítettél ma. Az órák melletti + jellel bármikorra beírhatod."
+                                       : "Erre a napra nincs rögzített étkezés.")
+                        .font(TSType.label).foregroundStyle(TS.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .tsEtelInner()
+                } else {
+                    let columns = typeSize.isAccessibilitySize
+                        ? [GridItem(.flexible())]
+                        : [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+                    LazyVGrid(columns: columns, spacing: 12) {
+                        ForEach(model.meals) { m in
+                            TSEtelMealCard(meal: m) { onMeal(m.id) }
+                        }
                     }
                 }
             }
-            TSFold("Teljes nap óránként", open: $gridOpen) {
-                TSEtelHourGrid(model: model, onMeal: onMeal, onAdd: onAdd)
-            }
-            .id(TSEtelMeals.gridID)
         }
+        .id(TSEtelMeals.gridID)
     }
 }
 
-/// One meal: its time, what it was, its energy and macros, its score as a small tarn. A tap opens the meal page.
-struct TSEtelMealRow: View {
+/// One meal as a photo card (no photo on the day read, so the soft painted leaf is the picture): its time as the
+/// eyebrow, the name, energy and macros, the score as a small round badge. A tap opens the meal page.
+struct TSEtelMealCard: View {
     let meal: KVMeal
-    let seed: Int
     let action: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let stacked = typeSize.isAccessibilitySize
-        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                             : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         Button(action: action) {
-            layout {
-                Text(verbatim: KVModel.time(meal.hour)).font(TSType.small.weight(.semibold)).monospacedDigit()
-                    .foregroundStyle(TS.ink2)
-                    .frame(minWidth: 44, alignment: .leading)
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Image(systemName: tsEtelOutline(meal.icon)).font(.footnote).foregroundStyle(TS.ochreText)
-                        Text(verbatim: meal.name).font(TSType.bodyStrong).foregroundStyle(TS.ink)
-                            .lineLimit(stacked ? nil : 2).multilineTextAlignment(.leading)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .top) {
+                    Text(verbatim: KVModel.time(meal.hour)).font(TSType.panel).tracking(0.9).monospacedDigit()
+                        .foregroundStyle(.white.opacity(0.92))
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background { Capsule().fill(.ultraThinMaterial) }
+                    Spacer(minLength: 4)
+                    if let score = meal.score {
+                        Text(verbatim: String(score)).font(.footnote.weight(.semibold)).monospacedDigit()
+                            .foregroundStyle(.white)
+                            .frame(width: 34, height: 34)
+                            .background { Circle().fill(.ultraThinMaterial) }
+                            .overlay { Circle().strokeBorder(.white.opacity(0.5), lineWidth: 1) }
                     }
-                    Text(verbatim: "\(huInt(meal.kcal)) kcal · F \(meal.p) g · Sz \(meal.c) g · Zs \(meal.f) g")
-                        .font(TSType.small).monospacedDigit().foregroundStyle(TS.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(maxWidth: stacked ? nil : CGFloat.infinity, alignment: .leading)
-                TSEtelMiniTarn(score: meal.score, seed: seed)
+                .environment(\.colorScheme, .dark)
+                Spacer(minLength: 0)
+                Text(verbatim: meal.name).font(.headline).foregroundStyle(.white)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: "\(huInt(meal.kcal)) kcal").font(TSType.small.weight(.semibold)).monospacedDigit()
+                    Text(verbatim: "F \(meal.p) · Sz \(meal.c) · Zs \(meal.f) g").font(.caption).monospacedDigit()
+                }
+                .foregroundStyle(.white.opacity(0.92))
             }
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .contentShape(Rectangle())
+            .padding(12)
+            .frame(maxWidth: .infinity, minHeight: 170, alignment: .leading)
+            .background {
+                Color.clear
+                    .overlay { TSIllustration(.leaf, radius: 0) }
+                    .overlay {
+                        LinearGradient(colors: [.black.opacity(0.0), .black.opacity(0.12), .black.opacity(0.55)],
+                                       startPoint: .top, endPoint: .bottom)
+                    }
+            }
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(.white.opacity(0.45), lineWidth: 1) }
+            .shadow(color: Color(red: 0.18, green: 0.24, blue: 0.27).opacity(0.12), radius: 12, y: 6)
+            .contentShape(shape)
         }
         .buttonStyle(TSPressStyle())
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(KVModel.time(meal.hour)), \(meal.name), \(meal.kcal) kilokalória, fehérje \(meal.p), szénhidrát \(meal.c), zsír \(meal.f) gramm"
                             + (meal.score.map { ", pontszám \($0)" } ?? ""))
         .accessibilityHint("Megnyitja az étkezést")
-    }
-}
-
-/// A meal's 0–100 score as a small tarn ("–" when it has none).
-struct TSEtelMiniTarn: View {
-    let score: Int?
-    let seed: Int
-    var body: some View {
-        TSDepthGauge(value: score.map { Double($0) / 100 }, tint: TS.ochre, rings: 3, seed: Double(seed) * 0.9 + 0.4,
-                     size: 44) {
-            Text(verbatim: score.map(String.init) ?? "–").font(.footnote.weight(.semibold)).monospacedDigit()
-                .foregroundStyle(score == nil ? TS.ink2 : TS.ink)
-                .minimumScaleFactor(0.7)
-        }
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .accessibilityHidden(true)
+        .accessibilityAddTraits(.isButton)
     }
 }
 
@@ -236,6 +243,9 @@ struct TSEtelHourGrid: View {
                 row(h, meals: byHour[h] ?? [], now: now == h)
             }
         }
+        .padding(.horizontal, 12).padding(.vertical, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
     }
 
     private func row(_ h: Int, meals: [KVMeal], now: Bool) -> some View {
@@ -267,16 +277,8 @@ struct TSEtelHourGrid: View {
                 }
             }
             Spacer(minLength: 8)
-            Button { onAdd(h) } label: {
-                Image(systemName: "plus").font(.body.weight(.regular)).foregroundStyle(TS.sageText)
-                    .frame(width: 36, height: 36)
-                    .background { TSPebble(seed: h).fill(TS.sageSoft) }
-                    .frame(width: TS.touch, height: TS.touch)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(TSPressStyle())
-            .accessibilityLabel("Étkezés rögzítése \(h) órára")
-            .accessibilityHint("Megnyitja a rögzítést erre az órára")
+            TSRoundButton("plus", label: "Étkezés rögzítése \(h) órára", kind: .primary, size: 34) { onAdd(h) }
+                .accessibilityHint("Megnyitja a rögzítést erre az órára")
         }
         .frame(minHeight: 52)
     }

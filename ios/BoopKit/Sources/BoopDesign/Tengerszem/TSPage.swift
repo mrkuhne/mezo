@@ -103,17 +103,18 @@ public struct TSWeekStrip: View {
             Text(d.letter).font(.caption2.weight(.semibold)).tracking(0.6)
                 .foregroundStyle(on ? TS.ink : TS.ink3)
             ZStack {
+                let tile = RoundedRectangle(cornerRadius: 14, style: .continuous)
                 if on {
-                    TSPebble(seed: seed).fill(TS.sage)
+                    tile.fill(TS.sage)
                         .shadow(color: TS.sage.opacity(0.35), radius: 8, y: 4)
                 } else {
-                    TSPebble(seed: seed).fill(.ultraThinMaterial)
+                    Color.clear.tsGlass(in: tile, .clear)
                     if case .level(let v) = d.mark {
-                        // the day's level: the pebble fills like a pool
-                        TSPebble(seed: seed).fill(TS.sage.opacity(0.42))
+                        // the day's level: the tile fills from the bottom
+                        tile.fill(TS.sage.opacity(0.30))
                             .mask(alignment: .bottom) { Rectangle().frame(height: 44 * CGFloat(min(max(v, 0.06), 1))) }
                     }
-                    TSPebble(seed: seed).stroke(d.isToday ? TS.sageText : Color.white.opacity(0.5), lineWidth: d.isToday ? 1.6 : 0.8)
+                    if d.isToday { tile.strokeBorder(TS.sage, lineWidth: 1.6) }
                 }
                 VStack(spacing: 1) {
                     Text("\(d.number)").font(.callout.weight(on ? .semibold : .regular)).monospacedDigit()
@@ -237,8 +238,8 @@ public struct TSPage<Header: View, Content: View>: View {
 
     public var body: some View {
         ZStack(alignment: .top) {
-            TS.ground.ignoresSafeArea()
-            TSPlateLayer(weather: weather, profile: profile, hour: hour, height: plateHeight, scroll: scroll)
+            // round 2: one photograph behind the whole page, as in the reference (the plate band is retired)
+            TSBackdrop(weather, offset: scroll.offset)
             scroller
             TSCompactHeader(title: title, date: compactDate, onDate: onCompactDate, scroll: scroll)
         }
@@ -323,7 +324,7 @@ private struct TSCompactHeader: View {
         // a veil of mist behind the capsule, up under the status bar: scrolled text fades out instead of running
         // under the clock
         .background(alignment: .top) {
-            LinearGradient(stops: [.init(color: TS.ground, location: 0), .init(color: TS.ground.opacity(0.88), location: 0.5),
+            LinearGradient(stops: [.init(color: TS.ground.opacity(0.72), location: 0), .init(color: TS.ground.opacity(0.45), location: 0.5),
                                    .init(color: TS.ground.opacity(0), location: 1)],
                            startPoint: .top, endPoint: .bottom)
                 .frame(height: 80)

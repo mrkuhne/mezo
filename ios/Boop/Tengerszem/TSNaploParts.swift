@@ -20,12 +20,13 @@ struct TSNaploReveal<Content: View>: View {
     }
 }
 
-// MARK: - Glance: the day as a strip of moments
+// MARK: - Glance: the day's four check-ins as numbered steps
 
-/// The one mist pane over the lake: how many of the day's four check-ins are done, Atlas's line about the day (or
-/// what is open now), the four moments as pebbles on a line, and the one thing still open as the sage action. A done
-/// pebble opens its answers right under the pane (the host's `VKCheckInDetail`, on the open ground, never in the
-/// pane). Past days read only, with *Pótlom* inside the host's 7-day window.
+/// The first panel: „A nap négy bejelentkezése" with its „N / 4 kész" on the right, the four moments as the
+/// reference's numbered steps (done = check, open = sage ring „most", missed = blush dashed „kimaradt"), Atlas's line
+/// about the day in the serif voice and the one thing still open as the sage button. A done step opens its answers
+/// right under the panel (the host's `VKCheckInDetail`); the open step starts the check-in; a catch-up-able missed
+/// step is *Pótlom*. Past days read only, with *Pótlom* inside the host's 7-day window.
 struct TSNaploGlance: View {
     let moments: [DayFour.Moment]
     let calendar: Calendar
@@ -42,11 +43,9 @@ struct TSNaploGlance: View {
     let onWrite: (() -> Void)?
 
     @State private var selected: String?
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var still
 
     static let adjectives: [String: String] = ["06:30": "reggeli", "10:00": "déli", "14:00": "délutáni", "20:00": "esti"]
-    static let symbols: [String: String] = ["06:30": "sunrise", "10:00": "sun.max", "14:00": "sun.haze", "20:00": "moon"]
 
     /// „a déli" / „az esti" — the moment with its article, for sentences and hints.
     static func named(_ m: DayFour.Moment) -> String {
@@ -61,6 +60,10 @@ struct TSNaploGlance: View {
     private var open: DayFour.Moment? { moments.first { $0.state == .now } }
     /// The latest missed moment that can still be caught up (on a past day: the evening close first).
     private var catchUp: DayFour.Moment? { moments.last { $0.state == .missed(catchUp: true) } }
+    /// Every other catch-up-able moment: a small ghost button each, so no *Pótlom* is lost.
+    private var otherCatchUps: [DayFour.Moment] {
+        moments.filter { $0.state == .missed(catchUp: true) && $0.slot != (open == nil ? catchUp?.slot : nil) }
+    }
     private var shownCheckIn: LedgerCheckIn? {
         guard let selected else { return nil }
         return checkIns.filter { $0.slot == selected }.max { $0.capturedAt < $1.capturedAt }
@@ -69,11 +72,12 @@ struct TSNaploGlance: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TS.gap) {
-            TSMistPane(padding: 20) {
-                VStack(alignment: .leading, spacing: 18) {
+            TSPanel {
+                VStack(alignment: .leading, spacing: 16) {
                     head
+                    TSSteps(steps, onTap: tapped)
+                    energies
                     sentence
-                    strip
                     if shownCheckIn == nil, done > 0 {
                         Text("Koppints egy kész bejelentkezésre a válaszaidért.")
                             .font(TSType.small).foregroundStyle(TS.ink2)
@@ -89,25 +93,24 @@ struct TSNaploGlance: View {
         .animation(still ? nil : TSMotion.component, value: selected)
     }
 
-    // MARK: head and sentence
+    // MARK: head, steps
 
     private var head: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                eyebrow
+                title
                 Spacer(minLength: 8)
                 count
             }
             VStack(alignment: .leading, spacing: 6) {
-                eyebrow
+                title
                 count
             }
         }
     }
 
-    private var eyebrow: some View {
-        Text("A nap négy bejelentkezése").tsEyebrow(TS.ink2)
-            .accessibilityAddTraits(.isHeader)
+    private var title: some View {
+        Text("A nap négy bejelentkezése").tsPanelTitle().accessibilityAddTraits(.isHeader)
     }
 
     private var count: some View {
@@ -118,6 +121,45 @@ struct TSNaploGlance: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Négyből \(done) kész")
+    }
+
+    private var steps: [TSStep] {
+        moments.map { m in
+            switch m.state {
+            case .done(let time, _):
+                TSStep(id: m.slot, label: m.title, note: naploTime(time, calendar: calendar), state: .done)
+            case .now:
+                TSStep(id: m.slot, label: m.title, note: "most", state: .current)
+            case .missed:
+                TSStep(id: m.slot, label: m.title, note: "kimaradt", state: .missed)
+            case .upcoming(let when):
+                TSStep(id: m.slot, label: m.title, note: when.isEmpty ? nil : when, state: .todo)
+            }
+        }
+    }
+
+    private func tapped(_ step: TSStep) {
+        guard let m = moments.first(where: { $0.slot == step.id }) else { return }
+        switch m.state {
+        case .done: selected = selected == m.slot ? nil : m.slot
+        case .now: onNow(m.slot)
+        case .missed(catchUp: true): onCatchUp(m.slot)
+        default: break
+        }
+    }
+
+    /// The energy each done moment answered (the old pebble captions), kept as one quiet line.
+    @ViewBuilder private var energies: some View {
+        let parts: [String] = moments.compactMap { m in
+            if case .done(_, let energy) = m.state, let energy { return "\(m.title) \(energy)" }
+            return nil
+        }
+        if !parts.isEmpty {
+            Text("Energia: " + parts.joined(separator: " · "))
+                .font(TSType.small).monospacedDigit().foregroundStyle(TS.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel("Energia a bejelentkezéseknél: " + parts.joined(separator: ", "))
+        }
     }
 
     /// What the day says in one line: Atlas's sentence about the closed day, else the state of the moments.
@@ -143,131 +185,6 @@ struct TSNaploGlance: View {
         }
     }
 
-    // MARK: the strip of moments
-
-    private var strip: some View {
-        let columns = typeSize.isAccessibilitySize ? 2 : 4
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .top), count: columns),
-                         alignment: .center, spacing: 16) {
-            ForEach(Array(moments.enumerated()), id: \.element.id) { i, m in tile(m, seed: i) }
-        }
-        .background(alignment: .top) {
-            // the day's line the four pebbles sit on
-            if !typeSize.isAccessibilitySize {
-                Rectangle().fill(TS.hairline).frame(height: 1)
-                    .padding(.top, 27).padding(.horizontal, 28)
-                    .accessibilityHidden(true)
-            }
-        }
-    }
-
-    @ViewBuilder private func tile(_ m: DayFour.Moment, seed: Int) -> some View {
-        let face = VStack(spacing: 6) {
-            pebble(m, seed: seed)
-            Text(m.title).font(TSType.labelStrong).foregroundStyle(TS.ink)
-                .lineLimit(1).minimumScaleFactor(0.8)
-            caption(m)
-        }
-        .frame(maxWidth: .infinity, minHeight: TS.touch, alignment: .top)
-        .contentShape(Rectangle())
-
-        switch m.state {
-        case .done:
-            Button { selected = selected == m.slot ? nil : m.slot } label: { face }
-                .buttonStyle(TSPressStyle())
-                .accessibilityLabel(spoken(m))
-                .accessibilityHint(selected == m.slot ? "Elrejti a válaszaidat" : "Megmutatja a válaszaidat")
-                .accessibilityAddTraits(selected == m.slot ? .isSelected : [])
-        case .now:
-            Button { onNow(m.slot) } label: { face }
-                .buttonStyle(TSPressStyle())
-                .accessibilityLabel(spoken(m))
-                .accessibilityHint("Elindítja \(Self.named(m)) bejelentkezést")
-        case .missed(catchUp: true):
-            Button { onCatchUp(m.slot) } label: { face }
-                .buttonStyle(TSPressStyle())
-                .accessibilityLabel(spoken(m))
-                .accessibilityHint("Utólag kitöltöd \(Self.named(m)) bejelentkezést")
-        default:
-            face
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(spoken(m))
-        }
-    }
-
-    private func pebble(_ m: DayFour.Moment, seed: Int) -> some View {
-        let isDone: Bool = { if case .done = m.state { true } else { false } }()
-        let isMissed: Bool = { if case .missed = m.state { true } else { false } }()
-        let isNow = m.state == .now
-        let fill: AnyShapeStyle = isDone ? AnyShapeStyle(TS.dusk.opacity(0.30))
-            : isNow ? AnyShapeStyle(TS.sageSoft) : AnyShapeStyle(TS.shore.opacity(0.85))
-        return ZStack {
-            TSPebble(seed: seed).fill(fill)
-            if isNow {
-                TSPebble(seed: seed).stroke(TS.sage, lineWidth: 2)
-                    .shadow(color: TS.sage.opacity(still ? 0 : 0.45), radius: 8)
-            } else if isMissed {
-                TSPebble(seed: seed).stroke(TS.ink3, style: StrokeStyle(lineWidth: 1.4, dash: [3, 4]))
-            } else if isDone {
-                TSPebble(seed: seed).stroke(TS.duskText.opacity(0.45), lineWidth: 1)
-            } else {
-                TSPebble(seed: seed).stroke(TS.hairline, lineWidth: 1)
-            }
-            if selected == m.slot {
-                TSPebble(seed: seed).stroke(TS.ink, lineWidth: 1.4).padding(-5)
-            }
-            Image(systemName: Self.symbols[m.slot] ?? "circle")
-                .font(.title3.weight(.light))
-                .foregroundStyle(isDone ? TS.duskText : (isNow ? TS.sageText : TS.ink2))
-                .opacity(isDone || isNow ? 1 : 0.75)
-            if isDone {
-                Image(systemName: "checkmark").font(TSType.eyebrow.weight(.bold)).foregroundStyle(TS.onSage)
-                    .frame(width: 18, height: 18)
-                    .background { Circle().fill(TS.sage) }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                    .offset(x: 3, y: 3)
-            }
-        }
-        .frame(width: 54, height: 54)
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .accessibilityHidden(true)
-    }
-
-    @ViewBuilder private func caption(_ m: DayFour.Moment) -> some View {
-        switch m.state {
-        case .done(let time, let energy):
-            VStack(spacing: 1) {
-                Text(naploTime(time, calendar: calendar)).font(TSType.small).monospacedDigit().foregroundStyle(TS.ink2)
-                if let energy {
-                    Text("energia \(energy)").font(TSType.small).monospacedDigit().foregroundStyle(TS.ink2)
-                }
-            }
-        case .now:
-            Text("most").font(TSType.small.weight(.semibold)).foregroundStyle(TS.sageText)
-        case .missed(let canCatch):
-            VStack(spacing: 4) {
-                Text("kimaradt").font(TSType.small).foregroundStyle(TS.ink2)
-                if canCatch {
-                    Text("Pótlom").font(TSType.small.weight(.semibold)).foregroundStyle(TS.sageText)
-                        .padding(.horizontal, 10).frame(minHeight: 26)
-                        .background { Capsule().strokeBorder(TS.sageText.opacity(0.55), lineWidth: 1) }
-                }
-            }
-        case .upcoming(let when):
-            Text(when).font(TSType.small).foregroundStyle(TS.ink2).multilineTextAlignment(.center)
-        }
-    }
-
-    private func spoken(_ m: DayFour.Moment) -> String {
-        switch m.state {
-        case .done(let time, let energy):
-            "\(m.title): kész \(naploTime(time, calendar: calendar))-kor" + (energy.map { ", energia \($0)" } ?? "")
-        case .missed(let canCatch): "\(m.title): kimaradt" + (canCatch ? ", pótolható" : "")
-        case .now: "\(m.title): most kitölthető"
-        case .upcoming(let when): when.isEmpty ? "\(m.title): még nem nyílt meg" : "\(m.title): \(when)"
-        }
-    }
-
     // MARK: the one thing still open
 
     @ViewBuilder private var actions: some View {
@@ -283,6 +200,10 @@ struct TSNaploGlance: View {
                     withAnimation(still ? nil : TSMotion.nav) { onWrite() }
                 }
                 .accessibilityHint("A mai bejegyzések mezőjére visz")
+            }
+            ForEach(otherCatchUps) { m in
+                TSButton("Pótlom · \(m.title)", kind: .ghost, icon: "arrow.uturn.backward") { onCatchUp(m.slot) }
+                    .accessibilityHint("Utólag kitöltöd \(Self.named(m)) bejelentkezést")
             }
             if open == nil, let onNew {
                 TSButton("Új bejelentkezés", kind: .secondary, icon: "plus", action: onNew)
@@ -308,27 +229,30 @@ struct TSNaploReview: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            TSSectionHead("Atlas a napról")
-            if !review.chips.isEmpty {
-                NapErtekelesFlow(spacing: 8) {
-                    ForEach(review.chips, id: \.self) { chip in
-                        TSBadge(chip.label, tint: Self.tint(chip.tone))
+        TSPanel("Atlas a napról") {
+            VStack(alignment: .leading, spacing: 14) {
+                if !review.chips.isEmpty {
+                    NapErtekelesFlow(spacing: 8) {
+                        ForEach(review.chips, id: \.self) { chip in
+                            TSBadge(chip.label, tint: Self.tint(chip.tone))
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel(review.chips.map(\.label).joined(separator: ", "))
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(review.chips.map(\.label).joined(separator: ", "))
-            }
-            TSAtlasNote(review.good)
-            if let next = review.next {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Másnapra").tsEyebrow(TS.ink2)
-                    Text(next).font(TSType.voice).foregroundStyle(TS.ink)
-                        .lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+                TSAtlasNote(review.good)
+                if let next = review.next {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Másnapra").tsEyebrow(TS.ink2)
+                        Text(next).font(TSType.voice).foregroundStyle(TS.ink)
+                            .lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
+                    .accessibilityElement(children: .combine)
                 }
-                .padding(.leading, 30)   // under the note's text, past Atlas's mark
-                .accessibilityElement(children: .combine)
             }
         }
     }
@@ -356,44 +280,54 @@ struct TSNaploJournal: View {
     }
     private var words: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+    private var innerShape: RoundedRectangle { RoundedRectangle(cornerRadius: TS.rInner, style: .continuous) }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: TS.gap) {
-            TSSectionHead(isToday ? "Mai bejegyzések" : "Bejegyzések")
-            if isToday { writer }
-            if let problem {
-                Label(problem, systemImage: "exclamationmark.circle")
-                    .font(TSType.small).foregroundStyle(TS.blushText)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if shown.isEmpty {
-                if isToday {
-                    Text("Ma még nincs napló-sor.").font(TSType.label).foregroundStyle(TS.ink2)
+        TSPanel(isToday ? "Mai bejegyzések" : "Bejegyzések") {
+            VStack(alignment: .leading, spacing: 12) {
+                if isToday { writer }
+                if let problem {
+                    Label(problem, systemImage: "exclamationmark.circle")
+                        .font(TSType.small).foregroundStyle(TS.blushText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if shown.isEmpty {
+                    empty
                 } else {
-                    TSEmpty("Erre a napra nincs napló-sor.", actionTitle: "Hozzáírás", action: onLonger)
-                }
-            } else {
-                if !isToday {
-                    TSButton("Hozzáírás", kind: .secondary, icon: "square.and.pencil", wide: false, action: onLonger)
-                        .accessibilityHint("Megnyitja a napló-írást, ahol a napot is választhatod")
-                }
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(Array(shown.enumerated()), id: \.element.id) { i, line in
-                        if i > 0 { TSWaterline() }
-                        row(line)
+                    if !isToday {
+                        TSButton("Hozzáírás", kind: .secondary, icon: "square.and.pencil", wide: false, action: onLonger)
+                            .accessibilityHint("Megnyitja a napló-írást, ahol a napot is választhatod")
                     }
+                    ForEach(shown) { line in row(line) }
                 }
             }
         }
     }
 
+    /// The reference's quiet modal moment: a painted picture and one line.
+    private var empty: some View {
+        VStack(spacing: 10) {
+            TSIllustration(.reeds, radius: 18).frame(width: 72, height: 72)
+            Text(isToday ? "Ma még nincs napló-sor." : "Erre a napra nincs napló-sor.")
+                .font(TSType.label).foregroundStyle(TS.ink2).multilineTextAlignment(.center)
+            if !isToday {
+                TSButton("Hozzáírás", kind: .ghost, icon: "square.and.pencil", wide: false, action: onLonger)
+                    .accessibilityHint("Megnyitja a napló-írást, ahol a napot is választhatod")
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+    }
+
     @ViewBuilder private var writer: some View {
         TextField("", text: $draft, prompt: Text("Mi történt ma?").foregroundStyle(TS.ink2), axis: .vertical)
-            .lineLimit(2...6)
+            .lineLimit(3...8)
             .font(TSType.body)
             .foregroundStyle(TS.ink)
             .focused(typing)
             .padding(14)
-            .background(TS.well, in: .rect(cornerRadius: TS.rInner, style: .continuous))
+            .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+            .tsGlass(in: innerShape, .inner)
             .accessibilityLabel("Napló sor")
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 10) { buttons }
@@ -402,7 +336,7 @@ struct TSNaploJournal: View {
     }
 
     @ViewBuilder private var buttons: some View {
-        TSButton(saving ? "Mentés…" : "Mentés", kind: words.isEmpty ? .secondary : .primary, icon: "checkmark",
+        TSButton(saving ? "Mentés…" : "Mentés", kind: .secondary, icon: "checkmark",
                  wide: false, action: onSave)
             .disabled(words.isEmpty || saving)
             .accessibilityHint("Elmenti a sort a mai naplóba")
@@ -430,7 +364,9 @@ struct TSNaploJournal: View {
                 }
             }
         }
+        .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .tsGlass(in: innerShape, .inner)
         .accessibilityElement(children: .combine)
     }
 

@@ -16,25 +16,50 @@ struct TSTestTrends: View {
     /// Folds whose state differs from the default (the first open, the rest closed).
     @State private var toggled: Set<String> = []
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
         VStack(alignment: .leading, spacing: TS.gap) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Hosszú távon").tsEyebrow(TS.ink2).accessibilityAddTraits(.isHeader)
+            TSPanel("Hosszú távon") {
                 Text("Minden értéket a saját szokásodhoz mérek: a görbék mögötti halvány sáv a szokásos tartományod.")
-                    .font(TSType.small).foregroundStyle(TS.ink2).fixedSize(horizontal: false, vertical: true)
+                    .font(TSType.label).foregroundStyle(TS.ink2).fixedSize(horizontal: false, vertical: true)
             }
             ForEach(Array(groups.enumerated()), id: \.element.id) { i, g in
-                VStack(alignment: .leading, spacing: TS.gap) {
-                    if i > 0 { TSWaterline() }
-                    TSFold(g.title, open: isOpen(g.id, first: i == 0)) { groupBody(g) }
-                }
-                .id(g.id)
+                group(g, open: isOpen(g.id, first: i == 0))
+                    .id(g.id)
             }
         }
         .onAppear {
             if let focus, let i = groups.firstIndex(where: { $0.id == focus }), i > 0 { toggled.insert(focus) }
         }
+    }
+
+    /// One metric group as a glass panel whose small caps title is the fold's button.
+    private func group(_ g: TestState.Group, open: Binding<Bool>) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Button {
+                withAnimation(still ? nil : TSMotion.component) { open.wrappedValue.toggle() }
+            } label: {
+                HStack(spacing: 8) {
+                    Text(g.title).tsPanelTitle().multilineTextAlignment(.leading)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3)
+                        .rotationEffect(.degrees(open.wrappedValue ? 180 : 0))
+                        .accessibilityHidden(true)
+                }
+                .frame(minHeight: TS.touch)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(TSPressStyle(tick: false))
+            .accessibilityLabel(g.title)
+            .accessibilityValue(open.wrappedValue ? "nyitva" : "zárva")
+            .accessibilityHint(open.wrappedValue ? "Összecsukja" : "Kinyitja")
+            .accessibilityAddTraits(.isHeader)
+            if open.wrappedValue { groupBody(g) }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .tsGlass(in: RoundedRectangle(cornerRadius: TS.rCard, style: .continuous), .pane)
     }
 
     private func isOpen(_ id: String, first: Bool) -> Binding<Bool> {
@@ -52,7 +77,7 @@ struct TSTestTrends: View {
                 }
             }
         } else if g.metrics.contains(where: \.measured) {
-            VStack(alignment: .leading, spacing: TS.gapL) {
+            VStack(alignment: .leading, spacing: 12) {
                 ForEach(g.metrics) { m in metric(m) }
             }
         } else {
@@ -81,6 +106,9 @@ struct TSTestTrends: View {
                     .accessibilityHidden(true)
             }
         }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
     }
 
     private func figures(_ m: TestState.Metric) -> some View {
@@ -92,7 +120,7 @@ struct TSTestTrends: View {
                 Image(systemName: m.icon.replacingOccurrences(of: ".fill", with: ""))
                     .font(TSType.body).foregroundStyle(TS.blushText)
                     .frame(width: 38, height: 38)
-                    .background { TSPebble(seed: m.id.count).fill(TS.blush.opacity(0.22)) }
+                    .background { TSPebble(seed: m.id.count).fill(TS.blush.opacity(0.30)) }
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(m.title).font(TSType.labelStrong).foregroundStyle(TS.ink)

@@ -33,7 +33,9 @@ struct TSShell: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            TS.ground.ignoresSafeArea()
+            // round 2: the tab's photograph also sits behind every page the tab pushes (their ground is a veil)
+            TSBackdrop(tab.weather)
+                .animation(TSMotion.fog, value: tabRaw)
             ForEach(TSTab.allCases) { t in
                 if t == tab || visited.contains(t) {
                     NavigationStack(path: path(t)) {

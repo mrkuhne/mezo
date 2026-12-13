@@ -34,6 +34,8 @@ public enum TS {
     // Ground and surfaces
     /// The page ground: fog white / deep lake.
     public static let ground = dyn(light: 0xF1F5F4, dark: 0x10181C)
+    /// Round 2: a thin fog veil over the photograph, for sub-pages that used to paint a solid ground.
+    public static let groundVeil = dyn(light: 0xF1F5F4, dark: 0x10181C, la: 0.34, da: 0.45)
     /// Round 2: the shore is glass too — a translucent white (light) / slate (dark) wash; the backdrop shows
     /// through it. Use `tsGlass` for real frosted panes; this colour is for plain fills inside them.
     public static let shore = dyn(light: 0xFFFFFF, dark: 0x22303A, la: 0.55, da: 0.50)
@@ -166,7 +168,10 @@ public enum TSType {
     /// Atlas's running voice: observations, explanations.
     public static let voice: Font = .system(.body, design: .serif)
     /// Section names on the open ground.
-    public static let section: Font = .system(.title3, design: .serif).weight(.regular)
+    /// Round 2: section names in the reference's sturdy sans (Atlas's voice keeps the serif).
+    public static let section: Font = .system(.title3, design: .default).weight(.semibold)
+    /// The reference's panel title (used upper-cased and tracked, `tsPanelTitle`).
+    public static let panel: Font = .system(.footnote, design: .default).weight(.semibold)
     /// The one big number of a page.
     public static let hero: Font = .system(size: 56, weight: .light, design: .default).monospacedDigit()
     /// Big numbers inside tiles.

@@ -2,13 +2,16 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// The open ground of the Tengerszem Edzés page (`mezo-r36n9.432`): A heted, Izmok terhelése and Tovább. Pure views
-// over the room's model; every act is one of `EdzesFulActions`. Terem = stone, sport = dusk, everywhere on the page.
+// The glass panels of the Tengerszem Edzés page (`mezo-r36n9.432`, round 2): A heted, Sport a héten, Izmok terhelése and
+// Tovább. Pure views over the room's model; every act is one of `EdzesFulActions`. Terem = stone, sport = dusk.
+
+private let tsEdzesTile = RoundedRectangle(cornerRadius: TS.rInner, style: .continuous)
 
 // MARK: - A heted
 
-/// Kardió and Izom as two tarns side by side — this week's load against the band the past weeks set, the band a ring
-/// of mist — and the week's sport under them with Részletek and Rögzítés. Stacked at the largest text sizes.
+/// Kardió and Izom as two inner glass tiles side by side — the verdict word, the big number and the band the past weeks
+/// set as a soft track with a white knob where this week's load sits — then the week's sport in its own panel.
+/// Stacked at the largest text sizes.
 struct TSEdzesHeted: View {
     let loads: [EdzesFulLoad]
     let sport: EdzesFulSport
@@ -17,17 +20,15 @@ struct TSEdzesHeted: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TS.gap) {
-            TSWaterline()
-            TSSectionHead("A heted")
-            let layout = typeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(spacing: TS.gapL))
-                : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
-            layout {
-                ForEach(Array(loads.enumerated()), id: \.element.id) { i, l in
-                    tarn(l, seed: 0.6 + Double(i) * 1.9)
+            TSPanel("A heted") {
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(spacing: 10))
+                    : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+                layout {
+                    ForEach(loads) { l in tile(l) }
                 }
             }
-            sportBlock.padding(.top, 10)
+            sportPanel
         }
     }
 
@@ -40,87 +41,58 @@ struct TSEdzesHeted: View {
         }
     }
 
-    private func tarn(_ l: EdzesFulLoad, seed: Double) -> some View {
+    private func tile(_ l: EdzesFulLoad) -> some View {
         let (word, color) = status(l)
-        let top = Double(max(1, l.top))
-        let depth: (Int) -> CGFloat = { v in CGFloat(1 - min(max(Double(v) / top, 0), 1)) }
-        return VStack(spacing: 8) {
+        return VStack(alignment: .leading, spacing: 8) {
             Text("\(l.title) terhelés").tsEyebrow(TS.ink2)
-            Text(word).font(TSType.section).foregroundStyle(color)
-            TSDepthGauge(value: Double(l.value) / top, tint: TS.stone, seed: seed, size: 136) {
-                ZStack {
-                    if l.status != .calibrating {
-                        // the optimal band: a ring of mist between its two depth lines
-                        let band = TSEdzesBand(outer: depth(l.high), inner: depth(l.low), seed: seed)
-                        band.fill(TS.sage.opacity(0.22), style: FillStyle(eoFill: true))
-                        band.stroke(TS.sageText.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
-                    }
-                    Text("\(l.value)").font(TSType.number).foregroundStyle(TS.ink)
-                        .contentTransition(.numericText())
-                }
-            }
+            Text(word).font(TSType.labelStrong).foregroundStyle(color)
+            Text("\(l.value)").font(TSType.hero).foregroundStyle(TS.ink)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .contentTransition(.numericText())
+            TSEdzesBandTrack(value: l.value, low: l.low, high: l.high, top: l.top,
+                             showBand: l.status != .calibrating)
+                .padding(.top, 2)
             Text(l.status == .calibrating ? "Még tanulom, kell néhány hét adat" : "Optimális sáv: \(l.low)–\(l.high)")
-                .font(TSType.small).foregroundStyle(TS.ink2).multilineTextAlignment(.center)
+                .font(TSType.small).foregroundStyle(TS.ink2)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .tsGlass(in: tsEdzesTile, .inner)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(l.accessibility)
     }
 
     // MARK: sport
 
-    private var sportBlock: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ViewThatFits(in: .horizontal) {
+    private var sportPanel: some View {
+        TSPanel("Sport a héten", actionTitle: "Részletek", action: actions.openSport) {
+            VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .center, spacing: 8) {
-                    sportEyebrow
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text("\(sport.done)").font(TSType.number).foregroundStyle(TS.ink)
+                            .contentTransition(.numericText())
+                        Text(sport.planned > 0 ? "/ \(sport.planned) alkalom" : "alkalom")
+                            .font(TSType.label).foregroundStyle(TS.ink2)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(sportCount)
                     Spacer(minLength: 8)
-                    detailsLink
+                    Text("Rögzítés").font(TSType.small).foregroundStyle(TS.ink2).accessibilityHidden(true)
+                    TSRoundButton("plus", label: "Rögzítés", action: actions.logSport)
+                        .accessibilityHint("Egy sportalkalom rögzítése")
                 }
-                VStack(alignment: .leading, spacing: 0) {
-                    sportEyebrow
-                    detailsLink
-                }
-            }
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("\(sport.done)").font(TSType.number).foregroundStyle(TS.ink).contentTransition(.numericText())
-                Text(sport.planned > 0 ? "/ \(sport.planned) alkalom" : "alkalom").font(TSType.label).foregroundStyle(TS.ink2)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(sportCount)
-            if sport.rows.isEmpty {
-                Text("Ezen a héten nincs tervezett sport.").font(TSType.label).foregroundStyle(TS.ink2)
-            } else {
-                VStack(spacing: 0) { ForEach(sport.rows.prefix(3)) { row($0) } }
-                if sport.rows.count > 3 {
-                    Text("További \(sport.rows.count - 3) alkalom a Részletekben.")
-                        .font(TSType.small).foregroundStyle(TS.ink2)
+                if sport.rows.isEmpty {
+                    Text("Ezen a héten nincs tervezett sport.").font(TSType.label).foregroundStyle(TS.ink2)
+                } else {
+                    VStack(spacing: 8) { ForEach(sport.rows.prefix(3)) { row($0) } }
+                    if sport.rows.count > 3 {
+                        Text("További \(sport.rows.count - 3) alkalom a Részletekben.")
+                            .font(TSType.small).foregroundStyle(TS.ink2)
+                    }
                 }
             }
-            TSButton("Rögzítés", kind: .secondary, icon: "plus", action: actions.logSport)
-                .accessibilityHint("Egy sportalkalom rögzítése")
-                .padding(.top, 4)
         }
-    }
-
-    private var sportEyebrow: some View {
-        Text("Sport a héten").tsEyebrow(TS.ink2).accessibilityAddTraits(.isHeader)
-    }
-
-    private var detailsLink: some View {
-        Button(action: actions.openSport) {
-            HStack(spacing: 4) {
-                Text("Részletek").font(TSType.labelStrong)
-                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).accessibilityHidden(true)
-            }
-            .foregroundStyle(TS.sageText)
-            .frame(minHeight: TS.touch)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(TSPressStyle())
-        .accessibilityLabel("Részletek")
-        .accessibilityHint("Megnyitja a sport oldalát: a hét, a napló és a terv")
     }
 
     private var sportCount: String {
@@ -129,6 +101,7 @@ struct TSEdzesHeted: View {
             : "Sport a héten: \(sport.done) alkalom"
     }
 
+    /// A picker row on inner glass; a done session sits on the sage wash.
     private func row(_ r: EdzesFulSport.Row) -> some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
@@ -145,44 +118,68 @@ struct TSEdzesHeted: View {
             if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
             Text(r.when).font(TSType.small).foregroundStyle(TS.ink2)
         }
-        .padding(.vertical, 8)
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .tsGlass(in: tsEdzesTile, .inner)
+        .overlay { if r.done { tsEdzesTile.fill(TS.sageSoft) } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([r.name, r.when, r.detail, r.done ? "megvolt" : nil].compactMap { $0 }.joined(separator: ", "))
     }
 }
 
-/// The ring between two depth lines of a tarn (filled even-odd): the optimal band on a `TSDepthGauge`.
-struct TSEdzesBand: Shape {
-    var outer: CGFloat
-    var inner: CGFloat
-    var seed: Double
+/// The reference's slider look: a thin soft track, the optimal band as a sage stretch of it, and a white knob where
+/// this week's value sits. Drawn only; the tile around it speaks the values.
+struct TSEdzesBandTrack: View {
+    let value: Int
+    let low: Int
+    let high: Int
+    let top: Int
+    let showBand: Bool
 
-    func path(in rect: CGRect) -> Path {
-        var p = TSContour(inset: outer, seed: seed).path(in: rect)
-        p.addPath(TSContour(inset: inner, seed: seed).path(in: rect))
-        return p
+    var body: some View {
+        GeometryReader { g in
+            let w = g.size.width
+            let t = CGFloat(max(1, top))
+            let at: (Int) -> CGFloat = { v in w * min(max(CGFloat(v) / t, 0), 1) }
+            ZStack(alignment: .leading) {
+                Capsule().fill(TS.track).frame(height: 6)
+                if showBand {
+                    Capsule().fill(TS.sage.opacity(0.42))
+                        .frame(width: max(6, at(high) - at(low)), height: 6)
+                        .offset(x: min(at(low), max(w - 6, 0)))
+                }
+                Circle().fill(Color.white)
+                    .frame(width: 20, height: 20)
+                    .shadow(color: Color.black.opacity(0.18), radius: 4, y: 1)
+                    .overlay { Circle().strokeBorder(TS.sage.opacity(0.45), lineWidth: 1) }
+                    .offset(x: min(max(at(value) - 10, 0), max(w - 20, 0)))
+            }
+            .frame(height: 20, alignment: .leading)
+        }
+        .frame(height: 20)
+        .accessibilityHidden(true)
     }
 }
 
 // MARK: - Izmok terhelése
 
-/// The eight muscle groups, one row each: the unisex muscle mark (terem and sport as its two waters, as before), the
-/// group's name, how used up it is now, and the level — terem water first, then sport, the rested part dry.
+/// The eight muscle groups, one inner glass row each: the unisex muscle mark (terem and sport as its two waters, as
+/// before), the group's name, how used up it is now, and the level — terem first, then sport, the rested part dry.
 struct TSEdzesIzmok: View {
     let muscles: [EdzesFulMuscle]
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TS.gap) {
-            TSWaterline()
-            TSSectionHead("Izmok terhelése")
+        TSPanel("Izmok terhelése") {
             if muscles.isEmpty {
                 TSEmpty("Ezen a héten még nincs terhelés",
                         line: "Az első edzés vagy sport után itt látod, melyik izmod mennyire terhelt.")
             } else {
-                legend
-                VStack(spacing: 14) {
-                    ForEach(Array(muscles.enumerated()), id: \.element.id) { i, m in row(m, seed: i) }
+                VStack(alignment: .leading, spacing: 10) {
+                    legend
+                    VStack(spacing: 8) {
+                        ForEach(Array(muscles.enumerated()), id: \.element.id) { i, m in row(m, seed: i) }
+                    }
                 }
             }
         }
@@ -226,6 +223,9 @@ struct TSEdzesIzmok: View {
                 TSEdzesSplitLevel(level: m.level, gymPart: gymPart, hasSport: m.sportShare > 0)
             }
         }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .tsGlass(in: tsEdzesTile, .inner)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(m.accessibility)
         .accessibilityValue(split)
@@ -256,88 +256,77 @@ struct TSEdzesSplitLevel: View {
 
 // MARK: - Tovább
 
-/// The deep dive: the running mezociklus (or the card that builds one — unless the glance already is it), then
-/// Egyedi edzés, Egyedi sport and Terem-beállítások as rows.
+/// The deep dive: the running mezociklus (or the panel that builds one — unless the glance already is it), then
+/// Egyedi edzés, Egyedi sport and Terem-beállítások as picker rows.
 struct TSEdzesTovabb: View {
     let model: EdzesFulModel
     let actions: EdzesFulActions
 
     var body: some View {
         VStack(alignment: .leading, spacing: TS.gap) {
-            TSWaterline()
-            TSSectionHead("Tovább")
             if let mezo = model.mezo {
                 TSEdzesMezoCard(mezo: mezo, onOpen: actions.openMezo)
             } else if !model.tsBuildInGlance {
                 buildCard
             }
-            VStack(spacing: 0) {
-                TSRow(icon: "dumbbell", tint: TS.stoneText, title: "Egyedi edzés",
-                      sub: "Egy saját edzésed, a blokkon kívül.", action: actions.customWorkout)
-                    .accessibilityHint("Megnyitja a saját edzéseidet: indítás, szerkesztés, új")
-                hairline
-                TSRow(icon: "figure.run", tint: TS.stoneText, title: "Egyedi sport",
-                      sub: "Futás, röplabda, bármi, amit mozogtál.", action: actions.customSport)
-                    .accessibilityHint("Megnyitja a sport rögzítését")
-                hairline
-                TSRow(icon: "slider.horizontal.3", tint: TS.stoneText, title: "Terem-beállítások",
-                      sub: "Mi van a termedben", action: actions.openSettings)
-                    .accessibilityHint("Megnyitja, mi van a termedben")
+            TSPanel("Tovább") {
+                VStack(spacing: 8) {
+                    nav(icon: "dumbbell", title: "Egyedi edzés", sub: "Egy saját edzésed, a blokkon kívül.",
+                        hint: "Megnyitja a saját edzéseidet: indítás, szerkesztés, új", action: actions.customWorkout)
+                    nav(icon: "figure.run", title: "Egyedi sport", sub: "Futás, röplabda, bármi, amit mozogtál.",
+                        hint: "Megnyitja a sport rögzítését", action: actions.customSport)
+                    nav(icon: "slider.horizontal.3", title: "Terem-beállítások", sub: "Mi van a termedben",
+                        hint: "Megnyitja, mi van a termedben", action: actions.openSettings)
+                }
             }
         }
     }
 
-    private var hairline: some View {
-        Rectangle().fill(TS.hairline).frame(height: 1).padding(.leading, 50).accessibilityHidden(true)
+    private func nav(icon: String, title: String, sub: String, hint: String, action: @escaping () -> Void) -> some View {
+        TSRow(icon: icon, tint: TS.stoneText, title: title, sub: sub, action: action)
+            .padding(.horizontal, 12)
+            .tsGlass(in: tsEdzesTile, .inner)
+            .accessibilityHint(hint)
     }
 
     private var buildCard: some View {
-        TSCard {
+        TSPanel("Mezociklus") {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 10) {
-                    TSEdzesGlyph(icon: "calendar.badge.plus")
-                    Text("Mezociklus").tsEyebrow(TS.ink2)
+                HStack(alignment: .center, spacing: 14) {
+                    TSIllustration(.leaf, radius: 18).frame(width: 72, height: 72)
+                    Text(TSEdzesCopy.buildTitle).font(.title3.bold()).foregroundStyle(TS.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                 }
-                .accessibilityElement(children: .combine)
-                Text(TSEdzesCopy.buildTitle).font(TSType.section).foregroundStyle(TS.ink)
-                    .fixedSize(horizontal: false, vertical: true)
                 Text(TSEdzesCopy.buildLine).font(TSType.label).foregroundStyle(TS.ink2)
                     .fixedSize(horizontal: false, vertical: true)
-                TSButton(TSEdzesCopy.buildButton, kind: .secondary, icon: "plus", action: actions.buildOrStart)
+                TSButton(TSEdzesCopy.buildButton, icon: "plus", action: actions.buildOrStart)
                     .accessibilityHint(TSEdzesCopy.buildHint)
             }
         }
     }
 }
 
-/// The running mezociklus: one card that opens the list — title, split and dates, week x of n, and one bar per week
-/// (the current one lit with its phase name, the past ones half, the rest week dashed, the future dry).
+/// The running mezociklus: one glass panel that opens the list — title, split and dates, week x of n, and one soft
+/// bar per week (the current one lit with its phase name, the past ones half, the rest week dashed, the future dry).
 struct TSEdzesMezoCard: View {
     let mezo: EdzesFulMezo
     let onOpen: () -> Void
 
     var body: some View {
         Button(action: onOpen) {
-            TSCard {
+            TSPanel("Mezociklus") {
                 VStack(alignment: .leading, spacing: 14) {
                     ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text("Mezociklus").tsEyebrow(TS.ink2)
+                        HStack(alignment: .top, spacing: 8) {
+                            heading
                             Spacer(minLength: 8)
                             weekText
                             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3)
                         }
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("Mezociklus").tsEyebrow(TS.ink2)
+                            heading
                             weekText
-                        }
-                    }
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(mezo.title).font(TSType.section).foregroundStyle(TS.ink)
-                            .multilineTextAlignment(.leading)
-                        let meta = [mezo.split, mezo.dateText].compactMap { $0 }.filter { !$0.isEmpty }
-                        if !meta.isEmpty {
-                            Text(meta.joined(separator: " · ")).font(TSType.small).foregroundStyle(TS.ink2)
                         }
                     }
                     TSEdzesWeekBars(mezo: mezo)
@@ -351,12 +340,24 @@ struct TSEdzesMezoCard: View {
         .accessibilityAddTraits(.isButton)
     }
 
+    private var heading: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(mezo.title).font(.title3.bold()).foregroundStyle(TS.ink)
+                .multilineTextAlignment(.leading)
+            let meta = [mezo.split, mezo.dateText].compactMap { $0 }.filter { !$0.isEmpty }
+            if !meta.isEmpty {
+                Text(meta.joined(separator: " · ")).font(TSType.small).foregroundStyle(TS.ink2)
+                    .multilineTextAlignment(.leading)
+            }
+        }
+    }
+
     private var weekText: some View {
         Text("\(mezo.week). hét / \(mezo.weeks)").font(TSType.labelStrong).monospacedDigit().foregroundStyle(TS.ink2)
     }
 }
 
-/// One bar per week of the block, height = the week's planned load.
+/// One soft bar per week of the block, height = the week's planned load.
 struct TSEdzesWeekBars: View {
     let mezo: EdzesFulMezo
 
@@ -387,13 +388,13 @@ struct TSEdzesWeekBars: View {
     }
 
     @ViewBuilder private func bar(n: Int, deload: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        let shape = Capsule()
         if n == mezo.week {
-            shape.fill(TS.stone)
+            shape.fill(TS.sage)
         } else if deload {
             shape.strokeBorder(TS.ink3, style: StrokeStyle(lineWidth: 1.2, dash: [3, 3]))
         } else if n < mezo.week {
-            shape.fill(TS.stone.opacity(0.42))
+            shape.fill(TS.sage.opacity(0.32))
         } else {
             shape.fill(TS.track)
         }

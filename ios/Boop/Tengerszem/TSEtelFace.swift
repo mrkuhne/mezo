@@ -5,12 +5,11 @@ import BoopDesign
 // Étel — the Tengerszem face of the food page (design experiment mezo-r36n9.432, guide §6 row "Étel").
 //
 // The host (`KajaRoot`, `Kaja/KajaPage.swift`) keeps every store, loader, sheet, push and toast; this file only draws.
-//  · glance, over the lake: Atlas's one sentence, the day's food score as a tarn, net energy, „Étkezés rögzítése"
-//  · jobs right under it: what Atlas is still analysing or waits for one look (never folded)
-//  · explore, on the open ground: the day's meals (the full hour grid folded), Makrók, Célok, Minőség +
-//    Vércukorhatás with the estimated glucose curve
-//  · deep dive: every quality factor (folded) and the doors (Receptek · Ételek · Kamra, Heti menü, Bevásárlólista)
-// The sections live in `TSEtelSections.swift`.
+// Round 2 (reference kit), every block a glass panel on the lake photograph:
+//  · headline: Atlas's sentence as a bold statement with a serif flourish
+//  · NETTÓ ENERGIA: the number, the day score badge, the balance track, égetett / evett tiles, „Étkezés rögzítése"
+//  · jobs (Függőben), MAI ÉTKEZÉSEK (photo cards | hour grid), MAKRÓK, CÉLOK, MINŐSÉG ÉS VÉRCUKORHATÁS,
+//    Minőségi tényezők (folded), TOVÁBB (the doors). Sections live in `TSEtelSections.swift` / `TSEtelExplore.swift`.
 
 extension KajaRoot {
     /// The Tengerszem face (guide §10): the same values and routes the old page gets, drawn from the kit.
@@ -72,7 +71,7 @@ struct TSEtelFace: View {
             }
         } content: {
             ScrollViewReader { proxy in
-                VStack(alignment: .leading, spacing: TS.gapL) {
+                VStack(alignment: .leading, spacing: TS.gap) {
                     if input.stale { staleLine }
                     if let model = input.model {
                         sections(model, proxy: proxy)
@@ -104,107 +103,149 @@ struct TSEtelFace: View {
     // MARK: the page, top to bottom
 
     @ViewBuilder private func sections(_ m: KVModel, proxy: ScrollViewProxy) -> some View {
-        glance(m, proxy: proxy).tsRise(0, shown: shown)
+        headline(m).tsRise(0, shown: shown)
+        netPanel(m, proxy: proxy).tsRise(1, shown: shown)
         if !input.pending.isEmpty {
             TSEtelJobs(cards: input.pending, online: input.online, onAction: input.onCard)
-                .tsRise(1, shown: shown)
+                .tsRise(2, shown: shown)
         }
         TSEtelMeals(model: m, gridOpen: gridBinding(m), onMeal: input.onMeal, onAdd: input.onAdd)
-            .tsRise(2, shown: shown)
-        TSWaterline()
-        TSEtelMacros(model: m, grams: $grams).tsRise(3, shown: shown)
-        TSWaterline()
-        TSEtelGoals(model: m, onOpen: { input.onOpen(.goals) }).tsRise(4, shown: shown)
-        TSWaterline()
-        TSEtelQuality(model: m, onMeal: input.onMeal).tsRise(5, shown: shown)
-        TSWaterline()
-        TSEtelFactors(model: m, open: $factorsOpen, onFactor: input.onFactor).tsRise(6, shown: shown)
+            .tsRise(3, shown: shown)
+        TSEtelMacros(model: m, grams: $grams).tsRise(4, shown: shown)
+        TSEtelGoals(model: m, onOpen: { input.onOpen(.goals) }).tsRise(5, shown: shown)
+        TSEtelQuality(model: m, onMeal: input.onMeal).tsRise(6, shown: shown)
+        TSEtelFactors(model: m, open: $factorsOpen, onFactor: input.onFactor).tsRise(7, shown: shown)
         TSEtelDoors(menu: input.menu, onSearch: { input.onOpen(.search) }, onWeek: input.onWeek)
-            .tsRise(7, shown: shown)
+            .tsRise(8, shown: shown)
     }
 
     private func gridBinding(_ m: KVModel) -> Binding<Bool> {
         Binding(get: { gridOpen ?? m.meals.isEmpty }, set: { gridOpen = $0 })
     }
 
-    // MARK: glance — Atlas's sentence → the tarn and net energy → the one action
+    // MARK: headline — Atlas's one sentence on the photograph: bold sans, the second clause as the serif flourish
 
-    private func glance(_ m: KVModel, proxy: ScrollViewProxy) -> some View {
+    private func headline(_ m: KVModel) -> some View {
+        headlineText(m)
+            .foregroundStyle(TS.ink).lineSpacing(2)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 4)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func headlineText(_ m: KVModel) -> Text {
+        let bold = Font.system(.title, design: .default).weight(.bold)
+        let flourish = Font.system(.title, design: .serif).italic()
+        if m.locked {
+            if m.isToday {
+                return Text("Rögzíts még \(Text(verbatim: "\(huInt(m.kcalToUnlock)) kcal").font(bold))-t a mai pontszámhoz.").font(bold)
+            }
+            return Text("Kevés rögzítés ezen a napon.").font(bold)
+        }
+        if m.score != nil {
+            let s = m.summary
+            if let r = s.range(of: ". ") {
+                let first = String(s[..<r.lowerBound]) + "."
+                let rest = String(s[r.upperBound...])
+                return Text("\(Text(verbatim: first).font(bold)) \(Text(verbatim: rest).font(flourish))")
+            }
+            return Text(verbatim: s).font(bold)
+        }
+        return Text(m.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzítés.").font(bold)
+    }
+
+    // MARK: net energy panel — the number, the day score badge, the balance track, égetett / evett, the one action
+
+    private func netPanel(_ m: KVModel, proxy: ScrollViewProxy) -> some View {
         let stacked = typeSize.isAccessibilitySize
-        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 18))
-                             : AnyLayout(HStackLayout(alignment: .center, spacing: 20))
-        return TSMistPane(padding: 20) {
-            VStack(alignment: .leading, spacing: 20) {
-                atlasLine(m)
+        let net = m.net ?? m.eaten - (m.burned ?? 0)   // the old card's own reading of the server's numbers
+        let signed = net > 0 ? "+" + huInt(net) : huInt(net)
+        let title = m.burned == nil ? "Evett energia" : "Nettó energia"
+        let scaled = m.burned != nil || m.eaten > 0
+        let burnedSpoken: String = m.burned.map { "\(huInt($0)) kilokalória" } ?? "nincs adat"
+        var spoken = "\(title): \(signed) kilokalória. Égetett: \(burnedSpoken), evett: \(huInt(m.eaten)) kilokalória."
+        if scaled { spoken += " A mínusz 1500 és plusz 1500 közötti skálán." }
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+                             : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+        let tiles = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                            : AnyLayout(HStackLayout(spacing: 10))
+        return TSPanel(title) {
+            VStack(alignment: .leading, spacing: 14) {
                 layout {
-                    scoreTarn(m)
-                    netEnergy(m)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text(verbatim: signed).font(TSType.hero).foregroundStyle(TS.ink)
+                                .lineLimit(1).minimumScaleFactor(0.55)
+                                .contentTransition(.numericText())
+                            Text("kcal").font(TSType.small).foregroundStyle(TS.ink2)
+                        }
+                        if m.burned == nil {
+                            Text("nincs mozgásadat").font(TSType.small).foregroundStyle(TS.ink2)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(spoken)
+                    scoreBadge(m)
                 }
+                if scaled {
+                    VStack(spacing: 6) {
+                        TSEtelBalance(fraction: (Double(min(max(net, -1500), 1500)) + 1500) / 3000)
+                        HStack(spacing: 4) {
+                            Text(verbatim: "−1500")
+                            Spacer(minLength: 4)
+                            Text(verbatim: "0")
+                            Spacer(minLength: 4)
+                            Text(verbatim: "+1500")
+                        }
+                        .font(.caption2).monospacedDigit().foregroundStyle(TS.ink2)
+                    }
+                    .accessibilityHidden(true)
+                }
+                tiles {
+                    fact("bolt", m.burned.map(huInt) ?? "–", "égetett")
+                    fact("flame", huInt(m.eaten), "evett")
+                }
+                .accessibilityHidden(true)
                 logButton(m, proxy: proxy)
             }
         }
     }
 
-    /// The old hero's one sentence, now in Atlas's serif voice.
-    private func atlasLine(_ m: KVModel) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            TSAtlasMark(size: 22).padding(.top, 5)
-            sentence(m)
-                .font(TSType.voiceL).foregroundStyle(TS.ink).lineSpacing(3)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    @ViewBuilder private func sentence(_ m: KVModel) -> some View {
-        if m.locked {
-            if m.isToday {
-                Text("Rögzíts még \(Text(verbatim: "\(huInt(m.kcalToUnlock)) kcal").bold())-t a mai pontszámhoz.")
-            } else {
-                Text("Kevés rögzítés ezen a napon.")
-            }
-        } else if m.score != nil {
-            Text(verbatim: m.summary)
-        } else {
-            Text(m.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzítés.")
-        }
-    }
-
-    /// The day's food score as a tarn; a tap opens the score page, exactly as the old dial.
-    private func scoreTarn(_ m: KVModel) -> some View {
+    /// The day's food score as a small soft round badge with a thin ring; a tap opens the score page, as the old dial.
+    private func scoreBadge(_ m: KVModel) -> some View {
         Button { input.onOpen(.score) } label: {
-            TSDepthGauge(value: m.locked ? nil : m.score.map { Double($0) / 100 }, tint: TS.ochre, rings: 4,
-                         seed: 2.4, size: 132) {
-                tarnLabel(m)
+            VStack(spacing: 4) {
+                ZStack {
+                    Circle().tsGlass(in: Circle(), .inner)
+                    Circle().strokeBorder(TS.track, lineWidth: 4).padding(3)
+                    if !m.locked, let s = m.score {
+                        Circle().trim(from: 0, to: Double(s) / 100).stroke(TS.sage, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                            .rotationEffect(.degrees(-90)).padding(5)
+                        Text(verbatim: String(s)).font(.title3.weight(.semibold)).monospacedDigit().foregroundStyle(TS.ink)
+                    } else if m.locked {
+                        Image(systemName: "lock").font(.title3).foregroundStyle(TS.ink)
+                    } else {
+                        Text(verbatim: "–").font(.title3).foregroundStyle(TS.ink2)
+                    }
+                }
+                .frame(width: 64, height: 64)
+                if m.locked {
+                    Text("zárva").font(.caption.weight(.medium)).foregroundStyle(TS.ink2)
+                } else if let w = m.dayWord {
+                    Text(verbatim: w).font(.caption.weight(.medium)).foregroundStyle(TS.sageText)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
             }
+            .frame(minWidth: TS.touch, minHeight: TS.touch)
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            .contentShape(Circle())
+            .contentShape(Rectangle())
         }
         .buttonStyle(TSPressStyle())
         .accessibilityLabel(scoreSpoken(m))
         .accessibilityHint("Megnyitja, miből áll a pontszám")
-    }
-
-    @ViewBuilder private func tarnLabel(_ m: KVModel) -> some View {
-        if m.locked {
-            VStack(spacing: 4) {
-                Image(systemName: "lock").font(.title3.weight(.regular)).foregroundStyle(TS.ink)
-                Text("zárva").font(.caption.weight(.medium)).foregroundStyle(TS.ink2)
-            }
-        } else if let s = m.score {
-            VStack(spacing: 0) {
-                Text(verbatim: String(s)).font(.system(size: 44, weight: .light)).monospacedDigit()
-                    .foregroundStyle(TS.ink).contentTransition(.numericText())
-                if let w = m.dayWord {
-                    Text(verbatim: w).font(.caption.weight(.medium)).foregroundStyle(TS.ochreText)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                }
-            }
-            .padding(.horizontal, 16)
-        } else {
-            Text(verbatim: "–").font(.system(size: 36, weight: .light)).foregroundStyle(TS.ink2)
-        }
     }
 
     private func scoreSpoken(_ m: KVModel) -> String {
@@ -213,54 +254,19 @@ struct TSEtelFace: View {
         return "Étkezési pontszám: \(s) a 100-ból" + (m.dayWord.map { ", \($0)" } ?? "")
     }
 
-    /// Net energy: the one number of the glance, with its −1500…+1500 meaning as a water level (the tick is 0).
-    private func netEnergy(_ m: KVModel) -> some View {
-        let net = m.net ?? m.eaten - (m.burned ?? 0)   // the old card's own reading of the server's numbers
-        let signed = net > 0 ? "+" + huInt(net) : huInt(net)
-        let title = m.burned == nil ? "Evett energia" : "Nettó energia"
-        let scaled = m.burned != nil || m.eaten > 0
-        let burnedSpoken: String = m.burned.map { "\(huInt($0)) kilokalória" } ?? "nincs adat"
-        var spoken = "\(title): \(signed) kilokalória. Égetett: \(burnedSpoken), evett: \(huInt(m.eaten)) kilokalória."
-        if scaled { spoken += " A mínusz 1500 és plusz 1500 közötti skálán." }
-        return VStack(alignment: .leading, spacing: 8) {
-            Text(title).tsEyebrow(TS.ink2)
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(verbatim: signed).font(TSType.number).foregroundStyle(TS.ink).contentTransition(.numericText())
-                Text("kcal").font(TSType.small).foregroundStyle(TS.ink2)
-            }
-            if m.burned == nil {
-                Text("nincs mozgásadat").font(TSType.small).foregroundStyle(TS.ink2)
-            }
-            if scaled {
-                VStack(spacing: 5) {
-                    TSLevel((Double(min(max(net, -1500), 1500)) + 1500) / 3000, tint: TS.ochre, mark: 0.5, height: 8)
-                    HStack(spacing: 4) {
-                        Text(verbatim: "−1500")
-                        Spacer(minLength: 4)
-                        Text(verbatim: "0")
-                        Spacer(minLength: 4)
-                        Text(verbatim: "+1500")
-                    }
-                    .font(.caption2).monospacedDigit().foregroundStyle(TS.ink2)
-                }
-            }
-            HStack(spacing: 14) {
-                fact("bolt", m.burned.map(huInt) ?? "–", "égetett")
-                fact("flame", huInt(m.eaten), "evett")
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken)
-    }
-
-    /// Burned is the bolt, eaten the flame (owner rule 2026-12-08), in the kit's outline set.
+    /// Burned is the bolt, eaten the flame (owner rule 2026-12-08): two tiles of nested glass.
     private func fact(_ symbol: String, _ value: String, _ label: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 5) {
-            Image(systemName: symbol).font(.footnote).foregroundStyle(TS.ochreText)
-            Text(verbatim: value).font(TSType.labelStrong).monospacedDigit().foregroundStyle(TS.ink)
-            Text(verbatim: label).font(TSType.small).foregroundStyle(TS.ink2)
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 5) {
+                Image(systemName: symbol).font(.footnote).foregroundStyle(TS.sageText)
+                Text(verbatim: label).font(TSType.small).foregroundStyle(TS.ink2)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(verbatim: value).font(TSType.numberS).foregroundStyle(TS.ink)
+                Text("kcal").font(.caption).foregroundStyle(TS.ink2)
+            }
         }
+        .tsEtelInner()
     }
 
     /// Today: the page's own composer, at „now" (as the „+" of an hour still ahead). A past day: the hours open,
@@ -286,42 +292,62 @@ struct TSEtelFace: View {
             .accessibilityElement(children: .combine)
     }
 
-    /// The page's own shape while the first read is in flight: the glance pane, then three meal rows.
+    /// The page's own shape while the first read is in flight: the headline, the net panel, then a meals panel.
     private var skeleton: some View {
         TSSkeleton("Az étkezési nap") {
-            VStack(alignment: .leading, spacing: TS.gapL) {
-                TSMistPane(padding: 20) {
-                    VStack(alignment: .leading, spacing: 18) {
-                        TSBone(240, height: 20)
-                        TSBone(170, height: 20)
-                        HStack(spacing: 20) {
-                            TSBone(132, height: 132, radius: 66)
-                            VStack(alignment: .leading, spacing: 10) {
-                                TSBone(90, height: 10)
-                                TSBone(130, height: 30)
-                                TSBone(height: 8)
-                                TSBone(150, height: 12)
-                            }
+            VStack(alignment: .leading, spacing: TS.gap) {
+                VStack(alignment: .leading, spacing: 10) {
+                    TSBone(250, height: 24)
+                    TSBone(180, height: 24)
+                }
+                .padding(.horizontal, 4)
+                TSPanel("Nettó energia") {
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack(spacing: 14) {
+                            TSBone(160, height: 48)
+                            Spacer(minLength: 0)
+                            TSBone(64, height: 64, radius: 32)
                         }
-                        TSBone(height: 50, radius: 16)
+                        TSBone(height: 8)
+                        HStack(spacing: 10) {
+                            TSBone(height: 64, radius: 14)
+                            TSBone(height: 64, radius: 14)
+                        }
+                        TSBone(height: 48, radius: 12)
                     }
                 }
-                VStack(alignment: .leading, spacing: 18) {
-                    TSBone(170, height: 22)
-                    ForEach(0..<3, id: \.self) { _ in
-                        HStack(spacing: 12) {
-                            TSBone(42, height: 14)
-                            VStack(alignment: .leading, spacing: 6) {
-                                TSBone(170)
-                                TSBone(120, height: 10)
-                            }
-                            Spacer(minLength: 8)
-                            TSBone(44, height: 44, radius: 22)
-                        }
+                TSPanel("Mai étkezések") {
+                    HStack(spacing: 12) {
+                        TSBone(height: 170, radius: 20)
+                        TSBone(height: 170, radius: 20)
                     }
                 }
             }
         }
+    }
+}
+
+/// The balance as the reference's slider: a thin soft track, a sage fill, a white knob; the tick is zero.
+struct TSEtelBalance: View {
+    let fraction: Double
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, knob: CGFloat = 24
+            let x = (w - knob) * CGFloat(min(max(fraction, 0), 1))
+            ZStack(alignment: .leading) {
+                Capsule().fill(TS.track).frame(height: 6)
+                Capsule().fill(TS.sage.opacity(0.55)).frame(width: x + knob / 2, height: 6)
+                Rectangle().fill(TS.ink3.opacity(0.5)).frame(width: 1.5, height: 14).position(x: w / 2, y: knob / 2)
+                Circle().fill(.white).frame(width: knob, height: knob)
+                    .overlay { Circle().strokeBorder(TS.sage.opacity(0.35), lineWidth: 1) }
+                    .shadow(color: Color(red: 0.18, green: 0.24, blue: 0.27).opacity(0.22), radius: 4, y: 2)
+                    .offset(x: x)
+            }
+            .frame(height: knob)
+        }
+        .frame(height: 24)
+        .accessibilityHidden(true)
     }
 }
 

@@ -44,7 +44,7 @@ extension ScoreDetailPage {
             .padding(.bottom, 60)
         }
         .scrollIndicators(.hidden)
-        .background(TS.ground.ignoresSafeArea())
+        .background { TSBackdrop(tsWeather) }
         .overlay(alignment: .top) {
             HStack {
                 TSIconButton("chevron.left", label: "Vissza", action: onBack)
@@ -66,7 +66,7 @@ extension ScoreDetailPage {
                 Text("Ma · \(maShortDate(Date()))").font(TSType.label).foregroundStyle(TS.ink2)
             }
             .padding(.top, 58)   // under the floating back and info pebbles
-            TSMistPane(padding: 22) {
+            TSPanel(padding: 22) {
                 VStack(spacing: 14) {
                     // under the look the kit's dial is the tarn gauge (band = a ring of mist, over 100 % = an outer ring)
                     VKDialRing(value: c.ring.percent.map(Double.init), word: c.heroWord.isEmpty ? nil : c.heroWord,
@@ -86,12 +86,6 @@ extension ScoreDetailPage {
             .padding(.horizontal, TS.margin)
         }
         .frame(maxWidth: .infinity)
-        .background(alignment: .top) {
-            TSPlate(tsWeather)
-                .frame(height: 560)
-                .offset(y: -180)   // reaches up under the status bar
-                .allowsHitTesting(false)
-        }
     }
 
     // MARK: the values, as one group of facts
