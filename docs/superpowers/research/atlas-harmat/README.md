@@ -80,10 +80,12 @@ Nem került máshova, és minden útvonal (chat-kártyák, értesítés, „+" p
 
 ## 7. Ellenőrzés
 
-- Fordítás: hibátlan. Szimulátorban mind az öt oldal fut világosban; Ma és Étel sötétben is (szemre).
+- Fordítás: hibátlan. Szimulátorban mind az öt oldal fut világosban; Ma és Étel sötétben is (szemre). Képek: `kepek/*-vilagos.jpg`, `*-sotet.jpg`.
+- Görgetés: a Ma oldalon felvéve (`kepek/mozgas-gorgetes-ma.mp4`, kocka: `kepek/gorgetve-osszecsukott-dokk.jpg`): a fej egy sorrá húzódik (név, naptár, beállítás, oldalcím nélkül), a fülek az aktív ikonba csukódnak, az Atlas „Kérdezd Atlastól” mezővé nyúlik mikrofonnal, a „+” marad; visszagörgetésre minden visszanyílik. Érintéses görgetésre nem volt hozzáférésem, ezért egy csak fejlesztői indítási kapcsolóval (`-hm.demoScroll 700`) görgettem.
+- **Talált hiba (mezo-r36n9.433.1)**: ugyanezzel a kapcsolóval az Étel első betöltése nem fejeződik be (csontváz marad); kapcsoló nélkül rendben betölt. Valódi érintéssel ellenőrizni kell, mielőtt bármi tovább épül.
+- Tesztek: app 1094-ből 1093, csomag 2090-ből 2083 elsőre; mind a 8 elbukott (időzítéses, más munkamenet párhuzamos tesztje mellett) egyedül újrafuttatva átment. Egyik sem érinti a kísérlet fájljait.
 - Tesztek: lásd a záró jelentést (a kapcsoló alapból ki, a szállított felület változatlan).
-- **Nem ellenőriztem / nincs kész**: a dokk összecsukása görgetéssel csak kódban, felvétel még nincs; képernyőfelvételek
-  és teljes felhasználói út videó; a legnagyobb betűméret és VoiceOver végigjárása; kis iPhone szélesség; a Ma négy
+- **Nem ellenőriztem / nincs kész**: teljes felhasználói út videó, Étel-görgetés (lásd a hibát); a legnagyobb betűméret és VoiceOver végigjárása; kis iPhone szélesség; a Ma négy
   beágyazott régi blokkja (heti tanulás, szokások, Rutin, Szakértők) még a régi rajzolatban; a részletoldalak (pontszám-,
   tényező-, bejelentkezés-, súlyrészlet) csak átszínezve, nem újrarajzolva; a női figura csak kódból (a minta-felhasználó férfi).
 

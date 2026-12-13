@@ -183,6 +183,7 @@ public struct HMPage<Head: View, Content: View>: View {
     @ViewBuilder var content: Content
     @Environment(HMChromeState.self) private var chrome: HMChromeState?
     @State private var condensed = false
+    @State private var position = ScrollPosition()
 
     public init(page: String, dateChip: String, warmth: Double = 0.5, onCalendar: @escaping () -> Void,
                 refresh: (@Sendable () async -> Void)? = nil,
@@ -212,6 +213,20 @@ public struct HMPage<Head: View, Content: View>: View {
             .padding(.bottom, HM.dockRoom)
         }
         .scrollIndicators(.hidden)
+        .scrollPosition($position)
+        #if DEBUG
+        // Review aid for simulator recordings without touch input: `-hm.demoScroll 700` scrolls the page down after
+        // 1.5 s (dock folds, condensed head arrives), then back up after another 2.5 s (everything returns).
+        .task {
+            let target = UserDefaults.standard.double(forKey: "hm.demoScroll")
+            guard target > 0 else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            withAnimation(HMMotion.navigation) { position.scrollTo(y: target) }
+            try? await Task.sleep(for: .seconds(2.5))
+            guard !UserDefaults.standard.bool(forKey: "hm.demoScrollStay") else { return }
+            withAnimation(HMMotion.navigation) { position.scrollTo(edge: .top) }
+        }
+        #endif
         .onScrollGeometryChange(for: CGFloat.self) { g in g.contentOffset.y + g.contentInsets.top } action: { old, new in
             chrome?.scrolled(from: old, to: new)
             let now = new > 96
@@ -221,7 +236,7 @@ public struct HMPage<Head: View, Content: View>: View {
     }
 }
 
-/// The head after the scroll: name · page on the left, the picked day as a chip that opens the calendar.
+/// The head after the scroll: the same one row as the top head (name, page control, calendar, settings) on chrome.
 public struct HMCondensedHead: View {
     let page: String
     let dateChip: String
