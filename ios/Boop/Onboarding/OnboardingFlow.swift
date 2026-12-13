@@ -21,11 +21,11 @@ struct OnboardingFlow: View {
         if let step = UserDefaults.standard.string(forKey: "previewStep") {
             let m = OnboardingModel(client: session.client) {}
             switch step {
-            case "weight": WeightStep(model: m)
-            case "hello": HelloStep()
+            case "weight": if ZMLook.isOn { ZMWeightStep(model: m) } else { WeightStep(model: m) }
+            case "hello": if ZMLook.isOn { ZMHelloStep() } else { HelloStep() }
             case "connect": if let link { ConnectFlow(link: link) {} } else { Text("no link") }
             case "wizard": if let testadatok { TDWizard(store: testadatok, suly: suly, first: 4) {} } else { Text("no store") }
-            default: ProfileStep(model: m, name: me.name)
+            default: if ZMLook.isOn { ZMProfileStep(model: m, name: me.name) } else { ProfileStep(model: m, name: me.name) }
             }
         } else { flow }
         #else
@@ -49,8 +49,8 @@ struct OnboardingFlow: View {
                             VKButton("Újra próbálom") { Task { await model.start() } }.padding(.top, 14)
                         }
                     }
-                case .profile: ProfileStep(model: model, name: me.name)
-                case .weight: WeightStep(model: model)
+                case .profile: if ZMLook.isOn { ZMProfileStep(model: model, name: me.name) } else { ProfileStep(model: model, name: me.name) }
+                case .weight: if ZMLook.isOn { ZMWeightStep(model: model) } else { WeightStep(model: model) }
                 case .finishing:
                     if let link, hello.connecting || !link.connected, !hello.setup, !hello.showing {
                         // `connected` flips after the permission step; `connecting` keeps the backfill on screen.
@@ -67,7 +67,7 @@ struct OnboardingFlow: View {
                         TDWizard(store: testadatok, suly: suly, first: 4) { hello.showing = true }
                             .onAppear { hello.setup = true }
                     } else {
-                        HelloStep().onAppear { hello.showing = true }
+                        Group { if ZMLook.isOn { ZMHelloStep() } else { HelloStep() } }.onAppear { hello.showing = true }
                     }
                 }
             } else {

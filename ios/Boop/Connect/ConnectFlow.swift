@@ -11,6 +11,12 @@ struct ConnectFlow: View {
     enum Step { case permissions, backfill }
 
     var body: some View {
+        if ZMLook.isOn {   // Atlas · Zúzmara experiment (mezo-r36n9.439)
+            ZMConnectFlow(link: link, showsBack: showsBack, onDone: onDone)
+        } else { classic }
+    }
+
+    private var classic: some View {
         Group {
             switch step {
             case .permissions:
