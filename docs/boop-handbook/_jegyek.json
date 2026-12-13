@@ -4972,5 +4972,32 @@
     "mit_kapsz": "Öt különböző, részletesen kidolgozott terv a Ma oldalra a te elveid szerint: bézs és tört fehér alap, sötétbarna a Ma színe, a többi terület a saját színével jelölve, valódi fotókkal, lekerekített formákkal. Mind az öt megtartja a Ma oldal összes mostani funkcióját. A szimulátorban kipróbálható vázlat és képsorok készültek; az appban még semmi nem változott, rád vár, melyik irány tetszik.",
     "session": "Arculat — designkutatás három irányra",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.439": {
+    "cim": "Atlas · Zúzmara: önálló újratervezés-kísérlet öt fő oldallal",
+    "tipus": "Kinézet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma",
+      "Étel",
+      "Napló",
+      "Edzés",
+      "Alvás",
+      "Súly"
+    ],
+    "mit_kapsz": "Egy teljes, kipróbálható újratervezés-kísérlet ATLAS néven, a jégkék és tejfehér csempemozaik-referencia nyomán: öt egyenrangú fő oldal (Ma, Étel, Napló, Edzés, Test), közös fejléc és közös kiválasztott nap, görgetésre összecsukódó alsó sáv Atlas-gombbal és „+”-szal, oldalanként egy átrajzolt részletoldal, rajzolt téli ablakképek, világos és sötét mód. Minden mostani funkció megmaradt. Külön kísérleti ágon fut, képekkel, videóval és önkritikával; az appban még semmi nem változott, rád vár, tovább vigyük-e.",
+    "session": "Atlas · Zúzmara — önálló designkísérlet",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.441": {
+    "cim": "Ritka lefagyás: értesítés visszavonása megakaszthatja az appot",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Ha a telefon értesítés-kezelője elakad, az app most lefagyhat abban a pillanatban, amikor egy alvás- vagy falértesítést visszavon. A javítás után ez a háttérben történik, és az app akkor sem akad meg.",
+    "session": "Atlas · Zúzmara — önálló designkísérlet",
+    "szulo": "mezo-r36n9"
   }
 }
