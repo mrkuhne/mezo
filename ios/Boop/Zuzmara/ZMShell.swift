@@ -132,9 +132,11 @@ struct ZMShell: View {
     @ViewBuilder private func shellPage(_ p: ShellPage) -> some View {
         switch p {
         case .room(let entry):
+            // the Zúzmara Súly room carries its own „+" coin; every other room gets the frost „+" bottom-right
+            let ownPlus = entry.hue == .suly
             roomPage(entry)
-                .environment(\.nkFloatingPlus, true)
-                .overlay(alignment: .bottom) { VKFloatingPlus(raised: true) { openCapture() } }
+                .environment(\.nkFloatingPlus, !ownPlus)
+                .overlay(alignment: .bottomTrailing) { if !ownPlus { ZMFloatingPlus { openCapture() } } }
         case .aHeted:
             if let aHetedStore { AHetedPage(store: aHetedStore, onClose: pop, onHeti: { push(.testadatok(.het)) }) }
         case .testadatok(let start):
@@ -290,5 +292,21 @@ private struct ZMBarFloor: View {
             .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+    }
+}
+
+/// The global „+" on a pushed room page: the bar's „+" coin, alone in the corner.
+struct ZMFloatingPlus: View {
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            ZMGlyphView(.plus, size: 22, weight: 2).foregroundStyle(.white)
+                .frame(width: 58, height: 58)
+                .glassEffect(.regular.tint(ZM.glacier.opacity(0.85)).interactive(), in: .circle)
+        }
+        .buttonStyle(.plain)
+        .padding(.trailing, ZM.margin).padding(.bottom, 18)
+        .accessibilityLabel("Rögzítés")
+        .accessibilityHint("Megnyitja a gyorsrögzítést")
     }
 }
