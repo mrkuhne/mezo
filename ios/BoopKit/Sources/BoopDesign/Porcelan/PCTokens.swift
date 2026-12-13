@@ -97,10 +97,10 @@ public enum PCLean: Sendable, Equatable {
 
     var weights: (cool: Double, warm: Double) {
         switch self {
-        case .balanced: (0.85, 0.80)
-        case .warm: (0.45, 1.0)
-        case .cool: (1.0, 0.40)
-        case .pale: (0.55, 0.50)
+        case .balanced: return (0.85, 0.80)
+        case .warm: return (0.45, 1.0)
+        case .cool: return (1.0, 0.40)
+        case .pale: return (0.55, 0.50)
         case .live(let t):
             let x = min(max(t, 0), 1)
             return (1.0 - 0.55 * x, 0.45 + 0.55 * x)

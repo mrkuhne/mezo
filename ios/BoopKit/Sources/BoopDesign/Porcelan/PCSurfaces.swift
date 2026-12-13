@@ -200,6 +200,7 @@ public struct PCRoundButton: View {
                         PCRaised(radius: size / 2)
                     }
                 }
+                .frame(width: Swift.max(size, 44), height: Swift.max(size, 44))   // 44-pt target even when drawn smaller
                 .contentShape(Circle())
         }
         .buttonStyle(PCPress())
@@ -342,16 +343,21 @@ public extension PCShelfRow where Trailing == EmptyView {
 public struct PCAtlasNote: View {
     let title: String?
     let text: String
+    /// A quiet stamp beside the name („ma 07:42").
+    var stamp: String?
     var door: String?
     var onOpen: (() -> Void)?
-    public init(title: String? = nil, text: String, door: String? = nil, onOpen: (() -> Void)? = nil) {
-        self.title = title; self.text = text; self.door = door; self.onOpen = onOpen
+    public init(title: String? = nil, text: String, stamp: String? = nil, door: String? = nil, onOpen: (() -> Void)? = nil) {
+        self.title = title; self.text = text; self.stamp = stamp; self.door = door; self.onOpen = onOpen
     }
     public var body: some View {
         let body = HStack(alignment: .top, spacing: 12) {
             PCAtlasMark(size: 34)
             VStack(alignment: .leading, spacing: 4) {
-                Text("ATLAS").font(PCFont.display(11, .semibold, relativeTo: .caption2)).tracking(2.4).foregroundStyle(PC.actionText)
+                HStack(spacing: 8) {
+                    Text("ATLAS").font(PCFont.display(11, .semibold, relativeTo: .caption2)).tracking(2.4).foregroundStyle(PC.actionText)
+                    if let stamp { Text(stamp).font(.system(.caption2, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3) }
+                }
                 if let title {
                     Text(title).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                 }

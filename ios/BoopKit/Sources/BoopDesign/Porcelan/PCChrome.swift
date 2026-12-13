@@ -60,64 +60,53 @@ public final class PCChromeState {
 
 // MARK: - Header
 
-/// The one header of ATLAS: the wordmark, the page's name, the selected date, the calendar and the account —
-/// the same on all five pages. A page may add one control of its own on the right.
+/// The one header of ATLAS — a single short row, the same on all five pages: the wordmark, the calendar and the
+/// settings (owner, 2026-12-13: no page title, no date or subtitle line; the day picker or the content comes right
+/// under it). A past day adds a small „Ma" chip that returns to today; a page may add one control of its own.
 public struct PCHeader<Control: View>: View {
-    let page: String
-    let dateLine: String
     let isToday: Bool
     let onCalendar: () -> Void
-    let onAccount: () -> Void
+    let onSettings: () -> Void
     let onToday: () -> Void
     @ViewBuilder var control: Control
 
-    public init(page: String, dateLine: String, isToday: Bool, onCalendar: @escaping () -> Void,
-                onAccount: @escaping () -> Void, onToday: @escaping () -> Void, @ViewBuilder control: () -> Control) {
-        self.page = page; self.dateLine = dateLine; self.isToday = isToday
-        self.onCalendar = onCalendar; self.onAccount = onAccount; self.onToday = onToday; self.control = control()
+    public init(isToday: Bool, onCalendar: @escaping () -> Void, onSettings: @escaping () -> Void,
+                onToday: @escaping () -> Void, @ViewBuilder control: () -> Control) {
+        self.isToday = isToday
+        self.onCalendar = onCalendar; self.onSettings = onSettings; self.onToday = onToday; self.control = control()
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                PCWordmark()
-                Spacer(minLength: 8)
-                control
-                PCRoundButton("calendar", label: "Naptár", action: onCalendar)
-                PCRoundButton("person.fill", label: "Fiók", action: onAccount)
-            }
-            HStack(alignment: .lastTextBaseline, spacing: 10) {
-                Text(page).font(PCFont.page).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                Text(dateLine).font(.system(.subheadline, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                    .contentTransition(.opacity)
-                Spacer(minLength: 0)
-            }
-            .accessibilityElement(children: .combine)
+        HStack(spacing: 8) {
+            PCWordmark()
+            Spacer(minLength: 8)
             if !isToday {
                 Button(action: onToday) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "arrow.uturn.backward").font(.caption.weight(.bold)).accessibilityHidden(true)
-                        Text("Vissza a mai napra").font(.system(.subheadline, design: .rounded).weight(.semibold))
+                    HStack(spacing: 5) {
+                        Image(systemName: "arrow.uturn.backward").font(.caption2.weight(.bold)).accessibilityHidden(true)
+                        Text("Ma").font(.system(.subheadline, design: .rounded).weight(.semibold))
                     }
-                    .foregroundStyle(PC.actionText).padding(.horizontal, 14).frame(minHeight: 36)
+                    .foregroundStyle(PC.actionText).padding(.horizontal, 12).frame(height: 34)
                     .background(Capsule().fill(PC.actionSoft))
                     .frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())
-                .transition(.opacity.combined(with: .move(edge: .top)))
+                .accessibilityLabel("Vissza a mai napra")
+                .transition(.opacity.combined(with: .scale(scale: 0.9)))
             }
+            control
+            PCRoundButton("calendar", label: "Naptár", size: 40, action: onCalendar)
+            PCRoundButton("gearshape.fill", label: "Beállítások", size: 40, action: onSettings)
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .frame(height: 48)
+        .animation(PCMotion.component, value: isToday)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 
 public extension PCHeader where Control == EmptyView {
-    init(page: String, dateLine: String, isToday: Bool, onCalendar: @escaping () -> Void,
-         onAccount: @escaping () -> Void, onToday: @escaping () -> Void) {
-        self.init(page: page, dateLine: dateLine, isToday: isToday, onCalendar: onCalendar, onAccount: onAccount,
-                  onToday: onToday) { EmptyView() }
+    init(isToday: Bool, onCalendar: @escaping () -> Void, onSettings: @escaping () -> Void, onToday: @escaping () -> Void) {
+        self.init(isToday: isToday, onCalendar: onCalendar, onSettings: onSettings, onToday: onToday) { EmptyView() }
     }
 }
 
@@ -233,40 +222,44 @@ struct PCWeekMark: View {
 
 // MARK: - Page scaffold
 
-/// A main page: the ground, the scrolling content under the shared header, a compact bar that appears once the
-/// header has scrolled away, and the scroll watcher that folds the bottom navigation.
+/// A main page: the ground, the one-row header pinned on top (it gains a porcelain shelf once the content runs
+/// under it), the scrolling content, and the scroll watcher that folds the bottom navigation. The header never
+/// grows a page title, not even on scroll.
 public struct PCPage<Header: View, Content: View>: View {
     let tab: PCTab
     var lean: PCLean?
-    let dateLine: String
-    let onCalendar: () -> Void
     @ViewBuilder var header: Header
     @ViewBuilder var content: Content
     @Environment(PCChromeState.self) private var chrome: PCChromeState?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var condensed = false
+    @State private var under = false
 
-    public init(tab: PCTab, lean: PCLean? = nil, dateLine: String, onCalendar: @escaping () -> Void,
-                @ViewBuilder header: () -> Header, @ViewBuilder content: () -> Content) {
-        self.tab = tab; self.lean = lean; self.dateLine = dateLine; self.onCalendar = onCalendar
+    public init(tab: PCTab, lean: PCLean? = nil, @ViewBuilder header: () -> Header, @ViewBuilder content: () -> Content) {
+        self.tab = tab; self.lean = lean
         self.header = header(); self.content = content()
     }
 
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: PC.groupGap) {
-                header
                 content
             }
             .padding(.horizontal, PC.margin)
-            .padding(.top, 8)
+            .padding(.top, 6)
             .padding(.bottom, 132)   // room for the floating bar
         }
         .scrollIndicators(.hidden)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            header
+                .padding(.horizontal, PC.margin - 4)
+                .padding(.bottom, 4)
+                .background(alignment: .bottom) {
+                    PCHeaderShelf(lean: lean ?? tab.lean).opacity(under ? 1 : 0).ignoresSafeArea(edges: .top)
+                }
+        }
         .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { old, new in
-            // the header has gone: show the compact bar
-            let gone = new > 96
-            if gone != condensed { withAnimation(reduceMotion ? PCMotion.fade : PCMotion.component) { condensed = gone } }
+            let isUnder = new > 6
+            if isUnder != under { withAnimation(reduceMotion ? PCMotion.fade : PCMotion.micro) { under = isUnder } }
             // direction folds or opens the bottom bar; near the top it is always open
             guard let chrome else { return }
             if new <= 24 { if chrome.folded { chrome.folded = false } }
@@ -274,40 +267,21 @@ public struct PCPage<Header: View, Content: View>: View {
             else if old - new > 10 { if chrome.folded { chrome.folded = false } }
         }
         .background { PCGround(lean: lean ?? tab.lean) }
-        .overlay(alignment: .top) {
-            if condensed {
-                PCCompactBar(page: tab.title, dateLine: dateLine, onCalendar: onCalendar)
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
-            }
-        }
     }
 }
 
-/// The condensed header: wordmark · page · date, and the calendar — pinned once the large header is gone.
-struct PCCompactBar: View {
-    let page: String
-    let dateLine: String
-    let onCalendar: () -> Void
+/// The shelf behind the pinned header once content runs under it: the page's own ground, opaque at the top and
+/// fading out at the bottom edge, with a faint teal-grey shadow line — no blur, no glass.
+struct PCHeaderShelf: View {
+    let lean: PCLean
     var body: some View {
-        HStack(spacing: 10) {
-            PCWordmark(compact: true)
-            Rectangle().fill(PC.hairline).frame(width: 1, height: 16).accessibilityHidden(true)
-            Text(page).font(PCFont.display(17, .semibold, relativeTo: .headline)).foregroundStyle(PC.ink).lineLimit(1)
-            Text(dateLine).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2)
-                .lineLimit(1).minimumScaleFactor(0.7)
-            Spacer(minLength: 4)
-            Button(action: onCalendar) {
-                Image(systemName: "calendar").font(.system(size: 15, weight: .semibold, design: .rounded))
-                    .foregroundStyle(PC.ink).frame(width: 44, height: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(PCPress(tick: false))
-            .accessibilityLabel("Naptár")
+        ZStack(alignment: .bottom) {
+            LinearGradient(stops: [.init(color: PC.ground, location: 0), .init(color: PC.ground, location: 0.78),
+                                   .init(color: PC.ground.opacity(0), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
         }
-        .padding(.leading, 16).padding(.trailing, 6)
-        .frame(height: 48)
-        .background { PCRaised(radius: 24, floating: true) }
-        .padding(.horizontal, 12).padding(.top, 2)
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
     }
 }
 
