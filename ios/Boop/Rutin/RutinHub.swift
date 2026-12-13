@@ -139,34 +139,39 @@ struct RutinMaCard: View {
     }
     var body: some View {
         Button(action: tap) {
-            HStack(spacing: 12) {
-                ZStack {
-                    Circle().stroke(VK.track, lineWidth: 6)
-                    Circle().trim(from: 0, to: ring).stroke(VK.regen, style: StrokeStyle(lineWidth: 6, lineCap: .round)).rotationEffect(.degrees(-90))
-                    switch state {
-                    case .active(let w, _): Text("\(w)").font(.headline.weight(.bold)).foregroundStyle(VK.ink)
-                    case .halfDone(let s): Text("\(s)").font(.headline.weight(.bold)).foregroundStyle(VK.ink)
-                    case .ended: RTTick(size: 24)
-                    default: RTOrb(size: 22, sparks: state == .none)
-                    }
-                }.frame(width: 52, height: 52)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(eyebrow).font(.caption.weight(.semibold)).foregroundStyle(VK.regen2)
-                    Text(title).font(.headline).foregroundStyle(VK.ink).multilineTextAlignment(.leading)
+            HStack(spacing: 14) {
+                coin
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(eyebrow).rzLabel(RZ.copperText, tracking: 1.6)
+                    Text(title).font(RZType.title).foregroundStyle(RZ.ink).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                     if !line.isEmpty {
-                        Text(line).font(.footnote).foregroundStyle(VK.ink2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        Text(line).font(.footnote).foregroundStyle(RZ.ink2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                Spacer()
-                Image(systemName: "chevron.right").font(.subheadline).foregroundStyle(VK.ink3)
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(RZ.copperText)
+                    .frame(width: 36, height: 36)
+                    .background(Circle().fill(Color.vk(.white.opacity(0.05), light: .white.opacity(0.35))))
+                    .overlay(Circle().strokeBorder(RZ.copper.opacity(0.35), lineWidth: 1))
             }
-            .padding(16).background { VKGlass() }.vkTint(VK.regen, strength: 0.16)
+            .rzPane(padding: 16, radius: RZ.Radius.hero)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RZPress(scale: 0.985))
         .accessibilityElement(children: .combine)
         .onAppear { withAnimation(.spring(duration: 1.1).delay(0.3)) { ring = target } }
         .onChange(of: target) { _, t in ring = t }
+    }
+
+    /// The progress struck as a coin: the week or step in serif on a copper arc; a plain jewel before there is any.
+    @ViewBuilder private var coin: some View {
+        switch state {
+        case .active(let w, _): RZGaugeMedal(value: ring, text: "\(w)", hue: RZ.copper, size: 68)
+        case .halfDone(let s): RZGaugeMedal(value: ring, text: "\(s)", hue: RZ.copper, size: 68)
+        case .ended: RZMedal("checkmark", size: 56, style: .cocoa)
+        default: RZMedal("sparkles", size: 56, style: .cocoa)
+        }
     }
 }
 

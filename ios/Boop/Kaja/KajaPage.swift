@@ -416,29 +416,29 @@ struct KVGoalBar: View {
     var body: some View {
         let over = goal.kind == .limit && (goal.value ?? 0) > goal.goal
         let fraction = goal.goal > 0 ? min((goal.value ?? 0) / goal.goal, 1) : 0
-        let color: Color = goal.kind == .limit ? (over ? VK.worse : VK.ink2) : VKHue.kaja.strong
+        let color: Color = goal.kind == .limit ? (over ? VK.worse : RZ.ink2) : VKHue.kaja.strong
         VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .center) {
                 Image(goal.art).resizable().scaledToFit().frame(width: compact ? 18 : 22, height: compact ? 18 : 22).accessibilityHidden(true)
-                Text(goal.name).font(compact ? .footnote.weight(.medium) : .subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                if goal.own { Text("saját cél").font(.caption2.weight(.semibold)).foregroundStyle(VKHue.kaja.text) }
+                Text(goal.name).font(compact ? .footnote.weight(.medium) : .subheadline.weight(.semibold)).foregroundStyle(RZ.ink)
+                if goal.own { Text("saját cél").font(.caption2.weight(.semibold)).foregroundStyle(RZ.copperText) }
                 Spacer()
                 if let v = goal.value {
                     Text("\(fmt(v)) / \(fmt(goal.goal)) \(goal.unit)").font(.footnote).monospacedDigit()
-                        .foregroundStyle(over ? VK.worse : VK.ink2)
+                        .foregroundStyle(over ? VK.worse : RZ.ink2)
                 } else {
-                    Text("nincs adat").font(.footnote).foregroundStyle(VK.ink3)
+                    Text("nincs adat").font(.footnote).foregroundStyle(RZ.ink3)
                 }
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    Capsule().fill(VK.track)
+                    Capsule().fill(RZ.well)
                     if goal.value != nil {
                         Capsule().fill(color).frame(width: max(geo.size.width * fraction, 4))
                             .shadow(color: color.opacity(0.5), radius: 4)
                     }
                     if goal.kind == .limit {
-                        Rectangle().fill(VK.fg.opacity(0.5)).frame(width: 1.5).offset(x: geo.size.width - 1.5)
+                        Rectangle().fill(RZ.ink.opacity(0.5)).frame(width: 1.5).offset(x: geo.size.width - 1.5)
                     }
                 }
             }

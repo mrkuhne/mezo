@@ -21,7 +21,7 @@ struct NaploFourScene: View {
     private static let symbols: [String: String] = [
         "06:30": "sunrise.fill", "10:00": "sun.max.fill", "14:00": "sun.haze.fill", "20:00": "moon.stars.fill",
     ]
-    private static let coin: CGFloat = 64
+    private static let coin: CGFloat = 56
 
     private var done: Int { moments.filter { if case .done = $0.state { true } else { false } }.count }
     private var open: DayFour.Moment? { moments.first { $0.state == .now } }
@@ -39,40 +39,24 @@ struct NaploFourScene: View {
     }
 
     private var hero: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("A nap négy bejelentkezése").rzLabel(RZTone.naplo.accent)
-                    .accessibilityAddTraits(.isHeader)
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("\(done)").font(RZType.number(44)).foregroundStyle(RZ.ink)
-                    Text("/ 4 kész").font(RZType.title).foregroundStyle(RZ.ink2)
+        let buttonTitle: String? = open.map { "Most kitöltöm · \($0.title)" } ?? (onNew != nil ? "Új bejelentkezés" : nil)
+        return RZPhotoCard(photo: .naplo, eyebrow: "A NAP NÉGY BEJELENTKEZÉSE", title: "\(done) / 4 kész",
+                    detail: open.map { "A \($0.title.lowercased())i bejelentkezés most nyitva" },
+                    button: buttonTitle, buttonSymbol: open == nil ? "plus" : "arrow.right", height: 250,
+                    action: { if let open { onNow(open.slot) } else { onNew?() } }) {
+            VStack(spacing: 12) {
+                let columns = typeSize.isAccessibilitySize
+                    ? [GridItem(.flexible(), alignment: .top), GridItem(.flexible(), alignment: .top)]
+                    : Array(repeating: GridItem(.flexible(), spacing: 4, alignment: .top), count: 4)
+                LazyVGrid(columns: columns, alignment: .center, spacing: 14) {
+                    ForEach(moments) { moment($0) }
                 }
-                .accessibilityElement(children: .combine)
-                if let open {
-                    Text("A \(open.title.lowercased())i bejelentkezés most nyitva")
-                        .font(.subheadline).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
+                if selectedCheckIn == nil, done > 0 {
+                    Text("Koppints egy kész bejelentkezésre a válaszaidért.").font(.footnote).foregroundStyle(RZ.ink3)
+                        .multilineTextAlignment(.center)
                 }
-            }
-
-            let columns = typeSize.isAccessibilitySize
-                ? [GridItem(.flexible(), alignment: .top), GridItem(.flexible(), alignment: .top)]
-                : Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .top), count: 4)
-            LazyVGrid(columns: columns, alignment: .center, spacing: 14) {
-                ForEach(moments) { moment($0) }
-            }
-
-            if selectedCheckIn == nil, done > 0 {
-                Text("Koppints egy kész bejelentkezésre a válaszaidért.").font(.footnote).foregroundStyle(RZ.ink3)
-            }
-
-            if let open {
-                RZPillButton("Most kitöltöm · \(open.title)", symbol: "arrow.right", style: .primary) { onNow(open.slot) }
-                    .accessibilityHint("Elindítja a \(open.title.lowercased())i bejelentkezést")
-            } else if let onNew {
-                RZPillButton("Új bejelentkezés", symbol: "plus", style: .secondary, action: onNew)
             }
         }
-        .rzHeroPane()
     }
 
     @ViewBuilder private func moment(_ m: DayFour.Moment) -> some View {
@@ -91,9 +75,10 @@ struct NaploFourScene: View {
             }
             if case .missed(let catchUp) = m.state, catchUp {
                 Button { onCatchUp(m.slot) } label: {
-                    Text("Pótlom").font(.caption.weight(.bold)).foregroundStyle(RZ.copperText)
-                        .padding(.horizontal, 14).padding(.vertical, 6)
-                        .background(RZ.well, in: Capsule())
+                    Text("Pótlom").font(.caption.weight(.bold)).foregroundStyle(RZ.ink)
+                        .padding(.horizontal, 12).padding(.vertical, 5)
+                        .background(Capsule().fill(Color.vk(.white.opacity(0.16), light: .white))
+                            .shadow(color: RZ.glassShadow.opacity(0.7), radius: 6, y: 3))
                         .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(RZPress())
@@ -107,9 +92,9 @@ struct NaploFourScene: View {
         VStack(spacing: 6) {
             coin(m)
                 .overlay {
-                    if selected == m.slot { Circle().strokeBorder(RZ.copper, lineWidth: 2).padding(-1) }
+                    if selected == m.slot { Circle().strokeBorder(RZ.copper, lineWidth: 2).padding(-3) }
                 }
-            Text(m.title).font(.subheadline.weight(.semibold)).foregroundStyle(RZ.ink)
+            Text(m.title).font(RZType.display(14, .semibold, relativeTo: .subheadline)).foregroundStyle(RZ.ink)
                 .lineLimit(1).minimumScaleFactor(0.8)
             switch m.state {
             case .done(let time, let energy):
@@ -129,17 +114,23 @@ struct NaploFourScene: View {
         .contentShape(Rectangle())
     }
 
-    /// One family of coins: the same size, the same strike — only what they hold and how lit they are changes.
+    /// One family of coins: the same size, the same strike — done = cocoa with the energy struck in white serif,
+    /// open = copper, missed = dashed pearl, ahead = quiet pearl.
     @ViewBuilder private func coin(_ m: DayFour.Moment) -> some View {
         let size = Self.coin
         let symbol = Self.symbols[m.slot] ?? "sun.max.fill"
         switch m.state {
         case .done(_, let energy):
-            if let energy {
-                RZGaugeMedal(value: Double(energy) / 10, text: "\(energy)", hue: RZ.copper, hue2: RZ.copperLight, size: size)
-            } else {
-                RZGaugeMedal(value: 1, text: "✓", hue: RZ.copper, hue2: RZ.copperLight, size: size)
+            ZStack {
+                Circle().fill(RZ.cocoa)
+                Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.55), .white.opacity(0), .black.opacity(0.18)],
+                                                     startPoint: .top, endPoint: .bottom), lineWidth: 1.5)
+                Circle().strokeBorder(RZ.copperLight.opacity(0.5), lineWidth: 0.8).padding(5)
+                Text(energy.map { "\($0)" } ?? "✓").font(RZType.number(26, relativeTo: .title2)).foregroundStyle(RZ.onMetal)
+                    .minimumScaleFactor(0.7)
             }
+            .frame(width: size, height: size)
+            .shadow(color: RZ.glassShadow, radius: 8, y: 4)
         case .now:
             RZMedal(symbol, size: size - 10, style: .copper)
                 .overlay(Circle().strokeBorder(RZ.copperLight, lineWidth: 2).padding(-5))
@@ -190,26 +181,24 @@ struct NaploAverageCarousel: View {
     }
 
     private func tile(_ a: NaploDayAverage) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(spacing: 8) {
             Text(a.title).rzLabel(RZTone.naplo.accent)
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(a.day.map(naploOneDecimal) ?? "–").font(RZType.number(34)).foregroundStyle(RZ.ink)
-                    .monospacedDigit().minimumScaleFactor(0.7).lineLimit(1)
-                Text("/ 10").font(.footnote).foregroundStyle(RZ.ink3)
-            }
-            Text("napi átlag").font(.caption).foregroundStyle(RZ.ink2)
+            RZGaugeMedal(value: a.day.map { $0 / 10 }, text: a.day.map(naploOneDecimal) ?? "–",
+                         hue: RZ.copper, hue2: RZ.copperLight, size: 84)
+            Text("napi átlag · a 10-ből").font(.caption).foregroundStyle(RZ.ink2)
             if let v = a.versusWeek {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Image(systemName: Self.arrow(a)).font(.caption.weight(.bold)).accessibilityHidden(true)
-                    Text(v.text).font(.footnote.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                    Text(v.text).font(.footnote.weight(.semibold)).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .foregroundStyle(v.good ? RZ.good : RZ.alert)
             }
             Spacer(minLength: 0)
             steps(a)
         }
-        .frame(maxWidth: .infinity, minHeight: 168, alignment: .topLeading)
-        .rzPane(padding: 14, radius: RZ.Radius.pane, lift: .flat)
+        .frame(maxWidth: .infinity, minHeight: 230, alignment: .top)
+        .rzPane(padding: 14, radius: RZ.Radius.pane, lift: .raised)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(a11y(a))
     }

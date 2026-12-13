@@ -90,7 +90,7 @@ struct NaploJournalCard: View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(naploTime(line.capturedAt, calendar: calendar)).font(.footnote.weight(.semibold)).monospacedDigit()
                 .foregroundStyle(RZ.copperText)
-            Text(line.text ?? "").font(.body).foregroundStyle(RZ.ink).lineSpacing(3)
+            Text(line.text ?? "").font(RZType.quote).foregroundStyle(RZ.ink).lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
             if line.pending {
@@ -109,17 +109,19 @@ struct NaploAtlasReview: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
-                RZEmblem(size: 28).accessibilityHidden(true)
+            VStack(spacing: 8) {
+                RZAtlasCoin(size: 44).accessibilityHidden(true)
                 Text("Atlas a napról").font(RZType.title).foregroundStyle(RZ.ink).accessibilityAddTraits(.isHeader)
+                RZOrnament()
             }
+            .frame(maxWidth: .infinity)
             if !review.chips.isEmpty { NapErtekelesChips(chips: review.chips) }
-            Text(review.good).font(.body).lineSpacing(3).foregroundStyle(RZ.ink)
+            Text(review.good).font(RZType.quote).lineSpacing(3).foregroundStyle(RZ.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let next = review.next {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Másnapra").font(.footnote.weight(.semibold)).foregroundStyle(RZ.ink2)
-                    Text(next).font(.body).lineSpacing(3).foregroundStyle(RZ.ink)
+                    Text("Másnapra").rzLabel(RZ.copperText, tracking: 1.6)
+                    Text(next).font(RZType.quote).lineSpacing(3).foregroundStyle(RZ.ink)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -127,7 +129,7 @@ struct NaploAtlasReview: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        .rzPane()
+        .rzPane(lift: .floating)
     }
 }
 

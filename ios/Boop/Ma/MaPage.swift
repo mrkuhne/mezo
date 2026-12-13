@@ -132,26 +132,34 @@ struct MaPage: View {
 
     // MARK: - Hero: date, greeting, profile, the three rings
 
-    /// The three daily scores as gauge medallions on the page's one hero pane: Regeneráció in the middle and larger
-    /// (it is the day's verdict), Terhelés and Alvás beside it. Each opens its own page, as before.
+    /// The crest (reference, middle phone): the Regeneráció score as the rose-gold jewel in the centre with its caption
+    /// as the serif statement, a copper ornament, then Terhelés and Alvás as two pearl capsule satellites. Each opens
+    /// its own score page, as before.
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     private var hero: some View {
-        VStack(spacing: 14) {
-        HStack(alignment: .bottom, spacing: 4) {
-            ForEach(dailyScores(brief)) { ring in
-                Button { onScore(ring.kind) } label: {
-                    MaDialScore(ring: ring, size: ring.kind == .regeneracio ? 128 : 92, waiting: waiting)
-                }
-                .buttonStyle(RZPress(scale: 0.96))
-                .vkZoomSource(ShellPage.score(ring.kind))
-                .accessibilityHint("Megnyitja a \(ring.kind.title) részleteit")
-                .disabled(pastDay != nil)
+        let rings = dailyScores(brief)
+        let lead = rings.first { $0.kind == .regeneracio }
+        let sides = rings.filter { $0.kind != .regeneracio }
+        return VStack(spacing: 22) {
+            if let lead { scoreButton(lead) { MaCrestScore(ring: lead, waiting: waiting) } }
+            RZOrnament()
+            let pair = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+            pair {
+                ForEach(sides) { ring in scoreButton(ring) { MaSatelliteScore(ring: ring, waiting: waiting) } }
             }
+            // the Intelligence programme's one call to action lands here; design preview only (`-atlasIntel YES`)
+            if AtlasIntelPreview.on, pastDay == nil { MaIntelAction() }
         }
-        .frame(maxWidth: .infinity)
-        // the Intelligence programme's one call to action lands here; design preview only (`-atlasIntel YES`)
-        if AtlasIntelPreview.on, pastDay == nil { MaIntelAction() }
-        }
-        .rzHeroPane(padding: 18)
+        .padding(.top, 6)
+    }
+
+    private func scoreButton<L: View>(_ ring: ScoreRing, @ViewBuilder label: () -> L) -> some View {
+        Button { onScore(ring.kind) } label: { label() }
+            .buttonStyle(RZPress(scale: 0.96))
+            .vkZoomSource(ShellPage.score(ring.kind))
+            .accessibilityHint("Megnyitja a \(ring.kind.title) részleteit")
+            .disabled(pastDay != nil)
     }
 
     private var headerSpec: RZHeaderSpec {
@@ -301,7 +309,7 @@ struct MaPage: View {
         let copy = napCopy(state)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                RZMedal("sunrise", size: 44, style: .pearl)
+                RZMedal("sunrise", size: 44, style: .cocoa)
                 Text(copy.title).font(RZType.title).foregroundStyle(RZ.ink).accessibilityAddTraits(.isHeader)
             }
             Text(copy.sentence).font(.subheadline).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
@@ -321,10 +329,10 @@ struct MaPage: View {
 
     private func problemCard(_ note: String) -> some View {
         HStack(spacing: 12) {
-            RZMedal("wifi.exclamationmark", size: 36, style: .hue(RZ.watch))
+            RZMedal("wifi.exclamationmark", size: 36, style: .cocoa)
             Text(note).font(.subheadline).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            RZPillButton("Újra", style: .quiet, fill: false) {
+            RZPillButton("Újra", style: .secondary, fill: false) {
                 if let day = pastDay { pick(day) } else { Task { await morning?.load(date: Date()) } }
             }
         }
@@ -355,33 +363,59 @@ extension ScoreRing {
     var dialText: String? { percent.map { "\($0)" } }
 }
 
-/// One of Ma's three daily scores: the app's dial (`VKDialRing`, owner 2026-12-07) with its name and caption under it.
-/// Replaces the kit's `VKScoreRing` here; the Terhelés band lights the dial's rim, over 100 % a bright bar at its end.
-struct MaDialScore: View {
+/// The day's verdict: the rose-gold jewel (Regeneráció) in the middle of the page, the eyebrow and its caption as the
+/// serif statement under it. The Terhelés band lights the rim; over 100 % a „100+” tag sits by the jewel.
+struct MaCrestScore: View {
     let ring: ScoreRing
-    var size: CGFloat = 100
     /// The first brief is on its way: a bone instead of „Nincs mai adat”.
     var waiting = false
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 10) {
             RZGaugeMedal(value: ring.fraction, text: ring.dialText ?? "–", hue: ring.dialHue.strong, hue2: ring.dialHue.light,
-                         band: ring.dialBand.map { ($0.lowerBound / 100)...($0.upperBound / 100) }, size: size)
+                         band: ring.dialBand.map { ($0.lowerBound / 100)...($0.upperBound / 100) }, size: 196)
                 .overlay(alignment: .topTrailing) {
-                    // over the day's full mark: the medallion says so beside the full arc
                     if ring.over { RZTag("100+", color: ring.dialHue.text).offset(x: 4, y: -2) }
                 }
-            VStack(spacing: 2) {
-                Text(ring.kind.title).font(RZType.rowTitle).foregroundStyle(RZ.ink)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                if waiting { VKBone(62, height: 10).vkShimmer().padding(.top, 4) } else {
-                Text(ring.caption).font(.caption).foregroundStyle(RZ.ink2).multilineTextAlignment(.center)
-                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                }
+            Text(ring.kind.title).rzLabel(RZ.copperText, tracking: 2.4).padding(.top, 6)
+            if waiting { VKBone(150, height: 14).vkShimmer().padding(.top, 4) } else {
+                Text(ring.caption).font(RZType.page).foregroundStyle(RZ.ink)
+                    .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.7)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity)
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(waiting ? "\(ring.kind.title), töltöm" : ring.accessibility)
+    }
+}
+
+/// Terhelés and Alvás: a small coin, the name and its caption on a pearl capsule.
+struct MaSatelliteScore: View {
+    let ring: ScoreRing
+    var waiting = false
+
+    var body: some View {
+        HStack(spacing: 10) {
+            RZGaugeMedal(value: ring.fraction, text: ring.dialText ?? "–", hue: ring.dialHue.strong, hue2: ring.dialHue.light,
+                         band: ring.dialBand.map { ($0.lowerBound / 100)...($0.upperBound / 100) }, size: 60)
+                .overlay(alignment: .topTrailing) {
+                    if ring.over { RZTag("100+", color: ring.dialHue.text).fixedSize().offset(x: 8, y: -6) }
+                }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(ring.kind.title).font(RZType.rowTitle).foregroundStyle(RZ.ink).lineLimit(1).minimumScaleFactor(0.7)
+                if waiting { VKBone(48, height: 10).vkShimmer().padding(.top, 3) } else {
+                    Text(ring.caption).font(.caption).foregroundStyle(RZ.ink2).multilineTextAlignment(.leading)
+                        .lineLimit(2).minimumScaleFactor(0.85)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.leading, 8).padding(.trailing, 14).padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
+        .background { RZPaneShape(radius: 40, lift: .raised) }
+        .contentShape(Capsule())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(waiting ? "\(ring.kind.title), töltöm" : ring.accessibility)
     }

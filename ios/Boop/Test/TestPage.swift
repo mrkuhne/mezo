@@ -139,7 +139,7 @@ struct TestTab: View {
 }
 
 /// **Test** — the body tab on the Rosé page scaffold (`mezo-r36n9.429`): the Egészségfigyelő verdict as the hero,
-/// then Alvás as one wide pane, Súly and Testadatok as two tiles, and every other body value as a pearl row that
+/// then Alvás as a photo card, Súly and Testadatok as two panes, and every other body value as a pearl row that
 /// opens its trend chart in place.
 struct TestPage: View {
     let state: TestState
@@ -205,55 +205,47 @@ struct TestPage: View {
         return RZWeekStrip(days: days, accent: RZTone.test.accent, onPick: onPickDay, onShift: onWeek)
     }
 
-    /// The Egészségfigyelő verdict (the page's question): a gauge medallion beside the words; the hero pane is
-    /// tinted quietly with the state (calm / something off / no data).
+    /// The Egészségfigyelő verdict as a crest (the reference's brand moment): the rose-gold jewel, a serif statement and
+    /// a quiet tagline on the open glass — no pane. Each state (loading, off, empty, no Health) speaks in the same place.
     private var hero: some View {
         let h = state.hero
-        let tint: Color? = switch h.tone {
-        case .regeneracio: RZ.good.opacity(0.07)
-        case .terheles: RZ.watch.opacity(0.09)
-        default: nil
-        }
-        return VStack(alignment: .leading, spacing: 16) {
-            // at the accessibility sizes the medallion goes above the words instead of squeezing them
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
-                                                      : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
-            layout {
-                if let d = h.dial {
-                    RZGaugeMedal(value: Double(d.normal) / Double(max(d.checked, 1)), text: "\(d.normal)/\(d.checked)", unit: "normál",
-                                 hue: VK.regen, hue2: VK.regen2, size: typeSize.isAccessibilitySize ? 120 : 112)
+        let a11y = "Egészségfigyelő. " + h.headline + ". " + h.sentence
+            + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? "")
+            + (h.off.isEmpty ? "" : " Eltér: " + h.off.joined(separator: ", ") + ".")
+        return VStack(spacing: 18) {
+            if h.loading {
+                RZCrest(eyebrow: "Egészségfigyelő", title: h.headline.isEmpty ? " " : h.headline, tagline: nil) {
+                    RZGaugeMedal(value: nil, text: "–", hue: VK.regen, hue2: VK.regen2, size: typeSize.isAccessibilitySize ? 170 : 190)
                 }
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Egészségfigyelő").rzLabel(RZTone.test.accent)
-                    if h.loading {
-                        VKSkeleton(h.sentence) {
-                            VStack(alignment: .leading, spacing: 10) { VKBone(210, height: 18); VKBone(height: 12); VKBone(160, height: 12) }
-                                .vkShimmer()
-                        }
+                .redacted(reason: .placeholder)
+                .accessibilityLabel("Egészségfigyelő betöltése")
+            } else {
+                RZCrest(eyebrow: "Egészségfigyelő", title: h.headline, tagline: h.sentence) {
+                    if let d = h.dial {
+                        RZGaugeMedal(value: Double(d.normal) / Double(max(d.checked, 1)), text: "\(d.normal)/\(d.checked)", unit: "NORMÁL",
+                                     hue: VK.regen, hue2: VK.regen2, size: typeSize.isAccessibilitySize ? 170 : 190)
                     } else {
-                        Text(h.headline).font(RZType.hero).foregroundStyle(RZ.ink)
-                            .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-                        Text(h.sentence).font(.subheadline).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
+                        RZGaugeMedal(value: nil, text: "–", hue: VK.regen, hue2: VK.regen2, size: typeSize.isAccessibilitySize ? 170 : 190)
                     }
                 }
+                .accessibilityLabel(a11y)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Egészségfigyelő. " + h.headline + ". " + h.sentence
-                                + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? "")
-                                + (h.off.isEmpty ? "" : " Eltér: " + h.off.joined(separator: ", ") + "."))
             if !h.off.isEmpty {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) { tags(h.off) }
-                    VStack(alignment: .leading, spacing: 8) { tags(h.off) }
+                    VStack(spacing: 8) { tags(h.off) }
                 }
+                .frame(maxWidth: .infinity)
                 .accessibilityHidden(true)
             }
             if h.connect {
                 RZPillButton("Kapcsold össze", symbol: "link", style: .primary, fill: false, action: onConnect)
                     .accessibilityHint("Megnyitja az Egészség app összekapcsolását")
             }
+            RZOrnament()
         }
-        .rzHeroPane(tint: tint)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 4)
     }
 
     @ViewBuilder private func tags(_ names: [String]) -> some View {

@@ -47,26 +47,31 @@ struct SzakertokMaCard: View {
     var body: some View {
         let d = SzMaDigest(cards)
         let e = (d.lead ?? d.experiment)?.expert ?? .boop
-        MaPaintedCard(art: e.art, glow: e.hue, ground: { sky(e) }) {
+        MaPaintedCard(art: e.art, glow: e.hue, ground: { Color.clear }) {
             Button(action: onOpenPage) {
-                HStack(spacing: 8) {
-                    MaChip(text: "Szakértők")
-                    if e != .boop { MaChip(text: e.name, tint: e.light) }
-                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
+                HStack(spacing: 10) {
+                    Text("SZAKÉRTŐK").rzLabel(RZ.copperText, tracking: 2)
+                    if e != .boop { RZTag(e.name, color: RZ.copperText) }
                     Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(RZ.copperText)
+                        .frame(width: 36, height: 36)
+                        .background(Circle().fill(Color.vk(.white.opacity(0.05), light: .white.opacity(0.35))))
+                        .overlay(Circle().strokeBorder(RZ.copper.opacity(0.35), lineWidth: 1))
                 }
+                .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(RZPress(scale: 0.99))
             .accessibilityLabel("Szakértők" + (e == .boop ? "" : ", \(e.name)"))
             .accessibilityHint("Megnyitja Boop szakértőinek oldalát")
             if let lead = d.lead {
                 let t = Self.copy(lead, allAnswered: d.allAnswered)
                 Button(action: onOpenToday) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(t.label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                        Text(t.text).font(RZType.hero).foregroundStyle(RZ.ink)
-                            .fixedSize(horizontal: false, vertical: true).minimumScaleFactor(0.7)
+                        Text(t.label).rzLabel(RZ.ink3, tracking: 1.4)
+                        // words someone said are set in the italic serif; a plain statement in the upright one
+                        Text(t.text).font(t.text.hasPrefix("„") ? RZType.quote : RZType.title).foregroundStyle(RZ.ink)
+                            .lineSpacing(3).fixedSize(horizontal: false, vertical: true).minimumScaleFactor(0.7)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
@@ -81,26 +86,17 @@ struct SzakertokMaCard: View {
             if d.more > 0 {
                 Button(action: onOpenToday) {
                     HStack(spacing: 6) {
-                        Text("+\(d.more) további ma").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                        Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink3)
+                        Text("+\(d.more) további ma").font(RZType.display(15, .semibold, relativeTo: .subheadline)).foregroundStyle(RZ.copperText)
+                        Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(RZ.copperText)
                         Spacer(minLength: 0)
                     }
+                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Megnyitja a szakértők mai kártyáit")
             }
-            if let errorLine { Text(errorLine).font(.footnote).foregroundStyle(VK.ink2) }
-        }
-    }
-
-    /// The expert's painted mesh sky with a glow under the glossy object.
-    private func sky(_ e: SzExpertKey) -> some View {
-        ZStack(alignment: .topTrailing) {
-            MeshGradient(width: 3, height: 3, points: [
-                [0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.55, 0.45], [1, 0.5], [0, 1], [0.5, 1], [1, 1],
-            ], colors: e.sky)
-            Circle().fill(e.hue.opacity(0.35)).frame(width: 220).blur(radius: 60).offset(x: 60, y: -20)
+            if let errorLine { Text(errorLine).font(.footnote).foregroundStyle(RZ.ink2) }
         }
     }
 
@@ -110,12 +106,12 @@ struct SzakertokMaCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 SzDayDots(days: days, expert: c.expert, size: 13)
                 Text("\(c.title ?? "Kísérlet") · \(n). nap a \(szBol(c.totalDays ?? days.count))")
-                    .font(.footnote.weight(.medium)).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                    .font(.footnote.weight(.medium)).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
             }
         } else if let r = d.record {
             HStack(spacing: 12) {
                 SzHitDots(recent: r, expert: expert, size: 13)
-                Text("Jóslatok: \(szRecordLine(r)) bejött").font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
+                Text("Jóslatok: \(szRecordLine(r)) bejött").font(.footnote.weight(.medium)).foregroundStyle(RZ.ink2)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Jóslatok: \(szRecordLabel(r))")

@@ -169,3 +169,22 @@ What Rosé does since then:
 - Edzés's „Mi van a termemben" left the header for a pill row on the page.
 - Deeper pages keep their back control and their own title — the title is the content's heading there, not a header
   subtitle; the compact ATLAS mark above it stays.
+
+## 9. Második kör: bátrabban (2026-12-13)
+
+A tulajdonos az első körre azt mondta: túl óvatos, és ugyanaz a vonal, mint az eredeti appban. Szabad kezet adott
+azzal, hogy egyetlen funkció se vesszen el, és a referenciakép hangulata legyen mindenhol. A második kör ezért nem
+átszínez, hanem a referencia saját elemeiből építkezik:
+
+- **Egy üveglap az egész képernyő:** egyszínű rózsás-gyöngyház, nagy átlós fénysávokkal és vékony
+  ablakkeret-tükröződéssel. Este meleg, sötétbarna.
+- **Talpas betű** (New York) a nevekhez, kijelentésekhez és minden számhoz. Ritkított, réz kiskapitális a
+  címkékhez. Csokoládébarna tinta, soha fekete.
+- **Címer a lap tetején:** középen egy rózsaarany ékszer-érme (a lap fő értéke), alatta talpas kijelentés és egy
+  csendes alcím. Nincs mögötte kártya.
+- **Csokoládé ékszer-érmék** fehér vonalikonnal a vastag gyöngyház kapszulasorokban, a végükön áttetsző körgomb.
+- **Tájképes kártya** fehér gombbal a képen (hat saját generált pasztell tájkép, 06-os dokumentum).
+- **Díszcsempék:** üvegcsempék rézikonnal, és három kiemelő kő: mélyzöld, réz, barack.
+- **A hét napjai** külön gyöngyház érmék. A kiválasztott nap csokoládé érme rézkeretben.
+- **A fejléc** továbbra is egy sor, de középen az ATLAS szómárka áll, balra a naptár, jobbra a beállítások.
+- **Lent egy rózsaszín alaplap**, rajta külön fehér gombok: a fülek, Atlas rézgyűrűvel és a „+".

@@ -20,7 +20,7 @@ struct SzakertokRow: View {
                                 onCheckin: router.map { r in { r.open(.checkin) } })
                 .vkZoomSource(Self.zoom)
             } else if let line = store.errorLine {
-                Text(line).font(.footnote).foregroundStyle(VK.ink2).padding(.horizontal, 4)
+                Text(line).font(.footnote).foregroundStyle(RZ.ink2).padding(.horizontal, 4)
             }
         }
         .navigationDestination(isPresented: $pageOpen) {

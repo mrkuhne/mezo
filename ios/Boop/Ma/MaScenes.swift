@@ -4,9 +4,9 @@ import BoopDesign
 
 // Ma in the page rhythm (mezo-r36n9.342): Boop's message, the Rutin and the Heti tanulás as big scenes.
 
-/// Atlas's message as the page's landscape pane (Rosé, mezo-r36n9.429): the dawn scene on top — it follows the hour
-/// of the day — then the headline, the text and the one way on. The whole pane opens the conversation; the quiet
-/// row under it opens yesterday's short review.
+/// Atlas's message as the reference's photo card (Rosé, mezo-r36n9.429): the mood photograph with the headline in
+/// serif and the white „Beszéljük meg” pill on it, the whole message under it on pearl glass, and „Atlas a tegnapodról”
+/// as a cocoa capsule row when yesterday's text exists.
 struct MaBoopScene: View {
     let title: String
     let text: String
@@ -17,80 +17,32 @@ struct MaBoopScene: View {
     var onRow: () -> Void = {}
     let onOpen: () -> Void
 
+    private var eyebrow: String {
+        guard let time else { return "ATLAS" }
+        return today ? "ATLAS · ma \(time)" : "ATLAS · \(time)"
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button(action: onOpen) {
-                VStack(alignment: .leading, spacing: 0) {
-                    RZDawnScene(today ? .init(clock: Calendar.current.component(.hour, from: Date())) : .day)
-                        .frame(height: 132)
-                        .overlay(alignment: .topLeading) {
-                            HStack(spacing: 7) {
-                                RZEmblem(size: 18)
-                                Text("ATLAS").font(.caption.weight(.bold)).tracking(2.2)
-                                if let time { Text(today ? "· ma \(time)" : "· \(time)").font(.caption.weight(.medium)) }
-                            }
-                            .foregroundStyle(Color(hex: 0x4A2A1C))
-                            .padding(.horizontal, 11).padding(.vertical, 7)
-                            .background(.white.opacity(0.72), in: Capsule())
-                            .padding(14)
-                        }
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(title).font(RZType.hero).foregroundStyle(RZ.ink)
-                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                        Text(text).font(.body).lineSpacing(3).foregroundStyle(RZ.ink2)
-                            .multilineTextAlignment(.leading).lineLimit(6).fixedSize(horizontal: false, vertical: true)
-                        HStack(spacing: 8) {
-                            Text("Beszéljük meg").font(.subheadline.weight(.semibold))
-                            Image(systemName: "arrow.right").font(.footnote.weight(.bold))
-                        }
-                        .foregroundStyle(RZ.onMetal)
-                        .padding(.horizontal, 18).frame(minHeight: 44)
-                        .background(RZ.metal, in: Capsule())
-                        .overlay(Capsule().strokeBorder(.white.opacity(0.28), lineWidth: 0.8))
-                        .padding(.top, 4)
-                        .accessibilityHidden(true)
-                    }
-                    .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, row == nil ? 20 : 14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+        RZPhotoCard(photo: .ma, eyebrow: eyebrow, title: title, button: "Beszéljük meg", buttonSymbol: "arrow.right",
+                    height: 250, action: onOpen) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(text).font(RZType.body).lineSpacing(4).foregroundStyle(RZ.ink2)
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel("Atlas üzenete: \(title). \(text)")
+                if let row {
+                    RZPillRow(symbol: "moon.stars", medal: .cocoa, title: row.title, detail: row.subtitle, action: onRow)
+                        .accessibilityHint(row.hint)
                 }
-                .contentShape(Rectangle())
             }
-            .buttonStyle(RZPress(scale: 0.985))
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Atlas üzenete: \(title). \(text)")
-            .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
-            .accessibilityAddTraits(.isButton)
-            if let row {
-                Button(action: onRow) {
-                    HStack(spacing: 12) {
-                        RZMedal("moon.stars", size: 34, style: .pearl)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(row.title).font(RZType.rowTitle).foregroundStyle(RZ.ink)
-                            Text(row.subtitle).font(.footnote).foregroundStyle(RZ.ink2).lineLimit(2)
-                        }
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(RZ.copperText)
-                    }
-                    .frame(minHeight: 44)
-                    .rzWell(padding: 12)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(RZPress(scale: 0.985))
-                .accessibilityElement(children: .combine)
-                .accessibilityHint(row.hint)
-                .padding(.horizontal, 14).padding(.bottom, 16)
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background { RZPaneShape(radius: RZ.Radius.hero, lift: .raised) }
-        .clipShape(RoundedRectangle(cornerRadius: RZ.Radius.hero, style: .continuous))
-        .shadow(color: RZ.glassShadow, radius: 16, x: 0, y: 9)
     }
 }
 
 // MARK: - Rutin (owner 2026-12-10: „a rutin izgalmas”; a painted card since 2026-12-11, mezo-r36n9.400)
 
-/// The running Rutin as a painted card (`MaPaintedCard`, green): the name big, the weeks as a segmented road, the
-/// weight curve with its target, and the three pillars as big figures.
+/// The running Rutin on a pearl pane: the name in serif, the weeks as a road of small coins, the weight curve with its
+/// target, and the three pillars as figures on cocoa medals.
 struct MaRutinScene: View {
     let overview: EvadOverview
     let tap: () -> Void
@@ -98,15 +50,15 @@ struct MaRutinScene: View {
     var body: some View {
         let h = overview.head, p = overview.pillars
         Button(action: tap) {
-            MaPaintedCard(art: "kaja-ikon-trend", artSize: 110, glow: VK.regen2, ground: {
-                LinearGradient(colors: [VK.regen.opacity(0.55), VK.alvas.opacity(0.22), VK.ground.opacity(0.9)],
-                               startPoint: .topTrailing, endPoint: .bottomLeading)
-            }) {
+            MaPaintedCard(art: "kaja-ikon-trend", artSize: 110, glow: VK.regen2, ground: { Color.clear }) {
                 HStack(spacing: 8) {
                     MaChip(text: "Rutin")
                     MaChip(text: "\(h.week). hét / \(h.weeks)", tint: VK.regen2)
-                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
                     Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(RZ.copperText)
+                        .frame(width: 36, height: 36)
+                        .background(Circle().fill(Color.vk(.white.opacity(0.05), light: .white.opacity(0.35))))
+                        .overlay(Circle().strokeBorder(RZ.copper.opacity(0.35), lineWidth: 1))
                 }
                 Text(h.title).font(RZType.hero).foregroundStyle(RZ.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -120,20 +72,23 @@ struct MaRutinScene: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RZPress(scale: 0.985))
         .accessibilityElement(children: .combine)
         .accessibilityHint("Megnyitja a Rutint")
     }
 
-    /// The weeks as a road: done weeks filled, this week glowing, the rest a track.
+    /// The weeks as a road of coins: done weeks struck in quiet copper, this week in metal with its number, the rest a well.
     private func weeks(_ w: Int, _ n: Int) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 5) {
             ForEach(1...max(n, 1), id: \.self) { i in
-                // Rosé: done weeks in quiet copper, this week struck in metal, the rest a well
-                Capsule().fill(i < w ? AnyShapeStyle(RZ.copper.opacity(0.42)) : (i == w ? AnyShapeStyle(RZ.metal) : AnyShapeStyle(RZ.well)))
-                    .frame(height: i == w ? 12 : 8)
+                Circle().fill(i < w ? AnyShapeStyle(RZ.copper.opacity(0.5)) : (i == w ? AnyShapeStyle(RZ.metal) : AnyShapeStyle(RZ.well)))
+                    .overlay(Circle().strokeBorder(i <= w ? RZ.glassRim : RZ.hairline, lineWidth: 0.8))
+                    .overlay { if i == w { Text("\(i)").font(.system(size: 10, weight: .bold, design: .serif)).foregroundStyle(RZ.onMetal).minimumScaleFactor(0.5) } }
+                    .aspectRatio(1, contentMode: .fit)
+                    .frame(maxWidth: i == w ? 28 : 20)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityLabel("\(w). hét a \(n)-ből")
     }
 
@@ -144,12 +99,12 @@ struct MaRutinScene: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(wt.trendKg.map { String(format: "%.1f", $0).replacingOccurrences(of: ".", with: ",") } ?? "–")
-                        .font(RZType.number(34)).monospacedDigit().foregroundStyle(RZ.ink)
-                    Text("kg").font(.title3).foregroundStyle(RZ.ink2)
+                        .font(RZType.number(44)).monospacedDigit().foregroundStyle(RZ.ink)
+                    Text("kg").rzLabel(RZ.copperText)
                     Spacer()
                     if let t = wt.targetKg {
                         Text("cél \(String(format: "%.1f", t).replacingOccurrences(of: ".", with: ",")) kg")
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(RZ.good)
+                            .font(RZType.display(15, .semibold, relativeTo: .subheadline)).foregroundStyle(RZ.copperText)
                     }
                 }
                 MaWeightSpark(series: wt.series.map(\.kg), projection: wt.projection.map(\.kg), target: wt.targetKg)
@@ -160,7 +115,7 @@ struct MaRutinScene: View {
 
     private func figure(_ value: String, _ label: String, art: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            RZMedal(art, size: 34, style: .pearl)
+            RZMedal(art, size: 36, style: .cocoa)
             Text(value).font(RZType.number(22)).monospacedDigit().foregroundStyle(RZ.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
             Text(label).font(.caption).foregroundStyle(RZ.ink2).lineLimit(2)
@@ -185,17 +140,17 @@ struct MaWeightSpark: View {
             ZStack {
                 if let target {
                     Path { p in p.move(to: CGPoint(x: 0, y: y(target))); p.addLine(to: CGPoint(x: g.size.width, y: y(target))) }
-                        .stroke(VK.regen2.opacity(0.45), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                        .stroke(RZ.copper.opacity(0.55), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
                 }
                 Path { p in for (i, v) in series.enumerated() { i == 0 ? p.move(to: CGPoint(x: x(i), y: y(v))) : p.addLine(to: CGPoint(x: x(i), y: y(v))) } }
-                    .stroke(VK.ink, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                    .stroke(RZ.ink, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                 if let last = series.last, !projection.isEmpty {
                     Path { p in
                         p.move(to: CGPoint(x: x(series.count - 1), y: y(last)))
                         for (k, v) in projection.enumerated() { p.addLine(to: CGPoint(x: x(series.count + k), y: y(v))) }
                     }
-                    .stroke(VK.regen2, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5, 5]))
-                    Circle().fill(VK.ink).frame(width: 9, height: 9).position(x: x(series.count - 1), y: y(last))
+                    .stroke(RZ.copper, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5, 5]))
+                    Circle().fill(RZ.copperText).frame(width: 9, height: 9).position(x: x(series.count - 1), y: y(last))
                 }
             }
         }
@@ -221,22 +176,22 @@ struct MaTanulasScene: View {
                         slidePill(tdWeekRange(card.weekStart))
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(tdSigned(card.stepKcal)).font(RZType.number(50)).monospacedDigit()
+                        Text(tdSigned(card.stepKcal)).font(RZType.number(56)).monospacedDigit()
                             .foregroundStyle(RZ.ink)
-                        Text("kcal").font(.title2.weight(.medium)).foregroundStyle(RZ.ink2)
+                        Text("kcal").rzLabel(RZ.copperText)
                     }
                     Text(tdCardHeadline(card)).font(RZType.title).foregroundStyle(RZ.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 10) {
-                        Text("\(tdKcal(card.appliedBaseKcal - card.stepKcal))").strikethrough().foregroundStyle(VK.ink3)
+                        Text("\(tdKcal(card.appliedBaseKcal - card.stepKcal))").strikethrough().foregroundStyle(RZ.ink3)
                         Image(systemName: "arrow.right").foregroundStyle(RZ.copperText)
-                        Text("\(tdKcal(card.appliedBaseKcal)) kcal").foregroundStyle(VK.ink)
+                        Text("\(tdKcal(card.appliedBaseKcal)) kcal").foregroundStyle(RZ.ink)
                     }
-                    .font(.headline.monospacedDigit())
+                    .font(RZType.number(18, relativeTo: .headline)).monospacedDigit()
                     week
                     if let line = tdSuspiciousLine(card) {
                         HStack(alignment: .top, spacing: 10) {
-                            RZMedal("questionmark", size: 28, style: .pearl)
+                            RZMedal("questionmark", size: 30, style: .cocoa)
                             Text(line).font(.subheadline).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -269,7 +224,7 @@ private extension View {
     /// Rosé: the weekly learning card on the same pearl pane as every Ma block, a lilac wash for its hue.
     func tanulasRest() -> some View { self
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { RZPaneShape(radius: RZ.Radius.pane, lift: .raised, tint: VK.alvas.opacity(0.18)) }
+        .background { RZPaneShape(radius: RZ.Radius.hero, lift: .raised, tint: VK.alvas.opacity(0.07)) }
     }
 }
 
@@ -278,8 +233,9 @@ extension MaTanulasScene {
         HStack(spacing: 8) {
             ForEach(Array(["H", "K", "Sz", "Cs", "P", "Sz", "V"].enumerated()), id: \.offset) { i, d in
                 VStack(spacing: 6) {
-                    Circle().fill(i < card.usableDays ? AnyShapeStyle(RZ.metal) : AnyShapeStyle(RZ.well)).frame(width: 14, height: 14)
-                    Text(d).font(.caption2.weight(.semibold)).foregroundStyle(RZ.ink3)
+                    Circle().fill(i < card.usableDays ? AnyShapeStyle(RZ.metal) : AnyShapeStyle(RZ.well)).frame(width: 18, height: 18)
+                        .overlay(Circle().strokeBorder(i < card.usableDays ? RZ.glassRim : RZ.hairline, lineWidth: 0.8))
+                    Text(d).font(RZType.display(12, .semibold, relativeTo: .caption)).foregroundStyle(RZ.ink3)
                 }
                 .frame(maxWidth: .infinity)
             }

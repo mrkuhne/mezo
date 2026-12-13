@@ -53,7 +53,7 @@ struct VKAppearanceTests {
 
     @Test func fgIsWhiteInDarkAndInkInLight() {
         #expect(rgba(VK.fg, .dark).r > 0.99)
-        #expect(rgba(VK.fg, .light).r < 0.2)   // atlas-rose: warm ink #2E211D
+        #expect(rgba(VK.fg, .light).r < 0.25)   // atlas-rose: chocolate ink #3A221B
     }
 
     // MARK: helpers

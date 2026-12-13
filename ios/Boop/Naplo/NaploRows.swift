@@ -247,6 +247,103 @@ struct NaploRow: View {
     }
 }
 
+/// One accent stone of the manual strip (ATLAS Rosé): a deep teal / copper / peach jewel with its icon, name, value and
+/// its own control (− / + or „+2 dl"). The stone fill is `RZJewelTile`'s, the controls and VoiceOver are `NaploRow`'s.
+struct NaploStone: View {
+    let icon: String
+    let stone: RZJewelTile.Stone
+    let title: String
+    let value: String
+    var valueColor: Color? = nil
+    var accessory: NaploRowAccessory = .none
+    var a11y: String
+    private let shape = RoundedRectangle(cornerRadius: RZ.Radius.tile, style: .continuous)
+
+    private var onLight: Bool { stone == .peach }
+    private var ink: Color { onLight ? RZ.ink : RZ.onMetal }
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Image(systemName: RZMedal.line(icon)).font(.system(size: 22, weight: .regular))
+                .foregroundStyle(onLight ? RZ.copperText : RZ.onMetal).frame(height: 26)
+            Text(title).font(RZType.display(15, .semibold, relativeTo: .subheadline)).foregroundStyle(ink)
+                .lineLimit(1).minimumScaleFactor(0.8)
+            Text(value).font(RZType.display(17, .medium, relativeTo: .body)).foregroundStyle(valueColor ?? ink.opacity(0.92))
+                .lineLimit(2).minimumScaleFactor(0.6).multilineTextAlignment(.center).monospacedDigit()
+            Spacer(minLength: 0)
+            controls
+        }
+        .padding(.horizontal, 8).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, minHeight: 168)
+        .background { face }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(a11y)
+        .accessibilityActions { actions }
+    }
+
+    @ViewBuilder private var controls: some View {
+        switch accessory {
+        case .stepper(let minus, let plus, _, _):
+            HStack(spacing: 2) {
+                stoneButton("minus", action: minus ?? {}).disabled(minus == nil).opacity(minus == nil ? 0.4 : 1)
+                stoneButton("plus", action: plus)
+            }
+            .accessibilityHidden(true)
+        case .add(let label, _, let action):
+            Button(action: action) {
+                Text(label).font(.footnote.weight(.bold)).foregroundStyle(RZ.ink)
+                    .padding(.horizontal, 16).frame(minHeight: 44)
+                    .background(Capsule().fill(.white).shadow(color: .black.opacity(0.18), radius: 6, y: 3))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(RZPress())
+            .accessibilityHidden(true)
+        default:
+            Color.clear.frame(height: 44)
+        }
+    }
+
+    private func stoneButton(_ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(RZ.ink)
+                .frame(width: 38, height: 38)
+                .background(Circle().fill(.white).shadow(color: .black.opacity(0.18), radius: 5, y: 2))
+                .frame(width: 44, height: 44).contentShape(Circle())
+        }
+        .buttonStyle(RZPress())
+    }
+
+    @ViewBuilder private var actions: some View {
+        switch accessory {
+        case .stepper(let minus, let plus, let plusLabel, let minusLabel):
+            Button(plusLabel, action: plus)
+            if let minus { Button(minusLabel, action: minus) }
+        case .add(_, let a11y, let action):
+            Button(a11y, action: action)
+        default:
+            EmptyView()
+        }
+    }
+
+    private var face: some View {
+        shape.fill(fill)
+            .overlay(Ellipse().fill(LinearGradient(colors: [.white.opacity(0.26), .white.opacity(0)], startPoint: .top, endPoint: .bottom))
+                .frame(height: 80).padding(.horizontal, 6).frame(maxHeight: .infinity, alignment: .top).clipShape(shape))
+            .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.55), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 1.2))
+            .shadow(color: RZ.glassShadow.opacity(1.2), radius: 14, x: 0, y: 8)
+    }
+
+    private var fill: AnyShapeStyle {
+        switch stone {
+        case .teal: AnyShapeStyle(LinearGradient(colors: [Color(hex: 0x2F6878), Color(hex: 0x173A48)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        case .peach: AnyShapeStyle(LinearGradient(colors: [Color.vk(Color(hex: 0x6A4434), light: Color(hex: 0xFBE3D2)),
+                                                           Color.vk(Color(hex: 0x4A2C21), light: Color(hex: 0xF2C4A8))], startPoint: .topLeading, endPoint: .bottomTrailing))
+        case .cocoa: AnyShapeStyle(RZ.cocoa)
+        default: AnyShapeStyle(RZ.metal)
+        }
+    }
+}
+
 /// „1,2 l" / „600 ml".
 func naploWater(_ ml: Int) -> String {
     ml >= 1000 ? String(format: "%.1f l", Double(ml) / 1000).replacingOccurrences(of: ".", with: ",") : "\(ml) ml"

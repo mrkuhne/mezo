@@ -33,8 +33,6 @@ struct AHetedMaScene: View {
     let store: AHetedStore
     let onOpen: () -> Void
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
-    @State private var glow = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let week = store.current ?? AHetedWeek(monday: store.reviewed)
@@ -42,50 +40,43 @@ struct AHetedMaScene: View {
         let done = store.done(hasHeti: ahHasHeti(store, testadatok))
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 8) {
-                    VKEyebrow("A heted", VK.alvas2)
-                    Text(store.range).font(.caption.weight(.bold)).foregroundStyle(VK.ink)
-                        .padding(.horizontal, 8).padding(.vertical, 3).background(Capsule().fill(.black.opacity(0.25)))
-                    Spacer()
+                HStack(spacing: 10) {
+                    RZMedal("book.pages", size: 34, style: .cocoa)
+                    Text("A HETED").rzLabel(RZ.copperText, tracking: 2)
+                    Text(store.range).font(.caption.weight(.semibold)).foregroundStyle(RZ.ink)
+                        .padding(.horizontal, 10).padding(.vertical, 5)
+                        .background(Capsule().fill(Color.vk(.white.opacity(0.12), light: .white.opacity(0.8))))
+                    Spacer(minLength: 0)
                 }
-                Text(week.memoir?.title ?? "Átnézzük a hetedet").font(.system(size: 30, weight: .bold)).foregroundStyle(VK.ink)
-                    .fixedSize(horizontal: false, vertical: true).padding(.trailing, 70)
+                Text(week.memoir?.title ?? "Átnézzük a hetedet").font(RZType.hero).foregroundStyle(RZ.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 16) {
                     if steps > 0 {
-                        VKDialRing(value: Double(done), max: Double(steps), word: nil, hue: .alvas, size: 72, endLabels: false,
-                                   valueText: "\(done)/\(steps)", accessibilityName: "A heted")
+                        RZGaugeMedal(value: Double(done) / Double(max(steps, 1)), text: "\(done)/\(steps)", hue: VK.alvas, size: 76)
                     }
                     VStack(alignment: .leading, spacing: 6) {
                         Text(week.asks.isEmpty ? "Elolvasod két perc alatt" : "\(week.asks.count) gyors kérdés vár")
-                            .font(.headline).foregroundStyle(VK.ink)
+                            .font(RZType.rowTitle).foregroundStyle(RZ.ink)
                         if !week.asks.isEmpty {
-                            Text(ahWaitingLine(week)).font(.subheadline).foregroundStyle(VK.ink2)
+                            Text(ahWaitingLine(week)).font(.subheadline).foregroundStyle(RZ.ink2)
                         }
                         if store.streak > 0 { AHetedStreakChip(weeks: store.streak) }
                     }
                 }
+                // the whole scene is the button: this is its copper pill
                 HStack(spacing: 8) {
-                    Text(done > 0 ? "Folytatom" : "Kezdjük").font(.headline)
+                    Text(done > 0 ? "Folytatom" : "Kezdjük").font(RZType.display(16, .semibold, relativeTo: .subheadline))
                     Image(systemName: "arrow.right").font(.subheadline.weight(.bold))
                 }
-                .foregroundStyle(VK.ground).frame(maxWidth: .infinity, minHeight: 50).background(Capsule().fill(VK.fg))
+                .foregroundStyle(RZ.onMetal).frame(maxWidth: .infinity, minHeight: 50)
+                .background(RZ.metal, in: Capsule())
+                .overlay(Capsule().strokeBorder(.white.opacity(0.28), lineWidth: 0.8))
             }
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                ZStack(alignment: .topTrailing) {
-                    LinearGradient(colors: [VK.alvas.opacity(0.6), VK.terheles.opacity(0.22), VK.ground.opacity(0.9)],
-                                   startPoint: .topTrailing, endPoint: .bottomLeading)
-                    ahIcon("kaja-ikon-journal", 128).rotationEffect(.degrees(glow ? -4 : -10))
-                        .shadow(color: VK.alvas.opacity(0.6), radius: 30).offset(x: 26, y: 18)
-                }
-                .background(VK.ground)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .rzPane(padding: 20, radius: RZ.Radius.hero, tint: VK.alvas.opacity(0.07))
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RZPress(scale: 0.985))
         .accessibilityHint("Megnyitja a heted")
-        .onAppear { if !reduceMotion { withAnimation(.easeInOut(duration: 2.4).repeatForever()) { glow = true } } }
         .task { if ahHetiCard(store, testadatok) == nil { await testadatok?.loadExplanation() } }
     }
 }

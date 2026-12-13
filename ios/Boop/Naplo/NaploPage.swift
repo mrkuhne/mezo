@@ -18,6 +18,7 @@ struct NaploPage: View {
     @Environment(\.foodClient) private var food
     @Environment(\.openPick) private var openPick
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.openAccount) private var openAccount
     /// The day every main page follows (mezo-r36n9.429).
     @Environment(AtlasDay.self) private var atlasDay: AtlasDay?
@@ -246,6 +247,7 @@ struct NaploPage: View {
                              isToday: isToday)
         }
 
+        RZOrnament()
         VStack(alignment: .leading, spacing: 12) {
             RZSectionHead("Automatikus").id("auto")
             autoRows(env, day: d, brief: brief?.date == d ? brief : nil)
@@ -258,16 +260,23 @@ struct NaploPage: View {
         let water = etel.day.map { (ml: Int($0.consumed.water.rounded()), target: Int($0.targets.water.rounded())) }
         let canWrite = Self.markWritable(d, today: env.today)
 
-        NaploRow(icon: "drop.fill", hue: VK.fat, title: "Víz",
-                 value: water.map { w in w.target > 0 ? "\(naploWater(w.ml)) / \(naploWater(w.target))" : naploWater(w.ml) }
-                    ?? (etel.dayProblem != nil ? "most nem elérhető" : "–"),
-                 accessory: water == nil ? .none : .add("+2 dl", a11y: "Két deci víz hozzáadása") {
-                     Task { markNote = await etel.addWater(200) }
-                 },
-                 a11y: water.map { "Víz: \(naploWater($0.ml))" + ($0.target > 0 ? ", a cél \(naploWater($0.target))" : "") }
-                    ?? "Víz: nincs adat")
-        markRow(env, .caffeine, day: d, count: counts[.caffeine], canWrite: canWrite)
-        markRow(env, .alcohol, day: d, count: counts[.alcohol], canWrite: canWrite)
+        let stones = Group {
+            NaploStone(icon: "drop.fill", stone: .teal, title: "Víz",
+                       value: water.map { w in w.target > 0 ? "\(naploWater(w.ml)) / \(naploWater(w.target))" : naploWater(w.ml) }
+                          ?? (etel.dayProblem != nil ? "most nem elérhető" : "–"),
+                       accessory: water == nil ? .none : .add("+2 dl", a11y: "Két deci víz hozzáadása") {
+                           Task { markNote = await etel.addWater(200) }
+                       },
+                       a11y: water.map { "Víz: \(naploWater($0.ml))" + ($0.target > 0 ? ", a cél \(naploWater($0.target))" : "") }
+                          ?? "Víz: nincs adat")
+            markStone(env, .caffeine, day: d, count: counts[.caffeine], canWrite: canWrite)
+            markStone(env, .alcohol, day: d, count: counts[.alcohol], canWrite: canWrite)
+        }
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 12) { stones }
+        } else {
+            HStack(alignment: .top, spacing: 10) { stones }
+        }
         if isToday {
             NaploRow(icon: "pills.fill", hue: VK.regen2, title: "Kiegészítők", value: "mai adagok", accessory: .arrow,
                      a11y: "Kiegészítők. Megnyitja a mai adagokat.") { openPick(.quick(.supplements)) }
@@ -281,19 +290,18 @@ struct NaploPage: View {
         }
     }
 
-    private func markRow(_ env: RitmusEnvironment, _ kind: DayMarkKind, day d: String, count: Int?, canWrite: Bool) -> some View {
-        let (icon, hue, title, unit, one): (String, Color, String, String, String) = switch kind {
-        case .caffeine: ("cup.and.heat.waves.fill", VK.terheles2, "Koffein", "csésze", "Egy csésze")
-        case .alcohol: ("wineglass.fill", VK.protein, "Alkohol", "ital", "Egy ital")
+    private func markStone(_ env: RitmusEnvironment, _ kind: DayMarkKind, day d: String, count: Int?, canWrite: Bool) -> some View {
+        let (icon, stone, title, unit, one): (String, RZJewelTile.Stone, String, String, String) = switch kind {
+        case .caffeine: ("cup.and.heat.waves.fill", .copper, "Koffein", "csésze", "Egy csésze")
+        case .alcohol: ("wineglass.fill", .peach, "Alkohol", "ital", "Egy ital")
         }
         let c = count ?? 0
-        return NaploRow(icon: icon, hue: hue, title: title, value: count.map { "\($0) \(unit)" } ?? "– \(unit)",
-                        valueColor: count == nil ? RZ.ink3 : RZ.ink2,
-                        accessory: canWrite ? .stepper(minus: c > 0 ? { Task { await mark(env, kind, delta: -1, day: d) } } : nil,
-                                                       plus: { Task { await mark(env, kind, delta: 1, day: d) } },
-                                                       plusLabel: "\(one) hozzáadása", minusLabel: "\(one) levonása")
-                                            : .none,
-                        a11y: "\(title): \(c) \(unit)")
+        return NaploStone(icon: icon, stone: stone, title: title, value: count.map { "\($0) \(unit)" } ?? "– \(unit)",
+                          accessory: canWrite ? .stepper(minus: c > 0 ? { Task { await mark(env, kind, delta: -1, day: d) } } : nil,
+                                                         plus: { Task { await mark(env, kind, delta: 1, day: d) } },
+                                                         plusLabel: "\(one) hozzáadása", minusLabel: "\(one) levonása")
+                                              : .none,
+                          a11y: "\(title): \(c) \(unit)")
     }
 
     /// The server takes a day marker from seven days back to tomorrow (owner zone); older days only show.

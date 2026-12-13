@@ -22,7 +22,7 @@ struct TestGroupCarousel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            RZSectionHead(group.title) { EmptyView() }
+            RZSectionHead(group.title, eyebrow: "Mért értékek") { EmptyView() }
             if group.metrics.contains(where: \.measured) {
                 VStack(spacing: 10) {
                     ForEach(group.metrics) { m in
@@ -73,13 +73,13 @@ struct TestSceneCarousel: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: RZ.Space.xl) {
+        VStack(alignment: .leading, spacing: 32) {
             VStack(alignment: .leading, spacing: 12) {
-                RZSectionHead("Alvás") { EmptyView() }
+                RZSectionHead("Alvás", eyebrow: "Éjszaka") { EmptyView() }
                 sleepPane.vkZoomSource(ShellPage.room(RoomEntry(.alvas))).id("sleep")
             }
             VStack(alignment: .leading, spacing: 12) {
-                RZSectionHead("Súly és testadatok") { EmptyView() }
+                RZSectionHead("Súly és testadatok", eyebrow: "Test") { EmptyView() }
                 // two tiles side by side; stacked at the accessibility sizes
                 let pair = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: RZ.Space.m))
                                                         : AnyLayout(HStackLayout(alignment: .top, spacing: RZ.Space.m))
@@ -91,56 +91,41 @@ struct TestSceneCarousel: View {
         }
     }
 
-    private func big(_ t: String, _ unit: String? = nil, size: CGFloat = 40) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
+    private func big(_ t: String, _ unit: String? = nil, size: CGFloat = 48) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
             Text(t).font(RZType.number(size)).monospacedDigit().foregroundStyle(RZ.ink)
                 .lineLimit(1).minimumScaleFactor(0.55)
-            if let unit { Text(unit).font(.subheadline.weight(.medium)).foregroundStyle(RZ.ink2) }
+            if let unit { Text(unit).rzLabel(RZ.copperText) }
         }
     }
 
     // MARK: Alvás
 
+    /// The night as the dusk-lake photo card: the length in serif on the picture, the bars and the two white pills under it.
     private var sleepPane: some View {
         let s = state.sleep
-        return VStack(alignment: .leading, spacing: 14) {
-            Button(action: onSleep) {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Tegnap éjjel").rzLabel(RZTone.test.accent)
-                    big(s.lastNight ?? "Nincs éjszaka", size: 44)
-                    if let t = s.times { Text(t).font(.subheadline).foregroundStyle(RZ.ink2) }
-                    HStack(spacing: 10) {
-                        if let st = s.status {
-                            HStack(spacing: 5) {
-                                Image(systemName: st.icon).accessibilityHidden(true)
-                                Text(st.text)
-                            }
-                            .font(.footnote.weight(.semibold)).foregroundStyle(rzStatusColor(st))
-                        }
-                        if let sc = s.score { RZTag("\(sc) pont") }
-                    }
-                    if !s.nights.compactMap({ $0 }).isEmpty {
-                        TestNightBars(nights: s.nights, band: s.band, hue: VK.alvas, light: VK.alvas2)
-                            .frame(height: 96)
-                            .rzWell()
-                    }
+        let detail = [s.times, s.status?.text].compactMap { $0 }.joined(separator: " · ")
+        return RZPhotoCard(photo: .alvas, eyebrow: "Tegnap éjjel", title: s.lastNight ?? "Nincs éjszaka",
+                           detail: detail.isEmpty ? nil : detail, height: 210) {
+            VStack(alignment: .leading, spacing: 14) {
+                if let sc = s.score { RZTag("\(sc) pont") }
+                if !s.nights.compactMap({ $0 }).isEmpty {
+                    TestNightBars(nights: s.nights, band: s.band, hue: VK.alvas, light: VK.alvas2)
+                        .frame(height: 96)
+                        .rzWell()
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain).accessibilityElement(children: .combine)
-            .accessibilityHint("Megnyitja az éjszaka részleteit")
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { sleepButtons }
-                VStack(spacing: 8) { sleepButtons }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { sleepButtons }
+                    VStack(spacing: 8) { sleepButtons }
+                }
             }
         }
-        .rzPane()
     }
 
     @ViewBuilder private var sleepButtons: some View {
         RZPillButton("Részletek", symbol: "arrow.right", style: .secondary, action: onSleep)
-        RZPillButton("Rögzítés", symbol: "plus", style: .quiet, action: onSleepLog)
+            .accessibilityHint("Megnyitja az éjszaka részleteit")
+        RZPillButton("Rögzítés", symbol: "plus", style: .secondary, action: onSleepLog)
     }
 
     // MARK: Súly
@@ -150,7 +135,7 @@ struct TestSceneCarousel: View {
         return VStack(alignment: .leading, spacing: 12) {
             Button(action: onWeight) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Súly").rzLabel(RZTone.test.accent)
+                    Text("Súly").rzLabel(RZ.copperText, tracking: 1.6)
                     if let g = w.goal { Text(g).font(.footnote.weight(.semibold)).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true) }
                     // the trend is the hero; the scale's latest weigh-in sits under it
                     if let kg = w.kg { big(kg, "kg") } else { big("–") }
@@ -188,10 +173,10 @@ struct TestSceneCarousel: View {
             Spacer(minLength: 0)
             VStack(spacing: 6) {
                 RZPillButton("Részletek", symbol: "arrow.right", style: .secondary, action: onWeight)
-                RZPillButton("Mérés", symbol: "plus", style: .quiet, action: onWeightLog)
+                RZPillButton("Mérés", symbol: "plus", style: .secondary, action: onWeightLog)
             }
         }
-        .rzPane(padding: 14)
+        .rzPane(padding: 16)
         .frame(maxHeight: .infinity, alignment: .top)
     }
 
@@ -209,7 +194,7 @@ struct TestSceneCarousel: View {
         return VStack(alignment: .leading, spacing: 12) {
             Button(action: onTestadatok) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Testadatok és célok").rzLabel(RZTone.test.accent)
+                    Text("Testadatok és célok").rzLabel(RZ.copperText, tracking: 1.6)
                     if hasData {
                         Text("Napi alap").font(.footnote).foregroundStyle(RZ.ink2)
                         big(m.base, "kcal")
@@ -233,7 +218,7 @@ struct TestSceneCarousel: View {
             RZPillButton(m.primaryLabel, symbol: "arrow.right", style: .secondary, action: m.wizard ? onWizard : onTestadatok)
                 .accessibilityHint(m.wizard ? "Elindítja a vezetett beállítást" : "Megnyitja a testadatokat és a célokat")
         }
-        .rzPane(padding: 14)
+        .rzPane(padding: 16)
         .frame(maxHeight: .infinity, alignment: .top)
     }
 }

@@ -61,16 +61,13 @@ struct KajaEmptyState: View {
     private var skeleton: some View {
         VStack(spacing: RZ.Space.xl) {
             VKSkeleton("Töltöm a napot") {
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack(spacing: 16) {
-                        VKBone(124, height: 124, radius: 62)
-                        VStack(alignment: .leading, spacing: 10) { VKBone(120, height: 22); VKBone(160, height: 11); VKBone(90, height: 26) }
-                    }
-                    VKBone(height: 8)
+                VStack(spacing: 14) {
+                    VKBone(180, height: 180, radius: 90)
+                    VKBone(160, height: 22); VKBone(220, height: 11)
+                    VKBone(120, height: 40)
                 }
                 .vkShimmer()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .rzHeroPane()
+                .frame(maxWidth: .infinity)
             }
             VKSkeleton("") {
                 VStack(spacing: 12) {
@@ -185,43 +182,21 @@ struct KajaPage: View {
         return model.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzítés."
     }
 
-    @ViewBuilder private var caption: some View {
-        Group {
-            if model.locked, model.isToday {
-                (Text("Rögzíts még ") + Text("\(model.kcalToUnlock) kcal").bold().foregroundStyle(RZ.ink)
-                 + Text("-t a mai pontszámhoz."))
-            } else {
-                Text(captionPlain)
-            }
-        }
-        .font(.subheadline).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var kcalLine: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text("\(model.eaten)").font(RZType.number(30)).foregroundStyle(RZ.ink).monospacedDigit()
-            Text(model.kcalGoal > 0 ? "/ \(model.kcalGoal) kcal" : "kcal").font(.footnote).foregroundStyle(RZ.ink3)
-        }
-        .lineLimit(1).minimumScaleFactor(0.7)
-    }
+    private var eyebrow: String { "Étel · " + (model.isToday ? "ma" : AtlasWeek.long(selectedDate)) }
 
     private var scoreSpoken: String {
         let head = model.locked ? "zárva" : (model.score.map { "\($0) pont, \(wordText)" } ?? "nincs pontszám")
         return "\(head). \(captionPlain) Evett: \(model.eaten) kilokalória" + (model.kcalGoal > 0 ? ", cél \(model.kcalGoal)." : ".")
     }
 
+    /// The crest: the rose-gold score jewel, the verdict in serif, the one line under it, then the kcal and the three
+    /// macros as coins — no pane, it floats on the glass slab.
     private var hero: some View {
-        VStack(alignment: .leading, spacing: 18) {
+        VStack(spacing: 22) {
             Button { onOpen(.score) } label: {
-                EtelRow(spacing: 16, alignment: .center) {
+                RZCrest(eyebrow: eyebrow, title: wordText, tagline: captionPlain) {
                     RZGaugeMedal(value: scoreValue, text: model.locked ? "–" : (model.score.map(String.init) ?? "–"),
-                                 unit: model.locked ? "zárva" : "pont", hue: VKHue.kaja.strong, hue2: VKHue.kaja.light, size: 124)
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(wordText).font(RZType.hero).foregroundStyle(RZ.ink).lineLimit(2).minimumScaleFactor(0.8)
-                        caption
-                        kcalLine.padding(.top, 2)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                                 unit: model.locked ? "zárva" : "pont", hue: VKHue.kaja.strong, hue2: VKHue.kaja.light, size: 180)
                 }
                 .contentShape(Rectangle())
             }
@@ -230,23 +205,36 @@ struct KajaPage: View {
             .accessibilityLabel("Étel-pontszám")
             .accessibilityValue(scoreSpoken)
             .accessibilityHint("Megnyitja, miből áll a pontszám")
-            EtelRow(spacing: 14) {
-                macroMeter("Fehérje", model.protein, model.proteinGoal, VK.protein)
-                macroMeter("Szénhidrát", model.carbs, model.carbsGoal, VK.carbs)
-                macroMeter("Zsír", model.fat, model.fatGoal, VK.fat)
+            RZOrnament()
+            kcalBlock
+            EtelRow(spacing: 10, alignment: .top) {
+                macroCoin("Fehérje", model.protein, model.proteinGoal, VK.protein)
+                macroCoin("Szénhidrát", model.carbs, model.carbsGoal, VK.carbs)
+                macroCoin("Zsír", model.fat, model.fatGoal, VK.fat)
             }
         }
-        .rzHeroPane()
+        .padding(.top, 4)
     }
 
-    private func macroMeter(_ name: String, _ value: Double, _ goal: Double, _ hue: Color) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Text(name).font(.caption.weight(.semibold)).foregroundStyle(RZ.ink2).lineLimit(1)
-            Text("\(Int(value)) / \(Int(goal)) g").font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(RZ.ink)
-                .lineLimit(1).minimumScaleFactor(0.8)
-            RZMeter(value: goal > 0 ? value / goal : 0, hue: hue)
+    private var kcalBlock: some View {
+        VStack(spacing: 2) {
+            Text("\(model.eaten)").font(RZType.number(54)).foregroundStyle(RZ.ink).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.6)
+            Text(model.kcalGoal > 0 ? "/ \(model.kcalGoal) kcal" : "kcal").rzLabel(RZ.copperText, tracking: 1.6)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Evett energia")
+        .accessibilityValue("\(model.eaten) kilokalória" + (model.kcalGoal > 0 ? ", cél \(model.kcalGoal)" : ""))
+    }
+
+    private func macroCoin(_ name: String, _ value: Double, _ goal: Double, _ hue: Color) -> some View {
+        VStack(spacing: 6) {
+            RZGaugeMedal(value: goal > 0 ? min(1, value / goal) : 0, text: "\(Int(value))", unit: "g", hue: hue, size: 88)
+            Text(name).rzLabel(RZ.copperText, tracking: 1.2).lineLimit(1).minimumScaleFactor(0.7)
+            Text("cél \(Int(goal)) g").font(.caption).foregroundStyle(RZ.ink3)
+        }
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(name)
         .accessibilityValue("\(Int(value)) gramm, cél \(Int(goal)) gramm")
@@ -254,21 +242,24 @@ struct KajaPage: View {
 
     // MARK: Rögzítés — the global „+" panel's meal doors, here too
 
+    private func stone(_ title: String) -> RZJewelTile.Stone {
+        switch title {
+        case "Fotó": .cocoa
+        case "Recept": .peach
+        case "Kamra": .teal
+        case "Ital": .copper
+        default: .glass
+        }
+    }
+
     private var doors: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            RZSectionHead("Rögzítés")
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize.isAccessibilitySize ? 1 : 3), spacing: 10) {
+        VStack(alignment: .leading, spacing: 14) {
+            RZSectionHead("Rögzítés", eyebrow: "Mit ettél?")
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: typeSize.isAccessibilitySize ? 1 : 3), spacing: 12) {
                 ForEach(CaptureSheet.foodChips, id: \.title) { chip in
-                    Button { if let start = chip.pick.mealStart { openComposer(start) } } label: {
-                        VStack(spacing: 8) {
-                            RZMedal(CaptureSheet.icon(chip.pick), size: 44, style: .pearl)
-                            Text(chip.title).font(RZType.rowTitle).foregroundStyle(RZ.ink).lineLimit(1).minimumScaleFactor(0.8)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 72)
-                        .rzPane(padding: 10)
+                    RZJewelTile(CaptureSheet.icon(chip.pick), title: chip.title, stone: stone(chip.title)) {
+                        if let start = chip.pick.mealStart { openComposer(start) }
                     }
-                    .buttonStyle(RZPress(scale: 0.96))
-                    .accessibilityLabel(chip.title)
                     .accessibilityHint("Étkezés rögzítése")
                 }
             }
@@ -486,11 +477,10 @@ struct KajaPage: View {
     // MARK: Tervezés és keresés
 
     private var planning: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             RZSectionHead("Tervezés és keresés")
-            RZPillRow(symbol: "magnifyingglass", title: "Receptek, ételek, kamra", detail: "Keress, és egy érintéssel rögzítsd",
-                      action: { onOpen(.search) })
-                .accessibilityHint("Megnyitja a kereső oldalt")
+            RZPhotoCard(photo: .etel, eyebrow: "Keresés", title: "Receptek, ételek, kamra", detail: "Keress, és egy érintéssel rögzítsd",
+                        button: "Keresés", buttonSymbol: "magnifyingglass", height: 200) { onOpen(.search) }
             if let menu { EtelWeekRows(menu: menu, onOpen: onWeek) }
         }
     }
@@ -556,74 +546,50 @@ private struct KVNetScale: View {
     }
 }
 
-// MARK: - Étkezések — the full day on the page: hour grid, „+" on every hour, meals as pearl cards
+// MARK: - Étkezések — the day's meals as capsules, „+" for any hour in one menu
 
 struct KVDayGrid: View {
     let model: KVModel
     let onMeal: (UUID) -> Void
     let onAdd: (Int) -> Void
-    private let hourHeight: CGFloat = 58
     private let from = 6, to = 23
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            VStack(spacing: 0) {
-                ForEach(from..<to, id: \.self) { h in
-                    HStack(spacing: 4) {
-                        Text(String(format: "%02d:00", h)).font(.caption).monospacedDigit()
-                            .foregroundStyle(RZ.ink3).frame(width: 38, alignment: .leading)
-                        Button { onAdd(h) } label: {
-                            Image(systemName: "plus").font(.caption2.weight(.bold)).foregroundStyle(RZ.copperText)
-                                .frame(width: 26, height: 26).background(RZ.well, in: Circle())
-                                .frame(width: 44, height: 44).contentShape(Rectangle())
-                        }
-                        .buttonStyle(RZPress())
-                        .accessibilityLabel("Étkezés rögzítése \(h) órára")
-                        Rectangle().fill(RZ.hairline).frame(height: 1)
-                    }
-                    .frame(height: hourHeight, alignment: .top)
+        VStack(spacing: 12) {
+            ForEach(model.meals.sorted { $0.hour < $1.hour }) { m in
+                RZPillRow(symbol: m.icon, title: m.name, detail: detail(m), action: { onMeal(m.id) }) {
+                    RZValue("\(m.kcal)", unit: "kcal")
                 }
+                .accessibilityLabel("\(KVModel.time(m.hour)), \(m.name), \(m.kcal) kilokalória" + (m.score.map { ", pontszám \($0)" } ?? ""))
             }
-            if let now = model.nowHour, now >= Double(from), now < Double(to) {
-                Rectangle().fill(RZ.teal).frame(height: 1.5)
-                    .offset(y: y(now) + 22).padding(.leading, 38)
-                    .accessibilityHidden(true)
-            }
-            ForEach(model.meals) { m in
-                Button { onMeal(m.id) } label: { mealCard(m) }.buttonStyle(RZPress(scale: 0.985))
-                    .padding(.leading, 88).offset(y: y(m.hour) + 2)
-            }
+            hourMenu
         }
-        .rzPane(padding: 12)
     }
 
-    private func y(_ hour: Double) -> CGFloat { CGFloat(min(max(hour, Double(from)), Double(to) - 0.5) - Double(from)) * hourHeight }
+    private func detail(_ m: KVMeal) -> String {
+        var parts = [KVModel.time(m.hour), "F \(m.p) · Sz \(m.c) · Zs \(m.f)"]
+        if let s = m.score { parts.append("\(s) pont") }
+        return parts.joined(separator: " · ")
+    }
 
-    private func mealCard(_ m: KVMeal) -> some View {
-        HStack(spacing: 8) {
-            RZMedal(m.icon, size: 30, style: .pearl)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(RZ.ink).lineLimit(1).minimumScaleFactor(0.8)
-                HStack(spacing: 5) {
-                    VKMacroChip(macro: .kcal, amount: Double(m.kcal), iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
-                    VKMacroChip(macro: .protein, amount: Double(m.p), iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
-                    VKMacroChip(macro: .carbs, amount: Double(m.c), iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
-                    VKMacroChip(macro: .fat, amount: Double(m.f), iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
-                }
+    /// The old hour grid's „+" on every hour: one menu of the hours.
+    private var hourMenu: some View {
+        Menu {
+            ForEach(from..<to, id: \.self) { h in
+                Button(String(format: "%02d:00", h)) { onAdd(h) }
+                    .accessibilityLabel("Étkezés rögzítése \(h) órára")
             }
-            Spacer(minLength: 2)
-            VKMiniScore(score: m.score, size: 30)
-        }
-        .padding(.horizontal, 8).padding(.vertical, 6)
-        .background {
-            // solid under the well, so the hour lines do not run through the card
-            ZStack {
-                RoundedRectangle(cornerRadius: 16, style: .continuous).fill(RZ.groundMid)
-                RoundedRectangle(cornerRadius: 16, style: .continuous).fill(RZ.well)
-                RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(RZ.glassEdge, lineWidth: 0.7)
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "plus").font(.subheadline.weight(.bold))
+                Text("Étkezés egy adott órára").font(RZType.display(16, .semibold, relativeTo: .subheadline))
             }
+            .foregroundStyle(RZ.copperText)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(Capsule().fill(RZ.well))
+            .overlay(Capsule().strokeBorder(RZ.copper.opacity(0.35), lineWidth: 1))
+            .contentShape(Capsule())
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(KVModel.time(m.hour)), \(m.name), \(m.kcal) kilokalória" + (m.score.map { ", pontszám \($0)" } ?? ""))
+        .accessibilityLabel("Étkezés rögzítése egy megadott órára")
     }
 }

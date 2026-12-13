@@ -15,7 +15,7 @@ struct MaPaintedCard<Ground: View, Content: View>: View {
     // the scene's hue as a faint wash; `art` and `ground` are kept for the callers but no longer drawn.
     var body: some View {
         VStack(alignment: .leading, spacing: 16) { content() }
-            .rzPane(padding: 20, tint: glow == .clear ? nil : glow.opacity(0.18))
+            .rzPane(padding: 20, radius: RZ.Radius.hero, tint: glow == .clear ? nil : glow.opacity(0.07))
     }
 }
 
@@ -37,6 +37,6 @@ extension View {
     /// gradient, a small glossy object tucked into the top right corner, radius 28.
     /// Rosé (atlas-rose): a pearl pane with the hue as a faint wash; the glossy object is no longer drawn.
     func maPainted(_ hue: Color, art: String?, artSize: CGFloat = 76) -> some View {
-        rzPane(padding: 18, tint: hue.opacity(0.18))
+        rzPane(padding: 18, radius: RZ.Radius.hero, tint: hue.opacity(0.07))
     }
 }
