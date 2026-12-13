@@ -1,0 +1,1364 @@
+{
+  "round": "kor-1",
+  "round_cap_usd": 0.5,
+  "jobs": [
+    {
+      "id": "m1-mint",
+      "kind": "image",
+      "family": "BRAND",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Ma",
+        "Test"
+      ],
+      "purpose": "recovery / brand object",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one fresh sprig of mint with five bright green leaves, lying at a slight diagonal.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7200,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-mint.jpg"
+    },
+    {
+      "id": "m1-peach",
+      "kind": "image",
+      "family": "BRAND",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "load / brand partner",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one whole ripe peach with soft fuzzy skin and one small green leaf on its stem.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7201,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-peach.jpg"
+    },
+    {
+      "id": "m1-clock",
+      "kind": "image",
+      "family": "DAY",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Ma",
+        "Napló"
+      ],
+      "purpose": "timeline / morning",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one small round bedside alarm clock with a mint-green metal body, a blank cream dial without numerals and two simple hands.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7202,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-clock.jpg"
+    },
+    {
+      "id": "m1-calendar",
+      "kind": "image",
+      "family": "DAY",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "routine / date",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one wooden perpetual desk calendar made of two blank cream cubes in a small natural wood tray.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7203,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-calendar.jpg"
+    },
+    {
+      "id": "m1-hourglass",
+      "kind": "image",
+      "family": "DAY",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "routine tile",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one small hourglass with a natural wood frame and peach-coloured sand.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7204,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-hourglass.jpg"
+    },
+    {
+      "id": "m1-clipboard",
+      "kind": "image",
+      "family": "DAY",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Ma",
+        "Napló"
+      ],
+      "purpose": "check-in tile",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one small clipboard in sage green with a blank cream sheet of paper and a peach clip.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7205,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-clipboard.jpg"
+    },
+    {
+      "id": "m1-gift",
+      "kind": "image",
+      "family": "DAY",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Ma",
+        "Napló"
+      ],
+      "purpose": "weekly reward",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one small gift box in matte mint green with a peach ribbon tied in a bow.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7206,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-gift.jpg"
+    },
+    {
+      "id": "m1-book",
+      "kind": "image",
+      "family": "DAY",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "weekly learning",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one open hardcover book with blank cream pages and a sage green cover, lying flat.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7207,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-book.jpg"
+    },
+    {
+      "id": "m1-bell",
+      "kind": "image",
+      "family": "DAY",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "reminders",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one small desk bell with a brushed brass dome on a sage green base.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7208,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-bell.jpg"
+    },
+    {
+      "id": "m1-sneakers",
+      "kind": "image",
+      "family": "TRAINING",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Edzés",
+        "Ma"
+      ],
+      "purpose": "sport",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one pair of clean running shoes in cream white with mint and peach accents, standing side by side.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7209,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-sneakers.jpg"
+    },
+    {
+      "id": "m1-ball",
+      "kind": "image",
+      "family": "TRAINING",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "sport session",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one volleyball with soft matte panels in cream, mint and peach.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7210,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-ball.jpg"
+    },
+    {
+      "id": "m1-plate",
+      "kind": "image",
+      "family": "TRAINING",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "block / load",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one heavy barbell weight plate in matte sage green rubber with a steel centre ring, standing slightly tilted.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7211,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-plate.jpg"
+    },
+    {
+      "id": "m1-mat",
+      "kind": "image",
+      "family": "TRAINING",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "rest day / mobility",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one rolled-up yoga mat in sage green with a peach carrying strap.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7212,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-mat.jpg"
+    },
+    {
+      "id": "m1-stopwatch",
+      "kind": "image",
+      "family": "TRAINING",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "rest timer",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one round analogue stopwatch with a mint-green case, a blank cream dial and a single hand.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7213,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-stopwatch.jpg"
+    },
+    {
+      "id": "m1-bottle",
+      "kind": "image",
+      "family": "TRAINING",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Edzés",
+        "Étel"
+      ],
+      "purpose": "hydration",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one reusable sports water bottle in frosted mint with a peach screw cap.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7214,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-bottle.jpg"
+    },
+    {
+      "id": "m1-towel",
+      "kind": "image",
+      "family": "TRAINING",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "finished workout",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one neatly folded thick gym towel in cream white with one mint stripe.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7215,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-towel.jpg"
+    },
+    {
+      "id": "m1-rope",
+      "kind": "image",
+      "family": "TRAINING",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "daily movement",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one coiled skipping rope with natural wood handles and a peach cord.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7216,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-rope.jpg"
+    },
+    {
+      "id": "m1-bag",
+      "kind": "image",
+      "family": "TRAINING",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "plan / mesocycle",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one small sports duffel bag in sage green canvas with peach handles.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7217,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-bag.jpg"
+    },
+    {
+      "id": "m1-medal",
+      "kind": "image",
+      "family": "TRAINING",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "records",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one round gold medal with a plain smooth face on a folded mint and peach ribbon.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7218,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-medal.jpg"
+    },
+    {
+      "id": "m1-breakfast",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Étel"
+      ],
+      "purpose": "breakfast",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one small ceramic bowl in matte mint glaze filled with oat porridge, blueberries, sliced strawberries and banana.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7219,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-breakfast.jpg"
+    },
+    {
+      "id": "m1-dinner",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Étel"
+      ],
+      "purpose": "dinner",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one round cream ceramic plate with a grilled salmon fillet, green asparagus, roasted baby potatoes and a lemon wedge.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7220,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-dinner.jpg"
+    },
+    {
+      "id": "m1-snack",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Étel"
+      ],
+      "purpose": "snack",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one small wooden board with a red apple cut in half and a little heap of almonds.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7221,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-snack.jpg"
+    },
+    {
+      "id": "m1-smoothie",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Étel"
+      ],
+      "purpose": "drink",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one glass of thick green smoothie with a peach-coloured paper straw.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7222,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-smoothie.jpg"
+    },
+    {
+      "id": "m1-coffee",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Étel",
+        "Napló"
+      ],
+      "purpose": "caffeine mark",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one ceramic cup of coffee with milk foam on a matching saucer, both in matte peach glaze.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7223,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-coffee.jpg"
+    },
+    {
+      "id": "m1-wine",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Napló"
+      ],
+      "purpose": "alcohol mark",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one stemmed wine glass with a little red wine in it.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7224,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-wine.jpg"
+    },
+    {
+      "id": "m1-cookbook",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Étel"
+      ],
+      "purpose": "recipes",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one closed cookbook with a plain sage green linen cover, standing slightly angled, with a wooden spoon leaning against it.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7225,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-cookbook.jpg"
+    },
+    {
+      "id": "m1-jars",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Étel"
+      ],
+      "purpose": "pantry",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one glass storage jar with a natural wood lid filled with dry pasta.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7226,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-jars.jpg"
+    },
+    {
+      "id": "m1-basket",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Étel"
+      ],
+      "purpose": "shopping list / hero",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one mint-green plastic shopping basket with a handle, overflowing with fresh groceries: a baguette, lettuce, tomatoes, a yellow bell pepper, a bottle of milk and carrots.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7227,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-basket.jpg"
+    },
+    {
+      "id": "m1-basket-empty",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Étel"
+      ],
+      "purpose": "empty state",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one empty mint-green plastic shopping basket with its handle up.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7228,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-basket-empty.jpg"
+    },
+    {
+      "id": "m1-pills",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Étel",
+        "Napló"
+      ],
+      "purpose": "supplements",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one small amber glass supplement jar with a plain cream lid and three cream capsules lying next to it.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7229,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-pills.jpg"
+    },
+    {
+      "id": "m1-camera",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Étel"
+      ],
+      "purpose": "photo capture",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one small instant camera with a mint-green body and a cream front.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7230,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-camera.jpg"
+    },
+    {
+      "id": "m1-box",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Étel"
+      ],
+      "purpose": "barcode capture",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one plain kraft cardboard food package box with a blank cream label that has only a barcode of thin black lines.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7231,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-box.jpg"
+    },
+    {
+      "id": "m1-avocado",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Étel"
+      ],
+      "purpose": "food item",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one ripe avocado cut in half, the two halves side by side, one with the stone.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7232,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-avocado.jpg"
+    },
+    {
+      "id": "m1-banana",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Étel"
+      ],
+      "purpose": "food item",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one small bunch of three ripe yellow bananas.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7233,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-banana.jpg"
+    },
+    {
+      "id": "m1-cutlery",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Étel"
+      ],
+      "purpose": "meal entry",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one fork and one knife in brushed steel lying side by side on a folded peach linen napkin.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7234,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-cutlery.jpg"
+    },
+    {
+      "id": "m1-notepad",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Étel"
+      ],
+      "purpose": "shopping list",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one small spiral notepad with blank cream paper and a mint-green pencil lying on it.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7235,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-notepad.jpg"
+    },
+    {
+      "id": "m1-pan",
+      "kind": "image",
+      "family": "FOOD",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Étel"
+      ],
+      "purpose": "cooked it",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one small frying pan in matte sage green enamel with a natural wood handle, with a fried egg in it.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7236,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-pan.jpg"
+    },
+    {
+      "id": "m1-tape",
+      "kind": "image",
+      "family": "BODY",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Test"
+      ],
+      "purpose": "measurements",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one soft tailor's measuring tape in peach, loosely coiled, with plain unmarked surface.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7237,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-tape.jpg"
+    },
+    {
+      "id": "m1-watch",
+      "kind": "image",
+      "family": "BODY",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Test",
+        "Ma"
+      ],
+      "purpose": "heart / vitals",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one sports smartwatch with a cream silicone strap, a mint-green case and a blank dark screen.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7238,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-watch.jpg"
+    },
+    {
+      "id": "m1-thermometer",
+      "kind": "image",
+      "family": "BODY",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Test"
+      ],
+      "purpose": "temperature",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one slim digital thermometer in cream white with a mint-green tip and a small blank display.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7239,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-thermometer.jpg"
+    },
+    {
+      "id": "m1-lamp",
+      "kind": "image",
+      "family": "SLEEP",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Test",
+        "Napló"
+      ],
+      "purpose": "evening / sleep",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one small round night lamp shaped like a full moon, softly glowing warm peach light, on a little wooden stand.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7240,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-lamp.jpg"
+    },
+    {
+      "id": "m1-candle",
+      "kind": "image",
+      "family": "SLEEP",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Napló"
+      ],
+      "purpose": "evening close",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one short pillar candle in cream wax in a small sage green ceramic holder, with a small calm flame.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7241,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-candle.jpg"
+    },
+    {
+      "id": "m1-mask",
+      "kind": "image",
+      "family": "SLEEP",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Test"
+      ],
+      "purpose": "sleep log",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one padded sleep mask in sage green satin with a peach elastic strap.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7242,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-mask.jpg"
+    },
+    {
+      "id": "m1-heart",
+      "kind": "image",
+      "family": "BODY",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Test"
+      ],
+      "purpose": "heart rate tile",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one soft squeezable stress ball in the shape of a simple rounded heart, in matte peach.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7243,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-heart.jpg"
+    },
+    {
+      "id": "m1-blanket",
+      "kind": "image",
+      "family": "SLEEP",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Ma",
+        "Test"
+      ],
+      "purpose": "rest / gentle mode",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio product render of a single object, floating centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame edge to edge with no gradient, no horizon line, no floor texture and no props. Soft diffused daylight from the upper left, gentle highlights, very soft short contact shadow directly under the object only. Three-quarter view from slightly above. Materials look fresh, clean and tactile, with slightly rounded friendly proportions, in a restrained palette of sage and mint green, warm peach and apricot, cream white and a little natural wood. The whole object is fully visible with generous empty margin on every side, nothing cropped. Crisp focus across the whole object. No text, no letters, no numbers, no labels, no logo, no brand, no people, no hands, no frame, no border, no second object. Subject: one neatly folded knitted blanket in cream and mint.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 7244,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-blanket.jpg"
+    },
+    {
+      "id": "m1-figure-m",
+      "kind": "image",
+      "family": "FIGURE",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Test",
+        "Edzés"
+      ],
+      "purpose": "body figure — male",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio render of one small smooth matte clay figurine, standing centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame with no gradient, no horizon line and no props. Soft diffused daylight from the upper left, very soft short contact shadow under the feet only. Straight front view at eye level, the whole figurine visible from head to feet with generous empty margin, nothing cropped. The figurine is a simplified, stylised sculpture in a single pale sage-green clay with a faintly darker sage for the clothing: smooth rounded forms, no facial features, no hair detail, no fingers detail, calm upright neutral pose with the arms relaxed slightly away from the body and the feet a little apart. No text, no letters, no numbers, no logo, no base, no pedestal, no second figure, no real person, no skin. Subject: a stylised adult man with broad shoulders, a straight waist and an athletic build, wearing simple fitted sports shorts.",
+        "image_size": {
+          "width": 768,
+          "height": 1152
+        },
+        "num_images": 1,
+        "seed": 7301,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-figure-m.jpg"
+    },
+    {
+      "id": "m1-figure-f",
+      "kind": "image",
+      "family": "FIGURE",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Test",
+        "Edzés"
+      ],
+      "purpose": "body figure — female",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio render of one small smooth matte clay figurine, standing centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame with no gradient, no horizon line and no props. Soft diffused daylight from the upper left, very soft short contact shadow under the feet only. Straight front view at eye level, the whole figurine visible from head to feet with generous empty margin, nothing cropped. The figurine is a simplified, stylised sculpture in a single pale sage-green clay with a faintly darker sage for the clothing: smooth rounded forms, no facial features, no hair detail, no fingers detail, calm upright neutral pose with the arms relaxed slightly away from the body and the feet a little apart. No text, no letters, no numbers, no logo, no base, no pedestal, no second figure, no real person, no skin. Subject: a stylised adult woman with narrower shoulders, a defined waist, wider hips and an athletic build, wearing a simple sports crop top and fitted sports shorts.",
+        "image_size": {
+          "width": 768,
+          "height": 1152
+        },
+        "num_images": 1,
+        "seed": 7302,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-figure-f.jpg"
+    },
+    {
+      "id": "m1-figure-n",
+      "kind": "image",
+      "family": "FIGURE",
+      "concepts": [
+        "MENTA"
+      ],
+      "screens": [
+        "Test",
+        "Edzés"
+      ],
+      "purpose": "body figure — neutral fallback",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K (measured in mezo-r36n9.408/.412)",
+      "input": {
+        "prompt": "Hyperreal soft studio render of one small smooth matte clay figurine, standing centred on a perfectly plain, flat, uniform pale grey-blue seamless backdrop (#D9E0E6) that fills the whole frame with no gradient, no horizon line and no props. Soft diffused daylight from the upper left, very soft short contact shadow under the feet only. Straight front view at eye level, the whole figurine visible from head to feet with generous empty margin, nothing cropped. The figurine is a simplified, stylised sculpture in pale natural wood: smooth rounded forms, no facial features, no hair detail, no fingers detail, calm upright neutral pose with the arms relaxed slightly away from the body and the feet a little apart. No text, no letters, no numbers, no logo, no base, no pedestal, no second figure, no real person, no skin. Subject: a wooden artist's drawing mannequin with ball joints, in pale natural wood, with a neutral androgynous build.",
+        "image_size": {
+          "width": 768,
+          "height": 1152
+        },
+        "num_images": 1,
+        "seed": 7303,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/kor-1/m1-figure-n.jpg"
+    }
+  ]
+}
