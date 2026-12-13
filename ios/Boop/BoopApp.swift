@@ -10,6 +10,14 @@ struct BoopApp: App {
         Lagy.registerFonts()
         ReminderPresenter.install()     // the bedtime reminder also shows while Boop is open
         KeyboardDismiss.install()       // a tap outside the text closes the keyboard, on every screen
+        // Tengerszem design experiment (mezo-r36n9.432): this branch opens in the new look; `-look eredeti`
+        // (stored like a real pick) brings the shipped look back for a side-by-side. Unit tests keep the shipped one.
+        if let asked = UserDefaults.standard.string(forKey: "look").flatMap(TSLook.init(rawValue:)) {
+            UserDefaults.standard.set(asked.rawValue, forKey: TSLook.storageKey)
+        }
+        let underTest = NSClassFromString("XCTestCase") != nil
+        TSLook.current = UserDefaults.standard.string(forKey: TSLook.storageKey).flatMap(TSLook.init(rawValue:))
+            ?? (underTest ? .eredeti : .tengerszem)
         #if DEBUG
         // `-appearance light|dark|system` (review): stores the Kinézet choice as if picked on the Fiók sheet.
         if let look = UserDefaults.standard.string(forKey: "appearance").flatMap(VKAppearance.init(rawValue:)) {
