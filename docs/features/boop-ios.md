@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-12
+updated: 2026-12-13
 tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -17,6 +17,12 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 ---
 
 # Boop — native iOS app — Feature Documentation
+
+> **2026-12-13 — Atlas · Menta design experiment (branch `spike/atlas-menta` only, `mezo-r36n9.437`; never on `main`).**
+> A whole-app look experiment: `ios/Boop/Menta/` (kit `Kit/`, frame `MentaShell`, five main pages Ma · Étel · Napló ·
+> Edzés · Test over the existing stores), switched in by `MentaLook.on` in `ShellView`, `EdzesRoom` and `BoopTabView`
+> (`-look eredeti` brings back the shipped shell). Nothing here describes `main`. Concept, design system, IA map,
+> parity, shots, videos and tests: [`docs/superpowers/research/atlas-menta/`](../superpowers/research/atlas-menta/README.md).
 
 > **2026-12-12 — Everyday cards in the chat, and the weekly menu is back (`mezo-r36n9.417`).** Ticks, sport, pantry,
 > supplements, food settings, corrections and deletions as cards; the week's menu and its shopping list open from the Kaja
