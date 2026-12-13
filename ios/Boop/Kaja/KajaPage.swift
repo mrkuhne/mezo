@@ -400,6 +400,10 @@ struct KajaEmptyState: View {
     let onRetry: () -> Void
     private var waiting: Bool { (loading && problem == nil) || ReviewSwitch.holdLoading }
     var body: some View {
+        if HZLook.isOn { HZKajaWaiting(problem: problem, waiting: waiting, onRetry: onRetry) } else { classicBody }
+    }
+
+    var classicBody: some View {
         ScrollView {
             if waiting { skeleton } else {
                 VStack(spacing: 12) {
@@ -475,9 +479,18 @@ struct KajaPage: View {
     /// nil = no running Rutin, so there is no weekly menu.
     var menu: EvadMenuStore?
     var onWeek: (KajaRoot.Week) -> Void = { _ in }
-    @State private var grams = true
+    @State var grams = true
+    /// ATLAS · Horizont (mezo-r36n9.440): the shared day, the chrome and the account door for the Horizont face.
+    @Environment(HZDayStore.self) var hzDay: HZDayStore?
+    @Environment(\.hzChrome) var hzChrome
+    @Environment(\.openAccount) var hzOpenAccount
 
     var body: some View {
+        Group { if HZLook.isOn { hzBody } else { classicBody } }
+    }
+
+    /// The page as it is on main.
+    var classicBody: some View {
         ScrollView {
             VStack(spacing: VK.gap) {
                 KVHero(model: model, stale: stale, onClose: onClose, onPick: onPick, onCalendar: onCalendar,
@@ -646,7 +659,7 @@ private struct KVSearchButton: View {
 
 // MARK: - The week: menu and shopping list
 
-private struct KVWeekCard: View {
+struct KVWeekCard: View {
     let menu: EvadMenuStore
     let onOpen: (KajaRoot.Week) -> Void
 
@@ -663,7 +676,7 @@ private struct KVWeekCard: View {
         .vkTint(VKHue.kaja.strong, at: .trailing, strength: 0.14)
     }
 
-    private var menuLine: String {
+    var menuLine: String {
         guard let w = menu.week else { return menu.menuProblem == nil ? "Töltöm" : "Most nem tudom betölteni" }
         let when = menu.showsNextWeek ? "Jövő hét" : "E hét"
         return switch w.status {
@@ -849,7 +862,7 @@ private struct KVNetEnergyCard: View {
     }
 }
 
-private struct KVNetScale: View {
+struct KVNetScale: View {
     let net: Double
     var body: some View {
         VStack(spacing: 8) {

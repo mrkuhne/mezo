@@ -31,7 +31,7 @@ enum HZDates {
         return f.date(from: ymd)
     }
 
-    private static let letters = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
+    static let letters = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
 
     /// The Monday-based week around `selected`, each day with the page's mark; days after `latest` are marked but the
     /// page decides whether a pick there means anything.

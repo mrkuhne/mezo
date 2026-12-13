@@ -31,19 +31,20 @@ public struct HZGlyphShape: Shape {
             p.move(to: pt(5.6, 10.3)); p.addLine(to: pt(7, 11.7))
             p.move(to: pt(18.4, 10.3)); p.addLine(to: pt(17, 11.7))
             p.move(to: pt(7, 20.5)); p.addLine(to: pt(17, 20.5))
-        case .etel:   // a dome over a sprout: the garden
-            p.move(to: pt(3.5, 19)); p.addLine(to: pt(20.5, 19))
-            p.addArc(center: pt(12, 19), radius: 8.5 * s, startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
-            p.move(to: pt(12, 19)); p.addLine(to: pt(12, 12.5))
-            p.move(to: pt(12, 14.5)); p.addQuadCurve(to: pt(15.5, 11.5), control: pt(15.5, 14.5))
-            p.addQuadCurve(to: pt(12, 14.5), control: pt(12, 11.5))
-        case .naplo:   // the open page with its moon
+        case .etel:   // a bowl with a leaf rising from it
+            p.move(to: pt(3.5, 12)); p.addLine(to: pt(20.5, 12))
+            p.addArc(center: pt(12, 12), radius: 8.5 * s, startAngle: .degrees(0), endAngle: .degrees(180), clockwise: false)
+            p.move(to: pt(9.5, 21.5)); p.addLine(to: pt(14.5, 21.5))
+            p.move(to: pt(12, 10)); p.addQuadCurve(to: pt(16.5, 3.5), control: pt(11.5, 5))
+            p.addQuadCurve(to: pt(12, 10), control: pt(17.5, 8.5))
+        case .naplo:   // a notebook with its ribbon
             p.addRoundedRect(in: CGRect(origin: pt(5, 3.5), size: CGSize(width: 14 * s, height: 17 * s)),
                              cornerSize: CGSize(width: 3 * s, height: 3 * s))
-            p.move(to: pt(8.5, 14.5)); p.addLine(to: pt(15.5, 14.5))
-            p.move(to: pt(8.5, 17.5)); p.addLine(to: pt(13, 17.5))
-            p.addArc(center: pt(12, 9), radius: 2.6 * s, startAngle: .degrees(60), endAngle: .degrees(300), clockwise: false)
-            p.addQuadCurve(to: pt(13.3, 11.25), control: pt(11, 9))
+            p.move(to: pt(14, 3.5)); p.addLine(to: pt(14, 9.5)); p.addLine(to: pt(15.6, 8.1))
+            p.addLine(to: pt(17.2, 9.5)); p.addLine(to: pt(17.2, 3.5))
+            p.move(to: pt(8.5, 8.5)); p.addLine(to: pt(11.5, 8.5))
+            p.move(to: pt(8.5, 13)); p.addLine(to: pt(15.5, 13))
+            p.move(to: pt(8.5, 16.5)); p.addLine(to: pt(13.5, 16.5))
         case .edzes:   // the dumbbell
             p.move(to: pt(8, 12)); p.addLine(to: pt(16, 12))
             p.addRoundedRect(in: CGRect(origin: pt(5, 7.5), size: CGSize(width: 3 * s, height: 9 * s)), cornerSize: CGSize(width: 1.2 * s, height: 1.2 * s))
