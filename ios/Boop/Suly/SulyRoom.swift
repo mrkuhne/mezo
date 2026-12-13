@@ -31,6 +31,11 @@ struct SulyRoom: View {
     }
 
     var body: some View {
+        // Atlas · Zúzmara experiment (mezo-r36n9.439): the frost look of this room, behind the look switch.
+        if ZMLook.isOn { ZMTestSulyRoom() } else { classic }
+    }
+
+    @ViewBuilder private var classic: some View {
         let h = head
         let score = store?.score
         ScrollView {
