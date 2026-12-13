@@ -41,8 +41,14 @@
 
 ## 3. Tests
 
-Run on the final code: see the results recorded in the issue (`mezo-r36n9.435`) and the final report — BoopKit
-package tests and the Boop app tests. Changed tests: `VilagosKitTests.tabsInOrder` (five tabs with Étel) and
+Run on the final code (2026-12-13, simulator iPhone 17 Pro Max, iOS 26):
+
+- **Boop app tests:** `** TEST SUCCEEDED **`.
+- **BoopKit package tests:** 2090 tests in 221 suites; on the first run 4 timing-sensitive checks in three
+  `BoopCore` suites failed (`MorningClientTests`, `LearningPauseTests`, `SportStoreTests`) while the machine ran at a
+  load average of ~600 (ten experiments building). Re-run alone at normal load: all 31 pass. None of them touch
+  code this experiment changed.
+- `node scripts/gen-codemap.mjs`: current; `node scripts/lint-docs.mjs`: PASS. Changed tests: `VilagosKitTests.tabsInOrder` (five tabs with Étel) and
 `HiddenAreasTests.coreRoomsLandOnTheirTab` (food lands on the Étel tab, a deeper food page opens over it).
 
 ## 4. Scoring against the brief (§16), self-assessed

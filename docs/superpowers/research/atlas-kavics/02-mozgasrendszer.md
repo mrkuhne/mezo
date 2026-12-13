@@ -49,7 +49,7 @@ Haptics: `selection` on a tab or day change (`sensoryFeedback`), a light tick on
 | 14 | Skeleton → content | `KVBone` breathes slowly (opacity, no shimmer sweep, off under Reduce Motion); real content replaces it with a cross-fade and the section entrance. |
 | 15 | Saved / failed feedback | Success haptic + the new row arriving (move + fade); failures as a quiet `KVNotice` line with „Újra”, never a modal. |
 | 16 | Expandable sections | `KVExpander`: the chevron rotates, the content opens with `component` from the top edge; VoiceOver hears expanded / collapsed. |
-| 17 | Pull to refresh | Not added where the old page had none; data refreshes behind cached content (cached first, fresh behind it) — a pull gesture would promise something the store does not do. |
+| 17 | Pull to refresh | Kept where the old page had it (Étel); not added where it had none; data refreshes behind cached content (cached first, fresh behind it) — a pull gesture would promise something the store does not do. |
 | 18 | Empty ↔ active | `KVEmpty` and the first real block cross-fade; no layout jump because both sit in the same section slot. |
 | 19 | Keyboard | Napló's journal field moves with the system keyboard avoidance; the bar stays in the tab root, under the keyboard. |
 | 20 | Carousels and interactive charts | Kavics replaces the in-card carousels with bentos and grids (fewer hidden things, no swipe-to-discover); the week strip is the one horizontal gesture of every page. |
@@ -69,3 +69,11 @@ Haptics: `selection` on a tab or day change (`sensoryFeedback`), a light tick on
 - `onScrollGeometryChange` maps the geometry to a small `Equatable` sample, so the action runs only when the
   offset changes and touches state only when a threshold is crossed.
 - Still lifes are pre-cut PNGs ≤ 350 KB from the asset catalog, drawn once at a fixed height.
+
+## 6. What was actually seen
+
+The hands-free tour (`-kvDemo YES`, recordings in `kepek/felvetel/`, light and dark) shows the tab switch with the
+sliding well, the fold into „Kérdezd Atlastól” on the way down and the unfold on the way up on all five pages, the
+hairline under the header and the section entrance. Not seen by hand (no touch input in this run): the zoom from a
+dial into its score page, the in-place check-in details, the expanders, sheets, keyboard and Reduce Motion; they are
+built as described above and checked from the code.
