@@ -4961,5 +4961,16 @@
     "mit_kapsz": "Képes tábla 102 válogatott példával (ebből 46 a Pinterestről) arra, hogyan néz ki jól megcsinálva a fluid canvas, az organic bento és az immersive interface, megszűrve arra, ami az új arculathoz illik. Mindegyik mellett egy mondat arról, mit érdemes átvenni.",
     "session": "Arculat — designkutatás három irányra",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.427": {
+    "cim": "Ma oldal: öt terv az új színes-fotós irányra",
+    "tipus": "Kinézet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma"
+    ],
+    "mit_kapsz": "Öt különböző, részletesen kidolgozott terv a Ma oldalra a te elveid szerint: bézs és tört fehér alap, sötétbarna a Ma színe, a többi terület a saját színével jelölve, valódi fotókkal, lekerekített formákkal. Mind az öt megtartja a Ma oldal összes mostani funkcióját. A szimulátorban kipróbálható vázlat és képsorok készültek; az appban még semmi nem változott, rád vár, melyik irány tetszik.",
+    "session": "Arculat — designkutatás három irányra",
+    "szulo": "mezo-r36n9"
   }
 }
