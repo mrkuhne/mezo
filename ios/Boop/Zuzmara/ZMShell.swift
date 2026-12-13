@@ -136,7 +136,7 @@ struct ZMShell: View {
         case .testadatok(let start):
             TestadatokRoot(start: start, onClose: pop)
         case .score(let kind):
-            ScoreDetailPage(kind: kind, onBack: pop, onChat: { open(.chat) })
+            ZMScoreDetailPage(kind: kind, onBack: pop, onChat: { open(.chat) })
         case .chat:
             BoopTabView(onBack: pop, onScreen: openScreen)
         }
