@@ -90,9 +90,10 @@ private struct MaKajaSlide: View {
                         Text("/ \(maThousands(d.kcalTarget)) kcal").font(.title3.weight(.medium)).foregroundStyle(VK.ink2)
                     }
                     HStack(spacing: 12) {
-                        bar(.protein, d.proteinG, Double(d.proteinG) / max(Double(d.proteinTarget), 1))
-                        bar(.carbs, d.carbsG, Double(d.carbsG) / max(Double(d.kcalTarget) * 0.5 / 4, 1))
-                        bar(.fat, d.fatG, Double(d.fatG) / max(Double(d.kcalTarget) * 0.3 / 9, 1))
+                        let f = maMacroFractions(d)
+                        bar(.protein, d.proteinG, f.protein)
+                        bar(.carbs, d.carbsG, f.carbs)
+                        bar(.fat, d.fatG, f.fat)
                     }
                 }
             }
@@ -120,23 +121,7 @@ private struct MaSportSlide: View {
     let today: Bool
     let onOpen: () -> Void
 
-    private struct Item { let title: String; let detail: String; let time: String?; let done: Bool; let gym: Bool }
-
-    private var item: Item? {
-        let d = brief.day
-        if let s = d.session {
-            let minutes = s.done ? s.doneMinutes ?? s.minutes : s.minutes
-            let detail = [s.exercises.isEmpty ? nil : "\(s.exercises.count) gyakorlat", minutes.map { "kb. \($0) perc" }]
-                .compactMap { $0 }.joined(separator: " · ")
-            return Item(title: s.title, detail: detail, time: s.time ?? s.plannedTime, done: s.done, gym: true)
-        }
-        if let sp = d.sport.first {
-            let minutes = sp.done ? sp.doneMinutes ?? sp.minutes : sp.minutes
-            return Item(title: SportKind(wire: sp.sport).name, detail: minutes.map { "\($0) perc" } ?? "", time: sp.time,
-                        done: sp.done, gym: false)
-        }
-        return nil
-    }
+    private var item: MaSportItem? { MaSportItem(brief.day) }
 
     var body: some View {
         let d = brief.day
@@ -255,35 +240,9 @@ private struct MaHealthSlide: View {
         }
     }
 
-    /// Why there is no summary: still loading, no Health data, no measurement from last night yet, or still learning.
-    private enum Gap { case loading, unavailable, noMeasurement, learning(have: Int) }
-
-    private var gap: Gap {
-        guard let vitals, vitals.loaded else { return .loading }
-        if vitals.unavailable { return .unavailable }
-        let watched = VitalKind.watched.compactMap { vitals.readings[$0] }
-        if watched.contains(where: { $0.normal != nil }) { return .noMeasurement }
-        if let have = watched.compactMap(\.calibrating?.have).max() { return .learning(have: have) }
-        return .unavailable
-    }
-
-    private var gapHeadline: String {
-        switch gap {
-        case .loading: "Betöltöm…"
-        case .unavailable: "Nem látom az Egészség adataidat"
-        case .noMeasurement: "Az éjszakáról még nincs mérés"
-        case .learning: "Még tanulom a szokásodat"
-        }
-    }
-
-    private var gapSub: String {
-        switch gap {
-        case .loading: "Az Egészség adataidat olvasom."
-        case .unavailable: "Ha az óra és az Egészség app adatot ad, itt látod."
-        case .noMeasurement: "Ha az óra szinkronizált, itt látod, a szokásos tartományban vagy-e."
-        case .learning(let have): "\(have)/\(vitalsDaysNeeded) nap — egy hét után látom, mi a szokásos."
-        }
-    }
+    private var gap: MaHealthGap { MaHealthGap(vitals) }
+    private var gapHeadline: String { gap.headline }
+    private var gapSub: String { gap.sub }
 }
 
 func slideLabel(_ t: String) -> some View {
@@ -294,4 +253,77 @@ func slideLabel(_ t: String) -> some View {
 func slidePill(_ t: String) -> some View {
     Text(t).font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
         .padding(.horizontal, 10).padding(.vertical, 6).background(.ultraThinMaterial, in: .capsule)
+}
+
+// MARK: - Shared by both looks (the Tengerszem face of Ma reads the same values, mezo-r36n9.432)
+
+/// The Kaja slide's macro shares: protein against its target, carbs against half the kcal target (4 kcal/g), fat
+/// against 30 % of it (9 kcal/g).
+func maMacroFractions(_ d: Brief.Day) -> (protein: Double, carbs: Double, fat: Double) {
+    (Double(d.proteinG) / max(Double(d.proteinTarget), 1),
+     Double(d.carbsG) / max(Double(d.kcalTarget) * 0.5 / 4, 1),
+     Double(d.fatG) / max(Double(d.kcalTarget) * 0.3 / 9, 1))
+}
+
+/// The Sport slide's item, shared by both looks: the gym session first,
+/// else the day's first sport (the others are in the Idővonal).
+struct MaSportItem {
+    let title: String
+    let detail: String
+    let time: String?
+    let done: Bool
+    let gym: Bool
+
+    init?(_ d: Brief.Day) {
+        if let s = d.session {
+            let minutes = s.done ? s.doneMinutes ?? s.minutes : s.minutes
+            title = s.title
+            detail = [s.exercises.isEmpty ? nil : "\(s.exercises.count) gyakorlat", minutes.map { "kb. \($0) perc" }]
+                .compactMap { $0 }.joined(separator: " · ")
+            time = s.time ?? s.plannedTime
+            done = s.done
+            gym = true
+        } else if let sp = d.sport.first {
+            let minutes = sp.done ? sp.doneMinutes ?? sp.minutes : sp.minutes
+            title = SportKind(wire: sp.sport).name
+            detail = minutes.map { "\($0) perc" } ?? ""
+            time = sp.time
+            done = sp.done
+            gym = false
+        } else {
+            return nil
+        }
+    }
+}
+
+/// Why there is no health summary yet (still loading, no Health data, no measurement from last night, still learning).
+enum MaHealthGap: Equatable {
+    case loading, unavailable, noMeasurement, learning(have: Int)
+
+    @MainActor init(_ vitals: VitalsStore?) {
+        guard let vitals, vitals.loaded else { self = .loading; return }
+        if vitals.unavailable { self = .unavailable; return }
+        let watched = VitalKind.watched.compactMap { vitals.readings[$0] }
+        if watched.contains(where: { $0.normal != nil }) { self = .noMeasurement; return }
+        if let have = watched.compactMap(\.calibrating?.have).max() { self = .learning(have: have); return }
+        self = .unavailable
+    }
+
+    var headline: String {
+        switch self {
+        case .loading: "Betöltöm…"
+        case .unavailable: "Nem látom az Egészség adataidat"
+        case .noMeasurement: "Az éjszakáról még nincs mérés"
+        case .learning: "Még tanulom a szokásodat"
+        }
+    }
+
+    var sub: String {
+        switch self {
+        case .loading: "Az Egészség adataidat olvasom."
+        case .unavailable: "Ha az óra és az Egészség app adatot ad, itt látod."
+        case .noMeasurement: "Ha az óra szinkronizált, itt látod, a szokásos tartományban vagy-e."
+        case .learning(let have): "\(have)/\(vitalsDaysNeeded) nap — egy hét után látom, mi a szokásos."
+        }
+    }
 }

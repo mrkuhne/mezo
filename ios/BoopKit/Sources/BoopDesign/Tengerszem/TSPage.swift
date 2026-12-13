@@ -69,6 +69,9 @@ public struct TSWeekStrip: View {
                     .accessibilityLabel(d.spoken)
                     .accessibilityValue(spokenMark(d))
                     .accessibilityAddTraits(d.id == selected ? .isSelected : [])
+                    // the swipe has a VoiceOver answer on every day (actions rotor)
+                    .accessibilityAction(named: "Előző hét") { onWeek(-1) }
+                    .accessibilityAction(named: "Következő hét") { onWeek(1) }
             }
         }
         .offset(x: still ? 0 : drag * 0.35)

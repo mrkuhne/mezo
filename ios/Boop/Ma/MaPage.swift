@@ -17,13 +17,13 @@ struct MaPage: View {
     var onHeted: () -> Void = {}
     @Environment(AHetedStore.self) private var aHeted: AHetedStore?
 
-    @Environment(MorningStore.self) private var morning: MorningStore?
-    @Environment(VitalsStore.self) private var vitals: VitalsStore?
+    @Environment(MorningStore.self) var morning: MorningStore?
+    @Environment(VitalsStore.self) var vitals: VitalsStore?
     @Environment(\.foodClient) private var food
     @Environment(\.openAccount) private var openAccount
     @Environment(\.scenePhase) private var scenePhase
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
-    @Environment(HealthLink.self) private var link: HealthLink?
+    @Environment(HealthLink.self) var link: HealthLink?
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
     @Environment(DayReviewStore.self) private var dayReviews: DayReviewStore?
     @Environment(RutinHub.self) private var rutin: RutinHub?
@@ -39,22 +39,24 @@ struct MaPage: View {
     /// Which Rutin card the page zooms out of (mezo-r36n9.358).
     @State private var rutinZoom = "rutin-card"
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var connecting = false
+    @State var connecting = false
     @State private var etel = EtelStore()
     /// Today's Kaja score (mezo-r36n9.288.8).
-    @State private var kaja: KajaDay?
+    @State var kaja: KajaDay?
     /// A past day picked from the date menu, and its brief once it is here.
-    @State private var pastDay: Date?
+    @State var pastDay: Date?
     @State private var pastBrief: Brief?
     @State private var pastFailed = false
-    @State private var calendarOpen = false
+    @State var calendarOpen = false
     /// „Boop a tegnapodról” sheet (`mezo-r36n9.327`).
-    @State private var yesterdayOpen: DayReview?
+    @State var yesterdayOpen: DayReview?
 
-    private var waiting: Bool { brief == nil && (ReviewSwitch.holdLoading || morning?.loading ?? false || (pastDay != nil && !pastFailed)) }
-    private var brief: Brief? { ReviewSwitch.holdLoading ? nil : pastDay == nil ? morning?.brief : pastBrief }
+    var waiting: Bool { brief == nil && (ReviewSwitch.holdLoading || morning?.loading ?? false || (pastDay != nil && !pastFailed)) }
+    var brief: Brief? { ReviewSwitch.holdLoading ? nil : pastDay == nil ? morning?.brief : pastBrief }
 
     var body: some View {
+        // Tengerszem look (mezo-r36n9.432): the face draws, everything below the group stays shared.
+        Group { if TSLook.on { tsFace } else {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: VK.gap) {
@@ -83,6 +85,7 @@ struct MaPage: View {
         #endif
         }
         .background(VK.ground.ignoresSafeArea())
+        } }
         .task(id: vitals != nil) { await vitals?.load() }   // re-runs once the store arrives after sign-in
         .task { await loadFood() }
         .task(id: testadatok != nil) { await testadatok?.loadCard() }
@@ -120,6 +123,7 @@ struct MaPage: View {
             VKCalendarSheet(selected: pastDay ?? Date(), hue: .terheles, latest: Date()) { picked in
                 calendarOpen = false
                 pick(picked)
+                if TSLook.on { TSDay.shared.select(picked) }   // the shared header follows (the face skips the repeat pick)
             }
             .vkSheetStyle()
         }
@@ -189,7 +193,7 @@ struct MaPage: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    private func pick(_ day: Date?) {
+    func pick(_ day: Date?) {
         // today picked from the calendar = back to the live day (the store's brief)
         let day = day.flatMap { Calendar.current.isDateInToday($0) ? nil : $0 }
         pastDay = day
@@ -215,14 +219,14 @@ struct MaPage: View {
                                  saved: rutin.saved, today: RutinHub.today())
     }
 
-    private var sections: [MaSection] {
+    var sections: [MaSection] {
         maSections(isToday: pastDay == nil, hasBrief: brief != nil, hasTanulasCard: testadatok?.card != nil || aHeted?.cardOpen == true,
                    rutin: rutinState, hasProblem: problemNote != nil,
                    hasSzakertok: szakertok?.rowAvailable ?? false,
                    hasSzokasok: SzokasokFeature.enabled && szokasok?.snapshot != nil)
     }
 
-    @ViewBuilder private func section(_ s: MaSection) -> some View {
+    @ViewBuilder func section(_ s: MaSection) -> some View {
         switch s {
         case .rutinCard:
             if let state = rutinState {
@@ -285,12 +289,12 @@ struct MaPage: View {
     }
 
 
-    private var yesterdayReview: DayReview? {
+    var yesterdayReview: DayReview? {
         guard pastDay == nil, let dayReviews else { return nil }
         return dayReviews.review(for: dayReviews.yesterday)
     }
 
-    private var problemNote: String? {
+    var problemNote: String? {
         if pastDay != nil { return pastFailed ? "Ezt a napot most nem érem el." : nil }
         guard let morning, let problem = morning.problem else { return nil }
         let offline = problem == .offline
