@@ -273,10 +273,10 @@ struct PMaPage: View {
             }
         case .tanulas:
             if let aHeted, aHeted.cardOpen {
-                AHetedMaScene(store: aHeted, onOpen: onHeted).vkZoomSource(ShellPage.aHeted)
+                PMaHetedCard(store: aHeted, onOpen: onHeted).vkZoomSource(ShellPage.aHeted)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             } else if let card = testadatok?.card {
-                MaTanulasScene(card: card, onOpen: onHeti, onDismiss: { Task { await testadatok?.dismissCard() } })
+                PMaTanulasCard(card: card, onOpen: onHeti, onDismiss: { Task { await testadatok?.dismissCard() } })
                     .vkZoomSource(ShellPage.testadatok(.het))
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             }

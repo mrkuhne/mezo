@@ -42,3 +42,14 @@ Launch arguments (DEBUG, preview data only — no account, no network):
 | `-previewRoom suly` | Opens the weight-trend detail |
 | `-porcelan NO` | The shipping „Világos" face, for side-by-side comparison |
 | `-previewTest off\|empty\|nohealth`, `-etelDay empty`, `-holdLoading YES`, `-previewOffline YES` | Page states (from the shipping preview set) |
+| `-pcStill YES` | DEBUG: state changes without animation (for screenshots on an overloaded Mac) |
+| `-pcDemo YES` (+ `-pcDemoDelay 12`) | DEBUG: plays the main transitions by itself — bar fold, every tab, a past day and back, a score page and back, the weight page and back — for a screen recording; the delay is the wait before it starts |
+
+Record the demo:
+
+```bash
+U=305969B9-3705-4136-BF24-3806BFD1ECD8
+xcrun simctl io $U recordVideo --codec h264 --force demo.mp4 &
+xcrun simctl launch $U io.mrkuhne.boop -preview shell -boop.appearance light -ptab ma -pcDemo YES -pcDemoDelay 8
+# stop the recording with Ctrl-C (or kill -INT) after ~45 s
+```

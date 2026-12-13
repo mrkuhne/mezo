@@ -93,8 +93,8 @@ lines), `Assets.xcassets/Porcelan/` (9 images). Shipping files touched only by a
 **Tests.** See §5 (run results are recorded there).
 
 **Known bugs / limits.**
-- Legacy Ma cards (Heti tanulás, Rutin, Szakértők, Szokások) keep their shipping glass face inside the porcelain
-  page — the most visible inconsistency (purple gradient on Ma).
+- The two weekly Ma cards (Heti tanulás, A heted) were redrawn in porcelain (`PMaWeekCards.swift`, same data, doors
+  and dismiss). Rutin, Szakértők and Szokások still keep their shipping glass face inside the porcelain page.
 - Sub-pages not in phase 1 keep the shipping face: Étel search / goals / factor pages and the ready drawer (which
   still says „Boop"), Napló's other log sheets, the meal composer, the chat, the capture „+" panel, the calendar sheet.
 - The Étel strip: a tap on a future day now means today (the shared day is never in the future); before, it asked
@@ -109,3 +109,57 @@ The Mac ran ~22 simulators and ten parallel design experiments (load average 400
 no frames to the app: every SwiftUI animation froze on its first frame (app CPU 0 %). Stills were therefore taken
 with a DEBUG switch `-pcStill YES` that applies state changes without animation; motion was checked in code and with
 the self-playing `-pcDemo YES` sequence. None of this changes the app — both switches are DEBUG-only.
+
+## 5. Tests and gates
+
+| Gate | Result |
+|---|---|
+| `xcodebuild build` (Boop, iOS Simulator) | BUILD SUCCEEDED on the final code |
+| BoopKit tests (`BoopKit-Package`) | _filled in below when the run ends_ |
+| Boop app tests (`Boop` scheme) | _filled in below when the run ends_ |
+| Visible strings | No „Boop" / „Mezo" in new strings (one shipping sub-page, the Étel ready drawer, still says „Boop"); no emoji |
+| Artwork budget | 0.144 USD of the approved 2 USD (16 generations, 9 shipped) |
+
+## 6. Self-critique (honest)
+
+What works:
+- **One material, one grammar.** Raised = tap, pressed-in = read, one hero on a plinth: every page reads the same
+  way in light and dark, and the generated objects (nine, one style, 14 cents) sit in that grammar instead of
+  decorating it.
+- **The frame is calmer than the shipping one.** One short header row, the day picker right under it, one selected
+  day for the whole app, a bar that folds into „Kérdezd Atlastól".
+- **Parity by construction.** Each page keeps its shipping root and swaps only its face; no business logic was
+  copied or rewritten, and `-porcelan NO` gives the old face back for comparison.
+
+What does not work yet:
+- **Some legacy Ma cards still break the look.** The purple weekly cards were redrawn; Rutin, Szakértők and
+  Szokások still wear their glass face on the first page the user sees. They are the first thing for phase 2.
+- **Month context is gone.** With no date line in the header, a day picked far back in the calendar shows only day
+  numbers in the strip. A small month label inside the selected bead (or above the strip on past weeks only) would fix
+  it without breaking the one-row rule.
+- **Teal vs recovery green.** The action teal and the Regeneráció green sit close; on Ma the big recovery dial and the
+  teal buttons compete. The recovery hue should move greener or the action deeper.
+- **Wells can read as disabled**, especially in dark mode, where pressed-in means darker. Read-only content needs a
+  touch more contrast in the dark wells.
+- **The plinth** still reads a little like a white disc under wide objects; and the Étel hero puts the bowl tight
+  against the dial.
+- **Étel's week rings** (a partial ring per day score, the shipping meaning) read like loading spinners at a glance;
+  a filled bead with the score inside would read better.
+- **Motion was not judged live.** It is implemented with tokens and Reduce Motion paths, and the recorded demo shows
+  tab changes, skeleton → content and day changes, but the overloaded Mac starved the simulator of frames, so the bar
+  morph and the zoom transitions were only seen as end states.
+- **Not checked:** a VoiceOver walk, the largest accessibility text size, the smallest iPhone width, a real female /
+  male profile, and the not-redesigned sub-pages.
+
+## 7. Weighted score (self-assessed, 0–10)
+
+| Criterion | Weight | Score | Why |
+|---|---|---|---|
+| Uniqueness | 15 | 7.5 | The porcelain material grammar is distinctive; soft-3D itself is a known trend |
+| Coherence | 15 | 7.0 | One system across five pages and both modes; legacy Ma cards and untouched sub-pages break it |
+| Usability | 20 | 7.5 | Shorter header, shared day, folding bar, parity kept; month context lost |
+| Visual hierarchy | 15 | 8.0 | One hero per page, clear raised / pressed split |
+| Motion | 10 | 6.0 | Complete token set and Reduce Motion paths; not reviewed live |
+| Value communication | 15 | 7.5 | Atlas notes, „Még hátra mára", drawn trends; some pages still dense |
+| Technical quality | 10 | 8.0 | Face switch over the shipping roots, no duplicated logic, builds; tests below |
+| **Weighted total** | 100 | **7.4** | |
