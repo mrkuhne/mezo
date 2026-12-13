@@ -225,11 +225,18 @@ public extension Color {
 }
 
 /// The experiment's switch: read once at launch from `-atlasLook horizont|eredeti` (defaults key `atlas.look`).
-/// On this branch Horizont is the default; `eredeti` brings back the app as it is on main.
+/// The kit alone answers the original look (so its own tests see the VK tokens as on main); the app registers
+/// Horizont as its default at launch (`registerAppDefault`), so on this branch the app opens in Horizont and
+/// `eredeti` brings back the app as it is on main.
 public enum HZLook {
     public static let storageKey = "atlas.look"
     nonisolated(unsafe) public static var isOn: Bool = {
         // `-atlasLook eredeti` on the command line wins over the stored choice
-        (UserDefaults.standard.string(forKey: "atlasLook") ?? UserDefaults.standard.string(forKey: storageKey) ?? "horizont") != "eredeti"
+        (UserDefaults.standard.string(forKey: "atlasLook") ?? UserDefaults.standard.string(forKey: storageKey) ?? "eredeti") != "eredeti"
     }()
+
+    /// Called first thing in the app's `init`, before any view reads `isOn`.
+    public static func registerAppDefault() {
+        UserDefaults.standard.register(defaults: [storageKey: "horizont"])
+    }
 }

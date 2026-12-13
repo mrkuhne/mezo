@@ -7,6 +7,7 @@ struct BoopApp: App {
     @State private var session = Session()
     @UIApplicationDelegateAdaptor(BoopAppDelegate.self) private var appDelegate
     init() {
+        HZLook.registerAppDefault()     // ATLAS · Horizont experiment: the app opens in the new look (mezo-r36n9.440)
         Lagy.registerFonts()
         ReminderPresenter.install()     // the bedtime reminder also shows while Boop is open
         KeyboardDismiss.install()       // a tap outside the text closes the keyboard, on every screen

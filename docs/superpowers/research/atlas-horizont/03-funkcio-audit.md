@@ -43,6 +43,11 @@ Jelölés: ✓ megvan és működik a szimulátorban · ◐ megvan, de nem nézt
   a Kaja szoba csak egy régi jelzést figyel).
 - Dynamic Type legnagyobb méreteit, VoiceOver-végigolvasást és a legkisebb iPhone-szélességet nem néztem végig.
 
-## 4. Tesztek
+## 4. Tesztek (2026-12-13, ezen az ágon, iPhone 17 Pro Max szimulátor)
 
-Lásd a záró jelentést: a BoopKit és a Boop meglévő tesztcsomagja ezen az ágon futott (eredmény ott).
+| Csomag | Eredmény |
+|---|---|
+| Boop (app) | **sikeres** (`** TEST SUCCEEDED **`) |
+| BoopKit, első futás | 2090 tesztből 4 elbukott. Ebből **egy csoportot ez a munka okozott**: a régi színkészlet tesztjei (`VKAppearanceTests`) az új színeket kapták, mert az új megjelenés a csomagban is alapértelmezett volt. Javítva: az alapértelmezést az app állítja be indításkor, a csomag magában a régi színeket adja. |
+| BoopKit, második futás | a színtesztek átmentek; 3 időzítésfüggő teszt bukott el olyan részekben, amelyekhez az ág nem nyúlt (`SportStoreTests`, `MorningClientTests` — már ismert, nyitott jegyek `mezo-r36n9.366`, `.354`; `LearningPauseTests` — új jegy `mezo-r36n9.443`). Külön futtatva mind átmennek. |
+| Mindkét megjelenés indul | ellenőrizve: alapból Horizont, `-atlasLook eredeti` kapcsolóval a régi Világos keret |
