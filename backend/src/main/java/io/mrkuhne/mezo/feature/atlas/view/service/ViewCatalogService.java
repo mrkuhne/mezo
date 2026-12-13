@@ -3,14 +3,18 @@ package io.mrkuhne.mezo.feature.atlas.view.service;
 import io.mrkuhne.mezo.api.dto.AtlasViewKind;
 import io.mrkuhne.mezo.api.dto.AtlasViewKindParam;
 import io.mrkuhne.mezo.api.dto.AtlasViewMetric;
+import io.mrkuhne.mezo.feature.atlas.core.block.AtlasBlockResolver;
 import io.mrkuhne.mezo.feature.atlas.core.service.AtlasDataUseService;
 import io.mrkuhne.mezo.feature.atlas.view.metric.MetricInfos;
 import io.mrkuhne.mezo.feature.atlas.view.metric.ViewFormat;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +25,7 @@ import org.springframework.stereotype.Service;
 public class ViewCatalogService {
 
     private final AtlasDataUseService dataUse;
+    private final ObjectProvider<AtlasBlockResolver> resolvers;
 
     public List<AtlasViewKind> kinds(String l) {
         List<AtlasViewKind> kinds = new ArrayList<>();
@@ -67,6 +72,42 @@ public class ViewCatalogService {
             p("text", "text", true, l, "A kérdés.", "The question."), p("answerKind", "text", false, l, "free_text vagy yes_no.", "free_text or yes_no.")));
         kinds.add(kind("choice", "choice", false, l, "Kérdés kész válaszokkal (csak a beszélgetésben).", "A question with ready answers (chat only).",
             p("text", "text", true, l, "A kérdés.", "The question."), p("options", "text_list", true, l, "2–6 válasz.", "2 to 6 answers.")));
+        kinds.addAll(capabilityKinds(l));
+        return kinds;
+    }
+
+    /**
+     * The kinds other capabilities serve through the same block SPI. Each is listed only while a resolver for it
+     * exists, so a switched-off capability is not advertised.
+     */
+    private List<AtlasViewKind> capabilityKinds(String l) {
+        Set<String> served = resolvers.stream().flatMap(r -> r.kinds().stream()).collect(Collectors.toSet());
+        List<AtlasViewKind> kinds = new ArrayList<>();
+        if (served.contains("discovery")) {
+            kinds.add(kind("discovery", "insight", true, l, "Egy felfedezés a mögötte álló napokkal; megfigyelés, sosem ok-okozat.",
+                "One discovery with the days behind it; an observation, never a cause.",
+                p("id", "uuid", true, l, "A felfedezés azonosítója; csak a sajátod.", "The discovery's id; only your own.")));
+        }
+        if (served.contains("experiment_result")) {
+            kinds.add(kind("experiment_result", "experiment_result", true, l, "Egy személyes kísérlet eredménye a saját alapidőszakodhoz mérve.",
+                "The result of a personal experiment against your own baseline.",
+                p("experimentId", "uuid", true, l, "A kísérlet azonosítója; csak a sajátod.", "The experiment's id; only your own.")));
+        }
+        if (served.contains("review_summary")) {
+            kinds.add(kind("review_summary", "metric_group", true, l, "Egy időszak áttekintőjének fő számai.", "The key numbers of a period's review.",
+                p("kind", "text", false, l, "week, month vagy year (alapértelmezés: week).", "week, month or year (default week)."),
+                p("from", "date", false, l, "Az időszak első napja (alapértelmezés: a legutóbbi lezárt).", "The period's first day (default: the latest completed).")));
+        }
+        if (served.contains("twin_node")) {
+            kinds.add(kind("twin_node", "insight", true, l, "Egy elem abból, amit Atlas rólad tud, a forrásával.", "One item of what Atlas knows about you, with its source.",
+                p("kind", "text", true, l, "Az elem fajtája (az azonosító kettőspont előtti része, pl. fact).", "The item's kind (the id's part before the colon, e.g. fact)."),
+                p("id", "text", true, l, "Az elem azonosítója a kettőspont után.", "The item's id after the colon.")));
+        }
+        if (served.contains("import_preview")) {
+            kinds.add(kind("import_preview", "data_table", true, l, "Egy beolvasott dokumentum javasolt mezői, megerősítés előtt.",
+                "The proposed fields of an imported document, before confirmation.",
+                p("id", "uuid", true, l, "Az import-javaslat azonosítója; csak a sajátod.", "The import proposal's id; only your own.")));
+        }
         return kinds;
     }
 

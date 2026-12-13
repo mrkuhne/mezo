@@ -32,12 +32,15 @@ public class AgentProbeHandler implements ChatActionHandler, io.mrkuhne.mezo.fea
 
     public static final AtomicBoolean FAIL_EXECUTE = new AtomicBoolean();
     public static final AtomicBoolean REFUSE_UNDO_OF_B = new AtomicBoolean();
+    /** While set, {@code prepare} refuses: what the guard or the handler does when a step is no longer allowed. */
+    public static final AtomicBoolean REFUSE_PREPARE = new AtomicBoolean();
     public static final ConcurrentHashMap<UUID, AtomicInteger> RUNS = new ConcurrentHashMap<>();
     public static final List<String> UNDONE_ORDER = Collections.synchronizedList(new ArrayList<>());
 
     public static void reset() {
         FAIL_EXECUTE.set(false);
         REFUSE_UNDO_OF_B.set(false);
+        REFUSE_PREPARE.set(false);
         RUNS.clear();
         UNDONE_ORDER.clear();
     }
@@ -49,6 +52,9 @@ public class AgentProbeHandler implements ChatActionHandler, io.mrkuhne.mezo.fea
 
     @Override
     public Map<String, Object> prepare(UUID owner, Map<String, Object> input) {
+        if (REFUSE_PREPARE.get()) {
+            throw ChatActionErrors.stale("TEST_PROBE_NO_LONGER_ALLOWED");
+        }
         ActionPayload in = new ActionPayload(input);
         return ActionPayload.of("name", in.requireText("name"), "fails", in.has("fails") ? in.text("fails") : null);
     }

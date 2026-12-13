@@ -12,6 +12,7 @@ import io.mrkuhne.mezo.feature.atlas.core.block.AtlasBlocks;
 import io.mrkuhne.mezo.feature.atlas.core.block.StandardBlockPayloads;
 import io.mrkuhne.mezo.feature.atlas.core.evidence.EvidenceRefs;
 import io.mrkuhne.mezo.feature.atlas.core.service.AtlasBlockComposer;
+import io.mrkuhne.mezo.feature.atlas.core.service.AtlasDataUseService;
 import io.mrkuhne.mezo.feature.atlas.core.service.AtlasEventService;
 import io.mrkuhne.mezo.feature.atlas.core.service.AtlasLanguage;
 import io.mrkuhne.mezo.feature.atlas.interaction.config.InteractionProperties;
@@ -79,6 +80,7 @@ public class InteractionService {
     private final KnowledgeFactRepository facts;
     private final PersonRepository people;
     private final ChatActionRepository chatActions;
+    private final AtlasDataUseService dataUse;
 
     /** What the tapped object is: a label for the owner and the evidence that identifies it. */
     private record Subject(String label, AtlasEvidenceRef evidence, LocalDate from, LocalDate to) {
@@ -159,11 +161,13 @@ public class InteractionService {
                 yield new Subject(label, EvidenceRefs.review(kind, o.getFrom(), o.getTo(), label), o.getFrom(), o.getTo());
             }
             case "workout" -> {
+                requireDomain(owner, "training");
                 var w = owned(owner, id, workouts::findById);
                 String label = w.getDayLabel() == null || w.getDayLabel().isBlank() ? fmt.t("edzés", "workout") : w.getDayLabel();
                 yield new Subject(label, EvidenceRefs.measurement("workout", id, label), w.getDate(), w.getDate());
             }
             case "habit" -> {
+                requireDomain(owner, "habits");
                 var h = owned(owner, id, habits::findById);
                 yield new Subject(h.getTitle(), EvidenceRefs.measurement("habit", id, h.getTitle()), null, null);
             }
@@ -204,11 +208,13 @@ public class InteractionService {
         }
         var fact = facts.findByIdAndCreatedByAndDeletedFalse(id, owner);
         if (fact.isPresent()) {
+            requireDomain(owner, "memory");
             String label = trim(fact.get().getFactText());
             return new Subject(label, EvidenceRefs.fact(id, label), null, null);
         }
         var person = people.findByIdAndCreatedByAndDeletedFalse(id, owner);
         if (person.isPresent()) {
+            requireDomain(owner, "people");
             return new Subject(person.get().getName(), EvidenceRefs.person(id, person.get().getName()), null, null);
         }
         var pattern = patterns.findByIdAndCreatedByAndDeletedFalse(id, owner);
@@ -216,6 +222,13 @@ public class InteractionService {
             return new Subject(pattern.get().getTitle(), EvidenceRefs.pattern(id, pattern.get().getTitle()), null, null);
         }
         throw objectNotFound();
+    }
+
+    /** An object of a data domain the owner switched off is treated exactly like a missing one. */
+    private void requireDomain(UUID owner, String domain) {
+        if (!dataUse.allowed(owner, domain)) {
+            throw objectNotFound();
+        }
     }
 
     private <T extends OwnedEntity> T owned(UUID owner, UUID id, Function<UUID, Optional<T>> finder) {

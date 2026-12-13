@@ -187,6 +187,66 @@ public final class AtlasStats {
         return significant;
     }
 
+    /**
+     * Two-sided Mann-Whitney U p-value of two samples (normal approximation with tie and continuity corrections).
+     * Non-finite values are ignored. Returns 1.0 when a side is empty or the variance is 0 (all values tied).
+     */
+    public static double mannWhitneyP(Collection<Double> a, Collection<Double> b) {
+        double[] x = finite(a).toArray();
+        double[] y = finite(b).toArray();
+        int n1 = x.length;
+        int n2 = y.length;
+        if (n1 == 0 || n2 == 0) {
+            return 1.0;
+        }
+        int n = n1 + n2;
+        double[][] all = new double[n][];
+        for (int i = 0; i < n1; i++) {
+            all[i] = new double[] {x[i], 0};
+        }
+        for (int i = 0; i < n2; i++) {
+            all[n1 + i] = new double[] {y[i], 1};
+        }
+        Arrays.sort(all, (p, q) -> Double.compare(p[0], q[0]));
+        double rankSumX = 0;
+        double tieTerm = 0;
+        int i = 0;
+        while (i < n) {
+            int j = i;
+            while (j + 1 < n && all[j + 1][0] == all[i][0]) {
+                j++;
+            }
+            double rank = (i + j) / 2.0 + 1.0;
+            for (int k = i; k <= j; k++) {
+                if (all[k][1] == 0) {
+                    rankSumX += rank;
+                }
+            }
+            double t = j - i + 1;
+            tieTerm += t * t * t - t;
+            i = j + 1;
+        }
+        double u = rankSumX - n1 * (n1 + 1) / 2.0;
+        double mean = n1 * (double) n2 / 2.0;
+        double variance = n1 * (double) n2 / 12.0 * ((n + 1.0) - tieTerm / ((double) n * (n - 1.0)));
+        if (!(variance > 0)) {
+            return 1.0;
+        }
+        double z = Math.max(0.0, Math.abs(u - mean) - 0.5) / Math.sqrt(variance);
+        return Math.min(1.0, Math.max(0.0, 2.0 * (1.0 - normalCdf(z))));
+    }
+
+    /** Standard normal CDF through the Numerical Recipes complementary error function (fractional error below 1.2e-7). */
+    static double normalCdf(double z) {
+        double x = Math.abs(z) / Math.sqrt(2.0);
+        double t = 1.0 / (1.0 + 0.5 * x);
+        double erfc = t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418
+            + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587
+            + t * (-0.82215223 + t * 0.17087277)))))))));
+        double upper = 0.5 * erfc;
+        return z >= 0 ? 1.0 - upper : upper;
+    }
+
     // ---- helpers ----------------------------------------------------------------------------------------------
 
     private static boolean isFinite(Double d) {

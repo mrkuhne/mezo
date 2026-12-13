@@ -416,6 +416,7 @@ mezo:
       min-side-days: 5              # days with a value each side (baseline and during) the primary metric needs for a verdict
       min-adherence: 0.7            # below this share of followed days the verdict is not_followed
       negligible-delta: 0.147       # Cliff's delta below this is negligible (the pattern engine's EffectLinkCalculator band)
+      alpha: 0.05                   # a supported / not_supported verdict needs a Mann-Whitney p-value below this, else inconclusive
       load-change-share: 0.3        # training load differing by this share between the window halves counts as a big load change
       max-text-chars: 1500          # longest free text parsed into a draft
       safety:

@@ -176,7 +176,7 @@ public final class LivingRules {
     // ------------------------------------------------------------------ recovery, load, energy
 
     static String recoveryState(LivingInputs in) {
-        if (in.withheld().contains("recovery") || in.scores() == null) {
+        if (in.withheld().contains("recovery") || in.withheld().contains("sleep") || in.scores() == null) {
             return LivingState.UNKNOWN;
         }
         Integer forma = in.scores().forma();
@@ -473,7 +473,7 @@ public final class LivingRules {
     static List<AtlasEvidenceRef> evidence(LivingInputs in, EnergyRead energy) {
         List<AtlasEvidenceRef> out = new ArrayList<>();
         LocalDate from = in.date().minusDays(6);
-        if (!in.withheld().contains("recovery") && in.scores() != null && in.day() != null) {
+        if (!in.withheld().contains("recovery") && !in.withheld().contains("sleep") && in.scores() != null && in.day() != null) {
             out.add(EvidenceRefs.metric(MetricKey.SLEEP_DURATION_H, from, in.date(), LivingTexts.sleepLabel(in.lang())));
             if (in.day().restingHr() != null) {
                 out.add(EvidenceRefs.metric(MetricKey.RESTING_HR, from, in.date(), LivingTexts.restingHrLabel(in.lang())));

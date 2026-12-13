@@ -11,6 +11,7 @@ import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -29,12 +30,16 @@ import org.springframework.transaction.annotation.Transactional;
 public class DiscoveryDraftService {
 
     private final DiscoveryService discoveries;
-    private final ExperimentDraftService drafts;
+    private final ObjectProvider<ExperimentDraftService> drafts;
     private final AtlasLanguage language;
 
     @Transactional(readOnly = true)
     public AtlasExperimentDraft draft(UUID owner, UUID id) {
         DiscoveryService.Built built = discoveries.get(owner, id, false);
+        ExperimentDraftService draftService = drafts.getIfAvailable();
+        if (draftService == null) { // the experiment switch is off: no draft can be offered, same answer as no safe template
+            throw new SystemRuntimeErrorException(SystemMessage.error("ATLAS_DISCOVERY_NO_TEMPLATE").build(), HttpStatus.CONFLICT);
+        }
         DiscoveryStatsService.Fit fit = built.fit();
         String lang = language.of(owner);
         boolean en = "en".equals(lang);
@@ -67,7 +72,7 @@ public class DiscoveryDraftService {
             cut(hypothesis, 400), null, protocol,
             List.of(new ExperimentDraftService.MetricInput(fit.y().wireKey(), true)),
             direction, 14, 14, id, false);
-        return drafts.prepare(owner, spec).draft();
+        return draftService.prepare(owner, spec).draft();
     }
 
     private static String cut(String s, int max) {

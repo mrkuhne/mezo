@@ -4,6 +4,7 @@ import io.mrkuhne.mezo.feature.atlas.agent.config.AgentPlanEnabled;
 import io.mrkuhne.mezo.feature.atlas.agent.entity.AtlasPlanStepEntity;
 import io.mrkuhne.mezo.feature.atlas.agent.repository.AtlasPlanStepRepository;
 import io.mrkuhne.mezo.feature.atlas.core.service.AtlasEventService;
+import io.mrkuhne.mezo.feature.atlas.safety.config.GuardedHandlerPostProcessor;
 import io.mrkuhne.mezo.feature.chataction.service.ChatActionErrors;
 import io.mrkuhne.mezo.feature.chataction.service.ChatActionHandler;
 import io.mrkuhne.mezo.feature.chataction.service.ChatActionHandlers;
@@ -36,6 +37,7 @@ public class AgentPlanExecutor {
     public static final int PLAN_VERSION = 1;
     static final String STEP_FAILED = "ATLAS_AGENT_STEP_FAILED";
     static final String STEP_SKIPPED = "ATLAS_AGENT_STEP_SKIPPED";
+    static final String STEP_NEEDS_CONFIRMATION = "ATLAS_AGENT_STEP_NEEDS_CONFIRMATION";
     private static final int MAX_CODE = 64;
 
     private final AtlasPlanStepRepository ledger;
@@ -59,6 +61,16 @@ public class AgentPlanExecutor {
      * be taken back (so the card never promises an undo that cannot happen).
      */
     public Map<String, Object> run(UUID owner, UUID cardId, List<AgentStep> steps) {
+        return run(owner, cardId, steps, false);
+    }
+
+    /**
+     * As {@link #run(UUID, UUID, List)}; with {@code revalidate} every step that is about to run first passes its own
+     * handler's {@code prepare} again (and so the health guard). A retry needs this: the steps were validated when the
+     * owner confirmed the plan, and what was allowed then may be refused now (a recovery period opened, the date left
+     * the capture window). A refused step is recorded as failed with the rule's code and is not executed.
+     */
+    public Map<String, Object> run(UUID owner, UUID cardId, List<AgentStep> steps, boolean revalidate) {
         Map<Integer, String> state = new LinkedHashMap<>();
         rows(owner, cardId).forEach(r -> state.put((int) r.getStepIndex(), r.getState()));
         for (AgentStep step : steps) {
@@ -71,7 +83,7 @@ public class AgentPlanExecutor {
                 state.put(step.index(), record(owner, cardId, step, AtlasPlanStepEntity.SKIPPED, STEP_SKIPPED));
                 continue;
             }
-            state.put(step.index(), runStep(owner, cardId, step));
+            state.put(step.index(), runStep(owner, cardId, step, revalidate));
         }
         long done = state.values().stream().filter(AtlasPlanStepEntity.DONE::equals).count();
         events.record(owner, AtlasEventService.PLAN_EXECUTED, "action", cardId, today.now(),
@@ -84,10 +96,13 @@ public class AgentPlanExecutor {
             || AtlasPlanStepEntity.SKIPPED.equals(state);
     }
 
-    private String runStep(UUID owner, UUID cardId, AgentStep step) {
+    private String runStep(UUID owner, UUID cardId, AgentStep step, boolean revalidate) {
         ChatActionHandler child = handlers.getObject().require(step.type());
         try {
             inNewTransaction(() -> {
+                if (revalidate) {
+                    revalidate(owner, child, step);
+                }
                 AtlasPlanStepEntity row = row(owner, cardId, step);
                 Map<String, Object> undo = child.execute(owner, row.getIdempotencyKey(), step.args());
                 row.setState(AtlasPlanStepEntity.DONE);
@@ -103,6 +118,18 @@ public class AgentPlanExecutor {
                 && e.getMessage().length() <= MAX_CODE ? e.getMessage() : STEP_FAILED;
             log.info("Plan {} step {} ({}) failed: {}", cardId, step.index(), step.type(), e.getClass().getSimpleName());
             return record(owner, cardId, step, AtlasPlanStepEntity.FAILED, code);
+        }
+    }
+
+    /**
+     * The guarded handler refuses with its own code when a rule now blocks the step. A step that now needs the owner's
+     * explicit confirmation, and did not when the plan was confirmed, is not run either: that consent was never given.
+     * The stored arguments are executed unchanged, so the ledger and the undo stay consistent.
+     */
+    private void revalidate(UUID owner, ChatActionHandler child, AgentStep step) {
+        Map<String, Object> fresh = child.prepare(owner, new LinkedHashMap<>(step.args()));
+        if (Boolean.TRUE.equals(fresh.get(GuardedHandlerPostProcessor.CONFIRMATION_REQUIRED)) && !step.confirmationRequired()) {
+            throw ChatActionErrors.stale(STEP_NEEDS_CONFIRMATION);
         }
     }
 

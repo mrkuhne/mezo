@@ -108,8 +108,7 @@ public class DiscoveryService {
     @Transactional(readOnly = true)
     public AtlasDiscovery afterFeedback(UUID owner, UUID id) {
         String lang = language.of(owner);
-        DiscoveryStatsService.Fit fit = stats.fitAll(owner, java.util.Set.of(PatternEntity.STATUS_PROPOSED, PatternEntity.STATUS_MONITORING,
-                PatternEntity.STATUS_CONFIRMED, PatternEntity.STATUS_REJECTED, PatternEntity.STATUS_REFUTED))
+        DiscoveryStatsService.Fit fit = stats.fitAll(owner, id)
             .stream().filter(f -> f.pattern().getId().equals(id)).findFirst()
             .orElseThrow(DiscoveryService::notFound);
         return build(owner, fit, lang, feedback.state(owner, id), false);

@@ -139,6 +139,11 @@ class AtlasViewApiIT extends ApiIntegrationTest {
         AtlasViewKindList kinds = getForBody("/api/atlas/views/kinds", ownerAuthHeaders(), HttpStatus.OK, AtlasViewKindList.class);
 
         assertThat(kinds.getKinds()).extracting(k -> k.getKind()).contains("metric", "time_series", "relationship", "sources", "insight");
+        // the kinds other capabilities serve through the same block SPI are advertised while they are switched on
+        assertThat(kinds.getKinds()).extracting(k -> k.getKind())
+            .contains("discovery", "experiment_result", "review_summary", "twin_node", "import_preview").doesNotHaveDuplicates();
+        assertThat(kinds.getKinds().stream().filter(k -> "twin_node".equals(k.getKind())).findFirst().orElseThrow().getBlockType())
+            .isEqualTo("insight");
         assertThat(kinds.getKinds().stream().filter(k -> "relationship".equals(k.getKind())).findFirst().orElseThrow().getBlockType())
             .isEqualTo("evidence");
         assertThat(kinds.getKinds().stream().filter(k -> !k.getDataKind()).map(k -> k.getKind()).toList())

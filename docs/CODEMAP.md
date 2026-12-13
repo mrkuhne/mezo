@@ -17,14 +17,14 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 | Feature | BE | API | Docs |
 |---|---|---|---|
 | [appnotification](#appnotification) | ✓ | 1 | [_platform-notifications](features/_platform-notifications.md) |
-| [atlas](#atlas) | ✓ | 8 | · |
+| [atlas](#atlas) | ✓ | 8 | [atlas-intelligence](features/atlas-intelligence.md) |
 | [auth](#auth) | ✓ | 2 | [_platform-auth-security](features/_platform-auth-security.md), [_platform-language](features/_platform-language.md) |
 | [biometrics](#biometrics) | ✓ | 6 | [me](features/me.md) |
 | [boop](#boop) | ✓ | 1 | [boop-ios](features/boop-ios.md), [capacity](features/capacity.md) |
 | [capacity](#capacity) | ✓ | 1 | [capacity](features/capacity.md) |
 | [character](#character) | ✓ | 1 | [character](features/character.md) |
 | [chataction](#chataction) | ✓ | 1 | [companion](features/companion.md) |
-| [companion](#companion) | ✓ | 5 | [character](features/character.md), [companion](features/companion.md), [dayclose](features/dayclose.md), [journal](features/journal.md), [lifegoal](features/lifegoal.md), [mail](features/mail.md), [me](features/me.md), [penz](features/penz.md), [today](features/today.md), [_platform-language](features/_platform-language.md) |
+| [companion](#companion) | ✓ | 5 | [atlas-intelligence](features/atlas-intelligence.md), [character](features/character.md), [companion](features/companion.md), [dayclose](features/dayclose.md), [journal](features/journal.md), [lifegoal](features/lifegoal.md), [mail](features/mail.md), [me](features/me.md), [penz](features/penz.md), [today](features/today.md), [_platform-language](features/_platform-language.md) |
 | [dayclose](#dayclose) | ✓ | 1 | [boop-ios](features/boop-ios.md), [dayclose](features/dayclose.md) |
 | [daymarker](#daymarker) | ✓ | 1 | [day-markers](features/day-markers.md) |
 | [fuel](#fuel) | ✓ | 2 | [fuel](features/fuel.md) |
@@ -73,7 +73,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### atlas
 
-*BE + API* · read next: **none — no HOW doc exists for this feature yet**
+*BE + API* · read next: [docs/features/atlas-intelligence.md](features/atlas-intelligence.md) (updated 2026-12-13, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/atlas`
   - **sub-features:** `agent`, `core`, `dashboard`, `discovery`, `experiment`, `interaction`, `living`, `review`,
@@ -161,19 +161,20 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **endpoints:** POST /api/atlas/imports · GET /api/atlas/imports · GET /api/atlas/imports/{id} ·
     PUT /api/atlas/imports/{id}/fields · POST /api/atlas/imports/{id}/confirm · POST /api/atlas/imports/{id}/undo ·
     POST /api/atlas/imports/{id}/discard · POST /api/atlas/movement-analyses
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/atlas` — 51 IT + 33 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/atlas` — 53 IT + 33 unit
   - **ITs:** `AbstractAgentPlanIT`, `AbstractAtlasViewChatIT`, `AbstractAtlasViewIT`, `AgentPlanApiIT`,
     `AgentPlanExecutionIT`, `AgentPlanProposalIT`, `AgentStepRegistryIT`, `AtlasBlockComposerIT`,
     `AtlasChainAgentThroughChatIT`, `AtlasChainDiscoveryToReviewIT`, `AtlasChainReviewToDashboardIT`,
     `AtlasChainTwinToViewIT`, `AtlasCoreApiIT`, `AtlasDashboardApiIT`, `AtlasDashboardIT`, `AtlasDataUseServiceIT`,
-    `AtlasDiscoveryApiIT`, `AtlasDiscoveryNarrationIT`, `AtlasDiscoveryNarrationOffIT`, `AtlasDiscoveryStatsIT`,
-    `AtlasEventListenerIT`, `AtlasEventServiceIT`, `AtlasExperimentApiIT`, `AtlasExperimentSafetyIT`,
-    `AtlasExperimentTextIT`, `AtlasImportApiIT`, `AtlasImportPreviewResolverIT`, `AtlasImportSwitchOffIT`,
-    `AtlasInferenceIT`, `AtlasInteractionApiIT`, `AtlasLivingApiIT`, `AtlasLivingStateIT`, `AtlasMovementApiIT`,
-    `AtlasPreferenceServiceIT`, `AtlasReviewApiIT`, `AtlasReviewNarrationIT`, `AtlasReviewTrainingIT`,
-    `AtlasTwinActionsIT`, `AtlasTwinDataUseIT`, `AtlasTwinOverviewIT`, `AtlasViewApiIT`, `AtlasViewChatIT`,
-    `AtlasViewChatSwitchOffIT`, `AtlasViewEvalIT`, `AtlasViewResolverIT`, `AtlasViewTextGuardIT`, `AtlasW4FixturesIT`,
-    `HealthConcernScreenIT`, `HealthSafetyApiIT`, `HealthSafetyGuardIT`, `HealthSafetyGuardOffIT`
+    `AtlasDiscoveryApiIT`, `AtlasDiscoveryExperimentOffIT`, `AtlasDiscoveryNarrationIT`,
+    `AtlasDiscoveryNarrationOffIT`, `AtlasDiscoveryStatsIT`, `AtlasEventListenerIT`, `AtlasEventServiceIT`,
+    `AtlasExperimentApiIT`, `AtlasExperimentSafetyIT`, `AtlasExperimentTextIT`, `AtlasImportApiIT`,
+    `AtlasImportPreviewResolverIT`, `AtlasImportSwitchOffIT`, `AtlasInferenceIT`, `AtlasInteractionApiIT`,
+    `AtlasLivingApiIT`, `AtlasLivingStateIT`, `AtlasMovementApiIT`, `AtlasPreferenceServiceIT`, `AtlasReviewApiIT`,
+    `AtlasReviewNarrationIT`, `AtlasReviewTrainingIT`, `AtlasTwinActionsIT`, `AtlasTwinDataUseIT`,
+    `AtlasTwinOverviewIT`, `AtlasViewApiIT`, `AtlasViewChatIT`, `AtlasViewChatSwitchOffIT`, `AtlasViewEvalIT`,
+    `AtlasViewHabitOffIT`, `AtlasViewResolverIT`, `AtlasViewTextGuardIT`, `AtlasW4FixturesIT`, `HealthConcernScreenIT`,
+    `HealthSafetyApiIT`, `HealthSafetyGuardIT`, `HealthSafetyGuardOffIT`
   - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `CheckInPopulator`, `DailyMetricPopulator`,
     `DatabasePopulator`, `ExperimentPopulator`, `GraphPopulator`, `HabitPopulator`, `ImportProposalPopulator`,
     `KnowledgeFactPopulator`, `MealPopulator`, `MemoryItemPopulator`, `PatternPopulator`, `PausePopulator`,
@@ -183,7 +184,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### auth
 
 *BE + API* · read next: [docs/features/_platform-auth-security.md](features/_platform-auth-security.md) (updated 2026-12-10, done) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-12, mixed)
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-13, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/auth`
   - **entities→tables:** `AppUserEntity`→`app_user`, `InviteEntity`→`invite`, `LearningPauseEntity`→`learning_pause`
@@ -441,7 +442,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### chataction
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-12, mixed)
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-13, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/chataction`
   - **sub-features:** `tools`
@@ -499,8 +500,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### companion
 
-*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-11, shipped) ·
-  [docs/features/companion.md](features/companion.md) (updated 2026-12-12, mixed) ·
+*BE + API* · read next: [docs/features/atlas-intelligence.md](features/atlas-intelligence.md) (updated 2026-12-13, mixed) ·
+  [docs/features/character.md](features/character.md) (updated 2026-12-11, shipped) ·
+  [docs/features/companion.md](features/companion.md) (updated 2026-12-13, mixed) ·
   [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-12, done) ·
   [docs/features/journal.md](features/journal.md) (updated 2026-11-24, done) ·
   [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-11-19, in-progress) ·
@@ -508,7 +510,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   [docs/features/me.md](features/me.md) (updated 2026-12-12, mixed) ·
   [docs/features/penz.md](features/penz.md) (updated 2026-11-21, done) ·
   [docs/features/today.md](features/today.md) (updated 2026-11-19, mixed) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-12, mixed)
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-13, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/companion`
   - **sub-features:** `advisor`, `embedding`, `feedback`, `flags`, `graph`, `llm`, `memory`, `port`, `profile`,
@@ -1015,7 +1017,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### llmlog
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-12, mixed)
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-13, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog`
   - **sub-features:** `context`
@@ -1818,5 +1820,5 @@ Sources that could not be bound to a feature block by convention — bind them b
 - **Contract fragment** `api/feature/atlas/atlas-blocks.yml` — tags (none); no backend controller implements the matching `<Tag>Api`
 - **Feature doc** [`docs/features/_platform-api-backend.md`](features/_platform-api-backend.md) — its `key_files` point outside any single feature package
 - **Feature doc** [`docs/features/rpg-ios.md`](features/rpg-ios.md) — its `key_files` point outside any single feature package
-- **Features with no `docs/features/` doc:** `atlas`, `medication`
+- **Features with no `docs/features/` doc:** `medication`
   There is no HOW doc for these — read the code, and write the doc when you touch them (AGENTS.md §Documentation).

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.api.dto.AtlasDiscovery;
 import io.mrkuhne.mezo.api.dto.AtlasDiscoveryList;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
+import io.mrkuhne.mezo.feature.companion.entity.TestPlanEnvelope;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
@@ -61,5 +62,31 @@ class AtlasDiscoveryStatsIT extends AtlasW4Support {
 
         assertThat(d.getConfounders()).filteredOn(c -> "sleep-duration-h".equals(c.getMetric()))
             .allSatisfy(c -> assertThat(c.getWeakens()).isFalse());
+    }
+
+    // constructed once: over 30 days r(steps, pulse) = -0.317 (p 0.088) and the same pair read 3 days later r = -0.100 (p 0.62)
+    private static final int[] BORDER_STEPS = {9500, 6450, 8200, 9800, 11400, 9850, 7800, 6550, 9250, 11900, 8200, 8500, 8650,
+        6100, 6200, 6650, 11400, 8800, 10150, 7400, 11100, 8200, 6500, 9150, 8100, 11850, 9850, 9450, 8650, 11350};
+    private static final int[] BORDER_HR = {61, 69, 60, 62, 68, 68, 73, 71, 61, 72, 68, 64, 63, 71, 62, 68, 70, 71, 59, 64, 64,
+        73, 70, 67, 74, 58, 66, 59, 63, 59};
+
+    @Test
+    void testCorrection_shouldCountAPairTooWeakToListInTheFamily() {
+        var auth = ownerAuthHeaders();
+        var owner = ownerId();
+        for (int i = 0; i < 30; i++) {
+            dailyMetrics.createDay(owner, yesterday().minusDays(29L - i), BORDER_STEPS[i], BORDER_HR[i]);
+        }
+        stepsToHr(owner, PatternEntity.STATUS_MONITORING, 30, 14); // borderline: p 0.088 passes q = 0.10 alone
+        // a second row on the same series read 3 days later: |effect| 0.10 is below the listing floor, but its p still counts
+        patterns.reflection(owner, new TestPlanEnvelope("steps", "resting-hr", 3, "negative", 14, 3, 30), PatternEntity.STATUS_MONITORING);
+
+        var discoveries = getForBody("/api/atlas/discoveries", auth, HttpStatus.OK, AtlasDiscoveryList.class).getDiscoveries();
+
+        assertThat(discoveries).hasSize(1); // the weak row is not listed...
+        AtlasDiscovery d = discoveries.getFirst();
+        assertThat(d.getSignificance().getpValue().doubleValue()).isBetween(0.05, 0.10);
+        assertThat(d.getSignificance().getTestedTogether()).isEqualTo(2); // ...but it is in the family
+        assertThat(d.getSignificance().getSurvivesCorrection()).isFalse(); // so the borderline pair no longer survives (0.088 > 0.05)
     }
 }

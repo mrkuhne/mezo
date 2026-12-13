@@ -13,6 +13,7 @@ import io.mrkuhne.mezo.api.dto.AtlasExperimentMetricInput;
 import io.mrkuhne.mezo.api.dto.AtlasExperimentObservationRequest;
 import io.mrkuhne.mezo.api.dto.AtlasExperimentResultView;
 import io.mrkuhne.mezo.feature.atlas.core.repository.AtlasEventRepository;
+import io.mrkuhne.mezo.feature.atlas.core.service.AtlasDataUseService;
 import io.mrkuhne.mezo.feature.atlas.discovery.AtlasW4Support;
 import io.mrkuhne.mezo.feature.atlas.experiment.entity.AtlasExperimentDayEntity;
 import io.mrkuhne.mezo.feature.atlas.experiment.entity.AtlasExperimentEntity;
@@ -27,6 +28,7 @@ import io.mrkuhne.mezo.support.populator.ExperimentPopulator;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,6 +45,7 @@ class AtlasExperimentApiIT extends AtlasW4Support {
     @Autowired private AtlasEventRepository eventRepository;
     @Autowired private PatternEventRepository patternEvents;
     @Autowired private ExperimentPopulator proactiveExperiments;
+    @Autowired private AtlasDataUseService dataUseService;
 
     private static AtlasExperimentDraftRequest draftRequest(String protocol, String metric, int plannedDays) {
         return AtlasExperimentDraftRequest.builder()
@@ -224,6 +227,22 @@ class AtlasExperimentApiIT extends AtlasW4Support {
         assertThat(extended.getExperiment().getPeriod().getPlannedDays()).isEqualTo(21);
     }
 
+    @Test
+    void testDecision_extend_shouldRefuseAnExtensionPastTheSafetyMaxDays() {
+        HttpHeaders auth = ownerAuthHeaders();
+        AtlasExperiment started = start(auth, draftRequest(SAFE, "resting-hr", 21));
+        String url = "/api/atlas/experiments/" + started.getId() + "/decision";
+
+        postForBody(url, AtlasExperimentDecisionRequest.builder().decision("extend").extraDays(14).build(), auth,
+            HttpStatus.CONFLICT, String.class);
+        AtlasExperimentDecisionResponse extended = postForBody(url,
+            AtlasExperimentDecisionRequest.builder().decision("extend").extraDays(7).build(), auth, HttpStatus.OK,
+            AtlasExperimentDecisionResponse.class);
+        assertThat(extended.getExperiment().getPeriod().getPlannedDays()).isEqualTo(28);
+        postForBody(url, AtlasExperimentDecisionRequest.builder().decision("extend").extraDays(1).build(), auth,
+            HttpStatus.CONFLICT, String.class);
+    }
+
     // -------------------------------------------------------------------------------------------------- verdicts
 
     @Test
@@ -277,6 +296,33 @@ class AtlasExperimentApiIT extends AtlasW4Support {
                 assertThat(ev.getPayload().channel()).isEqualTo("atlas_experiment");
                 assertThat(ev.getPayload().choice()).isEqualTo("reject");
             });
+    }
+
+    @Test
+    void testResult_shouldSayInconclusive_whenTheDifferenceCouldBeChance() {
+        UUID owner = ownerId();
+        // 5 vs 5 days, a few more higher ranks than lower ones, but nowhere near significant
+        int[] baseline = {70, 72, 68, 71, 69, 0, 0, 0, 0, 0};
+        int[] during = {71, 73, 70, 72, 68, 0, 0, 0, 0, 0};
+        AtlasExperimentEntity e = ended(owner, null, "up", baseline, during, all(10, true));
+
+        assertThat(result(ownerAuthHeaders(), e.getId()).getVerdict()).isEqualTo("inconclusive");
+    }
+
+    @Test
+    void testResult_shouldNotShowValues_whenTheDataDomainWasSwitchedOffAfterTheStart() {
+        UUID owner = ownerId();
+        AtlasExperimentEntity e = ended(owner, null, "down", BASE, LOWER, all(10, true));
+        dataUseService.set(owner, Map.of("recovery", false));
+        try {
+            AtlasExperimentResultView view = result(ownerAuthHeaders(), e.getId());
+
+            assertThat(view.getVerdict()).isEqualTo("insufficient_data");
+            assertThat(view.getResult().getMetrics().getFirst().getBaseline().getSampleSize()).isZero();
+            assertThat(view.getResult().getMetrics().getFirst().getDuring().getSampleSize()).isZero();
+        } finally {
+            dataUseService.set(owner, Map.of("recovery", true));
+        }
     }
 
     @Test

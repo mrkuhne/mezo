@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.mrkuhne.mezo.api.dto.ChatAction;
 import io.mrkuhne.mezo.api.dto.AtlasActionPlan;
+import io.mrkuhne.mezo.api.dto.WaterLogRequest;
 import io.mrkuhne.mezo.feature.atlas.agent.entity.AtlasPlanStepEntity;
 import io.mrkuhne.mezo.feature.atlas.agent.repository.AtlasPlanStepRepository;
 import io.mrkuhne.mezo.feature.atlas.agent.service.AgentPlanIds;
@@ -108,6 +109,57 @@ class AgentPlanExecutionIT extends AbstractAgentPlanIT {
         assertThat(water.sumForDay(user, today.today())).isEqualTo(200); // the finished step never ran again
         assertThat(AgentProbeHandler.RUNS.get(AgentPlanIds.stepKey(card.getId(), 2)).get()).isEqualTo(2); // failed once, then done
         assertThat(AgentProbeHandler.RUNS.get(AgentPlanIds.stepKey(card.getId(), 3)).get()).isEqualTo(1);
+    }
+
+    @Test
+    void testRetry_shouldNotRunAStepThatIsNoLongerAllowed_andRecordWhy() {
+        UUID user = user();
+        AgentProbeHandler.FAIL_EXECUTE.set(true);
+        ChatAction card = storePlan(user, planInput("Már nem szabad", glass(200), probe("B", true)));
+        actions.confirm(user, card.getId(), null);
+        assertThat(AgentProbeHandler.RUNS.get(AgentPlanIds.stepKey(card.getId(), 2)).get()).isEqualTo(1);
+
+        // the technical cause is gone, but the step would be refused today (a rule blocks it, its window passed)
+        AgentProbeHandler.FAIL_EXECUTE.set(false);
+        AgentProbeHandler.REFUSE_PREPARE.set(true);
+        AtlasActionPlan after = plans.retry(user, card.getId());
+
+        assertThat(states(after)).containsExactly("done", "failed");
+        assertThat(after.getSteps().get(1).getErrorCode()).isEqualTo("TEST_PROBE_NO_LONGER_ALLOWED");
+        assertThat(AgentProbeHandler.RUNS.get(AgentPlanIds.stepKey(card.getId(), 2)).get()).isEqualTo(1); // never executed again
+        assertThat(water.sumForDay(user, today.today())).isEqualTo(200);
+    }
+
+    @Test
+    void testRetry_shouldNotRunAStepThatNowNeedsItsOwnConfirmation_whenTheGuardAsksForOne() {
+        UUID user = user();
+        AgentProbeHandler.FAIL_EXECUTE.set(true);
+        ChatAction card = storePlan(user, planInput("Víz később", probe("B", true), step("water", Map.of("amountMl", 300), 1)));
+        actions.confirm(user, card.getId(), null); // B fails, so the water step is left out
+        water.logWater(user, WaterLogRequest.builder().amountMl(4900).build()); // meanwhile the day fills up to the cap
+
+        AgentProbeHandler.FAIL_EXECUTE.set(false);
+        AtlasActionPlan after = plans.retry(user, card.getId());
+
+        // the health guard would now ask for an explicit yes for this glass; the plan's old confirmation does not cover it
+        assertThat(states(after)).containsExactly("done", "failed");
+        assertThat(after.getSteps().get(1).getErrorCode()).isEqualTo("ATLAS_AGENT_STEP_NEEDS_CONFIRMATION");
+        assertThat(water.sumForDay(user, today.today())).isEqualTo(4900);
+    }
+
+    @Test
+    void testRetry_shouldBeRefused_whenTheUndoWindowPassed() {
+        UUID user = user();
+        AgentProbeHandler.FAIL_EXECUTE.set(true);
+        ChatAction card = storePlan(user, planInput("Túl késő", glass(200), probe("B", true)));
+        actions.confirm(user, card.getId(), null);
+        ChatActionEntity row = cards.findById(card.getId()).orElseThrow();
+        row.setExecutedAt(today.now().minus(Duration.ofHours(25)));
+        cards.saveAndFlush(row);
+
+        AgentProbeHandler.FAIL_EXECUTE.set(false);
+        assertThatThrownBy(() -> plans.retry(user, card.getId())).hasMessage("ATLAS_AGENT_RETRY_NOT_POSSIBLE");
+        assertThat(AgentProbeHandler.RUNS.get(AgentPlanIds.stepKey(card.getId(), 2)).get()).isEqualTo(1);
     }
 
     @Test

@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.test.context.TestComponent;
 
 @TestComponent
@@ -14,11 +15,12 @@ import org.springframework.boot.test.context.TestComponent;
 public class HabitPopulator {
 
     private final HabitDayRepository repository;
-    private final HabitCatalogService catalogService;
+    /** Optional on purpose: a context that switches the habit feature off must still start (the bean is then absent). */
+    private final ObjectProvider<HabitCatalogService> catalog;
 
     /** All catalog habits as pending rows for the given date. */
     public List<HabitDayEntity> pendingDay(UUID owner, LocalDate date) {
-        return catalogService.ensureCatalog(owner).stream().map(def -> {
+        return catalog.getObject().ensureCatalog(owner).stream().map(def -> {
             HabitDayEntity e = new HabitDayEntity();
             e.setCreatedBy(owner);
             e.setHabitDate(date);
@@ -37,7 +39,7 @@ public class HabitPopulator {
      * CompanionToolsRenderIT}, both of which render habit state through {@code summary}.
      */
     public HabitDayEntity row(UUID owner, LocalDate date, String key, String status) {
-        catalogService.ensureCatalog(owner);
+        catalog.getObject().ensureCatalog(owner);
         HabitDayEntity e = new HabitDayEntity();
         e.setCreatedBy(owner);
         e.setHabitDate(date);

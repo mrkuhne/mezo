@@ -21,16 +21,21 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = {FeaturesConfiguration.ATLAS_EXPERIMENT_SWITCH, FeaturesConfiguration.COMPANION_SWITCH},
-    havingValue = "true")
+@ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class ExperimentSeriesReader {
 
     private final MetricSeriesService metricSeries;
     private final LearningPauseService learningPause;
     private final AtlasDataUseService dataUse;
 
-    /** The metric's values in {@code [from, to]}, paused days removed; a missing day is absent, never a zero. */
+    /**
+     * The metric's values in {@code [from, to]}, paused days removed; a missing day is absent, never a zero. Empty when
+     * the owner switched the metric's data domain off.
+     */
     public Map<LocalDate, Double> series(UUID owner, MetricKey metric, LocalDate from, LocalDate to) {
+        if (!allowed(owner, metric)) {
+            return new LinkedHashMap<>();
+        }
         Map<LocalDate, Double> raw = metricSeries.series(owner, metric, from, to);
         Set<LocalDate> paused = learningPause.pausedDays(owner, from, to);
         Map<LocalDate, Double> out = new LinkedHashMap<>();

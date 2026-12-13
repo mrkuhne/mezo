@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.api.dto.AtlasInteraction;
 import io.mrkuhne.mezo.api.dto.AtlasInteractionOrigin;
 import io.mrkuhne.mezo.api.dto.AtlasInteractionRequest;
+import io.mrkuhne.mezo.feature.atlas.core.service.AtlasDataUseService;
 import io.mrkuhne.mezo.feature.atlas.core.service.AtlasEventService;
+import io.mrkuhne.mezo.feature.atlas.core.text.UntrustedContent;
 import io.mrkuhne.mezo.feature.atlas.interaction.entity.InteractionEntity;
 import io.mrkuhne.mezo.feature.atlas.interaction.repository.InteractionRepository;
 import io.mrkuhne.mezo.feature.atlas.interaction.service.InteractionTurnGuidance;
@@ -58,6 +60,7 @@ class AtlasInteractionApiIT extends ApiIntegrationTest {
     @Autowired private AtlasEventService events;
     @Autowired private InteractionRepository repository;
     @Autowired private InteractionTurnGuidance guidance;
+    @Autowired private AtlasDataUseService dataUse;
 
     private UUID owner() {
         return appUserRepository.findByEmail(ownerProperties.ownerEmail()).orElseThrow().getId();
@@ -242,5 +245,34 @@ class AtlasInteractionApiIT extends ApiIntegrationTest {
         row.setExpiresAt(NOW.minusSeconds(1));
         repository.saveAndFlush(row);
         assertThat(guidance.guidance(owner, marker)).isEmpty();
+    }
+
+    @Test
+    void testCreate_shouldReturn404AndStoreNothing_whenTheObjectsDataDomainIsSwitchedOff() {
+        UUID owner = owner();
+        HttpHeaders auth = ownerAuthHeaders();
+        UUID workout = train.createWorkoutSession(owner, null, "Hát nap", "gym", 1, "completed").getId();
+        UUID fact = factPopulator.fact(owner, "Szeretek korán kelni", "life", 1).getId();
+        UUID person = personPopulator.createPerson(owner, "Teszt Elek").getId();
+        long before = repository.count();
+        dataUse.set(owner, Map.of("memory", false, "people", false, "training", false));
+
+        postForBody("/api/atlas/interactions", request("twin", "twin_node", "discuss", o -> o.setObjectId(fact)), auth, HttpStatus.NOT_FOUND, String.class);
+        postForBody("/api/atlas/interactions", request("twin", "twin_node", "discuss", o -> o.setObjectId(person)), auth, HttpStatus.NOT_FOUND, String.class);
+        postForBody("/api/atlas/interactions", request("workout", "workout", "discuss", o -> o.setObjectId(workout)), auth, HttpStatus.NOT_FOUND, String.class);
+
+        assertThat(repository.count()).isEqualTo(before);
+        dataUse.set(owner, Map.of("memory", true, "people", true, "training", true));
+        assertThat(create(auth, request("twin", "twin_node", "discuss", o -> o.setObjectId(fact))).getContextRefs()).hasSize(1);
+    }
+
+    @Test
+    void testGuidance_shouldFenceTheFreeTextAndCarryTheRule() {
+        UUID owner = owner();
+        AtlasInteraction i = create(ownerAuthHeaders(), request("chart", "metric", "analyze", o -> o.setMetric("SLEEP_DURATION_H")));
+
+        String text = guidance.guidance(owner, "[atlas-interaction:" + i.getInteractionId() + "] szia").orElseThrow();
+
+        assertThat(text).contains(UntrustedContent.RULE).contains("<<<ADAT:metric>>>\nSLEEP_DURATION_H\n<<<ADAT-VÉGE:metric>>>");
     }
 }

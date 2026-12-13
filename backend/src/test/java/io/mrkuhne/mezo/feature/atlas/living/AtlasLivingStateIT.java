@@ -297,6 +297,19 @@ class AtlasLivingStateIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testState_shouldNotShowSleepDerivedReadinessOrEvidence_whenSleepIsOffAndRecoveryIsOn() {
+        UUID owner = user("sleepoff");
+        sleepPopulator.createSleepLog(owner, DAY, new BigDecimal("7.5"), 8);
+        dataUse.set(owner, Map.of("sleep", false, "recovery", true));
+        now(10, 30);
+
+        LivingState s = service.state(owner, null);
+
+        assertThat(s.recoveryState()).isEqualTo("unknown");
+        assertThat(s.evidence()).noneMatch(e -> e.getId().contains("SLEEP_DURATION_H"));
+    }
+
+    @Test
     void testState_shouldNotCallAModel() {
         UUID owner = user("nomodel");
         now(9, 0);

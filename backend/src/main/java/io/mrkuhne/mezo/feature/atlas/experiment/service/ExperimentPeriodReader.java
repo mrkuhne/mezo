@@ -4,6 +4,7 @@ import io.mrkuhne.mezo.feature.atlas.experiment.entity.AtlasExperimentEntity;
 import io.mrkuhne.mezo.feature.atlas.experiment.repository.AtlasExperimentRepository;
 import io.mrkuhne.mezo.feature.atlas.experiment.service.ExperimentResultService.Computed;
 import io.mrkuhne.mezo.feature.atlas.experiment.service.ExperimentResultService.MetricStats;
+import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -38,7 +39,7 @@ public class ExperimentPeriodReader {
 
     /**
      * One personal experiment as another feature may show it. {@code state} is running, completed or aborted;
-     * {@code verdict} is set once it is completed; {@code metrics} are wire keys, the primary one first.
+     * {@code verdict} is set only on a single read of a completed one; {@code metrics} are wire keys, the primary one first.
      */
     public record Known(UUID id, String title, String hypothesis, String state, String verdict, String decision,
                         LocalDate from, LocalDate to, UUID sourcePatternId, List<String> metrics, Instant createdAt,
@@ -47,29 +48,45 @@ public class ExperimentPeriodReader {
 
     private final AtlasExperimentRepository experiments;
     private final ExperimentResultService results;
+    private final OwnerToday ownerToday;
 
-    /** Every personal experiment of the owner, newest first. */
+    /**
+     * Every personal experiment of the owner, newest first. The list carries the state but no verdict: a verdict
+     * needs the metric series of each experiment, which a list read must not pay for.
+     */
     @Transactional(readOnly = true)
     public List<Known> known(UUID owner) {
+        LocalDate today = ownerToday.today();
         return experiments.findByCreatedByAndDeletedFalseOrderByStartDateDescCreatedAtDesc(owner).stream()
-            .map(e -> known(owner, e)).toList();
+            .map(e -> known(e, state(e, today), null)).toList();
     }
 
+    /** One personal experiment with its verdict once it is completed. */
     @Transactional(readOnly = true)
     public Optional<Known> known(UUID owner, UUID id) {
-        return experiments.findByIdAndCreatedByAndDeletedFalse(id, owner).map(e -> known(owner, e));
+        return experiments.findByIdAndCreatedByAndDeletedFalse(id, owner).map(e -> {
+            Computed c = results.compute(owner, e);
+            return known(e, c.status(), "completed".equals(c.status()) ? c.verdict() : null);
+        });
     }
 
-    private Known known(UUID owner, AtlasExperimentEntity e) {
-        Computed c = results.compute(owner, e);
+    /** The same rule as {@link ExperimentResultService#compute}: completed is derived from the dates at read time. */
+    private static String state(AtlasExperimentEntity e, LocalDate today) {
+        if (e.is(AtlasExperimentEntity.STATUS_ABORTED)) {
+            return "aborted";
+        }
+        return e.is(AtlasExperimentEntity.STATUS_RUNNING) && !today.isAfter(e.to()) ? "running" : "completed";
+    }
+
+    private static Known known(AtlasExperimentEntity e, String state, String verdict) {
         List<String> metrics = new ArrayList<>();
         String primary = e.getMetrics().primary();
         if (primary != null) {
             metrics.add(primary);
         }
         ExperimentCatalogService.atlasMetricKeys(e).stream().filter(m -> !metrics.contains(m)).forEach(metrics::add);
-        return new Known(e.getId(), e.getTitle(), e.getHypothesis(), c.status(), "completed".equals(c.status()) ? c.verdict() : null,
-            e.getDecision(), e.from(), e.to(), e.getSourcePatternId(), metrics, e.getCreatedAt(), e.getDecidedAt());
+        return new Known(e.getId(), e.getTitle(), e.getHypothesis(), state, verdict, e.getDecision(), e.from(), e.to(),
+            e.getSourcePatternId(), metrics, e.getCreatedAt(), e.getDecidedAt());
     }
 
     @Transactional(readOnly = true)

@@ -27,6 +27,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
@@ -37,9 +38,9 @@ public class RoutineResolver extends ScopedResolver {
 
     private final AtlasDataUseService dataUse;
     private final HabitDayRepository habitDays;
-    private final HabitCatalogService catalog;
+    private final ObjectProvider<HabitCatalogService> catalog;
 
-    public RoutineResolver(ViewToolkit kit, AtlasDataUseService dataUse, HabitDayRepository habitDays, HabitCatalogService catalog) {
+    public RoutineResolver(ViewToolkit kit, AtlasDataUseService dataUse, HabitDayRepository habitDays, ObjectProvider<HabitCatalogService> catalog) {
         super(kit);
         this.dataUse = dataUse;
         this.habitDays = habitDays;
@@ -58,12 +59,17 @@ public class RoutineResolver extends ScopedResolver {
             return AtlasBlockResult.refused(ViewFormat.pick(lang, "A szokások adatai ki vannak kapcsolva, ezért ez nem mutatható.",
                 "The habits data is switched off, so this cannot be shown."));
         }
+        HabitCatalogService habitCatalog = catalog.getIfAvailable();
+        if (habitCatalog == null) {
+            // The habit feature is switched off: there is nothing to show.
+            return AtlasBlockResult.refused(ViewFormat.pick(lang, "Még nincs aktív szokásod.", "You have no active habits yet."));
+        }
         var periods = kit.props().periods();
         ViewPeriod period = kit.period(request, context, periods.defaultRoutineDays(), periods.maxRoutineDays());
         if (period == null) {
             return AtlasBlockResult.refused(ViewFormat.pick(lang, "A időszak kezdete a vége után van.", "The period starts after it ends."));
         }
-        List<HabitDefEntity> defs = catalog.activeOrderedWithoutBootstrap(owner);
+        List<HabitDefEntity> defs = habitCatalog.activeOrderedWithoutBootstrap(owner);
         Optional<String> wanted = request.text("habit");
         HabitDefEntity single = null;
         if (wanted.isPresent()) {

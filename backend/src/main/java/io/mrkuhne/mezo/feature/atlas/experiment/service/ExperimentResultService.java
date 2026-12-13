@@ -125,7 +125,8 @@ public class ExperimentResultService {
         Double meanDiff = primary.baselineMean() == null || primary.duringMean() == null ? null
             : primary.duringMean() - primary.baselineMean();
         String verdict = ExperimentStats.verdict(running, aborted, adherence, primary.baseline().size(), primary.during().size(),
-            primary.delta(), meanDiff, e.getExpectedDirection(), p.minSideDays(), p.minAdherence(), p.negligibleDelta());
+            primary.delta(), meanDiff, e.getExpectedDirection(), p.minSideDays(), p.minAdherence(), p.negligibleDelta(),
+            AtlasStats.mannWhitneyP(primary.during(), primary.baseline()), p.alpha());
 
         // the same rules without the outliers: a verdict that flips is flagged, never silently decided either way
         List<Double> baseTrim = ExperimentStats.withoutOutliers(primary.baseline());
@@ -133,7 +134,8 @@ public class ExperimentResultService {
         Double trimDelta = ExperimentStats.cliffsDelta(duringTrim, baseTrim);
         Double trimMeanDiff = mean(duringTrim) == null || mean(baseTrim) == null ? null : mean(duringTrim) - mean(baseTrim);
         String trimmedVerdict = ExperimentStats.verdict(running, aborted, adherence, baseTrim.size(), duringTrim.size(),
-            trimDelta, trimMeanDiff, e.getExpectedDirection(), p.minSideDays(), p.minAdherence(), p.negligibleDelta());
+            trimDelta, trimMeanDiff, e.getExpectedDirection(), p.minSideDays(), p.minAdherence(), p.negligibleDelta(),
+            AtlasStats.mannWhitneyP(duringTrim, baseTrim), p.alpha());
         boolean flip = !running && !aborted && !verdict.equals(trimmedVerdict)
             && (primary.outliers() > 0);
 

@@ -209,7 +209,7 @@ public class ReviewFactsService {
             }
             medalFacts.sort(Comparator.comparing(MedalFact::date).thenComparing(MedalFact::exercise).thenComparing(MedalFact::type));
         }
-        if (!to.isBefore(from)) {
+        if (!to.isBefore(from) && !switchedOff.contains("recovery")) {
             addRecoveryPeriods(owner, from, to, eventFacts);
         }
         addGaps(dataDays, from, to, eventFacts);
@@ -478,7 +478,9 @@ public class ReviewFactsService {
         JournalService journal = journalService.getIfAvailable();
         if (journal != null) {
             for (JournalEntryResponse e : journal.list(owner, from, to)) {
-                if (!paused.contains(e.getOccurredOn()) && e.getText() != null && !e.getText().isBlank() && seen.add(e.getText().strip())) {
+                Instant created = e.getCreatedAt() == null ? null : e.getCreatedAt().toInstant();
+                if (!paused.contains(e.getOccurredOn()) && !learningPause.isPausedNote(owner, "journal_entry", e.getId(), created, e.getOccurredOn())
+                    && e.getText() != null && !e.getText().isBlank() && seen.add(e.getText().strip())) {
                     all.add(new QuoteFact(e.getOccurredOn(), "journal", e.getText().strip()));
                 }
             }
@@ -486,7 +488,9 @@ public class ReviewFactsService {
         LocalDate dcFrom = from.isBefore(to.minusDays(90)) ? to.minusDays(90) : from;
         for (DayCloseResponse c : dayCloseService.list(owner, dcFrom, to)) {
             String text = c.getJournalText();
-            if (!paused.contains(c.getDate()) && text != null && !text.isBlank() && seen.add(text.strip())) {
+            Instant closed = c.getClosedAt() == null ? null : c.getClosedAt().toInstant();
+            if (!paused.contains(c.getDate()) && !learningPause.isPausedNote(owner, "day_close", null, closed, c.getDate())
+                && text != null && !text.isBlank() && seen.add(text.strip())) {
                 all.add(new QuoteFact(c.getDate(), "day_close", text.strip()));
             }
         }

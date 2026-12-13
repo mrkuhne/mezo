@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
@@ -61,11 +62,11 @@ public class DayResolver extends ScopedResolver {
     private final CheckInRepository checkIns;
     private final MealRepository meals;
     private final HabitDayRepository habitDays;
-    private final HabitCatalogService habitCatalog;
+    private final ObjectProvider<HabitCatalogService> habitCatalog;
 
     public DayResolver(ViewToolkit kit, AtlasDataUseService dataUse, WorkoutSessionRepository workouts,
         SportSessionRepository sports, SleepLogRepository sleeps, CheckInRepository checkIns, MealRepository meals,
-        HabitDayRepository habitDays, HabitCatalogService habitCatalog) {
+        HabitDayRepository habitDays, ObjectProvider<HabitCatalogService> habitCatalog) {
         super(kit);
         this.dataUse = dataUse;
         this.workouts = workouts;
@@ -182,9 +183,11 @@ public class DayResolver extends ScopedResolver {
                 .forEach(m -> all.add(item(m.getMealDate(), m.getLoggedAt() == null ? null : HHMM.format(m.getLoggedAt().atZone(zone)),
                     "meal", m.getTitle() == null || m.getTitle().isBlank() ? String.valueOf(m.getSlot()) : m.getTitle(), null)));
         }
-        if (kinds.contains("habit") && dataUse.allowed(owner, "habits")) {
+        // The habit feature switch may be off: then its catalog bean is absent and the habit part is left out.
+        HabitCatalogService catalog = habitCatalog.getIfAvailable();
+        if (catalog != null && kinds.contains("habit") && dataUse.allowed(owner, "habits")) {
             Map<String, String> titles = new HashMap<>();
-            habitCatalog.activeOrderedWithoutBootstrap(owner).forEach(h -> titles.put(h.getHabitKey(), h.getTitle()));
+            catalog.activeOrderedWithoutBootstrap(owner).forEach(h -> titles.put(h.getHabitKey(), h.getTitle()));
             habitDays.findByCreatedByAndHabitDateBetween(owner, period.from(), period.to()).stream()
                 .filter(h -> HabitDayEntity.STATUS_DONE.equals(h.getStatus()))
                 .forEach(h -> all.add(item(h.getHabitDate(), h.getDoneAt() == null ? null : HHMM.format(h.getDoneAt().atZone(zone)),

@@ -204,4 +204,33 @@ class AtlasStatsTest {
         assertThat(AtlasStats.benjaminiHochberg(new double[0], 0.05)).isEmpty();
         assertThat(AtlasStats.benjaminiHochberg(new double[] {0.5, 0.6}, 0.05)).containsExactly(false, false);
     }
+
+    @Test
+    void testMannWhitneyP_shouldBeOne_whenSamplesAreIdenticalOrEmpty() {
+        assertThat(AtlasStats.mannWhitneyP(List.of(3.0, 3.0, 3.0, 3.0, 3.0), List.of(3.0, 3.0, 3.0, 3.0, 3.0))).isEqualTo(1.0);
+        assertThat(AtlasStats.mannWhitneyP(List.of(1.0, 2.0, 3.0, 4.0, 5.0), List.of(1.0, 2.0, 3.0, 4.0, 5.0)))
+            .isCloseTo(1.0, within(1e-6));
+        assertThat(AtlasStats.mannWhitneyP(List.of(), List.of(1.0, 2.0))).isEqualTo(1.0);
+    }
+
+    @Test
+    void testMannWhitneyP_shouldMatchTheKnownValues_whenSamplesAreCompletelySeparated() {
+        assertThat(AtlasStats.mannWhitneyP(List.of(6.0, 7.0, 8.0, 9.0, 10.0), List.of(1.0, 2.0, 3.0, 4.0, 5.0)))
+            .isCloseTo(0.0122, within(0.002));
+        List<Double> low = new ArrayList<>();
+        List<Double> high = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            low.add(60.0 + i);
+            high.add(70.0 + i);
+        }
+        assertThat(AtlasStats.mannWhitneyP(high, low)).isLessThan(0.001);
+        assertThat(AtlasStats.mannWhitneyP(low, high)).isEqualTo(AtlasStats.mannWhitneyP(high, low));
+    }
+
+    @Test
+    void testMannWhitneyP_shouldStayFinite_whenValuesAreHeavilyTied() {
+        double p = AtlasStats.mannWhitneyP(List.of(1.0, 1.0, 1.0, 1.0, 2.0), List.of(1.0, 1.0, 1.0, 2.0, 2.0));
+        assertThat(p).isBetween(0.0, 1.0);
+        assertThat(Double.isNaN(p)).isFalse();
+    }
 }

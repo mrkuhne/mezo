@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.api.dto.AtlasActionPlanStep;
 import io.mrkuhne.mezo.api.dto.AtlasSafetyReason;
 import io.mrkuhne.mezo.feature.atlas.agent.config.AgentPlanEnabled;
 import io.mrkuhne.mezo.feature.atlas.agent.entity.AtlasPlanStepEntity;
+import io.mrkuhne.mezo.feature.chataction.config.ChatActionProperties;
 import io.mrkuhne.mezo.feature.chataction.entity.ChatActionEntity;
 import io.mrkuhne.mezo.feature.chataction.entity.ChatActionStatus;
 import io.mrkuhne.mezo.feature.chataction.mapper.ChatActionMapper;
@@ -36,6 +37,7 @@ public class AgentPlanService {
     private final ChatActionMapper mapper;
     private final OwnerToday today;
     private final UserMessages messages;
+    private final ChatActionProperties properties;
 
     /** A foreign, missing or non-plan card is a 404. */
     @Transactional
@@ -43,16 +45,23 @@ public class AgentPlanService {
         return assemble(plan(owner, actionId), owner);
     }
 
-    /** Re-runs failed and skipped steps of an executed plan under the card's row lock; done steps are never run again. */
+    /**
+     * Re-runs failed and skipped steps of an executed plan under the card's row lock; done steps are never run again.
+     * Possible only inside the card's undo window, and each step passes its handler's validation and the health guard again.
+     */
     @Transactional
     public AtlasActionPlan retry(UUID owner, UUID actionId) {
         plan(owner, actionId);
         ChatActionEntity card = cards.findWithLockByIdAndCreatedByAndDeletedFalse(actionId, owner)
             .orElseThrow(ChatActionErrors::notFound);
-        if (ChatActionStatus.of(card.getStatus()) != ChatActionStatus.DONE) {
+        Instant now = today.now();
+        // Only while the plan could still be undone: a step run later would be shown reversible with no way to undo it.
+        boolean inWindow = card.getExecutedAt() != null && !card.getExecutedAt().plus(properties.undoWindow()).isBefore(now);
+        if (ChatActionStatus.of(card.getStatus()) != ChatActionStatus.DONE || !inWindow) {
             throw ChatActionErrors.stale("ATLAS_AGENT_RETRY_NOT_POSSIBLE");
         }
-        Map<String, Object> undo = executor.run(owner, card.getId(), AgentStep.stepsOf(card.getPayload()));
+        // Every step that runs now is validated and guarded again; the confirm-time check does not cover today's state.
+        Map<String, Object> undo = executor.run(owner, card.getId(), AgentStep.stepsOf(card.getPayload()), true);
         card.setUndo(undo); // a step that only now ran may be reversible, and one that cannot be is never promised
         card.setUpdatedAt(today.now());
         return assemble(cards.saveAndFlush(card), owner);

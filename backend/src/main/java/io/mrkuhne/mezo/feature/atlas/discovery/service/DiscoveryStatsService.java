@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.atlas.discovery.service;
 
+import io.mrkuhne.mezo.feature.atlas.core.service.AtlasDataUseService;
 import io.mrkuhne.mezo.feature.atlas.core.stats.AtlasStats;
 import io.mrkuhne.mezo.feature.atlas.discovery.config.DiscoveryProperties;
 import io.mrkuhne.mezo.feature.atlas.experiment.MetricLabels;
@@ -70,6 +71,10 @@ public class DiscoveryStatsService {
     private record Partial(double raw, double value) {
     }
 
+    /** A computed fit and whether its effect is too small to list (it still counts in the correction family). */
+    private record Computed(Fit fit, boolean tooSmall) {
+    }
+
     private record Pair(PatternEntity pattern, MetricKey x, MetricKey y, TestPlanEnvelope plan) {
     }
 
@@ -79,6 +84,7 @@ public class DiscoveryStatsService {
     private final OwnerToday ownerToday;
     private final RecoveryPeriodService recovery;
     private final DayMarkerRepository dayMarkers;
+    private final AtlasDataUseService dataUse;
 
     /**
      * Every pattern row of the owner that can be examined (a test plan over two known metrics, not trivial, a data domain
@@ -86,40 +92,49 @@ public class DiscoveryStatsService {
      */
     @Transactional(readOnly = true)
     public List<Fit> fitAll(UUID owner) {
-        return fitAll(owner, LISTED_STATUSES);
+        return fitAll(owner, (UUID) null);
     }
 
-    /** As {@link #fitAll(UUID)} over the pattern rows in the given statuses (the verdict answer also needs a row it just rejected). */
+    /**
+     * As {@link #fitAll(UUID)}, and also the row {@code alsoPattern} even when its status is not listed (the verdict answer
+     * needs a row it just rejected). The correction family is the listed statuses; the extra row, when it is not in that
+     * family, is corrected together with it so its flag is read against the same family.
+     */
     @Transactional(readOnly = true)
-    public List<Fit> fitAll(UUID owner, Set<String> statuses) {
+    public List<Fit> fitAll(UUID owner, UUID alsoPattern) {
         List<Pair> pairs = new ArrayList<>();
         for (PatternEntity p : patterns.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner)) {
             if (pairs.size() >= properties.maxScanned()) {
                 break;
             }
-            pair(owner, p, statuses).ifPresent(pairs::add);
+            pair(owner, p, alsoPattern).ifPresent(pairs::add);
         }
         LocalDate to = ownerToday.today().minusDays(1);
         Map<MetricKey, Map<LocalDate, Double>> cache = new EnumMap<>(MetricKey.class);
         int maxLag = pairs.stream().mapToInt(pr -> pr.plan().lagDays()).max().orElse(0);
         int maxWindow = pairs.stream().mapToInt(pr -> pr.plan().windowDays()).max().orElse(60);
         LocalDate widest = to.minusDays(maxWindow - 1L);
-        List<Fit> raw = new ArrayList<>();
+        List<Computed> raw = new ArrayList<>();
         for (Pair pr : pairs) {
             LocalDate from = to.minusDays(pr.plan().windowDays() - 1L);
-            Map<LocalDate, Double> xs = window(cache(owner, cache, pr.x(), widest, to.plusDays(maxLag)), from, to);
-            Map<LocalDate, Double> ys = window(cache(owner, cache, pr.y(), widest, to.plusDays(maxLag)),
-                from.plusDays(pr.plan().lagDays()), to.plusDays(pr.plan().lagDays()));
+            // x is read up to yesterday; y up to yesterday too (today is an incomplete day), so a lagged pair loses its last days
+            Map<LocalDate, Double> xs = window(cache(owner, cache, pr.x(), widest, to), from, to);
+            Map<LocalDate, Double> ys = window(cache(owner, cache, pr.y(), widest, to),
+                from.plusDays(pr.plan().lagDays()), to);
             fit(pr, from, to, xs, ys).ifPresent(raw::add);
         }
         if (raw.isEmpty()) {
             return List.of();
         }
-        double[] ps = raw.stream().mapToDouble(Fit::p).toArray();
+        // every pair with a computable p takes part in the correction, also the ones too small to list
+        double[] ps = raw.stream().mapToDouble(c -> c.fit().p()).toArray();
         boolean[] survive = AtlasStats.benjaminiHochberg(ps, properties.fdrQ());
         List<Fit> out = new ArrayList<>();
         for (int i = 0; i < raw.size(); i++) {
-            Fit f = raw.get(i);
+            if (raw.get(i).tooSmall()) {
+                continue;
+            }
+            Fit f = raw.get(i).fit();
             out.add(new Fit(f.pattern(), f.x(), f.y(), f.lag(), f.from(), f.to(), f.points(), f.n(), f.coverage(), f.r(),
                 f.p(), f.measure(), f.effect(), f.low(), f.high(), f.magnitude(), f.direction(), survive[i], raw.size()));
         }
@@ -176,8 +191,9 @@ public class DiscoveryStatsService {
 
     // -------------------------------------------------------------------------------------------------------------
 
-    private Optional<Pair> pair(UUID owner, PatternEntity p, Set<String> statuses) {
-        if (!statuses.contains(p.getStatus()) || p.isForgotten() || p.isDrift() || p.getTestPlan() == null) {
+    private Optional<Pair> pair(UUID owner, PatternEntity p, UUID alsoPattern) {
+        boolean extra = alsoPattern != null && alsoPattern.equals(p.getId());
+        if (!(extra || LISTED_STATUSES.contains(p.getStatus())) || p.isForgotten() || p.isDrift() || p.getTestPlan() == null) {
             return Optional.empty();
         }
         TestPlanEnvelope plan = p.getTestPlan();
@@ -210,7 +226,7 @@ public class DiscoveryStatsService {
         return PatternGate.window(source, from, to);
     }
 
-    private Optional<Fit> fit(Pair pr, LocalDate from, LocalDate to, Map<LocalDate, Double> xs, Map<LocalDate, Double> ys) {
+    private Optional<Computed> fit(Pair pr, LocalDate from, LocalDate to, Map<LocalDate, Double> xs, Map<LocalDate, Double> ys) {
         TestPlanEnvelope plan = pr.plan();
         PatternGate.Outcome outcome = PatternGate.evaluate(xs, ys, plan.lagDays(), plan.minN(), plan.minGroupN(),
             pr.x().valueKind());
@@ -256,12 +272,10 @@ public class DiscoveryStatsService {
                 high = interval.get()[1];
             }
         }
-        if (Math.abs(effect) < properties.minAbsEffect()) {
-            return Optional.empty();
-        }
+        boolean tooSmall = Math.abs(effect) < properties.minAbsEffect();
         String direction = Math.abs(effect) < 1e-9 ? "none" : effect > 0 ? "positive" : "negative";
-        return Optional.of(new Fit(pr.pattern(), pr.x(), pr.y(), plan.lagDays(), from, to, points, points.size(), coverage,
-            result.r(), result.p(), measure, effect, low, high, magnitude, direction, false, 0));
+        return Optional.of(new Computed(new Fit(pr.pattern(), pr.x(), pr.y(), plan.lagDays(), from, to, points, points.size(),
+            coverage, result.r(), result.p(), measure, effect, low, high, magnitude, direction, false, 0), tooSmall));
     }
 
     private String pearsonMagnitude(double r) {
@@ -284,11 +298,17 @@ public class DiscoveryStatsService {
     private Optional<Map<LocalDate, Double>> confounderSeries(UUID owner, String token, Fit fit) {
         switch (token) {
             case "recovery_days": {
+                if (!dataUse.allowed(owner, "recovery")) {
+                    return Optional.empty();
+                }
                 Set<LocalDate> protectedDays = recovery.protectedDates(owner, fit.from(), fit.to());
                 return protectedDays.isEmpty() ? Optional.empty() : Optional.of(binary(fit, protectedDays));
             }
             case "alcohol_days":
             case "caffeine_days": {
+                if (!dataUse.allowed(owner, "nutrition")) {
+                    return Optional.empty();
+                }
                 String kind = token.startsWith("alcohol") ? "ALCOHOL" : "CAFFEINE";
                 List<DayMarkerEntity> rows = dayMarkers
                     .findByCreatedByAndMarkerDateBetweenAndDeletedFalseOrderByMarkerDateAscKindAsc(owner, fit.from(), fit.to());

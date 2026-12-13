@@ -76,12 +76,13 @@ public final class ExperimentStats {
 
     /**
      * The verdict of the primary metric, decided by code. Order: running, aborted, not followed enough, too few days on
-     * a side, no effect value, negligible effect, a mean difference that contradicts the effect (inconclusive), then
-     * supported or not supported by whether the primary metric moved the hypothesised way.
+     * a side, no effect value, negligible effect, a mean difference that contradicts the effect (inconclusive), a
+     * difference that could be chance (p-value not below {@code alpha}: inconclusive), then supported or not supported
+     * by whether the primary metric moved the hypothesised way.
      */
     public static String verdict(boolean running, boolean aborted, double adherence, int nBaseline, int nDuring,
                                  Double delta, Double meanDifference, String expectedDirection, int minSideDays,
-                                 double minAdherence, double negligibleDelta) {
+                                 double minAdherence, double negligibleDelta, double pValue, double alpha) {
         if (running) {
             return RUNNING;
         }
@@ -101,6 +102,9 @@ public final class ExperimentStats {
             return NO_CHANGE;
         }
         if (meanDifference != null && meanDifference != 0.0 && Math.signum(meanDifference) != Math.signum(delta)) {
+            return INCONCLUSIVE;
+        }
+        if (!(pValue < alpha)) {
             return INCONCLUSIVE;
         }
         boolean up = delta > 0;

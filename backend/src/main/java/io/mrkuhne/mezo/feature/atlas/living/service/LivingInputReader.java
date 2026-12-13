@@ -99,7 +99,8 @@ public class LivingInputReader {
 
         BoopDay day = guarded("boop day", () -> dayAssembler.assemble(owner, date), null);
         BoopScores.Scores scores = null;
-        if (day != null && !withheld.contains("recovery")) {
+        // Readiness is derived from sleep as well as recovery data: with either switched off it counts as missing.
+        if (day != null && !withheld.contains("recovery") && !withheld.contains("sleep")) {
             final BoopDay assembled = day;
             scores = guarded("boop scores", () -> new BoopScores(boopProperties).compute(assembled, localNow), null);
         }

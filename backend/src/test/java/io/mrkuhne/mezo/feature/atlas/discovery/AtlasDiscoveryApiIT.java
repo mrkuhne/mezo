@@ -14,7 +14,9 @@ import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEventEntity;
 import io.mrkuhne.mezo.feature.companion.entity.TestPlanEnvelope;
 import io.mrkuhne.mezo.feature.companion.repository.PatternEventRepository;
+import io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity.Reason;
 import io.mrkuhne.mezo.support.populator.PausePopulator;
+import io.mrkuhne.mezo.support.populator.RecoveryPeriodPopulator;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
@@ -35,6 +37,8 @@ class AtlasDiscoveryApiIT extends AtlasW4Support {
     @Autowired private AtlasDataUseService dataUse;
     @Autowired private PatternEventRepository patternEvents;
     @Autowired private PausePopulator pauses;
+    @Autowired private RecoveryPeriodPopulator recoveryPeriods;
+    @Autowired private io.mrkuhne.mezo.support.populator.SleepLogPopulator sleepLogs;
 
     private AtlasDiscoveryList list(HttpHeaders auth, String query) {
         return getForBody("/api/atlas/discoveries" + query, auth, HttpStatus.OK, AtlasDiscoveryList.class);
@@ -233,6 +237,29 @@ class AtlasDiscoveryApiIT extends AtlasW4Support {
         assertThat(draft.getSafety().getAllowed()).isTrue();
         assertThat(draft.getMetrics()).extracting(m -> m.getMetric()).containsExactly("resting-hr");
         assertThat(draft.getExpectedDirection()).isEqualTo("down");
+    }
+
+    @Test
+    void testConfounders_shouldSkipTheRecoveryMarker_whenTheRecoveryDomainIsSwitchedOff() {
+        HttpHeaders auth = ownerAuthHeaders();
+        UUID owner = ownerId();
+        // steps against sleep: neither side is recovery data, so the pair itself stays visible with "recovery" switched off
+        for (int i = 0; i < 30; i++) {
+            java.time.LocalDate day = yesterday().minusDays(29L - i);
+            dailyMetrics.createDay(owner, day, 5000 + i * 300 + ((i * 7) % 5) * 50, 60);
+            sleepLogs.createSleepLog(owner, day, java.math.BigDecimal.valueOf(8.0 - i * 0.04 + ((i * 3) % 4) * 0.05), 3);
+        }
+        recoveryPeriods.ended(owner, Reason.ILLNESS, yesterday().minusDays(14), yesterday().minusDays(8));
+        patterns.reflection(owner, new TestPlanEnvelope("steps", "sleep-duration-h", 0, "negative", 14, 3, 42),
+            PatternEntity.STATUS_MONITORING);
+
+        assertThat(list(auth, "").getDiscoveries().getFirst().getConfounders())
+            .extracting(c -> c.getMetric()).contains("recovery_days");
+
+        dataUse.set(owner, Map.of("recovery", false));
+
+        assertThat(list(auth, "").getDiscoveries().getFirst().getConfounders())
+            .extracting(c -> c.getMetric()).doesNotContain("recovery_days");
     }
 
     @Test

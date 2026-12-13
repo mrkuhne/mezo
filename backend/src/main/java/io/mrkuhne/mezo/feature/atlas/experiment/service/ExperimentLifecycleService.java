@@ -121,7 +121,7 @@ public class ExperimentLifecycleService {
 
     @Transactional
     public AtlasExperiment abort(UUID owner, UUID id, String reason) {
-        AtlasExperimentEntity e = requireAtlas(owner, id);
+        AtlasExperimentEntity e = requireAtlasLocked(owner, id);
         if (!e.is(AtlasExperimentEntity.STATUS_RUNNING)) {
             throw new SystemRuntimeErrorException(SystemMessage.error("ATLAS_EXPERIMENT_NOT_RUNNING").build(), HttpStatus.CONFLICT);
         }
@@ -136,7 +136,7 @@ public class ExperimentLifecycleService {
 
     @Transactional
     public AtlasExperimentDecisionResponse decide(UUID owner, UUID id, String decision, String note, Integer extraDays) {
-        AtlasExperimentEntity e = requireAtlas(owner, id);
+        AtlasExperimentEntity e = requireAtlasLocked(owner, id);
         String lang = language.of(owner);
         boolean en = "en".equals(lang);
         if (e.getDecision() != null && !"extend".equals(e.getDecision())) {
@@ -151,6 +151,10 @@ public class ExperimentLifecycleService {
             int add = extraDays == null ? properties.extendDays() : extraDays;
             if (e.windowDays() + add > ExperimentDraftService.CONTRACT_MAX_DAYS) {
                 throw new SystemRuntimeErrorException(SystemMessage.field("VALIDATION_INVALID_VALUE", "extraDays").build(), HttpStatus.BAD_REQUEST);
+            }
+            // the safety screen refuses a plan over max-days (TOO_LONG); an extension must not get around it
+            if (e.windowDays() + add > properties.maxDays()) {
+                throw new SystemRuntimeErrorException(SystemMessage.error("ATLAS_EXPERIMENT_EXTEND_TOO_LONG").params(java.util.List.of(String.valueOf(properties.maxDays()))).build(), HttpStatus.CONFLICT);
             }
             e.setExtendedDays(e.getExtendedDays() + add);
             e.setDecision("extend");
@@ -253,7 +257,16 @@ public class ExperimentLifecycleService {
     }
 
     private AtlasExperimentEntity requireAtlas(UUID owner, UUID id) {
-        return experiments.findByIdAndCreatedByAndDeletedFalse(id, owner).orElseThrow(() -> {
+        return requireAtlas(experiments.findByIdAndCreatedByAndDeletedFalse(id, owner), owner, id);
+    }
+
+    /** Same lookup with a row lock: decide and abort run one at a time per experiment (a double tap cannot write twice). */
+    private AtlasExperimentEntity requireAtlasLocked(UUID owner, UUID id) {
+        return requireAtlas(experiments.findWithLockByIdAndCreatedByAndDeletedFalse(id, owner), owner, id);
+    }
+
+    private AtlasExperimentEntity requireAtlas(java.util.Optional<AtlasExperimentEntity> row, UUID owner, UUID id) {
+        return row.orElseThrow(() -> {
             if (catalog.foreign(owner).stream().anyMatch(f -> f.id().equals(id))) {
                 return new SystemRuntimeErrorException(SystemMessage.error("ATLAS_EXPERIMENT_READ_ONLY").build(), HttpStatus.CONFLICT);
             }

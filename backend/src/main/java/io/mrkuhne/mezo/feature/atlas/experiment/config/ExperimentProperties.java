@@ -26,6 +26,8 @@ public record ExperimentProperties(
     @DecimalMin("0.0") @DecimalMax("1.0") double minAdherence,
     /** Cliff's delta bands, reused from the pattern engine's effect calculator: below this is negligible. */
     @DecimalMin("0.0") double negligibleDelta,
+    /** Significance level of the two-sided Mann-Whitney test: a supported / not_supported verdict needs a p-value below it. */
+    @DecimalMin("0.0") @DecimalMax("1.0") double alpha,
     /** Training load counts as a big change inside the window when the second half differs from the first by this share. */
     @DecimalMin("0.05") double loadChangeShare,
     /** Largest model text kept from the free-text parse. */

@@ -12,7 +12,11 @@ class AtlasExperimentStatsTest {
     private static final double NEG = 0.147;
 
     private static String verdict(boolean running, boolean aborted, double adherence, int nb, int nd, Double delta, Double diff, String dir) {
-        return ExperimentStats.verdict(running, aborted, adherence, nb, nd, delta, diff, dir, 5, 0.7, NEG);
+        return verdict(running, aborted, adherence, nb, nd, delta, diff, dir, 0.001);
+    }
+
+    private static String verdict(boolean running, boolean aborted, double adherence, int nb, int nd, Double delta, Double diff, String dir, double p) {
+        return ExperimentStats.verdict(running, aborted, adherence, nb, nd, delta, diff, dir, 5, 0.7, NEG, p, 0.05);
     }
 
     @Test
@@ -48,6 +52,15 @@ class AtlasExperimentStatsTest {
         assertThat(verdict(false, false, 1.0, 10, 10, -0.6, -3.0, "down")).isEqualTo("supported");
         assertThat(verdict(false, false, 1.0, 10, 10, -0.6, -3.0, "up")).isEqualTo("not_supported");
         assertThat(verdict(false, false, 0.7, 10, 10, 0.6, 3.0, "up")).isEqualTo("supported"); // exactly the minimum counts as followed
+    }
+
+    @Test
+    void testVerdict_shouldBeInconclusive_whenThePValueIsNotBelowAlpha() {
+        assertThat(verdict(false, false, 1.0, 10, 10, 0.6, 3.0, "up", 0.2)).isEqualTo("inconclusive");
+        assertThat(verdict(false, false, 1.0, 10, 10, -0.6, -3.0, "up", 0.05)).isEqualTo("inconclusive"); // exactly alpha is not below
+        assertThat(verdict(false, false, 1.0, 10, 10, -0.6, -3.0, "up", 0.049)).isEqualTo("not_supported");
+        assertThat(verdict(false, false, 1.0, 10, 10, 0.05, 0.1, "up", 0.9)).isEqualTo("no_change"); // a negligible effect stays no_change
+        assertThat(verdict(false, false, 1.0, 10, 4, 0.9, 5.0, "up", 0.2)).isEqualTo("insufficient_data");
     }
 
     @Test
