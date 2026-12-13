@@ -196,10 +196,27 @@ felület döntés nélkül): receptimport, „Ezt főztem”, kamra hozzáadás,
 **Nem ellenőrizve / ismert gyengeségek:**
 - a legnagyobb betűméretek (Dynamic Type) és a VoiceOver végig nincs kipróbálva — a címkék kódban megvannak;
 - kis iPhone (SE méret) nincs lefotózva; a színpad mutatóinak feliratai ott szűkek lehetnek;
-- a régi automata tesztek (egység- és felülettesztek) nem futottak le ezen az ágon;
 - a `-faScroll` (görgetés egy részhez) csak kicsit görget — ez csak fejlesztői segéd;
 - élő szerver nincs (a gép tűzfala), mindent mintaadaton néztem;
 - a mélyebb aloldalak a régi szerkezetükben, csak átöltöztetve jelennek meg (a megbízás szerint itt állok meg).
+
+**Záró átnézés (friss szemmel, a legerősebb elérhető modellel) — mit talált, mi lett vele:**
+
+| Talált gond | Mi lett |
+|---|---|
+| A csevegésből vagy a Ma falról nyitott heti menü / bevásárlólista egy második Étel oldalt rakott a régire, vissza gomb és alsó sáv nélkül | javítva: az Étel fül saját oldala nyitja meg, vissza az Étel oldalra visz |
+| A háttérbe került Étel fül tovább figyelte a feldolgozásokat, és a „Kész a naplózás” lap felugorhatott egy másik fülön | javítva: az Étel csak elöl fut, elhagyáskor leáll (a görgetési helyét nem őrzi meg) |
+| A rejtett fülek színpada tovább animált (akkumulátor) | javítva: csak az elöl lévő fül színpada mozog |
+| A felolvasó (VoiceOver) nem tudott hetet lépni | javítva: „Előző hét” / „Következő hét” művelet minden napon |
+| Világos módban két szövegszín (halvány szürke és a meleg jelzés) kontrasztja 4,5 : 1 alatt volt — ezt az automata teszt is megfogta | javítva: sötétebb árnyalat, a teszt zöld |
+| Az Étel oldal sínjének sorrendje nem egyezett a panelekével; a progress-sávok nem tisztelték a „Mozgás csökkentése” beállítást; a Napló írásmezője görgetésre nem engedte el a billentyűzetet | javítva |
+| Néhány megjelenítési szabály (makró-százalék, nettó energia, célsáv, vércukor-arány, idővonal-címkék) **másolva** van az új oldalakba a régiekből, nem közösítve | **nyitva**: működik, de ha a régi szabály változik, az új oldalon kézzel kell követni — közös segédekbe kell emelni, mielőtt ez a kinézet alapértelmezett lenne |
+| Kisebbek: a Rutin ajtó sima tolással nyílik (nem „zoom”), az Edzés hétlapozója a blokk végén túl is lép, a Test egy-két állapotot szövegből olvas | **nyitva**, apróság |
+
+**Automata tesztek:** a közös elemkészlet 2090 tesztjéből a kinézetre vonatkozók közül kettő bukott (a fenti
+kontraszt, és egy, ami a régi háttérszínt várta — az új kinézethez igazítva). Egy harmadik, időzítésen alapuló
+teszt (tanulási szünet lejárta) a gép terhelése alatt bukott; újrafuttatva átment, nem a kinézethez tartozik. A
+javítások után: az elemkészlet kinézet-tesztjei (112) zöldek, az alkalmazás 1094 tesztje zöld.
 
 ## 10. Atlas Intelligence — kijelölt helyek
 

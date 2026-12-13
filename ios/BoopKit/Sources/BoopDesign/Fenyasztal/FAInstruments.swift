@@ -210,6 +210,7 @@ public struct FAProgress: View {
     var tone: FATone
     var color: Color?
     var height: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     public init(_ value: Double, marker: Double? = nil, tone: FATone = .normal, color: Color? = nil, height: CGFloat = 4) {
         self.value = value; self.marker = marker; self.tone = tone; self.color = color; self.height = height
     }
@@ -228,7 +229,7 @@ public struct FAProgress: View {
             .frame(maxHeight: .infinity)
         }
         .frame(height: height + 6)
-        .animation(FAMotion.gauge, value: value)
+        .animation(reduceMotion ? nil : FAMotion.gauge, value: value)
         .accessibilityHidden(true)
     }
 }

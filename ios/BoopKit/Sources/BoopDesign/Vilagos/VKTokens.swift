@@ -84,7 +84,7 @@ public struct VKHue: Sendable, Equatable {
         self.text = Color.vk(light, light: textOnLight ?? strong)
     }
 
-    public static let terheles = VKHue(strong: VK.terheles, light: VK.terheles2, textOnLight: FALook.enabled ? Color(hex: 0xB55A00) : Color(red: 0.66, green: 0.29, blue: 0.0))   // #A84A00
+    public static let terheles = VKHue(strong: VK.terheles, light: VK.terheles2, textOnLight: FALook.enabled ? Color(hex: 0xA14E00) : Color(red: 0.66, green: 0.29, blue: 0.0))   // #A84A00
     public static let regeneracio = VKHue(strong: VK.regen, light: VK.regen2, textOnLight: FALook.enabled ? Color(hex: 0x00708F) : Color(red: 0.03, green: 0.45, blue: 0.29))   // #08734A
     public static let alvas = VKHue(strong: VK.alvas, light: VK.alvas2, textOnLight: FALook.enabled ? Color(hex: 0x4A57C9) : Color(red: 0.33, green: 0.25, blue: 0.84))   // #5440D6
     /// Kaja (mezo-r36n9.288.8): spring leaf into lime.

@@ -38,6 +38,7 @@ struct FAPage<Controls: View, Content: View>: View {
             }
             .scrollIndicators(.hidden)
             .faRefreshable(onRefresh)
+            .scrollDismissesKeyboard(.interactively)   // the Napló journal field, as on the old page
             .faTracksScroll(compact: $compact)
             .safeAreaInset(edge: .top, spacing: 0) {
                 FAHeader(page: page, dateSpoken: maDateLabel(day), isToday: Calendar.current.isDateInToday(day),

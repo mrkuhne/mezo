@@ -8,6 +8,11 @@ import UIKit
 // Canon: docs/superpowers/research/atlas-fenyasztal/01-kreativ-irany-es-terv.md §3.
 
 /// Which look the app wears. Read once at launch: `-look eredeti` shows the untouched app for comparison.
+public extension EnvironmentValues {
+    /// True while the page is not the one in front (a hidden tab): the stage's light stops moving.
+    @Entry var faStill: Bool = false
+}
+
 public enum FALook {
     public static let storageKey = "look"
     public static let enabled: Bool = UserDefaults.standard.string(forKey: storageKey) != "eredeti"
@@ -37,11 +42,11 @@ public enum FA {
     // ink
     public static let ink = Color.vk(Color(hex: 0xEAF7FF), light: Color(hex: 0x062A3A))
     public static let ink2 = Color.vk(Color(hex: 0x9DB8C7), light: Color(hex: 0x3D6274))
-    public static let ink3 = Color.vk(Color(hex: 0x6C8B9B), light: Color(hex: 0x5F7F8E))
+    public static let ink3 = Color.vk(Color(hex: 0x6C8B9B), light: Color(hex: 0x4D6A79))
     /// Ink on a lit fill (the primary button, a lit badge).
     public static let onLight = Color.vk(Color(hex: 0x02131C), light: .white)
     // signals — colour only ever means something
-    public static let warm = Color.vk(Color(hex: 0xFFA24A), light: Color(hex: 0xB55A00))
+    public static let warm = Color.vk(Color(hex: 0xFFA24A), light: Color(hex: 0xA14E00))
     public static let ok = Color.vk(Color(hex: 0x3EE08F), light: Color(hex: 0x0A7A45))
     public static let alert = Color.vk(Color(hex: 0xFF5D6C), light: Color(hex: 0xC2283A))
     // macros

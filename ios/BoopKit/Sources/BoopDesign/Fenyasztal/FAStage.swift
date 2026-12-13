@@ -10,6 +10,7 @@ public struct FAStage<Hologram: View>: View {
     @ViewBuilder var hologram: Hologram
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.faStill) private var still
     public init(paused: Bool = false, @ViewBuilder hologram: () -> Hologram) {
         self.paused = paused; self.hologram = hologram()
     }
@@ -25,7 +26,7 @@ public struct FAStage<Hologram: View>: View {
                 Ellipse().fill(RadialGradient(colors: [FA.glow(scheme == .dark ? 0.35 : 0.5), .clear],
                                               center: .center, startRadius: 0, endRadius: d * 0.5))
                     .frame(width: d * 0.9, height: d * 0.5).position(x: w / 2, y: ringY + d * 0.32)
-                FARingPortal(diameter: d, paused: paused || reduceMotion).position(x: w / 2, y: ringY)
+                FARingPortal(diameter: d, paused: paused || reduceMotion || still).position(x: w / 2, y: ringY)
                 hologram.frame(width: d * 0.6, height: d * 0.6).position(x: w / 2, y: ringY)
             }
         }
@@ -127,9 +128,10 @@ struct FARingPortal: View {
 public struct FAGlobe: View {
     var paused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.faStill) private var still
     public init(paused: Bool = false) { self.paused = paused }
     public var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused || reduceMotion)) { tl in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused || reduceMotion || still)) { tl in
             let t = reduceMotion ? 0 : tl.date.timeIntervalSinceReferenceDate
             Canvas { ctx, size in
                 let R = min(size.width, size.height) / 2 - 3

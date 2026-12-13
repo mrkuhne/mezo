@@ -17,8 +17,14 @@ struct VKAppearanceTests {
 
     @Test func groundAnswersPerLook() {
         let dark = rgba(VK.ground, .dark), light = rgba(VK.ground, .light)
-        #expect(abs(dark.r - 0.125) < 0.01 && abs(dark.b - 0.145) < 0.01)
-        #expect(abs(light.r - 0.941) < 0.01 && abs(light.b - 0.961) < 0.01)
+        if FALook.enabled {
+            // the Fényasztal look (the default on this branch): near-black blue / a cool drafting sheet
+            #expect(abs(dark.r - 0.008) < 0.01 && abs(dark.b - 0.051) < 0.01)
+            #expect(abs(light.r - 0.929) < 0.01 && abs(light.b - 0.965) < 0.01)
+        } else {
+            #expect(abs(dark.r - 0.125) < 0.01 && abs(dark.b - 0.145) < 0.01)
+            #expect(abs(light.r - 0.941) < 0.01 && abs(light.b - 0.961) < 0.01)
+        }
     }
 
     /// WCAG AA (4.5 : 1) for every small-text ink and every hue's text shade, on the light ground and on the

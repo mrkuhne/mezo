@@ -105,6 +105,11 @@ struct FAShell: View {
     @Environment(\.openCapture) private var openCapture
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// A food sub-page asked for from elsewhere (chat, the Ma wall): the Étel tab's own room opens it, so back
+    /// lands on the Étel page with its dock — never a second room stacked on the first.
+    @State private var etelStart: KajaRoot.Week?
+    @State private var etelRootID = 0
+
     private var tab: FATab { FATab(rawValue: tabRaw) ?? .ma }
     private var dockHidden: Bool { !(paths[tab] ?? []).isEmpty || deep[tab] == true }
 
@@ -117,7 +122,9 @@ struct FAShell: View {
             FAGround()
             ZStack {
                 ForEach(FATab.allCases) { t in
-                    if t == tab || visited.contains(t) {
+                    // Étel is mounted only while in front: its room watches meal jobs and offers sheets, which
+                    // must not run (or pop up) behind another tab. The other tabs keep their place.
+                    if t == tab || (visited.contains(t) && t != .etel) {
                         NavigationStack(path: path(t)) {
                             tabPage(t)
                                 .environment(\.faTabRoot, true)
@@ -127,6 +134,7 @@ struct FAShell: View {
                                 }
                         }
                         .vkZoomScope(zoom)
+                        .environment(\.faStill, t != tab)
                         .onPreferenceChange(FADockHiddenKey.self) { hidden in if deep[t] != hidden { deep[t] = hidden } }
                         .opacity(t == tab ? 1 : 0)
                         .offset(x: t == tab || reduceMotion ? 0 : (t.index < tab.index ? -28 : 28))
@@ -153,7 +161,10 @@ struct FAShell: View {
         .tint(FA.light)
         .background { if let morning { MorningTriggers(store: morning) } }
         .onAppear { visited.insert(tab); if let d = router?.takeDestination() { route(d) } }
-        .onChange(of: tabRaw) { _, _ in visited.insert(tab); chrome.folded = false }
+        .onChange(of: tabRaw) { _, _ in
+            visited.insert(tab); chrome.folded = false
+            if tab != .etel { etelStart = nil }   // the next visit opens the plain Étel page
+        }
         .onChange(of: router?.destination) { _, d in if d != nil, let d = router?.takeDestination() { route(d) } }
         // „back to the workout" (rest-over notification, Lock Screen card): the player lives on the Edzés tab
         .onChange(of: router?.workoutAsked) { _, asked in if asked == true { open(.tab(.edzes)) } }
@@ -171,7 +182,7 @@ struct FAShell: View {
                    onChat: { open(.chat) }, onHeti: { push(.testadatok(.het)) }, onHeted: { push(.aHeted) })
         case .etel:
             // the food area is a main page now: the same root, with nothing to close
-            KajaRoot(onClose: { select(.ma) }, start: nil)
+            KajaRoot(onClose: { select(.ma) }, start: etelStart).id(etelRootID)
         case .naplo:
             NaploPage(onTab: { select(FATab($0)) }, onHeted: { push(.aHeted) })
         case .edzes:
@@ -272,8 +283,9 @@ struct FAShell: View {
     /// A room: the food area is its own tab (its sub-pages are pushed there); every other room is pushed as before.
     private func openRoom(_ e: RoomEntry, over: FATab?) {
         if e.hue == .fuel {
+            paths[.etel] = []
+            if let week = e.sub.flatMap(KajaRoot.Week.init(rawValue:)) { etelStart = week; etelRootID += 1 }
             select(.etel)
-            if e.sub != nil { push(.room(e), on: .etel) } else { paths[.etel] = [] }
             return
         }
         if let over { select(over) }

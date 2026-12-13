@@ -129,6 +129,8 @@ public struct FAWeekStrip: View {
                 .disabled(!d.enabled)
                 .accessibilityLabel(d.spoken)
                 .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
+                .accessibilityAction(named: "Előző hét") { onWeek?(-1) }
+                .accessibilityAction(named: "Következő hét") { onWeek?(1) }
             }
         }
         .padding(.horizontal, FA.margin)

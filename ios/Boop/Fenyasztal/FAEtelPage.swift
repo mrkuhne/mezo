@@ -92,7 +92,7 @@ struct FAEtelPage: View {
         var out = [FARailItem("etkezesek", "Étkezések", icon: "fork.knife"),
                    FARailItem("celok", "Célok", icon: "target"),
                    FARailItem("tenyezok", "Tényezők", icon: "rosette")]
-        if !model.meals.isEmpty { out.insert(FARailItem("vercukor", "Vércukor", icon: "waveform.path.ecg"), at: 3) }
+        if !model.meals.isEmpty { out.insert(FARailItem("vercukor", "Vércukor", icon: "waveform.path.ecg"), at: 2) }
         if menu != nil { out.insert(FARailItem("menu", "Menü", icon: "calendar"), at: out.count - 1) }
         return out
     }
