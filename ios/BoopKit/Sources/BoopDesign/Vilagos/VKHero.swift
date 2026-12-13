@@ -68,8 +68,28 @@ public struct VKHeroPanel: View {
     let tone: VKHeroTone
     public init(tone: VKHeroTone) { self.tone = tone }
     public var body: some View {
+        if FALook.enabled { backlit } else { painted }
+    }
+
+    /// Fényasztal: the page's top is a backlit glass plate over the drafting grid — one cyan light from above, a lit
+    /// bottom edge, never the hue's painted sky (the hue stays on the numbers and the dial).
+    private var backlit: some View {
+        let shape = UnevenRoundedRectangle(bottomLeadingRadius: 28, bottomTrailingRadius: 28, style: .continuous)
+        return ZStack {
+            shape.fill(LinearGradient(colors: [FA.ground2, FA.panelDeep], startPoint: .top, endPoint: .bottom))
+            shape.fill(RadialGradient(colors: [FA.glow(0.22), .clear], center: .init(x: 0.5, y: 0.78), startRadius: 4, endRadius: 320))
+            FAGrid().stroke(FA.lineSoft.opacity(0.5), lineWidth: 0.5).clipShape(shape)
+            shape.strokeBorder(LinearGradient(colors: [.clear, FA.line], startPoint: .top, endPoint: .bottom), lineWidth: 1)
+            VStack { Spacer(); Capsule().fill(FA.lightStrongEdge).frame(width: 120, height: 2).shadow(color: FA.glow(0.8), radius: 6) }
+        }
+        .padding(.top, -400)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private var painted: some View {
         let shape = UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40, style: .continuous)
-        shape.fill(MeshGradient(width: 3, height: 3, points: [
+        return shape.fill(MeshGradient(width: 3, height: 3, points: [
             [0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.6, 0.45], [1, 0.55], [0, 1], [0.5, 1], [1, 1],
         ], colors: tone.colors))
             .overlay(shape.strokeBorder(LinearGradient(colors: [.clear, Color.vk(.white.opacity(0.12), light: .black.opacity(0.06))], startPoint: .top, endPoint: .bottom),

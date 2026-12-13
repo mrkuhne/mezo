@@ -124,7 +124,7 @@ struct ChatComposer: View {
     }
 
     private var prompt: String {
-        recording ? "Hallgatlak…" : transcribing ? "Leírom…" : file != nil ? "Kérdezz a fájlról…" : photos.isEmpty ? "Kérdezd Boopot…" : "Kérdezz a képről…"
+        recording ? "Hallgatlak…" : transcribing ? "Leírom…" : file != nil ? "Kérdezz a fájlról…" : photos.isEmpty ? (FALook.enabled ? "Kérdezd Atlastól…" : "Kérdezd Boopot…") : "Kérdezz a képről…"
     }
 }
 

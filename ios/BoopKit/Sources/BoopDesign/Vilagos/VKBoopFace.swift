@@ -15,11 +15,14 @@ public struct VKBoopFace: View {
 
     public var body: some View {
         ZStack {
-            Circle().fill(VK.terheles.opacity(0.32)).blur(radius: size * 0.28).frame(width: size * 1.35, height: size * 1.35)
+            // Fényasztal: the companion is a cyan light, not the warm sun.
+            Circle().fill(FALook.enabled ? FA.glow(0.45) : VK.terheles.opacity(0.32)).blur(radius: size * 0.28).frame(width: size * 1.35, height: size * 1.35)
             Circle()
-                .fill(RadialGradient(colors: [Color(red: 1, green: 0.93, blue: 0.76), VK.terheles2, VK.terheles],
+                .fill(RadialGradient(colors: FALook.enabled ? [Color(red: 0.86, green: 0.99, blue: 1), FA.lightHi, FA.lightDeep]
+                                                              : [Color(red: 1, green: 0.93, blue: 0.76), VK.terheles2, VK.terheles],
                                      center: .init(x: 0.32, y: 0.26), startRadius: 1, endRadius: size * 0.8))
                 .frame(width: size, height: size)
+                .overlay(Circle().strokeBorder(FALook.enabled ? FA.lineStrong.opacity(0.7) : .clear, lineWidth: 1))
             HStack(spacing: size * 0.2) {
                 Capsule().fill(VK.onHue.opacity(0.85)).frame(width: size * 0.12, height: size * 0.2)
                 Capsule().fill(VK.onHue.opacity(0.85)).frame(width: size * 0.12, height: size * 0.2)

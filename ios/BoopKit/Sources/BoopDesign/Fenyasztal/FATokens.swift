@@ -31,6 +31,8 @@ public enum FA {
     // the light: everything lit
     public static let light = Color.vk(Color(hex: 0x3FE0FF), light: Color(hex: 0x00708F))
     public static let lightHi = Color.vk(Color(hex: 0xA6F4FF), light: Color(hex: 0x19B8DC))
+    /// The one bright edge line under a lit plate.
+    public static let lightStrongEdge = Color.vk(Color(hex: 0x7FEBFF), light: Color(hex: 0x19B8DC))
     public static let lightDeep = Color.vk(Color(hex: 0x0E8FB8), light: Color(hex: 0x0B5C78))
     // ink
     public static let ink = Color.vk(Color(hex: 0xEAF7FF), light: Color(hex: 0x062A3A))

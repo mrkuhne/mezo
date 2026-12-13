@@ -33,7 +33,12 @@ enum CheckinPalette {
         "day": .init(light: rgb(0.60, 0.90, 0.95), strong: rgb(0.15, 0.55, 0.70), deep: rgb(0.04, 0.20, 0.28), figure: .scale),
     ]
 
-    static func look(_ key: String) -> CheckinLook { looks[key] ?? looks["energy"]! }
+    static func look(_ key: String) -> CheckinLook {
+        let own = looks[key] ?? looks["energy"]!
+        // Fényasztal: every question in the one cyan light; the figure still acts the value out.
+        guard FALook.enabled else { return own }
+        return CheckinLook(light: FA.lightHi, strong: FA.light, deep: FA.lightDeep, figure: own.figure)
+    }
 }
 
 /// The question screen's moving gradient ground in the item's hues (Reduce Motion → still).
@@ -49,11 +54,16 @@ struct CheckinMeshGround: View {
                 [0, 0], [0.5, 0], [1, 0],
                 [0, 0.5], [0.55 + dx, 0.42 + dy], [1, 0.5],
                 [0, 1], [0.5, 1], [1, 1],
-            ], colors: [
+            ], colors: FALook.enabled ? [
+                FA.ground2, look.strong.opacity(0.30), FA.ground2,
+                FA.ground, look.deep.opacity(0.35), FA.ground,
+                FA.ground, FA.ground, FA.ground,
+            ] : [
                 look.strong, look.light, look.strong.opacity(0.9),
                 look.deep, look.strong, look.light.opacity(0.85),
                 VK.ground, look.deep, VK.ground,
             ])
+            .overlay { if FALook.enabled { FAGrid().stroke(FA.lineSoft.opacity(0.5), lineWidth: 0.5) } }
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)

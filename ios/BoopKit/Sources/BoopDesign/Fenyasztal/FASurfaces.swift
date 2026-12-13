@@ -20,9 +20,10 @@ public struct FAGround: View {
 }
 
 /// A 28-point drafting grid.
-struct FAGrid: Shape {
+public struct FAGrid: Shape {
     var step: CGFloat = 28
-    func path(in r: CGRect) -> Path {
+    public init(step: CGFloat = 28) { self.step = step }
+    public func path(in r: CGRect) -> Path {
         var p = Path()
         var x = r.minX
         while x <= r.maxX { p.move(to: CGPoint(x: x, y: r.minY)); p.addLine(to: CGPoint(x: x, y: r.maxY)); x += step }
