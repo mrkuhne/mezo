@@ -140,9 +140,18 @@ struct TestPage: View {
     var onWizard: () -> Void = {}
     var onNudgeStart: () -> Void = {}
     var onNudgeLater: () -> Void = {}
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.dynamicTypeSize) var typeSize
+    /// ATLAS · Horizont (mezo-r36n9.440): the shared day, the chrome and the account door for the Horizont face.
+    @Environment(HZDayStore.self) var hzDay: HZDayStore?
+    @Environment(\.hzChrome) var hzChrome
+    @Environment(\.openAccount) var hzOpenAccount
 
     var body: some View {
+        Group { if HZLook.isOn { hzBody } else { classicBody } }
+    }
+
+    /// The page as it is on main.
+    var classicBody: some View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: VK.gap) {
@@ -252,7 +261,7 @@ struct TestPage: View {
         }
     }
 
-    @ViewBuilder private func chips(_ names: [String]) -> some View {
+    @ViewBuilder func chips(_ names: [String]) -> some View {
         ForEach(names, id: \.self) { name in
             HStack(spacing: 5) {
                 Circle().fill(VK.worse).frame(width: 7, height: 7)
