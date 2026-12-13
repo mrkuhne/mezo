@@ -233,6 +233,12 @@ struct KajaRoot: View {
                            onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
                            pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
                            menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 })
+                    .task {
+                        #if DEBUG
+                        // simulator review: `-ckDetail etelscore` opens the score page
+                        if UserDefaults.standard.string(forKey: "ckDetail") == "etelscore" { sub = .score }
+                        #endif
+                    }
                     .refreshable { await reload() }
                     .onChange(of: ckDay?.ymd, initial: true) { _, shared in
                         let want = shared ?? today

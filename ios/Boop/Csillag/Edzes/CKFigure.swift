@@ -22,19 +22,20 @@ struct CKFigurePlate: View {
         if let asset {
             Group {
                 if scheme == .dark {
-                    Image(asset).resizable().scaledToFill().blendMode(.screen)
-                } else {
                     Image(asset).resizable().scaledToFill()
-                        .colorInvert().saturation(0).contrast(1.15).opacity(0.55).blendMode(.multiply)
+                } else {
+                    Image(asset).resizable().scaledToFill().colorInvert().saturation(0).contrast(1.15).opacity(0.6)
                 }
             }
-            .frame(height: 170)
+            .frame(height: 176)
             .frame(maxWidth: .infinity)
             .clipped()
             .mask {
                 // dissolve into the sky on every side
-                RadialGradient(colors: [.black, .black.opacity(0.85), .clear], center: .center, startRadius: 40, endRadius: 210)
+                EllipticalGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.5),
+                                           .init(color: .clear, location: 1)], center: .center)
             }
+            .blendMode(scheme == .dark ? .screen : .multiply)
             .accessibilityHidden(true)
             .allowsHitTesting(false)
         }

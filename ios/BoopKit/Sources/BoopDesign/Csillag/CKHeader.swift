@@ -184,6 +184,7 @@ public struct CKPage<Header: View, Content: View>: View {
     let content: Content
     @Environment(\.ckChrome) private var chrome
     @Environment(\.accessibilityReduceMotion) private var reduce
+    @State private var position = ScrollPosition(edge: .top)
 
     /// - Parameters:
     ///   - dateLine: the shown day, read by VoiceOver on the calendar button.
@@ -203,6 +204,15 @@ public struct CKPage<Header: View, Content: View>: View {
             .padding(.bottom, CKBar.expandedHeight + 56)
         }
         .scrollIndicators(.hidden)
+        .scrollPosition($position)
+        #if DEBUG
+        // simulator review: `-ckScrolled YES` scrolls the shown page down, so the bar folds and the row shades
+        .task {
+            guard active, UserDefaults.standard.bool(forKey: "ckScrolled") else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            withAnimation(CK.navigation) { position.scrollTo(y: 520) }
+        }
+        #endif
         .ckChromeScroll(chrome, active: active)
         .background { CKSky(hue: tab.hue, seed: UInt64(CKTab.allCases.firstIndex(of: tab) ?? 0) + 3) }
         .overlay(alignment: .top) {

@@ -51,7 +51,12 @@ struct CKEdzesFace: View {
             .padding(.top, 14)
         }
         // the figure follows the profile's sex; read it if no other page has yet (it is the Test page's store)
-        .task { if testadatok?.profile == nil { await testadatok?.load() } }
+        .task {
+            #if DEBUG
+            if UserDefaults.standard.string(forKey: "ckDetail") == "muscles" { musclesOpen = true }
+            #endif
+            if testadatok?.profile == nil { await testadatok?.load() }
+        }
         .navigationDestination(isPresented: $musclesOpen) {
             CKMusclePage(muscles: model.muscles, onBack: { musclesOpen = false }).vkPage()
         }
@@ -151,7 +156,7 @@ private struct CKSession: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            if gym, sex == "F" || sex == "M" { CKFigurePlate(sex: sex).padding(.horizontal, -CK.margin).padding(.bottom, -36) }
+            if gym, sex == "F" || sex == "M" { CKFigurePlate(sex: sex).padding(.horizontal, -CK.margin).padding(.top, -6).padding(.bottom, -40) }
             HStack(alignment: .top, spacing: 16) {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {

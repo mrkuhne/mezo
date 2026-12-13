@@ -63,6 +63,13 @@ struct CKTestFace: View {
             .padding(.top, 14)
             .animation(CK.motion(CK.component, reduce: reduce), value: showNudge)
         }
+        #if DEBUG
+        .task {
+            guard UserDefaults.standard.string(forKey: "ckDetail") == "metric" else { return }
+            try? await Task.sleep(for: .seconds(1))
+            metric = state.groups.flatMap(\.metrics).first(where: \.measured)?.id
+        }
+        #endif
         .navigationDestination(item: $metric) { id in
             if let m = state.groups.flatMap(\.metrics).first(where: { $0.id == id }) {
                 CKMetricPage(metric: m, onBack: { metric = nil }).vkPage()
