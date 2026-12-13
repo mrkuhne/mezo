@@ -270,10 +270,17 @@ public struct PCObject: View {
     public var body: some View {
         ZStack(alignment: .bottom) {
             if plinth {
-                Ellipse().fill(LinearGradient(colors: [PC.tile, PC.tileLow], startPoint: .top, endPoint: .bottom))
-                    .overlay(Ellipse().strokeBorder(PC.rim, lineWidth: 1))
-                    .frame(width: size * 0.92, height: size * 0.26)
-                    .shadow(color: PC.shade(0.14), radius: 10, y: 8)
+                // the plinth: a low glazed disc read mostly through its soft contact shadow, the object standing on it
+                ZStack {
+                    Ellipse().fill(RadialGradient(colors: [PC.shade(0.22), PC.shade(0)], center: .center,
+                                                  startRadius: 0, endRadius: size * 0.42))
+                        .frame(width: size * 0.95, height: size * 0.17)
+                        .offset(y: size * 0.02)
+                    Ellipse().fill(LinearGradient(colors: [PC.tile.opacity(0.9), PC.tileLow.opacity(0.5)],
+                                                  startPoint: .top, endPoint: .bottom))
+                        .overlay(Ellipse().strokeBorder(PC.rim.opacity(0.7), lineWidth: 1))
+                        .frame(width: size * 0.74, height: size * 0.13)
+                }
             }
             Group {
                 if PCObject.exists(name) {
@@ -282,8 +289,9 @@ public struct PCObject: View {
                     PCGlyphSeat(fallback, hue: hue, size: size * 0.62)
                 }
             }
-            .frame(width: size, height: size)
-            .padding(.bottom, plinth ? size * 0.10 : 0)
+            // stand on the plinth: wide objects sit at the bottom of their square, not floating in its middle
+            .frame(width: size, height: size, alignment: .bottom)
+            .padding(.bottom, plinth ? size * 0.055 : 0)
         }
         .frame(width: size, height: size * (plinth ? 1.12 : 1))
         .accessibilityHidden(true)

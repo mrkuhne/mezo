@@ -163,7 +163,11 @@ struct PorcelanShell: View {
         case .room(let entry):
             roomPage(entry)
                 .environment(\.nkFloatingPlus, true)
-                .overlay(alignment: .bottom) { VKFloatingPlus(raised: true) { openCapture() } }
+                // the global „+" on a pushed page: the bar is hidden there, so a Porcelán round „+" stands in for it
+                .overlay(alignment: .bottomTrailing) {
+                    PCRoundButton("plus", label: "Új rögzítés", filled: true, size: 56) { openCapture() }
+                        .padding(.trailing, PC.margin).padding(.bottom, 8)
+                }
         case .aHeted:
             if let aHetedStore {
                 AHetedPage(store: aHetedStore, onClose: pop, onHeti: { push(.testadatok(.het)) })

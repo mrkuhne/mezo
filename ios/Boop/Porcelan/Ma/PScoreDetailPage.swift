@@ -40,12 +40,7 @@ struct PScoreDetailPage: View {
                                 door: "Beszéljük meg", onOpen: onChat)
                 }
                 if c.breakdown == nil, let why = c.whyNoData { whyWell(why) }
-                if !c.timeline.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
-                        PCGroupHead("A napod", line: "Ami ehhez a pontszámhoz tartozik")
-                        PMaTimeline(entries: c.timeline, brief: brief)
-                    }
-                }
+                if !c.timeline.isEmpty { PMaTimeline(entries: c.timeline, brief: brief) }
                 if !c.trends.isEmpty { trends(c.trends) }
             }
             .padding(.horizontal, PC.margin)
