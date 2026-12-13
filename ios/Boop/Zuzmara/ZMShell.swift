@@ -78,6 +78,9 @@ struct ZMShell: View {
             }
         }
         .animation(ZMMotion.resolve(ZMMotion.navigation, reduce: reduce), value: barShown)
+        #if DEBUG
+        .overlay { if UserDefaults.standard.bool(forKey: "zmGallery") { ZMGallery() } }
+        #endif
         .environment(day)
         .background { if let morning { MorningTriggers(store: morning) } }
         .onAppear { visited.insert(tab); if let d = router?.takeDestination() { route(d) } }

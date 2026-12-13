@@ -156,63 +156,6 @@ public struct ZMWindowArt: View {
     }
 }
 
-/// The vector fallback: sky, a low sun or moon, three ridges and a line of pines — every scene its own light.
-public struct ZMDrawnScene: View {
-    let scene: ZMScene
-    public init(scene: ZMScene) { self.scene = scene }
-    private var sky: [Color] {
-        switch scene {
-        case .ma: [ZM.hex(0xB9CFE0), ZM.hex(0xEAF1F6)]
-        case .etel: [ZM.hex(0xC6D7CF), ZM.hex(0xEEF3EF)]
-        case .naplo: [ZM.hex(0x5E6F92), ZM.hex(0xC9C7D9)]
-        case .edzes: [ZM.hex(0x8FA9C2), ZM.hex(0xE7E3DC)]
-        case .test: [ZM.hex(0x7F9DB3), ZM.hex(0xDCE7EE)]
-        }
-    }
-    public var body: some View {
-        GeometryReader { g in
-            let w = g.size.width, h = g.size.height
-            ZStack {
-                LinearGradient(colors: sky, startPoint: .top, endPoint: .bottom)
-                Circle().fill(.white.opacity(scene == .naplo ? 0.75 : 0.55)).frame(width: h * 0.22)
-                    .blur(radius: scene == .naplo ? 0 : 6)
-                    .position(x: w * 0.72, y: h * 0.34)
-                ridge(w, h, base: 0.58, amp: 0.20, seed: 1).fill(.white.opacity(0.55))
-                ridge(w, h, base: 0.70, amp: 0.14, seed: 2).fill(ZM.hex(0x9FB4C6).opacity(0.75))
-                pines(w, h).fill(ZM.hex(0x2E4558).opacity(0.85))
-                ridge(w, h, base: 0.88, amp: 0.05, seed: 3).fill(ZM.hex(0xF4F8FB))
-            }
-        }
-        .accessibilityHidden(true)
-    }
-    private func ridge(_ w: CGFloat, _ h: CGFloat, base: CGFloat, amp: CGFloat, seed: Int) -> Path {
-        Path { p in
-            p.move(to: .init(x: 0, y: h))
-            let n = 9
-            for i in 0...n {
-                let x = w * CGFloat(i) / CGFloat(n)
-                let k = sin(Double(i * (seed + 2)) * 1.7 + Double(seed)) * 0.5 + 0.5
-                p.addLine(to: .init(x: x, y: h * (base - amp * CGFloat(k))))
-            }
-            p.addLine(to: .init(x: w, y: h)); p.closeSubpath()
-        }
-    }
-    private func pines(_ w: CGFloat, _ h: CGFloat) -> Path {
-        Path { p in
-            let count = 14
-            for i in 0..<count {
-                let cx = w * (CGFloat(i) + 0.5) / CGFloat(count)
-                let tall = h * (0.12 + 0.08 * CGFloat((i * 7) % 5) / 5)
-                let base = h * 0.84
-                p.move(to: .init(x: cx, y: base - tall))
-                p.addLine(to: .init(x: cx + tall * 0.28, y: base))
-                p.addLine(to: .init(x: cx - tall * 0.28, y: base))
-                p.closeSubpath()
-            }
-        }
-    }
-}
-
 // MARK: - board helpers
 
 /// Two tiles side by side (a 1:1 or 3:2 split, equal heights); one column at accessibility Dynamic Type sizes.
