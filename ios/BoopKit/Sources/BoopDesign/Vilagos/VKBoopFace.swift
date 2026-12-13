@@ -14,6 +14,10 @@ public struct VKBoopFace: View {
     }
 
     public var body: some View {
+        if TSLook.on { TSAtlasFace(size: size, thinking: thinking) } else { sun }   // Tengerszem: Atlas's face
+    }
+
+    private var sun: some View {
         ZStack {
             Circle().fill(VK.terheles.opacity(0.32)).blur(radius: size * 0.28).frame(width: size * 1.35, height: size * 1.35)
             Circle()

@@ -153,42 +153,37 @@ public struct TSHeader<Trailing: View>: View {
     }
 
     public var body: some View {
+        // One short row (owner 2026-12-13, via the Horizont session: „A header legyen nagyon rövid egy sor kb app név
+        // naptár ikon és beállítások és egybol jöjjön alatta a tartalom vagy nap választó”): no page title, no date
+        // line. The page's name and the day are still spoken: on the wordmark and on the calendar button.
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 TSWordmark()
+                    .accessibilityLabel("Atlas, \(title)")
+                    .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 8)
+                if let backToToday {
+                    ViewThatFits(in: .horizontal) {
+                        Button(action: backToToday) {
+                            Text("Vissza mára").font(.footnote.weight(.semibold)).foregroundStyle(TS.sageText)
+                                .lineLimit(1).fixedSize()
+                                .padding(.horizontal, 12).frame(minHeight: 32)
+                                .tsMist(in: Capsule())
+                                .frame(minHeight: TS.touch)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(TSPressStyle())
+                        TSIconButton("arrow.uturn.backward", label: "Vissza mára", action: backToToday)
+                    }
+                    .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing)))
+                }
+                TSIconButton("calendar", label: "Naptár", action: onDate)
+                    .accessibilityValue(dateLine)
+                    .accessibilityHint("Megnyitja a naptárat")
                 trailing
             }
             .frame(minHeight: TS.touch)
-            Text(title).font(TSType.pageTitle).foregroundStyle(TS.ink)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, 6)
-            HStack(spacing: 10) {
-                Button(action: onDate) {
-                    HStack(spacing: 6) {
-                        Text(dateLine).font(TSType.labelStrong).foregroundStyle(TS.ink2)
-                        Image(systemName: "chevron.down").font(.caption2.weight(.bold)).foregroundStyle(TS.ink3)
-                    }
-                    .frame(minHeight: TS.touch, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(TSPressStyle())
-                .accessibilityLabel("Dátum: \(dateLine)")
-                .accessibilityHint("Megnyitja a naptárat")
-                if let backToToday {
-                    Button(action: backToToday) {
-                        Text("Vissza mára").font(.footnote.weight(.semibold)).foregroundStyle(TS.sageText)
-                            .padding(.horizontal, 12).frame(minHeight: 32)
-                            .tsMist(in: Capsule())
-                            .frame(minHeight: TS.touch)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(TSPressStyle())
-                    .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .leading)))
-                }
-                Spacer(minLength: 0)
-            }
-            if let strip { strip.padding(.top, 6) }
+            if let strip { strip.padding(.top, 10) }
         }
         .padding(.horizontal, TS.margin)
         .animation(TSMotion.component, value: backToToday != nil)
@@ -304,22 +299,21 @@ private struct TSCompactHeader: View {
     let scroll: TSScrollModel
 
     var body: some View {
-        let p = min(max((scroll.offset - 96) / 56, 0), 1)
+        // snaps in or out (never parked half-transparent over the content when a scroll stops between the marks)
+        let p: CGFloat = scroll.offset > 124 ? 1 : 0
         HStack(spacing: 10) {
+            // no page title here either (owner 2026-12-13): the wordmark and the calendar
             TSWordmark(compact: true)
-            Text("·").foregroundStyle(TS.ink3)
-            Text(title).font(TSType.pageTitleSmall).foregroundStyle(TS.ink).lineLimit(1)
+                .accessibilityLabel("Atlas, \(title)")
             Spacer(minLength: 8)
             Button(action: onDate) {
-                HStack(spacing: 5) {
-                    Text(date).font(.footnote.weight(.semibold)).foregroundStyle(TS.ink2)
-                    Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).foregroundStyle(TS.ink3)
-                }
-                .frame(minHeight: TS.touch)
-                .contentShape(Rectangle())
+                Image(systemName: "calendar").font(.body.weight(.medium)).foregroundStyle(TS.ink2)
+                    .frame(width: TS.touch, height: TS.touch)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(TSPressStyle())
-            .accessibilityLabel("Dátum: \(date)")
+            .accessibilityLabel("Naptár")
+            .accessibilityValue(date)
         }
         .padding(.horizontal, 18)
         .frame(height: 48)
@@ -341,6 +335,7 @@ private struct TSCompactHeader: View {
         .offset(y: (1 - p) * -10)
         .allowsHitTesting(p > 0.6)
         .accessibilityHidden(p < 0.6)
+        .animation(TSMotion.component, value: p)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }

@@ -214,10 +214,30 @@ struct TSShell: View {
     }
 
     #if DEBUG
+    /// The demo tour (`-tsTour 1`) for the screen recordings: the real transitions, driven by the same calls a tap
+    /// makes — the five pages, Ma scrolled down and back (the header compacts, the bar folds), the week changed and
+    /// brought back, the Regeneráció tarn zoomed into its page and back, the chat opened.
+    private func tour() async {
+        func wait(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
+        // a loaded machine draws a first visit slowly: every page is visited once first, then the tour waits
+        let step = max(UserDefaults.standard.double(forKey: "tsTourStep"), 2.6)
+        await wait(step * 3)
+        for t in [TSTab.etel, .naplo, .edzes, .test, .ma] { select(t); await wait(step) }
+        NotificationCenter.default.post(name: .tsTourScroll, object: "mid"); await wait(step)
+        NotificationCenter.default.post(name: .tsTourScroll, object: "top"); await wait(step)
+        withAnimation(TSMotion.component) { TSDay.shared.shift(weeks: -1) }; await wait(step)
+        withAnimation(TSMotion.component) { TSDay.shared.select(nil) }; await wait(step)
+        push(.score(.regeneracio)); await wait(step * 1.4)
+        pop(); await wait(step)
+        open(.chat); await wait(step * 1.4)
+        pop()
+    }
+
     /// Simulator review: `-vtab ma|etel|naplo|edzes|test`, `-previewScore …`, `-previewLayer chat`, and the same
     /// `-previewAHeted`, `-previewTestadatok`, `-previewRoom` switches as the shipped shell.
     private func applyPreview() {
         let d = UserDefaults.standard
+        if d.bool(forKey: "tsTour") { Task { await tour() } }
         if let t = d.string(forKey: "vtab").flatMap(TSTab.init(rawValue:)) { select(t) }
         if let k = d.string(forKey: "previewScore").flatMap(ScoreKind.init(rawValue:)) { push(.score(k)) }
         if d.string(forKey: "previewLayer") == "chat" { push(.chat) }
@@ -248,3 +268,10 @@ extension EnvironmentValues {
     /// True when the food page is mounted as a main tab (no back button, the shared header instead).
     @Entry var tsMainTab: Bool = false
 }
+
+#if DEBUG
+extension Notification.Name {
+    /// The demo tour asks the Ma face to scroll to a section id.
+    static let tsTourScroll = Notification.Name("tsTourScroll")
+}
+#endif

@@ -5,6 +5,10 @@ public struct VKBoopDot: View {
     var size: CGFloat
     public init(size: CGFloat = 28) { self.size = size }
     public var body: some View {
+        if TSLook.on { TSAtlasFace(size: size) } else { orb }   // Tengerszem: Atlas's face
+    }
+
+    private var orb: some View {
         ZStack {
             Circle().fill(VK.terheles.opacity(0.35)).blur(radius: size * 0.25).frame(width: size * 1.3, height: size * 1.3)
             Circle()

@@ -144,3 +144,38 @@ public struct TSLevel: View {
         .accessibilityHidden(true)
     }
 }
+
+/// Atlas's face where the old look had Boop's sun (the chat, its header, the coaching cards): the Atlas mark on a
+/// pebble of sage mist. While Atlas is thinking, a ring spreads out from the pebble like a ripple on the tarn; at rest
+/// the pebble breathes slowly. Reduce Motion: still, the thinking state is a fuller pebble instead.
+public struct TSAtlasFace: View {
+    let size: CGFloat
+    let thinking: Bool
+    @State private var breathe = false
+    @State private var ripple = false
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    public init(size: CGFloat, thinking: Bool = false) { self.size = size; self.thinking = thinking }
+
+    public var body: some View {
+        ZStack {
+            if thinking && !still {
+                TSPebble(seed: 3).stroke(TS.sage.opacity(ripple ? 0 : 0.5), lineWidth: max(1, size * 0.03))
+                    .frame(width: size, height: size)
+                    .scaleEffect(ripple ? 1.55 : 1)
+                    .onAppear { withAnimation(TSMotion.ripple.repeatForever(autoreverses: false)) { ripple = true } }
+                    .onDisappear { ripple = false }
+            }
+            TSPebble(seed: 3).fill(thinking && still ? TS.sage.opacity(0.32) : TS.sageSoft)
+                .frame(width: size, height: size)
+                .overlay { TSPebble(seed: 3).stroke(TS.sage.opacity(0.35), lineWidth: max(0.75, size * 0.015)) }
+            TSAtlasMark(size: size * 0.5, color: TS.sageText)
+        }
+        .scaleEffect(breathe ? 1.03 : 1)
+        .onAppear {
+            guard !still else { return }
+            withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) { breathe = true }
+        }
+        .accessibilityHidden(true)
+    }
+}

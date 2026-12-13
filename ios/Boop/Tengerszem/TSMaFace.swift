@@ -40,6 +40,11 @@ extension MaPage {
                 try? await Task.sleep(for: .milliseconds(900))
                 proxy.scrollTo(to, anchor: .top)
             }
+            // the demo tour (`-tsTour 1`, TSShell) scrolls Ma for real, so the header and the bar react as to a finger
+            .onReceive(NotificationCenter.default.publisher(for: .tsTourScroll)) { n in
+                guard let to = n.object as? String else { return }
+                withAnimation(.smooth(duration: 1.4)) { proxy.scrollTo(to, anchor: .top) }
+            }
             #endif
         }
         // the shared day: the header writes it, Ma follows with its own `pick` (the calendar sheet already picked)
