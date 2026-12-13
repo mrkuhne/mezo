@@ -19,6 +19,7 @@
 | [`04-assetek.md`](04-assetek.md) | képek és ikonok leltára, költségnapló |
 | [`05-onkritika.md`](05-onkritika.md) | őszinte önkritika, súlyozott pontszám, ismert hibák |
 | `audit/` | a kiinduló app funkcióleltára (oldalanként) |
+| `kepek/attekintes.png` | egy táblán: az öt oldal világosan, sötéten és az öt részletoldal |
 | `kepek/` | szimulátoros képernyőképek: mind az öt oldal világos / sötét / legörgetve, öt részletoldal (`*-reszlet.png`), „+” panel, az öt ablakkép nappal és éjjel |
 | `videok/` | `bemutato-vilagos.mp4`, `bemutato-sotet.mp4`: egy teljes végigjárás (töltés → görgetés és összecsukódó sáv → nagyítás a részletoldalra → mind az öt fül → múlt nap kiválasztása, ami a többi oldalon is érvényes → vissza ma → „+” panel) |
 
