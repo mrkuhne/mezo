@@ -209,6 +209,36 @@
       "completed_at": "2026-12-13T16:41:00.073Z",
       "billable_units": "1.0",
       "billed_usd": 0.009
+    },
+    {
+      "id": "pc-body-neutral-v3c",
+      "round": "s3",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-13T17:23:14.386Z",
+      "request_id": "01a2706e-1fcc-78f3-b5c3-808f8bbf5d48",
+      "completed_at": "2026-12-13T17:23:20.905Z",
+      "billable_units": "1.0",
+      "billed_usd": 0.009
+    },
+    {
+      "id": "pc-body-neutral-v3d",
+      "round": "s3",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-13T17:23:14.388Z",
+      "request_id": "01a2706e-2066-7733-aa97-7a9d4604235d",
+      "completed_at": "2026-12-13T17:23:19.106Z",
+      "billable_units": "1.0",
+      "billed_usd": 0.009
     }
   ],
   "balance_checks": [
@@ -256,6 +286,19 @@
       ],
       "balance_before": 14.6260024,
       "balance_after": 14.6260024,
+      "deducted_usd": 0,
+      "booked_usd": 0.018
+    },
+    {
+      "at": "2026-12-13T17:23:42.092Z",
+      "batch": "s3.batch.json",
+      "round": "s3",
+      "jobs": [
+        "pc-body-neutral-v3c",
+        "pc-body-neutral-v3d"
+      ],
+      "balance_before": 14.4250024,
+      "balance_after": 14.4250024,
       "deducted_usd": 0,
       "booked_usd": 0.018
     }

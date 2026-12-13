@@ -6,7 +6,7 @@ trimmed, longest side 720 px (objects) / 900 px (figures), shipped as 3x PNG in 
 Prompts carry no personal data, no product or person name. Artwork is illustration only — never a measured muscle map
 or a medical source; the figure is picked only from the profile's sex field (F / M / anything else → neutral).
 
-**Spent:** 0.126 USD of 2.000 (14 images generated, 9 chosen; fal balance deduction matched the booked amount).
+**Spent:** 0.144 USD of 2.000 (16 images generated, 9 chosen; fal balance deduction matched the booked amount).
 
 | Asset (catalog name) | Used on | Source generation | Model · params | Aspect · size | Colour | Version | Cost | Fallback |
 |---|---|---|---|---|---|---|---|---|
@@ -18,13 +18,13 @@ or a medical source; the figure is picked only from the profile's sex field (F /
 | `pc-obj-edzes` | Edzés page hero | `pc-obj-edzes` (round s0, seed 4380) | flux-3/klein · 1024×1024, no prompt expansion | 554×704 transparent PNG, 463 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `dumbbell.fill` in a glyph seat |
 | `pc-body-female` | Test hero, Edzés muscles — profile sex F | `pc-body-female-v2` (round s1, seed 4381) | flux-3/klein · 768×1152, no prompt expansion | 295×900 transparent PNG, 269 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `figure.stand` in a glyph seat |
 | `pc-body-male` | Test hero, Edzés muscles — profile sex M | `pc-body-male-v2` (round s1, seed 4381) | flux-3/klein · 768×1152, no prompt expansion | 299×900 transparent PNG, 289 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `figure.stand` in a glyph seat |
-| `pc-body-neutral` | Test hero, Edzés muscles — sex unknown/other | `pc-body-neutral-v2b` (round s2, seed 4391) | flux-3/klein · 768×1152, no prompt expansion | 318×900 transparent PNG, 264 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `figure.stand` in a glyph seat |
+| `pc-body-neutral` | Test hero, Edzés muscles — sex unknown/other | `pc-body-neutral-v3d` (round s3, seed 4393) | flux-3/klein · 768×1152, no prompt expansion | 285×900 transparent PNG, 241 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `figure.stand` in a glyph seat |
 
 ## Rejected candidates (kept in `raw/`, not shipped)
 
 - `pc-obj-etel` (s0): photoreal food broke the all-porcelain material → `-v2` sculpts the food in glaze too.
 - `pc-body-female`/`pc-body-male` (s0): child-like head-to-body ratio → `-v2` asks for adult proportions, no ears.
-- `pc-body-neutral` (s1) and `-v2a`: still read as female → `-v2b` (jointed artist's mannequin, flat chest) chosen.
+- `pc-body-neutral` (s1) and `-v2a`: still read as female; `-v2b` (jointed mannequin) read as a child on the Test page; `-v3c` two-tone like clothing → `-v3d` (tall slender adult, head 1/8 of the height) chosen.
 
 ## The shared style prompt (appended to every subject)
 

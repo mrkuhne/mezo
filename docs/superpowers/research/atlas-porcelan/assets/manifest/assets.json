@@ -558,5 +558,83 @@
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date",
     "note": "raw generation stored as JPEG q84 (PNG from fal)"
+  },
+  {
+    "id": "pc-body-neutral-v3d",
+    "round": "s3",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Test: body hero (neutral)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A calm standing stylised adult human figure like a smooth porcelain art mannequin, tall slender adult proportions, the head only one eighth of the body height, simplified sculpted body with no facial features, no ears, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with neutral androgynous adult proportions: completely flat smooth chest, straight waist, narrow hips, no gendered features at all, like a plain wooden artist's mannequin, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A calm standing stylised adult human figure like a smooth porcelain art mannequin, tall slender adult proportions, the head only one eighth of the body height, simplified sculpted body with no facial features, no ears, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with neutral androgynous adult proportions: completely flat smooth chest, straight waist, narrow hips, no gendered features at all, like a plain wooden artist's mannequin, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 768,
+        "height": 1152
+      },
+      "num_images": 1,
+      "seed": 4393,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4393,
+    "request_id": "01a2706e-2066-7733-aa97-7a9d4604235d",
+    "generated_at": "2026-12-13T17:23:19.171Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 1152,
+    "file": "raw/s3/pc-body-neutral-v3d.jpg",
+    "bytes": 851198,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-body-neutral-v3c",
+    "round": "s3",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Test: body hero (neutral)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A calm standing stylised adult human figure like a smooth porcelain art mannequin, tall slender adult proportions, the head only one eighth of the body height, simplified sculpted body with no facial features, no ears, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with neutral androgynous adult proportions: completely flat smooth chest, straight waist, narrow hips, no gendered features at all, like a plain wooden artist's mannequin, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A calm standing stylised adult human figure like a smooth porcelain art mannequin, tall slender adult proportions, the head only one eighth of the body height, simplified sculpted body with no facial features, no ears, no hair strands, no nipples, no anatomical detail, relaxed upright posture, arms hanging slightly away from the body, feet slightly apart, full body visible from head to feet, front view, with neutral androgynous adult proportions: completely flat smooth chest, straight waist, narrow hips, no gendered features at all, like a plain wooden artist's mannequin, mint-white glaze. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 768,
+        "height": 1152
+      },
+      "num_images": 1,
+      "seed": 4392,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4392,
+    "request_id": "01a2706e-1fcc-78f3-b5c3-808f8bbf5d48",
+    "generated_at": "2026-12-13T17:23:20.914Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 1152,
+    "file": "raw/s3/pc-body-neutral-v3c.jpg",
+    "bytes": 855551,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]
