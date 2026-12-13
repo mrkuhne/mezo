@@ -111,6 +111,8 @@ struct ZMShell: View {
                 }
         }
         .vkZoomScope(zoom)
+        // round 2 §1: the windows of this page (and of what it pushes) show the shown day's inner weather
+        .modifier(ZMDayWeatherHost(day: day.day(allowFuture: t == .etel || t == .edzes), live: t == tab))
     }
 
     @ViewBuilder private func tabPage(_ t: ZMTab) -> some View {
@@ -267,8 +269,9 @@ struct ZMShell: View {
         openCapture(); await wait(3)
     }
 
-    /// Simulator review: `-zmtab ma|etel|naplo|edzes|test`, `-zmFolded YES`, `-zmDay yyyy-MM-dd`, plus the old
-    /// `-vtab`, `-previewScore`, `-previewLayer chat`, `-previewRoom`.
+    /// Simulator review: `-zmtab ma|etel|naplo|edzes|test`, `-zmFolded YES`, `-zmDay yyyy-MM-dd`,
+    /// `-zmWeather "sun=…,clouds=…"` (every window's weather, `ZMDayWeatherHost`), plus the old `-vtab`,
+    /// `-previewScore`, `-previewLayer chat`, `-previewRoom`.
     private func applyPreview() {
         let d = UserDefaults.standard
         if let t = d.string(forKey: "vtab").flatMap(VKTab.init(rawValue:)) { select(t) }
