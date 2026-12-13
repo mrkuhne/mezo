@@ -4972,5 +4972,31 @@
     "mit_kapsz": "Öt különböző, részletesen kidolgozott terv a Ma oldalra a te elveid szerint: bézs és tört fehér alap, sötétbarna a Ma színe, a többi terület a saját színével jelölve, valódi fotókkal, lekerekített formákkal. Mind az öt megtartja a Ma oldal összes mostani funkcióját. A szimulátorban kipróbálható vázlat és képsorok készültek; az appban még semmi nem változott, rád vár, melyik irány tetszik.",
     "session": "Arculat — designkutatás három irányra",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.434": {
+    "cim": "Atlas · Fényasztal: önálló designkísérlet öt főoldallal",
+    "tipus": "Kinézet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma",
+      "Étel",
+      "Napló",
+      "Edzés",
+      "Test"
+    ],
+    "mit_kapsz": "Egy önálló, a hologramos referenciaképből kiinduló kinézet a szimulátorban: öt egyenrangú főoldal (Ma, Étel, Napló, Edzés, Test), egysoros fejléc (Atlas, naptár, beállítások), közös napválasztó, oldalanként egy fénygyűrűs színpad hologrammal, műszerfal-panelek, összecsukódó alsó sáv „Kérdezd Atlastól” mezővel, sötét és világos mód, saját képek 0,28 dollárért. Minden mostani funkció megmaradt; nincs a fő ágban, nincs kiadva — a döntésedre vár.",
+    "session": "ATLAS · Fényasztal",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.445": {
+    "cim": "Notion frissítés: a Fényasztal kísérlet jegye",
+    "tipus": "Karbantartás",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma"
+    ],
+    "mit_kapsz": "A jegytábla mutassa, hogy a Fényasztal kísérlet a döntésedre vár.",
+    "session": "ATLAS · Fényasztal",
+    "szulo": "mezo-r36n9"
   }
 }
