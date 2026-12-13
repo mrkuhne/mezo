@@ -17,6 +17,10 @@ struct VilagosShell: View {
     /// pushed onto the tab they were opened from — a card zooms its page out of itself, everything swipes back.
     @State private var paths: [VKTab: [ShellPage]] = [:]
     @Namespace private var zoom
+    /// Kavics (`mezo-r36n9.435`): the bar is the look's own, one per tab root (each tab folds with its own scroll),
+    /// and the five pages share the selected day.
+    @State private var chromes: [VKTab: KVChrome] = Dictionary(uniqueKeysWithValues: VKTab.allCases.map { ($0, KVChrome()) })
+    @State private var kvShell = KVShell()
     @Environment(AHetedStore.self) private var aHetedStore: AHetedStore?
 
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
@@ -39,14 +43,20 @@ struct VilagosShell: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            VK.ground.ignoresSafeArea()
+            KV.ground.ignoresSafeArea()
             TabView(selection: shellSelection) {
                 ForEach(VKTab.allCases) { t in
                     Tab(t.title, systemImage: t.symbol, value: ShellTab.tab(t)) {
                         NavigationStack(path: path(t)) {
                             tabPage(t)
-                                .overlay(alignment: .bottom) { BarFloor() }
+                                .environment(chrome(t))
+                                // the bar lives in the stack's root, so every pushed page covers it natively
+                                .overlay(alignment: .bottom) {
+                                    KVBarDock(tab: t, chrome: chrome(t), from: kvShell.previous, onSelect: select,
+                                              onAsk: { open(.chat) }, onPlus: { openCapture() })
+                                }
                                 .toolbar(.hidden, for: .navigationBar)
+                                .toolbarVisibility(.hidden, for: .tabBar)
                                 .navigationDestination(for: ShellPage.self) { p in
                                     // the tab bar's ink tint stays on the bar; pages keep the system default
                                     shellPage(p).tint(nil).vkZoomPage(p).vkPage()
@@ -55,14 +65,10 @@ struct VilagosShell: View {
                         .vkZoomScope(zoom)
                     }
                 }
-                // the „+" is a separate circle on the right of the bar and stays there when the bar folds (iOS 27's
-                // prominent tab; iOS 26 falls back to the search role); selecting it never switches, it opens capture
-                Tab("Rögzítés", systemImage: "plus", value: ShellTab.plus, role: plusRole) { Color.clear }
             }
-            .tabBarMinimizeBehavior(.onScrollDown)
-            .askBoopAccessory(shown: (paths[tab] ?? []).isEmpty) { open(.chat) }
             .tint(VK.ink)
         }
+        .environment(kvShell)
         .background { if let morning { MorningTriggers(store: morning) } }
         .onAppear { if let d = router?.takeDestination() { route(d) } }
         .onChange(of: router?.destination) { _, d in if d != nil, let d = router?.takeDestination() { route(d) } }
@@ -74,15 +80,15 @@ struct VilagosShell: View {
         #endif
     }
 
-    private var plusRole: TabRole {
-        if #available(iOS 27.0, *) { .prominent } else { .search }
-    }
+    private func chrome(_ t: VKTab) -> KVChrome { chromes[t] ?? KVChrome() }
 
     @ViewBuilder private func tabPage(_ t: VKTab) -> some View {
         switch t {
         case .ma:
             MaPage(onScore: { k in open(.score(k)) }, onTab: select, onRoom: { open(.room($0, over: nil)) },
                    onChat: { open(.chat) }, onHeti: { push(.testadatok(.het)) }, onHeted: { push(.aHeted) })
+        case .etel:
+            KajaRoot(onClose: { select(.ma) }, start: nil)
         case .naplo:
             NaploPage(onTab: select, onHeted: { push(.aHeted) })   // S3 (`mezo-r36n9.288.5`)
         case .edzes:
@@ -143,7 +149,7 @@ struct VilagosShell: View {
         case "naplo": open(.tab(.naplo))
         case "edzes": open(.tab(.edzes))
         case "test": open(.tab(.test))
-        case "etel": push(.room(RoomEntry(.fuel)))
+        case "etel": open(.tab(.etel))
         case "lista": push(.room(RoomEntry(.fuel, sub: "list")))
         case "menu": push(.room(RoomEntry(.fuel, sub: "menu")))
         case "alvas": push(.room(RoomEntry(.alvas)))
@@ -155,6 +161,7 @@ struct VilagosShell: View {
     }
 
     private func select(_ t: VKTab) {
+        if t != tab { kvShell.previous = tab }
         tabRaw = t.rawValue
     }
 
@@ -170,6 +177,8 @@ struct VilagosShell: View {
             paths = [:]   // as before: going to a tab closes every open page
             select(t)
         case .room(let e, let over):
+            // Étel is a main page now: the plain room request (Ma's tile, a habit's „Rögzítem") goes to its tab
+            if e.hue == .fuel, e.sub == nil { select(.etel); return }
             if let over { select(over) }
             push(.room(e), on: over ?? tab)
         case .score(let k): push(.score(k))
@@ -234,62 +243,3 @@ enum ShellPage: Hashable {
 
 /// The shell's tab values: the four tabs and the „+" (never really selected).
 enum ShellTab: Hashable { case tab(VKTab), plus }
-
-private extension View {
-    /// The „Kérdezd Boopot" accessory, switched off while a page is pushed on the visible tab: pushed pages hide the
-    /// tab bar (`vkPage`), and an accessory left on stays behind as a lone row — over the chat's own composer it read
-    /// as a second „Kérdezd Boopot", and after the pop the bar did not come back (mezo-r36n9.367).
-    @ViewBuilder func askBoopAccessory(shown: Bool, onAsk: @escaping () -> Void) -> some View {
-        if #available(iOS 26.1, *) {
-            tabViewBottomAccessory(isEnabled: shown) { AskBoopAccessory(onAsk: onAsk) }
-        } else {
-            tabViewBottomAccessory { AskBoopAccessory(onAsk: onAsk) }
-        }
-    }
-}
-
-/// „Kérdezd Boopot" as the tab bar's bottom accessory: a full-width row above the bar, and the middle of the one
-/// folded row once the page scrolls down (iOS moves it inline).
-private struct AskBoopAccessory: View {
-    let onAsk: () -> Void
-    @Environment(\.tabViewBottomAccessoryPlacement) private var placement
-    var body: some View {
-        Button(action: onAsk) {
-            HStack(spacing: 10) {
-                VKBoopDot(size: placement == .inline ? 22 : 26)
-                Text("Kérdezd Boopot").font(.body).foregroundStyle(VK.ink2).lineLimit(1).minimumScaleFactor(0.8)
-                Spacer(minLength: 4)
-                if placement != .inline {
-                    Image(systemName: "mic").font(.body.weight(.medium)).foregroundStyle(VK.ink3)
-                }
-            }
-            .padding(.horizontal, 14)
-            .frame(maxHeight: .infinity)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Kérdezd Boopot")
-        .accessibilityHint("Megnyitja a beszélgetést Booppal")
-        .accessibilityAddTraits(.isButton)
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-    }
-}
-
-/// Under the bar, over the page: the page fades into the ground and a soft green → amber glow lights the bar from
-/// below (the look of the old bar), so busy content never reads through the glass.
-private struct BarFloor: View {
-    var body: some View {
-        ZStack(alignment: .bottom) {
-            LinearGradient(colors: [VK.ground.opacity(0), VK.ground.opacity(0.85), VK.ground.opacity(0.97)],
-                           startPoint: .top, endPoint: .init(x: 0.5, y: 0.6))
-                .frame(height: 150)
-            Ellipse().fill(LinearGradient(colors: [VK.regen2.opacity(0.22), VK.terheles2.opacity(0.18)],
-                                          startPoint: .leading, endPoint: .trailing))
-                .frame(height: 90).blur(radius: 40).offset(y: 50)
-        }
-        .ignoresSafeArea(edges: .bottom)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-}

@@ -76,6 +76,8 @@ func shellPlace(for d: BoopDestination) -> ShellPlace? {
     case .room(let e):
         switch e.hue {
         case .mozgas: return .tab(.edzes)
+        // Étel is a main page (Kavics, `mezo-r36n9.435`); its weekly menu / list still open as a page over it
+        case .fuel: return e.sub == nil ? .tab(.etel) : .room(e, over: .etel)
         case .alvas, .suly: return .room(e, over: .test)
         default: return .room(e, over: nil)
         }
