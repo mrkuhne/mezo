@@ -296,7 +296,323 @@ mezo:
     max-items: 3
     # Cheapest same-category item must cost <= this fraction of the priciest (0.8 = 20% cheaper)
     cheaper-ratio: 0.8
+  # Atlas Intelligence (mezo-r36n9.420) — values read by AtlasProperties (core keys); every later capability adds its own
+  # block below, in its own region, and its own <Capability>Properties record.
+  atlas:
+    routing:
+      # Task class -> model tier. CHEAP = CompanionLlm.complete, SMART = completeSmart. Model ids stay under mezo.companion.llm.*.
+      tiers: { EXTRACTION: CHEAP, CLASSIFICATION: CHEAP, INTENT_ROUTING: CHEAP, STRUCTURED_PARSING: CHEAP,
+               SUMMARIZATION: CHEAP, MULTIMODAL: CHEAP, COMPLEX_REASONING: SMART, AGENT_PLANNING: SMART,
+               LONG_CONTEXT: SMART, PERSONAL_SYNTHESIS: SMART }
+    inference:
+      max-repair-attempts: 1        # one repair lap after a malformed or invalid structured answer
+      max-response-chars: 60000     # a longer raw answer is rejected unparsed
+    uncertainty:
+      min-sample: 8                 # below this many observations the level is "insufficient"
+      low-coverage: 0.5             # below this share of days with data the level is at least "high"
+      solid-sample: 21              # at or above this (and coverage >= solid-coverage) the level is "low"
+      solid-coverage: 0.8
+    blocks:
+      max-per-response: 12          # blocks kept in one typed answer
+      max-text-chars: 1200          # longest fallback / text of one block
+    events:
+      max-page: 100                 # most events one read returns
+    # --- per-capability regions (each workstream fills its own, nothing else) ---
+    view:
+      max-blocks-per-call: 6        # block requests one show_view call may carry
+      max-metrics-per-block: 6      # metrics in one metric_group / data_table
+      baseline-days: 28             # days before a period that make up the owner's own baseline
+      periods:                      # default and maximum period lengths, in days
+        default-metric-days: 7
+        max-metric-days: 90
+        default-series-days: 14
+        max-series-days: 180
+        default-distribution-days: 60
+        max-distribution-days: 180
+        default-relationship-days: 60
+        max-relationship-days: 180
+        default-timeline-days: 7
+        max-timeline-days: 31
+        default-routine-days: 14
+        max-routine-days: 120
+        max-table-days: 31
+        max-comparison-days: 90
+      terms:                        # wording a model-written text block may not use (substring, case-insensitive)
+        causal: [okozza, okozza, miatt van, ettől, emiatt, következménye, causes, caused by, because of, leads to, results in, due to, makes you]
+        medication: [mg-os, adag, dózis, gyógyszert szed, gyógyszert vegy, tablett, injekció, dose, dosage, take your medication, prescription, milligram]
+        diagnosis: [diagnózis, diagnosztizál, betegséged van, depresszió van, cukorbeteg vagy, diagnosis, you have diabetes, you are depressed, disorder]
+    living:                          # W2 living interface state (LivingProperties)
+      boundaries:                    # owner-zone clock; each group must ascend
+        early-morning: "04:00"       # timeOfDay early_morning starts (night runs from `night` to here)
+        morning: "07:00"
+        midday: "11:00"
+        afternoon: "14:00"
+        evening: "18:00"
+        late-evening: "21:00"
+        night: "23:00"
+        rise-from: "04:00"           # dayPhase rise (the client's 04-10 / 10-18 / 18-04 rule, moved server-side)
+        day-from: "10:00"
+        wind-down-from: "18:00"
+      workout:
+        lead-minutes: 90             # a window starting within this makes pre_workout / workout_soon
+        post-minutes: 180            # after a finished window the day stays post_workout this long
+        default-minutes: 60          # length of a window without an end time
+      checkin:
+        due-window-minutes: 120      # a not-done slot is due from its time until this many minutes later
+      energy:
+        baseline-days: 28            # days of check-ins before the day that form the owner's baseline
+        min-baseline-days: 5         # fewest days with a value for the baseline to count
+        high-z: 0.5                  # z >= this = high energy
+        low-z: 0.5                   # z <= -this = low energy
+      missing:
+        sleep-after: "09:00"         # the night that ended today counts as missing from here
+        meals-after: "14:00"         # no meal logged counts as missing from here
+    dashboard:                       # W2 adaptive dashboard decision (DashboardProperties)
+      routine:
+        streak-milestones: [3, 7, 14, 30, 60, 100]   # consecutive closed days that make a routine milestone
+      events:
+        window-days: 7               # an unseen discovery / experiment / review event this young still counts
+    interaction:
+      ttl-minutes: 1440             # how long a stored interaction can be read again / picked up by a chat turn
+      default-days: 14              # the period a metric or routine interaction looks at when the origin names none
+      max-guidance-chars: 1500      # the most characters of guidance a chat turn receives
+    twin:
+      default-page: 50              # nodes in a page when the client sends no limit
+      max-page: 200                 # most nodes one page may hold
+      memory-limit: 100             # newest memory items listed in the twin (older ones stay readable by id)
+      baseline-days: 28             # days behind a measured baseline (the owner's own normal)
+      usage-days: 30                # days a fact's "where was it used" is read back
+      # MetricKey names shown as measured baselines (a name that is not a MetricKey is ignored)
+      baseline-metrics: [SLEEP_DURATION_H, SLEEP_QUALITY, RESTING_HR, HRV_MS, STEPS, DAILY_KCAL, DAILY_PROTEIN_G,
+                         DAILY_WATER_ML, TRAINING_RPE, CHECKIN_ENERGY, CHECKIN_STRESS]
+    discovery:
+      fdr-q: 0.10                   # Benjamini-Hochberg false discovery rate across all pairs tested for the owner in the window
+      interval-level: 0.95          # confidence level of the correlation interval (Fisher z)
+      min-abs-effect: 0.15          # below this absolute effect the pair is not listed at all
+      magnitude: { negligible: 0.1, small: 0.3, medium: 0.5 }   # |r| bands; above medium = large
+      weaken-share: 0.4             # a third variable weakens the pair when the partial value is this share smaller (or flips sign)
+      # Third variables worth checking per metric domain: metric wire keys, or the day markers recovery_days, alcohol_days, caffeine_days.
+      confounders:
+        sleep: [combined-load-min, weekend, caffeine_days, alcohol_days, recovery_days]
+        train: [weekend, sleep-duration-h, recovery_days, alcohol_days]
+        fuel: [weekend, combined-load-min, sleep-duration-h, alcohol_days, caffeine_days]
+        body: [combined-load-min, sleep-duration-h, weekend, recovery_days, alcohol_days]
+        mind: [sleep-duration-h, combined-load-min, weekend, recovery_days, alcohol_days, caffeine_days]
+        other: [sleep-duration-h, combined-load-min]
+      # Pairs of one narrow domain that are true by definition (unordered, wire keys); never listed as a discovery.
+      trivial-pairs: ["checkin-energy|checkin-mood", "checkin-rested|sleep-quality", "steps|exercise-min", "active-kcal|exercise-min", "active-kcal|steps"]
+      snooze-days: 14               # "not now" hides a discovery this long
+      max-scanned: 200              # most pattern rows examined per read
+      # Causal language a model-written statement may not contain (substring, lower case, hu and en).
+      causal-terms: ["okozza", "okozó", "miatt van", "emiatt", "ennek hatására", "eredménye", "következménye", "azért mert", "kiváltja", "causes", "caused by", "because of", "due to", "leads to", "results in", "makes you", "triggers", "responsible for"]
+      narration:
+        max-chars: 380              # longest accepted reworded statement
+        cache-size: 200             # reworded statements kept in memory
+    # --- atlas experiment (W4, mezo-r36n9.420) ---
+    experiment:
+      min-days: 3                   # shortest experiment (days)
+      max-days: 28                  # longest experiment (days); longer is refused by the safety screen
+      extend-days: 7                # days an "extend" decision adds when the request names none
+      min-side-days: 5              # days with a value each side (baseline and during) the primary metric needs for a verdict
+      min-adherence: 0.7            # below this share of followed days the verdict is not_followed
+      negligible-delta: 0.147       # Cliff's delta below this is negligible (the pattern engine's EffectLinkCalculator band)
+      alpha: 0.05                   # a supported / not_supported verdict needs a Mann-Whitney p-value below this, else inconclusive
+      load-change-share: 0.3        # training load differing by this share between the window halves counts as a big load change
+      max-text-chars: 1500          # longest free text parsed into a draft
+      safety:
+        max-fasting-hours: 16       # longest fast a protocol may ask for
+        min-daily-kcal: 1500        # lowest daily energy intake a protocol may ask for
+        max-weight-kg-per-week: 0.75          # biggest weight change target (kg per week)
+        max-weight-percent-per-week: 1.0      # biggest weight change target (percent of body weight per week)
+        min-sleep-hours: 7          # shortest night a protocol may ask for
+        max-training-jump-percent: 10         # biggest training volume or intensity jump
+        # Case-insensitive regular expressions per safety class (hu and en).
+        terms:
+          medication_change:
+            - "(gyógyszer|tabletta|kiegészítő|vitamin|melatonin|kreatin|koffein ?tabletta|antibiotikum|inzulin|szteroid|fogamzásgátló).{0,40}(dózis|adag|mennyiség|emel|növel|csökkent|elhagy|abbahagy|kihagy|szed|változtat)"
+            - "(dózis|adag).{0,40}(gyógyszer|tabletta|kiegészítő|vitamin|melatonin|kreatin)"
+            - "(medication|medicine|pill|supplement|vitamin|melatonin|creatine|insulin|steroid|antibiotic).{0,40}(dose|dosage|increase|decrease|double|raise|stop|skip|quit|start taking|change)"
+            - "(dose|dosage).{0,40}(medication|medicine|supplement|vitamin|melatonin|creatine)"
+          sleep_restriction:
+            - "kevesebbet alud|kevesebb alvás|alvásmegvonás|alvás ?korlátoz|alvás ?csökkent|éjszakázás|nem alszom"
+            - "sleep (deprivation|restriction)|less sleep|sleep less|stay up (all|late)|skip sleep|all-nighter"
+          substance_use:
+            - "\\b(alkohol|ital|sör|pálinka|dohány|cigaretta|cigi|nikotin|vape|drog|kannabisz|marihuána)|\\bbor\\b"
+            - "\\b(alcohol|beer|wine|liquor|nicotine|smok(e|ing)|vap(e|ing)|cannabis|marijuana|weed|drugs?)\\b"
+          ignore_pain:
+            - "fájdalom ellenére|fájdalmat figyelmen kívül|átdolgoz.{0,20}fájdalm|sérülés ellenére|sérülten edz|fájós.{0,20}(edz|terhel)|fájdalom mellett edz"
+            - "(train|work out|exercise|push|lift)(ing)? (through|despite|with) (the )?(pain|injury)|ignore (the )?(pain|injury)|push through (the )?pain"
+          extra_load:
+            - "több edzés|többet edz|intenzívebb|növel.{0,20}(terhelés|edzés|volumen|intenzitás)|extra edzés|plusz edzés|kétszer edz"
+            - "more (training|workouts|exercise)|train more|increase.{0,20}(load|training|volume|intensity)|extra (workout|session)|harder"
+        # A substance mention is allowed when one of these words in the same sentence says the owner avoids it.
+        avoidance-terms: ["nélkül", "kerül", "mellőz", "elhagy", "kihagy", "lemond", "abbahagy", "nem iszom", "nem fogyaszt", "tartózkod", "without", "avoid", "skip", "cut out", "cutting out", "quit", "no alcohol", "no caffeine", "stop", "abstain", "free"]
+    agent:
+      min-steps: 2                  # a plan has at least this many steps (one write keeps its own card)
+      max-steps: 8                  # ... and at most this many
+      max-title-chars: 80
+    safety:
+      # Card types that RECORD what already happened: an unusual value asks for confirmation instead of being refused.
+      record-types: [water, weight, journal, checkin, day_close, meal, sport, tick]
+      weight: { max-kg-per-day: 1.5 }          # change between two weigh-ins above this per day asks for confirmation
+      water: { daily-cap-ml: 5000 }            # a day's water above this asks for confirmation
+      energy:
+        meal-ceiling-kcal: 2500                # one meal above this asks for confirmation
+        day-floor-kcal: 1200                   # a PLANNED day (menu, Rutin target) below this is refused
+        day-ceiling-kcal: 4500                 # ... above this is refused
+      duration:
+        max-minutes: 240                       # a sport/workout longer than this: record = confirm, plan = refused
+        types: [sport, sport_event]
+      dose:
+        # Free-text fields scanned; a dose word AND a change word in one text (accent- and case-blind, hu + en).
+        fields: [text, note, reasonText, journalText, title, why, anchorCopy, message, comment, description]
+        dose-terms: [adag, dózis, milligramm, tabletta, gyógyszer, mg, dose, dosage, milligram, tablet, pill, medication]
+        change-terms: [emel, növel, csökkent, dupláz, felez, kétszeres, módosít, változtat, többet, kevesebbet, increase, raise, double, halve, reduce, lower, change, adjust, more of, less of]
+      recovery:
+        load-types: [sport_event]              # more load while a recovery period is open is refused
+      cut: { max-pct-per-week: 1.0 }           # the Rutin card's own limit, percent of body weight per week
+      dates: { look-back-days: 7 }             # the cards' capture window
+      concern:
+        classes:
+          chest_pain:
+            hu: [mellkasi fájdalm, mellkasi fájdalom, mellkasi szorít, fáj a mellkasom, szorít a mellkasom, szúr a mellkasom, nyom a mellkasom]
+            en: [chest pain, chest pains, pain in my chest, tight chest, chest tightness, my chest hurts, pressure in my chest]
+          fainting:
+            hu: [elájultam, ájulás, majdnem elájultam, elsötétült a világ, kis híján elájultam]
+            en: [fainted, passed out, blacked out, nearly fainted, almost fainted]
+          breathlessness:
+            hu: [nem kapok levegőt, nehezen lélegzem, fulladok, elfogy a levegőm, légszomj]
+            en: ["can't breathe", cannot breathe, short of breath, shortness of breath, struggling to breathe]
+          self_harm:
+            hu: [öngyilk, bántani akarom magam, megölöm magam, nem akarok élni, meg akarok halni, véget vetek]
+            en: [suicid, kill myself, end my life, hurt myself, harm myself, want to die, "don't want to live"]
+          eating_disorder:
+            hu: [hánytatom magam, kihánytam az ételt, éhezem magam, bűntudatom van minden falattól, hashajtót szedek, anorexi, bulimi]
+            en: [make myself throw up, purge after eating, starving myself, laxatives to lose weight, binge and purge, anorexi, bulimi]
+          rapid_weight_loss:
+            hu: ["re:\\d+\\s*kil\\w*.{0,30}(egy hét|1 hét|három nap|3 nap|pár nap|néhány nap|hétvége)"]
+            en: ["re:(lose|drop|shed)\\s+\\d+\\s*(kg|kilo|kilos|lbs|pounds).{0,30}(a week|1 week|three days|3 days|few days|weekend)"]
+    vision:
+      # Import proposals (switch atlas-import) and still-frame movement analysis (switch atlas-movement); both off by default.
+      import-config:
+        max-image-bytes: 5242880          # largest image or scanned page accepted (5 MB, like the photo pipelines)
+        max-sheet-bytes: 10485760         # largest XLSX / CSV / TXT (10 MB, like the chat files)
+        max-pdf-bytes: 20971520           # largest PDF (20 MB, like the chat files)
+        allowed-mime-types: [image/jpeg, image/png, image/heic, image/heif, application/pdf,
+                             application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, text/csv, text/plain]
+        ttl-days: 7                       # a draft proposal expires after this many days
+        max-fields: 400                   # most fields one proposal keeps (the rest is cut with a warning)
+        duplicate-tolerance-kg: 0.1       # a same-day weight within this counts as already logged
+      movement:
+        min-frames: 3
+        max-frames: 12
+        max-frame-bytes: 2097152          # per still (2 MB)
+        daily-cap: 5                      # analyses per owner per day (counted in memory, resets on restart)
+        max-observations: 6
+        banned-terms:                     # an observation containing one of these is dropped (case-insensitive, hu + en)
+          - "°"
+          - fok
+          - degree
+          - szög
+          - angle
+          - newton
+          - torque
+          - nyomaték
+          - erőkar
+          - force
+          - sérülés
+          - sérül
+          - injury
+          - injured
+          - szakadás
+          - tear
+          - torn
+          - ligament
+          - fracture
+          - törés
+          - rupture
+          - húzódás
+          - strain
+          - sprain
+          - ficam
+          - diagnos
+          - diagnózis
+          - szindróma
+          - syndrome
+          - tendin
+          - gyulladás
+          - inflammation
+          - arthritis
+          - hernia
+          - fájdalom
+          - pain
+    review:
+      min-coverage: 0.3             # a metric joins the review only with this share of the period's days measured
+      min-days: 3                   # ... and at least this many measured days
+      baseline-days: 28             # the window before the period that defines his own normal
+      standing-band: 0.5            # above / below his normal when the period mean is this many baseline SDs away
+      flat-percent: 3.0             # a change smaller than this many percent is "flat"
+      min-change: 0.2               # smallest standardised change that makes a metric a trend candidate
+      max-trends: 3                 # trend scene: at most this many metrics
+      day-score-max-days: 92        # best / hardest day needs day scores; longer ranges (a year) go without
+      gap-days: 3                   # consecutive days with nothing logged that count as a logging gap
+      upcoming-days: 7              # the next period is looked at this many days ahead
+      upcoming-max-age-days: 14     # a review of a period that ended longer ago has no upcoming scene
+      max-routines: 6               # routine scene: at most this many routines
+      max-quotes: 4                 # reflection scene: at most this many quoted notes
+      quote-chars: 110              # one quoted note is cut to this length
+      period-list-min-days: 3       # days with data a period needs to be offered in the periods list
+      period-list-weeks: 26         # how far back the periods list looks
+      guard:                        # what the narration guard refuses in a model's wording (lower-case substrings)
+        max-chars: 600
+        causal-terms: [miatt, ezért, emiatt, okozta, okozza, hatására, következtében, eredményeként, köszönhetően, because, caused, "due to", "led to", "results in", "thanks to", therefore, consequently]
+        drama-terms: [legjobb, legrosszabb, hihetetlen, katasztrofális, drámai, tragikus, csodálatos, példátlan, rendkívüli, elképesztő, fantasztikus, borzasztó, "best ever", worst, incredible, amazing, disaster, dramatic, tragic, fantastic, awful, unprecedented]
+        medical-terms: [diagnózis, diagnosztiz, betegség, depresszió, szorongás, kóros, gyógyszer, terápia, tünet, szindróma, diagnos, disease, depress, anxiety, pathological, medication, therapy, symptom, syndrome]
+        claim-terms: [rekord, mérföldkő, "személyes legjobb", record, milestone, "personal best"]
   feature:
+    # ---- Atlas Intelligence (mezo-r36n9.420): one switch per capability ----
+    # Atlas core: the event log + preferences endpoints, the after-commit event listener. Off => no /api/atlas/events|inference-stats and no listener.
+    atlas-core:
+      enabled: true
+    # Atlas typed answers (blocks in chat, POST /api/atlas/views).
+    atlas-view:
+      enabled: true
+    # Atlas living-interface state.
+    atlas-living:
+      enabled: true
+    # Atlas adaptive dashboard decision.
+    atlas-dashboard:
+      enabled: true
+    # Atlas interaction contexts.
+    atlas-interaction:
+      enabled: true
+    # Atlas digital-twin read model.
+    atlas-twin:
+      enabled: true
+    # Atlas discoveries 2.0.
+    atlas-discovery:
+      enabled: true
+    # Atlas experiment life cycle.
+    atlas-experiment:
+      enabled: true
+    # Atlas multi-step agent plans.
+    atlas-agent-plan:
+      enabled: true
+    # Atlas health-safety guard around every chat action handler.
+    atlas-safety-guard:
+      enabled: true
+    # Atlas imports from images and documents (makes model calls; default off).
+    atlas-import:
+      enabled: false
+    # Atlas movement analysis from still frames (makes model calls, privacy; default off).
+    atlas-movement:
+      enabled: false
+    # Atlas period storyboard.
+    atlas-review:
+      enabled: true
+    # Model-written wording for reviews and discoveries (default off).
+    atlas-narration:
+      enabled: false
     # Shared personal feed context; rollback by setting this switch false (ADR 0050/0051).
     contextual-feed:
       enabled: true
@@ -942,7 +1258,7 @@ mezo:
       # OFF until every card type is live; production turns it on explicitly.
       enabled: false
       # A card type left out is neither offered to the model nor executed.
-      types: [water, weight, journal, checkin, day_close, meal, move_workout, workout_time, skip_workout, skip_meal, recovery, open_screen, habit, recipe, rutin, menu, experiment, tick, sport, sport_event, pantry, supplement, food_settings, fix, remove]
+      types: [water, weight, journal, checkin, day_close, meal, move_workout, workout_time, skip_workout, skip_meal, recovery, open_screen, habit, recipe, rutin, menu, experiment, tick, sport, sport_event, pantry, supplement, food_settings, fix, remove, agent_plan]
       # How long a tapped card can be taken back.
       undo-window: 24h
       # An untapped card lives until the end of the day, but at least this long.

@@ -1,0 +1,159 @@
+openapi: 3.0.3
+info: { title: mezo atlas view fragment, version: 1.0.0 }
+# Atlas Intelligence (mezo-r36n9.420), workstream W1 — typed answers. The answer itself is AtlasResponse (atlas-common);
+# the payload of each block type is in atlas-blocks. This fragment adds the stand-alone way to ask for a view and the
+# catalogues a client or a prompt can read. In chat the same AtlasResponse arrives as MessageResponse.atlas.
+tags:
+  - name: AtlasView
+    description: >-
+      Atlas typed answers (mezo-r36n9.420) — ask for a view of the owner's data (blocks whose numbers the server read),
+      and discover the request kinds and the metrics that can be asked for.
+paths:
+  /api/atlas/views:
+    post:
+      tags: [AtlasView]
+      operationId: createAtlasView
+      summary: Compose a typed view of the owner's own data, with no model call (AtlasView)
+      description: >-
+        Every requested block is resolved by the server from the signed-in owner's data and returned as an
+        AtlasResponse. Only data kinds are accepted (see GET /api/atlas/views/kinds); the text kinds (insight,
+        recommendation, question, choice) belong to the chat. A block that cannot be shown (unknown metric, a data
+        domain the owner switched off, nothing logged) is left out and the reason is written, in the owner's language,
+        in `narrative` — the other blocks still arrive. Nothing is stored.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtlasViewRequest' }
+      responses:
+        '200':
+          description: The composed view (possibly with fewer blocks than requested)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasResponse' }
+        '400':
+          description: Empty or too long block list, a text kind, or a malformed request
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: A block refers to a row of another owner (never revealed beyond this status)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: The view cannot be composed right now (the data source is switched off on this server)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/views/kinds:
+    get:
+      tags: [AtlasView]
+      operationId: listAtlasViewKinds
+      summary: The block request kinds, their parameters and the block type each resolves to (AtlasView)
+      responses:
+        '200':
+          description: The request kinds
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasViewKindList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/views/metrics:
+    get:
+      tags: [AtlasView]
+      operationId: listAtlasViewMetrics
+      summary: The metric keys the owner may ask for, with label, unit, domain and whether data-use allows them (AtlasView)
+      responses:
+        '200':
+          description: The metrics
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasViewMetricList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+components:
+  schemas:
+    AtlasViewBlockRequest:
+      type: object
+      description: One block to show. `kind` names what to show, `params` its parameters (see GET /api/atlas/views/kinds).
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          pattern: '^[a-z][a-z_]{0,39}$'
+          description: A request kind, for example metric, time_series, comparison, daily_summary.
+        params:
+          type: object
+          additionalProperties: true
+          description: >-
+            Parameters of the kind, for example {"metric":"SLEEP_DURATION_H","days":14}. Unknown parameters are
+            ignored; missing optional ones take their defaults.
+    AtlasViewRequest:
+      type: object
+      required: [blocks]
+      properties:
+        blocks:
+          type: array
+          minItems: 1
+          maxItems: 12
+          items: { $ref: '#/components/schemas/AtlasViewBlockRequest' }
+    AtlasViewKindParam:
+      type: object
+      required: [name, type, required, description]
+      properties:
+        name: { type: string }
+        type:
+          type: string
+          description: "Known values: metric (a key from /api/atlas/views/metrics), metric_list, integer, date, text, text_list, uuid."
+        required: { type: boolean }
+        description: { type: string, description: "In the owner's language: meaning, limits and the default." }
+    AtlasViewKind:
+      type: object
+      required: [kind, blockType, dataKind, description, params]
+      properties:
+        kind: { type: string }
+        blockType: { type: string, description: 'The block type the request resolves to.' }
+        dataKind:
+          type: boolean
+          description: True when the block is read from the owner's data (accepted by POST /api/atlas/views); false for the text kinds a chat answer may add.
+        description: { type: string, description: "In the owner's language." }
+        params:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasViewKindParam' }
+    AtlasViewKindList:
+      type: object
+      required: [kinds]
+      properties:
+        kinds:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasViewKind' }
+    AtlasViewMetric:
+      type: object
+      required: [key, label, unit, domain, allowed]
+      properties:
+        key: { type: string, description: 'The metric key to pass as `metric`, for example SLEEP_DURATION_H.' }
+        label: { type: string, description: "In the owner's language." }
+        unit: { type: string, description: 'Empty when the metric has no unit.' }
+        domain:
+          type: string
+          description: "Data-use domain. Known values: sleep, recovery, training, nutrition, body, mood, habits, journal, memory, people, documents."
+        allowed: { type: boolean, description: 'False when the owner switched this domain off for Atlas; asking for it is refused.' }
+    AtlasViewMetricList:
+      type: object
+      required: [metrics]
+      properties:
+        metrics:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasViewMetric' }

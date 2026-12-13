@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "decisionVersion": 1,
+  "decisionId": "a47d1f20-6c3e-3e55-8b91-2f0c6d7e3b10",
+  "date": "2026-12-14",
+  "personalised": true,
+  "modules": [
+    {
+      "id": "problem",
+      "visible": true,
+      "core": true
+    },
+    {
+      "id": "message",
+      "visible": true,
+      "core": true
+    },
+    {
+      "id": "learning",
+      "visible": true,
+      "core": false,
+      "reason": "new_discovery"
+    },
+    {
+      "id": "day",
+      "visible": true,
+      "core": true
+    },
+    {
+      "id": "habits",
+      "visible": true,
+      "core": false
+    },
+    {
+      "id": "routine",
+      "visible": true,
+      "core": false
+    },
+    {
+      "id": "experts",
+      "visible": true,
+      "core": false
+    },
+    {
+      "id": "timeline",
+      "visible": true,
+      "core": true
+    }
+  ],
+  "sectionOrder": [
+    "problem",
+    "message",
+    "learning",
+    "day",
+    "habits",
+    "routine",
+    "experts",
+    "timeline"
+  ],
+  "highlightedModules": [
+    "learning"
+  ],
+  "primaryCta": {
+    "id": "cta-open_discovery",
+    "kind": "open_discovery",
+    "label": "Felfedezés megnyitása",
+    "moduleId": "learning",
+    "objectId": "3d2a8e57-1c64-4b7a-9f10-5e6b7a8c9d01"
+  },
+  "suggestedContext": "steady",
+  "urgency": "low",
+  "rationale": [
+    {
+      "code": "new_discovery",
+      "text": "Új felfedezés vár rád.",
+      "moduleId": "learning"
+    }
+  ],
+  "evidenceRefs": [
+    {
+      "id": "event:9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+      "kind": "event",
+      "label": "Új felfedezés",
+      "entityId": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"
+    }
+  ],
+  "computedAt": "2026-12-14T11:20:00+01:00",
+  "expiresAt": "2026-12-14T12:00:00+01:00"
+}

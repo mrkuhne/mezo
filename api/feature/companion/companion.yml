@@ -1825,6 +1825,12 @@ components:
           type: array
           description: 'mezo-r36n9.407 — the action cards under this answer, in order; empty on user rows and without one.'
           items: { $ref: '#/components/schemas/ChatAction' }
+        atlas:
+          allOf:
+            - $ref: '#/components/schemas/AtlasResponse'
+          description: >-
+            mezo-r36n9.420 — the typed answer under this message (blocks whose numbers the server read from the owner's
+            data). Absent when the turn showed none; the message content stays complete without it.
         turnUserMessageId:
           type: string
           format: uuid

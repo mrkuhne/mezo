@@ -1,0 +1,62 @@
+{
+  "interactionId" : "7d2f05d1-1061-412e-a225-0087d13cb278",
+  "origin" : {
+    "surface" : "workout",
+    "objectKind" : "workout",
+    "objectId" : "c03b03ad-40cb-4332-8f4b-c2c040c21611",
+    "metric" : null,
+    "from" : null,
+    "to" : null,
+    "sceneId" : null,
+    "reviewKind" : null
+  },
+  "intent" : "celebrate",
+  "destination" : {
+    "kind" : "chat",
+    "objectId" : null
+  },
+  "opener" : {
+    "title" : "Ünnepeljük: Nap 1",
+    "suggestedMessage" : "Örülj velem: Nap 1 (dec. 13.).",
+    "view" : {
+      "responseId" : "f763b6fd-60fa-4daa-b03a-4a5cc1463449",
+      "schemaVersion" : 1,
+      "narrative" : null,
+      "blocks" : [ {
+        "id" : "b1",
+        "type" : "insight",
+        "title" : "Ünnepeljük: Nap 1",
+        "fallbackText" : "Örülj velem: Nap 1 (dec. 13.).",
+        "payload" : {
+          "text" : "Örülj velem: Nap 1 (dec. 13.).",
+          "basis" : "measured"
+        },
+        "evidenceRefs" : [ "measurement:workout:c03b03ad-40cb-4332-8f4b-c2c040c21611" ],
+        "uncertainty" : null
+      } ],
+      "evidence" : [ {
+        "id" : "measurement:workout:c03b03ad-40cb-4332-8f4b-c2c040c21611",
+        "kind" : "measurement",
+        "label" : "Nap 1",
+        "entityId" : "c03b03ad-40cb-4332-8f4b-c2c040c21611",
+        "metric" : null,
+        "from" : null,
+        "to" : null
+      } ],
+      "suggestedActions" : [ ],
+      "uncertainty" : null,
+      "followUpQuestions" : [ ],
+      "generatedAt" : "2026-12-14T06:00:00Z"
+    }
+  },
+  "contextRefs" : [ {
+    "id" : "measurement:workout:c03b03ad-40cb-4332-8f4b-c2c040c21611",
+    "kind" : "measurement",
+    "label" : "Nap 1",
+    "entityId" : "c03b03ad-40cb-4332-8f4b-c2c040c21611",
+    "metric" : null,
+    "from" : null,
+    "to" : null
+  } ],
+  "expiresAt" : "2026-12-15T06:00:00Z"
+}

@@ -1,0 +1,273 @@
+{
+  "responseId" : "0e9ca502-a854-4dda-9afc-f6e6d7c458b5",
+  "schemaVersion" : 1,
+  "narrative" : null,
+  "blocks" : [ {
+    "id" : "v0",
+    "type" : "metric",
+    "title" : "alváshossz",
+    "fallbackText" : "alváshossz (2026-12-06..2026-12-12): 7 ó 24 p, +1 ó 12 p (+19,4%) az előző 7 nap. 6/7 nap adata.",
+    "payload" : {
+      "metric" : "SLEEP_DURATION_H",
+      "label" : "alváshossz",
+      "value" : {
+        "value" : 7.40,
+        "formatted" : "7 ó 24 p"
+      },
+      "delta" : {
+        "value" : 1.20,
+        "percent" : 19.4,
+        "formatted" : "+1 ó 12 p",
+        "direction" : "up",
+        "comparedTo" : "az előző 7 nap"
+      },
+      "baseline" : {
+        "value" : 6.82,
+        "formatted" : "6 ó 49 p"
+      },
+      "standing" : "above",
+      "from" : "2026-12-06",
+      "to" : "2026-12-12",
+      "sampleSize" : 6
+    },
+    "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2026-12-06..2026-12-12" ],
+    "uncertainty" : {
+      "level" : "insufficient",
+      "reasons" : [ "small_sample" ],
+      "sampleSize" : 6,
+      "coverage" : 0.86,
+      "note" : null
+    }
+  }, {
+    "id" : "v1",
+    "type" : "time_series",
+    "title" : "alváshossz",
+    "fallbackText" : "alváshossz, 2026-11-29..2026-12-12: 12/14 napon van adat, átlag 6 ó 48 p, legkisebb 6 ó 12 p (2026-11-29), legnagyobb 7 ó 24 p (2026-12-06), legutóbbi 7 ó 24 p.",
+    "payload" : {
+      "from" : "2026-11-29",
+      "to" : "2026-12-12",
+      "series" : [ {
+        "metric" : "SLEEP_DURATION_H",
+        "label" : "alváshossz",
+        "points" : [ {
+          "date" : "2026-11-29",
+          "value" : 6.20
+        }, {
+          "date" : "2026-11-30",
+          "value" : 6.20
+        }, {
+          "date" : "2026-12-01",
+          "value" : 6.20
+        }, {
+          "date" : "2026-12-02",
+          "value" : 6.20
+        }, {
+          "date" : "2026-12-03"
+        }, {
+          "date" : "2026-12-04",
+          "value" : 6.20
+        }, {
+          "date" : "2026-12-05",
+          "value" : 6.20
+        }, {
+          "date" : "2026-12-06",
+          "value" : 7.40
+        }, {
+          "date" : "2026-12-07",
+          "value" : 7.40
+        }, {
+          "date" : "2026-12-08",
+          "value" : 7.40
+        }, {
+          "date" : "2026-12-09"
+        }, {
+          "date" : "2026-12-10",
+          "value" : 7.40
+        }, {
+          "date" : "2026-12-11",
+          "value" : 7.40
+        }, {
+          "date" : "2026-12-12",
+          "value" : 7.40
+        } ]
+      } ],
+      "baseline" : 7.00,
+      "annotations" : [ ]
+    },
+    "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2026-11-29..2026-12-12" ],
+    "uncertainty" : {
+      "level" : "moderate",
+      "reasons" : [ "small_sample" ],
+      "sampleSize" : 12,
+      "coverage" : 0.86,
+      "note" : null
+    }
+  }, {
+    "id" : "v2",
+    "type" : "comparison",
+    "title" : "alváshossz",
+    "fallbackText" : "alváshossz: Az elmúlt 7 nap (2026-12-06..2026-12-12) átlag 7 ó 24 p [6/7], Előtte 7 nap (2026-11-29..2026-12-05) átlag 6 ó 12 p [6/7], különbség +1 ó 12 p (+19,4%).",
+    "payload" : {
+      "metric" : "SLEEP_DURATION_H",
+      "label" : "alváshossz",
+      "a" : {
+        "label" : "Az elmúlt 7 nap",
+        "from" : "2026-12-06",
+        "to" : "2026-12-12",
+        "value" : {
+          "value" : 7.40,
+          "formatted" : "7 ó 24 p"
+        },
+        "sampleSize" : 6
+      },
+      "b" : {
+        "label" : "Előtte 7 nap",
+        "from" : "2026-11-29",
+        "to" : "2026-12-05",
+        "value" : {
+          "value" : 6.20,
+          "formatted" : "6 ó 12 p"
+        },
+        "sampleSize" : 6
+      },
+      "difference" : {
+        "value" : 1.20,
+        "percent" : 19.4,
+        "formatted" : "+1 ó 12 p",
+        "direction" : "up",
+        "comparedTo" : "Előtte 7 nap"
+      },
+      "series" : [ {
+        "metric" : "SLEEP_DURATION_H",
+        "label" : "Az elmúlt 7 nap",
+        "points" : [ {
+          "date" : "2026-12-06",
+          "value" : 7.40
+        }, {
+          "date" : "2026-12-07",
+          "value" : 7.40
+        }, {
+          "date" : "2026-12-08",
+          "value" : 7.40
+        }, {
+          "date" : "2026-12-09"
+        }, {
+          "date" : "2026-12-10",
+          "value" : 7.40
+        }, {
+          "date" : "2026-12-11",
+          "value" : 7.40
+        }, {
+          "date" : "2026-12-12",
+          "value" : 7.40
+        } ]
+      }, {
+        "metric" : "SLEEP_DURATION_H",
+        "label" : "Előtte 7 nap",
+        "points" : [ {
+          "date" : "2026-11-29",
+          "value" : 6.20
+        }, {
+          "date" : "2026-11-30",
+          "value" : 6.20
+        }, {
+          "date" : "2026-12-01",
+          "value" : 6.20
+        }, {
+          "date" : "2026-12-02",
+          "value" : 6.20
+        }, {
+          "date" : "2026-12-03"
+        }, {
+          "date" : "2026-12-04",
+          "value" : 6.20
+        }, {
+          "date" : "2026-12-05",
+          "value" : 6.20
+        } ]
+      } ]
+    },
+    "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2026-12-06..2026-12-12", "metric:SLEEP_DURATION_H:2026-11-29..2026-12-05" ],
+    "uncertainty" : {
+      "level" : "insufficient",
+      "reasons" : [ "small_sample" ],
+      "sampleSize" : 6,
+      "coverage" : 0.86,
+      "note" : null
+    }
+  }, {
+    "id" : "v3",
+    "type" : "insight",
+    "title" : null,
+    "fallbackText" : "Az elmúlt héten hosszabb éjszakáid voltak, mint az előtte levő héten.",
+    "payload" : {
+      "text" : "Az elmúlt héten hosszabb éjszakáid voltak, mint az előtte levő héten.",
+      "basis" : "model_text"
+    },
+    "evidenceRefs" : [ ],
+    "uncertainty" : {
+      "level" : "moderate",
+      "reasons" : [ "model_text" ],
+      "sampleSize" : null,
+      "coverage" : null,
+      "note" : null
+    }
+  }, {
+    "id" : "v4",
+    "type" : "source_list",
+    "title" : "Források",
+    "fallbackText" : "Források: alváshossz; alváshossz; alváshossz",
+    "payload" : {
+      "sources" : [ {
+        "evidenceId" : "metric:SLEEP_DURATION_H:2026-12-06..2026-12-12",
+        "label" : "alváshossz",
+        "detail" : "2026-12-06..2026-12-12"
+      }, {
+        "evidenceId" : "metric:SLEEP_DURATION_H:2026-11-29..2026-12-12",
+        "label" : "alváshossz",
+        "detail" : "2026-11-29..2026-12-12"
+      }, {
+        "evidenceId" : "metric:SLEEP_DURATION_H:2026-11-29..2026-12-05",
+        "label" : "alváshossz",
+        "detail" : "2026-11-29..2026-12-05"
+      } ]
+    },
+    "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2026-12-06..2026-12-12", "metric:SLEEP_DURATION_H:2026-11-29..2026-12-12", "metric:SLEEP_DURATION_H:2026-11-29..2026-12-05" ],
+    "uncertainty" : null
+  } ],
+  "evidence" : [ {
+    "id" : "metric:SLEEP_DURATION_H:2026-12-06..2026-12-12",
+    "kind" : "metric_series",
+    "label" : "alváshossz",
+    "entityId" : null,
+    "metric" : "SLEEP_DURATION_H",
+    "from" : "2026-12-06",
+    "to" : "2026-12-12"
+  }, {
+    "id" : "metric:SLEEP_DURATION_H:2026-11-29..2026-12-12",
+    "kind" : "metric_series",
+    "label" : "alváshossz",
+    "entityId" : null,
+    "metric" : "SLEEP_DURATION_H",
+    "from" : "2026-11-29",
+    "to" : "2026-12-12"
+  }, {
+    "id" : "metric:SLEEP_DURATION_H:2026-11-29..2026-12-05",
+    "kind" : "metric_series",
+    "label" : "alváshossz",
+    "entityId" : null,
+    "metric" : "SLEEP_DURATION_H",
+    "from" : "2026-11-29",
+    "to" : "2026-12-05"
+  } ],
+  "suggestedActions" : [ ],
+  "uncertainty" : {
+    "level" : "insufficient",
+    "reasons" : [ "small_sample" ],
+    "sampleSize" : 6,
+    "coverage" : 0.86,
+    "note" : null
+  },
+  "followUpQuestions" : [ ],
+  "generatedAt" : "2026-12-12T22:38:55.780036Z"
+}

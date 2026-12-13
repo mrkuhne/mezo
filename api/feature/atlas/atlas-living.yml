@@ -1,0 +1,386 @@
+openapi: 3.0.3
+info: { title: mezo atlas living fragment, version: 1.0.0 }
+# Atlas Intelligence (mezo-r36n9.420) W2 — living interface state and adaptive dashboard decision.
+# Two deterministic read models: no model call, nothing stored except the dashboard opt-out preference.
+# Wire rules: docs/atlas-intelligence/workstreams/README.md §4 — every state is a plain string whose known values are
+# listed in its description (never an OpenAPI enum on a response), additive optional fields only.
+tags:
+  - name: AtlasLiving
+    description: >-
+      Atlas Intelligence (mezo-r36n9.420) — the semantic living state of the day (time of day, recovery, load, energy,
+      activity, attention, mood). No colours, no animation parameters, no screen copy: the design system decides how
+      a state looks.
+  - name: AtlasDashboard
+    description: >-
+      Atlas Intelligence (mezo-r36n9.420) — the explainable decision for the home screen (which modules, in which
+      order, which are highlighted, one call to action) and the owner's personalisation opt-out.
+paths:
+  /api/atlas/living-state:
+    get:
+      tags: [AtlasLiving]
+      operationId: getAtlasLivingState
+      summary: The living state of one day (AtlasLiving)
+      description: >-
+        Deterministic, no model call. Today's state is evaluated at the server's current time in the owner's zone; a
+        past date returns the state as it was at the end of that day with activityPhase idle; a future date is a 400.
+        Missing inputs never fail the call: the affected state is `unknown` and `confidence` drops.
+      parameters:
+        - name: date
+          in: query
+          required: false
+          description: The calendar day (yyyy-MM-dd) in the owner's zone. Omitted = today.
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: The living state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasLivingState' }
+        '400':
+          description: Malformed or future date
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: Not found (never returned for the owner's own data; documented for contract uniformity)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: Conflict (never returned today; documented for contract uniformity)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/dashboard-decision:
+    get:
+      tags: [AtlasDashboard]
+      operationId: getAtlasDashboardDecision
+      summary: The explainable home-screen decision of one day (AtlasDashboard)
+      description: >-
+        Deterministic, no model call. Over the fixed module allowlist: which modules show, in which order, which are
+        highlighted and one optional call to action, each with a rationale. When personalisation is off, the date is
+        in the past or nothing applies, the answer is the stable default order. A future date is a 400.
+      parameters:
+        - name: date
+          in: query
+          required: false
+          description: The calendar day (yyyy-MM-dd) in the owner's zone. Omitted = today.
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: The decision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasDashboardDecision' }
+        '400':
+          description: Malformed or future date
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: Not found (never returned for the owner's own data; documented for contract uniformity)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: Conflict (never returned today; documented for contract uniformity)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/dashboard-preference:
+    get:
+      tags: [AtlasDashboard]
+      operationId: getAtlasDashboardPreference
+      summary: Whether the home screen may adapt (AtlasDashboard)
+      description: Default true until the owner switches it off.
+      responses:
+        '200':
+          description: The preference
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasDashboardPreference' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: Not found (never returned; documented for contract uniformity)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: Conflict (never returned; documented for contract uniformity)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+    put:
+      tags: [AtlasDashboard]
+      operationId: putAtlasDashboardPreference
+      summary: Switch the home-screen personalisation on or off (AtlasDashboard)
+      description: >-
+        Replaces the preference (last write wins). Off = stable default order, no highlights, no call to action
+        except a safety one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtlasDashboardPreference' }
+      responses:
+        '200':
+          description: The stored preference
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasDashboardPreference' }
+        '400':
+          description: Missing or malformed body
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: Not found (never returned; documented for contract uniformity)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: Conflict (never returned; documented for contract uniformity)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+components:
+  schemas:
+    AtlasLivingState:
+      type: object
+      description: >
+        The semantic state of one day. Every state is a plain string; a client that meets a value it does not know
+        treats it as the neutral one (`unknown`, `steady`, `calm`, `gentle`, `none`). No colours, no animation
+        parameters and no screen copy are ever part of it.
+      required: [schemaVersion, date, timeOfDay, dayPhase, recoveryState, loadState, energyState, activityPhase,
+                 attentionLevel, primaryContext, visualMood, motionIntensity, progress, confidence, uncertainty,
+                 evidenceRefs, updatedAt, validUntil]
+      properties:
+        schemaVersion:
+          type: integer
+          minimum: 1
+          description: 1 today.
+        date:
+          type: string
+          format: date
+        timeOfDay:
+          type: string
+          description: "Known values: night, early_morning, morning, midday, afternoon, evening, late_evening. The owner-zone clock; boundaries are server configuration."
+        dayPhase:
+          type: string
+          description: "Known values: rise, day, wind_down (04-10, 10-18, 18-04 by default)."
+        recoveryState:
+          type: string
+          description: "Known values: recovered, okay, strained, unknown, learning (learning = the personal baseline is not built yet)."
+        loadState:
+          type: string
+          description: "Known values: light, balanced, heavy, overreaching, unknown."
+        energyState:
+          type: string
+          description: "Known values: high, steady, low, unknown. From the latest check-in against the owner's own baseline, else derived from recovery with lower confidence."
+        activityPhase:
+          type: string
+          description: "Known values: idle, pre_workout, in_workout, post_workout, rest_day, recovery_mode."
+        attentionLevel:
+          type: string
+          description: "Known values: none, low, medium, high."
+        primaryContext:
+          type: string
+          description: "Known values: recovery_mode, workout_soon, workout_running, workout_done, checkin_due, data_missing, rest_day, wind_down, steady. The first matching rule in that order."
+        visualMood:
+          type: string
+          description: "Known values: calm, focused, energised, restorative, alert. A pure function of the other states."
+        motionIntensity:
+          type: string
+          description: "Known values: still, gentle, lively. A pure function of the other states."
+        progress:
+          $ref: '#/components/schemas/AtlasLivingProgress'
+        nextEvent:
+          $ref: '#/components/schemas/AtlasLivingNextEvent'
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Share of the inputs that were present.
+        uncertainty:
+          $ref: '#/components/schemas/AtlasUncertainty'
+        evidenceRefs:
+          type: array
+          description: The inputs the state rests on.
+          items: { $ref: '#/components/schemas/AtlasEvidenceRef' }
+        updatedAt:
+          type: string
+          format: date-time
+          description: When the state was computed.
+        validUntil:
+          type: string
+          format: date-time
+          description: The next moment at which any field can change by time alone; re-read then (or earlier on an event).
+    AtlasLivingProgress:
+      type: object
+      description: Today's planned items done (workouts, habits, check-ins, meals). planned 0 means there is nothing to measure and share is 0.
+      required: [done, planned, share]
+      properties:
+        done: { type: integer, minimum: 0 }
+        planned: { type: integer, minimum: 0 }
+        share: { type: number, minimum: 0, maximum: 1 }
+    AtlasLivingNextEvent:
+      type: object
+      description: The next workout window or due check-in. Absent when there is none or the day is in the past.
+      required: [kind, title, startsAt, minutesUntil]
+      properties:
+        kind:
+          type: string
+          description: "Known values: workout, checkin."
+        title:
+          type: string
+          maxLength: 120
+          description: Plain text in the owner's language.
+        startsAt:
+          type: string
+          format: date-time
+        minutesUntil:
+          type: integer
+          minimum: 0
+          description: 0 when it is due now or already started.
+    AtlasDashboardDecision:
+      type: object
+      description: >
+        Which modules of the home screen show, in which order, which are highlighted and the one call to action,
+        each deviation explained. The server never sends layout code; it only names modules of a fixed allowlist.
+      required: [schemaVersion, decisionVersion, decisionId, date, personalised, modules, sectionOrder,
+                 highlightedModules, suggestedContext, urgency, rationale, evidenceRefs, computedAt, expiresAt]
+      properties:
+        schemaVersion:
+          type: integer
+          minimum: 1
+          description: 1 today.
+        decisionVersion:
+          type: integer
+          minimum: 1
+          description: Version of the rule set that produced the decision.
+        decisionId:
+          type: string
+          maxLength: 64
+          description: A hash of the decision's inputs. The same inputs give the same id, so a client that already shows it can skip the re-layout.
+        date:
+          type: string
+          format: date
+        personalised:
+          type: boolean
+          description: False when the owner switched personalisation off or the date is in the past; the order is then the stable default.
+        modules:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasDashboardModule' }
+        sectionOrder:
+          type: array
+          description: >
+            Module ids in display order. Allowlist: problem, message, learning, day, habits, routine, experts, timeline
+            (the client maps them to its sections). It lists only visible modules. A module outside the allowlist never appears.
+          items: { type: string }
+        highlightedModules:
+          type: array
+          maxItems: 2
+          items: { type: string }
+        primaryCta:
+          $ref: '#/components/schemas/AtlasDashboardCta'
+        suggestedContext:
+          type: string
+          description: The living state's primaryContext (known values as there).
+        urgency:
+          type: string
+          description: "Known values: none, low, medium, high."
+        rationale:
+          type: array
+          description: One entry for every deviation from the default order, every highlight and the call to action.
+          items: { $ref: '#/components/schemas/AtlasDashboardRationale' }
+        evidenceRefs:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasEvidenceRef' }
+        computedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          description: The earlier of the next phase boundary and the moment a time-based rule would flip.
+    AtlasDashboardModule:
+      type: object
+      required: [id, visible, core]
+      properties:
+        id:
+          type: string
+          description: "Known values: problem, message, learning, day, habits, routine, experts, timeline."
+        visible:
+          type: boolean
+        core:
+          type: boolean
+          description: A core module (message, day, timeline, and problem when present) is never hidden.
+        reason:
+          type: string
+          maxLength: 60
+          description: Rule code that changed the module, for example past_day or recovery_mode. Absent when nothing changed it.
+    AtlasDashboardCta:
+      type: object
+      description: The one thing worth doing next. An offer only; the client decides how to present it.
+      required: [id, kind, label]
+      properties:
+        id:
+          type: string
+          maxLength: 64
+        kind:
+          type: string
+          description: "Known values: start_workout, open_checkin, log_missing, open_discovery, open_experiment, open_review, open_recovery."
+        label:
+          type: string
+          maxLength: 120
+          description: Plain text in the owner's language.
+        moduleId:
+          type: string
+          description: The module the offer belongs to.
+        objectId:
+          type: string
+          format: uuid
+          description: The discovery, experiment or review the offer opens, when there is one.
+        signals:
+          type: array
+          description: For log_missing, the missing signals. Known values are sleep and meals.
+          items: { type: string }
+    AtlasDashboardRationale:
+      type: object
+      required: [code, text]
+      properties:
+        code:
+          type: string
+          description: "Known values: workout_soon, checkin_due, data_missing, routine_milestone, new_discovery, experiment_closed, review_ready, rest_day, wind_down, recovery_mode, problem, past_day, personalisation_off, default_order."
+        text:
+          type: string
+          maxLength: 300
+          description: Plain text in the owner's language.
+        moduleId:
+          type: string
+    AtlasDashboardPreference:
+      type: object
+      required: [personalised]
+      properties:
+        personalised:
+          type: boolean
+          description: True (the default) lets the home screen adapt; false keeps the stable default order.

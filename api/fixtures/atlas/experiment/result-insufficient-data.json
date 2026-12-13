@@ -1,0 +1,227 @@
+{
+  "experiment": {
+    "id": "00000000-0000-4000-8000-000000000500",
+    "source": "atlas",
+    "title": "Korai lefekvés",
+    "hypothesis": "Ha korábban fekszem le, alacsonyabb lesz a nyugalmi pulzusom.",
+    "goal": null,
+    "protocol": "Este 30 perccel korábban fekszem le, és legalább 8 órát alszom.",
+    "metrics": [
+      {
+        "metric": "resting-hr",
+        "label": "nyugalmi pulzus",
+        "primary": true
+      }
+    ],
+    "expectedDirection": "down",
+    "status": "completed",
+    "baseline": {
+      "from": "2026-11-21",
+      "to": "2026-11-30"
+    },
+    "period": {
+      "from": "2026-12-01",
+      "to": "2026-12-10",
+      "plannedDays": 10
+    },
+    "adherence": {
+      "followedDays": 10,
+      "observedDays": 10,
+      "share": 1.0
+    },
+    "dataQuality": {
+      "level": "insufficient",
+      "reasons": [
+        "small_sample",
+        "low_coverage"
+      ],
+      "sampleSize": 3,
+      "coverage": 0.3,
+      "note": "Túl kevés a nap adattal ahhoz, hogy bármit mondjunk."
+    },
+    "overlapsWith": [],
+    "verdict": "insufficient_data",
+    "decision": null,
+    "followUp": null,
+    "sourceDiscoveryId": null,
+    "evidenceRefs": [
+      {
+        "id": "experiment:00000000-0000-4000-8000-000000000500",
+        "kind": "experiment",
+        "label": "Korai lefekvés",
+        "entityId": "00000000-0000-4000-8000-000000000500",
+        "metric": null,
+        "from": null,
+        "to": null
+      }
+    ],
+    "editable": true
+  },
+  "verdict": "insufficient_data",
+  "result": {
+    "experimentId": "00000000-0000-4000-8000-000000000500",
+    "title": "Korai lefekvés",
+    "hypothesis": "Ha korábban fekszem le, alacsonyabb lesz a nyugalmi pulzusom.",
+    "from": "2026-12-01",
+    "to": "2026-12-10",
+    "verdict": "insufficient_data",
+    "adherence": 1.0,
+    "metrics": [
+      {
+        "metric": "resting-hr",
+        "label": "nyugalmi pulzus",
+        "baseline": {
+          "label": "Előtte",
+          "from": "2026-11-21",
+          "to": "2026-11-30",
+          "value": {
+            "value": 70.3,
+            "unit": null,
+            "formatted": "70,3"
+          },
+          "sampleSize": 10
+        },
+        "during": {
+          "label": "Alatta",
+          "from": "2026-12-01",
+          "to": "2026-12-10",
+          "value": {
+            "value": 64.0,
+            "unit": null,
+            "formatted": "64,0"
+          },
+          "sampleSize": 3
+        },
+        "difference": {
+          "value": -6.3,
+          "percent": -8.962,
+          "formatted": "-6,3 (-9,0 %)",
+          "direction": "down",
+          "comparedTo": "az előtte lévő napok"
+        },
+        "effectSize": -1.0,
+        "magnitude": "large",
+        "outliers": 0
+      }
+    ],
+    "confounders": [],
+    "decision": "none"
+  },
+  "dataQuality": {
+    "level": "insufficient",
+    "reasons": [
+      "small_sample",
+      "low_coverage"
+    ],
+    "sampleSize": 3,
+    "coverage": 0.3,
+    "note": "Túl kevés a nap adattal ahhoz, hogy bármit mondjunk."
+  },
+  "view": {
+    "responseId": "00000000-0000-4000-8000-000000000501",
+    "schemaVersion": 1,
+    "narrative": null,
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "experiment_result",
+        "title": "Korai lefekvés",
+        "fallbackText": "Kísérlet: Korai lefekvés. Eredmény: túl kevés adat. nyugalmi pulzus: 70,3 -> 64,0.",
+        "payload": {
+          "experimentId": "00000000-0000-4000-8000-000000000500",
+          "title": "Korai lefekvés",
+          "hypothesis": "Ha korábban fekszem le, alacsonyabb lesz a nyugalmi pulzusom.",
+          "from": "2026-12-01",
+          "to": "2026-12-10",
+          "verdict": "insufficient_data",
+          "adherence": 1.0,
+          "metrics": [
+            {
+              "metric": "resting-hr",
+              "label": "nyugalmi pulzus",
+              "baseline": {
+                "label": "Előtte",
+                "from": "2026-11-21",
+                "to": "2026-11-30",
+                "value": {
+                  "value": 70.3,
+                  "formatted": "70,3"
+                },
+                "sampleSize": 10
+              },
+              "during": {
+                "label": "Alatta",
+                "from": "2026-12-01",
+                "to": "2026-12-10",
+                "value": {
+                  "value": 64.0,
+                  "formatted": "64,0"
+                },
+                "sampleSize": 3
+              },
+              "difference": {
+                "value": -6.3,
+                "percent": -8.962,
+                "formatted": "-6,3 (-9,0 %)",
+                "direction": "down",
+                "comparedTo": "az előtte lévő napok"
+              },
+              "effectSize": -1.0,
+              "magnitude": "large",
+              "outliers": 0
+            }
+          ],
+          "confounders": [],
+          "decision": "none"
+        },
+        "evidenceRefs": [
+          "experiment:00000000-0000-4000-8000-000000000500",
+          "metric:RESTING_HR:2026-11-21..2026-12-10"
+        ],
+        "uncertainty": {
+          "level": "insufficient",
+          "reasons": [
+            "small_sample",
+            "low_coverage"
+          ],
+          "sampleSize": 3,
+          "coverage": 0.3,
+          "note": "Túl kevés a nap adattal ahhoz, hogy bármit mondjunk."
+        }
+      }
+    ],
+    "evidence": [
+      {
+        "id": "experiment:00000000-0000-4000-8000-000000000500",
+        "kind": "experiment",
+        "label": "Korai lefekvés",
+        "entityId": "00000000-0000-4000-8000-000000000500",
+        "metric": null,
+        "from": null,
+        "to": null
+      },
+      {
+        "id": "metric:RESTING_HR:2026-11-21..2026-12-10",
+        "kind": "metric_series",
+        "label": "nyugalmi pulzus",
+        "entityId": null,
+        "metric": "RESTING_HR",
+        "from": "2026-11-21",
+        "to": "2026-12-10"
+      }
+    ],
+    "suggestedActions": [],
+    "uncertainty": {
+      "level": "insufficient",
+      "reasons": [
+        "small_sample",
+        "low_coverage"
+      ],
+      "sampleSize": 3,
+      "coverage": 0.3,
+      "note": "Túl kevés a nap adattal ahhoz, hogy bármit mondjunk."
+    },
+    "followUpQuestions": [],
+    "generatedAt": "2026-12-12T07:05:00Z"
+  }
+}

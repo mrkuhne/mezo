@@ -1,0 +1,125 @@
+{
+  "responseId" : "0ebb8e67-4d2b-4c04-a45e-ed2c9f6f9aad",
+  "schemaVersion" : 1,
+  "narrative" : null,
+  "blocks" : [ {
+    "id" : "v0",
+    "type" : "metric",
+    "title" : "alváshossz",
+    "fallbackText" : "alváshossz (2026-12-06..2026-12-12): –. 0/7 nap adata.",
+    "payload" : {
+      "metric" : "SLEEP_DURATION_H",
+      "label" : "alváshossz",
+      "value" : {
+        "formatted" : "–"
+      },
+      "standing" : "unknown",
+      "from" : "2026-12-06",
+      "to" : "2026-12-12",
+      "sampleSize" : 0
+    },
+    "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2026-12-06..2026-12-12" ],
+    "uncertainty" : {
+      "level" : "insufficient",
+      "reasons" : [ "small_sample", "low_coverage" ],
+      "sampleSize" : 0,
+      "coverage" : 0.00,
+      "note" : null
+    }
+  }, {
+    "id" : "v1",
+    "type" : "time_series",
+    "title" : "lépésszám",
+    "fallbackText" : "lépésszám, 2026-11-29..2026-12-12: 0/14 napon van adat.",
+    "payload" : {
+      "from" : "2026-11-29",
+      "to" : "2026-12-12",
+      "series" : [ {
+        "metric" : "STEPS",
+        "label" : "lépésszám",
+        "points" : [ {
+          "date" : "2026-11-29"
+        }, {
+          "date" : "2026-11-30"
+        }, {
+          "date" : "2026-12-01"
+        }, {
+          "date" : "2026-12-02"
+        }, {
+          "date" : "2026-12-03"
+        }, {
+          "date" : "2026-12-04"
+        }, {
+          "date" : "2026-12-05"
+        }, {
+          "date" : "2026-12-06"
+        }, {
+          "date" : "2026-12-07"
+        }, {
+          "date" : "2026-12-08"
+        }, {
+          "date" : "2026-12-09"
+        }, {
+          "date" : "2026-12-10"
+        }, {
+          "date" : "2026-12-11"
+        }, {
+          "date" : "2026-12-12"
+        } ]
+      } ],
+      "annotations" : [ ]
+    },
+    "evidenceRefs" : [ "metric:STEPS:2026-11-29..2026-12-12" ],
+    "uncertainty" : {
+      "level" : "insufficient",
+      "reasons" : [ "small_sample", "low_coverage" ],
+      "sampleSize" : 0,
+      "coverage" : 0.00,
+      "note" : null
+    }
+  }, {
+    "id" : "v2",
+    "type" : "insight",
+    "title" : null,
+    "fallbackText" : "Ehhez még kevés adat van, érdemes pár napig naplózni.",
+    "payload" : {
+      "text" : "Ehhez még kevés adat van, érdemes pár napig naplózni.",
+      "basis" : "model_text"
+    },
+    "evidenceRefs" : [ ],
+    "uncertainty" : {
+      "level" : "moderate",
+      "reasons" : [ "model_text" ],
+      "sampleSize" : null,
+      "coverage" : null,
+      "note" : null
+    }
+  } ],
+  "evidence" : [ {
+    "id" : "metric:SLEEP_DURATION_H:2026-12-06..2026-12-12",
+    "kind" : "metric_series",
+    "label" : "alváshossz",
+    "entityId" : null,
+    "metric" : "SLEEP_DURATION_H",
+    "from" : "2026-12-06",
+    "to" : "2026-12-12"
+  }, {
+    "id" : "metric:STEPS:2026-11-29..2026-12-12",
+    "kind" : "metric_series",
+    "label" : "lépésszám",
+    "entityId" : null,
+    "metric" : "STEPS",
+    "from" : "2026-11-29",
+    "to" : "2026-12-12"
+  } ],
+  "suggestedActions" : [ ],
+  "uncertainty" : {
+    "level" : "insufficient",
+    "reasons" : [ "small_sample", "low_coverage" ],
+    "sampleSize" : 0,
+    "coverage" : 0.00,
+    "note" : null
+  },
+  "followUpQuestions" : [ ],
+  "generatedAt" : "2026-12-12T22:38:56.898697Z"
+}

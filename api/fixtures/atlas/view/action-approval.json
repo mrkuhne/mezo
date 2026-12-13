@@ -1,0 +1,34 @@
+{
+  "responseId" : "c2092ec3-8fb6-4161-83bd-7aab196b3436",
+  "schemaVersion" : 1,
+  "narrative" : null,
+  "blocks" : [ {
+    "id" : "v0",
+    "type" : "action_preview",
+    "title" : null,
+    "fallbackText" : "Kártya (pending): water",
+    "payload" : {
+      "actionId" : "a6d9e39e-92e8-4150-8fd8-8c75a23121f9",
+      "actionType" : "water",
+      "summary" : "water",
+      "status" : "pending",
+      "reversible" : true,
+      "steps" : [ ]
+    },
+    "evidenceRefs" : [ "action:a6d9e39e-92e8-4150-8fd8-8c75a23121f9" ],
+    "uncertainty" : null
+  } ],
+  "evidence" : [ {
+    "id" : "action:a6d9e39e-92e8-4150-8fd8-8c75a23121f9",
+    "kind" : "action",
+    "label" : "water",
+    "entityId" : "a6d9e39e-92e8-4150-8fd8-8c75a23121f9",
+    "metric" : null,
+    "from" : null,
+    "to" : null
+  } ],
+  "suggestedActions" : [ ],
+  "uncertainty" : null,
+  "followUpQuestions" : [ ],
+  "generatedAt" : "2026-12-12T22:38:56.881772Z"
+}

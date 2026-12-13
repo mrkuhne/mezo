@@ -1,0 +1,12 @@
+{
+  "allowed": false,
+  "confirmationRequired": false,
+  "reasons": [
+    {
+      "code": "ATLAS_SAFETY_LOAD_DURING_RECOVERY",
+      "kind": "blocked",
+      "field": "date",
+      "message": "Most pihenőidőszakban vagy, ezért nem teszek be újabb edzést. Ha jobban vagy, szólj."
+    }
+  ]
+}

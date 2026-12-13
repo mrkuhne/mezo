@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "planId": "6b1f3c52-8d0e-4a57-9e41-2f7c0a9d1b10",
+  "title": "Röplabda, edzés áthelyezése, jegyzet",
+  "status": "done",
+  "executionState": "done",
+  "steps": [
+    {
+      "index": 1,
+      "actionType": "sport",
+      "validatedArguments": {
+        "sport": "röplabda",
+        "date": "2026-12-12",
+        "time": "18:00",
+        "durationMin": 120,
+        "rpe": 7.0,
+        "kcal": 820
+      },
+      "dependencies": [],
+      "line": "sport: röplabda, 120 perc (2026-12-12)",
+      "impact": "adds_entry",
+      "confirmationRequired": false,
+      "reversibility": "reversible",
+      "idempotencyKey": "0b9c5e0e-3d5a-5c6e-8f11-6a0f0d2b7e01",
+      "executionState": "done",
+      "undoReference": "plan-step:6cf96eb0-d436-58d8-a8d8-e9142c5d348f",
+      "executedAt": "2026-12-12T17:31:04Z"
+    },
+    {
+      "index": 2,
+      "actionType": "move_workout",
+      "validatedArguments": {
+        "templateSessionId": "3a8f6d10-5b2e-4c71-8d93-1e0f7a6b2c44",
+        "fromDate": "2026-12-12",
+        "toDate": "2026-12-13",
+        "time": "17:00"
+      },
+      "dependencies": [],
+      "line": "edzés áthelyezése: 2026-12-12 -> 2026-12-13, 17:00",
+      "impact": "changes_schedule",
+      "confirmationRequired": false,
+      "reversibility": "reversible",
+      "idempotencyKey": "5d2a7a4c-91b4-5f0b-a7c3-0e8b6f3d9c02",
+      "executionState": "done",
+      "undoReference": "plan-step:cac67e42-720f-5729-ab9a-9b1be0770531",
+      "executedAt": "2026-12-12T17:31:04Z"
+    },
+    {
+      "index": 3,
+      "actionType": "journal",
+      "validatedArguments": {
+        "text": "A vállam ma fáradt volt a röplabda után.",
+        "date": "2026-12-12"
+      },
+      "dependencies": [
+        1
+      ],
+      "line": "napló: A vállam ma fáradt volt a röplabda után.",
+      "impact": "adds_entry",
+      "confirmationRequired": false,
+      "reversibility": "reversible",
+      "idempotencyKey": "c41e8d73-2a6f-5b19-b0d4-7c1a9e5f3d03",
+      "executionState": "done",
+      "undoReference": "plan-step:9c7de164-95e5-520e-9aba-c9fc214497f1",
+      "executedAt": "2026-12-12T17:31:04Z"
+    }
+  ],
+  "confirmationRequired": true,
+  "fallbackText": "Röplabda, edzés áthelyezése, jegyzet: 1. sport: röplabda, 120 perc; 2. edzés áthelyezése holnapra; 3. napló: a vállam fáradt volt",
+  "undoUntil": "2026-12-13T17:31:04Z"
+}

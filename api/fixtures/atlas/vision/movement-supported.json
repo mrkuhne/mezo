@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "supported": true,
+  "unsupportedReasons": [],
+  "exercise": "Hátsó guggolás",
+  "phases": [
+    {
+      "name": "Leereszkedés",
+      "frameIndexes": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "Felállás",
+      "frameIndexes": [
+        3,
+        4
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "phase": "Leereszkedés",
+      "text": "A rúd a lábfej közepe felett marad.",
+      "confidence": "moderate",
+      "basis": "visible"
+    },
+    {
+      "text": "A felsőtest egyenes marad.",
+      "confidence": "low",
+      "basis": "visible"
+    }
+  ],
+  "limitations": [
+    "Az állóképek nem mutatják a sebességet, a terhelést és a fájdalmat.",
+    "Ez nem biomechanikai mérés.",
+    "Ez nem orvosi vélemény."
+  ],
+  "disclaimer": "Csak az látható, amit a kiválasztott állóképeken látni. Nem helyettesít edzőt vagy szakembert.",
+  "uncertainty": {
+    "level": "high",
+    "reasons": [
+      "model_text",
+      "single_source"
+    ],
+    "sampleSize": 4,
+    "coverage": 1.0
+  }
+}

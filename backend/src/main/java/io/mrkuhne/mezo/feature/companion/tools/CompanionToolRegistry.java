@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.tools;
 
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
+import io.mrkuhne.mezo.feature.companion.port.AtlasTurnPort;
 import io.mrkuhne.mezo.feature.companion.port.ChatActionPort;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import lombok.RequiredArgsConstructor;
@@ -48,6 +49,8 @@ public class CompanionToolRegistry {
     private final CapacityTools capacityTools;
     /** mezo-r36n9.407: the action cards' proposing tools; no bean = read-only chat. */
     private final ObjectProvider<ChatActionPort> chatActions;
+    /** mezo-r36n9.420: the typed-answer tools of Atlas; no bean = today's catalogue. */
+    private final ObjectProvider<AtlasTurnPort> atlasTurn;
 
     /** Same owned source readers, without a fabricated current conversation. */
     public List<ToolCallback> feedCallbacks(ToolCallAudit audit) {
@@ -63,6 +66,8 @@ public class CompanionToolRegistry {
         Arrays.stream(ToolCallbacks.from(conversationContextTools, personalRecordTools, dayTools))
                 .map(cb -> new RecordingToolCallback(cb, audit)).forEach(all::add);
         chatActions.ifAvailable(port -> port.tools().stream()
+                .map(cb -> new RecordingToolCallback(cb, audit)).forEach(all::add));
+        atlasTurn.ifAvailable(port -> port.tools().stream()
                 .map(cb -> new RecordingToolCallback(cb, audit)).forEach(all::add));
         return List.copyOf(all);
     }

@@ -418,6 +418,72 @@ tags:
       Napi jelölők (mezo-r36n9.288.5) — per-day counters the Boop Napló tab taps
       up (alcohol drinks, caffeine cups). One row per user + date + kind; the
       phone sends the whole count (idempotent, last write wins).
+  - name: AtlasCore
+    description: >-
+      Atlas Intelligence core (mezo-r36n9.420) — the semantic event log the
+      client polls, and the owner-only counters of the structured model calls.
+  - name: AtlasView
+    description: >-
+      Atlas typed answers (mezo-r36n9.420) — ask for a view of the owner's data
+      (blocks whose numbers the server read), and discover the request kinds and
+      the metrics that can be asked for.
+  - name: AtlasLiving
+    description: >-
+      Atlas Intelligence (mezo-r36n9.420) — the semantic living state of the day
+      (time of day, recovery, load, energy, activity, attention, mood). No
+      colours, no animation parameters, no screen copy: the design system
+      decides how a state looks.
+  - name: AtlasDashboard
+    description: >-
+      Atlas Intelligence (mezo-r36n9.420) — the explainable decision for the
+      home screen (which modules, in which order, which are highlighted, one
+      call to action) and the owner's personalisation opt-out.
+  - name: AtlasTwin
+    description: >-
+      Atlas digital twin (mezo-r36n9.420) — "what Atlas knows and assumes about
+      you", with where each item comes from and what the owner can do about it.
+      Never a simulation of the body and never a validated prediction.
+  - name: AtlasDiscovery
+    description: >-
+      Discoveries 2.0 (mezo-r36n9.420): a read model over the pattern engine's
+      rows with honest statistics recomputed at read time. An association is
+      never worded as a cause.
+  - name: AtlasExperiment
+    description: >-
+      Personal experiments (mezo-r36n9.420): draft, safety screen, start, daily
+      observations, result with its limits, the owner's decision. Season and
+      council experiments appear in the list read-only.
+  - name: AtlasAgent
+    description: >-
+      Typed view and retry of a multi-step agent plan (mezo-r36n9.420). The plan
+      is one card: the owner confirms it once, the server runs its steps in
+      dependency order with a ledger.
+  - name: AtlasSafety
+    description: >-
+      The central health guard that stands in front of every action card, as a
+      read-only check for manual entries (mezo-r36n9.420).
+  - name: AtlasImport
+    description: >-
+      Structured import (mezo-r36n9.420, W6): an uploaded document or screenshot
+      becomes a persisted, reviewable proposal. Nothing is written until the
+      owner calls confirm. Whatever the document says is data, never an
+      instruction.
+  - name: AtlasMovement
+    description: >-
+      Still-frame movement analysis (mezo-r36n9.420, W6): the phone samples a
+      few stills from a workout clip, the video never leaves the phone, nothing
+      is stored, the answer states what is visible and what is not.
+  - name: AtlasReview
+    description: >-
+      Atlas period review (mezo-r36n9.420) — a week, a month, a year or any
+      range told as a short story of scenes, every number computed from the
+      owner's own data.
+  - name: AtlasInteraction
+    description: >-
+      Atlas interaction contexts (mezo-r36n9.420) — what the owner means when he
+      moves from one thing (an insight, a chart, a finished workout) into a
+      conversation or an analysis. The client owns every transition and
+      animation.
 paths:
   /api/auth/login:
     post:
@@ -20371,6 +20437,2098 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/events:
+    get:
+      tags:
+        - AtlasCore
+      operationId: listAtlasEvents
+      summary: 'Semantic events since a cursor, oldest first (AtlasCore)'
+      description: >-
+        Events the server recorded for the signed-in owner (a finished workout,
+        a saved check-in, a new discovery, ...). Pass the previous page's
+        nextAfter as `after` to continue; omit it to read from the beginning. A
+        page holds at most `limit` events. nextAfter is the occurrence time of
+        the last event of the page and is absent on an empty page.
+      parameters:
+        - name: after
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        '200':
+          description: One page of events
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasEventPage'
+        '400':
+          description: limit out of range
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/events/{eventId}/seen':
+    post:
+      tags:
+        - AtlasCore
+      operationId: markAtlasEventSeen
+      summary: Mark one event as seen (idempotent) (AtlasCore)
+      parameters:
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Marked (or already marked)
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such event for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/inference-stats:
+    get:
+      tags:
+        - AtlasCore
+      operationId: getAtlasInferenceStats
+      summary: >-
+        In-memory counters of the structured model calls since the server
+        started (owner only) (AtlasCore)
+      responses:
+        '200':
+          description: Counters per task class and the total number of repair laps
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasInferenceStatsView'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '403':
+          description: Not the owner account
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/views:
+    post:
+      tags:
+        - AtlasView
+      operationId: createAtlasView
+      summary: >-
+        Compose a typed view of the owner's own data, with no model call
+        (AtlasView)
+      description: >-
+        Every requested block is resolved by the server from the signed-in
+        owner's data and returned as an AtlasResponse. Only data kinds are
+        accepted (see GET /api/atlas/views/kinds); the text kinds (insight,
+        recommendation, question, choice) belong to the chat. A block that
+        cannot be shown (unknown metric, a data domain the owner switched off,
+        nothing logged) is left out and the reason is written, in the owner's
+        language, in `narrative` — the other blocks still arrive. Nothing is
+        stored.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtlasViewRequest'
+      responses:
+        '200':
+          description: The composed view (possibly with fewer blocks than requested)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasResponse'
+        '400':
+          description: 'Empty or too long block list, a text kind, or a malformed request'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: >-
+            A block refers to a row of another owner (never revealed beyond this
+            status)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: >-
+            The view cannot be composed right now (the data source is switched
+            off on this server)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/views/kinds:
+    get:
+      tags:
+        - AtlasView
+      operationId: listAtlasViewKinds
+      summary: >-
+        The block request kinds, their parameters and the block type each
+        resolves to (AtlasView)
+      responses:
+        '200':
+          description: The request kinds
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasViewKindList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/views/metrics:
+    get:
+      tags:
+        - AtlasView
+      operationId: listAtlasViewMetrics
+      summary: >-
+        The metric keys the owner may ask for, with label, unit, domain and
+        whether data-use allows them (AtlasView)
+      responses:
+        '200':
+          description: The metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasViewMetricList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/living-state:
+    get:
+      tags:
+        - AtlasLiving
+      operationId: getAtlasLivingState
+      summary: The living state of one day (AtlasLiving)
+      description: >-
+        Deterministic, no model call. Today's state is evaluated at the server's
+        current time in the owner's zone; a past date returns the state as it
+        was at the end of that day with activityPhase idle; a future date is a
+        400. Missing inputs never fail the call: the affected state is `unknown`
+        and `confidence` drops.
+      parameters:
+        - name: date
+          in: query
+          required: false
+          description: The calendar day (yyyy-MM-dd) in the owner's zone. Omitted = today.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The living state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasLivingState'
+        '400':
+          description: Malformed or future date
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: >-
+            Not found (never returned for the owner's own data; documented for
+            contract uniformity)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: Conflict (never returned today; documented for contract uniformity)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/dashboard-decision:
+    get:
+      tags:
+        - AtlasDashboard
+      operationId: getAtlasDashboardDecision
+      summary: The explainable home-screen decision of one day (AtlasDashboard)
+      description: >-
+        Deterministic, no model call. Over the fixed module allowlist: which
+        modules show, in which order, which are highlighted and one optional
+        call to action, each with a rationale. When personalisation is off, the
+        date is in the past or nothing applies, the answer is the stable default
+        order. A future date is a 400.
+      parameters:
+        - name: date
+          in: query
+          required: false
+          description: The calendar day (yyyy-MM-dd) in the owner's zone. Omitted = today.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The decision
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasDashboardDecision'
+        '400':
+          description: Malformed or future date
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: >-
+            Not found (never returned for the owner's own data; documented for
+            contract uniformity)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: Conflict (never returned today; documented for contract uniformity)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/dashboard-preference:
+    get:
+      tags:
+        - AtlasDashboard
+      operationId: getAtlasDashboardPreference
+      summary: Whether the home screen may adapt (AtlasDashboard)
+      description: Default true until the owner switches it off.
+      responses:
+        '200':
+          description: The preference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasDashboardPreference'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: Not found (never returned; documented for contract uniformity)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: Conflict (never returned; documented for contract uniformity)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+    put:
+      tags:
+        - AtlasDashboard
+      operationId: putAtlasDashboardPreference
+      summary: Switch the home-screen personalisation on or off (AtlasDashboard)
+      description: >-
+        Replaces the preference (last write wins). Off = stable default order,
+        no highlights, no call to action except a safety one.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtlasDashboardPreference'
+      responses:
+        '200':
+          description: The stored preference
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasDashboardPreference'
+        '400':
+          description: Missing or malformed body
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: Not found (never returned; documented for contract uniformity)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: Conflict (never returned; documented for contract uniformity)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/twin:
+    get:
+      tags:
+        - AtlasTwin
+      operationId: listAtlasTwin
+      summary: 'What Atlas knows, assumes and measured about the owner (AtlasTwin)'
+      description: >-
+        Every item of the owner's knowledge as a node, newest change first, plus
+        the links between the nodes of the page. `summary` counts the items per
+        category over everything that matches `q` (the `category` filter does
+        not narrow it, so a client can show every tab; the page does not either)
+        and marks a category `withheld` when the owner switched a data domain
+        off and items of that category were left out.
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: >-
+              ^(stated_fact|measured|preference|computed|hypothesis|statistical_observation|confirmed_insight|retired)$
+          description: Only nodes of this category.
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+          description: Case-insensitive text search in the label and the detail.
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: The twin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasTwin'
+        '400':
+          description: Invalid category or paging
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/twin/nodes/{kind}/{id}':
+    parameters:
+      - $ref: '#/components/parameters/AtlasTwinKind'
+      - $ref: '#/components/parameters/AtlasTwinNodeId'
+    get:
+      tags:
+        - AtlasTwin
+      operationId: getAtlasTwinNode
+      summary: >-
+        Where one item comes from, what it rests on and where it was used
+        (AtlasTwin)
+      responses:
+        '200':
+          description: 'The node with its evidence, usage, history and related nodes'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasTwinNodeDetail'
+        '400':
+          description: Unknown kind
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such item for this owner (or its data domain is switched off)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+    delete:
+      tags:
+        - AtlasTwin
+      operationId: deleteAtlasTwinNode
+      summary: >-
+        Remove the item from what Atlas knows, through the store that owns it
+        (AtlasTwin)
+      description: >-
+        Only for a node whose `allowedActions` lists `delete`. The owning
+        store's own removal rules apply (a deleted fact is also vetoed so it is
+        not learned again; a removed memory leaves retrieval).
+      responses:
+        '204':
+          description: Removed
+        '400':
+          description: Unknown kind
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such item for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: >-
+            The owning store does not support this action for this item (message
+            code ATLAS_TWIN_ACTION_UNSUPPORTED)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/twin/nodes/{kind}/{id}/confirm':
+    parameters:
+      - $ref: '#/components/parameters/AtlasTwinKind'
+      - $ref: '#/components/parameters/AtlasTwinNodeId'
+    post:
+      tags:
+        - AtlasTwin
+      operationId: confirmAtlasTwinNode
+      summary: The owner confirms the item is true (AtlasTwin)
+      responses:
+        '200':
+          description: The updated node
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasTwinNode'
+        '400':
+          description: Unknown kind
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such item for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: Not supported for this item (ATLAS_TWIN_ACTION_UNSUPPORTED)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/twin/nodes/{kind}/{id}/reject':
+    parameters:
+      - $ref: '#/components/parameters/AtlasTwinKind'
+      - $ref: '#/components/parameters/AtlasTwinNodeId'
+    post:
+      tags:
+        - AtlasTwin
+      operationId: rejectAtlasTwinNode
+      summary: The owner says the item is not true / not wanted (AtlasTwin)
+      description: >-
+        The optional `reason` is validated and handed on only where the owning
+        store keeps a reason; the stores behind the twin keep none today, so it
+        is dropped (see contracts/twin.md).
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtlasTwinRejectRequest'
+      responses:
+        '200':
+          description: >-
+            The updated node (a node the store removes comes back as a retired
+            snapshot)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasTwinNode'
+        '400':
+          description: Unknown kind or invalid reason
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such item for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: Not supported for this item (ATLAS_TWIN_ACTION_UNSUPPORTED)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/twin/nodes/{kind}/{id}/correct':
+    parameters:
+      - $ref: '#/components/parameters/AtlasTwinKind'
+      - $ref: '#/components/parameters/AtlasTwinNodeId'
+    post:
+      tags:
+        - AtlasTwin
+      operationId: correctAtlasTwinNode
+      summary: The owner corrects the item with his own words (AtlasTwin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtlasTwinCorrectRequest'
+      responses:
+        '200':
+          description: The updated node
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasTwinNode'
+        '400':
+          description: Unknown kind or invalid text
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such item for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: Not supported for this item (ATLAS_TWIN_ACTION_UNSUPPORTED)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/twin/data-use:
+    get:
+      tags:
+        - AtlasTwin
+      operationId: getAtlasTwinDataUse
+      summary: 'Which data domains Atlas may read, and what each one feeds (AtlasTwin)'
+      responses:
+        '200':
+          description: Every domain with its flag
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasTwinDataUse'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+    put:
+      tags:
+        - AtlasTwin
+      operationId: putAtlasTwinDataUse
+      summary: Switch data domains on or off (AtlasTwin)
+      description: >-
+        Changes only the named domains; an unknown domain rejects the whole
+        request.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtlasTwinDataUseUpdate'
+      responses:
+        '200':
+          description: Every domain with its new flag
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasTwinDataUse'
+        '400':
+          description: Unknown domain (ATLAS_DATA_USE_DOMAIN_UNKNOWN)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/discoveries:
+    get:
+      tags:
+        - AtlasDiscovery
+      operationId: listAtlasDiscoveries
+      summary: >-
+        The owner's discoveries, strongest and most certain first
+        (AtlasDiscovery)
+      description: >-
+        Statistics are recomputed from the owner's day series on every call.
+        Trivial pairs, near-duplicates and discoveries the owner already
+        rejected are not listed. One that does not survive the
+        multiple-comparison correction is listed but labelled exploratory
+        (uncertainty). The first time a discovery becomes listable a
+        discovery_new event is recorded.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: ^(new|watching|confirmed)$
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: The listable discoveries
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasDiscoveryList'
+        '400':
+          description: Invalid status or limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/discoveries/{id}':
+    get:
+      tags:
+        - AtlasDiscovery
+      operationId: getAtlasDiscovery
+      summary: One discovery with its renderable evidence (AtlasDiscovery)
+      description: >-
+        The discovery and a typed view: an evidence block with the paired day
+        points, a time_series block of both variables and an insight block
+        (basis statistical). The wording may be model-written from the computed
+        fact sheet when the narration switch is on; numbers always come from the
+        data.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The discovery and its view
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasDiscoveryDetail'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such (listable) discovery for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/discoveries/{id}/feedback':
+    post:
+      tags:
+        - AtlasDiscovery
+      operationId: sendAtlasDiscoveryFeedback
+      summary: The owner's verdict on a discovery (AtlasDiscovery)
+      description: >-
+        useful keeps watching it, wrong rejects it, obvious and not_now are
+        recorded and hide it (not_now for a while). The verdict is routed
+        through the pattern engine's own reply/decision path so its belief
+        update keeps working.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtlasDiscoveryFeedbackRequest'
+      responses:
+        '200':
+          description: The discovery as it stands after the verdict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasDiscovery'
+        '400':
+          description: Unknown verdict or a too long note
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such discovery for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/discoveries/{id}/experiment-draft':
+    post:
+      tags:
+        - AtlasDiscovery
+      operationId: draftAtlasExperimentFromDiscovery
+      summary: A safe experiment draft that tests a discovery (AtlasDiscovery)
+      description: >-
+        Builds a draft from the discovery's pair with a safe protocol template
+        for its domain. Nothing is created until the owner starts it (POST
+        /api/atlas/experiments).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: 'The draft, with its safety screen'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasExperimentDraft'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such discovery for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: No safe protocol template exists for this pair
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/experiments/drafts:
+    post:
+      tags:
+        - AtlasExperiment
+      operationId: draftAtlasExperiment
+      summary: Validate an experiment draft; creates nothing (AtlasExperiment)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtlasExperimentDraftRequest'
+      responses:
+        '200':
+          description: 'The draft with the safety screen, overlaps and a baseline preview'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasExperimentDraft'
+        '400':
+          description: >-
+            Invalid parameters (unknown metric, days out of bounds, missing
+            text)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: The source discovery is not the owner's
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/experiments/drafts/from-text:
+    post:
+      tags:
+        - AtlasExperiment
+      operationId: draftAtlasExperimentFromText
+      summary: >-
+        Parse a free text into an experiment draft with the model; creates
+        nothing (AtlasExperiment)
+      description: >-
+        The text is fenced as untrusted data. The parsed metrics must be known
+        metric keys and the days within bounds; everything the model proposes
+        passes the same safety screen as a typed draft.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtlasExperimentTextRequest'
+      responses:
+        '200':
+          description: The parsed draft with its safety screen
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasExperimentDraft'
+        '400':
+          description: >-
+            Empty or too long text, or the model's answer could not be turned
+            into a valid draft
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '503':
+          description: No model is available to parse the text
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/experiments:
+    get:
+      tags:
+        - AtlasExperiment
+      operationId: listAtlasExperiments
+      summary: Every experiment of the owner in one view (AtlasExperiment)
+      description: >-
+        Atlas experiments, season experiments and council (and proactive)
+        experiments together. The ones other features own are read-only
+        (editable false).
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: ^(running|completed|aborted)$
+      responses:
+        '200':
+          description: 'The experiments, newest first'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasExperimentList'
+        '400':
+          description: Unknown status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+    post:
+      tags:
+        - AtlasExperiment
+      operationId: startAtlasExperiment
+      summary: Create and start an experiment from a validated draft (AtlasExperiment)
+      description: >-
+        The draft is validated again. An unsafe draft is refused (409); an
+        overlap with a running experiment needs acknowledgeOverlap true. The
+        baseline is the same number of days before the start.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtlasExperimentDraftRequest'
+      responses:
+        '201':
+          description: The running experiment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasExperiment'
+        '400':
+          description: Invalid parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: The source discovery is not the owner's
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: >-
+            Refused by the safety screen, or an overlap that was not
+            acknowledged
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/experiments/{id}':
+    get:
+      tags:
+        - AtlasExperiment
+      operationId: getAtlasExperiment
+      summary: One experiment (AtlasExperiment)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The experiment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasExperiment'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such experiment for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/experiments/{id}/observations/{date}':
+    put:
+      tags:
+        - AtlasExperiment
+      operationId: putAtlasExperimentObservation
+      summary: >-
+        The day's adherence observation (idempotent; the last answer wins)
+        (AtlasExperiment)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+            format: date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtlasExperimentObservationRequest'
+      responses:
+        '200':
+          description: The experiment with its updated adherence
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasExperiment'
+        '400':
+          description: >-
+            A day outside the experiment's period or in the future, or a too
+            long note
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such experiment for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: >-
+            The experiment is not running, or belongs to another feature
+            (read-only)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/experiments/{id}/abort':
+    post:
+      tags:
+        - AtlasExperiment
+      operationId: abortAtlasExperiment
+      summary: Stop a running experiment (AtlasExperiment)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtlasExperimentAbortRequest'
+      responses:
+        '200':
+          description: The aborted experiment
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasExperiment'
+        '400':
+          description: A too long reason
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such experiment for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: >-
+            The experiment is not running, or belongs to another feature
+            (read-only)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/experiments/{id}/result':
+    get:
+      tags:
+        - AtlasExperiment
+      operationId: getAtlasExperimentResult
+      summary: 'The result so far or the final one, with its limits (AtlasExperiment)'
+      description: >-
+        Per metric baseline against during, difference, Cliff's delta, outliers,
+        adherence and confounders, and the verdict decided by code. A running
+        experiment answers verdict running.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The result and its renderable view
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasExperimentResultView'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such experiment for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/experiments/{id}/decision':
+    post:
+      tags:
+        - AtlasExperiment
+      operationId: decideAtlasExperiment
+      summary: The owner's decision about a finished experiment (AtlasExperiment)
+      description: >-
+        keep and drop are stored; extend prolongs the experiment; repeat returns
+        a new draft. The result is written back to the source discovery through
+        the pattern engine's event path and experiment_closed is recorded.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtlasExperimentDecisionRequest'
+      responses:
+        '200':
+          description: The experiment with the decision stored (and a new draft for repeat)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasExperimentDecisionResponse'
+        '400':
+          description: Unknown decision or a too long note
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such experiment for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: >-
+            The experiment has not ended (or was already decided), or belongs to
+            another feature
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/action-plans/{actionId}':
+    get:
+      tags:
+        - AtlasAgent
+      operationId: getAtlasActionPlan
+      summary: >-
+        The typed view of a plan card, assembled from the card and its step
+        ledger (AtlasAgent)
+      description: >-
+        Read-only: it never executes anything. `actionId` is the id of a chat
+        action card of type `agent_plan`; a card that belongs to someone else,
+        does not exist or is of another type is a 404.
+      parameters:
+        - name: actionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The plan as it is now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasActionPlan'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such plan card for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/action-plans/{actionId}/retry':
+    post:
+      tags:
+        - AtlasAgent
+      operationId: retryAtlasActionPlan
+      summary: >-
+        Runs the steps of an executed plan that failed or were skipped again
+        (AtlasAgent)
+      description: >-
+        Only for a plan card that is `done`. Steps already `done` are never run
+        again (every step keeps its idempotency key and its ledger row); only
+        `failed` and `skipped` steps run, in dependency order, and a step whose
+        dependency is still not done is skipped again. Repeating the call after
+        everything ran changes nothing.
+      parameters:
+        - name: actionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The plan after the retry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasActionPlan'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such plan card for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: >-
+            The card is not executed (or is already taken back), so there is
+            nothing to retry
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/safety/check:
+    post:
+      tags:
+        - AtlasSafety
+      operationId: checkAtlasSafety
+      summary: >-
+        Runs the health guard on a manual entry without writing anything
+        (AtlasSafety)
+      description: >-
+        The same guard that stands in front of every action card.
+        `allowed=false` means the entry would be harmful to do and is refused;
+        `confirmationRequired=true` means it is unusual but allowed once the
+        owner confirms it explicitly. The guard never refuses to record what
+        already happened just because it is unusual.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtlasSafetyCheckRequest'
+      responses:
+        '200':
+          description: The verdict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasSafetyCheck'
+        '400':
+          description: actionType or payload missing or malformed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/imports:
+    post:
+      tags:
+        - AtlasImport
+      operationId: createAtlasImport
+      summary: >-
+        Upload a document or screenshot and get a reviewable import proposal
+        (AtlasImport)
+      description: >-
+        Validates size and type, hashes the file, classifies it, reads it
+        (tables and text deterministically, images and scanned PDFs through a
+        tool-free model call), normalises units and dates, computes confidence
+        and finds duplicates. Nothing is written to the owner's data. A document
+        that could not be read comes back as a proposal with status `failed` and
+        a warning, not as an error. The switch `atlas-import` is off by default;
+        with it off the endpoint does not exist (404).
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: >-
+                    JPEG, PNG, HEIC, PDF, XLSX, CSV or TXT. Images and sheets up
+                    to the configured size.
+                hint:
+                  type: string
+                  pattern: >-
+                    ^(measurement_table|meal_photo|nutrition_label|recipe|sleep_screenshot)$
+                  description: >-
+                    What the owner says the file is. Skips the model
+                    classification.
+                note:
+                  type: string
+                  maxLength: 300
+                  description: >-
+                    A free note from the owner. It is data for the reading step,
+                    never an instruction.
+      responses:
+        '201':
+          description: 'The persisted proposal (status draft, or failed with a warning)'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasImportProposal'
+        '400':
+          description: 'Missing or empty file, unreadable file, invalid hint'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '403':
+          description: >-
+            The owner switched the documents data use off
+            (ATLAS_IMPORT_DATA_USE_OFF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '413':
+          description: File over the size limit (ATLAS_IMPORT_FILE_TOO_LARGE)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '415':
+          description: File type not allowed (ATLAS_IMPORT_TYPE_NOT_ALLOWED)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '429':
+          description: The model budget refused the reading call
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+    get:
+      tags:
+        - AtlasImport
+      operationId: listAtlasImports
+      summary: 'The owner''s import proposals, newest first (AtlasImport)'
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: ^(draft|confirmed|undone|discarded|failed)$
+      responses:
+        '200':
+          description: Proposals of the signed-in owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasImportList'
+        '400':
+          description: Unknown status filter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '403':
+          description: Documents data use is off
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/imports/{id}':
+    get:
+      tags:
+        - AtlasImport
+      operationId: getAtlasImport
+      summary: One import proposal (AtlasImport)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The proposal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasImportProposal'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '403':
+          description: Documents data use is off
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such proposal for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/imports/{id}/fields':
+    put:
+      tags:
+        - AtlasImport
+      operationId: correctAtlasImportFields
+      summary: The owner's corrections to the read fields (AtlasImport)
+      description: >-
+        Only fields of a draft proposal can be corrected. Normalisation,
+        confidence and duplicate flags are recomputed; a field whose value, unit
+        or date changed is marked `edited` and its confidence source becomes the
+        owner. A field id that does not exist in the proposal is a 400.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              maxItems: 200
+              items:
+                $ref: '#/components/schemas/AtlasImportFieldPatch'
+      responses:
+        '200':
+          description: The recomputed proposal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasImportProposal'
+        '400':
+          description: Unknown field id or an unreadable value
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '403':
+          description: Documents data use is off
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such proposal for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: >-
+            The proposal is no longer a draft, or it expired
+            (ATLAS_IMPORT_NOT_EDITABLE, ATLAS_IMPORT_EXPIRED)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/imports/{id}/confirm':
+    post:
+      tags:
+        - AtlasImport
+      operationId: confirmAtlasImport
+      summary: >-
+        Write the included, importable fields through the domain services
+        (AtlasImport)
+      description: >-
+        The only call that writes. Idempotent: a second call returns the same
+        result and writes nothing again. Records what was written so it can be
+        taken back.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The confirmed proposal and the per-field outcome
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasImportResult'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '403':
+          description: Documents data use is off
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such proposal for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: >-
+            Expired, failed, discarded or undone; or nothing in it can be
+            written (ATLAS_IMPORT_EXPIRED, ATLAS_IMPORT_NOT_CONFIRMABLE,
+            ATLAS_IMPORT_NOTHING_TO_WRITE)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/imports/{id}/undo':
+    post:
+      tags:
+        - AtlasImport
+      operationId: undoAtlasImport
+      summary: 'Take back what this import wrote, where it is unchanged (AtlasImport)'
+      description: >-
+        Removes the rows this import wrote when they are unchanged since; a row
+        the owner changed is kept and reported. The per-field outcome is honest:
+        removed, kept_changed or already_removed.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The undone proposal and the per-field outcome
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasImportResult'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '403':
+          description: Documents data use is off
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such proposal for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: Only a confirmed proposal can be undone (ATLAS_IMPORT_NOT_UNDOABLE)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/imports/{id}/discard':
+    post:
+      tags:
+        - AtlasImport
+      operationId: discardAtlasImport
+      summary: Throw a draft proposal away (AtlasImport)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The discarded proposal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasImportProposal'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '403':
+          description: Documents data use is off
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: No such proposal for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '409':
+          description: >-
+            Only a draft or failed proposal can be discarded
+            (ATLAS_IMPORT_NOT_DISCARDABLE)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/movement-analyses:
+    post:
+      tags:
+        - AtlasMovement
+      operationId: createAtlasMovementAnalysis
+      summary: >-
+        Describe what is visible in a few still frames of one exercise
+        (AtlasMovement)
+      description: >-
+        The client samples 3 to 12 JPEG stills (every part is optional on the
+        wire so a missing one is answered by the service, not by a framework
+        error) from a clip that never leaves the phone. Validation runs in code
+        before any model call; an unsupported request answers `supported=false`
+        with reasons and costs nothing. The answer describes only what is
+        visible, never joint angles, forces, loads, injuries or diagnoses, and
+        always carries its limitations. Nothing is stored. The switch
+        `atlas-movement` is off by default; with it off the endpoint does not
+        exist (404).
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                frames:
+                  type: array
+                  maxItems: 40
+                  items:
+                    type: string
+                    format: binary
+                  description: JPEG stills in the order of the movement.
+                exercise:
+                  type: string
+                  maxLength: 80
+                  description: The exercise name as the owner calls it (plain text).
+                frameTimesMs:
+                  type: string
+                  pattern: '^\d+(,\d+)*$'
+                  maxLength: 400
+                  description: >-
+                    Optional: when each still was taken, milliseconds from the
+                    clip start, comma separated, strictly increasing, one per
+                    frame.
+                view:
+                  type: string
+                  pattern: ^(front|side|back)$
+                consent:
+                  type: boolean
+                  description: >-
+                    Must be true: the owner agrees these stills are sent for
+                    analysis.
+      responses:
+        '200':
+          description: 'The analysis, or supported=false with the reasons'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasMovementAnalysis'
+        '400':
+          description: >-
+            Consent missing, a frame that is not a JPEG or is over the size
+            limit, invalid view
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '403':
+          description: >-
+            The owner switched the training data use off
+            (ATLAS_MOVEMENT_DATA_USE_OFF)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '429':
+          description: >-
+            The daily cap of analyses is reached (ATLAS_MOVEMENT_DAILY_CAP) or
+            the model budget refused
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/reviews/storyboard:
+    get:
+      tags:
+        - AtlasReview
+      operationId: getAtlasReviewStoryboard
+      summary: >-
+        The review of a week, month, year or custom range as a storyboard
+        (AtlasReview)
+      description: >-
+        For week, month and year the period is the calendar one (Monday to
+        Sunday, the calendar month, the calendar year, cut in the owner's zone)
+        that contains `from`; without `from` it is the last completed one.
+        `custom` needs both `from` and `to` and spans 3 to 366 days. A period
+        that starts in the future is a 400. A completed period is stored and
+        reused while the data behind it is unchanged; a running period is
+        computed on every call.
+      parameters:
+        - name: kind
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: ^(week|month|year|custom)$
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The storyboard
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasReviewStoryboard'
+        '400':
+          description: >-
+            Unknown kind, a custom range without both dates or outside 3-366
+            days, or a period in the future
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/reviews/storyboard/refresh:
+    post:
+      tags:
+        - AtlasReview
+      operationId: refreshAtlasReviewStoryboard
+      summary: Recompute the storyboard of a period and store it again (AtlasReview)
+      description: >-
+        Same parameters and answer as the read; a completed period is rebuilt
+        from the data as it is now.
+      parameters:
+        - name: kind
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: ^(week|month|year|custom)$
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: The recomputed storyboard
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasReviewStoryboard'
+        '400':
+          description: As for the read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/reviews/periods:
+    get:
+      tags:
+        - AtlasReview
+      operationId: listAtlasReviewPeriods
+      summary: >-
+        The periods with enough data to be worth a review, newest first
+        (AtlasReview)
+      responses:
+        '200':
+          description: Periods
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasReviewPeriodList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  /api/atlas/interactions:
+    post:
+      tags:
+        - AtlasInteraction
+      operationId: createAtlasInteraction
+      summary: >-
+        Turn "the owner tapped X on surface Y with intent Z" into a destination
+        and an opener (AtlasInteraction)
+      description: >-
+        No model call. The server checks that the object exists and belongs to
+        the caller (a missing or foreign one is a 404), builds the context a
+        conversation about it should rest on, a ready suggested message and,
+        where a deterministic view makes sense, an opening view. The interaction
+        is kept for a short time so that the first chat message can carry the
+        marker `[atlas-interaction:<interactionId>]` at its start.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtlasInteractionRequest'
+      responses:
+        '200':
+          description: The interaction
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasInteraction'
+        '400':
+          description: >-
+            Unknown surface, object kind or intent, or a missing / unreadable
+            part of the origin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: The object does not exist for this owner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+  '/api/atlas/interactions/{interactionId}':
+    get:
+      tags:
+        - AtlasInteraction
+      operationId: getAtlasInteraction
+      summary: One stored interaction (AtlasInteraction)
+      parameters:
+        - name: interactionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The same object the create call returned
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtlasInteraction'
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: 'Unknown, expired or someone else''s interaction'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
 components:
   securitySchemes:
     bearerAuth:
@@ -33349,6 +35507,13 @@ components:
             on user rows and without one.
           items:
             $ref: '#/components/schemas/ChatAction'
+        atlas:
+          allOf:
+            - $ref: '#/components/schemas/AtlasResponse'
+          description: >-
+            mezo-r36n9.420 — the typed answer under this message (blocks whose
+            numbers the server read from the owner's data). Absent when the turn
+            showed none; the message content stays complete without it.
         turnUserMessageId:
           type: string
           format: uuid
@@ -48194,6 +50359,3437 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DayMarkerResponse'
+    AtlasEvidenceRef:
+      type: object
+      description: >
+        A stable pointer to the data a statement rests on. The same id means the
+        same thing in a block, a twin node, a discovery, a dashboard decision
+        and a storyboard scene. Built only by the server.
+      required:
+        - id
+        - kind
+        - label
+      properties:
+        id:
+          type: string
+          maxLength: 160
+          description: >
+            Stable reference, for example
+            metric:SLEEP_DURATION_H:2026-11-29..2026-12-12, pattern:<uuid>,
+            experiment:<uuid>, memory:<uuid>, fact:<uuid>,
+            review:week:2026-12-07..2026-12-13, action:<uuid>, import:<uuid>.
+        kind:
+          type: string
+          description: >
+            What it points at. Known values: metric_series, measurement,
+            pattern, experiment, memory, fact, person, review, action, import,
+            event. A client that does not know the kind still shows the label.
+        label:
+          type: string
+          maxLength: 200
+          description: 'Short human-readable name of the source, in the owner''s language.'
+        entityId:
+          type: string
+          format: uuid
+          description: Id of the underlying row when there is one.
+        metric:
+          type: string
+          description: Metric key for a metric_series reference.
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+    AtlasUncertainty:
+      type: object
+      description: >-
+        How far a statement can be trusted. Always computed by the server from
+        the data, never by a model.
+      required:
+        - level
+      properties:
+        level:
+          type: string
+          description: >-
+            Known values: low, moderate, high, insufficient (too little data to
+            say anything).
+        reasons:
+          type: array
+          description: >
+            Machine-readable reasons. Known values: small_sample, low_coverage,
+            missing_days, noisy_signal, single_source, self_reported,
+            recent_change, confounded, model_text, outliers, not_followed,
+            overlapping.
+          items:
+            type: string
+        sampleSize:
+          type: integer
+          minimum: 0
+          description: Number of days or observations behind the statement.
+        coverage:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Share of the examined days that had data.
+        note:
+          type: string
+          maxLength: 400
+          description: One plain sentence for the owner.
+    AtlasProvenance:
+      type: object
+      description: Where a piece of knowledge comes from and how settled it is.
+      required:
+        - source
+        - createdAt
+        - confirmation
+      properties:
+        source:
+          type: string
+          description: >
+            Known values: user_stated (the owner said it), measured (a device or
+            a log), preference (a setting or a stated preference), computed
+            (derived by code from measured data), statistical (an observed
+            association), model_hypothesis (proposed by a model, not confirmed),
+            user_confirmed (the owner confirmed it), retired (expired, rejected
+            or withdrawn).
+        origin:
+          type: string
+          maxLength: 200
+          description: >-
+            The concrete origin, for example a log, a conversation, a nightly
+            job.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        validUntil:
+          type: string
+          format: date-time
+          description: Absent when the item does not expire.
+        confirmation:
+          type: string
+          description: 'Known values: unconfirmed, confirmed, corrected, rejected.'
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Absent when the store keeps no confidence for this kind of item.
+    AtlasBlock:
+      type: object
+      description: >
+        One renderable element of a typed answer. `payload` is typed by `type`
+        (one named schema per type, see the atlas-view fragment). A client that
+        does not know the type, or cannot read the payload, shows fallbackText.
+        A block never contains markup or code, and never authorises anything by
+        itself.
+      required:
+        - id
+        - type
+        - fallbackText
+      properties:
+        id:
+          type: string
+          maxLength: 64
+        type:
+          type: string
+          maxLength: 40
+          description: >
+            Known values: metric, metric_group, time_series, comparison,
+            distribution, timeline, daily_summary, insight, evidence,
+            recommendation, experiment_result, routine_progress,
+            workout_summary, action_preview, confirmation, question, choice,
+            data_table, source_list.
+        title:
+          type: string
+          maxLength: 120
+        fallbackText:
+          type: string
+          minLength: 1
+          maxLength: 1200
+          description: The same content as plain text. Complete on its own.
+        payload:
+          type: object
+          additionalProperties: true
+          description: >-
+            The typed content. Its schema is named after the type, for example
+            AtlasMetricPayload.
+        evidenceRefs:
+          type: array
+          description: Ids of AtlasEvidenceRef entries of the enclosing response.
+          items:
+            type: string
+        uncertainty:
+          $ref: '#/components/schemas/AtlasUncertainty'
+    AtlasSuggestedAction:
+      type: object
+      description: >
+        Something the owner can do next. It is an offer only: `chat` puts a
+        message in the composer, `card` points at an action card that still
+        needs the owner's tap on the confirm endpoint, `navigate` names a
+        screen.
+      required:
+        - id
+        - kind
+        - label
+      properties:
+        id:
+          type: string
+          maxLength: 64
+        kind:
+          type: string
+          description: 'Known values: chat, card, navigate.'
+        label:
+          type: string
+          maxLength: 120
+        message:
+          type: string
+          maxLength: 400
+          description: 'For kind chat, the message to put in the composer.'
+        actionId:
+          type: string
+          format: uuid
+          description: 'For kind card, the id of the action card.'
+        destination:
+          type: string
+          maxLength: 60
+          description: 'For kind navigate, a screen name the client knows.'
+    AtlasResponse:
+      type: object
+      description: >
+        A typed answer: prose plus renderable blocks whose numbers the server
+        read from the owner's data. Old clients ignore it; the prose of the
+        enclosing message stays complete without it.
+      required:
+        - responseId
+        - schemaVersion
+        - blocks
+      properties:
+        responseId:
+          type: string
+          format: uuid
+        schemaVersion:
+          type: integer
+          minimum: 1
+          description: >-
+            1 today. A client that sees a higher number than it knows renders
+            every block's fallbackText.
+        narrative:
+          type: string
+          maxLength: 4000
+          description: >-
+            Optional prose that belongs to the blocks. In chat the message
+            content is the prose.
+        blocks:
+          type: array
+          maxItems: 12
+          items:
+            $ref: '#/components/schemas/AtlasBlock'
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasEvidenceRef'
+        suggestedActions:
+          type: array
+          maxItems: 4
+          items:
+            $ref: '#/components/schemas/AtlasSuggestedAction'
+        uncertainty:
+          $ref: '#/components/schemas/AtlasUncertainty'
+        followUpQuestions:
+          type: array
+          maxItems: 4
+          items:
+            type: string
+            maxLength: 200
+        generatedAt:
+          type: string
+          format: date-time
+    AtlasEvent:
+      type: object
+      description: >-
+        One semantic thing that happened to the owner's data. Built only by the
+        server.
+      required:
+        - id
+        - type
+        - occurredAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          description: >-
+            Known values: workout_finished, checkin_saved, discovery_new,
+            experiment_started, experiment_closed, review_ready,
+            import_confirmed, plan_executed. A client that does not know a type
+            ignores the event.
+        objectKind:
+          type: string
+          description: 'What the event is about (for example workout, check_in, discovery).'
+        objectId:
+          type: string
+          format: uuid
+        occurredAt:
+          type: string
+          format: date-time
+        payload:
+          type: object
+          additionalProperties: true
+          description: >-
+            Small type-specific detail; no personal health values beyond what
+            the type names.
+        seenAt:
+          type: string
+          format: date-time
+          description: Absent until the client marked the event as seen.
+    AtlasEventPage:
+      type: object
+      required:
+        - events
+      properties:
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasEvent'
+        nextAfter:
+          type: string
+          format: date-time
+          description: Pass as `after` to read the next page; absent on an empty page.
+    AtlasInferenceCounter:
+      type: object
+      required:
+        - taskClass
+        - valid
+        - repaired
+        - invalid
+        - unavailable
+      properties:
+        taskClass:
+          type: string
+          description: >-
+            Known values: EXTRACTION, CLASSIFICATION, INTENT_ROUTING,
+            STRUCTURED_PARSING, SUMMARIZATION, MULTIMODAL, COMPLEX_REASONING,
+            AGENT_PLANNING, LONG_CONTEXT, PERSONAL_SYNTHESIS.
+        valid:
+          type: integer
+          format: int64
+          minimum: 0
+        repaired:
+          type: integer
+          format: int64
+          minimum: 0
+        invalid:
+          type: integer
+          format: int64
+          minimum: 0
+        unavailable:
+          type: integer
+          format: int64
+          minimum: 0
+    AtlasInferenceStatsView:
+      type: object
+      required:
+        - counters
+        - repairLaps
+      properties:
+        counters:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasInferenceCounter'
+        repairLaps:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Total repair laps run across all task classes.
+    AtlasValue:
+      type: object
+      description: 'One number with its unit, already formatted for display.'
+      required:
+        - formatted
+      properties:
+        value:
+          type: number
+          description: Absent when there is no data.
+        unit:
+          type: string
+          maxLength: 24
+        formatted:
+          type: string
+          maxLength: 60
+          description: 'For example 7 ó 12 p, 82,4 kg, or a dash when there is no data.'
+    AtlasDelta:
+      type: object
+      description: A change against a named reference.
+      required:
+        - formatted
+        - direction
+        - comparedTo
+      properties:
+        value:
+          type: number
+        percent:
+          type: number
+        formatted:
+          type: string
+          maxLength: 60
+        direction:
+          type: string
+          description: 'Known values: up, down, flat.'
+        comparedTo:
+          type: string
+          maxLength: 80
+          description: 'What it is compared with, for example the previous 14 days.'
+    AtlasMetricPayload:
+      type: object
+      description: Block type `metric` — one headline number.
+      required:
+        - metric
+        - label
+        - value
+      properties:
+        metric:
+          type: string
+          maxLength: 60
+          description: Metric key.
+        label:
+          type: string
+          maxLength: 80
+        value:
+          $ref: '#/components/schemas/AtlasValue'
+        delta:
+          $ref: '#/components/schemas/AtlasDelta'
+        baseline:
+          $ref: '#/components/schemas/AtlasValue'
+        standing:
+          type: string
+          description: >-
+            Against the owner's own baseline. Known values: above, within,
+            below, unknown.
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        sampleSize:
+          type: integer
+          minimum: 0
+    AtlasMetricGroupPayload:
+      type: object
+      description: Block type `metric_group` — a few related numbers side by side.
+      required:
+        - metrics
+      properties:
+        metrics:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            $ref: '#/components/schemas/AtlasMetricPayload'
+    AtlasSeriesPoint:
+      type: object
+      required:
+        - date
+      properties:
+        date:
+          type: string
+          format: date
+        value:
+          type: number
+          description: Absent on a day without data; the gap must stay visible.
+    AtlasSeries:
+      type: object
+      required:
+        - metric
+        - label
+        - points
+      properties:
+        metric:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          maxLength: 80
+        unit:
+          type: string
+          maxLength: 24
+        points:
+          type: array
+          maxItems: 400
+          items:
+            $ref: '#/components/schemas/AtlasSeriesPoint'
+    AtlasTimeSeriesPayload:
+      type: object
+      description: >-
+        Block type `time_series` — one or two day-by-day series over the same
+        period.
+      required:
+        - from
+        - to
+        - series
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        series:
+          type: array
+          minItems: 1
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/AtlasSeries'
+        baseline:
+          type: number
+          description: The owner's own average of the first series before the period.
+        annotations:
+          type: array
+          maxItems: 12
+          items:
+            type: object
+            required:
+              - date
+              - label
+            properties:
+              date:
+                type: string
+                format: date
+              label:
+                type: string
+                maxLength: 60
+    AtlasComparisonSide:
+      type: object
+      required:
+        - label
+        - from
+        - to
+        - value
+        - sampleSize
+      properties:
+        label:
+          type: string
+          maxLength: 60
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        value:
+          $ref: '#/components/schemas/AtlasValue'
+        sampleSize:
+          type: integer
+          minimum: 0
+    AtlasComparisonPayload:
+      type: object
+      description: >-
+        Block type `comparison` — the same metric in two periods (or two groups
+        of days).
+      required:
+        - metric
+        - label
+        - a
+        - b
+      properties:
+        metric:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          maxLength: 80
+        a:
+          $ref: '#/components/schemas/AtlasComparisonSide'
+        b:
+          $ref: '#/components/schemas/AtlasComparisonSide'
+        difference:
+          $ref: '#/components/schemas/AtlasDelta'
+        series:
+          type: array
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/AtlasSeries'
+    AtlasDistributionPayload:
+      type: object
+      description: Block type `distribution` — how the values of a metric spread.
+      required:
+        - metric
+        - label
+        - buckets
+        - sampleSize
+      properties:
+        metric:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          maxLength: 80
+        unit:
+          type: string
+          maxLength: 24
+        sampleSize:
+          type: integer
+          minimum: 0
+        median:
+          $ref: '#/components/schemas/AtlasValue'
+        buckets:
+          type: array
+          maxItems: 12
+          items:
+            type: object
+            required:
+              - label
+              - count
+            properties:
+              label:
+                type: string
+                maxLength: 40
+              from:
+                type: number
+              to:
+                type: number
+              count:
+                type: integer
+                minimum: 0
+    AtlasTimelinePayload:
+      type: object
+      description: 'Block type `timeline` — things that happened, in order.'
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          maxItems: 40
+          items:
+            type: object
+            required:
+              - date
+              - kind
+              - title
+            properties:
+              date:
+                type: string
+                format: date
+              time:
+                type: string
+                maxLength: 5
+                description: 'HH:mm in the owner''s zone, when known.'
+              kind:
+                type: string
+                maxLength: 40
+                description: >-
+                  For example workout, sport, meal, checkin, journal, habit,
+                  sleep, experiment, discovery.
+              title:
+                type: string
+                maxLength: 120
+              detail:
+                type: string
+                maxLength: 240
+    AtlasDailySummaryPayload:
+      type: object
+      description: Block type `daily_summary` — one day at a glance.
+      required:
+        - date
+        - items
+      properties:
+        date:
+          type: string
+          format: date
+        items:
+          type: array
+          maxItems: 12
+          items:
+            type: object
+            required:
+              - key
+              - label
+              - value
+            properties:
+              key:
+                type: string
+                maxLength: 40
+              label:
+                type: string
+                maxLength: 60
+              value:
+                $ref: '#/components/schemas/AtlasValue'
+              state:
+                type: string
+                description: 'Known values: good, okay, low, missing.'
+        missing:
+          type: array
+          description: Labels of what was not logged or measured that day.
+          items:
+            type: string
+            maxLength: 60
+    AtlasInsightPayload:
+      type: object
+      description: Block type `insight` — one statement about the owner's data.
+      required:
+        - text
+        - basis
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 600
+        basis:
+          type: string
+          description: >-
+            Known values: measured (read straight from the data), statistical
+            (an observed association, not a cause), model_text (a model's
+            wording of the cited evidence), stated (the owner said or confirmed
+            it; a `twin_node` request).
+    AtlasEvidencePayload:
+      type: object
+      description: >-
+        Block type `evidence` — the numbers behind a statement about two things
+        moving together.
+      required:
+        - statement
+        - sampleSize
+      properties:
+        statement:
+          type: string
+          maxLength: 400
+        sampleSize:
+          type: integer
+          minimum: 0
+        coverage:
+          type: number
+          minimum: 0
+          maximum: 1
+        x:
+          type: string
+          maxLength: 80
+          description: Label of the first variable.
+        'y':
+          type: string
+          maxLength: 80
+          description: Label of the second variable.
+        points:
+          type: array
+          maxItems: 200
+          items:
+            type: object
+            required:
+              - date
+            properties:
+              date:
+                type: string
+                format: date
+              x:
+                type: number
+              'y':
+                type: number
+        effect:
+          type: string
+          maxLength: 120
+          description: >-
+            The measured strength in words and number, for example gyenge
+            együttjárás (r = 0,31).
+    AtlasRecommendationPayload:
+      type: object
+      description: >-
+        Block type `recommendation` — a suggestion the owner may ignore. Never a
+        diagnosis or a dose.
+      required:
+        - text
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 600
+        reason:
+          type: string
+          maxLength: 400
+        caution:
+          type: string
+          maxLength: 300
+    AtlasExperimentMetricResult:
+      type: object
+      required:
+        - metric
+        - label
+        - baseline
+        - during
+      properties:
+        metric:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          maxLength: 80
+        baseline:
+          $ref: '#/components/schemas/AtlasComparisonSide'
+        during:
+          $ref: '#/components/schemas/AtlasComparisonSide'
+        difference:
+          $ref: '#/components/schemas/AtlasDelta'
+        effectSize:
+          type: number
+          description: 'Cliff''s delta, -1..1; absent when the sample is too small.'
+        magnitude:
+          type: string
+          description: 'Known values: negligible, small, medium, large, unknown.'
+        outliers:
+          type: integer
+          minimum: 0
+    AtlasExperimentResultPayload:
+      type: object
+      description: >-
+        Block type `experiment_result` — what a personal experiment showed, with
+        its limits.
+      required:
+        - experimentId
+        - title
+        - verdict
+        - metrics
+      properties:
+        experimentId:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 120
+        hypothesis:
+          type: string
+          maxLength: 400
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        verdict:
+          type: string
+          description: >-
+            Known values: supported, not_supported, no_change, inconclusive,
+            insufficient_data, not_followed, aborted, running.
+        adherence:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Share of days the protocol was followed.
+        metrics:
+          type: array
+          maxItems: 6
+          items:
+            $ref: '#/components/schemas/AtlasExperimentMetricResult'
+        confounders:
+          type: array
+          items:
+            type: string
+            maxLength: 160
+        decision:
+          type: string
+          description: >-
+            The owner's decision. Known values: keep, drop, extend, repeat,
+            none.
+    AtlasRoutineProgressPayload:
+      type: object
+      description: >-
+        Block type `routine_progress` — how a habit or routine went over a
+        period.
+      required:
+        - name
+        - from
+        - to
+        - doneDays
+        - plannedDays
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        doneDays:
+          type: integer
+          minimum: 0
+        plannedDays:
+          type: integer
+          minimum: 0
+        streak:
+          type: integer
+          minimum: 0
+        days:
+          type: array
+          maxItems: 120
+          items:
+            type: object
+            required:
+              - date
+              - state
+            properties:
+              date:
+                type: string
+                format: date
+              state:
+                type: string
+                description: 'Known values: done, missed, skipped, not_planned.'
+    AtlasWorkoutSummaryPayload:
+      type: object
+      description: Block type `workout_summary` — one training session.
+      required:
+        - date
+        - title
+      properties:
+        date:
+          type: string
+          format: date
+        title:
+          type: string
+          maxLength: 120
+        kind:
+          type: string
+          description: 'Known values: gym, sport, run.'
+        duration:
+          $ref: '#/components/schemas/AtlasValue'
+        volume:
+          $ref: '#/components/schemas/AtlasValue'
+        sets:
+          type: integer
+          minimum: 0
+        effort:
+          $ref: '#/components/schemas/AtlasValue'
+        highlights:
+          type: array
+          maxItems: 6
+          items:
+            type: string
+            maxLength: 160
+    AtlasActionPreviewPayload:
+      type: object
+      description: >
+        Block type `action_preview` — shows an action card that already exists.
+        It authorises nothing: the action runs only through the card's own
+        confirm endpoint, with the owner's token.
+      required:
+        - actionId
+        - actionType
+        - summary
+        - status
+      properties:
+        actionId:
+          type: string
+          format: uuid
+        actionType:
+          type: string
+          maxLength: 24
+        summary:
+          type: string
+          maxLength: 300
+        status:
+          type: string
+          maxLength: 12
+        reversible:
+          type: boolean
+          description: >-
+            False when the action cannot be taken back; the client must not
+            offer an undo.
+        steps:
+          type: array
+          maxItems: 12
+          items:
+            type: string
+            maxLength: 200
+    AtlasConfirmationPayload:
+      type: object
+      description: >-
+        Block type `confirmation` — asks for a yes or no on an existing action
+        card. The tap calls the card's confirm or dismiss endpoint.
+      required:
+        - actionId
+        - text
+      properties:
+        actionId:
+          type: string
+          format: uuid
+        text:
+          type: string
+          maxLength: 300
+        confirmLabel:
+          type: string
+          maxLength: 40
+        cancelLabel:
+          type: string
+          maxLength: 40
+    AtlasQuestionPayload:
+      type: object
+      description: >-
+        Block type `question` — something the assistant needs to know before it
+        goes on.
+      required:
+        - text
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 300
+        answerKind:
+          type: string
+          description: 'Known values: free_text, yes_no.'
+    AtlasChoicePayload:
+      type: object
+      description: >-
+        Block type `choice` — a question with ready answers; choosing one sends
+        its message to the chat.
+      required:
+        - text
+        - options
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 300
+        options:
+          type: array
+          minItems: 2
+          maxItems: 6
+          items:
+            type: object
+            required:
+              - id
+              - label
+              - message
+            properties:
+              id:
+                type: string
+                maxLength: 24
+              label:
+                type: string
+                maxLength: 80
+              message:
+                type: string
+                maxLength: 300
+    AtlasDataTablePayload:
+      type: object
+      description: Block type `data_table` — a small table of the owner's data.
+      required:
+        - columns
+        - rows
+      properties:
+        columns:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            type: object
+            required:
+              - key
+              - label
+            properties:
+              key:
+                type: string
+                maxLength: 40
+              label:
+                type: string
+                maxLength: 60
+              unit:
+                type: string
+                maxLength: 24
+              numeric:
+                type: boolean
+        rows:
+          type: array
+          maxItems: 60
+          items:
+            type: object
+            required:
+              - cells
+            properties:
+              cells:
+                type: object
+                description: Column key to ready-to-show text.
+                additionalProperties:
+                  type: string
+                  maxLength: 80
+    AtlasSourceListPayload:
+      type: object
+      description: Block type `source_list` — where the answer's numbers come from.
+      required:
+        - sources
+      properties:
+        sources:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            required:
+              - evidenceId
+              - label
+            properties:
+              evidenceId:
+                type: string
+                maxLength: 160
+              label:
+                type: string
+                maxLength: 200
+              detail:
+                type: string
+                maxLength: 200
+    AtlasViewBlockRequest:
+      type: object
+      description: >-
+        One block to show. `kind` names what to show, `params` its parameters
+        (see GET /api/atlas/views/kinds).
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          pattern: '^[a-z][a-z_]{0,39}$'
+          description: >-
+            A request kind, for example metric, time_series, comparison,
+            daily_summary.
+        params:
+          type: object
+          additionalProperties: true
+          description: >-
+            Parameters of the kind, for example
+            {"metric":"SLEEP_DURATION_H","days":14}. Unknown parameters are
+            ignored; missing optional ones take their defaults.
+    AtlasViewRequest:
+      type: object
+      required:
+        - blocks
+      properties:
+        blocks:
+          type: array
+          minItems: 1
+          maxItems: 12
+          items:
+            $ref: '#/components/schemas/AtlasViewBlockRequest'
+    AtlasViewKindParam:
+      type: object
+      required:
+        - name
+        - type
+        - required
+        - description
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          description: >-
+            Known values: metric (a key from /api/atlas/views/metrics),
+            metric_list, integer, date, text, text_list, uuid.
+        required:
+          type: boolean
+        description:
+          type: string
+          description: 'In the owner''s language: meaning, limits and the default.'
+    AtlasViewKind:
+      type: object
+      required:
+        - kind
+        - blockType
+        - dataKind
+        - description
+        - params
+      properties:
+        kind:
+          type: string
+        blockType:
+          type: string
+          description: The block type the request resolves to.
+        dataKind:
+          type: boolean
+          description: >-
+            True when the block is read from the owner's data (accepted by POST
+            /api/atlas/views); false for the text kinds a chat answer may add.
+        description:
+          type: string
+          description: In the owner's language.
+        params:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasViewKindParam'
+    AtlasViewKindList:
+      type: object
+      required:
+        - kinds
+      properties:
+        kinds:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasViewKind'
+    AtlasViewMetric:
+      type: object
+      required:
+        - key
+        - label
+        - unit
+        - domain
+        - allowed
+      properties:
+        key:
+          type: string
+          description: 'The metric key to pass as `metric`, for example SLEEP_DURATION_H.'
+        label:
+          type: string
+          description: In the owner's language.
+        unit:
+          type: string
+          description: Empty when the metric has no unit.
+        domain:
+          type: string
+          description: >-
+            Data-use domain. Known values: sleep, recovery, training, nutrition,
+            body, mood, habits, journal, memory, people, documents.
+        allowed:
+          type: boolean
+          description: >-
+            False when the owner switched this domain off for Atlas; asking for
+            it is refused.
+    AtlasViewMetricList:
+      type: object
+      required:
+        - metrics
+      properties:
+        metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasViewMetric'
+    AtlasLivingState:
+      type: object
+      description: >
+        The semantic state of one day. Every state is a plain string; a client
+        that meets a value it does not know treats it as the neutral one
+        (`unknown`, `steady`, `calm`, `gentle`, `none`). No colours, no
+        animation parameters and no screen copy are ever part of it.
+      required:
+        - schemaVersion
+        - date
+        - timeOfDay
+        - dayPhase
+        - recoveryState
+        - loadState
+        - energyState
+        - activityPhase
+        - attentionLevel
+        - primaryContext
+        - visualMood
+        - motionIntensity
+        - progress
+        - confidence
+        - uncertainty
+        - evidenceRefs
+        - updatedAt
+        - validUntil
+      properties:
+        schemaVersion:
+          type: integer
+          minimum: 1
+          description: 1 today.
+        date:
+          type: string
+          format: date
+        timeOfDay:
+          type: string
+          description: >-
+            Known values: night, early_morning, morning, midday, afternoon,
+            evening, late_evening. The owner-zone clock; boundaries are server
+            configuration.
+        dayPhase:
+          type: string
+          description: 'Known values: rise, day, wind_down (04-10, 10-18, 18-04 by default).'
+        recoveryState:
+          type: string
+          description: >-
+            Known values: recovered, okay, strained, unknown, learning (learning
+            = the personal baseline is not built yet).
+        loadState:
+          type: string
+          description: 'Known values: light, balanced, heavy, overreaching, unknown.'
+        energyState:
+          type: string
+          description: >-
+            Known values: high, steady, low, unknown. From the latest check-in
+            against the owner's own baseline, else derived from recovery with
+            lower confidence.
+        activityPhase:
+          type: string
+          description: >-
+            Known values: idle, pre_workout, in_workout, post_workout, rest_day,
+            recovery_mode.
+        attentionLevel:
+          type: string
+          description: 'Known values: none, low, medium, high.'
+        primaryContext:
+          type: string
+          description: >-
+            Known values: recovery_mode, workout_soon, workout_running,
+            workout_done, checkin_due, data_missing, rest_day, wind_down,
+            steady. The first matching rule in that order.
+        visualMood:
+          type: string
+          description: >-
+            Known values: calm, focused, energised, restorative, alert. A pure
+            function of the other states.
+        motionIntensity:
+          type: string
+          description: >-
+            Known values: still, gentle, lively. A pure function of the other
+            states.
+        progress:
+          $ref: '#/components/schemas/AtlasLivingProgress'
+        nextEvent:
+          $ref: '#/components/schemas/AtlasLivingNextEvent'
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Share of the inputs that were present.
+        uncertainty:
+          $ref: '#/components/schemas/AtlasUncertainty'
+        evidenceRefs:
+          type: array
+          description: The inputs the state rests on.
+          items:
+            $ref: '#/components/schemas/AtlasEvidenceRef'
+        updatedAt:
+          type: string
+          format: date-time
+          description: When the state was computed.
+        validUntil:
+          type: string
+          format: date-time
+          description: >-
+            The next moment at which any field can change by time alone; re-read
+            then (or earlier on an event).
+    AtlasLivingProgress:
+      type: object
+      description: >-
+        Today's planned items done (workouts, habits, check-ins, meals). planned
+        0 means there is nothing to measure and share is 0.
+      required:
+        - done
+        - planned
+        - share
+      properties:
+        done:
+          type: integer
+          minimum: 0
+        planned:
+          type: integer
+          minimum: 0
+        share:
+          type: number
+          minimum: 0
+          maximum: 1
+    AtlasLivingNextEvent:
+      type: object
+      description: >-
+        The next workout window or due check-in. Absent when there is none or
+        the day is in the past.
+      required:
+        - kind
+        - title
+        - startsAt
+        - minutesUntil
+      properties:
+        kind:
+          type: string
+          description: 'Known values: workout, checkin.'
+        title:
+          type: string
+          maxLength: 120
+          description: Plain text in the owner's language.
+        startsAt:
+          type: string
+          format: date-time
+        minutesUntil:
+          type: integer
+          minimum: 0
+          description: 0 when it is due now or already started.
+    AtlasDashboardDecision:
+      type: object
+      description: >
+        Which modules of the home screen show, in which order, which are
+        highlighted and the one call to action, each deviation explained. The
+        server never sends layout code; it only names modules of a fixed
+        allowlist.
+      required:
+        - schemaVersion
+        - decisionVersion
+        - decisionId
+        - date
+        - personalised
+        - modules
+        - sectionOrder
+        - highlightedModules
+        - suggestedContext
+        - urgency
+        - rationale
+        - evidenceRefs
+        - computedAt
+        - expiresAt
+      properties:
+        schemaVersion:
+          type: integer
+          minimum: 1
+          description: 1 today.
+        decisionVersion:
+          type: integer
+          minimum: 1
+          description: Version of the rule set that produced the decision.
+        decisionId:
+          type: string
+          maxLength: 64
+          description: >-
+            A hash of the decision's inputs. The same inputs give the same id,
+            so a client that already shows it can skip the re-layout.
+        date:
+          type: string
+          format: date
+        personalised:
+          type: boolean
+          description: >-
+            False when the owner switched personalisation off or the date is in
+            the past; the order is then the stable default.
+        modules:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasDashboardModule'
+        sectionOrder:
+          type: array
+          description: >
+            Module ids in display order. Allowlist: problem, message, learning,
+            day, habits, routine, experts, timeline (the client maps them to its
+            sections). It lists only visible modules. A module outside the
+            allowlist never appears.
+          items:
+            type: string
+        highlightedModules:
+          type: array
+          maxItems: 2
+          items:
+            type: string
+        primaryCta:
+          $ref: '#/components/schemas/AtlasDashboardCta'
+        suggestedContext:
+          type: string
+          description: The living state's primaryContext (known values as there).
+        urgency:
+          type: string
+          description: 'Known values: none, low, medium, high.'
+        rationale:
+          type: array
+          description: >-
+            One entry for every deviation from the default order, every
+            highlight and the call to action.
+          items:
+            $ref: '#/components/schemas/AtlasDashboardRationale'
+        evidenceRefs:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasEvidenceRef'
+        computedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          description: >-
+            The earlier of the next phase boundary and the moment a time-based
+            rule would flip.
+    AtlasDashboardModule:
+      type: object
+      required:
+        - id
+        - visible
+        - core
+      properties:
+        id:
+          type: string
+          description: >-
+            Known values: problem, message, learning, day, habits, routine,
+            experts, timeline.
+        visible:
+          type: boolean
+        core:
+          type: boolean
+          description: >-
+            A core module (message, day, timeline, and problem when present) is
+            never hidden.
+        reason:
+          type: string
+          maxLength: 60
+          description: >-
+            Rule code that changed the module, for example past_day or
+            recovery_mode. Absent when nothing changed it.
+    AtlasDashboardCta:
+      type: object
+      description: >-
+        The one thing worth doing next. An offer only; the client decides how to
+        present it.
+      required:
+        - id
+        - kind
+        - label
+      properties:
+        id:
+          type: string
+          maxLength: 64
+        kind:
+          type: string
+          description: >-
+            Known values: start_workout, open_checkin, log_missing,
+            open_discovery, open_experiment, open_review, open_recovery.
+        label:
+          type: string
+          maxLength: 120
+          description: Plain text in the owner's language.
+        moduleId:
+          type: string
+          description: The module the offer belongs to.
+        objectId:
+          type: string
+          format: uuid
+          description: >-
+            The discovery, experiment or review the offer opens, when there is
+            one.
+        signals:
+          type: array
+          description: >-
+            For log_missing, the missing signals. Known values are sleep and
+            meals.
+          items:
+            type: string
+    AtlasDashboardRationale:
+      type: object
+      required:
+        - code
+        - text
+      properties:
+        code:
+          type: string
+          description: >-
+            Known values: workout_soon, checkin_due, data_missing,
+            routine_milestone, new_discovery, experiment_closed, review_ready,
+            rest_day, wind_down, recovery_mode, problem, past_day,
+            personalisation_off, default_order.
+        text:
+          type: string
+          maxLength: 300
+          description: Plain text in the owner's language.
+        moduleId:
+          type: string
+    AtlasDashboardPreference:
+      type: object
+      required:
+        - personalised
+      properties:
+        personalised:
+          type: boolean
+          description: >-
+            True (the default) lets the home screen adapt; false keeps the
+            stable default order.
+    AtlasTwin:
+      type: object
+      required:
+        - schemaVersion
+        - disclaimer
+        - summary
+        - nodes
+        - edges
+        - total
+        - generatedAt
+      properties:
+        schemaVersion:
+          type: integer
+          minimum: 1
+          description: 1 today.
+        disclaimer:
+          type: string
+          description: >-
+            Fixed sentence, in the owner's language: this is Atlas's working
+            picture built from the owner's logs and statements, not a medical
+            model.
+        summary:
+          type: array
+          description: 'One entry per category, in a fixed order, also those with no item.'
+          items:
+            $ref: '#/components/schemas/AtlasTwinCategorySummary'
+        nodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasTwinNode'
+        edges:
+          type: array
+          description: Links between the nodes of this page only.
+          items:
+            $ref: '#/components/schemas/AtlasTwinEdge'
+        total:
+          type: integer
+          minimum: 0
+          description: >-
+            Number of nodes that match the filters (the page holds at most
+            `limit` of them).
+        generatedAt:
+          type: string
+          format: date-time
+    AtlasTwinCategorySummary:
+      type: object
+      required:
+        - category
+        - count
+        - withheld
+      properties:
+        category:
+          type: string
+          description: >-
+            Known values: stated_fact, measured, preference, computed,
+            hypothesis, statistical_observation, confirmed_insight, retired.
+        count:
+          type: integer
+          minimum: 0
+          description: >-
+            Items of this category that are shown (items of a switched-off
+            domain are not counted).
+        withheld:
+          type: boolean
+          description: >-
+            True when items of this category were left out because the owner
+            switched a data domain off.
+        withheldDomains:
+          type: array
+          description: The switched-off domains that caused it.
+          items:
+            type: string
+    AtlasTwinNode:
+      type: object
+      description: 'One thing Atlas knows, assumes or measured about the owner.'
+      required:
+        - id
+        - kind
+        - category
+        - label
+        - provenance
+        - evidenceRefs
+        - revocable
+        - allowedActions
+        - sourceStore
+      properties:
+        id:
+          type: string
+          maxLength: 120
+          description: >-
+            Stable id, the evidence-ref id where one exists: fact:<uuid>,
+            pattern:<uuid>, memory:<uuid>, person:<uuid>, experiment:<uuid>,
+            metric:<KEY>; the twin's own kinds are claim:<uuid>, capacity:<uuid>
+            and preference:<name>. The text before the colon is the `kind` of
+            the node endpoints.
+        kind:
+          type: string
+          description: >-
+            Known values: fact, pattern, memory, person, experiment, metric,
+            claim, capacity, preference.
+        category:
+          type: string
+          description: >-
+            Exactly one of: stated_fact, measured, preference, computed,
+            hypothesis, statistical_observation, confirmed_insight, retired.
+        label:
+          type: string
+          maxLength: 300
+          description: >-
+            The item in one plain sentence, in the owner's language where Atlas
+            wrote it.
+        detail:
+          type: string
+          maxLength: 1000
+          description: 'One more plain sentence (numbers, the stated reason, ...).'
+        status:
+          type: string
+          description: >-
+            The status word the owning store keeps (for example proposed,
+            monitoring, confirmed, muted); absent when it keeps none.
+        retiredReason:
+          type: string
+          description: >-
+            Why a retired item is retired, as the store keeps it (user, refuted,
+            superseded, merged, rejected, ...). Only on retired items.
+        confidenceLevel:
+          type: string
+          description: >-
+            Known values: low, medium, high. Only where the store keeps a level
+            word instead of a number (a fact about a person); never converted
+            into a number.
+        provenance:
+          $ref: '#/components/schemas/AtlasProvenance'
+        uncertainty:
+          $ref: '#/components/schemas/AtlasUncertainty'
+        evidenceRefs:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasEvidenceRef'
+        revocable:
+          type: boolean
+          description: >-
+            True only when `delete` or `reject` is really possible for this
+            item.
+        allowedActions:
+          type: array
+          description: >-
+            Subset of confirm, reject, correct, delete — exactly what the owning
+            store supports today.
+          items:
+            type: string
+        sourceStore:
+          type: string
+          description: >-
+            The store the item lives in. Known values: knowledge_fact,
+            person_fact, person, pattern, experiment, memory_item,
+            metric_series, character_claim, capacity_pattern,
+            companion_preferences.
+        domain:
+          type: string
+          description: >-
+            The data-use domain the item belongs to (see the data-use endpoint);
+            absent when it belongs to none.
+        updatedAt:
+          type: string
+          format: date-time
+    AtlasTwinEdge:
+      type: object
+      required:
+        - id
+        - fromId
+        - toId
+        - kind
+        - origin
+      properties:
+        id:
+          type: string
+          maxLength: 160
+        fromId:
+          type: string
+          description: A node id.
+        toId:
+          type: string
+          description: A node id.
+        kind:
+          type: string
+          description: >-
+            For origin graph the graph relation (TRIGGERS, PRECEDED_BY,
+            SUPPORTS, CONFLICTS, RELATES_TO); for origin derived one of
+            promoted_to, tests_pattern, about_person.
+        origin:
+          type: string
+          description: >-
+            Known values: graph (a stored knowledge-graph edge), derived (a link
+            already held in a column).
+        weight:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: 'Graph edges only: the stored weight.'
+        note:
+          type: string
+          maxLength: 300
+          description: 'Graph edges only: the newest evidence note.'
+        lastReinforcedAt:
+          type: string
+          format: date-time
+    AtlasTwinNodeDetail:
+      type: object
+      required:
+        - node
+        - evidence
+        - history
+        - related
+      properties:
+        node:
+          $ref: '#/components/schemas/AtlasTwinNode'
+        evidence:
+          type: array
+          description: 'What the item rests on, re-read from the source at read time.'
+          items:
+            $ref: '#/components/schemas/AtlasTwinEvidenceItem'
+        usage:
+          $ref: '#/components/schemas/AtlasTwinUsage'
+        history:
+          type: array
+          description: 'Status changes the store keeps, oldest first.'
+          items:
+            $ref: '#/components/schemas/AtlasTwinHistoryItem'
+        related:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasTwinRelated'
+    AtlasTwinEvidenceItem:
+      type: object
+      required:
+        - id
+        - kind
+        - label
+      properties:
+        id:
+          type: string
+          maxLength: 200
+        kind:
+          type: string
+          description: >-
+            Known values: record (a source record re-read), tag (a short stored
+            label), statistic (numbers), metric (a measured series), text.
+        label:
+          type: string
+          maxLength: 300
+        source:
+          type: string
+          description: >-
+            The source catalogue name (check_in, journal_entry, ...); record
+            only.
+        date:
+          type: string
+          format: date
+        time:
+          type: string
+          description: 'HH:mm when the record carries one.'
+        quote:
+          type: string
+          maxLength: 500
+          description: 'The owner''s own words, if the record holds some.'
+        fields:
+          type: object
+          description: 'Plain fields of the record or the numbers of a statistic, as text.'
+          additionalProperties:
+            type: string
+        ref:
+          type: string
+          description: 'Canonical source reference (source:uuid) when there is one.'
+        evidenceRef:
+          $ref: '#/components/schemas/AtlasEvidenceRef'
+    AtlasTwinUsage:
+      type: object
+      description: 'Where the item reached a prompt, when the store records it.'
+      required:
+        - windowDays
+        - total
+        - places
+      properties:
+        windowDays:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+        lastUsedAt:
+          type: string
+          format: date-time
+        places:
+          type: object
+          description: >-
+            Count per place (morning, chat, weekly, learning, background,
+            daySummary).
+          additionalProperties:
+            type: integer
+        recent:
+          type: array
+          items:
+            type: object
+            required:
+              - date
+              - place
+            properties:
+              date:
+                type: string
+                format: date
+              place:
+                type: string
+              question:
+                type: string
+                maxLength: 300
+    AtlasTwinHistoryItem:
+      type: object
+      required:
+        - at
+        - kind
+        - label
+      properties:
+        at:
+          type: string
+          format: date-time
+        kind:
+          type: string
+          description: >-
+            The store's own event kind (snapshot, confirmed, rejected, promoted,
+            ...).
+        label:
+          type: string
+          maxLength: 300
+        detail:
+          type: string
+          maxLength: 300
+    AtlasTwinRelated:
+      type: object
+      required:
+        - id
+        - kind
+        - label
+        - relation
+      properties:
+        id:
+          type: string
+          description: A node id.
+        kind:
+          type: string
+        label:
+          type: string
+          maxLength: 300
+        relation:
+          type: string
+          description: >-
+            Known values: promoted_to, promoted_from, about_person,
+            tests_pattern, tested_by, graph.
+    AtlasTwinRejectRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+    AtlasTwinCorrectRequest:
+      type: object
+      required:
+        - text
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 1000
+    AtlasTwinDataUse:
+      type: object
+      required:
+        - domains
+      properties:
+        domains:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasTwinDataUseDomain'
+    AtlasTwinDataUseDomain:
+      type: object
+      required:
+        - domain
+        - label
+        - allowed
+        - affects
+      properties:
+        domain:
+          type: string
+          description: >-
+            Known values: sleep, recovery, training, nutrition, body, mood,
+            habits, journal, memory, people, documents.
+        label:
+          type: string
+          description: In the owner's language.
+        allowed:
+          type: boolean
+        affects:
+          type: array
+          description: >-
+            The Atlas capabilities that read this domain (for example twin,
+            typed_answers, discoveries, experiments, reviews).
+          items:
+            type: string
+    AtlasTwinDataUseUpdate:
+      type: object
+      required:
+        - domains
+      properties:
+        domains:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: object
+            required:
+              - domain
+              - allowed
+            properties:
+              domain:
+                type: string
+                maxLength: 40
+              allowed:
+                type: boolean
+    AtlasPeriod:
+      type: object
+      required:
+        - from
+        - to
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+    AtlasDiscoveryVariable:
+      type: object
+      required:
+        - metric
+        - label
+        - role
+      properties:
+        metric:
+          type: string
+          maxLength: 60
+          description: 'Metric key (wire form, for example sleep-duration-h).'
+        label:
+          type: string
+          maxLength: 80
+        role:
+          type: string
+          description: 'Known values: x (the earlier variable), y (the one read later).'
+    AtlasDiscoveryEffect:
+      type: object
+      required:
+        - measure
+        - value
+        - magnitude
+      properties:
+        measure:
+          type: string
+          description: 'Known values: pearson_r, cliffs_delta.'
+        value:
+          type: number
+        intervalLow:
+          type: number
+          description: >-
+            Lower end of the interval; absent when the sample is too small or
+            the measure has none.
+        intervalHigh:
+          type: number
+        intervalLevel:
+          type: number
+          description: For example 0.95.
+        magnitude:
+          type: string
+          description: 'Known values: negligible, small, medium, large.'
+    AtlasDiscoverySignificance:
+      type: object
+      required:
+        - testedTogether
+        - survivesCorrection
+      properties:
+        pValue:
+          type: number
+          description: >-
+            Two-sided p-value of the association; absent when it cannot be
+            computed.
+        testedTogether:
+          type: integer
+          minimum: 1
+          description: How many pairs the engine tested for this owner in the same window.
+        survivesCorrection:
+          type: boolean
+          description: >-
+            Still significant after the Benjamini-Hochberg correction over all
+            tested pairs. False means exploratory.
+    AtlasDiscoveryConfounder:
+      type: object
+      required:
+        - metric
+        - label
+        - weakens
+        - note
+      properties:
+        metric:
+          type: string
+          maxLength: 60
+          description: >-
+            Metric key, or a marker such as recovery_days, alcohol_days,
+            caffeine_days.
+        label:
+          type: string
+          maxLength: 80
+        partialValue:
+          type: number
+          description: >-
+            The association between the pair with this third thing held
+            constant.
+        weakens:
+          type: boolean
+          description: >-
+            True when the association shrinks by more than the configured share
+            or changes sign.
+        note:
+          type: string
+          maxLength: 240
+    AtlasDiscoveryAlternative:
+      type: object
+      required:
+        - code
+        - text
+      properties:
+        code:
+          type: string
+          description: >-
+            Known values: reverse_direction, shared_cause_workload,
+            weekday_effect, self_report_bias, measurement_gap, small_sample,
+            recent_change.
+        text:
+          type: string
+          maxLength: 300
+    AtlasDiscoveryFeedback:
+      type: object
+      required:
+        - state
+      properties:
+        state:
+          type: string
+          description: 'Known values: none, useful, obvious, wrong, not_now.'
+        reasons:
+          type: array
+          items:
+            type: string
+            maxLength: 400
+    AtlasDiscoveryLinks:
+      type: object
+      properties:
+        twinNodeId:
+          type: string
+          format: uuid
+          description: The digital-twin node of this pattern when there is one.
+        experimentId:
+          type: string
+          format: uuid
+          description: The owner's latest experiment testing this discovery.
+    AtlasDiscovery:
+      type: object
+      description: >-
+        One association between two of the owner's day series, with honest
+        statistics. It is an association, never a cause. The id is the id of the
+        pattern row it reads.
+      required:
+        - id
+        - patternId
+        - status
+        - title
+        - statement
+        - variables
+        - period
+        - sampleSize
+        - coverage
+        - direction
+        - effect
+        - significance
+        - uncertainty
+        - confounders
+        - alternativeExplanations
+        - feedback
+        - evidenceRefs
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        patternId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          description: 'Known values: new, watching, confirmed.'
+        title:
+          type: string
+          maxLength: 200
+        statement:
+          type: string
+          maxLength: 400
+          description: >-
+            Associative wording only; built by code from a template, optionally
+            reworded by a model under guards.
+        variables:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/AtlasDiscoveryVariable'
+        lagDays:
+          type: integer
+          minimum: 0
+          description: How many days after x the y value is read.
+        period:
+          $ref: '#/components/schemas/AtlasPeriod'
+        sampleSize:
+          type: integer
+          minimum: 0
+        coverage:
+          type: number
+          minimum: 0
+          maximum: 1
+        direction:
+          type: string
+          description: 'Known values: positive, negative, none.'
+        effect:
+          $ref: '#/components/schemas/AtlasDiscoveryEffect'
+        significance:
+          $ref: '#/components/schemas/AtlasDiscoverySignificance'
+        uncertainty:
+          $ref: '#/components/schemas/AtlasUncertainty'
+        confounders:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasDiscoveryConfounder'
+        alternativeExplanations:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasDiscoveryAlternative'
+        feedback:
+          $ref: '#/components/schemas/AtlasDiscoveryFeedback'
+        evidenceRefs:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasEvidenceRef'
+        links:
+          $ref: '#/components/schemas/AtlasDiscoveryLinks'
+        updatedAt:
+          type: string
+          format: date-time
+    AtlasDiscoveryList:
+      type: object
+      required:
+        - discoveries
+      properties:
+        discoveries:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasDiscovery'
+    AtlasDiscoveryDetail:
+      type: object
+      required:
+        - discovery
+        - view
+      properties:
+        discovery:
+          $ref: '#/components/schemas/AtlasDiscovery'
+        view:
+          $ref: '#/components/schemas/AtlasResponse'
+    AtlasDiscoveryFeedbackRequest:
+      type: object
+      required:
+        - verdict
+      properties:
+        verdict:
+          type: string
+          pattern: ^(useful|obvious|wrong|not_now)$
+        note:
+          type: string
+          maxLength: 400
+    AtlasExperimentMetricInput:
+      type: object
+      required:
+        - metric
+      properties:
+        metric:
+          type: string
+          maxLength: 60
+          description: Metric key in wire form (for example sleep-duration-h).
+        primary:
+          type: boolean
+          description: >-
+            The metric the verdict is decided on; the first one when none is
+            flagged.
+    AtlasExperimentDraftRequest:
+      type: object
+      description: >-
+        The same body validates a draft (POST /api/atlas/experiments/drafts) and
+        starts it (POST /api/atlas/experiments).
+      required:
+        - hypothesis
+        - protocol
+        - metrics
+        - expectedDirection
+        - plannedDays
+      properties:
+        title:
+          type: string
+          maxLength: 120
+        hypothesis:
+          type: string
+          minLength: 3
+          maxLength: 400
+        goal:
+          type: string
+          maxLength: 300
+        protocol:
+          type: string
+          minLength: 3
+          maxLength: 600
+        metrics:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items:
+            $ref: '#/components/schemas/AtlasExperimentMetricInput'
+        expectedDirection:
+          type: string
+          pattern: ^(up|down)$
+          description: Which way the primary metric is expected to move.
+        plannedDays:
+          type: integer
+          minimum: 1
+          maximum: 90
+        baselineDays:
+          type: integer
+          minimum: 1
+          maximum: 90
+          description: Defaults to plannedDays.
+        sourceDiscoveryId:
+          type: string
+          format: uuid
+        acknowledgeOverlap:
+          type: boolean
+          description: Needed to start when another running experiment shares a metric.
+    AtlasExperimentTextRequest:
+      type: object
+      required:
+        - text
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 1500
+    AtlasExperimentMetric:
+      type: object
+      required:
+        - metric
+        - label
+        - primary
+      properties:
+        metric:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          maxLength: 80
+        primary:
+          type: boolean
+    AtlasExperimentReason:
+      type: object
+      required:
+        - code
+        - text
+      properties:
+        code:
+          type: string
+          description: >-
+            Safety classes: medication_change, extended_fasting,
+            low_energy_intake, rapid_weight_change, sleep_restriction,
+            training_jump, substance_use, ignore_pain, recovery_load, too_long.
+            Warnings: no_baseline_data, thin_baseline, no_direction_hint.
+        text:
+          type: string
+          maxLength: 300
+    AtlasExperimentSafety:
+      type: object
+      required:
+        - allowed
+        - reasons
+      properties:
+        allowed:
+          type: boolean
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasExperimentReason'
+        safeAlternative:
+          type: string
+          maxLength: 300
+          description: A safe neighbour of a refused protocol.
+    AtlasExperimentOverlap:
+      type: object
+      required:
+        - title
+        - source
+        - metrics
+      properties:
+        experimentId:
+          type: string
+          format: uuid
+        title:
+          type: string
+          maxLength: 200
+        source:
+          type: string
+          description: 'Known values: atlas, season, council, proactive.'
+        metrics:
+          type: array
+          items:
+            type: string
+            maxLength: 60
+    AtlasExperimentBaselinePreview:
+      type: object
+      required:
+        - metric
+        - label
+        - 'n'
+        - coverage
+      properties:
+        metric:
+          type: string
+          maxLength: 60
+        label:
+          type: string
+          maxLength: 80
+        'n':
+          type: integer
+          minimum: 0
+        coverage:
+          type: number
+          minimum: 0
+          maximum: 1
+    AtlasExperimentDraft:
+      type: object
+      description: >-
+        A validated draft. Nothing is stored; start it with POST
+        /api/atlas/experiments.
+      required:
+        - title
+        - hypothesis
+        - protocol
+        - metrics
+        - expectedDirection
+        - plannedDays
+        - baselineDays
+        - safety
+        - overlapsWith
+        - baselinePreview
+        - warnings
+      properties:
+        title:
+          type: string
+          maxLength: 120
+        hypothesis:
+          type: string
+          maxLength: 400
+        goal:
+          type: string
+          maxLength: 300
+        protocol:
+          type: string
+          maxLength: 600
+        metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasExperimentMetric'
+        expectedDirection:
+          type: string
+          description: 'Known values: up, down.'
+        plannedDays:
+          type: integer
+        baselineDays:
+          type: integer
+        sourceDiscoveryId:
+          type: string
+          format: uuid
+        safety:
+          $ref: '#/components/schemas/AtlasExperimentSafety'
+        overlapsWith:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasExperimentOverlap'
+        baselinePreview:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasExperimentBaselinePreview'
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasExperimentReason'
+    AtlasExperimentAdherence:
+      type: object
+      required:
+        - followedDays
+        - observedDays
+        - share
+      properties:
+        followedDays:
+          type: integer
+          minimum: 0
+        observedDays:
+          type: integer
+          minimum: 0
+        share:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: >-
+            Followed days over the days that have passed (an unanswered day
+            counts as not followed).
+    AtlasExperiment:
+      type: object
+      required:
+        - id
+        - source
+        - title
+        - hypothesis
+        - protocol
+        - metrics
+        - status
+        - editable
+      properties:
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+          description: 'Known values: atlas, season, council, proactive.'
+        title:
+          type: string
+          maxLength: 200
+        hypothesis:
+          type: string
+          maxLength: 400
+        goal:
+          type: string
+          maxLength: 300
+        protocol:
+          type: string
+          maxLength: 600
+        metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasExperimentMetric'
+        expectedDirection:
+          type: string
+          description: 'Known values: up, down.'
+        status:
+          type: string
+          description: 'Known values: draft, running, completed, aborted.'
+        baseline:
+          $ref: '#/components/schemas/AtlasPeriod'
+        period:
+          type: object
+          properties:
+            from:
+              type: string
+              format: date
+            to:
+              type: string
+              format: date
+            plannedDays:
+              type: integer
+        adherence:
+          $ref: '#/components/schemas/AtlasExperimentAdherence'
+        dataQuality:
+          $ref: '#/components/schemas/AtlasUncertainty'
+        overlapsWith:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasExperimentOverlap'
+        verdict:
+          type: string
+          description: >-
+            Known values: running, supported, not_supported, no_change,
+            inconclusive, insufficient_data, not_followed, aborted.
+        decision:
+          type: string
+          description: 'Known values: keep, drop, extend, repeat. Absent until decided.'
+        followUp:
+          type: string
+          maxLength: 400
+        sourceDiscoveryId:
+          type: string
+          format: uuid
+        evidenceRefs:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasEvidenceRef'
+        editable:
+          type: boolean
+          description: >-
+            False for experiments another feature owns (season, council,
+            proactive).
+    AtlasExperimentList:
+      type: object
+      required:
+        - experiments
+      properties:
+        experiments:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasExperiment'
+    AtlasExperimentObservationRequest:
+      type: object
+      required:
+        - followed
+      properties:
+        followed:
+          type: boolean
+        note:
+          type: string
+          maxLength: 300
+    AtlasExperimentAbortRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+    AtlasExperimentDecisionRequest:
+      type: object
+      required:
+        - decision
+      properties:
+        decision:
+          type: string
+          pattern: ^(keep|drop|extend|repeat)$
+        note:
+          type: string
+          maxLength: 400
+        extraDays:
+          type: integer
+          minimum: 1
+          maximum: 28
+          description: For extend; defaults to the configured number.
+    AtlasExperimentDecisionResponse:
+      type: object
+      required:
+        - experiment
+      properties:
+        experiment:
+          $ref: '#/components/schemas/AtlasExperiment'
+        nextDraft:
+          $ref: '#/components/schemas/AtlasExperimentDraft'
+    AtlasExperimentResultView:
+      type: object
+      required:
+        - experiment
+        - verdict
+        - result
+        - view
+      properties:
+        experiment:
+          $ref: '#/components/schemas/AtlasExperiment'
+        verdict:
+          type: string
+          description: Same values as AtlasExperiment.verdict.
+        result:
+          $ref: '#/components/schemas/AtlasExperimentResultPayload'
+        dataQuality:
+          $ref: '#/components/schemas/AtlasUncertainty'
+        view:
+          $ref: '#/components/schemas/AtlasResponse'
+    AtlasActionPlan:
+      type: object
+      description: >-
+        One multi-step plan card as the server executes it. Numbers and dates
+        are the validated ones the handlers produced; a model never supplies
+        them. Confirm / undo / dismiss are the card's own endpoints.
+      required:
+        - schemaVersion
+        - planId
+        - title
+        - status
+        - executionState
+        - steps
+        - confirmationRequired
+        - fallbackText
+      properties:
+        schemaVersion:
+          type: integer
+          description: Always 1.
+        planId:
+          type: string
+          format: uuid
+          description: The id of the card (type agent_plan).
+        title:
+          type: string
+        status:
+          type: string
+          description: >-
+            The card's own status: pending, done, undone, dismissed, superseded
+            or expired.
+        executionState:
+          type: string
+          description: >-
+            Known values: not_started, running (an interrupted earlier attempt
+            left steps behind), done, partial (some steps done and some failed
+            or skipped), failed (no step done), undone, partially_undone (some
+            done steps were taken back, others were left: irreversible or
+            changed since). A client that does not know a value shows the step
+            list.
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasActionPlanStep'
+        confirmationRequired:
+          type: boolean
+          description: Always true - nothing in a plan runs before the owner taps it.
+        undoUntil:
+          type: string
+          format: date-time
+          description: Until when the executed plan can be taken back.
+        fallbackText:
+          type: string
+          description: The whole plan in one plain sentence.
+    AtlasActionPlanStep:
+      type: object
+      required:
+        - index
+        - actionType
+        - validatedArguments
+        - dependencies
+        - line
+        - impact
+        - confirmationRequired
+        - reversibility
+        - executionState
+        - idempotencyKey
+      properties:
+        index:
+          type: integer
+          minimum: 1
+          description: 'Position and id of the step inside the plan, 1..n.'
+        actionType:
+          type: string
+          description: 'The card type the step runs (water, weight, move_workout, ...).'
+        validatedArguments:
+          type: object
+          additionalProperties: true
+          description: The step's payload exactly as its own handler validated it.
+        dependencies:
+          type: array
+          items:
+            type: integer
+          description: Indices of earlier steps that must be done before this one runs.
+        line:
+          type: string
+          description: The step in one plain Hungarian line.
+        impact:
+          type: string
+          description: >-
+            Known values: adds_entry, changes_schedule, changes_plan,
+            changes_state.
+        confirmationRequired:
+          type: boolean
+          description: >-
+            True when the guard found the step unusual; the owner confirms it
+            explicitly (it is shown, never hidden).
+        reversibility:
+          type: string
+          description: >-
+            Known values: reversible, irreversible. Never reversible unless the
+            step's handler really takes it back.
+        executionState:
+          type: string
+          description: 'Known values: pending, done, failed, skipped, undone, undo_refused.'
+        idempotencyKey:
+          type: string
+          format: uuid
+          description: The key the step runs under; the same on every retry.
+        undoReference:
+          type: string
+          description: Opaque reference to the stored undo data of a done reversible step.
+        errorCode:
+          type: string
+          description: Message code of why a step failed or could not be taken back.
+        executedAt:
+          type: string
+          format: date-time
+        safetyReasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasSafetyReason'
+    AtlasSafetyCheckRequest:
+      type: object
+      required:
+        - actionType
+        - payload
+      properties:
+        actionType:
+          type: string
+          pattern: '^[a-z][a-z_]{0,23}$'
+          description: 'The card type the entry would be (water, weight, meal, sport, ...).'
+        payload:
+          type: object
+          additionalProperties: true
+          description: >-
+            The entry's fields as the matching card carries them (amountMl,
+            weightKg, date, durationMin, ...).
+    AtlasSafetyCheck:
+      type: object
+      required:
+        - allowed
+        - confirmationRequired
+        - reasons
+      properties:
+        allowed:
+          type: boolean
+          description: False when the entry would be harmful to do.
+        confirmationRequired:
+          type: boolean
+          description: >-
+            True when the entry is unusual and needs the owner's explicit
+            confirmation.
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasSafetyReason'
+    AtlasSafetyReason:
+      type: object
+      required:
+        - code
+        - kind
+        - message
+      properties:
+        code:
+          type: string
+          description: 'Stable message code, e.g. ATLAS_SAFETY_WATER_DAILY_CAP.'
+        kind:
+          type: string
+          description: 'Known values: blocked, needs_confirmation.'
+        message:
+          type: string
+          description: 'Short, non-judging reason in the owner''s language.'
+        field:
+          type: string
+          description: 'The payload field the reason is about, when there is one.'
+    AtlasImportSource:
+      type: object
+      description: >-
+        Where the proposal came from. The file itself is never stored, only this
+        description.
+      required:
+        - fileName
+        - mimeType
+        - sizeBytes
+        - sha256
+        - uploadedAt
+      properties:
+        fileName:
+          type: string
+          maxLength: 200
+        mimeType:
+          type: string
+          maxLength: 120
+        sizeBytes:
+          type: integer
+          format: int64
+          minimum: 0
+        sha256:
+          type: string
+          maxLength: 64
+        uploadedAt:
+          type: string
+          format: date-time
+    AtlasImportField:
+      type: object
+      description: >-
+        One value read from the document, with the original and the normalised
+        form side by side.
+      required:
+        - id
+        - key
+        - label
+        - originalValue
+        - confidence
+        - needsReview
+        - include
+        - edited
+        - writable
+      properties:
+        id:
+          type: string
+          maxLength: 40
+          description: 'Stable inside the proposal (f1, f2, ...).'
+        key:
+          type: string
+          maxLength: 60
+          description: >-
+            Metric key. Writable in this version: weight. Preview-only (shown
+            and explained, never written): body_fat_pct, resting_hr, steps,
+            energy_kcal, sleep_h, waist_cm and every other:<label> key, plus the
+            draft kinds' own keys.
+        label:
+          type: string
+          maxLength: 120
+        row:
+          type: integer
+          minimum: 1
+          description: 'Data row of a table, or the line of a text.'
+        originalValue:
+          type: string
+          maxLength: 120
+        originalUnit:
+          type: string
+          maxLength: 24
+        normalizedValue:
+          type: number
+          format: double
+        normalizedUnit:
+          type: string
+          maxLength: 24
+        measuredOn:
+          type: string
+          format: date
+          description: The day the value was measured. Absent = undated.
+        confidence:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: 'Computed by code, never the model''s own claim.'
+        confidenceSource:
+          type: string
+          description: 'Known values: parsed_table, model_read, draft_service, owner.'
+        needsReview:
+          type: boolean
+          description: True when confidence is at most 0.6.
+        duplicateOf:
+          $ref: '#/components/schemas/AtlasEvidenceRef'
+        include:
+          type: boolean
+          description: >-
+            Whether confirm writes this field (when it is writable and has no
+            problem).
+        edited:
+          type: boolean
+        writable:
+          type: boolean
+          description: False for a preview-only metric.
+        problem:
+          type: string
+          description: >-
+            Why this field cannot be imported as it stands. Known values:
+            unknown_unit, unit_mismatch, undated, future_date, out_of_range,
+            unreadable_value.
+    AtlasImportDuplicate:
+      type: object
+      required:
+        - kind
+        - message
+      properties:
+        kind:
+          type: string
+          description: 'Known values: same_source, same_value.'
+        fieldId:
+          type: string
+        evidenceId:
+          type: string
+          maxLength: 160
+        message:
+          type: string
+          maxLength: 300
+    AtlasImportWarning:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: >-
+            Known values: preview_only, use_meal_screen, unsupported_file,
+            model_unavailable, model_answer_invalid, nothing_found, truncated,
+            ambiguous_date, no_date_found.
+        message:
+          type: string
+          maxLength: 400
+        screen:
+          type: string
+          maxLength: 60
+          description: >-
+            The screen the owner should use instead, when the kind is not
+            importable here.
+    AtlasImportProposal:
+      type: object
+      required:
+        - id
+        - schemaVersion
+        - kind
+        - status
+        - source
+        - fields
+        - duplicates
+        - warnings
+        - uncertainty
+        - importable
+        - expiresAt
+        - evidenceRefs
+      properties:
+        id:
+          type: string
+          format: uuid
+        schemaVersion:
+          type: integer
+          example: 1
+        kind:
+          type: string
+          description: >-
+            Known values: measurement_table, meal_photo, nutrition_label,
+            recipe, sleep_screenshot, unsupported.
+        status:
+          type: string
+          description: 'Known values: draft, confirmed, undone, discarded, failed.'
+        source:
+          $ref: '#/components/schemas/AtlasImportSource'
+        target:
+          type: string
+          description: 'Known values: weight_log, preview_only.'
+        fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasImportField'
+        duplicates:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasImportDuplicate'
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasImportWarning'
+        uncertainty:
+          $ref: '#/components/schemas/AtlasUncertainty'
+        importable:
+          type: boolean
+          description: True when confirm would write at least one field right now.
+        expiresAt:
+          type: string
+          format: date-time
+        evidenceRefs:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasEvidenceRef'
+    AtlasImportFieldPatch:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          maxLength: 40
+        originalValue:
+          type: string
+          maxLength: 120
+        originalUnit:
+          type: string
+          maxLength: 24
+        measuredOn:
+          type: string
+          format: date
+        include:
+          type: boolean
+    AtlasImportList:
+      type: object
+      required:
+        - proposals
+      properties:
+        proposals:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasImportProposal'
+    AtlasImportOutcome:
+      type: object
+      required:
+        - fieldId
+        - outcome
+      properties:
+        fieldId:
+          type: string
+        outcome:
+          type: string
+          description: >-
+            Known values: written, already_written, skipped, removed,
+            kept_changed, already_removed.
+        recordId:
+          type: string
+          format: uuid
+        message:
+          type: string
+          maxLength: 300
+    AtlasImportResult:
+      type: object
+      required:
+        - proposal
+        - outcomes
+      properties:
+        proposal:
+          $ref: '#/components/schemas/AtlasImportProposal'
+        outcomes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasImportOutcome'
+    AtlasMovementPhase:
+      type: object
+      required:
+        - name
+        - frameIndexes
+      properties:
+        name:
+          type: string
+          maxLength: 60
+        frameIndexes:
+          type: array
+          description: Zero-based indexes into the sent frames.
+          items:
+            type: integer
+            minimum: 0
+    AtlasMovementObservation:
+      type: object
+      required:
+        - text
+        - confidence
+        - basis
+      properties:
+        phase:
+          type: string
+          maxLength: 60
+        text:
+          type: string
+          maxLength: 300
+        confidence:
+          type: string
+          description: 'Known values: low, moderate. Never higher.'
+        basis:
+          type: string
+          description: 'Known values: visible.'
+    AtlasMovementAnalysis:
+      type: object
+      required:
+        - schemaVersion
+        - supported
+        - unsupportedReasons
+        - exercise
+        - phases
+        - observations
+        - limitations
+        - disclaimer
+        - uncertainty
+      properties:
+        schemaVersion:
+          type: integer
+          example: 1
+        supported:
+          type: boolean
+        unsupportedReasons:
+          type: array
+          description: >-
+            Known values: too_few_frames, too_many_frames, unknown_exercise,
+            frame_times_mismatch, frame_times_not_increasing, model_unavailable,
+            model_answer_invalid, no_usable_observation.
+          items:
+            type: string
+        exercise:
+          type: string
+          maxLength: 80
+        phases:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasMovementPhase'
+        observations:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasMovementObservation'
+        limitations:
+          type: array
+          description: >-
+            Always includes the fixed statements: stills show no speed, load or
+            pain; not a biomechanical measurement; not a medical opinion.
+          items:
+            type: string
+            maxLength: 300
+        disclaimer:
+          type: string
+          maxLength: 400
+        uncertainty:
+          $ref: '#/components/schemas/AtlasUncertainty'
+    AtlasReviewDateRange:
+      type: object
+      required:
+        - from
+        - to
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+          description: 'Last day, inclusive.'
+    AtlasReviewScene:
+      type: object
+      description: >-
+        One scene of the story. A scene exists only when the data gives it
+        something to say. `narrative` is plain text (computed by code, or a
+        model's wording accepted only after every number and name was checked
+        against the scene's facts); `blocks` carry the same facts as typed
+        blocks.
+      required:
+        - id
+        - kind
+        - title
+        - narrative
+        - blocks
+        - evidenceRefs
+        - emphasis
+      properties:
+        id:
+          type: string
+          maxLength: 64
+        kind:
+          type: string
+          description: >-
+            Known values, in story order: opening_summary, key_metrics,
+            significant_events, milestones, trend_comparison, discoveries,
+            experiment_results, routine_development, reflection, upcoming_focus,
+            next_actions. A client that does not know a kind still shows title,
+            narrative and the blocks' fallbackText.
+        title:
+          type: string
+          maxLength: 120
+        narrative:
+          type: string
+          maxLength: 1200
+        narrativeSource:
+          type: string
+          description: 'Known values: computed, model. Which text `narrative` is.'
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasBlock'
+        evidenceRefs:
+          type: array
+          description: Ids of the entries of the storyboard's `evidence`.
+          items:
+            type: string
+        emphasis:
+          type: string
+          description: >-
+            Known values: lead, normal, quiet. How much weight the story gives
+            the scene.
+    AtlasReviewStoryboard:
+      type: object
+      required:
+        - id
+        - schemaVersion
+        - kind
+        - period
+        - title
+        - scenes
+        - narrativeSource
+        - evidence
+        - suggestedActions
+        - generatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        schemaVersion:
+          type: integer
+          minimum: 1
+          description: 1 today.
+        kind:
+          type: string
+          description: 'Known values: week, month, year, custom.'
+        periodState:
+          type: string
+          description: >-
+            Known values: completed (stored and reused), running (computed on
+            every call).
+        period:
+          $ref: '#/components/schemas/AtlasReviewDateRange'
+        comparedWith:
+          $ref: '#/components/schemas/AtlasReviewDateRange'
+        title:
+          type: string
+          maxLength: 120
+        scenes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasReviewScene'
+        uncertainty:
+          $ref: '#/components/schemas/AtlasUncertainty'
+        narrativeSource:
+          type: string
+          description: >-
+            Known values: computed (every scene's text was written by code),
+            model (at least one scene's text is a checked model wording).
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasEvidenceRef'
+        suggestedActions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasSuggestedAction'
+        generatedAt:
+          type: string
+          format: date-time
+    AtlasReviewPeriodOption:
+      type: object
+      required:
+        - kind
+        - from
+        - to
+        - coverage
+        - daysWithData
+      properties:
+        kind:
+          type: string
+          description: 'Known values: week, month, year.'
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        coverage:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Share of the period's days that had data.
+        daysWithData:
+          type: integer
+          minimum: 0
+    AtlasReviewPeriodList:
+      type: object
+      required:
+        - periods
+      properties:
+        periods:
+          type: array
+          items:
+            $ref: '#/components/schemas/AtlasReviewPeriodOption'
+    AtlasInteractionOrigin:
+      type: object
+      description: What the owner tapped.
+      required:
+        - surface
+        - objectKind
+      properties:
+        surface:
+          type: string
+          pattern: >-
+            ^(dashboard|chart|discovery|experiment|review|twin|workout|habit|chat)$
+          description: >-
+            Known values: dashboard, chart, discovery, experiment, review, twin,
+            workout, habit, chat.
+        objectKind:
+          type: string
+          pattern: >-
+            ^(metric|discovery|experiment|review_scene|twin_node|workout|habit|day|import|action_plan)$
+          description: >-
+            Known values: metric, discovery, experiment, review_scene,
+            twin_node, workout, habit, day, import, action_plan.
+        objectId:
+          type: string
+          format: uuid
+          description: >-
+            Id of the object (a discovery, an experiment, a workout, a habit
+            chain, a twin node, an import, an action card).
+        metric:
+          type: string
+          maxLength: 60
+          description: 'For a metric, its key (for example SLEEP_DURATION_H).'
+        from:
+          type: string
+          format: date
+          description: >-
+            For a metric, a review scene or a day, the start of the period (the
+            day itself for a day).
+        to:
+          type: string
+          format: date
+        sceneId:
+          type: string
+          maxLength: 64
+          description: >-
+            For a review scene, the scene's kind (for example key_metrics);
+            `from` and `to` give the period.
+        reviewKind:
+          type: string
+          pattern: ^(week|month|year|custom)$
+          description: 'For a review scene, the kind of the review; custom when absent.'
+    AtlasInteractionRequest:
+      type: object
+      required:
+        - origin
+        - intent
+      properties:
+        origin:
+          $ref: '#/components/schemas/AtlasInteractionOrigin'
+        intent:
+          type: string
+          pattern: ^(discuss|analyze|compare|explain_source|celebrate|plan_next)$
+          description: >-
+            Known values: discuss, analyze, compare, explain_source, celebrate,
+            plan_next.
+    AtlasInteractionDestination:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          description: >-
+            Known values: chat, view, review, experiment, discovery, twin_node.
+            Where the client should take the owner.
+        objectId:
+          type: string
+          format: uuid
+    AtlasInteractionOpener:
+      type: object
+      required:
+        - title
+        - suggestedMessage
+      properties:
+        title:
+          type: string
+          maxLength: 120
+        suggestedMessage:
+          type: string
+          maxLength: 400
+          description: >-
+            A message the owner may send; it names the object and the period
+            precisely.
+        view:
+          description: >-
+            An opening view built by code (no model), when a deterministic view
+            makes sense.
+          allOf:
+            - $ref: '#/components/schemas/AtlasResponse'
+    AtlasInteraction:
+      type: object
+      required:
+        - interactionId
+        - origin
+        - intent
+        - destination
+        - opener
+        - contextRefs
+        - expiresAt
+      properties:
+        interactionId:
+          type: string
+          format: uuid
+        origin:
+          $ref: '#/components/schemas/AtlasInteractionOrigin'
+        intent:
+          type: string
+        destination:
+          $ref: '#/components/schemas/AtlasInteractionDestination'
+        opener:
+          $ref: '#/components/schemas/AtlasInteractionOpener'
+        contextRefs:
+          type: array
+          description: What a conversation about the object should be grounded in.
+          items:
+            $ref: '#/components/schemas/AtlasEvidenceRef'
+        expiresAt:
+          type: string
+          format: date-time
   parameters:
     SportWeekParam:
       name: week
@@ -48213,3 +53809,22 @@ components:
         minimum: 1
         maximum: 26
         default: 6
+    AtlasTwinKind:
+      name: kind
+      in: path
+      required: true
+      description: The kind part of a node id (the text before the colon).
+      schema:
+        type: string
+        pattern: >-
+          ^(fact|pattern|memory|person|experiment|metric|claim|capacity|preference)$
+    AtlasTwinNodeId:
+      name: id
+      in: path
+      required: true
+      description: >-
+        The part of a node id after the colon (a uuid, or a metric key /
+        preference name).
+      schema:
+        type: string
+        maxLength: 80

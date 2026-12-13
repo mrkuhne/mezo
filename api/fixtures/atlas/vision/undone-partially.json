@@ -1,0 +1,106 @@
+{
+  "proposal": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "schemaVersion": 1,
+    "kind": "measurement_table",
+    "status": "undone",
+    "source": {
+      "fileName": "testsuly-2026-12.csv",
+      "mimeType": "text/csv",
+      "sizeBytes": 412,
+      "sha256": "9f2c1e5a7b3d4c6e8a0b1d2f3e4a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6",
+      "uploadedAt": "2026-12-12T08:15:00Z"
+    },
+    "target": "weight_log",
+    "fields": [
+      {
+        "id": "f1",
+        "key": "weight",
+        "label": "Súly",
+        "row": 1,
+        "originalValue": "82,4",
+        "confidence": 0.9,
+        "confidenceSource": "parsed_table",
+        "needsReview": false,
+        "include": true,
+        "edited": false,
+        "writable": true,
+        "originalUnit": "kg",
+        "normalizedValue": 82.4,
+        "normalizedUnit": "kg",
+        "measuredOn": "2026-12-01"
+      },
+      {
+        "id": "f2",
+        "key": "weight",
+        "label": "Súly",
+        "row": 2,
+        "originalValue": "82,1",
+        "confidence": 0.9,
+        "confidenceSource": "parsed_table",
+        "needsReview": false,
+        "include": true,
+        "edited": false,
+        "writable": true,
+        "originalUnit": "kg",
+        "normalizedValue": 82.1,
+        "normalizedUnit": "kg",
+        "measuredOn": "2026-12-02"
+      },
+      {
+        "id": "f3",
+        "key": "resting_hr",
+        "label": "Pulzus",
+        "row": 1,
+        "originalValue": "58",
+        "confidence": 0.75,
+        "confidenceSource": "parsed_table",
+        "needsReview": false,
+        "include": true,
+        "edited": false,
+        "writable": false,
+        "normalizedValue": 58.0,
+        "normalizedUnit": "bpm",
+        "measuredOn": "2026-12-01"
+      }
+    ],
+    "duplicates": [],
+    "warnings": [],
+    "uncertainty": {
+      "level": "insufficient",
+      "reasons": [
+        "small_sample"
+      ],
+      "sampleSize": 3,
+      "coverage": 1.0
+    },
+    "importable": false,
+    "expiresAt": "2026-12-19T08:15:00Z",
+    "evidenceRefs": [
+      {
+        "id": "import:00000000-0000-4000-8000-000000000001",
+        "kind": "import",
+        "label": "testsuly-2026-12.csv",
+        "entityId": "00000000-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "outcomes": [
+    {
+      "fieldId": "f1",
+      "outcome": "removed",
+      "recordId": "00000000-0000-4000-8000-000000000101"
+    },
+    {
+      "fieldId": "f2",
+      "outcome": "kept_changed",
+      "recordId": "00000000-0000-4000-8000-000000000102",
+      "message": "Közben módosítottad, ezért megtartottam."
+    },
+    {
+      "fieldId": "f3",
+      "outcome": "skipped",
+      "message": "preview_only"
+    }
+  ]
+}

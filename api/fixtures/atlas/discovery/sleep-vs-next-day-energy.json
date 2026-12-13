@@ -1,0 +1,697 @@
+{
+  "discovery": {
+    "id": "00000000-0000-4000-8000-000000000101",
+    "patternId": "00000000-0000-4000-8000-000000000101",
+    "status": "watching",
+    "title": "Hosszabb alvás után másnap több energia",
+    "statement": "Ez egy közepes együttjárás: amikor a(z) alváshossz magasabb, a(z) energia-szint hajlamos magasabb lenni másnap (r = 0,48, 34 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+    "variables": [
+      {
+        "metric": "sleep-duration-h",
+        "label": "alváshossz",
+        "role": "x"
+      },
+      {
+        "metric": "checkin-energy",
+        "label": "energia-szint",
+        "role": "y"
+      }
+    ],
+    "lagDays": 1,
+    "period": {
+      "from": "2026-10-31",
+      "to": "2026-12-11"
+    },
+    "sampleSize": 34,
+    "coverage": 0.81,
+    "direction": "positive",
+    "effect": {
+      "measure": "pearson_r",
+      "value": 0.478,
+      "intervalLow": 0.167,
+      "intervalHigh": 0.703,
+      "intervalLevel": 0.95,
+      "magnitude": "medium"
+    },
+    "significance": {
+      "pValue": 0.0042,
+      "testedTogether": 6,
+      "survivesCorrection": true
+    },
+    "uncertainty": {
+      "level": "moderate",
+      "reasons": [
+        "self_reported"
+      ],
+      "sampleSize": 34,
+      "coverage": 0.81,
+      "note": "A saját napjaidon megfigyelt együttjárás, nem ok-okozat."
+    },
+    "confounders": [
+      {
+        "metric": "combined-load-min",
+        "label": "kombinált terhelés",
+        "partialValue": 0.445,
+        "weakens": false,
+        "note": "Ha a(z) kombinált terhelés állandó, az összefüggés nagyjából marad (0,44)."
+      },
+      {
+        "metric": "weekend",
+        "label": "hétvége",
+        "partialValue": 0.445,
+        "weakens": false,
+        "note": "Ha a(z) hétvége állandó, az összefüggés nagyjából marad (0,44)."
+      }
+    ],
+    "alternativeExplanations": [
+      {
+        "code": "self_report_bias",
+        "text": "Legalább az egyik érték saját megítélésen alapul, ezért a hangulatod színezheti mindkettőt."
+      },
+      {
+        "code": "shared_cause_workload",
+        "text": "Egy harmadik dolog, például a hét terhelése vagy általános üteme mindkettőt mozgathatja, anélkül hogy a kettő közt közvetlen kapcsolat lenne."
+      }
+    ],
+    "feedback": {
+      "state": "none",
+      "reasons": []
+    },
+    "evidenceRefs": [
+      {
+        "id": "pattern:00000000-0000-4000-8000-000000000101",
+        "kind": "pattern",
+        "label": "Hosszabb alvás után másnap több energia",
+        "entityId": "00000000-0000-4000-8000-000000000101",
+        "metric": null,
+        "from": null,
+        "to": null
+      },
+      {
+        "id": "metric:SLEEP_DURATION_H:2026-10-31..2026-12-11",
+        "kind": "metric_series",
+        "label": "alváshossz",
+        "entityId": null,
+        "metric": "SLEEP_DURATION_H",
+        "from": "2026-10-31",
+        "to": "2026-12-11"
+      },
+      {
+        "id": "metric:CHECKIN_ENERGY:2026-11-01..2026-12-12",
+        "kind": "metric_series",
+        "label": "energia-szint",
+        "entityId": null,
+        "metric": "CHECKIN_ENERGY",
+        "from": "2026-11-01",
+        "to": "2026-12-12"
+      }
+    ],
+    "links": {
+      "twinNodeId": null,
+      "experimentId": null
+    },
+    "updatedAt": "2026-12-12T07:05:00Z"
+  },
+  "view": {
+    "responseId": "00000000-0000-4000-8000-000000000901",
+    "schemaVersion": 1,
+    "narrative": null,
+    "blocks": [
+      {
+        "id": "b1",
+        "type": "insight",
+        "title": "Hosszabb alvás után másnap több energia",
+        "fallbackText": "Ez egy közepes együttjárás: amikor a(z) alváshossz magasabb, a(z) energia-szint hajlamos magasabb lenni másnap (r = 0,48, 34 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+        "payload": {
+          "text": "Ez egy közepes együttjárás: amikor a(z) alváshossz magasabb, a(z) energia-szint hajlamos magasabb lenni másnap (r = 0,48, 34 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+          "basis": "statistical"
+        },
+        "evidenceRefs": [
+          "pattern:00000000-0000-4000-8000-000000000101",
+          "metric:SLEEP_DURATION_H:2026-10-31..2026-12-11",
+          "metric:CHECKIN_ENERGY:2026-11-01..2026-12-12"
+        ],
+        "uncertainty": {
+          "level": "moderate",
+          "reasons": [
+            "self_reported"
+          ],
+          "sampleSize": 34,
+          "coverage": 0.81,
+          "note": "A saját napjaidon megfigyelt együttjárás, nem ok-okozat."
+        }
+      },
+      {
+        "id": "b2",
+        "type": "evidence",
+        "title": "A mögötte álló napok",
+        "fallbackText": "Ez egy közepes együttjárás: amikor a(z) alváshossz magasabb, a(z) energia-szint hajlamos magasabb lenni másnap (r = 0,48, 34 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+        "payload": {
+          "statement": "Ez egy közepes együttjárás: amikor a(z) alváshossz magasabb, a(z) energia-szint hajlamos magasabb lenni másnap (r = 0,48, 34 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+          "sampleSize": 34,
+          "coverage": 0.81,
+          "x": "alváshossz",
+          "y": "energia-szint",
+          "points": [
+            {
+              "date": "2026-10-31",
+              "x": 7.3,
+              "y": 2.0
+            },
+            {
+              "date": "2026-11-01",
+              "x": 8.3,
+              "y": 4.1
+            },
+            {
+              "date": "2026-11-02",
+              "x": 6.4,
+              "y": 3.0
+            },
+            {
+              "date": "2026-11-03",
+              "x": 8.1,
+              "y": 3.4
+            },
+            {
+              "date": "2026-11-04",
+              "x": 7.0,
+              "y": 3.3
+            },
+            {
+              "date": "2026-11-06",
+              "x": 7.0,
+              "y": 3.4
+            },
+            {
+              "date": "2026-11-07",
+              "x": 8.9,
+              "y": 4.5
+            },
+            {
+              "date": "2026-11-08",
+              "x": 7.3,
+              "y": 3.1
+            },
+            {
+              "date": "2026-11-09",
+              "x": 7.2,
+              "y": 2.9
+            },
+            {
+              "date": "2026-11-11",
+              "x": 7.9,
+              "y": 3.2
+            },
+            {
+              "date": "2026-11-12",
+              "x": 8.2,
+              "y": 3.1
+            },
+            {
+              "date": "2026-11-13",
+              "x": 7.2,
+              "y": 3.2
+            },
+            {
+              "date": "2026-11-14",
+              "x": 7.7,
+              "y": 3.0
+            },
+            {
+              "date": "2026-11-16",
+              "x": 6.3,
+              "y": 3.4
+            },
+            {
+              "date": "2026-11-17",
+              "x": 6.9,
+              "y": 2.0
+            },
+            {
+              "date": "2026-11-18",
+              "x": 6.8,
+              "y": 2.4
+            },
+            {
+              "date": "2026-11-19",
+              "x": 6.0,
+              "y": 2.1
+            },
+            {
+              "date": "2026-11-21",
+              "x": 5.8,
+              "y": 1.4
+            },
+            {
+              "date": "2026-11-22",
+              "x": 5.7,
+              "y": 3.6
+            },
+            {
+              "date": "2026-11-23",
+              "x": 7.0,
+              "y": 1.8
+            },
+            {
+              "date": "2026-11-24",
+              "x": 7.0,
+              "y": 3.0
+            },
+            {
+              "date": "2026-11-25",
+              "x": 6.9,
+              "y": 2.8
+            },
+            {
+              "date": "2026-11-27",
+              "x": 7.3,
+              "y": 4.1
+            },
+            {
+              "date": "2026-11-28",
+              "x": 6.0,
+              "y": 1.6
+            },
+            {
+              "date": "2026-11-29",
+              "x": 7.1,
+              "y": 3.8
+            },
+            {
+              "date": "2026-11-30",
+              "x": 7.4,
+              "y": 2.9
+            },
+            {
+              "date": "2026-12-02",
+              "x": 7.9,
+              "y": 3.4
+            },
+            {
+              "date": "2026-12-03",
+              "x": 6.4,
+              "y": 2.5
+            },
+            {
+              "date": "2026-12-04",
+              "x": 6.8,
+              "y": 3.4
+            },
+            {
+              "date": "2026-12-05",
+              "x": 5.4,
+              "y": 1.8
+            },
+            {
+              "date": "2026-12-07",
+              "x": 6.7,
+              "y": 3.0
+            },
+            {
+              "date": "2026-12-08",
+              "x": 5.2,
+              "y": 2.5
+            },
+            {
+              "date": "2026-12-09",
+              "x": 5.9,
+              "y": 3.6
+            },
+            {
+              "date": "2026-12-10",
+              "x": 8.2,
+              "y": 2.3
+            }
+          ],
+          "effect": "r = 0,478"
+        },
+        "evidenceRefs": [
+          "pattern:00000000-0000-4000-8000-000000000101",
+          "metric:SLEEP_DURATION_H:2026-10-31..2026-12-11",
+          "metric:CHECKIN_ENERGY:2026-11-01..2026-12-12"
+        ],
+        "uncertainty": {
+          "level": "moderate",
+          "reasons": [
+            "self_reported"
+          ],
+          "sampleSize": 34,
+          "coverage": 0.81,
+          "note": "A saját napjaidon megfigyelt együttjárás, nem ok-okozat."
+        }
+      },
+      {
+        "id": "b3",
+        "type": "time_series",
+        "title": "alváshossz / energia-szint",
+        "fallbackText": "Ez egy közepes együttjárás: amikor a(z) alváshossz magasabb, a(z) energia-szint hajlamos magasabb lenni másnap (r = 0,48, 34 nap). Együtt járnak, de ez önmagában nem mutatja, hogy az egyik hat a másikra.",
+        "payload": {
+          "from": "2026-10-31",
+          "to": "2026-12-12",
+          "series": [
+            {
+              "metric": "sleep-duration-h",
+              "label": "alváshossz",
+              "points": [
+                {
+                  "date": "2026-10-31",
+                  "value": 7.3
+                },
+                {
+                  "date": "2026-11-01",
+                  "value": 8.3
+                },
+                {
+                  "date": "2026-11-02",
+                  "value": 6.4
+                },
+                {
+                  "date": "2026-11-03",
+                  "value": 8.1
+                },
+                {
+                  "date": "2026-11-04",
+                  "value": 7.0
+                },
+                {
+                  "date": "2026-11-06",
+                  "value": 7.0
+                },
+                {
+                  "date": "2026-11-07",
+                  "value": 8.9
+                },
+                {
+                  "date": "2026-11-08",
+                  "value": 7.3
+                },
+                {
+                  "date": "2026-11-09",
+                  "value": 7.2
+                },
+                {
+                  "date": "2026-11-11",
+                  "value": 7.9
+                },
+                {
+                  "date": "2026-11-12",
+                  "value": 8.2
+                },
+                {
+                  "date": "2026-11-13",
+                  "value": 7.2
+                },
+                {
+                  "date": "2026-11-14",
+                  "value": 7.7
+                },
+                {
+                  "date": "2026-11-16",
+                  "value": 6.3
+                },
+                {
+                  "date": "2026-11-17",
+                  "value": 6.9
+                },
+                {
+                  "date": "2026-11-18",
+                  "value": 6.8
+                },
+                {
+                  "date": "2026-11-19",
+                  "value": 6.0
+                },
+                {
+                  "date": "2026-11-21",
+                  "value": 5.8
+                },
+                {
+                  "date": "2026-11-22",
+                  "value": 5.7
+                },
+                {
+                  "date": "2026-11-23",
+                  "value": 7.0
+                },
+                {
+                  "date": "2026-11-24",
+                  "value": 7.0
+                },
+                {
+                  "date": "2026-11-25",
+                  "value": 6.9
+                },
+                {
+                  "date": "2026-11-27",
+                  "value": 7.3
+                },
+                {
+                  "date": "2026-11-28",
+                  "value": 6.0
+                },
+                {
+                  "date": "2026-11-29",
+                  "value": 7.1
+                },
+                {
+                  "date": "2026-11-30",
+                  "value": 7.4
+                },
+                {
+                  "date": "2026-12-02",
+                  "value": 7.9
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 6.4
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 6.8
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 5.4
+                },
+                {
+                  "date": "2026-12-07",
+                  "value": 6.7
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 5.2
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 5.9
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 8.2
+                }
+              ]
+            },
+            {
+              "metric": "checkin-energy",
+              "label": "energia-szint",
+              "points": [
+                {
+                  "date": "2026-11-01",
+                  "value": 2.0
+                },
+                {
+                  "date": "2026-11-02",
+                  "value": 4.1
+                },
+                {
+                  "date": "2026-11-03",
+                  "value": 3.0
+                },
+                {
+                  "date": "2026-11-04",
+                  "value": 3.4
+                },
+                {
+                  "date": "2026-11-05",
+                  "value": 3.3
+                },
+                {
+                  "date": "2026-11-07",
+                  "value": 3.4
+                },
+                {
+                  "date": "2026-11-08",
+                  "value": 4.5
+                },
+                {
+                  "date": "2026-11-09",
+                  "value": 3.1
+                },
+                {
+                  "date": "2026-11-10",
+                  "value": 2.9
+                },
+                {
+                  "date": "2026-11-12",
+                  "value": 3.2
+                },
+                {
+                  "date": "2026-11-13",
+                  "value": 3.1
+                },
+                {
+                  "date": "2026-11-14",
+                  "value": 3.2
+                },
+                {
+                  "date": "2026-11-15",
+                  "value": 3.0
+                },
+                {
+                  "date": "2026-11-17",
+                  "value": 3.4
+                },
+                {
+                  "date": "2026-11-18",
+                  "value": 2.0
+                },
+                {
+                  "date": "2026-11-19",
+                  "value": 2.4
+                },
+                {
+                  "date": "2026-11-20",
+                  "value": 2.1
+                },
+                {
+                  "date": "2026-11-22",
+                  "value": 1.4
+                },
+                {
+                  "date": "2026-11-23",
+                  "value": 3.6
+                },
+                {
+                  "date": "2026-11-24",
+                  "value": 1.8
+                },
+                {
+                  "date": "2026-11-25",
+                  "value": 3.0
+                },
+                {
+                  "date": "2026-11-26",
+                  "value": 2.8
+                },
+                {
+                  "date": "2026-11-28",
+                  "value": 4.1
+                },
+                {
+                  "date": "2026-11-29",
+                  "value": 1.6
+                },
+                {
+                  "date": "2026-11-30",
+                  "value": 3.8
+                },
+                {
+                  "date": "2026-12-01",
+                  "value": 2.9
+                },
+                {
+                  "date": "2026-12-03",
+                  "value": 3.4
+                },
+                {
+                  "date": "2026-12-04",
+                  "value": 2.5
+                },
+                {
+                  "date": "2026-12-05",
+                  "value": 3.4
+                },
+                {
+                  "date": "2026-12-06",
+                  "value": 1.8
+                },
+                {
+                  "date": "2026-12-08",
+                  "value": 3.0
+                },
+                {
+                  "date": "2026-12-09",
+                  "value": 2.5
+                },
+                {
+                  "date": "2026-12-10",
+                  "value": 3.6
+                },
+                {
+                  "date": "2026-12-11",
+                  "value": 2.3
+                }
+              ]
+            }
+          ]
+        },
+        "evidenceRefs": [
+          "pattern:00000000-0000-4000-8000-000000000101",
+          "metric:SLEEP_DURATION_H:2026-10-31..2026-12-11",
+          "metric:CHECKIN_ENERGY:2026-11-01..2026-12-12"
+        ],
+        "uncertainty": {
+          "level": "moderate",
+          "reasons": [
+            "self_reported"
+          ],
+          "sampleSize": 34,
+          "coverage": 0.81,
+          "note": "A saját napjaidon megfigyelt együttjárás, nem ok-okozat."
+        }
+      }
+    ],
+    "evidence": [
+      {
+        "id": "pattern:00000000-0000-4000-8000-000000000101",
+        "kind": "pattern",
+        "label": "Hosszabb alvás után másnap több energia",
+        "entityId": "00000000-0000-4000-8000-000000000101",
+        "metric": null,
+        "from": null,
+        "to": null
+      },
+      {
+        "id": "metric:SLEEP_DURATION_H:2026-10-31..2026-12-11",
+        "kind": "metric_series",
+        "label": "alváshossz",
+        "entityId": null,
+        "metric": "SLEEP_DURATION_H",
+        "from": "2026-10-31",
+        "to": "2026-12-11"
+      },
+      {
+        "id": "metric:CHECKIN_ENERGY:2026-11-01..2026-12-12",
+        "kind": "metric_series",
+        "label": "energia-szint",
+        "entityId": null,
+        "metric": "CHECKIN_ENERGY",
+        "from": "2026-11-01",
+        "to": "2026-12-12"
+      }
+    ],
+    "suggestedActions": [],
+    "uncertainty": {
+      "level": "moderate",
+      "reasons": [
+        "self_reported"
+      ],
+      "sampleSize": 34,
+      "coverage": 0.81,
+      "note": "A saját napjaidon megfigyelt együttjárás, nem ok-okozat."
+    },
+    "followUpQuestions": [],
+    "generatedAt": "2026-12-12T07:05:00Z"
+  }
+}

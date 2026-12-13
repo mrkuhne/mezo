@@ -1,0 +1,197 @@
+{
+  "responseId" : "7dafed2e-47db-42b5-ae28-48f65f3f8f65",
+  "schemaVersion" : 1,
+  "narrative" : null,
+  "blocks" : [ {
+    "id" : "v0",
+    "type" : "daily_summary",
+    "title" : "2026-12-12",
+    "fallbackText" : "2026-12-12: alváshossz 7 ó 24 p, alvásminőség 8/10, energia-szint 3/10, kombinált terhelés 0 min, kész szokások 0. Nincs adat: hangulat, stressz-szint, napi kalória, napi fehérje, vízbevitel, lépésszám, napi pontszám (app).",
+    "payload" : {
+      "date" : "2026-12-12",
+      "items" : [ {
+        "key" : "sleep_duration_h",
+        "label" : "alváshossz",
+        "value" : {
+          "value" : 7.40,
+          "formatted" : "7 ó 24 p"
+        },
+        "state" : "good"
+      }, {
+        "key" : "sleep_quality",
+        "label" : "alvásminőség",
+        "value" : {
+          "value" : 8.00,
+          "unit" : "/10",
+          "formatted" : "8/10"
+        },
+        "state" : "good"
+      }, {
+        "key" : "checkin_energy",
+        "label" : "energia-szint",
+        "value" : {
+          "value" : 3.00,
+          "unit" : "/10",
+          "formatted" : "3/10"
+        },
+        "state" : "low"
+      }, {
+        "key" : "checkin_mood",
+        "label" : "hangulat",
+        "value" : {
+          "unit" : "/10",
+          "formatted" : "–"
+        },
+        "state" : "missing"
+      }, {
+        "key" : "checkin_stress",
+        "label" : "stressz-szint",
+        "value" : {
+          "unit" : "/10",
+          "formatted" : "–"
+        },
+        "state" : "missing"
+      }, {
+        "key" : "daily_kcal",
+        "label" : "napi kalória",
+        "value" : {
+          "unit" : "kcal",
+          "formatted" : "–"
+        },
+        "state" : "missing"
+      }, {
+        "key" : "daily_protein_g",
+        "label" : "napi fehérje",
+        "value" : {
+          "unit" : "g",
+          "formatted" : "–"
+        },
+        "state" : "missing"
+      }, {
+        "key" : "daily_water_ml",
+        "label" : "vízbevitel",
+        "value" : {
+          "unit" : "ml",
+          "formatted" : "–"
+        },
+        "state" : "missing"
+      }, {
+        "key" : "steps",
+        "label" : "lépésszám",
+        "value" : {
+          "formatted" : "–"
+        },
+        "state" : "missing"
+      }, {
+        "key" : "combined_load_min",
+        "label" : "kombinált terhelés",
+        "value" : {
+          "value" : 0.00,
+          "unit" : "min",
+          "formatted" : "0 min"
+        },
+        "state" : "okay"
+      }, {
+        "key" : "habits_done",
+        "label" : "kész szokások",
+        "value" : {
+          "value" : 0.00,
+          "formatted" : "0"
+        },
+        "state" : "okay"
+      }, {
+        "key" : "day_score",
+        "label" : "napi pontszám (app)",
+        "value" : {
+          "formatted" : "–"
+        },
+        "state" : "missing"
+      } ],
+      "missing" : [ "hangulat", "stressz-szint", "napi kalória", "napi fehérje", "vízbevitel", "lépésszám", "napi pontszám (app)" ]
+    },
+    "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2026-12-12..2026-12-12", "metric:SLEEP_QUALITY:2026-12-12..2026-12-12", "metric:CHECKIN_ENERGY:2026-12-12..2026-12-12", "metric:COMBINED_LOAD_MIN:2026-12-12..2026-12-12", "metric:HABITS_DONE:2026-12-12..2026-12-12" ],
+    "uncertainty" : {
+      "level" : "insufficient",
+      "reasons" : [ "small_sample", "low_coverage" ],
+      "sampleSize" : 5,
+      "coverage" : 0.42,
+      "note" : null
+    }
+  }, {
+    "id" : "v1",
+    "type" : "timeline",
+    "title" : null,
+    "fallbackText" : "2026-12-10..2026-12-12: 3 esemény; 2026-12-10 sleep Alvás (7 ó 24 p); 2026-12-11 sleep Alvás (7 ó 24 p); 2026-12-12 sleep Alvás (7 ó 24 p).",
+    "payload" : {
+      "items" : [ {
+        "date" : "2026-12-10",
+        "kind" : "sleep",
+        "title" : "Alvás",
+        "detail" : "7 ó 24 p"
+      }, {
+        "date" : "2026-12-11",
+        "kind" : "sleep",
+        "title" : "Alvás",
+        "detail" : "7 ó 24 p"
+      }, {
+        "date" : "2026-12-12",
+        "kind" : "sleep",
+        "title" : "Alvás",
+        "detail" : "7 ó 24 p"
+      } ]
+    },
+    "evidenceRefs" : [ ],
+    "uncertainty" : null
+  } ],
+  "evidence" : [ {
+    "id" : "metric:SLEEP_DURATION_H:2026-12-12..2026-12-12",
+    "kind" : "metric_series",
+    "label" : "alváshossz",
+    "entityId" : null,
+    "metric" : "SLEEP_DURATION_H",
+    "from" : "2026-12-12",
+    "to" : "2026-12-12"
+  }, {
+    "id" : "metric:SLEEP_QUALITY:2026-12-12..2026-12-12",
+    "kind" : "metric_series",
+    "label" : "alvásminőség",
+    "entityId" : null,
+    "metric" : "SLEEP_QUALITY",
+    "from" : "2026-12-12",
+    "to" : "2026-12-12"
+  }, {
+    "id" : "metric:CHECKIN_ENERGY:2026-12-12..2026-12-12",
+    "kind" : "metric_series",
+    "label" : "energia-szint",
+    "entityId" : null,
+    "metric" : "CHECKIN_ENERGY",
+    "from" : "2026-12-12",
+    "to" : "2026-12-12"
+  }, {
+    "id" : "metric:COMBINED_LOAD_MIN:2026-12-12..2026-12-12",
+    "kind" : "metric_series",
+    "label" : "kombinált terhelés",
+    "entityId" : null,
+    "metric" : "COMBINED_LOAD_MIN",
+    "from" : "2026-12-12",
+    "to" : "2026-12-12"
+  }, {
+    "id" : "metric:HABITS_DONE:2026-12-12..2026-12-12",
+    "kind" : "metric_series",
+    "label" : "kész szokások",
+    "entityId" : null,
+    "metric" : "HABITS_DONE",
+    "from" : "2026-12-12",
+    "to" : "2026-12-12"
+  } ],
+  "suggestedActions" : [ ],
+  "uncertainty" : {
+    "level" : "insufficient",
+    "reasons" : [ "small_sample", "low_coverage" ],
+    "sampleSize" : 5,
+    "coverage" : 0.42,
+    "note" : null
+  },
+  "followUpQuestions" : [ ],
+  "generatedAt" : "2026-12-12T22:38:56.826905Z"
+}

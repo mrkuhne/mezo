@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "decisionVersion": 1,
+  "decisionId": "0b1e2d3c-8a77-3f1e-b2a5-6d8e9c0f1a22",
+  "date": "2026-12-14",
+  "personalised": true,
+  "modules": [
+    {
+      "id": "problem",
+      "visible": true,
+      "core": true
+    },
+    {
+      "id": "message",
+      "visible": true,
+      "core": true
+    },
+    {
+      "id": "learning",
+      "visible": true,
+      "core": false
+    },
+    {
+      "id": "day",
+      "visible": true,
+      "core": true,
+      "reason": "workout_soon"
+    },
+    {
+      "id": "habits",
+      "visible": true,
+      "core": false
+    },
+    {
+      "id": "routine",
+      "visible": true,
+      "core": false
+    },
+    {
+      "id": "experts",
+      "visible": true,
+      "core": false
+    },
+    {
+      "id": "timeline",
+      "visible": true,
+      "core": true
+    }
+  ],
+  "sectionOrder": [
+    "problem",
+    "message",
+    "learning",
+    "day",
+    "habits",
+    "routine",
+    "experts",
+    "timeline"
+  ],
+  "highlightedModules": [
+    "day"
+  ],
+  "primaryCta": {
+    "id": "cta-start_workout",
+    "kind": "start_workout",
+    "label": "Edzés indítása",
+    "moduleId": "day"
+  },
+  "suggestedContext": "workout_soon",
+  "urgency": "medium",
+  "rationale": [
+    {
+      "code": "workout_soon",
+      "text": "Hamarosan kezdődik egy tervezett edzés.",
+      "moduleId": "day"
+    }
+  ],
+  "evidenceRefs": [
+    {
+      "id": "metric:SLEEP_DURATION_H:2026-12-08..2026-12-14",
+      "kind": "metric_series",
+      "label": "Alvás hossza, az elmúlt 7 nap",
+      "metric": "SLEEP_DURATION_H",
+      "from": "2026-12-08",
+      "to": "2026-12-14"
+    }
+  ],
+  "computedAt": "2026-12-14T08:30:00+01:00",
+  "expiresAt": "2026-12-14T09:00:00+01:00"
+}

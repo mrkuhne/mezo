@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-14",
+  "timeOfDay": "morning",
+  "dayPhase": "rise",
+  "recoveryState": "recovered",
+  "loadState": "balanced",
+  "energyState": "high",
+  "activityPhase": "idle",
+  "attentionLevel": "none",
+  "primaryContext": "steady",
+  "visualMood": "energised",
+  "motionIntensity": "lively",
+  "progress": {
+    "done": 3,
+    "planned": 8,
+    "share": 0.38
+  },
+  "nextEvent": {
+    "kind": "workout",
+    "title": "Edzés",
+    "startsAt": "2026-12-14T17:30:00+01:00",
+    "minutesUntil": 570
+  },
+  "confidence": 1.0,
+  "uncertainty": {
+    "level": "low",
+    "reasons": [],
+    "sampleSize": 34,
+    "coverage": 1.0
+  },
+  "evidenceRefs": [
+    {
+      "id": "metric:SLEEP_DURATION_H:2026-12-08..2026-12-14",
+      "kind": "metric_series",
+      "label": "Alvás hossza, az elmúlt 7 nap",
+      "metric": "SLEEP_DURATION_H",
+      "from": "2026-12-08",
+      "to": "2026-12-14"
+    },
+    {
+      "id": "metric:RESTING_HR:2026-12-08..2026-12-14",
+      "kind": "metric_series",
+      "label": "Nyugalmi pulzus, az elmúlt 7 nap",
+      "metric": "RESTING_HR",
+      "from": "2026-12-08",
+      "to": "2026-12-14"
+    },
+    {
+      "id": "measurement:checkin:6f1c1f0e-3a55-4a40-9a39-0d6c7e1f2a11",
+      "kind": "measurement",
+      "label": "Check-in energia",
+      "entityId": "6f1c1f0e-3a55-4a40-9a39-0d6c7e1f2a11"
+    }
+  ],
+  "updatedAt": "2026-12-14T07:50:00+01:00",
+  "validUntil": "2026-12-14T10:00:00+01:00"
+}

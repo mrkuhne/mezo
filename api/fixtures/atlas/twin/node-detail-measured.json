@@ -1,0 +1,54 @@
+{
+  "node": {
+    "id": "metric:SLEEP_DURATION_H",
+    "kind": "metric",
+    "category": "measured",
+    "label": "például: az alvásod átlaga az elmúlt 28 napban",
+    "provenance": {
+      "source": "measured",
+      "origin": "metric_series:SLEEP_DURATION_H",
+      "createdAt": "2026-12-12T07:00:00Z",
+      "confirmation": "unconfirmed"
+    },
+    "evidenceRefs": [
+      {
+        "id": "metric:SLEEP_DURATION_H:2026-11-14:2026-12-11",
+        "kind": "metric",
+        "label": "Alvás időtartama",
+        "metric": "SLEEP_DURATION_H",
+        "from": "2026-11-14",
+        "to": "2026-12-11"
+      }
+    ],
+    "revocable": false,
+    "allowedActions": [],
+    "sourceStore": "metric_series",
+    "domain": "sleep",
+    "detail": "például: 7,3 óra átlag, 12 napból",
+    "uncertainty": {
+      "level": "moderate",
+      "reasons": [
+        "small_sample"
+      ],
+      "sampleSize": 12
+    }
+  },
+  "evidence": [],
+  "history": [],
+  "related": [],
+  "usage": {
+    "windowDays": 30,
+    "total": 2,
+    "lastUsedAt": "2026-12-10T10:00:00Z",
+    "places": {
+      "chat": 2
+    },
+    "recent": [
+      {
+        "date": "2026-12-10",
+        "place": "chat",
+        "question": "például: Hogy aludtam?"
+      }
+    ]
+  }
+}

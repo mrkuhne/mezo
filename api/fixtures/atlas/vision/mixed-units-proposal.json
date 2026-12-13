@@ -1,0 +1,103 @@
+{
+  "id": "00000000-0000-4000-8000-000000000003",
+  "schemaVersion": 1,
+  "kind": "measurement_table",
+  "status": "draft",
+  "source": {
+    "fileName": "weigh-ins.csv",
+    "mimeType": "text/csv",
+    "sizeBytes": 301,
+    "sha256": "4b2c1e5a7b3d4c6e8a0b1d2f3e4a5b6c7d8e4b0a1b2c3d4e5f60718293a4b5c6",
+    "uploadedAt": "2026-12-12T08:15:00Z"
+  },
+  "target": "weight_log",
+  "fields": [
+    {
+      "id": "f1",
+      "key": "weight",
+      "label": "Weight",
+      "row": 1,
+      "originalValue": "181.5",
+      "confidence": 0.9,
+      "confidenceSource": "parsed_table",
+      "needsReview": false,
+      "include": true,
+      "edited": false,
+      "writable": true,
+      "originalUnit": "lb",
+      "normalizedValue": 82.33,
+      "normalizedUnit": "kg",
+      "measuredOn": "2026-12-01"
+    },
+    {
+      "id": "f2",
+      "key": "weight",
+      "label": "Weight",
+      "row": 2,
+      "originalValue": "12.9",
+      "confidence": 0.9,
+      "confidenceSource": "parsed_table",
+      "needsReview": false,
+      "include": true,
+      "edited": false,
+      "writable": true,
+      "originalUnit": "st",
+      "normalizedValue": 81.91,
+      "normalizedUnit": "kg",
+      "measuredOn": "2026-12-02"
+    },
+    {
+      "id": "f3",
+      "key": "weight",
+      "label": "Weight",
+      "row": 3,
+      "originalValue": "82",
+      "confidence": 0.75,
+      "confidenceSource": "parsed_table",
+      "needsReview": false,
+      "include": true,
+      "edited": false,
+      "writable": true,
+      "normalizedValue": 82.0,
+      "normalizedUnit": "kg",
+      "measuredOn": "2026-12-03"
+    },
+    {
+      "id": "f4",
+      "key": "weight",
+      "label": "Weight",
+      "row": 4,
+      "originalValue": "80",
+      "confidence": 0.9,
+      "confidenceSource": "parsed_table",
+      "needsReview": true,
+      "include": true,
+      "edited": false,
+      "writable": true,
+      "originalUnit": "furlong",
+      "measuredOn": "2026-12-04",
+      "problem": "unknown_unit"
+    }
+  ],
+  "duplicates": [],
+  "warnings": [],
+  "uncertainty": {
+    "level": "insufficient",
+    "reasons": [
+      "small_sample",
+      "noisy_signal"
+    ],
+    "sampleSize": 4,
+    "coverage": 0.75
+  },
+  "importable": true,
+  "expiresAt": "2026-12-19T08:15:00Z",
+  "evidenceRefs": [
+    {
+      "id": "import:00000000-0000-4000-8000-000000000003",
+      "kind": "import",
+      "label": "weigh-ins.csv",
+      "entityId": "00000000-0000-4000-8000-000000000003"
+    }
+  ]
+}

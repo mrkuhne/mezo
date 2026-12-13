@@ -1,0 +1,62 @@
+{
+  "interactionId" : "2de50db0-5960-4fea-8d8e-de08fdacc333",
+  "origin" : {
+    "surface" : "review",
+    "objectKind" : "review_scene",
+    "objectId" : null,
+    "metric" : null,
+    "from" : "2026-12-07",
+    "to" : "2026-12-13",
+    "sceneId" : "key_metrics",
+    "reviewKind" : "week"
+  },
+  "intent" : "explain_source",
+  "destination" : {
+    "kind" : "review",
+    "objectId" : null
+  },
+  "opener" : {
+    "title" : "Honnan jön: key metrics (dec. 7. – dec. 13.)",
+    "suggestedMessage" : "Mutasd meg, milyen adatokból jön ez: key metrics (dec. 7. – dec. 13.) (dec. 7. – dec. 13.).",
+    "view" : {
+      "responseId" : "fba69522-3d2a-4ca7-931c-162ab0872988",
+      "schemaVersion" : 1,
+      "narrative" : null,
+      "blocks" : [ {
+        "id" : "b1",
+        "type" : "insight",
+        "title" : "Honnan jön: key metrics (dec. 7. – dec. 13.)",
+        "fallbackText" : "Mutasd meg, milyen adatokból jön ez: key metrics (dec. 7. – dec. 13.) (dec. 7. – dec. 13.).",
+        "payload" : {
+          "text" : "Mutasd meg, milyen adatokból jön ez: key metrics (dec. 7. – dec. 13.) (dec. 7. – dec. 13.).",
+          "basis" : "measured"
+        },
+        "evidenceRefs" : [ "review:week:2026-12-07..2026-12-13" ],
+        "uncertainty" : null
+      } ],
+      "evidence" : [ {
+        "id" : "review:week:2026-12-07..2026-12-13",
+        "kind" : "review",
+        "label" : "key metrics (dec. 7. – dec. 13.)",
+        "entityId" : null,
+        "metric" : null,
+        "from" : "2026-12-07",
+        "to" : "2026-12-13"
+      } ],
+      "suggestedActions" : [ ],
+      "uncertainty" : null,
+      "followUpQuestions" : [ ],
+      "generatedAt" : "2026-12-14T06:00:00Z"
+    }
+  },
+  "contextRefs" : [ {
+    "id" : "review:week:2026-12-07..2026-12-13",
+    "kind" : "review",
+    "label" : "key metrics (dec. 7. – dec. 13.)",
+    "entityId" : null,
+    "metric" : null,
+    "from" : "2026-12-07",
+    "to" : "2026-12-13"
+  } ],
+  "expiresAt" : "2026-12-15T06:00:00Z"
+}

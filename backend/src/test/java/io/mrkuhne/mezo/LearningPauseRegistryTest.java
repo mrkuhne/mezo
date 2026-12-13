@@ -142,7 +142,8 @@ class LearningPauseRegistryTest {
             Map.entry("io.mrkuhne.mezo.feature.capacity.service.OutcomeJob", neutral()),             // move-log outcomes from scored calendar events (numbers)
             Map.entry("io.mrkuhne.mezo.feature.season.service.SeasonExperimentJob", neutral()),    // season experiments over wearable metrics (numbers)
             Map.entry("io.mrkuhne.mezo.feature.train.service.TimingProfileListener", neutral()),  // workout start-time profile (numbers: timestamps of a workout)
-            Map.entry("io.mrkuhne.mezo.feature.character.service.CharacterMaturityJob", neutral())    // counts existing claims per week; reads no new material
+            Map.entry("io.mrkuhne.mezo.feature.character.service.CharacterMaturityJob", neutral()),   // counts existing claims per week; reads no new material
+            Map.entry("io.mrkuhne.mezo.feature.atlas.core.listener.AtlasEventListener", neutral())    // event feed row: a workout id or a check-in date only; reads no text, derives nothing (mezo-r36n9.420)
     );
 
     private static final JavaClasses APP = new ClassFileImporter()

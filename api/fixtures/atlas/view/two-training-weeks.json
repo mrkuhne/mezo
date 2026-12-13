@@ -1,0 +1,181 @@
+{
+  "responseId" : "fedd7898-1769-4711-a1a7-7ddedc5fa2e1",
+  "schemaVersion" : 1,
+  "narrative" : null,
+  "blocks" : [ {
+    "id" : "v0",
+    "type" : "comparison",
+    "title" : "lépésszám",
+    "fallbackText" : "lépésszám: Az elmúlt 7 nap (2026-12-06..2026-12-12) átlag – [0/7], Előtte 7 nap (2026-11-29..2026-12-05) átlag – [0/7].",
+    "payload" : {
+      "metric" : "STEPS",
+      "label" : "lépésszám",
+      "a" : {
+        "label" : "Az elmúlt 7 nap",
+        "from" : "2026-12-06",
+        "to" : "2026-12-12",
+        "value" : {
+          "formatted" : "–"
+        },
+        "sampleSize" : 0
+      },
+      "b" : {
+        "label" : "Előtte 7 nap",
+        "from" : "2026-11-29",
+        "to" : "2026-12-05",
+        "value" : {
+          "formatted" : "–"
+        },
+        "sampleSize" : 0
+      },
+      "series" : [ {
+        "metric" : "STEPS",
+        "label" : "Az elmúlt 7 nap",
+        "points" : [ {
+          "date" : "2026-12-06"
+        }, {
+          "date" : "2026-12-07"
+        }, {
+          "date" : "2026-12-08"
+        }, {
+          "date" : "2026-12-09"
+        }, {
+          "date" : "2026-12-10"
+        }, {
+          "date" : "2026-12-11"
+        }, {
+          "date" : "2026-12-12"
+        } ]
+      }, {
+        "metric" : "STEPS",
+        "label" : "Előtte 7 nap",
+        "points" : [ {
+          "date" : "2026-11-29"
+        }, {
+          "date" : "2026-11-30"
+        }, {
+          "date" : "2026-12-01"
+        }, {
+          "date" : "2026-12-02"
+        }, {
+          "date" : "2026-12-03"
+        }, {
+          "date" : "2026-12-04"
+        }, {
+          "date" : "2026-12-05"
+        } ]
+      } ]
+    },
+    "evidenceRefs" : [ "metric:STEPS:2026-12-06..2026-12-12", "metric:STEPS:2026-11-29..2026-12-05" ],
+    "uncertainty" : {
+      "level" : "insufficient",
+      "reasons" : [ "small_sample", "low_coverage" ],
+      "sampleSize" : 0,
+      "coverage" : 0.00,
+      "note" : null
+    }
+  }, {
+    "id" : "v1",
+    "type" : "data_table",
+    "title" : null,
+    "fallbackText" : "2026-12-08..2026-12-12: alváshossz: 4/5 napon van adat, átlag 7 ó 24 p; energia-szint: 4/5 napon van adat, átlag 3,8/10",
+    "payload" : {
+      "columns" : [ {
+        "key" : "date",
+        "label" : "Nap",
+        "numeric" : false
+      }, {
+        "key" : "SLEEP_DURATION_H",
+        "label" : "alváshossz",
+        "numeric" : true
+      }, {
+        "key" : "CHECKIN_ENERGY",
+        "label" : "energia-szint",
+        "unit" : "/10",
+        "numeric" : true
+      } ],
+      "rows" : [ {
+        "cells" : {
+          "date" : "2026-12-08",
+          "SLEEP_DURATION_H" : "7 ó 24 p",
+          "CHECKIN_ENERGY" : "3/10"
+        }
+      }, {
+        "cells" : {
+          "date" : "2026-12-09",
+          "SLEEP_DURATION_H" : "–",
+          "CHECKIN_ENERGY" : "–"
+        }
+      }, {
+        "cells" : {
+          "date" : "2026-12-10",
+          "SLEEP_DURATION_H" : "7 ó 24 p",
+          "CHECKIN_ENERGY" : "5/10"
+        }
+      }, {
+        "cells" : {
+          "date" : "2026-12-11",
+          "SLEEP_DURATION_H" : "7 ó 24 p",
+          "CHECKIN_ENERGY" : "4/10"
+        }
+      }, {
+        "cells" : {
+          "date" : "2026-12-12",
+          "SLEEP_DURATION_H" : "7 ó 24 p",
+          "CHECKIN_ENERGY" : "3/10"
+        }
+      } ]
+    },
+    "evidenceRefs" : [ "metric:SLEEP_DURATION_H:2026-12-08..2026-12-12", "metric:CHECKIN_ENERGY:2026-12-08..2026-12-12" ],
+    "uncertainty" : {
+      "level" : "insufficient",
+      "reasons" : [ "small_sample" ],
+      "sampleSize" : 4,
+      "coverage" : 0.80,
+      "note" : null
+    }
+  } ],
+  "evidence" : [ {
+    "id" : "metric:STEPS:2026-12-06..2026-12-12",
+    "kind" : "metric_series",
+    "label" : "lépésszám",
+    "entityId" : null,
+    "metric" : "STEPS",
+    "from" : "2026-12-06",
+    "to" : "2026-12-12"
+  }, {
+    "id" : "metric:STEPS:2026-11-29..2026-12-05",
+    "kind" : "metric_series",
+    "label" : "lépésszám",
+    "entityId" : null,
+    "metric" : "STEPS",
+    "from" : "2026-11-29",
+    "to" : "2026-12-05"
+  }, {
+    "id" : "metric:SLEEP_DURATION_H:2026-12-08..2026-12-12",
+    "kind" : "metric_series",
+    "label" : "alváshossz",
+    "entityId" : null,
+    "metric" : "SLEEP_DURATION_H",
+    "from" : "2026-12-08",
+    "to" : "2026-12-12"
+  }, {
+    "id" : "metric:CHECKIN_ENERGY:2026-12-08..2026-12-12",
+    "kind" : "metric_series",
+    "label" : "energia-szint",
+    "entityId" : null,
+    "metric" : "CHECKIN_ENERGY",
+    "from" : "2026-12-08",
+    "to" : "2026-12-12"
+  } ],
+  "suggestedActions" : [ ],
+  "uncertainty" : {
+    "level" : "insufficient",
+    "reasons" : [ "small_sample", "low_coverage" ],
+    "sampleSize" : 0,
+    "coverage" : 0.00,
+    "note" : null
+  },
+  "followUpQuestions" : [ ],
+  "generatedAt" : "2026-12-12T22:38:55.912911Z"
+}

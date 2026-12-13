@@ -1,0 +1,521 @@
+openapi: 3.0.3
+info: { title: mezo atlas twin fragment, version: 1.0.0 }
+# Atlas Intelligence (mezo-r36n9.420) — the digital twin: what Atlas knows, assumes and measured about the owner, with
+# provenance, and his control over it. A read model over the existing knowledge stores (no store of its own);
+# every owner action is routed to the service that owns the item. Docs: docs/atlas-intelligence/contracts/twin.md.
+tags:
+  - name: AtlasTwin
+    description: >-
+      Atlas digital twin (mezo-r36n9.420) — "what Atlas knows and assumes about you", with where each item comes from
+      and what the owner can do about it. Never a simulation of the body and never a validated prediction.
+paths:
+  /api/atlas/twin:
+    get:
+      tags: [AtlasTwin]
+      operationId: listAtlasTwin
+      summary: What Atlas knows, assumes and measured about the owner (AtlasTwin)
+      description: >-
+        Every item of the owner's knowledge as a node, newest change first, plus the links between the nodes of the
+        page. `summary` counts the items per category over everything that matches `q` (the `category` filter does not narrow
+        it, so a client can show every tab; the page does not either) and marks a category `withheld` when the owner
+        switched a data domain off and items of that category were left out.
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+            pattern: '^(stated_fact|measured|preference|computed|hypothesis|statistical_observation|confirmed_insight|retired)$'
+          description: Only nodes of this category.
+        - name: q
+          in: query
+          required: false
+          schema: { type: string, maxLength: 100 }
+          description: Case-insensitive text search in the label and the detail.
+        - { name: limit, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+        - { name: offset, in: query, required: false, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        '200':
+          description: The twin
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasTwin' }
+        '400':
+          description: Invalid category or paging
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/twin/nodes/{kind}/{id}:
+    parameters:
+      - $ref: '#/components/parameters/AtlasTwinKind'
+      - $ref: '#/components/parameters/AtlasTwinNodeId'
+    get:
+      tags: [AtlasTwin]
+      operationId: getAtlasTwinNode
+      summary: Where one item comes from, what it rests on and where it was used (AtlasTwin)
+      responses:
+        '200':
+          description: The node with its evidence, usage, history and related nodes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasTwinNodeDetail' }
+        '400':
+          description: Unknown kind
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such item for this owner (or its data domain is switched off)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+    delete:
+      tags: [AtlasTwin]
+      operationId: deleteAtlasTwinNode
+      summary: Remove the item from what Atlas knows, through the store that owns it (AtlasTwin)
+      description: >-
+        Only for a node whose `allowedActions` lists `delete`. The owning store's own removal rules apply (a deleted
+        fact is also vetoed so it is not learned again; a removed memory leaves retrieval).
+      responses:
+        '204':
+          description: Removed
+        '400':
+          description: Unknown kind
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such item for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: The owning store does not support this action for this item (message code ATLAS_TWIN_ACTION_UNSUPPORTED)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/twin/nodes/{kind}/{id}/confirm:
+    parameters:
+      - $ref: '#/components/parameters/AtlasTwinKind'
+      - $ref: '#/components/parameters/AtlasTwinNodeId'
+    post:
+      tags: [AtlasTwin]
+      operationId: confirmAtlasTwinNode
+      summary: The owner confirms the item is true (AtlasTwin)
+      responses:
+        '200':
+          description: The updated node
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasTwinNode' }
+        '400':
+          description: Unknown kind
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such item for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: Not supported for this item (ATLAS_TWIN_ACTION_UNSUPPORTED)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/twin/nodes/{kind}/{id}/reject:
+    parameters:
+      - $ref: '#/components/parameters/AtlasTwinKind'
+      - $ref: '#/components/parameters/AtlasTwinNodeId'
+    post:
+      tags: [AtlasTwin]
+      operationId: rejectAtlasTwinNode
+      summary: The owner says the item is not true / not wanted (AtlasTwin)
+      description: >-
+        The optional `reason` is validated and handed on only where the owning store keeps a reason; the stores behind
+        the twin keep none today, so it is dropped (see contracts/twin.md).
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtlasTwinRejectRequest' }
+      responses:
+        '200':
+          description: The updated node (a node the store removes comes back as a retired snapshot)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasTwinNode' }
+        '400':
+          description: Unknown kind or invalid reason
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such item for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: Not supported for this item (ATLAS_TWIN_ACTION_UNSUPPORTED)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/twin/nodes/{kind}/{id}/correct:
+    parameters:
+      - $ref: '#/components/parameters/AtlasTwinKind'
+      - $ref: '#/components/parameters/AtlasTwinNodeId'
+    post:
+      tags: [AtlasTwin]
+      operationId: correctAtlasTwinNode
+      summary: The owner corrects the item with his own words (AtlasTwin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtlasTwinCorrectRequest' }
+      responses:
+        '200':
+          description: The updated node
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasTwinNode' }
+        '400':
+          description: Unknown kind or invalid text
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '404':
+          description: No such item for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '409':
+          description: Not supported for this item (ATLAS_TWIN_ACTION_UNSUPPORTED)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/atlas/twin/data-use:
+    get:
+      tags: [AtlasTwin]
+      operationId: getAtlasTwinDataUse
+      summary: Which data domains Atlas may read, and what each one feeds (AtlasTwin)
+      responses:
+        '200':
+          description: Every domain with its flag
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasTwinDataUse' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+    put:
+      tags: [AtlasTwin]
+      operationId: putAtlasTwinDataUse
+      summary: Switch data domains on or off (AtlasTwin)
+      description: Changes only the named domains; an unknown domain rejects the whole request.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AtlasTwinDataUseUpdate' }
+      responses:
+        '200':
+          description: Every domain with its new flag
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtlasTwinDataUse' }
+        '400':
+          description: Unknown domain (ATLAS_DATA_USE_DOMAIN_UNKNOWN)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing/invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+components:
+  parameters:
+    AtlasTwinKind:
+      name: kind
+      in: path
+      required: true
+      description: The kind part of a node id (the text before the colon).
+      schema:
+        type: string
+        pattern: '^(fact|pattern|memory|person|experiment|metric|claim|capacity|preference)$'
+    AtlasTwinNodeId:
+      name: id
+      in: path
+      required: true
+      description: The part of a node id after the colon (a uuid, or a metric key / preference name).
+      schema: { type: string, maxLength: 80 }
+  schemas:
+    AtlasTwin:
+      type: object
+      required: [schemaVersion, disclaimer, summary, nodes, edges, total, generatedAt]
+      properties:
+        schemaVersion: { type: integer, minimum: 1, description: '1 today.' }
+        disclaimer:
+          type: string
+          description: >-
+            Fixed sentence, in the owner's language: this is Atlas's working picture built from the owner's logs and
+            statements, not a medical model.
+        summary:
+          type: array
+          description: One entry per category, in a fixed order, also those with no item.
+          items: { $ref: '#/components/schemas/AtlasTwinCategorySummary' }
+        nodes:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasTwinNode' }
+        edges:
+          type: array
+          description: Links between the nodes of this page only.
+          items: { $ref: '#/components/schemas/AtlasTwinEdge' }
+        total:
+          type: integer
+          minimum: 0
+          description: Number of nodes that match the filters (the page holds at most `limit` of them).
+        generatedAt: { type: string, format: date-time }
+    AtlasTwinCategorySummary:
+      type: object
+      required: [category, count, withheld]
+      properties:
+        category:
+          type: string
+          description: >-
+            Known values: stated_fact, measured, preference, computed, hypothesis, statistical_observation,
+            confirmed_insight, retired.
+        count:
+          type: integer
+          minimum: 0
+          description: Items of this category that are shown (items of a switched-off domain are not counted).
+        withheld:
+          type: boolean
+          description: True when items of this category were left out because the owner switched a data domain off.
+        withheldDomains:
+          type: array
+          description: The switched-off domains that caused it.
+          items: { type: string }
+    AtlasTwinNode:
+      type: object
+      description: One thing Atlas knows, assumes or measured about the owner.
+      required: [id, kind, category, label, provenance, evidenceRefs, revocable, allowedActions, sourceStore]
+      properties:
+        id:
+          type: string
+          maxLength: 120
+          description: >-
+            Stable id, the evidence-ref id where one exists: fact:<uuid>, pattern:<uuid>, memory:<uuid>,
+            person:<uuid>, experiment:<uuid>, metric:<KEY>; the twin's own kinds are claim:<uuid>, capacity:<uuid>
+            and preference:<name>. The text before the colon is the `kind` of the node endpoints.
+        kind:
+          type: string
+          description: "Known values: fact, pattern, memory, person, experiment, metric, claim, capacity, preference."
+        category:
+          type: string
+          description: >-
+            Exactly one of: stated_fact, measured, preference, computed, hypothesis, statistical_observation,
+            confirmed_insight, retired.
+        label: { type: string, maxLength: 300, description: 'The item in one plain sentence, in the owner''s language where Atlas wrote it.' }
+        detail: { type: string, maxLength: 1000, description: 'One more plain sentence (numbers, the stated reason, ...).' }
+        status:
+          type: string
+          description: The status word the owning store keeps (for example proposed, monitoring, confirmed, muted); absent when it keeps none.
+        retiredReason:
+          type: string
+          description: Why a retired item is retired, as the store keeps it (user, refuted, superseded, merged, rejected, ...). Only on retired items.
+        confidenceLevel:
+          type: string
+          description: "Known values: low, medium, high. Only where the store keeps a level word instead of a number (a fact about a person); never converted into a number."
+        provenance: { $ref: '#/components/schemas/AtlasProvenance' }
+        uncertainty: { $ref: '#/components/schemas/AtlasUncertainty' }
+        evidenceRefs:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasEvidenceRef' }
+        revocable:
+          type: boolean
+          description: True only when `delete` or `reject` is really possible for this item.
+        allowedActions:
+          type: array
+          description: Subset of confirm, reject, correct, delete — exactly what the owning store supports today.
+          items: { type: string }
+        sourceStore:
+          type: string
+          description: >-
+            The store the item lives in. Known values: knowledge_fact, person_fact, person, pattern, experiment,
+            memory_item, metric_series, character_claim, capacity_pattern, companion_preferences.
+        domain:
+          type: string
+          description: The data-use domain the item belongs to (see the data-use endpoint); absent when it belongs to none.
+        updatedAt: { type: string, format: date-time }
+    AtlasTwinEdge:
+      type: object
+      required: [id, fromId, toId, kind, origin]
+      properties:
+        id: { type: string, maxLength: 160 }
+        fromId: { type: string, description: A node id. }
+        toId: { type: string, description: A node id. }
+        kind:
+          type: string
+          description: >-
+            For origin graph the graph relation (TRIGGERS, PRECEDED_BY, SUPPORTS, CONFLICTS, RELATES_TO); for origin
+            derived one of promoted_to, tests_pattern, about_person.
+        origin:
+          type: string
+          description: "Known values: graph (a stored knowledge-graph edge), derived (a link already held in a column)."
+        weight: { type: number, minimum: 0, maximum: 1, description: 'Graph edges only: the stored weight.' }
+        note: { type: string, maxLength: 300, description: 'Graph edges only: the newest evidence note.' }
+        lastReinforcedAt: { type: string, format: date-time }
+    AtlasTwinNodeDetail:
+      type: object
+      required: [node, evidence, history, related]
+      properties:
+        node: { $ref: '#/components/schemas/AtlasTwinNode' }
+        evidence:
+          type: array
+          description: What the item rests on, re-read from the source at read time.
+          items: { $ref: '#/components/schemas/AtlasTwinEvidenceItem' }
+        usage: { $ref: '#/components/schemas/AtlasTwinUsage' }
+        history:
+          type: array
+          description: Status changes the store keeps, oldest first.
+          items: { $ref: '#/components/schemas/AtlasTwinHistoryItem' }
+        related:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasTwinRelated' }
+    AtlasTwinEvidenceItem:
+      type: object
+      required: [id, kind, label]
+      properties:
+        id: { type: string, maxLength: 200 }
+        kind:
+          type: string
+          description: "Known values: record (a source record re-read), tag (a short stored label), statistic (numbers), metric (a measured series), text."
+        label: { type: string, maxLength: 300 }
+        source: { type: string, description: 'The source catalogue name (check_in, journal_entry, ...); record only.' }
+        date: { type: string, format: date }
+        time: { type: string, description: 'HH:mm when the record carries one.' }
+        quote: { type: string, maxLength: 500, description: "The owner's own words, if the record holds some." }
+        fields:
+          type: object
+          description: Plain fields of the record or the numbers of a statistic, as text.
+          additionalProperties: { type: string }
+        ref: { type: string, description: 'Canonical source reference (source:uuid) when there is one.' }
+        evidenceRef: { $ref: '#/components/schemas/AtlasEvidenceRef' }
+    AtlasTwinUsage:
+      type: object
+      description: Where the item reached a prompt, when the store records it.
+      required: [windowDays, total, places]
+      properties:
+        windowDays: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+        lastUsedAt: { type: string, format: date-time }
+        places:
+          type: object
+          description: 'Count per place (morning, chat, weekly, learning, background, daySummary).'
+          additionalProperties: { type: integer }
+        recent:
+          type: array
+          items:
+            type: object
+            required: [date, place]
+            properties:
+              date: { type: string, format: date }
+              place: { type: string }
+              question: { type: string, maxLength: 300 }
+    AtlasTwinHistoryItem:
+      type: object
+      required: [at, kind, label]
+      properties:
+        at: { type: string, format: date-time }
+        kind: { type: string, description: 'The store''s own event kind (snapshot, confirmed, rejected, promoted, ...).' }
+        label: { type: string, maxLength: 300 }
+        detail: { type: string, maxLength: 300 }
+    AtlasTwinRelated:
+      type: object
+      required: [id, kind, label, relation]
+      properties:
+        id: { type: string, description: A node id. }
+        kind: { type: string }
+        label: { type: string, maxLength: 300 }
+        relation:
+          type: string
+          description: "Known values: promoted_to, promoted_from, about_person, tests_pattern, tested_by, graph."
+    AtlasTwinRejectRequest:
+      type: object
+      properties:
+        reason: { type: string, maxLength: 300 }
+    AtlasTwinCorrectRequest:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 1000 }
+    AtlasTwinDataUse:
+      type: object
+      required: [domains]
+      properties:
+        domains:
+          type: array
+          items: { $ref: '#/components/schemas/AtlasTwinDataUseDomain' }
+    AtlasTwinDataUseDomain:
+      type: object
+      required: [domain, label, allowed, affects]
+      properties:
+        domain:
+          type: string
+          description: "Known values: sleep, recovery, training, nutrition, body, mood, habits, journal, memory, people, documents."
+        label: { type: string, description: In the owner's language. }
+        allowed: { type: boolean }
+        affects:
+          type: array
+          description: >-
+            The Atlas capabilities that read this domain (for example twin, typed_answers, discoveries, experiments,
+            reviews).
+          items: { type: string }
+    AtlasTwinDataUseUpdate:
+      type: object
+      required: [domains]
+      properties:
+        domains:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            type: object
+            required: [domain, allowed]
+            properties:
+              domain: { type: string, maxLength: 40 }
+              allowed: { type: boolean }
