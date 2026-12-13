@@ -20,6 +20,15 @@
    (a régi kinézet, összehasonlításhoz). A `-preview shell` kitalált, de valódinak látszó mintaadatot mutat; a
    szimulátorból a gép tűzfala miatt nincs élő szerver.
 
+**Képek és felvételek.** Az öt főoldal sötétben: [`kepek/otoldal-sotet.jpg`](kepek/otoldal-sotet.jpg), világosban:
+[`kepek/otoldal-vilagos.jpg`](kepek/otoldal-vilagos.jpg); görgetve, összecsukott alsó sávval:
+[`kepek/gorgetve-osszecsukott-dokk.jpg`](kepek/gorgetve-osszecsukott-dokk.jpg); öt részoldal sötétben és világosban
+(Terhelés, bejelentkezés, Alvás, beszélgetés, étkezés-rögzítő):
+[`kepek/reszoldalak-sotet-vilagos.jpg`](kepek/reszoldalak-sotet-vilagos.jpg). Két felvétel a `felvetelek/` mappában
+(a méretük miatt csak ezen a gépen, nincsenek feltöltve): `fo-mozgasok.mp4` — görgetés és alsó sáv, fülváltás, mutató
+→ részletoldal és vissza húzással, hétváltás, „Vissza a mai napra”; `etkezes-rogzites.mp4` — „+” → Szöveg → leírás →
+Kiszámolom → visszajelzés → Étel oldal.
+
 ## 2. A koncepció
 
 **Fényasztal.** A referencia egy sötét szobában világító műszerfal: középen egy talapzaton álló gyűrű, ami

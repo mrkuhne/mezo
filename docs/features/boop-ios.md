@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-12
+updated: 2026-12-13
 tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -352,6 +352,14 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 > [`2026-11-10-boop-s3-reggel.md`](../superpowers/plans/2026-11-10-boop-s3-reggel.md).
 
 ## 1. Summary
+
+> **Experiment on a side branch, not on `main` (2026-12-13, `mezo-r36n9.434`):** branch `design/atlas-fenyasztal`
+> carries the **Atlas · Fényasztal** look — one cyan light, a stage (ring + hologram) per page, five equal tabs
+> Ma · Étel · Napló · Edzés · Test with a folding dock (`ios/Boop/Fenyasztal/`, kit `BoopDesign/Fenyasztal/`). It is
+> switched by `FALook.enabled` (UserDefaults `look`, `-look eredeti` restores this doc's look) and re-skins the `VK*`
+> kit when on; the pages keep their logic behind a `faBody` / `vkBody` seam. Nothing of it is merged; the hand-over
+> is [`docs/superpowers/research/atlas-fenyasztal/02-atadas.md`](../superpowers/research/atlas-fenyasztal/02-atadas.md).
+> Everything below describes `main`.
 
 Boop is built in four slices (spec §, plan "Slice map"): **S1 Alap**, **S2 Adatok** (Apple Health +
 calendar ingestion), **S2.5 Napkelte** (the look) and **S3 Reggel** (the morning brief: five orbs, Boop's voice,
