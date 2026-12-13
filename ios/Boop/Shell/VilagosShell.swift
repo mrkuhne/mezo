@@ -77,8 +77,27 @@ struct VilagosShell: View {
         .onChange(of: router?.workoutAsked) { _, asked in if asked == true { open(.tab(.edzes)) } }
         #if DEBUG
         .onAppear(perform: applyPreview)
+        .task { await kvDemo() }
         #endif
     }
+
+    #if DEBUG
+    /// `-kvDemo YES` (simulator review / screen recording, no touch needed): visits the five tabs in order and on each
+    /// scrolls down (the bar folds into the Atlas field) and back up (it opens), so the motion can be recorded.
+    private func kvDemo() async {
+        guard UserDefaults.standard.bool(forKey: "kvDemo") else { return }
+        func scroll(_ y: Double) { NotificationCenter.default.post(name: .init("kvDemoScroll"), object: y) }
+        try? await Task.sleep(for: .seconds(3))
+        for t in VKTab.allCases {
+            select(t)
+            try? await Task.sleep(for: .seconds(1.8))
+            scroll(720)
+            try? await Task.sleep(for: .seconds(2.2))
+            scroll(0)
+            try? await Task.sleep(for: .seconds(1.6))
+        }
+    }
+    #endif
 
     private func chrome(_ t: VKTab) -> KVChrome { chromes[t] ?? KVChrome() }
 

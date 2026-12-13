@@ -65,7 +65,7 @@ struct KVGallery: View {
 
     private var surfaces: some View {
         VStack(alignment: .leading, spacing: KV.s12) {
-            KVSectionLabel(index: 1, title: "Felületek")
+            KVSectionLabel(index: 1, title: "Felületek").padding(.horizontal, -KV.margin)
             HStack(spacing: KV.s12) {
                 Text("Kiemelt\nnyomható").font(KVType.callout).foregroundStyle(KV.ink)
                     .frame(maxWidth: .infinity, minHeight: 84).kvRaised(radius: KV.rTile)
@@ -80,7 +80,7 @@ struct KVGallery: View {
 
     private var controls: some View {
         VStack(alignment: .leading, spacing: KV.s12) {
-            KVSectionLabel(index: 2, title: "Vezérlők") { KVLink(title: "Mind", action: {}) }
+            KVSectionLabel(index: 2, title: "Vezérlők") { KVLink(title: "Mind", action: {}) }.padding(.horizontal, -KV.margin)
             HStack(spacing: KV.s8) {
                 KVPillButton(title: "Mentés", kind: .primary, action: {})
                 KVPillButton(title: "Később", kind: .secondary, action: {})
@@ -105,7 +105,7 @@ struct KVGallery: View {
 
     private var gauges: some View {
         VStack(alignment: .leading, spacing: KV.s12) {
-            KVSectionLabel(index: 3, title: "Mérők")
+            KVSectionLabel(index: 3, title: "Mérők").padding(.horizontal, -KV.margin)
             HStack(spacing: 0) {
                 ForEach(Array([KVHue.sage, .honey, .mist, .clay, .lavender].enumerated()), id: \.offset) { i, h in
                     KVRing(value: [0.72, 0.55, 0.4, 0.86, 0.63][i], hue: h, size: 58, line: 7) {
@@ -131,7 +131,7 @@ struct KVGallery: View {
 
     private var tiles: some View {
         VStack(alignment: .leading, spacing: KV.s12) {
-            KVSectionLabel(index: 4, title: "Csempék")
+            KVSectionLabel(index: 4, title: "Csempék").padding(.horizontal, -KV.margin)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: KV.s12), GridItem(.flexible())], spacing: KV.s12) {
                 ForEach(VKTab.allCases) { t in
                     KVTile(title: t.title, value: "—", sub: "minta", hue: t.kvHue, action: {}) {
@@ -144,7 +144,7 @@ struct KVGallery: View {
 
     private var states: some View {
         VStack(alignment: .leading, spacing: KV.s12) {
-            KVSectionLabel(index: 5, title: "Állapotok")
+            KVSectionLabel(index: 5, title: "Állapotok").padding(.horizontal, -KV.margin)
             KVNotice(text: "Nem frissült — nincs net.", actionTitle: "Újra", action: {})
             KVSkeletonCard(lines: 3)
             KVEmpty(title: "Még nincs itt semmi", text: "Az első bejegyzésed után itt jelenik meg.",
@@ -154,7 +154,7 @@ struct KVGallery: View {
 
     private var art: some View {
         VStack(alignment: .leading, spacing: KV.s12) {
-            KVSectionLabel(index: 6, title: "Csendéletek")
+            KVSectionLabel(index: 6, title: "Csendéletek").padding(.horizontal, -KV.margin)
             ScrollView(.horizontal) {
                 HStack(spacing: KV.s16) {
                     ForEach(["kv-hero-ma", "kv-hero-etel", "kv-hero-naplo", "kv-hero-edzes", "kv-hero-test",

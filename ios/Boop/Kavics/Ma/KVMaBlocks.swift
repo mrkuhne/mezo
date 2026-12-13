@@ -404,10 +404,11 @@ private struct KVMaHealthTile: View {
                     VStack(alignment: .leading, spacing: 10) { KVBone(width: 110, height: 16); KVBone(width: 130, height: 11) }
                         .padding(.top, 6)
                 } else {
-                    Text(headline).font(KVType.headline).foregroundStyle(KV.ink)
+                    // half-width tile: the verdict reads as a line, not a headline (the Test page carries the big one)
+                    Text(headline).font(KVType.bodyStrong).foregroundStyle(KV.ink)
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     Text(sub).font(KVType.caption).foregroundStyle(KV.ink2)
-                        .multilineTextAlignment(.leading).lineLimit(5)
+                        .multilineTextAlignment(.leading).lineLimit(4)
                 }
                 Spacer(minLength: 0)
             }

@@ -267,6 +267,11 @@ struct KVPage<Trailing: View, Content: View>: View {
             try? await Task.sleep(for: .milliseconds(900))
             withAnimation(.easeInOut(duration: 0.5)) { position.scrollTo(y: y) }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .init("kvDemoScroll"))) { note in
+            // `-kvDemo YES`: the shell's recording tour scrolls the visible page
+            guard let y = note.object as? Double else { return }
+            withAnimation(.easeInOut(duration: 1.0)) { position.scrollTo(y: y) }
+        }
         #endif
         .kvGround()
     }

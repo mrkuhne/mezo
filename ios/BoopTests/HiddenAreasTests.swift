@@ -19,6 +19,9 @@ struct HiddenAreasTests {
 
     @Test func coreRoomsLandOnTheirTab() {
         #expect(shellPlace(for: .room(RoomEntry(.mozgas))) == .tab(.edzes))
+        // Kavics (mezo-r36n9.435): food is a main tab; a deeper food page opens over it
+        #expect(shellPlace(for: .room(RoomEntry(.fuel))) == .tab(.etel))
+        #expect(shellPlace(for: .room(RoomEntry(.fuel, sub: "lista"))) == .room(RoomEntry(.fuel, sub: "lista"), over: .etel))
         #expect(shellPlace(for: .room(RoomEntry(.alvas))) == .room(RoomEntry(.alvas), over: .test))
         #expect(shellPlace(for: .room(RoomEntry(.suly))) == .room(RoomEntry(.suly), over: .test))
         #expect(shellPlace(for: .nap(.napok)) == .tab(.naplo))
