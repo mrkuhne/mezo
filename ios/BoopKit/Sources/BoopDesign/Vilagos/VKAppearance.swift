@@ -11,7 +11,7 @@ public enum VKAppearance: String, CaseIterable, Sendable, Identifiable {
     case dark, light, system
     public static let storageKey = "boop.appearance"
     /// Dark stays the default: nothing changes until he picks another look.
-    public static let fallback: VKAppearance = .dark
+    public static let fallback: VKAppearance = .light   // Rosé: the reference is a light look
     public var id: String { rawValue }
     public var label: String {
         switch self {

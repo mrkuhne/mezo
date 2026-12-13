@@ -1,0 +1,192 @@
+import SwiftUI
+
+/// **The medallion** — Rosé's jewel. Every icon that matters sits on a small coin: copper for the thing you act on,
+/// pearl for a quiet fact, teal for the one cool accent, or a hue for a measured value.
+public struct RZMedal: View {
+    public enum Style: Sendable, Equatable { case copper, pearl, teal, hue(Color) }
+    let symbol: String
+    let size: CGFloat
+    let style: Style
+    public init(_ symbol: String, size: CGFloat = 40, style: Style = .copper) {
+        self.symbol = symbol; self.size = size; self.style = style
+    }
+    public var body: some View {
+        ZStack {
+            Circle().fill(face)
+            // the struck rim: a light edge on top, a darker one below
+            Circle().strokeBorder(LinearGradient(colors: [.white.opacity(style == .pearl ? 0.9 : 0.55), .white.opacity(0), .black.opacity(style == .pearl ? 0.05 : 0.16)],
+                                                 startPoint: .top, endPoint: .bottom), lineWidth: max(1, size * 0.04))
+            Circle().strokeBorder(inner, lineWidth: 0.7).padding(size * 0.09)
+            Image(systemName: symbol).font(.system(size: size * 0.42, weight: .medium)).foregroundStyle(ink)
+        }
+        .frame(width: size, height: size)
+        .shadow(color: RZ.glassShadow.opacity(0.9), radius: size * 0.10, x: 0, y: size * 0.07)
+        .accessibilityHidden(true)
+    }
+    private var face: AnyShapeStyle {
+        switch style {
+        case .copper: AnyShapeStyle(RZ.metal)
+        case .pearl: AnyShapeStyle(LinearGradient(colors: [Color.vk(.white.opacity(0.16), light: .white), Color.vk(.white.opacity(0.07), light: Color(hex: 0xF6E9E3))],
+                                                  startPoint: .top, endPoint: .bottom))
+        case .teal: AnyShapeStyle(LinearGradient(colors: [Color(hex: 0x3C7C8C), Color(hex: 0x1F4A5C)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        case .hue(let c): AnyShapeStyle(c.opacity(0.16))
+        }
+    }
+    private var inner: Color {
+        switch style {
+        case .copper, .teal: .white.opacity(0.30)
+        case .pearl: RZ.copper.opacity(0.28)
+        case .hue(let c): c.opacity(0.35)
+        }
+    }
+    private var ink: Color {
+        switch style {
+        case .copper, .teal: RZ.onMetal
+        case .pearl: RZ.copperText
+        case .hue(let c): c
+        }
+    }
+}
+
+/// **The Atlas mark** — a meridian coin: a small globe of three meridians and an equator, tilted like the Earth,
+/// struck in copper line. Ours; drawn in code so it stays sharp at every size and in both looks.
+public struct RZEmblem: View {
+    let size: CGFloat
+    var filled: Bool
+    public init(size: CGFloat = 26, filled: Bool = false) { self.size = size; self.filled = filled }
+    public var body: some View {
+        ZStack {
+            if filled { Circle().fill(RZ.metal) }
+            RZMeridians().stroke(filled ? AnyShapeStyle(RZ.onMetal) : AnyShapeStyle(RZ.metal),
+                                 style: StrokeStyle(lineWidth: max(1, size * 0.055), lineCap: .round))
+                .padding(filled ? size * 0.2 : size * 0.04)
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The globe's lines: the outer circle, two meridian ellipses and the equator, tilted 23°.
+public struct RZMeridians: Shape {
+    public init() {}
+    public func path(in rect: CGRect) -> Path {
+        let r = min(rect.width, rect.height) / 2
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        var p = Path()
+        p.addEllipse(in: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
+        p.addEllipse(in: CGRect(x: c.x - r * 0.56, y: c.y - r, width: r * 1.12, height: 2 * r))
+        p.move(to: CGPoint(x: c.x, y: c.y - r)); p.addLine(to: CGPoint(x: c.x, y: c.y + r))
+        p.move(to: CGPoint(x: c.x - r, y: c.y)); p.addLine(to: CGPoint(x: c.x + r, y: c.y))
+        return p.applying(CGAffineTransform(translationX: -c.x, y: -c.y).concatenating(CGAffineTransform(rotationAngle: -.pi * 23 / 180))
+            .concatenating(CGAffineTransform(translationX: c.x, y: c.y)))
+    }
+}
+
+/// An arc of a circle that animates its end (a gauge's value, a target band).
+public struct RZArc: Shape {
+    var from: Double
+    var to: Double
+    public init(from: Double = 0, to: Double) { self.from = from; self.to = to }
+    public var animatableData: AnimatablePair<Double, Double> {
+        get { .init(from, to) }
+        set { from = newValue.first; to = newValue.second }
+    }
+    /// 270° sweep, opening at the bottom.
+    public func path(in rect: CGRect) -> Path {
+        let r = min(rect.width, rect.height) / 2
+        let start = 135.0, sweep = 270.0
+        var p = Path()
+        p.addArc(center: CGPoint(x: rect.midX, y: rect.midY), radius: r,
+                 startAngle: .degrees(start + sweep * max(0, min(1, from))), endAngle: .degrees(start + sweep * max(0, min(1, to))), clockwise: false)
+        return p
+    }
+}
+
+/// **The gauge medallion** — a value struck on a pearl coin: a 270° arc in the value's hue with a bright bead at its
+/// end, the number in the middle, an optional target band outside the arc. It fills when it first appears and
+/// glides when the value changes; with Reduce Motion it simply shows the value.
+public struct RZGaugeMedal: View {
+    /// 0…1; nil = no data (an empty track and a dash).
+    let value: Double?
+    let text: String
+    var unit: String?
+    var hue: Color
+    var hue2: Color?
+    /// The target band on the same 0…1 scale.
+    var band: ClosedRange<Double>?
+    var size: CGFloat
+    @State private var shown: Double = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    public init(value: Double?, text: String, unit: String? = nil, hue: Color, hue2: Color? = nil,
+                band: ClosedRange<Double>? = nil, size: CGFloat = 104) {
+        self.value = value; self.text = text; self.unit = unit; self.hue = hue; self.hue2 = hue2; self.band = band; self.size = size
+    }
+
+    public var body: some View {
+        let stroke = max(5, size * 0.075)
+        ZStack {
+            // the coin's face
+            Circle().fill(LinearGradient(colors: [Color.vk(.white.opacity(0.13), light: .white.opacity(0.95)), Color.vk(.white.opacity(0.05), light: .white.opacity(0.62))],
+                                         startPoint: .top, endPoint: .bottom))
+                .padding(stroke * 1.55)
+                .shadow(color: RZ.glassShadow, radius: size * 0.08, x: 0, y: size * 0.05)
+            Circle().strokeBorder(RZ.metalLine, lineWidth: 0.8).padding(stroke * 1.55)
+            if let band {
+                RZArc(from: band.lowerBound, to: band.upperBound).stroke(hue.opacity(0.32), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
+                    .padding(-1)
+            }
+            RZArc(to: 1).stroke(RZ.well, style: StrokeStyle(lineWidth: stroke, lineCap: .round)).padding(stroke * 0.5 + 3)
+            if value != nil {
+                RZArc(to: shown).stroke(LinearGradient(colors: [hue2 ?? hue.opacity(0.55), hue], startPoint: .bottomLeading, endPoint: .topTrailing),
+                                        style: StrokeStyle(lineWidth: stroke, lineCap: .round))
+                    .padding(stroke * 0.5 + 3)
+                bead(stroke: stroke)
+            }
+            VStack(spacing: 0) {
+                Text(text).font(RZType.number(size * 0.30)).foregroundStyle(RZ.ink).contentTransition(.numericText())
+                    .minimumScaleFactor(0.6).lineLimit(1)
+                if let unit { Text(unit).font(.system(size: max(9, size * 0.10), weight: .semibold)).foregroundStyle(RZ.ink3) }
+            }
+            .padding(.horizontal, stroke * 2.6)
+        }
+        .frame(width: size, height: size)
+        .onAppear { set(value ?? 0, first: true) }
+        .onChange(of: value) { _, v in set(v ?? 0, first: false) }
+        .accessibilityHidden(true)
+    }
+
+    private func bead(stroke: CGFloat) -> some View {
+        GeometryReader { geo in
+            let r = min(geo.size.width, geo.size.height) / 2 - (stroke * 0.5 + 3)
+            let a = Angle.degrees(135 + 270 * max(0, min(1, shown))).radians
+            Circle().fill(.white).frame(width: stroke * 0.52, height: stroke * 0.52)
+                .shadow(color: hue.opacity(0.7), radius: 3)
+                .position(x: geo.size.width / 2 + CGFloat(cos(a)) * r, y: geo.size.height / 2 + CGFloat(sin(a)) * r)
+        }
+    }
+
+    private func set(_ v: Double, first: Bool) {
+        if reduceMotion { shown = v } else { withAnimation(first ? RZMotion.gauge.delay(0.15) : RZMotion.component) { shown = v } }
+    }
+}
+
+/// A thin progress line with a bead — the row-sized sibling of the gauge medallion (a macro, a goal, a day's share).
+public struct RZMeter: View {
+    let value: Double
+    var hue: Color
+    var height: CGFloat
+    public init(value: Double, hue: Color = RZ.copper, height: CGFloat = 6) { self.value = value; self.hue = hue; self.height = height }
+    public var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(RZ.well)
+                Capsule().fill(LinearGradient(colors: [hue.opacity(0.55), hue], startPoint: .leading, endPoint: .trailing))
+                    .frame(width: max(height, geo.size.width * max(0, min(1, value))))
+            }
+        }
+        .frame(height: height)
+        .rzAnimation(RZMotion.component, value: value)
+        .accessibilityHidden(true)
+    }
+}

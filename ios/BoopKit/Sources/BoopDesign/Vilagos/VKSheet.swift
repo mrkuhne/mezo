@@ -94,8 +94,9 @@ public struct VKButton: View {
 
     private var ink: Color {
         switch style {
-        case .primary: VK.ground
-        case .secondary, .destructive: VK.ink
+        case .primary: RZ.onMetal
+        case .secondary: VK.ink
+        case .destructive: RZ.onMetal
         case .hue(let h): Color.vk(h.light, light: .white)
         }
     }
@@ -122,7 +123,10 @@ public struct VKButton: View {
 
     @ViewBuilder private var ground: some View {
         switch style {
-        case .primary: Capsule().fill(VK.fg)
+        case .primary:   // Rosé: struck copper, the one thing to do
+            Capsule().fill(LinearGradient(colors: [Color(hex: 0xB5704A), Color(hex: 0x8F4F2D)], startPoint: .top, endPoint: .bottom))
+                .overlay(Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.45), .white.opacity(0)], startPoint: .top, endPoint: .center), lineWidth: 1))
+                .shadow(color: Color(hex: 0x8A4B2A).opacity(0.28), radius: 10, x: 0, y: 6)
         case .secondary: Capsule().fill(VK.fg.opacity(0.001)).glassEffect(.regular.interactive(), in: .capsule)
         case .destructive: Capsule().fill(VK.worse)
         case .hue(let h):

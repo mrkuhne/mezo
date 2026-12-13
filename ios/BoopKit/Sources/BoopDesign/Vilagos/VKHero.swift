@@ -20,7 +20,7 @@ public enum VKHeroTone: Sendable {
         func pastel(row: Int) -> Color {
             let m = max(r, g, b, 0.001)
             let strength = [0.46, 0.32, 0.12][min(row, 2)]
-            let ground = (0.937, 0.937, 0.953)
+            let ground = (0.957, 0.882, 0.855)   // the Rosé blush ground
             func lift(_ v: Double, _ base: Double) -> Double { base + (v / m - 1) * strength * (row == 2 ? 0.6 : 1) + (row == 2 ? 0 : 0.03) }
             return Color(red: min(1, lift(r, row == 2 ? ground.0 : 1)), green: min(1, lift(g, row == 2 ? ground.1 : 1)),
                          blue: min(1, lift(b, row == 2 ? ground.2 : 1)))

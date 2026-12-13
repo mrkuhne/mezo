@@ -35,7 +35,7 @@ public struct VKPillow: View {
             .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: p.rim, location: 0), .init(color: p.rim.opacity(0), location: 0.5)],
                                                        startPoint: .top, endPoint: .bottom), lineWidth: 1.5))
             .overlay(shape.strokeBorder(p.hairline, lineWidth: 0.6))
-            .background(shape.fill(p.bottom)
+            .background(shape.fill(p.bottom.opacity(0.02))
                 .shadow(color: p.halo, radius: 14, x: 0, y: 0)
                 .shadow(color: p.shadow, radius: 18, x: 0, y: 10)
                 .shadow(color: p.contact, radius: 1.5, x: 0, y: 1))
@@ -46,16 +46,18 @@ public struct VKPillow: View {
 /// The pillow's paint in each look (§13 light, §13.2 dark).
 public struct VKPillowPaint: Sendable {
     let top, bottom, glint, underside, rim, hairline, halo, shadow, contact: Color
+    // ATLAS Rosé (mezo-r36n9.429): the pillow is pearl glass — a translucent wash with a bright rim and a whisper of
+    // copper round the edge, over the blush ground; dark is smoked glass with a copper edge.
     static let light = VKPillowPaint(
-        top: .white, bottom: Color(red: 0.962, green: 0.962, blue: 0.976), glint: .white,
-        underside: Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.10), rim: .white,
-        hairline: Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.07), halo: .clear,
-        shadow: Color(red: 0.36, green: 0.33, blue: 0.55).opacity(0.16), contact: .black.opacity(0.06))
+        top: .white.opacity(0.82), bottom: .white.opacity(0.56), glint: .white.opacity(0.55),
+        underside: Color(hex: 0x8A4B2A).opacity(0.05), rim: .white,
+        hairline: Color(hex: 0xB5704A).opacity(0.14), halo: .clear,
+        shadow: Color(hex: 0x8A4B2A).opacity(0.13), contact: Color(hex: 0x8A4B2A).opacity(0.05))
     static let dark = VKPillowPaint(
-        top: Color(red: 0.205, green: 0.21, blue: 0.232), bottom: Color(red: 0.160, green: 0.165, blue: 0.182),
-        glint: .white.opacity(0.07), underside: .black.opacity(0.35), rim: .white.opacity(0.24),
-        hairline: .white.opacity(0.06), halo: Color(white: 0.85).opacity(0.06),
-        shadow: .black.opacity(0.55), contact: .black.opacity(0.45))
+        top: Color(hex: 0x2E211D), bottom: Color(hex: 0x261A17),
+        glint: .white.opacity(0.05), underside: .black.opacity(0.28), rim: Color(hex: 0xF6D6BB).opacity(0.26),
+        hairline: Color(hex: 0xE0A47B).opacity(0.16), halo: Color(hex: 0xE0A47B).opacity(0.05),
+        shadow: .black.opacity(0.50), contact: .black.opacity(0.40))
 }
 
 /// Inks drawn on the glass in both looks.
