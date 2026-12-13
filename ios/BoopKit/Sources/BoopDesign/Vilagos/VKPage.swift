@@ -57,8 +57,9 @@ public struct VKPageHead: View {
     let line: String?
     public init(_ title: String, line: String? = nil) { self.title = title; self.line = line }
     public var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(title).font(.title2.weight(.bold)).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 1) {
+            RZBrand(compact: true).scaleEffect(0.82, anchor: .leading).padding(.bottom, 1)
+            Text(title).font(RZType.display(24, .medium, relativeTo: .title2)).foregroundStyle(RZ.ink).accessibilityAddTraits(.isHeader)
                 .fixedSize(horizontal: false, vertical: true)
             if let line { Text(line).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true) }
         }

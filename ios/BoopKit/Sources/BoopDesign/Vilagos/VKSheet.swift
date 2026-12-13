@@ -25,9 +25,9 @@ public struct VKSheetFrame<Content: View>: View {
             VStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 4) {
                     if let eyebrow {
-                        Text(eyebrow).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+                        Text(eyebrow.uppercased()).rzLabel(RZ.copperText)
                     }
-                    Text(title).font(.title.weight(.bold)).foregroundStyle(VK.ink)
+                    Text(title).font(RZType.display(28, .medium, relativeTo: .title)).foregroundStyle(RZ.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                 }
@@ -157,11 +157,12 @@ public struct VKChip: View {
     public var body: some View {
         Button(action: action) {
             Text(title).font(.subheadline.weight(.semibold))
-                .foregroundStyle(on ? VK.ground : VK.ink)
+                .foregroundStyle(on ? RZ.onMetal : RZ.ink)
                 .padding(.horizontal, 14).frame(minHeight: 38)
                 .background {
-                    if on { Capsule().fill(VK.fg) }
-                    else { Capsule().fill(VK.fg.opacity(0.085)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.12))) }
+                    // Rosé: the chosen chip is struck in copper, the others are pearl
+                    if on { Capsule().fill(RZ.metal).overlay(Capsule().strokeBorder(.white.opacity(0.28), lineWidth: 0.8)) }
+                    else { Capsule().fill(RZ.glassLow).overlay(Capsule().strokeBorder(RZ.glassEdge, lineWidth: 0.8)) }
                 }
         }
         .buttonStyle(VKPressStyle(tick: false))

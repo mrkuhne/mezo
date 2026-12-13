@@ -66,6 +66,32 @@ public struct RZEmblem: View {
     }
 }
 
+/// **Atlas's face** — the mark struck on a copper coin with a soft halo. While Atlas is thinking the globe turns
+/// slowly: the one looping motion in the system, and only while something is really happening. Still under
+/// Reduce Motion.
+public struct RZAtlasCoin: View {
+    let size: CGFloat
+    var thinking: Bool
+    @State private var turning = false
+    @Environment(\.accessibilityReduceMotion) private var still
+    public init(size: CGFloat = 28, thinking: Bool = false) { self.size = size; self.thinking = thinking }
+    public var body: some View {
+        ZStack {
+            Circle().fill(RZ.copper.opacity(0.26)).blur(radius: size * 0.22).frame(width: size * 1.22, height: size * 1.22)
+            Circle().fill(RZ.metal)
+            Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.55), .white.opacity(0.04)], startPoint: .top, endPoint: .bottom),
+                                  lineWidth: max(0.8, size * 0.03))
+            RZMeridians().stroke(RZ.onMetal, style: StrokeStyle(lineWidth: max(1, size * 0.05), lineCap: .round))
+                .padding(size * 0.2)
+                .rotationEffect(.degrees(turning ? 360 : 0))
+                .animation(turning ? .linear(duration: 3.2).repeatForever(autoreverses: false) : .default, value: turning)
+        }
+        .frame(width: size, height: size)
+        .onChange(of: thinking, initial: true) { _, t in turning = t && !still }
+        .accessibilityHidden(true)
+    }
+}
+
 /// The globe's lines: the outer circle, two meridian ellipses and the equator, tilted 23°.
 public struct RZMeridians: Shape {
     public init() {}

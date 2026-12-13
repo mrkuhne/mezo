@@ -96,3 +96,54 @@ under it, all visible without hidden swipes), **deep dive** (pushed pages and sh
 7. The shared day: read `AtlasDay` from the environment, adopt `picked` on appear when the page's rules allow that
    day, and write it when the page's day changes.
 8. Intelligence slots are reserved, not invented: see `02-intelligencia-helyek.md`.
+
+## 6. Kit quick reference (read the sources in `ios/BoopKit/Sources/BoopDesign/Rose/` for the exact signatures)
+
+```swift
+// Page scaffold — the root of every main page. Content is laid out in a VStack(alignment: .leading, spacing: 24)
+// with 18 pt page margins and room for the dock; do NOT add your own ScrollView, ground or bottom padding.
+RZPage(tone: .naplo, header: RZHeaderSpec(title: "Napló", dateLine: AtlasWeek.dateLine(day), isToday: isToday,
+                                           onCalendar: { calendarOpen = true }, onToday: { pick(nil) }, onAccount: openAccount),
+       week: RZWeekStrip(days: AtlasWeek.days(weekOf: anchor, selected: day, latest: Date(), mark: { d in .dot }),
+                         accent: RZTone.naplo.accent, onPick: { id in … }, onShift: { dir in … }),
+       refresh: { await reload() }) {
+    hero            // one pane with .rzHeroPane()
+    section blocks  // RZSectionHead("Cím") then panes / tiles / pearl rows
+}
+// `RZPage(…, extra: { extra header buttons }, content: { … })` when the header needs one more round button.
+// A ScrollViewReader may wrap RZPage (proxy.scrollTo works) — keep the page's DEBUG scroll flags that way.
+
+RZSectionHead("A napod átlaga", eyebrow: "MA") { RZLinkButton("Mind") { … } }
+view.rzPane()                    // pearl glass pane, radius 28, padding 18 (padding:, radius:, lift: .flat/.raised/.floating, tint:)
+view.rzHeroPane()                // the page's ONE hero pane (radius 36, light arc)
+view.rzWell()                    // quiet inset group INSIDE a pane (never a pane in a pane)
+RZPillRow(symbol: "drop", medal: .pearl, title: "Víz", detail: "1,2 l", action: { … }) { RZValue("1,2", unit: "l") }
+RZPillButton("Indítás", symbol: "play.fill", style: .primary /* .secondary .quiet */, fill: true) { … }   // ONE primary per page
+RZCircleButton("plus", label: "Hozzáadás") { … }      // 44 pt round control; metal: true = copper
+RZChip("Hét", on: selected) { … }
+RZMedal("fork.knife", size: 40, style: .copper /* .pearl .teal .hue(color) */)
+RZGaugeMedal(value: 0.72 /* nil = no data */, text: "72", unit: "pont", hue: VK.regen, hue2: VK.regen2, band: nil, size: 104)
+RZMeter(value: 0.6, hue: VK.protein)                  // thin progress line
+RZValue("82,4", unit: "kg") · RZTag("új", color: RZ.copperText)
+RZDisclosure("Minőségi tényezők", summary: "9 pozitív, 3 negatív", open: $open) { rows }   // progressive disclosure
+Text("ALVÁS").rzLabel(RZTone.test.accent)             // small-caps label
+view.rzAnimation(RZMotion.component, value: x)        // Reduce-Motion-aware animation
+view.rzEnter(index)                                   // staggered first appearance (sections only, not rows)
+```
+
+Colours: `RZ.ink / ink2 / ink3` text, `RZ.copperText` accent text, `RZ.good / watch / alert` meaning, `RZTone.<page>.accent`,
+measured hues `VK.terheles / regen / alvas` (+`…2` light ends) and macros `VK.protein / carbs / fat`. Fonts:
+`RZType.hero` (26) for the hero's headline, `RZType.title` (20) section/pane titles, `RZType.rowTitle`, `RZType.number(size)`
+for figures, system `.subheadline/.footnote` for running text. Old kit views (`VKCard`, `VKGlassCard`, `VKTrendCard`,
+`VKButton`…) already wear the Rosé paint — reuse them inside deep content where re-composing adds nothing.
+
+The shared day and week: `AtlasWeek` (`ios/Boop/Shell/AtlasWeek.swift`) builds the strip's days and the date line;
+`@Environment(AtlasDay.self) private var atlasDay: AtlasDay?` holds the day picked on any page (`picked: String?`,
+"yyyy-MM-dd", nil = today): write it when the page's day changes, adopt it `.onChange(of: atlasDay?.picked, initial: true)`
+when the page can show that day.
+
+## 7. The exemplar — Ma
+
+`ios/Boop/Ma/MaPage.swift` (body, `hero`, `headerSpec`, `weekStrip`, `adopt`, `refresh`, `emptyCard`, `problemCard`,
+`MaDialScore`), `ios/Boop/Ma/MaScenes.swift` (`MaBoopScene` — Atlas's landscape pane), `ios/Boop/Ma/MaNapCarousel.swift`
+(the three tiles). It shows the pattern: same stores and actions, same type names, new bodies on `RZPage`.

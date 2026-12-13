@@ -30,9 +30,9 @@ struct ScoreDetailPage: View {
     var body: some View {
         let c = content
         ScrollView {
-            VStack(spacing: VK.gap) {
+            VStack(spacing: RZ.Space.l) {
                 hero(c)
-                VStack(spacing: VK.gap) {
+                VStack(spacing: RZ.Space.m) {
                     // side by side; stacked at the accessibility text sizes, where two would clip
                     if typeSize.isAccessibilitySize {
                         VStack(spacing: 12) { valueCards(c) }
@@ -59,16 +59,15 @@ struct ScoreDetailPage: View {
                             let t = c.trends[i]
                             VKTrendCard(icon: t.icon, title: t.title, value: t.value, unit: t.unit, status: t.status,
                                         series: t.series, band: t.band, hue: c.hue.strong, accessibility: t.accessibility)
-                                .vkTint(c.hue.strong, at: .topTrailing, strength: 0.12)
                         }
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, RZ.Space.page)
             }
             .padding(.bottom, 60)
         }
         .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
+        .background { RZGround(tone) }
         .vkPageBar(onBack: onBack) { VKRoundButton("info.circle", label: "Mit jelent ez a pontszám?") { info = true } }
         .task { await vitals?.load() }
         .sheet(isPresented: $info) {
@@ -78,40 +77,52 @@ struct ScoreDetailPage: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 
+    /// The page's ground follows the score: Terhelés ember, Regeneráció silver-teal, Alvás lilac.
+    private var tone: RZTone {
+        switch kind {
+        case .terheles: .edzes
+        case .regeneracio: .test
+        case .alvas: .naplo
+        }
+    }
+
+    /// The compact head every deep page inherits, then the score's gauge medallion — the same coin the reader tapped
+    /// on Ma, grown to the page's hero (the zoom carries it) — with its word and the line against the usual.
     private func hero(_ c: ScoreDetailContent) -> some View {
-        VStack(spacing: 14) {
+        VStack(spacing: RZ.Space.l) {
             VKPageHead(kind.title, line: "Ma · \(maShortDate(Date()))").padding(.top, 6)
-            // the app's dial (owner 2026-12-07, `.288.15`): the Terhelés target band lights the rim, over 100 % a
-            // bright bar at the arc's end; the word under the number is the score's verdict
-            VStack(spacing: 6) {
-                VKDialRing(value: c.ring.percent.map(Double.init), word: c.heroWord.isEmpty ? nil : c.heroWord,
-                           hue: c.ring.dialHue, band: c.ring.dialBand, state: c.ring.dialState, size: 230,
-                           valueText: c.ring.dialText, accessibilityName: kind.title, over: c.ring.over)
+            VStack(spacing: 12) {
+                RZGaugeMedal(value: c.ring.fraction, text: c.ring.dialText ?? "–", unit: c.heroWord.isEmpty ? nil : c.heroWord,
+                             hue: c.ring.dialHue.strong, hue2: c.ring.dialHue.light,
+                             band: c.ring.dialBand.map { ($0.lowerBound / 100)...($0.upperBound / 100) }, size: 212)
+                    .overlay(alignment: .topTrailing) { if c.ring.over { RZTag("100+", color: c.ring.dialHue.text) } }
                 if c.ring.percent == nil {
-                    Text("Nincs mai adat").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink3)
+                    Text("Nincs mai adat").font(.subheadline.weight(.semibold)).foregroundStyle(RZ.ink3)
+                }
+                if !c.baseline.isEmpty {
+                    Text(c.baseline).font(.subheadline).foregroundStyle(RZ.ink2).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .frame(minHeight: 240)
+            .frame(maxWidth: .infinity)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(c.ring.accessibility)
-            if !c.baseline.isEmpty {
-                Text(c.baseline).font(.subheadline).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
-            }
+            .accessibilityLabel(c.baseline.isEmpty ? c.ring.accessibility : "\(c.ring.accessibility). \(c.baseline)")
+            .rzHeroPane(padding: 22)
+            .padding(.horizontal, RZ.Space.page)
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 26)
-        .background { VKHeroPanel(tone: c.ring.percent == nil ? .nodata : c.tone) }
     }
 
     private func whyCard(_ text: String, hue: VKHue) -> some View {
-        VKCard {
-            VStack(alignment: .leading, spacing: 8) {
-                VKGlossCardHead(symbol: "questionmark.circle.fill", art: "ikon-question", hue: hue.light, title: "Miért nincs adat?", arrow: false)
-                Text(text).font(.body).foregroundStyle(VK.ink.opacity(0.88)).fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                RZMedal("questionmark", size: 34, style: .hue(hue.text))
+                Text("Miért nincs adat?").font(RZType.title).foregroundStyle(RZ.ink).accessibilityAddTraits(.isHeader)
             }
+            Text(text).font(.body).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
         }
-        .vkTint(hue.strong, at: .topLeading, strength: 0.14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .rzPane()
         .accessibilityElement(children: .combine)
     }
 }
@@ -122,32 +133,24 @@ struct ScoreValueCard: View {
     let value: ScoreDetailContent.Value
     let hue: VKHue
     var body: some View {
-        VKCard(padding: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 8) {
-                    VKGlossIcon(symbol: value.icon, hue: hue.light, size: 15, art: value.art).frame(width: 28, height: 28)
-                    Text(value.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                        .lineLimit(2).minimumScaleFactor(0.75)
-                }
-                .padding(.horizontal, 14).padding(.vertical, 10)
-                Rectangle().fill(VK.hairline).frame(height: 1)
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(value.value ?? "–").font(.system(.title, design: .rounded).weight(.semibold)).monospacedDigit()
-                            .foregroundStyle(value.value == nil ? VK.ink3 : VK.ink).lineLimit(1).minimumScaleFactor(0.6)
-                        Text(value.unit).font(.headline).foregroundStyle(VK.ink3)
-                    }
-                    if let delta = value.delta {
-                        Text(delta).font(.caption.weight(.semibold)).foregroundStyle(value.deltaColor)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Text(value.note).font(.caption).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.horizontal, 16).padding(.vertical, 14)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                RZMedal(value.icon, size: 30, style: .hue(hue.text))
+                Text(value.title).rzLabel(RZ.ink2).lineLimit(2).minimumScaleFactor(0.75)
             }
-            .frame(maxHeight: .infinity, alignment: .top)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(value.value ?? "–").font(RZType.number(30)).foregroundStyle(value.value == nil ? RZ.ink3 : RZ.ink)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                Text(value.unit).font(.subheadline.weight(.semibold)).foregroundStyle(RZ.ink3)
+            }
+            if let delta = value.delta {
+                Text(delta).font(.caption.weight(.semibold)).foregroundStyle(value.deltaColor)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(value.note).font(.caption).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
         }
-        .vkTint(hue.strong, at: .topLeading, strength: 0.20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .rzPane(padding: 16)
         .accessibilityElement(children: .combine)
     }
 }
@@ -166,8 +169,8 @@ struct ScoreInfoSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text(kind.title).font(.title2.weight(.bold)).foregroundStyle(VK.ink)
-                Text(text).font(.body).lineSpacing(3).foregroundStyle(VK.ink.opacity(0.88))
+                Text(kind.title).font(RZType.hero).foregroundStyle(RZ.ink)
+                Text(text).font(.body).lineSpacing(3).foregroundStyle(RZ.ink2)
             }
             .padding(24)
         }

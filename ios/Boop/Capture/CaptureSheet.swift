@@ -69,23 +69,23 @@ struct CaptureSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             groupLabel("Étkezés")
             grid(Self.foodChips.map { ($0.title, $0.pick) })
-            Rectangle().fill(VK.hairline).frame(height: 1)
+            Rectangle().fill(RZ.hairline).frame(height: 1)
             groupLabel("Gyors rögzítés")
             grid(Self.doors.map { ($0.title, $0.pick) })
         }
-        .padding(18)
+        .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
-            shape.fill(VK.ground.opacity(0.55)).glassEffect(.regular, in: shape)
-                .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.18), .white.opacity(0.04)],
-                                                           startPoint: .top, endPoint: .bottom), lineWidth: 1))
-                .shadow(color: VK.shade(0.45), radius: 30, y: 12)
+            // Rosé: the panel is the control layer, so it is real frosted glass with the pearl rim
+            let shape = RoundedRectangle(cornerRadius: RZ.Radius.hero, style: .continuous)
+            shape.fill(RZ.groundTop.opacity(0.62)).glassEffect(.regular, in: shape)
+                .overlay(shape.strokeBorder(LinearGradient(colors: [RZ.glassRim, RZ.glassEdge], startPoint: .top, endPoint: .bottom), lineWidth: 1))
+                .shadow(color: RZ.glassShadow.opacity(1.6), radius: 30, y: 14)
         }
     }
 
     private func groupLabel(_ text: String) -> some View {
-        Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).accessibilityAddTraits(.isHeader)
+        Text(text).rzLabel(RZ.copperText).accessibilityAddTraits(.isHeader)
     }
 
     /// Four to a row; each button is the drawn icon and the name under it.
@@ -98,17 +98,20 @@ struct CaptureSheet: View {
     private func iconButton(_ title: String, _ pick: CapturePick) -> some View {
         Button { onPick(pick) } label: {
             VStack(spacing: 7) {
-                VKGlyphDisc(icon: Self.icon(pick), hue: Self.hue(pick), size: 50, art: Self.art(pick))
-                Text(title).font(.caption.weight(.semibold)).foregroundStyle(VK.ink)
+                // meal doors are struck in copper, the quick doors are pearl coins with the glyph in their own hue
+                RZMedal(Self.icon(pick).replacingOccurrences(of: ".fill", with: ""), size: 50, style: Self.isMeal(pick) ? .copper : .pearl)
+                Text(title).font(.caption.weight(.semibold)).foregroundStyle(RZ.ink)
                     .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RZPress(scale: 0.94))
         .accessibilityLabel(Self.doors.first { $0.pick == pick }.map { "\($0.title) · \($0.sub)" } ?? title)
     }
+
+    static func isMeal(_ pick: CapturePick) -> Bool { if case .meal = pick { true } else { false } }
 
     /// The meal chips on the sheet: the core only (spec §5.8, `mezo-r36n9.288.3`) — Recept and Kamra belong to a
     /// hidden area and wait in `allFoodChips`.
@@ -219,8 +222,8 @@ struct CapturePanel: View {
                 .accessibilityLabel("Bezárom")
                 .accessibilityAddTraits(.isButton)
             CaptureSheet(onPick: onPick)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 92)   // above the bottom bar and its „+"
+                .padding(.horizontal, 14)
+                .padding(.bottom, 84)   // above the dock and its „+"
                 .accessibilityAddTraits(.isModal)
                 .accessibilityAction(.escape, onClose)
         }

@@ -1,19 +1,11 @@
 import SwiftUI
 
-/// Boop's face in the new look: a small amber orb with a soft glow.
+/// Atlas's face, small (Rosé, mezo-r36n9.429): the meridian coin. Was the amber orb; the type keeps its name so every
+/// place that showed the companion now shows Atlas.
 public struct VKBoopDot: View {
     var size: CGFloat
     public init(size: CGFloat = 28) { self.size = size }
-    public var body: some View {
-        ZStack {
-            Circle().fill(VK.terheles.opacity(0.35)).blur(radius: size * 0.25).frame(width: size * 1.3, height: size * 1.3)
-            Circle()
-                .fill(RadialGradient(colors: [Color(red: 1, green: 0.93, blue: 0.76), VK.terheles2, VK.terheles],
-                                     center: .init(x: 0.32, y: 0.28), startRadius: 1, endRadius: size * 0.75))
-                .frame(width: size, height: size)
-        }
-        .accessibilityHidden(true)
-    }
+    public var body: some View { RZAtlasCoin(size: size) }
 }
 
 /// „Boop üzenete": the coaching card — title next to Boop's face, the text fading out over its last lines, the
@@ -46,7 +38,7 @@ public struct VKBoopMessageCard: View {
                     VStack(alignment: .leading, spacing: 14) {
                         HStack(spacing: 12) {
                             VKBoopDot(size: 30)
-                            Text(title).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+                            Text(title).font(RZType.title).foregroundStyle(RZ.ink)
                                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         }
                         Text(text).font(.body).lineSpacing(3).foregroundStyle(VK.ink.opacity(0.88))
@@ -67,8 +59,8 @@ public struct VKBoopMessageCard: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Boop üzenete: \(title). \(text)")
-                .accessibilityHint("Megnyitja a beszélgetést Booppal")
+                .accessibilityLabel("Atlas üzenete: \(title). \(text)")
+                .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
                 .accessibilityAddTraits(.isButton)
 
                 if let row {
