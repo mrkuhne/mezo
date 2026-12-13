@@ -5008,8 +5008,7 @@
       "Ma",
       "Étel",
       "Napló",
-      "Edzés",
-      "Test"
+      "Edzés"
     ],
     "mit_kapsz": "Egy teljes, kipróbálható arculatkísérlet a szimulátorban: a nap egy hegyi tó körüli táj, minden főoldalnak saját „időjárása” (valódi tájkép-háttér), a pontszámok tó-mélységként telnek, Atlas hangja dőlt betűs. Öt egyenrangú főoldal (Ma, Étel, Napló, Edzés, Test), egysoros fejléc (Atlas, naptár, beállítások) közös napválasztóval, és alsó sáv, amely görgetéskor „Kérdezd Atlastól” mezővé csukódik. Minden mostani funkció megmaradt; a régi kinézet egy kapcsolóval visszahozható. Képernyőképek, bemutató videó, funkciótérkép és önkritika készült; a main-re nem került, rád vár, tetszik-e az irány.",
     "session": "ATLAS · Tengerszem arculatkísérlet",
