@@ -146,3 +146,44 @@ verified marks (`VKMuscleMark`), never a generated picture.
 11. Handover docs (Hungarian): concept, design system, motion, asset manifest + cost, IA map with moves, function
     audit, checked / not checked states, known limits, self-critique, weighted score
 12. Push the branch (no merge), Hungarian report, label `allapot:var-rad`, stop for approval
+
+## 8. Implementation notes (decided while building — keep current)
+
+- **Kit files written** (`ios/BoopKit/Sources/BoopDesign/Fenyasztal/`): `FATokens` (FALook, FA colours/spacing, FATone,
+  FAFont, FAMotion, FAHaptics, FAPressStyle) · `FASurfaces` (FAGround, FAPanel/FAPanelHead/FAPanelBackground, FAPair,
+  FATile, FAChip, FASectionLabel) · `FAInstruments` (FAGauge, FARing, FAHalo, FABars, FASpark, FAProgress, FAStat,
+  FAReadout, FACheckRow, FADots) · `FAControls` (FAButtonStyle `.faPrimary/.faSecondary/.faGhost/.fa(kind,tone:,wide:)`,
+  FAIconButton, FASegmented, FAStepper) · `FAStage` (FAStage, FAGlobe, FAHolo, FARail/FARailItem, FAScoreCell,
+  FAStageRow) · `FAChrome` (FABrandMark, FAHeader, FAWeekStrip/FAWeekDay/FADayMark, FADock/FADockTab, FAAtlasDot) ·
+  `FAStates` (faShimmer, faArrive, FABone, FASkeletonPanel, FAEmpty, FAErrorRow).
+- **Type**: Outfit for numerals/titles/labels; running text = the system face (so not-yet-rebuilt pages read the same).
+- **Build**: `scratchpad/build/b.sh <log-name>` (incremental xcodebuild, prints errors). A kit change recompiles most of
+  the app (slow) — batch kit edits; page files in the app target rebuild fast. `swift build` of the kit on macOS does
+  not work (UIKit).
+- **No logic duplication — the page seam**: every old page keeps its wiring (stores, tasks, sheets, navigation); the new
+  look is a second composition in an `extension` of the same page type living in `ios/Boop/Fenyasztal/`, chosen by
+  `FALook.enabled` in the page's `body`. Needed edit in the old file: drop `private` from the members the extension
+  reads. Ma = `MaPage` (state + `sections`, `section(_:)`, `pick`, `brief`, `waiting`, `problemNote`, `rutinState`,
+  `yesterdayReview`). Étel = swap the one call at `KajaPage.swift:216` to an `FAEtelPage` with `KajaPage`'s init.
+  Napló = `NaploPage`, Edzés = `EdzesFulView` (model from `EdzesFulBuilder`), Test = `TestPage`.
+- **Shell** `FAShell` (`ios/Boop/Fenyasztal/`): five tabs `FATab` (ma, etel, naplo, edzes, test), each its own
+  `NavigationStack` in a ZStack, mounted on first visit and kept; tab change = cross-fade + small slide
+  (`FAMotion.nav`). Routing copied from `VilagosShell` (`open/push/pop/route/openScreen/applyPreview`); `.room(.fuel)`
+  → the Étel tab (`KajaRoot` as tab root, `sub` = start). Pushed pages reuse `vkZoomSource/vkZoomPage/vkPage`.
+- **Dock** is an overlay at the bottom (pages keep ~150 pt bottom padding); it hides while a page is pushed
+  (`paths[tab]` non-empty, or a pushed page says so through a preference set inside `vkPage()`). Folding: a scroll
+  tracker per page (`onScrollGeometryChange`, hysteresis: fold after 28 pt down, unfold after 44 pt up or at the top)
+  writes `FAChrome.folded` / `.compact` only on transitions.
+- **Whole-app re-skin**: `VK.*` tokens answer with the FA palette and `VKGlass` draws `FAPanelBackground` when
+  `FALook.enabled`.
+- **Ma composition**: header + week strip · stage (rail · `FAGlobe` · Terhelés/Regeneráció/Alvás cells →
+  `onScore`, `vkZoomSource(ShellPage.score(kind))`) · problem / empty · Atlas üzenete panel (headline `maiCopy(brief,
+  .forma).headline`, text, time, „Beszéljük meg" → `onChat`, „Atlas a tegnapodról" → `yesterdayOpen`) · tiles
+  (Szokások, Rutin, Szakértők, A heted — when available) · pair Étel (`brief.day.kcalSoFar/kcalTarget`, P/C/F as in
+  `MaKajaSlide`, score `kaja?.score`) | Mozgás (item logic of `MaSportSlide`, steps) · pair Most jön (Szokások:
+  embed/condense `SzokasokMaCard`) | Egészségfigyelő (`maHealthSummary(bodyInputs(...), load: testLoad(vitals))`, gap
+  states of `MaHealthSlide`) · Heti tanulás (`TDWeeklyCard`: `tdSigned(stepKcal)`, `tdCardHeadline`, usableDays dots,
+  old → new base, `tdSuspiciousLine`, Megnézem / Rendben) or `AHetedMaScene` · Rutin (`EvadOverview`: head.week/weeks/
+  title, weight.series/projection/trendKg/targetKg, pillars food.trainDayKcal, sleep.needMin/bedtime,
+  block.gymDays.count) · Szakértők (`SzakertokRow`) · Idővonal (`dayTimeline(brief)`). Section order still comes from
+  `maSections(...)`.
