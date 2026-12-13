@@ -90,6 +90,7 @@ private struct TSMaDayRow<Detail: View>: View {
     private var titleLine: some View {
         HStack(spacing: 8) {
             Text(title).font(TSType.bodyStrong).foregroundStyle(TS.ink)
+                .lineLimit(1).fixedSize(horizontal: true, vertical: false).layoutPriority(2)
             if let badge { TSBadge(badge, tint: badgeTint) }
         }
     }

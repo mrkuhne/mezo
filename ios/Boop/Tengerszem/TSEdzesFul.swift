@@ -271,7 +271,7 @@ struct TSEdzesGlance: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 5) {
                         Image(systemName: f.icon).font(.caption2.weight(.semibold)).accessibilityHidden(true)
-                        Text(f.label)
+                        Text(f.label).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     .tsEyebrow(TS.ink2)
                     Text(f.value).font(TSType.numberS).foregroundStyle(TS.ink)

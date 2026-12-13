@@ -187,6 +187,19 @@ struct TSNaploGlance: View {
 
     // MARK: the one thing still open
 
+    private var catchUpLead: some View {
+        Label("Pótlom", systemImage: "arrow.uturn.backward").font(TSType.small.weight(.semibold))
+            .foregroundStyle(TS.ink2).accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var catchUpChips: some View {
+        ForEach(otherCatchUps) { m in
+            TSChip(m.title, on: false) { onCatchUp(m.slot) }
+                .accessibilityLabel("Pótlom · \(m.title)")
+                .accessibilityHint("Utólag kitöltöd \(Self.named(m)) bejelentkezést")
+        }
+    }
+
     @ViewBuilder private var actions: some View {
         VStack(spacing: 10) {
             if let open {
@@ -201,9 +214,14 @@ struct TSNaploGlance: View {
                 }
                 .accessibilityHint("A mai bejegyzések mezőjére visz")
             }
-            ForEach(otherCatchUps) { m in
-                TSButton("Pótlom · \(m.title)", kind: .ghost, icon: "arrow.uturn.backward") { onCatchUp(m.slot) }
-                    .accessibilityHint("Utólag kitöltöd \(Self.named(m)) bejelentkezést")
+            // the other catch-ups as the reference's chips, in one quiet row (the steps above are tappable too)
+            if !otherCatchUps.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { catchUpLead; catchUpChips }
+                    VStack(alignment: .leading, spacing: 6) { catchUpLead; HStack(spacing: 8) { catchUpChips } }
+                    VStack(alignment: .leading, spacing: 6) { catchUpLead; catchUpChips }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             if open == nil, let onNew {
                 TSButton("Új bejelentkezés", kind: .secondary, icon: "plus", action: onNew)

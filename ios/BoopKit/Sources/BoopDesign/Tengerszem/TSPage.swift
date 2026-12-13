@@ -324,7 +324,7 @@ private struct TSCompactHeader: View {
         // a veil of mist behind the capsule, up under the status bar: scrolled text fades out instead of running
         // under the clock
         .background(alignment: .top) {
-            LinearGradient(stops: [.init(color: TS.ground.opacity(0.72), location: 0), .init(color: TS.ground.opacity(0.45), location: 0.5),
+            LinearGradient(stops: [.init(color: TS.ground.opacity(0.86), location: 0), .init(color: TS.ground.opacity(0.55), location: 0.5),
                                    .init(color: TS.ground.opacity(0), location: 1)],
                            startPoint: .top, endPoint: .bottom)
                 .frame(height: 80)

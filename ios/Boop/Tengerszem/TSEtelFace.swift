@@ -219,7 +219,7 @@ struct TSEtelFace: View {
         Button { input.onOpen(.score) } label: {
             VStack(spacing: 4) {
                 ZStack {
-                    Circle().tsGlass(in: Circle(), .inner)
+                    Color.clear.tsGlass(in: Circle(), .inner)
                     Circle().strokeBorder(TS.track, lineWidth: 4).padding(3)
                     if !m.locked, let s = m.score {
                         Circle().trim(from: 0, to: Double(s) / 100).stroke(TS.sage, style: StrokeStyle(lineWidth: 4, lineCap: .round))

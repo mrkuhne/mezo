@@ -214,6 +214,7 @@ struct TSMaGlance: View {
                     }
                 }
             }
+            .padding(.horizontal, 4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(minHeight: TS.touch)
             .contentShape(Rectangle())

@@ -103,7 +103,11 @@ records `billable_units` 1 and `billed_usd` 0.015.
 |---|---|---|---|---|---|
 | `ts-0` | 2026-12-13 14:34–14:35 | 3 (`ma`, `edzes`, `ma-d`) | 0.045 | 0.045 | Style test |
 | `ts-1` | 2026-12-13 14:35–14:36 | 7 (`etel`, `naplo`, `test` light; `etel-d`, `naplo-d`, `edzes-d`, `test-d` dark) | 0.105 | 0.105 | The rest of the set |
-| **Total** | | **10** | **0.150** | **0.150** | 15 % of the cap; 0.85 USD left under it |
+| ts2-a | 2026-12-13 | 2 | 0.060 | (in ledger) | round 2 trial: tall backdrops Ma light/dark, `full` |
+| ts2-b | 2026-12-13 | 2 | 0.030 | (in ledger) | round 2 trial: illustrations sun, leaf, `fast` |
+| ts2-c | 2026-12-13 | 8 | 0.240 | (in ledger) | round 2: the other eight tall backdrops, `full` |
+| ts2-d | 2026-12-13 | 3 | 0.045 | (in ledger) | round 2: illustrations moon, cairn, reeds, `fast` |
+| **Total** | | **25** | **0.495** | | 49.5 % of the cap; 0.505 USD left under it. Round 2 batches: `scripts/backdrops.mjs` (tall 9:16 backdrops `ts-bg-*`, 1:1 illustrations `ts-il-*`) |
 
 The booked amount and the measured balance deduction are identical in both rounds (`ledger.balance_checks`: `deducted_usd` equals `booked_usd`). The runner measures the balance before and after every
 run, and the account is shared with other work, so on a day when other work runs at the same time the deduction can be higher than the booked amount; here it was not, so no other spending

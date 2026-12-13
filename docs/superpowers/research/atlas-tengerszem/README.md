@@ -11,6 +11,15 @@ a mutatók tó-mélységként telnek, Atlas hangja dőlt serif betű, a tények 
 Napló · Edzés · Test), egy közös fejléc hét-sávval és naptárral, és egy új alsó sáv, amely görgetéskor „Kérdezd Atlastól”
 mezővé csukódik. A régi app egy kapcsolóval változatlanul visszahozható.
 
+## Második kör (2026-12-13 este)
+
+A tulajdonos visszajelzése után („a referencia glassosabb, áttetszőbb, puhább színek … engedd el a meglévő elemeket”) a
+második kör a referenciakép elemeiből épül: egyetlen ködös tóparti fotó minden oldal mögött, minden doboz áttetsző üveg
+kis nagybetűs címmel, a referencia öt puha színe, és a referencia darabjai (fotós kártya lejátszógombbal, számozott
+lépések, haladás-kártya puha oszlopokkal, nagy pipa, aláhúzott fülek, festett pasztell illusztrációk). Részletek:
+[08-masodik-kor.md](08-masodik-kor.md), képek: [`showcase-r2/`](showcase-r2/). Az első kör a `atlas-tengerszem-r1`
+címkén megmaradt.
+
 ## The documents
 
 | # | File | What |
@@ -18,11 +27,12 @@ mezővé csukódik. A régi app egy kapcsolóval változatlanul visszahozható.
 | A | this file | run guide, branch, starting commit |
 | C | [01-utmutato.md](01-utmutato.md) | concept, philosophy, rules, host/face architecture, IA, imagery, the old kit under the look |
 | C | [02-designrendszer.md](02-designrendszer.md) | the design system as built: colour, type, spacing, motion tokens, icons, data-viz, navigation, components, states, light/dark |
-| C | [04-kepek.md](04-kepek.md) + `assets/manifest/` | asset manifest, prompts, models, seeds, sizes, fallbacks, cost log (0.15 USD of the 1.00 USD cap) |
+| C | [04-kepek.md](04-kepek.md) + `assets/manifest/` | asset manifest, prompts, models, seeds, sizes, fallbacks, cost log (0.495 USD of the 1.00 USD cap after round 2) |
 | C | [07-mozgas.md](07-mozgas.md) | the motion review: the 20 required motion experiences, what each does, recordings |
 | D | [03-funkcioterkep.md](03-funkcioterkep.md) | before/after function map, every function's new place and tap count |
 | D | [05-funkcionalis-audit.md](05-funkcionalis-audit.md) | verified / not verified, tests, known bugs |
 | E | [06-onkritika.md](06-onkritika.md) | honest self-critique and the weighted score |
+| — | [08-masodik-kor.md](08-masodik-kor.md) + `showcase-r2/` | round 2: the owner's feedback, what changed, the five pages re-laid from the reference |
 | — | `audit/` | the function inventories of the shipped app the redesign started from |
 
 ## Run it (simulator)

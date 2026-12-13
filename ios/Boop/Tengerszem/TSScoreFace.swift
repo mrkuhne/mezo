@@ -32,8 +32,7 @@ extension ScoreDetailPage {
                     if let reading = c.reading { tsReading(reading) }
                     if c.breakdown == nil, let why = c.whyNoData { tsWhy(why) }
                     if !c.timeline.isEmpty {
-                        VStack(alignment: .leading, spacing: 12) {
-                            TSSectionHead("A nap", note: "ami ebbe a pontszámba számít")
+                        TSPanel("A nap · ami ebbe a pontszámba számít") {
                             MaTimeline(entries: c.timeline, brief: brief)
                         }
                     }
@@ -135,14 +134,14 @@ extension ScoreDetailPage {
     // MARK: Atlas's reading
 
     private func tsReading(_ r: ScoreDetailContent.Reading) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        TSPanel("Atlas olvasata") {
             HStack(alignment: .firstTextBaseline) {
                 Text(r.title).font(TSType.section).foregroundStyle(TS.ink).accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 8)
                 if let brief { Text(maClock(brief.generatedAt)).font(TSType.small).foregroundStyle(TS.ink2) }
             }
             TSAtlasNote(r.text)
-            TSButton("Beszéljük meg", kind: .secondary, icon: "bubble.left", wide: false, action: onChat)
+            TSButton("Beszéljük meg", kind: .secondary, icon: "bubble.left", action: onChat)
                 .accessibilityHint("Megnyitja a beszélgetést Atlasszal erről a pontszámról")
         }
     }
@@ -160,11 +159,9 @@ extension ScoreDetailPage {
     // MARK: trends, as ridges against the usual band
 
     private func tsTrends(_ c: ScoreDetailContent) -> some View {
-        VStack(alignment: .leading, spacing: 18) {
-            TSSectionHead("Trendek", note: "a saját szokásos sávodhoz képest")
+        TSPanel("Trendek · a saját szokásos sávodhoz képest") {
             ForEach(c.trends.indices, id: \.self) { i in
                 let t = c.trends[i]
-                if i > 0 { TSWaterline() }
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(t.title).font(TSType.bodyStrong).foregroundStyle(TS.ink)
@@ -181,6 +178,8 @@ extension ScoreDetailPage {
                     }
                     .accessibilityLabel(t.accessibility)
                 }
+                .padding(12)
+                .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
             }
         }
     }
