@@ -23,6 +23,8 @@
 | `audit/` | a kiinduló app funkcióleltára (oldalanként) |
 | `kepek/attekintes.png` | egy táblán: az öt oldal világosan, sötéten és az öt részletoldal |
 | `kepek/` | szimulátoros képernyőképek: mind az öt oldal világos / sötét / legörgetve, öt részletoldal (`*-reszlet.png`), „+” panel, az öt ablakkép nappal és éjjel |
+| `videok/idojaras-bemutato.mp4` | 2. kör, 27 mp: bejelentkezés borult, havazó égből, bejelentkezés derült égből kivilágított ösvénnyel, lezárt esti zárás csillagos éjjel |
+| `kepek/idojaras-*`, `elem-*`, `bejelentkezes-*`, `bevezeto-*` | 2. kör: időjárás-tábla és élő ablakok, a referencia új elemei, bejelentkezés és esti zárás, a bevezető négy lépése |
 | `videok/` | `bemutato-vilagos.mp4`, `bemutato-sotet.mp4`: egy teljes végigjárás (töltés → görgetés és összecsukódó sáv → nagyítás a részletoldalra → mind az öt fül → múlt nap kiválasztása, ami a többi oldalon is érvényes → vissza ma → „+” panel) |
 
 ## Futtatás a szimulátorban
@@ -73,4 +75,6 @@ Kapcsolók (mind csak fejlesztői buildben):
 | Legkisebb szélesség (iPhone SE, 375 pont) | mind az öt oldal elfér; egy levágott feliratot javítottunk |
 | Töltés, hiba, üres, nincs net, múlt nap, legnagyobb betűméret | oldalanként, lásd `paritas-*.md` |
 | Kapcsoló nélkül | a mostani app fut változatlanul (oldalanként ellenőrizve) |
-| Nincs ellenőrizve | kézi koppintás (nem volt szimulátor-hozzáférés), hangfelolvasó élőben, „kevesebb mozgás” élőben, telefonon |
+| 2. kör: app tesztek | 1116 teszt (136 csomag), mind zöld; ebből 22 új az időjárás-leképezésekre |
+| 2. kör: képek | időjárás-tábla világos és sötét; Ma előrejelzés; Napló lámpás; Test óralap; Étel jegysor és makró; Edzés terem; bejelentkezés kérdés (nyugodt, vihar, este), eredménylap, esti zárás nyitva és lezárva, SE-szélesség; bevezető négy lépése |
+| Nincs ellenőrizve | 2. kör: a legnagyobb betűméret a bejelentkezésen és a bevezetőn, a bevezető Health-engedély és háttér-olvasás állapotai, a Napló pillanat-időjárásjelei élő adattal (az előnézetben aznap nem volt kész bejelentkezés); továbbá: kézi koppintás (nem volt szimulátor-hozzáférés), hangfelolvasó élőben, „kevesebb mozgás” élőben, telefonon |
