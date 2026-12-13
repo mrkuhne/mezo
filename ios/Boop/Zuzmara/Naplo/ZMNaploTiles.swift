@@ -79,8 +79,15 @@ struct ZMNaploFocus: View {
 
     @ViewBuilder private var action: some View {
         if let open {
-            ZMButton("Most kitöltöm · \(open.title)", kind: .onSlate) { onNow(open.slot) }
-                .accessibilityHint("Elindítja a \(zmNaploAdjective(open.title)) bejelentkezést")
+            // the lantern: the action as a glowing, slowly breathing round button on the slate (its label is the action's text)
+            VStack(spacing: 0) {
+                ZMLantern("Most kitöltöm · \(open.title)") { onNow(open.slot) }
+                    .accessibilityHint("Elindítja a \(zmNaploAdjective(open.title)) bejelentkezést")
+                Text("Most kitöltöm · \(open.title)").font(.subheadline.weight(.semibold)).zmInk(.primary)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity)
         } else if let onNew {
             ZMButton("Új bejelentkezés", glyph: .plus, kind: .quiet, action: onNew)
                 .accessibilityHint("Új bejelentkezést indít; a mostani pillanat korábbi válaszait felülírhatod")

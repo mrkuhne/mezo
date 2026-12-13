@@ -35,6 +35,9 @@ struct ZMEtelPage: View {
     @Environment(\.openAccount) private var openAccount
     @Environment(\.zmTabRoot) private var tabRoot
     @Environment(\.openCapture) private var openCapture
+    @Environment(\.foodClient) private var food
+    /// The pantry shelf for „Kamra és beolvasott" (a failed or empty read draws no row).
+    @State private var shelf: [PantryRow] = []
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var localDay = ZMDay()
     /// The week's scores as last read, so the strip keeps its rings while another day of the same week loads.
@@ -68,6 +71,8 @@ struct ZMEtelPage: View {
             guard new != want else { return }
             if old.isEmpty { onPick(want) } else { zday.pick(new) }
         }
+        // re-read whenever the day arrives: an early read may be cancelled while the room is still mounting
+        .task(id: model?.date) { if let food, let rows = try? await food.pantry() { shelf = rows } }
         .onChange(of: model?.week, initial: true) { _, week in
             for d in week ?? [] { marks[d.date] = d }
         }
@@ -131,6 +136,7 @@ struct ZMEtelPage: View {
         }
         ZMEtelQualityPair(model: m).zmReveal(1)
         ZMEtelSearchWindow { onOpen(.search) }.zmReveal(2)
+        ZMEtelPantryRow(rows: shelf) { onOpen(.search) }.zmReveal(3)
         if let menu { ZMEtelWeekTiles(menu: menu, onOpen: onWeek).zmReveal(3) }
         ZMEtelGoalsTile(model: m) { onOpen(.goals) }.zmReveal(3)
         ZMEtelMacroTile(model: m).zmReveal(4)

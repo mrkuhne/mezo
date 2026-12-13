@@ -609,3 +609,90 @@ struct ZMEdzesSplitMeter: View {
         .accessibilityHidden(true)
     }
 }
+
+// MARK: - Mi van a termemben (the round window)
+
+/// „Mi van a termemben": a round window onto a drawn winter gym and, under it, the gym kit rows with drawn line glyphs.
+/// It reads the same profile the settings page edits (`TrainClient.gymProfile`, the server's gym profile); the whole tile
+/// opens that settings page (the route of the header's coin). With no profile read — signed out, offline, a failed read —
+/// a quiet row offers to set it up by the same route.
+struct ZMEdzesGymTile: View {
+    let onOpen: () -> Void
+    @Environment(\.trainClient) private var train
+    @State private var phase: Phase = .loading
+    private enum Phase { case loading, ready(GymProfile), unavailable }
+
+    var body: some View {
+        Group {
+            switch phase {
+            case .loading: ZMSkeletonTile(height: 230)
+            case .ready(let profile): tile(profile)
+            case .unavailable: quiet
+            }
+        }
+        .task { await load() }
+    }
+
+    private func load() async {
+        guard let train else { phase = .unavailable; return }
+        if let p = try? await train.gymProfile() { phase = .ready(p) } else { phase = .unavailable }
+    }
+
+    private static func gear(_ k: EquipmentKind) -> ZMGear {
+        switch k {
+        case .barbell: .barbell
+        case .dumbbell: .dumbbell
+        case .kettlebell: .kettlebell
+        case .cable: .cable
+        case .machine: .machine
+        case .smith: .smith
+        case .bench: .bench
+        case .pullupBar: .pullup
+        case .specialty: .specialty
+        }
+    }
+
+    private func tile(_ p: GymProfile) -> some View {
+        let on = EquipmentKind.allCases.filter { !p.offKinds.contains($0.rawValue) }
+        let off = EquipmentKind.allCases.count - on.count
+        let rows = on.prefix(4).map { ZMRoundWindow.Row(id: $0.rawValue, title: $0.label, gear: Self.gear($0)) }
+        let summary: String = {
+            var s = "\(on.count) eszköz elérhető"
+            if off > 0 { s += " · \(off) kikapcsolva" }
+            if !p.missing.isEmpty { s += " · \(p.missing.count) gyakorlat hiányzik" }
+            return s
+        }()
+        return ZMTapTile(.milk, padding: 16,
+                         label: "Mi van a termemben. \(summary). \(rows.map(\.title).joined(separator: ", "))",
+                         hint: "Megnyitja a terem felszereltségét", action: onOpen) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    ZMGlyphView(.edzes, size: 18).foregroundStyle(ZM.glacier)
+                    ZMLabel("Mi van a termemben")
+                    Spacer(minLength: 4)
+                    ZMGlyphView(.chevron, size: 13).foregroundStyle(ZM.ink3)
+                }
+                ZMRoundWindow(rows: Array(rows))
+                Text(summary).font(.footnote).foregroundStyle(ZM.ink2).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// No profile to show: one calm row that offers the setup.
+    private var quiet: some View {
+        ZMTapTile(.milk, padding: 14, label: "Mi van a termemben. Állítsd be, milyen eszközök vannak a termedben.",
+                  hint: "Megnyitja a terem felszereltségét", action: onOpen) {
+            HStack(spacing: 14) {
+                ZMGlyphView(.edzes, size: 20).foregroundStyle(ZM.glacier)
+                    .frame(width: 44, height: 44).background(Circle().fill(ZM.glacierSoft))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Mi van a termemben").font(.headline).foregroundStyle(ZM.ink)
+                    Text("Állítsd be, milyen eszközök vannak a termedben.").font(.footnote).foregroundStyle(ZM.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 4)
+                ZMGlyphView(.chevron, size: 13).foregroundStyle(ZM.ink3)
+            }
+        }
+    }
+}

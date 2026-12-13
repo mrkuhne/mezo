@@ -607,3 +607,99 @@ struct ZMMaTanulas: View {
         }
     }
 }
+
+// MARK: - A nap íve (the ridge)
+
+/// „A nap íve": Atlas's predicted energy for the day as a mountain ridge, the „most" marker, the day's check-ins as dots
+/// on the crest, and the latest energy answer in the ring. The curve is `brief.energy.hourly` — with no curve there is
+/// no tile (never an invented one); the check-ins are the Ritmus ledger's own.
+struct ZMMaRidgeTile: View {
+    let brief: Brief
+    let day: String
+    let today: Bool
+    @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
+    @Environment(\.dynamicTypeSize) private var type
+
+    private var hourly: [Double] { brief.energy.hourly }
+
+    private var checkIns: [LedgerCheckIn] {
+        (ritmus?.ledger.ledger(for: day).checkIns ?? []).sorted { $0.capturedAt < $1.capturedAt }
+    }
+
+    /// The latest check-in that answered the energy question.
+    private var latest: (value: Int, time: String)? {
+        guard let ritmus, let c = checkIns.last(where: { $0.values["energy"] != nil }), let v = c.values["energy"] else { return nil }
+        return (v, CheckinFlow.clock(c.capturedAt, ritmus.calendar))
+    }
+
+    private var dots: [ZMRidge.Dot] {
+        guard let ritmus else { return [] }
+        return checkIns.map { ZMRidge.Dot(id: $0.id.uuidString, hour: EnergyCurveGeometry.hour(of: $0.capturedAt, calendar: ritmus.calendar)) }
+    }
+
+    private var nowHour: Double? {
+        guard today, let ritmus else { return nil }
+        return EnergyCurveGeometry.hour(of: BoopClock.now(), calendar: ritmus.calendar)
+    }
+
+    /// The hour Atlas expects the day's peak (06:00 is index 0).
+    private var peakHour: Int? {
+        guard let i = hourly.indices.max(by: { hourly[$0] < hourly[$1] }) else { return nil }
+        return Int(EnergyCurveGeometry.startHour) + i
+    }
+
+    var body: some View {
+        if hourly.count > 1 {
+            ZMTile(.milk, padding: 16) {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack {
+                        ZMGlyphView(.wave, size: 18).foregroundStyle(ZM.glacier)
+                        ZMLabel("A nap íve")
+                        Spacer(minLength: 4)
+                        if let peakHour { ZMChip("csúcs \(peakHour):00 körül") }
+                    }
+                    if type.isAccessibilitySize {
+                        VStack(alignment: .leading, spacing: 12) { ring; words }
+                    } else {
+                        HStack(alignment: .center, spacing: 16) { ring; words }
+                    }
+                    ZMRidge(hourly: hourly, now: nowHour, dots: dots, height: 92)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spoken)
+        }
+    }
+
+    private var ring: some View {
+        ZMDial(value: latest.map { Double($0.value) }, max: 10, text: latest.map { "\($0.value)" } ?? "–",
+               word: "/ 10", size: 84)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let latest {
+                Text("\(latest.value)/10 · \(latest.time)").font(.title3.weight(.semibold).monospacedDigit()).foregroundStyle(ZM.ink)
+                Text("legutóbbi energia-válaszod").font(.footnote).foregroundStyle(ZM.ink2)
+            } else {
+                Text("Még nincs válasz").font(.title3.weight(.semibold)).foregroundStyle(ZM.ink)
+                Text(today ? "A bejelentkezések pontjai a gerincen jelennek meg." : "Erre a napra nincs energia-válasz.")
+                    .font(.footnote).foregroundStyle(ZM.ink2).fixedSize(horizontal: false, vertical: true)
+            }
+            if !checkIns.isEmpty {
+                Text("\(checkIns.count) bejelentkezés").font(.caption).foregroundStyle(ZM.ink3)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var spoken: String {
+        var parts = ["A nap íve. Atlas várható energiagörbéje"]
+        if let peakHour { parts[0] += ", a csúcs \(peakHour) óra körül" }
+        if let latest { parts.append("Legutóbbi energia-válaszod \(latest.value) a tízből, \(latest.time)-kor") }
+        else { parts.append("Még nincs energia-válasz") }
+        if !checkIns.isEmpty { parts.append("\(checkIns.count) bejelentkezés") }
+        return parts.joined(separator: ". ")
+    }
+}
