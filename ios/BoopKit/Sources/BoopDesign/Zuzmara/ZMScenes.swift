@@ -11,12 +11,16 @@ import SwiftUI
 public struct ZMDrawnScene: View {
     let scene: ZMScene
     let weather: ZMWeather?
+    let stage: Int?
     @Environment(\.accessibilityReduceMotion) private var reduce
-    public init(scene: ZMScene, weather: ZMWeather? = nil) { self.scene = scene; self.weather = weather }
+    /// `stage` (onboarding): how much of the Ma scene is drawn — 1 sky and the far ridge, 2 + near ridge, pines, cabin;
+    /// nil (the default) = the whole scene, so nothing else changes. A stage change fades the layers in.
+    public init(scene: ZMScene, weather: ZMWeather? = nil, stage: Int? = nil) { self.scene = scene; self.weather = weather; self.stage = stage }
 
     public var body: some View {
-        ZMWeatherCanvas(scene: scene, v: ZMWeatherVector(weather ?? .calm))
+        ZMWeatherCanvas(scene: scene, v: ZMWeatherVector(weather ?? .calm, reveal: stage.map(Double.init) ?? 9))
             .animation(ZMMotion.resolve(ZMMotion.weather, reduce: reduce), value: weather)
+            .animation(ZMMotion.resolve(.easeInOut(duration: 1.1), reduce: reduce), value: stage)
             .accessibilityHidden(true)
     }
 }
@@ -128,15 +132,22 @@ extension ZMSceneLook {
         let lean = CGFloat(v.wind) * 0.22
         switch scene {
         case .ma:
-            ridge(&ctx, geo.ridges[0], w, h, color: far, cap: true, glow: 1)
+            var farLayer = ctx
+            farLayer.opacity = zmRamp(v.reveal, 0, 1)   // onboarding: the far ridge is the first thing drawn
+            ridge(&farLayer, geo.ridges[0], w, h, color: far, cap: true, glow: 1)
             trail(&ctx, geo, size)
             veil(&ctx, w, h, from: 0.28, amount: 0.8)
-            ridge(&ctx, geo.ridges[1], w, h, color: mid, cap: true, glow: 0.5)
-            veil(&ctx, w, h, from: 0.42, amount: 0.55)
-            spruces(&ctx, w, h, base: 0.84, count: 16, height: 0.16, seed: 3, lean: lean)
-            cabin(&ctx, geo)
-            veil(&ctx, w, h, from: 0.5, amount: 0.45)
-            foreground(&ctx, w, h, base: 0.88)
+            let nearAmt = zmRamp(v.reveal, 1, 2)   // onboarding: the near land is drawn in from stage 2
+            if nearAmt > 0.005 {
+                var c = ctx
+                c.opacity = nearAmt
+                ridge(&c, geo.ridges[1], w, h, color: mid, cap: true, glow: 0.5)
+                veil(&c, w, h, from: 0.42, amount: 0.55)
+                spruces(&c, w, h, base: 0.84, count: 16, height: 0.16, seed: 3, lean: lean)
+                cabin(&c, geo)
+                veil(&c, w, h, from: 0.5, amount: 0.45)
+                foreground(&c, w, h, base: 0.88)
+            }
         case .etel:
             ridge(&ctx, geo.ridges[0], w, h, color: far, cap: true, glow: 1)
             trail(&ctx, geo, size)

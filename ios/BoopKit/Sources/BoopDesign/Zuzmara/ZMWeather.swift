@@ -96,20 +96,23 @@ public extension ZMMotion {
 struct ZMWeatherVector: VectorArithmetic, Sendable {
     var sun = 0.0, clouds = 0.0, wind = 0.0, fog = 0.0
     var dawn = 0.0, trail = 0.0, trailShown = 0.0, lights = 0.0, glow = 0.0, sparkle = 0.0
+    /// How much of the land is drawn (onboarding, `ZMDrawnScene(stage:)`): 1 far ridge only · 2 + near ridge, pines, cabin · 9 all.
+    var reveal = 9.0
 
     init() {}
 
-    init(_ w: ZMWeather) {
+    init(_ w: ZMWeather, reveal: Double = 9) {
+        self.reveal = reveal
         func c(_ x: Double) -> Double { min(1, max(0, x)) }
         sun = c(w.sun); clouds = c(w.clouds); wind = c(w.wind); fog = c(w.fog)
         dawn = c(w.dawn ?? 1); trail = c(w.trail ?? 0); trailShown = w.trail == nil ? 0 : 1
         lights = c(w.lights ?? 0); glow = c(w.glow ?? 0); sparkle = c(w.sparkle ?? 0.5)
     }
 
-    private var all: [Double] { [sun, clouds, wind, fog, dawn, trail, trailShown, lights, glow, sparkle] }
+    private var all: [Double] { [sun, clouds, wind, fog, dawn, trail, trailShown, lights, glow, sparkle, reveal] }
     private init(_ a: [Double]) {
         sun = a[0]; clouds = a[1]; wind = a[2]; fog = a[3]; dawn = a[4]
-        trail = a[5]; trailShown = a[6]; lights = a[7]; glow = a[8]; sparkle = a[9]
+        trail = a[5]; trailShown = a[6]; lights = a[7]; glow = a[8]; sparkle = a[9]; reveal = a[10]
     }
 
     static var zero: ZMWeatherVector { ZMWeatherVector() }
