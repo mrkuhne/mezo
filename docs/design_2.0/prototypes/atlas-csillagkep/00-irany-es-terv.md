@@ -64,9 +64,12 @@ that jumps to the Étel tab; five local "selected day" states → one shared day
 
 ## 5. Shell
 
-- **Header (`CKHeader`, all five pages):** `ATLAS` wordmark (always) · page name · date line (tap = calendar) · one
-  week strip with per-page marks · one contextual control (Ma: Fiók, Étel: Keresés, Edzés: Terem). Collapses on scroll
-  to a compact chrome strip `ATLAS · Oldal · dátum`.
+- **Header (owner decision 2026-12-13, supersedes the first draft):** one pinned short row (`CKTopRow`) — `ATLAS`
+  wordmark · „Ma” (only when another day is shown) · calendar (the shown date is its VoiceOver value) · settings (opens
+  Fiók) — and directly under it the week strip with per-page marks (`CKHeader`). No page title and no date line, not
+  even on scroll; the page name exists only as an invisible VoiceOver heading. On scroll the row stays and gains a
+  ground-coloured scrim. The old per-page controls moved: Étel search into the hero, Edzés „Mi van a termemben” under
+  Szabadon, Fiók into the gear.
 - **Bar (`CKBar`), seven controls in two rows:** above — the Atlas entry („Kérdezd Atlastól" + mic) and `+`; below — the
   five tabs as a five-star constellation (active star lit, labelled). **Scrolling down** folds the tab row into the
   active tab's star on the left; the Atlas entry stretches into the long field; mic and `+` stay. Scroll up or a tap on
