@@ -99,6 +99,7 @@ private struct TSMaDayRow<Detail: View>: View {
         if let figure {
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(figure).font(TSType.numberS).foregroundStyle(TS.ink)
+                    .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                     .contentTransition(.numericText())
                     .animation(still ? nil : TSMotion.component, value: figure)
                 if let unit { Text(unit).font(TSType.small).foregroundStyle(TS.ink2) }

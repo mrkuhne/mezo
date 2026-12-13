@@ -367,6 +367,7 @@ public struct TSBadge: View {
     }
     public var body: some View {
         Text(text).font(.caption.weight(.semibold)).foregroundStyle(filled ? TS.onSage : tint)
+            .lineLimit(1).fixedSize()
             .padding(.horizontal, 10).padding(.vertical, 5)
             .background { Capsule().fill(filled ? TS.sage : tint.opacity(0.14)) }
     }

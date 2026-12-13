@@ -44,7 +44,9 @@ struct TSShell: View {
                             .onDisappear { covered.insert(t) }
                             .toolbar(.hidden, for: .navigationBar)
                             .navigationDestination(for: ShellPage.self) { p in
-                                shellPage(p).tint(nil).vkZoomPage(p).vkPage()
+                                // round 2: the tab's photograph behind every pushed page (the navigation container
+                                // paints an opaque system ground of its own, so it has to sit inside the destination)
+                                shellPage(p).tint(nil).background { TSBackdrop(t.weather) }.vkZoomPage(p).vkPage()
                             }
                     }
                     .vkZoomScope(zoom)

@@ -62,3 +62,31 @@
 Redesign the five most-visited sub-pages (A heted, Alvás room, Testadatok, the workout player, the chat) as faces;
 decide the Atlas rename with its case forms and the server persona; one device pass with VoiceOver and the largest text;
 Instruments on the heaviest page; replace the remaining glossy art with outline pebbles.
+
+## Round 2 (2026-12-13 evening)
+
+After the owner's feedback (see [08-masodik-kor.md](08-masodik-kor.md)) the look was rebuilt from the reference's
+parts. Honest read of round 2:
+
+- **What got better.** It now reads as the reference's world: one misty photograph behind everything, translucent
+  glass panels with small caps titles, the five soft colours, photo cards, steps, progress cards, painted
+  illustrations. The pages no longer mirror the old structure (Napló's four check-ins are steps, Edzés's workout is
+  a photo card, Test's health watcher is a success modal).
+- **What it costs.** Closer to the reference means less of Atlas's own signature (the tarn gauge survives only on the
+  score page). Text on glass over a bright photo has less contrast than round 1's solid cards — it reads well in the
+  screenshots, but the largest type sizes and a VoiceOver pass were not checked. Many frosted layers in one scroll may
+  cost smoothness on older phones (not measured).
+- **Still not re-laid.** The host-built blocks on Ma (habits, routine, experts, weekly learning with its glossy 3D
+  art), the chat and the deeper sub-pages became glass through shared surfaces, not redesigned. Motion was not
+  re-recorded for round 2 (the tour video is round 1).
+
+| Criterion | Weight | Round 1 | Round 2 |
+|---|---|---|---|
+| Uniqueness | 15 | 11 | 10 |
+| Coherence | 15 | 10 | 12 |
+| Usability | 20 | 14 | 14 |
+| Hierarchy | 15 | 12 | 12 |
+| Motion | 10 | 6 | 6 |
+| Value | 15 | 10 | 11 |
+| Technical | 10 | 7 | 7 |
+| **Total** | 100 | **70** | **72** |
