@@ -69,7 +69,8 @@ struct KajaRoot: View {
     private var anim: Animation { reduceMotion ? .easeInOut(duration: 0.2) : .smooth }
 
     var body: some View {
-        page
+        // Tengerszem (mezo-r36n9.432): only the drawing switches; every loader and presentation below is shared
+        Group { if TSLook.on { tsFace } else { page } }
         .animation(reduceMotion ? nil : VKMotion.reveal, value: store?.day == nil)   // the skeleton fades into the day
         .background(VK.ground.ignoresSafeArea())
         .navigationDestination(item: $sub) { which in
@@ -175,7 +176,8 @@ struct KajaRoot: View {
         .sheet(isPresented: $calendarOpen) {
             VKCalendarSheet(selected: date(store?.date ?? today), hue: .kaja, latest: Date()) { picked in
                 calendarOpen = false
-                Task { await select(ymd(picked)) }
+                // Tengerszem: the pick goes through the shared day, which the page follows (below)
+                if TSLook.on { TSDay.shared.select(picked) } else { Task { await select(ymd(picked)) } }
             }
             .vkSheetStyle()
         }
@@ -207,10 +209,20 @@ struct KajaRoot: View {
             moment.onRefresh = { Task { await reload() } }
             let s = KajaStore(cache: cache) { try await food.kajaDay($0) }
             store = s
-            await s.load(date: today)
-            await etel.loadDay(food: food, now: Date())
+            let first = TSLook.on ? (TSDay.shared.pastYmd ?? today) : today   // Tengerszem: open on the shared day
+            await s.load(date: first)
+            await etel.loadDay(food: food, now: first == today ? Date() : date(first))
             await etel.loadWords(food: food)   // Boop's written verdicts on the meal pages
         }
+        // Tengerszem (mezo-r36n9.432): the header's shared day leads; the page follows with its own select
+        .onChange(of: TSDay.shared.day, initial: true) { _, _ in
+            guard TSLook.on, let store else { return }
+            let d = TSDay.shared.pastYmd ?? today
+            if store.date != d { Task { await select(d) } }
+        }
+        // Tengerszem: Étel is a tab that stays mounted, so a meal saved from the shell's „+" refreshes the shown day
+        // (audit 02-etel §4.3); the old look opens the room fresh each time and keeps its behaviour
+        .onChange(of: ritmus?.shellMealTick) { if TSLook.on { Task { await reload() } } }
     }
 
     @ViewBuilder private var page: some View {
@@ -336,6 +348,33 @@ struct KajaRoot: View {
             toast = "Most nem sikerült elmenteni — próbáld újra."
             return false
         }
+    }
+}
+
+// MARK: - Tengerszem (mezo-r36n9.432): what the face (`Tengerszem/TSEtelFace.swift`) reads — the same values and
+// routes `page` hands the old page, so no member here had to lose its `private`.
+
+extension KajaRoot {
+    var tsInput: TSEtelInput {
+        TSEtelInput(model: ReviewSwitch.holdLoading ? nil : model,
+                    waiting: ((store?.loading ?? true) && store?.problem == nil) || ReviewSwitch.holdLoading,
+                    problem: store?.problem, stale: store?.stale ?? false,
+                    pending: etel.pending, online: ritmus?.online ?? true,
+                    menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu,
+                    onClose: onClose,
+                    onCalendar: { calendarOpen = true },
+                    onOpen: { s in sub = s },
+                    onMeal: openMeal,
+                    onFactor: { f in
+                        factor = f
+                        Task { await loadFactorWeek() }
+                    },
+                    onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
+                    onLog: { composer = MealStart(entrance: .pick) },
+                    onCard: cardAction,
+                    onWeek: { week = $0 },
+                    onRetry: { Task { await reload() } },
+                    refresh: { await reload() })
     }
 }
 
