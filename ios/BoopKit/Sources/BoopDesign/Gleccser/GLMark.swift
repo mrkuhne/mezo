@@ -135,3 +135,11 @@ public struct GLObject: View {
         #endif
     }
 }
+
+public extension View {
+    /// Turns a coloured glossy picture into porcelain under the Gleccser look: no colour of its own, only the
+    /// ice's light on it. The old kit's drawn objects stay in use this way and still belong to the one hue.
+    @ViewBuilder func glPorcelain(_ on: Bool = GLLook.on) -> some View {
+        if on { saturation(0).contrast(0.9).brightness(0.07).colorMultiply(Color(hex: 0xD9E9FA)) } else { self }
+    }
+}

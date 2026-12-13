@@ -13,14 +13,18 @@ public struct GLLens: View {
     var tint: GLTint
     var size: CGFloat
     var line: CGFloat
+    /// A target range on the same 0…1 scale: a fine arc just inside the ring.
+    var band: ClosedRange<Double>?
+    /// The value ran past the scale's end: the glint turns amber.
+    var over: Bool
     @State private var drawn: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduce
     @Environment(\.colorScheme) private var scheme
 
     public init(value: Double?, text: String, unit: String? = nil, caption: String? = nil, tint: GLTint = .ma,
-                size: CGFloat = 120, line: CGFloat? = nil) {
+                size: CGFloat = 120, line: CGFloat? = nil, band: ClosedRange<Double>? = nil, over: Bool = false) {
         self.value = value; self.text = text; self.unit = unit; self.caption = caption; self.tint = tint
-        self.size = size; self.line = line ?? max(5, size * 0.062)
+        self.size = size; self.line = line ?? max(5, size * 0.062); self.band = band; self.over = over
     }
 
     public var body: some View {
@@ -32,8 +36,15 @@ public struct GLLens: View {
                                                       center: .init(x: 0.3, y: 0.22), startRadius: 0, endRadius: size * 0.5)))
                 .overlay(Circle().strokeBorder(LinearGradient(colors: [GL.rimTop, GL.rimLow], startPoint: .top, endPoint: .bottom),
                                                lineWidth: 1))
-                .padding(line + size * 0.055)
+                .padding(line + size * 0.07)
                 .shadow(color: GL.shadow, radius: size * 0.09, x: 0, y: size * 0.05)
+            // the target range, a fine arc between the ring and the glass
+            if let band {
+                Circle().trim(from: min(max(band.lowerBound, 0), 1), to: min(max(band.upperBound, 0), 1))
+                    .stroke(tint.strong.opacity(0.55), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .padding(line + size * 0.028)
+            }
             // track and arc
             Circle().stroke(GL.track, lineWidth: line).padding(line / 2)
             Circle().trim(from: 0, to: drawn)
@@ -44,7 +55,7 @@ public struct GLLens: View {
                 .padding(line / 2)
             // the glint at the arc's end
             if value != nil, drawn > 0.03 {
-                Circle().fill(.white).frame(width: line * 0.46, height: line * 0.46)
+                Circle().fill(over ? GL.amber : .white).frame(width: line * (over ? 0.7 : 0.46), height: line * (over ? 0.7 : 0.46))
                     .offset(y: -(size / 2 - line / 2))
                     .rotationEffect(.degrees(360 * drawn))
                     .opacity(0.9)

@@ -12,6 +12,13 @@ struct MaPaintedCard<Ground: View, Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
+        if GLLook.on {
+            // Gleccser (mezo-r36n9.430): the same card on frost — no hue of its own, the object as porcelain
+            VStack(alignment: .leading, spacing: 16) { content() }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .glPaintedGround(art: art, artSize: artSize, offset: CGSize(width: 24, height: 16))
+        } else {
         VStack(alignment: .leading, spacing: 16) { content() }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -29,6 +36,7 @@ struct MaPaintedCard<Ground: View, Content: View>: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(VK.fg.opacity(0.10)))
+        }
     }
 }
 
@@ -40,14 +48,44 @@ struct MaChip: View {
         Text(text.uppercased()).font(.caption.weight(.bold)).tracking(1.4).foregroundStyle(tint)
             .lineLimit(1).minimumScaleFactor(0.8)
             .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(Capsule().fill(.black.opacity(0.28)))
+            .background(Capsule().fill(GLLook.on ? GL.frostHigh : Color.black.opacity(0.28)))
     }
 }
 
 extension View {
     /// The painted card as a modifier for a card that lays out its own content (the Szokások card): the hue's
     /// gradient, a small glossy object tucked into the top right corner, radius 28.
-    func maPainted(_ hue: Color, art: String?, artSize: CGFloat = 76) -> some View {
+    @ViewBuilder func maPainted(_ hue: Color, art: String?, artSize: CGFloat = 76) -> some View {
+        if GLLook.on {
+            padding(18)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .glPaintedGround(art: art, artSize: artSize, offset: CGSize(width: 14, height: -10))
+        } else {
+            maPaintedOriginal(hue, art: art, artSize: artSize)
+        }
+    }
+
+    /// The Gleccser ground of a painted card: frost, a cold light in the object's corner, the object as porcelain.
+    func glPaintedGround(art: String?, artSize: CGFloat, offset: CGSize) -> some View {
+        background {
+            ZStack(alignment: .topTrailing) {
+                Circle().fill(GL.azure.opacity(0.16)).frame(width: 200, height: 200).blur(radius: 48)
+                    .offset(x: 60, y: -70)
+                if let art {
+                    Image(art).resizable().scaledToFit().frame(width: artSize, height: artSize)
+                        .glPorcelain()
+                        .rotationEffect(.degrees(-8)).shadow(color: GL.shadow, radius: 16, y: 8)
+                        .offset(x: offset.width, y: offset.height)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            .clipShape(RoundedRectangle(cornerRadius: GL.rPane, style: .continuous))
+            .accessibilityHidden(true)
+        }
+        .glFrost()
+    }
+
+    private func maPaintedOriginal(_ hue: Color, art: String?, artSize: CGFloat) -> some View {
         padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
