@@ -92,6 +92,29 @@ public struct TSRidge: View {
         .onAppear {
             if still { drawn = true } else { withAnimation(TSMotion.draw) { drawn = true } }
         }
+        // VoiceOver: one element that speaks the newest value (or the picked one) and steps through the points with
+        // a swipe up/down. A page names the series with its own `.accessibilityLabel` on the ridge.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Grafikon")
+        .accessibilityValue(spoken)
+        .accessibilityAdjustableAction { step($0) }
+    }
+
+    private var lastIndex: Int? { values.lastIndex { $0 != nil } }
+
+    private var spoken: String {
+        guard let valueText, let i = picked ?? lastIndex else { return "" }
+        return valueText(i)
+    }
+
+    private func step(_ direction: AccessibilityAdjustmentDirection) {
+        let points = values.indices.filter { values[$0] != nil }
+        guard let current = picked ?? lastIndex, let at = points.firstIndex(of: current) else { return }
+        switch direction {
+        case .increment: picked = points[min(at + 1, points.count - 1)]
+        case .decrement: picked = points[max(at - 1, 0)]
+        @unknown default: break
+        }
     }
 
     private func pick(at x: CGFloat, width: CGFloat) {

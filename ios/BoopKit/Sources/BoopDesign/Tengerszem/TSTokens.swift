@@ -44,7 +44,7 @@ public enum TS {
     // Ink
     public static let ink = dyn(light: 0x1E2C34, dark: 0xECF2F0)
     public static let ink2 = dyn(light: 0x47585F, dark: 0xB7C5C6)
-    public static let ink3 = dyn(light: 0x62727A, dark: 0x8A9DA1)
+    public static let ink3 = dyn(light: 0x5C6C74, dark: 0x8A9DA1)
 
     // The action colour (sage) and its companions
     /// Fills: primary buttons, the selected pebble, filled gauge rings.
@@ -65,7 +65,7 @@ public enum TS {
     public static let sandText = dyn(light: 0x7A6636, dark: 0xE3D3B2)
     public static let slate = dyn(light: 0x2F3E46, dark: 0xC9D6D8)
 
-    // Data hues — one hue per domain, the same as the page weathers, tuned to read as fills on the ground (≥ 3 : 1)
+    // Data hues — one hue per domain, the same as the page weathers, tuned to read as fills on the ground and on the shore (≥ 3 : 1, WCAG non-text contrast) in both looks
     /// Load and training: lake stone.
     public static let stone = dyn(light: 0x566E7C, dark: 0xAFC2C9)
     public static let stoneLight = dyn(light: 0x8FA3AE, dark: 0xCBD9DD)
@@ -74,15 +74,15 @@ public enum TS {
     public static let moss = dyn(light: 0x5E9082, dark: 0x7FB5A5)
     public static let mossLight = dyn(light: 0x8DB5A8, dark: 0xA9D3C6)
     /// Sleep and mind: the dusk sky.
-    public static let dusk = dyn(light: 0x6C93BF, dark: 0x9CC2E8)
+    public static let dusk = dyn(light: 0x5E86B4, dark: 0x9CC2E8)
     public static let duskLight = dyn(light: 0xA3C2E0, dark: 0xBED8F2)
     public static let duskText = dyn(light: 0x34608A, dark: 0xA9CCEE)
     /// Food: ochre, the deeper sand.
-    public static let ochre = dyn(light: 0xBF9A55, dark: 0xDCC08A)
+    public static let ochre = dyn(light: 0xA8823A, dark: 0xDCC08A)
     public static let ochreLight = dyn(light: 0xD9BE8A, dark: 0xEAD7AE)
     public static let ochreText = dyn(light: 0x7A5C1E, dark: 0xE6CF9E)
     /// Protein, and the fill behind "look at this": a deeper blush.
-    public static let rose = dyn(light: 0xCE7F8D, dark: 0xEDB5BE)
+    public static let rose = dyn(light: 0xBE6D7C, dark: 0xEDB5BE)
 
     /// Attention without alarm (a thing to look at): blush. Real problems use `blushText` + an icon, never red.
     public static let notice = blushText

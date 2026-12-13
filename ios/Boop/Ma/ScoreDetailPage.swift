@@ -12,13 +12,13 @@ struct ScoreDetailPage: View {
 
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(VitalsStore.self) private var vitals: VitalsStore?
-    @State private var info = false
+    @State var info = false
 
-    private var brief: Brief? { morning?.brief }
+    var brief: Brief? { morning?.brief }
     private var content: ScoreDetailContent { ScoreDetailContent(kind: kind, brief: brief, vitals: vitals?.readings ?? [:],
                                                                  vitalsUnavailable: vitals?.unavailable ?? true) }
 
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.dynamicTypeSize) var typeSize
 
     @ViewBuilder private func valueCards(_ c: ScoreDetailContent) -> some View {
         ForEach(c.values.indices, id: \.self) { i in
@@ -29,6 +29,17 @@ struct ScoreDetailPage: View {
 
     var body: some View {
         let c = content
+        // Tengerszem design experiment (mezo-r36n9.432): the same content in the new look's face.
+        Group { if TSLook.on { tsFace(c) } else { vilagosFace(c) } }
+        .task { await vitals?.load() }
+        .sheet(isPresented: $info) {
+            ScoreInfoSheet(kind: kind)
+                .vkSheetStyle()
+        }
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private func vilagosFace(_ c: ScoreDetailContent) -> some View {
         ScrollView {
             VStack(spacing: VK.gap) {
                 hero(c)
@@ -70,12 +81,6 @@ struct ScoreDetailPage: View {
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
         .vkPageBar(onBack: onBack) { VKRoundButton("info.circle", label: "Mit jelent ez a pontszám?") { info = true } }
-        .task { await vitals?.load() }
-        .sheet(isPresented: $info) {
-            ScoreInfoSheet(kind: kind)
-                .vkSheetStyle()
-        }
-        .toolbar(.hidden, for: .navigationBar)
     }
 
     private func hero(_ c: ScoreDetailContent) -> some View {
