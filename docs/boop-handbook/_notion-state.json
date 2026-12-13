@@ -850,7 +850,7 @@
     },
     "kezikonyv:09-boop/mit-tud-a-beszelgetes": {
       "page_id": "4168968e-752b-8125-a67c-d714e31135b0",
-      "hash": "86b9e8790a96"
+      "hash": "2a97d4c91d57"
     },
     "kezikonyv:10-ai/00-attekintes": {
       "page_id": "4168968e-752b-81bd-be6e-f5cc9ab9e4cd",
@@ -6002,11 +6002,27 @@
     },
     "jegyek:mezo-r36n9.428": {
       "page_id": "4358968e-752b-81cd-ba06-d7f2adccbc30",
-      "hash": "96c846f1f2d7"
+      "hash": "95b27a4ce0c6"
     },
     "jegyek:mezo-r36n9.435": {
       "page_id": "4358968e-752b-81ce-bf96-e51042083ca2",
       "hash": "51d7dadff06f"
+    },
+    "jegyek:mezo-r36n9.449": {
+      "page_id": "4358968e-752b-810c-bd1e-fda0edfb4f7d",
+      "hash": "3529a9bcdb34"
+    },
+    "jegyek:mezo-r36n9.447": {
+      "page_id": "4358968e-752b-816a-928b-e39613818390",
+      "hash": "197340ffe917"
+    },
+    "jegyek:mezo-r36n9.452": {
+      "page_id": "4358968e-752b-818c-a6ff-c88a1dd7cc72",
+      "hash": "5526d91051ea"
+    },
+    "jegyek:mezo-r36n9.451": {
+      "page_id": "4358968e-752b-815a-be60-cf3ea2897695",
+      "hash": "045cdf01e0df"
     }
   }
 }
