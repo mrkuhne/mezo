@@ -11,6 +11,8 @@ struct BoopApp: App {
         ReminderPresenter.install()     // the bedtime reminder also shows while Boop is open
         KeyboardDismiss.install()       // a tap outside the text closes the keyboard, on every screen
         #if DEBUG
+        // `-look zuzmara|eredeti` (review, mezo-r36n9.439): the Zúzmara experiment for this launch only (not stored).
+        if let look = UserDefaults.standard.string(forKey: "look") { ZMLook.isOn = look == "zuzmara" }
         // `-appearance light|dark|system` (review): stores the Kinézet choice as if picked on the Fiók sheet.
         if let look = UserDefaults.standard.string(forKey: "appearance").flatMap(VKAppearance.init(rawValue:)) {
             UserDefaults.standard.set(look.rawValue, forKey: VKAppearance.storageKey)
