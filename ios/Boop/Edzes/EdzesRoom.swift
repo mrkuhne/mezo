@@ -503,7 +503,10 @@ struct EdzesRoom: View {
     // MARK: - Világos face (S4)
 
     @ViewBuilder private var vilagosFace: some View {
-        EdzesFulView(model: fulModel, actions: fulActions)
+        Group {
+            // Harmat experiment (mezo-r36n9.433): the same model and actions behind the other face
+            if HM.on { HarmatEdzesView(model: fulModel, actions: fulActions) } else { EdzesFulView(model: fulModel, actions: fulActions) }
+        }
         .navigationDestination(item: $fulLayer) { layer in
             fulLayerView(layer).environment(store?.videos).nkToast($toast).vkPage()
         }

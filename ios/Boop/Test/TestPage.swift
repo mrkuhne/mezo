@@ -26,6 +26,7 @@ struct TestTab: View {
     /// The guided setup from the card or the nudge (a page-level cover).
     @State private var wizard = false
     @Environment(RutinHub.self) private var rutin: RutinHub?
+    @Environment(HarmatDay.self) private var harmatDay: HarmatDay?
     /// The once-only nudge was answered on this phone for this account.
     @State private var nudgeDone = true
 
@@ -42,15 +43,35 @@ struct TestTab: View {
 
     var body: some View {
         let selected = pastDay ?? today
-        TestPage(state: state, onCalendar: { calendarOpen = true },
-                 dateLine: EdzesFulBuild.dateLine(selected), week: TestWeek.days(today: today, selected: selected, weighIns: weighIns),
-                 onPickDay: { pick(testNoon($0)) },
-                 onWeek: { pick(testNoon(NaploWeek.shift(selected, weeks: $0, today: today))) },
-                 onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
-                 onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },
-                 testadatok: testadatok, showNudge: showNudge,
-                 onTestadatok: onTestadatok, onWizard: { wizard = true },
-                 onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
+        Group {
+            if HM.on {
+                // Harmat experiment (mezo-r36n9.433): the same state and closures behind the other face
+                HarmatTestPage(state: state, selected: selected, today: today, weighIns: weighIns,
+                               onCalendar: { calendarOpen = true },
+                               onPickDay: { pick(testNoon($0)) },
+                               onWeek: { pick(testNoon(NaploWeek.shift(selected, weeks: $0, today: today))) },
+                               onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
+                               onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },
+                               testadatok: testadatok, showNudge: showNudge,
+                               onTestadatok: onTestadatok, onWizard: { wizard = true },
+                               onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
+                    .onChange(of: harmatDay?.picked, initial: true) { _, d in
+                        let want = d.flatMap { $0 < today ? $0 : nil }
+                        if want != pastDay { pick(want.flatMap(testNoon)) }
+                    }
+                    .onChange(of: pastDay) { _, d in harmatDay?.picked = d }
+            } else {
+            TestPage(state: state, onCalendar: { calendarOpen = true },
+                     dateLine: EdzesFulBuild.dateLine(selected), week: TestWeek.days(today: today, selected: selected, weighIns: weighIns),
+                     onPickDay: { pick(testNoon($0)) },
+                     onWeek: { pick(testNoon(NaploWeek.shift(selected, weeks: $0, today: today))) },
+                     onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
+                     onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },
+                     testadatok: testadatok, showNudge: showNudge,
+                     onTestadatok: onTestadatok, onWizard: { wizard = true },
+                     onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
+            }
+        }
             .task(id: vitals != nil) { await vitals?.load() }
             .task(id: testadatok != nil) {
                 if let id = link?.userId { nudgeDone = UserDefaults.standard.bool(forKey: TDNudge.key(id)) }

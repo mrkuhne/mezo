@@ -88,6 +88,9 @@ public struct HMHeader<Controls: View>: View {
     let onCalendar: () -> Void
     @ViewBuilder var controls: Controls
 
+    /// One short row — the name, the page's own control, the calendar, the settings — then the day picker. The page's
+    /// name and the date are not written out (owner 2026-12-13: „A headed legyen nagyon rövid egy sor"); they are only
+    /// spoken, so VoiceOver still knows where it is.
     public init(page: String, dateLine: String, days: [VKWeekDay], onPick: @escaping (String) -> Void,
                 onWeek: ((Int) -> Void)? = nil, onCalendar: @escaping () -> Void,
                 @ViewBuilder controls: () -> Controls) {
@@ -97,24 +100,13 @@ public struct HMHeader<Controls: View>: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                HMWordmark()
-                Spacer(minLength: 8)
-                controls
-                HMRoundButton("calendar", label: "Naptár", action: onCalendar)
-            }
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(page).font(.hmPageName).foregroundStyle(HM.ink).accessibilityAddTraits(.isHeader)
-                Text(dateLine).font(.subheadline.weight(.medium)).foregroundStyle(HM.ink2)
-                    .lineLimit(1).minimumScaleFactor(0.8).contentTransition(.opacity)
-                Spacer(minLength: 0)
-            }
+            HMHeadRow(page: page, dateLine: dateLine, onCalendar: onCalendar) { controls }
             if !days.isEmpty {
-                HMWeekStrip(days: days, onPick: onPick, onWeek: onWeek).padding(.top, 2)
+                HMWeekStrip(days: days, onPick: onPick, onWeek: onWeek)
             }
         }
         .padding(.horizontal, HM.margin)
-        .padding(.top, 6)
+        .padding(.top, 4)
     }
 }
 
@@ -122,6 +114,47 @@ extension HMHeader where Controls == EmptyView {
     public init(page: String, dateLine: String, days: [VKWeekDay], onPick: @escaping (String) -> Void,
                 onWeek: ((Int) -> Void)? = nil, onCalendar: @escaping () -> Void) {
         self.init(page: page, dateLine: dateLine, days: days, onPick: onPick, onWeek: onWeek, onCalendar: onCalendar) { EmptyView() }
+    }
+}
+
+/// The app's settings, set once by the shell; the head's last button.
+public struct HMSettingsKey: EnvironmentKey {
+    public static let defaultValue: (@MainActor @Sendable () -> Void)? = nil
+}
+
+extension EnvironmentValues {
+    public var hmSettings: (@MainActor @Sendable () -> Void)? {
+        get { self[HMSettingsKey.self] }
+        set { self[HMSettingsKey.self] = newValue }
+    }
+}
+
+/// The head's one row, the same on every page and after the scroll.
+public struct HMHeadRow<Controls: View>: View {
+    let page: String
+    let dateLine: String
+    let onCalendar: () -> Void
+    @ViewBuilder var controls: Controls
+    @Environment(\.hmSettings) private var settings
+
+    public init(page: String, dateLine: String, onCalendar: @escaping () -> Void, @ViewBuilder controls: () -> Controls) {
+        self.page = page; self.dateLine = dateLine; self.onCalendar = onCalendar; self.controls = controls()
+    }
+
+    public var body: some View {
+        HStack(spacing: 8) {
+            HMWordmark()
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(dateLine.isEmpty ? "Atlas · \(page)" : "Atlas · \(page), \(dateLine)")
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            controls
+            HMRoundButton("calendar", label: dateLine.isEmpty ? "Naptár" : "Naptár, \(dateLine)", action: onCalendar)
+            if let settings {
+                HMRoundButton("gearshape", label: "Beállítások") { settings() }
+            }
+        }
+        .frame(minHeight: 48)
     }
 }
 
@@ -197,31 +230,13 @@ public struct HMCondensedHead: View {
         self.page = page; self.dateChip = dateChip; self.onCalendar = onCalendar
     }
     public var body: some View {
-        HStack(spacing: 8) {
-            HMWordmark()
-            Text("·").foregroundStyle(HM.ink3)
-            Text(page).font(.hmHeadline).foregroundStyle(HM.ink)
-            Spacer(minLength: 8)
-            Button(action: onCalendar) {
-                HStack(spacing: 5) {
-                    Image(systemName: "calendar").font(.caption.weight(.bold))
-                    Text(dateChip).font(.hmCaption).lineLimit(1)
-                }
-                .foregroundStyle(HM.emeraldText)
-                .padding(.horizontal, 12).frame(minHeight: 34)
-                .background(Capsule().fill(HM.mintSoft))
-                .frame(minHeight: 44)
-                .contentShape(.rect)
-            }
-            .buttonStyle(HMPress())
-            .accessibilityLabel("Naptár, \(dateChip)")
-        }
-        .padding(.leading, 16).padding(.trailing, 6)
-        .frame(height: 50)
-        .hmChrome(in: Capsule())
-        .padding(.horizontal, 12)
-        .padding(.top, 2)
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        HMHeadRow(page: page, dateLine: dateChip, onCalendar: onCalendar) { EmptyView() }
+            .padding(.leading, 16).padding(.trailing, 4)
+            .frame(height: 56)
+            .hmChrome(in: Capsule())
+            .padding(.horizontal, 12)
+            .padding(.top, 2)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }
 

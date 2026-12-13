@@ -86,10 +86,12 @@ struct EdzesFulFixtureTab: View {
 
     var body: some View {
         ZStack {
-            EdzesFulView(model: EdzesFulFixture.model(variant, selected: selected), actions: EdzesFulActions(
+            let acts = EdzesFulActions(
                 openMezo: {}, buildOrStart: {}, customWorkout: { layer = "custom" },
                 calendar: { calendar = true },
-                pickDay: { d in selected = (Int(d.suffix(2)) ?? 10) - 7 }))
+                pickDay: { d in selected = (Int(d.suffix(2)) ?? 10) - 7 })
+            if HM.on { HarmatEdzesView(model: EdzesFulFixture.model(variant, selected: selected), actions: acts) }
+            else { EdzesFulView(model: EdzesFulFixture.model(variant, selected: selected), actions: acts) }
         }
         .navigationDestination(item: $layer) { _ in
             EdzesFulCustomPage(workouts: EdzesFulFixture.customs, onBack: { layer = nil }).vkPage()

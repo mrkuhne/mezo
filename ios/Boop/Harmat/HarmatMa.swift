@@ -27,9 +27,7 @@ extension MaPage {
                          guard let to = HarmatDate.shifted(hmSelected, weeks: step, latest: hmToday) else { return }
                          pick(to == hmToday ? nil : HarmatDate.date(to))
                      },
-                     onCalendar: { calendarOpen = true }) {
-                HMRoundButton("person.crop.circle", label: "Fiók") { openAccount() }
-            }
+                     onCalendar: { calendarOpen = true })
         } content: {
             VStack(spacing: 24) {
                 hmHero.hmAppear(0)

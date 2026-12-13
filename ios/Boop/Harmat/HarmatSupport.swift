@@ -152,3 +152,21 @@ enum HarmatFmt {
         v < 10 && v != floor(v) ? String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",") : String(Int(v.rounded()))
     }
 }
+
+/// The look's own pictures. A human figure has a male and a female cut; which one shows comes only from the profile's
+/// stored sex ("M" / "F") — never from a name or a photo — and anything else gets the neutral fallback (nil here: the
+/// caller draws the arch). The pictures are mood, never data: a muscle's load is drawn by the body map.
+enum HarmatArt {
+    enum Slot: String { case edzes, test, etel, naplo, ma }
+
+    static func image(_ slot: Slot, sex: String?) -> Image? {
+        let base = "harmat-\(slot.rawValue)"
+        let names: [String] = switch sex {
+        case "M": [base + "-m", base]
+        case "F": [base + "-f", base]
+        default: [base]
+        }
+        for n in names where UIImage(named: n) != nil { return Image(n) }
+        return nil
+    }
+}

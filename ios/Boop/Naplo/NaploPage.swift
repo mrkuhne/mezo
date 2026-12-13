@@ -11,57 +11,33 @@ struct NaploPage: View {
     let onTab: (VKTab) -> Void
     /// „A heted” (mezo-r36n9.320): the row at the top opens the weekly page.
     var onHeted: () -> Void = {}
-    @Environment(AHetedStore.self) private var aHeted: AHetedStore?
+    @Environment(AHetedStore.self) var aHeted: AHetedStore?
 
-    @Environment(RitmusEnvironment.self) private var env: RitmusEnvironment?
-    @Environment(MorningStore.self) private var morning: MorningStore?
-    @Environment(\.foodClient) private var food
-    @Environment(\.openPick) private var openPick
-    @Environment(\.scenePhase) private var scenePhase
-    @State private var etel = EtelStore()
+    @Environment(RitmusEnvironment.self) var env: RitmusEnvironment?
+    @Environment(MorningStore.self) var morning: MorningStore?
+    @Environment(\.foodClient) var food
+    @Environment(\.openPick) var openPick
+    @Environment(\.scenePhase) var scenePhase
+    @State var etel = EtelStore()
     /// The day's Kaja score (mezo-r36n9.288.8) — the same number the Kaja page shows.
-    @State private var kaja: KajaDay?
-    @State private var selected: String?
-    @Environment(DayReviewStore.self) private var dayReviews: DayReviewStore?
-    @State private var pastBrief: Brief?
-    @State private var markNote: String?
-    @State private var draft = ""
-    @State private var saving = false
-    @State private var journalProblem: String?
-    @FocusState private var typing: Bool
-    @State private var calendarOpen = false
+    @State var kaja: KajaDay?
+    @State var selected: String?
+    @Environment(DayReviewStore.self) var dayReviews: DayReviewStore?
+    @State var pastBrief: Brief?
+    @State var markNote: String?
+    @State var draft = ""
+    @State var saving = false
+    @State var journalProblem: String?
+    @FocusState var typing: Bool
+    @State var calendarOpen = false
     /// A missed moment of the shown day, caught up from the „Mai négy" strip.
-    @State private var catchUpCover: NaploFourCover?
+    @State var catchUpCover: NaploFourCover?
+
+    /// The shared selected day of the Harmat shell (nil in the shipped shell).
+    @Environment(HarmatDay.self) var harmatDay: HarmatDay?
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(spacing: VK.gap) {
-                    hero
-                    VStack(spacing: 10) {
-                        if let env {
-                            content(env)
-                        } else {
-                            NaploPlaceholderCards()
-                            hetedRow
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                }
-                .padding(.bottom, 170)   // room for the Boop bar and the tab bar
-            }
-            .scrollIndicators(.hidden)
-            .scrollDismissesKeyboard(.interactively)
-            #if DEBUG
-            // Simulator review: `-naploScroll manual|auto`, `-naploDay yyyy-MM-dd`.
-            .task {
-                guard let to = UserDefaults.standard.string(forKey: "naploScroll") else { return }
-                try? await Task.sleep(for: .milliseconds(900))
-                proxy.scrollTo(to, anchor: .top)
-            }
-            #endif
-        }
-        .background(VK.ground.ignoresSafeArea())
+        Group { if HM.on { harmatFace } else { classicFace } }
         .task(id: env.map(ObjectIdentifier.init)) {
             #if DEBUG
             if let day = UserDefaults.standard.string(forKey: "naploDay"), env != nil { pick(day) }
@@ -112,6 +88,38 @@ struct NaploPage: View {
         }
     }
 
+    /// The shipped face (unchanged).
+    var classicFace: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: VK.gap) {
+                    hero
+                    VStack(spacing: 10) {
+                        if let env {
+                            content(env)
+                        } else {
+                            NaploPlaceholderCards()
+                            hetedRow
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+                .padding(.bottom, 170)   // room for the Boop bar and the tab bar
+            }
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+            #if DEBUG
+            // Simulator review: `-naploScroll manual|auto`, `-naploDay yyyy-MM-dd`.
+            .task {
+                guard let to = UserDefaults.standard.string(forKey: "naploScroll") else { return }
+                try? await Task.sleep(for: .milliseconds(900))
+                proxy.scrollTo(to, anchor: .top)
+            }
+            #endif
+        }
+        .background(VK.ground.ignoresSafeArea())
+    }
+
     /// „yyyy-MM-dd" of a picked calendar day in the ledger's calendar.
     static func ymd(_ date: Date, calendar: Calendar) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: date)
@@ -130,9 +138,9 @@ struct NaploPage: View {
     }
 
     /// The chosen day; today until the owner picks another.
-    private func day(_ env: RitmusEnvironment) -> String { selected ?? env.today }
+    func day(_ env: RitmusEnvironment) -> String { selected ?? env.today }
 
-    private func pick(_ day: String) {
+    func pick(_ day: String) {
         guard let env else { return }
         let next: String? = day == env.today ? nil : day
         guard next != selected else { return }
@@ -143,7 +151,7 @@ struct NaploPage: View {
         Task { await loadFood(); await loadPastBrief() }
     }
 
-    private func refresh() async {
+    func refresh() async {
         async let food: Void = loadFood()
         async let naplo: Void = env?.refreshNaplo() ?? ()
         async let marks: Void = env?.refreshDayMarks() ?? ()
@@ -151,7 +159,7 @@ struct NaploPage: View {
         _ = await (food, naplo, marks, past)
     }
 
-    private func loadFood() async {
+    func loadFood() async {
         guard let food, let env else { return }
         let d = day(env)
         let when = d == env.today ? BoopClock.now() : (NaploCatchUpModel.noon(d, calendar: env.calendar) ?? BoopClock.now())
@@ -161,7 +169,7 @@ struct NaploPage: View {
         if day(env) == d { kaja = result }   // a late answer for a day no longer picked is dropped
     }
 
-    private func loadPastBrief() async {
+    func loadPastBrief() async {
         guard let env, let morning, let d = selected, d != env.today else { return }
         let b = try? await morning.brief(for: d)
         if selected == d { pastBrief = b }
@@ -169,11 +177,11 @@ struct NaploPage: View {
 
     // MARK: - Hero
 
-    @ViewBuilder private var hetedRow: some View {
+    @ViewBuilder var hetedRow: some View {
         if let aHeted { AHetedNaploRow(store: aHeted, onOpen: onHeted).id("heted") }
     }
 
-    private var hero: some View {
+    var hero: some View {
         VStack(alignment: .leading, spacing: 20) {
             // the app's calendar button, top-left on every tab (owner 2026-12-07, `.288.15`): any older day;
             // the same head as Edzés — the page's name, the day under it, the same strip (owner 2026-12-10, `.346`)
@@ -202,14 +210,14 @@ struct NaploPage: View {
     }
 
     /// The day in the Edzés head's wording: „december 10., csütörtök".
-    private var headDate: String {
+    var headDate: String {
         guard let env else { return "" }
         return EdzesFulBuild.dateLine(day(env))
     }
 
     // MARK: - Sections
 
-    @ViewBuilder private func content(_ env: RitmusEnvironment) -> some View {
+    @ViewBuilder func content(_ env: RitmusEnvironment) -> some View {
         let d = day(env)
         let isToday = d == env.today
         let ledger = env.ledger.ledger(for: d)
@@ -250,7 +258,7 @@ struct NaploPage: View {
         autoRows(env, day: d, brief: brief?.date == d ? brief : nil)
     }
 
-    @ViewBuilder private func manualRows(_ env: RitmusEnvironment, day d: String, isToday: Bool) -> some View {
+    @ViewBuilder func manualRows(_ env: RitmusEnvironment, day d: String, isToday: Bool) -> some View {
         let _ = env.marksTick   // redraw on every tap and server read
         let counts = env.dayMarks.counts(day: d)
         let water = etel.day.map { (ml: Int($0.consumed.water.rounded()), target: Int($0.targets.water.rounded())) }
@@ -279,7 +287,7 @@ struct NaploPage: View {
         }
     }
 
-    private func markRow(_ env: RitmusEnvironment, _ kind: DayMarkKind, day d: String, count: Int?, canWrite: Bool) -> some View {
+    func markRow(_ env: RitmusEnvironment, _ kind: DayMarkKind, day d: String, count: Int?, canWrite: Bool) -> some View {
         let (icon, hue, title, unit, one): (String, Color, String, String, String) = switch kind {
         case .caffeine: ("cup.and.heat.waves.fill", VK.terheles2, "Koffein", "csésze", "Egy csésze")
         case .alcohol: ("wineglass.fill", VK.protein, "Alkohol", "ital", "Egy ital")
@@ -299,7 +307,7 @@ struct NaploPage: View {
         day >= NaploDays.range(endingOn: today, count: 8).from && day <= today
     }
 
-    @ViewBuilder private func autoRows(_ env: RitmusEnvironment, day d: String, brief: Brief?) -> some View {
+    @ViewBuilder func autoRows(_ env: RitmusEnvironment, day d: String, brief: Brief?) -> some View {
         let n = numbers(env, day: d, brief: brief)
         let loading = brief == nil
         NaploRow(icon: "figure.walk", hue: VK.terheles, title: "Lépés",
@@ -321,7 +329,7 @@ struct NaploPage: View {
                  a11y: n.kaja.map { "Kaja-pontszám: \($0) a százból" } ?? "Kaja-pontszám: nincs még")
     }
 
-    private func stressRow(_ s: NaploNumbers.Stress?) -> some View {
+    func stressRow(_ s: NaploNumbers.Stress?) -> some View {
         let word: String? = s.flatMap { s in
             switch s.tone {
             case .worse: "magasabb a szokottnál"
@@ -336,7 +344,7 @@ struct NaploPage: View {
                         a11y: "Stressz: " + (s.map { "\($0.value) a tízből" + (word.map { ", \($0)" } ?? "") } ?? "nincs bejelentkezés"))
     }
 
-    private func mark(_ env: RitmusEnvironment, _ kind: DayMarkKind, delta: Int, day: String) async {
+    func mark(_ env: RitmusEnvironment, _ kind: DayMarkKind, delta: Int, day: String) async {
         do {
             try await env.stepDayMark(kind, by: delta, day: day)
             markNote = nil
@@ -345,7 +353,7 @@ struct NaploPage: View {
         }
     }
 
-    private func saveJournal(_ env: RitmusEnvironment) async {
+    func saveJournal(_ env: RitmusEnvironment) async {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !saving else { return }
         saving = true
@@ -360,7 +368,7 @@ struct NaploPage: View {
         }
     }
 
-    private func numbers(_ env: RitmusEnvironment, day d: String, brief: Brief?) -> NaploNumbers {
+    func numbers(_ env: RitmusEnvironment, day d: String, brief: Brief?) -> NaploNumbers {
         let history = NaploDays.days(from: NaploDays.range(endingOn: d).from, to: d)
             .filter { $0 != d }
             .compactMap { NaploNumbers.latestStress(env.ledger.ledger(for: $0).checkIns) }

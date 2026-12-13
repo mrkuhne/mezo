@@ -50,6 +50,7 @@ struct HarmatShell: View {
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(\.openCapture) private var openCapture
+    @Environment(\.openAccount) private var openAccount
     @Environment(\.accessibilityReduceMotion) private var reduce
 
     private var tab: HarmatTab { HarmatTab(rawValue: tabRaw) ?? .ma }
@@ -88,6 +89,7 @@ struct HarmatShell: View {
         .animation(HMMotion.navigation, value: pushed)
         .environment(chrome)
         .environment(day)
+        .environment(\.hmSettings, openAccount)
         .background { if let morning { MorningTriggers(store: morning) } }
         .onAppear {
             visited.insert(tab)
