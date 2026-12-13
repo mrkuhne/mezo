@@ -48,4 +48,14 @@ and the full scene stay on the floor (progressive disclosure, not a second sourc
 
 ## 4. Checked and not checked
 
-Filled from the verification round — see `06-handover.md` §Verification for the evidence and screenshots.
+Evidence and screenshots: `06-handover.md` §Verification.
+
+- **Checked on screen:** every shell function in §1 (five tabs, Atlas entry, „+", account/settings, calendar, day
+  pick, bar fold and restore, header fold), the five page faces with their hero data, a pushed detail page, loading
+  skeleton, past-day state, light and dark, the baseline switch, a 375-pt-wide iPhone.
+- **Checked by tests:** the app's 1094 automated tests and the kit's tests pass unchanged (no test was removed or
+  edited).
+- **Checked by reading the code:** every page's floor still renders the baseline's sections in the baseline's order
+  (the face only replaces the hero and moves the today card into it on Edzés); every route in `ShellView` still
+  resolves (`openScreen` names, router destinations, score/chat/rooms).
+- **Not checked:** VoiceOver by ear, accessibility text sizes, Reduce Motion run, a real device, live server data.

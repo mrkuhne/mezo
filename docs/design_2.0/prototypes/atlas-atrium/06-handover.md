@@ -43,8 +43,71 @@ pages, the bar states, sub-pages, the transitions). See §Verification.
 
 ## Verification
 
-_(filled after the verification round)_
+One round on the finished build (`b12be6559`, iPhone 17 Pro Max simulator, iOS 27.2, local preview data), then only
+what a fix touched.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Five main pages, light | all five render in the Atrium room, one-row header, week strip, dock | `shots/01-five-pages-light.jpg` |
+| Five main pages, dark | own night composition (moon, dusk wall), not an inversion | `shots/02-five-pages-dark.jpg` |
+| Header on scroll | folds into one glass capsule (wordmark · calendar · settings), week strip leaves; solid floor-colour veil keeps it legible over scrolling text | `shots/03-states-light.jpg` #1 |
+| Bar on scroll | folds into active icon + long „Kérdezd Atlastól" field + mic + „+"; tap on the icon or scroll up restores it | `03` #1, `04` #5, recording |
+| Shared day | calendar sheet (hu, „Vissza a mai napra"); picking a past day moves every page: Napló shows that day's moments, Étel that day's food, the day chip turns sage | `03` #2–#3, `04` #1, #4 |
+| Detail page | a score page (Regeneráció) pushed from Ma: header and bar step aside, the baseline page keeps all its data | `03` #4 |
+| Loading | skeleton bones in the floor, the room already drawn | `04` #2 |
+| Baseline | `-atrium NO` still opens the untouched Világos app | `03` #5 |
+| Small iPhone (SE 3rd gen, 375 pt) | all five pages fit: header row, seven day chips, hero slab, dock with five labels | sheet in the session's scratch (not committed); bar tile fix verified there |
+| Motion | demo autopilot run recorded at 60+ fps: scroll fold/unfold, tab walk, past day and back, score push/pop, bar restore | `shots/07-demo-flow-light.mp4`, frames `05`/`06` |
+| Automated tests | app: **1094 tests in 135 suites passed**; kit: see below | `xcodebuild test` logs |
+
+**Fixed during the round:** the dock's active tile stayed on „Ma" when the app opened on another tab (matched geometry
+without an animation) → one sliding tile; the compact header was hard to read over scrolling text → floor-colour veil;
+the slab hairlines stretched the hero → `fixedSize`; the `-atriumDay` flag counted forward.
+
+**Not checked (honest list):** VoiceOver walked by ear (labels are written, not listened to); Dynamic Type at the
+accessibility sizes (the header and dock cap at xxLarge by design; floor cards are the baseline components); Reduce
+Motion run (code paths exist: shorter ease, no scale); 120 fps on a real ProMotion device (the simulator records
+60–67 fps); the phone (no install — not allowed for this experiment); live server data (simulator network is
+blocked on this Mac, preview data only); the dark-mode recording (dark stills only).
+
+**Pre-existing, not Atrium:** on the iPhone SE simulator the app's main thread waited on the notification service
+(the bedtime-reminder cancel inside the rest-end signal) — the same hang the baseline shows under heavy machine load.
 
 ## E. Self-critique and score
 
-_(filled after the verification round)_
+**What works.** One coherent place: every page is the same sunlit room with its own object in the arch (tree,
+branch, reeds, the training plinth, the figure), so moving between tabs feels like turning in one atrium instead of
+opening five apps. The glass is only on the protagonists (the hero slab, the header capsule, the dock), as the
+owner chose, so it reads thick and clear instead of everywhere. The header is the owner's one short row. The shared
+day is a real improvement: one calendar for the whole app instead of five per-page ones, and the week strip shows
+where something was logged. Dark mode is its own scene. No function was removed; the baseline app is one switch away.
+
+**What is weak.**
+1. The floor is still the old app re-coloured: under the hero slab the cards are the Világos components in Atrium
+   colours, not recomposed. It is coherent, but a careful eye sees two design languages meeting at the slab's edge.
+2. Napló counts twice (hero „0/4 pillanat kész" and the old scene card „0 / 4 kész").
+3. Étel keeps some of its own bright greens (quality and glucose bars) — the skin does not reach Étel's private colours.
+4. Edzés's slab is tall and covers most of the arch; the room is least visible there.
+5. Deeper pages (score, rooms, Étel search) are the baseline pages, only re-tinted; the transition into them shows the
+   header for a moment before it steps aside.
+6. No illustrations were generated (the image key could not be read in this session), so there are no male/female/
+   neutral figure variants; all art is drawn in code.
+7. Eight of the twenty motion experiences are not built (see `02-design-system.md` §Motion).
+
+**§16 weighted score (own judgement, 1–10):**
+
+| Criterion | Weight | Score | Why |
+|---|---|---|---|
+| Identity | 15 % | 8 | unmistakable room, arch, sun; recognisably the reference |
+| Coherence | 15 % | 6.5 | one room everywhere, but the re-coloured floor cards are a second language |
+| Usability | 20 % | 7.5 | one-row header, shared day, collapsing bar with the Atlas field; nothing moved further away |
+| Hierarchy | 15 % | 7 | hero slab answers „how am I" first; Napló double count and tall Edzés slab hurt |
+| Motion | 10 % | 6.5 | fold/unfold, tile slide, day change, sun position are native; 8 experiences missing |
+| Value communication | 15 % | 7 | the three dials and the moment arches tell the day at a glance; deep value still in old cards |
+| Technical quality | 10 % | 8 | no logic duplicated, one switch, all tests green, baseline untouched |
+| **Weighted** | | **7.2** | |
+
+**If approved, the next round should:** recompose the floor cards in the Atrium language (one shared card family),
+remove the Napló double count, give Étel's private colours to the skin, shorten the Edzés slab, build the eight
+missing motion experiences, and generate the figure illustrations within the 1 USD budget once the image key is
+available.
