@@ -5087,5 +5087,16 @@
     "szulo": "mezo-r36n9",
     "cim": "A napi üzenetek december 9. óta nem készülnek",
     "mit_kapsz": "Kiderítjük, miért nem készül a reggeli, déli és esti üzenet december 9. óta, és ha hiba, megjavítjuk."
+  },
+  "mezo-r36n9.453": {
+    "tipus": "Funkció",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Boop AI-költség modell",
+    "szulo": "mezo-r36n9",
+    "cim": "Olcsóbb AI felhasználónként",
+    "mit_kapsz": "Egy átlagos felhasználó AI-költsége kb. 42 dollárról kb. 16 dollárra esik havonta: a háttérmunkák az olcsó modellen futnak, a gyorsítótár tényleg talál, az egyszerű kérések (étel, edzés naplózása) gyors úton mennek. A mély kérdésekre ugyanolyan jó válasz jön."
   }
 }
