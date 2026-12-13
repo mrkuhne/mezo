@@ -16,6 +16,7 @@ struct AtriumShell: View {
     @State private var chrome = AtriumChrome()
     /// What the Étel page should open on when it was asked for by name (the weekly menu or the shopping list).
     @State private var etelStart: KajaRoot.Week?
+    @State private var calendarOpen = false
     @Namespace private var zoom
     @Environment(AHetedStore.self) private var aHetedStore: AHetedStore?
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
@@ -76,6 +77,10 @@ struct AtriumShell: View {
             .onChange(of: geo.safeAreaInsets.top) { _, t in chrome.topInset = t }
         }
         .environment(chrome)
+        .onChange(of: chrome.calendarAsk) { _, _ in calendarOpen = true }
+        .sheet(isPresented: $calendarOpen) {
+            AtriumCalendarSheet().environment(chrome)
+        }
         .background { if let morning { MorningTriggers(store: morning) } }
         .onAppear {
             if let r = ATRoom(rawValue: tabRaw) { chrome.room = r }
@@ -94,9 +99,9 @@ struct AtriumShell: View {
     @ViewBuilder private func roomPage(_ r: ATRoom) -> some View {
         switch r {
         case .ma:
-            MaPage(onScore: { k in open(.score(k)) }, onTab: { select(room(for: $0)) },
-                   onRoom: { open(.room($0, over: nil)) }, onChat: { open(.chat) },
-                   onHeti: { push(.testadatok(.het)) }, onHeted: { push(.aHeted) })
+            AtriumMa(onScore: { k in open(.score(k)) }, onSelect: { select($0) },
+                     onRoom: { open(.room($0, over: nil)) }, onChat: { open(.chat) },
+                     onHeti: { push(.testadatok(.het)) }, onHeted: { push(.aHeted) })
         case .etel:
             KajaRoot(onClose: { select(.ma) }, start: etelStart)
         case .naplo:
@@ -266,5 +271,38 @@ struct AtriumRoomBackdrop: View {
     var body: some View {
         AtriumScene(room: room, metrics: chrome.metrics, sun: room == .ma && chrome.isToday ? sun : nil)
             .onAppear { sun = AtriumChrome.sunPosition() }
+    }
+}
+
+/// The one calendar of the five pages: a month to pick from, and „Ma" to come back. Days after today only where the
+/// page can show them (Edzés).
+struct AtriumCalendarSheet: View {
+    @Environment(AtriumChrome.self) private var chrome
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let future = chrome.allowsFuture[chrome.room] == true
+        let today = Calendar.current.startOfDay(for: Date())
+        let upper = future ? (Calendar.current.date(byAdding: .month, value: 3, to: today) ?? today) : today
+        let lower = Calendar.current.date(byAdding: .year, value: -2, to: today) ?? today
+        VStack(spacing: 14) {
+            HStack {
+                Text("ATLAS").atWordmark().foregroundStyle(AT.goldDeep).accessibilityHidden(true)
+                Spacer()
+                if !chrome.isToday {
+                    ATButton("Vissza a mai napra", kind: .secondary, compact: true) { chrome.goToday(); dismiss() }
+                }
+            }
+            DatePicker("Nap", selection: Binding(get: { chrome.day }, set: { chrome.pick($0); dismiss() }),
+                       in: lower...upper, displayedComponents: .date)
+                .datePickerStyle(.graphical)
+                .environment(\.locale, Locale(identifier: "hu_HU"))
+                .tint(AT.sage)
+        }
+        .padding(.horizontal, AT.margin).padding(.top, 22)
+        .presentationDetents([.medium, .large])
+        .presentationBackground(AT.floor)
+        .presentationCornerRadius(34)
+        .presentationDragIndicator(.visible)
     }
 }

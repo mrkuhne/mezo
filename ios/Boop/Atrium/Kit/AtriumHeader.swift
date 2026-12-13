@@ -1,8 +1,11 @@
 import SwiftUI
 import BoopDesign
 
-// The one header of all five main pages: the ATLAS wordmark (always), the page's name, the selected day, the account,
-// the page's own extra control if it has one, and the shared week strip. On scroll it settles into one glass row.
+// The one header of all five main pages (owner, 2026-12-13: „A header legyen nagyon rövid, egy sor kb: app név, naptár
+// ikon és beállítások, és egyből jöjjön alatta a tartalom vagy napválasztó"): one short row — the ATLAS wordmark, the
+// calendar, the account — and the shared week strip right under it. No page title and no date line, not even on
+// scroll; the page's name is spoken to VoiceOver and shown in the bar. On scroll the strip folds away and the row
+// settles into one glass capsule.
 
 struct AtriumHeader: View {
     @Environment(AtriumChrome.self) private var chrome
@@ -14,80 +17,58 @@ struct AtriumHeader: View {
         VStack(spacing: 0) {
             row(compact: compact)
                 .frame(height: ATSceneMetrics.headerRow)
+                .background {
+                    if compact {
+                        Color.clear.atSlab(Capsule(style: .continuous))
+                            .padding(.horizontal, 12).padding(.vertical, 2)
+                            .transition(.opacity)
+                    }
+                }
             if !compact {
                 AtriumWeekStrip()
                     .frame(height: ATSceneMetrics.weekStrip)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
         }
-        .padding(.horizontal, compact ? 10 : 0)
-        .background {
-            if compact {
-                Color.clear.atSlab(Capsule(style: .continuous))
-                    .padding(.horizontal, 10).padding(.vertical, 5)
-                    .transition(.opacity)
-            }
-        }
         .animation(reduceMotion ? .easeInOut(duration: 0.18) : ATMotion.nav, value: compact)
-        .animation(ATMotion.page, value: chrome.room)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
     private func row(compact: Bool) -> some View {
-        HStack(alignment: .center, spacing: 8) {
-            VStack(alignment: .leading, spacing: compact ? 0 : 1) {
-                if !compact {
-                    Text("ATLAS").atWordmark().foregroundStyle(AT.goldDeep)
-                        .transition(.opacity)
-                        .accessibilityHidden(true)
-                }
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    if compact {
-                        Text("ATLAS").atWordmark().foregroundStyle(AT.goldDeep).accessibilityHidden(true)
-                        Circle().fill(AT.gold).frame(width: 3, height: 3).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 }
-                            .accessibilityHidden(true)
-                    }
-                    Text(chrome.room.title)
-                        .font(.atTitle(compact ? 18 : 32, weight: compact ? .regular : .light, relativeTo: compact ? .headline : .largeTitle))
-                        .foregroundStyle(AT.ink)
-                        .contentTransition(.interpolate)
-                        .id(chrome.room)
-                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 6)))
-                        .accessibilityAddTraits(.isHeader)
-                        .accessibilityLabel("Atlas, \(chrome.room.title)")
-                }
-            }
-            .padding(.leading, compact ? 14 : AT.margin)
+        HStack(alignment: .center, spacing: 4) {
+            Text("ATLAS").atWordmark().foregroundStyle(AT.goldDeep)
+                .padding(.leading, compact ? 28 : AT.margin)
+                .accessibilityLabel("Atlas, \(chrome.room.title)")
+                .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 4)
-            ForEach(chrome.actions[chrome.room] ?? []) { a in
-                ATHeaderButton(symbol: a.symbol, label: a.label, bare: compact, action: a.action)
-            }
-            dayChip(compact: compact)
-            ATHeaderButton(symbol: "person", label: "Fiók", bare: compact, action: onAccount)
-                .padding(.trailing, compact ? 6 : AT.margin - 4)
+            calendarButton(compact: compact)
+            ATHeaderButton(symbol: "gearshape", label: "Beállítások és fiók", bare: compact, action: onAccount)
+                .padding(.trailing, compact ? 18 : AT.margin - 4)
         }
     }
 
-    private func dayChip(compact: Bool) -> some View {
-        Button { chrome.calendarAsk += 1 } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "calendar").font(.system(size: 14, weight: .regular))
-                Text(chrome.dayChip).font(.subheadline.weight(.medium)).contentTransition(.numericText())
-            }
-            .foregroundStyle(chrome.isToday ? AT.ink : AT.onSage)
-            .padding(.horizontal, 12)
-            .frame(minWidth: 44, minHeight: 36)
-            .background {
-                Capsule(style: .continuous).fill(chrome.isToday ? (compact ? Color.clear : AT.plate) : AT.sage)
-                    .overlay { Capsule(style: .continuous).strokeBorder(chrome.isToday ? AT.hairline : .clear, lineWidth: 1) }
-            }
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+    /// The calendar. On another day than today it turns sage, so the chosen day is never hidden, even when the week
+    /// strip is folded away; its label says which day it is.
+    private func calendarButton(compact: Bool) -> some View {
+        let away = !chrome.isToday
+        return Button { chrome.calendarAsk += 1 } label: {
+            Image(systemName: "calendar").font(.system(size: 16, weight: .regular))
+                .foregroundStyle(away ? AT.onSage : AT.ink)
+                .frame(width: 36, height: 36)
+                .background {
+                    if away {
+                        Circle().fill(AT.sage)
+                    } else if !compact {
+                        Circle().fill(AT.plate).overlay { Circle().strokeBorder(AT.hairline, lineWidth: 1) }
+                    }
+                }
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
         }
         .buttonStyle(ATPressStyle())
-        .animation(ATMotion.component, value: chrome.day)
-        .accessibilityLabel("Nap: \(chrome.dayLine)")
-        .accessibilityHint("Megnyitja a naptárat")
+        .animation(ATMotion.component, value: away)
+        .accessibilityLabel("Naptár, \(chrome.dayLine)")
+        .accessibilityHint("Másik nap választása")
     }
 }
 

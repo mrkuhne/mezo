@@ -46,12 +46,21 @@ public struct VKPillow: View {
 /// The pillow's paint in each look (§13 light, §13.2 dark).
 public struct VKPillowPaint: Sendable {
     let top, bottom, glint, underside, rim, hairline, halo, shadow, contact: Color
-    static let light = VKPillowPaint(
+    // Atrium (mezo-r36n9.428): the floor's quiet plates — warm ivory over the floor, a soft warm shadow, no halo.
+    static let light = VKSkin.atrium ? VKPillowPaint(
+        top: Color(hex: 0xFFFDF9), bottom: Color(hex: 0xF8F3EA), glint: .white,
+        underside: Color(hex: 0x39402F).opacity(0.08), rim: .white,
+        hairline: Color(hex: 0x1F2A24).opacity(0.07), halo: .clear,
+        shadow: Color(hex: 0x39402F).opacity(0.12), contact: Color(hex: 0x39402F).opacity(0.06)) : VKPillowPaint(
         top: .white, bottom: Color(red: 0.962, green: 0.962, blue: 0.976), glint: .white,
         underside: Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.10), rim: .white,
         hairline: Color(red: 0.30, green: 0.28, blue: 0.45).opacity(0.07), halo: .clear,
         shadow: Color(red: 0.36, green: 0.33, blue: 0.55).opacity(0.16), contact: .black.opacity(0.06))
-    static let dark = VKPillowPaint(
+    static let dark = VKSkin.atrium ? VKPillowPaint(
+        top: Color(hex: 0x222A26), bottom: Color(hex: 0x1C2320),
+        glint: .white.opacity(0.05), underside: .black.opacity(0.35), rim: Color(hex: 0xF2EEE4).opacity(0.14),
+        hairline: Color(hex: 0xF2EEE4).opacity(0.06), halo: .clear,
+        shadow: .black.opacity(0.45), contact: .black.opacity(0.40)) : VKPillowPaint(
         top: Color(red: 0.205, green: 0.21, blue: 0.232), bottom: Color(red: 0.160, green: 0.165, blue: 0.182),
         glint: .white.opacity(0.07), underside: .black.opacity(0.35), rim: .white.opacity(0.24),
         hairline: .white.opacity(0.06), halo: Color(white: 0.85).opacity(0.06),

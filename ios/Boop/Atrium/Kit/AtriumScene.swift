@@ -25,7 +25,7 @@ struct ATSceneMetrics: Equatable, Sendable {
     let topInset: CGFloat
 
     /// Height of the pinned header's first row (wordmark, title, date).
-    static let headerRow: CGFloat = 58
+    static let headerRow: CGFloat = 50
     /// Height of the week strip under it.
     static let weekStrip: CGFloat = 74
 

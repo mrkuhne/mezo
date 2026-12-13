@@ -11,7 +11,26 @@ public enum VKHeroTone: Sendable {
     /// Each deep tone with its light-mode answer: the same hue, lifted to a pastel that fades into the light ground
     /// towards the bottom row (§13), never an inverted colour.
     public var colors: [Color] {
-        darkColors.enumerated().map { i, d in Color.vk(d.color, light: d.pastel(row: i / 3)) }
+        if VKSkin.atrium { return atriumColors }
+        return darkColors.enumerated().map { i, d in Color.vk(d.color, light: d.pastel(row: i / 3)) }
+    }
+
+    /// Atrium (mezo-r36n9.428): the wall's light with the page's hue in its upper corner, fading into the floor.
+    private var atriumColors: [Color] {
+        let accent: (UInt32, UInt32)
+        switch self {
+        case .ma: accent = (0x2C2B21, 0xF2E7D3)
+        case .terheles: accent = (0x3A2921, 0xF3E0D5)
+        case .regeneracio: accent = (0x253126, 0xE3E9DB)
+        case .alvas: accent = (0x212B33, 0xDEE6EC)
+        case .naplo: accent = (0x343020, 0xF2E7CD)
+        case .kaja: accent = (0x22302A, 0xDEEAE3)
+        case .nodata: accent = (0x1F2622, 0xEEE9E0)
+        }
+        let a = Color.vk(Color(hex: accent.0), light: Color(hex: accent.1))
+        let w = Color.vk(Color(hex: 0x101513), light: Color(hex: 0xF4EFE6))
+        let f = Color.vk(Color(hex: 0x161C19), light: Color(hex: 0xFBF8F2))
+        return [a, a, w, a, w, w, f, f, f]
     }
 
     private struct Tone {

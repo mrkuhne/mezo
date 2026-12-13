@@ -17,13 +17,6 @@ enum ATDayMark: Equatable, Sendable {
 }
 
 /// One extra control a page puts into the shared header (for example Edzés: „Mi van a termemben").
-struct ATHeaderAction: Identifiable {
-    let id: String
-    let symbol: String
-    let label: String
-    let action: @MainActor () -> Void
-}
-
 @MainActor @Observable
 final class AtriumChrome {
     var room: ATRoom = .ma
@@ -36,10 +29,9 @@ final class AtriumChrome {
     var pushed = false
     /// Page-provided header content.
     var marks: [ATRoom: [String: ATDayMark]] = [:]
-    var actions: [ATRoom: [ATHeaderAction]] = [:]
     /// Whether a room can show days after today (only Edzés plans ahead).
     var allowsFuture: [ATRoom: Bool] = [.edzes: true]
-    /// Asked by the header's calendar chip; the visible page presents its own calendar sheet.
+    /// Asked by the header's calendar button; the shell presents the one calendar sheet.
     var calendarAsk = 0
     var topInset: CGFloat = 59
 
