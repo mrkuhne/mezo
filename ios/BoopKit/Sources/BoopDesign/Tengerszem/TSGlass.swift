@@ -72,7 +72,6 @@ public struct TSPanel<Content: View>: View {
                         Button(action: action) {
                             HStack(spacing: 3) {
                                 Text(actionTitle).font(TSType.small.weight(.semibold))
-                                Image(systemName: "chevron.right").font(.caption2.weight(.semibold))
                             }
                             .foregroundStyle(TS.sageText)
                             .frame(minHeight: TS.touch)
@@ -100,13 +99,13 @@ public struct TSPhotoCard: View {
     private let eyebrow: String?
     private let title: String
     private let subtitle: String?
-    private let symbol: String
+    private let symbol: String?
     private let height: CGFloat
     private let fallback: TSWeather
     private let action: () -> Void
 
     public init(image: Image?, eyebrow: String? = nil, title: String, subtitle: String? = nil,
-                symbol: String = "arrow.right", height: CGFloat = 196, fallback: TSWeather = .ma,
+                symbol: String? = nil, height: CGFloat = 196, fallback: TSWeather = .ma,
                 action: @escaping () -> Void) {
         self.image = image; self.eyebrow = eyebrow; self.title = title; self.subtitle = subtitle
         self.symbol = symbol; self.height = height; self.fallback = fallback; self.action = action
@@ -143,12 +142,14 @@ public struct TSPhotoCard: View {
                             }
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: symbol).font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 42, height: 42)
-                            .background { Circle().fill(.ultraThinMaterial) }
-                            .overlay { Circle().strokeBorder(.white.opacity(0.5), lineWidth: 1) }
-                            .environment(\.colorScheme, .dark)
+                        if let symbol {
+                            Image(systemName: symbol).font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .frame(width: 42, height: 42)
+                                .background { Circle().fill(.ultraThinMaterial) }
+                                .overlay { Circle().strokeBorder(.white.opacity(0.5), lineWidth: 1) }
+                                .environment(\.colorScheme, .dark)
+                        }
                     }
                 }
                 .padding(14)
@@ -348,7 +349,6 @@ public struct TSDoor: View {
                     }
                     Spacer(minLength: 4)
                     if let trailing { trailing }
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3)
                 }
                 .contentShape(Rectangle())
             }

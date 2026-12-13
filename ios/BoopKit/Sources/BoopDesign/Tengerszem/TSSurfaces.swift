@@ -243,7 +243,6 @@ public struct TSSectionHead: View {
                 Button(action: action) {
                     HStack(spacing: 4) {
                         Text(actionTitle).font(TSType.labelStrong)
-                        Image(systemName: "chevron.right").font(.caption.weight(.semibold))
                     }
                     .foregroundStyle(TS.sageText)
                     .frame(minHeight: TS.touch)
@@ -344,9 +343,6 @@ public struct TSRow<Trailing: View>: View {
             }
             Spacer(minLength: 8)
             trailing
-            if action != nil {
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3)
-            }
         }
         .frame(minHeight: 52)
     }

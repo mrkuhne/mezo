@@ -70,3 +70,31 @@ the signed weekly change (−30) and a flame. (Rejected: „Hangoljunk rád”, 
 Every removed sentence is still spoken by VoiceOver; every removed button's function lives in a tap, a sheet or a
 small icon button. Not checked: tapping through every new tap target in the simulator, the largest type sizes,
 VoiceOver itself, the phone.
+
+## Round 5 — no obvious titles, no arrows (2026-12-14)
+
+Owner, verbatim:
+
+> Mai Állapot sem kell a felirat, Atlas üzenete helyett egy félig a képről felfelő kilóg üzenet ikon az eddig arthoz
+> megfelelően. Atlas a Tegnapról sem kell, annak a helyén legyen a TEGNAP. Mennyit égetsz valójában mellé nyilacsak
+> nem kell. ezek a nyilak sehol nem kellenek. 17:30 nem kell edzéshez. Szokásoknál nem kell kiírni, hogy szokások,
+> abból amit mutat tudom kell hogy az a Szokások. úgyhogy fókuszban inkábba szokásnak kéne lennie és a Most Jön nem
+> kell. de a szokás maga ne subtitle legyen, az a lényeg. reggel és este lánchoz egy egy nap és hold hogy értsük mit
+> mutat. Őszi fogyás progress bar legyen annyi szelet, ahány hét és a flirat alatt. és ne az Őszi fogyást írjuk ki
+> hanem azt, hogy Rutin. ez a Rutin feature, ugye? Táplálkozó nem jó, nem értem mit akar ez a menü. Idővonalat sem
+> kell kiírni, látod mi az. ezzel a logikával nézzük az összes többi paget. célok felirat, makrók felirat, Nettó
+> Energia fölösleges ezeket kiírni baromi egyértelmű, hogy mi az a kcal vagy makrók vagy célok, ezeket nem kell
+> magyarázni
+
+Added rules:
+
+9. **No obvious titles.** A panel/section title goes when its content already says what it is (Mai állapot,
+   Idővonal, Nettó energia, Makrók, Célok, Szokások, Bejegyzések…). Keep only (a) a collapsed fold's title — it is the
+   only thing visible — and (b) a title that carries information the content lacks; then prefer a tiny chip (e.g. a
+   time scope "hét") over a heading.
+10. **No arrows.** No chevrons (›), no "→" round buttons, no "Részletek ›" arrows anywhere — the whole card is the
+    tap target (VoiceOver hint says where it goes). Only arrows that carry meaning stay (a trend up/down).
+11. **No repeated side labels** (the workout's "17:30" on Ma, "Most jön:", the expert's name as a title).
+
+Kit: arrows removed from `TSDoor`, `TSPanel`'s action, the kit row, `TSPhotoCard` (its round button is now opt-in:
+`symbol: nil` default); new `TSSegments(total:done:)` (one segment per week).

@@ -197,3 +197,26 @@ public enum TSMacro: String, CaseIterable, Sendable {
         switch self { case .protein: "Fehérje"; case .carbs: "Szénhidrát"; case .fat: "Zsír" }
     }
 }
+
+/// A segmented track, one segment per unit (a Rutin's weeks): the done ones in the tint, the current one half-tinted,
+/// the rest as track. Owner round 5: „progress bar legyen annyi szelet, ahány hét”.
+public struct TSSegments: View {
+    private let total: Int
+    private let done: Int
+    private let tint: Color
+    private let height: CGFloat
+    public init(total: Int, done: Int, tint: Color = TS.sage, height: CGFloat = 8) {
+        self.total = max(total, 1); self.done = min(max(done, 0), max(total, 1)); self.tint = tint; self.height = height
+    }
+    public var body: some View {
+        HStack(spacing: total > 16 ? 2 : 4) {
+            ForEach(0..<total, id: \.self) { i in
+                Capsule()
+                    .fill(i < done - 1 ? tint : (i == done - 1 ? tint.opacity(0.55) : TS.track))
+                    .frame(height: height)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(done). hét a \(total)-ból")
+    }
+}
