@@ -20,6 +20,10 @@ public struct VKPillow: View {
     var dark: Bool
     public init(radius: CGFloat = VK.cardRadius, dark: Bool = false) { self.radius = radius; self.dark = dark }
     public var body: some View {
+        if TSLook.on { VKShoreCard(radius: radius, dark: dark) } else { pillow }
+    }
+
+    @ViewBuilder private var pillow: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let p = dark ? VKPillowPaint.dark : VKPillowPaint.light
         shape.fill(LinearGradient(colors: [p.top, p.bottom], startPoint: .top, endPoint: .bottom))
@@ -39,6 +43,20 @@ public struct VKPillow: View {
                 .shadow(color: p.halo, radius: 14, x: 0, y: 0)
                 .shadow(color: p.shadow, radius: 18, x: 0, y: 10)
                 .shadow(color: p.contact, radius: 1.5, x: 0, y: 1))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Tengerszem's card: the solid shore, a hairline and one soft slate shadow (no gloss, glint, rim or halo).
+struct VKShoreCard: View {
+    var radius: CGFloat
+    var dark: Bool
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        shape.fill(TS.shore)
+            .overlay(shape.strokeBorder(TS.hairline, lineWidth: 1))
+            .background(shape.fill(TS.shore)
+                .shadow(color: Color(red: 0.13, green: 0.19, blue: 0.23).opacity(dark ? 0.0 : 0.07), radius: 14, x: 0, y: 6))
             .accessibilityHidden(true)
     }
 }
@@ -82,9 +100,11 @@ extension View {
     /// from `.leading` for list rows, in the row's own hue.
     public func vkTint(_ color: Color, at corner: UnitPoint = .topLeading, strength: Double = 0.22,
                        radius: CGFloat = VK.cardRadius) -> some View {
+        // Tengerszem does not wash cards with colour: a third of the strength
+        let strength = TSLook.on ? strength / 3 : strength
         // the wash is clipped to the card's own corners: an unclipped gradient fill painted a square corner past the
         // rounded rim (mezo-r36n9.288.24)
-        background(RadialGradient(colors: [color.opacity(strength), color.opacity(0)], center: corner, startRadius: 0, endRadius: 340)
+        return background(RadialGradient(colors: [color.opacity(strength), color.opacity(0)], center: corner, startRadius: 0, endRadius: 340)
             .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous)))
     }
 }
@@ -109,11 +129,26 @@ public struct VKGlossIcon: View {
     }
 
     public var body: some View {
-        if let name = (art ?? Self.bySymbol[symbol]).map({ "kaja-" + $0 }), UIImage(named: name) != nil {
+        if TSLook.on { calm }
+        else if let name = (art ?? Self.bySymbol[symbol]).map({ "kaja-" + $0 }), UIImage(named: name) != nil {
             Image(name).resizable().scaledToFit().frame(width: size * 1.8, height: size * 1.8).accessibilityHidden(true)
         } else {
             gloss
         }
+    }
+
+    /// Tengerszem: the outline symbol in the hue on a soft pebble; same frame as the glossy picture.
+    private var calm: some View {
+        let outline = symbol.replacingOccurrences(of: ".fill", with: "")
+        let name = UIImage(systemName: outline) != nil ? outline : symbol
+        let box = size * 1.8
+        return ZStack {
+            TSPebble(seed: abs(symbol.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) % 1000 }))
+                .fill(hue.opacity(0.14))
+            Image(systemName: name).font(.system(size: size, weight: .regular)).foregroundStyle(hue)
+        }
+        .frame(width: box, height: box)
+        .accessibilityHidden(true)
     }
 
     private var gloss: some View {
@@ -149,7 +184,7 @@ public struct VKTickColumn: View {
             let step = sz.height / CGFloat(count)
             let lit = fraction.map { f in f > 0 ? max(1, Int((f * Double(count)).rounded())) : 0 } ?? 0
             var glow = ctx
-            glow.addFilter(.shadow(color: color.opacity(picked ? 0.9 : 0.55), radius: picked ? 6 : 4))
+            if !TSLook.on { glow.addFilter(.shadow(color: color.opacity(picked ? 0.9 : 0.55), radius: picked ? 6 : 4)) }
             let inset = sz.width * 0.14
             for i in 0..<count {
                 let y = sz.height - step * (CGFloat(i) + 0.5)

@@ -220,12 +220,14 @@ public struct TSDepthGauge<Label: View>: View {
     private let seed: Double
     private let size: CGFloat
     private let label: Label
+    /// A gauge that follows a finger: the quick spring instead of the settling one.
+    private let quick: Bool
     @State private var shown: Double = 0
     @Environment(\.accessibilityReduceMotion) private var still
 
     public init(value: Double?, tint: Color = TS.sage, rings: Int = 4, seed: Double = 0, size: CGFloat = 132,
-                @ViewBuilder label: () -> Label) {
-        self.value = value; self.tint = tint; self.rings = rings; self.seed = seed; self.size = size
+                quick: Bool = false, @ViewBuilder label: () -> Label) {
+        self.value = value; self.tint = tint; self.rings = rings; self.seed = seed; self.size = size; self.quick = quick
         self.label = label()
     }
 
@@ -252,7 +254,9 @@ public struct TSDepthGauge<Label: View>: View {
 
     private func settle(animated: Bool) {
         let target = min(max(value ?? 0, 0), 1)
-        if animated { withAnimation(.spring(response: 0.7, dampingFraction: 0.82)) { shown = target } } else { shown = target }
+        if animated {
+            withAnimation(quick ? .spring(response: 0.15, dampingFraction: 0.95) : .spring(response: 0.7, dampingFraction: 0.82)) { shown = target }
+        } else { shown = target }
     }
 }
 

@@ -93,6 +93,14 @@ public struct VKButton: View {
     }
 
     private var ink: Color {
+        if TSLook.on {
+            switch style {
+            case .primary: return TS.onSage
+            case .secondary: return TS.ink
+            case .destructive: return TS.blushText
+            case .hue(let h): return h.text
+            }
+        }
         switch style {
         case .primary: VK.ground
         case .secondary, .destructive: VK.ink
@@ -121,6 +129,16 @@ public struct VKButton: View {
     }
 
     @ViewBuilder private var ground: some View {
+        if TSLook.on {
+            switch style {
+            case .primary: Capsule().fill(TS.sage)
+            case .secondary, .destructive: Capsule().fill(TS.well)
+            case .hue(let h): Capsule().fill(h.strong.opacity(0.16))
+            }
+        } else { oldGround }
+    }
+
+    @ViewBuilder private var oldGround: some View {
         switch style {
         case .primary: Capsule().fill(VK.fg)
         case .secondary: Capsule().fill(VK.fg.opacity(0.001)).glassEffect(.regular.interactive(), in: .capsule)
@@ -153,10 +171,11 @@ public struct VKChip: View {
     public var body: some View {
         Button(action: action) {
             Text(title).font(.subheadline.weight(.semibold))
-                .foregroundStyle(on ? VK.ground : VK.ink)
+                .foregroundStyle(TSLook.on ? (on ? TS.sageText : TS.ink) : (on ? VK.ground : VK.ink))
                 .padding(.horizontal, 14).frame(minHeight: 38)
                 .background {
-                    if on { Capsule().fill(VK.fg) }
+                    if TSLook.on { Capsule().fill(on ? TS.sageSoft : TS.well) }
+                    else if on { Capsule().fill(VK.fg) }
                     else { Capsule().fill(VK.fg.opacity(0.085)).overlay(Capsule().strokeBorder(VK.fg.opacity(0.12))) }
                 }
         }
@@ -307,17 +326,26 @@ public struct VKFloatingPlus: View {
             HStack {
                 Spacer(minLength: 0)
                 Button(action: action) {
-                    Image(systemName: "plus").font(.system(size: 22, weight: .semibold)).foregroundStyle(VK.ink)
+                    Image(systemName: "plus").font(.system(size: 22, weight: .semibold))
+                        .foregroundStyle(TSLook.on ? TS.onSage : VK.ink)
                         .frame(width: 58, height: 58)
+                        .background { if TSLook.on { Circle().fill(TS.sage) } }
                 }
                 .buttonStyle(.plain)
-                .glassEffect(.regular.interactive(), in: .circle)
+                .modifier(VKPlusGlass())
                 .shadow(color: VK.shade(0.35), radius: 12, y: 4)
                 .accessibilityLabel("Rögzítés")
             }
             .padding(.trailing, 20)
             .padding(.bottom, raised ? 78 : 18)
         }
+    }
+}
+
+/// The floating plus's glass: the glass circle in the old look, nothing under Tengerszem (the sage disc is its own).
+private struct VKPlusGlass: ViewModifier {
+    func body(content: Content) -> some View {
+        if TSLook.on { content } else { content.glassEffect(.regular.interactive(), in: .circle) }
     }
 }
 

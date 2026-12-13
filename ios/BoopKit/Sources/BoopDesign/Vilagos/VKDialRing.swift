@@ -113,6 +113,41 @@ public struct VKDialRing: View {
     private var target: Double { state == .normal ? (value ?? 0) : 0 }
 
     public var body: some View {
+        if TSLook.on { tarn } else { dial }
+    }
+
+    /// A stable small number from the name (never `hashValue`, which changes per launch).
+    private var tarnSeed: Double {
+        Double(accessibilityName.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) % 997 }) / 100
+    }
+
+    /// Tengerszem: the tarn gauge, the same centre, frame and accessibility label.
+    private var tarn: some View {
+        let share: Double? = state == .normal ? value.map { Swift.max(0, Swift.min(1, $0 / Swift.max(max, 0.0001))) } : nil
+        return ZStack {
+            TSDepthGauge(value: share, tint: hue.strong, seed: tarnSeed, size: size, quick: followsTouch) { centre }
+            if let band {
+                // the healthy range: a soft ring of mist at the band's middle inset
+                let lo = Swift.max(0, Swift.min(1, band.lowerBound / Swift.max(max, 0.0001)))
+                let hi = Swift.max(0, Swift.min(1, band.upperBound / Swift.max(max, 0.0001)))
+                let mid = CGFloat(1 - (lo + hi) / 2)
+                TSContour(inset: mid, seed: tarnSeed)
+                    .stroke(hue.strong.opacity(0.16), lineWidth: Swift.max(3, size * Double(hi - lo) * 0.5))
+                    .accessibilityHidden(true)
+            }
+            if over && state == .normal && value != nil {
+                // past the top: one thin ring just outside the shore
+                Circle().stroke(hue.strong, lineWidth: 1.5).frame(width: size + 6, height: size + 6)
+                    .accessibilityHidden(true)
+            }
+        }
+        .frame(width: size, height: size)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText)
+    }
+
+    private var dial: some View {
         ZStack {
             VKDialPlate(size: size, dark: scheme == .dark)
             Circle().fill(RadialGradient(colors: [Color.vk(.white.opacity(0.10), light: .white), Color.vk(.white.opacity(0.03), light: .white.opacity(0.75))],

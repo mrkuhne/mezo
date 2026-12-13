@@ -68,6 +68,26 @@ public struct VKHeroPanel: View {
     let tone: VKHeroTone
     public init(tone: VKHeroTone) { self.tone = tone }
     public var body: some View {
+        if TSLook.on { fog } else { mesh }
+    }
+
+    /// Tengerszem: a wash of the tone's hue, ~26 % at the top fading to clear, over the ground.
+    private var fog: some View {
+        let hue: Color = switch tone {
+        case .ma, .regeneracio: TS.sage
+        case .terheles: TS.stone
+        case .alvas: TS.dusk
+        case .naplo: TS.sky
+        case .kaja: TS.sand
+        case .nodata: TS.ink3
+        }
+        return LinearGradient(colors: [hue.opacity(0.26), hue.opacity(0)], startPoint: .top, endPoint: .bottom)
+            .padding(.top, -400)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var mesh: some View {
         let shape = UnevenRoundedRectangle(bottomLeadingRadius: 40, bottomTrailingRadius: 40, style: .continuous)
         shape.fill(MeshGradient(width: 3, height: 3, points: [
             [0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.6, 0.45], [1, 0.55], [0, 1], [0.5, 1], [1, 1],
