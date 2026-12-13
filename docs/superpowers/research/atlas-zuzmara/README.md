@@ -19,7 +19,8 @@
 | [`04-assetek.md`](04-assetek.md) | képek és ikonok leltára, költségnapló |
 | [`05-onkritika.md`](05-onkritika.md) | őszinte önkritika, súlyozott pontszám, ismert hibák |
 | `audit/` | a kiinduló app funkcióleltára (oldalanként) |
-| `kepek/` | szimulátoros képernyőképek és videók |
+| `kepek/` | szimulátoros képernyőképek: mind az öt oldal világos / sötét / legörgetve, öt részletoldal (`*-reszlet.png`), „+” panel, az öt ablakkép nappal és éjjel |
+| `videok/` | `bemutato-vilagos.mp4`, `bemutato-sotet.mp4`: egy teljes végigjárás (töltés → görgetés és összecsukódó sáv → nagyítás a részletoldalra → mind az öt fül → múlt nap kiválasztása, ami a többi oldalon is érvényes → vissza ma → „+” panel) |
 
 ## Futtatás a szimulátorban
 
@@ -45,5 +46,23 @@ Kapcsolók (mind csak fejlesztői buildben):
 | `-previewScore terheles\|regeneracio\|alvas` | a pontszám-részletoldal nyitva |
 | `-zmGallery YES` | az öt ablakjelenet és a műszerek egy táblán |
 | `-holdLoading YES`, `-previewOffline YES` | töltés / nincs net állapot |
+| `-zmDemo YES` | magától lejátszott bemutató-útvonal (a videókhoz) |
+| `-previewRoom alvas\|suly\|…` | egy szoba nyitva (a Súly szoba a Test részletoldala) |
+| `-zmEtelSub score\|search\|goals` | Étel aloldal nyitva (a `score` az Étel részletoldala) |
+| `-naploSlot 10:00` | Napló: egy kész bejelentkezés válaszai nyitva |
+| `-zmEdzesState problem\|offline` | Edzés: hiba / nincs net állapot |
 
 `-preview shell` kitalált, valósnak látszó mintaadatokkal fut (nincs valós egészségadat).
+
+## Ellenőrzés (2026-12-13)
+
+| Mi | Eredmény |
+|---|---|
+| App fordítás (kapcsolóval és nélküle) | sikeres |
+| App tesztek (`xcodebuild test`, Boop) | 1094 teszt, mind zöld |
+| Kit tesztek (`xcodebuild test`, BoopKit) | 2090 teszt; két időzítéses teszt terhelt gépen elbukott, külön futtatva mindkettő zöld (a kísérlet nem érinti a kódjukat) |
+| Öt oldal világos + sötét, teteje és alja | szimulátorban (iPhone 17 Pro), képek a `kepek/` mappában |
+| Legkisebb szélesség (iPhone SE, 375 pont) | mind az öt oldal elfér; egy levágott feliratot javítottunk |
+| Töltés, hiba, üres, nincs net, múlt nap, legnagyobb betűméret | oldalanként, lásd `paritas-*.md` |
+| Kapcsoló nélkül | a mostani app fut változatlanul (oldalanként ellenőrizve) |
+| Nincs ellenőrizve | kézi koppintás (nem volt szimulátor-hozzáférés), hangfelolvasó élőben, „kevesebb mozgás” élőben, telefonon |

@@ -22,14 +22,17 @@ ATLAS
 │            A heted / Heti tanulás → heti oldalak · A mai napod: Étel · Edzés · Egészségfigyelő → fülek
 │            Szokások → szoba / varázsló / rögzítés · Rutin → Rutin oldal / varázsló · Szakértők → oldal / mai lap
 │            Idővonal · naptár lap · fiók
-├─ Étel      (az eddigi Kaja szoba, most fő fül) nap pontszáma · minőség · vércukor · keresés · menü / lista ·
-│            célok · makrók · nettó energia · vércukorgörbe · tényezők · órarács „+” → minden eddigi aloldal
-├─ Napló     négy bejelentkezés · átlagok · A heted · víz / koffein / alkohol / kiegészítők / sport ·
-│            napló (mentés, másik nap, hozzáírás) · automatikus sorok
-├─ Edzés     a mai blokk (Indítás / Folytatom / eredmény / másik nap / aznapi mozgás) · mezociklus vagy építés ·
-│            egyedi edzés / sport · a heted (kardió, izomterhelés, sport) · izmok terhelése · terembeállítás · naptár
-└─ Test      Alvás · Súly · Testadatok (részletek, rögzítés, mérés) · Egészségfigyelő · beállítási javaslat ·
-             testösszetétel / szív és légzés / erőnlét trendjei → mérőszám-részletoldal (Zúzmara)
+├─ Étel      (az eddigi Kaja szoba, most fő fül) nap pontszáma → pontszám-részletoldal (Zúzmara) · minőség ·
+│            vércukor · keresés · menü / lista · célok · makrók · nettó energia · vércukorgörbe · tényezők ·
+│            órarács „+” → minden eddigi aloldal
+├─ Napló     négy bejelentkezés (Pótlom, Most kitöltöm, válaszok) · „Atlas a napról” (múlt nap) · átlagok ·
+│            víz / koffein / alkohol / kiegészítők / sport · napló → napló-lap (Zúzmara) · automatikus sorok
+├─ Edzés     a mai blokk (Indítás → edzés előtti áttekintés (Zúzmara) → lejátszó; Folytatom / eredmény /
+│            másik nap / aznapi mozgás) · mezociklus vagy építés · egyedi edzés / sport · a heted (kardió,
+│            izomterhelés, sport) · izmok terhelése · terembeállítás · naptár
+└─ Test      Alvás (Részletek → Alvás szoba, Rögzítés) · Súly → Súly szoba (Zúzmara: Ma · Test · Napló) ·
+             Testadatok (Megnyitom, Mérés) · Egészségfigyelő · beállítási javaslat ·
+             testösszetétel / szív és légzés / erőnlét trendjei
 ```
 
 ## 2. Előtte → utána (ami helyet váltott)
@@ -46,8 +49,11 @@ ATLAS
 | „A mai napod” | 3 lapozható kártya | bento: Étel + Edzés pár, alatta Egészségfigyelő | egy pillantásra mind a három, lapozás nélkül |
 | Szokások, Szakértők, Rutin, A heted | festett kártyák | tejcsempék ugyanazokkal a gombokkal; heti kártyák pala csempén | színfolt helyett hierarchia |
 
-Nem lett funkció törölve, és nem lett új funkció kitalálva. Ami mélyebb oldalon él (szobák, lapok, varázslók,
-lejátszó), az a régi kinézetben nyílik — a mély aloldalak átrajzolása a jóváhagyás utáni szakasz (master prompt §26).
+Nem lett funkció törölve, és nem lett új funkció kitalálva. Oldalanként egy mélyebb oldal kapta meg a Zúzmara
+kinézetet (Ma: pontszám-részletoldal · Étel: pontszám-részletoldal · Napló: napló-lap · Edzés: edzés előtti áttekintés ·
+Test: Súly szoba). A többi mélyebb oldal (a többi szoba, lap, varázsló, a lejátszó) a régi kinézetben nyílik — ezek
+átrajzolása a jóváhagyás utáni szakasz (master prompt §26). Két apró kiegészítés került be, mindkettő meglévő
+betöltést hív: lehúzásos frissítés az Edzés és a Test oldalon.
 
 ## 3. Megőrzött útvonalak
 
@@ -65,11 +71,11 @@ lejátszó), az a régi kinézetben nyílik — a mély aloldalak átrajzolása 
 
 | Oldal | Múlt | Jövő | Hétsáv jele |
 |---|---|---|---|
-| Ma | aznapi összefoglaló (szerverről), csak az aznapi blokkok | nem | pötty: van napértékelés; ma: a Terhelés gyűrűje |
-| Étel | igen | igen (menü) | a nap pontszáma gyűrűként |
-| Napló | igen (8 napos szerkesztési ablak, mint eddig) | nem | bejegyzés van / bejelentkezések gyűrűje |
-| Edzés | igen | igen (tervezett edzés) | kész / tervezett / elmaradt |
-| Test | igen | nem | mérés napja |
+| Ma | aznapi összefoglaló (szerverről), csak az aznapi blokkok | nem | karika: van napértékelés; ma: a Terhelés íve |
+| Étel | igen | igen (menü) | a nap pontszáma íves gyűrűként |
+| Napló | igen (8 napos szerkesztési ablak, mint eddig) | nem | pipa: kész nap; ma: a bejelentkezések íve |
+| Edzés | igen | igen (tervezett edzés) | karika: tervezett · teli pötty: kész · íves gyűrű: fut · halvány jel: elmaradt |
+| Test | igen | nem | pipa: mérés napja |
 
 ## 5. Fenntartott helyek az Atlas Intelligence programnak
 

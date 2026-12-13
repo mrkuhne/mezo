@@ -98,7 +98,9 @@ struct ZMMaPage: View {
                               onAsk: { yesterdayOpen = nil; onChat() })
                 .vkSheetStyle([.large])
         }
-        .task(id: dayReviews?.yesterday) { if let dayReviews { await dayReviews.load(dayReviews.yesterday) } }
+        // an unstructured read: the shell may mount the page twice while it settles, and a cancelled first read would
+        // leave the store's re-ask pause to skip the second (same guard as the Napló page)
+        .task(id: dayReviews?.yesterday) { if let dayReviews { Task { await dayReviews.load(dayReviews.yesterday) } } }
         .sheet(isPresented: $calendarOpen) {
             VKCalendarSheet(selected: pastDay ?? Date(), hue: .terheles, latest: Date()) { picked in
                 calendarOpen = false
@@ -180,7 +182,8 @@ struct ZMMaPage: View {
                     ForEach(dailyScores(brief)) { ring in
                         Button { onScore(ring.kind) } label: { ZMMaScore(ring: ring, waiting: waiting) }
                             .buttonStyle(ZMPressStyle())
-                            .vkZoomSource(ShellPage.score(ring.kind))
+                            // a small clip radius: the default card radius cut the caption's ends on narrow phones
+                            .vkZoomSource(ShellPage.score(ring.kind), radius: 10)
                             .accessibilityHint(isToday ? "Megnyitja a \(ring.kind.title) részleteit" : "")
                             .disabled(!isToday)
                     }
@@ -340,10 +343,17 @@ struct ZMMaScore: View {
             Text(ring.kind.title).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.onSlate)
                 .lineLimit(1).minimumScaleFactor(0.7)
             if waiting { ZMBone(56, height: 9).zmShimmer() } else {
-                Text(ring.caption).font(.caption).foregroundStyle(ZM.onSlate2).multilineTextAlignment(.center)
-                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                // one line if it fits, then one smaller line, then two lines (the narrowest phones)
+                ViewThatFits(in: .horizontal) {
+                    Text(ring.caption).font(.caption).lineLimit(1)
+                    Text(ring.caption).font(.caption2).lineLimit(1)
+                    Text(ring.caption).font(.caption2).lineLimit(2).multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                }
+                .foregroundStyle(ZM.onSlate2)
             }
         }
+        .padding(.bottom, 2)
         .frame(maxWidth: .infinity)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .ignore)
