@@ -5098,5 +5098,16 @@
     "szulo": "mezo-r36n9",
     "cim": "Olcsóbb AI felhasználónként",
     "mit_kapsz": "Egy átlagos felhasználó AI-költsége kb. 42 dollárról kb. 16 dollárra esik havonta: a háttérmunkák az olcsó modellen futnak, a gyorsítótár tényleg talál, az egyszerű kérések (étel, edzés naplózása) gyors úton mennek. A mély kérdésekre ugyanolyan jó válasz jön."
+  },
+  "mezo-r36n9.454": {
+    "tipus": "Kutatás",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "AI — költség-audit",
+    "szulo": "mezo-r36n9",
+    "cim": "Mire költünk AI-pénzt, és mi éri meg",
+    "mit_kapsz": "Egy teljes lista minden AI-funkcióról: mennyibe kerül öt különböző felhasználónál egy hónapban, melyiket használod valójában, melyik fut a háttérben úgy, hogy nem is látod, és melyiket érdemes olcsóbbá tenni, ritkítani vagy kikapcsolni."
   }
 }
