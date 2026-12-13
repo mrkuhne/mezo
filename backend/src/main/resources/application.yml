@@ -786,7 +786,9 @@ mezo:
       # ROLLING window ending now, in days — deliberately not a calendar month.
       cycle-days: 30
       # The three graded steps as a percentage of hard-cap-usd. Must ascend (validated at boot).
-      degrade-at-percent: 70          # every call routes onto the provider's cheap tier
+      # 70 -> 67 on 2026-12-14 (mezo-r36n9.453, owner: keep a user around 20 USD, then the cheap models):
+      # 67 % of 30 USD = 20.10 USD.
+      degrade-at-percent: 67          # every call routes onto the provider's cheap tier
       throttle-cron-at-percent: 90    # the expensive background generators below are suspended too
       stop-at-percent: 100            # every capped call is refused until the window rolls
       # Suspended from the throttle step up: the expensive generators nobody is sitting and waiting
@@ -883,7 +885,23 @@ mezo:
         # mezo-ozri.6: where a budget-degraded call lands (mezo.llm-log.budget.degrade-at-percent).
         # Empty = this provider's own chat-model, which is already the cheap tier.
         degrade-model:
-        feature-models: {}             # LlmCallContext.feature() -> model id (bracket-quote the key)
+        # LlmCallContext.feature() -> model id (bracket-quote the key).
+        # mezo-r36n9.453 (cost per user, measured in mezo-r36n9.451): the background generators nobody waits
+        # for run on the cheap tier — 10x cheaper per token. 14 steady days (11-29..12-12): feed 4 c/run x3/day,
+        # character (terra part) 2 c/day, weekly/memoir/prediction 1.5 c/day, fact merge + profile ~1 c/day.
+        # companion_hypothesis (14 c/day) and companion_chat deliberately stay on the smart tier: observation
+        # quality and deep answers come first (owner, 2026-12-13).
+        feature-models:
+          "[proactive_feed]": gpt-5.6-luna
+          "[proactive_weekly_review]": gpt-5.6-luna
+          "[proactive_memoir]": gpt-5.6-luna
+          "[proactive_prediction]": gpt-5.6-luna
+          "[proactive_challenge]": gpt-5.6-luna
+          "[proactive_weekly]": gpt-5.6-luna
+          "[character]": gpt-5.6-luna
+          "[character_edition]": gpt-5.6-luna
+          "[companion_fact_merge]": gpt-5.6-luna
+          "[companion_profile]": gpt-5.6-luna
         call-kind-models: {}           # CallKind -> model id; wins over feature-models
         # The quality lever of spec §Q1 — same token price, more thinking. MEASURED (mezo-641c);
         # a tool-carrying request still pins `none` regardless, because /v1/chat/completions
