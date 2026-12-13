@@ -18,6 +18,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
+> **2026-12-13 — Boop's chat opens the Saját edzés page (`mezo-r36n9.447`).** `VilagosShell.openScreen("sajat_edzes")` sets `RitmusRouter.ownWorkoutAsked` and opens the Edzés tab; `EdzesRoom` takes the flag once (`onChange(initial:)`) and sets `fulLayer = .custom` after the tab settles (a destination set in the same tick is dropped). DEBUG: `-previewOwnWorkout YES`. The open card uses the barbell art.
+
 > **2026-12-12 — Everyday cards in the chat, and the weekly menu is back (`mezo-r36n9.417`).** Ticks, sport, pantry,
 > supplements, food settings, corrections and deletions as cards; the week's menu and its shopping list open from the Kaja
 > page. Details: §Action cards.

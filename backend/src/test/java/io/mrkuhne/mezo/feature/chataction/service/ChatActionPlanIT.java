@@ -225,6 +225,8 @@ class ChatActionPlanIT extends AbstractChatActionIT {
     void testOpenScreen_shouldOnlyOfferKnownScreens() {
         assertThat(propose(user, "propose_open_screen", "{\"screen\":\"suly\"}").getPayload())
             .containsEntry("title", "Súly");
+        assertThat(propose(user, "propose_open_screen", "{\"screen\":\"sajat_edzes\"}").getPayload())
+            .containsEntry("title", "Egyedi edzés");
         assertThat(turn(user, conversations.conversation(user), "Kérlek.",
             "propose_open_screen {\"screen\":\"gyogyszer\"}").getActions()).isNullOrEmpty();
     }

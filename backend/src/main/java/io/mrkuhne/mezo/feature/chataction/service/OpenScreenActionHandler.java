@@ -14,8 +14,10 @@ import org.springframework.stereotype.Component;
 public class OpenScreenActionHandler implements ChatActionHandler {
 
     /** The closed list: wire name → the screen's name in the app. The tool's description names the same ones. */
-    private static final Map<String, String> SCREENS = Map.of("ma", "Ma", "naplo", "Napló", "edzes", "Edzés",
-        "test", "Test", "etel", "Étel", "alvas", "Alvás", "suly", "Súly", "testadatok", "Testadatok", "a_heted", "A heted");
+    private static final Map<String, String> SCREENS = Map.ofEntries(Map.entry("ma", "Ma"),
+        Map.entry("naplo", "Napló"), Map.entry("edzes", "Edzés"), Map.entry("sajat_edzes", "Egyedi edzés"),
+        Map.entry("test", "Test"), Map.entry("etel", "Étel"), Map.entry("alvas", "Alvás"), Map.entry("suly", "Súly"),
+        Map.entry("testadatok", "Testadatok"), Map.entry("a_heted", "A heted"));
 
     @Override
     public String type() {
@@ -43,7 +45,7 @@ public class OpenScreenActionHandler implements ChatActionHandler {
 
     @Override
     public String line(Map<String, Object> payload) {
-        return "gomb, amely megnyitja ezt a képernyőt: " + payload.get("title");
+        return "gomb, amely csak megnyitja ezt a képernyőt (létrehozni vagy beírni semmit nem tud): " + payload.get("title");
     }
 
     @Override

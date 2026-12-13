@@ -5043,5 +5043,27 @@
     "mit_kapsz": "Egy külön ágon kipróbálható teljes látványterv a referenciakép alapján: napfényes, krémszínű belső udvar boltívvel, a kért vastag üveg csak a főszereplőkön (a nap kártyája, a fejléc és az alsó sáv). Egysoros fejléc (név, naptár, beállítások), közös napválasztó minden oldalhoz, görgetéskor összecsukódó alsó sáv a „Kérdezd Atlastól” mezővel, külön világos és sötét változat. Minden mostani funkció megmaradt; a régi kinézet egy kapcsolóval visszahozható. Képek, videó és önértékelés készült; semmi nem került az élő appba, rád vár a döntés.",
     "session": "Atlas — Átrium designkísérlet",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.447": {
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "session": "Boop — teendők a beszélgetésből",
+    "szulo": "mezo-r36n9",
+    "cim": "Boop őszintén megmondja, mit nem tud még",
+    "mit_kapsz": "Ha valamire még nincs kártyája, például saját edzés összeállítására, Boop ezt rögtön kimondja, és egyenesen a Saját edzés oldalra visz. Nem állítja többé, hogy egy megnyitó gomb létre is hoz valamit."
+  },
+  "mezo-r36n9.449": {
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "session": "Boop — teendők a beszélgetésből",
+    "szulo": "mezo-r36n9",
+    "cim": "Saját edzés a beszélgetésből",
+    "mit_kapsz": "Boop összerakja a mai edzést a gyakorlataidból, sorozatokkal és ismétlésszámokkal. A kártyán átírhatod, egy koppintással elmentődik, és mára elindítható."
   }
 }

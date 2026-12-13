@@ -127,6 +127,7 @@ enum ChatActionLook {
     private static func screenArt(_ screen: String?) -> String {
         switch screen {
         case "edzes": "kaja-edzes-calendar"
+        case "sajat_edzes": "kaja-edzes-barbell"
         case "etel": "kaja-meal-main"
         case "alvas": "kaja-ikon-bed"
         case "suly": "kaja-ikon-weight"

@@ -142,6 +142,7 @@ struct VilagosShell: View {
         case "ma": open(.tab(.ma))
         case "naplo": open(.tab(.naplo))
         case "edzes": open(.tab(.edzes))
+        case "sajat_edzes": router?.ownWorkoutAsked = true; open(.tab(.edzes))
         case "test": open(.tab(.test))
         case "etel": push(.room(RoomEntry(.fuel)))
         case "lista": push(.room(RoomEntry(.fuel, sub: "list")))
@@ -200,6 +201,7 @@ struct VilagosShell: View {
         if let t = d.string(forKey: "vtab").flatMap(VKTab.init(rawValue:)) { select(t) }
         if let k = d.string(forKey: "previewScore").flatMap(ScoreKind.init(rawValue:)) { push(.score(k)) }
         if d.string(forKey: "previewLayer") == "chat" { push(.chat) }
+        if d.bool(forKey: "previewOwnWorkout") { openScreen("sajat_edzes") }
         // `-previewAHeted page|reward|empty|offline` opens „A heted” over Ma; `card` / `naplo` show the entry points
         switch d.string(forKey: "previewAHeted") {
         case "page", "reward", "empty", "offline": select(.ma); push(.aHeted, on: .ma)
