@@ -442,6 +442,7 @@ final class RitmusEnvironment {
         case .rutin: break   // written by the guided flow, which refreshes its own
         case .tick: planCard = card; planCardTick += 1; mealDraftsChanged()
         case .sport, .sportEvent: edzesChanged()
+        case .customWorkout: edzesChanged(); kapacitasChanged()
         case .pantry, .supplement, .foodSettings: mealDraftsChanged()
         case .fix, .remove:
             switch card.payload["target"]?.text {

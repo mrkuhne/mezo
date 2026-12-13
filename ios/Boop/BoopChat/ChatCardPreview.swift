@@ -168,6 +168,27 @@ enum ChatCardPreview {
             return [boop("a1", "Kész:", [card("tick", ["date": .string(day(0)), "rows": .list([row(["name": "D-vitamin"]), row(["name": "Nyújtás, 5 perc"])])], status: "done"), card("menu", menu, status: "done"),
                     card("remove", ["target": .string("meal"), "name": .string("Csirkés rizs"), "date": .string(day(-1))], status: "done"), card("sport", ["sport": .string("basketball"), "date": .string(day(0)), "durationMin": .number(90)], status: "undone")]),
                     boop("a2", "Két tegnapi vacsorát látok: csirkés rizs 19:20-kor, és túrós tál 21:05-kor. Melyiket töröljem?")]
+        case "workout", "workoutdone":
+            func ex(_ n: String, _ sets: Int, _ lo: Int, _ hi: Int, _ kg: Double?) -> ChatActionValue {
+                var o: [String: ChatActionValue] = ["name": .string(n), "sets": .number(Double(sets)), "repMin": .number(Double(lo)), "repMax": .number(Double(hi))]
+                if let kg { o["weightKg"] = .number(kg) }
+                return .object(o)
+            }
+            var w: ChatActionPayload = ["name": .string("Mell–váll · \(ChatStore2Title.todayLong.split(separator: ",").first ?? "")"), "date": .string(day(0)),
+                     "minutes": .number(55), "replacesPlanned": .bool(true), "planned": .object(["label": .string("Vállak és hát")]),
+                     "exercises": .list([ex("Fekvenyomás", 4, 6, 10, 60), ex("Ferdepados nyomás kézisúlyzóval", 3, 8, 12, 24),
+                                         ex("Oldalemelés", 4, 12, 20, 8), ex("Vállból nyomás gépen", 3, 8, 12, 35),
+                                         ex("Tárogatás csigán", 3, 12, 15, nil), ex("Hátsóváll-tárogatás", 3, 12, 20, 7)])]
+            if scene == "workoutdone" {
+                w["workoutId"] = .string("p-custom-1")
+                return [me("q1", "Csinálj mára egy váll–mell edzést."),
+                        boop("a1", "Elmentettem, a Vállak és hát mára kimarad:", [card("custom_workout", w, status: "done")])]
+            }
+            return [me("q1", "Csinálj mára egy váll–mell edzést."),
+                    boop("a1", "Ma a Vállak és hát van betervezve 17:30-ra. Ezt az edzést helyette csinálnád, vagy mellé?"),
+                    me("q2", "Helyette."),
+                    boop("a2", "Holnap két óra röplabdád lesz, ezért a vállat nem hajtom ki: az oldalemelésnél és a hátsó vállnál a sok ismétlés a cél.",
+                         [card("custom_workout", w)])]
         case "states":
             return [boop("a1", "Beírva:", [card("water", water, status: "done"), card("meal", lunch, status: "undone"), card("weight", weight, status: "dismissed")]),
                     boop("a2", "Lejárt:", [card("move_workout", move, status: "expired", reason: "Azon a napon már van edzés.")]),

@@ -7,7 +7,7 @@ import BoopDesign
 
 extension ChatAction {
     var isPlan: Bool {
-        switch kind { case .habit, .experiment, .recipe, .menu, .rutin: true; default: false }
+        switch kind { case .habit, .experiment, .recipe, .menu, .rutin, .customWorkout: true; default: false }
     }
 }
 
@@ -30,6 +30,8 @@ struct ChatPlanCard: View {
     let onConfirm: ([ChatAction], [String: ChatActionPayload]) -> Void
     let onDismiss: ([ChatAction]) -> Void
     let onSay: (String) -> Void
+    /// *Módosítom* on an own workout: the workout editor opens over the chat with the card's rows.
+    var onEdit: (ChatAction) -> Void = { _ in }
     @State private var editing = false
     @State private var page = false
 
@@ -38,9 +40,12 @@ struct ChatPlanCard: View {
     var body: some View {
         if let t = ChatActionText(action, payload: payload.wrappedValue, now: now) {
             let paged = t.kind == .recipe || t.kind == .menu
+            let workout = t.kind == .customWorkout
             ChatCardFrame(art: ChatActionLook.art(t), title: t.title, hue: ChatActionLook.hue(t.kind), confirm: t.confirm,
                           busy: busy, problem: problem, online: online, editing: paged || t.kind == .rutin ? nil : $editing,
-                          writable: t.writable, second: paged ? ("Megnézem", { page = true }) : nil, wide: t.kind == .rutin,
+                          writable: t.writable,
+                          second: paged ? ("Megnézem", { page = true }) : workout ? ("Módosítom", { onEdit(action) }) : nil,
+                          wide: t.kind == .rutin,
                           onConfirm: confirm, onDismiss: { onDismiss([action]) }) {
                 VStack(alignment: .leading, spacing: 14) {
                     switch t.kind {
@@ -49,6 +54,7 @@ struct ChatPlanCard: View {
                     case .recipe: RecipeFace(text: t)
                     case .menu: MenuFace(text: t, busy: busy || !online) { onSay("Kérek másik heti menüt.") }
                     case .rutin: RutinFace(text: t)
+                    case .customWorkout: WorkoutFace(text: t)
                     default: EmptyView()
                     }
                 }
@@ -261,6 +267,43 @@ private struct RecipeFace: View {
             let more = text.foods.count - 5
             Text([more > 0 ? "és még \(more) hozzávaló" : nil, "\(text.servings) adag", "\(text.steps.count) lépés"]
                 .compactMap(\.self).joined(separator: " · ")).font(.footnote).foregroundStyle(VK.ink2)
+        }
+    }
+}
+
+// MARK: - Own workout (mezo-r36n9.449)
+
+private struct WorkoutFace: View {
+    let text: ChatActionText
+    var body: some View {
+        let rows = text.workoutRows
+        PlanValue(words: text.value, changed: text.changed("name"))
+        Text(["\(rows.count) gyakorlat", text.workoutMinutes.map { "kb. \($0) perc" }].compactMap(\.self).joined(separator: " · "))
+            .font(.subheadline.weight(.medium)).foregroundStyle(VK.ink2)
+        VStack(alignment: .leading, spacing: 9) {
+            ForEach(rows.prefix(8)) { r in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        HStack(spacing: 6) {
+                            Text(r.name).font(.subheadline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+                            if r.changed { ChangedTag() }
+                        }
+                        if let w = r.weight { Text(w).font(.caption).foregroundStyle(VK.ink2) }
+                    }
+                    Spacer(minLength: 8)
+                    Text(r.sets).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).monospacedDigit()
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if rows.count > 8 { Text("és még \(rows.count - 8) gyakorlat").font(.footnote).foregroundStyle(VK.ink2) }
+        }
+        if let replaced = text.replacedWorkout {
+            HStack(spacing: 8) {
+                Image(systemName: "arrow.uturn.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2).accessibilityHidden(true)
+                Text("\(replaced) mára kimarad").font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
         }
     }
 }

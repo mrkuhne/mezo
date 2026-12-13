@@ -72,7 +72,7 @@ enum ChatActionLook {
         case .dayClose: "kaja-ikon-evening"
         case .meal, .skipMeal:
             t.text("slot") == "snack" ? "kaja-meal-snack" : t.text("slot") == "breakfast" ? "kaja-search-recipe" : "kaja-meal-main"
-        case .moveWorkout, .workoutTime: "kaja-edzes-barbell"
+        case .moveWorkout, .workoutTime, .customWorkout: "kaja-edzes-barbell"
         case .skipWorkout: t.text("kind") == "sport" ? "kaja-ikon-ball" : "kaja-edzes-barbell"
         case .recovery: "kaja-ikon-recovery"
         case .openScreen: screenArt(t.text("screen"))
@@ -96,7 +96,7 @@ enum ChatActionLook {
         case .weight, .checkin, .recovery: VK.regen
         case .journal, .dayClose: VK.alvas
         case .meal, .skipMeal: VKHue.kaja.strong
-        case .moveWorkout, .workoutTime, .skipWorkout: VK.terheles
+        case .moveWorkout, .workoutTime, .skipWorkout, .customWorkout: VK.terheles
         case .openScreen: VK.ink3
         case .habit: VK.regen
         case .experiment: VK.alvas
@@ -531,7 +531,7 @@ private struct ChatActionEditor: View {
                     number("Szénhidrát", "carbsG", step: 0.5, 0...100) { ChatActionText.decimal($0) }
                     number("Zsír", "fatG", step: 0.5, 0...100) { ChatActionText.decimal($0) }
                 }
-            case .openScreen, .habit, .experiment, .recipe, .menu, .rutin, .tick, .supplement, .foodSettings, .fix, .remove: EmptyView()
+            case .openScreen, .habit, .experiment, .recipe, .menu, .rutin, .tick, .supplement, .foodSettings, .fix, .remove, .customWorkout: EmptyView()
             }
         }
     }
@@ -706,6 +706,10 @@ private struct ChatClosedCard: View {
                 if done, t.kind == .menu {
                     Button("Megnyitom a listát") { onOpen("lista") }.font(.footnote.weight(.semibold))
                         .foregroundStyle(VKHue.kaja.text).buttonStyle(.plain).frame(minHeight: 44)
+                }
+                if done, t.kind == .customWorkout, let id = t.workoutId {
+                    Button("Indítom") { onOpen("edzes_indit:" + id) }.font(.footnote.weight(.semibold))
+                        .foregroundStyle(VKHue.terheles.text).buttonStyle(.plain).frame(minHeight: 44)
                 }
                 }
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }

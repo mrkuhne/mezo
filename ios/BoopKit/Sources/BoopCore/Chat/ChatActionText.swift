@@ -39,6 +39,7 @@ public struct ChatActionText {
         case .recipe: "Recept"
         case .menu: "Heti menü · " + dates(text("weekStart"), days: 7)
         case .rutin: payload["editing"] == .bool(true) ? "A Rutinod módosítása" : "Rutin"
+        case .customWorkout: "Edzés" + (isToday ? " · ma" : daySuffix)
         case .tick: "Kipipálom" + daySuffix
         case .sport: "Sport · " + day
         case .sportEvent: "Sport a naptárba"
@@ -64,7 +65,7 @@ public struct ChatActionText {
         case .openScreen: "Megnyitom"
         case .habit: "Felveszem"
         case .experiment: "Elindítom"
-        case .recipe: "Elmentem"
+        case .recipe, .customWorkout: "Elmentem"
         case .menu: "Jóváhagyom"
         case .rutin: "Átnézem a végigvezetőben"
         case .tick: "Kipipálom"
@@ -101,6 +102,7 @@ public struct ChatActionText {
         case .openScreen: ""
         case .habit, .experiment: text("title") ?? ""
         case .recipe: text("name") ?? "Recept"
+        case .customWorkout: text("name") ?? "Edzés"
         case .menu: "\(menuDays.count) nap"
         case .rutin: rutinGoal
         }
@@ -153,6 +155,7 @@ public struct ChatActionText {
         case .habit: "Szokás: " + value
         case .experiment: "Kísérlet: " + value + ", \(whole("lengthDays") ?? 14) nap"
         case .recipe: "Recept: " + value
+        case .customWorkout: "Edzés: " + value + (isToday ? "" : ", " + day)
         case .menu: "Heti menü, " + dates(text("weekStart"), days: 7)
         case .tick: ticks.filter { $0.on && !$0.done }.map(\.name).joined(separator: ", ")
         case .sport: sportName + ", " + value + (isToday ? "" : ", " + day)
@@ -172,6 +175,7 @@ public struct ChatActionText {
         case .tick: ticks.contains { $0.on && !$0.done }
         case .journal: !(text("text") ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         case .workoutTime: time("time") != nil && time("time") != time("fromTime")
+        case .customWorkout: !workoutRows.isEmpty
         default: true
         }
     }
@@ -307,6 +311,38 @@ public struct ChatActionText {
         out["items"] = .list(items)
         return out
     }
+
+    // MARK: Own workout (mezo-r36n9.449)
+
+    public struct WorkoutRow: Equatable, Identifiable, Sendable {
+        public let id: Int
+        public let name: String
+        /// „4 × 6–10"
+        public let sets: String
+        /// „kb. 60 kg", nil when he never did it
+        public let weight: String?
+        public let changed: Bool
+    }
+
+    public var workoutRows: [WorkoutRow] {
+        (payload["exercises"]?.list ?? []).enumerated().compactMap { i, v -> WorkoutRow? in
+            guard let o = v.object, let name = o["name"]?.text else { return nil }
+            let sets = Int(o["sets"]?.number ?? 3)
+            let lo = Int(o["repMin"]?.number ?? 8), hi = o["repMax"]?.number.map { Int($0) } ?? lo
+            let reps = lo == hi ? "\(lo)" : "\(lo)–\(hi)"
+            let weight = o["weightKg"]?.number.map { "kb. " + Self.decimal($0) + " kg" }
+            return WorkoutRow(id: i, name: name, sets: "\(sets) × \(reps)", weight: weight, changed: changed("item:" + name))
+        }
+    }
+    /// The estimated length in minutes.
+    public var workoutMinutes: Int? { whole("minutes") }
+    /// The planned workout this one takes the place of (it is skipped by the same tap), nil when it comes on top.
+    public var replacedWorkout: String? {
+        guard payload["replacesPlanned"] == .bool(true) else { return nil }
+        return payload["planned"]?.object?["label"]?.text ?? "A betervezett edzés"
+    }
+    /// The saved workout's id (after the tap): *Indítom* starts it.
+    public var workoutId: String? { text("workoutId") }
 
     // MARK: Plans (mezo-r36n9.414)
 
