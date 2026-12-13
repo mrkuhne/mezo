@@ -35,6 +35,8 @@ struct ZMShell: View {
     @State private var folded = false
     @State private var tracker = ZMScrollTracker()
     @State private var day = ZMDay()
+    /// Review only (`-zmDemo YES`): scripted scroll targets per tab.
+    @State private var demoY: [ZMTab: CGFloat] = [:]
     @Namespace private var zoom
     @Environment(AHetedStore.self) private var aHetedStore: AHetedStore?
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
@@ -88,6 +90,7 @@ struct ZMShell: View {
         .onChange(of: router?.workoutAsked) { _, asked in if asked == true { open(.tab(.edzes)) } }
         #if DEBUG
         .onAppear(perform: applyPreview)
+        .task { if UserDefaults.standard.bool(forKey: "zmDemo") { await runDemo() } }
         #endif
     }
 
@@ -96,6 +99,7 @@ struct ZMShell: View {
             tabPage(t)
                 .environment(\.zmTabRoot, true)
                 .environment(\.zmScrollSink, { y in scrolled(t, y) })
+                .environment(\.zmDemoScroll, demoY[t])
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: ShellPage.self) { p in
                     shellPage(p).tint(nil).vkZoomPage(p).vkPage()
@@ -235,6 +239,27 @@ struct ZMShell: View {
     }
 
     #if DEBUG
+    /// The scripted walk for the screen recording: scroll (the bar folds and opens), a score page, the five tabs,
+    /// a day picked on one page and seen on the next, then the „+" panel.
+    private func runDemo() async {
+        func wait(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
+        await wait(3)
+        demoY[.ma] = 700; await wait(2.6)
+        demoY[.ma] = 1500; await wait(2.4)
+        demoY[.ma] = 0; await wait(2.6)
+        open(.score(.regeneracio)); await wait(3.4)
+        pop(); await wait(2.2)
+        for t in [ZMTab.etel, .naplo, .edzes, .test] { select(t); await wait(3.2) }
+        demoY[.test] = 600; await wait(2.4)
+        demoY[.test] = 1; await wait(2)
+        let yesterday = maDayString(BoopClock.now().addingTimeInterval(-86_400))
+        day.pick(yesterday); await wait(2.6)
+        select(ZMTab.naplo); await wait(3)
+        select(ZMTab.ma); await wait(3)
+        day.pick(nil); await wait(2.4)
+        openCapture(); await wait(3)
+    }
+
     /// Simulator review: `-zmtab ma|etel|naplo|edzes|test`, `-zmFolded YES`, `-zmDay yyyy-MM-dd`, plus the old
     /// `-vtab`, `-previewScore`, `-previewLayer chat`, `-previewRoom`.
     private func applyPreview() {

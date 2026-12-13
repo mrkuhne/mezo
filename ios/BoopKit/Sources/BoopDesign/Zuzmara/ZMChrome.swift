@@ -24,6 +24,8 @@ public struct ZMPage<Header: View, Content: View>: View {
     let header: Header
     let content: Content
     @Environment(\.zmScrollSink) private var sink
+    @Environment(\.zmDemoScroll) private var demoScroll
+    @State private var position = ScrollPosition(edge: .top)
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var offset: CGFloat = 0
 
@@ -59,6 +61,11 @@ public struct ZMPage<Header: View, Content: View>: View {
         }
         .scrollIndicators(.hidden)
         .defaultScrollAnchor(ZMPageDebug.anchor)
+        .scrollPosition($position)
+        .onChange(of: demoScroll) { _, y in
+            guard let y else { return }
+            withAnimation(ZMMotion.resolve(.smooth(duration: 1.3), reduce: reduce)) { position.scrollTo(y: y) }
+        }
         .scrollDismissesKeyboard(.interactively)
         .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, new in
             offset = new
@@ -294,4 +301,9 @@ enum ZMPageDebug {
         return nil
         #endif
     }
+}
+
+public extension EnvironmentValues {
+    /// Review only: a scripted demo sets an offset and the page scrolls there smoothly (nil in use).
+    @Entry var zmDemoScroll: CGFloat? = nil
 }
