@@ -903,6 +903,13 @@ mezo:
           "[companion_fact_merge]": gpt-5.6-luna
           "[companion_profile]": gpt-5.6-luna
         call-kind-models: {}           # CallKind -> model id; wins over feature-models
+        # mezo-r36n9.453: explicit prompt-cache breakpoint on the stable leading system prefix
+        # (PromptCacheInterceptor). GPT-5.6 implicit caching only hits a byte-identical prompt; measured in
+        # llm_log the first two chat questions of a burst read 0 cached tokens. Off = today's requests byte for byte.
+        prompt-cache:
+          enabled: true
+          leading-system-messages:
+            "[companion_hypothesis]": 2   # critique/revise: the night's shared context is the 2nd system message
         # The quality lever of spec §Q1 — same token price, more thinking. MEASURED (mezo-641c);
         # a tool-carrying request still pins `none` regardless, because /v1/chat/completions
         # rejects function tools + reasoning effort outright (measured, mezo-ozri.3).
