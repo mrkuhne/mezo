@@ -158,7 +158,7 @@ struct MentaEtelPage: View {
     }
 
     private func metrics(_ kv: KVModel) -> some View {
-        HStack(alignment: .top, spacing: MT.s3) {
+        MTTileRow {
             MTMetricTile(label: "Pontszám", value: kv.locked ? nil : kv.score.map(String.init), unit: kv.score == nil || kv.locked ? nil : "/100",
                          object: "medal", ink: .leaf, action: { shell.push(EtelRoute.score) }) {
                 Text(kv.locked ? "zárva" : kv.dayWord ?? "nincs adat").font(MT.caption).foregroundStyle(MT.ink3).lineLimit(1)

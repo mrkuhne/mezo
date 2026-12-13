@@ -13,8 +13,12 @@ struct MTHero<Foot: View>: View {
     let object: String
     var objectSize: CGFloat = 148
     @ViewBuilder var foot: () -> Foot
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        // at the accessibility sizes the object sits above the sentence and the sentence gets the full width
+        // (beside the object a long word broke in two: „tartományb-an")
+        let big = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: MT.s4) {
             VStack(alignment: .leading, spacing: MT.s2) {
                 if let eyebrow {
@@ -33,7 +37,8 @@ struct MTHero<Foot: View>: View {
                 }
             }
             // the text keeps clear of the object
-            .padding(.trailing, objectSize * 0.62)
+            .padding(.trailing, big ? 0 : objectSize * 0.62)
+            .padding(.top, big ? objectSize * 0.55 : 0)
             .frame(minHeight: objectSize * 0.56, alignment: .topLeading)
             foot()
         }
@@ -118,6 +123,21 @@ struct MTRail<Content: View>: View {
 
 /// **A metric tile** — one number that opens its own page: what it is, the price tag, and one supporting thing
 /// (a chip, a spark). Two or three stand in a row under the hero.
+/// **The tile row** — the three tiles under every hero sit side by side; at the accessibility text sizes they stack, so
+/// a label never truncates to „Pont…". Every page's tile row goes through this one container.
+struct MTTileRow<Content: View>: View {
+    var alignment: VerticalAlignment = .top
+    @ViewBuilder var content: () -> Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: MT.s3))
+            : AnyLayout(HStackLayout(alignment: alignment, spacing: MT.s3))
+        layout { content() }
+    }
+}
+
 struct MTMetricTile<Support: View>: View {
     let label: String
     let value: String?

@@ -38,6 +38,14 @@ struct MentaWeightSheet: View {
 
     private static let range: ClosedRange<Double> = 30...250
 
+    /// Start from the last weigh-in the page knows when this phone has never typed one (the shared default is 80 kg,
+    /// which put a 4–5 kg „change" on screen before the person touched anything).
+    private func startFromLast() {
+        guard UserDefaults.standard.double(forKey: "quick.weightKg") <= 0,
+              let last, let v = Double(last.replacingOccurrences(of: ",", with: ".")) else { return }
+        kg = min(Self.range.upperBound, max(Self.range.lowerBound, (v * 10).rounded() / 10))
+    }
+
     var body: some View {
         MTSheetFrame(eyebrow: "Gyors rögzítés", title: "Súly", onClose: onClose) {
             VStack(alignment: .leading, spacing: MT.s6) {
@@ -58,6 +66,7 @@ struct MentaWeightSheet: View {
         }
         .mtSheet([.large])
         .scrollDismissesKeyboard(.interactively)
+        .onAppear(perform: startFromLast)
     }
 
     // MARK: the value

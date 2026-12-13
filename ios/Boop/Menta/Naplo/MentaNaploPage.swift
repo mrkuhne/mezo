@@ -229,7 +229,7 @@ struct MentaNaploPage: View {
     private func tiles(averages: [NaploDayAverage], done: Int) -> some View {
         let energy = averages.first { $0.id == "energy" }
         let stress = averages.first { $0.id == "stress" }
-        return HStack(spacing: MT.s3) {
+        return MTTileRow(alignment: .center) {
             MTMetricTile(label: "Bejelentkezés", value: "\(done)", unit: "/ 4", object: "clock", ink: .leaf) {
                 MTChip(text: done == 4 ? "mind kész" : "\(4 - done) hátra", ink: done == 4 ? .leaf : .neutral)
             }

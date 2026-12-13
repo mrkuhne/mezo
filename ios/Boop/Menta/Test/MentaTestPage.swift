@@ -121,7 +121,7 @@ struct MentaTestPage: View {
     private func tiles(_ s: TestState) -> some View {
         let sleep = mentaTestClock(s.sleep.lastNight)
         let body = bodyScene
-        return HStack(alignment: .top, spacing: MT.s3) {
+        return MTTileRow {
             MTMetricTile(label: "Alvás", value: sleep?.value, unit: sleep?.unit, object: "pillow", ink: .sky,
                          action: onSleep) {
                 if let t = MentaTestStatus.short(s.sleep.status) { MTChip(text: t, ink: MentaTestStatus.ink(s.sleep.status)) }

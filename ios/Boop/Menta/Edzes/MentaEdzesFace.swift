@@ -118,10 +118,13 @@ struct MentaEdzesFace: View {
     @ViewBuilder private func heroFoot(_ t: EdzesFulToday, _ m: EdzesFulModel) -> some View {
         VStack(alignment: .leading, spacing: MT.s3) {
             if !t.facts.isEmpty {
-                HStack(spacing: MT.s2) {
-                    ForEach(t.facts) { f in
-                        MTChip(text: "\(f.value) \(f.label)", ink: .peach, symbol: f.icon)
-                    }
+                // one row when it fits; stacked when the text is large (the chips truncated to „17:30 kez…")
+                let chips = ForEach(t.facts) { f in
+                    MTChip(text: "\(f.value) \(f.label)", ink: .peach, symbol: f.icon)
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: MT.s2) { chips }
+                    VStack(alignment: .leading, spacing: MT.s2) { chips }
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -154,7 +157,7 @@ struct MentaEdzesFace: View {
     // MARK: - tiles
 
     private func tiles(_ m: EdzesFulModel) -> some View {
-        HStack(spacing: MT.s3) {
+        MTTileRow(alignment: .center) {
             ForEach(m.loads) { l in
                 MTMetricTile(label: l.title, value: l.status == .calibrating ? nil : "\(l.value)",
                              object: l.title == "Kardió" ? "rope" : "kettlebell", ink: loadInk(l)) {
