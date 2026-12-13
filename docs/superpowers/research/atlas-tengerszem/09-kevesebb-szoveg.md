@@ -53,3 +53,20 @@
   `TSMacro` (symbol, tint, title).
 - `TSGlass.swift`: `TSDoor` gained `trailing: AnyView?` (a small gauge before the chevron) and `mark:` (topic mark on
   its picture).
+
+## What changed (built 2026-12-14, screens in [`showcase-r4/`](showcase-r4/))
+
+**Heti tanulás name** — owner's pick from three options: **„Mennyit égetsz valójában?”**, with a small gauge showing
+the signed weekly change (−30) and a flame. (Rejected: „Hangoljunk rád”, „Teljes volt a heted?”.)
+
+| Page | Gone from the card | Now a graphic / moved |
+|---|---|---|
+| Ma | greeting, „jó formában”, „Mai cél 20–40 %”, „7 ó 12 p”, the message text, „Elkészült ma 06:40”, „Jó nap volt”, the Heti date / headline / old→new line, „Étel” word, „0 / 2 400 kcal”, F/Sz/Zs words, „4 gyakorlat · kb. 60 perc”, „Indítás”, both Egészség sentences, the chain-streak sentence, the Rutin kcal line, the expert's quote | three gauges (Terhelés with its target band), message card = painted sun + one topic mark per message topic (moon / heart / sun), tap opens the message sheet with „Beszéljük meg”; kcal gauge + macro icons on one grid; steps gauge; tap on the workout asks „Elindítod az edzést?” (Indítom starts it on the Edzés page, Megnézem opens it); 9/9 gauge with a pulse mark when off; doors with small gauges |
+| Étel | the two headline sentences, „jó nap”, −1500/0/+1500, „égetett”/„evett” words, „Étkezés rögzítése” text button, macro letters, „cél N g”, quality words, factor notes | up/down chips, icon values, round „+” in the panel corner, macro icons, quality gauges |
+| Napló | „A nap négy bejelentkezése”, „0 / 4 kész”, „kimaradt”/„most”, the state sentence, „Most kitöltöm”, the Pótlom chips, „Másik napra” text, empty-state sentence, averages caption | „Bejelentkezések” + 0/4 gauge; the steps themselves are the buttons (open step → fill in, missed step → catch up; breathing ring on the open one); calendar icon; reeds alone; average gauge |
+| Edzés | „Mai edzés” label, muscle subtitle, KEZDÉS/HOSSZ/GYAKORLAT labels, the big „Indítás”, „Optimális”/„Alacsony”, „Optimális sáv: …”, panel subtitles | chip „3. hét · 1. nap”, play + card tap ask „Elindítod az edzést?”, icon row, load gauges with the band and a topic mark when out of band, „Másik nap” chip |
+| Test | „Minden a megszokott tartományban”, „9 mért érték…”, „9/9 normál”, „tegnap éjjel”, „Normál tartomány 78 pont”, „Az utolsó 14 éjszaka”, „szokásos: …”, weight captions and range labels, the „Hosszú távon” explanation panel | 9/9 gauge (flagged kinds as their own marks), moon → sun times, 78 gauge, the usual band behind the bars, icon rows |
+
+Every removed sentence is still spoken by VoiceOver; every removed button's function lives in a tap, a sheet or a
+small icon button. Not checked: tapping through every new tap target in the simulator, the largest type sizes,
+VoiceOver itself, the phone.

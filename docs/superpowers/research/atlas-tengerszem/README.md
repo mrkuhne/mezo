@@ -65,3 +65,5 @@ presentations, routes) and switches only its drawing: `Group { if TSLook.on { ts
 `ios/Boop/Tengerszem/`. The shared day (`TSDay.shared`) drives every page's own day function. The old Világos kit answers
 in the new look when `TSLook.on`, so the ~100 deeper pages follow without being redrawn. No backend, API, AI contract or
 data model was changed.
+
+- **Negyedik kör (2026-12-14):** kevesebb szöveg, a grafika mondja — mérőórák célsávval, témajelzések, ikonok szavak helyett, a gombok a koppintásba költöztek. [09-kevesebb-szoveg.md](09-kevesebb-szoveg.md), képek: [showcase-r4/](showcase-r4/).

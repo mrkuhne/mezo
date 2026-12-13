@@ -197,7 +197,7 @@ struct TSMaGlance: View {
         return Button { onScore(ring.kind) } label: {
             VStack(spacing: 6) {
                 TSGauge(value: value, range: 0...100, band: waiting ? nil : band, tint: tint(ring.kind), size: size,
-                        figure: figure, unit: ring.percent == nil || waiting ? nil : "%")
+                        figure: figure, unit: nil)  // the ring is the scale; no "%" (round 4)
                 Text(ring.kind.title).font(TSType.small.weight(.semibold)).foregroundStyle(TS.ink2)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }

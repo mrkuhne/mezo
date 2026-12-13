@@ -47,7 +47,7 @@ struct TSEtelJobs: View {
                     }
                     Text(verbatim: kajaJobTitle(card)).font(TSType.bodyStrong).foregroundStyle(TS.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    if card.state == .failed || card.state == .photoWaiting {
+                    if card.state.tsNeedsLine {
                         Text(verbatim: kajaJobLine(card, online: online)).font(TSType.small).foregroundStyle(TS.ink2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -301,5 +301,13 @@ struct TSEtelHourGrid: View {
                 .accessibilityHint("Megnyitja a rögzítést erre az órára")
         }
         .frame(minHeight: 52)
+    }
+}
+
+
+private extension PendingDraft.State {
+    /// Only a failed job or a photo still on the phone keeps its explaining line on the card (round 4).
+    var tsNeedsLine: Bool {
+        switch self { case .failed, .photoWaiting: true; default: false }
     }
 }

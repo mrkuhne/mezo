@@ -43,7 +43,7 @@ public struct TSGauge<Center: View>: View {
                     .animation(still ? nil : TSMotion.component, value: value)
             }
             center
-                .padding(line + 2)
+                .padding(line + 4)
                 .frame(width: size, height: size)
         }
         .frame(width: size, height: size)
