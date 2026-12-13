@@ -43,6 +43,7 @@ Launch arguments (DEBUG, preview data only — no account, no network):
 | `-porcelan NO` | The shipping „Világos" face, for side-by-side comparison |
 | `-previewTest off\|empty\|nohealth`, `-etelDay empty`, `-holdLoading YES`, `-previewOffline YES` | Page states (from the shipping preview set) |
 | `-pcStill YES` | DEBUG: state changes without animation (for screenshots on an overloaded Mac) |
+| `-pcScrollY 0.24` | DEBUG: opens the page scrolled to that fraction of its content (stills of lower sections) |
 | `-pcDemo YES` (+ `-pcDemoDelay 12`) | DEBUG: plays the main transitions by itself — bar fold, every tab, a past day and back, a score page and back, the weight page and back — for a screen recording; the delay is the wait before it starts |
 
 Record the demo:
