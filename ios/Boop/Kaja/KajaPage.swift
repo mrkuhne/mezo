@@ -196,7 +196,9 @@ struct KajaRoot: View {
             default: break
             }
         }
-        .task {
+        // keyed on the client: Étel is a tab in Horizont and may be the first page on screen, before the session's
+        // clients exist — the load must start when the client arrives, not give up (mezo-r36n9.440)
+        .task(id: food == nil) {
             guard store == nil, let food else { return }
             undo.onToast = { toast = $0 }
             undo.onClear = { if toast == $0 { toast = nil } }

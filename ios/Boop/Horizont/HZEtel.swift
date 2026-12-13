@@ -121,8 +121,7 @@ extension KajaPage {
             HStack {
                 HZSectionHead("Energia és makrók")
                 Spacer()
-                HZChips([(id: true, title: "gramm"), (id: false, title: "%")], selection: $grams)
-                    .fixedSize()
+                HZChips([(id: true, title: "gramm"), (id: false, title: "%")], selection: $grams, scrolls: false)
                     .accessibilityLabel("Makrók grammban vagy százalékban")
             }
             HStack(alignment: .center, spacing: HZSpace.l) {
@@ -221,13 +220,21 @@ extension KajaPage {
             }
             KVGlucoseCurve(meals: model.meals, from: 6, to: 23, now: model.nowHour ?? 23, onMeal: onMeal)
                 .frame(height: 120)
-            HStack(spacing: 14) {
-                HZLegendRow(color: VKHue.kaja.strong, label: "szépen simít", value: "")
-                HZLegendRow(color: VK.terheles2, label: "szelídebb domb", value: "")
-                HZLegendRow(color: VK.terheles, label: "megdobja", value: "")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { hzLegend }
+                VStack(alignment: .leading, spacing: 6) { hzLegend }
             }
         }
         .hzPanel(.night)
+    }
+
+    @ViewBuilder private var hzLegend: some View {
+        ForEach([(VKHue.kaja.strong, "szépen simít"), (VK.terheles2, "szelídebb domb"), (VK.terheles, "megdobja")], id: \.1) { c, t in
+            HStack(spacing: 5) {
+                Circle().fill(c).frame(width: 7, height: 7)
+                Text(t).font(.caption2).foregroundStyle(HZ.ink2).fixedSize()
+            }
+        }
     }
 
     private var hzQuality: some View {

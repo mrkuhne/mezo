@@ -229,6 +229,7 @@ public extension Color {
 public enum HZLook {
     public static let storageKey = "atlas.look"
     nonisolated(unsafe) public static var isOn: Bool = {
-        (UserDefaults.standard.string(forKey: storageKey) ?? "horizont") != "eredeti"
+        // `-atlasLook eredeti` on the command line wins over the stored choice
+        (UserDefaults.standard.string(forKey: "atlasLook") ?? UserDefaults.standard.string(forKey: storageKey) ?? "horizont") != "eredeti"
     }()
 }

@@ -71,6 +71,7 @@ public struct HZPageScroll<Content: View>: View {
     @Environment(\.hzChrome) private var chrome
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var compact = false
+    @State private var position = ScrollPosition(edge: .top)
 
     public init(title: String, dateLine: String, onCalendar: (() -> Void)? = nil,
                 onRefresh: (@Sendable () async -> Void)? = nil, @ViewBuilder content: () -> Content) {
@@ -97,6 +98,16 @@ public struct HZPageScroll<Content: View>: View {
                 .padding(.bottom, HZSpace.dockClearance)
         }
         .scrollIndicators(.hidden)
+        .scrollPosition($position)
+        #if DEBUG
+        // `-hzScroll 900`: the page opens scrolled, so a long page can be photographed from the command line
+        .task {
+            let y = UserDefaults.standard.double(forKey: "hzScroll")
+            guard y > 0 else { return }
+            try? await Task.sleep(for: .seconds(2.5))
+            position.scrollTo(y: y)
+        }
+        #endif
         .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y + $0.contentInsets.top }) { _, y in
             chrome?.scrolled(to: y)
             let c = y > 150

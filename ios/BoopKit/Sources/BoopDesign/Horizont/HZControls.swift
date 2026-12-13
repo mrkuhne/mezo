@@ -144,15 +144,24 @@ public struct HZPlayButton: View {
 public struct HZChips<ID: Hashable>: View {
     let items: [(id: ID, title: String)]
     @Binding var selection: ID
+    /// A long set scrolls sideways; a short switch (two or three options) sits at its own width.
+    let scrolls: Bool
     @Namespace private var ns
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(_ items: [(id: ID, title: String)], selection: Binding<ID>) {
-        self.items = items; self._selection = selection
+    public init(_ items: [(id: ID, title: String)], selection: Binding<ID>, scrolls: Bool = true) {
+        self.items = items; self._selection = selection; self.scrolls = scrolls
     }
 
     public var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        if scrolls {
+            ScrollView(.horizontal, showsIndicators: false) { row }.scrollClipDisabled()
+        } else {
+            row
+        }
+    }
+
+    private var row: some View {
             HStack(spacing: 6) {
                 ForEach(items, id: \.id) { item in
                     let on = item.id == selection
@@ -175,8 +184,6 @@ public struct HZChips<ID: Hashable>: View {
                     .accessibilityAddTraits(on ? [.isSelected] : [])
                 }
             }
-        }
-        .scrollClipDisabled()
     }
 }
 
