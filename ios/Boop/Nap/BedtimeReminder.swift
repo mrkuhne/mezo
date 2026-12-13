@@ -45,6 +45,15 @@ extension ReminderCenter {
 
 /// The real centre: local notifications, no server.
 struct SystemReminderCenter: ReminderCenter {
+    #if DEBUG
+    /// `-preview …` runs on sample data with no real reminders. The simulator's notification daemon can stall when the
+    /// Mac is short of memory, and the removals below wait for it synchronously on the main thread — the app froze on
+    /// launch (Kavics review, mezo-r36n9.435). Preview launches skip them.
+    private static let silent = UserDefaults.standard.string(forKey: "preview") != nil
+    #else
+    private static let silent = false
+    #endif
+
     func status() async -> ReminderPermission {
         switch await UNUserNotificationCenter.current().notificationSettings().authorizationStatus {
         case .notDetermined: .notDetermined
@@ -122,6 +131,7 @@ struct SystemReminderCenter: ReminderCenter {
     }
 
     func cancel(id: String) {
+        guard !Self.silent else { return }
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
     }
 
@@ -134,10 +144,12 @@ struct SystemReminderCenter: ReminderCenter {
     }
 
     func removeDelivered(ids: [String]) {
+        guard !Self.silent else { return }
         UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids)
     }
 
     func removeDelivered(withPrefix prefix: String) {
+        guard !Self.silent else { return }
         Task {
             let center = UNUserNotificationCenter.current()
             let ids = await center.deliveredNotifications().map(\.request.identifier).filter { $0.hasPrefix(prefix) }
