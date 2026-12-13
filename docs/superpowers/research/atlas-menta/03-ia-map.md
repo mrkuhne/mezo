@@ -44,4 +44,21 @@ Switch: the Menta frame is on by default on this branch; `-look eredeti` launche
 | Steps | inside the Sport slide | own card in „A mai napod" (same data) |
 | Rutin card / Rutin scene | two different cards | one Menta card that grows the weeks' road, weight trend and three numbers when active |
 
-Page-level moves inside Étel, Napló, Edzés and Test: see each `parity/<page>.md`.
+### Page-level moves (summary; every row in detail in `parity/<page>.md`)
+
+| Page | Function | Before | After |
+|---|---|---|---|
+| Étel | The whole food room | a room pushed from Ma (inner tabs, own header) | the second main tab; capture tiles, meal rail, folds and doors on one page |
+| Étel | Day energy and macros | in-page block + net-energy dial | energy as a price tag in the hero; tap the macro slab → new **Napi energia** ledger page |
+| Étel | Capture modes | composer sheet + per-hour „+" timeline | eight capture tiles (Fotó, Szöveg, Vonalkód, Recept, Kamra, Szokásos, Ital, Víz) into the same composer; the per-hour „+" is gone (the composer's time row covers it) |
+| Étel | Settings (Étrend, Ritmus, Érzékenységek, Kímélő mód, Kiegészítők, pantry add) | room settings sheet | „Beállítások" fold at the bottom of the page, same sheets |
+| Napló | The day's four check-ins | timeline rows | one slab „A nap négy bejelentkezése"; missed ones get „Pótlom" (same catch-up cover) |
+| Napló | Journal line | old `JournalSheet` | new **Egy sor a napról** Menta sheet (same save call, same fields); the „+" sheet still opens the old one |
+| Napló | Day marks (water, coffee, alcohol) | separate rows | „Jelölők és víz" slab with steppers (same 7-day write rule) |
+| Edzés | Week strip and calendar | the room's own strip + calendar sheet | the shared header (one day for all pages); the room's calendar with movement-day marks is no longer reachable (gap) |
+| Edzés | Load dials | two dials | two tiles + „Terhelés a héten" fold with the bands |
+| Edzés | Muscle load | body figure map | bars per muscle with the gym / sport share (no figure: an AI illustration must not act as a muscle-load map) |
+| Test | Alvás / Súly / Testadatok scenes | three separate scenes | three tiles (zoom to the same rooms) + three folds with everything the scenes showed |
+| Test | Weight entry | old sheet | new **Súly rögzítése** Menta sheet (same offline-first save) |
+| Test | Body figure | none | a figure in the hero chosen from the profile's sex (never from name or photo); neutral when unknown |
+
