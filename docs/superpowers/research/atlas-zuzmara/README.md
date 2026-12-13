@@ -21,6 +21,7 @@
 | [`06-belso-idojaras.md`](06-belso-idojaras.md) | 2. kör: a „Belső időjárás” történet, a referencia új elemei, bejelentkezés, esti zárás, bevezető |
 | [tervezési rekord](../../specs/2026-12-13-atlas-zuzmara-idojaras-design.md) | a 2. kör jóváhagyott terve |
 | `audit/` | a kiinduló app funkcióleltára (oldalanként) |
+| `kepek/attekintes-2.png` | 2. kör egy táblán: bejelentkezés (nyugodt, vihar), eredménylap, esti zárás nyitva és lezárva; Ma előrejelzés, Napló lámpás, Test óralap, Étel jegysor, Edzés terem; időjárás-tábla és a bevezető négy lépése |
 | `kepek/attekintes.png` | egy táblán: az öt oldal világosan, sötéten és az öt részletoldal |
 | `kepek/` | szimulátoros képernyőképek: mind az öt oldal világos / sötét / legörgetve, öt részletoldal (`*-reszlet.png`), „+” panel, az öt ablakkép nappal és éjjel |
 | `videok/idojaras-bemutato.mp4` | 2. kör, 27 mp: bejelentkezés borult, havazó égből, bejelentkezés derült égből kivilágított ösvénnyel, lezárt esti zárás csillagos éjjel |
