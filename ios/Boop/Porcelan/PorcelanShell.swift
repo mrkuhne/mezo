@@ -16,9 +16,22 @@ enum PorcelanLook {
 /// The shell `ShellView` hosts: Porcelán's, or the shipping one.
 struct ShellFace: View {
     var body: some View {
-        if PorcelanLook.on { PorcelanShell() } else { VilagosShell() }
+        if PorcelanLook.on {
+            PorcelanShell()
+                #if DEBUG
+                // `-pcStill YES`: review stills on an overloaded Mac, where the simulator hands the app almost no
+                // frames and every animation would freeze on its first frame. State changes apply at once.
+                .transaction { t in if PorcelanStill.on { t.animation = nil; t.disablesAnimations = true } }
+                #endif
+        } else { VilagosShell() }
     }
 }
+
+#if DEBUG
+enum PorcelanStill {
+    static let on = UserDefaults.standard.bool(forKey: "pcStill")
+}
+#endif
 
 private struct PCTabRootKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues {
