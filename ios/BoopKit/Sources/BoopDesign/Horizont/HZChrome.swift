@@ -72,6 +72,7 @@ public struct HZPageScroll<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var compact = false
     @State private var position = ScrollPosition(edge: .top)
+    @Environment(\.hzTabID) private var tabID
 
     public init(title: String, dateLine: String, onCalendar: (() -> Void)? = nil,
                 onRefresh: (@Sendable () async -> Void)? = nil, @ViewBuilder content: () -> Content) {
@@ -100,6 +101,10 @@ public struct HZPageScroll<Content: View>: View {
         .scrollIndicators(.hidden)
         .scrollPosition($position)
         #if DEBUG
+        .onReceive(NotificationCenter.default.publisher(for: .hzTourScroll)) { note in
+            guard (note.object as? String) == tabID, let y = note.userInfo?["y"] as? CGFloat else { return }
+            withAnimation(.smooth(duration: 1.1)) { position.scrollTo(y: y) }
+        }
         // `-hzScroll 900`: the page opens scrolled, so a long page can be photographed from the command line
         .task {
             let y = UserDefaults.standard.double(forKey: "hzScroll")
@@ -530,3 +535,10 @@ public struct HZDockFloor: View {
             .accessibilityHidden(true)
     }
 }
+
+#if DEBUG
+public extension Notification.Name {
+    /// The recording tour's scroll request; `object` is the tab id, `userInfo["y"]` the offset.
+    static let hzTourScroll = Notification.Name("hzTourScroll")
+}
+#endif

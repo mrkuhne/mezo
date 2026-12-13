@@ -244,6 +244,25 @@ struct HorizontShell: View {
         if d.bool(forKey: "hzFold") {
             Task { try? await Task.sleep(for: .milliseconds(1200)); chrome.dockFolded = true }
         }
+        if d.bool(forKey: "hzTour") { Task { await tour() } }
+    }
+
+    /// `-hzTour YES`: a scripted walk for the screen recording — scroll folds the dock, scroll back unfolds it, the
+    /// five tabs one by one, a score page zooms out of its ring and back, the „+” opens.
+    private func tour() async {
+        func wait(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
+        func scroll(_ y: CGFloat) { NotificationCenter.default.post(name: .hzTourScroll, object: tab.rawValue, userInfo: ["y": y]) }
+        await wait(3)
+        scroll(760); await wait(2.6)
+        scroll(0); await wait(2.2)
+        for t in [HZTab.etel, .naplo, .edzes, .test] {
+            select(t); await wait(2.4)
+            if t == .etel { scroll(900); await wait(2.2); scroll(0); await wait(1.6) }
+        }
+        select(.ma); await wait(2)
+        open(.score(.alvas)); await wait(3)
+        pop(); await wait(2.2)
+        openCapture(); await wait(3)
     }
     #endif
 }
