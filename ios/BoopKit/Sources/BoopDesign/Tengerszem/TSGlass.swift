@@ -306,14 +306,18 @@ public struct TSDoor: View {
     private let badge: String?
     private let actionTitle: String?
     private let onAction: (() -> Void)?
+    private let secondTitle: String?
+    private let onSecond: (() -> Void)?
     private let onOpen: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(_ picture: TSIllustration.Name, eyebrow: String? = nil, title: String, line: String? = nil,
                 badge: String? = nil, actionTitle: String? = nil, onAction: (() -> Void)? = nil,
+                secondTitle: String? = nil, onSecond: (() -> Void)? = nil,
                 onOpen: @escaping () -> Void) {
         self.picture = picture; self.eyebrow = eyebrow; self.title = title; self.line = line; self.badge = badge
-        self.actionTitle = actionTitle; self.onAction = onAction; self.onOpen = onOpen
+        self.actionTitle = actionTitle; self.onAction = onAction
+        self.secondTitle = secondTitle; self.onSecond = onSecond; self.onOpen = onOpen
     }
 
     public var body: some View {
@@ -345,7 +349,10 @@ public struct TSDoor: View {
             .accessibilityLabel([eyebrow, title, line, badge].compactMap { $0 }.joined(separator: ", "))
             .accessibilityAddTraits(.isButton)
             if let actionTitle, let onAction {
-                TSButton(actionTitle, kind: .secondary, action: onAction)
+                HStack(spacing: 10) {
+                    TSButton(actionTitle, kind: .secondary, action: onAction)
+                    if let secondTitle, let onSecond { TSButton(secondTitle, kind: .ghost, wide: false, action: onSecond) }
+                }
             }
         }
         .padding(14)

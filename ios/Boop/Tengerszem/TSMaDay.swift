@@ -56,9 +56,19 @@ private struct TSMaDayRow<Detail: View>: View {
     var body: some View {
         Button(action: action) {
             HStack(alignment: .top, spacing: 14) {
-                TSDepthGauge(value: level, tint: tint, rings: 3, seed: seed, size: 50) {
-                    Image(systemName: icon).font(.body.weight(.regular)).foregroundStyle(iconTint)
+                // round 3 (owner: replace the icons): the reference's thin line icon on a round glass pebble, with a
+                // thin ring for how far the day got instead of the painted tarn
+                ZStack {
+                    Color.clear.tsGlass(in: Circle(), .inner)
+                    Circle().fill(tint.opacity(0.16)).padding(4)
+                    Circle().stroke(TS.track, lineWidth: 2.5).padding(1.5)
+                    Circle().trim(from: 0, to: min(max(level ?? 0, 0), 1))
+                        .stroke(tint, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                        .rotationEffect(.degrees(-90)).padding(1.5)
+                    Image(systemName: icon).font(.system(size: 19, weight: .light)).foregroundStyle(TS.ink)
                 }
+                .frame(width: 48, height: 48)
+                .accessibilityHidden(true)
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 VStack(alignment: .leading, spacing: 8) {
                     if typeSize.isAccessibilitySize {

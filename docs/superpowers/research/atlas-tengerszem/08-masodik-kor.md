@@ -59,3 +59,25 @@ untouched). Moves worth knowing:
   smoothness with many frosted layers (each panel is a blur; Instruments not run on the saturated machine), the
   phone. Host-built blocks on Ma (habits, routine, experts, weekly learning) became glass through the shared card
   surface but were not re-laid.
+
+## 6. Round 3 (same evening): doors, new pictures, thinner glass
+
+Owner, verbatim: „alakulunk, már csak a grafikákat meg ikonokat kéne cserélni szerintem pl a rutin kártya, a
+szakértők kártya vagy a heti tanulás kártya. talán kicsit áttetszőbb glass kártyák? vagy lehet ezekre nem kéne ennyi
+info elsőre hanem csak hogy visz valahova és ott mutatni őket részletesen.”
+
+- **Doors instead of full cards** (`TSDoor`): on Ma, Heti tanulás / A heted, Szokások, Rutin and Szakértők are now
+  light glass cards with a painted picture, a small caps name, one title, one line and a chevron; the whole card opens
+  the existing detail page (Testadatok hét / A heted, the Szokások room, the Rutin page or wizard, the Szakértők today
+  sheet → page). The detail graphics (rings, streak dots, weeks road, weight curve, experiment dots) live only on
+  those pages now.
+- **Card-only quick actions stay on the door**: Heti tanulás „Rendben”, Szokások „Befejezem a láncaid” and the next
+  habit's „Megvan” / „Rögzítem” (two buttons when both apply). Szakértők' answer buttons moved to its today sheet,
+  which already has every one of them.
+- **New painted pictures** in the reference's gouache style: stepping stones (Szokások), a trail to a flag (Rutin),
+  five pastel pebbles (Szakértők), an open notebook with a leaf (Heti tanulás); 4 × 0.015 USD. Experiment image total
+  **0.555 of 1.00 USD**.
+- **Icons**: the Ma day rows (Étel, Mozgás, Egészség) lost their painted tarn icons; a thin line icon sits on a round
+  glass pebble with a thin progress ring.
+- **Thinner glass**: the pane veil went from 36 % to 24 % white (dark 40 % → 30 %), nested glass 44 % → 38 %.
+- Screens: [`showcase-r3/`](showcase-r3/).

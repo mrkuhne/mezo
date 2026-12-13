@@ -86,9 +86,11 @@ extension MaPage {
                              sleepScore: dailyScores(brief).first { $0.kind == .alvas }?.percent.map { min($0, 100) })
                     .id("bottom")
             }
-        case .tanulas, .szokasok, .rutinCard, .rutinScene, .szakertok:
-            // the existing components, unchanged: the host's own builder, with its closures, ids and zoom sources
-            section(s)
+        // the host's cards, as doors (owner round 2: less on the card, the detail one tap away)
+        case .tanulas: TSTanulasDoor(onHeti: onHeti, onHeted: onHeted).id("heted")
+        case .szokasok: TSSzokasokDoor(onRoom: onRoom).id("szokasok")
+        case .rutinCard, .rutinScene: TSRutinDoor().id("rutin")
+        case .szakertok: TSSzakertokDoor().id("szakertok")
         }
     }
 
@@ -302,6 +304,196 @@ struct TSMaMessage: View {
                     .accessibilityHint("Megnyitja Atlas rövid értékelését a tegnapi napról")
             }
         }
+    }
+}
+
+// MARK: - Doors (Heti tanulás · Szokások · Rutin · Szakértők)
+
+/// Heti tanulás / „A heted": one door to the weekly page. The Monday lesson card keeps its „Rendben" (hides the card)
+/// as the door's one action; „Megnézem" is the door itself.
+private struct TSTanulasDoor: View {
+    let onHeti: () -> Void
+    let onHeted: () -> Void
+    @Environment(AHetedStore.self) private var aHeted: AHetedStore?
+    @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Group {
+            if let aHeted, aHeted.cardOpen {
+                let week = aHeted.current ?? AHetedWeek(monday: aHeted.reviewed)
+                TSDoor(.notebook, eyebrow: "A heted", title: week.memoir?.title ?? "Átnézzük a hetedet",
+                       line: week.asks.isEmpty ? "Elolvasod két perc alatt" : "\(week.asks.count) gyors kérdés vár",
+                       badge: aHeted.range, onOpen: onHeted)
+                    .vkZoomSource(ShellPage.aHeted, radius: TS.rCard)
+            } else if let card = testadatok?.card {
+                TSDoor(.notebook, eyebrow: "Heti tanulás", title: tdCardHeadline(card),
+                       line: "\(tdKcal(card.appliedBaseKcal - card.stepKcal)) → \(tdKcal(card.appliedBaseKcal)) kcal",
+                       badge: tdWeekRange(card.weekStart),
+                       actionTitle: "Rendben", onAction: { Task { await testadatok?.dismissCard() } },
+                       onOpen: onHeti)
+                    .vkZoomSource(ShellPage.testadatok(.het), radius: TS.rCard)
+            }
+        }
+        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+    }
+}
+
+/// Szokások: the two chains in one line, the room one tap away. The one action: „Befejezem" while the Rutin's chains
+/// are unfinished, else the next habit's „Megvan" / „Rögzítem" (the room has every tick, only „Befejezem" is card-only).
+private struct TSSzokasokDoor: View {
+    let onRoom: (RoomEntry) -> Void
+    @Environment(HabitStore.self) private var store: HabitStore?
+    @State private var room = false
+    @State private var wizard: SzWizardLaunch?
+
+    var body: some View {
+        Group {
+            if let store { door(store) }
+        }
+        .fullScreenCover(item: $wizard) { l in
+            if let store { SzokasVarazslo(store: store, draft: l.draft) { wizard = nil } }
+        }
+        .navigationDestination(isPresented: $room) {
+            if let store { SzokasokRoom(store: store, onOpenLog: { onRoom($0.room) }).vkPage() }
+        }
+    }
+
+    @ViewBuilder private func door(_ store: HabitStore) -> some View {
+        let chains = store.chains.filter(\.isActive)
+        if chains.allSatisfy({ $0.habits.isEmpty }) {
+            TSDoor(.path, eyebrow: "Szokások", title: "Építsd fel a reggeli láncod",
+                   line: "3 pici lépés, egymásra fűzve. Kb. 3 perc.", onOpen: { wizard = SzWizardLaunch.new(store) })
+        } else {
+            let lead = HabitChains.active(chains, now: Date(), eveningFrom: store.eveningLead)
+            let title = chains.prefix(2).map { c -> String in
+                if let n = c.streak?.streakDays, n > 0 { return "\(c.title) \(n) nap" }
+                return "\(c.title) \(c.done)/\(c.total)"
+            }.joined(separator: " · ")
+            let next = lead.flatMap { HabitChains.next(in: $0, after: store.lastTicked) }
+            let line: String? = {
+                if let next { return "Most jön: \(next.title)" }
+                guard let lead else { return nil }
+                return lead.isComplete ? lead.hue.perfect : "Minden megvan, amit most tehetsz"
+            }()
+            let pending = store.lancaidPending
+            if let pending, !store.lancaidRunning {
+                TSDoor(.path, eyebrow: "Szokások", title: title, line: line,
+                       badge: store.phase == .offline ? "nincs net" : nil,
+                       actionTitle: "Befejezem a láncaid", onAction: { Task { _ = await store.applyLancaid(pending) } },
+                       // the next habit's quick action stays on the door too (it was on the card under the banner)
+                       secondTitle: next.map { $0.derived ? (SzLogTarget.of(metric: $0.metric) == nil ? nil : "Rögzítem") : "Megvan" } ?? nil,
+                       onSecond: next.map { n in
+                           n.derived
+                               ? { if let t = SzLogTarget.of(metric: n.metric) { onRoom(t.room) } }
+                               : { Task { await store.tick(n.key) } }
+                       },
+                       onOpen: { room = true })
+            } else if let next, !next.derived {
+                TSDoor(.path, eyebrow: "Szokások", title: title, line: line,
+                       badge: store.phase == .offline ? "nincs net" : nil,
+                       actionTitle: "Megvan", onAction: { Task { await store.tick(next.key) } },
+                       onOpen: { room = true })
+            } else if let next, next.derived, let target = SzLogTarget.of(metric: next.metric) {
+                TSDoor(.path, eyebrow: "Szokások", title: title, line: line,
+                       badge: store.phase == .offline ? "nincs net" : nil,
+                       actionTitle: "Rögzítem", onAction: { onRoom(target.room) }, onOpen: { room = true })
+            } else {
+                TSDoor(.path, eyebrow: "Szokások", title: title, line: line,
+                       badge: store.phase == .offline ? "nincs net" : nil, onOpen: { room = true })
+            }
+        }
+    }
+}
+
+/// Rutin (the card and the running scene are one door): the season, its week, one line; opens the Rutin page, or the
+/// wizard when there is no running Rutin yet.
+private struct TSRutinDoor: View {
+    @Environment(RutinHub.self) private var rutin: RutinHub?
+    @Environment(EvadStore.self) private var evadStore: EvadStore?
+    @State private var launch: RutinLaunch?
+    @State private var page = false
+
+    var body: some View {
+        Group {
+            if RutinFeature.enabled, let rutin {
+                let state = RutinCardState.of(season: evadStore?.overview?.season, week: evadStore?.overview?.head.week,
+                                              saved: rutin.saved, today: RutinHub.today())
+                let words = RutinMaCard(state: state, overview: evadStore?.overview, tap: {})
+                let badge: String? = {
+                    switch state {
+                    case .active(let w, let n): "\(w). hét / \(n)"
+                    case .planned(let start): "indul: \(RutinHub.day(start))"
+                    case .halfDone: "félbehagyva"
+                    case .ended: "véget ért"
+                    case .none: nil
+                    }
+                }()
+                TSDoor(.trail, eyebrow: "Rutin", title: words.title, line: words.line.isEmpty ? nil : words.line,
+                       badge: badge) {
+                    switch state {
+                    case .planned, .active: page = true
+                    default: launch = rutin.startLaunch()
+                    }
+                }
+                .vkZoomSource("rutin-card", radius: TS.rCard)
+            }
+        }
+        .fullScreenCover(item: $launch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
+        .navigationDestination(isPresented: $page) {
+            if let rutin { RutinPage(hub: rutin).vkZoomPage("rutin-card").vkPage() }
+        }
+    }
+}
+
+/// Szakértők: today's leading card as one sentence; the door opens „Ma a szakértőktől" (every answer, tick, decision
+/// and the check-in are there, and „all experts" leads on to their page); without a card for today it opens the page.
+private struct TSSzakertokDoor: View {
+    @Environment(SzakertokStore.self) private var store: SzakertokStore?
+    @Environment(RitmusRouter.self) private var router: RitmusRouter?
+    @State private var pageOpen = false
+    @State private var todayOpen = false
+
+    var body: some View {
+        Group {
+            if let store { door(store) }
+        }
+        .navigationDestination(isPresented: $pageOpen) {
+            if let store { SzakertokPage(store: store, onClose: { pageOpen = false }).vkZoomPage("szakertok-card").vkPage() }
+        }
+        .sheet(isPresented: $todayOpen) {
+            if let store {
+                SzakertokTodaySheet(store: store, onAll: { todayOpen = false; pageOpen = true },
+                                    onCheckin: router.map { r in { todayOpen = false; r.open(.checkin) } })
+                    .vkSheetStyle([.large])
+            }
+        }
+        #if DEBUG
+        .task { if UserDefaults.standard.bool(forKey: "szakertokPage") { pageOpen = true } }
+        .task { if UserDefaults.standard.bool(forKey: "szakertokToday") { todayOpen = true } }
+        #endif
+    }
+
+    @ViewBuilder private func door(_ store: SzakertokStore) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let today = store.today {
+                let d = SzMaDigest(today.cards)
+                if let lead = d.lead {
+                    let t = SzakertokMaCard.copy(lead, allAnswered: d.allAnswered)
+                    let e = (d.lead ?? d.experiment)?.expert ?? .boop
+                    TSDoor(.pebbles, eyebrow: e == .boop ? "Szakértők" : "Szakértők · \(e.name)", title: t.text, line: t.label,
+                           badge: d.more > 0 ? "+\(d.more) további" : nil, onOpen: { todayOpen = true })
+                        .vkZoomSource("szakertok-card", radius: TS.rCard)
+                } else {
+                    TSDoor(.pebbles, eyebrow: "Szakértők", title: "Hét szakértő figyel rád", onOpen: { pageOpen = true })
+                        .vkZoomSource("szakertok-card", radius: TS.rCard)
+                }
+            }
+            if let line = store.errorLine {
+                Text(line).font(TSType.small).foregroundStyle(TS.ink2).padding(.horizontal, 4)
+            }
+        }
+        .task { await store.load() }
     }
 }
 
