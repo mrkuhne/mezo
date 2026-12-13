@@ -38,3 +38,16 @@ owner's Mac — the LuLu firewall blocks it).
 cd ios/BoopKit && xcodebuild test -scheme BoopKit-Package -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max' -skipPackagePluginValidation
 cd ios && xcodebuild test -project Boop.xcodeproj -scheme Boop -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max' -skipPackagePluginValidation
 ```
+
+Last run on this branch (2026-12-13): Boop app 1094 tests in 135 suites passed; `BoopDesignTests` 112 passed (the two
+token tests that pin the ground and the light ink now expect the Rosé values).
+
+## Screenshots and recordings
+
+- `kepek/` — the five places in light and dark, the folded dock, the score detail, the „+" panel, chat, a past day,
+  the Intelligence preview, a deep room, Testadatok, the account sheet (current build, iPhone 17 Pro Max simulator,
+  halved and saved as JPEG).
+- `felvetelek/` — `01-fulek-es-sav` (tab change, dock fold and unfold), `02-nap-es-reszlet` (pick a day → Napló
+  follows → „Ma" back → score zoom into the detail → back), `03-sotet-plusz-es-atlas` (dark: „+" panel, Atlas chat,
+  Étel scroll), `04-teljes-ut` (one longer walk through all of it). HEVC, 390 px wide, made with `simctl io
+  recordVideo` and re-encoded to stay small.

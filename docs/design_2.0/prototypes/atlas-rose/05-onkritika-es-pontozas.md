@@ -36,6 +36,9 @@ egyszerű színfordítás. Atlas arca a délkörös rézérme. Az üzenete föl�
 - **Saját képek:** nem generáltam képet (0 USD a 0,50 USD keretből). A táj, az érmék és az ATLAS-jel kódból rajzolt.
   Emberi alak nincs a fő oldalakon, ezért férfi/női változatra nem volt szükség. Az Edzés plakát 3D súlyzója helyett
   rézérme áll. Egy generált, rézszínű edzésplakát a következő körben szebb lehetne.
+- **Amit ellenőriztem (2026-12-13):** az alkalmazás 1094 automatikus tesztje és a dizájnkészlet tesztjei zöldek (a két
+  színt rögzítő teszt a Rosé értékekre frissült). Valódi szimulátoros képek mindkét módban: `kepek/`. Négy felvétel a
+  fő átmenetekről és egy teljes útról: `felvetelek/`.
 - **Nem ellenőriztem:** a legnagyobb betűméreteket minden oldalon, VoiceOverrel végigmenve; a legkisebb iPhone-szélességet; Instruments-mérést a görgetésről. Ezeket a
   jóváhagyás utáni körre hagytam.
 
