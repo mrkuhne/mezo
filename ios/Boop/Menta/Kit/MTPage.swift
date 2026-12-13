@@ -38,8 +38,11 @@ struct MTPage<Trailing: View, Content: View>: View {
             // once scrolled, the status bar gets a soft veil of the ground so text never runs under the clock
             .overlay(alignment: .top) {
                 if compact {
-                    LinearGradient(colors: [MT.groundMint, MT.groundMint.opacity(0)], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 64)
+                    LinearGradient(stops: [.init(color: MT.groundMint, location: 0),
+                                           .init(color: MT.groundMint, location: 0.55),
+                                           .init(color: MT.groundMint.opacity(0), location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .frame(height: 40)
                         .ignoresSafeArea(edges: .top)
                         .allowsHitTesting(false)
                         .transition(.opacity)
