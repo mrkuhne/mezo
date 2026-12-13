@@ -14,7 +14,7 @@ extension MaPage {
                onPick: { pick($0) },
                onWeek: { pick(faWeekStep(from: faDay, by: $0)) },
                onCalendar: { calendarOpen = true },
-               controls: { FAIconButton("person", label: "Fiók") { openAccount() } }) { proxy in
+               controls: { EmptyView() }) { proxy in
             faStage(proxy)
             FADoors(doors: faDoors(proxy))
             VStack(spacing: FA.gap) {
@@ -31,9 +31,6 @@ extension MaPage {
             .padding(.horizontal, FA.margin)
         }
         .task { faArrived = true }
-        #if DEBUG
-        // Simulator review: `-maScroll mid|bottom` (the same flag as the other look).
-        #endif
     }
 
     // MARK: - Stage: the rail, the globe, the three scores

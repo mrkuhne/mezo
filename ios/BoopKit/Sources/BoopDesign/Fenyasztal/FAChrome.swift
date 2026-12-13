@@ -24,62 +24,47 @@ public struct FABrandMark: View {
 
 /// The header of every main page: mark · ATLAS · the page's name · controls · the date block (opens the calendar).
 /// `compact` is its scrolled state: one slim row.
+/// The page header: one short row — the Atlas mark and name, the page's own controls, the calendar and the settings.
+/// No page title and no date line (owner, 2026-12-13: „A header legyen nagyon rövid, egy sor: app név, naptár ikon és
+/// beállítások, és egyből jöjjön alatta a tartalom vagy a napválasztó"). The page's name and the selected day are
+/// still spoken by VoiceOver; a picked day other than today lights the calendar in the warm signal colour.
 public struct FAHeader<Controls: View>: View {
+    /// Spoken only: the page's name.
     let page: String
-    /// „VASÁRNAP · DEC." — the small line over the day number.
-    let dateTop: String
-    /// „13"
-    let dateBig: String
-    /// „dec. 13., vasárnap" for VoiceOver.
+    /// Spoken only: „dec. 13., vasárnap".
     let dateSpoken: String
     var isToday: Bool
-    var compact: Bool
     let onCalendar: () -> Void
+    let onSettings: () -> Void
     @ViewBuilder var controls: Controls
-    public init(page: String, dateTop: String, dateBig: String, dateSpoken: String, isToday: Bool = true,
-                compact: Bool = false, onCalendar: @escaping () -> Void, @ViewBuilder controls: () -> Controls) {
-        self.page = page; self.dateTop = dateTop; self.dateBig = dateBig; self.dateSpoken = dateSpoken
-        self.isToday = isToday; self.compact = compact; self.onCalendar = onCalendar; self.controls = controls()
+    public init(page: String, dateSpoken: String, isToday: Bool = true, onCalendar: @escaping () -> Void,
+                onSettings: @escaping () -> Void, @ViewBuilder controls: () -> Controls) {
+        self.page = page; self.dateSpoken = dateSpoken; self.isToday = isToday
+        self.onCalendar = onCalendar; self.onSettings = onSettings; self.controls = controls()
     }
     public var body: some View {
-        HStack(alignment: .center, spacing: 10) {
-            FABrandMark(size: compact ? 30 : 40)
-            VStack(alignment: .leading, spacing: compact ? 0 : 1) {
-                Text("ATLAS").font(.custom(Lagy.outfitFamily, size: compact ? 13 : 19, relativeTo: .headline).weight(.medium))
-                    .tracking(compact ? 2.2 : 3).foregroundStyle(FA.ink)
-                Text(page).font(.custom(Lagy.outfitFamily, size: compact ? 13 : 15, relativeTo: .subheadline).weight(.regular))
-                    .foregroundStyle(FA.light)
+        HStack(alignment: .center, spacing: 6) {
+            HStack(spacing: 9) {
+                FABrandMark(size: 30)
+                Text("ATLAS").font(.custom(Lagy.outfitFamily, size: 17, relativeTo: .headline).weight(.medium))
+                    .tracking(3.2).foregroundStyle(FA.ink)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Atlas, \(page)")
             .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 4)
             controls
-            Button(action: onCalendar) {
-                HStack(alignment: .center, spacing: 6) {
-                    VStack(alignment: .trailing, spacing: -3) {
-                        Text(dateTop).faMicro(isToday ? FA.ink2 : FA.warm).lineLimit(1)
-                        if !compact {
-                            Text(dateBig).font(FAFont.num(36, .thin, relativeTo: .largeTitle)).monospacedDigit()
-                                .foregroundStyle(isToday ? FA.ink : FA.warm).contentTransition(.numericText())
-                        }
-                    }
-                    if compact {
-                        Text(dateBig).font(FAFont.num(20, .light, relativeTo: .title3)).monospacedDigit()
-                            .foregroundStyle(isToday ? FA.ink : FA.warm).contentTransition(.numericText())
-                    }
-                    Image(systemName: "calendar").font(.system(size: 13, weight: .light)).foregroundStyle(FA.light)
+            FAIconButton("calendar", label: isToday ? "Naptár" : "Naptár, kiválasztott nap: \(dateSpoken)",
+                         lit: !isToday, action: onCalendar)
+                .overlay(alignment: .topTrailing) {
+                    if !isToday { Circle().fill(FA.warm).frame(width: 7, height: 7).offset(x: -8, y: 9).accessibilityHidden(true) }
                 }
-                .padding(.leading, 6)
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(.rect)
-            }
-            .buttonStyle(FAPressStyle())
-            .accessibilityLabel("Dátum: \(dateSpoken)")
-            .accessibilityHint("Megnyitja a naptárat")
+                .accessibilityHint("Megnyitja a naptárat")
+            FAIconButton("gearshape", label: "Beállítások", action: onSettings)
+                .accessibilityHint("Megnyitja a fiókot és a beállításokat")
         }
-        .padding(.horizontal, FA.margin)
-        .padding(.vertical, compact ? 4 : 8)
+        .padding(.leading, FA.margin).padding(.trailing, FA.margin - 6)
+        .frame(minHeight: 48)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }

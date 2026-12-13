@@ -105,7 +105,9 @@ struct FARingPortal: View {
                 Circle().trim(from: 0.08, to: 0.32).stroke(FA.light.opacity(0.5), style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
                     .frame(width: diameter - band, height: diameter - band)
             }
+            .padding(band)          // the far rim reaches past the ring's own frame: give the raster room for it
             .drawingGroup()
+            .padding(-band)
             TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: paused)) { tl in
                 let turn = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 9) / 9
                 Circle().trim(from: 0, to: 0.09)

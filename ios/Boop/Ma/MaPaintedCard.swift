@@ -12,6 +12,18 @@ struct MaPaintedCard<Ground: View, Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
+        if FALook.enabled {
+            // ATLAS · Fényasztal (mezo-r36n9.434): the painted ground gives way to the instrument panel
+            VStack(alignment: .leading, spacing: 14) { content() }
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background { FAPanelBackground() }
+        } else {
+            painted
+        }
+    }
+
+    private var painted: some View {
         VStack(alignment: .leading, spacing: 16) { content() }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -47,7 +59,16 @@ struct MaChip: View {
 extension View {
     /// The painted card as a modifier for a card that lays out its own content (the Szokások card): the hue's
     /// gradient, a small glossy object tucked into the top right corner, radius 28.
-    func maPainted(_ hue: Color, art: String?, artSize: CGFloat = 76) -> some View {
+    @ViewBuilder func maPainted(_ hue: Color, art: String?, artSize: CGFloat = 76) -> some View {
+        if FALook.enabled {
+            // ATLAS · Fényasztal (mezo-r36n9.434): the instrument panel instead of the painted ground
+            padding(16).frame(maxWidth: .infinity, alignment: .leading).background { FAPanelBackground() }
+        } else {
+            maPaintedGround(hue, art: art, artSize: artSize)
+        }
+    }
+
+    private func maPaintedGround(_ hue: Color, art: String?, artSize: CGFloat) -> some View {
         padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {

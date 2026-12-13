@@ -2,10 +2,11 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// ATLAS · Fényasztal (mezo-r36n9.434): the frame all five main pages share. The header (brand, page name, the
-/// selected day, the calendar, the page's own controls) stays at the top and shrinks once the page is scrolled; the
-/// week strip leads the scroll; the page's stage and panels follow. The scroll drives the dock's fold.
+/// ATLAS · Fényasztal (mezo-r36n9.434): the frame all five main pages share. The header is one short row (the Atlas
+/// name, the page's own controls, the calendar, the settings) and stays at the top; the week strip comes right under
+/// it and leads the scroll; the page's stage and panels follow. The scroll drives the dock's fold.
 struct FAPage<Controls: View, Content: View>: View {
+    /// Spoken only (the dock shows which page this is).
     let page: String
     /// The selected day.
     let day: Date
@@ -18,6 +19,7 @@ struct FAPage<Controls: View, Content: View>: View {
     @ViewBuilder var content: (ScrollViewProxy) -> Content
 
     @State private var compact = false
+    @Environment(\.openAccount) private var openAccount
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -29,22 +31,29 @@ struct FAPage<Controls: View, Content: View>: View {
                         .id(FAPageAnchor.top)
                     content(proxy)
                 }
-                .padding(.top, 6)
+                .padding(.top, 2)
                 .padding(.bottom, FAPageAnchor.dockRoom)
             }
             .scrollIndicators(.hidden)
             .faTracksScroll(compact: $compact)
             .safeAreaInset(edge: .top, spacing: 0) {
-                FAHeader(page: page, dateTop: faDateTop(day), dateBig: faDateBig(day), dateSpoken: maDateLabel(day),
-                         isToday: Calendar.current.isDateInToday(day), compact: compact, onCalendar: onCalendar,
-                         controls: controls)
+                FAHeader(page: page, dateSpoken: maDateLabel(day), isToday: Calendar.current.isDateInToday(day),
+                         onCalendar: onCalendar, onSettings: { openAccount() }, controls: controls)
                     .background {
                         // scrolled: the ground closes behind the header, a hairline under it
-                        FA.ground.opacity(compact ? 0.94 : 0).ignoresSafeArea(edges: .top)
+                        FA.ground.ignoresSafeArea(edges: .top).opacity(compact ? 1 : 0)
                             .overlay(alignment: .bottom) { Rectangle().fill(FA.lineSoft).frame(height: 1).opacity(compact ? 1 : 0) }
                     }
                     .animation(reduceMotion ? nil : FAMotion.component, value: compact)
             }
+            #if DEBUG
+            // Simulator review: `-faScroll <anchor>` scrolls a main page to one of its blocks after it settles.
+            .task {
+                guard let to = UserDefaults.standard.string(forKey: "faScroll") else { return }
+                try? await Task.sleep(for: .milliseconds(2500))
+                proxy.scrollTo(to, anchor: .top)
+            }
+            #endif
         }
         .background { FAGround() }
     }
@@ -103,18 +112,6 @@ func faWeekStep(from day: Date, by step: Int, today: Date = Date(), future: Bool
     let to = c.date(byAdding: .day, value: 7 * step, to: c.startOfDay(for: day)) ?? day
     return future ? to : min(to, c.startOfDay(for: today))
 }
-
-/// „VASÁRNAP · DEC." — the small line over the header's day number.
-func faDateTop(_ date: Date) -> String {
-    let f = DateFormatter()
-    f.locale = Locale(identifier: "hu_HU")
-    f.dateFormat = "EEEE"
-    let day = f.string(from: date)
-    f.dateFormat = "MMM"
-    return "\(day) · \(f.string(from: date))".uppercased(with: f.locale)
-}
-
-func faDateBig(_ date: Date) -> String { "\(faCalendar.component(.day, from: date))" }
 
 /// A picture from the look's own asset catalogue, or nothing when it is not there (the tile then draws its glyph).
 func faImage(_ name: String) -> Image? {
