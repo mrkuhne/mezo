@@ -76,6 +76,9 @@ final class AtriumChrome {
 
     func expandBar() { collapsed = false; travel = 0 }
 
+    /// Round 2: Ma picks its day on the month calendar tile (the reference's calendar), so the strip stays away there.
+    func stripShown(_ r: ATRoom) -> Bool { r != .ma }
+
     #if DEBUG
     /// Simulator review only: asks the visible page to scroll to `y` (the demo autopilot and `-atriumScroll`).
     var demoScroll: (room: ATRoom, y: CGFloat, tick: Int) = (.ma, 0, 0)

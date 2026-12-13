@@ -20,47 +20,47 @@ enum AT {
     static let wall = Color.vk(Color(hex: 0x101513), light: Color(hex: 0xF4EFE6))
     static let wallDeep = Color.vk(Color(hex: 0x0B0F0D), light: Color(hex: 0xEAE3D6))
     /// The floor: the opaque panel the page's content rests on.
-    static let floor = Color.vk(Color(hex: 0x161C19), light: Color(hex: 0xFBF8F2))
+    static let floor = Color.vk(Color(hex: 0x161C19), light: Color(hex: 0xF7F3EC))
     /// A quiet card on the floor.
     static let plate = Color.vk(Color(hex: 0x1F2622), light: Color.white.opacity(0.72))
     /// A pressed / selected fill on the floor.
     static let well = Color.vk(Color(hex: 0x252E29), light: Color(hex: 0xF0EBE0))
 
     // Ink
-    static let ink = Color.vk(Color(hex: 0xF2EEE4), light: Color(hex: 0x1F2A24))
-    static let ink2 = Color.vk(Color(hex: 0xF2EEE4).opacity(0.70), light: Color(hex: 0x4D5A52))
-    static let ink3 = Color.vk(Color(hex: 0xF2EEE4).opacity(0.50), light: Color(hex: 0x66716A))
-    static let hairline = Color.vk(Color(hex: 0xF2EEE4).opacity(0.11), light: Color(hex: 0x1F2A24).opacity(0.10))
-    static let track = Color.vk(Color(hex: 0xF2EEE4).opacity(0.09), light: Color(hex: 0x1F2A24).opacity(0.07))
+    static let ink = Color.vk(Color(hex: 0xF2EEE4), light: Color(hex: 0x3A3B35))
+    static let ink2 = Color.vk(Color(hex: 0xF2EEE4).opacity(0.70), light: Color(hex: 0x5F6058))
+    static let ink3 = Color.vk(Color(hex: 0xF2EEE4).opacity(0.50), light: Color(hex: 0x86877E))
+    static let hairline = Color.vk(Color(hex: 0xF2EEE4).opacity(0.11), light: Color(hex: 0x3A3B35).opacity(0.10))
+    static let track = Color.vk(Color(hex: 0xF2EEE4).opacity(0.09), light: Color(hex: 0x3A3B35).opacity(0.08))
     /// Text on a sage fill.
     static let onSage = Color.vk(Color(hex: 0x101513), light: Color(hex: 0xFBF8F2))
 
     // The accent
-    static let sage = Color.vk(Color(hex: 0x9DB38F), light: Color(hex: 0x6F8466))
+    static let sage = Color.vk(Color(hex: 0x9DB38F), light: Color(hex: 0x7E9579))
     /// Sage that is safe as small text.
-    static let sageDeep = Color.vk(Color(hex: 0xB7CBAA), light: Color(hex: 0x4C6247))
-    static let sageSoft = Color.vk(Color(hex: 0x2B372C), light: Color(hex: 0xD3DBCA))
+    static let sageDeep = Color.vk(Color(hex: 0xB7CBAA), light: Color(hex: 0x586E54))
+    static let sageSoft = Color.vk(Color(hex: 0x2B372C), light: Color(hex: 0xDCE3D5))
 
     // Champagne
-    static let gold = Color.vk(Color(hex: 0xD9BE86), light: Color(hex: 0xC2A56B))
-    static let goldDeep = Color.vk(Color(hex: 0xE3CB98), light: Color(hex: 0x8A6F3B))
+    static let gold = Color.vk(Color(hex: 0xD9BE86), light: Color(hex: 0xC8B07F))
+    static let goldDeep = Color.vk(Color(hex: 0xE3CB98), light: Color(hex: 0x8C7442))
 
     // Mineral data hues
-    static let jade = Color.vk(Color(hex: 0x8FC0B3), light: Color(hex: 0x5F9488))
-    static let dusk = Color.vk(Color(hex: 0x9DB8CB), light: Color(hex: 0x6F8CA0))
-    static let sand = Color.vk(Color(hex: 0xDDBB72), light: Color(hex: 0xC9A24F))
-    static let clay = Color.vk(Color(hex: 0xD98C6F), light: Color(hex: 0xB9674A))
+    static let jade = Color.vk(Color(hex: 0x8FC0B3), light: Color(hex: 0x86A08E))
+    static let dusk = Color.vk(Color(hex: 0x9DB8CB), light: Color(hex: 0x8C9BA1))
+    static let sand = Color.vk(Color(hex: 0xDDBB72), light: Color(hex: 0xC8B07F))
+    static let clay = Color.vk(Color(hex: 0xD98C6F), light: Color(hex: 0xA88763))
     static let stone = Color.vk(Color(hex: 0x8C9189), light: Color(hex: 0x9A9C93))
 
     /// The colour of shadows (a deep olive, never pure black).
-    static let shade = Color.vk(Color(hex: 0x000000), light: Color(hex: 0x39402F))
+    static let shade = Color.vk(Color(hex: 0x000000), light: Color(hex: 0x4A3E28))
 
     // Shape
     static let slabRadius: CGFloat = 28
-    static let plateRadius: CGFloat = 22
+    static let plateRadius: CGFloat = 24
     static let chipRadius: CGFloat = 14
     /// The page's side margin.
-    static let margin: CGFloat = 20
+    static let margin: CGFloat = 16
     static let gap: CGFloat = 12
     /// Room the bottom bar needs under the last content.
     static let barRoom: CGFloat = 112
@@ -72,10 +72,10 @@ struct ATHue: Equatable, Sendable {
     let text: Color
     static let sage = ATHue(color: AT.sage, text: AT.sageDeep)
     static let gold = ATHue(color: AT.gold, text: AT.goldDeep)
-    static let jade = ATHue(color: AT.jade, text: Color.vk(Color(hex: 0x9FCDC1), light: Color(hex: 0x3F7267)))
-    static let dusk = ATHue(color: AT.dusk, text: Color.vk(Color(hex: 0xAEC6D7), light: Color(hex: 0x4A6A80)))
-    static let sand = ATHue(color: AT.sand, text: Color.vk(Color(hex: 0xE5C988), light: Color(hex: 0x856724)))
-    static let clay = ATHue(color: AT.clay, text: Color.vk(Color(hex: 0xE39F85), light: Color(hex: 0x964B31)))
+    static let jade = ATHue(color: AT.jade, text: Color.vk(Color(hex: 0x9FCDC1), light: Color(hex: 0x5A7563)))
+    static let dusk = ATHue(color: AT.dusk, text: Color.vk(Color(hex: 0xAEC6D7), light: Color(hex: 0x5E6D73)))
+    static let sand = ATHue(color: AT.sand, text: Color.vk(Color(hex: 0xE5C988), light: Color(hex: 0x7C6640)))
+    static let clay = ATHue(color: AT.clay, text: Color.vk(Color(hex: 0xE39F85), light: Color(hex: 0x7E6243)))
     static let stone = ATHue(color: AT.stone, text: AT.ink2)
 
     // The app's existing meanings
@@ -98,8 +98,8 @@ extension Font {
     static func atTitle(_ size: CGFloat, weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .title2) -> Font {
         .custom(Lagy.outfitFamily, size: size, relativeTo: style).weight(weight)
     }
-    /// Atlas speaking: the only serif in the app.
-    static func atVoice(_ style: Font.TextStyle = .title3) -> Font { .system(style, design: .serif) }
+    /// Atlas speaking: round 2 follows the reference — a clean sans, a touch heavier (no serif).
+    static func atVoice(_ style: Font.TextStyle = .title3) -> Font { .system(style, design: .default).weight(.semibold) }
 }
 
 extension View {

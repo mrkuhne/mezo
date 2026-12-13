@@ -24,7 +24,7 @@ struct AtriumHeader: View {
                             .transition(.opacity)
                     }
                 }
-            if !compact {
+            if !compact && chrome.stripShown(chrome.room) {
                 AtriumWeekStrip()
                     .frame(height: ATSceneMetrics.weekStrip)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
@@ -35,9 +35,11 @@ struct AtriumHeader: View {
             if compact {
                 let total = chrome.topInset + ATSceneMetrics.headerRow + 30
                 let solid = (chrome.topInset + ATSceneMetrics.headerRow - 2) / total
-                LinearGradient(stops: [.init(color: AT.floor, location: 0), .init(color: AT.floor.opacity(0.96), location: solid),
-                                       .init(color: AT.floor.opacity(0), location: 1)],
-                               startPoint: .top, endPoint: .bottom)
+                Rectangle().fill(.ultraThinMaterial)
+                    .overlay(AT.floor.opacity(0.35))
+                    .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: solid),
+                                                 .init(color: .clear, location: 1)],
+                                         startPoint: .top, endPoint: .bottom))
                     .frame(height: total)
                     .offset(y: -chrome.topInset)
                     .allowsHitTesting(false)
@@ -73,7 +75,7 @@ struct AtriumHeader: View {
                     if away {
                         Circle().fill(AT.sage)
                     } else if !compact {
-                        Circle().fill(AT.plate).overlay { Circle().strokeBorder(AT.hairline, lineWidth: 1) }
+                        Color.clear.atSlab(Circle(), lift: 0.3)
                     }
                 }
                 .frame(width: 44, height: 44)
@@ -97,9 +99,7 @@ struct ATHeaderButton: View {
             Image(systemName: symbol).font(.system(size: 16, weight: .regular)).foregroundStyle(AT.ink)
                 .frame(width: 36, height: 36)
                 .background {
-                    if !bare {
-                        Circle().fill(AT.plate).overlay { Circle().strokeBorder(AT.hairline, lineWidth: 1) }
-                    }
+                    if !bare { Color.clear.atSlab(Circle(), lift: 0.3) }
                 }
                 .frame(width: 44, height: 44)
                 .contentShape(Circle())
@@ -138,10 +138,10 @@ struct AtriumWeekStrip: View {
                     .padding(.top, 11).padding(.bottom, 7)
                     .background {
                         if d.isSelected {
-                            ATArch(foot: 10).fill(AT.sage)
-                                .overlay { ATArch(foot: 10).strokeBorder(.white.opacity(0.25), lineWidth: 1) }
+                            RoundedRectangle(cornerRadius: 14, style: .continuous).fill(AT.sage)
+                                .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.35), lineWidth: 1) }
                                 .shadow(color: AT.shade.opacity(0.18), radius: 6, y: 3)
-                                .padding(.horizontal, 3)
+                                .padding(.horizontal, 4)
                                 .matchedGeometryEffect(id: "pick", in: pick)
                         }
                     }
@@ -153,8 +153,11 @@ struct AtriumWeekStrip: View {
                 .accessibilityAddTraits(d.isSelected ? [.isSelected] : [])
             }
         }
-        .padding(.horizontal, AT.margin - 6)
-        .padding(.vertical, 4)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 2)
+        .atSlab(radius: 22, lift: 0.5)
+        .padding(.horizontal, AT.margin)
+        .padding(.vertical, 2)
         .contentShape(Rectangle())
         .gesture(DragGesture(minimumDistance: 24).onEnded { g in
             guard abs(g.translation.width) > abs(g.translation.height) * 1.4, abs(g.translation.width) > 50 else { return }

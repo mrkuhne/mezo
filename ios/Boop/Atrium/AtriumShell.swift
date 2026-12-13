@@ -296,12 +296,29 @@ struct AtriumShell: View {
 /// changing pages changes the view in the window, not the room.
 struct AtriumRoomBackdrop: View {
     let room: ATRoom
-    @Environment(AtriumChrome.self) private var chrome
-    @State private var sun = AtriumChrome.sunPosition()
+    @Environment(\.colorScheme) private var scheme
 
+    /// Round 2 (owner: „1-1ben olyasmi kéne"): the reference's sunlit atrium as a real photograph behind every page,
+    /// one view of the same place per page; the crystal tiles float in front of it. Night: the same room, dimmed.
     var body: some View {
-        AtriumScene(room: room, metrics: chrome.metrics, sun: room == .ma && chrome.isToday ? sun : nil)
-            .onAppear { sun = AtriumChrome.sunPosition() }
+        GeometryReader { g in
+            Image("at-bg-\(room.rawValue)")
+                .resizable().scaledToFill()
+                .frame(width: g.size.width, height: g.size.height)
+                .clipped()
+                .overlay {
+                    if scheme == .dark {
+                        LinearGradient(colors: [Color(hex: 0x0B100E).opacity(0.62), Color(hex: 0x0B100E).opacity(0.82)],
+                                       startPoint: .top, endPoint: .bottom)
+                    } else {
+                        LinearGradient(stops: [.init(color: .white.opacity(0.30), location: 0), .init(color: .white.opacity(0), location: 0.3),
+                                               .init(color: .white.opacity(0.08), location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                    }
+                }
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
     }
 }
 

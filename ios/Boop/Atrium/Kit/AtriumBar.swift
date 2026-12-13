@@ -43,20 +43,15 @@ struct AtriumBar: View {
                 Button {
                     if collapsed { chrome.expandBar() } else { onSelect(r) }
                 } label: {
-                    VStack(spacing: 2) {
-                        ZStack {
-                            ATGlyphView(glyph: r.glyph, size: 21, weight: active ? 1.9 : 1.6,
-                                        color: active ? AT.onSage : AT.ink2)
-                                .offset(y: active ? 1.5 : 0)
+                    ATGlyphView(glyph: r.glyph, size: 20, weight: active ? 1.9 : 1.7,
+                                color: active ? AT.onSage : AT.sageDeep)
+                        .frame(width: 42, height: 42)
+                        .background {
+                            if !active {
+                                RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(0.42))
+                                    .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.white.opacity(0.9), lineWidth: 0.8) }
+                            }
                         }
-                        .frame(height: collapsed ? 40 : 30)
-                        if !collapsed {
-                            Text(r.title).font(.system(size: 10, weight: active ? .semibold : .medium))
-                                .foregroundStyle(active ? AT.ink : AT.ink3)
-                                .lineLimit(1).fixedSize()
-                                .transition(.opacity)
-                        }
-                    }
                     .frame(maxWidth: shown ? .infinity : 0, maxHeight: .infinity)
                     .opacity(shown ? 1 : 0)
                     .contentShape(Rectangle())
@@ -74,12 +69,12 @@ struct AtriumBar: View {
             GeometryReader { g in
                 let idx = CGFloat(chrome.room.index)
                 let tab = collapsed ? g.size.width : g.size.width / CGFloat(ATRoom.allCases.count)
-                let h: CGFloat = collapsed ? 40 : 30
-                let top: CGFloat = collapsed ? (g.size.height - 40) / 2 : (g.size.height - 44) / 2
-                ATArch(foot: 9).fill(AT.sage)
-                    .overlay { ATArch(foot: 9).strokeBorder(.white.opacity(0.3), lineWidth: 0.8) }
-                    .frame(width: 40, height: h)
-                    .offset(x: (collapsed ? 0 : idx * tab) + (tab - 40) / 2, y: top)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(LinearGradient(colors: [AT.sage.mix(with: .white, by: 0.12), AT.sage], startPoint: .top, endPoint: .bottom))
+                    .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.white.opacity(0.45), lineWidth: 0.8) }
+                    .shadow(color: AT.shade.opacity(0.2), radius: 4, y: 2)
+                    .frame(width: 42, height: 42)
+                    .offset(x: (collapsed ? 0 : idx * tab) + (tab - 42) / 2, y: (g.size.height - 42) / 2)
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -97,7 +92,12 @@ struct AtriumBar: View {
     private func ask(collapsed: Bool) -> some View {
         Button(action: onAsk) {
             HStack(spacing: 10) {
-                ATOrb(size: collapsed ? 28 : 34, alive: true)
+                if collapsed {
+                    Image(systemName: "magnifyingglass").font(.system(size: 16, weight: .regular)).foregroundStyle(AT.ink2)
+                        .transition(.opacity)
+                } else {
+                    ATOrb(size: 34, alive: true)
+                }
                 if collapsed {
                     Text("Kérdezd Atlastól").font(.subheadline).foregroundStyle(AT.ink2)
                         .lineLimit(1).minimumScaleFactor(0.8)
@@ -137,9 +137,10 @@ struct AtriumBar: View {
 /// Under the bar, over the page: the content fades into the floor so nothing busy reads through the glass.
 struct AtriumBarFloor: View {
     var body: some View {
+        // round 2: a light frost, not an opaque floor — the room stays visible under the bar
         LinearGradient(stops: [.init(color: AT.floor.opacity(0), location: 0),
-                               .init(color: AT.floor.opacity(0.86), location: 0.55),
-                               .init(color: AT.floor.opacity(0.97), location: 1)],
+                               .init(color: AT.floor.opacity(0.45), location: 0.6),
+                               .init(color: AT.floor.opacity(0.7), location: 1)],
                        startPoint: .top, endPoint: .bottom)
             .frame(height: 132)
             .ignoresSafeArea(edges: .bottom)

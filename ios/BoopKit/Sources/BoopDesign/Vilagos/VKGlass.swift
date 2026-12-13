@@ -19,10 +19,17 @@ public struct VKPillow: View {
     var radius: CGFloat
     var dark: Bool
     public init(radius: CGFloat = VK.cardRadius, dark: Bool = false) { self.radius = radius; self.dark = dark }
-    public var body: some View {
+    @ViewBuilder public var body: some View {
+        if VKSkin.atrium {
+            VKCrystal(RoundedRectangle(cornerRadius: radius, style: .continuous), dark: dark)
+        } else {
+            pillow
+        }
+    }
+    private var pillow: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let p = dark ? VKPillowPaint.dark : VKPillowPaint.light
-        shape.fill(LinearGradient(colors: [p.top, p.bottom], startPoint: .top, endPoint: .bottom))
+        return shape.fill(LinearGradient(colors: [p.top, p.bottom], startPoint: .top, endPoint: .bottom))
             // glint across the upper-left
             .overlay(shape.fill(LinearGradient(stops: [.init(color: p.glint, location: 0), .init(color: p.glint.opacity(0), location: 0.4)],
                                                startPoint: .topLeading, endPoint: .bottomTrailing)))
@@ -40,6 +47,49 @@ public struct VKPillow: View {
                 .shadow(color: p.shadow, radius: 18, x: 0, y: 10)
                 .shadow(color: p.contact, radius: 1.5, x: 0, y: 1))
             .accessibilityHidden(true)
+    }
+}
+
+/// Atrium round 2 (mezo-r36n9.428, owner: „sokkal áttetszőbb"): a block of clear, slightly milky glass the room's
+/// photo shows through — a frosted face, a bright bevelled rim, the block's edge thickness visible under it, and a
+/// soft shadow that falls only outside it (never darkening what is seen through the glass).
+public struct VKCrystal<S: InsettableShape>: View {
+    let shape: S
+    var dark: Bool
+    var depth: CGFloat
+    public init(_ shape: S, dark: Bool = false, depth: CGFloat = 6) { self.shape = shape; self.dark = dark; self.depth = depth }
+    public var body: some View {
+        ZStack {
+            // the shadow, cut out under the block
+            shape.fill(Color(hex: 0x4A3E28)).blur(radius: 14).offset(y: 10 + depth).opacity(dark ? 0.55 : 0.17)
+                .mask {
+                    Rectangle().padding(-80)
+                        .overlay { shape.blendMode(.destinationOut) }
+                        .compositingGroup()
+                }
+            // the block's edge: its lower face catching the light
+            shape.fill(LinearGradient(colors: [.white.opacity(dark ? 0.12 : 0.75), .white.opacity(dark ? 0.05 : 0.40)],
+                                      startPoint: .top, endPoint: .bottom))
+                .overlay(shape.strokeBorder(.white.opacity(dark ? 0.22 : 0.95), lineWidth: 1))
+                .offset(x: depth * 0.35, y: depth)
+            // the face: frosted and a little milky, the scene blurred through it
+            shape.fill(.ultraThinMaterial).opacity(dark ? 1 : 0.78)
+            shape.fill(LinearGradient(colors: dark ? [.black.opacity(0.16), .black.opacity(0.30)]
+                                                   : [.white.opacity(0.34), .white.opacity(0.12)],
+                                      startPoint: .topLeading, endPoint: .bottomTrailing))
+            // the glint from the top-left
+            shape.fill(LinearGradient(stops: [.init(color: .white.opacity(dark ? 0.10 : 0.55), location: 0),
+                                              .init(color: .white.opacity(0), location: 0.4)],
+                                      startPoint: .topLeading, endPoint: .bottomTrailing))
+            // the bevel: bright at the top-left edge, catching light again at the bottom-right
+            shape.strokeBorder(LinearGradient(stops: [.init(color: .white.opacity(dark ? 0.55 : 1), location: 0),
+                                                      .init(color: .white.opacity(dark ? 0.08 : 0.35), location: 0.5),
+                                                      .init(color: .white.opacity(dark ? 0.30 : 0.85), location: 1)],
+                                              startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.7)
+            shape.inset(by: 2.6).strokeBorder(.white.opacity(dark ? 0.08 : 0.34), lineWidth: 0.6)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

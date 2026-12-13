@@ -125,34 +125,45 @@ struct AtriumMa: View {
 
     // MARK: Hero — the three scores in one glass instrument in front of the window
 
+    /// Round 2: the reference's instruments, each its own crystal block on the room's photo (`AtriumMaTiles.swift`).
     private func hero(_ m: ATSceneMetrics) -> some View {
         let rings = dailyScores(brief)
-        let dial = min(96, (m.width - 2 * AT.margin - 24) / 3 - 10)
-        return VStack(spacing: 0) {
-            Spacer(minLength: 0)
-            HStack(alignment: .top, spacing: 0) {
-                ForEach(Array(rings.enumerated()), id: \.element.id) { i, ring in
-                    Button { onScore(ring.kind) } label: {
-                        AtriumScoreDial(ring: ring, width: dial, waiting: waiting)
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, 16).padding(.bottom, 14)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(ATPressStyle(scale: 0.96))
-                    .vkZoomSource(ShellPage.score(ring.kind))
-                    .disabled(pastDay != nil)
-                    .accessibilityHint(pastDay == nil ? "Megnyitja a \(ring.kind.title) részleteit" : "")
-                    if i < rings.count - 1 {
-                        Rectangle().fill(AT.hairline).frame(width: 1).padding(.vertical, 22).accessibilityHidden(true)
-                    }
-                }
+        let gap: CGFloat = 12
+        let w = m.width - 2 * AT.margin - gap
+        let left = (w * 0.58).rounded(), right = w - left
+        let today = pastDay == nil
+        return VStack(spacing: gap) {
+            HStack(alignment: .top, spacing: gap) {
+                ATTodayTile(rings: rings, waiting: waiting, enabled: today, onScore: onScore)
+                    .frame(width: left)
+                ATClockTile()
+                    .frame(width: right)
+            }
+            .frame(height: 152)
+            HStack(alignment: .top, spacing: gap) {
+                ATMonthTile().frame(width: (w * 0.68).rounded())
+                ATRoomIconsTile(onSelect: onSelect)
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 12)
-            .atSlab(radius: AT.slabRadius)
-            .padding(.horizontal, AT.margin)
-            .padding(.bottom, 6)
+            HStack(alignment: .top, spacing: gap) {
+                ATSleepTile(nights: vitals?.nights ?? [], ring: rings.first { $0.kind == .alvas }, waiting: waiting) {
+                    if today { onScore(.alvas) }
+                }
+                .frame(width: left)
+                ATHabitTile(store: szokasok) { szokasokRoom = true }
+                    .frame(width: right)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            if let brief {
+                ATBriefPlayer(head: maiCopy(brief, .forma).headline,
+                              text: brief.brief.map(\.text).joined(separator: " "),
+                              time: today ? "ma \(maClock(brief.generatedAt))" : maClock(brief.generatedAt),
+                              alive: today, onChat: onChat, review: yesterdayReview,
+                              onReview: { yesterdayOpen = $0 })
+            }
         }
+        .padding(.horizontal, AT.margin)
+        .padding(.top, 6)
     }
 
     // MARK: Floor
@@ -203,7 +214,7 @@ struct AtriumMa: View {
                 .padding(.horizontal, AT.margin)
             }
         case .boop:
-            if let brief { atlasVoice(brief) }
+            EmptyView()   // round 2: Atlas's message is the player tile at the top
         case .szakertok:
             if let szakertok { SzakertokRow(store: szakertok).padding(.horizontal, 16) }
         case .szokasok:

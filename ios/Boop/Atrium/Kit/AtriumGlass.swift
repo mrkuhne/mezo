@@ -15,13 +15,11 @@ struct ATSlabModifier<S: InsettableShape>: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     func body(content: Content) -> some View {
+        // round 2: the reference's crystal block (frosted face, bevel, edge thickness) instead of Liquid Glass
         content
             .background {
-                if reduceTransparency { shape.fill(AT.floor) }
+                if reduceTransparency { shape.fill(AT.floor) } else { VKCrystal(shape, dark: scheme == .dark, depth: 3 * lift + 1) }
             }
-            .glassEffect(reduceTransparency ? .identity : glass, in: shape)
-            .overlay { rim }
-            .background { shadow }
     }
 
     private var glass: Glass {
@@ -71,17 +69,12 @@ extension View {
         modifier(ATSlabModifier(shape: shape, tint: tint, interactive: interactive, lift: lift))
     }
     /// The usual slab: a rounded rectangle.
-    func atSlab(radius: CGFloat = AT.slabRadius, tint: Color? = nil, interactive: Bool = false) -> some View {
-        atSlab(RoundedRectangle(cornerRadius: radius, style: .continuous), tint: tint, interactive: interactive)
+    func atSlab(radius: CGFloat = AT.slabRadius, tint: Color? = nil, interactive: Bool = false, lift: CGFloat = 1) -> some View {
+        atSlab(RoundedRectangle(cornerRadius: radius, style: .continuous), tint: tint, interactive: interactive, lift: lift)
     }
     /// A quiet card on the floor: porcelain fill, a hairline, no shadow to speak of.
     func atPlate(radius: CGFloat = AT.plateRadius, padding: CGFloat = 16) -> some View {
-        self.padding(padding)
-            .background {
-                RoundedRectangle(cornerRadius: radius, style: .continuous).fill(AT.plate)
-                    .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(AT.hairline, lineWidth: 1))
-                    .shadow(color: AT.shade.opacity(0.05), radius: 10, y: 4)
-            }
+        self.padding(padding).modifier(ATCrystalPlate(radius: radius))
     }
 }
 
@@ -142,5 +135,14 @@ struct ATVoice: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A card of the page in round 2: the same crystal block as the instruments (the reference has no opaque cards).
+struct ATCrystalPlate: ViewModifier {
+    let radius: CGFloat
+    @Environment(\.colorScheme) private var scheme
+    func body(content: Content) -> some View {
+        content.background { VKCrystal(RoundedRectangle(cornerRadius: radius, style: .continuous), dark: scheme == .dark) }
     }
 }

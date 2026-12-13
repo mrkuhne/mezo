@@ -22,13 +22,16 @@ struct AtriumPage<Hero: View, Floor: View>: View {
             VStack(spacing: 0) {
                 hero(m)
                     .frame(maxWidth: .infinity)
-                    .frame(height: m.heroHeight, alignment: .top)
-                ATFloor { floor() }
+                // round 2: no opaque floor — every block floats on the room's photo as its own crystal tile
+                VStack(alignment: .leading, spacing: 22) { floor() }
+                    .padding(.top, 22)
+                    .padding(.bottom, AT.barRoom + 20)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
             }
         }
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .top, spacing: 0) {
-            Color.clear.frame(height: ATSceneMetrics.headerRow + ATSceneMetrics.weekStrip)
+            Color.clear.frame(height: ATSceneMetrics.headerRow + (chrome.stripShown(room) ? ATSceneMetrics.weekStrip + 8 : 4))
         }
         .onScrollGeometryChange(for: CGFloat.self) { g in g.contentOffset.y + g.contentInsets.top } action: { _, y in
             chrome.scrolled(room, to: y)
