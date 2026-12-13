@@ -113,7 +113,7 @@ struct VilagosShell: View {
             TestadatokRoot(start: start, onClose: pop)
         case .score(let kind):
             ScoreDetailPage(kind: kind, onBack: pop, onChat: { open(.chat) })
-        case .chat:
+        case .chat, .chatVoice:
             BoopTabView(onBack: pop, onScreen: openScreen)
         }
     }
@@ -228,6 +228,8 @@ enum ShellPage: Hashable {
     case room(RoomEntry)
     case score(ScoreKind)
     case chat
+    /// The chat opened from the Horizont dock's mic: it starts listening at once (atlas-horizont).
+    case chatVoice
     case testadatok(TDLayerStart)
     case aHeted
 }

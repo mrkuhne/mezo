@@ -1,20 +1,23 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// The Világos kit's tokens — every one answers in dark and light (light mode, mezo-r36n9.288.27); dark is the look the owner chose in the S0 spike (spec §11, decision #202,
 /// `mezo-r36n9.288.3`). Our own values; no third-party assets. The name „világos" is the programme's, not the theme's.
 public enum VK {
     // ground and ink
     /// A soft grey dark, not near-black (owner 2026-12-07: „túl sötét", wanted a greyer dark everywhere).
-    public static let ground = Color.vk(Color(red: 0.125, green: 0.13, blue: 0.145),          // #202125
-                                         light: Color(red: 0.941, green: 0.941, blue: 0.961))  // #F0F0F5
-    public static let ink = Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))      // #17181C
-    public static let ink2 = Color.vk(.white.opacity(0.64), light: Color(red: 0.29, green: 0.294, blue: 0.32))   // #4A4B52
-    public static let ink3 = Color.vk(.white.opacity(0.36), light: Color(red: 0.40, green: 0.405, blue: 0.44))  // #666770, AA on the ground
+    public static let ground = Color.hzOr(Color.vk(Color(red: 0.125, green: 0.13, blue: 0.145),          // #202125
+                                         light: Color(red: 0.941, green: 0.941, blue: 0.961)), HZ.ground)  // #F0F0F5
+    public static let ink = Color.hzOr(Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11)), HZ.ink)      // #17181C
+    public static let ink2 = Color.hzOr(Color.vk(.white.opacity(0.64), light: Color(red: 0.29, green: 0.294, blue: 0.32)), HZ.ink2)   // #4A4B52
+    public static let ink3 = Color.hzOr(Color.vk(.white.opacity(0.36), light: Color(red: 0.40, green: 0.405, blue: 0.44)), HZ.ink3)  // #666770, AA on the ground
     /// The "contrast ink" behind every old literal white on glass: white in dark, the ink colour in light, so
     /// `VK.fg.opacity(x)` keeps its role (a faint fill, a soft label) in both looks.
-    public static let fg = Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))
+    public static let fg = Color.hzOr(Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11)), Color.vk(.white, light: Color(hex: 0x171A33)))
     public static let track = Color.vk(.white.opacity(0.08), light: .black.opacity(0.07))
-    public static let hairline = Color.vk(.white.opacity(0.08), light: .black.opacity(0.08))
+    public static let hairline = Color.hzOr(Color.vk(.white.opacity(0.08), light: .black.opacity(0.08)), HZ.hairline)
 
     // score hues: strong end, light end
     public static let terheles = Color(red: 0.98, green: 0.52, blue: 0.13)        // #FA8521
@@ -74,4 +77,17 @@ public struct VKHue: Sendable, Equatable {
                                    textOnLight: Color(red: 0.24, green: 0.44, blue: 0.03))   // #3D7008
     public static let neutral = VKHue(strong: Color.vk(.white.opacity(0.55), light: .black.opacity(0.45)),
                                       light: Color.vk(.white.opacity(0.8), light: .black.opacity(0.25)), textOnLight: VK.ink2)
+}
+
+
+extension Color {
+    /// ATLAS · Horizont (mezo-r36n9.440): a VK token answers the Horizont palette while that look is on, so the pages
+    /// that are not redesigned (rooms, sheets, covers) still read as the same product. Resolved at draw time.
+    static func hzOr(_ standard: Color, _ horizont: Color) -> Color {
+        #if canImport(UIKit)
+        return Color(uiColor: UIColor { t in (HZLook.isOn ? UIColor(horizont) : UIColor(standard)).resolvedColor(with: t) })
+        #else
+        return standard
+        #endif
+    }
 }

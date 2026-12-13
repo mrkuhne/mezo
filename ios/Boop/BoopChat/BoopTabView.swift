@@ -64,6 +64,8 @@ struct BoopTabView: View {
     var onBack: (@MainActor @Sendable () -> Void)? = nil
     /// Opens the screen a card points to (mezo-r36n9.407), by its wire name.
     var onScreen: (String) -> Void = { _ in }
+    /// Opened from the dock's mic (atlas-horizont): start listening as soon as the page is up.
+    var startWithMic: Bool = false
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openCapture) private var openCapture
@@ -245,6 +247,7 @@ struct BoopTabView: View {
             Button("Mégse", role: .cancel) {}
         } message: { _ in Text("Van egy elkezdett, de el nem fogadott Rutinod. Ha lecseréled, az elvész.") }
         .task {
+            if startWithMic && !recording { mic() }
             await chat?.openDaily()
             #if DEBUG
             switch UserDefaults.standard.string(forKey: "previewOpen") {
