@@ -155,24 +155,203 @@ public struct HZPainting: View {
     }
 }
 
-/// The fallback sky: always right with no painting at all.
+/// The fallback sky: always right with no painting at all — the world's gradient, a starfield, the horizon glow, its
+/// planet and the world's own silhouette on the horizon (Kristályváros spires, Kertkupola dome, Csillagvizsgáló,
+/// Gerinc ridge, Köd nebula). Drawn in one `Canvas`, so it costs one layer.
 public struct HZDrawnSky: View {
     let world: HZWorld
     public init(world: HZWorld) { self.world = world }
+
     public var body: some View {
-        GeometryReader { g in
-            ZStack {
-                LinearGradient(colors: world.sky, startPoint: .top, endPoint: .bottom)
-                Circle().fill(RadialGradient(colors: [HZ.amber.opacity(0.85), HZ.rose.opacity(0.25), .clear],
-                                             center: .center, startRadius: 0, endRadius: g.size.width * 0.45))
-                    .frame(width: g.size.width * 0.9).offset(y: g.size.height * 0.42)
-                Circle().fill(LinearGradient(colors: [.white.opacity(0.9), world.sky[1].opacity(0.6)],
-                                             startPoint: .topLeading, endPoint: .bottomTrailing))
-                    .frame(width: g.size.width * 0.12)
-                    .offset(x: g.size.width * 0.28, y: -g.size.height * 0.28)
-                    .opacity(0.8)
+        Canvas { ctx, size in
+            let w = size.width, h = size.height
+            ctx.fill(Path(CGRect(origin: .zero, size: size)),
+                     with: .linearGradient(Gradient(colors: world.sky), startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
+            var rng = HZSeeded(seed: UInt64(world.key.unicodeScalars.reduce(7) { $0 &* 31 &+ UInt64($1.value) }))
+            // stars in the upper half
+            for _ in 0..<46 {
+                let x = rng.next() * w, y = rng.next() * h * 0.55, r = 0.5 + rng.next() * 1.3
+                ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: r, height: r)), with: .color(.white.opacity(0.25 + rng.next() * 0.55)))
+            }
+            if world.key == "test" { nebula(&ctx, w, h) }
+            // the horizon glow
+            let horizon = h * 0.72
+            ctx.fill(Path(ellipseIn: CGRect(x: -w * 0.1, y: horizon - h * 0.28, width: w * 1.2, height: h * 0.56)),
+                     with: .radialGradient(Gradient(colors: [HZ.amber.opacity(0.75), HZ.rose.opacity(0.28), .clear]),
+                                           center: CGPoint(x: w * 0.5, y: horizon), startRadius: 0, endRadius: w * 0.62))
+            planet(&ctx, w, h)
+            switch world.key {
+            case "ma": spires(&ctx, w, h, horizon, &rng)
+            case "etel": dome(&ctx, w, h, horizon)
+            case "naplo": observatory(&ctx, w, h, horizon)
+            case "edzes": ridge(&ctx, w, h)
+            default: sea(&ctx, w, h, horizon)
             }
         }
+        .accessibilityHidden(true)
+    }
+
+    private var ground: Color { HZ.nightDeep }
+
+    private func planet(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat) {
+        let ringed = world.key == "naplo" || world.key == "test"
+        let r = w * (ringed ? 0.13 : 0.08)
+        let c = CGPoint(x: w * 0.74, y: h * (ringed ? 0.24 : 0.2))
+        let body = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2))
+        ctx.fill(body, with: .linearGradient(Gradient(colors: [.white.opacity(0.92), world.hue.opacity(0.55), world.sky[0].opacity(0.4)]),
+                                             startPoint: CGPoint(x: c.x - r, y: c.y - r), endPoint: CGPoint(x: c.x + r, y: c.y + r)))
+        if ringed {
+            var ring = Path(ellipseIn: CGRect(x: c.x - r * 1.9, y: c.y - r * 0.38, width: r * 3.8, height: r * 0.76))
+            ring = ring.applying(CGAffineTransform(translationX: -c.x, y: -c.y).concatenating(.init(rotationAngle: -0.32))
+                .concatenating(.init(translationX: c.x, y: c.y)))
+            ctx.stroke(ring, with: .color(.white.opacity(0.55)), lineWidth: 1.6)
+        }
+    }
+
+    private func silhouette(_ ctx: inout GraphicsContext, _ p: Path, _ h: CGFloat, top: CGFloat, alpha: Double = 0.92) {
+        ctx.fill(p, with: .linearGradient(Gradient(colors: [world.sky.last!.opacity(alpha * 0.85), ground.opacity(alpha)]),
+                                          startPoint: CGPoint(x: 0, y: top), endPoint: CGPoint(x: 0, y: h)))
+    }
+
+    /// Kristályváros: slender crystal spires of different heights, a few lit windows, the lake under them.
+    private func spires(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat, _ horizon: CGFloat, _ rng: inout HZSeeded) {
+        var p = Path()
+        let count = 13
+        for i in 0..<count {
+            let cx = w * (0.04 + 0.92 * CGFloat(i) / CGFloat(count - 1)) + (rng.next() - 0.5) * 10
+            let mid = 1 - abs(CGFloat(i) - CGFloat(count) / 2) / CGFloat(count)   // taller in the middle
+            let top = horizon - h * (0.08 + 0.32 * mid * (0.6 + rng.next() * 0.5))
+            let half = 5 + rng.next() * 9
+            p.move(to: CGPoint(x: cx - half, y: horizon + 2))
+            p.addLine(to: CGPoint(x: cx - half, y: top + half * 2.6))
+            p.addLine(to: CGPoint(x: cx, y: top))
+            p.addLine(to: CGPoint(x: cx + half, y: top + half * 2.6))
+            p.addLine(to: CGPoint(x: cx + half, y: horizon + 2))
+            p.closeSubpath()
+            for _ in 0..<3 where rng.next() > 0.45 {
+                let wy = top + half * 3 + rng.next() * (horizon - top - half * 3)
+                ctx.fill(Path(CGRect(x: cx - 1, y: wy, width: 2, height: 2)), with: .color(HZ.amber.opacity(0.9)))
+            }
+        }
+        silhouette(&ctx, p, h, top: horizon - h * 0.4)
+        lake(&ctx, w, h, horizon)
+    }
+
+    /// Kertkupola: a geodesic glass dome on a low hill, glowing plants inside.
+    private func dome(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat, _ horizon: CGFloat) {
+        var hill = Path()
+        hill.move(to: CGPoint(x: 0, y: horizon + h * 0.04))
+        hill.addQuadCurve(to: CGPoint(x: w, y: horizon), control: CGPoint(x: w * 0.5, y: horizon - h * 0.08))
+        hill.addLine(to: CGPoint(x: w, y: h)); hill.addLine(to: CGPoint(x: 0, y: h)); hill.closeSubpath()
+        let r = w * 0.27, c = CGPoint(x: w * 0.5, y: horizon - h * 0.02)
+        let domeRect = CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)
+        var glass = Path()
+        glass.addArc(center: c, radius: r, startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
+        glass.closeSubpath()
+        ctx.fill(glass, with: .linearGradient(Gradient(colors: [.white.opacity(0.18), world.hue.opacity(0.22)]),
+                                              startPoint: domeRect.origin, endPoint: CGPoint(x: c.x, y: c.y)))
+        for k in 1...3 {   // the plants: soft glowing mounds inside the glass
+            let x = c.x + CGFloat(k - 2) * r * 0.5
+            ctx.fill(Path(ellipseIn: CGRect(x: x - r * 0.28, y: c.y - r * 0.3, width: r * 0.56, height: r * 0.5)),
+                     with: .radialGradient(Gradient(colors: [world.hue.opacity(0.8), world.hue.opacity(0)]),
+                                           center: CGPoint(x: x, y: c.y - r * 0.08), startRadius: 0, endRadius: r * 0.3))
+        }
+        var grid = Path()
+        for a in stride(from: 200.0, through: 340.0, by: 28.0) {   // meridians
+            let rad = a * .pi / 180
+            grid.move(to: c); grid.addLine(to: CGPoint(x: c.x + r * cos(rad), y: c.y + r * sin(rad)))
+        }
+        for f in [0.45, 0.75] {   // parallels
+            grid.addArc(center: c, radius: r * f, startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
+        }
+        ctx.stroke(grid, with: .color(.white.opacity(0.35)), lineWidth: 0.8)
+        ctx.stroke(glass, with: .color(.white.opacity(0.7)), lineWidth: 1.4)
+        silhouette(&ctx, hill, h, top: horizon - h * 0.08)
+    }
+
+    /// Csillagvizsgáló: the domed observatory on a rocky rise, its window lit, the still lake below.
+    private func observatory(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat, _ horizon: CGFloat) {
+        var rise = Path()
+        rise.move(to: CGPoint(x: 0, y: horizon))
+        rise.addLine(to: CGPoint(x: w * 0.12, y: horizon - h * 0.05))
+        rise.addLine(to: CGPoint(x: w * 0.3, y: horizon - h * 0.1))
+        rise.addLine(to: CGPoint(x: w * 0.42, y: horizon - h * 0.04))
+        rise.addLine(to: CGPoint(x: w * 0.55, y: horizon))
+        rise.addLine(to: CGPoint(x: w, y: horizon))
+        rise.addLine(to: CGPoint(x: w, y: h)); rise.addLine(to: CGPoint(x: 0, y: h)); rise.closeSubpath()
+        let base = CGRect(x: w * 0.2, y: horizon - h * 0.2, width: w * 0.16, height: h * 0.11)
+        rise.addRect(base)
+        rise.addArc(center: CGPoint(x: base.midX, y: base.minY), radius: base.width * 0.5,
+                    startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
+        silhouette(&ctx, rise, h, top: horizon - h * 0.3)
+        ctx.fill(Path(CGRect(x: base.midX - 3, y: base.minY - base.width * 0.5, width: 6, height: base.width * 0.5)),
+                 with: .color(HZ.amber.opacity(0.85)))   // the slit, open to the sky
+        ctx.fill(Path(CGRect(x: base.midX - 2, y: base.midY, width: 4, height: 5)), with: .color(HZ.amber.opacity(0.9)))
+        lake(&ctx, w, h, horizon)
+    }
+
+    /// Gerinc: three layers of ridge climbing to a peak, a thin path of light, a slender tower on the far summit.
+    private func ridge(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat) {
+        let layers: [(CGFloat, [CGFloat], Double)] = [
+            (0.62, [0.7, 0.45, 0.62, 0.3, 0.5, 0.66], 0.45),
+            (0.7, [0.78, 0.6, 0.5, 0.64, 0.42, 0.7], 0.7),
+            (0.8, [0.86, 0.72, 0.8, 0.66, 0.84, 0.78], 0.95),
+        ]
+        for (i, layer) in layers.enumerated() {
+            var p = Path()
+            p.move(to: CGPoint(x: 0, y: h * layer.1[0]))
+            for (k, y) in layer.1.enumerated() where k > 0 {
+                p.addLine(to: CGPoint(x: w * CGFloat(k) / CGFloat(layer.1.count - 1), y: h * y))
+            }
+            p.addLine(to: CGPoint(x: w, y: h)); p.addLine(to: CGPoint(x: 0, y: h)); p.closeSubpath()
+            silhouette(&ctx, p, h, top: h * layer.0 - h * 0.2, alpha: layer.2)
+            if i == 0 {   // the tower on the far summit
+                let x = w * 0.6, y = h * 0.3
+                ctx.fill(Path(CGRect(x: x - 1.5, y: y - h * 0.08, width: 3, height: h * 0.08)), with: .color(ground.opacity(0.6)))
+                ctx.fill(Path(ellipseIn: CGRect(x: x - 2.5, y: y - h * 0.085, width: 5, height: 5)), with: .color(HZ.amber))
+            }
+        }
+        var path = Path()   // the path of light up the near ridge
+        path.move(to: CGPoint(x: w * 0.18, y: h))
+        path.addCurve(to: CGPoint(x: w * 0.6, y: h * 0.66), control1: CGPoint(x: w * 0.4, y: h * 0.9),
+                      control2: CGPoint(x: w * 0.36, y: h * 0.72))
+        ctx.stroke(path, with: .color(HZ.amber.opacity(0.55)), style: StrokeStyle(lineWidth: 1.4, dash: [3, 4]))
+    }
+
+    /// Köd: soft clouds of colour over the dark sea.
+    private func nebula(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat) {
+        var blurred = ctx
+        blurred.addFilter(.blur(radius: 26))
+        let clouds: [(CGFloat, CGFloat, CGFloat, Color)] = [
+            (0.25, 0.3, 0.5, HZ.violet), (0.62, 0.22, 0.45, HZ.blue), (0.45, 0.45, 0.4, HZ.rose),
+        ]
+        for c in clouds {
+            blurred.fill(Path(ellipseIn: CGRect(x: w * c.0 - w * c.2 / 2, y: h * c.1 - h * c.2 / 3, width: w * c.2, height: h * c.2 / 1.5)),
+                         with: .color(c.3.opacity(0.45)))
+        }
+    }
+
+    private func sea(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat, _ horizon: CGFloat) {
+        silhouette(&ctx, Path(CGRect(x: 0, y: horizon, width: w, height: h - horizon)), h, top: horizon)
+        ctx.fill(Path(CGRect(x: 0, y: horizon - 0.5, width: w, height: 1)), with: .color(.white.opacity(0.6)))
+    }
+
+    private func lake(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat, _ horizon: CGFloat) {
+        for k in 0..<5 {   // light on still water
+            let y = horizon + 8 + CGFloat(k) * 7
+            let half = w * (0.18 - CGFloat(k) * 0.025)
+            ctx.fill(Path(CGRect(x: w * 0.5 - half, y: y, width: half * 2, height: 1.2)), with: .color(HZ.amber.opacity(0.4 - Double(k) * 0.06)))
+        }
+    }
+}
+
+/// A tiny seeded generator: the same world draws the same sky every time.
+struct HZSeeded {
+    var state: UInt64
+    init(seed: UInt64) { state = seed == 0 ? 0x9E3779B97F4A7C15 : seed }
+    mutating func next() -> CGFloat {
+        state = state &* 6364136223846793005 &+ 1442695040888963407
+        return CGFloat((state >> 33) & 0xFFFFFF) / CGFloat(0xFFFFFF)
     }
 }
 
