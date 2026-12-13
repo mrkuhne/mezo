@@ -1,0 +1,188 @@
+{
+  "style_shared": "Matte unglazed warm ivory ceramic and smooth river stone with one small muted sage-green sprig of leaves, nothing else in frame. Straight-on product photograph, camera slightly above eye level, object centred with generous empty margin all around, filling about 60 percent of the frame. Soft diffuse daylight from the top left, very soft short contact shadow, no harsh highlights, no gloss. Plain seamless pure white background, completely empty. Muted palette of warm ivory, sand and sage green only. Photoreal soft 3D render, studio still life, minimal, premium, calm wellness brand style. No text, no logo, no people.",
+  "assets": [
+    {
+      "id": "kv-hero-ma",
+      "used_in": "Ma page head",
+      "prompt": "A low stack of two smooth pebbles with a small sage sprig leaning against them. Matte unglazed warm ivory ceramic and smooth river stone with one small muted sage-green sprig of leaves, nothing else in frame. Straight-on product photograph, camera slightly above eye level, object centred with generous empty margin all around, filling about 60 percent of the frame. Soft diffuse daylight from the top left, very soft short contact shadow, no harsh highlights, no gloss. Plain seamless pure white background, completely empty. Muted palette of warm ivory, sand and sage green only. Photoreal soft 3D render, studio still life, minimal, premium, calm wellness brand style. No text, no logo, no people.",
+      "model": "fal-ai/flux/dev",
+      "params": {
+        "width": 1000,
+        "height": 1000,
+        "seed": 11,
+        "num_inference_steps": 28,
+        "guidance_scale": 3.5,
+        "output_format": "jpeg"
+      },
+      "aspect_ratio": "1:1 source; cut-out cropped to object bounds with 6 % padding",
+      "color_mode": "RGBA",
+      "pixel_size": {
+        "width": 640,
+        "height": 609
+      },
+      "png_bytes": 345675,
+      "original": "eredeti/kv-hero-ma.jpg",
+      "version": 1,
+      "cost_usd": 0.025,
+      "requests": 1,
+      "fallback": "The app draws a vector pebble stack (KVPebbleStack) when the image is missing."
+    },
+    {
+      "id": "kv-hero-etel",
+      "used_in": "Étel page head",
+      "prompt": "A single small shallow matte ceramic bowl holding a short sprig of sage leaves, seen from the front, only this one bowl and nothing on the floor around it. Matte unglazed warm ivory ceramic and smooth river stone with one small muted sage-green sprig of leaves, nothing else in frame. Straight-on product photograph, camera slightly above eye level, object centred with generous empty margin all around, filling about 60 percent of the frame. Soft diffuse daylight from the top left, very soft short contact shadow, no harsh highlights, no gloss. Plain seamless pure white background, completely empty. Muted palette of warm ivory, sand and sage green only. Photoreal soft 3D render, studio still life, minimal, premium, calm wellness brand style. No text, no logo, no people.",
+      "model": "fal-ai/flux/dev",
+      "params": {
+        "width": 1000,
+        "height": 1000,
+        "seed": 22,
+        "num_inference_steps": 28,
+        "guidance_scale": 3.5,
+        "output_format": "jpeg"
+      },
+      "aspect_ratio": "1:1 source; cut-out cropped to object bounds with 6 % padding",
+      "color_mode": "RGBA",
+      "pixel_size": {
+        "width": 720,
+        "height": 462
+      },
+      "png_bytes": 281448,
+      "original": "eredeti/kv-hero-etel.jpg",
+      "version": 1,
+      "cost_usd": 0.05,
+      "requests": 2,
+      "fallback": "The app draws a vector pebble stack (KVPebbleStack) when the image is missing."
+    },
+    {
+      "id": "kv-hero-naplo",
+      "used_in": "Napló page head",
+      "prompt": "A single closed notebook lying flat, bound in ivory linen, seen from the front, with one smooth pebble resting on top of it and a small sprig beside the pebble. Nothing on the floor around it, no other pebbles. Matte unglazed warm ivory ceramic and smooth river stone with one small muted sage-green sprig of leaves, nothing else in frame. Straight-on product photograph, camera slightly above eye level, object centred with generous empty margin all around, filling about 60 percent of the frame. Soft diffuse daylight from the top left, very soft short contact shadow, no harsh highlights, no gloss. Plain seamless pure white background, completely empty. Muted palette of warm ivory, sand and sage green only. Photoreal soft 3D render, studio still life, minimal, premium, calm wellness brand style. No text, no logo, no people.",
+      "model": "fal-ai/flux/dev",
+      "params": {
+        "width": 1000,
+        "height": 1000,
+        "seed": 34,
+        "num_inference_steps": 28,
+        "guidance_scale": 3.5,
+        "output_format": "jpeg"
+      },
+      "aspect_ratio": "1:1 source; cut-out cropped to object bounds with 6 % padding",
+      "color_mode": "RGBA",
+      "pixel_size": {
+        "width": 720,
+        "height": 370
+      },
+      "png_bytes": 202844,
+      "original": "eredeti/kv-hero-naplo.jpg",
+      "version": 1,
+      "cost_usd": 0.1,
+      "requests": 4,
+      "fallback": "The app draws a vector pebble stack (KVPebbleStack) when the image is missing."
+    },
+    {
+      "id": "kv-hero-edzes",
+      "used_in": "Edzés page head",
+      "prompt": "A kettlebell made of matte ivory ceramic with soft rounded edges, a small sage sprig beside it. Matte unglazed warm ivory ceramic and smooth river stone with one small muted sage-green sprig of leaves, nothing else in frame. Straight-on product photograph, camera slightly above eye level, object centred with generous empty margin all around, filling about 60 percent of the frame. Soft diffuse daylight from the top left, very soft short contact shadow, no harsh highlights, no gloss. Plain seamless pure white background, completely empty. Muted palette of warm ivory, sand and sage green only. Photoreal soft 3D render, studio still life, minimal, premium, calm wellness brand style. No text, no logo, no people.",
+      "model": "fal-ai/flux/dev",
+      "params": {
+        "width": 1000,
+        "height": 1000,
+        "seed": 12,
+        "num_inference_steps": 28,
+        "guidance_scale": 3.5,
+        "output_format": "jpeg"
+      },
+      "aspect_ratio": "1:1 source; cut-out cropped to object bounds with 6 % padding",
+      "color_mode": "RGBA",
+      "pixel_size": {
+        "width": 571,
+        "height": 640
+      },
+      "png_bytes": 338587,
+      "original": "eredeti/kv-hero-edzes.jpg",
+      "version": 1,
+      "cost_usd": 0.1,
+      "requests": 4,
+      "fallback": "The app draws a vector pebble stack (KVPebbleStack) when the image is missing."
+    },
+    {
+      "id": "kv-hero-test",
+      "used_in": "Test page head",
+      "prompt": "One smooth heart-shaped river stone standing upright on its edge facing the camera, in matte warm ivory, one small sage sprig leaning beside it, no other objects. Matte unglazed warm ivory ceramic and smooth river stone with one small muted sage-green sprig of leaves, nothing else in frame. Straight-on product photograph, camera slightly above eye level, object centred with generous empty margin all around, filling about 60 percent of the frame. Soft diffuse daylight from the top left, very soft short contact shadow, no harsh highlights, no gloss. Plain seamless pure white background, completely empty. Muted palette of warm ivory, sand and sage green only. Photoreal soft 3D render, studio still life, minimal, premium, calm wellness brand style. No text, no logo, no people.",
+      "model": "fal-ai/flux/dev",
+      "params": {
+        "width": 1000,
+        "height": 1000,
+        "seed": 43,
+        "num_inference_steps": 28,
+        "guidance_scale": 3.5,
+        "output_format": "jpeg"
+      },
+      "aspect_ratio": "1:1 source; cut-out cropped to object bounds with 6 % padding",
+      "color_mode": "RGBA",
+      "pixel_size": {
+        "width": 680,
+        "height": 541
+      },
+      "png_bytes": 318630,
+      "original": "eredeti/kv-hero-test.jpg",
+      "version": 1,
+      "cost_usd": 0.075,
+      "requests": 3,
+      "fallback": "The app draws a vector pebble stack (KVPebbleStack) when the image is missing."
+    },
+    {
+      "id": "kv-hero-alvas",
+      "used_in": "Alvás (sleep) section head, optional",
+      "prompt": "A single small matte ivory ceramic crescent moon lying on its curve with one small sprig beside it, no other objects or pebbles. Matte unglazed warm ivory ceramic and smooth river stone with one small muted sage-green sprig of leaves, nothing else in frame. Straight-on product photograph, camera slightly above eye level, object centred with generous empty margin all around, filling about 60 percent of the frame. Soft diffuse daylight from the top left, very soft short contact shadow, no harsh highlights, no gloss. Plain seamless pure white background, completely empty. Muted palette of warm ivory, sand and sage green only. Photoreal soft 3D render, studio still life, minimal, premium, calm wellness brand style. No text, no logo, no people.",
+      "model": "fal-ai/flux/dev",
+      "params": {
+        "width": 1000,
+        "height": 1000,
+        "seed": 52,
+        "num_inference_steps": 28,
+        "guidance_scale": 3.5,
+        "output_format": "jpeg"
+      },
+      "aspect_ratio": "1:1 source; cut-out cropped to object bounds with 6 % padding",
+      "color_mode": "RGBA",
+      "pixel_size": {
+        "width": 621,
+        "height": 660
+      },
+      "png_bytes": 316862,
+      "original": "eredeti/kv-hero-alvas.jpg",
+      "version": 1,
+      "cost_usd": 0.05,
+      "requests": 2,
+      "fallback": "The app draws a vector pebble stack (KVPebbleStack) when the image is missing."
+    },
+    {
+      "id": "kv-ures",
+      "used_in": "Empty state, optional",
+      "prompt": "One single smooth pebble with a tiny green sprout. Matte unglazed warm ivory ceramic and smooth river stone with one small muted sage-green sprig of leaves, nothing else in frame. Straight-on product photograph, camera slightly above eye level, object centred with generous empty margin all around, filling about 60 percent of the frame. Soft diffuse daylight from the top left, very soft short contact shadow, no harsh highlights, no gloss. Plain seamless pure white background, completely empty. Muted palette of warm ivory, sand and sage green only. Photoreal soft 3D render, studio still life, minimal, premium, calm wellness brand style. No text, no logo, no people.",
+      "model": "fal-ai/flux/dev",
+      "params": {
+        "width": 1000,
+        "height": 1000,
+        "seed": 61,
+        "num_inference_steps": 28,
+        "guidance_scale": 3.5,
+        "output_format": "jpeg"
+      },
+      "aspect_ratio": "1:1 source; cut-out cropped to object bounds with 6 % padding",
+      "color_mode": "RGBA",
+      "pixel_size": {
+        "width": 406,
+        "height": 720
+      },
+      "png_bytes": 231804,
+      "original": "eredeti/kv-ures.jpg",
+      "version": 1,
+      "cost_usd": 0.025,
+      "requests": 1,
+      "fallback": "The app draws a vector pebble stack (KVPebbleStack) when the image is missing."
+    }
+  ],
+  "total_cost_usd": 0.425
+}

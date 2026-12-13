@@ -35,8 +35,8 @@ struct KVRing<Center: View>: View {
     }
 }
 
-/// The bar gauge: a capsule groove with the value inlaid.
-struct KVBar: View {
+/// The track gauge: a capsule groove with the value inlaid.
+struct KVTrack: View {
     let value: Double?
     var hue: KVHue = .sage
     var height: CGFloat = 8

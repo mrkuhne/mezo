@@ -85,12 +85,12 @@ struct VilagosShell: View {
     @ViewBuilder private func tabPage(_ t: VKTab) -> some View {
         switch t {
         case .ma:
-            MaPage(onScore: { k in open(.score(k)) }, onTab: select, onRoom: { open(.room($0, over: nil)) },
+            KVMaPage(onScore: { k in open(.score(k)) }, onTab: select, onRoom: { open(.room($0, over: nil)) },
                    onChat: { open(.chat) }, onHeti: { push(.testadatok(.het)) }, onHeted: { push(.aHeted) })
         case .etel:
-            KajaRoot(onClose: { select(.ma) }, start: nil)
+            KajaRoot(onClose: { select(.ma) }, start: nil, asTab: true)
         case .naplo:
-            NaploPage(onTab: select, onHeted: { push(.aHeted) })   // S3 (`mezo-r36n9.288.5`)
+            KVNaploPage(onTab: select, onHeted: { push(.aHeted) })   // S3 (`mezo-r36n9.288.5`)
         case .edzes:
             #if DEBUG
             if let v = EdzesFulFixture.asked { EdzesFulFixtureTab(variant: v) } else { edzesTab }

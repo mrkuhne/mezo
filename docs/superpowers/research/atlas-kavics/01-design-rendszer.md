@@ -78,9 +78,9 @@ Haptics: light impact on press of raised controls, `selection` on tab / day chan
 
 `KVRaised` / `.kvRaised(radius:tint:)`, `.kvWell(radius:)`, `.kvFlat`; `KVSectionLabel(index:title:hue:trailing:)`;
 `KVPillButton(.primary|.secondary|.quiet)`; `KVRoundButton(symbol:)`; `KVChip`; `KVRing` (inlaid ring gauge),
-`KVBar` (inlaid track), `KVDots` (pill row), `KVSparkline` (line + personal band), `KVMiniBars`;
-`KVTile` (tinted tile: icon, title, value, sub); `KVStatRow`; `KVExpander` (progressive disclosure);
-`KVEmpty`, `KVNotice` (offline / error line), `KVSkeleton`; `KVHeroArt(name:)`; `KVAtlasMark`.
+`KVTrack` (inlaid track), `KVPills` (pill row), `KVSparkline` (line + personal band), `KVMiniBars`;
+`KVTile` (tinted tile: icon, title, value, sub); `KVFact`, `KVRow`; `KVExpander` (progressive disclosure);
+`KVEmpty`, `KVNotice` (offline / error line), `KVBone` / `KVSkeletonCard`; `KVHeroArt(name:)`; `KVAtlasMark`.
 Page frame: `KVPage(tab:dateTitle:week:onPickDay:onWeek:onCalendar:onToday:trailing:) { content }` — owns the scroll
 view, the large header, the pinned compact header, the bottom clearance and reports scroll direction to the bar.
 

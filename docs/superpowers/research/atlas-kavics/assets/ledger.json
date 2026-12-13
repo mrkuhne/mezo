@@ -1,0 +1,199 @@
+{
+  "currency": "USD",
+  "model": "fal-ai/flux/dev",
+  "price_source": "https://fal.ai/models/fal-ai/flux/dev (\"$0.025 per megapixel\", billed rounded up to the nearest megapixel; each request 1000x1000 = exactly 1 MP)",
+  "price_per_request": 0.025,
+  "cap_usd": 0.85,
+  "owner_limit_usd": 1.0,
+  "requests": 17,
+  "total_usd": 0.425,
+  "entries": [
+    {
+      "time": "2026-12-13T14:25:36.772Z",
+      "model": "fal-ai/flux/dev",
+      "seed": 11,
+      "file": "ma_11.jpg",
+      "price": 0.025,
+      "status": "ok",
+      "running_total": 0.025,
+      "kept": true,
+      "prompt_id": "kv-hero-ma"
+    },
+    {
+      "time": "2026-12-13T14:25:42.822Z",
+      "model": "fal-ai/flux/dev",
+      "seed": 12,
+      "file": "edzes_12.jpg",
+      "price": 0.025,
+      "status": "ok",
+      "running_total": 0.05,
+      "kept": true,
+      "prompt_id": "kv-hero-edzes"
+    },
+    {
+      "time": "2026-12-13T14:25:56.682Z",
+      "model": "fal-ai/flux/dev",
+      "seed": 21,
+      "file": "etel_21.jpg",
+      "price": 0.025,
+      "status": "ok",
+      "running_total": 0.075,
+      "kept": false,
+      "prompt_id": "kv-hero-etel"
+    },
+    {
+      "time": "2026-12-13T14:26:02.538Z",
+      "model": "fal-ai/flux/dev",
+      "seed": 31,
+      "file": "naplo_31.jpg",
+      "price": 0.025,
+      "status": "ok",
+      "running_total": 0.1,
+      "kept": false,
+      "prompt_id": "kv-hero-naplo"
+    },
+    {
+      "time": "2026-12-13T14:26:09.575Z",
+      "model": "fal-ai/flux/dev",
+      "seed": 41,
+      "file": "test_41.jpg",
+      "price": 0.025,
+      "status": "ok",
+      "running_total": 0.125,
+      "kept": false,
+      "prompt_id": "kv-hero-test"
+    },
+    {
+      "time": "2026-12-13T14:26:15.991Z",
+      "model": "fal-ai/flux/dev",
+      "seed": 51,
+      "file": "alvas_51.jpg",
+      "price": 0.025,
+      "status": "ok",
+      "running_total": 0.15,
+      "kept": false,
+      "prompt_id": "kv-hero-alvas"
+    },
+    {
+      "time": "2026-12-13T14:26:22.063Z",
+      "model": "fal-ai/flux/dev",
+      "seed": 61,
+      "file": "ures_61.jpg",
+      "price": 0.025,
+      "status": "ok",
+      "running_total": 0.175,
+      "kept": true,
+      "prompt_id": "kv-ures"
+    },
+    {
+      "time": "2026-12-13T14:26:52.389Z",
+      "model": "fal-ai/flux/dev",
+      "seed": 22,
+      "file": "etel_22.jpg",
+      "price": 0.025,
+      "status": "ok",
+      "running_total": 0.2,
+      "kept": true,
+      "prompt_id": "kv-hero-etel"
+    },
+    {
+      "time": "2026-12-13T14:26:58.879Z",
+      "model": "fal-ai/flux/dev",
+      "seed": 32,
+      "file": "naplo_32.jpg",
+      "price": 0.025,
+      "status": "ok",
+      "running_total": 0.225,
+      "kept": false,
+      "prompt_id": "kv-hero-naplo"
+    },
+    {
+      "time": "2026-12-13T14:27:05.447Z",
+      "model": "fal-ai/flux/dev",
+      "seed": 42,
+      "file": "test_42.jpg",
+      "price": 0.025,
+      "status": "ok",
+      "running_total": 0.25,
+      "kept": false,
+      "prompt_id": "kv-hero-test"
+    },
+    {
+      "time": "2026-12-13T14:27:11.963Z",
+      "model": "fal-ai/flux/dev",
+      "seed": 52,
+      "file": "alvas_52.jpg",
+      "price": 0.025,
+      "status": "ok",
+      "running_total": 0.275,
+      "kept": true,
+      "prompt_id": "kv-hero-alvas"
+    },
+    {
+      "time": "2026-12-13T14:27:17.964Z",
+      "model": "fal-ai/flux/dev",
+      "seed": 13,
+      "file": "edzes_13.jpg",
+      "price": 0.025,
+      "status": "ok",
+      "running_total": 0.3,
+      "kept": false,
+      "prompt_id": "kv-hero-edzes"
+    },
+    {
+      "time": "2026-12-13T14:27:23.813Z",
+      "model": "fal-ai/flux/dev",
+      "seed": 43,
+      "file": "test_43.jpg",
+      "price": 0.025,
+      "status": "ok",
+      "running_total": 0.325,
+      "kept": true,
+      "prompt_id": "kv-hero-test"
+    },
+    {
+      "time": "2026-12-13T14:27:39.818Z",
+      "model": "fal-ai/flux/dev",
+      "seed": 33,
+      "file": "naplo_33.jpg",
+      "price": 0.025,
+      "status": "ok",
+      "running_total": 0.35,
+      "kept": false,
+      "prompt_id": "kv-hero-naplo"
+    },
+    {
+      "time": "2026-12-13T14:27:46.097Z",
+      "model": "fal-ai/flux/dev",
+      "seed": 34,
+      "file": "naplo_34.jpg",
+      "price": 0.025,
+      "status": "ok",
+      "running_total": 0.375,
+      "kept": true,
+      "prompt_id": "kv-hero-naplo"
+    },
+    {
+      "time": "2026-12-13T14:27:52.250Z",
+      "model": "fal-ai/flux/dev",
+      "seed": 14,
+      "file": "edzes_14.jpg",
+      "price": 0.025,
+      "status": "ok",
+      "running_total": 0.4,
+      "kept": false,
+      "prompt_id": "kv-hero-edzes"
+    },
+    {
+      "time": "2026-12-13T14:27:58.954Z",
+      "model": "fal-ai/flux/dev",
+      "seed": 15,
+      "file": "edzes_15.jpg",
+      "price": 0.025,
+      "status": "ok",
+      "running_total": 0.425,
+      "kept": false,
+      "prompt_id": "kv-hero-edzes"
+    }
+  ]
+}

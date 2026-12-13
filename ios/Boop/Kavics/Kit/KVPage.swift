@@ -363,3 +363,29 @@ extension KVPage where Trailing == EmptyView {
                   trailing: { EmptyView() }, content: content)
     }
 }
+
+// MARK: The shared day
+
+/// Keeps a page's own selected day in step with the day the five pages share (`KVShell.day`): when the page comes
+/// up and the shared day differs from its own, the page's own pick runs with it. The page writes the shared day
+/// itself in its pick (`shell.day = picked == today ? nil : picked`).
+private struct KVFollowDay: ViewModifier {
+    @Environment(KVShell.self) private var shell: KVShell?
+    /// The page's own day: nil = today.
+    let mine: String?
+    let apply: (String?) -> Void
+
+    func body(content: Content) -> some View {
+        content.onAppear {
+            guard let shell, shell.day != mine else { return }
+            apply(shell.day)
+        }
+    }
+}
+
+extension View {
+    /// `mine` = the page's own selected day (nil = today); `apply` = the page's own pick (nil = back to today).
+    func kvFollowDay(mine: String?, apply: @escaping (String?) -> Void) -> some View {
+        modifier(KVFollowDay(mine: mine, apply: apply))
+    }
+}

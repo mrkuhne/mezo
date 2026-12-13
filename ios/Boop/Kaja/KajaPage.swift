@@ -11,6 +11,8 @@ struct KajaRoot: View {
     let onClose: () -> Void
     /// Opened for the weekly menu or the shopping list (`mezo-r36n9.417`): that page follows at once.
     var start: Week?
+    /// Étel as a main tab (Kavics, `mezo-r36n9.435`): no back button, the shared header and the bottom bar instead.
+    var asTab = false
     @Environment(\.foodClient) private var food
     @Environment(\.serverCache) private var cache
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?

@@ -153,11 +153,16 @@ struct KVHeroArt: View {
     let name: String
     var hue: KVHue = .sage
     var height: CGFloat = 120
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Group {
             if UIImage(named: name) != nil {
                 Image(name).resizable().scaledToFit()
+                    // the ceramic is lit for the ivory page; on the dark page it sits back a little
+                    .brightness(scheme == .dark ? -0.14 : 0)
+                    .saturation(scheme == .dark ? 0.9 : 1)
+                    .shadow(color: KV.liftShade.opacity(scheme == .dark ? 0.5 : 0.35), radius: 10, x: 4, y: 10)
             } else {
                 KVPebbleStack(hue: hue)
             }
