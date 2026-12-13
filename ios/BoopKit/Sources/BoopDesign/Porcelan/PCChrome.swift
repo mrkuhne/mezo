@@ -249,6 +249,11 @@ public struct PCPage<Header: View, Content: View>: View {
             .padding(.bottom, 132)   // room for the floating bar
         }
         .scrollIndicators(.hidden)
+        #if DEBUG
+        // review stills: `-pcScrollY 0.5` opens the page scrolled to that fraction of its content
+        .defaultScrollAnchor(UserDefaults.standard.object(forKey: "pcScrollY") == nil ? nil
+                             : UnitPoint(x: 0.5, y: UserDefaults.standard.double(forKey: "pcScrollY")))
+        #endif
         .safeAreaInset(edge: .top, spacing: 0) {
             header
                 .padding(.horizontal, PC.margin - 4)

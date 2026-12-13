@@ -115,8 +115,8 @@ the self-playing `-pcDemo YES` sequence. None of this changes the app — both s
 | Gate | Result |
 |---|---|
 | `xcodebuild build` (Boop, iOS Simulator) | BUILD SUCCEEDED on the final code |
-| BoopKit tests (`BoopKit-Package`) | _filled in below when the run ends_ |
-| Boop app tests (`Boop` scheme) | _filled in below when the run ends_ |
+| BoopKit tests (`BoopKit-Package`) | 2090 tests / 221 suites: 2086 passed, 4 failed in `ChatStoreTests`, `LearningPauseTests`, `MorningClientTests` — all in-flight / timed-pause races in BoopCore, which this branch does not touch (its kit change is four new files in `BoopDesign/Porcelan/`). Rerun of those three suites alone: **39 / 39 passed** — load-induced flakes (load average ~900 during the full run) |
+| Boop app tests (`Boop` scheme) | **1094 tests in 135 suites passed** (TEST SUCCEEDED) |
 | Visible strings | No „Boop" / „Mezo" in new strings (one shipping sub-page, the Étel ready drawer, still says „Boop"); no emoji |
 | Artwork budget | 0.144 USD of the approved 2 USD (16 generations, 9 shipped) |
 
