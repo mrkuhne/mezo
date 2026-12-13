@@ -1,5 +1,5 @@
 {
- "_leiras": "Curated outside references for the Atlas look research (mezo-r36n9.426). d = direction: ob = organic bento, fc = fluid canvas, im = immersive interface. fit: jo = fits the Atlas look as is, elv = take the principle only (tone or colour does not fit). Dribbble image = https://cdn.dribbble.com/userupload/<img>?resize=1000x ; shot = https://dribbble.com/shots/<shot>. Pictures are hotlinked from their owners, never copied into the repo. tabla.html is generated from this file by _epit.mjs.",
+ "_leiras": "Curated outside references for the Atlas look research (mezo-r36n9.426). d = direction: ob = organic bento, fc = fluid canvas, im = immersive interface. fit: jo = fits the Atlas look as is, elv = take the principle only (tone or colour does not fit). Dribbble image = https://cdn.dribbble.com/userupload/<img>?resize=1000x ; shot = https://dribbble.com/shots/<shot>. Pinterest pin = https://www.pinterest.com/pin/<pin>/ ; image = https://i.pinimg.com/736x/<img> ; by = the uploader (rarely the designer), src = the original source where a real one exists. Pictures are hotlinked from their owners, never copied into the repo. tabla.html is generated from this file by _epit.mjs.",
  "dribbble": [
   {
    "d": "ob",
@@ -323,14 +323,16 @@
    "title": "Connect Health Tracker & Biomarker Cards UI",
    "img": "59/f9/ba/59f9bae4c0f200314041dff1b78acf79.jpg",
    "fit": "elv",
-   "hu": "Puha, párnaszerű csempék különböző színnel és egy-egy nagy számmal. Közelről mutatja, milyen egy „organikus” csempe felülete; a rózsaszín és a fényes hatás nem a miénk."
+   "hu": "Puha, párnaszerű csempék különböző színnel és egy-egy nagy számmal. Közelről mutatja, milyen egy „organikus” csempe felülete; a rózsaszín és a fényes hatás nem a miénk.",
+   "d": "ob"
   },
   {
    "pin": "34691859628693813",
    "title": "Luma Health App — Modern Wellness & Supplement Tracker UI",
    "img": "02/b9/4e/02b94e1cf5f5c313126a25f1ba712121.jpg",
    "fit": "elv",
-   "hu": "Egy fotó tölti ki a képernyőt, rajta a kérdés és egyetlen szám; mellette világos, levegős csempék. Jelenet és adat egy képernyőn."
+   "hu": "Egy fotó tölti ki a képernyőt, rajta a kérdés és egyetlen szám; mellette világos, levegős csempék. Jelenet és adat egy képernyőn.",
+   "d": "im"
   },
   {
    "pin": "855472891766834427",
@@ -338,7 +340,402 @@
    "img": "56/84/f9/5684f93bea9aed1ac0989e6631600336.jpg",
    "src": "https://dribbble.com/shots/27178752-AI-Wellness-Mood-Tracker-Mobile-App",
    "fit": "jo",
-   "hu": "Világos alap, puha csempék és hangulatjelek sora. Nyugodt, levegős elrendezés a napi áttekintéshez."
+   "hu": "Világos alap, puha csempék és hangulatjelek sora. Nyugodt, levegős elrendezés a napi áttekintéshez.",
+   "d": "ob"
+  },
+  {
+   "pin": "1146377280176286714",
+   "d": "ob",
+   "title": "Chicken + Brussels – ételrendelő képernyők",
+   "img": "f2/5e/f7/f25ef7ce19797c4c02687b4538eeb590.jpg",
+   "fit": "jo",
+   "hu": "Bézs papír alapon kis csempék, mindegyikben egy hozzávaló képe és neve. Így nézhet ki a Kaja hozzávalólistája: a kép maga a csempe, sötétzöld pirula gombbal.",
+   "by": "PixelFlow UI",
+   "src": "https://www.behance.net/gallery/251326805/Interface-Beyond-Trends/"
+  },
+  {
+   "pin": "713328028525514709",
+   "d": "ob",
+   "title": "Here's your health at a glance",
+   "img": "21/ed/ac/21edac4ae89b54992d38a9be95d7d807.jpg",
+   "fit": "jo",
+   "hu": "Három lágy színű csempe apró grafikonnal: pulzus, lépés, alvás egy pillantásra. A nagyobb csempe kapja a fontosabb adatot; a halványkék és a halványzöld közel van a miénkhez.",
+   "by": "Sandra"
+  },
+  {
+   "pin": "1094726622066391398",
+   "d": "ob",
+   "title": "Fitness Tracking App",
+   "img": "67/91/b4/6791b47f492ed99c1d27e5382b8dfdca.jpg",
+   "fit": "elv",
+   "hu": "Fehér csempék vékony ívvel és egy számmal; egyetlen csempe kap erős színt, az a nap fő adata. A korallszín nem a miénk, az „egy kiemelt csempe” elv igen.",
+   "by": "Glintlane UI Kits"
+  },
+  {
+   "pin": "4610630560340822080",
+   "d": "ob",
+   "title": "NutriCamp – napi energia és heti pontszám",
+   "img": "be/2f/22/be2f22bbda4430b74eb7dc0606c02c87.jpg",
+   "fit": "elv",
+   "hu": "Krémszínű alap, fent egy nagy szám, alatta egyetlen zöld csempe a heti pontszámmal és a teendőkkel. Jó minta arra, hogy a csempe szöveget is elbír, ha csak egy van belőle."
+  },
+  {
+   "pin": "1071012355154389154",
+   "d": "ob",
+   "title": "Bevel – napi áttekintő csempék",
+   "img": "22/7e/08/227e082a91223131fce50107bc292a08.jpg",
+   "fit": "jo",
+   "hu": "Megjelent egészségapp képernyője: fehér csempék vékony gyűrűkkel és pontsorokkal, sok adat mégis nyugodt. A gyűrűk vastagsága és a visszafogott szín pont az, amit keresünk.",
+   "by": "Chungking Express (Mobbin-gyűjtésből)"
+  },
+  {
+   "pin": "1103100502532058854",
+   "d": "ob",
+   "title": "MeAgain – napi csempék",
+   "img": "02/2c/28/022c28ecf271ea36e964a99d5dd274bf.jpg",
+   "fit": "jo",
+   "hu": "A víz csempéjében egy pohár telik meg, a fehérjénél egy gyűrű: a rajz maga a mérő. Megjelent app, fehér alapon kevés színnel.",
+   "by": "Build Small, Think in Systems"
+  },
+  {
+   "pin": "1145040274118487377",
+   "d": "ob",
+   "title": "Nutrition – napi pontszám",
+   "img": "45/c7/70/45c770f6029127f9c199a1b631995bc7.jpg",
+   "fit": "jo",
+   "hu": "Egyetlen finom gyűrű a lap tetején, alatta három kis gomb és halk sorok. Mutatja, hogy a gyűrű mellé elég nagyon kevés csempe.",
+   "by": "Екатерина М"
+  },
+  {
+   "pin": "1107322627156547040",
+   "d": "ob",
+   "title": "Modern Wellness App UI – Cycle Insights",
+   "img": "45/09/b1/4509b1b9acf9b0c9666f4bd56c5eff68.jpg",
+   "fit": "elv",
+   "hu": "Sokféle csempe egy lapon: állapot, görbe, teendők, mindegyik más pasztellszínnel és kis rajzzal. Ötletnek gazdag, telefonon ennyi csempe már sok lenne.",
+   "by": "Pixel Disorder"
+  },
+  {
+   "pin": "1087619378814725926",
+   "d": "ob",
+   "title": "Halványzöld csempék szintvonalas háttéren",
+   "img": "1e/29/22/1e292209d219108b6c80e0188c55da63.jpg",
+   "fit": "jo",
+   "hu": "Halványzöld alap finom szintvonalakkal, rajta kerek mérő és puha csempék. A szintvonal itt háttér, a csempék fölötte lebegnek: ez az Atlas papírja zöldben.",
+   "by": "UI Kits, Sorted by Problem"
+  },
+  {
+   "pin": "166070305006284580",
+   "d": "ob",
+   "title": "Üvegcsempék bézs háttéren",
+   "img": "3a/96/d0/3a96d0785fc5603037a519b16fac9617.jpg",
+   "fit": "elv",
+   "hu": "Áttetsző üvegcsempék lebegnek egy bézs, növényárnyékos háttér előtt. A lebegő, különböző méretű csempék elve jó, az üveghatás nem a miénk.",
+   "by": "Kym G"
+  },
+  {
+   "pin": "1124070388299096467",
+   "d": "ob",
+   "title": "Virág alakú menü",
+   "img": "c7/2e/cd/c72ecd30783429136b41e8f47d904c71.jpg",
+   "fit": "elv",
+   "hu": "A menü nem rács, hanem egybefolyó, szirom alakú foltok, mindegyik egy kategória. A legszó szerintibb „organikus” elrendezés; kis adagban, egy választóképernyőre jó.",
+   "by": "UI Kits with Their Sleeves Rolled Up"
+  },
+  {
+   "pin": "4599512318820111488",
+   "d": "ob",
+   "title": "Meditate · Breathe · Sleep – akvarell csempék",
+   "img": "a6/6c/6d/a66c6da62d68af25a88b1782ad7339d4.jpg",
+   "fit": "jo",
+   "hu": "Krémszínű lap, három rövid csoport, mindegyikben két-három kis akvarell csempe. Nagyon közel van az Atlashoz: papír, akvarell és csoportonként kevés csempe."
+  },
+  {
+   "pin": "1083819466611420044",
+   "d": "fc",
+   "title": "Withings – Measure",
+   "img": "94/01/77/94017779b5f8c195b076a2390c148855.jpg",
+   "fit": "jo",
+   "hu": "Megjelent app: az adatok sorokban ülnek a fehér lapon, mindegyik mellett apró görbe vagy pontsor, doboz alig van. Így nézhet ki a Test mérőszámainak listája.",
+   "by": "It Started with a UI Kit"
+  },
+  {
+   "pin": "466544842646264410",
+   "d": "fc",
+   "title": "Hey Rasmus – vérnyomás- és vércukorgörbe",
+   "img": "3b/ae/68/3bae686fed996f700b90a9b7e29c14d3.jpg",
+   "fit": "jo",
+   "hu": "Két puha görbe, a jövőre vonatkozó rész pontozott vonallal folytatódik. Jó minta a trendre és az előrejelzésre: a mért és a becsült rész egy vonal, más rajzolattal.",
+   "by": "Hello Honey B"
+  },
+  {
+   "pin": "804314814741973538",
+   "d": "fc",
+   "title": "Hemoglobin – laborérték pontsorral",
+   "img": "e4/09/80/e409807006d932017a62c6250e026746.jpg",
+   "fit": "jo",
+   "hu": "Az érték egy pontsoron ül, amelyen látszik a normál tartomány; alatta pontokból álló idősor. Papírfehér, vékony, tudományos hangulat: a Test laborértékeihez kész minta.",
+   "by": "sneqqy"
+  },
+  {
+   "pin": "756182593734321048",
+   "d": "fc",
+   "title": "Bevel – Biological Age",
+   "img": "ec/0f/e5/ec0fe5eb81db2f93d5bbc854859d4faf.jpg",
+   "fit": "jo",
+   "hu": "Egy nagy, hajszálvékony ív a lap tetején, rajta a szám és a változás; lejjebb halk sorok. Megjelent app, és szinte ugyanazt a vékony gyűrűt használja, mint az Atlas.",
+   "by": "Elvin"
+  },
+  {
+   "pin": "110760472073263804",
+   "d": "fc",
+   "title": "Wove – Hello Monday",
+   "img": "a6/04/e0/a604e02cf8a4941597327a066f53ad64.jpg",
+   "fit": "elv",
+   "hu": "A lépések számai egy nagy íven ülnek, az aktuális kiemelve, a többi halvány. Weboldal, nem app; a Rutin lépéseihez vagy az Idővonalhoz jó ötlet.",
+   "by": "Gabriele Salamone",
+   "src": "https://www.hellomonday.com/work/wove"
+  },
+  {
+   "pin": "754564112613871586",
+   "d": "fc",
+   "title": "Ciklusnap – gyűrű alakú idővonal",
+   "img": "df/7b/08/df7b08c524fc6650fdc31023c127c528.jpg",
+   "fit": "jo",
+   "hu": "A hónap egy vékony gyűrű, a szakaszok színes ívek rajta, középen a mai nap száma. Az idő nem sáv, hanem kör: heti vagy havi nézethez jó.",
+   "by": "Slifer Yan"
+  },
+  {
+   "pin": "867435578209556909",
+   "d": "fc",
+   "title": "Mobile App Design – Yoga",
+   "img": "ba/f4/6f/baf46febfb2e581728047268203faa4e.jpg",
+   "fit": "jo",
+   "hu": "Olajzöld és krém alap, a háttérben egyvonalas rajz, előtte gyűrű és oszlopok. A rajz és az adat ugyanazon a lapon él, nem külön dobozban.",
+   "by": "Kalyna Solutions",
+   "src": "https://dribbble.com/shots/19562559-Mobile-App-Design-Yoga"
+  },
+  {
+   "pin": "1150458667345369202",
+   "d": "fc",
+   "title": "Welcome, Lynda – wellness kezdőlap",
+   "img": "c1/5b/5e/c15b5e78416342f9bd0c03f9860e00dd.jpg",
+   "fit": "jo",
+   "hu": "Krémszínű lap, középen egy vékony ív a nap számával, alatta kerek ikonok sora. Csendes, papírszerű kezdőlap, közel a Ma képernyő hangulatához.",
+   "by": "Healing Herbal Medicine Recipes And Remedies"
+  },
+  {
+   "pin": "852165560787087560",
+   "d": "fc",
+   "title": "Túraútvonal szintvonalas térképen",
+   "img": "f1/f4/d7/f1f4d7e50b70201ecada3c3021b8da90.jpg",
+   "fit": "elv",
+   "hu": "A térkép az egész képernyő, az útvonal zöld vonal rajta, az adat alul egy kis lapon. A szintvonalas, halványzöld térkép mint vászon: ugyanaz az elv, mint a Waymarknál.",
+   "by": "Teresa Costley"
+  },
+  {
+   "pin": "845410161300666211",
+   "d": "fc",
+   "title": "Szintvonalas térkép – háttérminta",
+   "img": "66/69/68/666968d145b005d320040e7f89efa914.jpg",
+   "fit": "jo",
+   "hu": "Nem képernyő, hanem háttérminta: krémszínű papír, grafit szintvonalak apró számokkal. Ilyen sűrűségű és vastagságú vonal maradhat halkan az adat mögött.",
+   "by": "Toad & Sew | Taylor Krz"
+  },
+  {
+   "pin": "1097822846716138974",
+   "d": "fc",
+   "title": "Térkép a zenelejátszó mögött",
+   "img": "c3/b6/f7/c3b6f7dfba0da0eb49d6ebc72eb60ef0.jpg",
+   "fit": "elv",
+   "hu": "Bézs készülék, a felső fele halvány térkép, alatta a vezérlők kör gombokkal. A háttérrajz és a kezelőfelület egy színvilágban van, ettől egy lapnak hat.",
+   "by": "Currently Arranging Pixels"
+  },
+  {
+   "pin": "1144125480382644340",
+   "d": "fc",
+   "title": "Contexts – színfoltok mint adat",
+   "img": "a1/b3/09/a1b309467442b71f8178117eaf248dfd.jpg",
+   "fit": "jo",
+   "hu": "Krémszínű vásznon elmosódó színfoltok jelzik a területeket, a nevük rajtuk ül; se doboz, se rács. A folt mérete és helye maga az adat: akvarellfoltként az Atlasba illik.",
+   "by": "Okay, Show Me the UI Kit"
+  },
+  {
+   "pin": "544161567501117229",
+   "d": "fc",
+   "title": "Good evening, Olivia – esti áttekintő",
+   "img": "7e/bd/5a/7ebd5a4cbeee7deea4157ee397d43cfc.jpg",
+   "fit": "jo",
+   "hu": "Papírfehér lap egy puha, lélegző folttal és egyetlen köszönéssel, alatta halk ikonsor. Így nyithat a Ma este: egy jel, egy mondat, a többi vár.",
+   "by": "Ariella Heffernan-Marks"
+  },
+  {
+   "pin": "873628027692324441",
+   "d": "im",
+   "title": "sweetgreen – Communication Arts",
+   "img": "1d/e4/e9/1de4e975f93f1872dbb110f23fdcc7b0.jpg",
+   "fit": "jo",
+   "hu": "Megjelent app: a képernyő felét egy akvarell zöldségrajz tölti ki, alatta köszönés és egy mélyzöld pirula gomb. Rajzolt jelenet fehér lapon, pont a mi hangunk.",
+   "by": "Laura Nunnamaker",
+   "src": "https://www.commarts.com/project/34811/sweetgreen"
+  },
+  {
+   "pin": "629448485474109111",
+   "d": "im",
+   "title": "Good Morning – Stay Present",
+   "img": "a5/08/16/a5081620911817a8d7f5ed2a06ee5e7c.jpg",
+   "fit": "jo",
+   "hu": "Fehér lap, a nap fókusza egy csendes kártya kis kő- és levélrajzzal, alatta négy pirula csempe. Vékony zöld vonalrajz mint díszítés: nagyon közel van az Atlashoz.",
+   "by": "Office laalaa"
+  },
+  {
+   "pin": "1152499360924331659",
+   "d": "im",
+   "title": "Find peace, every day",
+   "img": "8d/99/c9/8d99c982d6f8065170ea52fdf15b7c01.jpg",
+   "fit": "elv",
+   "hu": "Festett tájkép tölti ki a hátteret, a tartalom előtte áttetsző lapokon ül. A levendulaszín nem a miénk, a „táj a háttér, a lap előtte lebeg” elv igen.",
+   "by": "Synth Forge Studios",
+   "src": "https://synthforgestudios.com/"
+  },
+  {
+   "pin": "223139356536613324",
+   "d": "im",
+   "title": "Activity Tracker Mobile App",
+   "img": "8a/39/21/8a3921f91a4e2f49ee7c7398e4611b38.jpg",
+   "fit": "elv",
+   "hu": "Az egész képernyő egy felhős ég fotója, rajta üveglapok a nap számaival. Erős hangulat egy kiemelt pillanathoz; hosszú listához fárasztó lenne.",
+   "by": "Which Way Would You Tap?"
+  },
+  {
+   "pin": "1113374339136101949",
+   "d": "im",
+   "title": "Breathing App UI – Breathe In",
+   "img": "79/1f/69/791f6912504d7cc8c1ff6669f761b5d0.jpg",
+   "fit": "jo",
+   "hu": "Akvarell háttér levelekkel, középen egy vékony gyűrű a felirattal, alatta három kis adat. Akvarell, gyűrű és kevés szám: kész minta egy légzés- vagy pihenőképernyőhöz.",
+   "by": "Bilions",
+   "src": "https://bilions.co/services/mobile-application-development-agency"
+  },
+  {
+   "pin": "1142577368007230040",
+   "d": "im",
+   "title": "Find your inner calm – meditációs app",
+   "img": "60/3e/58/603e589e2ac40d8a6338930ce7023d95.jpg",
+   "fit": "jo",
+   "hu": "Kékeszöld akvarell tájak és növények, köztük áttetsző lapok; a színsor petrol, zsálya és halvány rózsaszín. Jó referencia arra, hogyan fér össze az akvarell és a felület.",
+   "by": "Digital Design Vault",
+   "src": "https://www.behance.net/gallery/251597905/The-Art-of-Digital-Products/"
+  },
+  {
+   "pin": "574490496232394208",
+   "d": "im",
+   "title": "Restful App – akvarell ikonok",
+   "img": "0b/93/2f/0b932f06d239449f1d452492abb2334d.jpg",
+   "fit": "jo",
+   "hu": "Kerek „lencsékben” akvarell tájak: hold, hegy, tenger, kövek. Minden ikon egy kis festmény; így lehetnek az Atlas rajzai egyben gombok is.",
+   "by": "Jo ChunYan",
+   "src": "https://www.jochunyan.com/portfolio/restful-app"
+  },
+  {
+   "pin": "623185667185522015",
+   "d": "im",
+   "title": "Plantralia – botanikai rajzok",
+   "img": "2c/5e/a9/2c5ea9ae0feafd9cde18b09d99202c96.jpg",
+   "fit": "jo",
+   "hu": "Bézs alapon egy-egy részletes botanikai rajz tölti ki a képernyőt, a szöveg alatta halkan. A tudományos rajz a főszereplő, mint az Atlas ginkgója.",
+   "by": "08W official"
+  },
+  {
+   "pin": "285204588900116331",
+   "d": "im",
+   "title": "Botany Learning App",
+   "img": "92/ce/1b/92ce1b180bb4f1c34ea4d9e0c5065048.jpg",
+   "fit": "jo",
+   "hu": "Krémszínű lapok régi növényhatározók rajzaival, mélyzöld pirula gombokkal. A legközelebbi rokon a táblán: papír, tudományos rajz, sötétzöld.",
+   "by": "Keep the Idea Moving"
+  },
+  {
+   "pin": "388154061634548581",
+   "d": "im",
+   "title": "Pear – botanikai kártyák",
+   "img": "8a/9d/59/8a9d59ee0844cb3e5032a67777d255bc.jpg",
+   "fit": "jo",
+   "hu": "Egy körte tudományos rajza a képernyő tetején, mellette kis kártyák a részletekkel. A rajz és a hozzá tartozó adatkártya egy egység.",
+   "by": "Matthew Tidridge"
+  },
+  {
+   "pin": "750975306661932200",
+   "d": "im",
+   "title": "Eco App – kolibri a körben",
+   "img": "e7/65/d3/e765d32d39451a7f7caf82383b2a4824.jpg",
+   "fit": "jo",
+   "hu": "Zsályazöld lap, középen egy kör, benne kolibri és levelek rajza, alatta egyetlen gomb. Rajz a lencsében: egy nyugodt nyitó- vagy pihenőképernyő mintája.",
+   "by": "Эрмек Жоробеков"
+  },
+  {
+   "pin": "840343611758835591",
+   "d": "im",
+   "title": "Plant care app – Which plants need water today?",
+   "img": "42/30/bb/4230bbc90bcb3259718f8fac64838cae.jpg",
+   "fit": "jo",
+   "hu": "Fehér lap, két kerek akvarell virág mint teendő, alatta kis kerek rajzok sora. A teendő maga a rajz, nem egy sor a listában.",
+   "by": "Joshua Walker",
+   "src": "https://x.com/gabbisoong/status/1942615410056327219"
+  },
+  {
+   "pin": "4605845541147440000",
+   "d": "im",
+   "title": "Sciencely Handmade – tusrajzok papíron",
+   "img": "89/28/ce/8928ce45950cecf1e19366dee52a5f6b.jpg",
+   "fit": "jo",
+   "hu": "Krémszínű képernyők fekete tusrajzú növényekkel és kevés olajzöld gombbal. Megmutatja, hogy a grafitrajz szín nélkül is elviszi a képernyőt.",
+   "src": "https://worldbranddesign.com/sciencely-handmade-pioneering-sensory-design-and-esg-integration-by-play-design"
+  },
+  {
+   "pin": "875950196295820207",
+   "d": "im",
+   "title": "Mindleau – Find Your Stillness",
+   "img": "eb/e0/b7/ebe0b79482d38a241e44dba40e48a4bd.jpg",
+   "fit": "jo",
+   "hu": "Megjelent app: ködös, rétegzett hegyek krém- és zsályaszínben, előttük egy mondat és egy zöld pirula gomb. Csendes jelenet a nyitóképernyőre, a mi színeinkben.",
+   "by": "Aishayy",
+   "src": "https://apps.apple.com/pk/app/mindleau-brain-dump-journal/id6806175255"
+  },
+  {
+   "pin": "587508713937435713",
+   "d": "im",
+   "title": "Forest – időjárás a ködös erdőben",
+   "img": "c9/a4/41/c9a441f97631454565f34a75ce6ce8be.jpg",
+   "fit": "elv",
+   "hu": "A képernyő egy ködös fenyves, az adat egyetlen áttetsző pirulában ül középen. Sötét és fotós, de jól mutatja: egy jelenet, egy adat.",
+   "by": "Nishant Yadav"
+  },
+  {
+   "pin": "1017461740827486248",
+   "d": "im",
+   "title": "Minimalista tájképek mint képernyő",
+   "img": "b8/30/e0/b830e0930f614c4356e34292bf2049ce.jpg",
+   "fit": "elv",
+   "hu": "Néhány színsávból álló táj tölti ki a képernyőt, a kezelők alul apró pontok. A kép viszi a hangulatot, a felület szinte eltűnik.",
+   "by": "Andy Entertainment"
+  },
+  {
+   "pin": "1111404014324679564",
+   "d": "im",
+   "title": "Túraapp hegyrajzzal",
+   "img": "41/86/16/418616d8c89a5e467a582b897316accd.jpg",
+   "fit": "jo",
+   "hu": "Bézs lap, a tetején boltív alakú ablakban rajzolt hegyek, alatta kör gombok és egy ív. Meleg papírszín és tájrajz egy képernyőn; a narancs helyett a mi petrolunkkal."
+  },
+  {
+   "pin": "1131036893954241476",
+   "d": "im",
+   "title": "Hi, creative – kezdőlap akvarell tájjal",
+   "img": "69/fe/79/69fe792bd7edd6c820b78b58a9d36a5a.jpg",
+   "fit": "jo",
+   "hu": "Krémszínű lap mélypetrol csempékkel, alul akvarell hegyek és tó úsznak be a lap aljába. Szinte az Atlas színei: petrol, homok, zsálya, és a táj a lap része.",
+   "by": "UI Kits for Growing Communities"
   }
  ],
  "apps": [

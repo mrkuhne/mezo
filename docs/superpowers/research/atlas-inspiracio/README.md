@@ -12,7 +12,7 @@ Ez **kutatás, nem döntés**: külső példákat ad a három irányhoz, megszű
 
 | Fájl | Mire való |
 |---|---|
-| [`tabla.html`](tabla.html) | **A képes tábla.** Böngészőben nyisd meg: 59 példa képpel, forráslinkkel, szerzővel és egy-egy mondattal arról, mit érdemes átvenni. |
+| [`tabla.html`](tabla.html) | **A képes tábla.** Böngészőben nyisd meg: 102 példa képpel (ebből 46 a Pinterestről, külön részben, irányonként csoportosítva), forráslinkkel, szerzővel és egy-egy mondattal arról, mit érdemes átvenni. |
 | `_jeloltek.json` | A tábla adatai (irány, forrás, kép címe, megjegyzés). Ezt kell szerkeszteni, ha bővül a gyűjtemény. |
 | `_epit.mjs` | Ebből készül a tábla: `node docs/superpowers/research/atlas-inspiracio/_epit.mjs`. |
 
@@ -39,6 +39,9 @@ A képek **nincsenek a repóban**: mindegyik a szerzője oldaláról töltődik 
    sebessége miatt csak ott éri meg, ahol az app „mond valamit”.
 5. **A rajz lehet maga a mérő** (megtelő, kinyíló, felkelő forma): ez a leginkább Atlas-szerű ötlet, amit a
    megjelent appok közül a Waterllama mutat meg.
+6. **A Pinterest-kör a rajzos irányt erősítette meg.** A legközelebbi rokonok ott botanikai és tájrajzos képernyők
+   (Botany Learning App, Mindleau, Hi, creative, Breathe In), és megjelent appból is jött két tiszta minta: a
+   vékony gyűrűre a Bevel, a „rajz mint mérő” ötletre a MeAgain. A három irány felosztásán nem változtat.
 
 ## Buktatók (a táblán irányonként is szerepelnek)
 
@@ -54,15 +57,19 @@ A képek **nincsenek a repóban**: mindegyik a szerzője oldaláról töltődik 
   `health-timeline-mobile`. Image URLs are `cdn.dribbble.com/userupload/<id>/file/<name>?resize=1000x`.
 - **Shipped apps:** 38 apps looked up through the public iTunes Search API (store screenshots), 21 kept. These are
   marketing screenshots, so some carry headline text.
-- **Pinterest:** signed out, search and "ideas" pages return gated pins (image without a pin link), so only
-  individually opened pin pages are attributable; 6 checked, 3 kept. The board links ready-made Pinterest searches
-  for the owner's own login.
+- **Pinterest:** signed out, search, "ideas", board and related-pin views return gated pins (image without a pin
+  link), so the first round kept only 3 individually opened pins. Second round (2026-12-13) through the owner's
+  signed-in Chrome: 12 searches, 1075 results collected, the first 36 per search (405) triaged by eye, 54
+  shortlisted, 43 kept (12 organic bento, 13 fluid canvas, 18 immersive). Most pins are reposts: the uploader is
+  rarely the designer, and many link to UI-kit link farms, so a card names the uploader and shows an original
+  source only where a real one exists (Behance, Dribbble, the studio's or the app's own page). Cards link to the
+  public pin page; images are `i.pinimg.com/736x/<path>`.
 - **Behance:** signed out, the search ignores the query (the same recommended projects come back), so nothing was
   taken from it directly.
 - **Trend background** (a `researcher` agent report): "fluid canvas" and "organic bento" are not established trade
   terms; the canonical sources are Apple's WWDC18 "Designing Fluid Interfaces", Muzli's bento overview (2024) and
   Google's Material 3 Expressive research (2025). Most app-layout claims in that report were not re-verified.
-- **Checked:** all 59 pictures load in the board (2026-12-13). Hotlinks can break when an author removes a shot;
+- **Checked:** all 102 pictures load in the board and all 46 pin pages answer 200 (2026-12-13). Hotlinks can break when an author removes a shot;
   the card then shows a fallback text and the source link still works.
 
 ## Sources
