@@ -21,12 +21,15 @@ public struct FACallout: Identifiable {
     public var fraction: Double?
     public var anchor: UnitPoint
     public var hint: String?
+    /// The zoom-transition source id of the page it opens (`vkZoomSource`), so the detail grows out of the callout.
+    public var zoom: AnyHashable?
     public var action: (() -> Void)?
     public init(_ id: String, title: String, value: String?, unit: String? = nil, caption: String? = nil,
                 tone: FATone = .normal, fraction: Double? = nil, anchor: UnitPoint, hint: String? = nil,
-                action: (() -> Void)? = nil) {
+                zoom: AnyHashable? = nil, action: (() -> Void)? = nil) {
         self.id = id; self.title = title; self.value = value; self.unit = unit; self.caption = caption
-        self.tone = tone; self.fraction = fraction; self.anchor = anchor; self.hint = hint; self.action = action
+        self.tone = tone; self.fraction = fraction; self.anchor = anchor; self.hint = hint; self.zoom = zoom
+        self.action = action
     }
 }
 
@@ -105,8 +108,10 @@ public struct FAHoloStage<Center: View>: View {
                 FAProjectionCone(bottomWidth: pw * 0.46, topWidth: s * 0.96)
                     .frame(width: s, height: s)
                     .position(x: w / 2, y: holoBottom - s / 2)
-                center.frame(width: s, height: s).position(x: w / 2, y: holoBottom - s / 2)
+                // the anchor goes on the square itself, before `position` widens the frame to the whole stage
+                center.frame(width: s, height: s)
                     .anchorPreference(key: FAPortKey.self, value: .bounds) { ["__centre": $0] }
+                    .position(x: w / 2, y: holoBottom - s / 2)
             }
         }
     }
@@ -178,9 +183,16 @@ struct FACalloutView: View {
 
     var body: some View {
         if let action = c.action {
-            Button { FAHaptics.tap(); action() } label: { face }
-                .buttonStyle(FAPressStyle())
-                .accessibilityHint(c.hint ?? "Megnyitja")
+            if let zoom = c.zoom {
+                Button { FAHaptics.tap(); action() } label: { face }
+                    .buttonStyle(FAPressStyle())
+                    .vkZoomSource(zoom, radius: 10)
+                    .accessibilityHint(c.hint ?? "Megnyitja")
+            } else {
+                Button { FAHaptics.tap(); action() } label: { face }
+                    .buttonStyle(FAPressStyle())
+                    .accessibilityHint(c.hint ?? "Megnyitja")
+            }
         } else {
             face
         }
@@ -307,16 +319,22 @@ public struct FADayDial: View {
                     ctx.fill(Path(ellipseIn: CGRect(x: pt.x - 4, y: pt.y - 4, width: 8, height: 8)), with: .color(FA.lightHi))
                 }
             }
-            VStack(spacing: 1) {
-                Text(kicker.uppercased()).font(FAFont.micro).tracking(1.1).foregroundStyle(FA.ink2).lineLimit(1)
-                Text(value).font(FAFont.num(25, .light, relativeTo: .title)).monospacedDigit().foregroundStyle(FA.ink)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                if let caption {
-                    Text(caption).font(.custom(Lagy.outfitFamily, size: 11, relativeTo: .caption).weight(.medium))
-                        .foregroundStyle(FA.light).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.75)
+            GeometryReader { geo in
+                // the centre text stays inside the innermost ring
+                let inner = min(geo.size.width, geo.size.height) * 2 * (Self.ringRadius(2) - 0.03)
+                VStack(spacing: 1) {
+                    Text(kicker.uppercased()).font(FAFont.micro).tracking(1.1).foregroundStyle(FA.ink2).lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Text(value).font(FAFont.num(24, .light, relativeTo: .title)).monospacedDigit().foregroundStyle(FA.ink)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    if let caption {
+                        Text(caption).font(.custom(Lagy.outfitFamily, size: 10.5, relativeTo: .caption).weight(.medium))
+                            .foregroundStyle(FA.light).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.7)
+                    }
                 }
+                .frame(width: inner)
+                .position(x: geo.size.width / 2, y: geo.size.height / 2)
             }
-            .frame(maxWidth: 92)
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
         .accessibilityElement(children: .ignore)

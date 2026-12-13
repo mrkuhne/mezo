@@ -40,44 +40,29 @@ extension TestTab {
 
     private func faStage(_ s: TestState, _ proxy: ScrollViewProxy) -> some View {
         let h = s.hero
-        return FAStageRow(rail: faRail, paused: scenePhase != .active,
-                          onRail: { id in withAnimation(reduceMotion ? nil : FAMotion.nav) { proxy.scrollTo(id, anchor: .top) } }) {
-            FAHolo(Image(faFigureAsset(sex: testadatok?.profile?.sex)))
-        } cells: {
-            Button { FAHaptics.tap(); onSleep() } label: {
-                FAScoreCell("Alvás", value: s.sleep.score.map { "\($0)" }, caption: s.sleep.lastNight ?? "Nincs éjszaka",
-                            fraction: s.sleep.score.map { min(Double($0), 100) / 100 },
-                            tone: s.sleep.status.map { faStatus($0).tone } ?? .normal, waiting: h.loading && s.sleep.lastNight == nil)
-            }
-            .buttonStyle(FAPressStyle())
-            .vkZoomSource(ShellPage.room(RoomEntry(.alvas)))
-            .accessibilityHint("Megnyitja az éjszaka részleteit")
-            Button { FAHaptics.tap(); onWeight() } label: {
-                FAScoreCell("Súlytrend", value: s.weight.kg, caption: s.weight.kg == nil ? "Nincs adat" : (s.weight.pace ?? "kg"))
-            }
-            .buttonStyle(FAPressStyle())
-            .vkZoomSource(ShellPage.room(RoomEntry(.suly)))
-            .accessibilityHint("Megnyitja a Súly részleteit")
-            Button {
-                FAHaptics.tap()
-                withAnimation(reduceMotion ? nil : FAMotion.nav) { proxy.scrollTo("summary", anchor: .top) }
-            } label: {
-                FAScoreCell("Egészség", value: h.dial.map { "\($0.normal)/\($0.checked)" },
-                            caption: h.dial != nil ? "normál" : (h.connect ? "Nem látom" : (h.headline.hasPrefix("Még tanulom") ? "Még tanulom" : "Nincs friss mérés")),
-                            fraction: h.dial.map { Double($0.normal) / Double(max($0.checked, 1)) },
-                            tone: h.dial == nil ? .nodata : (h.off.isEmpty ? .ok : .warm), waiting: h.loading)
-            }
-            .buttonStyle(FAPressStyle())
-            .accessibilityHint("Az Egészségfigyelőhöz görget")
+        let (_, _, bm, hasBody) = testBodyParts(testadatok)
+        let sleep = FACallout("alvas", title: "Alvás", value: s.sleep.score.map { "\($0)" }, caption: s.sleep.lastNight ?? "Nincs éjszaka",
+                              tone: s.sleep.status.map { faStatus($0).tone } ?? .normal,
+                              fraction: s.sleep.score.map { min(Double($0), 100) / 100 },
+                              anchor: FAFigurePoint.head.unit, hint: "Megnyitja az éjszaka részleteit",
+                              zoom: ShellPage.room(RoomEntry(.alvas)), action: onSleep)
+        let health = FACallout("egeszseg", title: "Egészség", value: h.dial.map { "\($0.normal)/\($0.checked)" },
+                               caption: h.dial != nil ? "normál" : (h.connect ? "Nem látom" : (h.headline.hasPrefix("Még tanulom") ? "Még tanulom" : "Nincs friss mérés")),
+                               tone: h.dial == nil ? .nodata : (h.off.isEmpty ? .ok : .warm),
+                               fraction: h.dial.map { Double($0.normal) / Double(max($0.checked, 1)) },
+                               anchor: FAFigurePoint.heart.unit, hint: "Az Egészségfigyelőhöz görget",
+                               action: { withAnimation(reduceMotion ? nil : FAMotion.nav) { proxy.scrollTo("summary", anchor: .top) } })
+        let weight = FACallout("suly", title: "Súly", value: s.weight.kg, unit: s.weight.kg == nil ? nil : "kg",
+                               caption: s.weight.kg == nil ? "Nincs adat" : (s.weight.pace ?? "trend"),
+                               anchor: FAFigurePoint.waist.unit, hint: "Megnyitja a Súly részleteit",
+                               zoom: ShellPage.room(RoomEntry(.suly)), action: onWeight)
+        let body = FACallout("testadatok", title: "Testadatok", value: hasBody ? bm.base : nil, unit: hasBody ? "kcal" : nil,
+                             caption: hasBody ? "napi alap" : "és célok",
+                             anchor: FAFigurePoint.thigh.unit, hint: "Megnyitja a testadatokat és a célokat", action: onTestadatok)
+        return FAHoloStage(left: [sleep, health], right: [weight, body], waiting: h.loading) {
+            FAHolo(Image(faFigureAsset(sex: testadatok?.profile?.sex))).faScan(paused: scenePhase != .active)
         }
         .padding(.horizontal, FA.margin)
-    }
-
-    private var faRail: [FARailItem] {
-        [FARailItem("summary", "Figyelő", icon: "shield.lefthalf.filled"),
-         FARailItem("comp", "Összetétel", icon: "scalemass"),
-         FARailItem("heart", "Szív", icon: "heart"),
-         FARailItem("other", "Erőnlét", icon: "figure.run")]
     }
 
     // MARK: - Doors
@@ -106,6 +91,9 @@ extension TestTab {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Egészségfigyelő. " + h.headline + ". " + h.sentence
                                         + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? ""))
+                    if let d = h.dial, d.checked > 0 {
+                        FASegments(total: d.checked, done: d.normal, tone: .ok).accessibilityHidden(true)
+                    }
                     if !h.off.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
                             ForEach(h.off, id: \.self) { FACheckRow($0, mark: .warn) }

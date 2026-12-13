@@ -39,8 +39,9 @@ extension NaploPage {
         let averages = NaploDayAverages.build(
             day: ledger.checkIns,
             previous: NaploDayAverages.previousDays(d).map { env.ledger.ledger(for: $0).checkIns })
-        faStage(proxy, averages: averages)
+        faStage(proxy, env: env, day: d, isToday: isToday, moments: moments)
         FADoors(doors: faDoors(day: d, isToday: isToday, ledger: ledger, moments: moments))
+        if !averages.isEmpty { faDailyAverage(averages).faArrive(0, shown: faArrived).padding(.horizontal, FA.margin) }
         VStack(spacing: FA.gap) {
             if !isToday, let review = dayReviews?.review(for: d) {
                 faReview(review).faArrive(0, shown: faArrived)
@@ -69,10 +70,9 @@ extension NaploPage {
 
     /// The first load: the same stage with its cells waiting, bones for the wall, and A heted when it exists.
     @ViewBuilder private func faLoading(_ proxy: ScrollViewProxy) -> some View {
-        FAStageRow(rail: faRail, paused: scenePhase != .active, onRail: { _ in }) {
-            FAHolo(Image("fa-holo-journal"))
-        } cells: {
-            ForEach(Self.faCellKeys, id: \.key) { c in FAScoreCell(c.title, value: nil, waiting: true) }
+        FAHoloStage(left: faWaitingCallouts(["06:30", "10:00"]), right: faWaitingCallouts(["14:00", "20:00"]), waiting: true) {
+            FADayArc(stations: Self.faSlots.map { FAStation($0.slot, position: $0.pos, state: .upcoming) }, now: nil, value: "–",
+                     paused: scenePhase != .active)
         }
         .padding(.horizontal, FA.margin)
         VStack(spacing: FA.gap) {
@@ -90,29 +90,73 @@ extension NaploPage {
 
     // MARK: - Stage
 
-    private static let faCellKeys: [(key: String, title: String)] = [("energy", "Energia"), ("mood", "Hangulat"), ("stress", "Feszültség")]
+    private static let faSlots: [(slot: String, title: String, pos: Double)] =
+        [("06:30", "Reggel", 0.12), ("10:00", "Délben", 0.38), ("14:00", "Délután", 0.62), ("20:00", "Este", 0.88)]
 
-    private func faStage(_ proxy: ScrollViewProxy, averages: [NaploDayAverage]) -> some View {
-        FAStageRow(rail: faRail, paused: scenePhase != .active,
-                   onRail: { id in withAnimation(reduceMotion ? nil : FAMotion.nav) { proxy.scrollTo(id, anchor: .top) } }) {
-            FAHolo(Image("fa-holo-journal"))
-        } cells: {
-            ForEach(Self.faCellKeys, id: \.key) { c in
-                let a = averages.first { $0.id == c.key }
-                let day: Double? = a?.day
-                let tone: FATone = a?.versusWeek.map { $0.good ? FATone.normal : FATone.warm } ?? .normal
-                FAScoreCell(c.title, value: day.map(naploOneDecimal), caption: day == nil ? "nincs adat" : "napi átlag",
-                            fraction: day.map { $0 / 10 }, tone: tone)
+    private func faWaitingCallouts(_ slots: [String]) -> [FACallout] {
+        Self.faSlots.filter { slots.contains($0.slot) }
+            .map { FACallout($0.slot, title: $0.title, value: nil, anchor: FADayArc.anchor($0.pos)) }
+    }
+
+    private func faStage(_ proxy: ScrollViewProxy, env: RitmusEnvironment, day d: String, isToday: Bool,
+                         moments: [DayFour.Moment]) -> some View {
+        let done = moments.filter { if case .done = $0.state { true } else { false } }.count
+        let open = moments.first { $0.state == .now }
+        let stations: [FAStation] = moments.map { m in
+            let st: FAStationState = switch m.state {
+            case .done: .done
+            case .now: .open
+            case .missed: .missed
+            case .upcoming: .upcoming
             }
+            return FAStation(m.slot, position: Self.faSlots.first { $0.slot == m.slot }?.pos ?? 0.5, state: st)
+        }
+        var now: Double?
+        if isToday {
+            let c = env.calendar.dateComponents([.hour, .minute], from: BoopClock.now())
+            let minutes = Double((c.hour ?? 0) * 60 + (c.minute ?? 0))
+            now = max(0, min((minutes - 360) / (18 * 60), 1))
+        }
+        func callout(_ m: DayFour.Moment) -> FACallout {
+            let pos = Self.faSlots.first { $0.slot == m.slot }?.pos ?? 0.5
+            let anchor = FADayArc.anchor(pos)
+            switch m.state {
+            case .done(let time, _):
+                return FACallout(m.slot, title: m.title, value: "kész", caption: naploTime(time, calendar: env.calendar) + "-kor",
+                                 tone: .ok, anchor: anchor, hint: "Lejjebb görget a válaszaidhoz") {
+                    FAHaptics.tap()
+                    withAnimation(reduceMotion ? nil : FAMotion.nav) { proxy.scrollTo("checkin", anchor: .top) }
+                }
+            case .now:
+                return FACallout(m.slot, title: m.title, value: "most", caption: "megnyitom", anchor: anchor,
+                                 hint: "Elindítja a \(m.title.lowercased())i bejelentkezést") {
+                    FAHaptics.tap(); openPick(.cover(m.slot == "20:00" ? .este : .checkin))
+                }
+            case .missed(let catchUp):
+                return FACallout(m.slot, title: m.title, value: "kimaradt", caption: catchUp ? "pótlom" : nil, tone: .warm,
+                                 anchor: anchor, hint: catchUp ? "Pótló bejelentkezést indít" : nil,
+                                 action: catchUp ? { FAHaptics.tap(); catchUpCover = NaploFourCover(date: d, slot: m.slot) } : nil)
+            case .upcoming(let when):
+                return FACallout(m.slot, title: m.title, value: when, anchor: anchor)
+            }
+        }
+        return FAHoloStage(left: moments.prefix(2).map(callout), right: moments.suffix(2).map(callout)) {
+            FADayArc(stations: stations, now: now, value: "\(done)/4",
+                     caption: open.map { "\($0.title) nyitva" } ?? (done == 4 ? "kész" : nil), paused: scenePhase != .active)
         }
         .padding(.horizontal, FA.margin)
     }
 
-    private var faRail: [FARailItem] {
-        [FARailItem("checkin", "Bejelentkezés", icon: "checkmark.circle"),
-         FARailItem("manual", "Rögzítés", icon: "slider.horizontal.3"),
-         FARailItem("journal", "Bejegyzések", icon: "square.and.pencil"),
-         FARailItem("auto", "Automatikus", icon: "waveform.path.ecg")]
+    /// The old three score cells, as a panel of light columns: the day's average of each answer on its 0–10 scale.
+    private func faDailyAverage(_ averages: [NaploDayAverage]) -> some View {
+        let keys: [(key: String, title: String)] = [("energy", "Energia"), ("mood", "Hangulat"), ("stress", "Feszültség")]
+        return FAPanel("Napi átlag", icon: "chart.xyaxis.line") {
+            FAColumns(keys.map { k in
+                let a = averages.first { $0.id == k.key }
+                return FAColumn(k.key, title: k.title, value: a?.day, max: 10, display: a?.day.map(naploOneDecimal),
+                                tone: a?.versusWeek.map { $0.good ? FATone.normal : FATone.warm } ?? .normal)
+            })
+        }
     }
 
     // MARK: - Doors
@@ -421,10 +465,6 @@ private struct FANaploFourPanel: View {
         FAPanel("A nap négy bejelentkezése", icon: "checkmark.circle", trailing: "\(done) / 4 kész",
                 style: open == nil ? .standard : .active) {
             VStack(alignment: .leading, spacing: 12) {
-                if let open {
-                    Text("A \(open.title.lowercased())i bejelentkezés most nyitva")
-                        .font(FAFont.headline).foregroundStyle(FA.ink).fixedSize(horizontal: false, vertical: true)
-                }
                 let columns = type.isAccessibilitySize
                     ? [GridItem(.flexible(), alignment: .top), GridItem(.flexible(), alignment: .top)]
                     : Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .top), count: 4)

@@ -1,8 +1,10 @@
 # ATLAS · Fényasztal — saját képek: jegyzék és költség
 
 > Készült: 2026-12-13 · munka: `mezo-r36n9.434` · a tulajdonos kerete: **legfeljebb 1,00 USD** új költés.
-> **Elköltve: 0.279 USD** (31 kép, darabja 0,009 USD) — a számlaegyenleg tényleges csökkenése
-> körönként megegyezett a könyvelt összeggel (kor-1-mintak: 0.036 · kor-2-vegleges: 0.198 · kor-3-javitas: 0.045).
+> **Elköltve összesen: 0.447 USD** (52 kép). Első kör: 0.279 USD (31 kép; kor-1-mintak 0.036 · kor-2-vegleges 0.198 ·
+> kor-3-javitas 0.045). Második kör (a tulajdonos új kerete: „1 dollárért csinálhatsz képeket”): **0.168 USD**
+> (kor-4-ikonok, 21 kép). A két kör együtt is az eredeti 1,00 USD-s plafon alatt marad, így bármelyik olvasat szerint
+> belefér.
 
 ## Hogyan készültek
 
@@ -62,3 +64,34 @@
 
 Az appba kerülő változatok kicsinyítve vannak (hologram 600–640 px, csempe 384 px széles JPEG, összesen
 605 kB): `ios/Boop/Fenyasztal/Fenyasztal.xcassets`.
+
+## Második kör — hologram ikonok a modulokra (2026-12-13)
+
+A fényképes ajtócsempék a második körben kimentek (a fénykép a referenciakép okosotthon-világából jött, az egészség
+funkcióihoz nem illett). Helyettük minden ajtó egy kis **hologram tárgy** lett, ugyanabban a HOLO stílusban, mint a
+színpad képei, fénymaszkként (`FAHolo`) használva. A régi csempeképek megmaradtak a katalógusban és az archívumban.
+Kör díja a számlán: 0.168 USD (21 kép, átlagosan 0,008 USD).
+
+| Kép | Mire való | Méret | Seed | USD | Az appban |
+|---|---|---|---|---|---|
+| `s4-ico-szokasok` | Module icon (hologram): Szokások | 768×768 | 4501 | 0.008 | `fa-ico-szokasok` |
+| `s4-ico-rutin` | Module icon (hologram): Rutin | 768×768 | 4502 | 0.008 | `fa-ico-rutin` |
+| `s4-ico-szakertok` | Module icon (hologram): Szakértők | 768×768 | 4503 | 0.008 | `fa-ico-szakertok` |
+| `s4-ico-heted` | Module icon (hologram): A heted | 768×768 | 4504 | 0.008 | `fa-ico-heted` |
+| `s4-ico-checkin` | Module icon (hologram): Bejelentkezés | 768×768 | 4505 | 0.008 | `fa-ico-checkin` |
+| `s4-ico-este` | Module icon (hologram): Esti zárás | 768×768 | 4506 | 0.008 | `fa-ico-este` |
+| `s4-ico-iras` | Module icon (hologram): Naplóírás | 768×768 | 4507 | 0.008 | `fa-ico-iras` |
+| `s4-ico-mezo` | Module icon (hologram): Mezociklus | 768×768 | 4508 | 0.008 | `fa-ico-mezo` |
+| `s4-ico-egyedi` | Module icon (hologram): Egyedi edzés | 768×768 | 4509 | 0.008 | `fa-ico-egyedi` |
+| `s4-ico-sport` | Module icon (hologram): Egyedi sport | 768×768 | 4510 | 0.008 | `fa-ico-sport` |
+| `s4-ico-kereses` | Module icon (hologram): Keresés | 768×768 | 4511 | 0.008 | `fa-ico-kereses` |
+| `s4-ico-menu` | Module icon (hologram): Heti menü | 768×768 | 4512 | 0.008 | `fa-ico-menu` |
+| `s4-ico-lista` | Module icon (hologram): Bevásárlólista | 768×768 | 4513 | 0.008 | `fa-ico-lista` |
+| `s4-ico-receptek` | Module icon (hologram): Receptek | 768×768 | 4514 | 0.008 | `fa-ico-receptek` |
+| `s4-ico-kamra` | Module icon (hologram): Kamra | 768×768 | 4515 | 0.008 | `fa-ico-kamra` |
+| `s4-ico-italok` | Module icon (hologram): Italok | 768×768 | 4516 | 0.008 | `fa-ico-italok` |
+| `s4-ico-viz` | Module icon (hologram): Víz | 768×768 | 4517 | 0.008 | `fa-ico-viz` |
+| `s4-ico-kiegeszitok` | Module icon (hologram): Kiegészítők | 768×768 | 4518 | 0.008 | `fa-ico-kiegeszitok` |
+| `s4-ico-alvas` | Module icon (hologram): Alvás | 768×768 | 4519 | 0.008 | `fa-ico-alvas` |
+| `s4-ico-suly` | Module icon (hologram): Súly | 768×768 | 4520 | 0.008 | `fa-ico-suly` |
+| `s4-ico-testadatok` | Module icon (hologram): Testadatok | 768×768 | 4521 | 0.008 | `fa-ico-testadatok` |

@@ -24,7 +24,6 @@ struct FAEtelPage: View {
     @State private var grams = true
     @State private var arrived = false
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var day: Date { faDate(model.date) ?? Date() }
 
@@ -48,8 +47,8 @@ struct FAEtelPage: View {
                onPick: { onPick(maDayString($0)) },
                onWeek: { onPick(maDayString(faWeekStep(from: day, by: $0))) },
                onCalendar: onCalendar,
-               controls: { EmptyView() }) { proxy in
-            stage(proxy)
+               controls: { EmptyView() }) { _ in
+            stage()
             FADoors(doors: doors)
             VStack(spacing: FA.gap) {
                 if !pending.isEmpty {
@@ -60,73 +59,72 @@ struct FAEtelPage: View {
                 }
                 dayPanel.faArrive(2, shown: arrived)
                 qualityPair.faArrive(3, shown: arrived)
-                mealsPanel.id("etkezesek").faArrive(4, shown: arrived)
-                goalsPanel.id("celok").faArrive(5, shown: arrived)
+                mealsPanel.faArrive(4, shown: arrived)
+                goalsPanel.faArrive(5, shown: arrived)
                 macrosPanel.faArrive(6, shown: arrived)
                 netPanel.faArrive(7, shown: arrived)
-                if !model.meals.isEmpty { glucosePanel.id("vercukor").faArrive(8, shown: arrived) }
-                if let menu { menuPanel(menu).id("menu").faArrive(9, shown: arrived) }
-                factorsPanel.id("tenyezok").faArrive(10, shown: arrived)
+                if !model.meals.isEmpty { glucosePanel.faArrive(8, shown: arrived) }
+                if let menu { menuPanel(menu).faArrive(9, shown: arrived) }
+                factorsPanel.faArrive(10, shown: arrived)
             }
             .padding(.horizontal, FA.margin)
         }
         .task { arrived = true }
     }
 
-    // MARK: - Stage: the rail, the bowl, the three numbers
+    // MARK: - Stage: the bowl in its three macro orbits, the day's numbers on leader lines
 
-    private func stage(_ proxy: ScrollViewProxy) -> some View {
-        FAStageRow(rail: rail, paused: scenePhase != .active,
-                   onRail: { id in withAnimation(reduceMotion ? nil : FAMotion.nav) { proxy.scrollTo(id, anchor: .top) } }) {
-            if let bowl = faImage("fa-holo-bowl") { FAHolo(bowl) } else { FAGlobe(paused: scenePhase != .active) }
-        } cells: {
-            keretCell
-            proteinCell
-            scoreCell
+    private func stage() -> some View {
+        FAHoloStage(left: [keretCallout, scoreCallout], right: [macroCallout(0), macroCallout(1), macroCallout(2)]) {
+            FAOrbitPlate(image: faImage("fa-holo-bowl"),
+                         orbits: (0..<3).map { FAOrbit(macroFraction($0), color: macroColor($0)) },
+                         paused: scenePhase != .active)
         }
         .padding(.horizontal, FA.margin)
     }
 
-    /// Only the blocks that are on the page today.
-    private var rail: [FARailItem] {
-        var out = [FARailItem("etkezesek", "Étkezések", icon: "fork.knife"),
-                   FARailItem("celok", "Célok", icon: "target"),
-                   FARailItem("tenyezok", "Tényezők", icon: "rosette")]
-        if !model.meals.isEmpty { out.insert(FARailItem("vercukor", "Vércukor", icon: "waveform.path.ecg"), at: 2) }
-        if menu != nil { out.insert(FARailItem("menu", "Menü", icon: "calendar"), at: out.count - 1) }
-        return out
+    private func macroColor(_ i: Int) -> Color { [FA.protein, FA.carbs, FA.fat][i] }
+
+    private func macroValues(_ i: Int) -> (name: String, eaten: Double, goal: Double) {
+        switch i {
+        case 0: ("Fehérje", model.protein, model.proteinGoal)
+        case 1: ("Szénhidrát", model.carbs, model.carbsGoal)
+        default: ("Zsír", model.fat, model.fatGoal)
+        }
     }
 
-    /// Keret: the kcal left of the day's target; the dial is eaten / target.
-    private var keretCell: some View {
+    private func macroFraction(_ i: Int) -> Double? {
+        let m = macroValues(i)
+        return m.goal > 0 ? m.eaten / m.goal : nil
+    }
+
+    private func macroCallout(_ i: Int) -> FACallout {
+        let m = macroValues(i)
+        return FACallout("macro\(i)", title: m.name, value: "\(Int(m.eaten))", unit: "g",
+                         caption: m.goal > 0 ? "/ \(Int(m.goal)) g" : nil, fraction: macroFraction(i),
+                         anchor: FAOrbitPlate.anchor(orbit: i))
+    }
+
+    /// Keret: the kcal left of the day's target.
+    private var keretCallout: FACallout {
         let goal = model.kcalGoal
         let left = goal - model.eaten
-        return Group {
-            if goal > 0 {
-                FAScoreCell("Keret", value: "\(abs(left))", caption: left < 0 ? "kcal a keret fölött" : "kcal maradt",
-                            fraction: Double(model.eaten) / Double(goal), tone: left < 0 ? .warm : .normal)
-            } else {
-                FAScoreCell("Keret", value: model.eaten > 0 ? "\(model.eaten)" : nil,
-                            caption: model.eaten > 0 ? "kcal evett · nincs cél" : "nincs adat")
-            }
+        let anchor = UnitPoint(x: 0.36, y: 0.46)
+        if goal > 0 {
+            return FACallout("keret", title: "Keret", value: "\(abs(left))", unit: "kcal",
+                             caption: left < 0 ? "a keret fölött" : "maradt",
+                             tone: left < 0 ? .warm : .normal, fraction: Double(model.eaten) / Double(goal), anchor: anchor)
         }
+        return FACallout("keret", title: "Keret", value: model.eaten > 0 ? "\(model.eaten)" : nil, unit: model.eaten > 0 ? "kcal" : nil,
+                         caption: model.eaten > 0 ? "evett · nincs cél" : "nincs adat", anchor: anchor)
     }
 
-    private var proteinCell: some View {
-        let goal = model.proteinGoal
-        return FAScoreCell("Fehérje", value: "\(Int(model.protein))",
-                           caption: goal > 0 ? "g / \(Int(goal)) g" : "g",
-                           fraction: goal > 0 ? model.protein / goal : nil)
-    }
-
-    private var scoreCell: some View {
-        Button { FAHaptics.tap(); onOpen(.score) } label: {
-            FAScoreCell("Pontszám", value: model.locked ? nil : model.score.map { "\($0)" },
-                        caption: model.locked ? "zárva" : (model.score == nil ? "nincs adat" : model.dayWord),
-                        fraction: model.locked ? nil : model.score.map { Double($0) / 100 })
-        }
-        .buttonStyle(FAPressStyle())
-        .accessibilityHint("Megnyitja, miből áll a pontszám")
+    private var scoreCallout: FACallout {
+        FACallout("pontszam", title: "Pontszám", value: model.locked ? nil : model.score.map { "\($0)" },
+                  caption: model.locked ? "zárva" : (model.score == nil ? "nincs adat" : model.dayWord),
+                  fraction: model.locked ? nil : model.score.map { Double($0) / 100 },
+                  anchor: UnitPoint(x: 0.40, y: 0.60), hint: "Megnyitja, miből áll a pontszám",
+                  action: { onOpen(.score) })
     }
 
     // MARK: - Doors

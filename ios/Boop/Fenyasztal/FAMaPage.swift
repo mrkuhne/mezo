@@ -38,41 +38,100 @@ extension MaPage {
         .task { faArrived = true }
     }
 
-    // MARK: - Stage: the rail, the globe, the three scores
+    // MARK: - Stage: the day dial, the three scores and the next moment on leader lines
 
-    private func faStage(_ proxy: ScrollViewProxy) -> some View {
-        FAStageRow(rail: faRail, paused: scenePhase != .active,
-                   onRail: { id in withAnimation(reduceMotion ? nil : FAMotion.nav) { proxy.scrollTo(id, anchor: .top) } }) {
-            FAGlobe(paused: scenePhase != .active)
-        } cells: {
-            ForEach(dailyScores(brief)) { ring in
-                Button { FAHaptics.tap(); onScore(ring.kind) } label: {
-                    FAScoreCell(ring.kind.title, value: ring.percent.map { "\($0)" }, caption: ring.caption,
-                                fraction: ring.percent.map { min(Double($0), 100) / 100 },
-                                band: ring.dialBand.map { ($0.lowerBound / 100)...($0.upperBound / 100) },
-                                tone: ring.over ? .warm : .normal, waiting: waiting)
-                }
-                .buttonStyle(FAPressStyle())
-                .vkZoomSource(ShellPage.score(ring.kind))
-                .accessibilityHint("Megnyitja a \(ring.kind.title) részleteit")
-                .disabled(pastDay != nil)
-            }
-        }
-        .padding(.horizontal, FA.margin)
+    /// "HH:mm" -> minute of the day.
+    private func faMinute(_ t: String) -> Int? {
+        let p = t.split(separator: ":")
+        guard p.count >= 2, let h = Int(p[0]), let m = Int(p[1]) else { return nil }
+        return h * 60 + m
     }
 
-    /// The rail jumps to the page's own blocks — only the ones that are there today.
-    private var faRail: [FARailItem] {
-        sections.compactMap { s in
-            switch s {
-            case .boop: FARailItem("scene", "Üzenet", icon: "sparkle")
-            case .napCarousel: FARailItem("mid", "A napod", icon: "square.grid.2x2")
-            case .szokasok: FARailItem("szokasok", "Szokások", icon: "checklist")
-            case .rutinScene: FARailItem("rutin", "Rutin", icon: "scope")
-            case .timeline: FARailItem("bottom", "Idővonal", icon: "clock")
-            default: nil
+    private var faNowMinute: Int? {
+        guard pastDay == nil else { return nil }
+        let c = Calendar.current.dateComponents([.hour, .minute], from: Date())
+        return (c.hour ?? 0) * 60 + (c.minute ?? 0)
+    }
+
+    /// The day's moments the timeline shows (sleep is the dial's band, not a point), with their minute.
+    private func faMoments(_ brief: Brief?) -> [(entry: TimelineEntry, minute: Int)] {
+        guard let brief else { return [] }
+        return dayTimeline(brief).compactMap { e in
+            guard e.kind != .sleep, let m = faMinute(e.time) else { return nil }
+            return (e, m)
+        }
+    }
+
+    /// The next moment still ahead today (a planned one at or after the current minute).
+    private func faNext(_ moments: [(entry: TimelineEntry, minute: Int)]) -> (entry: TimelineEntry, minute: Int)? {
+        guard let now = faNowMinute else { return nil }
+        return moments.filter { $0.entry.planned && $0.minute >= now }.min { $0.minute < $1.minute }
+    }
+
+    private var faShortDate: String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "hu_HU")
+        f.dateFormat = "MMM d."
+        return f.string(from: faDay)
+    }
+
+    private func faStage(_ proxy: ScrollViewProxy) -> some View {
+        let scores = Array(dailyScores(brief).prefix(3))
+        let moments = faMoments(brief)
+        let next = faNext(moments)
+        let now = faNowMinute
+        let past = pastDay != nil
+        let sleep: (from: Int, to: Int)? = {
+            guard let s = brief?.day.sleep, let b = s.bedtime.flatMap(faMinute), let w = s.wakeup.flatMap(faMinute) else { return nil }
+            return (b, w)
+        }()
+        let rings = scores.map { r in
+            FADialRing(r.percent.map { min(Double($0), 100) / 100 },
+                       band: r.dialBand.map { ($0.lowerBound / 100)...($0.upperBound / 100) },
+                       tone: r.over ? .warm : .normal)
+        }
+        let events = moments.map { FADialEvent($0.entry.id, minute: $0.minute, done: !$0.entry.planned) }
+        let doneCount = moments.filter { !$0.entry.planned }.count
+
+        let kicker: String, value: String, caption: String?
+        if past { kicker = "Visszanézed"; value = faShortDate; caption = nil }
+        else if let next { kicker = "Következő"; value = next.entry.time; caption = next.entry.title }
+        else if !moments.isEmpty, doneCount == moments.count { kicker = "Ma"; value = "kész"; caption = "minden pont megvolt" }
+        else {
+            // nothing left on the plan: the dial's centre is simply the clock
+            let m = now ?? 0
+            kicker = "Most"; value = String(format: "%02d:%02d", m / 60, m % 60)
+            caption = moments.isEmpty ? "mára nincs terv" : "mára nincs több"
+        }
+
+        func scoreCallout(_ i: Int, degrees: Double) -> FACallout? {
+            guard scores.indices.contains(i) else { return nil }
+            let ring = scores[i]
+            let fraction = ring.percent.map { min(Double($0), 100) / 100 }
+            return FACallout("score-\(ring.kind.title)", title: ring.kind.title, value: ring.percent.map { "\($0)" },
+                             caption: ring.caption, tone: ring.over ? .warm : .normal, fraction: fraction,
+                             anchor: FADayDial.ringPoint(i, degrees: degrees),
+                             hint: past ? nil : "Megnyitja a \(ring.kind.title) részleteit",
+                             zoom: ShellPage.score(ring.kind),
+                             action: past ? nil : { onScore(ring.kind) })
+        }
+        var right: [FACallout] = [scoreCallout(2, degrees: 65)].compactMap { $0 }
+        if !past, brief != nil {
+            let jump = { withAnimation(reduceMotion ? nil : FAMotion.nav) { proxy.scrollTo("bottom", anchor: .top) } }
+            // the centre already names the next moment; the callout counts the day's moments instead
+            if !moments.isEmpty {
+                right.append(FACallout("next", title: "A nap", value: "\(doneCount)/\(moments.count)", caption: "pont kész",
+                                       fraction: Double(doneCount) / Double(moments.count),
+                                       anchor: FADayDial.minutePoint(next?.minute ?? now ?? 1439),
+                                       hint: "Az idővonalhoz görget", action: jump))
             }
         }
+        return FAHoloStage(left: [scoreCallout(0, degrees: 295), scoreCallout(1, degrees: 245)].compactMap { $0 },
+                           right: right, waiting: waiting) {
+            FADayDial(now: now, events: events, sleep: sleep, rings: rings, kicker: kicker, value: value,
+                      caption: caption, paused: scenePhase != .active)
+        }
+        .padding(.horizontal, FA.margin)
     }
 
     // MARK: - Doors: the rooms Ma owns
@@ -146,8 +205,9 @@ extension MaPage {
         let head = maiCopy(brief, .forma).headline
         let text = brief.brief.map(\.text).joined(separator: " ")
         let time = maClock(brief.generatedAt)
-        return FAPanel("Atlas üzenete", icon: "sparkle", trailing: pastDay == nil ? "ma \(time)" : time, style: .active) {
+        return FAPanel(style: .active) {
             VStack(alignment: .leading, spacing: 12) {
+                FASignalHead("Atlas", time: time, trailing: pastDay == nil ? "ma" : faShortDate)
                 VStack(alignment: .leading, spacing: 6) {
                     if !head.isEmpty {
                         Text(head).font(FAFont.display).foregroundStyle(FA.ink).fixedSize(horizontal: false, vertical: true)
@@ -300,37 +360,37 @@ extension MaPage {
         .id("rutin")
     }
 
-    /// The day in clock order: what happened lit, what is still ahead dimmed.
+    /// The day in clock order on the light track: what happened lit, the present one pulsing, what is ahead hollow.
     private func faTimeline(_ brief: Brief) -> some View {
         let entries = dayTimeline(brief)
         let sleepScore = dailyScores(brief).first { $0.kind == .alvas }?.percent.map { min($0, 100) }
+        let nowMin = faNowMinute
+        let upcoming = faNext(faMoments(brief))?.entry.id
+        let items: [FATrackItem] = entries.map { e in
+            let minute = faMinute(e.time)
+            let state: FATrackState
+            // "planned" only means not logged yet — the old page never called it missed, so neither does the track
+            if !e.planned { state = .done }
+            else if pastDay == nil, e.id == upcoming { state = (minute.map { $0 - (nowMin ?? 0) } ?? 99) <= 15 ? .now : .next }
+            else { state = .next }
+            // a meal's energy and protein are already in its detail; the night's score is added
+            let extra = e.kind == .meal ? [] : faTimelineChips(e, brief: brief, sleepScore: sleepScore)
+            let detail = ([e.detail].filter { !$0.isEmpty } + extra).joined(separator: " · ")
+            return FATrackItem(e.id, time: e.time, title: e.title, detail: detail.isEmpty ? nil : detail, state: state)
+        }
         return FAPanel("Idővonal", icon: "clock", trailing: entries.isEmpty ? nil : "\(entries.count) esemény") {
             if entries.isEmpty {
                 Text("Ma még nem történt semmi.").font(FAFont.body).foregroundStyle(FA.ink2)
             } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(entries.enumerated()), id: \.element.id) { i, e in
-                        FAMaTimelineRow(entry: e, first: i == 0, last: i == entries.count - 1,
-                                        chips: faTimelineChips(e, brief: brief, sleepScore: sleepScore))
-                    }
-                }
+                FALightTrack(items)
             }
         }
         .id("bottom")
     }
 
-    /// A meal's energy and protein, the night's score: the same facts the other look puts on the row.
+    /// The night's score: the same fact the other look puts on the row.
     private func faTimelineChips(_ e: TimelineEntry, brief: Brief, sleepScore: Int?) -> [String] {
-        switch e.kind {
-        case .meal:
-            guard let i = Int(e.id.dropFirst("meal-".count)), brief.day.meals.indices.contains(i) else { return [] }
-            let m = brief.day.meals[i]
-            return ["\(maThousands(m.kcal)) kcal", "\(m.proteinG) g fehérje"]
-        case .sleep:
-            return sleepScore.map { ["\($0) pont"] } ?? []
-        default:
-            return []
-        }
+        e.kind == .sleep ? (sleepScore.map { ["\($0) pont"] } ?? []) : []
     }
 
     // MARK: - States
@@ -516,50 +576,5 @@ private struct FAMaHealthPanel: View {
             guard !Task.isCancelled else { return }
             await suly?.load()
         }
-    }
-}
-
-/// One line of the day: the clock, the node on the day's wire, what it was.
-private struct FAMaTimelineRow: View {
-    let entry: TimelineEntry
-    let first: Bool
-    let last: Bool
-    let chips: [String]
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Text(entry.time).font(FAFont.num(13, .regular, relativeTo: .footnote)).monospacedDigit()
-                .foregroundStyle(entry.planned ? FA.ink3 : FA.ink2).frame(width: 42, alignment: .trailing).padding(.top, 9)
-            ZStack(alignment: .top) {
-                Rectangle().fill(FA.line).frame(width: 1).padding(.top, first ? 16 : 0).padding(.bottom, last ? 26 : 0)
-                    .frame(maxHeight: .infinity, alignment: first ? .bottom : .top)
-                Image(systemName: entry.kind.symbol).font(.system(size: 11, weight: .regular))
-                    .foregroundStyle(entry.planned ? FA.ink3 : FA.light)
-                    .frame(width: 26, height: 26)
-                    .background { Circle().fill(FA.panelDeep) }
-                    .overlay {
-                        Circle().strokeBorder(entry.planned ? FA.line : FA.lineStrong,
-                                              style: StrokeStyle(lineWidth: 1, dash: entry.planned ? [2, 2] : []))
-                    }
-                    .shadow(color: entry.planned ? .clear : FA.glow(0.35), radius: 4)
-                    .padding(.top, 4)
-            }
-            .frame(width: 26)
-            .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(entry.title).font(FAFont.title).foregroundStyle(entry.planned ? FA.ink2 : FA.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !entry.detail.isEmpty {
-                    Text(entry.detail).font(FAFont.caption).foregroundStyle(FA.ink2).fixedSize(horizontal: false, vertical: true)
-                }
-                if !chips.isEmpty {
-                    HStack(spacing: 5) { ForEach(chips, id: \.self) { FAChip($0) } }.padding(.top, 1)
-                }
-            }
-            .padding(.top, 7).padding(.bottom, 10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(entry.time), \(entry.title)\(entry.detail.isEmpty ? "" : ", \(entry.detail)")\(chips.isEmpty ? "" : ", " + chips.joined(separator: ", "))\(entry.planned ? ", még hátravan" : "")")
     }
 }

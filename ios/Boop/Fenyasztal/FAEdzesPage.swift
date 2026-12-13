@@ -3,7 +3,7 @@ import BoopCore
 import BoopDesign
 
 /// ATLAS · Fényasztal (mezo-r36n9.434): **Edzés** on the light table. `EdzesFulView` stays the pure page the Edzés room
-/// feeds (model + actions); this is only its second composition: the kettlebell on the stage with the week's loads
+/// feeds (model + actions); this is only its second composition: the muscle hologram on the stage with the week's loads
 /// beside it, the doors to the rooms the tab owns, then today's workout, the mezociklus, the week and the muscles as a
 /// wall of instruments. Every act is one of the old `EdzesFulActions`.
 extension EdzesFulView {
@@ -76,20 +76,56 @@ private struct FAEdzesPage: View {
     private var cardio: EdzesFulLoad? { model.loads.first { $0.title.lowercased().contains("kard") } }
     private var muscle: EdzesFulLoad? { model.loads.first { !$0.title.lowercased().contains("kard") } }
 
+    /// The week's muscle load as the hologram's heat: each group's body-map tokens at the group's level. Nothing invented.
+    private var heat: [NKBodyHeat] {
+        model.muscles.flatMap { m in m.tokens.map { NKBodyHeat(muscle: $0, level: m.level) } }
+    }
+
+    private var topMuscleToken: String? {
+        model.muscles.max { $0.level < $1.level }.flatMap { $0.level > 0 ? $0.tokens.first : nil }
+    }
+
     private func stage(_ proxy: ScrollViewProxy) -> some View {
-        FAStageRow(rail: [FARailItem("mai", "Mai edzés", icon: "dumbbell"),
-                          FARailItem("mezo", "Mezociklus", icon: "chart.bar"),
-                          FARailItem("heted", "A heted", icon: "calendar.day.timeline.left"),
-                          FARailItem("izmok", "Izmok", icon: "figure.strengthtraining.traditional")],
-                   paused: scenePhase != .active,
-                   onRail: { id in withAnimation(reduceMotion ? nil : FAMotion.nav) { proxy.scrollTo(id, anchor: .top) } }) {
-            FAHolo(Image("fa-holo-kettlebell"))
-        } cells: {
-            loadCell("Kardió terhelés", cardio)
-            loadCell("Izom terhelés", muscle)
-            weekSessionsCell
+        let t = model.today
+        let loading = t.kind == .loading
+        return FAHoloStage(left: [loadCallout("cardio", "Kardió terhelés", cardio, UnitPoint(x: 0.3, y: 0.32),
+                                              anchor: FAMuscleHolo.anchor("chest-mid")),
+                                  loadCallout("izom", "Izom terhelés", muscle, UnitPoint(x: 0.3, y: 0.45),
+                                              anchor: topMuscleToken.flatMap { FAMuscleHolo.anchor($0) })],
+                           right: [weekSessionsCallout, todayCallout(t, proxy)],
+                           waiting: loading) {
+            FAMuscleHolo(heat, sides: [.front, .back], paused: scenePhase != .active)
         }
         .padding(.horizontal, FA.margin)
+    }
+
+    private func loadCallout(_ id: String, _ title: String, _ l: EdzesFulLoad?, _ fallback: UnitPoint, anchor: UnitPoint?) -> FACallout {
+        let top = Double(max(1, l?.top ?? 1))
+        return FACallout(id, title: title, value: l.map { "\($0.value)" }, caption: l.map(statusWord),
+                         tone: l.map(tone) ?? .nodata, fraction: l.map { min(Double($0.value) / top, 1) },
+                         anchor: anchor ?? fallback)
+    }
+
+    /// Heti edzések: the gym days of the week strip, kept against the ones planned or missed.
+    private var weekSessionsCallout: FACallout {
+        let done = model.week.filter { $0.gym == .done }.count
+        let total = model.week.filter { $0.gym == .done || $0.gym == .planned || $0.gym == .missed }.count
+        return FACallout("heti", title: "Heti edzések", value: "\(done)", caption: total > 0 ? "\(total)-ből" : "nincs tervezve",
+                         fraction: total > 0 ? Double(done) / Double(total) : nil,
+                         anchor: FAMuscleHolo.anchor("quad") ?? UnitPoint(x: 0.7, y: 0.7))
+    }
+
+    /// Mai edzés: the day's workout name under its start time; opens (scrolls to) the Mai edzés panel below.
+    private func todayCallout(_ t: EdzesFulToday, _ proxy: ScrollViewProxy) -> FACallout {
+        let time = t.facts.first { $0.label == "kezdés" }?.value
+        let name: String? = t.kind == .loading || t.title.isEmpty ? nil : t.title
+        return FACallout("mai", title: "Mai edzés", value: t.kind == .loading ? nil : (time ?? "ma"),
+                         caption: name ?? (t.kind == .rest ? "Pihenőnap" : nil),
+                         anchor: UnitPoint(x: 0.7, y: 0.35),
+                         hint: "A mai edzés részleteihez görget",
+                         action: t.kind == .loading ? nil : {
+                             withAnimation(reduceMotion ? nil : FAMotion.nav) { proxy.scrollTo("mai", anchor: .top) }
+                         })
     }
 
     private func statusWord(_ l: EdzesFulLoad) -> String {
@@ -107,22 +143,6 @@ private struct FAEdzesPage: View {
         case .high: .warm
         default: .normal
         }
-    }
-
-    private func loadCell(_ title: String, _ l: EdzesFulLoad?) -> some View {
-        let top = Double(max(1, l?.top ?? 1))
-        return FAScoreCell(title, value: l.map { "\($0.value)" }, caption: l.map(statusWord),
-                           fraction: l.map { min(Double($0.value) / top, 1) },
-                           band: l.flatMap { $0.status == .calibrating ? nil : (Double($0.low) / top)...(Double($0.high) / top) },
-                           tone: l.map(tone) ?? .nodata)
-    }
-
-    /// Heti edzések: the gym days of the week strip, kept against the ones planned or missed.
-    private var weekSessionsCell: some View {
-        let done = model.week.filter { $0.gym == .done }.count
-        let total = model.week.filter { $0.gym == .done || $0.gym == .planned || $0.gym == .missed }.count
-        return FAScoreCell("Heti edzések", value: "\(done)", caption: total > 0 ? "\(total)-ből" : "nincs tervezve",
-                           fraction: total > 0 ? Double(done) / Double(total) : nil)
     }
 
     // MARK: Doors
@@ -257,6 +277,8 @@ private struct FAEdzesPage: View {
                     }
                     FABars(m.loads.map { Optional($0) }, highlight: m.week - 1, dashed: deload, maxValue: 1, spacing: 5)
                         .frame(height: 64)
+                    FASegments(total: m.weeks, done: max(0, m.week - 1), current: m.week - 1)
+                        .accessibilityHidden(true)
                     HStack(spacing: 5) {
                         ForEach(Array(m.loads.indices), id: \.self) { i in
                             let n = i + 1
