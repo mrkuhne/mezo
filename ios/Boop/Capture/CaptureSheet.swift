@@ -218,9 +218,12 @@ struct CapturePanel: View {
                 .onTapGesture(perform: onClose)
                 .accessibilityLabel("Bezárom")
                 .accessibilityAddTraits(.isButton)
-            CaptureSheet(onPick: onPick)
+            Group {
+                // Gleccser (mezo-r36n9.430): the „+" sits in the Ask-Atlas row, so the panel rises above that row
+                if GLLook.on { GLCaptureSheet(onPick: onPick).padding(.bottom, 150) }
+                else { CaptureSheet(onPick: onPick).padding(.bottom, 92) }   // above the bottom bar and its „+"
+            }
                 .padding(.horizontal, 16)
-                .padding(.bottom, 92)   // above the bottom bar and its „+"
                 .accessibilityAddTraits(.isModal)
                 .accessibilityAction(.escape, onClose)
         }

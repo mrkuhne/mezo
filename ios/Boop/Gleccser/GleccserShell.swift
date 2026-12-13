@@ -151,7 +151,7 @@ struct GleccserShell: View {
         case .testadatok(let start):
             TestadatokRoot(start: start, onClose: pop)
         case .score(let kind):
-            ScoreDetailPage(kind: kind, onBack: pop, onChat: { open(.chat) })
+            GLScoreDetail(kind: kind, onBack: pop, onChat: { open(.chat) })
         case .chat:
             BoopTabView(onBack: pop, onScreen: openScreen)
         }
@@ -248,6 +248,7 @@ struct GleccserShell: View {
         if let t = d.string(forKey: "vtab").flatMap(GLTab.init(rawValue:)) { select(t) }
         if let g = d.string(forKey: "glDay") { day.pick(g) }
         if let k = d.string(forKey: "previewScore").flatMap(ScoreKind.init(rawValue:)) { push(.score(k)) }
+        if d.bool(forKey: "glCapture") { openCapture() }   // `-glCapture YES`: the „+" panel open
         if d.string(forKey: "previewLayer") == "chat" { push(.chat) }
         switch d.string(forKey: "previewAHeted") {
         case "page", "reward", "empty", "offline": select(.ma); push(.aHeted, on: .ma)

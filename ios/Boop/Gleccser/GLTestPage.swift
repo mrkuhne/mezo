@@ -276,26 +276,43 @@ struct GLTestGroup: View {
     }
 
     private func row(_ m: TestState.Metric) -> some View {
-        let main = HStack(alignment: .center, spacing: 12) {
+        GLTrendRow(title: m.title, value: m.value, unit: m.unit, status: m.status.map { ($0.text, $0.color, $0.icon) },
+                   series: m.series, band: m.band, accessibility: m.accessibility)
+    }
+}
+
+/// One measured value as a row: name, number with unit, status, and its days as a line against the usual band.
+/// Shared by the Test groups and the score pages' trends.
+struct GLTrendRow: View {
+    let title: String
+    let value: String?
+    let unit: String
+    let status: (text: String, color: Color, icon: String)?
+    let series: [Double?]
+    let band: ClosedRange<Double>?
+    let accessibility: String
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(m.title).font(GLType.caption).foregroundStyle(GL.ink2).lineLimit(2)
+                Text(title).font(GLType.caption).foregroundStyle(GL.ink2).lineLimit(2)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(m.value ?? "–").font(GLType.numberM).monospacedDigit().foregroundStyle(GL.ink)
-                    if m.value != nil, !m.unit.isEmpty { Text(m.unit).font(GLType.caption).foregroundStyle(GL.ink3) }
+                    Text(value ?? "–").font(GLType.numberM).monospacedDigit().foregroundStyle(GL.ink)
+                    if value != nil, !unit.isEmpty { Text(unit).font(GLType.caption).foregroundStyle(GL.ink3) }
                 }
-                if let st = m.status {
-                    Label(st.text, systemImage: st.icon).font(GLType.text(12, .semibold, relativeTo: .caption))
-                        .foregroundStyle(st.color).lineLimit(2)
+                if let status {
+                    Label(status.text, systemImage: status.icon).font(GLType.text(12, .semibold, relativeTo: .caption))
+                        .foregroundStyle(status.color).lineLimit(2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if !typeSize.isAccessibilitySize, m.series.compactMap({ $0 }).count > 1 {
-                GLTrendLine(values: m.series, band: m.band).frame(width: 128, height: 52)
+            if !typeSize.isAccessibilitySize, series.compactMap({ $0 }).count > 1 {
+                GLTrendLine(values: series, band: band).frame(width: 128, height: 52)
             }
         }
-        return main
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(m.accessibility)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibility)
     }
 }
 
