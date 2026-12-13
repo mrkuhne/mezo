@@ -187,3 +187,16 @@ verified marks (`VKMuscleMark`), never a generated picture.
   title, weight.series/projection/trendKg/targetKg, pillars food.trainDayKcal, sleep.needMin/bedtime,
   block.gymDays.count) · Szakértők (`SzakertokRow`) · Idővonal (`dayTimeline(brief)`). Section order still comes from
   `maSections(...)`.
+- **Header = one short row** (owner, 2026-12-13, relayed from the Horizont experiment: „A header legyen nagyon rövid
+  egy sor kb app név naptár ikon és beállítások és egyből jöjjön alatta a tartalom vagy nap választó”): Atlas mark +
+  name · page controls · calendar icon (lit, with a warm dot, when a day other than today is picked) · settings icon
+  (opens the account sheet). No page title, no date line, not even on scroll; VoiceOver still hears the page name and
+  the picked day. `FAPage` draws it; pages pass only page-specific controls (usually none). This supersedes §4's
+  „ATLAS · page name · selected date" header.
+- **Painted Ma cards** (`MaPaintedCard`, `.maPainted`) draw `FAPanelBackground` when the look is on, so the embedded
+  Szokások, Szakértők and Rutin cards sit on the same wall.
+- **Images**: `ios/Boop/Fenyasztal/Fenyasztal.xcassets` (`fa-holo-*`, `fa-tile-*`), manifest and costs in
+  `assets/README.md`. `faImage(name)` returns nil when an asset is missing, so a tile falls back to its glyph.
+- **Simulator flags**: `-preview shell -appearance dark|light -fatab ma|etel|naplo|edzes|test -faScroll <anchor>
+  -faFolded YES`, `-look eredeti` for the untouched old look.
+
