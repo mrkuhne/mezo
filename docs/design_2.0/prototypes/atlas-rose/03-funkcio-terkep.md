@@ -90,6 +90,8 @@ elemeik (fejléc, szakaszcím, gombok, chipek, Atlas-érme) kapták meg az új a
 
 - A „Napértékelés” lap belül még „Boop a napról” feliratú, és régi színeket használ (a Napló saját Atlas-lapot kapott).
 - Az étkezés-részletoldal morzsája még „Kaja”; a mély Étel-aloldalak (étkezés, recept, kamra) a régi Étel-színvilágban maradtak.
+- A Ma oldal Szokások kártyáján a „Megvan” gomb még a régi lila kitöltött gomb (a többi gomb már réz vagy gyöngyház).
+- Az Alvás szoba és a Napló régi kézi-rögzítő lapjai saját régi színüket hozzák (lila, narancs) — a fejlécük már egysoros.
 - A beszélgetés-oldal fejléce és a mélyebb szobák (Rutin, Szokások, Testadatok varázsló) nincsenek újrarajzolva — a
   megbízás szerint a jóváhagyás után következnének.
 
