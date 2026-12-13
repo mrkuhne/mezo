@@ -11,7 +11,8 @@ nincs összefésülve a fő ágba, nincs kiadva, nincs telefonra telepítve.
 2. Hasznos áttekintő kapcsolók (csak fejlesztői építésben): `-vtab ma|etel|naplo|edzes|test` (melyik oldal),
    `-ckScrolled YES` (legörget: összecsukott alsó sáv, árnyékolt felső sor), `-previewScore terheles|regeneracio|alvas`
    (pontszám részoldal), `-ckDetail etelscore|muscles|metric` (Étel-pontszám, testtérkép, mérőszám oldal).
-3. A képek és felvételek: `shots/` (sötét + világos, öt oldal, részoldalak, sávállapotok) és `video/`.
+3. A képek: `shots/` (sötét + világos, öt oldal, részoldalak, sávállapotok). A felvételek: `video/` a munkamappában és
+   `~/Applications/Personal/Mezo/atlas-csillagkep-felvetelek/` (a tárolóba túl nagyok).
 
 ## B. Mit kapsz (képek: `shots/`)
 
@@ -25,10 +26,11 @@ nincs összefésülve a fő ágba, nincs kiadva, nincs telefonra telepítve.
 | Alsó sáv, összecsukva + felső sor árnyéka | `shots/d-fold.jpg` | `shots/l-fold.jpg` |
 | Ma → Regeneráció részoldal | `shots/d-score.jpg` | `shots/l-score.jpg` |
 | Étel → pontszám részoldal | `shots/d-etelscore.jpg` | — |
-| Edzés → testtérkép | `shots/d-muscles.jpg` | `shots/l-muscles.jpg` |
+| Edzés → testtérkép | `shots/d-muscles.jpg` | — |
 | Test → mérőszám oldal | `shots/d-metric.jpg` | — |
 
-Felvételek: `video/` (lásd a „Mozgás” részt).
+Felvételek: `video/flow-dark.mp4`, `video/flow-light.mp4` (teljes bejárás), `video/fold-dark.mp4` (sáv); a kockasorok
+`shots/flow-dark-kockak.jpg` és `shots/fold-kockak.jpg` a tárolóban is megvannak.
 
 ## C. A koncepció
 
@@ -94,7 +96,18 @@ Oldalak (`Boop/Csillag`): `CKShell` (öt fül, közös nap) · `CKMa` + `CKScore
 
 Funkciótérkép régi → új, megtartott útvonalak: `03-funkcioterkep.md`.
 
-Ellenőrzés eredménye: lásd a „Tesztek és ellenőrzés” részt lent (kitöltve a futás után).
+### Tesztek és ellenőrzés (2026-12-13, az ág utolsó kódján)
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| App tesztjei (`xcodebuild test`, séma Boop) | **zöld**: 1094 teszt, 135 csoport |
+| Készlet tesztjei (BoopKit-Package) | 2090 tesztből 3 bukott elsőre, mind időzítés-érzékeny az alapcsomagban (reggeli betöltés, tanulási szünet lejárta, sport hét gyorsítótára), amihez ez az ág nem nyúlt (az alapcsomag eltérése a kiinduló ponthoz képest: 0 sor). A gép terhelése a futás alatt 300–550 volt; a három csoport újrafuttatva **zöld** (26 + 5 teszt). |
+| Fordítás | sikeres, figyelmeztetés a Csillagkép fájlokban nincs |
+| Kódtérkép (`gen-codemap`) | naprakész |
+| Dokumentáció-ellenőrző (`lint-docs`) | PASS (0 hiba, 0 elavult) |
+| Szemmel: öt oldal sötétben és világosban, 4 részoldal, sáv kinyitva és összecsukva | `shots/` — mind megnézve |
+| Felvételek | `video/flow-dark.mp4`, `video/flow-light.mp4` (öt oldal, napváltás, pontszám részoldal oda-vissza), `video/fold-dark.mp4` (sáv összecsukása és kinyílása); kockasorok: `shots/flow-dark-kockak.jpg`, `shots/fold-kockak.jpg`. A videók nagyok (7–28 MB), ezért nincsenek a tárolóban: a munkamappában és a `~/Applications/Personal/Mezo/atlas-csillagkep-felvetelek/` mappában vannak. |
+| Nem ellenőrzött | Mozgás csökkentése és legnagyobb betűméret képen, kis iPhone (SE), VoiceOver végigjárás (a címkék a kódban megvannak), valódi adatok (a szimulátor a hálózatot nem éri el, mintaadatokkal fut), telefonra telepítés (nem kérted). |
 
 ### Ismert hibák és hiányok
 
