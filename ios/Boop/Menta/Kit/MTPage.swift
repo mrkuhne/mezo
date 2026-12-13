@@ -131,7 +131,7 @@ struct MTDetailPage<Trailing: View, Content: View>: View {
                 Spacer(minLength: 0)
                 MTWordmark(compact: true)
                 Spacer(minLength: 0)
-                trailing().frame(minWidth: 44, minHeight: 44)
+                trailing().frame(width: 44, height: 44)   // fixed: a greedy trailing (Color.clear) must not stretch the row
             }
             .mtMargin()
             .padding(.top, 4)

@@ -11,7 +11,7 @@ func mentaMealObject(_ slot: String) -> String {
     case "dinner": "dinner"
     case "snack": "snack"
     case "drink": "glass"
-    default: "plate"
+    default: "bowl"   // "plate" is the gym weight plate
     }
 }
 
@@ -92,7 +92,7 @@ struct MentaEtelJobCard: View {
     private var object: String {
         switch card.state {
         case .waiting: "hourglass"
-        case .ready: "plate"
+        case .ready: "bowl"
         case .failed: "bell"
         case .photoWaiting: "camera"
         }

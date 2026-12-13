@@ -116,7 +116,7 @@ struct MentaEtelLedgerPage: View {
     let onMeal: (UUID) -> Void
 
     var body: some View {
-        MTDetailPage(title: "Napi energia", eyebrow: "Étel", line: m.kv.map { $0.isToday ? "Ma" : MentaDay.format("MMMM d., EEEE", m.date($0.date)) },
+        MTDetailPage(title: "Napi energia", line: m.kv.flatMap { $0.isToday ? nil : MentaDay.format("MMMM d., EEEE", m.date($0.date)) },
                      tone: .etel, onBack: onBack) {
             if let kv = m.kv {
                 let hasData = !kv.meals.isEmpty || kv.eaten > 0

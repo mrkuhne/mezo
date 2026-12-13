@@ -662,7 +662,7 @@ struct MentaMaTimeline: View {
         switch k {
         case .sleep: "pillow"
         case .checkin: "clipboard"
-        case .meal: "plate"
+        case .meal: "bowl"
         case .workout: "dumbbell"
         case .sport: "sneakers"
         case .bedtime: "candle"
