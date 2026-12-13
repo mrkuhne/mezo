@@ -4950,5 +4950,16 @@
     "mit_kapsz": "Egy mondatból kipipálja a szokásaidat és a kiegészítőidet, rögzíti a sportot, bővíti a kamrát, átállítja az étrendi beállításaidat, és kijavítja vagy törli, ami rosszul került be. A heti menü és a bevásárlólista újra megnyitható.",
     "session": "Boop — teendők a beszélgetésből",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.426": {
+    "cim": "Arculatkutatás: külső minták három irányhoz",
+    "tipus": "Kutatás",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Képes tábla 59 válogatott példával arra, hogyan néz ki jól megcsinálva a fluid canvas, az organic bento és az immersive interface, megszűrve arra, ami az új arculathoz illik. Mindegyik mellett egy mondat arról, mit érdemes átvenni.",
+    "session": "Arculat — designkutatás három irányra",
+    "szulo": "mezo-r36n9"
   }
 }
