@@ -123,37 +123,60 @@ struct TSEtelFace: View {
         Binding(get: { gridOpen ?? m.meals.isEmpty }, set: { gridOpen = $0 })
     }
 
-    // MARK: headline — Atlas's one sentence on the photograph: bold sans, the second clause as the serif flourish
+    // MARK: headline — two small glass chips: what gave the most (up) and what took the most (down); the sentence is spoken
 
     private func headline(_ m: KVModel) -> some View {
-        headlineText(m)
-            .foregroundStyle(TS.ink).lineSpacing(2)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 4)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
+        HStack(spacing: 8) {
+            if m.locked {
+                chip("lock", m.isToday ? "+\(huInt(m.kcalToUnlock)) kcal" : "kevés rögzítés", TS.ink2)
+            } else if m.score != nil {
+                let up = Self.pick(m.summary, after: "Legtöbbet ad: ")
+                let down = Self.pick(m.summary, after: "Legtöbbet von le: ")
+                if up == nil && down == nil {
+                    Text(verbatim: m.summary).font(TSType.label).foregroundStyle(TS.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let up { chip("arrow.up", up, TS.sageText) }
+                if let down { chip("arrow.down", down, TS.blushText) }
+            } else {
+                chip("fork.knife", "nincs rögzítés", TS.ink2)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(headlineSpoken(m))
+        .accessibilityAddTraits(.isHeader)
     }
 
-    private func headlineText(_ m: KVModel) -> Text {
-        let bold = Font.system(.title, design: .default).weight(.bold)
-        let flourish = Font.system(.title, design: .serif).italic()
+    private func chip(_ symbol: String, _ text: String, _ tint: Color) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: symbol).font(.footnote.weight(.semibold)).foregroundStyle(tint)
+            Text(verbatim: text).font(TSType.label).foregroundStyle(TS.ink).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .tsGlass(in: Capsule(), .inner)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    /// The word after a key of Atlas's sentence ("Legtöbbet ad: fehérje."), at most two words, cut at a hyphen.
+    private static func pick(_ summary: String, after key: String) -> String? {
+        guard let r = summary.range(of: key) else { return nil }
+        var rest = String(summary[r.upperBound...])
+        if let end = rest.range(of: ". ") { rest = String(rest[..<end.lowerBound]) }
+        rest = rest.trimmingCharacters(in: CharacterSet(charactersIn: " ."))
+        if let dash = rest.firstIndex(of: "-") { rest = String(rest[..<dash]) }
+        let words = rest.split(separator: " ").prefix(2).joined(separator: " ")
+        return words.isEmpty ? nil : words
+    }
+
+    private func headlineSpoken(_ m: KVModel) -> String {
         if m.locked {
-            if m.isToday {
-                return Text("Rögzíts még \(Text(verbatim: "\(huInt(m.kcalToUnlock)) kcal").font(bold))-t a mai pontszámhoz.").font(bold)
-            }
-            return Text("Kevés rögzítés ezen a napon.").font(bold)
+            return m.isToday ? "Rögzíts még \(huInt(m.kcalToUnlock)) kcal-t a mai pontszámhoz." : "Kevés rögzítés ezen a napon."
         }
-        if m.score != nil {
-            let s = m.summary
-            if let r = s.range(of: ". ") {
-                let first = String(s[..<r.lowerBound]) + "."
-                let rest = String(s[r.upperBound...])
-                return Text("\(Text(verbatim: first).font(bold)) \(Text(verbatim: rest).font(flourish))")
-            }
-            return Text(verbatim: s).font(bold)
-        }
-        return Text(m.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzítés.").font(bold)
+        if m.score != nil { return m.summary }
+        return m.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzítés."
     }
 
     // MARK: net energy panel — the number, the day score badge, the balance track, égetett / evett, the one action
@@ -165,25 +188,24 @@ struct TSEtelFace: View {
         let title = m.burned == nil ? "Evett energia" : "Nettó energia"
         let scaled = m.burned != nil || m.eaten > 0
         let burnedSpoken: String = m.burned.map { "\(huInt($0)) kilokalória" } ?? "nincs adat"
-        var spoken = "\(title): \(signed) kilokalória. Égetett: \(burnedSpoken), evett: \(huInt(m.eaten)) kilokalória."
-        if scaled { spoken += " A mínusz 1500 és plusz 1500 közötti skálán." }
+        let spoken = "\(title): \(signed) kilokalória. Égetett: \(burnedSpoken), evett: \(huInt(m.eaten)) kilokalória."
         let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
                              : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
         let tiles = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                             : AnyLayout(HStackLayout(spacing: 10))
-        return TSPanel(title) {
+        return TSPanel {
             VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .center, spacing: 8) {
+                    Text(title).tsPanelTitle().accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 8)
+                    logButton(m, proxy: proxy)
+                }
                 layout {
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(verbatim: signed).font(TSType.hero).foregroundStyle(TS.ink)
-                                .lineLimit(1).minimumScaleFactor(0.55)
-                                .contentTransition(.numericText())
-                            Text("kcal").font(TSType.small).foregroundStyle(TS.ink2)
-                        }
-                        if m.burned == nil {
-                            Text("nincs mozgásadat").font(TSType.small).foregroundStyle(TS.ink2)
-                        }
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(verbatim: signed).font(TSType.hero).foregroundStyle(TS.ink)
+                            .lineLimit(1).minimumScaleFactor(0.55)
+                            .contentTransition(.numericText())
+                        Text("kcal").font(TSType.small).foregroundStyle(TS.ink2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .ignore)
@@ -191,25 +213,16 @@ struct TSEtelFace: View {
                     scoreBadge(m)
                 }
                 if scaled {
-                    VStack(spacing: 6) {
-                        TSEtelBalance(fraction: (Double(min(max(net, -1500), 1500)) + 1500) / 3000)
-                        HStack(spacing: 4) {
-                            Text(verbatim: "−1500")
-                            Spacer(minLength: 4)
-                            Text(verbatim: "0")
-                            Spacer(minLength: 4)
-                            Text(verbatim: "+1500")
-                        }
-                        .font(.caption2).monospacedDigit().foregroundStyle(TS.ink2)
-                    }
-                    .accessibilityHidden(true)
+                    TSEtelBalance(fraction: (Double(min(max(net, -1500), 1500)) + 1500) / 3000)
+                        .accessibilityHidden(true)
                 }
                 tiles {
-                    fact("bolt", m.burned.map(huInt) ?? "–", "égetett")
-                    fact("flame", huInt(m.eaten), "evett")
+                    TSIconValue("flame", m.burned.map(huInt) ?? "–", unit: "kcal", tint: TS.sageText, label: "Égetett")
+                        .tsEtelInner()
+                    TSIconValue("fork.knife", huInt(m.eaten), unit: "kcal", tint: TS.sageText, label: "Evett")
+                        .tsEtelInner()
                 }
                 .accessibilityHidden(true)
-                logButton(m, proxy: proxy)
             }
         }
     }
@@ -232,12 +245,6 @@ struct TSEtelFace: View {
                     }
                 }
                 .frame(width: 64, height: 64)
-                if m.locked {
-                    Text("zárva").font(.caption.weight(.medium)).foregroundStyle(TS.ink2)
-                } else if let w = m.dayWord {
-                    Text(verbatim: w).font(.caption.weight(.medium)).foregroundStyle(TS.sageText)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                }
             }
             .frame(minWidth: TS.touch, minHeight: TS.touch)
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -254,29 +261,14 @@ struct TSEtelFace: View {
         return "Étkezési pontszám: \(s) a 100-ból" + (m.dayWord.map { ", \($0)" } ?? "")
     }
 
-    /// Burned is the bolt, eaten the flame (owner rule 2026-12-08): two tiles of nested glass.
-    private func fact(_ symbol: String, _ value: String, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 5) {
-                Image(systemName: symbol).font(.footnote).foregroundStyle(TS.sageText)
-                Text(verbatim: label).font(TSType.small).foregroundStyle(TS.ink2)
-            }
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(verbatim: value).font(TSType.numberS).foregroundStyle(TS.ink)
-                Text("kcal").font(.caption).foregroundStyle(TS.ink2)
-            }
-        }
-        .tsEtelInner()
-    }
-
     /// Today: the page's own composer, at „now" (as the „+" of an hour still ahead). A past day: the hours open,
     /// since an hour's „+" is how that day takes a meal (the old page's backdating rule).
     @ViewBuilder private func logButton(_ m: KVModel, proxy: ScrollViewProxy) -> some View {
         if m.isToday {
-            TSButton("Étkezés rögzítése", icon: "plus", action: input.onLog)
+            TSRoundButton("plus", label: "Étkezés rögzítése", kind: .primary, size: 38, action: input.onLog)
                 .accessibilityHint("Megnyitja a rögzítést: fotó, leírás, recept, kamra vagy vonalkód")
         } else {
-            TSButton("Étkezés rögzítése erre a napra", icon: "clock") {
+            TSRoundButton("clock", label: "Étkezés rögzítése erre a napra", kind: .primary, size: 38) {
                 withAnimation(still ? nil : TSMotion.component) { gridOpen = true }
                 withAnimation(still ? nil : TSMotion.nav) { proxy.scrollTo(TSEtelMeals.gridID, anchor: .top) }
             }
@@ -296,9 +288,9 @@ struct TSEtelFace: View {
     private var skeleton: some View {
         TSSkeleton("Az étkezési nap") {
             VStack(alignment: .leading, spacing: TS.gap) {
-                VStack(alignment: .leading, spacing: 10) {
-                    TSBone(250, height: 24)
-                    TSBone(180, height: 24)
+                HStack(spacing: 8) {
+                    TSBone(110, height: 34, radius: 17)
+                    TSBone(110, height: 34, radius: 17)
                 }
                 .padding(.horizontal, 4)
                 TSPanel("Nettó energia") {
@@ -313,7 +305,6 @@ struct TSEtelFace: View {
                             TSBone(height: 64, radius: 14)
                             TSBone(height: 64, radius: 14)
                         }
-                        TSBone(height: 48, radius: 12)
                     }
                 }
                 TSPanel("Mai étkezések") {

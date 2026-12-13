@@ -33,31 +33,24 @@ struct TSMaDayRows: View {
 
 // MARK: - The row frame
 
-/// One row of the day: a small tarn with the area's line icon (its pool = how far the day got), the name, the key
-/// figure on the right, the details under it; the whole row is one button.
-private struct TSMaDayRow<Detail: View>: View {
+/// One row of the day: a round glass pebble with the area's line icon (its ring = how far the day got; a topic mark on
+/// it when something needs attention) — the pebble IS the name — then the row's own graphics, then the chevron. The
+/// whole row is one button; its VoiceOver label carries everything the graphics say.
+private struct TSMaDayRow<Content: View>: View {
     let icon: String
     let tint: Color
-    let iconTint: Color
     let level: Double?
-    let seed: Double
-    let title: String
-    var badge: String? = nil
-    var badgeTint: Color = TS.sageText
-    var figure: String? = nil
-    var unit: String? = nil
+    var mark: String? = nil
+    var markTint: Color = TS.rose
     let spoken: String
     let hint: String
     let action: () -> Void
-    @ViewBuilder let detail: () -> Detail
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var still
+    @ViewBuilder let content: () -> Content
 
     var body: some View {
         Button(action: action) {
-            HStack(alignment: .top, spacing: 14) {
-                // round 3 (owner: replace the icons): the reference's thin line icon on a round glass pebble, with a
-                // thin ring for how far the day got instead of the painted tarn
+            HStack(alignment: .center, spacing: 14) {
+                // round 3: the reference's thin line icon on a round glass pebble, with a thin ring for how far the day got
                 ZStack {
                     Color.clear.tsGlass(in: Circle(), .inner)
                     Circle().fill(tint.opacity(0.16)).padding(4)
@@ -68,23 +61,12 @@ private struct TSMaDayRow<Detail: View>: View {
                     Image(systemName: icon).font(.system(size: 19, weight: .light)).foregroundStyle(TS.ink)
                 }
                 .frame(width: 48, height: 48)
+                .tsMark(mark, tint: markTint, size: 20)
                 .accessibilityHidden(true)
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                VStack(alignment: .leading, spacing: 8) {
-                    if typeSize.isAccessibilitySize {
-                        VStack(alignment: .leading, spacing: 4) { titleLine; figureLine }
-                    } else {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            titleLine
-                            Spacer(minLength: 8)
-                            figureLine
-                        }
-                    }
-                    detail()
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                content()
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3)
-                    .padding(.top, 4)
                     .accessibilityHidden(true)
             }
             .padding(12)
@@ -96,31 +78,12 @@ private struct TSMaDayRow<Detail: View>: View {
         .accessibilityLabel(spoken)
         .accessibilityHint(hint)
     }
-
-    private var titleLine: some View {
-        HStack(spacing: 8) {
-            Text(title).font(TSType.bodyStrong).foregroundStyle(TS.ink)
-                .lineLimit(1).fixedSize(horizontal: true, vertical: false).layoutPriority(2)
-            if let badge { TSBadge(badge, tint: badgeTint) }
-        }
-    }
-
-    @ViewBuilder private var figureLine: some View {
-        if let figure {
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(figure).font(TSType.numberS).foregroundStyle(TS.ink)
-                    .lineLimit(1).fixedSize(horizontal: true, vertical: false)
-                    .contentTransition(.numericText())
-                    .animation(still ? nil : TSMotion.component, value: figure)
-                if let unit { Text(unit).font(TSType.small).foregroundStyle(TS.ink2) }
-            }
-        }
-    }
 }
 
 // MARK: - Étel
 
-/// The Kaja slide as a row: the day's kcal against its target, the three macros with their bars, today's points.
+/// The Kaja slide as a row: the points badge and the kcal gauge on one line, the three macros as icon + grams under it
+/// on one grid. No words: the fork-and-knife pebble is „Étel".
 private struct TSMaFoodRow: View {
     let day: Brief.Day
     let points: Int?
@@ -128,74 +91,71 @@ private struct TSMaFoodRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        TSMaDayRow(icon: "fork.knife", tint: TS.ochre, iconTint: TS.ochreText,
-                   level: Double(day.kcalSoFar) / Double(max(day.kcalTarget, 1)), seed: 1.3,
-                   title: "Étel", badge: points.map { "\($0) pont" }, badgeTint: TS.ochreText,
-                   figure: maThousands(day.kcalSoFar), unit: "/ \(maThousands(day.kcalTarget)) kcal",
+        let f = maMacroFractions(day)
+        let grams: [(TSMacro, Int, Double)] = [(.protein, day.proteinG, f.protein), (.carbs, day.carbsG, f.carbs),
+                                               (.fat, day.fatG, f.fat)]
+        TSMaDayRow(icon: "fork.knife", tint: TS.ochre,
+                   level: Double(day.kcalSoFar) / Double(max(day.kcalTarget, 1)),
                    spoken: "Étel: \(day.kcalSoFar) a \(day.kcalTarget) kilokalóriából. Fehérje \(day.proteinG) gramm, szénhidrát \(day.carbsG) gramm, zsír \(day.fatG) gramm\(points.map { ". \($0) pont" } ?? "")",
                    hint: "Megnyitja az Étel oldalt", action: onOpen) {
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-                                                      : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
-            layout {
-                ForEach(TSMaMacro.of(day)) { m in
-                    VStack(alignment: .leading, spacing: 4) {
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(m.name).font(TSType.small).foregroundStyle(TS.ink2).lineLimit(1).minimumScaleFactor(0.8)
-                            Text("\(m.grams) g").font(TSType.small.weight(.semibold)).monospacedDigit().foregroundStyle(TS.ink)
-                        }
-                        TSLevel(m.fraction, tint: m.tint, height: 5)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    if let points { TSBadge("\(points) pont", tint: TS.ochreText) }
+                    Spacer(minLength: 8)
+                    TSGauge(value: Double(day.kcalSoFar), range: 0...Double(max(day.kcalTarget, 1)), tint: TS.ochre,
+                            size: 58, figure: maThousands(day.kcalSoFar), unit: "kcal")
+                }
+                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                                                          : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+                layout {
+                    ForEach(Array(grams.enumerated()), id: \.offset) { _, item in
+                        TSIconValue(item.0.symbol, "\(item.1)", unit: "g", tint: item.0.tint, progress: item.2,
+                                    label: item.0.title)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
     }
 }
 
-/// The three macro bars of the Kaja slide; the shares come from `maMacroFractions`, shared with the old slide.
-private struct TSMaMacro: Identifiable {
-    let id: String
-    let name: String
-    let grams: Int
-    let fraction: Double
-    let tint: Color
-
-    static func of(_ d: Brief.Day) -> [TSMaMacro] {
-        let f = maMacroFractions(d)
-        return [TSMaMacro(id: "protein", name: "Fehérje", grams: d.proteinG, fraction: f.protein, tint: TS.rose),
-                TSMaMacro(id: "carbs", name: "Szénhidrát", grams: d.carbsG, fraction: f.carbs, tint: TS.ochre),
-                TSMaMacro(id: "fat", name: "Zsír", grams: d.fatG, fraction: f.fat, tint: TS.dusk)]
-    }
-}
-
 // MARK: - Mozgás
 
-/// The Sport slide as a row: today's workout (or the first sport), its time, length and state, and the steps.
+/// The Sport slide as a row: the workout's name and its time, the steps as their own gauge. A tap on a workout still to
+/// do asks „Elindítod az edzést?"; a rest day, a sport or a finished workout opens the Edzés tab directly.
 private struct TSMaMoveRow: View {
     let day: Brief.Day
     let today: Bool
     let onOpen: () -> Void
+    @State private var asking = false
 
     var body: some View {
         let it = MaSportItem(day)
-        TSMaDayRow(icon: it?.gym == true ? "dumbbell" : "figure.walk", tint: TS.stone, iconTint: TS.stoneText,
-                   level: day.steps.map { Double($0) / Double(max(day.stepsGoal, 1)) }, seed: 2.4,
-                   title: "Mozgás", badge: it?.time, badgeTint: TS.stoneText,
-                   figure: day.steps.map(maThousands), unit: day.steps == nil ? nil : "/ \(maThousands(day.stepsGoal)) lépés",
-                   spoken: spoken(it), hint: "Megnyitja az Edzés fület", action: onOpen) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(it?.title ?? "Ma pihenőnap").font(TSType.label.weight(.medium)).foregroundStyle(TS.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let it, !it.detail.isEmpty {
-                    Text(it.detail).font(TSType.small).foregroundStyle(TS.ink2)
+        let ask = it != nil && today && it?.done == false && it?.gym == true
+        TSMaDayRow(icon: it?.gym == true ? "dumbbell" : "figure.walk", tint: TS.stone,
+                   level: day.steps.map { Double($0) / Double(max(day.stepsGoal, 1)) },
+                   spoken: spoken(it), hint: ask ? "Megkérdezi, elindítod-e az edzést" : "Megnyitja az Edzés fület",
+                   action: { if ask { asking = true } else { onOpen() } }) {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(it?.title ?? "Ma pihenőnap").font(TSType.bodyStrong).foregroundStyle(TS.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let time = it?.time { TSBadge(time, tint: TS.stoneText) }
+                    if let it, it.done {
+                        Label("Kész", systemImage: "checkmark").font(TSType.small.weight(.semibold)).foregroundStyle(TS.sageText)
+                    }
                 }
-                if let it, it.done {
-                    Label("Kész", systemImage: "checkmark").font(TSType.small.weight(.semibold)).foregroundStyle(TS.sageText)
-                } else if it != nil, today {
-                    // as on the old slide: the whole row is the button, it switches to the Edzés tab
-                    TSBadge("Indítás", filled: true).padding(.top, 2)
+                Spacer(minLength: 8)
+                if let steps = day.steps {
+                    TSGauge(value: Double(steps), range: 0...Double(max(day.stepsGoal, 1)), tint: TS.stone, size: 58,
+                            figure: maThousands(steps), symbol: "shoeprints.fill")
                 }
             }
+        }
+        .confirmationDialog("Elindítod az edzést?", isPresented: $asking, titleVisibility: .visible) {
+            // both lead to the Edzés tab: the old „Indítás" badge was only the row's tap, there is no separate start call here
+            Button("Indítom") { onOpen(); TSWorkoutStart.request() }
+            Button("Megnézem") { onOpen() }
+            Button("Mégse", role: .cancel) {}
         }
     }
 
@@ -214,7 +174,8 @@ private struct TSMaMoveRow: View {
 
 // MARK: - Egészség
 
-/// The Egészség slide as a row: the health watch's verdict (in range / off) or why there is none yet.
+/// The Egészség slide as a row: the heart pebble is the name, the „normal of checked" gauge is the verdict; a pulse mark
+/// sits on the pebble when a value is out of its band. Before there is a summary, the one short reason stays.
 private struct TSMaHealthRow: View {
     let vitals: VitalsStore?
     let onOpen: () -> Void
@@ -229,21 +190,19 @@ private struct TSMaHealthRow: View {
         let headline = summary.map { bodySummaryText($0).headline } ?? gap.headline
         let sub = summary.map(maHealthSub) ?? gap.sub
         let waiting = summary == nil && gap == .loading
-        TSMaDayRow(icon: "waveform.path.ecg", tint: TS.rose, iconTint: TS.blushText,
-                   level: summary.map { Double($0.normal) / Double(max($0.checked, 1)) }, seed: 3.1,
-                   title: "Egészség",
-                   figure: summary.map { "\($0.normal)/\($0.checked)" }, unit: summary == nil ? nil : "normál",
+        let off = summary.map { $0.normal < $0.checked } ?? false
+        TSMaDayRow(icon: "heart", tint: TS.rose,
+                   level: summary.map { Double($0.normal) / Double(max($0.checked, 1)) },
+                   mark: off ? "waveform.path.ecg" : nil, markTint: TS.rose,
                    spoken: "Egészségfigyelő: \(headline). \(sub)", hint: "Megnyitja a Test fület", action: onOpen) {
-            if waiting {
-                VStack(alignment: .leading, spacing: 8) { TSBone(170, height: 14); TSBone(220, height: 11) }
-                    .tsFog()
-                    .accessibilityHidden(true)
-            } else {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(headline).font(TSType.label.weight(.medium)).foregroundStyle(TS.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(sub).font(TSType.small).foregroundStyle(TS.ink2).lineLimit(3)
+            HStack(spacing: 8) {
+                if summary == nil, !waiting {
+                    Text(headline).font(TSType.small).foregroundStyle(TS.ink2).lineLimit(2)
                 }
+                Spacer(minLength: 8)
+                TSGauge(value: summary.map { Double($0.normal) }, range: 0...Double(max(summary?.checked ?? 1, 1)),
+                        tint: TS.rose, size: 46, figure: summary.map { "\($0.normal)/\($0.checked)" } ?? "–")
+                    .tsFogIf(waiting)
             }
         }
         // the scale's values count too: read the Súly snapshot once the page has settled (never at launch itself)
@@ -252,6 +211,13 @@ private struct TSMaHealthRow: View {
             guard !Task.isCancelled else { return }
             await suly?.load()
         }
+    }
+}
+
+private extension View {
+    /// The loading fog only while `on`.
+    @ViewBuilder func tsFogIf(_ on: Bool) -> some View {
+        if on { tsFog() } else { self }
     }
 }
 

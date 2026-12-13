@@ -19,13 +19,14 @@ struct TSEtelMacros: View {
         let goal: Double
         let kcalPer: Double
         let color: Color
+        let kind: TSMacro
     }
 
     /// The old page's order: Zsír · Szénhidrát · Fehérje; the reference's soft pastels: fat sky, carbs sand, protein blush.
     private var macros: [Macro] {
-        [Macro(id: "fat", name: "Zsír", value: model.fat, goal: model.fatGoal, kcalPer: 9, color: TS.sky),
-         Macro(id: "carbs", name: "Szénhidrát", value: model.carbs, goal: model.carbsGoal, kcalPer: 4, color: TS.sand),
-         Macro(id: "protein", name: "Fehérje", value: model.protein, goal: model.proteinGoal, kcalPer: 4, color: TS.blush)]
+        [Macro(id: "fat", name: "Zsír", value: model.fat, goal: model.fatGoal, kcalPer: 9, color: TS.sky, kind: .fat),
+         Macro(id: "carbs", name: "Szénhidrát", value: model.carbs, goal: model.carbsGoal, kcalPer: 4, color: TS.sand, kind: .carbs),
+         Macro(id: "protein", name: "Fehérje", value: model.protein, goal: model.proteinGoal, kcalPer: 4, color: TS.blush, kind: .protein)]
     }
 
     private var total: Double { model.fat * 9 + model.carbs * 4 + model.protein * 4 }
@@ -50,14 +51,11 @@ struct TSEtelMacros: View {
 
     private func column(_ m: Macro) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                Capsule().fill(m.color).frame(width: 12, height: 5)
-                Text(verbatim: m.name).font(TSType.labelStrong).foregroundStyle(TS.ink).lineLimit(1).minimumScaleFactor(0.8)
-            }
+            Image(systemName: m.kind.symbol).font(.subheadline.weight(.regular)).foregroundStyle(m.kind.tint)
+                .frame(width: 20, alignment: .center)
             Text(verbatim: grams ? "\(Int(m.value)) g" : "\(share(m)) %").font(TSType.numberS).foregroundStyle(TS.ink)
                 .contentTransition(.numericText())
             TSLevel(m.goal > 0 ? m.value / m.goal : 0, tint: m.color, height: 6)
-            Text(verbatim: "cél \(Int(m.goal)) g").font(TSType.small).foregroundStyle(TS.ink2)
         }
         .tsEtelInner()
         .accessibilityElement(children: .ignore)
@@ -77,11 +75,11 @@ struct TSEtelGoals: View {
         let (met, of) = model.goalsMet
         TSPanel("Célok") {
             VStack(alignment: .leading, spacing: 14) {
-                TSBadge("\(met) / \(of) teljesült", tint: TS.sageText)
-                group("Energia és makrók", model.goalsEnergy)
+                TSIconValue("checkmark.circle", "\(met) / \(of)", tint: TS.sageText, label: "Teljesült célok")
+                group("Energia", model.goalsEnergy)
                 group("Érd el", Array(model.goalsTarget.prefix(3)), more: model.goalsTarget.count - 3)
                 group("Ne lépd túl", model.goalsLimit)
-                TSButton("Minden cél és a beállításuk", kind: .secondary, action: onOpen)
+                TSButton("Minden cél", kind: .secondary, action: onOpen)
                     .accessibilityHint("Megnyitja az összes célt")
             }
         }
@@ -93,7 +91,8 @@ struct TSEtelGoals: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(title).tsEyebrow(TS.ink2)
                     Spacer(minLength: 8)
-                    if more > 0 { Text(verbatim: "+\(more) további cél").font(TSType.small).foregroundStyle(TS.ink2) }
+                    if more > 0 { Text(verbatim: "+\(more)").font(TSType.small).foregroundStyle(TS.ink2)
+                        .accessibilityLabel("további \(more) cél") }
                 }
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(goals) { row($0) }
@@ -113,7 +112,10 @@ struct TSEtelGoals: View {
             layout {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(verbatim: g.name).font(TSType.label).foregroundStyle(TS.ink)
-                    if g.own { TSBadge("saját cél", tint: TS.sageText) }
+                    if g.own {
+                        Image(systemName: "person.crop.circle").font(.footnote).foregroundStyle(TS.sageText)
+                            .accessibilityLabel("saját cél")
+                    }
                 }
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
                 if let v = g.value {
@@ -144,13 +146,13 @@ struct TSEtelQuality: View {
     var body: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                                                   : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
-        TSPanel("Minőség és vércukorhatás") {
+        TSPanel("Minőség") {
             VStack(alignment: .leading, spacing: 12) {
                 layout {
-                    stat("Minőség", value: model.locked ? nil : model.qualityWord.map(kajaSentence),
+                    stat("leaf", "Minőség", value: model.locked ? nil : model.qualityWord.map(kajaSentence),
                          note: "\(model.factors.filter { $0.points > 0 }.count) pozitív tényező",
                          level: model.qualityFraction)
-                    stat("Vércukorhatás", value: model.locked ? nil : model.glucoseWord.map(kajaSentence),
+                    stat("waveform.path.ecg", "Vércukorhatás", value: model.locked ? nil : model.glucoseWord.map(kajaSentence),
                          note: model.spikes == 0 ? "nem volt nagy kiugrás" : "\(model.spikes) várható kiugrás",
                          level: max(0.05, 1 - Double(model.spikes) / 3))
                 }
@@ -161,21 +163,14 @@ struct TSEtelQuality: View {
         }
     }
 
-    private func stat(_ title: String, value: String?, note: String, level: Double) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).tsEyebrow(TS.ink2)
-            if let value {
-                Text(verbatim: value).font(TSType.numberS).foregroundStyle(TS.ink).lineLimit(2).minimumScaleFactor(0.8)
-                TSLevel(level, tint: TS.sage, height: 6)
-                Text(verbatim: note).font(TSType.small).foregroundStyle(TS.ink2)
-            } else {
-                Text(verbatim: "–").font(TSType.numberS).foregroundStyle(TS.ink2)
-                    .accessibilityLabel("nincs érték")
-                Text(model.locked ? "zárva" : "nincs adat").font(TSType.small).foregroundStyle(TS.ink2)
-            }
+    /// One gauge with the topic's icon inside; the word and note move into the VoiceOver label.
+    private func stat(_ symbol: String, _ title: String, value: String?, note: String, level: Double) -> some View {
+        TSGauge(value: value == nil ? nil : level * 100, tint: TS.sage, size: 64) {
+            Image(systemName: model.locked ? "lock" : symbol).font(.title3).foregroundStyle(value == nil ? TS.ink2 : TS.sageText)
         }
         .tsEtelInner()
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(value.map { "\(title): \($0), \(note)" } ?? "\(title): \(model.locked ? "zárva" : "nincs adat")")
     }
 }
 
@@ -211,7 +206,7 @@ struct TSEtelGlucoseRidge: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Text(model.isToday ? "Vércukorhatás ma" : "Vércukorhatás aznap").font(TSType.labelStrong)
+                Text("Vércukor").font(TSType.labelStrong)
                     .foregroundStyle(TS.ink)
                 TSBadge("becsült", tint: TS.skyText)
                 Spacer(minLength: 0)
@@ -259,18 +254,19 @@ struct TSEtelGlucoseRidge: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
                                                   : AnyLayout(HStackLayout(spacing: 14))
         return layout {
-            key(.low, "szépen simít")
-            key(.mid, "szelídebb domb")
-            key(.high, "megdobja")
+            key(.low, "minus", "szépen simít")
+            key(.mid, "arrow.up.right", "szelídebb domb")
+            key(.high, "arrow.up", "megdobja")
         }
-        .accessibilityHidden(true)
     }
 
-    private func key(_ level: GlucoseLevel, _ text: String) -> some View {
+    private func key(_ level: GlucoseLevel, _ symbol: String, _ text: String) -> some View {
         HStack(spacing: 5) {
             Circle().fill(color(level)).frame(width: 8, height: 8)
-            Text(verbatim: text).font(.caption).foregroundStyle(TS.ink2)
+            Image(systemName: symbol).font(.caption2.weight(.semibold)).foregroundStyle(TS.ink2)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
     }
 }
 
@@ -316,7 +312,7 @@ struct TSEtelFactors: View {
     private func row(_ f: KVFactor) -> some View {
         let shown = f.hasData ? Self.rounded(f.points) : "–"
         return TSRow(icon: tsEtelOutline(f.icon), tint: f.isLimit ? TS.blushText : TS.sageText, title: f.name,
-                     sub: f.note, action: { onFactor(f) }) {
+                     sub: nil, action: { onFactor(f) }) {
             HStack(spacing: 10) {
                 TSLevel(f.max > 0 ? min(abs(f.points) / f.max, 1) : 0, tint: f.points < 0 ? TS.blush : TS.sage, height: 6)
                     .frame(width: 44)
@@ -329,6 +325,7 @@ struct TSEtelFactors: View {
         .padding(.horizontal, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
+        .accessibilityLabel("\(f.name), \(f.hasData ? "\(shown) pont" : "nincs adat"). \(f.note)")
         .accessibilityHint("Megnyitja a tényező részleteit")
     }
 
@@ -349,8 +346,7 @@ struct TSEtelDoors: View {
     var body: some View {
         TSPanel("Tovább") {
             VStack(spacing: 8) {
-                door(TSRow(icon: "magnifyingglass", title: "Receptek · Ételek · Kamra", sub: "Keress, és egy érintéssel rögzítsd",
-                           action: onSearch))
+                door(TSRow(icon: "magnifyingglass", title: "Receptek · Ételek · Kamra", action: onSearch))
                     .accessibilityHint("Megnyitja a kereső oldalt")
                 if let menu {
                     door(TSRow(icon: "calendar", title: "Heti menü", sub: Self.menuLine(menu), action: { onWeek(.menu) }))
@@ -358,7 +354,7 @@ struct TSEtelDoors: View {
                     if let l = menu.list {
                         let live = l.items.filter { !$0.removed }
                         door(TSRow(icon: "cart", title: "Bevásárlólista",
-                                   sub: live.isEmpty ? "Még üres" : "\(live.count(where: \.checked)) / \(live.count) a kosárban",
+                                   sub: live.isEmpty ? "–" : "\(live.count(where: \.checked)) / \(live.count)",
                                    action: { onWeek(.list) }))
                             .accessibilityHint("Megnyitja a bevásárlólistát")
                     }

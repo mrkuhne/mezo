@@ -32,32 +32,30 @@ struct TSEdzesHeted: View {
         }
     }
 
-    private func status(_ l: EdzesFulLoad) -> (String, Color) {
+    /// The gauge's tint and, outside the band, the topic mark (heart for cardio, the lifter for muscle).
+    private func look(_ l: EdzesFulLoad) -> (tint: Color, mark: String?, markTint: Color) {
+        let symbol = l.title.lowercased().hasPrefix("kardi") ? "heart" : "figure.strengthtraining.traditional"
         switch l.status {
-        case .calibrating: ("Tanulom", TS.ink2)
-        case .low: ("Alacsony", TS.ink2)
-        case .optimal: ("Optimális", TS.sageText)
-        case .high: ("Magas", TS.blushText)
+        case .calibrating: return (TS.ink2, nil, TS.ink2)
+        case .low: return (TS.ink2, symbol, TS.ink2)
+        case .optimal: return (TS.sage, nil, TS.sageText)
+        case .high: return (TS.blushText, symbol, TS.blushText)
         }
     }
 
+    /// A gauge with the load inside and the optimal band as its lighter arc; the name under it.
     private func tile(_ l: EdzesFulLoad) -> some View {
-        let (word, color) = status(l)
-        return VStack(alignment: .leading, spacing: 8) {
-            Text("\(l.title) terhelés").tsEyebrow(TS.ink2)
-            Text(word).font(TSType.labelStrong).foregroundStyle(color)
-            Text("\(l.value)").font(TSType.hero).foregroundStyle(TS.ink)
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .contentTransition(.numericText())
-            TSEdzesBandTrack(value: l.value, low: l.low, high: l.high, top: l.top,
-                             showBand: l.status != .calibrating)
-                .padding(.top, 2)
-            Text(l.status == .calibrating ? "Még tanulom, kell néhány hét adat" : "Optimális sáv: \(l.low)–\(l.high)")
-                .font(TSType.small).foregroundStyle(TS.ink2)
-                .fixedSize(horizontal: false, vertical: true)
+        let v = look(l)
+        return VStack(spacing: 8) {
+            TSGauge(value: Double(l.value), range: 0...Double(max(1, l.top)),
+                    band: l.status == .calibrating ? nil : Double(l.low)...Double(max(l.low, l.high)),
+                    tint: v.tint, size: 92, figure: "\(l.value)")
+                .tsMark(v.mark, tint: v.markTint)
+            Text(l.title).font(TSType.labelStrong).foregroundStyle(TS.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12).padding(.horizontal, 8)
         .tsGlass(in: tsEdzesTile, .inner)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(l.accessibility)
@@ -66,29 +64,29 @@ struct TSEdzesHeted: View {
     // MARK: sport
 
     private var sportPanel: some View {
-        TSPanel("Sport a héten", actionTitle: "Részletek", action: actions.openSport) {
+        TSPanel("Sport", actionTitle: "Részletek", action: actions.openSport) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .center, spacing: 8) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text("\(sport.done)").font(TSType.number).foregroundStyle(TS.ink)
                             .contentTransition(.numericText())
-                        Text(sport.planned > 0 ? "/ \(sport.planned) alkalom" : "alkalom")
-                            .font(TSType.label).foregroundStyle(TS.ink2)
+                        if sport.planned > 0 {
+                            Text("/ \(sport.planned)").font(TSType.label).foregroundStyle(TS.ink2)
+                        }
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(sportCount)
                     Spacer(minLength: 8)
-                    Text("Rögzítés").font(TSType.small).foregroundStyle(TS.ink2).accessibilityHidden(true)
                     TSRoundButton("plus", label: "Rögzítés", action: actions.logSport)
                         .accessibilityHint("Egy sportalkalom rögzítése")
                 }
                 if sport.rows.isEmpty {
-                    Text("Ezen a héten nincs tervezett sport.").font(TSType.label).foregroundStyle(TS.ink2)
+                    Text("Nincs tervezett sport").font(TSType.label).foregroundStyle(TS.ink2)
                 } else {
                     VStack(spacing: 8) { ForEach(sport.rows.prefix(3)) { row($0) } }
                     if sport.rows.count > 3 {
-                        Text("További \(sport.rows.count - 3) alkalom a Részletekben.")
-                            .font(TSType.small).foregroundStyle(TS.ink2)
+                        Text("+\(sport.rows.count - 3)").font(TSType.small).foregroundStyle(TS.ink2)
+                            .accessibilityLabel("További \(sport.rows.count - 3) alkalom a Részletekben")
                     }
                 }
             }
@@ -170,10 +168,9 @@ struct TSEdzesIzmok: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        TSPanel("Izmok terhelése") {
+        TSPanel("Izmok") {
             if muscles.isEmpty {
-                TSEmpty("Ezen a héten még nincs terhelés",
-                        line: "Az első edzés vagy sport után itt látod, melyik izmod mennyire terhelt.")
+                TSEmpty("Még nincs terhelés")
             } else {
                 VStack(alignment: .leading, spacing: 10) {
                     legend
@@ -271,19 +268,19 @@ struct TSEdzesTovabb: View {
             }
             TSPanel("Tovább") {
                 VStack(spacing: 8) {
-                    nav(icon: "dumbbell", title: "Egyedi edzés", sub: "Egy saját edzésed, a blokkon kívül.",
+                    nav(icon: "dumbbell", title: "Egyedi edzés",
                         hint: "Megnyitja a saját edzéseidet: indítás, szerkesztés, új", action: actions.customWorkout)
-                    nav(icon: "figure.run", title: "Egyedi sport", sub: "Futás, röplabda, bármi, amit mozogtál.",
+                    nav(icon: "figure.run", title: "Egyedi sport",
                         hint: "Megnyitja a sport rögzítését", action: actions.customSport)
-                    nav(icon: "slider.horizontal.3", title: "Terem-beállítások", sub: "Mi van a termedben",
+                    nav(icon: "slider.horizontal.3", title: "Terem-beállítások",
                         hint: "Megnyitja, mi van a termedben", action: actions.openSettings)
                 }
             }
         }
     }
 
-    private func nav(icon: String, title: String, sub: String, hint: String, action: @escaping () -> Void) -> some View {
-        TSRow(icon: icon, tint: TS.stoneText, title: title, sub: sub, action: action)
+    private func nav(icon: String, title: String, hint: String, action: @escaping () -> Void) -> some View {
+        TSRow(icon: icon, tint: TS.stoneText, title: title, action: action)
             .padding(.horizontal, 12)
             .tsGlass(in: tsEdzesTile, .inner)
             .accessibilityHint(hint)
@@ -298,8 +295,6 @@ struct TSEdzesTovabb: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                 }
-                Text(TSEdzesCopy.buildLine).font(TSType.label).foregroundStyle(TS.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
                 TSButton(TSEdzesCopy.buildButton, icon: "plus", action: actions.buildOrStart)
                     .accessibilityHint(TSEdzesCopy.buildHint)
             }
@@ -344,7 +339,7 @@ struct TSEdzesMezoCard: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(mezo.title).font(.title3.bold()).foregroundStyle(TS.ink)
                 .multilineTextAlignment(.leading)
-            let meta = [mezo.split, mezo.dateText].compactMap { $0 }.filter { !$0.isEmpty }
+            let meta = [mezo.split].compactMap { $0 }.filter { !$0.isEmpty }
             if !meta.isEmpty {
                 Text(meta.joined(separator: " · ")).font(TSType.small).foregroundStyle(TS.ink2)
                     .multilineTextAlignment(.leading)
@@ -353,7 +348,7 @@ struct TSEdzesMezoCard: View {
     }
 
     private var weekText: some View {
-        Text("\(mezo.week). hét / \(mezo.weeks)").font(TSType.labelStrong).monospacedDigit().foregroundStyle(TS.ink2)
+        Text("\(mezo.week) / \(mezo.weeks)").font(TSType.labelStrong).monospacedDigit().foregroundStyle(TS.ink2)
     }
 }
 

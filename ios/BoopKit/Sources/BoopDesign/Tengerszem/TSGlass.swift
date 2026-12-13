@@ -308,13 +308,19 @@ public struct TSDoor: View {
     private let onAction: (() -> Void)?
     private let secondTitle: String?
     private let onSecond: (() -> Void)?
+    private let trailing: AnyView?
+    private let mark: String?
+    private let markTint: Color
+    private let spoken: String?
     private let onOpen: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(_ picture: TSIllustration.Name, eyebrow: String? = nil, title: String, line: String? = nil,
                 badge: String? = nil, actionTitle: String? = nil, onAction: (() -> Void)? = nil,
                 secondTitle: String? = nil, onSecond: (() -> Void)? = nil,
-                onOpen: @escaping () -> Void) {
+                trailing: AnyView? = nil, mark: String? = nil, markTint: Color = TS.sageText,
+                spoken: String? = nil, onOpen: @escaping () -> Void) {
+        self.trailing = trailing; self.mark = mark; self.markTint = markTint; self.spoken = spoken
         self.picture = picture; self.eyebrow = eyebrow; self.title = title; self.line = line; self.badge = badge
         self.actionTitle = actionTitle; self.onAction = onAction
         self.secondTitle = secondTitle; self.onSecond = onSecond; self.onOpen = onOpen
@@ -326,6 +332,7 @@ public struct TSDoor: View {
                 HStack(alignment: .center, spacing: 14) {
                     if !typeSize.isAccessibilitySize {
                         TSIllustration(picture, radius: 14).frame(width: 64, height: 64)
+                            .tsMark(mark, tint: markTint, size: 22)
                     }
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
@@ -340,13 +347,14 @@ public struct TSDoor: View {
                         }
                     }
                     Spacer(minLength: 4)
+                    if let trailing { trailing }
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(TSPressStyle())
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel([eyebrow, title, line, badge].compactMap { $0 }.joined(separator: ", "))
+            .accessibilityLabel(spoken ?? [eyebrow, title, line, badge].compactMap { $0 }.joined(separator: ", "))
             .accessibilityAddTraits(.isButton)
             if let actionTitle, let onAction {
                 HStack(spacing: 10) {

@@ -56,8 +56,7 @@ extension MaPage {
     // MARK: glance
 
     private var tsGlance: some View {
-        TSMaGlance(rings: dailyScores(brief), headline: brief.map { maiCopy($0, .forma).headline },
-                   waiting: waiting, past: pastDay != nil, onScore: onScore)
+        TSMaGlance(rings: dailyScores(brief), waiting: waiting, past: pastDay != nil, onScore: onScore)
     }
 
     // MARK: sections, in the host's order
@@ -94,16 +93,24 @@ extension MaPage {
         }
     }
 
-    /// Atlas's message: the brief's lines, its time, the way into the chat, and yesterday's review when it exists.
+    /// Atlas's message: the brief's topics on the card, the text in the sheet it opens, and yesterday's review as a photo card.
     private func tsMessage(_ brief: Brief) -> some View {
         let text = brief.brief.map(\.text).joined(separator: " ")
         let clock = maClock(brief.generatedAt)
         let review = yesterdayReview
         return TSMaMessage(text: text.isEmpty ? "Még gyűjtöm a mai képet." : text,
                            time: pastDay == nil ? "ma \(clock)" : clock,
-                           yesterday: review?.preview,
+                           topics: tsTopics(brief.brief.map(\.link)),
+                           hasYesterday: review != nil,
                            onChat: onChat,
                            onYesterday: { yesterdayOpen = yesterdayReview })
+    }
+
+    /// The distinct topics of the lines, in the order they first appear.
+    private func tsTopics(_ links: [Brief.Link?]) -> [Brief.Link] {
+        var out: [Brief.Link] = []
+        for case let l? in links where !out.contains(l) { out.append(l) }
+        return out
     }
 
     // MARK: states
@@ -145,12 +152,11 @@ extension MaPage {
 
 // MARK: - The glance
 
-/// The day's verdict on the photo, then the progress panel: Regeneráció as the big number, Terhelés and Alvás as two
-/// nested glass tiles beside it (under it at the accessibility text sizes). Each opens its score page; a past day only
-/// shows. (The host gives no per-day levels for the week here, so no bars.)
+/// The „Mai állapot" panel: three gauges — Regeneráció large, Terhelés and Alvás smaller beside it (under it at the
+/// accessibility text sizes). The name under each, nothing else; the number sits inside the ring, Terhelés' target band
+/// as a lighter arc. Each opens its score page; a past day only shows. The full sentence is the VoiceOver label.
 struct TSMaGlance: View {
     let rings: [ScoreRing]
-    let headline: String?
     let waiting: Bool
     let past: Bool
     let onScore: (ScoreKind) -> Void
@@ -160,98 +166,43 @@ struct TSMaGlance: View {
     private var others: [ScoreRing] { rings.filter { $0.kind != .regeneracio } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: TS.gap) {
-            greeting
-            TSPanel("Mai állapot") {
-                if typeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 12) {
-                        if let lead { hero(lead) }
-                        ForEach(others) { tile($0) }
-                    }
-                } else {
-                    HStack(alignment: .center, spacing: 12) {
-                        if let lead { hero(lead).frame(maxWidth: .infinity, alignment: .leading) }
-                        VStack(spacing: 10) {
-                            ForEach(others) { tile($0) }
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
+        TSPanel("Mai állapot") {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 16) {
+                    if let lead { gauge(lead, size: 120) }
+                    ForEach(others) { gauge($0, size: 84) }
                 }
+            } else {
+                HStack(alignment: .center, spacing: 14) {
+                    if let lead { gauge(lead, size: 120) }
+                    ForEach(others) { gauge($0, size: 72) }
+                }
+                .frame(maxWidth: .infinity)
             }
         }
     }
 
-    @ViewBuilder private var greeting: some View {
-        if waiting {
-            VStack(alignment: .leading, spacing: 8) { TSBone(230, height: 26); TSBone(150, height: 26) }
-                .tsFog()
-                .accessibilityHidden(true)
-        } else if let headline, !headline.isEmpty {
-            Text(headline)
-                .font(.system(.title, design: .default).weight(.bold))
-                .foregroundStyle(TS.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+    private func tint(_ kind: ScoreKind) -> Color {
+        switch kind {
+        case .regeneracio: TS.sage
+        case .terheles: TS.ochre
+        case .alvas: TS.dusk
         }
     }
 
-    private func figure(_ ring: ScoreRing) -> String { ring.dialText ?? "–" }
-
-    /// Regeneráció: the big number with its label and state.
-    private func hero(_ ring: ScoreRing) -> some View {
-        Button { onScore(ring.kind) } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(ring.kind.title).font(TSType.labelStrong).foregroundStyle(TS.ink2)
-                if waiting {
-                    TSBone(90, height: 48).tsFog()
-                } else {
-                    Text(figure(ring))
-                        .font(TSType.hero).foregroundStyle(TS.ink)
-                        .lineLimit(1).minimumScaleFactor(0.55)
-                        .contentTransition(.numericText())
-                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                    if !ring.caption.isEmpty {
-                        Text(ring.caption).font(TSType.small).foregroundStyle(TS.ink2)
-                            .lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-            .padding(.horizontal, 4)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(minHeight: TS.touch)
-            .contentShape(Rectangle())
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(waiting ? "\(ring.kind.title), töltöm" : ring.accessibility)
-        }
-        .buttonStyle(TSPressStyle())
-        .vkZoomSource(ShellPage.score(ring.kind), radius: TS.rInner)
-        .disabled(past)
-        .accessibilityHint(hint(ring))
-    }
-
-    /// Terhelés / Alvás: a nested glass tile with the number and its note.
-    private func tile(_ ring: ScoreRing) -> some View {
-        let shape = RoundedRectangle(cornerRadius: TS.rInner, style: .continuous)
+    private func gauge(_ ring: ScoreRing, size: CGFloat) -> some View {
+        let value: Double? = waiting ? nil : ring.percent.map { Double($0) }
+        let figure: String = waiting ? "–" : (ring.percent.map { "\($0)" } ?? "–")
+        let band: ClosedRange<Double>? = ring.band.map { Double($0.lowerBound)...Double($0.upperBound) }
         return Button { onScore(ring.kind) } label: {
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(spacing: 6) {
+                TSGauge(value: value, range: 0...100, band: waiting ? nil : band, tint: tint(ring.kind), size: size,
+                        figure: figure, unit: ring.percent == nil || waiting ? nil : "%")
                 Text(ring.kind.title).font(TSType.small.weight(.semibold)).foregroundStyle(TS.ink2)
-                if waiting {
-                    TSBone(50, height: 22).tsFog()
-                } else {
-                    Text(figure(ring)).font(TSType.number).foregroundStyle(TS.ink)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                        .contentTransition(.numericText())
-                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                    if !ring.caption.isEmpty {
-                        Text(ring.caption).font(TSType.small).foregroundStyle(TS.ink2)
-                            .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                    }
-                }
+                    .lineLimit(1).minimumScaleFactor(0.7)
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, minHeight: TS.touch, alignment: .leading)
-            .tsGlass(in: shape, .inner)
-            .contentShape(shape)
+            .frame(minWidth: TS.touch, minHeight: TS.touch)
+            .contentShape(Rectangle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(waiting ? "\(ring.kind.title), töltöm" : ring.accessibility)
         }
@@ -269,40 +220,93 @@ struct TSMaGlance: View {
 
 // MARK: - Atlas's message
 
-/// „Atlas üzenete": its words in serif, the time beside a small painted sun, the way into the chat; and „Atlas a
-/// tegnapról" as a photo card when yesterday's review exists.
+/// „Atlas üzenete": the painted sun and one small mark per topic of the message (moon = sleep, heart = pulse, sun =
+/// the day) — no text on the card. The whole card opens a sheet with the words, the time and the way into the chat.
+/// „Atlas a tegnapról" follows as a photo card (no preview line) when yesterday's review exists.
 struct TSMaMessage: View {
     let text: String
     let time: String
-    let yesterday: String?
+    let topics: [Brief.Link]
+    let hasYesterday: Bool
     let onChat: () -> Void
     let onYesterday: () -> Void
+    @State private var open = false
+
+    private func symbol(_ l: Brief.Link) -> String {
+        switch l { case .sleep: "moon.fill"; case .heart: "heart.fill"; case .day: "sun.max.fill" }
+    }
+    private func tint(_ l: Brief.Link) -> Color {
+        switch l { case .sleep: TS.dusk; case .heart: TS.rose; case .day: TS.ochre }
+    }
+    private func word(_ l: Brief.Link) -> String {
+        switch l { case .sleep: "alvás"; case .heart: "pulzus"; case .day: "a nap" }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: TS.gap) {
             TSPanel("Atlas üzenete") {
-                TSAtlasNote(text)
-                    .accessibilityLabel("Atlas üzenete: \(text)")
-                HStack(spacing: 12) {
-                    TSIllustration(.sun, radius: 14).frame(width: 64, height: 64)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Elkészült").font(TSType.small).foregroundStyle(TS.ink3)
-                        Text(time).font(TSType.numberS).foregroundStyle(TS.ink)
+                Button { open = true } label: {
+                    HStack(spacing: 14) {
+                        TSIllustration(.sun, radius: 14).frame(width: 64, height: 64)
+                        HStack(spacing: 10) {
+                            ForEach(topics, id: \.rawValue) { t in TSMark(symbol(t), tint: tint(t), size: 30) }
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3)
                     }
-                    Spacer(minLength: 0)
+                    .padding(10)
+                    .frame(maxWidth: .infinity, minHeight: TS.touch, alignment: .leading)
+                    .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
+                    .contentShape(Rectangle())
                 }
-                .padding(10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
-                .accessibilityElement(children: .combine)
-                TSButton("Beszéljük meg", kind: .secondary, icon: "bubble.left.and.bubble.right", action: onChat)
-                    .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
+                .buttonStyle(TSPressStyle())
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(([ "Atlas üzenete" ] + topics.map(word)).joined(separator: ", "))
+                .accessibilityHint("Megnyitja")
+                .accessibilityAddTraits(.isButton)
             }
-            if let yesterday {
-                TSPhotoCard(image: nil, eyebrow: "Tegnap", title: "Atlas a tegnapról", subtitle: yesterday,
+            if hasYesterday {
+                TSPhotoCard(image: nil, eyebrow: "Tegnap", title: "Atlas a tegnapról", subtitle: nil,
                             symbol: "arrow.right", height: 150, fallback: .naplo, action: onYesterday)
                     .accessibilityHint("Megnyitja Atlas rövid értékelését a tegnapi napról")
             }
+        }
+        .sheet(isPresented: $open) {
+            TSMaMessageSheet(text: text, time: time) {
+                open = false
+                // let the sheet finish closing before the chat opens over the page
+                Task {
+                    try? await Task.sleep(for: .milliseconds(350))
+                    onChat()
+                }
+            }
+            .presentationDetents([.medium, .large])
+            .presentationBackground(TS.ground)
+        }
+    }
+}
+
+/// The sheet behind the Atlas card: the message in full, when it was written, and „Beszéljük meg".
+private struct TSMaMessageSheet: View {
+    let text: String
+    let time: String
+    let onChat: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: TS.gap) {
+                HStack(spacing: 12) {
+                    TSIllustration(.sun, radius: 12).frame(width: 44, height: 44)
+                    Text("Atlas üzenete").tsPanelTitle()
+                    Spacer(minLength: 0)
+                    Text(time).font(TSType.numberS).foregroundStyle(TS.ink2)
+                }
+                TSAtlasNote(text)
+                    .accessibilityLabel("Atlas üzenete: \(text)")
+                TSButton("Beszéljük meg", kind: .secondary, icon: "bubble.left.and.bubble.right", action: onChat)
+                    .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
+            }
+            .padding(TS.margin)
         }
     }
 }
@@ -311,6 +315,9 @@ struct TSMaMessage: View {
 
 /// Heti tanulás / „A heted": one door to the weekly page. The Monday lesson card keeps its „Rendben" (hides the card)
 /// as the door's one action; „Megnézem" is the door itself.
+/// The Monday lesson card's title — one place; the owner picks the final name.
+private let tanulasTitle = "Mennyit égetsz valójában?"  // owner pick, 2026-12-14
+
 private struct TSTanulasDoor: View {
     let onHeti: () -> Void
     let onHeted: () -> Void
@@ -321,21 +328,27 @@ private struct TSTanulasDoor: View {
     var body: some View {
         Group {
             if let aHeted, aHeted.cardOpen {
-                let week = aHeted.current ?? AHetedWeek(monday: aHeted.reviewed)
-                TSDoor(.notebook, eyebrow: "A heted", title: week.memoir?.title ?? "Átnézzük a hetedet",
-                       line: week.asks.isEmpty ? "Elolvasod két perc alatt" : "\(week.asks.count) gyors kérdés vár",
-                       badge: aHeted.range, onOpen: onHeted)
+                TSDoor(.notebook, title: "A heted", onOpen: onHeted)
                     .vkZoomSource(ShellPage.aHeted, radius: TS.rCard)
             } else if let card = testadatok?.card {
-                TSDoor(.notebook, eyebrow: "Heti tanulás", title: tdCardHeadline(card),
-                       line: "\(tdKcal(card.appliedBaseKcal - card.stepKcal)) → \(tdKcal(card.appliedBaseKcal)) kcal",
-                       badge: tdWeekRange(card.weekStart),
+                TSDoor(.notebook, title: tanulasTitle,
                        actionTitle: "Rendben", onAction: { Task { await testadatok?.dismissCard() } },
+                       trailing: AnyView(stepGauge(card.stepKcal)),
+                       spoken: "\(tanulasTitle) Atlas a múlt héten \(abs(card.stepKcal)) kilokalóriával \(card.stepKcal < 0 ? "kevesebbre" : "többre") becsüli a napi égetésed. Megnyitja, hogy megjelöld a teljes napokat.",
                        onOpen: onHeti)
                     .vkZoomSource(ShellPage.testadatok(.het), radius: TS.rCard)
             }
         }
         .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+    }
+
+    /// The week's change of the base as one small gauge: „−30 kcal" in dusk, „+30" in ochre. The old → new values and the
+    /// date are on the page the door opens.
+    private func stepGauge(_ step: Int) -> some View {
+        let sign = step > 0 ? "+" : (step < 0 ? "−" : "±")
+        return TSGauge(value: Double(abs(step)), range: 0...100, tint: step < 0 ? TS.dusk : TS.ochre, size: 46,
+                       figure: "\(sign)\(abs(step))", symbol: "flame")
+            .accessibilityHidden(true)
     }
 }
 
@@ -366,10 +379,7 @@ private struct TSSzokasokDoor: View {
                    line: "3 pici lépés, egymásra fűzve. Kb. 3 perc.", onOpen: { wizard = SzWizardLaunch.new(store) })
         } else {
             let lead = HabitChains.active(chains, now: Date(), eveningFrom: store.eveningLead)
-            let title = chains.prefix(2).map { c -> String in
-                if let n = c.streak?.streakDays, n > 0 { return "\(c.title) \(n) nap" }
-                return "\(c.title) \(c.done)/\(c.total)"
-            }.joined(separator: " · ")
+            let gauges = chainGauges(chains)
             let next = lead.flatMap { HabitChains.next(in: $0, after: store.lastTicked) }
             let line: String? = {
                 if let next { return "Most jön: \(next.title)" }
@@ -378,7 +388,7 @@ private struct TSSzokasokDoor: View {
             }()
             let pending = store.lancaidPending
             if let pending, !store.lancaidRunning {
-                TSDoor(.path, eyebrow: "Szokások", title: title, line: line,
+                TSDoor(.path, title: "Szokások", line: line,
                        badge: store.phase == .offline ? "nincs net" : nil,
                        actionTitle: "Befejezem a láncaid", onAction: { Task { _ = await store.applyLancaid(pending) } },
                        // the next habit's quick action stays on the door too (it was on the card under the banner)
@@ -388,21 +398,34 @@ private struct TSSzokasokDoor: View {
                                ? { if let t = SzLogTarget.of(metric: n.metric) { onRoom(t.room) } }
                                : { Task { await store.tick(n.key) } }
                        },
-                       onOpen: { room = true })
+                       trailing: gauges, onOpen: { room = true })
             } else if let next, !next.derived {
-                TSDoor(.path, eyebrow: "Szokások", title: title, line: line,
+                TSDoor(.path, title: "Szokások", line: line,
                        badge: store.phase == .offline ? "nincs net" : nil,
                        actionTitle: "Megvan", onAction: { Task { await store.tick(next.key) } },
-                       onOpen: { room = true })
+                       trailing: gauges, onOpen: { room = true })
             } else if let next, next.derived, let target = SzLogTarget.of(metric: next.metric) {
-                TSDoor(.path, eyebrow: "Szokások", title: title, line: line,
+                TSDoor(.path, title: "Szokások", line: line,
                        badge: store.phase == .offline ? "nincs net" : nil,
-                       actionTitle: "Rögzítem", onAction: { onRoom(target.room) }, onOpen: { room = true })
+                       actionTitle: "Rögzítem", onAction: { onRoom(target.room) },
+                       trailing: gauges, onOpen: { room = true })
             } else {
-                TSDoor(.path, eyebrow: "Szokások", title: title, line: line,
-                       badge: store.phase == .offline ? "nincs net" : nil, onOpen: { room = true })
+                TSDoor(.path, title: "Szokások", line: line,
+                       badge: store.phase == .offline ? "nincs net" : nil, trailing: gauges, onOpen: { room = true })
             }
         }
+    }
+
+    /// The two chains as two tiny gauges (done of total today): morning in ochre, evening in dusk.
+    private func chainGauges(_ chains: [SzChainView]) -> AnyView {
+        AnyView(HStack(spacing: 6) {
+            ForEach(Array(chains.prefix(2))) { c in
+                TSGauge(value: Double(c.done), range: 0...Double(max(c.total, 1)),
+                        tint: c.daypart == "MORNING" ? TS.ochre : TS.dusk, size: 36,
+                        figure: "\(c.done)")
+            }
+        }
+        .accessibilityHidden(true))
     }
 }
 
@@ -420,17 +443,25 @@ private struct TSRutinDoor: View {
                 let state = RutinCardState.of(season: evadStore?.overview?.season, week: evadStore?.overview?.head.week,
                                               saved: rutin.saved, today: RutinHub.today())
                 let words = RutinMaCard(state: state, overview: evadStore?.overview, tap: {})
+                let active: (week: Int, weeks: Int)? = {
+                    if case .active(let w, let n) = state { return (w, n) }
+                    return nil
+                }()
+                // the running Rutin says its week with a gauge; the other states keep their one short word
                 let badge: String? = {
                     switch state {
-                    case .active(let w, let n): "\(w). hét / \(n)"
                     case .planned(let start): "indul: \(RutinHub.day(start))"
                     case .halfDone: "félbehagyva"
                     case .ended: "véget ért"
-                    case .none: nil
+                    default: nil
                     }
                 }()
-                TSDoor(.trail, eyebrow: "Rutin", title: words.title, line: words.line.isEmpty ? nil : words.line,
-                       badge: badge) {
+                let weekGauge: AnyView? = active.map { a in
+                    AnyView(TSGauge(value: Double(a.week), range: 0...Double(max(a.weeks, 1)), tint: TS.sage, size: 46,
+                                    figure: "\(a.week)", unit: "/\(a.weeks)").accessibilityHidden(true))
+                }
+                TSDoor(.trail, title: words.title, line: active == nil && !words.line.isEmpty ? words.line : nil,
+                       badge: badge, trailing: weekGauge) {
                     switch state {
                     case .planned, .active: page = true
                     default: launch = rutin.startLaunch()
@@ -474,15 +505,29 @@ private struct TSSzakertokDoor: View {
         #endif
     }
 
+    private func topicSymbol(_ e: SzExpertKey) -> String {
+        switch e {
+        case .edzo: "figure.strengthtraining.traditional"
+        case .szomnologus: "moon.fill"
+        case .taplalkozo: "fork.knife"
+        case .pszichologus: "brain.head.profile"
+        case .doki: "stethoscope"
+        case .drill: "flame.fill"
+        case .antropologus: "leaf.fill"
+        case .boop: "sparkles"
+        }
+    }
+
     @ViewBuilder private func door(_ store: SzakertokStore) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if let today = store.today {
                 let d = SzMaDigest(today.cards)
-                if let lead = d.lead {
-                    let t = SzakertokMaCard.copy(lead, allAnswered: d.allAnswered)
+                if d.lead != nil {
                     let e = (d.lead ?? d.experiment)?.expert ?? .boop
-                    TSDoor(.pebbles, eyebrow: e == .boop ? "Szakértők" : "Szakértők · \(e.name)", title: t.text, line: t.label,
-                           badge: d.more > 0 ? "+\(d.more) további" : nil, onOpen: { todayOpen = true })
+                    // the expert's name on the card; the sentence is in the VoiceOver label's source (`t`) and in the sheet
+                    TSDoor(.pebbles, title: e == .boop ? "Szakértők" : e.name,
+                           badge: d.more > 0 ? "+\(d.more)" : nil,
+                           mark: topicSymbol(e), markTint: TS.sageText, onOpen: { todayOpen = true })
                         .vkZoomSource("szakertok-card", radius: TS.rCard)
                 } else {
                     TSDoor(.pebbles, eyebrow: "Szakértők", title: "Hét szakértő figyel rád", onOpen: { pageOpen = true })

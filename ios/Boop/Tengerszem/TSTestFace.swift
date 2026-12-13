@@ -107,10 +107,10 @@ struct TSTestFace: View {
 
     private var glance: some View {
         let h = state.hero
-        return TSPanel("Egészségfigyelő") {
+        return TSPanel("Egészség") {
             VStack(alignment: .center, spacing: 14) {
                 if h.loading {
-                    TSSkeleton("Egészségfigyelő") {
+                    TSSkeleton("Egészség") {
                         VStack(alignment: .leading, spacing: 10) {
                             TSBone(210, height: 22)
                             TSBone(height: 14)
@@ -137,36 +137,44 @@ struct TSTestFace: View {
     }
 
     private func verdict(_ h: TestState.Hero, normal: Int, checked: Int) -> some View {
-        VStack(spacing: 12) {
-            VStack(spacing: 12) {
-                if h.off.isEmpty { TSSuccessMark(size: 64) } else { TSBlushMark(size: 64) }
-                Text(h.headline).font(.system(.title2, design: .default).weight(.bold)).foregroundStyle(TS.ink)
-                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                Text(h.sentence).font(TSType.label).foregroundStyle(TS.ink2)
-                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                Text("\(normal)/\(checked) normál").font(TSType.labelStrong).monospacedDigit()
-                    .foregroundStyle(TS.sageText)
-                    .padding(.horizontal, 14).padding(.vertical, 6)
-                    .tsGlass(in: Capsule(), .inner)
-                    .contentTransition(.numericText())
-            }
-            .frame(maxWidth: .infinity)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Egészségfigyelő. " + h.headline + ". " + h.sentence
-                                + " \(normal) a \(checked) értékből normál.")
-            if !h.off.isEmpty {
-                // what is off, in blush (the headline names them for VoiceOver)
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { offBadges(h.off) }
-                    VStack(spacing: 8) { offBadges(h.off) }
+        let flagged = flaggedMetrics(h.off)
+        return VStack(spacing: 12) {
+            // the ring says it: n/n in sage when all is in band; the count of what is off, in blush, otherwise
+            TSGauge(value: Double(normal), range: 0...Double(max(checked, 1)),
+                    tint: h.off.isEmpty ? TS.sage : TS.blushText, size: 104) {
+                if h.off.isEmpty {
+                    Text("\(normal)/\(checked)").font(.system(size: 26, weight: .semibold, design: .rounded))
+                        .foregroundStyle(TS.ink).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+                        .contentTransition(.numericText())
+                } else {
+                    Text("\(h.off.count)").font(.system(size: 30, weight: .semibold, design: .rounded))
+                        .foregroundStyle(TS.blushText).monospacedDigit()
+                        .contentTransition(.numericText())
                 }
-                .accessibilityHidden(true)
+            }
+            if !h.off.isEmpty {
+                // what is off: one mark per topic (the metric's own symbol), no sentence
+                HStack(spacing: 10) {
+                    ForEach(flagged, id: \.self) { TSMark($0, tint: TS.blushText, size: 36) }
+                }
             }
         }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Egészség. " + h.headline + ". " + h.sentence
+                            + " \(normal) a \(checked) értékből normál.")
     }
 
-    @ViewBuilder private func offBadges(_ names: [String]) -> some View {
-        ForEach(names, id: \.self) { TSBadge($0, tint: TS.blushText) }
+    /// The symbols of the flagged kinds: each name in `Hero.off` is a metric title, so its own icon is the topic mark
+    /// (a name without a metric falls back to one exclamation mark); duplicates are dropped.
+    private func flaggedMetrics(_ names: [String]) -> [String] {
+        let all = state.groups.flatMap(\.metrics)
+        var out: [String] = []
+        for n in names {
+            let sym = all.first { $0.title == n }?.icon ?? "exclamationmark"
+            if !out.contains(sym) { out.append(sym) }
+        }
+        return out
     }
 
     // MARK: - Alvás: the reference's progress card
@@ -204,38 +212,49 @@ struct TSTestFace: View {
     private func sleepFacts(_ s: TestState.Sleep, measured: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 8) {
                     Text(s.lastNight ?? "Nincs éjszaka").font(TSType.hero)
                         .foregroundStyle(s.lastNight == nil ? TS.ink2 : TS.ink)
                         .lineLimit(1).minimumScaleFactor(0.5)
                         .contentTransition(.numericText())
                         .animation(still ? nil : TSMotion.component, value: s.lastNight)
-                    Text("tegnap éjjel").font(TSType.label).foregroundStyle(TS.ink2)
-                    if let t = s.times {
-                        Text(t).font(TSType.label).monospacedDigit().foregroundStyle(TS.ink2)
-                    }
+                    if let t = s.times { sleepTimes(t) }
                 }
                 Spacer(minLength: 8)
                 if !typeSize.isAccessibilitySize {
                     TSIllustration(.moon, radius: 14).frame(width: 56, height: 56)
+                        .tsMark(sleepWorse(s) ? "moon.zzz.fill" : nil, tint: TS.blushText, size: 22)
+                }
+                if let sc = s.score {
+                    TSGauge(value: Double(sc), tint: sleepWorse(s) ? TS.blushText : TS.dusk, size: 48,
+                            figure: "\(sc)")
                 }
                 chevron.padding(.top, 4)
             }
-            if s.status != nil || s.score != nil {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) { sleepStatus(s) }
-                    VStack(alignment: .leading, spacing: 6) { sleepStatus(s) }
-                }
-            }
-            if measured {
-                softNights(s)
-                nightsLegend(count: s.nights.count, band: s.band)
-            }
+            if measured { softNights(s) }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
         .contentShape(Rectangle())
+    }
+
+    private func sleepWorse(_ s: TestState.Sleep) -> Bool { s.status?.icon == "exclamationmark.circle.fill" }
+
+    /// „23:10 – 06:22" as a tiny moon → sun pair with the two clock times (the host's string is split on its dash).
+    @ViewBuilder private func sleepTimes(_ t: String) -> some View {
+        let parts = t.components(separatedBy: "–").map { $0.trimmingCharacters(in: .whitespaces) }
+        if parts.count == 2 {
+            HStack(spacing: 6) {
+                Image(systemName: "moon.fill").font(TSType.small).foregroundStyle(TS.dusk).accessibilityHidden(true)
+                Text(parts[0]).font(TSType.label).monospacedDigit().foregroundStyle(TS.ink2)
+                Image(systemName: "arrow.right").font(.caption2).foregroundStyle(TS.ink3).accessibilityHidden(true)
+                Image(systemName: "sun.max.fill").font(TSType.small).foregroundStyle(TS.ochre).accessibilityHidden(true)
+                Text(parts[1]).font(TSType.label).monospacedDigit().foregroundStyle(TS.ink2)
+            }
+        } else {
+            Text(t).font(TSType.label).monospacedDigit().foregroundStyle(TS.ink2)
+        }
     }
 
     /// Fourteen nights as soft bars (last night solid), the usual band as a faint wash behind them.
@@ -257,32 +276,6 @@ struct TSTestFace: View {
         }
         .frame(height: h, alignment: .bottom)
         .frame(maxWidth: .infinity)
-    }
-
-    @ViewBuilder private func sleepStatus(_ s: TestState.Sleep) -> some View {
-        if let st = s.status { TSTestStatus(status: st) }
-        if let sc = s.score {
-            Text("\(sc) pont").font(TSType.labelStrong).monospacedDigit().foregroundStyle(TS.ink2)
-                .contentTransition(.numericText())
-        }
-    }
-
-    private func nightsLegend(count: Int, band: ClosedRange<Double>?) -> some View {
-        // two lines always: side by side the pair is ~360 pt on a 402 pt phone and ran past both edges
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Az utolsó \(count) éjszaka").font(TSType.small).foregroundStyle(TS.ink2)
-            if let band { bandKey(band) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func bandKey(_ band: ClosedRange<Double>) -> some View {
-        HStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 3, style: .continuous).fill(TS.dusk.opacity(0.22))
-                .frame(width: 16, height: 8)
-            Text("szokásos: \(Self.hm(band.lowerBound)) – \(Self.hm(band.upperBound))")
-                .font(TSType.small).monospacedDigit().foregroundStyle(TS.ink2)
-        }
     }
 
     private func sleepSpoken(_ s: TestState.Sleep, measured: Bool) -> String {
@@ -351,30 +344,27 @@ struct TSTestFace: View {
                 Spacer(minLength: 8)
                 chevron
             }
-            if let g = w.goal {
-                Text(g).font(TSType.label).foregroundStyle(TS.ink2).fixedSize(horizontal: false, vertical: true)
-            }
+            // icon + number rows on one grid (the goal text, the weigh-in day and its delta are in the spoken label)
             if let p = w.pace {
                 HStack(spacing: 6) {
-                    if let up = w.paceUp {
-                        Image(systemName: up ? "arrow.up.right" : "arrow.down.right")
-                            .font(TSType.small.weight(.semibold)).accessibilityHidden(true)
-                    }
-                    Text("Trend · \(p)").monospacedDigit()
+                    Image(systemName: w.paceUp.map { $0 ? "arrow.up.right" : "arrow.down.right" } ?? "arrow.right")
+                        .font(TSType.small.weight(.semibold)).frame(width: 20).accessibilityHidden(true)
+                    Text(p).monospacedDigit()
                 }
                 .font(TSType.labelStrong)
                 .foregroundStyle(w.paceColor)   // the course's verdict, answered in the look (sage / blush / ink)
             }
-            if let when = w.latestWhen, let kg = w.latestKg {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(when): \(kg) kg").font(TSType.bodyStrong).monospacedDigit().foregroundStyle(TS.ink)
-                    if let d = w.latestDelta { Text(d).font(TSType.label).foregroundStyle(TS.ink2) }
+            if let kg = w.latestKg {
+                HStack(spacing: 6) {
+                    Image(systemName: "scalemass").font(TSType.small).foregroundStyle(TS.ink2)
+                        .frame(width: 20).accessibilityHidden(true)
+                    Text("\(kg) kg").font(TSType.bodyStrong).monospacedDigit().foregroundStyle(TS.ink)
                 }
             }
             if let t = w.toGoal {
-                HStack(spacing: 8) {
-                    Image(systemName: "flag.checkered").font(TSType.label).foregroundStyle(TS.ink2)
-                        .accessibilityHidden(true)
+                HStack(spacing: 6) {
+                    Image(systemName: "flag.checkered").font(TSType.small).foregroundStyle(TS.ink2)
+                        .frame(width: 20).accessibilityHidden(true)
                     Text(t).font(TSType.bodyStrong).foregroundStyle(TS.ink)
                 }
             }
@@ -394,7 +384,6 @@ struct TSTestFace: View {
         return VStack(alignment: .leading, spacing: 8) {
             TSRidge(series.map { Optional($0) }, tint: TS.rose, highlight: series.count - 1, height: 84,
                     valueText: { i in "\(testNum(series[i])) kg" })
-            Text("Trend · 30 nap").font(TSType.small).foregroundStyle(TS.ink2)
             VStack(spacing: 4) {
                 GeometryReader { g in
                     let x = g.size.width * CGFloat(frac)
@@ -407,16 +396,11 @@ struct TSTestFace: View {
                     .frame(maxHeight: .infinity)
                 }
                 .frame(height: 22)
-                HStack {
-                    Text("\(testNum(lo)) kg").font(TSType.small).monospacedDigit().foregroundStyle(TS.ink2)
-                    Spacer()
-                    Text("\(testNum(hi)) kg").font(TSType.small).monospacedDigit().foregroundStyle(TS.ink2)
-                }
             }
             .accessibilityHidden(true)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Súlytrend, 30 nap: \(testNum(series.first ?? 0)) kilogrammról \(testNum(series.last ?? 0)) kilogrammra")
+        .accessibilityLabel("Súlytrend, 30 nap: \(testNum(series.first ?? 0)) kilogrammról \(testNum(series.last ?? 0)) kilogrammra; a mai érték a 30 napos sávod \(testNum(lo)) és \(testNum(hi)) kg közötti tartományában")
     }
 
     private func weightSpoken(_ w: TestState.Weight) -> String {
@@ -444,7 +428,7 @@ struct TSTestFace: View {
                               needMin: store?.sleep?.targetMinutes ?? store?.season?.season.sleepNeedMin, ageText: store?.ageText)
         let waiting = !hasData && (store?.loading ?? false)
         let problem = !hasData && !waiting && store?.problem != nil
-        return TSPanel("Testadatok és célok") {
+        return TSPanel("Testadatok") {
             VStack(alignment: .leading, spacing: 14) {
                 if waiting {
                     TSSkeleton("Testadatok") {
@@ -476,8 +460,9 @@ struct TSTestFace: View {
     private func bodyFacts(_ m: TestBodyScene, goal: TDGoalSummary?, series: [Double], hasData: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             if hasData {
-                Text("Napi alap").tsEyebrow(TS.ink2)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: "flame").font(TSType.label).foregroundStyle(TS.ink2)
+                        .frame(width: 20).accessibilityHidden(true)
                     Text(m.base).font(TSType.number).foregroundStyle(TS.ink)
                         .contentTransition(.numericText())
                         .animation(still ? nil : TSMotion.component, value: m.base)
@@ -486,10 +471,6 @@ struct TSTestFace: View {
                     chevron
                 }
                 if let goal { goalPill(goal) }
-                if let line = m.sourceLine {
-                    Text(line).font(TSType.label).monospacedDigit().foregroundStyle(TS.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
             } else {
                 HStack(alignment: .top, spacing: 8) {
                     TSAtlasNote("Itt adod meg a testadataidat, a célodat és az alvásod időpontját. Ebből számolom a napi keretedet.")
@@ -501,10 +482,6 @@ struct TSTestFace: View {
                 TSRidge(series.map { Optional($0) }, tint: TS.mossLight, highlight: series.count - 1, height: 56)
                     .allowsHitTesting(false)
                     .padding(.top, 4)
-                Text("A napi alap hétről hétre · \(series.count) hét").font(TSType.small).foregroundStyle(TS.ink2)
-            }
-            if hasData, let f = m.footnote {
-                Text(f).font(TSType.small).foregroundStyle(TS.ink2).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(14)
@@ -569,19 +546,6 @@ struct TSTestFace: View {
 
     private var chevron: some View {
         Image(systemName: "chevron.right").font(TSType.small.weight(.semibold)).foregroundStyle(TS.ink2)
-            .accessibilityHidden(true)
-    }
-}
-
-/// The success mark's blush sibling, for a verdict with something out of range.
-private struct TSBlushMark: View {
-    let size: CGFloat
-    var body: some View {
-        Image(systemName: "exclamationmark").font(.system(size: size * 0.38, weight: .semibold))
-            .foregroundStyle(TS.blushText)
-            .frame(width: size, height: size)
-            .background { Circle().fill(TS.blush.opacity(0.28)) }
-            .overlay { Circle().strokeBorder(TS.blush.opacity(0.8), lineWidth: 1.5) }
             .accessibilityHidden(true)
     }
 }

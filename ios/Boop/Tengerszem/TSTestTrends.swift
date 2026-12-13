@@ -20,10 +20,6 @@ struct TSTestTrends: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TS.gap) {
-            TSPanel("Hosszú távon") {
-                Text("Minden értéket a saját szokásodhoz mérek: a görbék mögötti halvány sáv a szokásos tartományod.")
-                    .font(TSType.label).foregroundStyle(TS.ink2).fixedSize(horizontal: false, vertical: true)
-            }
             ForEach(Array(groups.enumerated()), id: \.element.id) { i, g in
                 group(g, open: isOpen(g.id, first: i == 0))
                     .id(g.id)
@@ -100,10 +96,10 @@ struct TSTestTrends: View {
                 TSRidge(values, tint: TS.rose, band: m.band, highlight: last, height: 76,
                         valueText: { i in values[i].map { "\(Self.fmt($0, m)) \(m.unit)" } ?? "" })
                     .accessibilityHidden(true)
-                if let b = m.band { bandKey(b, m).accessibilityHidden(true) }
             } else {
-                Text("Még nincs elég adat").font(TSType.small).foregroundStyle(TS.ink2)
-                    .accessibilityHidden(true)
+                // not enough for a curve: a quiet dashed line, the words are in the spoken label
+                Image(systemName: "ellipsis").font(TSType.body).foregroundStyle(TS.ink3)
+                    .frame(maxWidth: .infinity, minHeight: TS.touch / 2).accessibilityHidden(true)
             }
         }
         .padding(14)
@@ -113,6 +109,7 @@ struct TSTestTrends: View {
 
     private func figures(_ m: TestState.Metric) -> some View {
         let ax = typeSize.isAccessibilitySize
+        let worse = m.status?.icon == "exclamationmark.circle.fill"
         let layout = ax ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
                         : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
         return layout {
@@ -120,12 +117,12 @@ struct TSTestTrends: View {
                 Image(systemName: m.icon.replacingOccurrences(of: ".fill", with: ""))
                     .font(TSType.body).foregroundStyle(TS.blushText)
                     .frame(width: 38, height: 38)
-                    .background { TSPebble(seed: m.id.count).fill(TS.blush.opacity(0.30)) }
+                    .background { TSPebble(seed: m.id.count).fill(TS.blush.opacity(worse ? 0.55 : 0.22)) }
+                    .overlay { if worse { TSPebble(seed: m.id.count).stroke(TS.blushText, lineWidth: 1.5) } }
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(m.title).font(TSType.labelStrong).foregroundStyle(TS.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    if let st = m.status { TSTestStatus(status: st) }
                 }
             }
             if !ax { Spacer(minLength: 8) }
@@ -135,18 +132,8 @@ struct TSTestTrends: View {
                     Text(m.unit).font(TSType.small).foregroundStyle(TS.ink2)
                 }
             } else {
-                Text("Nincs mai adat").font(TSType.label).foregroundStyle(TS.ink2)
+                Text("–").font(TSType.numberS).foregroundStyle(TS.ink2)
             }
-        }
-    }
-
-    private func bandKey(_ b: ClosedRange<Double>, _ m: TestState.Metric) -> some View {
-        HStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 3, style: .continuous).fill(TS.rose.opacity(0.22))
-                .frame(width: 16, height: 8)
-            Text("szokásos sáv: \(Self.fmt(b.lowerBound, m)) – \(Self.fmt(b.upperBound, m)) \(m.unit)")
-                .font(TSType.small).monospacedDigit().foregroundStyle(TS.ink2)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -154,6 +141,8 @@ struct TSTestTrends: View {
     private func spoken(_ m: TestState.Metric, enough: Bool) -> String {
         var s = m.accessibility
         if let b = m.band { s += ". Szokásos sáv: \(Self.fmt(b.lowerBound, m)) – \(Self.fmt(b.upperBound, m)) \(m.unit)" }
+        if let st = m.status { s += ". " + st.text }
+        if m.value == nil { s += ". Nincs mai adat" }
         if !enough { s += ". Még nincs elég adat a görbéhez" }
         return s
     }

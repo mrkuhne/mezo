@@ -47,8 +47,10 @@ struct TSEtelJobs: View {
                     }
                     Text(verbatim: kajaJobTitle(card)).font(TSType.bodyStrong).foregroundStyle(TS.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(verbatim: kajaJobLine(card, online: online)).font(TSType.small).foregroundStyle(TS.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if card.state == .failed || card.state == .photoWaiting {
+                        Text(verbatim: kajaJobLine(card, online: online)).font(TSType.small).foregroundStyle(TS.ink2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             .accessibilityElement(children: .combine)
@@ -146,11 +148,13 @@ struct TSEtelMeals: View {
                 if gridOpen {
                     TSEtelHourGrid(model: model, onMeal: onMeal, onAdd: onAdd)
                 } else if model.meals.isEmpty {
-                    Text(model.isToday ? "Még nem rögzítettél ma. Az órák melletti + jellel bármikorra beírhatod."
-                                       : "Erre a napra nincs rögzített étkezés.")
-                        .font(TSType.label).foregroundStyle(TS.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Image(systemName: "fork.knife").font(.title2).foregroundStyle(TS.ink3)
+                        .frame(maxWidth: .infinity, minHeight: 56)
                         .tsEtelInner()
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(model.isToday
+                            ? "Még nem rögzítettél ma. Az órák melletti plusz jellel bármikorra beírhatod."
+                            : "Erre a napra nincs rögzített étkezés.")
                 } else {
                     let columns = typeSize.isAccessibilitySize
                         ? [GridItem(.flexible())]
@@ -197,9 +201,13 @@ struct TSEtelMealCard: View {
                 Text(verbatim: meal.name).font(.headline).foregroundStyle(.white)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 2).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: "\(huInt(meal.kcal)) kcal").font(TSType.small.weight(.semibold)).monospacedDigit()
-                    Text(verbatim: "F \(meal.p) · Sz \(meal.c) · Zs \(meal.f) g").font(.caption).monospacedDigit()
+                    HStack(spacing: 8) {
+                        macro(.protein, meal.p)
+                        macro(.carbs, meal.c)
+                        macro(.fat, meal.f)
+                    }
                 }
                 .foregroundStyle(.white.opacity(0.92))
             }
@@ -224,6 +232,18 @@ struct TSEtelMealCard: View {
                             + (meal.score.map { ", pontszám \($0)" } ?? ""))
         .accessibilityHint("Megnyitja az étkezést")
         .accessibilityAddTraits(.isButton)
+    }
+}
+
+extension TSEtelMealCard {
+    /// One macro: its icon (the page-wide set) and the grams, on one line; three of them sit on one grid.
+    fileprivate func macro(_ m: TSMacro, _ grams: Int) -> some View {
+        HStack(spacing: 3) {
+            Image(systemName: m.symbol).font(.caption2.weight(.semibold)).foregroundStyle(m.tint)
+                .frame(width: 12)
+            Text(verbatim: String(grams)).font(.caption).monospacedDigit()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

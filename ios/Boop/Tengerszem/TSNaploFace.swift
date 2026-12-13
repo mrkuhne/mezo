@@ -60,9 +60,9 @@ extension NaploPage {
 
         if !env.online {
             // stale / offline: one quiet line under the header
-            Label("Nincs net — amit most írsz, a telefonon marad, és elküldöm, amint lesz.", systemImage: "wifi.slash")
+            Label("Nincs net", systemImage: "wifi.slash")
                 .font(TSType.small).foregroundStyle(TS.ink2)
-                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel("Nincs net — amit most írsz, a telefonon marad, és elküldöm, amint lesz.")
                 .tsRise(0, shown: shown)
         }
 
@@ -102,7 +102,7 @@ extension NaploPage {
 
         // Deep dive — the long tails fold, A heted last
         VStack(alignment: .leading, spacing: TS.gap) {
-            TSNaploFold(isToday ? "Kézi rögzítés" : "Kézi rögzítés · ezen a napon", startOpen: Self.tsStartsOpen("manual")) {
+            TSNaploFold("Kézi rögzítés", startOpen: Self.tsStartsOpen("manual")) {
                 VStack(alignment: .leading, spacing: 8) { tsManualRows(env, day: d, isToday: isToday) }
             }
             .id("manual")
@@ -145,7 +145,7 @@ extension NaploPage {
         tsMarkRow(env, .caffeine, day: d, count: counts[.caffeine], canWrite: canWrite)
         tsMarkRow(env, .alcohol, day: d, count: counts[.alcohol], canWrite: canWrite)
         if isToday {
-            TSNaploLine(icon: "pills", tint: TS.sageText, title: "Kiegészítők", value: "mai adagok",
+            TSNaploLine(icon: "pills", tint: TS.sageText, title: "Kiegészítők", value: nil,
                         spoken: "Kiegészítők. Megnyitja a mai adagokat.",
                         onTap: { openPick(.quick(.supplements)) }) { EmptyView() }
         }
@@ -217,10 +217,13 @@ extension NaploPage {
             }
         }
         let tone: Color = switch s?.tone { case .worse: TS.blushText; case .better: TS.sageText; default: TS.ink2 }
-        let value = s.map { s in ["\(s.value) / 10", word].compactMap { $0 }.joined(separator: " · ") } ?? "nincs bejelentkezés"
+        let value = s.map { "\($0.value) / 10" } ?? "nincs bejelentkezés"
+        let arrow: String? = switch s?.tone { case .worse: "arrow.up"; case .better: "arrow.down"; default: nil }
         return TSNaploLine(icon: "waveform.path.ecg", tint: TS.blushText, title: "Stressz", value: value, valueTint: tone,
                            spoken: "Stressz: " + (s.map { "\($0.value) a tízből" + (word.map { ", \($0)" } ?? "") }
-                                                  ?? "nincs bejelentkezés")) { EmptyView() }
+                                                  ?? "nincs bejelentkezés")) {
+            if let arrow { Image(systemName: arrow).font(.subheadline.weight(.semibold)).foregroundStyle(tone) }
+        }
     }
 
     /// A small tarn instead of the old ring: how far toward the goal (0…1). The row says the numbers.

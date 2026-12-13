@@ -15,13 +15,8 @@ struct TSNaploAverages: View {
     private static let moments = ["Reggel", "Délben", "Délután", "Este"]
 
     var body: some View {
-        TSPanel("A napod átlaga") {
+        TSPanel("Átlag") {
             VStack(alignment: .leading, spacing: 12) {
-                Text(items.contains(where: { $0.week != nil })
-                     ? "A nap négy pillanata; a szaggatott vonal a heti átlagod."
-                     : "A nap négy pillanata.")
-                    .font(TSType.small).foregroundStyle(TS.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
                 ForEach(items) { a in block(a) }
             }
         }
@@ -57,11 +52,8 @@ struct TSNaploAverages: View {
     }
 
     private func figure(_ a: NaploDayAverage) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(a.day.map(naploOneDecimal) ?? "–").font(TSType.numberS).foregroundStyle(TS.ink)
-                .contentTransition(.numericText())
-            Text("/ 10 · napi átlag").font(TSType.small).foregroundStyle(TS.ink2)
-        }
+        TSGauge(value: a.day, range: 0...10, tint: TS.sky, size: 48, figure: a.day.map(naploOneDecimal) ?? "–")
+            .accessibilityHidden(true)
     }
 
     /// Soft rounded bars, one per moment (0…10), the week's mean as a dashed line over them.
