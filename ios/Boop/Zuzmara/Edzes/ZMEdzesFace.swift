@@ -36,6 +36,7 @@ struct ZMEdzesFace: View {
                 ZMEdzesSport(sport: m.sport, actions: actions).zmReveal(4)
                 ZMSectionHead("Izmok terhelése")
                 ZMEdzesMuscles(muscles: m.muscles).zmReveal(5)
+                ZMEdzesGymTile(onOpen: actions.openSettings).zmReveal(6)
             }
         }
         // the shared day: a pick on any page moves Edzés too (the week ahead allowed) …

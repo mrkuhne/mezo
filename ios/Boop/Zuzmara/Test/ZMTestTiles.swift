@@ -136,22 +136,59 @@ struct ZMTestSleepTile: View {
         }
     }
 
+    /// Bedtime and wake time (fractional hours) read from the „23:10 – 06:22" line; nil when there is no night to draw.
+    private var clock: (bed: Double, wake: Double)? {
+        guard sleep.lastNight != nil, let t = sleep.times else { return nil }
+        let parts = t.split(whereSeparator: { "–—-".contains($0) }).map { $0.trimmingCharacters(in: .whitespaces) }
+        func hours(_ s: String) -> Double? {
+            let hm = s.split(separator: ":").compactMap { Double($0) }
+            return hm.count == 2 ? hm[0] + hm[1] / 60 : nil
+        }
+        guard parts.count == 2, let bed = hours(parts[0]), let wake = hours(parts[1]) else { return nil }
+        return (bed, wake)
+    }
+
+    @Environment(\.dynamicTypeSize) private var type
+
     private var content: some View {
         VStack(alignment: .leading, spacing: 10) {
             ZMTestTileHead(glyph: .sleep, label: "Alvás · tegnap éjjel", chip: sleep.score.map { "\($0) pont" })
-            if loading && sleep.lastNight == nil {
-                VStack(alignment: .leading, spacing: 10) { ZMBone(170, height: 40); ZMBone(110, height: 12) }.zmShimmer()
+            if let clock {
+                // the night on a 24-hour face on the left, the numbers on the right (stacked at the largest sizes)
+                if type.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ZMClockFace(bed: clock.bed, wake: clock.wake, size: 132)
+                        numbers
+                    }
+                } else {
+                    HStack(alignment: .center, spacing: 16) {
+                        ZMClockFace(bed: clock.bed, wake: clock.wake, size: 128).dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                        numbers
+                    }
+                }
             } else {
-                ZMNumeral(sleep.lastNight ?? "Nincs éjszaka", size: 52)
+                numbers
             }
-            if let t = sleep.times { Text(t).font(.subheadline.monospacedDigit()).zmInk(.secondary) }
-            if let st = sleep.status { ZMTestStatusLine(status: st) }
             if !sleep.nights.compactMap({ $0 }).isEmpty {
                 ZMTestNightBars(nights: sleep.nights, band: sleep.band)
                     .frame(height: 62)
                     .padding(.top, 4)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The length, the bed–wake times and the verdict.
+    private var numbers: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if loading && sleep.lastNight == nil {
+                VStack(alignment: .leading, spacing: 10) { ZMBone(170, height: 40); ZMBone(110, height: 12) }.zmShimmer()
+            } else {
+                ZMNumeral(sleep.lastNight ?? "Nincs éjszaka", size: clock == nil ? 52 : 44)
+            }
+            if let t = sleep.times { Text(t).font(.subheadline.monospacedDigit()).zmInk(.secondary) }
+            if let st = sleep.status { ZMTestStatusLine(status: st) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

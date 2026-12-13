@@ -254,9 +254,13 @@ struct ZMMaPage: View {
             }
         case .napCarousel:
             if let brief {
-                ZMMaDayBento(brief: brief, kajaPoints: isToday ? kaja?.score : nil, today: isToday,
-                             vitals: isToday ? vitals : nil,
-                             onKaja: { onRoom(RoomEntry(.fuel)) }, onSport: { onTab(.edzes) }, onHealth: { onTab(.test) })
+                VStack(spacing: ZM.gap) {
+                    ZMMaDayBento(brief: brief, kajaPoints: isToday ? kaja?.score : nil, today: isToday,
+                                 vitals: isToday ? vitals : nil,
+                                 onKaja: { onRoom(RoomEntry(.fuel)) }, onSport: { onTab(.edzes) }, onHealth: { onTab(.test) })
+                    // the day's ridge: Atlas's predicted energy with the check-ins on its crest (no curve, no tile)
+                    ZMMaRidgeTile(brief: brief, day: shownDay, today: isToday)
+                }
             }
         case .timeline:
             if let brief { ZMMaTimeline(entries: dayTimeline(brief)) }

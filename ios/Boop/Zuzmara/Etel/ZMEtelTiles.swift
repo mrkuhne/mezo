@@ -249,67 +249,104 @@ struct ZMEtelGoalRow: View {
 struct ZMEtelMacroTile: View {
     let model: KVModel
     @State private var unit = 0   // 0 = g, 1 = %; page-local, as on the Kaja page
+    @State private var segment = 0   // 0 = Ma, 1 = Hét
+    @State private var week: HetWeek?
     @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.foodClient) private var food
 
     private struct Macro: Identifiable { let id: String; let name: String; let value: Double; let goal: Double; let kcalPer: Double }
+
+    /// The week's daily means against the week's mean targets — only with all three averages (never a faked week).
+    private var weekMacros: [Macro]? {
+        guard let w = week, let p = w.averageProtein, let c = w.averageCarbs, let f = w.averageFat else { return nil }
+        return [Macro(id: "protein", name: "Fehérje", value: Double(p), goal: Double(w.proteinTarget ?? 0), kcalPer: 4),
+                Macro(id: "carbs", name: "Szénhidrát", value: Double(c), goal: Double(w.carbsTarget ?? 0), kcalPer: 4),
+                Macro(id: "fat", name: "Zsír", value: Double(f), goal: Double(w.fatTarget ?? 0), kcalPer: 9)]
+    }
+    private var showsWeek: Bool { weekMacros != nil && segment == 1 }
     private var macros: [Macro] {
-        [Macro(id: "fat", name: "Zsír", value: model.fat, goal: model.fatGoal, kcalPer: 9),
-         Macro(id: "carbs", name: "Szénhidrát", value: model.carbs, goal: model.carbsGoal, kcalPer: 4),
-         Macro(id: "protein", name: "Fehérje", value: model.protein, goal: model.proteinGoal, kcalPer: 4)]
+        if showsWeek, let weekMacros { return weekMacros }
+        return [Macro(id: "protein", name: "Fehérje", value: model.protein, goal: model.proteinGoal, kcalPer: 4),
+                Macro(id: "carbs", name: "Szénhidrát", value: model.carbs, goal: model.carbsGoal, kcalPer: 4),
+                Macro(id: "fat", name: "Zsír", value: model.fat, goal: model.fatGoal, kcalPer: 9)]
     }
 
     var body: some View {
-        ZMTile(.milk) {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack {
-                    ZMLabel("Makrók")
-                    Spacer()
-                    ZMPillToggle(["g", "%"], selection: $unit)
-                        .accessibilityLabel("Mértékegység: \(unit == 0 ? "gramm" : "százalék")")
+        ZMTile(.slate, padding: 16) {
+            VStack(alignment: .leading, spacing: 14) {
+                ZMLabel("Makrók")
+                if weekMacros != nil {
+                    ZMSegment(["Ma", "Hét"], selection: $segment)
+                        .accessibilityLabel("Időszak: \(segment == 0 ? "ma" : "a hét átlaga")")
                 }
-                if type.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 14) { ForEach(macros) { m in row(m) } }
-                } else {
-                    HStack(alignment: .top, spacing: 8) { ForEach(macros) { m in column(m) } }
+                ZMInsetCard(padding: 14) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack {
+                            Text(showsWeek ? "Napi átlag a héten" : (model.isToday ? "Ma" : "Aznap")).font(.footnote.weight(.medium))
+                                .foregroundStyle(ZM.ink2)
+                            Spacer(minLength: 8)
+                            ZMPillToggle(["g", "%"], selection: $unit)
+                                .accessibilityLabel("Mértékegység: \(unit == 0 ? "gramm" : "százalék")")
+                        }
+                        if type.isAccessibilitySize {
+                            VStack(alignment: .leading, spacing: 14) { ForEach(macros) { m in row(m) } }
+                        } else {
+                            HStack(alignment: .top, spacing: 10) { ForEach(macros) { m in column(m) } }
+                        }
+                    }
                 }
             }
         }
+        .task(id: model.date) { await loadWeek() }
+        .onChange(of: weekMacros == nil) { _, none in if none { segment = 0 } }
+    }
+
+    /// The Mon–Sun week of the shown day as the Hét tab reads it; nothing on a failed read.
+    private func loadWeek() async {
+        guard let food, let start = ZMDay.date(NaploDays.week(containing: model.date).from) else { week = nil; return }
+        if let w = try? await food.week(from: start) {
+            week = hetWeek(w, scores: [:], today: ZMDay.today())
+        } else { week = nil }
     }
 
     private func text(_ m: Macro) -> String {
-        if unit == 0 { return "\(Int(m.value)) g" }
-        let total = model.fat * 9 + model.carbs * 4 + model.protein * 4
-        return "\(Int((m.value * m.kcalPer / max(total, 1) * 100).rounded())) %"
+        if unit == 0 { return "\(Int(m.value))" }
+        let all = macros
+        let total = all.reduce(0) { $0 + $1.value * $1.kcalPer }
+        return "\(Int((m.value * m.kcalPer / max(total, 1) * 100).rounded()))"
     }
-
-    private func progress(_ m: Macro) -> Double? { m.goal > 0 ? min(m.value / m.goal, 1) : nil }
+    private var unitWord: String { unit == 0 ? "g" : "%" }
+    private func goalLine(_ m: Macro) -> String { m.goal > 0 ? "/ \(Int(m.goal)) g" : "nincs cél" }
+    private func progress(_ m: Macro) -> Double? { m.goal > 0 ? min(m.value / m.goal, 1.2) / 1.2 : nil }
 
     private func column(_ m: Macro) -> some View {
-        VStack(spacing: 8) {
-            ZMCoin(text(m), progress: progress(m), size: 76)
-            Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink).lineLimit(1).minimumScaleFactor(0.75)
-            Text(m.goal > 0 ? "cél \(Int(m.goal)) g" : "nincs cél").font(.caption).foregroundStyle(ZM.ink3)
+        VStack(alignment: .leading, spacing: 5) {
+            Text(m.name).font(.caption.weight(.semibold)).foregroundStyle(ZM.ink2).lineLimit(1).minimumScaleFactor(0.7)
+            ZMNumeral(text(m), unit: unitWord, size: 28)
+            Text(goalLine(m)).font(.caption).foregroundStyle(ZM.ink3).lineLimit(1).minimumScaleFactor(0.8)
+            if let f = progress(m) { ZMMeter(f, limit: 1 / 1.2) } else { Color.clear.frame(height: 6) }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(a11y(m))
     }
 
     private func row(_ m: Macro) -> some View {
-        HStack(spacing: 14) {
-            ZMCoin(text(m), progress: progress(m), size: 76).dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .firstTextBaseline) {
                 Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink)
-                Text(m.goal > 0 ? "cél \(Int(m.goal)) g" : "nincs cél").font(.caption).foregroundStyle(ZM.ink3)
+                Spacer(minLength: 8)
+                ZMNumeral(text(m), unit: unitWord, size: 28)
             }
-            Spacer(minLength: 0)
+            Text(goalLine(m)).font(.caption).foregroundStyle(ZM.ink3)
+            if let f = progress(m) { ZMMeter(f, limit: 1 / 1.2) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(a11y(m))
     }
 
     private func a11y(_ m: Macro) -> String {
-        "\(m.name): \(unit == 0 ? "\(Int(m.value)) gramm" : text(m).replacingOccurrences(of: "%", with: "százalék"))" +
+        "\(m.name)\(showsWeek ? " napi átlag" : ""): \(unit == 0 ? "\(text(m)) gramm" : "\(text(m)) százalék")" +
             (m.goal > 0 ? ", cél \(Int(m.goal)) gramm" : "")
     }
 }
@@ -779,5 +816,57 @@ private struct ZMEtelJobCard: View {
         case .failed: "Nem sikerült"
         case .photoWaiting: "A fotó még a telefonon van"
         }
+    }
+}
+
+// MARK: - Kamra és beolvasott (barcode tickets)
+
+/// „Kamra és beolvasott": the owner's pantry shelf as a swipeable row of ticket cards under a bare section head (never in
+/// a card), page dots under it, and a „Vonalkód" quick action into the existing scanner. A food that came from a
+/// scanned barcode carries its real digits, drawn as the ticket's barcode; the others show the kit glyph. Tapping a ticket
+/// opens the Étel search page, where the classic app keeps its Kamra list and the food's own page. An empty or unread
+/// pantry draws nothing.
+struct ZMEtelPantryRow: View {
+    /// The owner's shelf as the page read it (`FoodClient.pantry()`).
+    let rows: [PantryRow]
+    let onOpen: () -> Void
+    @Environment(\.openMeal) private var openMeal
+
+    private var items: [ZMBarcodeTicket.Item] {
+        // the scanned ones (they carry a barcode) first, then the rest of the shelf, in the shelf's own order
+        let shelf = rows.filter { $0.onShelf && $0.id != nil }
+        let ordered = shelf.filter { ($0.barcode ?? "").isEmpty == false } + shelf.filter { ($0.barcode ?? "").isEmpty }
+        return ordered.prefix(12).map { r in
+            ZMBarcodeTicket.Item(id: r.rowKey, title: r.name, detail: Self.detail(r), barcode: r.barcode, glyph: .etel)
+        }
+    }
+
+    private static func detail(_ r: PantryRow) -> String {
+        var parts: [String] = []
+        if let b = r.brand, !b.isEmpty { parts.append(b) }
+        if let k = r.kcal { parts.append("\(Int(k.rounded())) kcal / \(shelfBasis(r))") }
+        return parts.isEmpty ? "Kamra" : parts.joined(separator: " · ")
+    }
+
+    var body: some View {
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center) { head; Spacer(minLength: 8); scan }
+                    VStack(alignment: .leading, spacing: 2) { head; scan }
+                }
+                ZMTicketRow(items, hint: "Megnyitja a keresést, ahol a Kamra is van") { _ in onOpen() }
+            }
+        }
+    }
+
+    private var head: some View {
+        Text("Kamra és beolvasott").font(.headline.weight(.semibold)).zmInk(.primary)
+            .accessibilityAddTraits(.isHeader).padding(.top, 8)
+    }
+
+    private var scan: some View {
+        ZMButton("Vonalkód", glyph: .barcode, kind: .quiet) { openMeal(MealStart(entrance: .barcode)) }
+            .accessibilityHint("Megnyitja a vonalkód-beolvasót")
     }
 }
