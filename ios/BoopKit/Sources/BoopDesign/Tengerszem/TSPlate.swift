@@ -24,7 +24,8 @@ public struct TSPlate: View {
     public var body: some View {
         ZStack {
             if let image = TSPlate.bundled(weather.plateAsset) {
-                image.resizable().scaledToFill()
+                // layout-neutral: a scaledToFill image reports its filled size, which widened the page past the screen
+                Color.clear.overlay { image.resizable().scaledToFill() }
             } else {
                 Canvas(rendersAsynchronously: false) { ctx, size in
                     TSPlateArt(weather: weather, dark: scheme == .dark, profile: profile, hour: hour).draw(&ctx, size)
