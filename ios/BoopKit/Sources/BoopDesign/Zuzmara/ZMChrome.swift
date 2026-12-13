@@ -58,6 +58,7 @@ public struct ZMPage<Header: View, Content: View>: View {
             .padding(.bottom, ZM.bottomClearance)
         }
         .scrollIndicators(.hidden)
+        .defaultScrollAnchor(ZMPageDebug.anchor)
         .scrollDismissesKeyboard(.interactively)
         .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, new in
             offset = new
@@ -280,5 +281,17 @@ public struct ZMWeekStrip: View {
         case .done: Circle().fill(ZM.glacier).frame(width: 7, height: 7)
         case .missed: Circle().strokeBorder(ZM.watch, style: .init(lineWidth: 1.2, dash: [2, 1.5])).frame(width: 7, height: 7)
         }
+    }
+}
+
+/// Simulator review: `-zmScroll 0.5` opens every Zúzmara page scrolled to that point (0 top, 1 bottom). Nil in use.
+enum ZMPageDebug {
+    static var anchor: UnitPoint? {
+        #if DEBUG
+        let v = UserDefaults.standard.double(forKey: "zmScroll")
+        return v > 0 ? UnitPoint(x: 0.5, y: v) : nil
+        #else
+        return nil
+        #endif
     }
 }
