@@ -14,6 +14,7 @@ struct KajaRoot: View {
     /// The Pára shell's Étel place: the main page in the mist (no back button), sharing the picked day.
     var tabRoot = false
     @Environment(ParaDay.self) private var sharedDay: ParaDay?
+    @Environment(\.prActive) private var placeActive
     @Environment(\.foodClient) private var food
     @Environment(\.serverCache) private var cache
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
@@ -76,7 +77,26 @@ struct KajaRoot: View {
         .onChange(of: sharedDay?.etelWeek, initial: true) { _, w in
             guard tabRoot, let w, let target = Week(rawValue: w) else { return }
             sharedDay?.etelWeek = nil
+            guard !HiddenAreas.isHidden(.menu) else { return }   // the same guard as a room opened on a week page
             Task { try? await Task.sleep(for: .milliseconds(380)); week = target }   // after the place has changed
+        }
+        // a link into Étel opens the place itself, not whatever page was left open in it
+        .onChange(of: sharedDay?.etelReset) { _, _ in
+            guard tabRoot else { return }
+            sub = nil; factor = nil; week = nil; detailMeal = nil
+        }
+        // The shared day lives on the root, not on the day page: the page is swapped for the skeleton while a day
+        // loads, and a handler on it would be torn down before the pick reached the other places.
+        .onChange(of: store?.date) { _, d in
+            guard tabRoot, let d else { return }
+            let picked = d == today ? nil : d
+            let shown = sharedDay?.picked.flatMap { $0 < today ? $0 : nil }   // a future day (Edzés) reads as today
+            if picked != shown { sharedDay?.picked = picked }
+        }
+        .onChange(of: sharedDay?.picked) { _, d in
+            guard tabRoot else { return }
+            let want = min(d ?? today, today)
+            if let have = store?.date, have != want { Task { await select(want) } }
         }
         .animation(reduceMotion ? nil : VKMotion.reveal, value: store?.day == nil)   // the skeleton fades into the day
         .background(PRGround().ignoresSafeArea())
@@ -188,14 +208,15 @@ struct KajaRoot: View {
             .vkSheetStyle()
         }
         .vkToast($toast, action: undo.action(for: toast)) { undo.undo() }
-        .sheet(item: $watcher.offer) { card in
+        // a visited Étel place stays mounted behind the others: its "ready" drawer waits until he is back in it
+        .sheet(item: Binding(get: { placeActive ? watcher.offer : nil }, set: { watcher.offer = $0 })) { card in
             KajaReadyDrawer(card: card, onOpen: {
                 watcher.offer = nil
                 Task { try? await Task.sleep(for: .milliseconds(450)); composer = MealStart(entrance: .pick, card: card) }
             }, onLater: { watcher.offer = nil })
             .vkSheetStyle([.height(330)])
         }
-        .task { await watchJobs() }
+        .task(id: placeActive) { if placeActive { await watchJobs() } }
         .onChange(of: scenePhase) { _, phase in
             guard let box = ritmus?.food else { return }
             switch phase {
@@ -215,8 +236,10 @@ struct KajaRoot: View {
             moment.onRefresh = { Task { await reload() } }
             let s = KajaStore(cache: cache) { try await food.kajaDay($0) }
             store = s
-            await s.load(date: today)
-            await etel.loadDay(food: food, now: Date())
+            // the Étel place opens on the day the other places share (never a future one)
+            let first = tabRoot ? min(sharedDay?.picked ?? today, today) : today
+            await s.load(date: first)
+            await etel.loadDay(food: food, now: first == today ? Date() : date(first))
             await etel.loadWords(food: food)   // Boop's written verdicts on the meal pages
         }
     }
@@ -237,14 +260,6 @@ struct KajaRoot: View {
                          pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
                          menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 },
                          refresh: { await reload() })
-                .onChange(of: store?.date) { _, d in
-                    let picked = (d == nil || d == today) ? nil : d
-                    if sharedDay?.picked != picked { sharedDay?.picked = picked }
-                }
-                .onChange(of: sharedDay?.picked, initial: true) { _, d in
-                    let want = min(d ?? today, today)
-                    if let have = store?.date, have != want { Task { await select(want) } }
-                }
         } else if tabRoot {
             ParaEtelEmpty(today: today, problem: store?.problem, loading: store?.loading ?? true, onCalendar: { calendarOpen = true }) {
                 Task { await reload() }

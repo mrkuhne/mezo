@@ -363,7 +363,8 @@ struct ParaMaTimeline: View {
 
     private func row(_ e: TimelineEntry, first: Bool, last: Bool) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Text(e.time).font(.prLabel).monospacedDigit().foregroundStyle(e.planned ? PR.ink3 : PR.ink2).frame(width: 44, alignment: .leading)
+            Text(e.time).font(.prLabel).monospacedDigit().foregroundStyle(e.planned ? PR.ink3 : PR.ink2)
+                .lineLimit(1).minimumScaleFactor(0.6).frame(minWidth: 44, alignment: .leading).fixedSize(horizontal: true, vertical: false)
                 .padding(.top, 7)
             VStack(spacing: 0) {
                 Rectangle().fill(first ? .clear : PR.faint).frame(width: 1, height: 8)
@@ -376,7 +377,8 @@ struct ParaMaTimeline: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(e.title).font(.prBody).foregroundStyle(e.planned ? PR.ink2 : PR.ink).fixedSize(horizontal: false, vertical: true)
-                if !e.detail.isEmpty { Text(e.detail).font(.prCaption).foregroundStyle(PR.ink3).fixedSize(horizontal: false, vertical: true) }
+                // a meal's detail is already its kcal and protein: the numbers below say it once
+                if !e.detail.isEmpty, meal(e) == nil { Text(e.detail).font(.prCaption).foregroundStyle(PR.ink3).fixedSize(horizontal: false, vertical: true) }
                 if let m = meal(e) {
                     Text("\(m.kcal) kcal · \(m.proteinG) g fehérje").font(.prCaption).monospacedDigit().foregroundStyle(PR.ink2)
                 }
@@ -393,7 +395,7 @@ struct ParaMaTimeline: View {
         }
         .padding(.horizontal, PR.pad)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(e.time), \(e.title)\(e.detail.isEmpty ? "" : ", \(e.detail)")\(e.planned ? ", tervezett" : "")"
+        .accessibilityLabel("\(e.time), \(e.title)\(e.detail.isEmpty || meal(e) != nil ? "" : ", \(e.detail)")\(e.planned ? ", tervezett" : "")"
                             + (meal(e).map { ", \($0.kcal) kilokalória, \($0.proteinG) gramm fehérje" } ?? "")
                             + (score(e).map { ", pontszám \($0)" } ?? ""))
     }

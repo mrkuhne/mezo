@@ -150,7 +150,8 @@ xcrun simctl launch "Atlas · Pára" io.mrkuhne.boop -preview shell -vtab ma -ap
 ```
 
 `-vtab ma|etel|naplo|edzes|test`, `-appearance light|dark` (day / night mist), `-barFolded YES`,
-`-previewScore terheles|regeneracio|alvas`, `-holdLoading YES` (loading states), `-previewTest off|empty|nohealth`.
+`-previewScore terheles|regeneracio|alvas`, `-holdLoading YES` (loading states), `-previewTest off|empty|nohealth`,
+`-paraDay yyyy-MM-dd` (open every place on that day), `-paraTour YES` (the hands‑free walk used for the recording).
 The preview runs on the app's preview data; nothing touches the server.
 
 ## 8. Function map (before → after)
@@ -159,7 +160,9 @@ See [`audit/function-map.md`](audit/function-map.md).
 
 ## 9. Verification
 
-See [`audit/verification.md`](audit/verification.md).
+See [`audit/verification.md`](audit/verification.md). Pictures and the recording: [`shots/`](shots/) —
+five pages by night and by day, states, largest text, the bar fold, one past day across the places, and
+`tour.mp4` (the whole hands‑free walk).
 
 ## 10. Trade-offs and self-critique
 

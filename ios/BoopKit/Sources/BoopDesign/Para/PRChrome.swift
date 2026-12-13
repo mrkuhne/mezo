@@ -400,6 +400,8 @@ public struct PRBar: View {
                 .buttonStyle(PRPressStyle(scale: 0.92))
                 .accessibilityLabel(item.title)
                 .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
+                // the bar's type is capped: a long press shows the place large (like the system tab bar)
+                .accessibilityShowsLargeContentViewer { Label(item.title, systemImage: item.symbol) }
             }
         }
         .padding(.horizontal, 2)
@@ -422,6 +424,7 @@ public struct PRBar: View {
         .glassEffect(.regular.interactive(), in: .circle)
         .glassEffectID("tabs", in: glass)
         .accessibilityLabel("\(active.title). Menü megnyitása")
+        .accessibilityShowsLargeContentViewer { Label(active.title, systemImage: active.symbol) }
     }
 
     private var ask: some View {
@@ -443,6 +446,7 @@ public struct PRBar: View {
             .buttonStyle(PRPressStyle(scale: 0.97))
             .accessibilityLabel("Kérdezd Atlastól")
             .accessibilityHint("Megnyitja a beszélgetést")
+            .accessibilityShowsLargeContentViewer { Label("Kérdezd Atlastól", systemImage: "sparkle") }
             if folded {
                 Button(action: onMic) {
                     Image(systemName: "mic").font(.system(size: 17, weight: .medium)).foregroundStyle(PR.ink)
@@ -450,6 +454,7 @@ public struct PRBar: View {
                 }
                 .buttonStyle(PRPressStyle(scale: 0.9))
                 .accessibilityLabel("Kérdezd Atlastól, hanggal is")
+                .accessibilityShowsLargeContentViewer { Label("Hanggal", systemImage: "mic") }
                 .transition(.opacity)
             }
         }
@@ -467,6 +472,7 @@ public struct PRBar: View {
         }
         .buttonStyle(PRPressStyle(scale: 0.9))
         .accessibilityLabel("Rögzítés")
+        .accessibilityShowsLargeContentViewer { Label("Rögzítés", systemImage: "plus") }
     }
 }
 
@@ -483,9 +489,15 @@ struct PRPushedMarker: ViewModifier {
 
 /// Which main place (tab) a view lives in; the shell sets it on each place's stack.
 private struct PRPlaceKey: EnvironmentKey { static let defaultValue = "" }
+/// Whether the place a view lives in is the one on screen (a visited place stays mounted, hidden, behind it).
+private struct PRActiveKey: EnvironmentKey { static let defaultValue = true }
 public extension EnvironmentValues {
     var prPlace: String {
         get { self[PRPlaceKey.self] }
         set { self[PRPlaceKey.self] = newValue }
+    }
+    var prActive: Bool {
+        get { self[PRActiveKey.self] }
+        set { self[PRActiveKey.self] = newValue }
     }
 }

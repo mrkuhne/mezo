@@ -509,7 +509,7 @@ struct EdzesRoom: View {
                       onWeek: { fulPick(EdzesFulBuild.shifted(fulDay ?? fulToday, days: 7 * $0)) },
                       onToday: { fulPick(fulToday) })
         .onChange(of: fulDay) { _, d in if sharedDay?.picked != d { sharedDay?.picked = d } }
-        .onChange(of: sharedDay?.picked, initial: true) { _, d in if d != fulDay { fulPick(d ?? fulToday) } }
+        .onChange(of: sharedDay?.picked, initial: true) { _, d in if (d ?? fulToday) != (fulDay ?? fulToday) { fulPick(d ?? fulToday) } }
         .navigationDestination(item: $fulLayer) { layer in
             fulLayerView(layer).environment(store?.videos).nkToast($toast).vkPage()
         }

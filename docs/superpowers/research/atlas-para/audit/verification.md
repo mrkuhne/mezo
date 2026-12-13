@@ -5,7 +5,9 @@ created for the small width and deleted again (see „Not checked").
 App launched with `-preview shell` (the app's own preview data; nothing touched the server or the phone).
 Pictures: `docs/superpowers/research/atlas-para/shots/` — `night-five-pages.jpg`, `day-five-pages.jpg`,
 `states.jpg` (Test top, score page, „+" panel, loading, a DEBUG preview path), `tour-frames.jpg` (16 frames of the
-recording), `largest-text.jpg`. The 44‑second recording itself (`tour.mp4`, 79 MB) stays outside git.
+first recording), `largest-text.jpg`, `bar-fold.jpg` (the bar folding into „Kérdezd Atlastól" and opening again),
+`shared-day.jpg` (one past day moving Test, Edzés and Étel together, then back), and `tour.mp4` — the whole
+hands‑free walk, 40 s, compressed to 296×640 (8 MB) to stay light in git.
 
 ## Checked and seen
 
@@ -28,7 +30,24 @@ recording), `largest-text.jpg`. The 44‑second recording itself (`tour.mp4`, 79
 | Suite | Result |
 |---|---|
 | BoopKit (`BoopKit-Package`, 2 090 tests) | run 1: 1 failure caused by this spike (`VKAppearanceTests.groundAnswersPerLook` — the dark ground colour changed on purpose; the test now expects the new value) + 13 timing‑dependent BoopCore failures while three builds ran. Run 2 (quieter machine): `groundAnswersPerLook` passes; 7 timing‑dependent BoopCore failures (a different set from run 1: debounce, time‑out, in‑flight tests) and `NapkelteTokensTests.groundMatchesSpec` (passed in run 1; `NK.ground` is untouched — the colour resolves by the current trait, so it depends on test order). BoopCore and the Napkelte kit are untouched by this spike (`git diff ebdd02570 -- ios/BoopKit/Sources/BoopCore ios/BoopKit/Sources/BoopDesign/Napkelte` is empty) |
-| Boop app (`Boop` scheme) | **TEST SUCCEEDED — 1 094 tests in 135 suites passed** |
+| Boop app (`Boop` scheme) | **TEST SUCCEEDED — 1 094 tests in 135 suites passed**; rerun after the review fixes: **1 094 passed** |
+| BoopDesign tests alone, after the review fixes (`-only-testing:BoopDesignTests`) | **112 tests in 9 suites passed** — including `groundMatchesSpec`, which confirms its earlier failure was test order, not this spike |
+
+## Final fresh-context review (most capable model) and fixes
+
+An independent read of `ebdd02570..HEAD -- ios/` found nine issues; all nine are fixed on the branch.
+
+| # | Severity | Issue | Fix | Checked |
+|---|---|---|---|---|
+| 1 | critical | Étel lost the shared day: its day handlers sat on the day page, which is swapped for the skeleton while a day loads, so a pick snapped back and never reached the other places | handlers moved to the Étel root; the place's first load starts on the shared day | `-paraDay` launch opens Étel on the past day; in the recorded tour a mounted Étel follows a past day picked elsewhere (frames 31–32 s) |
+| 2 | important | a future day picked in Edzés was reset to today by the other places writing „today" back | a place writes back only a day it picked itself (never today over a future shared day); Edzés treats nil and today as the same day | code read |
+| 3 | important (speed) | every bar fold mid‑scroll recomputed all five mounted pages | the bar lives in its own small view that alone reads the fold and push count | tour: fold → „Kérdezd Atlastól" field → unfold still works |
+| 4 | minor (speed) | backdrop decode and blur on the main thread | a mood's five backdrops are built off the main thread at launch; one asked for earlier is built on the spot as before | build + tour |
+| 5 | minor | a hidden, visited Étel kept polling and could pop its „ready" drawer over another place | polling and the drawer run only while Étel is on screen | code read |
+| 6 | minor | links into Étel landed on whatever page was left open; the menu link skipped the hidden‑menu guard | a link closes Étel's open pages first; the same hidden‑menu guard as the old room | code read |
+| 7 | minor | meal rows on the timeline said kcal and protein twice (also for VoiceOver) | said once | code read |
+| 8 | minor (a11y) | time column clipped at the largest text sizes | single line that scales down, minimum width instead of a fixed one | code read |
+| 9 | minor (a11y) | the custom bar had no large‑content preview (the system tab bar has one) | long‑press preview on every place, the folded place, ATLAS, mic and „+" | code read |
 
 ## Not checked (honest)
 
@@ -39,7 +58,8 @@ recording), `largest-text.jpg`. The 44‑second recording itself (`tour.mp4`, 79
 - **Small iPhone width:** on a freshly created iPhone 17e simulator the app froze during its launch animation
   (0 % CPU) — the main thread waited on a synchronous notification‑centre call in pre‑existing code
   (`RestEndSignal.apply()` → `SystemReminderCenter.cancel`), reproducible after a reboot. Not spike code; evidence
-  added to the existing bug `mezo-r36n9.441`. The small width therefore stays unverified in pictures; the layouts
+  added to the existing bug `mezo-r36n9.441`. The picture it froze on (the page in a small box at the top left) is
+  the normal launch animation mid‑way: the big simulator shows the same box for a moment at every launch. The small width therefore stays unverified in pictures; the layouts
   use flexible grids and stack at large type sizes.
 - Reduce Motion: implemented (every animation goes through the motion tokens with a `still` fallback), not
   recorded.

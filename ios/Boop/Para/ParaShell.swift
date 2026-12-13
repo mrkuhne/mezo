@@ -27,6 +27,8 @@ enum PRTab: String, CaseIterable, Identifiable {
     var picked: String?
     /// A link into the Étel place's week pages („menu" / „list"); the place takes it and clears it.
     var etelWeek: String?
+    /// Bumped by every link into the Étel place: it closes the pages left open there.
+    var etelReset = 0
 }
 
 /// **The Pára shell**: five places, each with its own navigation stack, under one custom bar — the five places,
@@ -46,12 +48,12 @@ struct ParaShell: View {
     @Environment(\.openCapture) private var openCapture
     @Environment(\.openAccount) private var openAccount
     @Environment(\.accessibilityReduceMotion) private var reduce
+    @Environment(\.prDay) private var prDay
 
     private var tab: PRTab { PRTab(rawValue: tabRaw) ?? .ma }
     private func path(_ t: PRTab) -> Binding<[ShellPage]> {
         Binding(get: { paths[t] ?? [] }, set: { paths[t] = $0 })
     }
-    private var barShown: Bool { (paths[tab] ?? []).isEmpty && chrome.pushed(in: tab.rawValue) == 0 }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -67,6 +69,7 @@ struct ParaShell: View {
                     .vkZoomScope(zoom)
                     .environment(\.prTone, t.tone)
                     .environment(\.prPlace, t.rawValue)
+                    .environment(\.prActive, t == tab)
                     .opacity(t == tab ? 1 : 0)
                     .scaleEffect(t == tab || reduce ? 1 : 0.985)
                     .allowsHitTesting(t == tab)
@@ -74,17 +77,12 @@ struct ParaShell: View {
                     .zIndex(t == tab ? 1 : 0)
                 }
             }
-            if barShown {
-                PRBar(items: PRTab.allCases.map(\.item), selected: tab.rawValue, folded: chrome.folded,
-                      onSelect: { id in if let t = PRTab(rawValue: id) { tap(t) } },
-                      onUnfold: { withAnimation(reduce ? PRMotion.still : PRMotion.component) { chrome.folded = false } },
-                      onAsk: { open(.chat) }, onMic: { open(.chat) }, onPlus: { openCapture() })
-                    .padding(.bottom, 2)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .zIndex(5)
-            }
+            // The bar reads the fold and the push count in its own view: a fold mid-scroll redraws the bar only,
+            // never the five mounted pages under it.
+            ParaBarHost(chrome: chrome, selected: tab, stackEmpty: (paths[tab] ?? []).isEmpty,
+                        onSelect: tap, onAsk: { open(.chat) }, onPlus: { openCapture() })
+                .zIndex(5)
         }
-        .animation(reduce ? PRMotion.still : PRMotion.navigation, value: barShown)
         .environment(chrome)
         .environment(day)
         .environment(\.prOpenSettings, openAccount)
@@ -92,6 +90,7 @@ struct ParaShell: View {
         .sensoryFeedback(.selection, trigger: tabRaw)
         .background { if let morning { MorningTriggers(store: morning) } }
         .onAppear { visited.insert(tab); if let d = router?.takeDestination() { route(d) } }
+        .task(id: prDay) { PRBackdropStore.shared.warm(day: prDay) }   // the other places' backdrops, off the main thread
         .onChange(of: router?.destination) { _, d in if d != nil, let d = router?.takeDestination() { route(d) } }
         .onChange(of: router?.workoutAsked) { _, asked in if asked == true { open(.tab(.edzes)) } }
         #if DEBUG
@@ -164,9 +163,9 @@ struct ParaShell: View {
         case "naplo": open(.tab(.naplo))
         case "edzes": open(.tab(.edzes))
         case "test": open(.tab(.test))
-        case "etel": paths = [:]; select(.etel)
-        case "lista": paths = [:]; select(.etel); day.etelWeek = "list"
-        case "menu": paths = [:]; select(.etel); day.etelWeek = "menu"
+        case "etel": openEtel(nil)
+        case "lista": openEtel("list")
+        case "menu": openEtel("menu")
         case "alvas": push(.room(RoomEntry(.alvas)))
         case "suly": push(.room(RoomEntry(.suly)))
         case "testadatok": push(.testadatok(.page))
@@ -200,8 +199,7 @@ struct ParaShell: View {
         case .room(let e, let over):
             // food is a place of its own now: the plain Étel room is the Étel tab
             if e.hue == .fuel {
-                paths = [:]; select(.etel)
-                day.etelWeek = e.sub
+                openEtel(e.sub)
                 return
             }
             if let over { select(PRTab(over)) }
@@ -209,6 +207,14 @@ struct ParaShell: View {
         case .score(let k): push(.score(k))
         case .chat: push(.chat)
         }
+    }
+
+    /// A link into Étel: the place itself, its pages closed, then the week page the link names.
+    private func openEtel(_ week: String?) {
+        paths = [:]
+        day.etelReset += 1
+        select(.etel)
+        day.etelWeek = week
     }
 
     private func push(_ p: ShellPage, on target: PRTab? = nil) {
@@ -271,9 +277,37 @@ struct ParaShell: View {
         if let past = cal.date(byAdding: .day, value: -3, to: Date()) { day.picked = maDayString(past) }
         await wait(2.6)
         tap(.edzes); await wait(2.2)
+        tap(.etel); await wait(2.6)   // the Étel place follows the shared day too
         day.picked = nil; await wait(1.8)
         tap(.ma); await wait(1.6)
         openCapture(); await wait(3)
     }
     #endif
+}
+
+/// The bar, shown while the place on screen has no page pushed over it.
+private struct ParaBarHost: View {
+    let chrome: PRChromeState
+    let selected: PRTab
+    let stackEmpty: Bool
+    let onSelect: (PRTab) -> Void
+    let onAsk: () -> Void
+    let onPlus: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduce
+
+    private var shown: Bool { stackEmpty && chrome.pushed(in: selected.rawValue) == 0 }
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            if shown {
+                PRBar(items: PRTab.allCases.map(\.item), selected: selected.rawValue, folded: chrome.folded,
+                      onSelect: { id in if let t = PRTab(rawValue: id) { onSelect(t) } },
+                      onUnfold: { withAnimation(reduce ? PRMotion.still : PRMotion.component) { chrome.folded = false } },
+                      onAsk: onAsk, onMic: onAsk, onPlus: onPlus)
+                    .padding(.bottom, 2)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(reduce ? PRMotion.still : PRMotion.navigation, value: shown)
+    }
 }

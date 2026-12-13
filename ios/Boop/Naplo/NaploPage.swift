@@ -141,7 +141,12 @@ struct NaploPage: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-        .onChange(of: selected) { _, s in if sharedDay?.picked != s { sharedDay?.picked = s } }
+        .onChange(of: selected) { _, s in
+            // a future shared day (Edzés) reads here as today: never write today back over it
+            let today = env?.today ?? ""
+            let shown = sharedDay?.picked.flatMap { $0 < today ? $0 : nil }
+            if s != shown { sharedDay?.picked = s }
+        }
         .onChange(of: sharedDay?.picked, initial: true) { _, p in
             guard let env else { return }
             let want = min(p ?? env.today, env.today)

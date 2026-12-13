@@ -56,7 +56,11 @@ struct TestTab: View {
                  onTestadatok: onTestadatok, onWizard: { wizard = true },
                  onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
             .task(id: vitals != nil) { await vitals?.load() }
-            .onChange(of: pastDay) { _, d in if shared?.picked != d { shared?.picked = d } }
+            .onChange(of: pastDay) { _, d in
+                // a future shared day (Edzés) reads here as today: never write today back over it
+                let shown = shared?.picked.flatMap { $0 < today ? $0 : nil }
+                if d != shown { shared?.picked = d }
+            }
             .onChange(of: shared?.picked, initial: true) { _, d in if d != pastDay { pick(d.flatMap(testNoon)) } }
             .task(id: testadatok != nil) {
                 if let id = link?.userId { nudgeDone = UserDefaults.standard.bool(forKey: TDNudge.key(id)) }

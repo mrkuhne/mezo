@@ -161,8 +161,11 @@ struct MaPage: View {
             if brief == nil, !waiting, pastDay == nil, problemNote == nil { paraEmpty(napEmptyState(link)) }
         }
         .onChange(of: pastDay) { _, d in
+            // only a day this page picked itself goes back to the shared day: a future day another page holds
+            // (Edzés shows the coming days) reads here as today and must not be overwritten by it
             let picked = d.map(maDayString)
-            if sharedDay?.picked != picked { sharedDay?.picked = picked }
+            let shown = sharedDay?.picked.flatMap { $0 < paraToday ? $0 : nil }
+            if picked != shown { sharedDay?.picked = picked }
         }
         .onChange(of: sharedDay?.picked, initial: true) { _, d in
             let want = d.flatMap { $0 < paraToday ? $0 : nil }

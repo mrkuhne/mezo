@@ -30,10 +30,7 @@ public struct PRBackdropImages: @unchecked Sendable {
         let name = tone.asset(day: day)
         if let hit = cache[name] { return hit }
         if missing.contains(name) { return nil }
-        guard let sharp = UIImage(named: name, in: .main, with: nil), let frost = Self.frosted(sharp) else {
-            missing.insert(name); return nil
-        }
-        let pair = PRBackdropImages(sharp: sharp, frost: frost)
+        guard let pair = Self.build(name) else { missing.insert(name); return nil }
         cache[name] = pair
         return pair
         #else
@@ -41,9 +38,30 @@ public struct PRBackdropImages: @unchecked Sendable {
         #endif
     }
 
+    /// Builds a mood's five backdrops off the main thread, so changing places never waits on a decode and a blur.
+    /// A backdrop asked for before its turn is built on the spot, as before.
+    public func warm(day: Bool) {
+        #if canImport(UIKit)
+        let names = PRTone.allCases.map { $0.asset(day: day) }.filter { cache[$0] == nil && !missing.contains($0) }
+        guard !names.isEmpty else { return }
+        Task.detached(priority: .utility) {
+            var built: [String: PRBackdropImages] = [:]
+            for name in names { if let pair = Self.build(name) { built[name] = pair } }
+            await MainActor.run {
+                for (name, pair) in built where PRBackdropStore.shared.cache[name] == nil { PRBackdropStore.shared.cache[name] = pair }
+            }
+        }
+        #endif
+    }
+
     #if canImport(UIKit)
-    private static let context = CIContext(options: [.useSoftwareRenderer: false])
-    private static func frosted(_ image: UIImage) -> UIImage? {
+    nonisolated private static func build(_ name: String) -> PRBackdropImages? {
+        guard let sharp = UIImage(named: name, in: .main, with: nil), let frost = frosted(sharp) else { return nil }
+        return PRBackdropImages(sharp: sharp, frost: frost)
+    }
+    // one shared context (thread-safe) instead of one per image
+    nonisolated private static let context = CIContext(options: [.useSoftwareRenderer: false])
+    nonisolated private static func frosted(_ image: UIImage) -> UIImage? {
         guard let cg = image.cgImage else { return nil }
         let source = CIImage(cgImage: cg)
         let scale = 240 / source.extent.width

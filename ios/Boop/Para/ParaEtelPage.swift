@@ -115,7 +115,7 @@ struct ParaEtelPage: View {
     private var caption: Text {
         if model.locked {
             return model.isToday
-                ? Text("Rögzíts még ") + Text("\(model.kcalToUnlock) kcal").bold().foregroundStyle(PR.ink) + Text("-t a mai pontszámhoz.")
+                ? Text("Rögzíts még \(Text("\(model.kcalToUnlock) kcal").bold().foregroundStyle(PR.ink))-t a mai pontszámhoz.")
                 : Text("Kevés rögzítés ezen a napon.")
         }
         if model.score != nil { return Text(model.summary) }
@@ -183,7 +183,8 @@ struct ParaEtelPage: View {
 
     private func mealRow(_ m: KVMeal) -> some View {
         HStack(spacing: 12) {
-            Text(KVModel.time(m.hour)).font(.prLabel).monospacedDigit().foregroundStyle(PR.ink3).frame(width: 44, alignment: .leading)
+            Text(KVModel.time(m.hour)).font(.prLabel).monospacedDigit().foregroundStyle(PR.ink3)
+                .lineLimit(1).minimumScaleFactor(0.6).frame(minWidth: 44, alignment: .leading).fixedSize(horizontal: true, vertical: false)
             VStack(alignment: .leading, spacing: 2) {
                 Text(m.name).font(.prBody).foregroundStyle(PR.ink).lineLimit(2).multilineTextAlignment(.leading)
                 Text("\(m.kcal) kcal · F \(m.p) g · Sz \(m.c) g · Zs \(m.f) g").font(.prCaption).monospacedDigit().foregroundStyle(PR.ink3)
