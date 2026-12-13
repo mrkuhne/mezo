@@ -168,17 +168,33 @@ enum ChatCardPreview {
             return [boop("a1", "Kész:", [card("tick", ["date": .string(day(0)), "rows": .list([row(["name": "D-vitamin"]), row(["name": "Nyújtás, 5 perc"])])], status: "done"), card("menu", menu, status: "done"),
                     card("remove", ["target": .string("meal"), "name": .string("Csirkés rizs"), "date": .string(day(-1))], status: "done"), card("sport", ["sport": .string("basketball"), "date": .string(day(0)), "durationMin": .number(90)], status: "undone")]),
                     boop("a2", "Két tegnapi vacsorát látok: csirkés rizs 19:20-kor, és túrós tál 21:05-kor. Melyiket töröljem?")]
+        case "workoutq", "workoutq2":
+            func q(_ id: String, _ t: String, _ opts: [(String, String)], _ answer: String?) -> ChatActionValue {
+                var o: [String: ChatActionValue] = ["id": .string(id), "text": .string(t),
+                    "options": .list(opts.map { .object(["id": .string($0.0), "label": .string($0.1)]) })]
+                if let answer, scene == "workoutq2" { o["answer"] = .string(answer) }
+                return .object(o)
+            }
+            let qs: ChatActionPayload = ["title": .string("Pár kérdés az edzéshez"), "topic": .string("workout"), "questions": .list([
+                q("time", "Mennyi időd van?", [("30", "30 perc"), ("45", "45 perc"), ("60", "1 óra"), ("75", "75 perc vagy több")], "60"),
+                q("feel", "Hogy érzed magad?", [("fresh", "Friss"), ("ok", "Átlagos"), ("tired", "Fáradt"), ("sore", "Fáj valami")], "ok"),
+                q("effort", "Mennyire nyomnád?", [("easy", "Könnyedén"), ("medium", "Közepesen"), ("hard", "Keményen")], "hard"),
+                q("planned", "Ma a Vállak és hát van betervezve. Ezt helyette csinálnád, vagy mellé?", [("replace", "Helyette"), ("extra", "Mellé")], "replace")])]
+            return [me("q1", "Csinálj mára egy váll–mell edzést."),
+                    boop("a1", "Szívesen. Pár gyors kérdés, hogy tényleg a mai napodhoz illjen:", [card("questions", qs)])]
         case "workout", "workoutdone":
-            func ex(_ n: String, _ sets: Int, _ lo: Int, _ hi: Int, _ kg: Double?) -> ChatActionValue {
-                var o: [String: ChatActionValue] = ["name": .string(n), "sets": .number(Double(sets)), "repMin": .number(Double(lo)), "repMax": .number(Double(hi))]
+            func ex(_ n: String, _ sets: Int, _ lo: Int, _ hi: Int, _ kg: Double?, rir: Int = 2, tech: String? = nil, challenge: Bool = false) -> ChatActionValue {
+                var o: [String: ChatActionValue] = ["name": .string(n), "sets": .number(Double(sets)), "repMin": .number(Double(lo)), "repMax": .number(Double(hi)), "rir": .number(Double(rir))]
                 if let kg { o["weightKg"] = .number(kg) }
+                if let tech { o["technique"] = .string(tech) }
+                if challenge { o["challenge"] = .bool(true) }
                 return .object(o)
             }
             var w: ChatActionPayload = ["name": .string("Mell–váll · \(ChatStore2Title.todayLong.split(separator: ",").first ?? "")"), "date": .string(day(0)),
-                     "minutes": .number(55), "replacesPlanned": .bool(true), "planned": .object(["label": .string("Vállak és hát")]),
+                     "minutes": .number(55), "style": .string("balanced"), "replacesPlanned": .bool(true), "planned": .object(["label": .string("Vállak és hát")]),
                      "exercises": .list([ex("Fekvenyomás", 4, 6, 10, 60), ex("Ferdepados nyomás kézisúlyzóval", 3, 8, 12, 24),
-                                         ex("Oldalemelés", 4, 12, 20, 8), ex("Vállból nyomás gépen", 3, 8, 12, 35),
-                                         ex("Tárogatás csigán", 3, 12, 15, nil), ex("Hátsóváll-tárogatás", 3, 12, 20, 7)])]
+                                         ex("Oldalemelés", 4, 12, 20, 8, rir: 1, tech: "myo"), ex("Vállból nyomás gépen", 3, 8, 12, 35, challenge: true),
+                                         ex("Tárogatás csigán", 3, 12, 15, nil, rir: 1, tech: "rest_drop"), ex("Hátsóváll-tárogatás", 3, 12, 20, 7, rir: 1)])]
             if scene == "workoutdone" {
                 w["workoutId"] = .string("p-custom-1")
                 return [me("q1", "Csinálj mára egy váll–mell edzést."),

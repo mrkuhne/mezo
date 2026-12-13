@@ -452,7 +452,7 @@ final class RitmusEnvironment {
             case "habit": planCard = card; planCardTick += 1
             default: mealDraftsChanged()
             }
-        case .openScreen, nil: break
+        case .openScreen, .questions, nil: break
         }
     }
 

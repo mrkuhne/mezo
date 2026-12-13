@@ -40,6 +40,7 @@ public struct ChatActionText {
         case .menu: "Heti menü · " + dates(text("weekStart"), days: 7)
         case .rutin: payload["editing"] == .bool(true) ? "A Rutinod módosítása" : "Rutin"
         case .customWorkout: "Edzés" + (isToday ? " · ma" : daySuffix)
+        case .questions: text("title") ?? "Pár kérdés"
         case .tick: "Kipipálom" + daySuffix
         case .sport: "Sport · " + day
         case .sportEvent: "Sport a naptárba"
@@ -66,6 +67,7 @@ public struct ChatActionText {
         case .habit: "Felveszem"
         case .experiment: "Elindítom"
         case .recipe, .customWorkout: "Elmentem"
+        case .questions: "Kész, rakd össze"
         case .menu: "Jóváhagyom"
         case .rutin: "Átnézem a végigvezetőben"
         case .tick: "Kipipálom"
@@ -103,6 +105,7 @@ public struct ChatActionText {
         case .habit, .experiment: text("title") ?? ""
         case .recipe: text("name") ?? "Recept"
         case .customWorkout: text("name") ?? "Edzés"
+        case .questions: ""
         case .menu: "\(menuDays.count) nap"
         case .rutin: rutinGoal
         }
@@ -156,6 +159,7 @@ public struct ChatActionText {
         case .experiment: "Kísérlet: " + value + ", \(whole("lengthDays") ?? 14) nap"
         case .recipe: "Recept: " + value
         case .customWorkout: "Edzés: " + value + (isToday ? "" : ", " + day)
+        case .questions: questions.compactMap { q in q.options.first { $0.id == q.answer }?.label }.joined(separator: " · ")
         case .menu: "Heti menü, " + dates(text("weekStart"), days: 7)
         case .tick: ticks.filter { $0.on && !$0.done }.map(\.name).joined(separator: ", ")
         case .sport: sportName + ", " + value + (isToday ? "" : ", " + day)
@@ -176,6 +180,7 @@ public struct ChatActionText {
         case .journal: !(text("text") ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         case .workoutTime: time("time") != nil && time("time") != time("fromTime")
         case .customWorkout: !workoutRows.isEmpty
+        case .questions: !questions.isEmpty && questions.allSatisfy { $0.answer != nil }
         default: true
         }
     }
@@ -321,6 +326,11 @@ public struct ChatActionText {
         public let sets: String
         /// „kb. 60 kg", nil when he never did it
         public let weight: String?
+        /// „2 tartalék": the reserve the app recommends
+        public let reserve: String?
+        /// The last set's technique the app recommends („Myo set"), nil for straight sets
+        public let technique: String?
+        public let challenge: Bool
         public let changed: Bool
     }
 
@@ -331,7 +341,18 @@ public struct ChatActionText {
             let lo = Int(o["repMin"]?.number ?? 8), hi = o["repMax"]?.number.map { Int($0) } ?? lo
             let reps = lo == hi ? "\(lo)" : "\(lo)–\(hi)"
             let weight = o["weightKg"]?.number.map { "kb. " + Self.decimal($0) + " kg" }
-            return WorkoutRow(id: i, name: name, sets: "\(sets) × \(reps)", weight: weight, changed: changed("item:" + name))
+            let reserve = o["rir"]?.number.map { "\(Int($0)) tartalék" }
+            let tech = SetTechnique(wire: o["technique"]?.text)
+            return WorkoutRow(id: i, name: name, sets: "\(sets) × \(reps)", weight: weight, reserve: reserve,
+                              technique: tech == .none ? nil : tech.name, challenge: o["challenge"] == .bool(true),
+                              changed: changed("item:" + name))
+        }
+    }
+    /// The training style the rows were set by („Kiegyensúlyozott"), nil when none.
+    public var workoutStyle: String? {
+        switch text("style") {
+        case "balanced": "Kiegyensúlyozott"; case "volume": "Sok ismétlés"; case "heavy": "Nagyobb súly"; case "allout": "Két sorozat bukásig"
+        default: nil
         }
     }
     /// The estimated length in minutes.
@@ -343,6 +364,40 @@ public struct ChatActionText {
     }
     /// The saved workout's id (after the tap): *Indítom* starts it.
     public var workoutId: String? { text("workoutId") }
+
+    // MARK: Questions before a plan (mezo-r36n9.449)
+
+    public struct Question: Equatable, Identifiable, Sendable {
+        public struct Option: Equatable, Identifiable, Sendable { public let id: String; public let label: String }
+        public let id: String
+        public let text: String
+        public let options: [Option]
+        public let answer: String?
+    }
+
+    public var questions: [Question] {
+        (payload["questions"]?.list ?? []).compactMap { v in
+            guard let o = v.object, let id = o["id"]?.text, let text = o["text"]?.text else { return nil }
+            let options = (o["options"]?.list ?? []).compactMap { opt -> Question.Option? in
+                guard let p = opt.object, let oid = p["id"]?.text, let label = p["label"]?.text else { return nil }
+                return Question.Option(id: oid, label: label)
+            }
+            return Question(id: id, text: text, options: options, answer: o["answer"]?.text)
+        }
+    }
+
+    /// The payload with one question answered.
+    public static func answering(_ payload: ChatActionPayload, question: String, option: String) -> ChatActionPayload {
+        guard var qs = payload["questions"]?.list else { return payload }
+        for i in qs.indices {
+            guard var o = qs[i].object, o["id"]?.text == question else { continue }
+            o["answer"] = .string(option)
+            qs[i] = .object(o)
+        }
+        var out = payload
+        out["questions"] = .list(qs)
+        return out
+    }
 
     // MARK: Plans (mezo-r36n9.414)
 

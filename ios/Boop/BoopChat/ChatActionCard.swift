@@ -73,6 +73,7 @@ enum ChatActionLook {
         case .meal, .skipMeal:
             t.text("slot") == "snack" ? "kaja-meal-snack" : t.text("slot") == "breakfast" ? "kaja-search-recipe" : "kaja-meal-main"
         case .moveWorkout, .workoutTime, .customWorkout: "kaja-edzes-barbell"
+        case .questions: "kaja-edzes-spark"
         case .skipWorkout: t.text("kind") == "sport" ? "kaja-ikon-ball" : "kaja-edzes-barbell"
         case .recovery: "kaja-ikon-recovery"
         case .openScreen: screenArt(t.text("screen"))
@@ -96,7 +97,7 @@ enum ChatActionLook {
         case .weight, .checkin, .recovery: VK.regen
         case .journal, .dayClose: VK.alvas
         case .meal, .skipMeal: VKHue.kaja.strong
-        case .moveWorkout, .workoutTime, .skipWorkout, .customWorkout: VK.terheles
+        case .moveWorkout, .workoutTime, .skipWorkout, .customWorkout, .questions: VK.terheles
         case .openScreen: VK.ink3
         case .habit: VK.regen
         case .experiment: VK.alvas
@@ -531,7 +532,7 @@ private struct ChatActionEditor: View {
                     number("Szénhidrát", "carbsG", step: 0.5, 0...100) { ChatActionText.decimal($0) }
                     number("Zsír", "fatG", step: 0.5, 0...100) { ChatActionText.decimal($0) }
                 }
-            case .openScreen, .habit, .experiment, .recipe, .menu, .rutin, .tick, .supplement, .foodSettings, .fix, .remove, .customWorkout: EmptyView()
+            case .openScreen, .habit, .experiment, .recipe, .menu, .rutin, .tick, .supplement, .foodSettings, .fix, .remove, .customWorkout, .questions: EmptyView()
             }
         }
     }

@@ -87,11 +87,44 @@ kihagyás-sor stílusát kapja. A kész állapot a meglévő „Kész” keret, 
   át (új `startOwnWorkout(id)`, az `ownWorkoutAsked` mintájára) az Edzés fülön a meglévő `pick(id)` és indítás utat
   használja. Megerősítés után az Edzés saját edzéslistája frissül.
 
+## Bővítés a próba után (tulajdonos, 2026-12-14)
+A tulajdonos a próbára: „igen”, plusz két kötelező kérés. Indok: a 12-13-i egyedi edzésén nem volt ajánlott
+ismétlés, sorozat, tartalék, se speciális sorozat, se kihívás.
+
+1. **Kötelező kérdéskártya az edzés előtt.** Mielőtt Boop edzést rak össze, mindig jön egy kártya legalább három
+   kérdéssel, előre megadott válaszokkal (koppintós gombok): *Mennyi időd van?* (30 / 45 / 60 / 75+ perc) ·
+   *Hogy érzed magad?* (friss / átlagos / fáradt / fáj valami) · *Mennyire nyomnád?* (könnyedén / közepesen /
+   keményen), és ha aznap betervezett edzés van, negyedikként *helyette vagy mellé?* (ez váltja ki a korábbi szóbeli
+   kérdést). Gomb: **Kész, rakd össze**, csak ha minden kérdésre van válasz. A válaszok a beszélgetésbe kerülnek
+   üzenetként (látszik, mit válaszolt), és Boop ezekből rakja össze az edzést (idő → gyakorlatszám, fáradt/fáj → kevesebb
+   sorozat, kímélt izom; keményen → kihívás és technika belefér). A kártya nem ír semmit, ezért nincs visszavonása.
+   Típus `questions` (általános: később más tervekhez is használható), saját handler, `propose_questions` eszköz.
+   A kérdéseket és válaszokat a szerver adja (zárt lista), a modell nem talál ki újat. „Fáj valami” → Boop
+   a következő üzenetben megkérdezi, mi (kímélő mód felé terel, ha kell).
+2. **Az app saját ajánlása automatikusan.** Minden egyedi edzés, a beszélgetésből és a kézzel összerakott is,
+   az app ajánlásával érkezik: az edzésmód szerinti ismétlés-tartomány, tartalék, pihenő (és teljes erőbedobásnál a
+   sorozatszám), gyakorlatonként a meglévő „Boop ajánlása” technika, és egy kihívás az első megfelelő gyakorlaton.
+   - Edzésmód: a futó mezociklusé (most kiegyensúlyozott); ha nincs, kiegyensúlyozott.
+   - Technika: a meglévő ajánló (stabil gépes/kábeles gyakorlat), legfeljebb 2 egy edzésen; kihívás legfeljebb 1,
+     a meglévő szabályok szerint (szabadsúlyos alapgyakorlaton nincs). Mezociklusban a technika a 3. héttől jön;
+     egyedi edzésnél az elejétől, mert nincs hete. A kérdéskártya „könnyedén” válasza: nincs technika, nincs kihívás.
+   - A kézzel átírt mező (ismétlés, sorozat, tartalék, pihenő) megmarad, az ajánlás nem írja felül (a meglévő
+     „kézzel állította” jelölés).
+   - A szerkesztő egyedi edzésnél is mutatja az ajánlást: „ajánlott” jelölés az ismétlésen, „Boop ajánlása” a
+     technikánál (ma azért hiányzik, mert az egyedi edzés edzésmód nélkül megy az értékelőhöz).
+   - A kártya soronként mutatja: tartalék, „Utolsó: Myo set” címke, „Kihívás” címke, alul egy sor: „ahogy az app ajánlja”.
+   - A már elmentett 5 egyedi edzése nem változik magától; megnyitáskor a szerkesztő mutatja az ajánlást, elfogadni ő fogadja el.
+   - Ez a korábbi „Boop nem ad technikát” sort felülírja.
+
 ## Lépések
 0. Jegy, `_jegyek.json`, ez a leírás.
 1. **Szimulátoros próba:** kártya (betervezett nélkül és „helyette” sorral), kész állapot *Indítom* gombbal,
    szerkesztő a kártya tartalmával, lejárt, hiba, kis kijelző, legnagyobb betű → **tulajdonosi OK** (egyszeri megállás).
-2. Katalógus-keresés és az olvasó eszköz (`train`), tesztekkel.
+2. Katalógus-keresés és az olvasó eszköz (`train`), tesztekkel. **Új:** az egyedi edzés mentése edzésmóddal
+   bélyegez és ajánlott technikát/kihívást tesz (`replaceCustomExercises`: futó blokk stílusa vagy `balanced`;
+   `TechniqueRecommender` legfeljebb 2 + 1 kihívás, a `TechniqueGuard` előtt), a mai edzés olvasása ugyanazzal a
+   stílussal (`WorkoutService.getToday` custom ág); iOS szerkesztő egyedi módban stílussal kér értékelést.
+2b. Kérdéskártya: `questions` handler + `propose_questions`, zárt kérdéslista; iOS kártya, a válasz üzenetként megy.
 3. Handler: vázlat, mentés, kihagyás, visszavonás, tesztekkel.
 4. iOS: kártya, *Indítom*, frissítés.
 5. iOS: szerkesztő a kártyából (`.chatDraft`), mentés a kártyán át.
@@ -137,7 +170,7 @@ Minták: `RecipeActionHandler` (többsoros tervkártya, szerkesztett payload új
 Csapdák:
 - A `deleteCustomWorkout` nem véd nyitott példány ellen (`mezo-z461`), ezért a visszavonás minden példánynál elutasít.
 - A szerződés üres gyakorlatlistát is enged, ezért a `prepare` maga utasítja el.
-- A technikát a `techniqueGuard` ellenőrzi: Boop nem ad technikát.
+- A technikát a `techniqueGuard` ellenőrzi. (2026-12-14: az ajánlott technika és kihívás automatikusan jön, lásd Bővítés.)
 - A `startWorkout` a szerver dátumát használja, a kártya a tulajdonosét: éjfél körül eltérhet.
 - Egy befejezett saját edzés nem pipálja ki a heti tervet, ezért kell a „helyette” kihagyás.
 - Az iOS-en a `Kind` minden `switch`-ben kötelező (`ChatActionLook`, `ChatActionText`, a `RitmusEnvironment` frissítése).
