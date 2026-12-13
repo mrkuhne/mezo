@@ -1,0 +1,112 @@
+{
+  "round": "para-0",
+  "round_cap_usd": 0.1,
+  "jobs": [
+    {
+      "id": "ma-nap-klein-s11",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "kind": "image",
+      "price_usd": 0.009,
+      "unit_price_usd": 0.009,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.009 per image at 1K",
+      "estimate": true,
+      "input": {
+        "prompt": "A still mountain lake at dawn seen through drifting mist, pale silver and steel-blue light, a faint ridgeline dissolving into fog, soft glow near the top of the frame, smooth quiet water below. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+        "image_size": {
+          "width": 672,
+          "height": 1456
+        },
+        "num_images": 1,
+        "seed": 11,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ma-nap-klein-s11.jpg",
+      "family": "para-backdrop",
+      "concepts": [
+        "para"
+      ],
+      "screens": [
+        "ma"
+      ],
+      "purpose": "page backdrop"
+    },
+    {
+      "id": "ma-nap-f31fast-s11",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "price_usd": 0.015,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.015 per image at 1K, any aspect ratio",
+      "estimate": true,
+      "input": {
+        "prompt": "A still mountain lake at dawn seen through drifting mist, pale silver and steel-blue light, a faint ridgeline dissolving into fog, soft glow near the top of the frame, smooth quiet water below. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+        "resolution": "1k",
+        "aspect_ratio": "9:16",
+        "output_format": "jpeg",
+        "seed": 11
+      },
+      "out": "raw/ma-nap-f31fast-s11.jpg",
+      "family": "para-backdrop",
+      "concepts": [
+        "para"
+      ],
+      "screens": [
+        "ma"
+      ],
+      "purpose": "page backdrop"
+    },
+    {
+      "id": "naplo-ej-klein-s11",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "kind": "image",
+      "price_usd": 0.009,
+      "unit_price_usd": 0.009,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.009 per image at 1K",
+      "estimate": true,
+      "input": {
+        "prompt": "A quiet city street at night seen through a rain-misted window, deep indigo and near-black, scattered soft bokeh lights in violet and pale amber, wet pavement reflections. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+        "image_size": {
+          "width": 672,
+          "height": 1456
+        },
+        "num_images": 1,
+        "seed": 11,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/naplo-ej-klein-s11.jpg",
+      "family": "para-backdrop",
+      "concepts": [
+        "para"
+      ],
+      "screens": [
+        "naplo"
+      ],
+      "purpose": "page backdrop"
+    },
+    {
+      "id": "naplo-ej-f31fast-s11",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "price_usd": 0.015,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.015 per image at 1K, any aspect ratio",
+      "estimate": true,
+      "input": {
+        "prompt": "A quiet city street at night seen through a rain-misted window, deep indigo and near-black, scattered soft bokeh lights in violet and pale amber, wet pavement reflections. Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+        "resolution": "1k",
+        "aspect_ratio": "9:16",
+        "output_format": "jpeg",
+        "seed": 11
+      },
+      "out": "raw/naplo-ej-f31fast-s11.jpg",
+      "family": "para-backdrop",
+      "concepts": [
+        "para"
+      ],
+      "screens": [
+        "naplo"
+      ],
+      "purpose": "page backdrop"
+    }
+  ]
+}

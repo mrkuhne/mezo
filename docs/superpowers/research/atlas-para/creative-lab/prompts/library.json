@@ -1,0 +1,15 @@
+{
+  "style": " Atmospheric fine-art landscape photograph, soft natural haze, shallow depth of field, muted desaturated palette, gentle film grain, low contrast, calm and quiet mood, no people, no animals, no text, no logos, vertical composition.",
+  "scenes": {
+    "ma-nap": "A still mountain lake at dawn seen through drifting mist, pale silver and steel-blue light, a faint ridgeline dissolving into fog, soft glow near the top of the frame, smooth quiet water below.",
+    "ma-ej": "A still mountain lake at night seen through drifting mist, deep navy and slate-blue, faint cold moonlight glowing through fog near the top of the frame, dark quiet water below.",
+    "etel-nap": "A herb garden and olive branches in early morning mist, soft sage-green and silver light, dew on out-of-focus leaves in the foreground, pale diffuse sun behind fog.",
+    "etel-ej": "A herb garden and olive branches at late dusk in mist, deep green-black shadows, one small warm lantern glow far away and out of focus.",
+    "naplo-nap": "A quiet city street at blue hour seen through a rain-misted window, indigo and violet-grey tones, a few soft out-of-focus street lights as bokeh, wet pavement reflections.",
+    "naplo-ej": "A quiet city street at night seen through a rain-misted window, deep indigo and near-black, scattered soft bokeh lights in violet and pale amber, wet pavement reflections.",
+    "edzes-nap": "A forest trail at sunrise in thick fog, warm amber light breaking through cool grey mist between tall trees, soft golden glow near the top of the frame.",
+    "edzes-ej": "An empty road through fog at night, a single warm amber street light glowing softly through the mist, deep brown-black shadows.",
+    "test-nap": "A calm sea surface in morning mist, petrol-teal water fading into a soft pale horizon, very gentle ripples, diffuse silver light.",
+    "test-ej": "A calm sea surface at night in mist, deep teal and black-green water, a faint line of pale light on the horizon."
+  }
+}
