@@ -67,8 +67,8 @@ struct Terv5: View {
         .background {
             ZStack {
                 P.brown
-                Foto(nev: "taj", szin: P.brown2).saturation(0.15).opacity(0.42)
-                LinearGradient(colors: [P.brown.opacity(0.30), P.brown.opacity(0.80), P.brown], startPoint: .top, endPoint: .bottom)
+                Foto(nev: "taj", szin: P.brown2).saturation(0.2).opacity(0.55)
+                LinearGradient(colors: [P.brown.opacity(0.18), P.brown.opacity(0.66), P.brown.opacity(0.97)], startPoint: .top, endPoint: .bottom)
             }
         }
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 42, bottomTrailingRadius: 42, style: .continuous))

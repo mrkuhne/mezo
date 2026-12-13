@@ -59,9 +59,10 @@ struct Terv4: View {
 
     // The three scores as one quiet strip of thin rings.
     private var gyuruk: some View {
-        HStack(spacing: 6) {
-            ForEach(D.pontok, id: \.nev) { p in
-                HStack(spacing: 9) {
+        HStack(spacing: 0) {
+            ForEach(Array(D.pontok.enumerated()), id: \.offset) { i, p in
+                if i > 0 { Spacer(minLength: 6) }
+                HStack(spacing: 8) {
                     ZStack {
                         Gyuru(ertek: p.ertek, szin: P.brown, vastag: 3.5)
                         Text("\(Int((p.ertek * 100).rounded()))").font(.system(size: 15, weight: .bold, design: .rounded))
@@ -70,11 +71,10 @@ struct Terv4: View {
                     .frame(width: 46, height: 46)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(p.nev).font(.system(size: 13, weight: .semibold)).foregroundStyle(P.ink)
-                            .lineLimit(1).minimumScaleFactor(0.75)
-                        Text(p.felirat).font(.system(size: 11)).foregroundStyle(P.ink2).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(p.felirat).font(.system(size: 11)).foregroundStyle(P.ink2)
                     }
+                    .lineLimit(1).fixedSize()
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
             }
         }
@@ -122,13 +122,13 @@ struct Terv4: View {
                     .overlay(Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(P.brown.opacity(0.35)))
                     .accessibilityLabel("Kipipálom")
             }
-            teendo(.test, "Szakértők · \(D.szakerto) · \(D.szakertoTobb)", D.szakertoKerdes) {
+            teendo(.test, "Szakértők · \(D.szakerto) · \(D.szakertoTobb)", D.szakertoKerdes, alul: true) {
                 HStack(spacing: 6) {
                     kis("Igen", teli: true, szin: Egyseg.test.strong)
                     kis("Nem", teli: false, szin: Egyseg.test.strong)
                 }
             }
-            teendo(.kaja, "Heti tanulás · \(D.tanulasValtas)", D.tanulasCim) {
+            teendo(.kaja, "Heti tanulás · \(D.tanulasHet) · \(D.tanulasSzam) (\(D.tanulasValtas))", D.tanulasCim, alul: true) {
                 HStack(spacing: 6) {
                     kis("Megnézem", teli: true, szin: Egyseg.kaja.strong)
                     kis("Rendben", teli: false, szin: Egyseg.kaja.strong)
@@ -137,16 +137,18 @@ struct Terv4: View {
         }
     }
 
-    private func teendo<T: View>(_ e: Egyseg, _ felso: String, _ cim: String, @ViewBuilder _ jobb: () -> T) -> some View {
+    private func teendo<T: View>(_ e: Egyseg, _ felso: String, _ cim: String, alul: Bool = false,
+                                 @ViewBuilder _ jobb: () -> T) -> some View {
         HStack(spacing: 12) {
             Capsule().fill(e.strong).frame(width: 5)
             VStack(alignment: .leading, spacing: 3) {
                 Text(felso).font(.system(size: 12, weight: .medium)).foregroundStyle(P.ink2).lineLimit(1)
                 Text(cim).font(.system(size: 16, weight: .semibold)).foregroundStyle(P.ink)
                     .fixedSize(horizontal: false, vertical: true)
+                if alul { jobb().padding(.top, 7) }
             }
             Spacer(minLength: 4)
-            jobb()
+            if !alul { jobb() }
         }
         .padding(.vertical, 14).padding(.leading, 12).padding(.trailing, 14)
         .fixedSize(horizontal: false, vertical: true)

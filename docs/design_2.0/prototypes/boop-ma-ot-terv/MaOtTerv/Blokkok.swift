@@ -375,11 +375,13 @@ struct Oldal<T: View>: View {
         .ignoresSafeArea(edges: teteig ? .top : [])
         .background(hatter.ignoresSafeArea())
         .overlay(alignment: .bottom) {
-            ZStack(alignment: .bottom) {
-                LinearGradient(colors: [hatter.opacity(0), hatter.opacity(0.92), hatter], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 190).allowsHitTesting(false).ignoresSafeArea()
-                Gerinc()
-            }
+            Gerinc()
+                .padding(.top, 40)
+                .background {
+                    LinearGradient(stops: [.init(color: hatter.opacity(0), location: 0), .init(color: hatter.opacity(0.9), location: 0.34),
+                                           .init(color: hatter, location: 1)], startPoint: .top, endPoint: .bottom)
+                        .ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
+                }
         }
         .task {
             guard gorget > 0 else { return }

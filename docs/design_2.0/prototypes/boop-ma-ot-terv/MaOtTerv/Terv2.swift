@@ -165,11 +165,11 @@ struct Terv2: View {
                 .fixedSize(horizontal: false, vertical: true)
             NapPottyok().padding(.top, 2)
             Spacer(minLength: 0)
-            HStack(spacing: 6) {
-                Text("Megnézem").font(.system(size: 13, weight: .semibold)).foregroundStyle(P.cream)
-                    .padding(.horizontal, 13).padding(.vertical, 9).background(P.brown, in: Capsule())
-                Text("Rendben").font(.system(size: 13, weight: .semibold)).foregroundStyle(P.ink)
-                    .padding(.horizontal, 11).padding(.vertical, 9)
+            VStack(spacing: 6) {
+                Text("Megnézem").font(.system(size: 14, weight: .semibold)).foregroundStyle(P.cream)
+                    .frame(maxWidth: .infinity).padding(.vertical, 9).background(P.brown, in: Capsule())
+                Text("Rendben").font(.system(size: 14, weight: .semibold)).foregroundStyle(P.ink)
+                    .frame(maxWidth: .infinity).padding(.vertical, 9)
                     .overlay(Capsule().stroke(P.ink.opacity(0.35), lineWidth: 1.5))
             }
         }
