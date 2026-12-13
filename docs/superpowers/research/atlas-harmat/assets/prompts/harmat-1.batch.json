@@ -1,0 +1,98 @@
+{
+  "round": "harmat-1",
+  "round_cap_usd": 0.25,
+  "jobs": [
+    {
+      "id": "harmat-edzes-m",
+      "kind": "image",
+      "family": "HARMAT-FIGURE",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "Edzés today panel, male cut",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "A smooth sculpted 3D figure of a fit adult man, in a confident athletic stance holding one dumbbell at his side, three-quarter view, full body from head to feet, centred. The figure is faceless: a smooth featureless head with no eyes, nose, mouth, ears or hair detail, like a designer art-toy mannequin. Matte soft-touch clay material with a gentle vertical gradient from fresh mint green at the head and shoulders to warm soft peach at the legs. Soft diffused studio light from the upper left, one gentle soft contact shadow under the feet. Plain seamless warm off-white studio background that fills the whole frame, nothing else in the image. Calm, minimal, premium 3D product render. No text, no logo, no props other than the one named.",
+        "resolution": "1k",
+        "aspect_ratio": "2:3",
+        "output_format": "jpeg",
+        "seed": 4317
+      },
+      "out": "raw/edzes-m.jpg"
+    },
+    {
+      "id": "harmat-edzes-f",
+      "kind": "image",
+      "family": "HARMAT-FIGURE",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "Edzés today panel, female cut",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "A smooth sculpted 3D figure of a fit adult woman, in a confident athletic stance holding one dumbbell at her side, three-quarter view, full body from head to feet, centred. The figure is faceless: a smooth featureless head with no eyes, nose, mouth, ears or hair detail, like a designer art-toy mannequin. Matte soft-touch clay material with a gentle vertical gradient from fresh mint green at the head and shoulders to warm soft peach at the legs. Soft diffused studio light from the upper left, one gentle soft contact shadow under the feet. Plain seamless warm off-white studio background that fills the whole frame, nothing else in the image. Calm, minimal, premium 3D product render. No text, no logo, no props other than the one named.",
+        "resolution": "1k",
+        "aspect_ratio": "2:3",
+        "output_format": "jpeg",
+        "seed": 4317
+      },
+      "out": "raw/edzes-f.jpg"
+    },
+    {
+      "id": "harmat-test-m",
+      "kind": "image",
+      "family": "HARMAT-FIGURE",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Test"
+      ],
+      "purpose": "Test figure, male cut",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "A smooth sculpted 3D figure of a fit adult man, standing upright in a relaxed neutral pose facing forward, arms loose at his sides, full body from head to feet, centred. The figure is faceless: a smooth featureless head with no eyes, nose, mouth, ears or hair detail, like a designer art-toy mannequin. Matte soft-touch clay material with a gentle vertical gradient from fresh mint green at the head and shoulders to warm soft peach at the legs. Soft diffused studio light from the upper left, one gentle soft contact shadow under the feet. Plain seamless warm off-white studio background that fills the whole frame, nothing else in the image. Calm, minimal, premium 3D product render. No text, no logo, no props other than the one named.",
+        "resolution": "1k",
+        "aspect_ratio": "2:3",
+        "output_format": "jpeg",
+        "seed": 4317
+      },
+      "out": "raw/test-m.jpg"
+    },
+    {
+      "id": "harmat-test-f",
+      "kind": "image",
+      "family": "HARMAT-FIGURE",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Test"
+      ],
+      "purpose": "Test figure, female cut",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "A smooth sculpted 3D figure of a fit adult woman, standing upright in a relaxed neutral pose facing forward, arms loose at her sides, full body from head to feet, centred. The figure is faceless: a smooth featureless head with no eyes, nose, mouth, ears or hair detail, like a designer art-toy mannequin. Matte soft-touch clay material with a gentle vertical gradient from fresh mint green at the head and shoulders to warm soft peach at the legs. Soft diffused studio light from the upper left, one gentle soft contact shadow under the feet. Plain seamless warm off-white studio background that fills the whole frame, nothing else in the image. Calm, minimal, premium 3D product render. No text, no logo, no props other than the one named.",
+        "resolution": "1k",
+        "aspect_ratio": "2:3",
+        "output_format": "jpeg",
+        "seed": 4317
+      },
+      "out": "raw/test-f.jpg"
+    }
+  ]
+}

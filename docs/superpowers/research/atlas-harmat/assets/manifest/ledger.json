@@ -1,0 +1,157 @@
+{
+  "entries": [
+    {
+      "id": "harmat-edzes-m",
+      "round": "harmat-1",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "estimate_usd": null,
+      "status": "failed",
+      "submitted_at": "2026-12-13T16:42:23.407Z",
+      "request_id": "01a27048-b97c-7d40-8f2b-e83817fe9140",
+      "http": 422,
+      "note": "{\"detail\":[{\"loc\":[\"body\",\"prompt\"],\"msg\":\"The content could not be processed because it contained material flagged by a content checker.\",\"type\":\"content_policy_violation\",\"url\":\"https://docs.fal.ai/errors#content_policy_violation\",\"input\":{},\"categories\":[\"model_moderated\"]}]}",
+      "completed_at": "2026-12-13T16:42:28.798Z"
+    },
+    {
+      "id": "harmat-edzes-f",
+      "round": "harmat-1",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "estimate_usd": null,
+      "status": "failed",
+      "submitted_at": "2026-12-13T16:42:23.408Z",
+      "request_id": "01a27048-b970-7c72-af9c-0b7642025d20",
+      "http": 422,
+      "note": "{\"detail\":[{\"loc\":[\"body\",\"prompt\"],\"msg\":\"The content could not be processed because it contained material flagged by a content checker.\",\"type\":\"content_policy_violation\",\"url\":\"https://docs.fal.ai/errors#content_policy_violation\",\"input\":{},\"categories\":[\"model_moderated\"]}]}",
+      "completed_at": "2026-12-13T16:42:29.067Z"
+    },
+    {
+      "id": "harmat-edzes-m2",
+      "round": "harmat-2",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-13T16:43:12.070Z",
+      "request_id": "01a27049-778b-7041-92b6-ba11e1734ae4",
+      "completed_at": "2026-12-13T16:43:21.623Z",
+      "billable_units": "1"
+    },
+    {
+      "id": "harmat-edzes-f2",
+      "round": "harmat-2",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-13T16:43:12.070Z",
+      "request_id": "01a27049-7797-76a0-89e1-98bdf08d8738",
+      "completed_at": "2026-12-13T16:43:20.918Z",
+      "billable_units": "1"
+    },
+    {
+      "id": "harmat-test-m2",
+      "round": "harmat-2",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-13T16:44:17.505Z",
+      "request_id": "01a2704a-7730-7d13-9673-f730254dd6f2",
+      "completed_at": "2026-12-13T16:44:30.409Z",
+      "billable_units": "1"
+    },
+    {
+      "id": "harmat-test-f2",
+      "round": "harmat-2",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-13T16:44:17.507Z",
+      "request_id": "01a2704a-7735-7a73-af1b-b33b6cd5d03d",
+      "completed_at": "2026-12-13T16:44:26.219Z",
+      "billable_units": "1"
+    },
+    {
+      "id": "harmat-test-f3",
+      "round": "harmat-3",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-13T16:46:26.890Z",
+      "request_id": "01a2704c-7137-78d0-a9df-6a960d07d004",
+      "completed_at": "2026-12-13T16:46:33.540Z",
+      "billable_units": "1"
+    }
+  ],
+  "balance_checks": [
+    {
+      "at": "2026-12-13T16:42:50.936Z",
+      "batch": "harmat-1.batch.json",
+      "round": "harmat-1",
+      "jobs": [
+        "harmat-edzes-m",
+        "harmat-edzes-f"
+      ],
+      "balance_before": 14.6080024,
+      "balance_after": 14.6080024,
+      "deducted_usd": 0,
+      "booked_usd": 0.03
+    },
+    {
+      "at": "2026-12-13T16:43:43.157Z",
+      "batch": "harmat-2.batch.json",
+      "round": "harmat-2",
+      "jobs": [
+        "harmat-edzes-m2",
+        "harmat-edzes-f2"
+      ],
+      "balance_before": 14.6080024,
+      "balance_after": 14.578002399999999,
+      "deducted_usd": 0.03,
+      "booked_usd": 0.03
+    },
+    {
+      "at": "2026-12-13T16:44:51.611Z",
+      "batch": "harmat-2.batch.json",
+      "round": "harmat-2",
+      "jobs": [
+        "harmat-test-m2",
+        "harmat-test-f2"
+      ],
+      "balance_before": 14.578002399999999,
+      "balance_after": 14.5480024,
+      "deducted_usd": 0.03,
+      "booked_usd": 0.03
+    },
+    {
+      "at": "2026-12-13T16:46:54.937Z",
+      "batch": "harmat-3.batch.json",
+      "round": "harmat-3",
+      "jobs": [
+        "harmat-test-f3"
+      ],
+      "balance_before": 14.5480024,
+      "balance_after": 14.5330024,
+      "deducted_usd": 0.015,
+      "booked_usd": 0.015
+    }
+  ]
+}

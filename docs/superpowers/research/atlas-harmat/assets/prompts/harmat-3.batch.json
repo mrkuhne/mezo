@@ -1,0 +1,29 @@
+{
+  "round": "harmat-3",
+  "round_cap_usd": 0.05,
+  "jobs": [
+    {
+      "id": "harmat-test-f3",
+      "kind": "image",
+      "family": "HARMAT-FIGURE",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Test"
+      ],
+      "purpose": "Test figure, female cut",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "A 3D figurine of a tall grown-up female athlete with realistic proportions and a small head, like a sports statuette, wearing a t-shirt, training shorts and sneakers, standing upright and relaxed, facing forward, arms at her sides, shown whole from head to shoes, centred. Stylised designer art-toy figurine with a smooth simplified head and no facial features. Matte ceramic-like material in soft pastel tones: the sportswear is fresh mint green, the skin and shoes a warm soft peach. Soft diffused studio light from the upper left and one gentle shadow on the floor. Plain seamless warm off-white studio background filling the whole frame, nothing else in the picture. Calm, minimal, premium 3D render. No text, no logo.",
+        "resolution": "1k",
+        "aspect_ratio": "2:3",
+        "output_format": "jpeg",
+        "seed": 5121
+      },
+      "out": "raw/test-f3.jpg"
+    }
+  ]
+}

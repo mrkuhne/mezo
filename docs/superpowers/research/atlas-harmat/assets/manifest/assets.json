@@ -1,0 +1,177 @@
+[
+  {
+    "id": "harmat-edzes-f2",
+    "round": "harmat-2",
+    "family": "HARMAT-FIGURE",
+    "concepts": [
+      "Harmat"
+    ],
+    "screens": [
+      "Edzés"
+    ],
+    "purpose": "Edzés today panel, female cut",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "A 3D figurine of a female athlete wearing a t-shirt, training shorts and sneakers, standing confidently with one dumbbell in her hand, three-quarter view, shown whole from head to shoes, centred. Stylised designer art-toy figurine with a smooth simplified head and no facial features. Matte ceramic-like material in soft pastel tones: the sportswear is fresh mint green, the skin and shoes a warm soft peach. Soft diffused studio light from the upper left and one gentle shadow on the floor. Plain seamless warm off-white studio background filling the whole frame, nothing else in the picture. Calm, minimal, premium 3D render. No text, no logo.",
+    "input": {
+      "prompt": "A 3D figurine of a female athlete wearing a t-shirt, training shorts and sneakers, standing confidently with one dumbbell in her hand, three-quarter view, shown whole from head to shoes, centred. Stylised designer art-toy figurine with a smooth simplified head and no facial features. Matte ceramic-like material in soft pastel tones: the sportswear is fresh mint green, the skin and shoes a warm soft peach. Soft diffused studio light from the upper left and one gentle shadow on the floor. Plain seamless warm off-white studio background filling the whole frame, nothing else in the picture. Calm, minimal, premium 3D render. No text, no logo.",
+      "resolution": "1k",
+      "aspect_ratio": "2:3",
+      "output_format": "jpeg",
+      "seed": 4317
+    },
+    "seed": 4317,
+    "request_id": "01a27049-7797-76a0-89e1-98bdf08d8738",
+    "generated_at": "2026-12-13T16:43:21.058Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 832,
+    "height": 1248,
+    "file": "raw/edzes-f2.jpg",
+    "bytes": 180166,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "harmat-edzes-m2",
+    "round": "harmat-2",
+    "family": "HARMAT-FIGURE",
+    "concepts": [
+      "Harmat"
+    ],
+    "screens": [
+      "Edzés"
+    ],
+    "purpose": "Edzés today panel, male cut",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "A 3D figurine of a male athlete wearing a t-shirt, training shorts and sneakers, standing confidently with one dumbbell in his hand, three-quarter view, shown whole from head to shoes, centred. Stylised designer art-toy figurine with a smooth simplified head and no facial features. Matte ceramic-like material in soft pastel tones: the sportswear is fresh mint green, the skin and shoes a warm soft peach. Soft diffused studio light from the upper left and one gentle shadow on the floor. Plain seamless warm off-white studio background filling the whole frame, nothing else in the picture. Calm, minimal, premium 3D render. No text, no logo.",
+    "input": {
+      "prompt": "A 3D figurine of a male athlete wearing a t-shirt, training shorts and sneakers, standing confidently with one dumbbell in his hand, three-quarter view, shown whole from head to shoes, centred. Stylised designer art-toy figurine with a smooth simplified head and no facial features. Matte ceramic-like material in soft pastel tones: the sportswear is fresh mint green, the skin and shoes a warm soft peach. Soft diffused studio light from the upper left and one gentle shadow on the floor. Plain seamless warm off-white studio background filling the whole frame, nothing else in the picture. Calm, minimal, premium 3D render. No text, no logo.",
+      "resolution": "1k",
+      "aspect_ratio": "2:3",
+      "output_format": "jpeg",
+      "seed": 4317
+    },
+    "seed": 4317,
+    "request_id": "01a27049-778b-7041-92b6-ba11e1734ae4",
+    "generated_at": "2026-12-13T16:43:21.801Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 832,
+    "height": 1248,
+    "file": "raw/edzes-m2.jpg",
+    "bytes": 189426,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "harmat-test-f2",
+    "round": "harmat-2",
+    "family": "HARMAT-FIGURE",
+    "concepts": [
+      "Harmat"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Test figure, female cut",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "A 3D figurine of a female athlete wearing a t-shirt, training shorts and sneakers, standing upright and relaxed, facing forward, arms at her sides, shown whole from head to shoes, centred. Stylised designer art-toy figurine with a smooth simplified head and no facial features. Matte ceramic-like material in soft pastel tones: the sportswear is fresh mint green, the skin and shoes a warm soft peach. Soft diffused studio light from the upper left and one gentle shadow on the floor. Plain seamless warm off-white studio background filling the whole frame, nothing else in the picture. Calm, minimal, premium 3D render. No text, no logo.",
+    "input": {
+      "prompt": "A 3D figurine of a female athlete wearing a t-shirt, training shorts and sneakers, standing upright and relaxed, facing forward, arms at her sides, shown whole from head to shoes, centred. Stylised designer art-toy figurine with a smooth simplified head and no facial features. Matte ceramic-like material in soft pastel tones: the sportswear is fresh mint green, the skin and shoes a warm soft peach. Soft diffused studio light from the upper left and one gentle shadow on the floor. Plain seamless warm off-white studio background filling the whole frame, nothing else in the picture. Calm, minimal, premium 3D render. No text, no logo.",
+      "resolution": "1k",
+      "aspect_ratio": "2:3",
+      "output_format": "jpeg",
+      "seed": 4317
+    },
+    "seed": 4317,
+    "request_id": "01a2704a-7735-7a73-af1b-b33b6cd5d03d",
+    "generated_at": "2026-12-13T16:44:26.371Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 832,
+    "height": 1248,
+    "file": "raw/test-f2.jpg",
+    "bytes": 182457,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "harmat-test-m2",
+    "round": "harmat-2",
+    "family": "HARMAT-FIGURE",
+    "concepts": [
+      "Harmat"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Test figure, male cut",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "A 3D figurine of a male athlete wearing a t-shirt, training shorts and sneakers, standing upright and relaxed, facing forward, arms at his sides, shown whole from head to shoes, centred. Stylised designer art-toy figurine with a smooth simplified head and no facial features. Matte ceramic-like material in soft pastel tones: the sportswear is fresh mint green, the skin and shoes a warm soft peach. Soft diffused studio light from the upper left and one gentle shadow on the floor. Plain seamless warm off-white studio background filling the whole frame, nothing else in the picture. Calm, minimal, premium 3D render. No text, no logo.",
+    "input": {
+      "prompt": "A 3D figurine of a male athlete wearing a t-shirt, training shorts and sneakers, standing upright and relaxed, facing forward, arms at his sides, shown whole from head to shoes, centred. Stylised designer art-toy figurine with a smooth simplified head and no facial features. Matte ceramic-like material in soft pastel tones: the sportswear is fresh mint green, the skin and shoes a warm soft peach. Soft diffused studio light from the upper left and one gentle shadow on the floor. Plain seamless warm off-white studio background filling the whole frame, nothing else in the picture. Calm, minimal, premium 3D render. No text, no logo.",
+      "resolution": "1k",
+      "aspect_ratio": "2:3",
+      "output_format": "jpeg",
+      "seed": 4317
+    },
+    "seed": 4317,
+    "request_id": "01a2704a-7730-7d13-9673-f730254dd6f2",
+    "generated_at": "2026-12-13T16:44:30.419Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 832,
+    "height": 1248,
+    "file": "raw/test-m2.jpg",
+    "bytes": 187288,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "harmat-test-f3",
+    "round": "harmat-3",
+    "family": "HARMAT-FIGURE",
+    "concepts": [
+      "Harmat"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Test figure, female cut",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "A 3D figurine of a tall grown-up female athlete with realistic proportions and a small head, like a sports statuette, wearing a t-shirt, training shorts and sneakers, standing upright and relaxed, facing forward, arms at her sides, shown whole from head to shoes, centred. Stylised designer art-toy figurine with a smooth simplified head and no facial features. Matte ceramic-like material in soft pastel tones: the sportswear is fresh mint green, the skin and shoes a warm soft peach. Soft diffused studio light from the upper left and one gentle shadow on the floor. Plain seamless warm off-white studio background filling the whole frame, nothing else in the picture. Calm, minimal, premium 3D render. No text, no logo.",
+    "input": {
+      "prompt": "A 3D figurine of a tall grown-up female athlete with realistic proportions and a small head, like a sports statuette, wearing a t-shirt, training shorts and sneakers, standing upright and relaxed, facing forward, arms at her sides, shown whole from head to shoes, centred. Stylised designer art-toy figurine with a smooth simplified head and no facial features. Matte ceramic-like material in soft pastel tones: the sportswear is fresh mint green, the skin and shoes a warm soft peach. Soft diffused studio light from the upper left and one gentle shadow on the floor. Plain seamless warm off-white studio background filling the whole frame, nothing else in the picture. Calm, minimal, premium 3D render. No text, no logo.",
+      "resolution": "1k",
+      "aspect_ratio": "2:3",
+      "output_format": "jpeg",
+      "seed": 5121
+    },
+    "seed": 5121,
+    "request_id": "01a2704c-7137-78d0-a9df-6a960d07d004",
+    "generated_at": "2026-12-13T16:46:33.541Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 832,
+    "height": 1248,
+    "file": "raw/test-f3.jpg",
+    "bytes": 176249,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  }
+]

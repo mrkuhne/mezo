@@ -78,7 +78,7 @@ extension MaPage {
                 ForEach(dailyScores(brief)) { ring in
                     Button { onScore(ring.kind) } label: { HarmatScoreDial(ring: ring, waiting: waiting) }
                         .buttonStyle(HMPress())
-                        .vkZoomSource(ShellPage.score(ring.kind), radius: 46)
+                        .vkZoomSource(ShellPage.score(ring.kind), radius: HM.rTile)
                         .accessibilityHint("Megnyitja a \(ring.kind.title) részleteit")
                         .disabled(pastDay != nil)
                 }
