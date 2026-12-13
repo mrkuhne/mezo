@@ -255,17 +255,12 @@ struct TSTestFace: View {
     }
 
     private func nightsLegend(count: Int, band: ClosedRange<Double>?) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) {
-                Text("Az utolsó \(count) éjszaka").font(TSType.small).foregroundStyle(TS.ink2)
-                Spacer(minLength: 8)
-                if let band { bandKey(band) }
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Az utolsó \(count) éjszaka").font(TSType.small).foregroundStyle(TS.ink2)
-                if let band { bandKey(band) }
-            }
+        // two lines always: side by side the pair is ~360 pt on a 402 pt phone and ran past both edges
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Az utolsó \(count) éjszaka").font(TSType.small).foregroundStyle(TS.ink2)
+            if let band { bandKey(band) }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func bandKey(_ band: ClosedRange<Double>) -> some View {

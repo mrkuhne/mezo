@@ -326,6 +326,17 @@ private struct TSCompactHeader: View {
         .tsMist(in: Capsule(), strong: true)
         .padding(.horizontal, 12)
         .padding(.top, 2)
+        // a veil of mist behind the capsule, up under the status bar: scrolled text fades out instead of running
+        // under the clock
+        .background(alignment: .top) {
+            LinearGradient(stops: [.init(color: TS.ground, location: 0), .init(color: TS.ground.opacity(0.88), location: 0.5),
+                                   .init(color: TS.ground.opacity(0), location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: 80)
+                .ignoresSafeArea(edges: .top)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
         .opacity(Double(p))
         .offset(y: (1 - p) * -10)
         .allowsHitTesting(p > 0.6)

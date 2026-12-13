@@ -10,6 +10,7 @@ struct SzakertokRow: View {
     @State private var pageOpen = false
     @State private var todayOpen = false
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Group {
@@ -18,7 +19,7 @@ struct SzakertokRow: View {
                                 onOpenPage: { pageOpen = true }, onOpenToday: { todayOpen = true },
                                 onTick: { did in Task { await store.tick(did: did) } },
                                 onCheckin: router.map { r in { r.open(.checkin) } })
-                .environment(\.colorScheme, .dark)   // the card's sky stays night in the light look, so its words stay light
+                .environment(\.colorScheme, TSLook.on ? scheme : .dark)   // the card's sky stays night in the light look, so its words stay light (Tengerszem: a shore card, the page's own scheme)
                 .vkZoomSource(Self.zoom)
             } else if let line = store.errorLine {
                 Text(line).font(.footnote).foregroundStyle(VK.ink2).padding(.horizontal, 4)

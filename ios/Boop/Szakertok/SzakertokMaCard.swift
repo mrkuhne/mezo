@@ -51,7 +51,7 @@ struct SzakertokMaCard: View {
             Button(action: onOpenPage) {
                 HStack(spacing: 8) {
                     MaChip(text: "Szakértők")
-                    if e != .boop { MaChip(text: e.name, tint: e.light) }
+                    if e != .boop { MaChip(text: e.name, tint: TSLook.on ? TS.ink2 : e.light) }   // pastel fails on the light shore
                     Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
                     Spacer(minLength: 0)
                 }
@@ -68,7 +68,7 @@ struct SzakertokMaCard: View {
                         Text(t.text).font(.system(size: 30, weight: .semibold, design: .serif)).foregroundStyle(VK.ink)
                             .fixedSize(horizontal: false, vertical: true).minimumScaleFactor(0.7)
                     }
-                    .padding(.trailing, 92)   // clear of the glossy object
+                    .padding(.trailing, TSLook.on ? 0 : 92)   // clear of the glossy object (none under Tengerszem)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
@@ -147,9 +147,11 @@ struct SzakertokMaCard: View {
 
     private func wide(_ title: String, primary: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(primary ? VK.ground : VK.ink)
+            Text(title).font(.subheadline.weight(.semibold))
+                .foregroundStyle(primary ? (TSLook.on ? TS.onSage : VK.ground) : VK.ink)
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .background(Capsule().fill(primary ? AnyShapeStyle(VK.fg) : AnyShapeStyle(Color.black.opacity(0.25))))
+                .background(Capsule().fill(primary ? AnyShapeStyle(TSLook.on ? TS.sage : VK.fg)
+                                                   : AnyShapeStyle(TSLook.on ? TS.well : Color.black.opacity(0.25))))
                 .contentShape(.capsule)
         }
         .buttonStyle(.plain)

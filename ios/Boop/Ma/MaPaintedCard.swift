@@ -12,6 +12,18 @@ struct MaPaintedCard<Ground: View, Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
+        if TSLook.on {
+            // Tengerszem (mezo-r36n9.432): no painted sky, no glossy object — a quiet shore card
+            VStack(alignment: .leading, spacing: 16) { content() }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .tsShore()
+        } else {
+            painted
+        }
+    }
+
+    private var painted: some View {
         VStack(alignment: .leading, spacing: 16) { content() }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -40,14 +52,22 @@ struct MaChip: View {
         Text(text.uppercased()).font(.caption.weight(.bold)).tracking(1.4).foregroundStyle(tint)
             .lineLimit(1).minimumScaleFactor(0.8)
             .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(Capsule().fill(.black.opacity(0.28)))
+            .background(Capsule().fill(TSLook.on ? AnyShapeStyle(TS.well) : AnyShapeStyle(Color.black.opacity(0.28))))
     }
 }
 
 extension View {
     /// The painted card as a modifier for a card that lays out its own content (the Szokások card): the hue's
     /// gradient, a small glossy object tucked into the top right corner, radius 28.
-    func maPainted(_ hue: Color, art: String?, artSize: CGFloat = 76) -> some View {
+    @ViewBuilder func maPainted(_ hue: Color, art: String?, artSize: CGFloat = 76) -> some View {
+        if TSLook.on {
+            padding(18).frame(maxWidth: .infinity, alignment: .leading).tsShore()   // Tengerszem: a quiet shore card
+        } else {
+            maPaintedVilagos(hue, art: art, artSize: artSize)
+        }
+    }
+
+    private func maPaintedVilagos(_ hue: Color, art: String?, artSize: CGFloat) -> some View {
         padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
