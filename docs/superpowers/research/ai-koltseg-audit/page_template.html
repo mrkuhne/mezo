@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-költség audit</title>
+<meta name="claude:search" content="Felmérés arról, mennyibe kerül havonta az alkalmazás összes mesterséges intelligenciás funkciója öt különböző intenzitású felhasználónál. Sávdiagramok, felhasználónkénti költségtáblák, a tíz legdrágább tétel, a láthatatlan háttérköltségek listája és döntési javaslatok. Költségjelentés, AI-kiadás audit, funkciónkénti költségleltár.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--band:#111c44;--card:#16224f;--ink:#eef1fb;--mute:#a9b3d6;--line:#26346b;--c1:#3b4fd8;--c2:#4fc1c6;--c3:#f7e463;--c4:#e8452c}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f6fc;--band:#e8ecf8;--card:#fff;--ink:#0b1433;--mute:#4a5580;--line:#d3d9ee}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(30px,5vw,50px)}h2{font-size:clamp(24px,3.4vw,34px)}h3{font-size:19px}
+p{margin:.3em 0 .8em;max-width:70ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:44px 0;border-top:1px solid var(--line)}
+section:nth-of-type(even){background:var(--band)}
+.lead{font-size:18px;color:var(--mute)}
+.nav{display:flex;gap:18px;overflow-x:auto;padding:12px 20px;border-bottom:1px solid var(--line);font-size:14px;white-space:nowrap}
+.nav a{color:var(--mute);text-decoration:none;flex:none}.nav a:hover{color:var(--ink)}
+@media(min-width:900px){.nav{position:sticky;top:0;background:var(--bg);z-index:2}}
+html{scroll-padding-top:64px}
+.hero{padding:40px 0 30px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:14px;margin:22px 0}
+.fig{background:var(--card);border-radius:14px;padding:16px 18px}
+.fig b{display:block;font:800 34px/1 "Red Hat Display",sans-serif;margin-bottom:6px}
+.fig span{color:var(--mute);font-size:14px}
+.hot{color:var(--c3)}:root[data-theme=light] .hot{color:#b34a00}
+.bars{display:grid;gap:14px;margin-top:10px}
+.urow{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;gap:12px;align-items:center}
+.track{position:relative;height:30px;background:var(--card);border-radius:7px;overflow:hidden;display:flex}
+.seg{height:100%}.s-use{background:var(--c1)}.s-bg{background:var(--c2)}
+.capline{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--c4)}
+.urow .v{font:700 18px "Red Hat Display",sans-serif;text-align:right}
+.urow .n{font-weight:700}.urow small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-top:12px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:700;border-top:2px solid var(--ink)}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.t-keep{border-color:var(--c2)}.t-cheap{border-color:var(--c3)}.t-rare{border-color:var(--c1)}.t-off{border-color:var(--c4)}
+.top{display:grid;gap:9px}
+.trow{display:grid;grid-template-columns:28px minmax(0,1fr) 80px;gap:10px;align-items:center}
+.tbar{height:10px;border-radius:5px;background:var(--c1);margin-top:4px}
+.tbar.bg{background:var(--c2)}
+.trow .v{text-align:right;font-weight:700}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}
+.item{background:var(--card);border-radius:14px;padding:16px 18px}
+.item b.c{font:800 22px "Red Hat Display",sans-serif;color:var(--c3)}:root[data-theme=light] .item b.c{color:#b34a00}
+.dec{background:var(--card);border-radius:16px;padding:20px 22px;margin-bottom:18px}
+.dec dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 14px;margin:0 0 12px}
+.dec dt{color:var(--mute);font-weight:700}.dec dd{margin:0}
+.rec{border-left:4px solid var(--c3);padding:8px 14px;margin-top:10px}
+.sel{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.sel button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.sel button[aria-pressed=true]{background:var(--c1);border-color:var(--c1);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid var(--c3);outline-offset:2px}
+.note{font-size:14px;color:var(--mute)}
+details{margin-top:12px}summary{cursor:pointer;color:var(--mute)}
+@media(max-width:600px){.urow{grid-template-columns:minmax(0,1fr) 70px}.urow .track{grid-column:1/-1;grid-row:2}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.dec dl{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.seg,.tbar{transition:width .4s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="nav" aria-label="Szakaszok"><a href="#ot">Öt felhasználó</a><a href="#top10">Top 10</a><a href="#lathatatlan">Láthatatlan költség</a><a href="#dontesek">Döntések</a><a href="#leltar">Teljes leltár</a><a href="#kikapcsolt">Kikapcsolt funkciók</a><a href="#modszer">Módszer</a></nav>
+
+<header class="hero"><div class="wrap">
+<h1>Egy átlagos felhasználó havi <span class="hot" id="h-u3"></span> AI-költséget okozna, és ennek <span id="h-chat"></span> a chat</h1>
+<p class="lead">Öt képzelt felhasználó, alkalmitól a nagyon aktívig, egy hónapon át minden ma elérhető AI-funkciót használ. A számok a 2026. november 14. és december 13. közötti valós napló egységáraiból és a kódból jönnek. A mai 30 USD-s fiókplafon miatt az átlagos felhasználó a hónap <b id="h-deg"></b>. napján olcsóbb modellre kerül, a két legaktívabbnál pedig a 22., illetve már a 14. napon minden AI leáll.</p>
+<div class="figs" id="figs"></div>
+<div class="bars" id="ubars" role="img" aria-label="Havi AI-költség felhasználónként, használat és háttér szerint"></div>
+<div class="key"><span><i style="background:var(--c1)"></i>Amit a felhasználó elindít</span><span><i style="background:var(--c2)"></i>Háttérmunka (akkor is fut, ha nem nyúl az apphoz)</span><span><i style="background:var(--c4)"></i>30 USD-s fiókplafon</span></div>
+</div></header>
+
+<section id="ot"><div class="wrap">
+<h2>Öt felhasználó: ma, a jóváhagyott terv után, és a javaslatokkal</h2>
+<p>A „mai” oszlop a plafon nélküli valós igény. A plafon most elvágja: 21 USD felett minden olcsó modellre megy, 27 USD felett a drága háttérmunkák leállnak, 30 USD-nél minden AI-hívás. A „terv után” a már jóváhagyott költségcsökkentő terv (háttér olcsó modellen, működő gyorsítótár, gyors út az egyszerű kérésekre) hatása.</p>
+<div class="scroll"><table id="t-users"></table></div>
+<h3 style="margin-top:28px">A feltevések</h3>
+<p class="note">A 3. felhasználó a tulajdonos becslése az átlagosra (napi 4 étkezés, 10–20 chatkérdés, havi 10 recept). Mind az öten minden elérhető funkciót használnak, a saját tempójukban.</p>
+<div class="scroll"><table id="t-assume"></table></div>
+</div></section>
+
+<section id="top10"><div class="wrap">
+<h2>A 10 legdrágább tétel</h2>
+<div class="sel" role="group" aria-label="Felhasználó kiválasztása" id="sel"></div>
+<div class="top" id="toplist"></div>
+<p class="note" style="margin-top:12px">A levelek osztályozása csak bekötött postafióknál fut; ma nincs bekötve, ezért a tulajdonosnál 0.</p>
+</div></section>
+
+<section id="lathatatlan"><div class="wrap">
+<h2>Pénzt éget, de nem látszik</h2>
+<p>Ezek a háttérben futnak, és az eredményük nem, vagy alig jelenik meg a telefonon. Az összegek egy átlagos (3.) felhasználóra szólnak, havonta.</p>
+<div class="list" id="hidden"></div>
+</div></section>
+
+<section id="dontesek"><div class="wrap">
+<h2>Három döntés, amit javaslok</h2>
+<p>Mindhárom a már jóváhagyott terven felül spórol. Az árak a mai állapothoz képest szólnak (együtt kb. 6 USD havonta egy átlagos felhasználónál); ha a terv már él, a többlet-megtakarítás kb. 4,9 USD.</p>
+<div id="decs"></div>
+</div></section>
+
+<section id="leltar"><div class="wrap">
+<h2>Teljes leltár: minden ma futó AI-funkció</h2>
+<p>Havi költség USD-ben, felhasználónként. „Mért”: a valós naplóból számolt egységár. „Becsült”: nincs (elég) naplóadat, a kódban lévő utasítás méretéből, a modellből és a gyakoriságból számoltuk.</p>
+<div class="scroll"><table class="stack" id="t-all"></table></div>
+</div></section>
+
+<section id="kikapcsolt"><div class="wrap">
+<h2>Kikapcsolt vagy gomb nélküli funkciók</h2>
+<p>Ezek kódja megvan, de ma vagy ki vannak kapcsolva, vagy az iPhone-on nincs gomb hozzájuk. Ha mindet visszakapcsolnánk, felhasználónként havi kb. <b id="offsum"></b> jönne hozzá.</p>
+<div class="scroll"><table class="stack" id="t-off"></table></div>
+</div></section>
+
+<section id="modszer"><div class="wrap">
+<h2>Módszer és korlátok</h2>
+<p>Árak: drága modell 2 USD bemenet és 12 USD kimenet millió tokenenként, olcsó modell 0,2 és 1,2 USD; a gyorsítótárból olvasott szöveg tizedáron. Egységárak a 30 napos naplóból (hívásonkénti átlag, medián és felső 10 % a jegyben); a háttér gyakorisága a nyugodt november 29. – december 12. szakaszból. A naplóban egy felhasználó van (a tulajdonos); a többi négy felhasználó a feltevések táblájából skálázott.</p>
+<p>Amit nem mértünk: a fejlesztési próbák (legalább 11 USD) nincsenek a naplóban, és nem felhasználói költség. A 232 hibás hívás 0 tokent és 0 USD-t jelentett. A hangjegyzet-leírás másik szolgáltatón fut; hogy ma működik-e, nem ellenőriztük. A chatkérdés átlagára (9,1 cent) napról napra 4,7 és 9,8 cent között mozgott: hosszabb beszélgetésben drágább.</p>
+<p class="note">Forrás: a szerver AI-naplója és kódja, 2026. december 14. Részletes leltár: a jegy jegyzetei és a modell a kódtárban.</p>
+</div></section>
+
+<script>
+{
+const D = /*DATA*/null;
+const m = D.m, U = m.users;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd = v => v.toLocaleString('hu-HU', {minimumFractionDigits: v < 10 ? 2 : 1, maximumFractionDigits: v < 10 ? 2 : 1});
+const usd0 = v => v.toLocaleString('hu-HU', {maximumFractionDigits: 0});
+const F = m.features;
+const tag = v => {
+  const c = {megtartjuk: 't-keep', 'olcsóbbra': 't-cheap', 'ritkábban': 't-rare', kikapcsolnánk: 't-off'}[v] || '';
+  const l = {megtartjuk: 'megtartjuk', 'olcsóbbra': 'olcsóbbra tesszük', 'ritkábban': 'ritkábban futtatjuk', kikapcsolnánk: 'kikapcsolnánk'}[v] || v;
+  return `<span class="tag ${c}">${esc(l)}</span>`;
+};
+const chat = F.filter(x => x.key.startsWith('chat')).reduce((a, x) => a + x.usd[2], 0);
+document.getElementById('h-u3').textContent = usd0(m.total_usd[2]) + ' USD';
+document.getElementById('h-chat').textContent = Math.round(chat / m.total_usd[2] * 100) + ' %-a';
+document.getElementById('h-deg').textContent = m.threshold_days[2][0];
+const bgShare = Math.round(m.bg_usd[0] / m.total_usd[0] * 100);
+const figs = [
+  [usd(m.bg_usd[0]) + '–' + usd(m.bg_usd[4]) + ' USD', 'havi háttérköltség felhasználónként, használattól szinte függetlenül (az alkalmi felhasználónál a költség ' + bgShare + ' %-a)'],
+  [m.threshold_days[2][0] + '. nap', 'ekkor kerül az átlagos felhasználó olcsó modellre a mai plafon miatt; a legaktívabbnál a ' + m.threshold_days[4][2] + '. napon minden AI leáll'],
+  [usd0(m.total_usd[2]) + ' → ' + usd0(m.after453_usd[2]) + ' → ' + usd0(m.after_audit_usd[2]) + ' USD', 'átlagos felhasználó: ma → a jóváhagyott terv után → a három javaslattal'],
+];
+document.getElementById('figs').innerHTML = figs.map(f => `<div class="fig"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('');
+const maxT = Math.max(...m.total_usd);
+document.getElementById('ubars').innerHTML = U.map((u, i) => `<div class="urow"><div class="n">${esc(u)}<small>használat ${usd(m.use_usd[i])} · háttér ${usd(m.bg_usd[i])}</small></div>
+<div class="track"><div class="seg s-use" style="width:${m.use_usd[i] / maxT * 100}%"></div><div class="seg s-bg" style="width:${m.bg_usd[i] / maxT * 100}%"></div><div class="capline" style="left:${30 / maxT * 100}%"></div></div>
+<div class="v">${usd(m.total_usd[i])} USD</div></div>`).join('');
+
+const dayTxt = d => d[0] ? `${d[0]}. naptól olcsó modell` + (d[1] ? `, ${d[1]}. naptól háttér áll` : '') + (d[2] ? `, ${d[2]}. naptól minden AI áll` : '') : 'nem éri el';
+const rows = [
+  ['Ma, plafon nélkül (valós igény)', m.total_usd.map(usd)],
+  ['… ebből amit ő indít', m.use_usd.map(usd)],
+  ['… ebből háttérmunka', m.bg_usd.map(usd)],
+  ['Ma, a 30 USD-s plafonnal', m.capped_usd.map(usd)],
+  ['Mikor ér a plafonhoz', m.threshold_days.map(dayTxt)],
+  ['A jóváhagyott terv után', m.after453_usd.map(usd)],
+  ['A terv + a három javaslat után', m.after_audit_usd.map(usd)],
+];
+document.getElementById('t-users').innerHTML = `<thead><tr><th></th>${U.map(u => `<th class="num">${esc(u)}</th>`).join('')}</tr></thead><tbody>` +
+  rows.map((r, j) => `<tr${j === 0 ? ' class="tot"' : ''}><td>${esc(r[0])}</td>${r[1].map(v => `<td class="num">${esc(v)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+document.getElementById('t-assume').innerHTML = `<thead><tr><th>Mit csinál</th>${U.map(u => `<th class="num">${esc(u)}</th>`).join('')}</tr></thead><tbody>` +
+  D.assume.map(r => `<tr><td>${esc(r[0])}</td>${r.slice(1).map(v => `<td class="num">${esc(v)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+
+let cur = 2;
+const sel = document.getElementById('sel');
+function drawTop() {
+  sel.innerHTML = U.map((u, i) => `<button type="button" data-i="${i}" aria-pressed="${i === cur}">${esc(u)}</button>`).join('');
+  const t = [...F].sort((a, b) => b.usd[cur] - a.usd[cur]).slice(0, 10);
+  const mx = t[0].usd[cur];
+  document.getElementById('toplist').innerHTML = t.map((x, k) => `<div class="trow"><div>${k + 1}.</div>
+<div>${esc(x.name)} <span class="note">· ${esc(x.src)} · ${x.group === 'Háttér' ? 'háttér' : 'használat'}</span> ${tag(x.verdict)}<div class="tbar${x.group === 'Háttér' ? ' bg' : ''}" style="width:${x.usd[cur] / mx * 100}%"></div></div>
+<div class="v">${usd(x.usd[cur])} USD</div></div>`).join('');
+}
+sel.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; cur = +b.dataset.i; drawTop(); });
+drawTop();
+
+const hid = [
+  ['hypothesis', 'Minden éjjel a drága modellen fut; 30 nap alatt 4 új mintát hozott (mintánként kb. 1 USD).'],
+  ['council', 'Napi kb. 30 hívás, ebből kb. 18 vita-üzenet, amit senki nem lát; 30 nap alatt 2 új állítás a Szakértők oldalon.'],
+  ['fact_merge', 'Minden hétfőn az összes tényt újra elbírálja a drága modellen, akkor is, ha semmi nem változott.'],
+  ['prediction', 'Hetente a drága modellen készül, de az iPhone-on nincs hol megjelenjen.'],
+  ['brief', 'Látszik, de a gép minden frissítésnél kb. 1700 szónyi belső gondolkodást számláz egy rövid értékelésért.'],
+  ['meal_coach', 'Látszik, de minden szerkesztésnél újra elkészül: étkezésenként átlag kétszer fizetünk érte.'],
+  ['chat_post', 'Minden chatválasz után 3–4 kisebb hívás fut (forrásjelölés, javasolt kérdések, tényfelismerés), maximális gondolkodással.'],
+  ['memory', 'Napi összefoglaló, kapcsolati háló, profil: csak a chat emlékezetét táplálja. Olcsó, ezért marad.'],
+];
+const hidOff = `<div class="item"><b class="c">0 USD most</b><h3>Régi napi üzenetek kapuja</h3><p>Az időzítőt november 19-én kikapcsoltuk, de egy nyitva maradt régi webes lap december 9-ig percenként hívta a szervert, és az minden alkalommal a drága modellen újragenerálta a napi üzeneteket: 30 nap alatt 2,14 USD. A kapu ma is nyitva; egy ilyen lap felhasználónként havi kb. 3,7 USD-t égetne. ${tag('kikapcsolnánk')}</p></div>`;
+document.getElementById('hidden').innerHTML = hid.map(([k, t]) => { const x = F.find(y => y.key === k);
+  return `<div class="item"><b class="c">${usd(x.usd[2])} USD/hó</b><h3>${esc(x.name)}</h3><p>${esc(t)} ${tag(x.verdict)}</p><p class="note">Látható-e: ${esc(x.visible)}</p></div>`; }).join('') + hidOff;
+
+document.getElementById('decs').innerHTML = D.decisions.map((d, i) => `<div class="dec"><h3>${i + 1}. ${esc(d.t)}</h3>
+<dl><dt>A helyzet</dt><dd>${esc(d.s)}</dd><dt>A gond</dt><dd>${esc(d.g)}</dd></dl>
+<div class="scroll"><table><thead><tr><th>Lehetőség</th><th>Amit csinálunk</th><th>Mi az ára</th></tr></thead><tbody>${d.o.map(o => `<tr><td><b>${esc(o[0])}</b></td><td>${esc(o[1])}</td><td>${esc(o[2])}</td></tr>`).join('')}</tbody></table></div>
+<div class="rec"><b>Az ajánlásom:</b> ${esc(d.r)}</div></div>`).join('');
+
+const order = [...F].sort((a, b) => (a.group > b.group ? -1 : a.group < b.group ? 1 : b.usd[2] - a.usd[2]));
+document.getElementById('t-all').innerHTML = `<thead><tr><th>Funkció</th><th>Fajta</th><th>Adat</th>${U.map((u, i) => `<th class="num">${i + 1}.</th>`).join('')}<th>Látható az appban?</th><th>Használod?</th><th>Mit ad</th><th>Javaslat</th><th class="num">Megtakarítás (3.)</th><th>A terv lefedi?</th></tr></thead><tbody>` +
+  order.map(x => `<tr><td><b>${esc(x.name)}</b>${x.why ? `<div class="note">${esc(x.why)}</div>` : ''}</td><td>${esc(x.group)}</td><td>${esc(x.src)}</td>${x.usd.map(v => `<td class="num">${usd(v)}</td>`).join('')}<td>${esc(x.visible)}</td><td>${esc(x.owner)}</td><td>${esc(x.value)}</td><td>${tag(x.verdict)}</td><td class="num">${x.saving_usd[2] ? usd(x.saving_usd[2]) : ''}</td><td>${esc(x.covered)}</td></tr>`).join('') +
+  `<tr class="tot"><td>Összesen</td><td></td><td></td>${m.total_usd.map(v => `<td class="num">${usd(v)}</td>`).join('')}<td colspan="6"></td></tr></tbody>`;
+document.getElementById('offsum').textContent = usd(m.off_total_usd) + ' USD';
+document.getElementById('t-off').innerHTML = `<thead><tr><th>Funkció</th><th>Egységár</th><th>Adat</th><th class="num">Havi USD/fő, ha futna</th><th>Mai állapot</th><th>Javaslat</th></tr></thead><tbody>` +
+  m.off.map(o => `<tr><td><b>${esc(o.name)}</b></td><td>${esc(o.unit)}</td><td>${esc(o.src)}</td><td class="num">${usd(o.usd)}</td><td>${esc(o.state)}</td><td>${esc(o.verdict)}</td></tr>`).join('') + '</tbody>';
+}
+</script>
+</body>
+</html>
