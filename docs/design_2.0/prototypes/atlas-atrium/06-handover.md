@@ -58,7 +58,7 @@ what a fix touched.
 | Baseline | `-atrium NO` still opens the untouched Világos app | `03` #5 |
 | Small iPhone (SE 3rd gen, 375 pt) | all five pages fit: header row, seven day chips, hero slab, dock with five labels | sheet in the session's scratch (not committed); bar tile fix verified there |
 | Motion | demo autopilot run recorded at 60+ fps: scroll fold/unfold, tab walk, past day and back, score push/pop, bar restore | `shots/07-demo-flow-light.mp4`, frames `05`/`06` |
-| Automated tests | app: **1094 tests in 135 suites passed**; kit: see below | `xcodebuild test` logs |
+| Automated tests | app: **1094 tests in 135 suites passed**; kit: 2090 tests, 8 timing tests in five data/chat suites failed while the machine's load average was ~950 on 18 cores — rerun alone, **57/57 passed**; the branch touches only three colour files of the kit, none of those suites | `xcodebuild test` logs |
 
 **Fixed during the round:** the dock's active tile stayed on „Ma" when the app opened on another tab (matched geometry
 without an animation) → one sliding tile; the compact header was hard to read over scrolling text → floor-colour veil;
