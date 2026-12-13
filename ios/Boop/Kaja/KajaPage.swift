@@ -51,6 +51,10 @@ struct KajaRoot: View {
     @State private var week: Week?
     @State private var started = false
     @Environment(EvadStore.self) private var evad: EvadStore?
+    /// Atlas · Zúzmara (mezo-r36n9.439): the shared selected day; nil outside the experiment's shell.
+    @Environment(ZMDay.self) private var zday: ZMDay?
+    /// Atlas · Zúzmara: the Étel tab root, whose sub-pages sit under the bar's own „+".
+    @Environment(\.zmTabRoot) private var zmTabRoot
 
     private var cal: Calendar { food?.calendar ?? .current }
     private var today: String { ymd(Date()) }
@@ -85,8 +89,13 @@ struct KajaRoot: View {
                                                  onOpenPantry: { row in subPantry = KajaPantryRef(row: row) })
                     case .goals: KajaGoalsPage(model: model, onClose: { sub = nil },
                                                onSet: setGoal)
-                    case .score: KajaScorePage(model: model, onClose: { sub = nil },
-                                               onMeal: openMeal)
+                    case .score:
+                        if ZMLook.isOn {
+                            ZMEtelScorePage(model: model, onClose: { sub = nil }, onMeal: openMeal)
+                        } else {
+                            KajaScorePage(model: model, onClose: { sub = nil },
+                                          onMeal: openMeal)
+                        }
                     }
                 }
                 .modifier(itemPages(meal: $subMeal, recipe: $subRecipe, pantry: $subPantry))
@@ -196,7 +205,8 @@ struct KajaRoot: View {
             default: break
             }
         }
-        .task {
+        // keyed on the client: as a tab root (Atlas · Zúzmara) the page can mount before the food client exists
+        .task(id: food != nil) {
             guard store == nil, let food else { return }
             undo.onToast = { toast = $0 }
             undo.onClear = { if toast == $0 { toast = nil } }
@@ -207,14 +217,34 @@ struct KajaRoot: View {
             moment.onRefresh = { Task { await reload() } }
             let s = KajaStore(cache: cache) { try await food.kajaDay($0) }
             store = s
-            await s.load(date: today)
-            await etel.loadDay(food: food, now: Date())
+            // Atlas · Zúzmara: the first day is the shared day (Étel may look ahead); otherwise today, as always
+            let first = ZMLook.isOn ? (zday?.day(allowFuture: true) ?? today) : today
+            await s.load(date: first)
+            await etel.loadDay(food: food, now: first == today ? Date() : date(first))
             await etel.loadWords(food: food)   // Boop's written verdicts on the meal pages
         }
     }
 
     @ViewBuilder private var page: some View {
-        if let model, !ReviewSwitch.holdLoading {
+        if ZMLook.isOn {
+            // Atlas · Zúzmara (mezo-r36n9.439): the frost board, fed the same model and callbacks; it draws its own
+            // loading / error states under a header that stays put while another day loads.
+            ZMEtelPage(model: ReviewSwitch.holdLoading ? nil : model, date: store?.date ?? "", stale: store?.stale ?? false,
+                       loading: store?.loading ?? true, problem: store?.problem, onClose: onClose,
+                       onPick: { d in Task { await select(d) } },
+                       onCalendar: { calendarOpen = true },
+                       onOpen: { s in sub = s },
+                       onMeal: openMeal,
+                       onFactor: { f in
+                           factor = f
+                           Task { await loadFactorWeek() }
+                       },
+                       onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
+                       pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
+                       menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 },
+                       onRetry: { Task { await reload() } })
+                .refreshable { await reload() }
+        } else if let model, !ReviewSwitch.holdLoading {
             KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,
                      onPick: { d in Task { await select(d) } },
                      onCalendar: { calendarOpen = true },
@@ -316,7 +346,8 @@ struct KajaRoot: View {
 
     /// What every sub-page keeps from the Kaja page under it: the toasts with „Visszavonás", the „+", the job watch.
     private var subPage: KajaSubPageChrome {
-        KajaSubPageChrome(toast: $toast, undo: undo, onPlus: { openCapture() }, watch: { await watchJobs() })
+        KajaSubPageChrome(toast: $toast, undo: undo, onPlus: { openCapture() }, watch: { await watchJobs() },
+                          plus: !(ZMLook.isOn && zmTabRoot))
     }
 
     private func openMeal(_ id: UUID) {
@@ -384,9 +415,11 @@ private struct KajaSubPageChrome: ViewModifier {
     let undo: MealUndo
     let onPlus: () -> Void
     let watch: () async -> Void
+    /// False only in the Atlas · Zúzmara Étel tab, where the bar's „+" stays on screen over the sub-pages.
+    var plus = true
     func body(content: Content) -> some View {
         content
-            .overlay(alignment: .bottom) { VKFloatingPlus(raised: true, action: onPlus) }
+            .overlay(alignment: .bottom) { if plus { VKFloatingPlus(raised: true, action: onPlus) } }
             .vkToast($toast, action: undo.action(for: toast)) { undo.undo() }
             .task { await watch() }
             .vkPage()
