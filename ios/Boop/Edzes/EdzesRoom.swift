@@ -503,7 +503,10 @@ struct EdzesRoom: View {
     // MARK: - Világos face (S4)
 
     @ViewBuilder private var vilagosFace: some View {
-        EdzesFulView(model: fulModel, actions: fulActions)
+        // ATLAS · Horizont (mezo-r36n9.440): the same model and actions, the Horizont face
+        Group {
+            if HZLook.isOn { HZEdzesView(model: fulModel, actions: fulActions) } else { EdzesFulView(model: fulModel, actions: fulActions) }
+        }
         .navigationDestination(item: $fulLayer) { layer in
             fulLayerView(layer).environment(store?.videos).nkToast($toast).vkPage()
         }
