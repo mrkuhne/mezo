@@ -11,8 +11,19 @@ public enum VKHeroTone: Sendable {
     /// Each deep tone with its light-mode answer: the same hue, lifted to a pastel that fades into the light ground
     /// towards the bottom row (§13), never an inverted colour.
     public var colors: [Color] {
-        darkColors.enumerated().map { i, d in Color.vk(d.color, light: d.pastel(row: i / 3)) }
+        if GLLook.on { return VKHeroTone.glacier }
+        return darkColors.enumerated().map { i, d in Color.vk(d.color, light: d.pastel(row: i / 3)) }
     }
+
+    /// Under the Gleccser look (mezo-r36n9.430) every old top panel is the same cold sky: the page's hue lives in
+    /// the redesigned pages' atmosphere instead.
+    static let glacier: [Color] = [
+        Color.vk(Color(hex: 0x0D2743), light: Color(hex: 0xCFE4F6)), Color.vk(Color(hex: 0x103258), light: Color(hex: 0xD6E8F7)),
+        Color.vk(Color(hex: 0x123A66), light: Color(hex: 0xC6DFF5)),
+        Color.vk(Color(hex: 0x0A2038), light: Color(hex: 0xDDECF8)), Color.vk(Color(hex: 0x0C2844), light: Color(hex: 0xE2EFFA)),
+        Color.vk(Color(hex: 0x0D2C4C), light: Color(hex: 0xD8E9F8)),
+        GL.ground, GL.ground, GL.ground,
+    ]
 
     private struct Tone {
         let r, g, b: Double

@@ -5,16 +5,16 @@ import SwiftUI
 public enum VK {
     // ground and ink
     /// A soft grey dark, not near-black (owner 2026-12-07: „túl sötét", wanted a greyer dark everywhere).
-    public static let ground = Color.vk(Color(red: 0.125, green: 0.13, blue: 0.145),          // #202125
+    public static let ground = GLLook.on ? GL.ground : Color.vk(Color(red: 0.125, green: 0.13, blue: 0.145),          // #202125
                                          light: Color(red: 0.941, green: 0.941, blue: 0.961))  // #F0F0F5
-    public static let ink = Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))      // #17181C
-    public static let ink2 = Color.vk(.white.opacity(0.64), light: Color(red: 0.29, green: 0.294, blue: 0.32))   // #4A4B52
-    public static let ink3 = Color.vk(.white.opacity(0.36), light: Color(red: 0.40, green: 0.405, blue: 0.44))  // #666770, AA on the ground
+    public static let ink = GLLook.on ? GL.ink : Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))      // #17181C
+    public static let ink2 = GLLook.on ? GL.ink2 : Color.vk(.white.opacity(0.64), light: Color(red: 0.29, green: 0.294, blue: 0.32))   // #4A4B52
+    public static let ink3 = GLLook.on ? GL.ink3 : Color.vk(.white.opacity(0.36), light: Color(red: 0.40, green: 0.405, blue: 0.44))  // #666770, AA on the ground
     /// The "contrast ink" behind every old literal white on glass: white in dark, the ink colour in light, so
     /// `VK.fg.opacity(x)` keeps its role (a faint fill, a soft label) in both looks.
-    public static let fg = Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))
-    public static let track = Color.vk(.white.opacity(0.08), light: .black.opacity(0.07))
-    public static let hairline = Color.vk(.white.opacity(0.08), light: .black.opacity(0.08))
+    public static let fg = GLLook.on ? GL.ink : Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))
+    public static let track = GLLook.on ? GL.track : Color.vk(.white.opacity(0.08), light: .black.opacity(0.07))
+    public static let hairline = GLLook.on ? GL.hairline : Color.vk(.white.opacity(0.08), light: .black.opacity(0.08))
 
     // score hues: strong end, light end
     public static let terheles = Color(red: 0.98, green: 0.52, blue: 0.13)        // #FA8521
@@ -43,7 +43,7 @@ public enum VK {
     public static let onHue = Color(red: 0.125, green: 0.13, blue: 0.145)
 
     public static func shade(_ opacity: Double) -> Color {
-        Color.vk(.black.opacity(opacity), light: Color(red: 0.36, green: 0.33, blue: 0.55).opacity(opacity * 0.4))
+        Color.vk(.black.opacity(opacity), light: (GLLook.on ? Color(hex: 0x2B6CB0) : Color(red: 0.36, green: 0.33, blue: 0.55)).opacity(opacity * 0.4))
     }
     /// A dark veil (under a sheet, behind a photo label): black in dark, a light ink veil in light.
     public static func scrim(_ opacity: Double) -> Color {

@@ -21,7 +21,7 @@ public struct VKPillow: View {
     public init(radius: CGFloat = VK.cardRadius, dark: Bool = false) { self.radius = radius; self.dark = dark }
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        let p = dark ? VKPillowPaint.dark : VKPillowPaint.light
+        let p = GLLook.on ? (dark ? VKPillowPaint.glDark : VKPillowPaint.glLight) : (dark ? VKPillowPaint.dark : VKPillowPaint.light)
         shape.fill(LinearGradient(colors: [p.top, p.bottom], startPoint: .top, endPoint: .bottom))
             // glint across the upper-left
             .overlay(shape.fill(LinearGradient(stops: [.init(color: p.glint, location: 0), .init(color: p.glint.opacity(0), location: 0.4)],
@@ -56,6 +56,18 @@ public struct VKPillowPaint: Sendable {
         glint: .white.opacity(0.07), underside: .black.opacity(0.35), rim: .white.opacity(0.24),
         hairline: .white.opacity(0.06), halo: Color(white: 0.85).opacity(0.06),
         shadow: .black.opacity(0.55), contact: .black.opacity(0.45))
+    /// The pillow under the Gleccser look (mezo-r36n9.430): packed snow in daylight, lit ice at night — so every page
+    /// still built from the Világos kit sits in the same cold family as the redesigned main pages.
+    static let glLight = VKPillowPaint(
+        top: .white, bottom: Color(hex: 0xF3F8FD), glint: .white,
+        underside: Color(hex: 0x2B6CB0).opacity(0.08), rim: .white,
+        hairline: Color(hex: 0x0F2944).opacity(0.06), halo: .clear,
+        shadow: Color(hex: 0x2B6CB0).opacity(0.13), contact: Color(hex: 0x0F2944).opacity(0.05))
+    static let glDark = VKPillowPaint(
+        top: Color(hex: 0x15324F), bottom: Color(hex: 0x0F2741),
+        glint: .white.opacity(0.07), underside: .black.opacity(0.30), rim: .white.opacity(0.24),
+        hairline: .white.opacity(0.06), halo: Color(hex: 0x4FB3FF).opacity(0.05),
+        shadow: .black.opacity(0.45), contact: .black.opacity(0.40))
 }
 
 /// Inks drawn on the glass in both looks.
