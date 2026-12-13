@@ -4972,5 +4972,15 @@
     "mit_kapsz": "Öt különböző, részletesen kidolgozott terv a Ma oldalra a te elveid szerint: bézs és tört fehér alap, sötétbarna a Ma színe, a többi terület a saját színével jelölve, valódi fotókkal, lekerekített formákkal. Mind az öt megtartja a Ma oldal összes mostani funkcióját. A szimulátorban kipróbálható vázlat és képsorok készültek; az appban még semmi nem változott, rád vár, melyik irány tetszik.",
     "session": "Arculat — designkutatás három irányra",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.436": {
+    "cim": "ATLAS · Csillagkép — önálló dizájnkísérlet",
+    "tipus": "Funkció",
+    "szakasz": "Kísérlet",
+    "terulet": [
+      "Alapok"
+    ],
+    "mit_kapsz": "Egy teljesen új kinézet kipróbálható változata külön ágon: öt egyenrangú főoldal (Ma, Étel, Napló, Edzés, Test), egysoros fejléc, összecsukódó alsó sáv, öt részoldal, világos és sötét mód, saját képek. Minden funkció megmaradt; a mostani appot nem érinti, jóváhagyásra vár.",
+    "munkamenet": "ATLAS — Csillagkép kísérlet"
   }
 }

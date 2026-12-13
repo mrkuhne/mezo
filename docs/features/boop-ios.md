@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-12
+updated: 2026-12-13
 tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -1585,6 +1585,20 @@ counts only what is still missing (`HabitStore.lancaidRemaining`: a reading alre
 a Rutin draft saved on the Láncaid step reopens past it when the feature is off (`RutinStep.resume(index:lancaidOn:)`);
 the chain reminders' permission is also asked after the first saved habit and after the Láncaid chains are created, not
 only from the room's toggle.
+
+### Experiment: the Csillagkép look (spike branch only, `mezo-r36n9.436`)
+
+On branch `spike/atlas-csillagkep` (never merged) a second look, **ATLAS · Csillagkép**, sits behind a DEBUG/review
+switch: launch with `-atlas.look csillag` (UserDefaults `atlas.look`). Without it the app is unchanged. The shell
+becomes five equal pages (Ma · Étel · Napló · Edzés · Test) under one short top row (wordmark, „Ma”, calendar,
+settings) and a two-row bar (Atlas entry + mic + `+`, five tabs) that folds on scroll. Every face binds to the same
+stores and routes as the shipped page (state-inline pages branch on `\.ckLook`, pure-view pages get a sibling face at
+the mount point), so the deep flows (capture, check-in, player, rooms, chat, Testadatok) open unchanged. Kit
+`BoopDesign/Csillag/` (`CK*`), app `ios/Boop/Csillag/`, art `Csillag/CsillagArt.xcassets` (fal.ai, ledger in the
+design folder). Review flags (DEBUG): `-vtab`, `-ckScrolled YES` (+ `-ckScrollBack YES`), `-ckDetail
+etelscore|muscles|metric`, `-ckDemo YES` (an automatic tour for recordings). The plan preview transport answers
+`getSportRecovery` with fixture muscles. Design, function map and hand-over:
+`docs/design_2.0/prototypes/atlas-csillagkep/`.
 
 ## 3. Architecture & data flow
 
