@@ -33,35 +33,13 @@ struct NaploPage: View {
     /// A missed moment of the shown day, caught up from the „Mai négy" strip.
     @State private var catchUpCover: NaploFourCover?
 
+    /// The Pára shell's Napló: the shared header and week, the blocks in the mist (the logic below is the same).
+    var para = false
+    @Environment(ParaDay.self) private var sharedDay: ParaDay?
+    @State private var paraScroll: String?
+
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(spacing: VK.gap) {
-                    hero
-                    VStack(spacing: 10) {
-                        if let env {
-                            content(env)
-                        } else {
-                            NaploPlaceholderCards()
-                            hetedRow
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                }
-                .padding(.bottom, 170)   // room for the Boop bar and the tab bar
-            }
-            .scrollIndicators(.hidden)
-            .scrollDismissesKeyboard(.interactively)
-            #if DEBUG
-            // Simulator review: `-naploScroll manual|auto`, `-naploDay yyyy-MM-dd`.
-            .task {
-                guard let to = UserDefaults.standard.string(forKey: "naploScroll") else { return }
-                try? await Task.sleep(for: .milliseconds(900))
-                proxy.scrollTo(to, anchor: .top)
-            }
-            #endif
-        }
-        .background(PRGround().ignoresSafeArea())
+        Group { if para { paraFace } else { classicFace } }
         .task(id: env.map(ObjectIdentifier.init)) {
             #if DEBUG
             if let day = UserDefaults.standard.string(forKey: "naploDay"), env != nil { pick(day) }
@@ -110,6 +88,110 @@ struct NaploPage: View {
                 Button("Kész") { typing = false }
             }
         }
+    }
+
+    private var classicFace: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: VK.gap) {
+                    hero
+                    VStack(spacing: 10) {
+                        if let env {
+                            content(env)
+                        } else {
+                            NaploPlaceholderCards()
+                            hetedRow
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+                .padding(.bottom, 170)   // room for the Boop bar and the tab bar
+            }
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+            #if DEBUG
+            // Simulator review: `-naploScroll manual|auto`, `-naploDay yyyy-MM-dd`.
+            .task {
+                guard let to = UserDefaults.standard.string(forKey: "naploScroll") else { return }
+                try? await Task.sleep(for: .milliseconds(900))
+                proxy.scrollTo(to, anchor: .top)
+            }
+            #endif
+        }
+        .background(PRGround().ignoresSafeArea())
+    }
+
+    // MARK: - The Pára face
+
+    private var paraFace: some View {
+        let today = env?.today ?? testDay(Date())
+        let d = env.map(day) ?? today
+        let week = env.map { e in NaploWeek.days(today: e.today, selected: d) { NaploWeek.hasEntry(e.ledger.ledger(for: $0)) } } ?? []
+        return PRPage(tone: .naplo, title: "Napló", day: Para.headerDay(d, today: today),
+                      week: Para.week(week, yes: "Van bejegyzés.", no: "Nincs bejegyzés."), disabledDays: Para.future(week),
+                      onPickDay: pick, onWeek: { weeks in pick(NaploWeek.shift(d, weeks: weeks, today: today)) },
+                      onCalendar: { if env != nil { calendarOpen = true } }, onToday: { pick(today) },
+                      refresh: { await refresh() }, scrollTo: $paraScroll) {
+            if let env {
+                paraContent(env)
+            } else {
+                PRTile(.porcelain) { VStack(alignment: .leading, spacing: 12) { PRSkeleton(width: 180, height: 12); PRSkeleton(width: 120, height: 34); PRSkeleton(height: 60) } }
+                PRSkeletonTile(lines: 3)
+                hetedRow
+            }
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .onChange(of: selected) { _, s in if sharedDay?.picked != s { sharedDay?.picked = s } }
+        .onChange(of: sharedDay?.picked, initial: true) { _, p in
+            guard let env else { return }
+            let want = min(p ?? env.today, env.today)
+            if want != day(env) { pick(want) }
+        }
+        #if DEBUG
+        // Simulator review: `-naploScroll manual|auto`.
+        .task {
+            guard let to = UserDefaults.standard.string(forKey: "naploScroll") else { return }
+            try? await Task.sleep(for: .milliseconds(900))
+            paraScroll = to
+        }
+        #endif
+    }
+
+    @ViewBuilder private func paraContent(_ env: RitmusEnvironment) -> some View {
+        let d = day(env)
+        let isToday = d == env.today
+        let ledger = env.ledger.ledger(for: d)
+        let brief = isToday ? morning?.brief : pastBrief
+        if !isToday, let review = dayReviews?.review(for: d) { NapErtekelesCard(review: review) }
+        ParaNaploFour(
+            moments: DayFour.build(date: d, today: env.today, checkIns: ledger.checkIns, closed: ledger.close != nil,
+                                   now: BoopClock.now(), calendar: env.calendar),
+            calendar: env.calendar, checkIns: ledger.checkIns,
+            detail: { c in
+                AnyView(VKCheckInDetail(heading: "\(CheckinDone.slotName(c.slot).uppercased()) · \(CheckinFlow.clock(c.capturedAt, env.calendar))",
+                                        pending: env.showsPending(c, date: d), answers: CheckinDone.answers(c), note: c.note,
+                                        snapshot: CheckinDone.figures(c)))
+            },
+            onNow: { slot in openPick(.cover(slot == "20:00" ? .este : .checkin)) },
+            onCatchUp: { slot in catchUpCover = NaploFourCover(date: d, slot: slot) },
+            onNew: isToday ? { openPick(.cover(.checkin)) } : nil)
+            .prArrive(0)
+        ParaNaploAverages(items: NaploDayAverages.build(
+            day: ledger.checkIns,
+            previous: NaploDayAverages.previousDays(d).map { env.ledger.ledger(for: $0).checkIns }))
+        hetedRow
+
+        PRSectionTitle(isToday ? "Mai bejegyzések" : "Bejegyzések")
+        NaploJournalCard(lines: ledger.journal, calendar: env.calendar, draft: $draft, typing: $typing,
+                         saving: saving, problem: journalProblem,
+                         onSave: { Task { await saveJournal(env) } }, onLonger: { openPick(.quick(.journal)) },
+                         isToday: isToday)
+
+        PRSectionTitle(isToday ? "Kézi rögzítés" : "Kézi rögzítés · ezen a napon").id("manual")
+        manualRows(env, day: d, isToday: isToday)
+
+        PRSectionTitle("Automatikus").id("auto")
+        autoRows(env, day: d, brief: brief?.date == d ? brief : nil)
     }
 
     /// „yyyy-MM-dd" of a picked calendar day in the ledger's calendar.

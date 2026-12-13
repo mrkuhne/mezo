@@ -27,8 +27,7 @@ struct ParaNaploPage: View {
     let onTab: (VKTab) -> Void
     var onHeted: () -> Void = {}
     var body: some View {
-        NaploPage(onTab: onTab, onHeted: onHeted)
-            .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 70) }
+        NaploPage(onTab: onTab, onHeted: onHeted, para: true)
     }
 }
 
