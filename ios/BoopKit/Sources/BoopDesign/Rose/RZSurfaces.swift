@@ -35,7 +35,8 @@ public struct RZPaneShape: View {
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         shape.fill(solid ? AnyShapeStyle(RZ.groundTop) : AnyShapeStyle(LinearGradient(colors: [RZ.glassTop, RZ.glassLow], startPoint: .top, endPoint: .bottom)))
-            .overlay { if let tint { shape.fill(tint) } }
+            // the tint is a wash from the top-trailing corner, never a flat fill: pass it already faint (≈ 0.1–0.2)
+            .overlay { if let tint { shape.fill(LinearGradient(colors: [tint, tint.opacity(0)], startPoint: .topTrailing, endPoint: .bottomLeading)) } }
             .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: RZ.glassRim, location: 0), .init(color: RZ.glassRim.opacity(0), location: 0.45)],
                                                        startPoint: .top, endPoint: .bottom), lineWidth: 1.2))
             .overlay(shape.strokeBorder(contrast == .increased ? RZ.ink3 : RZ.glassEdge, lineWidth: contrast == .increased ? 1 : 0.7))

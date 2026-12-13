@@ -269,7 +269,7 @@ private extension View {
     /// Rosé: the weekly learning card on the same pearl pane as every Ma block, a lilac wash for its hue.
     func tanulasRest() -> some View { self
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background { RZPaneShape(radius: RZ.Radius.pane, lift: .raised, tint: VK.alvas) }
+        .background { RZPaneShape(radius: RZ.Radius.pane, lift: .raised, tint: VK.alvas.opacity(0.18)) }
     }
 }
 

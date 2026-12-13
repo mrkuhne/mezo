@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-12
+updated: 2026-12-13
 tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -359,6 +359,13 @@ energy curve, paths) are this doc's base state; **B2 Gerinc** (2026-11-11) then 
 spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (2026-11-12) then added the offline-first daily loop (check-in, goal, evening close, journal, Boop chat, reminders); **B4 Étel** (2026-11-13) then added the food room (Ma · Receptek · Kamra · Hét, offline-first meal capture, barcode, photos, sensitivities); and the **home screen + area-page kit** (2026-11-16) put a ring of eight area orbs in front of Ma and gave every area one frame to be built from, with **Ma itself becoming a living wall** of at most three cards; **B6 Évad S1** (2026-11-20) turned Terv into **Évad** — the season page with its live consequence preview; B5's remaining parts, B6 S2–S4, B7 and B8 follow. The web PWA keeps running until Boop covers it.
 
 ## 2. User-facing behavior
+
+> **Design experiment on a branch, not on `main` (2026-12-13, `mezo-r36n9.429`):** branch `spike/atlas-rose` re-composes
+> the shell and the five main places (Ma · Étel · Napló · Edzés · Test) in the „ATLAS Rosé" look — new kit
+> `BoopDesign/Rose/` (`RZ*`), a five-tab `RZDock` that folds into „Kérdezd Atlastól", one pinned one-line header
+> (`RZPage`/`RZHeader`), the shared day `AtlasDay`, Étel promoted from the Kaja room to a tab. Stores, routes and
+> server calls are unchanged. Everything below still describes `main`. Direction, function map, run guide and
+> self-critique: `docs/design_2.0/prototypes/atlas-rose/`.
 
 - **The app icon (`mezo-r36n9.34`, 2026-11-13):** the Napkelte scene itself — Forma's painted sky, the four hazy
   ridges and the orb cresting them — with the iOS 18 dark and tinted variants. It is generated, not hand-drawn:
