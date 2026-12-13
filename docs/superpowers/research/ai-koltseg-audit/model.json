@@ -1,0 +1,965 @@
+{
+ "features": [
+  {
+   "key": "chat",
+   "name": "Chat — tervezés és válasz",
+   "group": "Használat",
+   "terra": 1.0,
+   "src": "mért",
+   "unit": 8.7,
+   "unit_label": "kérdés",
+   "visible": "igen (Boop chat)",
+   "owner": "igen — 34 kérdés/30 nap, utoljára 12-13",
+   "value": "Válaszol, és közben naplóz, edzést és receptet készít: az app legértékesebb AI-része.",
+   "verdict": "olcsóbbra",
+   "save": 0.55,
+   "covered": ".453 2. és 3. lépés (gyorsítótár, gyors út)",
+   "why": "A tervező a drága modellen kérdésenként átlag 1,6 kört fut, minden kör az egész előzményt viszi.",
+   "usd": [
+    5.22,
+    13.05,
+    40.39,
+    69.37,
+    117.6
+   ],
+   "saving_usd": [
+    2.87,
+    7.18,
+    22.21,
+    38.16,
+    64.68
+   ]
+  },
+  {
+   "key": "chat_post",
+   "name": "Chat — utómunka (forrásjelölés, Szakértők-jelölés, javasolt kérdések, tényfelismerés)",
+   "group": "Használat",
+   "terra": 0.0,
+   "src": "mért",
+   "unit": 0.42,
+   "unit_label": "kérdés",
+   "visible": "részben (a válasz alatti „Erre építettem”, javaslatchipek; a tények a Tudásban)",
+   "owner": "igen, 12-09 óta",
+   "value": "Megmutatja, mire épült a válasz, és tanul a beszélgetésből.",
+   "verdict": "olcsóbbra",
+   "save": 0.5,
+   "covered": "nem (alacsonyabb gondolkodási szint kell)",
+   "why": "Olcsó modell, de „magas” gondolkodási szinten: a kimenet nagy része gondolkodás.",
+   "usd": [
+    0.25,
+    0.63,
+    1.89,
+    3.15,
+    5.04
+   ],
+   "saving_usd": [
+    0.13,
+    0.32,
+    0.94,
+    1.57,
+    2.52
+   ]
+  },
+  {
+   "key": "chat_media",
+   "name": "Chat — fotó vagy fájl a kérdéshez",
+   "group": "Használat",
+   "terra": 0.7,
+   "src": "becsült",
+   "unit": 0.45,
+   "unit_label": "csatolás",
+   "visible": "igen",
+   "owner": "1 alkalom (12-10)",
+   "value": "Ételfotóról, leletről, képernyőképről is lehet kérdezni.",
+   "verdict": "megtartjuk",
+   "save": 0,
+   "covered": "—",
+   "why": "",
+   "usd": [
+    0.0,
+    0.02,
+    0.06,
+    0.14,
+    0.27
+   ],
+   "saving_usd": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "meal_draft",
+   "name": "Étel felismerése (fotó vagy szöveg)",
+   "group": "Használat",
+   "terra": 0.0,
+   "src": "mért",
+   "unit": 0.6,
+   "unit_label": "étkezés",
+   "visible": "igen (Étel → + )",
+   "owner": "igen — 62 felismerés/30 nap, 12-12",
+   "value": "Egy fotóból vagy mondatból kész étkezés tápértékkel: ez a napló alapja.",
+   "verdict": "megtartjuk",
+   "save": 0,
+   "covered": "—",
+   "why": "Már most a legolcsóbb beállításon fut (gondolkodás nélkül).",
+   "usd": [
+    0.18,
+    0.36,
+    0.72,
+    0.9,
+    1.08
+   ],
+   "saving_usd": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "meal_coach",
+   "name": "Étel-tanács minden mentés után",
+   "group": "Használat",
+   "terra": 0.0,
+   "src": "mért",
+   "unit": 0.91,
+   "unit_label": "étkezés",
+   "visible": "igen (az étkezés alatti értékelés)",
+   "owner": "igen — 84 tanács 43 étkezésre, 12-12",
+   "value": "Egy mondatban megmondja, hogyan illik az étkezés a naphoz.",
+   "verdict": "olcsóbbra",
+   "save": 0.6,
+   "covered": "nem",
+   "why": "Minden szerkesztés újragenerálja (étkezésenként átlag 1,95 hívás), és „magas” gondolkodási szinten fut.",
+   "usd": [
+    0.27,
+    0.55,
+    1.09,
+    1.36,
+    1.64
+   ],
+   "saving_usd": [
+    0.16,
+    0.33,
+    0.66,
+    0.82,
+    0.98
+   ]
+  },
+  {
+   "key": "recipe_import",
+   "name": "Recept beolvasása (szöveg vagy fotó; a weblap legtöbbször ingyen)",
+   "group": "Használat",
+   "terra": 0.0,
+   "src": "becsült",
+   "unit": 0.3,
+   "unit_label": "recept",
+   "visible": "igen (Receptek → beolvasás)",
+   "owner": "nincs AI-hívás: 44 recept 30 nap alatt, mind AI nélkül jött be",
+   "value": "Bármilyen receptből kész, kamrához kötött receptet csinál.",
+   "verdict": "megtartjuk",
+   "save": 0,
+   "covered": "—",
+   "why": "",
+   "usd": [
+    0.0,
+    0.01,
+    0.03,
+    0.04,
+    0.07
+   ],
+   "saving_usd": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "recipe_breakdown",
+   "name": "Recept-elemzés szövege",
+   "group": "Használat",
+   "terra": 0.0,
+   "src": "mért",
+   "unit": 0.4,
+   "unit_label": "recept",
+   "visible": "igen (receptoldal)",
+   "owner": "igen — 26 elemzés, 12-01",
+   "value": "Elmagyarázza, mit ad a recept a céljaidhoz.",
+   "verdict": "olcsóbbra",
+   "save": 0.4,
+   "covered": "nem",
+   "why": "Szerkesztésnél és kamra-változásnál újraíródik, magas gondolkodással.",
+   "usd": [
+    0.0,
+    0.02,
+    0.04,
+    0.06,
+    0.1
+   ],
+   "saving_usd": [
+    0.0,
+    0.01,
+    0.02,
+    0.02,
+    0.04
+   ]
+  },
+  {
+   "key": "recipe_workshop",
+   "name": "Receptműhely (receptet írni Boop-pal)",
+   "group": "Használat",
+   "terra": 0.0,
+   "src": "becsült",
+   "unit": 0.5,
+   "unit_label": "üzenet",
+   "visible": "igen (Receptműhely)",
+   "owner": "nem használt 11-17 óta",
+   "value": "Közösen kitalált recept a kamrából.",
+   "verdict": "megtartjuk",
+   "save": 0,
+   "covered": "—",
+   "why": "",
+   "usd": [
+    0.0,
+    0.01,
+    0.03,
+    0.05,
+    0.1
+   ],
+   "saving_usd": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "recipe_cooked",
+   "name": "„Ezt főztem” rögzítés",
+   "group": "Használat",
+   "terra": 0.0,
+   "src": "mért",
+   "unit": 0.12,
+   "unit_label": "főzés",
+   "visible": "igen",
+   "owner": "igen — 3 alkalom, 12-01",
+   "value": "A megfőzött adag egy mondatból bekerül.",
+   "verdict": "megtartjuk",
+   "save": 0,
+   "covered": "—",
+   "why": "",
+   "usd": [
+    0.0,
+    0.0,
+    0.01,
+    0.01,
+    0.02
+   ],
+   "saving_usd": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "pantry",
+   "name": "Kamra: címkefotó, webes termék, gyors hozzáadás",
+   "group": "Használat",
+   "terra": 0.0,
+   "src": "becsült",
+   "unit": 0.3,
+   "unit_label": "tétel",
+   "visible": "igen (Kamra → hozzáadás)",
+   "owner": "ritkán — utolsó címkefotó szeptemberben",
+   "value": "Új alapanyag gépelés nélkül.",
+   "verdict": "megtartjuk",
+   "save": 0,
+   "covered": "—",
+   "why": "",
+   "usd": [
+    0.01,
+    0.01,
+    0.02,
+    0.04,
+    0.09
+   ],
+   "saving_usd": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "journal",
+   "name": "Napló, hála: jelek és gyors észrevétel",
+   "group": "Használat",
+   "terra": 0.0,
+   "src": "becsült",
+   "unit": 0.1,
+   "unit_label": "bejegyzés",
+   "visible": "részben (Észrevételek)",
+   "owner": "ritkán — 7 jel 30 nap alatt",
+   "value": "A naplóból mintákat vesz észre.",
+   "verdict": "megtartjuk",
+   "save": 0,
+   "covered": "—",
+   "why": "",
+   "usd": [
+    0.0,
+    0.01,
+    0.03,
+    0.04,
+    0.06
+   ],
+   "saving_usd": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "voice",
+   "name": "Hangjegyzet leírása",
+   "group": "Használat",
+   "terra": 0.0,
+   "src": "mért",
+   "unit": 0.1,
+   "unit_label": "hangjegyzet",
+   "visible": "igen (Ritmus hangnapló)",
+   "owner": "nem — utoljára 09-30",
+   "value": "Beszélt napló szöveggé alakítva.",
+   "verdict": "megtartjuk",
+   "save": 0,
+   "covered": "—",
+   "why": "Másik szolgáltatón fut; hogy ma működik-e, nem ellenőriztük.",
+   "usd": [
+    0.0,
+    0.0,
+    0.01,
+    0.03,
+    0.06
+   ],
+   "saving_usd": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "train",
+   "name": "Edzésblokk készítése, blokk-értékelés, heti technika-finomítás",
+   "group": "Használat",
+   "terra": 1.0,
+   "src": "mért",
+   "unit": 1.0,
+   "unit_label": "(összevont)",
+   "visible": "igen (új blokk varázsló, blokk-jelentés)",
+   "owner": "igen — 3 technika-finomítás, 12-07",
+   "value": "Személyre szabott edzésterv és visszajelzés a blokk végén.",
+   "verdict": "megtartjuk",
+   "save": 0,
+   "covered": "—",
+   "why": "",
+   "usd": [
+    0.04,
+    0.12,
+    0.12,
+    0.21,
+    0.29
+   ],
+   "saving_usd": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "habit",
+   "name": "„Boop javasol” szokás-ötletek",
+   "group": "Használat",
+   "terra": 1.0,
+   "src": "becsült",
+   "unit": 2.4,
+   "unit_label": "kérés",
+   "visible": "igen (Szokások → Boop javasol)",
+   "owner": "nem használt",
+   "value": "Öt szokásötlet a céljaidhoz.",
+   "verdict": "megtartjuk",
+   "save": 0,
+   "covered": "—",
+   "why": "",
+   "usd": [
+    0.02,
+    0.05,
+    0.1,
+    0.14,
+    0.24
+   ],
+   "saving_usd": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "portrait",
+   "name": "„Mit tud rólam Boop” összefoglaló",
+   "group": "Használat",
+   "terra": 0.0,
+   "src": "mért",
+   "unit": 0.75,
+   "unit_label": "frissítés",
+   "visible": "igen (Tudás)",
+   "owner": "1 frissítés (12-10)",
+   "value": "Egy bekezdésben, mit tud rólad Boop.",
+   "verdict": "megtartjuk",
+   "save": 0,
+   "covered": "—",
+   "why": "A naplóban „ismeretlen” néven fut, ezért eddig nem látszott.",
+   "usd": [
+    0.01,
+    0.03,
+    0.06,
+    0.11,
+    0.19
+   ],
+   "saving_usd": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "brief",
+   "name": "Ma oldal: Boop napi értékelése",
+   "group": "Használat",
+   "terra": 0.0,
+   "src": "mért",
+   "unit": 0.28,
+   "unit_label": "frissítés",
+   "visible": "igen (Ma)",
+   "owner": "igen — napi ~9 frissítés, 12-13",
+   "value": "Reggel megmondja, milyen napod lesz és mire figyelj.",
+   "verdict": "olcsóbbra",
+   "save": 0.5,
+   "covered": "nem",
+   "why": "Rövid értékelés, de hívásonként ~1700 token gondolkodás: a kimenet 82 %-a.",
+   "usd": [
+    0.25,
+    0.42,
+    0.76,
+    1.01,
+    1.34
+   ],
+   "saving_usd": [
+    0.13,
+    0.21,
+    0.38,
+    0.5,
+    0.67
+   ]
+  },
+  {
+   "key": "day_review",
+   "name": "Napértékelés",
+   "group": "Használat",
+   "terra": 0.0,
+   "src": "mért",
+   "unit": 0.37,
+   "unit_label": "frissítés",
+   "visible": "igen (Napértékelés)",
+   "owner": "igen — napi 2–3, 12-12",
+   "value": "Este összefoglalja a napot.",
+   "verdict": "olcsóbbra",
+   "save": 0.4,
+   "covered": "nem",
+   "why": "Magas gondolkodási szint egy rövid összefoglalóhoz.",
+   "usd": [
+    0.11,
+    0.17,
+    0.27,
+    0.33,
+    0.44
+   ],
+   "saving_usd": [
+    0.04,
+    0.07,
+    0.11,
+    0.13,
+    0.18
+   ]
+  },
+  {
+   "key": "capacity",
+   "name": "Naptár-terhelés pontozása, átrendezési javaslatok",
+   "group": "Használat",
+   "terra": 0.0,
+   "src": "mért",
+   "unit": 0.2,
+   "unit_label": "pontozás",
+   "visible": "igen (Átrendezés)",
+   "owner": "igen — napi ~2, 12-13",
+   "value": "Látja, melyik nap túl zsúfolt.",
+   "verdict": "megtartjuk",
+   "save": 0,
+   "covered": "—",
+   "why": "",
+   "usd": [
+    0.05,
+    0.07,
+    0.1,
+    0.15,
+    0.21
+   ],
+   "saving_usd": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "szakertok",
+   "name": "Szakértők napi javaslata (kísérlet, előrejelzés)",
+   "group": "Használat",
+   "terra": 1.0,
+   "src": "mért",
+   "unit": 0.6,
+   "unit_label": "javaslat",
+   "visible": "igen (Szakértők)",
+   "owner": "igen — 3 javaslat, 12-13",
+   "value": "Kipróbálható kísérlet vagy előrejelzés a szakértőktől.",
+   "verdict": "megtartjuk",
+   "save": 0,
+   "covered": "—",
+   "why": "",
+   "usd": [
+    0.02,
+    0.02,
+    0.02,
+    0.04,
+    0.05
+   ],
+   "saving_usd": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "penz",
+   "name": "Pénz: napi hír-összefoglaló és heti áttekintés",
+   "group": "Használat",
+   "terra": 0.0,
+   "src": "becsült",
+   "unit": 0.25,
+   "unit_label": "összefoglaló",
+   "visible": "igen (Pénz)",
+   "owner": "0 USD — mind az 51 nap „csendes” volt, AI nélkül",
+   "value": "A befektetéseidet érintő hírek röviden.",
+   "verdict": "megtartjuk",
+   "save": 0,
+   "covered": "—",
+   "why": "Mindenkinek lefut naponta kétszer, akkor is, ha meg sem nyitja.",
+   "usd": [
+    0.09,
+    0.09,
+    0.16,
+    0.16,
+    0.16
+   ],
+   "saving_usd": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "mail",
+   "name": "Levelek osztályozása (ha be van kötve postafiók)",
+   "group": "Használat",
+   "terra": 0.0,
+   "src": "becsült",
+   "unit": 0.13,
+   "unit_label": "levél",
+   "cap_per_month": 450.0,
+   "visible": "igen (Levél)",
+   "owner": "nincs bekötve postafiók: 0 hívás",
+   "value": "A fontos leveleket és ajánlatokat kiemeli.",
+   "verdict": "megtartjuk",
+   "save": 0,
+   "covered": "—",
+   "why": "Napi 0,15 USD plafon védi.",
+   "usd": [
+    0.39,
+    0.78,
+    1.56,
+    2.34,
+    3.9
+   ],
+   "saving_usd": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "hypothesis",
+   "name": "Éjszakai észrevétel-keresés (hipotézis javaslat + bírálat)",
+   "group": "Háttér",
+   "terra": 1.0,
+   "src": "mért",
+   "unit": 13.96,
+   "unit_label": "nap",
+   "visible": "részben (A héted mintázatok — 30 nap alatt 4 új)",
+   "owner": "fut minden éjjel, 12-13",
+   "value": "Összefüggéseket keres az adataidban (pl. alvás és edzés).",
+   "verdict": "ritkábban",
+   "save": 0.7,
+   "covered": ".453 1. lépés: nem (szándékosan a drága modellen marad), csak gyorsítótár (−1,2 USD)",
+   "why": "Havi ~4 USD 30 nap alatt 4 új mintáért: mintánként ~1 USD.",
+   "usd": [
+    2.93,
+    3.56,
+    4.19,
+    4.82,
+    5.44
+   ],
+   "saving_usd": [
+    2.05,
+    2.49,
+    2.93,
+    3.37,
+    3.81
+   ]
+  },
+  {
+   "key": "council",
+   "name": "Szakértők esti tanácskozása (javaslat, vita, bírálat, havi mélyolvasás)",
+   "group": "Háttér",
+   "terra": 0.35,
+   "src": "mért",
+   "unit": 5.19,
+   "unit_label": "nap",
+   "visible": "részben (Szakértők — 30 nap alatt 2 új állítás); a vita sehol nem látszik",
+   "owner": "fut minden este, 12-13",
+   "value": "Hét „szakértő” véleményt formál rólad; a végeredmény a Szakértők oldalon.",
+   "verdict": "ritkábban",
+   "save": 0.6,
+   "covered": ".453 1. lépés részben (character → olcsó modell)",
+   "why": "Napi ~30 hívás, köztük ~18 vita-üzenet, amit senki nem lát; 30 nap alatt 2 új állítás.",
+   "usd": [
+    1.09,
+    1.32,
+    1.56,
+    1.79,
+    2.02
+   ],
+   "saving_usd": [
+    0.65,
+    0.79,
+    0.93,
+    1.07,
+    1.21
+   ]
+  },
+  {
+   "key": "fact_merge",
+   "name": "Heti tény-összevonás (minden tényt újra elbírál)",
+   "group": "Háttér",
+   "terra": 1.0,
+   "src": "mért",
+   "unit": 0.98,
+   "unit_label": "nap",
+   "visible": "részben (Tudás összevonási javaslatok)",
+   "owner": "igen — 12-07",
+   "value": "Rendben tartja, mit tud rólad Boop.",
+   "verdict": "ritkábban",
+   "save": 0.7,
+   "covered": ".453 1. lépés (olcsó modellre kerül)",
+   "why": "Minden hétfőn az összes tényt újraküldi, akkor is, ha semmi nem változott.",
+   "usd": [
+    0.15,
+    0.24,
+    0.44,
+    0.59,
+    0.88
+   ],
+   "saving_usd": [
+    0.1,
+    0.16,
+    0.31,
+    0.41,
+    0.62
+   ]
+  },
+  {
+   "key": "weekly",
+   "name": "Heti áttekintés és vasárnapi visszatekintés",
+   "group": "Háttér",
+   "terra": 1.0,
+   "src": "mért",
+   "unit": 1.18,
+   "unit_label": "nap",
+   "visible": "igen (A héted)",
+   "owner": "igen — 12-07, 12-13",
+   "value": "Hét végén összefoglalja, mi történt.",
+   "verdict": "megtartjuk",
+   "save": 0.85,
+   "covered": ".453 1. lépés (olcsó modellre kerül)",
+   "why": "",
+   "usd": [
+    0.28,
+    0.32,
+    0.35,
+    0.39,
+    0.42
+   ],
+   "saving_usd": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "prediction",
+   "name": "Heti előrejelzések",
+   "group": "Háttér",
+   "terra": 1.0,
+   "src": "mért",
+   "unit": 0.36,
+   "unit_label": "nap",
+   "visible": "NEM (az iPhone-on nincs hol megjelenjen)",
+   "owner": "fut hetente, 12-07",
+   "value": "Előrejelzi, mi várható a héten.",
+   "verdict": "kikapcsolnánk",
+   "save": 1.0,
+   "covered": ".453 1. lépés csak olcsóbbá teszi",
+   "why": "Az eredmény sehol nem látszik a telefonon.",
+   "usd": [
+    0.09,
+    0.1,
+    0.11,
+    0.12,
+    0.13
+   ],
+   "saving_usd": [
+    0.09,
+    0.1,
+    0.11,
+    0.12,
+    0.13
+   ]
+  },
+  {
+   "key": "memory",
+   "name": "Emlékezet karbantartása (napi összefoglaló, kapcsolati háló, emberek, profil, keresés)",
+   "group": "Háttér",
+   "terra": 0.0,
+   "src": "mért",
+   "unit": 0.25,
+   "unit_label": "nap",
+   "visible": "nem közvetlenül (a chat és a Tudás használja)",
+   "owner": "fut minden éjjel, 12-13",
+   "value": "Ettől emlékszik Boop a régi napokra.",
+   "verdict": "megtartjuk",
+   "save": 0,
+   "covered": "—",
+   "why": "Nagyon olcsó.",
+   "usd": [
+    0.04,
+    0.06,
+    0.07,
+    0.1,
+    0.12
+   ],
+   "saving_usd": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "users": [
+  "1. Alkalmi",
+  "2. Laza",
+  "3. Átlagos",
+  "4. Elkötelezett",
+  "5. Power"
+ ],
+ "total_usd": [
+  11.52,
+  22.02,
+  54.19,
+  87.5,
+  141.99
+ ],
+ "capped_usd": [
+  11.52,
+  21.34,
+  28.62,
+  30.0,
+  30.0
+ ],
+ "use_usd": [
+  6.93,
+  16.43,
+  47.47,
+  79.7,
+  132.96
+ ],
+ "bg_usd": [
+  4.58,
+  5.59,
+  6.72,
+  7.8,
+  9.02
+ ],
+ "off": [
+  {
+   "name": "Napi üzenetek (reggel, délben, este)",
+   "unit": "3 × 4,1 c/nap",
+   "usd": 3.69,
+   "src": "mért",
+   "state": "időzítő kikapcsolva 11-19 óta; egy nyitva maradt webes lap 12-09-ig mégis indította (30 nap alatt 2,14 USD)",
+   "verdict": "kikapcsolnánk (a kaput is bezárnánk)"
+  },
+  {
+   "name": "Napi kihívás",
+   "unit": "2,2 c/nap",
+   "usd": 0.65,
+   "src": "mért",
+   "state": "kikapcsolva 11-19 óta",
+   "verdict": "kikapcsolva marad"
+  },
+  {
+   "name": "Heti kísérlet-javaslat",
+   "unit": "1,5 c/hét",
+   "usd": 0.07,
+   "src": "mért",
+   "state": "kikapcsolva",
+   "verdict": "kikapcsolva marad (a Szakértők kiváltja)"
+  },
+  {
+   "name": "Heti edzés-/étrendjavaslat",
+   "unit": "1,4 c/hét",
+   "usd": 0.06,
+   "src": "mért",
+   "state": "kikapcsolva",
+   "verdict": "kikapcsolva marad"
+  },
+  {
+   "name": "Csapat-csevegés, csapat-kiadás",
+   "unit": "~0,1–0,3 c/üzenet",
+   "usd": 0.1,
+   "src": "becsült",
+   "state": "kikapcsolva",
+   "verdict": "kikapcsolva marad"
+  },
+  {
+   "name": "Tanácskártyák, beállítás-ellenőrzés",
+   "unit": "~0,1 c/kártya",
+   "usd": 0.05,
+   "src": "becsült",
+   "state": "kikapcsolva",
+   "verdict": "kikapcsolva marad"
+  },
+  {
+   "name": "Alvás-képernyőkép, életcél-javaslat, étrendsablon-értékelés, diagnózis",
+   "unit": "egyenként 0,5–5 c",
+   "usd": 0.0,
+   "src": "becsült",
+   "state": "bekapcsolva, de az iPhone-on nincs gomb hozzá",
+   "verdict": "kikapcsolnánk (rendrakás)"
+  },
+  {
+   "name": "Napzáró mondat",
+   "unit": "0,04 c",
+   "usd": 0.0,
+   "src": "mért",
+   "state": "csak egy régi tesztapp hívja",
+   "verdict": "kikapcsolnánk (rendrakás)"
+  }
+ ],
+ "saving_usd": [
+  6.22,
+  11.66,
+  28.6,
+  46.17,
+  74.84
+ ],
+ "after453_usd": [
+  6.99,
+  12.81,
+  29.47,
+  46.41,
+  73.81
+ ],
+ "after_audit_usd": [
+  4.6,
+  9.55,
+  24.6,
+  40.17,
+  65.8
+ ],
+ "threshold_days": [
+  [
+   null,
+   null,
+   null
+  ],
+  [
+   30,
+   null,
+   null
+  ],
+  [
+   13,
+   27,
+   null
+  ],
+  [
+   9,
+   16,
+   22
+  ],
+  [
+   6,
+   10,
+   14
+  ]
+ ],
+ "off_total_usd": 4.62
+}
