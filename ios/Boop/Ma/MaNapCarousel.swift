@@ -120,27 +120,9 @@ private struct MaSportSlide: View {
     let today: Bool
     let onOpen: () -> Void
 
-    private struct Item { let title: String; let detail: String; let time: String?; let done: Bool; let gym: Bool }
-
-    private var item: Item? {
-        let d = brief.day
-        if let s = d.session {
-            let minutes = s.done ? s.doneMinutes ?? s.minutes : s.minutes
-            let detail = [s.exercises.isEmpty ? nil : "\(s.exercises.count) gyakorlat", minutes.map { "kb. \($0) perc" }]
-                .compactMap { $0 }.joined(separator: " · ")
-            return Item(title: s.title, detail: detail, time: s.time ?? s.plannedTime, done: s.done, gym: true)
-        }
-        if let sp = d.sport.first {
-            let minutes = sp.done ? sp.doneMinutes ?? sp.minutes : sp.minutes
-            return Item(title: SportKind(wire: sp.sport).name, detail: minutes.map { "\($0) perc" } ?? "", time: sp.time,
-                        done: sp.done, gym: false)
-        }
-        return nil
-    }
-
     var body: some View {
         let d = brief.day
-        let it = item
+        let it = MaSportItem.of(brief)
         Button(action: onOpen) {
             MaSlideShell(hue: VK.terheles, hue2: VK.terheles2) {
                 Image(it?.gym == true ? "kaja-edzes-dumbbell" : "kaja-ikon-steps").resizable().scaledToFit()
@@ -184,18 +166,9 @@ private struct MaSportSlide: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibility)
+        .accessibilityLabel(MaSportItem.spoken(brief))
         .accessibilityHint("Megnyitja az Edzés fület")
         .accessibilityAddTraits(.isButton)
-    }
-
-    private var accessibility: String {
-        let d = brief.day
-        var parts = ["Sport"]
-        if let it = item { parts.append("\(it.title)\(it.time.map { ", \($0)" } ?? "")\(it.detail.isEmpty ? "" : ", \(it.detail)")\(it.done ? ", kész" : "")") }
-        else { parts.append("ma pihenőnap") }
-        if let steps = d.steps { parts.append("\(steps) lépés a \(d.stepsGoal)-ből") }
-        return parts.joined(separator: ". ")
     }
 }
 
@@ -207,12 +180,8 @@ private struct MaHealthSlide: View {
     @Environment(MorningStore.self) private var morning: MorningStore?
 
     var body: some View {
-        let today = vitals?.today.isEmpty == false ? vitals!.today : testDay(Date())
-        let summary = maHealthSummary(bodyInputs(vitals: vitals, suly: suly?.snapshot, brief: morning?.brief, today: today),
-                                      load: testLoad(vitals))
-        let headline = summary.map { bodySummaryText($0).headline } ?? gapHeadline
-        let sub = summary.map(maHealthSub) ?? gapSub
-        let waiting = if summary == nil, case .loading = gap { true } else { false }
+        let lens = MaHealthLens(vitals: vitals, suly: suly, brief: morning?.brief)
+        let summary = lens.summary, headline = lens.headline, sub = lens.sub, waiting = lens.waiting
         Button(action: onOpen) {
             MaSlideShell(hue: VK.regen, hue2: VK.alvas) {
                 ZStack(alignment: .topTrailing) {
@@ -254,11 +223,68 @@ private struct MaHealthSlide: View {
             await suly?.load()
         }
     }
+}
+
+/// Today's movement in one line — the gym session, or with none the first sport. Shared by the shipped Sport slide and
+/// the Csillagkép Mozgás lens, so both always say the same thing.
+struct MaSportItem {
+    let title: String
+    let detail: String
+    let time: String?
+    let done: Bool
+    let gym: Bool
+
+    static func of(_ brief: Brief) -> MaSportItem? {
+        let d = brief.day
+        if let s = d.session {
+            let minutes = s.done ? s.doneMinutes ?? s.minutes : s.minutes
+            let detail = [s.exercises.isEmpty ? nil : "\(s.exercises.count) gyakorlat", minutes.map { "kb. \($0) perc" }]
+                .compactMap { $0 }.joined(separator: " · ")
+            return MaSportItem(title: s.title, detail: detail, time: s.time ?? s.plannedTime, done: s.done, gym: true)
+        }
+        if let sp = d.sport.first {
+            let minutes = sp.done ? sp.doneMinutes ?? sp.minutes : sp.minutes
+            return MaSportItem(title: SportKind(wire: sp.sport).name, detail: minutes.map { "\($0) perc" } ?? "", time: sp.time,
+                               done: sp.done, gym: false)
+        }
+        return nil
+    }
+
+    static func spoken(_ brief: Brief) -> String {
+        let d = brief.day
+        var parts = ["Sport"]
+        if let it = of(brief) { parts.append("\(it.title)\(it.time.map { ", \($0)" } ?? "")\(it.detail.isEmpty ? "" : ", \(it.detail)")\(it.done ? ", kész" : "")") }
+        else { parts.append("ma pihenőnap") }
+        if let steps = d.steps { parts.append("\(steps) lépés a \(d.stepsGoal)-ből") }
+        return parts.joined(separator: ". ")
+    }
+}
+
+/// What the health watcher says today — the summary, or why there is none yet. Shared by the shipped Egészség slide
+/// and the Csillagkép lens.
+@MainActor
+struct MaHealthLens {
+    let summary: BodySummary?
+    let headline: String
+    let sub: String
+    /// True while the Health data is still being read (draw the skeleton).
+    let waiting: Bool
 
     /// Why there is no summary: still loading, no Health data, no measurement from last night yet, or still learning.
     private enum Gap { case loading, unavailable, noMeasurement, learning(have: Int) }
 
-    private var gap: Gap {
+    init(vitals: VitalsStore?, suly: SulyStore?, brief: Brief?) {
+        let today = vitals?.today.isEmpty == false ? vitals!.today : testDay(Date())
+        let summary = maHealthSummary(bodyInputs(vitals: vitals, suly: suly?.snapshot, brief: brief, today: today),
+                                      load: testLoad(vitals))
+        let gap = Self.gap(vitals)
+        self.summary = summary
+        headline = summary.map { bodySummaryText($0).headline } ?? Self.headline(gap)
+        sub = summary.map(maHealthSub) ?? Self.sub(gap)
+        waiting = if summary == nil, case .loading = gap { true } else { false }
+    }
+
+    private static func gap(_ vitals: VitalsStore?) -> Gap {
         guard let vitals, vitals.loaded else { return .loading }
         if vitals.unavailable { return .unavailable }
         let watched = VitalKind.watched.compactMap { vitals.readings[$0] }
@@ -267,7 +293,7 @@ private struct MaHealthSlide: View {
         return .unavailable
     }
 
-    private var gapHeadline: String {
+    private static func headline(_ gap: Gap) -> String {
         switch gap {
         case .loading: "Betöltöm…"
         case .unavailable: "Nem látom az Egészség adataidat"
@@ -276,7 +302,7 @@ private struct MaHealthSlide: View {
         }
     }
 
-    private var gapSub: String {
+    private static func sub(_ gap: Gap) -> String {
         switch gap {
         case .loading: "Az Egészség adataidat olvasom."
         case .unavailable: "Ha az óra és az Egészség app adatot ad, itt látod."

@@ -101,6 +101,7 @@ struct CKShell: View {
         .animation(CK.motion(CK.navigation, reduce: reduce), value: barHidden)
         .environment(\.ckLook, true)
         .environment(\.ckChrome, chrome)
+        .environment(\.ckOpenRoom, { e in push(.room(e)) })
         .environment(day)
         .tint(CK.cyan)
         .background { if let morning { MorningTriggers(store: morning) } }

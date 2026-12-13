@@ -51,6 +51,9 @@ struct KajaRoot: View {
     @State private var week: Week?
     @State private var started = false
     @Environment(EvadStore.self) private var evad: EvadStore?
+    /// The look experiment (`mezo-r36n9.436`): its switch and the day the five pages share.
+    @Environment(\.ckLook) private var ckLook
+    @Environment(CKDay.self) private var ckDay: CKDay?
 
     private var cal: Calendar { food?.calendar ?? .current }
     private var today: String { ymd(Date()) }
@@ -214,7 +217,31 @@ struct KajaRoot: View {
     }
 
     @ViewBuilder private var page: some View {
-        if let model, !ReviewSwitch.holdLoading {
+        if ckLook {
+            // the Csillagkép look experiment (`mezo-r36n9.436`): Étel as a main page, over the same model and routes
+            if let model, !ReviewSwitch.holdLoading {
+                CKEtelFace(model: model, stale: store?.stale ?? false,
+                           onPick: { d in Task { await select(d) } },
+                           onCalendar: { calendarOpen = true },
+                           onOpen: { s in sub = s },
+                           onMeal: openMeal,
+                           onFactor: { f in
+                               factor = f
+                               Task { await loadFactorWeek() }
+                           },
+                           onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
+                           pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
+                           menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 })
+                    .refreshable { await reload() }
+                    .onChange(of: ckDay?.ymd, initial: true) { _, shared in
+                        let want = shared ?? today
+                        if want != store?.date { Task { await select(want) } }
+                    }
+                    .onChange(of: store?.date) { _, d in if let d { ckDay?.share(d, today: today) } }
+            } else {
+                CKEtelWaiting(problem: store?.problem, loading: store?.loading ?? true) { Task { await reload() } }
+            }
+        } else if let model, !ReviewSwitch.holdLoading {
             KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,
                      onPick: { d in Task { await select(d) } },
                      onCalendar: { calendarOpen = true },
