@@ -5065,5 +5065,27 @@
     "szulo": "mezo-r36n9",
     "cim": "Saját edzés a beszélgetésből",
     "mit_kapsz": "Boop összerakja a mai edzést a gyakorlataidból, sorozatokkal és ismétlésszámokkal. A kártyán átírhatod, egy koppintással elmentődik, és mára elindítható."
+  },
+  "mezo-r36n9.451": {
+    "tipus": "Kutatás",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "session": "Boop AI-költség modell",
+    "szulo": "mezo-r36n9",
+    "cim": "Mennyibe kerül egy felhasználó AI-ja havonta",
+    "mit_kapsz": "Megmértük, mennyibe kerül egy felhasználó mesterséges intelligenciája: átlagosan kb. 18 dollár havonta, kétharmada háttérmunka. Egy állítható modell mutatja a keveset, átlagosan és sokat használó felhasználót, és hogy hol lehet a felét megspórolni."
+  },
+  "mezo-r36n9.452": {
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "session": "Boop AI-költség modell",
+    "szulo": "mezo-r36n9",
+    "cim": "A napi üzenetek december 9. óta nem készülnek",
+    "mit_kapsz": "Kiderítjük, miért nem készül a reggeli, déli és esti üzenet december 9. óta, és ha hiba, megjavítjuk."
   }
 }
