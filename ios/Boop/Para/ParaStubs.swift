@@ -13,16 +13,14 @@ struct ParaMaPage: View {
     var onHeti: () -> Void = {}
     var onHeted: () -> Void = {}
     var body: some View {
-        MaPage(onScore: onScore, onTab: onTab, onRoom: onRoom, onChat: onChat, onHeti: onHeti, onHeted: onHeted)
-            .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 70) }
+        MaPage(onScore: onScore, onTab: onTab, onRoom: onRoom, onChat: onChat, onHeti: onHeti, onHeted: onHeted, para: true)
     }
 }
 
+/// The Étel place: the food root as a main page (its stores, sheets and pushed pages unchanged).
 struct ParaEtelTab: View {
-    var body: some View {
-        KajaRoot(onClose: {}, start: nil)
-            .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 70) }
-    }
+    var start: KajaRoot.Week? = nil
+    var body: some View { KajaRoot(onClose: {}, start: start, tabRoot: true) }
 }
 
 struct ParaNaploPage: View {

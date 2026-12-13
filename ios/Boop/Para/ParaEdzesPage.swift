@@ -426,18 +426,23 @@ private struct ParaSegments: View {
     }
 }
 
-/// A small half-dial: the week's load on its scale, your own optimal band as a thicker faint arc, the value as a dot.
+/// A small half-dial: a value on its scale, your own band as a thicker faint arc, the value as a dot.
 struct ParaLoadGauge: View {
     let value: Double
     let top: Double
     let band: ClosedRange<Double>?
+    var hue: Color = .white
+    /// Nothing measured: only the empty scale.
+    var empty = false
     @State private var shown: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduce
 
+    private var target: Double { empty ? 0 : min(max(value / max(top, 1), 0), 1) }
+
     var body: some View {
-        ParaLoadGaugeFace(t: shown, band: band.map { ($0.lowerBound / top)...min($0.upperBound / top, 1) })
-            .onAppear { withAnimation(reduce ? nil : PRMotion.settle.delay(0.15)) { shown = min(max(value / top, 0), 1) } }
-            .onChange(of: value) { _, v in withAnimation(reduce ? PRMotion.still : PRMotion.settle) { shown = min(max(v / top, 0), 1) } }
+        ParaLoadGaugeFace(t: shown, band: band.map { ($0.lowerBound / max(top, 1))...min($0.upperBound / max(top, 1), 1) }, hue: hue, empty: empty)
+            .onAppear { withAnimation(reduce ? nil : PRMotion.settle.delay(0.15)) { shown = target } }
+            .onChange(of: target) { _, v in withAnimation(reduce ? PRMotion.still : PRMotion.settle) { shown = v } }
             .accessibilityHidden(true)
     }
 }
@@ -445,6 +450,8 @@ struct ParaLoadGauge: View {
 private struct ParaLoadGaugeFace: View, @preconcurrency Animatable {
     var t: Double
     let band: ClosedRange<Double>?
+    let hue: Color
+    let empty: Bool
     var animatableData: Double { get { t } set { t = newValue } }
 
     var body: some View {
@@ -454,14 +461,16 @@ private struct ParaLoadGaugeFace: View, @preconcurrency Animatable {
             func arc(_ a: Double, _ b: Double) -> Path {
                 Path { p in p.addArc(center: c, radius: r, startAngle: .degrees(180 + 180 * a), endAngle: .degrees(180 + 180 * b), clockwise: false) }
             }
-            ctx.stroke(arc(0, 1), with: .color(.white.opacity(0.20)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            ctx.stroke(arc(0, 1), with: .color(.white.opacity(0.22)), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: empty ? [2, 5] : []))
             if let band {
                 ctx.stroke(arc(band.lowerBound, band.upperBound), with: .color(.white.opacity(0.30)), style: StrokeStyle(lineWidth: 9, lineCap: .round))
             }
-            ctx.stroke(arc(0, max(t, 0.001)), with: .color(.white), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+            guard !empty else { return }
+            ctx.stroke(arc(0, max(t, 0.001)), with: .color(hue), style: StrokeStyle(lineWidth: 3, lineCap: .round))
             let ang = Angle.degrees(180 + 180 * t).radians
             let pt = CGPoint(x: c.x + r * cos(ang), y: c.y + r * sin(ang))
-            ctx.fill(Path(ellipseIn: CGRect(x: pt.x - 6, y: pt.y - 6, width: 12, height: 12)), with: .color(.white))
+            ctx.fill(Path(ellipseIn: CGRect(x: pt.x - 6.5, y: pt.y - 6.5, width: 13, height: 13)), with: .color(.white))
+            ctx.fill(Path(ellipseIn: CGRect(x: pt.x - 3, y: pt.y - 3, width: 6, height: 6)), with: .color(hue == .white ? Color(white: 0.2) : hue))
         }
     }
 }

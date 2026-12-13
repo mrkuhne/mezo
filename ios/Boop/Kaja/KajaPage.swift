@@ -11,6 +11,9 @@ struct KajaRoot: View {
     let onClose: () -> Void
     /// Opened for the weekly menu or the shopping list (`mezo-r36n9.417`): that page follows at once.
     var start: Week?
+    /// The Pára shell's Étel place: the main page in the mist (no back button), sharing the picked day.
+    var tabRoot = false
+    @Environment(ParaDay.self) private var sharedDay: ParaDay?
     @Environment(\.foodClient) private var food
     @Environment(\.serverCache) private var cache
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
@@ -70,6 +73,11 @@ struct KajaRoot: View {
 
     var body: some View {
         page
+        .onChange(of: sharedDay?.etelWeek, initial: true) { _, w in
+            guard tabRoot, let w, let target = Week(rawValue: w) else { return }
+            sharedDay?.etelWeek = nil
+            Task { try? await Task.sleep(for: .milliseconds(380)); week = target }   // after the place has changed
+        }
         .animation(reduceMotion ? nil : VKMotion.reveal, value: store?.day == nil)   // the skeleton fades into the day
         .background(PRGround().ignoresSafeArea())
         .navigationDestination(item: $sub) { which in
@@ -107,9 +115,9 @@ struct KajaRoot: View {
         .navigationDestination(item: $week) { w in
             Group {
                 switch w {
-                case .menu: EtelMenuPage(crumb: "Kaja", close: { week = nil }, openRecipes: { week = nil; sub = .search },
+                case .menu: EtelMenuPage(crumb: tabRoot ? "Étel" : "Kaja", close: { week = nil }, openRecipes: { week = nil; sub = .search },
                                          picture: { etel.picture(of: $0) }, look: EtelLook.kaja)
-                case .list: EtelListPage(crumb: "Kaja", close: { week = nil }, openMenu: { week = .menu })
+                case .list: EtelListPage(crumb: tabRoot ? "Étel" : "Kaja", close: { week = nil }, openMenu: { week = .menu })
                 }
             }
             .environment(evad)
@@ -214,7 +222,34 @@ struct KajaRoot: View {
     }
 
     @ViewBuilder private var page: some View {
-        if let model, !ReviewSwitch.holdLoading {
+        if tabRoot, let model, !ReviewSwitch.holdLoading {
+            ParaEtelPage(model: model, today: today, stale: store?.stale ?? false,
+                         onPick: { d in Task { await select(d) } },
+                         onCalendar: { calendarOpen = true },
+                         onOpen: { s in sub = s },
+                         onMeal: openMeal,
+                         onFactor: { f in
+                             factor = f
+                             Task { await loadFactorWeek() }
+                         },
+                         onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
+                         onLog: { composer = MealStart(entrance: .pick) },
+                         pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
+                         menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 },
+                         refresh: { await reload() })
+                .onChange(of: store?.date) { _, d in
+                    let picked = (d == nil || d == today) ? nil : d
+                    if sharedDay?.picked != picked { sharedDay?.picked = picked }
+                }
+                .onChange(of: sharedDay?.picked, initial: true) { _, d in
+                    let want = min(d ?? today, today)
+                    if let have = store?.date, have != want { Task { await select(want) } }
+                }
+        } else if tabRoot {
+            ParaEtelEmpty(today: today, problem: store?.problem, loading: store?.loading ?? true, onCalendar: { calendarOpen = true }) {
+                Task { await reload() }
+            }
+        } else if let model, !ReviewSwitch.holdLoading {
             KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,
                      onPick: { d in Task { await select(d) } },
                      onCalendar: { calendarOpen = true },

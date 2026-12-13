@@ -25,6 +25,8 @@ enum PRTab: String, CaseIterable, Identifiable {
 @MainActor @Observable final class ParaDay {
     /// `yyyy-MM-dd`, nil = today.
     var picked: String?
+    /// A link into the Étel place's week pages („menu" / „list"); the place takes it and clears it.
+    var etelWeek: String?
 }
 
 /// **The Pára shell**: five places, each with its own navigation stack, under one custom bar — the five places,
@@ -98,7 +100,7 @@ struct ParaShell: View {
         switch t {
         case .ma:
             ParaMaPage(onScore: { k in open(.score(k)) }, onTab: { select(PRTab($0)) }, onPlace: select,
-                       onRoom: { e in if e.hue == .fuel && e.sub == nil { select(.etel) } else { open(.room(e, over: nil)) } },
+                       onRoom: { e in open(.room(e, over: nil)) },
                        onChat: { open(.chat) }, onHeti: { push(.testadatok(.het)) }, onHeted: { push(.aHeted) })
         case .etel:
             ParaEtelTab()
@@ -160,8 +162,8 @@ struct ParaShell: View {
         case "edzes": open(.tab(.edzes))
         case "test": open(.tab(.test))
         case "etel": paths = [:]; select(.etel)
-        case "lista": select(.etel); push(.room(RoomEntry(.fuel, sub: "list")), on: .etel)
-        case "menu": select(.etel); push(.room(RoomEntry(.fuel, sub: "menu")), on: .etel)
+        case "lista": paths = [:]; select(.etel); day.etelWeek = "list"
+        case "menu": paths = [:]; select(.etel); day.etelWeek = "menu"
         case "alvas": push(.room(RoomEntry(.alvas)))
         case "suly": push(.room(RoomEntry(.suly)))
         case "testadatok": push(.testadatok(.page))
@@ -196,7 +198,7 @@ struct ParaShell: View {
             // food is a place of its own now: the plain Étel room is the Étel tab
             if e.hue == .fuel {
                 paths = [:]; select(.etel)
-                if e.sub != nil { push(.room(e), on: .etel) }
+                day.etelWeek = e.sub
                 return
             }
             if let over { select(PRTab(over)) }

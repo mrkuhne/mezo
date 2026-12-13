@@ -51,38 +51,17 @@ struct MaPage: View {
     /// „Boop a tegnapodról” sheet (`mezo-r36n9.327`).
     @State private var yesterdayOpen: DayReview?
 
+    /// The Pára shell's Ma: the shared header and week, the blocks in the mist (the logic below is the same).
+    var para = false
+    @Environment(ParaDay.self) private var sharedDay: ParaDay?
+    @Environment(SulyStore.self) private var sulyStore: SulyStore?
+    @State private var paraScroll: String?
+
     private var waiting: Bool { brief == nil && (ReviewSwitch.holdLoading || morning?.loading ?? false || (pastDay != nil && !pastFailed)) }
     private var brief: Brief? { ReviewSwitch.holdLoading ? nil : pastDay == nil ? morning?.brief : pastBrief }
 
     var body: some View {
-        ScrollViewReader { proxy in
-        ScrollView {
-            VStack(spacing: VK.gap) {
-                hero.id("top")
-                VStack(spacing: VK.gap) {
-                    if waiting { MaPlaceholderCards().transition(.opacity) }
-                    ForEach(sections, id: \.self) { section($0) }
-                    if brief == nil {
-                        if !waiting, pastDay == nil, problemNote == nil {
-                            emptyCard(napEmptyState(link))
-                        }
-                    }
-                }
-                .padding(.horizontal, 16)
-            }
-            .padding(.bottom, 170)   // room for the Boop bar and the tab bar
-        }
-        .scrollIndicators(.hidden)
-        #if DEBUG
-        // Simulator review: `-maScroll mid|bottom`.
-        .task {
-            guard let to = UserDefaults.standard.string(forKey: "maScroll") else { return }
-            try? await Task.sleep(for: .milliseconds(900))
-            proxy.scrollTo(to, anchor: .top)
-        }
-        #endif
-        }
-        .background(PRGround().ignoresSafeArea())
+        Group { if para { paraFace } else { classicFace } }
         .task(id: vitals != nil) { await vitals?.load() }   // re-runs once the store arrives after sign-in
         .task { await loadFood() }
         .task(id: testadatok != nil) { await testadatok?.loadCard() }
@@ -127,6 +106,135 @@ struct MaPage: View {
         // Simulator review: `-maCalendar YES` opens the calendar.
         .task { if UserDefaults.standard.bool(forKey: "maCalendar") { calendarOpen = true } }
         #endif
+    }
+
+    private var classicFace: some View {
+        ScrollViewReader { proxy in
+        ScrollView {
+            VStack(spacing: VK.gap) {
+                hero.id("top")
+                VStack(spacing: VK.gap) {
+                    if waiting { MaPlaceholderCards().transition(.opacity) }
+                    ForEach(sections, id: \.self) { section($0) }
+                    if brief == nil {
+                        if !waiting, pastDay == nil, problemNote == nil {
+                            emptyCard(napEmptyState(link))
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+            .padding(.bottom, 170)   // room for the Boop bar and the tab bar
+        }
+        .scrollIndicators(.hidden)
+        #if DEBUG
+        // Simulator review: `-maScroll mid|bottom`.
+        .task {
+            guard let to = UserDefaults.standard.string(forKey: "maScroll") else { return }
+            try? await Task.sleep(for: .milliseconds(900))
+            proxy.scrollTo(to, anchor: .top)
+        }
+        #endif
+        }
+        .background(PRGround().ignoresSafeArea())
+    }
+
+    // MARK: - The Pára face
+
+    private var paraToday: String { maDayString(Date()) }
+    private var paraSelected: String { pastDay.map(maDayString) ?? paraToday }
+
+    private var paraFace: some View {
+        let week = NaploWeek.days(today: paraToday, selected: paraSelected) { _ in false }
+        return PRPage(tone: .ma, title: "Ma", day: Para.headerDay(paraSelected, today: paraToday),
+                      week: week.map { d in
+                          VKWeekDay(date: d.id, letter: d.letter, number: d.number, isToday: d.isToday, isSelected: d.isSelected,
+                                    mark: .none, accessibility: "\(d.letter) \(d.number)." + (d.isToday ? " Ma." : "") + (d.isFuture ? " Még nem jött el." : ""))
+                      },
+                      disabledDays: Para.future(week),
+                      onPickDay: { pick(testNoon($0)) },
+                      onWeek: { pick(testNoon(NaploWeek.shift(paraSelected, weeks: $0, today: paraToday))) },
+                      onCalendar: { calendarOpen = true }, onToday: { pick(nil) }, scrollTo: $paraScroll,
+                      controls: { PRRoundButton("person", label: "Fiók", size: 38, action: openAccount) }) {
+            ParaMaScores(rings: dailyScores(brief), waiting: waiting, disabled: pastDay != nil, onScore: onScore).id("top").prArrive(0)
+            if waiting { ParaMaPlaceholder().transition(.opacity) }
+            ForEach(sections, id: \.self) { paraSection($0) }
+            if brief == nil, !waiting, pastDay == nil, problemNote == nil { paraEmpty(napEmptyState(link)) }
+        }
+        .onChange(of: pastDay) { _, d in
+            let picked = d.map(maDayString)
+            if sharedDay?.picked != picked { sharedDay?.picked = picked }
+        }
+        .onChange(of: sharedDay?.picked, initial: true) { _, d in
+            let want = d.flatMap { $0 < paraToday ? $0 : nil }
+            if want != pastDay.map(maDayString) { pick(want.flatMap(testNoon)) }
+        }
+        #if DEBUG
+        // Simulator review: `-maScroll mid|bottom|szokasok|rutin`.
+        .task {
+            guard let to = UserDefaults.standard.string(forKey: "maScroll") else { return }
+            try? await Task.sleep(for: .milliseconds(900))
+            paraScroll = to
+        }
+        #endif
+    }
+
+    @ViewBuilder private func paraSection(_ s: MaSection) -> some View {
+        switch s {
+        case .problem:
+            if let note = problemNote {
+                PRTile(.glass) {
+                    PRProblem(note) { if let day = pastDay { pick(day) } else { Task { await morning?.load(date: Date()) } } }
+                }
+            }
+        case .boop:
+            if let brief {
+                let head = maiCopy(brief, .forma).headline
+                let text = brief.brief.map(\.text).joined(separator: " ")
+                ParaMaMessage(title: head.isEmpty ? "Atlas üzenete" : head, text: text.isEmpty ? "Még gyűjtöm a mai képet." : text,
+                              time: maClock(brief.generatedAt), today: pastDay == nil, yesterday: yesterdayReview?.preview,
+                              onYesterday: { yesterdayOpen = yesterdayReview }, onOpen: onChat)
+                    .id("scene").prArrive(1)
+            }
+        case .napCarousel:
+            if let brief {
+                PRSectionTitle(pastDay == nil ? "A mai napod" : "A napod")
+                ParaMaDay(brief: brief, kajaPoints: pastDay == nil ? kaja?.score : nil, today: pastDay == nil,
+                          health: pastDay == nil ? MaHealthFacts(vitals: vitals, suly: sulyStore?.snapshot, brief: morning?.brief) : nil,
+                          onKaja: { onRoom(RoomEntry(.fuel)) }, onSport: { onTab(.edzes) }, onHealth: { onTab(.test) })
+                    .id("mid").prArrive(2)
+                    .task(id: sulyStore != nil) {
+                        // the scale's values count too: read once, after the page has settled (never at launch itself)
+                        try? await Task.sleep(for: .seconds(2))
+                        guard !Task.isCancelled else { return }
+                        await sulyStore?.load()
+                    }
+            }
+        case .timeline:
+            if let brief { ParaMaTimeline(entries: dayTimeline(brief), brief: brief).id("bottom") }
+        default:
+            // the weekly card, the habits, the Rutin and the experts keep their own views (skinned by the kit)
+            section(s)
+        }
+    }
+
+    private func paraEmpty(_ state: NapEmptyState) -> some View {
+        let copy = napCopy(state)
+        return PRTile(.porcelain) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(copy.title).font(.prHeadline).prInk(1).accessibilityAddTraits(.isHeader)
+                Text(copy.sentence).font(.prBody).prInk(2).fixedSize(horizontal: false, vertical: true)
+                if let action = copy.action {
+                    PRPill(action, wide: true) {
+                        switch state {
+                        case .notConnected: connecting = true
+                        case .offline, .syncFailed: Task { await link?.syncNow() }
+                        default: break
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private func loadFood() async {

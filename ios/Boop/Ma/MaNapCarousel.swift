@@ -207,12 +207,11 @@ private struct MaHealthSlide: View {
     @Environment(MorningStore.self) private var morning: MorningStore?
 
     var body: some View {
-        let today = vitals?.today.isEmpty == false ? vitals!.today : testDay(Date())
-        let summary = maHealthSummary(bodyInputs(vitals: vitals, suly: suly?.snapshot, brief: morning?.brief, today: today),
-                                      load: testLoad(vitals))
-        let headline = summary.map { bodySummaryText($0).headline } ?? gapHeadline
-        let sub = summary.map(maHealthSub) ?? gapSub
-        let waiting = if summary == nil, case .loading = gap { true } else { false }
+        let facts = MaHealthFacts(vitals: vitals, suly: suly?.snapshot, brief: morning?.brief)
+        let summary = facts.summary
+        let headline = facts.headline
+        let sub = facts.sub
+        let waiting = facts.waiting
         Button(action: onOpen) {
             MaSlideShell(hue: VK.regen, hue2: VK.alvas) {
                 ZStack(alignment: .topTrailing) {
@@ -254,11 +253,29 @@ private struct MaHealthSlide: View {
             await suly?.load()
         }
     }
+}
 
-    /// Why there is no summary: still loading, no Health data, no measurement from last night yet, or still learning.
+/// What the Egészség summary says on Ma — the dial's two numbers and the two lines — or why there is none yet
+/// (still loading, no Health data, no measurement from last night, still learning). One source for every look.
+struct MaHealthFacts {
+    let summary: (normal: Int, checked: Int)?
+    let headline: String
+    let sub: String
+    let waiting: Bool
+
+    @MainActor init(vitals: VitalsStore?, suly: SulySnapshot?, brief: Brief?) {
+        let today = vitals?.today.isEmpty == false ? vitals!.today : testDay(Date())
+        let s = maHealthSummary(bodyInputs(vitals: vitals, suly: suly, brief: brief, today: today), load: testLoad(vitals))
+        let gap = Self.gap(vitals)
+        summary = s.map { (normal: $0.normal, checked: $0.checked) }
+        headline = s.map { bodySummaryText($0).headline } ?? Self.headline(gap)
+        sub = s.map(maHealthSub) ?? Self.sub(gap)
+        if s == nil, case .loading = gap { waiting = true } else { waiting = false }
+    }
+
     private enum Gap { case loading, unavailable, noMeasurement, learning(have: Int) }
 
-    private var gap: Gap {
+    @MainActor private static func gap(_ vitals: VitalsStore?) -> Gap {
         guard let vitals, vitals.loaded else { return .loading }
         if vitals.unavailable { return .unavailable }
         let watched = VitalKind.watched.compactMap { vitals.readings[$0] }
@@ -267,7 +284,7 @@ private struct MaHealthSlide: View {
         return .unavailable
     }
 
-    private var gapHeadline: String {
+    private static func headline(_ gap: Gap) -> String {
         switch gap {
         case .loading: "Betöltöm…"
         case .unavailable: "Nem látom az Egészség adataidat"
@@ -276,7 +293,7 @@ private struct MaHealthSlide: View {
         }
     }
 
-    private var gapSub: String {
+    private static func sub(_ gap: Gap) -> String {
         switch gap {
         case .loading: "Az Egészség adataidat olvasom."
         case .unavailable: "Ha az óra és az Egészség app adatot ad, itt látod."
