@@ -4999,5 +4999,20 @@
     "mit_kapsz": "Ha a telefon értesítés-kezelője elakad, az app most lefagyhat abban a pillanatban, amikor egy alvás- vagy falértesítést visszavon. A javítás után ez a háttérben történik, és az app akkor sem akad meg.",
     "session": "Atlas · Zúzmara — önálló designkísérlet",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.432": {
+    "cim": "ATLAS · Tengerszem: arculatkísérlet a ködös hegyi tó képből",
+    "tipus": "Kinézet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma",
+      "Étel",
+      "Napló",
+      "Edzés",
+      "Test"
+    ],
+    "mit_kapsz": "Egy teljes, kipróbálható arculatkísérlet a szimulátorban: a nap egy hegyi tó körüli táj, minden főoldalnak saját „időjárása” (valódi tájkép-háttér), a pontszámok tó-mélységként telnek, Atlas hangja dőlt betűs. Öt egyenrangú főoldal (Ma, Étel, Napló, Edzés, Test), egysoros fejléc (Atlas, naptár, beállítások) közös napválasztóval, és alsó sáv, amely görgetéskor „Kérdezd Atlastól” mezővé csukódik. Minden mostani funkció megmaradt; a régi kinézet egy kapcsolóval visszahozható. Képernyőképek, bemutató videó, funkciótérkép és önkritika készült; a main-re nem került, rád vár, tetszik-e az irány.",
+    "session": "ATLAS · Tengerszem arculatkísérlet",
+    "szulo": "mezo-r36n9"
   }
 }
