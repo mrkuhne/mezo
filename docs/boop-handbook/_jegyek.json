@@ -5014,5 +5014,20 @@
     "mit_kapsz": "Egy teljes, kipróbálható arculatkísérlet a szimulátorban: a nap egy hegyi tó körüli táj, minden főoldalnak saját „időjárása” (valódi tájkép-háttér), a pontszámok tó-mélységként telnek, Atlas hangja dőlt betűs. Öt egyenrangú főoldal (Ma, Étel, Napló, Edzés, Test), egysoros fejléc (Atlas, naptár, beállítások) közös napválasztóval, és alsó sáv, amely görgetéskor „Kérdezd Atlastól” mezővé csukódik. Minden mostani funkció megmaradt; a régi kinézet egy kapcsolóval visszahozható. Képernyőképek, bemutató videó, funkciótérkép és önkritika készült; a main-re nem került, rád vár, tetszik-e az irány.",
     "session": "ATLAS · Tengerszem arculatkísérlet",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.428": {
+    "cim": "Atlas · Átrium: önálló újratervezés-kísérlet öt fő oldallal",
+    "tipus": "Kinézet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma",
+      "Étel",
+      "Napló",
+      "Edzés",
+      "Test"
+    ],
+    "mit_kapsz": "Egy külön ágon kipróbálható teljes látványterv a referenciakép alapján: napfényes, krémszínű belső udvar boltívvel, a kért vastag üveg csak a főszereplőkön (a nap kártyája, a fejléc és az alsó sáv). Egysoros fejléc (név, naptár, beállítások), közös napválasztó minden oldalhoz, görgetéskor összecsukódó alsó sáv a „Kérdezd Atlastól” mezővel, külön világos és sötét változat. Minden mostani funkció megmaradt; a régi kinézet egy kapcsolóval visszahozható. Képek, videó és önértékelés készült; semmi nem került az élő appba, rád vár a döntés.",
+    "session": "Atlas — Átrium designkísérlet",
+    "szulo": "mezo-r36n9"
   }
 }
