@@ -63,3 +63,49 @@ of the above) · **stagger(i)** 0.34 s + 40 ms per line (a page's lines arriving
 | 18 | Empty ↔ active | Empty tile cross-fades into the loaded page | — |
 | 19 | Keyboard | Napló journal keeps its Mentés / Kész bar above the keyboard | — |
 | 20 | Pagers | `PCCarousel` with free scroll and dots, snapping per page | Stacks at accessibility sizes |
+
+## 3. Functional audit
+
+Method: every shipping main page was audited first (`audit/*.md`: every control, data field, state, route and trap);
+each Porcelán page keeps the shipping page's root (stores, sheets, covers, destinations, tasks) and swaps only the
+face, behind `PorcelanLook.on` (`-porcelan NO` gives the shipping face back). The old → new mapping of every section
+and control is in `03-ia-terkep.md` §2.
+
+**Code footprint.** New: kit `BoopDesign/Porcelan/` (4 files), `ios/Boop/Porcelan/` (shell + 5 page folders, ~4 600
+lines), `Assets.xcassets/Porcelan/` (9 images). Shipping files touched only by a face switch and the shared-day sync:
+`ShellView` (one line), `KajaPage.swift` (`KajaRoot`), `EdzesRoom.swift`, `NapView.swift` (Edzés wait screens),
+`TestPage.swift` (`TestTab`). No backend, API, data model, store, AI contract or project-file change.
+
+| Area | Verified in the simulator (stills in `screens/`) | Not verified / limits |
+|---|---|---|
+| Frame | One-row header on all five pages, light + dark; week strip under it; bottom bar open and folded („Kérdezd Atlastól"); sub-page header (back · wordmark · action) | The fold driven by a real finger scroll (only the state was forced); 44-pt targets checked in code, not with Accessibility Inspector |
+| Shared day | `-pcDay 2026-12-10`: Ma and Napló both on Thursday, „Ma" chip shown; past score tiles pressed-in | Étel / Edzés / Test following a pick made on another page by hand (code path reviewed, the demo recording exercises it) |
+| Ma | Today (scores, Atlas note, day doors, legacy cards), past day, loading skeleton | The problem banner and the no-brief empty tile (shown only for a moment during load) |
+| Étel | Today; locked day (`-etelDay empty`: „Még zárva", unlock sentence, „Még hátra mára") | Score page face, glucose bead → meal, hour „+" → composer, offline line |
+| Napló | Today (moments, Atlas note, manual rows), past day (2 / 4, check-in times) | Journal sheet (`PNaploJournalSheet`) save, keyboard bar, steppers |
+| Edzés | Today's session hero, Indítás, Mezociklus bars | Rest / done / running variants, wait screens, week-plan tray, sport sheets |
+| Test | Body figure (neutral — the preview profile has no sex), key readings, Egészségfigyelő | Female / male figure on a real profile (selection code reviewed), `-previewTest off/empty/nohealth` |
+| Details | Score detail (Regeneráció) light + dark; weight trend page light + dark | Terhelés / Alvás detail variants; Étel score page |
+| Accessibility | Dynamic Type relative fonts everywhere, accessibility-size layouts (stacks) in code, VoiceOver labels on icon-only controls | Not walked through with VoiceOver or at AX5 text size in this run |
+| Small iPhone | — | Not run on the smallest width (only iPhone 17 Pro Max); layouts use flexible widths and stack at large text |
+| Motion | Implemented per §2; Reduce Motion paths in code | See §4: the overloaded Mac gave the simulator almost no frames, so live motion could be judged only from the self-playing demo recording, if it rendered |
+
+**Tests.** See §5 (run results are recorded there).
+
+**Known bugs / limits.**
+- Legacy Ma cards (Heti tanulás, Rutin, Szakértők, Szokások) keep their shipping glass face inside the porcelain
+  page — the most visible inconsistency (purple gradient on Ma).
+- Sub-pages not in phase 1 keep the shipping face: Étel search / goals / factor pages and the ready drawer (which
+  still says „Boop"), Napló's other log sheets, the meal composer, the chat, the capture „+" panel, the calendar sheet.
+- The Étel strip: a tap on a future day now means today (the shared day is never in the future); before, it asked
+  the server for that day.
+- Score-scene zoom ids on the Test page were dropped (those pushes slide instead of zooming).
+- The week strips of Étel show partial rings for every day of the preview week (preview data); on real data the
+  rings follow the day scores.
+
+## 4. Environment note (honest)
+
+The Mac ran ~22 simulators and ten parallel design experiments (load average 400–750). The simulator delivered almost
+no frames to the app: every SwiftUI animation froze on its first frame (app CPU 0 %). Stills were therefore taken
+with a DEBUG switch `-pcStill YES` that applies state changes without animation; motion was checked in code and with
+the self-playing `-pcDemo YES` sequence. None of this changes the app — both switches are DEBUG-only.

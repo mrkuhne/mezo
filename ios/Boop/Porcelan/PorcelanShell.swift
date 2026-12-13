@@ -292,6 +292,29 @@ struct PorcelanShell: View {
             if hue == .fuel, d.string(forKey: "previewRoomSub") == nil { select(.etel) }
             else if let hue { push(.room(RoomEntry(hue, sub: d.string(forKey: "previewRoomSub")))) }
         }
+        if d.bool(forKey: "pcDemo") { Task { await demo() } }
+    }
+
+    /// `-pcDemo YES`: plays the frame's main transitions by itself, for a screen recording (the simulator cannot be
+    /// tapped from the review scripts): the bar folds and opens, every tab in turn, a past day picked and dropped,
+    /// a score opening into its page and back, the weight page and back.
+    private func demo() async {
+        func wait(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
+        let start = UserDefaults.standard.double(forKey: "pcDemoDelay")
+        await wait(start > 0 ? start : 3)
+        chrome.folded = true; await wait(1.8)
+        chrome.folded = false; await wait(1.6)
+        for t in [PCTab.etel, .naplo, .edzes, .test, .ma] { select(t); await wait(2.2) }
+        chrome.pick(Calendar.current.date(byAdding: .day, value: -3, to: Date())); await wait(2.2)
+        select(.naplo); await wait(2)
+        chrome.pick(nil); await wait(2)
+        select(.ma); await wait(1.6)
+        push(.score(.regeneracio)); await wait(3)
+        pop(); await wait(2)
+        select(.test); await wait(1.6)
+        push(.room(RoomEntry(.suly))); await wait(3)
+        pop(); await wait(2)
+        select(.ma)
     }
     #endif
 }
