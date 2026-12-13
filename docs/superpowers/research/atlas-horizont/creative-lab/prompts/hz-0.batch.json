@@ -1,0 +1,94 @@
+{
+  "round": "hz-0",
+  "round_cap_usd": 0.07,
+  "jobs": [
+    {
+      "id": "world-ma-full-s7",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "kind": "image",
+      "price_usd": 0.03,
+      "unit_price_usd": 0.03,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.03 per image at 1K",
+      "estimate": true,
+      "input": {
+        "prompt": "A futuristic city of slender crystal spires and glass towers rising beside a calm mirror lake at dawn, a huge pale planet low in the sky, terraced gardens and a few elegant pavilions on the shore, the scene fills the frame top to bottom with the horizon in the lower third. Cinematic sci-fi digital matte painting, soft painterly brushwork, dreamy and serene, lavender and deep violet sky fading into warm amber and coral glow at the horizon, luminous haze, gentle volumetric light, high detail, calm aspirational mood, no people, no animals, no text, no letters, no logos, no watermark.",
+        "image_size": {
+          "width": 1024,
+          "height": 1152
+        },
+        "num_images": 1,
+        "seed": 7,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/world-ma-full-s7.jpg",
+      "family": "horizont-world",
+      "concepts": [
+        "horizont"
+      ],
+      "screens": [
+        "ma"
+      ],
+      "purpose": "Ma hero painting"
+    },
+    {
+      "id": "world-etel-fast-s7",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "price_usd": 0.015,
+      "unit_price_usd": 0.015,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.015 per image at 1K, any aspect ratio",
+      "estimate": true,
+      "input": {
+        "prompt": "A large glass geodesic greenhouse dome on a quiet alien plain at golden dusk, inside it lush terraced gardens, fruit trees and softly glowing plants, small irrigation channels reflecting the sky, distant crystal hills, horizon in the lower third. Cinematic sci-fi digital matte painting, soft painterly brushwork, dreamy and serene, lavender and deep violet sky fading into warm amber and coral glow at the horizon, luminous haze, gentle volumetric light, high detail, calm aspirational mood, no people, no animals, no text, no letters, no logos, no watermark.",
+        "image_size": {
+          "width": 1024,
+          "height": 1152
+        },
+        "num_images": 1,
+        "seed": 7,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/world-etel-fast-s7.jpg",
+      "family": "horizont-world",
+      "concepts": [
+        "horizont"
+      ],
+      "screens": [
+        "etel"
+      ],
+      "purpose": "Étel hero painting"
+    },
+    {
+      "id": "vig-kupola-fast-s7",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "price_usd": 0.015,
+      "unit_price_usd": 0.015,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.015 per image at 1K, any aspect ratio",
+      "estimate": true,
+      "input": {
+        "prompt": "A small glass bell jar terrarium on a dark surface holding a tiny tree with glowing violet leaves, soft mist inside the glass, a faint ringed planet reflected on the glass, centered object, plenty of dark space around it. Cinematic sci-fi digital matte painting, soft painterly brushwork, dreamy and serene, lavender and deep violet sky fading into warm amber and coral glow at the horizon, luminous haze, gentle volumetric light, high detail, calm aspirational mood, no people, no animals, no text, no letters, no logos, no watermark.",
+        "image_size": {
+          "width": 768,
+          "height": 768
+        },
+        "num_images": 1,
+        "seed": 7,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/vig-kupola-fast-s7.jpg",
+      "family": "horizont-vignette",
+      "concepts": [
+        "horizont"
+      ],
+      "screens": [
+        "ma",
+        "naplo"
+      ],
+      "purpose": "vignette: empty states, insight cards"
+    }
+  ]
+}

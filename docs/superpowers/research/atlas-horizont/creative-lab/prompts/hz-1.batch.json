@@ -1,0 +1,326 @@
+{
+  "round": "hz-1",
+  "round_cap_usd": 0.3,
+  "jobs": [
+    {
+      "id": "world-naplo-full-s7",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "kind": "image",
+      "price_usd": 0.03,
+      "unit_price_usd": 0.03,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.03 per image at 1K",
+      "estimate": true,
+      "input": {
+        "prompt": "A small domed observatory on a rocky shore beside a perfectly still mirror lake at violet twilight, a giant ringed planet rising over distant mountains, its reflection in the water, a few lit windows, horizon in the lower third. Cinematic sci-fi digital matte painting, soft painterly brushwork, dreamy and serene, lavender and deep violet sky fading into warm amber and coral glow at the horizon, luminous haze, gentle volumetric light, high detail, calm aspirational mood, no people, no animals, no text, no letters, no logos, no watermark.",
+        "image_size": {
+          "width": 1024,
+          "height": 1152
+        },
+        "num_images": 1,
+        "seed": 7,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/world-naplo-full-s7.jpg",
+      "family": "horizont-world",
+      "concepts": [
+        "horizont"
+      ],
+      "screens": [
+        "naplo"
+      ],
+      "purpose": "Napló hero painting"
+    },
+    {
+      "id": "world-edzes-full-s7",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "kind": "image",
+      "price_usd": 0.03,
+      "unit_price_usd": 0.03,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.03 per image at 1K",
+      "estimate": true,
+      "input": {
+        "prompt": "A dramatic rocky mountain ridge at sunrise with a narrow path climbing toward the summit, a slender launch tower on a distant peak, two small moons in a lavender sky, golden light spilling over the ridge, horizon in the lower third. Cinematic sci-fi digital matte painting, soft painterly brushwork, dreamy and serene, lavender and deep violet sky fading into warm amber and coral glow at the horizon, luminous haze, gentle volumetric light, high detail, calm aspirational mood, no people, no animals, no text, no letters, no logos, no watermark.",
+        "image_size": {
+          "width": 1024,
+          "height": 1152
+        },
+        "num_images": 1,
+        "seed": 7,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/world-edzes-full-s7.jpg",
+      "family": "horizont-world",
+      "concepts": [
+        "horizont"
+      ],
+      "screens": [
+        "edzes"
+      ],
+      "purpose": "Edzés hero painting"
+    },
+    {
+      "id": "world-test-full-s7",
+      "endpoint": "blackforestlabs/flux-3.1/text-to-image",
+      "kind": "image",
+      "price_usd": 0.03,
+      "unit_price_usd": 0.03,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.03 per image at 1K",
+      "estimate": true,
+      "input": {
+        "prompt": "A vast soft nebula in violet, blue and rose over a calm dark ocean on another world, a luminous blue planet partly in shadow, fine starfield, a thin bright horizon line in the lower third. Cinematic sci-fi digital matte painting, soft painterly brushwork, dreamy and serene, lavender and deep violet sky fading into warm amber and coral glow at the horizon, luminous haze, gentle volumetric light, high detail, calm aspirational mood, no people, no animals, no text, no letters, no logos, no watermark.",
+        "image_size": {
+          "width": 1024,
+          "height": 1152
+        },
+        "num_images": 1,
+        "seed": 7,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/world-test-full-s7.jpg",
+      "family": "horizont-world",
+      "concepts": [
+        "horizont"
+      ],
+      "screens": [
+        "test"
+      ],
+      "purpose": "Test hero painting"
+    },
+    {
+      "id": "vig-hold-fast-s7",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "price_usd": 0.015,
+      "unit_price_usd": 0.015,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.015 per image at 1K, any aspect ratio",
+      "estimate": true,
+      "input": {
+        "prompt": "A crescent moon and a small ringed planet above a calm sea at dusk, gentle reflections, simple composition, plenty of sky. Cinematic sci-fi digital matte painting, soft painterly brushwork, dreamy and serene, lavender and deep violet sky fading into warm amber and coral glow at the horizon, luminous haze, gentle volumetric light, high detail, calm aspirational mood, no people, no animals, no text, no letters, no logos, no watermark.",
+        "image_size": {
+          "width": 768,
+          "height": 768
+        },
+        "num_images": 1,
+        "seed": 7,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/vig-hold-fast-s7.jpg",
+      "family": "horizont-vignette",
+      "concepts": [
+        "horizont"
+      ],
+      "screens": [
+        "ma",
+        "naplo"
+      ],
+      "purpose": "vignette"
+    },
+    {
+      "id": "vig-csucs-fast-s7",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "price_usd": 0.015,
+      "unit_price_usd": 0.015,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.015 per image at 1K, any aspect ratio",
+      "estimate": true,
+      "input": {
+        "prompt": "A single snowy mountain peak catching the first amber light, a thin path of light on its ridge, simple composition, plenty of sky. Cinematic sci-fi digital matte painting, soft painterly brushwork, dreamy and serene, lavender and deep violet sky fading into warm amber and coral glow at the horizon, luminous haze, gentle volumetric light, high detail, calm aspirational mood, no people, no animals, no text, no letters, no logos, no watermark.",
+        "image_size": {
+          "width": 768,
+          "height": 768
+        },
+        "num_images": 1,
+        "seed": 7,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/vig-csucs-fast-s7.jpg",
+      "family": "horizont-vignette",
+      "concepts": [
+        "horizont"
+      ],
+      "screens": [
+        "edzes"
+      ],
+      "purpose": "vignette"
+    },
+    {
+      "id": "vig-varos-fast-s7",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "price_usd": 0.015,
+      "unit_price_usd": 0.015,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.015 per image at 1K, any aspect ratio",
+      "estimate": true,
+      "input": {
+        "prompt": "A distant skyline of crystal spires on a hill at sunset, soft glow, simple composition, plenty of sky. Cinematic sci-fi digital matte painting, soft painterly brushwork, dreamy and serene, lavender and deep violet sky fading into warm amber and coral glow at the horizon, luminous haze, gentle volumetric light, high detail, calm aspirational mood, no people, no animals, no text, no letters, no logos, no watermark.",
+        "image_size": {
+          "width": 768,
+          "height": 768
+        },
+        "num_images": 1,
+        "seed": 7,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/vig-varos-fast-s7.jpg",
+      "family": "horizont-vignette",
+      "concepts": [
+        "horizont"
+      ],
+      "screens": [
+        "ma"
+      ],
+      "purpose": "vignette"
+    },
+    {
+      "id": "vig-erdo-fast-s7",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "price_usd": 0.015,
+      "unit_price_usd": 0.015,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.015 per image at 1K, any aspect ratio",
+      "estimate": true,
+      "input": {
+        "prompt": "A quiet forest of tall glass-like trees with softly glowing teal leaves at dusk, mist between the trunks, simple composition. Cinematic sci-fi digital matte painting, soft painterly brushwork, dreamy and serene, lavender and deep violet sky fading into warm amber and coral glow at the horizon, luminous haze, gentle volumetric light, high detail, calm aspirational mood, no people, no animals, no text, no letters, no logos, no watermark.",
+        "image_size": {
+          "width": 768,
+          "height": 768
+        },
+        "num_images": 1,
+        "seed": 7,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/vig-erdo-fast-s7.jpg",
+      "family": "horizont-vignette",
+      "concepts": [
+        "horizont"
+      ],
+      "screens": [
+        "etel"
+      ],
+      "purpose": "vignette"
+    },
+    {
+      "id": "vig-bolygo-fast-s7",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "price_usd": 0.015,
+      "unit_price_usd": 0.015,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.015 per image at 1K, any aspect ratio",
+      "estimate": true,
+      "input": {
+        "prompt": "A large ringed planet in a violet sky above a thin line of desert dunes, a tiny bright star beside it, simple composition. Cinematic sci-fi digital matte painting, soft painterly brushwork, dreamy and serene, lavender and deep violet sky fading into warm amber and coral glow at the horizon, luminous haze, gentle volumetric light, high detail, calm aspirational mood, no people, no animals, no text, no letters, no logos, no watermark.",
+        "image_size": {
+          "width": 768,
+          "height": 768
+        },
+        "num_images": 1,
+        "seed": 7,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/vig-bolygo-fast-s7.jpg",
+      "family": "horizont-vignette",
+      "concepts": [
+        "horizont"
+      ],
+      "screens": [
+        "test"
+      ],
+      "purpose": "vignette"
+    },
+    {
+      "id": "figure-m-fast-s7",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "price_usd": 0.015,
+      "unit_price_usd": 0.015,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.015 per image at 1K, any aspect ratio",
+      "estimate": true,
+      "input": {
+        "prompt": "An adult man. Elegant translucent holographic full-body human figure standing upright in a calm neutral pose, front view, arms relaxed at the sides, made of soft violet and blue light with fine glowing contour lines and faint orbit rings around it, subtle inner glow, centered with space above and below, on a plain very dark navy background, stylised sci-fi illustration, anatomically neutral, no face details, no clothing details, no text, no logos.",
+        "image_size": {
+          "width": 768,
+          "height": 1152
+        },
+        "num_images": 1,
+        "seed": 7,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/figure-m-fast-s7.jpg",
+      "family": "horizont-figure",
+      "concepts": [
+        "horizont"
+      ],
+      "screens": [
+        "test"
+      ],
+      "purpose": "Test hero figure, male"
+    },
+    {
+      "id": "figure-f-fast-s7",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "price_usd": 0.015,
+      "unit_price_usd": 0.015,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.015 per image at 1K, any aspect ratio",
+      "estimate": true,
+      "input": {
+        "prompt": "An adult woman. Elegant translucent holographic full-body human figure standing upright in a calm neutral pose, front view, arms relaxed at the sides, made of soft violet and blue light with fine glowing contour lines and faint orbit rings around it, subtle inner glow, centered with space above and below, on a plain very dark navy background, stylised sci-fi illustration, anatomically neutral, no face details, no clothing details, no text, no logos.",
+        "image_size": {
+          "width": 768,
+          "height": 1152
+        },
+        "num_images": 1,
+        "seed": 7,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/figure-f-fast-s7.jpg",
+      "family": "horizont-figure",
+      "concepts": [
+        "horizont"
+      ],
+      "screens": [
+        "test"
+      ],
+      "purpose": "Test hero figure, female"
+    },
+    {
+      "id": "figure-n-fast-s7",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "price_usd": 0.015,
+      "unit_price_usd": 0.015,
+      "price_source": "model page (read 2026-12-12 by the boop-arculat lab): $0.015 per image at 1K, any aspect ratio",
+      "estimate": true,
+      "input": {
+        "prompt": "An adult person, androgynous silhouette. Elegant translucent holographic full-body human figure standing upright in a calm neutral pose, front view, arms relaxed at the sides, made of soft violet and blue light with fine glowing contour lines and faint orbit rings around it, subtle inner glow, centered with space above and below, on a plain very dark navy background, stylised sci-fi illustration, anatomically neutral, no face details, no clothing details, no text, no logos.",
+        "image_size": {
+          "width": 768,
+          "height": 1152
+        },
+        "num_images": 1,
+        "seed": 7,
+        "enable_prompt_expansion": false,
+        "output_format": "jpeg"
+      },
+      "out": "raw/figure-n-fast-s7.jpg",
+      "family": "horizont-figure",
+      "concepts": [
+        "horizont"
+      ],
+      "screens": [
+        "test"
+      ],
+      "purpose": "Test hero figure, neutral fallback (no profile answer)"
+    }
+  ]
+}
