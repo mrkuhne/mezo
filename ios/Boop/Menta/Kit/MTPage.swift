@@ -21,6 +21,7 @@ struct MTPage<Trailing: View, Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var calendar = false
     @State private var compact = false
+    @State private var veiled = false
     @State private var position = ScrollPosition(edge: .top)
 
     var body: some View {
@@ -34,18 +35,24 @@ struct MTPage<Trailing: View, Content: View>: View {
                 chrome.scrolled(from: old, to: new)
                 let now = new.y > 150
                 if now != compact { withAnimation(MTMotion.pick(MTMotion.component, reduce: reduce)) { compact = now } }
+                let veil = new.y > 12
+                if veil != veiled { withAnimation(MTMotion.pick(MTMotion.micro, reduce: reduce)) { veiled = veil } }
             }
-            // once scrolled, the status bar gets a soft veil of the ground so text never runs under the clock
+            // once scrolled, the status bar gets a solid veil of the ground (fading out under it) so text never runs
+            // under the clock
             .overlay(alignment: .top) {
-                if compact {
-                    LinearGradient(stops: [.init(color: MT.groundMint, location: 0),
-                                           .init(color: MT.groundMint, location: 0.55),
-                                           .init(color: MT.groundMint.opacity(0), location: 1)],
-                                   startPoint: .top, endPoint: .bottom)
-                        .frame(height: 40)
-                        .ignoresSafeArea(edges: .top)
-                        .allowsHitTesting(false)
-                        .transition(.opacity)
+                if veiled {
+                    GeometryReader { g in
+                        let top = max(g.safeAreaInsets.top, 20), fade: CGFloat = 30
+                        LinearGradient(stops: [.init(color: MT.groundMint, location: 0),
+                                               .init(color: MT.groundMint, location: top / (top + fade)),
+                                               .init(color: MT.groundMint.opacity(0), location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: top + fade)
+                            .ignoresSafeArea(edges: .top)
+                    }
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
                 }
             }
             .overlay(alignment: .top) {

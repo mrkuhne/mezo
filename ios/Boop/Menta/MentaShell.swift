@@ -122,6 +122,8 @@ struct MentaShell: View {
     private func stack(_ t: MTTab) -> some View {
         NavigationStack(path: path(t)) {
             root(t)
+                // the stack's root hosts an opaque system background; paint the page's own ground over it
+                .background { MTGround(tone: t.tone) }
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: ShellPage.self) { p in
                     existingPage(p).tint(nil).vkZoomPage(p).vkPage()
