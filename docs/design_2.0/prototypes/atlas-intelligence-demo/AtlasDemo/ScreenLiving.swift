@@ -49,6 +49,17 @@ private enum LivingState: String, DemoState {
         }
     }
 
+    /// The orb's light: the mood's own hue.
+    var glow: Color {
+        switch self {
+        case .morning: VK.terheles2
+        case .preWorkout: VK.terheles
+        case .restEvening: VK.alvas2
+        case .recovery: VK.regen2
+        case .missing, .offline: VK.ink3
+        }
+    }
+
     /// Breaths per minute of the hero glow: lively, gentle, still.
     var motion: (label: String, period: Double?) {
         switch self {
@@ -78,7 +89,7 @@ struct LivingScreen: View {
             VStack(alignment: .leading, spacing: 14) {
                 VKCardHead(icon: "sun.horizon", title: "Így érzi most a felület", arrow: false)
                 HStack(spacing: 16) {
-                    BreathingOrb(tone: s.tone, period: s.motion.period).frame(width: 84, height: 84)
+                    BreathingOrb(tone: s.tone, glow: s.glow, period: s.motion.period).frame(width: 84, height: 84)
                     VStack(alignment: .leading, spacing: 6) {
                         Text(s.mood).font(.title2.weight(.bold)).foregroundStyle(VK.ink)
                         Text("Mozgás: \(s.motion.label)").font(.subheadline).foregroundStyle(VK.ink2)
@@ -157,6 +168,7 @@ struct LivingScreen: View {
 /// is on or the state asks for stillness.
 private struct BreathingOrb: View {
     let tone: VKHeroTone
+    let glow: Color
     let period: Double?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var up = false
@@ -164,10 +176,10 @@ private struct BreathingOrb: View {
     var body: some View {
         let colors = tone.colors
         Circle()
-            .fill(RadialGradient(colors: [colors[3], colors[1], colors[7]], center: .center, startRadius: 4, endRadius: 46))
+            .fill(RadialGradient(colors: [glow, glow.opacity(0.55), colors[7]], center: .init(x: 0.42, y: 0.38), startRadius: 2, endRadius: 46))
             .overlay(Circle().strokeBorder(VK.hairline, lineWidth: 1))
             .scaleEffect(up ? 1.0 : 0.9)
-            .shadow(color: colors[3].opacity(0.6), radius: up ? 16 : 6)
+            .shadow(color: glow.opacity(0.55), radius: up ? 18 : 6)
             .onAppear { restart() }
             .onChange(of: period) { restart() }
             .accessibilityHidden(true)
