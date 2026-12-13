@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-12
+updated: 2026-12-13
 tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -1956,6 +1956,12 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
 - Not in CI (`ci.yml` does not build `ios/`); run locally.
 
 ## 9. Decisions, gotchas & deferred
+
+> **Design experiment branch (not on main):** `design/atlas-kavics` (`mezo-r36n9.435`) re-skins the five main
+> pages (Ma · Étel · Napló · Edzés · Test — Étel promoted from the pushed Kaja page to a tab) in the „Kavics” look
+> with a one-line header and a folding bottom bar, on the same stores. It is one of six parallel experiments and
+> waits for the owner's choice; everything about it lives in `docs/superpowers/research/atlas-kavics/README.md`.
+> This doc keeps describing `main`.
 
 - **Chat small fixes (2026-12-11, `mezo-r36n9.347`, `.316`, `.361`, `.355`).** A failed photo/file question shows „Elvetem” next to *Újra*: `ChatStore2.drop` removes it locally and from the outbox and deletes its server uploads (best effort). A 400 on a photo/file send (the thread changed under a retried question) re-uploads once from the `photos`/`files` cache into the current thread. `ChatPickedFile.load` reads through `NSFileCoordinator` off the main actor; the preview temp folders are removed on dismiss and swept on the next preview; the `chat-files` cache is capped at 100 MB at store init (oldest first). Offline questions typed into one new draft thread now share the thread the first delivery created (`adoptDraft` rewrites the queued siblings) — in memory only, so an app relaunch in between falls back to one thread each. A retried answer reads back a delivery that arrived meanwhile (`settle`). `ChatDrawer` builds its `ChatSearchModel` on the first typed letter; `AHetedStore.loading` is a counter of loads in flight.
 - **Étel look: traps and choices (`mezo-r36n9.229`, 2026-12-02).** (1) **A drawer presented as its own sheet does not inherit the room look** — the score, dimension and blood-sugar drawers of the meal and recipe pages stayed on the dark ground until the content got `.environment(\.nkRoomLook, EtelLook.room)` (seen dark, then green). Hand the look to every new Étel sheet. (2) **Small text below white 70 % fails 4.5:1 on Étel cards**; use `.etelSoft` (90 %). The word-contrast tool reads about 12 % low (validated on a known image). (3) **Simulator screenshots:** `simctl launch` needs `--terminate-running-process`, otherwise `-previewHome` is ignored and the old screen is shot. (4) **The meal page's window tests fault on `main` too** (`mezo-r36n9.271`; the three suites that set and remove the app-wide `etelDay` key are the likely cause, not proven): `testGlucoseDrawer_closesWithoutClosingTheMeal` and sometimes `MealOfflineBarTests`. Not ours; do not chase it here. (5) **Decision #140 (green + honey + coral) now holds for every Étel page**, not only the recipe evaluation; the macro colours (`EtelPalette.dayMacro`) and the meal tones never mix (tone = surface, macro = data mark). (6) **The API sends 0, not „unknown", for a missing macro**, so only 0 / 0 / 0 can mean „no macro data" on a Hét bar; a partly filled day is split by what it has. (7) Known exceptions, not fixed here: the shared tab bar's unselected labels (about 2.4–4.5:1) and cut labels at AX5, and the shared day curve's hour labels at AX5 (2.9:1) — both belong to shared kit pieces that every room uses. Filed apart: the three „empty" titles after a failed first load and the over-budget wording (`mezo-r36n9.237`), the tab bar (`mezo-r36n9.238`). Deferred: saved copies of the day, shelf and recipe lists (`mezo-r36n9.61`).
