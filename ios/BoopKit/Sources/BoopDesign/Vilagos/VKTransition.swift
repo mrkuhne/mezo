@@ -42,6 +42,7 @@ public extension View {
             .toolbar(.hidden, for: .navigationBar)
             .toolbarVisibility(.hidden, for: .tabBar)
             .background { VKSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true) }
+            .preference(key: FADockHiddenKey.self, value: true)   // ATLAS · Fényasztal: a pushed page hides the dock
         #else
         self
         #endif

@@ -299,7 +299,7 @@ public struct FAStageRow<Hologram: View, Cells: View>: View {
     }
     public var body: some View {
         HStack(alignment: .center, spacing: 8) {
-            FARail(rail, active: activeRail, onPick: onRail)
+            if !rail.isEmpty { FARail(rail, active: activeRail, onPick: onRail) }
             FAStage(paused: paused) { hologram }.frame(maxWidth: .infinity)
             VStack(spacing: 6) { cells }.frame(width: 92)
         }

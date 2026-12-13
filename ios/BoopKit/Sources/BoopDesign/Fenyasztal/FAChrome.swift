@@ -323,3 +323,9 @@ public struct FAAtlasDot: View {
         .accessibilityHidden(true)
     }
 }
+
+/// A pushed page (anything under `vkPage()`) says so, and the dock steps aside.
+public struct FADockHiddenKey: PreferenceKey {
+    public static let defaultValue = false
+    public static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}

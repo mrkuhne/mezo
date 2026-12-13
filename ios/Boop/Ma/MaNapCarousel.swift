@@ -36,6 +36,24 @@ struct MaNapCarousel: View {
 
 // MARK: - The three slides: each its own colour and its own shape, so the row is not three of the same box
 
+/// Today's movement in one line: the gym session, or with none the first sport (shared by both looks).
+struct MaSportItem { let title: String; let detail: String; let time: String?; let done: Bool; let gym: Bool }
+
+func maSportItem(_ d: Brief.Day) -> MaSportItem? {
+    if let s = d.session {
+        let minutes = s.done ? s.doneMinutes ?? s.minutes : s.minutes
+        let detail = [s.exercises.isEmpty ? nil : "\(s.exercises.count) gyakorlat", minutes.map { "kb. \($0) perc" }]
+            .compactMap { $0 }.joined(separator: " · ")
+        return MaSportItem(title: s.title, detail: detail, time: s.time ?? s.plannedTime, done: s.done, gym: true)
+    }
+    if let sp = d.sport.first {
+        let minutes = sp.done ? sp.doneMinutes ?? sp.minutes : sp.minutes
+        return MaSportItem(title: SportKind(wire: sp.sport).name, detail: minutes.map { "\($0) perc" } ?? "", time: sp.time,
+                           done: sp.done, gym: false)
+    }
+    return nil
+}
+
 /// The common frame: a rounded tile filled with its colour world, content at the bottom, art free to bleed off the edge.
 private struct MaSlideShell<Art: View, Content: View>: View {
     let hue: Color
@@ -120,23 +138,7 @@ private struct MaSportSlide: View {
     let today: Bool
     let onOpen: () -> Void
 
-    private struct Item { let title: String; let detail: String; let time: String?; let done: Bool; let gym: Bool }
-
-    private var item: Item? {
-        let d = brief.day
-        if let s = d.session {
-            let minutes = s.done ? s.doneMinutes ?? s.minutes : s.minutes
-            let detail = [s.exercises.isEmpty ? nil : "\(s.exercises.count) gyakorlat", minutes.map { "kb. \($0) perc" }]
-                .compactMap { $0 }.joined(separator: " · ")
-            return Item(title: s.title, detail: detail, time: s.time ?? s.plannedTime, done: s.done, gym: true)
-        }
-        if let sp = d.sport.first {
-            let minutes = sp.done ? sp.doneMinutes ?? sp.minutes : sp.minutes
-            return Item(title: SportKind(wire: sp.sport).name, detail: minutes.map { "\($0) perc" } ?? "", time: sp.time,
-                        done: sp.done, gym: false)
-        }
-        return nil
-    }
+    private var item: MaSportItem? { maSportItem(brief.day) }
 
     var body: some View {
         let d = brief.day
@@ -256,19 +258,26 @@ private struct MaHealthSlide: View {
     }
 
     /// Why there is no summary: still loading, no Health data, no measurement from last night yet, or still learning.
-    private enum Gap { case loading, unavailable, noMeasurement, learning(have: Int) }
+    private var gap: MaHealthGap { MaHealthGap(vitals) }
+    private var gapHeadline: String { gap.headline }
+    private var gapSub: String { gap.sub }
+}
 
-    private var gap: Gap {
-        guard let vitals, vitals.loaded else { return .loading }
-        if vitals.unavailable { return .unavailable }
+/// Why the Egészségfigyelő has no summary yet, and its words (shared by both looks).
+enum MaHealthGap {
+    case loading, unavailable, noMeasurement, learning(have: Int)
+
+    @MainActor init(_ vitals: VitalsStore?) {
+        guard let vitals, vitals.loaded else { self = .loading; return }
+        if vitals.unavailable { self = .unavailable; return }
         let watched = VitalKind.watched.compactMap { vitals.readings[$0] }
-        if watched.contains(where: { $0.normal != nil }) { return .noMeasurement }
-        if let have = watched.compactMap(\.calibrating?.have).max() { return .learning(have: have) }
-        return .unavailable
+        if watched.contains(where: { $0.normal != nil }) { self = .noMeasurement; return }
+        if let have = watched.compactMap(\.calibrating?.have).max() { self = .learning(have: have); return }
+        self = .unavailable
     }
 
-    private var gapHeadline: String {
-        switch gap {
+    var headline: String {
+        switch self {
         case .loading: "Betöltöm…"
         case .unavailable: "Nem látom az Egészség adataidat"
         case .noMeasurement: "Az éjszakáról még nincs mérés"
@@ -276,8 +285,8 @@ private struct MaHealthSlide: View {
         }
     }
 
-    private var gapSub: String {
-        switch gap {
+    var sub: String {
+        switch self {
         case .loading: "Az Egészség adataidat olvasom."
         case .unavailable: "Ha az óra és az Egészség app adatot ad, itt látod."
         case .noMeasurement: "Ha az óra szinkronizált, itt látod, a szokásos tartományban vagy-e."

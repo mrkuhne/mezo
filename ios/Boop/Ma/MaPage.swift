@@ -15,72 +15,52 @@ struct MaPage: View {
     var onHeti: () -> Void = {}
     /// „A heted” (mezo-r36n9.320): the Monday scene opens the weekly page.
     var onHeted: () -> Void = {}
-    @Environment(AHetedStore.self) private var aHeted: AHetedStore?
+    @Environment(AHetedStore.self) var aHeted: AHetedStore?
 
-    @Environment(MorningStore.self) private var morning: MorningStore?
-    @Environment(VitalsStore.self) private var vitals: VitalsStore?
-    @Environment(\.foodClient) private var food
-    @Environment(\.openAccount) private var openAccount
-    @Environment(\.scenePhase) private var scenePhase
-    @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
-    @Environment(HealthLink.self) private var link: HealthLink?
-    @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
-    @Environment(DayReviewStore.self) private var dayReviews: DayReviewStore?
-    @Environment(RutinHub.self) private var rutin: RutinHub?
-    @Environment(EvadStore.self) private var evadStore: EvadStore?
+    @Environment(MorningStore.self) var morning: MorningStore?
+    @Environment(VitalsStore.self) var vitals: VitalsStore?
+    @Environment(\.foodClient) var food
+    @Environment(\.openAccount) var openAccount
+    @Environment(\.scenePhase) var scenePhase
+    @Environment(RitmusEnvironment.self) var ritmus: RitmusEnvironment?
+    @Environment(HealthLink.self) var link: HealthLink?
+    @Environment(TestadatokStore.self) var testadatok: TestadatokStore?
+    @Environment(DayReviewStore.self) var dayReviews: DayReviewStore?
+    @Environment(RutinHub.self) var rutin: RutinHub?
+    @Environment(EvadStore.self) var evadStore: EvadStore?
     /// Boop szakértői (mezo-r36n9.362): the Szakértők row under Boop's message.
-    @Environment(SzakertokStore.self) private var szakertok: SzakertokStore?
-    @Environment(HabitStore.self) private var szokasok: HabitStore?
-    @State private var szokasokRoom = false
-    @State private var szokasWizard: SzWizardLaunch?
+    @Environment(SzakertokStore.self) var szakertok: SzakertokStore?
+    @Environment(HabitStore.self) var szokasok: HabitStore?
+    @State var szokasokRoom = false
+    @State var szokasWizard: SzWizardLaunch?
     /// The Rutin wizard and page (mezo-r36n9.317), behind `RutinFeature.enabled`.
-    @State private var rutinLaunch: RutinLaunch?
-    @State private var rutinPage = false
+    @State var rutinLaunch: RutinLaunch?
+    @State var rutinPage = false
     /// Which Rutin card the page zooms out of (mezo-r36n9.358).
-    @State private var rutinZoom = "rutin-card"
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var connecting = false
-    @State private var etel = EtelStore()
+    @State var rutinZoom = "rutin-card"
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
+    @State var connecting = false
+    @State var etel = EtelStore()
     /// Today's Kaja score (mezo-r36n9.288.8).
-    @State private var kaja: KajaDay?
+    @State var kaja: KajaDay?
     /// A past day picked from the date menu, and its brief once it is here.
-    @State private var pastDay: Date?
-    @State private var pastBrief: Brief?
-    @State private var pastFailed = false
-    @State private var calendarOpen = false
+    @State var pastDay: Date?
+    @State var pastBrief: Brief?
+    @State var pastFailed = false
+    @State var calendarOpen = false
     /// „Boop a tegnapodról” sheet (`mezo-r36n9.327`).
-    @State private var yesterdayOpen: DayReview?
+    @State var yesterdayOpen: DayReview?
 
-    private var waiting: Bool { brief == nil && (ReviewSwitch.holdLoading || morning?.loading ?? false || (pastDay != nil && !pastFailed)) }
-    private var brief: Brief? { ReviewSwitch.holdLoading ? nil : pastDay == nil ? morning?.brief : pastBrief }
+    var waiting: Bool { brief == nil && (ReviewSwitch.holdLoading || morning?.loading ?? false || (pastDay != nil && !pastFailed)) }
+    var brief: Brief? { ReviewSwitch.holdLoading ? nil : pastDay == nil ? morning?.brief : pastBrief }
+
+    /// ATLAS · Fényasztal (mezo-r36n9.434): the first-load cascade of that look.
+    @State var faArrived = false
 
     var body: some View {
-        ScrollViewReader { proxy in
-        ScrollView {
-            VStack(spacing: VK.gap) {
-                hero.id("top")
-                VStack(spacing: VK.gap) {
-                    if waiting { MaPlaceholderCards().transition(.opacity) }
-                    ForEach(sections, id: \.self) { section($0) }
-                    if brief == nil {
-                        if !waiting, pastDay == nil, problemNote == nil {
-                            emptyCard(napEmptyState(link))
-                        }
-                    }
-                }
-                .padding(.horizontal, 16)
-            }
-            .padding(.bottom, 170)   // room for the Boop bar and the tab bar
-        }
-        .scrollIndicators(.hidden)
-        #if DEBUG
-        // Simulator review: `-maScroll mid|bottom`.
-        .task {
-            guard let to = UserDefaults.standard.string(forKey: "maScroll") else { return }
-            try? await Task.sleep(for: .milliseconds(900))
-            proxy.scrollTo(to, anchor: .top)
-        }
-        #endif
+        Group {
+            // the look picks the composition; everything below it (loads, sheets, pushed pages) is shared
+            if FALook.enabled { faBody } else { vkBody }
         }
         .background(VK.ground.ignoresSafeArea())
         .task(id: vitals != nil) { await vitals?.load() }   // re-runs once the store arrives after sign-in
@@ -129,7 +109,37 @@ struct MaPage: View {
         #endif
     }
 
-    private func loadFood() async {
+    private var vkBody: some View {
+        ScrollViewReader { proxy in
+        ScrollView {
+            VStack(spacing: VK.gap) {
+                hero.id("top")
+                VStack(spacing: VK.gap) {
+                    if waiting { MaPlaceholderCards().transition(.opacity) }
+                    ForEach(sections, id: \.self) { section($0) }
+                    if brief == nil {
+                        if !waiting, pastDay == nil, problemNote == nil {
+                            emptyCard(napEmptyState(link))
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+            }
+            .padding(.bottom, 170)   // room for the Boop bar and the tab bar
+        }
+        .scrollIndicators(.hidden)
+        #if DEBUG
+        // Simulator review: `-maScroll mid|bottom`.
+        .task {
+            guard let to = UserDefaults.standard.string(forKey: "maScroll") else { return }
+            try? await Task.sleep(for: .milliseconds(900))
+            proxy.scrollTo(to, anchor: .top)
+        }
+        #endif
+        }
+    }
+
+    func loadFood() async {
         guard let food else { return }
         async let k = try? food.kajaDay(on: Date(), week: false)
         await etel.loadDay(food: food, now: Date())
@@ -138,7 +148,7 @@ struct MaPage: View {
 
     // MARK: - Hero: date, greeting, profile, the three rings
 
-    private var hero: some View {
+    var hero: some View {
         VStack(alignment: .leading, spacing: 22) {
             header
             HStack(alignment: .top, spacing: 4) {
@@ -158,7 +168,7 @@ struct MaPage: View {
         .background { VKHeroPanel(tone: brief == nil ? .nodata : .ma) }
     }
 
-    private var header: some View {
+    var header: some View {
         HStack(alignment: .top, spacing: 12) {
             // the app's calendar button, top-left on every tab (owner 2026-12-07, `.288.15`) — replaces the 14-day menu
             VKCalendarButton { calendarOpen = true }
@@ -189,7 +199,7 @@ struct MaPage: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    private func pick(_ day: Date?) {
+    func pick(_ day: Date?) {
         // today picked from the calendar = back to the live day (the store's brief)
         let day = day.flatMap { Calendar.current.isDateInToday($0) ? nil : $0 }
         pastDay = day
@@ -209,20 +219,20 @@ struct MaPage: View {
 
     // MARK: - Cards
 
-    private var rutinState: RutinCardState? {
+    var rutinState: RutinCardState? {
         guard pastDay == nil, RutinFeature.enabled, let rutin else { return nil }
         return RutinCardState.of(season: evadStore?.overview?.season, week: evadStore?.overview?.head.week,
                                  saved: rutin.saved, today: RutinHub.today())
     }
 
-    private var sections: [MaSection] {
+    var sections: [MaSection] {
         maSections(isToday: pastDay == nil, hasBrief: brief != nil, hasTanulasCard: testadatok?.card != nil || aHeted?.cardOpen == true,
                    rutin: rutinState, hasProblem: problemNote != nil,
                    hasSzakertok: szakertok?.rowAvailable ?? false,
                    hasSzokasok: SzokasokFeature.enabled && szokasok?.snapshot != nil)
     }
 
-    @ViewBuilder private func section(_ s: MaSection) -> some View {
+    @ViewBuilder func section(_ s: MaSection) -> some View {
         switch s {
         case .rutinCard:
             if let state = rutinState {
@@ -270,7 +280,7 @@ struct MaPage: View {
     }
 
     /// Boop's message as the page's first full-width scene, with the „Boop a tegnapodról" row under it.
-    private func boopScene(_ brief: Brief) -> some View {
+    func boopScene(_ brief: Brief) -> some View {
         let head = maiCopy(brief, .forma).headline
         let text = brief.brief.map(\.text).joined(separator: " ")
         let row = yesterdayReview.map {
@@ -285,12 +295,12 @@ struct MaPage: View {
     }
 
 
-    private var yesterdayReview: DayReview? {
+    var yesterdayReview: DayReview? {
         guard pastDay == nil, let dayReviews else { return nil }
         return dayReviews.review(for: dayReviews.yesterday)
     }
 
-    private var problemNote: String? {
+    var problemNote: String? {
         if pastDay != nil { return pastFailed ? "Ezt a napot most nem érem el." : nil }
         guard let morning, let problem = morning.problem else { return nil }
         let offline = problem == .offline
@@ -299,7 +309,7 @@ struct MaPage: View {
     }
 
     /// No brief yet (not connected, first sync, learning, no calendar): the Nap page's state, in the kit's card.
-    private func emptyCard(_ state: NapEmptyState) -> some View {
+    func emptyCard(_ state: NapEmptyState) -> some View {
         let copy = napCopy(state)
         return VKCard(padding: 16) {
             VStack(alignment: .leading, spacing: 10) {
@@ -322,7 +332,7 @@ struct MaPage: View {
         }
     }
 
-    private func problemCard(_ note: String) -> some View {
+    func problemCard(_ note: String) -> some View {
         VKCard(padding: 16) {
             HStack(spacing: 10) {
                 Image(systemName: "wifi.exclamationmark").foregroundStyle(VK.ink3).accessibilityHidden(true)

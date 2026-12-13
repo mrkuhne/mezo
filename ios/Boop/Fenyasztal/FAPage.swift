@@ -1,0 +1,157 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+/// ATLAS · Fényasztal (mezo-r36n9.434): the frame all five main pages share. The header (brand, page name, the
+/// selected day, the calendar, the page's own controls) stays at the top and shrinks once the page is scrolled; the
+/// week strip leads the scroll; the page's stage and panels follow. The scroll drives the dock's fold.
+struct FAPage<Controls: View, Content: View>: View {
+    let page: String
+    /// The selected day.
+    let day: Date
+    let week: [FAWeekDay]
+    let onPick: (Date) -> Void
+    /// −1 / +1: a week back or forward; `nil` leaves the strip without the swipe.
+    var onWeek: ((Int) -> Void)?
+    let onCalendar: () -> Void
+    @ViewBuilder var controls: () -> Controls
+    @ViewBuilder var content: (ScrollViewProxy) -> Content
+
+    @State private var compact = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: FA.gap) {
+                    FAWeekStrip(days: week, selected: maDayString(day),
+                                onPick: { id in if let d = faDate(id) { onPick(d) } }, onWeek: onWeek)
+                        .id(FAPageAnchor.top)
+                    content(proxy)
+                }
+                .padding(.top, 6)
+                .padding(.bottom, FAPageAnchor.dockRoom)
+            }
+            .scrollIndicators(.hidden)
+            .faTracksScroll(compact: $compact)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                FAHeader(page: page, dateTop: faDateTop(day), dateBig: faDateBig(day), dateSpoken: maDateLabel(day),
+                         isToday: Calendar.current.isDateInToday(day), compact: compact, onCalendar: onCalendar,
+                         controls: controls)
+                    .background {
+                        // scrolled: the ground closes behind the header, a hairline under it
+                        FA.ground.opacity(compact ? 0.94 : 0).ignoresSafeArea(edges: .top)
+                            .overlay(alignment: .bottom) { Rectangle().fill(FA.lineSoft).frame(height: 1).opacity(compact ? 1 : 0) }
+                    }
+                    .animation(reduceMotion ? nil : FAMotion.component, value: compact)
+            }
+        }
+        .background { FAGround() }
+    }
+}
+
+enum FAPageAnchor {
+    static let top = "fa-top"
+    /// The room a main page leaves at its bottom for the dock (two tiers + the home indicator).
+    static let dockRoom: CGFloat = 176
+}
+
+// MARK: - The shared week
+
+private let faLetters = ["H", "K", "Sz", "Cs", "P", "Sz", "V"]
+
+private var faCalendar: Calendar {
+    var c = Calendar(identifier: .gregorian)
+    c.timeZone = .current
+    c.firstWeekday = 2   // Monday
+    return c
+}
+
+/// "yyyy-MM-dd" → the day's start in the device's zone.
+func faDate(_ ymd: String) -> Date? {
+    let p = ymd.split(separator: "-").compactMap { Int($0) }
+    guard p.count == 3 else { return nil }
+    return faCalendar.date(from: DateComponents(year: p[0], month: p[1], day: p[2]))
+}
+
+/// The Monday of the week `day` is in.
+func faMonday(_ day: Date) -> Date {
+    let c = faCalendar
+    let start = c.startOfDay(for: day)
+    let back = (c.component(.weekday, from: start) + 5) % 7
+    return c.date(byAdding: .day, value: -back, to: start) ?? start
+}
+
+/// The seven cells (Monday first) of the week `day` is in. A future day is off unless the page plans ahead.
+func faWeek(of day: Date, today: Date = Date(), future: Bool = false,
+            mark: (String) -> FADayMark = { _ in .none }, second: (String) -> FADayMark = { _ in .none }) -> [FAWeekDay] {
+    let c = faCalendar
+    let monday = faMonday(day), now = c.startOfDay(for: today)
+    return (0..<7).compactMap { i in
+        guard let d = c.date(byAdding: .day, value: i, to: monday) else { return nil }
+        let id = maDayString(d)
+        let isToday = c.isDate(d, inSameDayAs: now)
+        return FAWeekDay(id: id, letter: faLetters[i], number: "\(c.component(.day, from: d))", mark: mark(id),
+                         second: second(id), isToday: isToday, enabled: future || d <= now,
+                         spoken: isToday ? "Ma, \(maDateLabel(d))" : maDateLabel(d))
+    }
+}
+
+/// The day a week step lands on: the same weekday a week away, never past today.
+func faWeekStep(from day: Date, by step: Int, today: Date = Date(), future: Bool = false) -> Date {
+    let c = faCalendar
+    let to = c.date(byAdding: .day, value: 7 * step, to: c.startOfDay(for: day)) ?? day
+    return future ? to : min(to, c.startOfDay(for: today))
+}
+
+/// „VASÁRNAP · DEC." — the small line over the header's day number.
+func faDateTop(_ date: Date) -> String {
+    let f = DateFormatter()
+    f.locale = Locale(identifier: "hu_HU")
+    f.dateFormat = "EEEE"
+    let day = f.string(from: date)
+    f.dateFormat = "MMM"
+    return "\(day) · \(f.string(from: date))".uppercased(with: f.locale)
+}
+
+func faDateBig(_ date: Date) -> String { "\(faCalendar.component(.day, from: date))" }
+
+/// A picture from the look's own asset catalogue, or nothing when it is not there (the tile then draws its glyph).
+func faImage(_ name: String) -> Image? {
+    UIImage(named: name) == nil ? nil : Image(name)
+}
+
+/// A door on a main page's tile row: a room behind it, one tap away.
+struct FADoor: Identifiable {
+    let id: String
+    let title: String
+    let icon: String
+    var value: String?
+    var note: String?
+    var image: String?
+    var hint: String?
+    let action: () -> Void
+}
+
+/// The tile row under the stage: up to four doors side by side, more than four scroll sideways.
+struct FADoors: View {
+    let doors: [FADoor]
+    var body: some View {
+        if doors.count > 4 {
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) { ForEach(doors) { tile($0).frame(width: 104) } }.padding(.horizontal, FA.margin)
+            }
+            .scrollIndicators(.hidden)
+        } else if !doors.isEmpty {
+            HStack(spacing: 8) { ForEach(doors) { tile($0) } }.padding(.horizontal, FA.margin)
+        }
+    }
+
+    private func tile(_ d: FADoor) -> some View {
+        Button { FAHaptics.tap(); d.action() } label: {
+            FATile(d.title, icon: d.icon, value: d.value, note: d.note, image: d.image.flatMap(faImage))
+        }
+        .buttonStyle(FAPressStyle())
+        .accessibilityHint(d.hint ?? "Megnyitja")
+    }
+}

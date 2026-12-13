@@ -1,0 +1,563 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+/// ATLAS · Fényasztal (mezo-r36n9.434): **Ma** on the light table. The wiring is `MaPage`'s own (stores, loads, sheets,
+/// pushed pages, the day picked from the calendar); this is only its second composition: the Atlas globe on the stage
+/// with the three daily scores beside it, the doors to the rooms Ma owns, then the day as a wall of instruments.
+/// Section order still comes from `maSections`.
+extension MaPage {
+    private var faDay: Date { pastDay ?? Date() }
+
+    var faBody: some View {
+        FAPage(page: "Ma", day: faDay, week: faWeek(of: faDay),
+               onPick: { pick($0) },
+               onWeek: { pick(faWeekStep(from: faDay, by: $0)) },
+               onCalendar: { calendarOpen = true },
+               controls: { FAIconButton("person", label: "Fiók") { openAccount() } }) { proxy in
+            faStage(proxy)
+            FADoors(doors: faDoors(proxy))
+            VStack(spacing: FA.gap) {
+                if pastDay != nil {
+                    Button { pick(nil) } label: { Label("Vissza a mai napra", systemImage: "arrow.uturn.backward") }
+                        .buttonStyle(.fa(.secondary, tone: .warm, wide: true))
+                }
+                if waiting { faPlaceholders.transition(.opacity) }
+                ForEach(Array(sections.enumerated()), id: \.element) { i, s in
+                    faSection(s).faArrive(i, shown: faArrived)
+                }
+                if brief == nil, !waiting, pastDay == nil, problemNote == nil { faEmpty(napEmptyState(link)) }
+            }
+            .padding(.horizontal, FA.margin)
+        }
+        .task { faArrived = true }
+        #if DEBUG
+        // Simulator review: `-maScroll mid|bottom` (the same flag as the other look).
+        #endif
+    }
+
+    // MARK: - Stage: the rail, the globe, the three scores
+
+    private func faStage(_ proxy: ScrollViewProxy) -> some View {
+        FAStageRow(rail: faRail, paused: scenePhase != .active,
+                   onRail: { id in withAnimation(reduceMotion ? nil : FAMotion.nav) { proxy.scrollTo(id, anchor: .top) } }) {
+            FAGlobe(paused: scenePhase != .active)
+        } cells: {
+            ForEach(dailyScores(brief)) { ring in
+                Button { FAHaptics.tap(); onScore(ring.kind) } label: {
+                    FAScoreCell(ring.kind.title, value: ring.percent.map { "\($0)" }, caption: ring.caption,
+                                fraction: ring.percent.map { min(Double($0), 100) / 100 },
+                                band: ring.dialBand.map { ($0.lowerBound / 100)...($0.upperBound / 100) },
+                                tone: ring.over ? .warm : .normal, waiting: waiting)
+                }
+                .buttonStyle(FAPressStyle())
+                .vkZoomSource(ShellPage.score(ring.kind))
+                .accessibilityHint("Megnyitja a \(ring.kind.title) részleteit")
+                .disabled(pastDay != nil)
+            }
+        }
+        .padding(.horizontal, FA.margin)
+    }
+
+    /// The rail jumps to the page's own blocks — only the ones that are there today.
+    private var faRail: [FARailItem] {
+        sections.compactMap { s in
+            switch s {
+            case .boop: FARailItem("scene", "Üzenet", icon: "sparkle")
+            case .napCarousel: FARailItem("mid", "A napod", icon: "square.grid.2x2")
+            case .szokasok: FARailItem("szokasok", "Szokások", icon: "checklist")
+            case .rutinScene: FARailItem("rutin", "Rutin", icon: "scope")
+            case .timeline: FARailItem("bottom", "Idővonal", icon: "clock")
+            default: nil
+            }
+        }
+    }
+
+    // MARK: - Doors: the rooms Ma owns
+
+    private func faDoors(_ proxy: ScrollViewProxy) -> [FADoor] {
+        var out: [FADoor] = []
+        if SzokasokFeature.enabled, let szokasok, szokasok.snapshot != nil {
+            let n = szokasok.chains.filter(\.isActive).count
+            out.append(FADoor(id: "szokasok", title: "Szokások", icon: "checklist", value: n > 0 ? "\(n)" : nil,
+                              note: n > 0 ? "futó lánc" : "még nincs lánc", image: "fa-tile-szokasok",
+                              hint: "Megnyitja a Szokások szobát") { szokasokRoom = true })
+        }
+        if let state = rutinState {
+            let note: String = switch state {
+            case .active(let w, let n): "\(w). hét / \(n)"
+            case .planned: "hamarosan indul"
+            case .halfDone: "félbehagyva"
+            case .ended: "véget ért"
+            case .none: "még nincs"
+            }
+            out.append(FADoor(id: "rutin", title: "Rutin", icon: "scope", note: note, image: "fa-tile-rutin",
+                              hint: "Megnyitja a Rutint") {
+                switch state {
+                case .planned, .active: rutinZoom = "rutin-door"; rutinPage = true
+                default: rutinLaunch = rutin?.startLaunch()
+                }
+            })
+        }
+        if szakertok?.rowAvailable == true {
+            out.append(FADoor(id: "szakertok", title: "Szakértők", icon: "person.2", note: "Atlas csapata",
+                              image: "fa-tile-szakertok", hint: "Odaugrik a szakértők sorához") {
+                withAnimation(reduceMotion ? nil : FAMotion.nav) { proxy.scrollTo("szakertok", anchor: .center) }
+            })
+        }
+        if let aHeted {
+            out.append(FADoor(id: "heted", title: "A heted", icon: "calendar.day.timeline.left",
+                              note: aHeted.cardOpen ? "vár rád" : "heti összegzés", image: "fa-tile-heted",
+                              hint: "Megnyitja a heti összegzést", action: onHeted))
+        }
+        return out
+    }
+
+    // MARK: - The wall
+
+    @ViewBuilder private func faSection(_ s: MaSection) -> some View {
+        switch s {
+        case .problem:
+            if let note = problemNote {
+                FAErrorRow(note) {
+                    if let day = pastDay { pick(day) } else { Task { await morning?.load(date: Date()) } }
+                }
+            }
+        case .boop:
+            if let brief { faMessage(brief) }
+        case .napCarousel:
+            if let brief { faToday(brief) }
+        case .tanulas:
+            if let aHeted, aHeted.cardOpen { section(s) } else if let card = testadatok?.card { faTanulas(card) }
+        case .rutinScene:
+            if let o = evadStore?.overview { faRutin(o) }
+        case .timeline:
+            if let brief { faTimeline(brief) }
+        case .rutinCard, .szakertok, .szokasok:
+            // these keep their own card and its behaviour; the panel frame and the palette reach them through the kit
+            section(s)
+        }
+    }
+
+    /// Atlas's message: the day in two sentences, the way into the conversation, and yesterday's short review.
+    private func faMessage(_ brief: Brief) -> some View {
+        let head = maiCopy(brief, .forma).headline
+        let text = brief.brief.map(\.text).joined(separator: " ")
+        let time = maClock(brief.generatedAt)
+        return FAPanel("Atlas üzenete", icon: "sparkle", trailing: pastDay == nil ? "ma \(time)" : time, style: .active) {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 6) {
+                    if !head.isEmpty {
+                        Text(head).font(FAFont.display).foregroundStyle(FA.ink).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text(text.isEmpty ? "Még gyűjtöm a mai képet." : text).font(FAFont.body).foregroundStyle(FA.ink2)
+                        .lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+                Button { FAHaptics.tap(); onChat() } label: { Label("Beszéljük meg", systemImage: "bubble.left") }
+                    .buttonStyle(.faSecondary)
+                    .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
+                if let review = yesterdayReview {
+                    Rectangle().fill(FA.lineSoft).frame(height: 1)
+                    Button { yesterdayOpen = review } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: "clock.arrow.circlepath").font(.system(size: 17, weight: .light))
+                                .foregroundStyle(FA.light).frame(width: 24).accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Atlas a tegnapodról").font(FAFont.title).foregroundStyle(FA.ink)
+                                Text(review.preview).font(FAFont.caption).foregroundStyle(FA.ink2).lineLimit(2)
+                                    .multilineTextAlignment(.leading)
+                            }
+                            Spacer(minLength: 4)
+                            Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(FA.light).accessibilityHidden(true)
+                        }
+                        .frame(minHeight: 44).contentShape(.rect)
+                    }
+                    .buttonStyle(FAPressStyle())
+                    .accessibilityHint("Megnyitja Atlas rövid értékelését a tegnapi napról")
+                }
+            }
+        }
+        .id("scene")
+    }
+
+    /// „A mai napod": food and movement side by side, the health watch under them (today only).
+    private func faToday(_ brief: Brief) -> some View {
+        VStack(spacing: FA.gap) {
+            FAPair {
+                Button { FAHaptics.tap(); onRoom(RoomEntry(.fuel)) } label: {
+                    FAMaFoodPanel(day: brief.day, points: pastDay == nil ? kaja?.score : nil)
+                }
+                .buttonStyle(FAPressStyle())
+                .accessibilityHint("Megnyitja az Étel oldalt")
+            } right: {
+                Button { FAHaptics.tap(); onTab(.edzes) } label: {
+                    FAMaMovePanel(day: brief.day, today: pastDay == nil)
+                }
+                .buttonStyle(FAPressStyle())
+                .accessibilityHint("Megnyitja az Edzés oldalt")
+            }
+            if pastDay == nil {
+                Button { FAHaptics.tap(); onTab(.test) } label: { FAMaHealthPanel(vitals: vitals) }
+                    .buttonStyle(FAPressStyle())
+                    .accessibilityHint("Megnyitja a Test oldalt")
+            }
+        }
+        .id("mid")
+    }
+
+    /// The weekly learning card: what the system learned about the daily base, the week's usable days, old → new.
+    private func faTanulas(_ card: TDWeeklyCard) -> some View {
+        FAPanel("Heti tanulás", icon: "graduationcap", trailing: tdWeekRange(card.weekStart), style: .active) {
+            VStack(alignment: .leading, spacing: 12) {
+                Button(action: onHeti) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(alignment: .center, spacing: 14) {
+                            FAReadout(tdSigned(card.stepKcal), unit: "kcal", size: 40)
+                            Spacer(minLength: 4)
+                            VStack(alignment: .trailing, spacing: 5) {
+                                FADots(total: 7, lit: card.usableDays, size: 8)
+                                Text("\(card.usableDays) jó nap a hétből").faMicro(FA.ink2)
+                            }
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("\(card.usableDays) jó nap a hétből")
+                        }
+                        Text(tdCardHeadline(card)).font(FAFont.headline).foregroundStyle(FA.ink)
+                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 8) {
+                            Text(tdKcal(card.appliedBaseKcal - card.stepKcal)).strikethrough().foregroundStyle(FA.ink3)
+                            Image(systemName: "arrow.right").foregroundStyle(FA.light).accessibilityLabel("helyett")
+                            Text("\(tdKcal(card.appliedBaseKcal)) kcal").foregroundStyle(FA.ink)
+                        }
+                        .font(FAFont.num(17, .regular, relativeTo: .body)).monospacedDigit()
+                        if let line = tdSuspiciousLine(card) {
+                            HStack(alignment: .top, spacing: 8) {
+                                Image(systemName: "questionmark.circle").foregroundStyle(FA.warm).accessibilityHidden(true)
+                                Text(line).font(FAFont.body).foregroundStyle(FA.ink2).multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+                }
+                .buttonStyle(FAPressStyle())
+                .accessibilityElement(children: .combine)
+                .accessibilityHint("Megnyitja a heti tanulást")
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { faTanulasButtons }
+                    VStack(spacing: 8) { faTanulasButtons }
+                }
+            }
+        }
+        .vkZoomSource(ShellPage.testadatok(.het))
+        .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.97)))
+    }
+
+    @ViewBuilder private var faTanulasButtons: some View {
+        Button(action: onHeti) { Label("Megnézem", systemImage: "arrow.right") }.buttonStyle(.fa(.primary, wide: true))
+        Button("Rendben") { Task { await testadatok?.dismissCard() } }.buttonStyle(.fa(.secondary, wide: true))
+            .accessibilityHint("Elrejti a kártyát")
+    }
+
+    /// The Rutin as an instrument: which week of how many, the weight curve with its projection, the three facts.
+    private func faRutin(_ o: EvadOverview) -> some View {
+        let h = o.head, p = o.pillars, wt = o.weight
+        let pts = (wt.series + wt.projection).map(\.kg)
+        return Button { rutinZoom = "rutin-scene"; rutinPage = true } label: {
+            FAPanel("Rutin", icon: "scope", trailing: "\(h.week). hét / \(h.weeks)", arrow: true) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(h.title).font(FAFont.headline).foregroundStyle(FA.ink).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    FAProgress(Double(h.week) / Double(max(h.weeks, 1)), height: 5)
+                        .accessibilityLabel("\(h.week). hét a \(h.weeks)-ből")
+                    if pts.count > 1 {
+                        HStack(alignment: .center, spacing: 14) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                FAReadout(wt.trendKg.map(faKg) ?? "–", unit: "kg", size: 30)
+                                if let t = wt.targetKg { Text("cél \(faKg(t)) kg").faMicro(FA.ink2) }
+                            }
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("Súlytrend \(wt.trendKg.map(faKg) ?? "nincs adat") kilogramm\(wt.targetKg.map { ", cél \(faKg($0))" } ?? "")")
+                            FASpark(pts, dashedFrom: wt.projection.isEmpty ? nil : max(wt.series.count - 1, 0))
+                                .frame(height: 54).accessibilityHidden(true)
+                        }
+                    }
+                    HStack(alignment: .top, spacing: 8) {
+                        FAStat("Edzésnapon", p.food.trainDayKcal.map { maThousands($0) } ?? "–", unit: "kcal")
+                        FAStat(p.sleep.bedtime.map { "Alvás · \($0)" } ?? "Alvás",
+                               p.sleep.needMin.map { "\($0 / 60) ó \($0 % 60) p" } ?? "–")
+                        FAStat("Edzés a héten", "\(p.block.gymDays.count)×")
+                    }
+                }
+            }
+        }
+        .buttonStyle(FAPressStyle())
+        .accessibilityHint("Megnyitja a Rutint")
+        .vkZoomSource("rutin-scene")
+        .id("rutin")
+    }
+
+    /// The day in clock order: what happened lit, what is still ahead dimmed.
+    private func faTimeline(_ brief: Brief) -> some View {
+        let entries = dayTimeline(brief)
+        let sleepScore = dailyScores(brief).first { $0.kind == .alvas }?.percent.map { min($0, 100) }
+        return FAPanel("Idővonal", icon: "clock", trailing: entries.isEmpty ? nil : "\(entries.count) esemény") {
+            if entries.isEmpty {
+                Text("Ma még nem történt semmi.").font(FAFont.body).foregroundStyle(FA.ink2)
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(entries.enumerated()), id: \.element.id) { i, e in
+                        FAMaTimelineRow(entry: e, first: i == 0, last: i == entries.count - 1,
+                                        chips: faTimelineChips(e, brief: brief, sleepScore: sleepScore))
+                    }
+                }
+            }
+        }
+        .id("bottom")
+    }
+
+    /// A meal's energy and protein, the night's score: the same facts the other look puts on the row.
+    private func faTimelineChips(_ e: TimelineEntry, brief: Brief, sleepScore: Int?) -> [String] {
+        switch e.kind {
+        case .meal:
+            guard let i = Int(e.id.dropFirst("meal-".count)), brief.day.meals.indices.contains(i) else { return [] }
+            let m = brief.day.meals[i]
+            return ["\(maThousands(m.kcal)) kcal", "\(m.proteinG) g fehérje"]
+        case .sleep:
+            return sleepScore.map { ["\($0) pont"] } ?? []
+        default:
+            return []
+        }
+    }
+
+    // MARK: - States
+
+    private var faPlaceholders: some View {
+        VStack(spacing: FA.gap) {
+            FASkeletonPanel("Atlas üzenete", icon: "sparkle", lines: 4)
+            FAPair { FASkeletonPanel("Étel", icon: "fork.knife", lines: 3) } right: { FASkeletonPanel("Mozgás", icon: "figure.run", lines: 3) }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("A nap betöltése folyamatban")
+    }
+
+    /// No brief yet (not connected, first sync, learning, no calendar): the same states and actions, in a panel.
+    private func faEmpty(_ state: NapEmptyState) -> some View {
+        let copy = napCopy(state)
+        return FAPanel {
+            FAEmpty(icon: "waveform.path.ecg", title: copy.title, sentence: copy.sentence, action: copy.action) {
+                switch state {
+                case .notConnected: connecting = true
+                case .offline, .syncFailed: Task { await link?.syncNow() }
+                default: break
+                }
+            }
+        }
+    }
+}
+
+/// „82,4"
+func faKg(_ v: Double) -> String { String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",") }
+
+// MARK: - Panels
+
+/// Étel ma: the day's energy on the dial, the three macros as levels under it.
+private struct FAMaFoodPanel: View {
+    let day: Brief.Day
+    let points: Int?
+
+    var body: some View {
+        let d = day
+        FAPanel("Étel", icon: "fork.knife", trailing: points.map { "\($0) pont" }, arrow: true) {
+            VStack(spacing: 10) {
+                FAGauge(value: Double(d.kcalSoFar) / max(Double(d.kcalTarget), 1), lineWidth: 5) {
+                    VStack(spacing: -2) {
+                        Text(maThousands(d.kcalSoFar)).font(FAFont.num(25, .light, relativeTo: .title)).monospacedDigit()
+                            .foregroundStyle(FA.ink).lineLimit(1).minimumScaleFactor(0.6).contentTransition(.numericText())
+                        Text("/ \(maThousands(d.kcalTarget))").font(FAFont.caption).foregroundStyle(FA.ink2).lineLimit(1)
+                        Text("kcal").faMicro(FA.light)
+                    }
+                    .padding(.horizontal, 16)
+                }
+                .frame(maxWidth: 124)
+                VStack(spacing: 7) {
+                    level("Fehérje", d.proteinG, Double(d.proteinG) / max(Double(d.proteinTarget), 1), FA.protein)
+                    level("Szénhidrát", d.carbsG, Double(d.carbsG) / max(Double(d.kcalTarget) * 0.5 / 4, 1), FA.carbs)
+                    level("Zsír", d.fatG, Double(d.fatG) / max(Double(d.kcalTarget) * 0.3 / 9, 1), FA.fat)
+                }
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Étel: \(d.kcalSoFar) a \(d.kcalTarget) kilokalóriából. Fehérje \(d.proteinG) gramm, szénhidrát \(d.carbsG) gramm, zsír \(d.fatG) gramm\(points.map { ". \($0) pont" } ?? "")")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func level(_ name: String, _ grams: Int, _ fraction: Double, _ color: Color) -> some View {
+        VStack(spacing: 3) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(name).faMicro(FA.ink2).lineLimit(1).minimumScaleFactor(0.7)
+                Spacer(minLength: 2)
+                Text("\(grams) g").font(FAFont.num(13, .regular, relativeTo: .footnote)).monospacedDigit().foregroundStyle(FA.ink)
+            }
+            FAProgress(fraction, color: color)
+        }
+    }
+}
+
+/// Mozgás ma: the session (or the first sport, or the rest day), its state, and the steps as a level.
+private struct FAMaMovePanel: View {
+    let day: Brief.Day
+    let today: Bool
+
+    var body: some View {
+        let it = maSportItem(day)
+        FAPanel("Mozgás", icon: it?.gym == false ? "figure.run" : "dumbbell", trailing: it?.time, arrow: true) {
+            VStack(alignment: .leading, spacing: 9) {
+                Text(it?.title ?? "Ma pihenőnap").font(FAFont.headline).foregroundStyle(FA.ink)
+                    .multilineTextAlignment(.leading).lineLimit(3).minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let it, !it.detail.isEmpty {
+                    Text(it.detail).font(FAFont.caption).foregroundStyle(FA.ink2).multilineTextAlignment(.leading)
+                }
+                if let it, it.done {
+                    FAChip("Kész", icon: "checkmark", tone: .ok)
+                } else if it != nil, today {
+                    FAChip("Indítás", icon: "play.fill", filled: true)
+                }
+                Spacer(minLength: 0)
+                if let steps = day.steps {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text(maThousands(steps)).font(FAFont.num(19, .regular, relativeTo: .title3)).monospacedDigit()
+                                .foregroundStyle(FA.ink).contentTransition(.numericText())
+                            Text("lépés").faMicro(FA.ink2)
+                        }
+                        FAProgress(Double(steps) / Double(max(day.stepsGoal, 1)), height: 5)
+                        Text("cél \(maThousands(day.stepsGoal))").faMicro()
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken(it))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func spoken(_ it: MaSportItem?) -> String {
+        var parts = ["Mozgás"]
+        if let it { parts.append("\(it.title)\(it.time.map { ", \($0)" } ?? "")\(it.detail.isEmpty ? "" : ", \(it.detail)")\(it.done ? ", kész" : "")") }
+        else { parts.append("ma pihenőnap") }
+        if let steps = day.steps { parts.append("\(steps) lépés a \(day.stepsGoal)-ből") }
+        return parts.joined(separator: ". ")
+    }
+}
+
+/// Egészségfigyelő: how many of the measured values sit in the reader's own usual band, and which ones do not.
+/// The same summary and the same gap states as the other look's card.
+private struct FAMaHealthPanel: View {
+    let vitals: VitalsStore?
+    @Environment(SulyStore.self) private var suly: SulyStore?
+    @Environment(MorningStore.self) private var morning: MorningStore?
+
+    var body: some View {
+        let today = vitals?.today.isEmpty == false ? vitals!.today : testDay(Date())
+        let summary = maHealthSummary(bodyInputs(vitals: vitals, suly: suly?.snapshot, brief: morning?.brief, today: today),
+                                      load: testLoad(vitals))
+        let gap = MaHealthGap(vitals)
+        let headline = summary.map { bodySummaryText($0).headline } ?? gap.headline
+        let sub = summary.map(maHealthSub) ?? gap.sub
+        let waiting = if summary == nil, case .loading = gap { true } else { false }
+        FAPanel("Egészségfigyelő", icon: "shield.lefthalf.filled", arrow: true) {
+            HStack(alignment: .center, spacing: 14) {
+                FARing(value: summary.map { Double($0.normal) / Double(max($0.checked, 1)) },
+                       tone: summary == nil ? .nodata : summary!.off.isEmpty ? .ok : .warm) {
+                    if let summary {
+                        VStack(spacing: -2) {
+                            Text("\(summary.normal)/\(summary.checked)").font(FAFont.num(21, .regular, relativeTo: .title3))
+                                .monospacedDigit().foregroundStyle(FA.ink).contentTransition(.numericText())
+                            Text("normál").faMicro(FA.ink2)
+                        }
+                    } else {
+                        Image(systemName: "shield").font(.system(size: 24, weight: .ultraLight)).foregroundStyle(FA.ink3)
+                    }
+                }
+                .frame(width: 84, height: 84)
+                VStack(alignment: .leading, spacing: 6) {
+                    if waiting {
+                        FABone(170, height: 16); FABone(210)
+                    } else {
+                        Text(headline).font(FAFont.headline).foregroundStyle(FA.ink).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let summary, !summary.off.isEmpty {
+                            ForEach(Array(summary.off.prefix(3).enumerated()), id: \.offset) { _, flag in
+                                FACheckRow(flag.item.name, mark: .warn, trailing: flag.direction == .higher ? "magasabb" : "alacsonyabb")
+                            }
+                        }
+                        Text(sub).font(FAFont.caption).foregroundStyle(FA.ink2).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Egészségfigyelő: \(headline). \(sub)")
+        .accessibilityAddTraits(.isButton)
+        // the scale's values count too: read the Súly snapshot once, after the page has settled (never at launch itself)
+        .task(id: suly != nil) {
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            await suly?.load()
+        }
+    }
+}
+
+/// One line of the day: the clock, the node on the day's wire, what it was.
+private struct FAMaTimelineRow: View {
+    let entry: TimelineEntry
+    let first: Bool
+    let last: Bool
+    let chips: [String]
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Text(entry.time).font(FAFont.num(13, .regular, relativeTo: .footnote)).monospacedDigit()
+                .foregroundStyle(entry.planned ? FA.ink3 : FA.ink2).frame(width: 42, alignment: .trailing).padding(.top, 9)
+            ZStack(alignment: .top) {
+                Rectangle().fill(FA.line).frame(width: 1).padding(.top, first ? 16 : 0).padding(.bottom, last ? 26 : 0)
+                    .frame(maxHeight: .infinity, alignment: first ? .bottom : .top)
+                Image(systemName: entry.kind.symbol).font(.system(size: 11, weight: .regular))
+                    .foregroundStyle(entry.planned ? FA.ink3 : FA.light)
+                    .frame(width: 26, height: 26)
+                    .background { Circle().fill(FA.panelDeep) }
+                    .overlay {
+                        Circle().strokeBorder(entry.planned ? FA.line : FA.lineStrong,
+                                              style: StrokeStyle(lineWidth: 1, dash: entry.planned ? [2, 2] : []))
+                    }
+                    .shadow(color: entry.planned ? .clear : FA.glow(0.35), radius: 4)
+                    .padding(.top, 4)
+            }
+            .frame(width: 26)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(entry.title).font(FAFont.title).foregroundStyle(entry.planned ? FA.ink2 : FA.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !entry.detail.isEmpty {
+                    Text(entry.detail).font(FAFont.caption).foregroundStyle(FA.ink2).fixedSize(horizontal: false, vertical: true)
+                }
+                if !chips.isEmpty {
+                    HStack(spacing: 5) { ForEach(chips, id: \.self) { FAChip($0) } }.padding(.top, 1)
+                }
+            }
+            .padding(.top, 7).padding(.bottom, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(entry.time), \(entry.title)\(entry.detail.isEmpty ? "" : ", \(entry.detail)")\(chips.isEmpty ? "" : ", " + chips.joined(separator: ", "))\(entry.planned ? ", még hátravan" : "")")
+    }
+}

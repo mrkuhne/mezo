@@ -5,33 +5,51 @@ import SwiftUI
 public enum VK {
     // ground and ink
     /// A soft grey dark, not near-black (owner 2026-12-07: „túl sötét", wanted a greyer dark everywhere).
-    public static let ground = Color.vk(Color(red: 0.125, green: 0.13, blue: 0.145),          // #202125
+    public static let ground = FALook.enabled ? FA.ground
+        : Color.vk(Color(red: 0.125, green: 0.13, blue: 0.145),          // #202125
                                          light: Color(red: 0.941, green: 0.941, blue: 0.961))  // #F0F0F5
-    public static let ink = Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))      // #17181C
-    public static let ink2 = Color.vk(.white.opacity(0.64), light: Color(red: 0.29, green: 0.294, blue: 0.32))   // #4A4B52
-    public static let ink3 = Color.vk(.white.opacity(0.36), light: Color(red: 0.40, green: 0.405, blue: 0.44))  // #666770, AA on the ground
+    public static let ink = FALook.enabled ? FA.ink
+        : Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))      // #17181C
+    public static let ink2 = FALook.enabled ? FA.ink2
+        : Color.vk(.white.opacity(0.64), light: Color(red: 0.29, green: 0.294, blue: 0.32))   // #4A4B52
+    public static let ink3 = FALook.enabled ? FA.ink3
+        : Color.vk(.white.opacity(0.36), light: Color(red: 0.40, green: 0.405, blue: 0.44))  // #666770, AA on the ground
     /// The "contrast ink" behind every old literal white on glass: white in dark, the ink colour in light, so
     /// `VK.fg.opacity(x)` keeps its role (a faint fill, a soft label) in both looks.
-    public static let fg = Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))
-    public static let track = Color.vk(.white.opacity(0.08), light: .black.opacity(0.07))
-    public static let hairline = Color.vk(.white.opacity(0.08), light: .black.opacity(0.08))
+    public static let fg = FALook.enabled ? Color.vk(.white, light: Color(hex: 0x062A3A))
+        : Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))
+    public static let track = FALook.enabled ? FA.track
+        : Color.vk(.white.opacity(0.08), light: .black.opacity(0.07))
+    public static let hairline = FALook.enabled ? FA.lineSoft
+        : Color.vk(.white.opacity(0.08), light: .black.opacity(0.08))
 
     // score hues: strong end, light end
-    public static let terheles = Color(red: 0.98, green: 0.52, blue: 0.13)        // #FA8521
-    public static let terheles2 = Color.vk(Color(red: 1.00, green: 0.78, blue: 0.30), light: Color(red: 1.00, green: 0.69, blue: 0.24))   // #FFC74D / #FFB03D
-    public static let regen = Color(red: 0.13, green: 0.72, blue: 0.50)           // #21B880
-    public static let regen2 = Color.vk(Color(red: 0.55, green: 0.90, blue: 0.66), light: Color(red: 0.31, green: 0.83, blue: 0.60))      // #8CE6A8 / #4FD399
-    public static let alvas = Color(red: 0.43, green: 0.36, blue: 0.95)           // #6E5CF2
-    public static let alvas2 = Color.vk(Color(red: 0.70, green: 0.62, blue: 1.00), light: Color(red: 0.58, green: 0.52, blue: 1.00))      // #B39EFF / #9485FF
+    public static let terheles = FALook.enabled ? Color.vk(Color(hex: 0xFFA24A), light: Color(hex: 0xE07A12))
+        : Color(red: 0.98, green: 0.52, blue: 0.13)        // #FA8521
+    public static let terheles2 = FALook.enabled ? Color.vk(Color(hex: 0xFFD08F), light: Color(hex: 0xF2A24A))
+        : Color.vk(Color(red: 1.00, green: 0.78, blue: 0.30), light: Color(red: 1.00, green: 0.69, blue: 0.24))   // #FFC74D / #FFB03D
+    public static let regen = FALook.enabled ? Color.vk(Color(hex: 0x23C8EA), light: Color(hex: 0x0FA3C4))
+        : Color(red: 0.13, green: 0.72, blue: 0.50)           // #21B880
+    public static let regen2 = FALook.enabled ? Color.vk(Color(hex: 0xA6F4FF), light: Color(hex: 0x4FCFE8))
+        : Color.vk(Color(red: 0.55, green: 0.90, blue: 0.66), light: Color(red: 0.31, green: 0.83, blue: 0.60))      // #8CE6A8 / #4FD399
+    public static let alvas = FALook.enabled ? Color.vk(Color(hex: 0x7C8BFF), light: Color(hex: 0x5563DE))
+        : Color(red: 0.43, green: 0.36, blue: 0.95)           // #6E5CF2
+    public static let alvas2 = FALook.enabled ? Color.vk(Color(hex: 0xC2C9FF), light: Color(hex: 0x8E9BFF))
+        : Color.vk(Color(red: 0.70, green: 0.62, blue: 1.00), light: Color(red: 0.58, green: 0.52, blue: 1.00))      // #B39EFF / #9485FF
 
     // semantic
-    public static let better = Color(red: 0.13, green: 0.66, blue: 0.42)          // #21A86B
-    public static let worse = Color(red: 0.93, green: 0.36, blue: 0.27)           // #ED5C45
+    public static let better = FALook.enabled ? FA.ok
+        : Color(red: 0.13, green: 0.66, blue: 0.42)          // #21A86B
+    public static let worse = FALook.enabled ? FA.alert
+        : Color(red: 0.93, green: 0.36, blue: 0.27)           // #ED5C45
 
     // macros
-    public static let protein = Color(red: 0.95, green: 0.38, blue: 0.52)         // #F26185
-    public static let carbs = Color(red: 0.98, green: 0.72, blue: 0.20)           // #FAB833
-    public static let fat = Color(red: 0.40, green: 0.62, blue: 0.98)             // #669EFA
+    public static let protein = FALook.enabled ? FA.protein
+        : Color(red: 0.95, green: 0.38, blue: 0.52)         // #F26185
+    public static let carbs = FALook.enabled ? FA.carbs
+        : Color(red: 0.98, green: 0.72, blue: 0.20)           // #FAB833
+    public static let fat = FALook.enabled ? FA.fat
+        : Color(red: 0.40, green: 0.62, blue: 0.98)             // #669EFA
 
     /// The quiet blue-grey of a curve's base line.
     public static let curveBase = Color.vk(Color(red: 0.62, green: 0.74, blue: 0.78).opacity(0.85),   // #9EBDC7 85 %
@@ -40,7 +58,8 @@ public enum VK {
     /// A drop shadow that is black on the dark ground and a soft lavender-grey on the light one (§13.3).
     /// Ink on a saturated hue fill (badges, live set numbers, glow capsules): always the dark ground, in both looks —
     /// the dynamic `VK.ground` turns near-white in light and drops below 2.5 : 1 on orange or yellow.
-    public static let onHue = Color(red: 0.125, green: 0.13, blue: 0.145)
+    public static let onHue = FALook.enabled ? Color(hex: 0x02131C)
+        : Color(red: 0.125, green: 0.13, blue: 0.145)
 
     public static func shade(_ opacity: Double) -> Color {
         Color.vk(.black.opacity(opacity), light: Color(red: 0.36, green: 0.33, blue: 0.55).opacity(opacity * 0.4))
@@ -51,7 +70,7 @@ public enum VK {
     }
 
     public static let gap: CGFloat = 14
-    public static let cardRadius: CGFloat = 24
+    public static let cardRadius: CGFloat = FALook.enabled ? 16 : 24
 }
 
 /// A score's colour pair (strong end, light end).
@@ -65,9 +84,9 @@ public struct VKHue: Sendable, Equatable {
         self.text = Color.vk(light, light: textOnLight ?? strong)
     }
 
-    public static let terheles = VKHue(strong: VK.terheles, light: VK.terheles2, textOnLight: Color(red: 0.66, green: 0.29, blue: 0.0))   // #A84A00
-    public static let regeneracio = VKHue(strong: VK.regen, light: VK.regen2, textOnLight: Color(red: 0.03, green: 0.45, blue: 0.29))   // #08734A
-    public static let alvas = VKHue(strong: VK.alvas, light: VK.alvas2, textOnLight: Color(red: 0.33, green: 0.25, blue: 0.84))   // #5440D6
+    public static let terheles = VKHue(strong: VK.terheles, light: VK.terheles2, textOnLight: FALook.enabled ? Color(hex: 0xB55A00) : Color(red: 0.66, green: 0.29, blue: 0.0))   // #A84A00
+    public static let regeneracio = VKHue(strong: VK.regen, light: VK.regen2, textOnLight: FALook.enabled ? Color(hex: 0x00708F) : Color(red: 0.03, green: 0.45, blue: 0.29))   // #08734A
+    public static let alvas = VKHue(strong: VK.alvas, light: VK.alvas2, textOnLight: FALook.enabled ? Color(hex: 0x4A57C9) : Color(red: 0.33, green: 0.25, blue: 0.84))   // #5440D6
     /// Kaja (mezo-r36n9.288.8): spring leaf into lime.
     public static let kaja = VKHue(strong: Color.vk(Color(red: 0.55, green: 0.80, blue: 0.22), light: Color(red: 0.42, green: 0.70, blue: 0.12)),
                                    light: Color.vk(Color(red: 0.84, green: 0.95, blue: 0.48), light: Color(red: 0.66, green: 0.86, blue: 0.30)),

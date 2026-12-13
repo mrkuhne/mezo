@@ -20,6 +20,13 @@ public struct VKPillow: View {
     var dark: Bool
     public init(radius: CGFloat = VK.cardRadius, dark: Bool = false) { self.radius = radius; self.dark = dark }
     public var body: some View {
+        if FALook.enabled {
+            // ATLAS · Fényasztal (mezo-r36n9.434): every kit card wears the instrument panel's frame
+            FAPanelBackground(radius: min(radius, FA.rPanel + 4)).accessibilityHidden(true)
+        } else { pillow }
+    }
+
+    @ViewBuilder private var pillow: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let p = dark ? VKPillowPaint.dark : VKPillowPaint.light
         shape.fill(LinearGradient(colors: [p.top, p.bottom], startPoint: .top, endPoint: .bottom))
