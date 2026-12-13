@@ -41,6 +41,8 @@ struct ZMNaploFocus: View {
     let onCatchUp: (String) -> Void
     /// Today with no open moment: a fresh check-in (nil on other days).
     var onNew: (() -> Void)? = nil
+    /// Round 2: each done moment's own weather (slot → kind), a small mark on its coin; empty = none.
+    var weather: [String: ZMWeatherKind] = [:]
     @Environment(\.dynamicTypeSize) private var type
 
     private static func isDone(_ m: DayFour.Moment) -> Bool { if case .done = m.state { true } else { false } }
@@ -125,7 +127,11 @@ struct ZMNaploFocus: View {
                 case .now:
                     Circle().strokeBorder(ZM.onSlate.opacity(0.85), lineWidth: 1.6).frame(width: 66, height: 66)
                 case .done:
-                    EmptyView()
+                    if let kind = weather[m.slot] {
+                        ZMWeatherGlyph(kind, size: 14, weight: 1.4).foregroundStyle(ZM.slateA)
+                            .frame(width: 24, height: 24).background(Circle().fill(ZM.onSlate))
+                            .offset(x: 22, y: -22)
+                    }
                 }
                 if selected == m.slot, Self.isDone(m) {
                     Circle().strokeBorder(ZM.onSlate, lineWidth: 1.6).frame(width: 68, height: 68)
@@ -185,6 +191,7 @@ struct ZMNaploFocus: View {
         switch m.state {
         case .done(let time, let energy):
             "\(m.title): kész \(naploTime(time, calendar: calendar))-kor" + (energy.map { ", energia \($0)" } ?? "")
+                + (weather[m.slot].map { ", \($0.word.lowercased())" } ?? "")
         case .missed(let catchUp): "\(m.title): kimaradt" + (catchUp ? ", pótolható" : "")
         case .now: "\(m.title): most kitölthető"
         case .upcoming(let when): "\(m.title): \(when.isEmpty ? "később" : when)"

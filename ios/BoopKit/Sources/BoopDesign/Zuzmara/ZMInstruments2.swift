@@ -152,13 +152,13 @@ public struct ZMClockFace: View {
                     .opacity(shown ? 1 : 0)
             }
             ForEach([0, 6, 12, 18], id: \.self) { h in
-                let r = size / 2 - 38
+                let r = size / 2 - 44
                 Text("\(h)").font(.system(size: max(9, size * 0.08), weight: .medium).monospacedDigit())
                     .zmInk(.secondary)
                     .offset(x: cos(angle(Double(h)).radians) * r, y: sin(angle(Double(h)).radians) * r)
             }
             if let wake {
-                ZMNeedle(angle: angle(wake), from: size * 0.28, length: size / 2 - 9)
+                ZMNeedle(angle: angle(wake), from: size * 0.36, length: size / 2 - 9)
                     .stroke(lit, style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
                     .opacity(shown ? 1 : 0)
                 Circle().fill(lit).frame(width: 7, height: 7)

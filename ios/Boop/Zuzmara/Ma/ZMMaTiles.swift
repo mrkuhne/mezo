@@ -703,3 +703,65 @@ struct ZMMaRidgeTile: View {
         return parts.joined(separator: ". ")
     }
 }
+
+/// „A heted előrejelzése" (round 2, the reference's weather grid): the week's load verdicts from the capacity model
+/// (`GET /api/capacity/week`) as weather — laza = derült, rendben = fátyolfelhő, szoros = szél, túl sok = hófúvás.
+/// Shown only when at least one day of the week knows the calendar; one tap opens the week's Átrendezés page.
+struct ZMMaForecastTile: View {
+    let week: KapacitasWeek
+    let today: String
+    let onOpen: () -> Void
+
+    private static let short = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
+    private static let long = ["Hétfő", "Kedd", "Szerda", "Csütörtök", "Péntek", "Szombat", "Vasárnap"]
+
+    private var todayDay: KapacitasWeekDay? { week.days.first { $0.date == today } }
+
+    var body: some View {
+        ZMTapTile(.slate, label: spoken, hint: "Megnyitja a heted átrendezését", action: onOpen) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    ZMLabel("A heted előrejelzése")
+                    Spacer()
+                    ZMGlyphView(.chevron, size: 14, weight: 1.6).zmInk(.secondary)
+                }
+                if let d = todayDay {
+                    Text("Ma \(d.label) nap").font(.system(.title3, design: .serif)).zmInk(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                HStack(spacing: 0) {
+                    ForEach(Array(week.days.prefix(7).enumerated()), id: \.offset) { i, d in
+                        column(i, d)
+                    }
+                }
+                Text("A naptárad terheléséből, napról napra.").font(.caption).zmInk(.tertiary)
+            }
+        }
+    }
+
+    private func column(_ i: Int, _ d: KapacitasWeekDay) -> some View {
+        let isToday = d.date == today
+        let past = d.date < today
+        return VStack(spacing: 6) {
+            Text(Self.short[min(i, 6)]).font(.caption2.weight(.semibold)).zmInk(isToday ? .primary : .secondary)
+            ZStack {
+                if isToday { Circle().fill(ZM.onSlate.opacity(0.16)).frame(width: 36, height: 36) }
+                ZMWeatherGlyph(ZMDayWeather.kind(verdict: d.verdict), size: 22, weight: 1.5)
+                    .foregroundStyle(ZM.onSlate)
+            }
+            .frame(height: 36)
+            Text(d.calendarKnown ? d.label : "–").font(.caption2).zmInk(.secondary)
+                .lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
+        .opacity(past ? 0.5 : 1)
+    }
+
+    private var spoken: String {
+        var parts = ["A heted előrejelzése"]
+        for (i, d) in week.days.prefix(7).enumerated() where d.calendarKnown {
+            parts.append("\(Self.long[min(i, 6)]): \(d.label)" + (d.date == today ? ", ma" : ""))
+        }
+        return parts.joined(separator: ". ")
+    }
+}

@@ -246,7 +246,9 @@ struct ZMNaploPage: View {
         ZMNaploFocus(moments: ms, calendar: env.calendar, selected: $openSlot,
                      onNow: { slot in openPick(.cover(slot == "20:00" ? .este : .checkin)) },
                      onCatchUp: { slot in catchUpCover = NaploFourCover(date: d, slot: slot) },
-                     onNew: today ? { openPick(.cover(.checkin)) } : nil)
+                     onNew: today ? { openPick(.cover(.checkin)) } : nil,
+                     weather: Dictionary(ledger.checkIns.sorted { $0.capturedAt < $1.capturedAt }
+                        .map { ($0.slot, ZMDayWeather.kind(ZMDayWeather.weather(from: $0.values))) }, uniquingKeysWith: { _, last in last }))
             .zmReveal(1)
         if let slot = openSlot, let c = ledger.checkIns.filter({ $0.slot == slot }).max(by: { $0.capturedAt < $1.capturedAt }) {
             ZMNaploCheckInDetail(heading: "\(CheckinDone.slotName(c.slot)) · \(CheckinFlow.clock(c.capturedAt, env.calendar))",

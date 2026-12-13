@@ -28,6 +28,7 @@ struct ZMMaPage: View {
     @Environment(DayReviewStore.self) private var dayReviews: DayReviewStore?
     @Environment(RutinHub.self) private var rutin: RutinHub?
     @Environment(EvadStore.self) private var evadStore: EvadStore?
+    @Environment(KapacitasStore.self) private var kapacitas: KapacitasStore?
     @Environment(SzakertokStore.self) private var szakertok: SzakertokStore?
     @Environment(HabitStore.self) private var szokasok: HabitStore?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -43,6 +44,7 @@ struct ZMMaPage: View {
     @State private var pastBrief: Brief?
     @State private var pastFailed = false
     @State private var calendarOpen = false
+    @State private var forecastOpen = false
     @State private var yesterdayOpen: DayReview?
 
     private var waiting: Bool { brief == nil && (ReviewSwitch.holdLoading || morning?.loading ?? false || (pastDay != nil && !pastFailed)) }
@@ -87,6 +89,16 @@ struct ZMMaPage: View {
         .task(id: rutin != nil) { if RutinFeature.enabled { rutin?.reload(); await evadStore?.load() } }
         .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
         .navigationDestination(isPresented: $rutinPage) { if let rutin { RutinPage(hub: rutin).vkZoomPage(rutinZoom).vkPage() } }
+        .navigationDestination(isPresented: $forecastOpen) {
+            if let kapacitas {
+                AtrendezesPage(monday: kapacitasMonday(for: BoopClock.now()), crumb: "Ma", close: { forecastOpen = false })
+                    .environment(kapacitas).vkPage()
+            }
+        }
+        .task(id: kapacitas != nil) {
+            let monday = kapacitasMonday(for: BoopClock.now())
+            if let kapacitas, kapacitas.weeks[monday] == nil { await kapacitas.loadWeek(monday: monday) }
+        }
         .animation(reduceMotion ? nil : ZMMotion.reveal, value: waiting)
         .animation(reduceMotion ? nil : ZMMotion.component, value: testadatok?.card)
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await refreshAll() } } }
@@ -260,6 +272,11 @@ struct ZMMaPage: View {
                                  onKaja: { onRoom(RoomEntry(.fuel)) }, onSport: { onTab(.edzes) }, onHealth: { onTab(.test) })
                     // the day's ridge: Atlas's predicted energy with the check-ins on its crest (no curve, no tile)
                     ZMMaRidgeTile(brief: brief, day: shownDay, today: isToday)
+                    // the week as weather (the reference grid): only with a known calendar, only for this week
+                    if isToday, let week = kapacitas?.weeks[kapacitasMonday(for: BoopClock.now())],
+                       week.days.contains(where: \.calendarKnown) {
+                        ZMMaForecastTile(week: week, today: ZMDay.today()) { forecastOpen = true }
+                    }
                 }
             }
         case .timeline:
