@@ -63,7 +63,7 @@ public record ReviewFacts(
     public record DiscoveryFact(UUID id, String origin, String title, String state, Double r, Integer n, LocalDate date) {
     }
 
-    /** One finished experiment. {@code store} is proactive or season. */
+    /** One finished experiment. {@code store} is proactive, season or atlas (the owner's personal experiments). */
     public record ExperimentFact(UUID id, String store, String title, String hypothesis, LocalDate from, LocalDate to,
                                  String verdict, Double adherence, String decision, String metric,
                                  List<SignalFact> signals) {

@@ -612,6 +612,7 @@ public class ReviewSceneBuilder {
             case "not_supported" -> fmt.t("a mérés nem a várt irányba mozdult", "the measurement did not move the expected way");
             case "no_change" -> fmt.t("nem látszott változás", "no change showed");
             case "insufficient_data" -> fmt.t("kevés volt az adat a következtetéshez", "there was too little data to conclude");
+            case "not_followed" -> fmt.t("a protokollt kevés napon követted, ezért nincs eredmény", "the protocol was followed on too few days, so there is no result");
             default -> fmt.t("nem dönthető el", "it cannot be decided");
         };
     }

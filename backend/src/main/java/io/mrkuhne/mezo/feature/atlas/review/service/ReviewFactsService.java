@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.api.dto.Medal;
 import io.mrkuhne.mezo.feature.atlas.core.entity.AtlasEventEntity;
 import io.mrkuhne.mezo.feature.atlas.core.service.AtlasDataUseService;
 import io.mrkuhne.mezo.feature.atlas.core.service.AtlasEventService;
+import io.mrkuhne.mezo.feature.atlas.experiment.service.ExperimentPeriodReader;
 import io.mrkuhne.mezo.feature.atlas.core.stats.AtlasStats;
 import io.mrkuhne.mezo.feature.atlas.core.stats.Baseline;
 import io.mrkuhne.mezo.feature.atlas.review.config.ReviewProperties;
@@ -108,6 +109,7 @@ public class ReviewFactsService {
     private final PatternEventRepository patternEventRepository;
     private final ExperimentRepository experimentRepository;
     private final SeasonExperimentRepository seasonExperimentRepository;
+    private final ObjectProvider<ExperimentPeriodReader> atlasExperiments;
     private final WorkoutWindowQueryService windows;
     private final LearningPauseService learningPause;
     private final AtlasDataUseService dataUse;
@@ -582,8 +584,29 @@ public class ReviewFactsService {
             out.add(new ExperimentFact(e.getId(), "season", e.getTitle(), e.getReason(), e.getStartDate(), end,
                 seasonVerdict(r), adherence, e.isKept() ? "keep" : "none", signals.isEmpty() ? null : signals.getFirst().key(), signals));
         }
+        // the owner's personal experiments (their own store); absent when that capability is switched off
+        ExperimentPeriodReader atlas = atlasExperiments.getIfAvailable();
+        if (atlas != null) {
+            for (ExperimentPeriodReader.Finished e : atlas.finishedWithin(owner, from, to)) {
+                List<SignalFact> signals = e.signals().stream()
+                    .map(s -> new SignalFact(s.key(), s.before(), s.after(), s.nBefore(), s.nAfter(), s.cliffsDelta())).toList();
+                out.add(new ExperimentFact(e.id(), "atlas", e.title(), e.hypothesis(), e.from(), e.to(), reviewVerdict(e.verdict()),
+                    e.adherence(), e.decision() == null ? "none" : e.decision(), e.metric(), signals));
+            }
+        }
         out.sort(Comparator.comparing(ExperimentFact::to).thenComparing(ExperimentFact::title));
         return out;
+    }
+
+    /** A personal experiment's verdict in the review's words; the ones a review has no sentence for read inconclusive. */
+    private static String reviewVerdict(String verdict) {
+        if (verdict == null) {
+            return "inconclusive";
+        }
+        return switch (verdict) {
+            case "supported", "not_supported", "no_change", "insufficient_data", "not_followed" -> verdict;
+            default -> "inconclusive";
+        };
     }
 
     static String proactiveVerdict(String verdict) {

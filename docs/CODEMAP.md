@@ -17,6 +17,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 | Feature | BE | API | Docs |
 |---|---|---|---|
 | [appnotification](#appnotification) | ✓ | 1 | [_platform-notifications](features/_platform-notifications.md) |
+| [atlas](#atlas) | ✓ | 8 | · |
 | [auth](#auth) | ✓ | 2 | [_platform-auth-security](features/_platform-auth-security.md), [_platform-language](features/_platform-language.md) |
 | [biometrics](#biometrics) | ✓ | 6 | [me](features/me.md) |
 | [boop](#boop) | ✓ | 1 | [boop-ios](features/boop-ios.md), [capacity](features/capacity.md) |
@@ -69,6 +70,115 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/appnotification` — 4 IT + 1 unit
   - **ITs:** `AppNotificationRepositoryIT`, `AppNotificationServiceIT`, `NotificationFeedApiIT`, `PatternEmitIT`
   - **populators:** `AppNotificationPopulator`, `CheckInPopulator`, `SleepLogPopulator`, `UserPopulator`
+
+### atlas
+
+*BE + API* · read next: **none — no HOW doc exists for this feature yet**
+
+- **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/atlas`
+  - **sub-features:** `agent`, `core`, `dashboard`, `discovery`, `experiment`, `interaction`, `living`, `review`,
+    `safety`, `twin`, `view`, `vision`
+  - **entities→tables:** `AtlasEventEntity`→`atlas_event`, `AtlasExperimentDayEntity`→`atlas_experiment_day`,
+    `AtlasExperimentEntity`→`atlas_experiment`, `AtlasMessageViewEntity`→`atlas_message_view`,
+    `AtlasPlanStepEntity`→`atlas_plan_step`, `AtlasPreferenceEntity`→`atlas_preference`,
+    `ImportProposalEntity`→`atlas_import_proposal`, `InteractionEntity`→`atlas_interaction`,
+    `ReviewStoryboardEntity`→`atlas_review_storyboard`
+  - **repositories:** `AtlasEventRepository`, `AtlasExperimentDayRepository`, `AtlasExperimentRepository`,
+    `AtlasMessageViewRepository`, `AtlasPlanStepRepository`, `AtlasPreferenceRepository`, `ImportProposalRepository`,
+    `InteractionRepository`, `ReviewStoryboardRepository`, `TwinMemoryItemRepository`
+  - **services:** `AgentPlanExecutor`, `AgentPlanHandler`, `AgentPlanIds`, `AgentPlanService`, `AgentStep`,
+    `AgentStepKinds`, `AgentStepTraits`, `AtlasBlockComposer`, `AtlasBlockValidator`, `AtlasDataUseService`,
+    `AtlasEventService`, `AtlasInference`, `AtlasLanguage`, `AtlasPreferenceService`, `AtlasReviewService`,
+    `AtlasTurnAdapter`, `AtlasTurnGuidanceService`, `AtlasViewService`, `AtlasViewStore`, `CutPaceRule`,
+    `DashboardDecisionService`, `DashboardRules`, `DashboardSignalReader`, `DashboardSignals`, `DashboardTexts`,
+    `DateWindowRule`, `DiscoveryBlockResolver`, `DiscoveryDraftService`, `DiscoveryFeedbackService`,
+    `DiscoveryNarrator`, `DiscoveryService`, `DiscoveryStatsService`, `DiscoveryViewService`, `DoseChangeRule`,
+    `DurationRule`, `EnergyRule`, `ExperimentAssembler`, `ExperimentBlockResolver`, `ExperimentCatalogService`,
+    `ExperimentDraftService`, `ExperimentLifecycleService`, `ExperimentPeriodReader`, `ExperimentResultService`,
+    `ExperimentSafetyScreen`, `ExperimentSeriesReader`, `ExperimentTextParser`, `ExperimentTexts`, `Fields`,
+    `HealthConcernGuidance`, `HealthConcernScreen`, `HealthSafetyGuard`, `ImportExtractionService`, `ImportIntake`,
+    `ImportProposalService`, `InMemoryMultipartFile`, `InteractionService`, `InteractionTurnGuidance`,
+    `LivingInputReader`, `LivingInputs`, `LivingRules`, `LivingState`, `LivingStateService`, `LivingTexts`,
+    `MovementAnalysisService`, `NarrationGuard`, `RecoveryLoadRule`, `ReviewFactsService`, `ReviewNarrationService`,
+    `ReviewPeriods`, `ReviewSceneBuilder`, `ReviewSeriesReader`, `ReviewSummaryBlockResolver`, `SafetyFinding`,
+    `SafetyReasons`, `SafetyRule`, `SafetyVerdict`, `Terms`, `Texts`, `TwinAssembler`, `TwinDataUseService`,
+    `TwinNodeService`, `ViewCatalogService`, `ViewScope`, `ViewToolkit`, `WaterCapRule`, `WeightJumpRule`
+  - **controllers→contract:** `AtlasAgentController`→`AtlasAgentApi`, `AtlasCoreController`→`AtlasCoreApi`,
+    `AtlasDashboardController`→`AtlasDashboardApi`, `AtlasImportController`→`AtlasImportApi`,
+    `AtlasInteractionController`→`AtlasInteractionApi`, `AtlasLivingController`→`AtlasLivingApi`,
+    `AtlasMovementController`→`AtlasMovementApi`, `AtlasReviewController`→`AtlasReviewApi`,
+    `AtlasSafetyController`→`AtlasSafetyApi`, `AtlasTwinController`→`AtlasTwinApi`,
+    `AtlasViewController`→`AtlasViewApi`, `DiscoveryController`→`AtlasDiscoveryApi`,
+    `ExperimentController`→`AtlasExperimentApi`
+  - **mappers:** `ImportProposalMapper`
+  - **config:** `AgentPlanEnabled`, `AgentPlanProperties`, `AtlasProperties`, `AtlasTaskClass`, `AtlasTier`,
+    `DashboardProperties`, `DiscoveryProperties`, `ExperimentProperties`, `GuardedHandlerPostProcessor`,
+    `InteractionProperties`, `LivingProperties`, `ReviewProperties`, `SafetyConfiguration`, `SafetyProperties`,
+    `TwinProperties`, `ViewProperties`, `VisionMultipartConfiguration`, `VisionProperties`
+  - **events/listeners:** `AtlasEventListener`
+  - **other:** `ActionResolver`, `AgentPlanTools`, `AgentPlanTurnTools`, `AtlasBlockPayloads`, `AtlasBlockRequest`,
+    `AtlasBlockResolver`, `AtlasBlockResult`, `AtlasBlocks`, `AtlasComposition`, `AtlasInferenceRequest`,
+    `AtlasInferenceResult`, `AtlasInferenceStats`, `AtlasResolveContext`, `AtlasStats`, `AtlasTextGuard`,
+    `AtlasTurnGuidance`, `AtlasTurnTools`, `AtlasViewGuidance`, `AtlasViewTools`, `Baseline`, `CapacitySource`,
+    `ClaimSource`, `ComparisonResolver`, `DayResolver`, `Dimension`, `DiscoveryTexts`, `EvidenceBag`, `EvidenceRefs`,
+    `ExperimentMetricsJson`, `ExperimentSafetyJson`, `ExperimentSource`, `ExperimentStats`, `FactSource`,
+    `FieldNormalizer`, `Fmt`, `HistoryEntry`, `ImportDates`, `ImportNumbers`, `ImportPreviewResolver`, `MemorySource`,
+    `MetricCatalog`, `MetricInfo`, `MetricInfos`, `MetricLabels`, `MetricResolver`, `MetricSource`, `ModelCells`,
+    `ModelKind`, `ModelMovement`, `NumberCheck`, `PatternSource`, `PersonFactSource`, `PersonSource`,
+    `PersonalExperimentSource`, `PreferenceClassifier`, `PreferenceSource`, `ProposalCodec`, `ProposalDuplicate`,
+    `ProposalField`, `ProposalSource`, `ProposalWarning`, `RelationshipResolver`, `ReviewFacts`, `ReviewMetric`,
+    `ReviewPeriod`, `RoutineResolver`, `SceneDraft`, `ScopedResolver`, `SeriesResolver`, `SourceResolver`,
+    `StandardBlockPayloads`, `TableParser`, `TableResolver`, `TextResolver`, `TwinAction`, `TwinCategory`,
+    `TwinContext`, `TwinDetailParts`, `TwinDomains`, `TwinEvidence`, `TwinItem`, `TwinNodeBlockResolver`, `TwinNodes`,
+    `TwinSource`, `UncertaintyRules`, `UnitTable`, `UntrustedContent`, `ViewDraft`, `ViewFormat`, `ViewPeriod`,
+    `WorkoutResolver`, `WriteLedgerEntry`
+- **Contract** `api/feature/atlas/atlas-agent.yml` — 3 operations
+  - **endpoints:** GET /api/atlas/action-plans/{actionId} · POST /api/atlas/action-plans/{actionId}/retry ·
+    POST /api/atlas/safety/check
+- **Contract** `api/feature/atlas/atlas-common.yml` — 3 operations
+  - **endpoints:** GET /api/atlas/events · POST /api/atlas/events/{eventId}/seen · GET /api/atlas/inference-stats
+- **Contract** `api/feature/atlas/atlas-discovery.yml` — 13 operations
+  - **endpoints:** GET /api/atlas/discoveries · GET /api/atlas/discoveries/{id} ·
+    POST /api/atlas/discoveries/{id}/feedback · POST /api/atlas/discoveries/{id}/experiment-draft ·
+    POST /api/atlas/experiments/drafts · POST /api/atlas/experiments/drafts/from-text · GET /api/atlas/experiments ·
+    POST /api/atlas/experiments · GET /api/atlas/experiments/{id} ·
+    PUT /api/atlas/experiments/{id}/observations/{date} · POST /api/atlas/experiments/{id}/abort ·
+    GET /api/atlas/experiments/{id}/result · POST /api/atlas/experiments/{id}/decision
+- **Contract** `api/feature/atlas/atlas-living.yml` — 4 operations
+  - **endpoints:** GET /api/atlas/living-state · GET /api/atlas/dashboard-decision ·
+    GET /api/atlas/dashboard-preference · PUT /api/atlas/dashboard-preference
+- **Contract** `api/feature/atlas/atlas-review.yml` — 5 operations
+  - **endpoints:** GET /api/atlas/reviews/storyboard · POST /api/atlas/reviews/storyboard/refresh ·
+    GET /api/atlas/reviews/periods · POST /api/atlas/interactions · GET /api/atlas/interactions/{interactionId}
+- **Contract** `api/feature/atlas/atlas-twin.yml` — 8 operations
+  - **endpoints:** GET /api/atlas/twin · GET /api/atlas/twin/nodes/{kind}/{id} ·
+    DELETE /api/atlas/twin/nodes/{kind}/{id} · POST /api/atlas/twin/nodes/{kind}/{id}/confirm ·
+    POST /api/atlas/twin/nodes/{kind}/{id}/reject · POST /api/atlas/twin/nodes/{kind}/{id}/correct ·
+    GET /api/atlas/twin/data-use · PUT /api/atlas/twin/data-use
+- **Contract** `api/feature/atlas/atlas-view.yml` — 3 operations
+  - **endpoints:** POST /api/atlas/views · GET /api/atlas/views/kinds · GET /api/atlas/views/metrics
+- **Contract** `api/feature/atlas/atlas-vision.yml` — 8 operations
+  - **endpoints:** POST /api/atlas/imports · GET /api/atlas/imports · GET /api/atlas/imports/{id} ·
+    PUT /api/atlas/imports/{id}/fields · POST /api/atlas/imports/{id}/confirm · POST /api/atlas/imports/{id}/undo ·
+    POST /api/atlas/imports/{id}/discard · POST /api/atlas/movement-analyses
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/atlas` — 51 IT + 33 unit
+  - **ITs:** `AbstractAgentPlanIT`, `AbstractAtlasViewChatIT`, `AbstractAtlasViewIT`, `AgentPlanApiIT`,
+    `AgentPlanExecutionIT`, `AgentPlanProposalIT`, `AgentStepRegistryIT`, `AtlasBlockComposerIT`,
+    `AtlasChainAgentThroughChatIT`, `AtlasChainDiscoveryToReviewIT`, `AtlasChainReviewToDashboardIT`,
+    `AtlasChainTwinToViewIT`, `AtlasCoreApiIT`, `AtlasDashboardApiIT`, `AtlasDashboardIT`, `AtlasDataUseServiceIT`,
+    `AtlasDiscoveryApiIT`, `AtlasDiscoveryNarrationIT`, `AtlasDiscoveryNarrationOffIT`, `AtlasDiscoveryStatsIT`,
+    `AtlasEventListenerIT`, `AtlasEventServiceIT`, `AtlasExperimentApiIT`, `AtlasExperimentSafetyIT`,
+    `AtlasExperimentTextIT`, `AtlasImportApiIT`, `AtlasImportPreviewResolverIT`, `AtlasImportSwitchOffIT`,
+    `AtlasInferenceIT`, `AtlasInteractionApiIT`, `AtlasLivingApiIT`, `AtlasLivingStateIT`, `AtlasMovementApiIT`,
+    `AtlasPreferenceServiceIT`, `AtlasReviewApiIT`, `AtlasReviewNarrationIT`, `AtlasReviewTrainingIT`,
+    `AtlasTwinActionsIT`, `AtlasTwinDataUseIT`, `AtlasTwinOverviewIT`, `AtlasViewApiIT`, `AtlasViewChatIT`,
+    `AtlasViewChatSwitchOffIT`, `AtlasViewEvalIT`, `AtlasViewResolverIT`, `AtlasViewTextGuardIT`, `AtlasW4FixturesIT`,
+    `HealthConcernScreenIT`, `HealthSafetyApiIT`, `HealthSafetyGuardIT`, `HealthSafetyGuardOffIT`
+  - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `CheckInPopulator`, `DailyMetricPopulator`,
+    `DatabasePopulator`, `ExperimentPopulator`, `GraphPopulator`, `HabitPopulator`, `ImportProposalPopulator`,
+    `KnowledgeFactPopulator`, `MealPopulator`, `MemoryItemPopulator`, `PatternPopulator`, `PausePopulator`,
+    `PersonPopulator`, `RecoveryPeriodPopulator`, `RitualPopulator`, `SleepLogPopulator`, `TrainPopulator`,
+    `UserPopulator`, `WeightLogPopulator`
 
 ### auth
 
@@ -497,8 +607,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **events/listeners:** `DecisionEmbeddingListener`, `GratitudeEmbeddingListener`, `JournalEmbeddingListener`,
     `LifeGoalStatusChangedEvent`, `ReflectionEmbeddingListener`, `TurnEmbeddingListener`
   - **other:** `ActionClaimCheck`, `AcuteBadDayRule`, `AdvisedAnswer`, `AdvisorRetry`, `AdvisorViolation`,
-    `AllHealthyRule`, `AnswerMode`, `BiometricsTools`, `CapacityContextPort`, `CapacityTools`, `CharacterPromptSource`,
-    `ChatActionDraft`, `ChatActionPort`, `ChatFileReadMode`, `ChatHistory`, `ChatMemoryItem`,
+    `AllHealthyRule`, `AnswerMode`, `AtlasTurnPort`, `BiometricsTools`, `CapacityContextPort`, `CapacityTools`,
+    `CharacterPromptSource`, `ChatActionDraft`, `ChatActionPort`, `ChatFileReadMode`, `ChatHistory`, `ChatMemoryItem`,
     `CheckInNoteSourceAdapter`, `ClinicalOutputCheck`, `CompanionAdvisorChain`, `CompanionHelloRunner`, `CompanionLlm`,
     `CompanionToolRegistry`, `ConsumerPolicy`, `ConversationContextTools`, `CravingStreakRule`, `DayCloseLlmAdapter`,
     `DayReviewJson`, `DayReviewLlmAdapter`, `DayTools`, `EmbeddingFailure`, `EmbeddingPort`, `EnergyDipMealTimingRule`,
@@ -1705,7 +1815,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 Sources that could not be bound to a feature block by convention — bind them by adding the missing controller/`key_files` entry, or read them directly.
 
+- **Contract fragment** `api/feature/atlas/atlas-blocks.yml` — tags (none); no backend controller implements the matching `<Tag>Api`
 - **Feature doc** [`docs/features/_platform-api-backend.md`](features/_platform-api-backend.md) — its `key_files` point outside any single feature package
 - **Feature doc** [`docs/features/rpg-ios.md`](features/rpg-ios.md) — its `key_files` point outside any single feature package
-- **Features with no `docs/features/` doc:** `medication`
+- **Features with no `docs/features/` doc:** `atlas`, `medication`
   There is no HOW doc for these — read the code, and write the doc when you touch them (AGENTS.md §Documentation).
