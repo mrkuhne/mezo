@@ -49,8 +49,8 @@ public enum RZ {
     public static let hairline = Color.vk(.white.opacity(0.10), light: Color(hex: 0x8A4B2A).opacity(0.12))
 
     // MARK: meaning
-    public static let good = Color.vk(Color(hex: 0x8FD0A8), light: Color(hex: 0x3F7D5A))
-    public static let watch = Color.vk(Color(hex: 0xF0C27A), light: Color(hex: 0x9A6410))
+    public static let good = Color.vk(Color(hex: 0x8FD0A8), light: Color(hex: 0x2F6B4A))
+    public static let watch = Color.vk(Color(hex: 0xF0C27A), light: Color(hex: 0x85550A))
     public static let alert = Color.vk(Color(hex: 0xF09A86), light: Color(hex: 0xA8402B))
 
     // MARK: shape

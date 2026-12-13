@@ -4,92 +4,86 @@ import BoopDesign
 
 // Ma in the page rhythm (mezo-r36n9.342): Boop's message, the Rutin and the Heti tanulás as big scenes.
 
-/// Boop's message as a full-width scene: no card frame, an edge-to-edge warm band with a big face and a big serif
-/// headline — one strong element, so the eye still has somewhere to land (#119 was about many small facts, not this).
+/// Atlas's message as the page's landscape pane (Rosé, mezo-r36n9.429): the dawn scene on top — it follows the hour
+/// of the day — then the headline, the text and the one way on. The whole pane opens the conversation; the quiet
+/// row under it opens yesterday's short review.
 struct MaBoopScene: View {
     let title: String
     let text: String
     let time: String?
     var today = true
-    /// „Boop a tegnapodról” (`mezo-r36n9.327`): a quiet row under the scene, only when yesterday's text exists.
+    /// „Atlas a tegnapodról” (`mezo-r36n9.327`): a quiet row under the scene, only when yesterday's text exists.
     var row: VKBoopCardRow? = nil
     var onRow: () -> Void = {}
     let onOpen: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-        Button(action: onOpen) {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack(alignment: .center, spacing: 14) {
-                    VKBoopFace(size: 64)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("BOOP").font(.caption.weight(.bold)).tracking(2).foregroundStyle(VK.terheles2)
-                        if let time { Text(today ? "ma \(time)" : time).font(.footnote).foregroundStyle(VK.ink3) }
+            Button(action: onOpen) {
+                VStack(alignment: .leading, spacing: 0) {
+                    RZDawnScene(today ? .init(clock: Calendar.current.component(.hour, from: Date())) : .day)
+                        .frame(height: 132)
+                        .overlay(alignment: .topLeading) {
+                            HStack(spacing: 7) {
+                                RZEmblem(size: 18)
+                                Text("ATLAS").font(.caption.weight(.bold)).tracking(2.2)
+                                if let time { Text(today ? "· ma \(time)" : "· \(time)").font(.caption.weight(.medium)) }
+                            }
+                            .foregroundStyle(Color(hex: 0x4A2A1C))
+                            .padding(.horizontal, 11).padding(.vertical, 7)
+                            .background(.white.opacity(0.72), in: Capsule())
+                            .padding(14)
+                        }
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(title).font(RZType.hero).foregroundStyle(RZ.ink)
+                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        Text(text).font(.body).lineSpacing(3).foregroundStyle(RZ.ink2)
+                            .multilineTextAlignment(.leading).lineLimit(6).fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 8) {
+                            Text("Beszéljük meg").font(.subheadline.weight(.semibold))
+                            Image(systemName: "arrow.right").font(.footnote.weight(.bold))
+                        }
+                        .foregroundStyle(RZ.onMetal)
+                        .padding(.horizontal, 18).frame(minHeight: 44)
+                        .background(RZ.metal, in: Capsule())
+                        .overlay(Capsule().strokeBorder(.white.opacity(0.28), lineWidth: 0.8))
+                        .padding(.top, 4)
+                        .accessibilityHidden(true)
                     }
-                    Spacer()
+                    .padding(.horizontal, 20).padding(.top, 16).padding(.bottom, row == nil ? 20 : 14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Text(title)
-                    .font(.system(.largeTitle, design: .serif).weight(.semibold))
-                    .foregroundStyle(VK.ink)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(text)
-                    .font(.title3).lineSpacing(4)
-                    .foregroundStyle(VK.ink.opacity(0.82))
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(5)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 8) {
-                    Text("Beszéljük meg").font(.subheadline.weight(.semibold))
-                    Image(systemName: "arrow.right").font(.subheadline.weight(.bold))
-                }
-                .foregroundStyle(VK.onHue)
-                .padding(.horizontal, 18).frame(minHeight: 44)
-                .background(VK.terheles2, in: .capsule)
-                .accessibilityHidden(true)
+                .contentShape(Rectangle())
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 34)
-            .padding(.bottom, row == nil ? 34 : 16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Boop üzenete: \(title). \(text)")
-        .accessibilityHint("Megnyitja a beszélgetést Booppal")
-        .accessibilityAddTraits(.isButton)
+            .buttonStyle(RZPress(scale: 0.985))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Atlas üzenete: \(title). \(text)")
+            .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
+            .accessibilityAddTraits(.isButton)
             if let row {
                 Button(action: onRow) {
                     HStack(spacing: 12) {
+                        RZMedal("moon.stars", size: 34, style: .pearl)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(row.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                            Text(row.subtitle).font(.footnote).foregroundStyle(VK.ink2).lineLimit(2)
+                            Text(row.title).font(RZType.rowTitle).foregroundStyle(RZ.ink)
+                            Text(row.subtitle).font(.footnote).foregroundStyle(RZ.ink2).lineLimit(2)
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(VK.ink3)
+                        Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(RZ.copperText)
                     }
-                    .padding(14).frame(minHeight: 44)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.black.opacity(0.22)))
+                    .frame(minHeight: 44)
+                    .rzWell(padding: 12)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(RZPress(scale: 0.985))
                 .accessibilityElement(children: .combine)
                 .accessibilityHint(row.hint)
-                .padding(.horizontal, 24).padding(.bottom, 34)
+                .padding(.horizontal, 14).padding(.bottom, 16)
             }
         }
-            .background {
-                // edge to edge, soft in and out at top and bottom — a band of light, not a box
-                LinearGradient(colors: [VK.terheles.opacity(0.0), VK.terheles.opacity(0.26), VK.terheles.opacity(0.14),
-                                        VK.terheles.opacity(0.0)],
-                               startPoint: .top, endPoint: .bottom)
-                    .overlay(alignment: .topTrailing) {
-                        Circle().fill(VK.terheles2.opacity(0.22)).frame(width: 260).blur(radius: 70).offset(x: 80, y: 20)
-                    }
-                    .padding(.vertical, -20)
-                    .vkSceneFade()
-            }
+        .background { RZPaneShape(radius: RZ.Radius.hero, lift: .raised) }
+        .clipShape(RoundedRectangle(cornerRadius: RZ.Radius.hero, style: .continuous))
+        .shadow(color: RZ.glassShadow, radius: 16, x: 0, y: 9)
     }
 }
 

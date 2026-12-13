@@ -48,6 +48,9 @@ struct MaPage: View {
     @State private var pastBrief: Brief?
     @State private var pastFailed = false
     @State private var calendarOpen = false
+    /// The week the shared strip shows (any day of it), and the day every main page follows (mezo-r36n9.429).
+    @State private var weekAnchor = Date()
+    @Environment(AtlasDay.self) private var atlasDay: AtlasDay?
     /// „Boop a tegnapodról” sheet (`mezo-r36n9.327`).
     @State private var yesterdayOpen: DayReview?
 
@@ -56,23 +59,14 @@ struct MaPage: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-        ScrollView {
-            VStack(spacing: VK.gap) {
-                hero.id("top")
-                VStack(spacing: VK.gap) {
-                    if waiting { MaPlaceholderCards().transition(.opacity) }
-                    ForEach(sections, id: \.self) { section($0) }
-                    if brief == nil {
-                        if !waiting, pastDay == nil, problemNote == nil {
-                            emptyCard(napEmptyState(link))
-                        }
-                    }
-                }
-                .padding(.horizontal, 16)
+        RZPage(tone: .ma, header: headerSpec, week: weekStrip, refresh: { await refresh() }) {
+            hero.id("top")
+            if waiting { MaPlaceholderCards().transition(.opacity) }
+            ForEach(sections, id: \.self) { section($0) }
+            if brief == nil, !waiting, pastDay == nil, problemNote == nil {
+                emptyCard(napEmptyState(link))
             }
-            .padding(.bottom, 170)   // room for the Boop bar and the tab bar
         }
-        .scrollIndicators(.hidden)
         #if DEBUG
         // Simulator review: `-maScroll mid|bottom`.
         .task {
@@ -82,7 +76,7 @@ struct MaPage: View {
         }
         #endif
         }
-        .background(VK.ground.ignoresSafeArea())
+        .onChange(of: atlasDay?.picked, initial: true) { _, day in adopt(day) }
         .task(id: vitals != nil) { await vitals?.load() }   // re-runs once the store arrives after sign-in
         .task { await loadFood() }
         .task(id: testadatok != nil) { await testadatok?.loadCard() }
@@ -138,55 +132,52 @@ struct MaPage: View {
 
     // MARK: - Hero: date, greeting, profile, the three rings
 
+    /// The three daily scores as gauge medallions on the page's one hero pane: Regeneráció in the middle and larger
+    /// (it is the day's verdict), Terhelés and Alvás beside it. Each opens its own page, as before.
     private var hero: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            header
-            HStack(alignment: .top, spacing: 4) {
-                ForEach(dailyScores(brief)) { ring in
-                    Button { onScore(ring.kind) } label: {
-                        MaDialScore(ring: ring, waiting: waiting)
-                    }
-                    .buttonStyle(.plain)
-                    .vkZoomSource(ShellPage.score(ring.kind))
-                    .accessibilityHint("Megnyitja a \(ring.kind.title) részleteit")
-                    .disabled(pastDay != nil)
+        HStack(alignment: .bottom, spacing: 4) {
+            ForEach(dailyScores(brief)) { ring in
+                Button { onScore(ring.kind) } label: {
+                    MaDialScore(ring: ring, size: ring.kind == .regeneracio ? 128 : 92, waiting: waiting)
                 }
+                .buttonStyle(RZPress(scale: 0.96))
+                .vkZoomSource(ShellPage.score(ring.kind))
+                .accessibilityHint("Megnyitja a \(ring.kind.title) részleteit")
+                .disabled(pastDay != nil)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 26)
-        .background { VKHeroPanel(tone: brief == nil ? .nodata : .ma) }
+        .frame(maxWidth: .infinity)
+        .rzHeroPane(padding: 18)
     }
 
-    private var header: some View {
-        HStack(alignment: .top, spacing: 12) {
-            // the app's calendar button, top-left on every tab (owner 2026-12-07, `.288.15`) — replaces the 14-day menu
-            VKCalendarButton { calendarOpen = true }
-            VStack(alignment: .leading, spacing: 10) {
-                // only the date, capitalised (owner 2026-12-10, `.346`): no „Ma" label, no greeting
-                Text(maHeadDate(pastDay ?? Date())).font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityLabel(pastDay == nil ? "Ma, \(maDateLabel(Date()))" : maDateLabel(pastDay!))
-                if pastDay != nil {
-                    Button("Vissza a mai napra") { pick(nil) }
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                        .padding(.horizontal, 14).padding(.vertical, 8)
-                        .glassEffect(.regular.interactive(), in: .capsule)
-                        .padding(.top, 8)
-                }
-            }
-            Spacer()
-            Button(action: openAccount) {
-                Image(systemName: "person.crop.circle").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
-                    .frame(width: 44, height: 44)
-                    .glassEffect(.regular.interactive(), in: .circle)
-                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Fiók")
-        }
-        .padding(.top, 6)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    private var headerSpec: RZHeaderSpec {
+        RZHeaderSpec(title: "Ma", dateLine: AtlasWeek.dateLine(pastDay ?? Date()), isToday: pastDay == nil,
+                     onCalendar: { calendarOpen = true }, onToday: { pick(nil) }, onAccount: openAccount)
+    }
+
+    /// The shared week: any day up to today can be opened; a swipe goes back a week (never past the current one).
+    private var weekStrip: RZWeekStrip {
+        RZWeekStrip(days: AtlasWeek.days(weekOf: weekAnchor, selected: pastDay ?? Date(), latest: Date()),
+                    accent: RZTone.ma.accent,
+                    onPick: { id in if let d = AtlasWeek.date(id) { pick(d) } },
+                    onShift: { dir in
+                        if let to = AtlasWeek.shifted(weekAnchor, by: dir, latest: Date()) { withAnimation(RZMotion.component) { weekAnchor = to } }
+                    })
+    }
+
+    /// Another main page picked a day: follow it when Ma can show it (today or any earlier day).
+    private func adopt(_ ymd: String?) {
+        guard ymd != pastDay.map(maDayString) else { return }
+        let day = ymd.flatMap(AtlasWeek.date)
+        if let day, day > Date() { return }
+        pick(day)
+    }
+
+    private func refresh() async {
+        if let day = pastDay { pick(day); return }
+        await morning?.load(date: Date())
+        await vitals?.load()
+        await loadFood()
     }
 
     private func pick(_ day: Date?) {
@@ -195,6 +186,8 @@ struct MaPage: View {
         pastDay = day
         pastBrief = nil
         pastFailed = false
+        weekAnchor = day ?? Date()
+        if atlasDay?.picked != day.map(maDayString) { atlasDay?.picked = day.map(maDayString) }
         guard let day, let morning else { return }
         let ymd = maDayString(day)
         Task {
@@ -274,14 +267,14 @@ struct MaPage: View {
         let head = maiCopy(brief, .forma).headline
         let text = brief.brief.map(\.text).joined(separator: " ")
         let row = yesterdayReview.map {
-            VKBoopCardRow(title: "Boop a tegnapodról", subtitle: $0.preview,
-                          hint: "Megnyitja Boop rövid értékelését a tegnapi napról")
+            VKBoopCardRow(title: "Atlas a tegnapodról", subtitle: $0.preview,
+                          hint: "Megnyitja Atlas rövid értékelését a tegnapi napról")
         }
-        return MaBoopScene(title: head.isEmpty ? "Boop üzenete" : head,
+        return MaBoopScene(title: head.isEmpty ? "Atlas üzenete" : head,
                            text: text.isEmpty ? "Még gyűjtöm a mai képet." : text,
                            time: maClock(brief.generatedAt), today: pastDay == nil, row: row,
                            onRow: { yesterdayOpen = yesterdayReview }, onOpen: onChat)
-            .padding(.horizontal, -16).id("scene")
+            .id("scene")
     }
 
 
@@ -295,45 +288,42 @@ struct MaPage: View {
         guard let morning, let problem = morning.problem else { return nil }
         let offline = problem == .offline
         if morning.brief != nil { return offline ? "Nem frissült — nincs net." : "Nem frissült." }
-        return offline ? "Nincs net — amint visszajön, betöltöm a napot." : "Most nem érem el Boopot."
+        return offline ? "Nincs net — amint visszajön, betöltöm a napot." : "Most nem érem el Atlast."
     }
 
     /// No brief yet (not connected, first sync, learning, no calendar): the Nap page's state, in the kit's card.
     private func emptyCard(_ state: NapEmptyState) -> some View {
         let copy = napCopy(state)
-        return VKCard(padding: 16) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(copy.title).font(.headline).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
-                Text(copy.sentence).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-                if let action = copy.action {
-                    Button(action) {
-                        switch state {
-                        case .notConnected: connecting = true
-                        case .offline, .syncFailed: Task { await link?.syncNow() }
-                        default: break
-                        }
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                RZMedal("sunrise", size: 44, style: .pearl)
+                Text(copy.title).font(RZType.title).foregroundStyle(RZ.ink).accessibilityAddTraits(.isHeader)
+            }
+            Text(copy.sentence).font(.subheadline).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
+            if let action = copy.action {
+                RZPillButton(action, style: .primary, fill: false) {
+                    switch state {
+                    case .notConnected: connecting = true
+                    case .offline, .syncFailed: Task { await link?.syncNow() }
+                    default: break
                     }
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                    .padding(.horizontal, 16).frame(minHeight: 44)
-                    .background(Capsule().fill(VK.ink.opacity(0.12)))
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .rzPane()
     }
 
     private func problemCard(_ note: String) -> some View {
-        VKCard(padding: 16) {
-            HStack(spacing: 10) {
-                Image(systemName: "wifi.exclamationmark").foregroundStyle(VK.ink3).accessibilityHidden(true)
-                Text(note).font(.subheadline).foregroundStyle(VK.ink2)
-                Spacer(minLength: 8)
-                Button("Újra") {
-                    if let day = pastDay { pick(day) } else { Task { await morning?.load(date: Date()) } }
-                }
-                .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+        HStack(spacing: 12) {
+            RZMedal("wifi.exclamationmark", size: 36, style: .hue(RZ.watch))
+            Text(note).font(.subheadline).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            RZPillButton("Újra", style: .quiet, fill: false) {
+                if let day = pastDay { pick(day) } else { Task { await morning?.load(date: Date()) } }
             }
         }
+        .rzPane(padding: 12, lift: .flat)
     }
 }
 
@@ -369,15 +359,18 @@ struct MaDialScore: View {
     var waiting = false
 
     var body: some View {
-        VStack(spacing: 10) {
-            VKDialRing(value: ring.percent.map(Double.init), word: nil, hue: ring.dialHue, band: ring.dialBand,
-                       state: ring.dialState, size: size, endLabels: false, valueText: ring.dialText,
-                       accessibilityName: ring.kind.title, over: ring.over)
+        VStack(spacing: 8) {
+            RZGaugeMedal(value: ring.fraction, text: ring.dialText ?? "–", hue: ring.dialHue.strong, hue2: ring.dialHue.light,
+                         band: ring.dialBand.map { ($0.lowerBound / 100)...($0.upperBound / 100) }, size: size)
+                .overlay(alignment: .topTrailing) {
+                    // over the day's full mark: the medallion says so beside the full arc
+                    if ring.over { RZTag("100+", color: ring.dialHue.text).offset(x: 4, y: -2) }
+                }
             VStack(spacing: 2) {
-                Text(ring.kind.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                Text(ring.kind.title).font(RZType.rowTitle).foregroundStyle(RZ.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
                 if waiting { VKBone(62, height: 10).vkShimmer().padding(.top, 4) } else {
-                Text(ring.caption).font(.caption).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
+                Text(ring.caption).font(.caption).foregroundStyle(RZ.ink2).multilineTextAlignment(.center)
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 }
             }

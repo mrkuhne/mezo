@@ -2,7 +2,8 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// „A mai napod” — Kaja, Mozgás, Egészség as three swipeable cards with dots under them, on the ground (#221).
+/// „A mai napod” — Étel, Mozgás, Egészség. Rosé (mezo-r36n9.429): no carousel, nothing hidden behind a swipe — Étel
+/// is a wide pane, Mozgás and Egészség are two tiles under it (stacked at the accessibility text sizes).
 struct MaNapCarousel: View {
     enum Slide: String, Identifiable, CaseIterable { case kaja, sport, health; var id: String { rawValue } }
 
@@ -13,52 +14,40 @@ struct MaNapCarousel: View {
     let onKaja: () -> Void
     let onSport: () -> Void
     let onHealth: () -> Void
-
-    private var slides: [Slide] { today ? Slide.allCases : [.kaja, .sport] }
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VKSectionTitle("A mai napod")
-            VKSceneCarousel(items: slides, height: 300) { card($0) }
-        }
-    }
-
-    @ViewBuilder private func card(_ s: Slide) -> some View {
-        Group {
-            switch s {
-            case .kaja: MaKajaSlide(brief: brief, points: kajaPoints, onOpen: onKaja).vkZoomSource(ShellPage.room(RoomEntry(.fuel)))
-            case .sport: MaSportSlide(brief: brief, today: today, onOpen: onSport)
-            case .health: MaHealthSlide(vitals: vitals, onOpen: onHealth)
+        VStack(alignment: .leading, spacing: RZ.Space.m) {
+            RZSectionHead(today ? "A mai napod" : "A nap")
+            MaKajaSlide(brief: brief, points: kajaPoints, onOpen: onKaja).vkZoomSource(ShellPage.room(RoomEntry(.fuel)))
+            let pair = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: RZ.Space.m)) : AnyLayout(HStackLayout(alignment: .top, spacing: RZ.Space.m))
+            pair {
+                MaSportSlide(brief: brief, today: today, onOpen: onSport)
+                if today { MaHealthSlide(vitals: vitals, onOpen: onHealth) }
             }
         }
     }
 }
 
-// MARK: - The three slides: each its own colour and its own shape, so the row is not three of the same box
+// MARK: - The three tiles
 
-/// The common frame: a rounded tile filled with its colour world, content at the bottom, art free to bleed off the edge.
-private struct MaSlideShell<Art: View, Content: View>: View {
+/// A tile's head: the medallion, the small-caps name, and a tag beside it.
+private struct MaTileHead: View {
+    let symbol: String
     let hue: Color
-    let hue2: Color
-    @ViewBuilder let art: () -> Art
-    @ViewBuilder let content: () -> Content
-
+    let label: String
+    var tag: String?
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            LinearGradient(colors: [hue.opacity(0.55), hue2.opacity(0.22), VK.ground.opacity(0.9)],
-                           startPoint: .topTrailing, endPoint: .bottomLeading)
-            art()
-            content()
-                .padding(20)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        HStack(spacing: 8) {
+            RZMedal(symbol, size: 34, style: .hue(hue))
+            Text(label).rzLabel(hue)
+            Spacer(minLength: 4)
+            if let tag { RZTag(tag, color: hue) }
         }
-        .background(VK.ground)
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(VK.fg.opacity(0.10)))
     }
 }
 
-/// Kaja: a photo of food on top (a photo of the thing, the B3/b rule), the day's kcal big under it, the macro bars.
+/// Étel: the day's kcal against the target and the three macros as meters. Opens the Étel place.
 private struct MaKajaSlide: View {
     let brief: Brief
     let points: Int?
@@ -67,47 +56,38 @@ private struct MaKajaSlide: View {
     var body: some View {
         let d = brief.day
         Button(action: onOpen) {
-            MaSlideShell(hue: VKHue.kaja.strong, hue2: VK.protein) {
-                Image("kaja-meal-main").resizable().scaledToFit()
-                    .frame(width: 180, height: 180)
-                    .rotationEffect(.degrees(10))
-                    .shadow(color: VKHue.kaja.strong.opacity(0.5), radius: 30)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .offset(x: 34, y: -26)
-                    .accessibilityHidden(true)
-                    .overlay(alignment: .topLeading) {
-                        HStack(spacing: 8) {
-                            slideLabel("KAJA")
-                            if let points { slidePill("\(points) pont") }
-                        }
-                        .padding(16)
-                    }
-            } content: {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(maThousands(d.kcalSoFar)).font(.system(size: 46, weight: .semibold, design: .rounded))
-                            .monospacedDigit().foregroundStyle(VK.ink)
-                        Text("/ \(maThousands(d.kcalTarget)) kcal").font(.title3.weight(.medium)).foregroundStyle(VK.ink2)
-                    }
-                    HStack(spacing: 12) {
-                        bar(.protein, d.proteinG, Double(d.proteinG) / max(Double(d.proteinTarget), 1))
-                        bar(.carbs, d.carbsG, Double(d.carbsG) / max(Double(d.kcalTarget) * 0.5 / 4, 1))
-                        bar(.fat, d.fatG, Double(d.fatG) / max(Double(d.kcalTarget) * 0.3 / 9, 1))
-                    }
+            VStack(alignment: .leading, spacing: 14) {
+                MaTileHead(symbol: "fork.knife", hue: RZTone.etel.accent, label: "ÉTEL", tag: points.map { "\($0) pont" })
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(maThousands(d.kcalSoFar)).font(RZType.number(40)).foregroundStyle(RZ.ink)
+                        .contentTransition(.numericText())
+                    Text("/ \(maThousands(d.kcalTarget)) kcal").font(.subheadline.weight(.medium)).foregroundStyle(RZ.ink2)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(RZ.copperText)
+                        .frame(width: 30, height: 30).background(RZ.well, in: Circle())
+                }
+                HStack(alignment: .top, spacing: 14) {
+                    bar("Fehérje", VK.protein, d.proteinG, Double(d.proteinG) / max(Double(d.proteinTarget), 1))
+                    bar("Szénhidrát", VK.carbs, d.carbsG, Double(d.carbsG) / max(Double(d.kcalTarget) * 0.5 / 4, 1))
+                    bar("Zsír", VK.fat, d.fatG, Double(d.fatG) / max(Double(d.kcalTarget) * 0.3 / 9, 1))
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .rzPane()
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RZPress(scale: 0.985))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Kaja: \(d.kcalSoFar) a \(d.kcalTarget) kilokalóriából. Fehérje \(d.proteinG) gramm, szénhidrát \(d.carbsG) gramm, zsír \(d.fatG) gramm\(points.map { ". \($0) pont" } ?? "")")
-        .accessibilityHint("Megnyitja a Kaja oldalt")
+        .accessibilityLabel("Étel: \(d.kcalSoFar) a \(d.kcalTarget) kilokalóriából. Fehérje \(d.proteinG) gramm, szénhidrát \(d.carbsG) gramm, zsír \(d.fatG) gramm\(points.map { ". \($0) pont" } ?? "")")
+        .accessibilityHint("Megnyitja az Étel oldalt")
         .accessibilityAddTraits(.isButton)
     }
 
-    private func bar(_ m: VKMacro, _ g: Int, _ f: Double) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            VKMacroChip(macro: m, amount: Double(g), iconSize: 18, font: .subheadline.weight(.semibold).monospacedDigit(), capsule: false)
-            MaMacroBar(fraction: f, hue: m.hue)
+    private func bar(_ name: String, _ hue: Color, _ g: Int, _ f: Double) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(name).font(.caption).foregroundStyle(RZ.ink2).lineLimit(1).minimumScaleFactor(0.8)
+            Text("\(g) g").font(RZType.number(17, relativeTo: .body)).foregroundStyle(RZ.ink)
+            RZMeter(value: f, hue: hue)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -142,47 +122,32 @@ private struct MaSportSlide: View {
         let d = brief.day
         let it = item
         Button(action: onOpen) {
-            MaSlideShell(hue: VK.terheles, hue2: VK.terheles2) {
-                Image(it?.gym == true ? "kaja-edzes-dumbbell" : "kaja-ikon-steps").resizable().scaledToFit()
-                    .frame(width: 190, height: 190)
-                    .rotationEffect(.degrees(-14))
-                    .shadow(color: VK.terheles.opacity(0.5), radius: 30)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .offset(x: 40, y: -30)
-                    .accessibilityHidden(true)
-                    .overlay(alignment: .topLeading) {
-                        HStack(spacing: 8) {
-                            slideLabel("SPORT")
-                            if let t = it?.time { slidePill(t) }
-                        }
-                        .padding(16)
-                    }
-            } content: {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(it?.title ?? "Ma pihenőnap").font(.system(.title, design: .serif).weight(.semibold))
-                        .foregroundStyle(VK.ink).lineLimit(2).minimumScaleFactor(0.8)
-                    if let it, !it.detail.isEmpty {
-                        Text(it.detail).font(.subheadline).foregroundStyle(VK.ink2)
-                    }
-                    HStack(spacing: 12) {
-                        if let it, it.done {
-                            Label("Kész", systemImage: "checkmark").font(.subheadline.weight(.semibold)).foregroundStyle(VK.better)
-                        } else if it != nil, today {
-                            Text("Indítás").font(.headline).foregroundStyle(VK.onHue)
-                                .padding(.horizontal, 20).frame(minHeight: 44).background(.white, in: .capsule)
-                        }
-                        if let steps = d.steps {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("\(maThousands(steps)) lépés").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink)
-                                VKTickBar(fraction: Double(steps) / Double(max(d.stepsGoal, 1)), hue: VK.terheles, count: 22)
-                                    .frame(height: 18)
-                            }
-                        }
+            VStack(alignment: .leading, spacing: 10) {
+                MaTileHead(symbol: it?.gym == false ? "figure.run" : "dumbbell", hue: RZTone.edzes.accent, label: "MOZGÁS", tag: it?.time)
+                Text(it?.title ?? "Ma pihenőnap").font(RZType.title).foregroundStyle(RZ.ink)
+                    .lineLimit(2).minimumScaleFactor(0.85).multilineTextAlignment(.leading)
+                if let it, !it.detail.isEmpty {
+                    Text(it.detail).font(.footnote).foregroundStyle(RZ.ink2).multilineTextAlignment(.leading)
+                }
+                if let it, it.done {
+                    Label("Kész", systemImage: "checkmark").font(.footnote.weight(.semibold)).foregroundStyle(RZ.good)
+                } else if it != nil, today {
+                    Text("Indítás").font(.footnote.weight(.semibold)).foregroundStyle(RZ.onMetal)
+                        .padding(.horizontal, 14).frame(minHeight: 32).background(RZ.metal, in: Capsule())
+                }
+                Spacer(minLength: 0)
+                if let steps = d.steps {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("\(maThousands(steps)) lépés").font(.caption.weight(.semibold)).foregroundStyle(RZ.ink)
+                        RZMeter(value: Double(steps) / Double(max(d.stepsGoal, 1)), hue: VK.terheles)
                     }
                 }
             }
+            .frame(maxWidth: .infinity, minHeight: 168, alignment: .topLeading)
+            .rzPane(padding: 16)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RZPress(scale: 0.98))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibility)
         .accessibilityHint("Megnyitja az Edzés fület")
@@ -191,7 +156,7 @@ private struct MaSportSlide: View {
 
     private var accessibility: String {
         let d = brief.day
-        var parts = ["Sport"]
+        var parts = ["Mozgás"]
         if let it = item { parts.append("\(it.title)\(it.time.map { ", \($0)" } ?? "")\(it.detail.isEmpty ? "" : ", \(it.detail)")\(it.done ? ", kész" : "")") }
         else { parts.append("ma pihenőnap") }
         if let steps = d.steps { parts.append("\(steps) lépés a \(d.stepsGoal)-ből") }
@@ -214,35 +179,29 @@ private struct MaHealthSlide: View {
         let sub = summary.map(maHealthSub) ?? gapSub
         let waiting = if summary == nil, case .loading = gap { true } else { false }
         Button(action: onOpen) {
-            MaSlideShell(hue: VK.regen, hue2: VK.alvas) {
-                ZStack(alignment: .topTrailing) {
-                    Circle().fill(VK.regen.opacity(0.35)).frame(width: 220).blur(radius: 50)
-                        .offset(x: 40, y: 10).accessibilityHidden(true)
-                    if let summary {
-                        VKDialRing(value: Double(summary.normal), max: Double(max(summary.checked, 1)), word: "normál",
-                                   hue: .regeneracio, size: 130, endLabels: false,
-                                   valueText: "\(summary.normal)/\(summary.checked)", accessibilityName: "Egészségfigyelő")
-                            .padding(.top, 44).padding(.trailing, 18)
-                    }
+            VStack(alignment: .leading, spacing: 10) {
+                MaTileHead(symbol: "heart", hue: RZTone.test.accent, label: "EGÉSZSÉG")
+                if let summary {
+                    RZGaugeMedal(value: Double(summary.normal) / Double(max(summary.checked, 1)), text: "\(summary.normal)/\(summary.checked)",
+                                 unit: "normál", hue: VK.regen, hue2: VK.regen2, size: 84)
+                        .frame(maxWidth: .infinity)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                .overlay(alignment: .topLeading) { slideLabel("EGÉSZSÉG").padding(16) }
-            } content: {
-                VStack(alignment: .leading, spacing: 6) {
-                    if waiting {
-                        VKSkeleton(sub) {
-                            VStack(alignment: .leading, spacing: 10) { VKBone(200, height: 20); VKBone(240, height: 12) }.vkShimmer()
-                        }
-                    } else {
-                        Text(headline).font(.title2.weight(.semibold)).foregroundStyle(VK.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(sub).font(.subheadline).foregroundStyle(VK.ink2).lineLimit(3)
+                if waiting {
+                    VKSkeleton(sub) {
+                        VStack(alignment: .leading, spacing: 10) { VKBone(120, height: 18); VKBone(140, height: 11) }.vkShimmer()
                     }
+                } else {
+                    Text(headline).font(RZType.rowTitle).foregroundStyle(RZ.ink)
+                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    Text(sub).font(.footnote).foregroundStyle(RZ.ink2).multilineTextAlignment(.leading).lineLimit(4)
                 }
-                .padding(.trailing, 40)
+                Spacer(minLength: 0)
             }
+            .frame(maxWidth: .infinity, minHeight: 168, alignment: .topLeading)
+            .rzPane(padding: 16)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(RZPress(scale: 0.98))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Egészségfigyelő: \(headline). \(sub)")
         .accessibilityHint("Megnyitja a Test fület")
@@ -287,11 +246,13 @@ private struct MaHealthSlide: View {
 }
 
 func slideLabel(_ t: String) -> some View {
-    Text(t).font(.caption.weight(.bold)).tracking(1.6).foregroundStyle(VK.ink)
-        .padding(.horizontal, 10).padding(.vertical, 6).background(.black.opacity(0.28), in: .capsule)
+    Text(t).font(.caption.weight(.bold)).tracking(1.6).foregroundStyle(RZ.ink)
+        .padding(.horizontal, 10).padding(.vertical, 6)
+        .background(Color.vk(.black.opacity(0.28), light: .white.opacity(0.66)), in: .capsule)
 }
 
 func slidePill(_ t: String) -> some View {
-    Text(t).font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
-        .padding(.horizontal, 10).padding(.vertical, 6).background(.ultraThinMaterial, in: .capsule)
+    Text(t).font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(RZ.ink)
+        .padding(.horizontal, 10).padding(.vertical, 6)
+        .background(Color.vk(.white.opacity(0.14), light: .white.opacity(0.5)), in: .capsule)
 }

@@ -195,14 +195,14 @@ public struct RZPage<Extra: View, Content: View>: View {
     let tone: RZTone
     let spec: RZHeaderSpec
     let week: RZWeekStrip?
-    let refresh: (@Sendable () async -> Void)?
+    let refresh: (@MainActor () async -> Void)?
     let extra: Extra
     let content: Content
     @Environment(RZChrome.self) private var chrome: RZChrome?
     @State private var compact = false
     @State private var probe = RZScrollProbe()
 
-    public init(tone: RZTone, header: RZHeaderSpec, week: RZWeekStrip? = nil, refresh: (@Sendable () async -> Void)? = nil,
+    public init(tone: RZTone, header: RZHeaderSpec, week: RZWeekStrip? = nil, refresh: (@MainActor () async -> Void)? = nil,
                 @ViewBuilder extra: () -> Extra, @ViewBuilder content: () -> Content) {
         self.tone = tone; self.spec = header; self.week = week; self.refresh = refresh; self.extra = extra(); self.content = content()
     }
@@ -254,7 +254,7 @@ public struct RZPage<Extra: View, Content: View>: View {
 }
 
 public extension RZPage where Extra == EmptyView {
-    init(tone: RZTone, header: RZHeaderSpec, week: RZWeekStrip? = nil, refresh: (@Sendable () async -> Void)? = nil,
+    init(tone: RZTone, header: RZHeaderSpec, week: RZWeekStrip? = nil, refresh: (@MainActor () async -> Void)? = nil,
          @ViewBuilder content: () -> Content) {
         self.init(tone: tone, header: header, week: week, refresh: refresh, extra: { EmptyView() }, content: content)
     }

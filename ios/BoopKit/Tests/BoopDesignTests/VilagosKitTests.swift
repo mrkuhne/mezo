@@ -22,6 +22,6 @@ struct VilagosKitTests {
     }
 
     @Test func tabsInOrder() {
-        #expect(VKTab.allCases.map(\.title) == ["Ma", "Napló", "Edzés", "Test"])
+        #expect(VKTab.allCases.map(\.title) == ["Ma", "Étel", "Napló", "Edzés", "Test"])
     }
 }

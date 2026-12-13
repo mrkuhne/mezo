@@ -2,80 +2,104 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// **The new shell** (spec §5.1, §11, `mezo-r36n9.288.3`): four tabs — Ma · Napló · Edzés · Test — a separate „+",
-/// and the „Kérdezd Boopot" bar on every tab. It is the native tab bar (`mezo-r36n9.288.18`): scrolling down on any
-/// tab folds it into one row — the tab's icon · Kérdezd Boopot · „+" — and scrolling up or a tap on the icon opens it. Rooms, score pages and the chat are pushed onto the tab's own navigation
-/// stack (mezo-r36n9.358; never as presentations: the shell's own sheets and covers must stay free to present —
-/// boop-ios.md §9). Every destination
-/// goes through `shellPlace(for:)`, which answers nil for a hidden area.
+/// **The Atlas shell — Rosé experiment** (`mezo-r36n9.429`): five equal places — Ma · Étel · Napló · Edzés · Test —
+/// the Atlas entry and a separate „+", all in one floating dock (`RZDock`). Going down a page folds the places into
+/// the icon of the place you are on and stretches the Atlas medallion into the „Kérdezd Atlastól" field; going up,
+/// or a tap on the icon, opens it again.
 ///
-/// Napló, Edzés and Test are placeholders until S3–S5: they open today's Napok list, the Edzés room, and the Alvás
-/// and Súly rooms, so nothing of the core is lost.
+/// Each place keeps its own navigation stack and stays alive once visited (mounted on first visit, so launch stays
+/// light). Rooms, score pages and the chat are pushed onto the stack of the place they were opened from
+/// (mezo-r36n9.358; never presentations — the shell's own sheets and covers must stay free, boop-ios.md §9); the
+/// dock steps aside while a page is pushed. Every destination goes through `shellPlace(for:)`, which answers nil
+/// for a hidden area.
 struct VilagosShell: View {
     @SceneStorage("vtab") private var tabRaw = VKTab.ma.rawValue
     /// Each tab's own navigation stack (mezo-r36n9.358): rooms, score pages, the chat, Testadatok and A heted are
     /// pushed onto the tab they were opened from — a card zooms its page out of itself, everything swipes back.
     @State private var paths: [VKTab: [ShellPage]] = [:]
+    /// The places opened so far: a place is built on its first visit and then kept.
+    @State private var visited: Set<VKTab> = []
+    @State private var chrome = RZChrome()
+    @State private var atlasDay = AtlasDay()
+    /// The Étel place asked to open on its weekly menu or shopping list (a chat card, a Ma card): the key rebuilds it.
+    @State private var etelStart: KajaRoot.Week?
+    @State private var etelKey = 0
     @Namespace private var zoom
     @Environment(AHetedStore.self) private var aHetedStore: AHetedStore?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(\.openCapture) private var openCapture
 
     private var tab: VKTab { VKTab(rawValue: tabRaw) ?? .ma }
-    private var shellSelection: Binding<ShellTab> {
-        Binding(get: { .tab(tab) }, set: { v in
-            switch v {
-            case .tab(let t): select(t)
-            case .plus: openCapture()
-            }
-        })
-    }
+    private var pushed: Bool { !(paths[tab] ?? []).isEmpty }
 
     private func path(_ t: VKTab) -> Binding<[ShellPage]> {
         Binding(get: { paths[t] ?? [] }, set: { paths[t] = $0 })
     }
 
+    private static let dockItems = VKTab.allCases.map { RZDockItem(id: $0.rawValue, title: $0.title, symbol: $0.symbol) }
+
     var body: some View {
         ZStack(alignment: .bottom) {
             VK.ground.ignoresSafeArea()
-            TabView(selection: shellSelection) {
-                ForEach(VKTab.allCases) { t in
-                    Tab(t.title, systemImage: t.symbol, value: ShellTab.tab(t)) {
-                        NavigationStack(path: path(t)) {
-                            tabPage(t)
-                                .overlay(alignment: .bottom) { BarFloor() }
-                                .toolbar(.hidden, for: .navigationBar)
-                                .navigationDestination(for: ShellPage.self) { p in
-                                    // the tab bar's ink tint stays on the bar; pages keep the system default
-                                    shellPage(p).tint(nil).vkZoomPage(p).vkPage()
-                                }
-                        }
-                        .vkZoomScope(zoom)
-                    }
+            ForEach(VKTab.allCases) { t in
+                if visited.contains(t) || t == tab {
+                    place(t)
+                        .opacity(t == tab ? 1 : 0)
+                        .offset(x: t == tab || reduceMotion ? 0 : (index(t) < index(tab) ? -28 : 28))
+                        .allowsHitTesting(t == tab)
+                        .accessibilityHidden(t != tab)
+                        .zIndex(t == tab ? 1 : 0)
                 }
-                // the „+" is a separate circle on the right of the bar and stays there when the bar folds (iOS 27's
-                // prominent tab; iOS 26 falls back to the search role); selecting it never switches, it opens capture
-                Tab("Rögzítés", systemImage: "plus", value: ShellTab.plus, role: plusRole) { Color.clear }
             }
-            .tabBarMinimizeBehavior(.onScrollDown)
-            .askBoopAccessory(shown: (paths[tab] ?? []).isEmpty) { open(.chat) }
-            .tint(VK.ink)
+            if !pushed {
+                RZDock(items: Self.dockItems, selected: tab.rawValue, folded: chrome.dockCollapsed,
+                       onSelect: { id in if let t = VKTab(rawValue: id) { tapped(t) } },
+                       onOpen: { withAnimation(RZMotion.nav) { chrome.dockCollapsed = false } },
+                       onAsk: { open(.chat) }, onMic: { open(.chat) }, onPlus: { openCapture() })
+                    .padding(.bottom, 4)
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    .zIndex(3)
+            }
         }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        .animation(reduceMotion ? .easeOut(duration: 0.2) : RZMotion.component, value: tab)
+        .animation(reduceMotion ? .easeOut(duration: 0.2) : RZMotion.nav, value: pushed)
+        .environment(chrome)
+        .environment(atlasDay)
         .background { if let morning { MorningTriggers(store: morning) } }
-        .onAppear { if let d = router?.takeDestination() { route(d) } }
+        .onAppear { visited.insert(tab); if let d = router?.takeDestination() { route(d) } }
+        .onChange(of: tabRaw) { _, _ in visited.insert(tab); chrome.expand() }
         .onChange(of: router?.destination) { _, d in if d != nil, let d = router?.takeDestination() { route(d) } }
         // „back to the workout" (rest-over notification, Lock Screen card): the player lives on the Edzés tab, which
-        // stays mounted once opened (TabView keeps it) — bring it up so the player opens there, not over another tab
+        // stays mounted once opened — bring it up so the player opens there, not over another tab
         .onChange(of: router?.workoutAsked) { _, asked in if asked == true { open(.tab(.edzes)) } }
         #if DEBUG
         .onAppear(perform: applyPreview)
         #endif
     }
 
-    private var plusRole: TabRole {
-        if #available(iOS 27.0, *) { .prominent } else { .search }
+    private func index(_ t: VKTab) -> Int { VKTab.allCases.firstIndex(of: t) ?? 0 }
+
+    /// One place: its own stack, its root page, and the floor the dock floats over.
+    private func place(_ t: VKTab) -> some View {
+        NavigationStack(path: path(t)) {
+            tabPage(t)
+                .overlay(alignment: .bottom) { RZDockFloor() }
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: ShellPage.self) { p in
+                    shellPage(p).tint(nil).vkZoomPage(p).vkPage()
+                }
+        }
+        .vkZoomScope(zoom)
+        .tint(VK.ink)
+    }
+
+    /// A tap on a place in the dock: go there; a tap on the place you are on pops it to its root.
+    private func tapped(_ t: VKTab) {
+        if t == tab { paths[t] = [] } else { select(t) }
     }
 
     @ViewBuilder private func tabPage(_ t: VKTab) -> some View {
@@ -83,6 +107,11 @@ struct VilagosShell: View {
         case .ma:
             MaPage(onScore: { k in open(.score(k)) }, onTab: select, onRoom: { open(.room($0, over: nil)) },
                    onChat: { open(.chat) }, onHeti: { push(.testadatok(.het)) }, onHeted: { push(.aHeted) })
+        case .etel:
+            // Étel is a place of its own (Rosé §19): the Kaja page as a root — no back, no floating plus of its own
+            KajaRoot(onClose: { select(.ma) }, start: etelStart)
+                .id(etelKey)
+                .environment(\.atlasTabRoot, true)
         case .naplo:
             NaploPage(onTab: select, onHeted: { push(.aHeted) })   // S3 (`mezo-r36n9.288.5`)
         case .edzes:
@@ -143,9 +172,9 @@ struct VilagosShell: View {
         case "naplo": open(.tab(.naplo))
         case "edzes": open(.tab(.edzes))
         case "test": open(.tab(.test))
-        case "etel": push(.room(RoomEntry(.fuel)))
-        case "lista": push(.room(RoomEntry(.fuel, sub: "list")))
-        case "menu": push(.room(RoomEntry(.fuel, sub: "menu")))
+        case "etel": open(.room(RoomEntry(.fuel), over: nil))
+        case "lista": open(.room(RoomEntry(.fuel, sub: "list"), over: nil))
+        case "menu": open(.room(RoomEntry(.fuel, sub: "menu"), over: nil))
         case "alvas": push(.room(RoomEntry(.alvas)))
         case "suly": push(.room(RoomEntry(.suly)))
         case "testadatok": push(.testadatok(.page))
@@ -170,6 +199,12 @@ struct VilagosShell: View {
             paths = [:]   // as before: going to a tab closes every open page
             select(t)
         case .room(let e, let over):
+            if e.hue == .fuel {   // Étel is a place, not a room: go there (and on to its menu or list when asked)
+                paths[.etel] = []
+                if let week = e.sub.flatMap(KajaRoot.Week.init(rawValue:)) { etelStart = week; etelKey += 1 }
+                select(.etel)
+                return
+            }
             if let over { select(over) }
             push(.room(e), on: over ?? tab)
         case .score(let k): push(.score(k))
@@ -198,6 +233,7 @@ struct VilagosShell: View {
     private func applyPreview() {
         let d = UserDefaults.standard
         if let t = d.string(forKey: "vtab").flatMap(VKTab.init(rawValue:)) { select(t) }
+        if d.string(forKey: "dock") == "folded" { chrome.dockCollapsed = true }
         if let k = d.string(forKey: "previewScore").flatMap(ScoreKind.init(rawValue:)) { push(.score(k)) }
         if d.string(forKey: "previewLayer") == "chat" { push(.chat) }
         // `-previewAHeted page|reward|empty|offline` opens „A heted” over Ma; `card` / `naplo` show the entry points
@@ -217,7 +253,7 @@ struct VilagosShell: View {
         }
         if let h = d.string(forKey: "previewRoom") {
             let hue: Hue? = switch h { case "alvas": .alvas; case "suly": .suly; case "etel": .fuel; case "sport": .sport; default: nil }
-            if let hue { push(.room(RoomEntry(hue, sub: d.string(forKey: "previewRoomSub")))) }
+            if let hue { open(.room(RoomEntry(hue, sub: d.string(forKey: "previewRoomSub")), over: nil)) }
         }
     }
     #endif
@@ -232,64 +268,14 @@ enum ShellPage: Hashable {
     case aHeted
 }
 
-/// The shell's tab values: the four tabs and the „+" (never really selected).
-enum ShellTab: Hashable { case tab(VKTab), plus }
-
-private extension View {
-    /// The „Kérdezd Boopot" accessory, switched off while a page is pushed on the visible tab: pushed pages hide the
-    /// tab bar (`vkPage`), and an accessory left on stays behind as a lone row — over the chat's own composer it read
-    /// as a second „Kérdezd Boopot", and after the pop the bar did not come back (mezo-r36n9.367).
-    @ViewBuilder func askBoopAccessory(shown: Bool, onAsk: @escaping () -> Void) -> some View {
-        if #available(iOS 26.1, *) {
-            tabViewBottomAccessory(isEnabled: shown) { AskBoopAccessory(onAsk: onAsk) }
-        } else {
-            tabViewBottomAccessory { AskBoopAccessory(onAsk: onAsk) }
-        }
-    }
+/// The day picked on one main page, offered to the others (Rosé §20: one date across the five places where each
+/// page's own rules allow it). `nil` = today. A page adopts it when it appears and writes it when its day changes.
+@MainActor @Observable final class AtlasDay {
+    /// yyyy-MM-dd, or nil for today.
+    var picked: String?
 }
 
-/// „Kérdezd Boopot" as the tab bar's bottom accessory: a full-width row above the bar, and the middle of the one
-/// folded row once the page scrolls down (iOS moves it inline).
-private struct AskBoopAccessory: View {
-    let onAsk: () -> Void
-    @Environment(\.tabViewBottomAccessoryPlacement) private var placement
-    var body: some View {
-        Button(action: onAsk) {
-            HStack(spacing: 10) {
-                VKBoopDot(size: placement == .inline ? 22 : 26)
-                Text("Kérdezd Boopot").font(.body).foregroundStyle(VK.ink2).lineLimit(1).minimumScaleFactor(0.8)
-                Spacer(minLength: 4)
-                if placement != .inline {
-                    Image(systemName: "mic").font(.body.weight(.medium)).foregroundStyle(VK.ink3)
-                }
-            }
-            .padding(.horizontal, 14)
-            .frame(maxHeight: .infinity)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Kérdezd Boopot")
-        .accessibilityHint("Megnyitja a beszélgetést Booppal")
-        .accessibilityAddTraits(.isButton)
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-    }
-}
-
-/// Under the bar, over the page: the page fades into the ground and a soft green → amber glow lights the bar from
-/// below (the look of the old bar), so busy content never reads through the glass.
-private struct BarFloor: View {
-    var body: some View {
-        ZStack(alignment: .bottom) {
-            LinearGradient(colors: [VK.ground.opacity(0), VK.ground.opacity(0.85), VK.ground.opacity(0.97)],
-                           startPoint: .top, endPoint: .init(x: 0.5, y: 0.6))
-                .frame(height: 150)
-            Ellipse().fill(LinearGradient(colors: [VK.regen2.opacity(0.22), VK.terheles2.opacity(0.18)],
-                                          startPoint: .leading, endPoint: .trailing))
-                .frame(height: 90).blur(radius: 40).offset(y: 50)
-        }
-        .ignoresSafeArea(edges: .bottom)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
+extension EnvironmentValues {
+    /// True for a page that is the root of a dock place (no back button, no floating plus of its own).
+    @Entry var atlasTabRoot: Bool = false
 }
