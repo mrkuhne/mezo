@@ -1,5 +1,18 @@
 {
   "_leiras": "Tulajdonosi döntések magyarul (forrás: docs/superpowers/research/boop-standalone/14-decisions.md + a Boop specek). Új döntés = új sor, a kulcs soha nem változik.",
+  "d-2026-12-14-ai-koltseg": {
+    "cim": "Egy felhasználó AI-költsége havi 20 dollár körül, utána olcsó modell",
+    "datum": "2026-12-14",
+    "suly": "Nagy",
+    "terulet": [
+      "Boop",
+      "AI és memória"
+    ],
+    "levaltotta": "Minden háttérmunka és minden chatkérdés az okos modellen futott; olcsó modellre csak 21 dollárnál (a 30 dolláros keret 70%-ánál) váltott. A mért havi költség egy átlagos használatnál 42 dollár lett volna.",
+    "valasztas": "Három lépés: a háttérmunkák (a hipotéziseken és a Szkeptikuson kívül) az olcsó modellre kerülnek; a kérés állandó eleje gyorsítótárba jelölve megy; az egyszerű chatkérések (rögzítés, egy dolog létrehozása, rövid kérdés) gyors, olcsó úton futnak. Az olcsó modellre váltás 20 dollárnál (67%) jön.",
+    "miert": "A tulajdonos szerint egy átlagos felhasználó napi 4 étkezést rögzít, 10–20 chatkérdést tesz fel és havonta 10 receptet kér; ezt „20$ körül tartani / user és utána váltani olcsó modellekre”. A számítás szerint a három lépés után ez kb. 16 dollár.",
+    "kovetkezmeny": "Ha az előszűrő téved, egy mélyebb kérdés rövidebb választ kaphat; ezért minden kétes eset a megszokott úton marad, és a kézzel választott mód mindig nyer. Háromnapos élő mérés ellenőrzi a célokat (mélyebb kérdés legfeljebb 4,5 cent, egyszerű legfeljebb 1 cent, háttérmunka legfeljebb 0,20 dollár naponta)."
+  },
   "d-2026-12-12-boop-kartyak": {
     "cim": "Boop a beszélgetésből el is intézi a dolgokat, de mindig te koppintasz",
     "datum": "2026-12-12",
