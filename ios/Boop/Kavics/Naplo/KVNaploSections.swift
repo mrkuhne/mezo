@@ -470,7 +470,9 @@ struct KVNaploFour: View {
                 Circle().fill(KVHue.mist.tint)
                 Circle().strokeBorder(KVHue.brick.strong, style: StrokeStyle(lineWidth: 1.6, dash: [4, 4]))
             case .upcoming:
-                KVWellShape(radius: size / 2)
+                // a shallow mist-tinted cup, not a black hole in the dark look
+                KVWellShape(radius: size / 2, tint: KVHue.mist.tint)
+                Circle().strokeBorder(KVHue.mist.ink.opacity(0.18), lineWidth: 1)
             }
         }
         .frame(width: size, height: size)
