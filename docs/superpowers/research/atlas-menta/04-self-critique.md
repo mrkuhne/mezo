@@ -40,8 +40,8 @@ built and shot. It names what is weak, not only what works.
 | Hierarchy | 15 | 11 | Hero → tiles → sections is clear; lower sections compete |
 | Motion | 10 | 5 | Tokens + bar morph + zoom; no new shared-element work |
 | Value communication | 15 | 11 | Price-tag numbers and Atlas notes say „compared with what"; some tiles still bare numbers |
-| Technical | 10 | 7 | Drop-in, builds, no backend change; see tests and known bugs in the README |
-| **Total** | **100** | **71** | |
+| Technical | 10 | 8 | Drop-in over the existing stores, no backend change, all 1094 app tests pass; old sheets and one room calendar left behind |
+| **Total** | **100** | **72** | |
 
 ## 4. Bugs found while checking (all fixed on the branch)
 

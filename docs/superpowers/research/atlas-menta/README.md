@@ -57,3 +57,15 @@ default on this branch).
 
 Edzés has no redesigned detail page of its own: its model has no exercise list to preview, and the player, block
 builder and year plan keep their current look (see `parity/edzes.md`).
+
+## Tests and checks (2026-12-13, last code commit `b0a4048f5`)
+
+- **App tests:** `xcodebuild test -scheme Boop` on the experiment's own simulator (iPhone 17 Pro Max, iOS 27.2,
+  `-parallel-testing-enabled NO`) — **1094 tests in 135 suites passed** (`** TEST SUCCEEDED **`). The package tests
+  (BoopKit) were not re-run: this branch does not change `ios/BoopKit`.
+- **Real taps** in the simulator, recorded in `video/`: bar fold / unfold, every tab, week-strip and calendar day
+  picks shared across pages, „vissza mára", score tile → score page → back, Napló „Írok egy sort" → typed → saved,
+  Test Súly → Mérés → steppers, light and dark.
+- **Largest accessibility text size** on all five pages: `shots/a11y/`.
+- Not done: VoiceOver walk-through, Reduce Motion with the setting on, the phone. Bugs found and fixed, and the gaps
+  left open: [`04-self-critique.md`](04-self-critique.md) §4–5.
