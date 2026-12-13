@@ -3720,5 +3720,29 @@
     "valasztas": "Nyolc új kártya: kipipálás, sport, sport a naptárba, kamra, kiegészítő, étrendi beállítás, javítás, törlés. A Pénz kimarad.",
     "miert": "A tulajdonos a „mindennapi dolgok” csomagot választotta: ezek jönnek elő naponta, és ezeket a leggyorsabb egy mondattal elmondani.",
     "kovetkezmeny": "Egy kártya egy bejegyzést töröl vagy javít, tömegesen nem. Ha több is illik a kérésre, Boop kérdez. Adagot nem talál ki, gyógyszert nem kezel, érzékenységet csak második megerősítéssel enyhít. A heti menü és a bevásárlólista újra megnyílik a Kaja oldalról."
+  },
+  "d-2026-12-13-atlas-fejlec-egy-sor": {
+    "cim": "Az Atlas fejléce egyetlen rövid sor: név, naptár, beállítások",
+    "datum": "2026-12-13",
+    "suly": "Közepes",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "levaltotta": "A főoldalak fejlécében az oldal neve és egy alcím is szerepelt (például „Napló” és alatta egy mondat).",
+    "valasztas": "Minden főoldal tetején egy sor: az app neve, a naptár gomb és a beállítások, alatta rögtön a napválasztó vagy a tartalom. Nincs oldalcím és nincs alcím.",
+    "miert": "A tulajdonos szava: nem tetszik, hogy a fejlécben szöveg és alcím van; legyen nagyon rövid, egy sor, és jöjjön alatta rögtön a tartalom.",
+    "kovetkezmeny": "Az összes Atlas újratervezés-kísérlet ezt a fejlécet használja; hogy melyik oldalon vagy, azt az alsó sáv kijelölt füle mutatja."
+  },
+  "d-2026-12-13-menta-kepkeret": {
+    "cim": "A Menta kísérlet képgenerálására legfeljebb 1 dollár mehet el",
+    "datum": "2026-12-13",
+    "suly": "Kicsi",
+    "terulet": [
+      "Megjelenés"
+    ],
+    "levaltotta": "Nem volt ismert keret a kísérlet saját képeire.",
+    "valasztas": "A kísérlet tárgyképei és alakjai összesen legfeljebb 1 dollárból készülnek; minden kép ára egy költségnaplóba kerül.",
+    "miert": "A tulajdonos válasza a keretre vonatkozó kérdésre: „legfeljebb 1 dollár”.",
+    "kovetkezmeny": "56 kép készült 0,50 dollárért; a keret fele megmaradt. Nagyobb képsorozathoz új jóváhagyás kell."
   }
 }

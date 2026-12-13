@@ -26,8 +26,8 @@ built and shot. It names what is weak, not only what works.
 | **Long pages.** Ma, Étel and Test are long scrolls of equal-weight slabs below the hero | Glance works, Explore gets tiring; folds help only on Étel/Test | Merge or fold lower Ma sections; a „more" layer per page |
 | **Hero copy is the server's.** Some headlines are long (Test off-state runs 5–6 lines) or clash with the greeting („Jó estét, / Elég jó reggel") | The first thing the eye reads can be awkward | Shorter hero copy rules per page (copy work, not code) |
 | **Motion is mostly inherited.** Tokens exist and the bar morph, zoom pushes and appear animations work, but there are no new shared-element transitions between pages | Motion scores lowest | Matched-geometry from tile → detail hero object; a day-change cross-fade |
-| **Verification is shallow.** Most flows were checked by screenshots from launch arguments; taps were exercised only in the recorded flows | Wiring bugs can hide behind good pictures | One tap-through per page with the simulator tool before any build-out |
-| **Accessibility not proven.** Labels exist on the new controls and layouts stack at accessibility sizes in code, but Dynamic Type, VoiceOver and Reduce Motion were not walked through | The done-checklist is not met for a shipped build | One accessibility pass per page (it is a prototype gate, not a ship gate) |
+| **Verification covers the main paths, not every control.** Real taps were walked (and recorded) for the bar fold/unfold, tab switches, week-strip and calendar day picks shared across pages, „vissza mára", score tile → score page → back, Napló „Írok egy sort" → typed → saved, Test Súly fold → Mérés → steppers; the rest was checked by screenshots from launch arguments | Wiring bugs can hide in the controls nobody tapped | One tap-through of every remaining control per page before any build-out |
+| **Accessibility half proven.** Dynamic Type was checked at the largest accessibility size on all five pages (and three layout bugs fixed: tile rows, hero word break, Edzés chips); VoiceOver and Reduce Motion are in code (labels on every new control, 19 Reduce Motion branches) but were not walked through with the screen reader or the setting on | The done-checklist is not met for a shipped build | One VoiceOver and Reduce Motion pass per page |
 | **Kit gaps solved locally.** Pages built their own trend card, meal card, job card, nudge slab and chip row | Drift starts on day one | Fold them into the kit before the next phase |
 
 ## 3. Score against §16 (honest, out of 100)
@@ -36,16 +36,35 @@ built and shot. It names what is weak, not only what works.
 |---|---|---|---|
 | Uniqueness | 15 | 10 | Distinct from today's app; too close to the reference's grammar |
 | Coherence | 15 | 12 | One kit, one header, one bar, one day; deep pages still old |
-| Usability | 20 | 14 | One primary action per page, shared day, folding bar; long pages, flows little exercised |
+| Usability | 20 | 15 | One primary action per page, shared day, folding bar, large text holds; long pages |
 | Hierarchy | 15 | 11 | Hero → tiles → sections is clear; lower sections compete |
 | Motion | 10 | 5 | Tokens + bar morph + zoom; no new shared-element work |
 | Value communication | 15 | 11 | Price-tag numbers and Atlas notes say „compared with what"; some tiles still bare numbers |
 | Technical | 10 | 7 | Drop-in, builds, no backend change; see tests and known bugs in the README |
-| **Total** | **100** | **70** | |
+| **Total** | **100** | **71** | |
 
-## 4. What I would do next (only after approval)
+## 4. Bugs found while checking (all fixed on the branch)
 
-1. Tap-through and accessibility pass on the five pages; fix what it finds.
+| Bug | Where | Fix |
+|---|---|---|
+| The five main pages showed plain white (dark: black) instead of the mint / pine ground — the navigation stack's root paints an opaque system background over everything behind it; every shot before the fix had it | `MentaShell` | each tab root paints its own `MTGround` |
+| Text scrolled under the clock and the island | `MTPage` | a ground-coloured veil sized from the real safe area, shown as soon as the page scrolls |
+| A detail page's back button sat mid-screen | `MTDetailPage` | the trailing slot is a fixed 44 × 44 frame |
+| A lunch showed a gym weight plate (the „plate" object is a barbell plate) | Étel, Ma timeline | the meal fallback object is the bowl |
+| Tile labels truncated to „Regenerá…" | `MTMetricTile` | the object moved to an overflowing corner, the label got the full width |
+| At the largest text sizes the tiles truncated („Pont…"), the hero broke a word („tartományb-an") and the Edzés chips cut off | kit + Edzés | `MTTileRow` stacks, the hero object moves above the sentence, the chips stack |
+| The weight sheet opened at 80,0 kg („−4,5 kg") on a phone that never typed a weight | Test weight sheet | it starts from the last weigh-in the page knows |
+
+## 5. Known gaps left open (not fixed, by design or for the next phase)
+
+- **Old sheets still say „Boop".** Sheets the new pages open unchanged (for example „Boop a tegnapodról" behind Ma's „Atlas a tegnapodról" row) keep the old name and look; renaming them touches the shared app, so it waits for the deep-page phase.
+- **The Edzés room's own calendar** (with the movement-day marks) is no longer reachable; the shared calendar replaced it.
+- **Preview data does not change by day.** Picking a past day changes the words („Így telt:", „erre a napra"), but the preview's numbers stay today's; the real app loads the day.
+- **Hero copy:** the evening Ma hero can read „Jó estét, / Elég jó reggel" (the server's morning headline), and the Test off-state hero runs long.
+
+## 6. What I would do next (only after approval)
+
+1. Tap-through of every remaining control, VoiceOver and Reduce Motion pass on the five pages; fix what it finds.
 2. Shorter hero copy rules; fold the lower Ma sections.
 3. Move the page-local cards into the kit.
 4. Deep pages in order of traffic: meal page, Étel sub-pages, capture panel, rooms, chat.

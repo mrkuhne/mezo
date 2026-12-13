@@ -4972,5 +4972,20 @@
     "mit_kapsz": "Öt különböző, részletesen kidolgozott terv a Ma oldalra a te elveid szerint: bézs és tört fehér alap, sötétbarna a Ma színe, a többi terület a saját színével jelölve, valódi fotókkal, lekerekített formákkal. Mind az öt megtartja a Ma oldal összes mostani funkcióját. A szimulátorban kipróbálható vázlat és képsorok készültek; az appban még semmi nem változott, rád vár, melyik irány tetszik.",
     "session": "Arculat — designkutatás három irányra",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.437": {
+    "cim": "Atlas · Menta: önálló újratervezés-kísérlet öt fő oldallal",
+    "tipus": "Kinézet",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Ma",
+      "Étel",
+      "Napló",
+      "Edzés",
+      "Test"
+    ],
+    "mit_kapsz": "Egy külön ágon kipróbálható teljes látványterv a referenciakép alapján: menta–barack reggeli háttér, tejüveg lapok, a lapok sarkából kinyúló valósághű tárgyak (tál, súlyzó, napló, párna, mérleg), oldalanként egy zöld fő gomb, és a számok „árcédulaként”: érték, mellette áthúzva a szokásos, és a különbség. Egysoros fejléc (név, naptár, beállítások), közös napválasztó mind az öt oldalhoz, görgetéskor összecsukódó alsó sáv a „Kérdezd Atlastól” mezővel, világos és sötét változat. Négy áttervezett aloldal (pontszám, napi energia, naplósor, súlyrögzítés). Minden mostani funkció megmaradt; a régi kinézet egy kapcsolóval visszahozható. Képek, két videó, funkciótérkép és önértékelés készült; semmi nem került az élő appba, rád vár a döntés.",
+    "session": "Atlas — Menta designkísérlet",
+    "szulo": "mezo-r36n9"
   }
 }
