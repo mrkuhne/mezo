@@ -117,17 +117,20 @@ public struct ZMErrorTile: View {
 public enum ZMScene: String, CaseIterable, Sendable { case ma, etel, naplo, edzes, test }
 
 /// A window tile: a toned winter scene (a bundled picture when there is one, otherwise a drawn ridge-and-pines scene
-/// in the kit's colours), a scrim so white text stays readable, content laid over it.
+/// in the kit's colours), a scrim so white text stays readable, content laid over it. The scene shows the inner
+/// weather (round 2 §1): `weather` when given, otherwise the environment's `zmWeather` (the selected day's), else calm.
 public struct ZMWindow<Content: View>: View {
     let scene: ZMScene
     let height: CGFloat
+    let weather: ZMWeather?
     let content: Content
-    public init(_ scene: ZMScene, height: CGFloat = 180, @ViewBuilder content: () -> Content) {
-        self.scene = scene; self.height = height; self.content = content()
+    @Environment(\.zmWeather) private var shared
+    public init(_ scene: ZMScene, height: CGFloat = 180, weather: ZMWeather? = nil, @ViewBuilder content: () -> Content) {
+        self.scene = scene; self.height = height; self.weather = weather; self.content = content()
     }
     public var body: some View {
         ZStack(alignment: .bottomLeading) {
-            ZMWindowArt(scene: scene)
+            ZMWindowArt(scene: scene, weather: weather ?? shared)
             // a deep slate veil from a fifth of the way down, so white words read over snow as well as over pines
             LinearGradient(stops: [.init(color: .clear, location: 0.18),
                                    .init(color: ZM.hex(0x0B1A28, 0.30), location: 0.48),
@@ -143,19 +146,22 @@ public struct ZMWindow<Content: View>: View {
     }
 }
 
-/// The picture of a window: the bundled `zm-<scene>` image (toned) or the drawn fallback.
+/// The picture of a window: the bundled `zm-<scene>` image (toned, the weather's atmosphere laid over it) or the drawn
+/// scene with its full weather. `weather` nil = calm.
 public struct ZMWindowArt: View {
     let scene: ZMScene
-    public init(scene: ZMScene) { self.scene = scene }
+    let weather: ZMWeather?
+    public init(scene: ZMScene, weather: ZMWeather? = nil) { self.scene = scene; self.weather = weather }
     public var body: some View {
         #if canImport(UIKit)
         if let ui = UIImage(named: "zm-\(scene.rawValue)", in: .module, compatibleWith: nil) {
             Image(uiImage: ui).resizable().scaledToFill()
                 .saturation(0.82).brightness(-0.04)
+                .overlay { ZMWeatherOverlay(weather: weather) }
                 .accessibilityHidden(true)
-        } else { ZMDrawnScene(scene: scene) }
+        } else { ZMDrawnScene(scene: scene, weather: weather) }
         #else
-        ZMDrawnScene(scene: scene)
+        ZMDrawnScene(scene: scene, weather: weather)
         #endif
     }
 }
