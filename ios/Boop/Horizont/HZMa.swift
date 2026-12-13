@@ -34,6 +34,17 @@ extension MaPage {
                 .accessibilityHint("Megnyitja Atlas rövid értékelését a tegnapi napról")
             }
             hzStates
+            #if DEBUG
+            // `-hzIntel YES`: the Discoveries slot of the intelligence program, as a marked preview with invented
+            // content — no iOS code calls /api/atlas/** yet, so it never shows in real use (mezo-r36n9.440)
+            if UserDefaults.standard.bool(forKey: "hzIntel"), pastDay == nil {
+                VStack(alignment: .leading, spacing: 6) {
+                    HZPreviewTag().padding(.leading, 4)
+                    HZInsightCard("Például: a 21 óra utáni vacsorák utáni éjszakákon rövidebb a mélyalvásod.",
+                                  source: "Felfedezés", vignette: "hz-vig-hold", tint: HZ.amber)
+                }
+            }
+            #endif
             if waiting {
                 HZSkeletonPanel(height: 120).transition(.opacity)
                 HZSkeletonPanel(height: 200, surface: .night).transition(.opacity)
