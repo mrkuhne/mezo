@@ -23,8 +23,10 @@ a groove progress bar, a pressed segment). Why it works:
 A river pebble: matte, warm, worn smooth, pleasant in the hand. ATLAS is dense where the reference is empty, so the
 system keeps the calm at the Glance layer and lets density appear only on request.
 
-- **Signature 1 — the lockup header:** `ATLAS / MA` in light, wide-tracked caps; the page name after the slash is
-  semibold. It is the brand and the page title at once, on all five pages.
+- **Signature 1 — the one-line header:** the Atlas pebble + `ATLAS` in light, wide-tracked caps, then only a
+  calendar button and a settings button. No page title, no date or subtitle line (owner, 2026-12-13: *„A headed
+  legyen nagyon rövid egy sor kb app név naptár ikon és beállítások és egybol jöjjön alatta a tartalom vagy nap
+  választó”*). The bottom bar says where you are; VoiceOver hears „ATLAS, <oldal>”.
 - **Signature 2 — relief as a rule:** `raised` = tappable, `flat` = read-only, `well` (pressed in) = holds a value
   (ring grooves, tracks, inputs, the selected tab). No exception; this is how a first-time user knows what reacts.
 - **Signature 3 — numbered section labels:** `01 · A MAI NAPOD` in tracked caps, the number in the page's hue. They
@@ -81,8 +83,8 @@ Haptics: light impact on press of raised controls, `selection` on tab / day chan
 `KVTrack` (inlaid track), `KVPills` (pill row), `KVSparkline` (line + personal band), `KVMiniBars`;
 `KVTile` (tinted tile: icon, title, value, sub); `KVFact`, `KVRow`; `KVExpander` (progressive disclosure);
 `KVEmpty`, `KVNotice` (offline / error line), `KVBone` / `KVSkeletonCard`; `KVHeroArt(name:)`; `KVAtlasMark`.
-Page frame: `KVPage(tab:dateTitle:week:onPickDay:onWeek:onCalendar:onToday:trailing:) { content }` — owns the scroll
-view, the large header, the pinned compact header, the bottom clearance and reports scroll direction to the bar.
+Page frame: `KVPage(head:onPickDay:onWeek:onCalendar:onToday:trailing:) { content }` — owns the scroll view, the
+one-line sticky header, the week strip, the bottom clearance and reports scroll direction to the bar.
 
 ## 5. Shell
 
@@ -92,9 +94,10 @@ view, the large header, the pinned compact header, the bottom clearance and repo
 - **Bar, one row:** open = `[ five tabs in one raised capsule ][ ATLAS ][ + ]`; scrolling down folds it to
   `[ active tab icon ][ Kérdezd Atlastól … mic ][ + ]`. A tap on the icon or scrolling up opens it again. The
   selected tab sits in a sage-tinted well that slides between tabs. The morph is one interruptible spring.
-- **Header:** large = lockup `ATLAS / <OLDAL>` + trailing controls, then the date line (tap = calendar; a „Ma” pill
-  when another day is shown), then the shared week strip with the page's own marks. Scrolled = one pinned row:
-  lockup · short date · calendar.
+- **Header:** ONE sticky row of 54 pt — `ATLAS` · (a „Ma” chip when another day is shown) · calendar (carrying the
+  short date when the day is not today) · settings (the account sheet: fiók, kinézet, értesítések). Directly under
+  it the shared week strip with the page's own marks, then the content. Scrolling only adds a hairline under the
+  row; no title ever appears.
 - **Selected day** is shared between the five pages where the page's own rules allow it (`KVShell.day`).
 - **„+”** opens the existing capture layer; **ATLAS** opens the existing chat (pushed on the tab's stack).
 

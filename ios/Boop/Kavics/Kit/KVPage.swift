@@ -34,13 +34,11 @@ struct KVWeekDay: Identifiable, Equatable {
 /// What the shared header shows.
 struct KVHead: Equatable {
     var tab: VKTab
-    /// The big date line: „Vasárnap, december 13.”
+    /// The full date, spoken by the calendar button: „Vasárnap, december 13.” (never written as a line).
     var dateTitle: String
-    /// The pinned row's date: „dec. 13.”
+    /// The calendar button's text when another day is picked: „dec. 13.”
     var dateShort: String
     var isToday: Bool
-    /// A quiet line over the date (Ma's greeting).
-    var eyebrow: String? = nil
     var week: [KVWeekDay]
 }
 
@@ -105,19 +103,17 @@ enum KVDates {
     }
 }
 
-// MARK: The lockup
+// MARK: The brand
 
-/// `ATLAS / MA` — the brand and the page title in one line (spec §2, signature 1).
-struct KVLockup: View {
+/// The one-line header's brand: the Atlas pebble and `ATLAS`. The page's name is not written (owner, 2026-12-13:
+/// „a header legyen nagyon rövid, egy sor”) — the bottom bar already says where you are; VoiceOver still hears it.
+struct KVBrand: View {
     let tab: VKTab
 
     var body: some View {
-        HStack(spacing: 0) {
-            Text("ATLAS").font(KVType.wordmark).tracking(4).foregroundStyle(KV.ink2)
-            Text("/").font(KVType.wordmark).foregroundStyle(KV.ink3).padding(.horizontal, 8)
-            Text(tab.title.uppercased(with: KVDates.hu)).font(.kv(12.5, .bold, relativeTo: .caption)).tracking(3)
-                .foregroundStyle(tab.kvHue.ink)
-                .contentTransition(.opacity)
+        HStack(spacing: 8) {
+            KVAtlasMark(size: 20)
+            Text("ATLAS").font(.kv(15, .light, relativeTo: .headline)).tracking(5).foregroundStyle(KV.ink)
         }
         .lineLimit(1)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -222,21 +218,25 @@ extension KVHue {
 
 // MARK: The page frame
 
-/// The frame of a main page: the scroll view, the shared large header on top of the content, the pinned short
-/// header once the page is scrolled, the room for the bottom bar — and it tells the bar when to fold.
+/// The frame of a main page: ONE short sticky row on top (`ATLAS` · calendar · settings — no page title, no date
+/// line), the shared week strip right under it, then the content; the room for the bottom bar — and it tells the
+/// bar when to fold. A picked day other than today shows as a short date in the calendar button and a „Ma” chip.
 struct KVPage<Trailing: View, Content: View>: View {
     let head: KVHead
     let onPickDay: (String) -> Void
     var onWeek: ((Int) -> Void)? = nil
     let onCalendar: () -> Void
     var onToday: (() -> Void)? = nil
+    /// Rarely needed: an extra round control of the page, before the settings button.
     @ViewBuilder var trailing: () -> Trailing
     @ViewBuilder var content: () -> Content
 
     @Environment(KVChrome.self) private var chrome: KVChrome?
+    @Environment(\.openAccount) private var openAccount
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var pinned = false
+    @State private var lifted = false
     @State private var track = Track()
+    @State private var position = ScrollPosition(edge: .top)
 
     private struct Sample: Equatable { var y: CGFloat; var room: CGFloat }
     private final class Track { var anchor: CGFloat = 0; var down = true }
@@ -244,28 +244,38 @@ struct KVPage<Trailing: View, Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                large
+                KVWeekStrip(days: head.week, hue: head.tab.kvHue, onPick: onPickDay, onWeek: onWeek)
+                    .padding(.horizontal, KV.margin - 4)
+                    .padding(.top, 2)
+                    .padding(.bottom, 6)
                 content()
             }
             .padding(.bottom, KV.barClearance)
         }
         .scrollIndicators(.hidden)
+        .scrollEdgeEffectHidden(true, for: .top)   // the header row is opaque ground; nothing reads through it
+        .scrollPosition($position)
         .onScrollGeometryChange(for: Sample.self) { g in
             Sample(y: g.contentOffset.y + g.contentInsets.top, room: g.contentSize.height - g.containerSize.height)
         } action: { old, new in scrolled(old, new) }
-        .overlay(alignment: .top) {
-            if pinned {
-                pinnedRow.transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
-            }
+        .safeAreaInset(edge: .top, spacing: 0) { row }
+        #if DEBUG
+        .task {
+            // simulator review: `-previewScroll N` opens the page scrolled by N points (the bar folds as by hand)
+            let y = UserDefaults.standard.double(forKey: "previewScroll")
+            guard y > 0 else { return }
+            try? await Task.sleep(for: .milliseconds(900))
+            withAnimation(.easeInOut(duration: 0.5)) { position.scrollTo(y: y) }
         }
+        #endif
         .kvGround()
     }
 
     /// Folds the bar after a real scroll down, opens it after a real scroll up; a bounce at either end does nothing.
     private func scrolled(_ old: Sample, _ new: Sample) {
-        let wantPinned = new.y > 96
-        if wantPinned != pinned {
-            withAnimation(KVMotion.pick(KVMotion.component, reduce: reduceMotion)) { pinned = wantPinned }
+        let wantLifted = new.y > 6
+        if wantLifted != lifted {
+            withAnimation(KVMotion.pick(KVMotion.component, reduce: reduceMotion)) { lifted = wantLifted }
         }
         guard let chrome, new.room > 80 else { return }
         if new.y <= 12 { fold(false, chrome); track.anchor = new.y; return }
@@ -281,77 +291,51 @@ struct KVPage<Trailing: View, Content: View>: View {
         withAnimation(KVMotion.pick(KVMotion.nav, reduce: reduceMotion)) { chrome.collapsed = on }
     }
 
-    private var large: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
-                KVLockup(tab: head.tab)
-                Spacer(minLength: 8)
-                trailing()
+    /// The one header row.
+    private var row: some View {
+        HStack(spacing: 8) {
+            KVBrand(tab: head.tab)
+            Spacer(minLength: 6)
+            if !head.isToday, let onToday {
+                KVChip(text: "Ma", hue: head.tab.kvHue, symbol: "arrow.uturn.backward", action: onToday)
+                    .accessibilityLabel("Vissza a mai napra")
+                    .transition(.scale(scale: 0.8).combined(with: .opacity))
             }
-            .frame(minHeight: 44)
-
-            HStack(alignment: .lastTextBaseline, spacing: 10) {
-                Button(action: onCalendar) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        if let eyebrow = head.eyebrow {
-                            Text(eyebrow).font(KVType.callout).foregroundStyle(KV.ink2)
-                        }
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text(head.dateTitle).font(KVType.title).foregroundStyle(KV.ink)
-                                .lineLimit(1).minimumScaleFactor(0.7)
-                                .contentTransition(.opacity)
-                            Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(head.tab.kvHue.ink)
-                        }
-                    }
-                    .frame(minHeight: 44, alignment: .leading)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.kvPress)
-                .accessibilityLabel((head.isToday ? "Ma, " : "") + head.dateTitle)
-                .accessibilityHint("Naptár: másik nap választása.")
-                Spacer(minLength: 4)
-                if !head.isToday, let onToday {
-                    KVChip(text: "Ma", hue: head.tab.kvHue, symbol: "arrow.uturn.backward", action: onToday)
-                        .accessibilityLabel("Vissza a mai napra")
-                        .transition(.scale.combined(with: .opacity))
-                }
-            }
-            .animation(KVMotion.pick(KVMotion.component, reduce: reduceMotion), value: head.isToday)
-
-            KVWeekStrip(days: head.week, hue: head.tab.kvHue, onPick: onPickDay, onWeek: onWeek)
+            calendarButton
+            trailing()
+            KVRoundButton(symbol: "gearshape", label: "Beállítások", hint: "Fiók, kinézet és értesítések.",
+                          size: 40, action: { openAccount() })
         }
+        .animation(KVMotion.pick(KVMotion.component, reduce: reduceMotion), value: head.isToday)
         .padding(.horizontal, KV.margin)
-        .padding(.top, 6)
-        .padding(.bottom, 4)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-    }
-
-    private var pinnedRow: some View {
-        HStack(spacing: 10) {
-            KVLockup(tab: head.tab)
-            Spacer(minLength: 8)
-            Button(action: onCalendar) {
-                HStack(spacing: 6) {
-                    Text(head.isToday ? "Ma · \(head.dateShort)" : head.dateShort).font(KVType.callout)
-                        .foregroundStyle(KV.ink2)
-                    Image(systemName: "calendar").font(.system(size: 13, weight: .regular))
-                        .foregroundStyle(head.tab.kvHue.ink)
-                }
-                .padding(.horizontal, 12).frame(minHeight: 34)
-                .background { KVRaisedShape(radius: 17, lift: 0.4) }
-                .frame(minHeight: 44).contentShape(.rect)
-            }
-            .buttonStyle(.kvPress)
-            .accessibilityLabel("Naptár, \(head.dateShort)")
-        }
-        .padding(.horizontal, KV.margin)
-        .frame(height: 48)
+        .frame(height: 54)
         .background {
-            KV.ground.opacity(0.94).ignoresSafeArea(edges: .top)
-                .overlay(alignment: .bottom) { KVHair() }
+            KV.ground.ignoresSafeArea(edges: .top)
+                .overlay(alignment: .bottom) { KVHair().opacity(lifted ? 1 : 0) }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    /// Today: a round calendar button. Another day: the button carries that day's short date.
+    private var calendarButton: some View {
+        Button(action: onCalendar) {
+            HStack(spacing: 6) {
+                Image(systemName: "calendar").font(.system(size: 15, weight: .regular))
+                    .foregroundStyle(head.isToday ? KV.ink2 : head.tab.kvHue.ink)
+                if !head.isToday {
+                    Text(head.dateShort).font(KVType.callout).foregroundStyle(KV.ink)
+                        .contentTransition(.opacity)
+                }
+            }
+            .padding(.horizontal, head.isToday ? 0 : 13)
+            .frame(minWidth: 40, minHeight: 40)
+            .background { KVRaisedShape(radius: 20, lift: 0.55) }
+            .frame(minHeight: 44)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.kvPress)
+        .accessibilityLabel("Naptár, " + (head.isToday ? "ma, " : "") + head.dateTitle)
+        .accessibilityHint("Másik nap választása.")
     }
 }
 

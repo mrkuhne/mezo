@@ -85,8 +85,17 @@ struct VilagosShell: View {
     @ViewBuilder private func tabPage(_ t: VKTab) -> some View {
         switch t {
         case .ma:
+            #if DEBUG
+            if UserDefaults.standard.bool(forKey: "kvGallery") {
+                KVGallery()   // `-kvGallery YES`: the Kavics design system on one page
+            } else {
+                KVMaPage(onScore: { k in open(.score(k)) }, onTab: select, onRoom: { open(.room($0, over: nil)) },
+                         onChat: { open(.chat) }, onHeti: { push(.testadatok(.het)) }, onHeted: { push(.aHeted) })
+            }
+            #else
             KVMaPage(onScore: { k in open(.score(k)) }, onTab: select, onRoom: { open(.room($0, over: nil)) },
-                   onChat: { open(.chat) }, onHeti: { push(.testadatok(.het)) }, onHeted: { push(.aHeted) })
+                     onChat: { open(.chat) }, onHeti: { push(.testadatok(.het)) }, onHeted: { push(.aHeted) })
+            #endif
         case .etel:
             KajaRoot(onClose: { select(.ma) }, start: nil, asTab: true)
         case .naplo:
