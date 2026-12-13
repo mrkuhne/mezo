@@ -5008,5 +5008,17 @@
     "mit_kapsz": "A külön ágon elkészült munka bekerül az élő alkalmazás szerverére, képességenként bekapcsolva. Csak a te döntésed után indul; addig az élő alkalmazás változatlan.",
     "session": "Atlas — intelligencia program",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.448": {
+    "cim": "Atlas — bemutató app az új képességekről",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "AI és memória",
+      "Boop"
+    ],
+    "mit_kapsz": "Egy szimulátorban futó bemutató app az app mostani kinézetével: az Atlas Intelligencia mind a tizenegy képessége és a független átnézés javításai, mindegyik több állapotban (normál, betöltés, üres, hiba, nincs net, kikapcsolt adat, biztonsági elutasítás), kitalált példaadatokkal. Csak bemutató: az éles appot és a szervert nem érinti.",
+    "session": "Atlas — intelligencia program",
+    "szulo": "mezo-r36n9"
   }
 }
