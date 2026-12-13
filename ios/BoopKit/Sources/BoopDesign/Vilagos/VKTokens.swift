@@ -41,12 +41,12 @@ public enum VK {
     public static func shade(_ opacity: Double) -> Color {
         // slate-tinted and softer under Tengerszem (no lavender)
         if TSLook.on { return Color.vk(.black.opacity(opacity * 0.8), light: Color(red: 0.13, green: 0.19, blue: 0.23).opacity(opacity * 0.3)) }
-        Color.vk(.black.opacity(opacity), light: Color(red: 0.36, green: 0.33, blue: 0.55).opacity(opacity * 0.4))
+        return Color.vk(.black.opacity(opacity), light: Color(red: 0.36, green: 0.33, blue: 0.55).opacity(opacity * 0.4))
     }
     /// A dark veil (under a sheet, behind a photo label): black in dark, a light ink veil in light.
     public static func scrim(_ opacity: Double) -> Color {
         if TSLook.on { return Color.vk(Color(red: 0.05, green: 0.09, blue: 0.11).opacity(opacity), light: Color(red: 0.13, green: 0.19, blue: 0.23).opacity(opacity * 0.35)) }
-        Color.vk(.black.opacity(opacity), light: Color(red: 0.09, green: 0.094, blue: 0.11).opacity(opacity * 0.35))
+        return Color.vk(.black.opacity(opacity), light: Color(red: 0.09, green: 0.094, blue: 0.11).opacity(opacity * 0.35))
     }
 
     public static let gap: CGFloat = 14

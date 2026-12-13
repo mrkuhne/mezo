@@ -102,9 +102,9 @@ public struct VKButton: View {
             }
         }
         switch style {
-        case .primary: VK.ground
-        case .secondary, .destructive: VK.ink
-        case .hue(let h): Color.vk(h.light, light: .white)
+        case .primary: return VK.ground
+        case .secondary, .destructive: return VK.ink
+        case .hue(let h): return Color.vk(h.light, light: .white)
         }
     }
 
