@@ -2,7 +2,7 @@
 
 > mezo-r36n9.449 · a `.447` (őszinte válasz, Egyedi edzés megnyitása) folytatása · tulajdonosi döntések 2026-12-13:
 > „Mindkettő, sorban”, „Boop rákérdez”, „Meglévő szerkesztő”.
-> Állapot: tervezet, jóváhagyásra vár.
+> Állapot: jóváhagyva („Igen, mehet”, 2026-12-13).
 
 ## Miért
 2026-12-13-án a tulajdonos ezt kérte Booptól: „csinálj mára egy váll és mell fókuszú egyedi edzést”. Boop jó tervet
