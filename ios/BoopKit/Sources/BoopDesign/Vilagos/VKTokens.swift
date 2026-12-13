@@ -2,25 +2,27 @@ import SwiftUI
 
 /// The Világos kit's tokens — every one answers in dark and light (light mode, mezo-r36n9.288.27); dark is the look the owner chose in the S0 spike (spec §11, decision #202,
 /// `mezo-r36n9.288.3`). Our own values; no third-party assets. The name „világos" is the programme's, not the theme's.
+// Under the Harmat experiment (`HM.on`, mezo-r36n9.433) the ground, the ink and the two score hues answer in the
+// Harmat palette, so the pages that keep their shipped implementation sit in the same light.
 public enum VK {
     // ground and ink
     /// A soft grey dark, not near-black (owner 2026-12-07: „túl sötét", wanted a greyer dark everywhere).
-    public static let ground = Color.vk(Color(red: 0.125, green: 0.13, blue: 0.145),          // #202125
+    public static let ground = HM.on ? HM.groundFlat : Color.vk(Color(red: 0.125, green: 0.13, blue: 0.145),          // #202125
                                          light: Color(red: 0.941, green: 0.941, blue: 0.961))  // #F0F0F5
-    public static let ink = Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))      // #17181C
-    public static let ink2 = Color.vk(.white.opacity(0.64), light: Color(red: 0.29, green: 0.294, blue: 0.32))   // #4A4B52
-    public static let ink3 = Color.vk(.white.opacity(0.36), light: Color(red: 0.40, green: 0.405, blue: 0.44))  // #666770, AA on the ground
+    public static let ink = HM.on ? HM.ink : Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))      // #17181C
+    public static let ink2 = HM.on ? HM.ink2 : Color.vk(.white.opacity(0.64), light: Color(red: 0.29, green: 0.294, blue: 0.32))   // #4A4B52
+    public static let ink3 = HM.on ? HM.ink3 : Color.vk(.white.opacity(0.36), light: Color(red: 0.40, green: 0.405, blue: 0.44))  // #666770, AA on the ground
     /// The "contrast ink" behind every old literal white on glass: white in dark, the ink colour in light, so
     /// `VK.fg.opacity(x)` keeps its role (a faint fill, a soft label) in both looks.
-    public static let fg = Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))
+    public static let fg = HM.on ? HM.ink : Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))
     public static let track = Color.vk(.white.opacity(0.08), light: .black.opacity(0.07))
     public static let hairline = Color.vk(.white.opacity(0.08), light: .black.opacity(0.08))
 
     // score hues: strong end, light end
-    public static let terheles = Color(red: 0.98, green: 0.52, blue: 0.13)        // #FA8521
-    public static let terheles2 = Color.vk(Color(red: 1.00, green: 0.78, blue: 0.30), light: Color(red: 1.00, green: 0.69, blue: 0.24))   // #FFC74D / #FFB03D
-    public static let regen = Color(red: 0.13, green: 0.72, blue: 0.50)           // #21B880
-    public static let regen2 = Color.vk(Color(red: 0.55, green: 0.90, blue: 0.66), light: Color(red: 0.31, green: 0.83, blue: 0.60))      // #8CE6A8 / #4FD399
+    public static let terheles = HM.on ? HM.coral : Color(red: 0.98, green: 0.52, blue: 0.13)        // #FA8521
+    public static let terheles2 = HM.on ? HM.peachHi : Color.vk(Color(red: 1.00, green: 0.78, blue: 0.30), light: Color(red: 1.00, green: 0.69, blue: 0.24))   // #FFC74D / #FFB03D
+    public static let regen = HM.on ? HM.emerald : Color(red: 0.13, green: 0.72, blue: 0.50)           // #21B880
+    public static let regen2 = HM.on ? HM.mintHi : Color.vk(Color(red: 0.55, green: 0.90, blue: 0.66), light: Color(red: 0.31, green: 0.83, blue: 0.60))      // #8CE6A8 / #4FD399
     public static let alvas = Color(red: 0.43, green: 0.36, blue: 0.95)           // #6E5CF2
     public static let alvas2 = Color.vk(Color(red: 0.70, green: 0.62, blue: 1.00), light: Color(red: 0.58, green: 0.52, blue: 1.00))      // #B39EFF / #9485FF
 

@@ -24,6 +24,21 @@ public struct HMGround: View {
     }
 }
 
+/// The milk-glass ground on its own — what the shipped kit's cards wear under this look (`VKGlass`), so every page
+/// that keeps its shipped implementation sits on the same surface.
+public struct HMPanelGround: View {
+    var radius: CGFloat
+    public init(radius: CGFloat = HM.rPanel) { self.radius = radius }
+    public var body: some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        shape.fill(HM.panel)
+            .overlay(shape.strokeBorder(HM.panelEdge, lineWidth: 1))
+            .compositingGroup()
+            .shadow(color: HM.shadow(1), radius: 18, y: 8)
+            .accessibilityHidden(true)
+    }
+}
+
 /// The one surface: milk glass.
 private struct HMPanelModifier: ViewModifier {
     var padding: CGFloat
@@ -272,8 +287,9 @@ public struct HMRow<Trailing: View>: View {
 
 /// A hairline between rows of one panel.
 public struct HMDivider: View {
-    public init() {}
-    public var body: some View { Rectangle().fill(HM.hairline).frame(height: 1).padding(.leading, 52) }
+    var inset: CGFloat
+    public init(inset: CGFloat = 52) { self.inset = inset }
+    public var body: some View { Rectangle().fill(HM.hairline).frame(height: 1).padding(.leading, inset) }
 }
 
 /// Staggered arrival: each block of a page rises a little and fades in, in order. Once per appearance; a fade only

@@ -27,6 +27,9 @@ public enum HM {
     public static let coral = Color.vk(Color(hm: 0xFF9A7B), light: Color(hm: 0xF0785A))
     public static let coralFill = Color.vk(Color(hm: 0xE06A4C), light: Color(hm: 0xE9694A))
     public static let coralText = Color.vk(Color(hm: 0xFFB199), light: Color(hm: 0xBF4A2B))
+    /// The light ends of the two accents (the old kit's gradient partners under this look).
+    public static let peachHi = Color.vk(Color(hm: 0xFFC2AD), light: Color(hm: 0xF7A58C))
+    public static let mintHi = Color.vk(Color(hm: 0x9BE7C8), light: Color(hm: 0x5CCBA0))
     public static let peachSoft = Color.vk(Color(hm: 0x472A21), light: Color(hm: 0xFBD9C8))
 
     // the quiet extras: only where the meaning already exists in the app

@@ -11,7 +11,7 @@ public enum VKAppearance: String, CaseIterable, Sendable, Identifiable {
     case dark, light, system
     public static let storageKey = "boop.appearance"
     /// Dark stays the default: nothing changes until he picks another look.
-    public static let fallback: VKAppearance = .dark
+    public static var fallback: VKAppearance { HM.on ? .light : .dark }   // Harmat is a light look first (mezo-r36n9.433)
     public var id: String { rawValue }
     public var label: String {
         switch self {

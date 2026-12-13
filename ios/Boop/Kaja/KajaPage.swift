@@ -51,6 +51,7 @@ struct KajaRoot: View {
     @State private var week: Week?
     @State private var started = false
     @Environment(EvadStore.self) private var evad: EvadStore?
+    @Environment(HarmatDay.self) private var harmatDay: HarmatDay?
 
     private var cal: Calendar { food?.calendar ?? .current }
     private var today: String { ymd(Date()) }
@@ -107,9 +108,9 @@ struct KajaRoot: View {
         .navigationDestination(item: $week) { w in
             Group {
                 switch w {
-                case .menu: EtelMenuPage(crumb: "Kaja", close: { week = nil }, openRecipes: { week = nil; sub = .search },
+                case .menu: EtelMenuPage(crumb: HM.on ? "Étel" : "Kaja", close: { week = nil }, openRecipes: { week = nil; sub = .search },
                                          picture: { etel.picture(of: $0) }, look: EtelLook.kaja)
-                case .list: EtelListPage(crumb: "Kaja", close: { week = nil }, openMenu: { week = .menu })
+                case .list: EtelListPage(crumb: HM.on ? "Étel" : "Kaja", close: { week = nil }, openMenu: { week = .menu })
                 }
             }
             .environment(evad)
@@ -214,6 +215,40 @@ struct KajaRoot: View {
     }
 
     @ViewBuilder private var page: some View {
+        if HM.on { harmatPage } else { classicPage }
+    }
+
+    /// The same model and closures behind the Harmat face (`mezo-r36n9.433`); Étel is a main tab there, so no close.
+    @ViewBuilder private var harmatPage: some View {
+        if let model, !ReviewSwitch.holdLoading {
+            HarmatEtelPage(model: model, stale: store?.stale ?? false, today: today,
+                           onPick: { d in Task { await select(d) } },
+                           onCalendar: { calendarOpen = true },
+                           onOpen: { s in sub = s },
+                           onMeal: openMeal,
+                           onFactor: { f in
+                               factor = f
+                               Task { await loadFactorWeek() }
+                           },
+                           onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
+                           pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
+                           menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 },
+                           refresh: { await reload() })
+                .onChange(of: harmatDay?.picked, initial: true) { _, day in
+                    let want = day ?? today
+                    if want != store?.date, want <= today { Task { await select(want) } }
+                }
+                .onChange(of: store?.date) { _, d in
+                    if let d { harmatDay?.picked = d == today ? nil : d }
+                }
+        } else {
+            HarmatEtelEmpty(problem: store?.problem, loading: store?.loading ?? true, onCalendar: { calendarOpen = true }) {
+                Task { await reload() }
+            }
+        }
+    }
+
+    @ViewBuilder private var classicPage: some View {
         if let model, !ReviewSwitch.holdLoading {
             KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,
                      onPick: { d in Task { await select(d) } },
