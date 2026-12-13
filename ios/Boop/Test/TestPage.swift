@@ -26,6 +26,9 @@ struct TestTab: View {
     /// The guided setup from the card or the nudge (a page-level cover).
     @State private var wizard = false
     @Environment(RutinHub.self) private var rutin: RutinHub?
+    /// The Atrium experiment (mezo-r36n9.428): the shell's shared day leads, the week strip shows the weigh-ins.
+    @Environment(\.atriumHosted) private var atrium
+    @Environment(AtriumChrome.self) private var chrome: AtriumChrome?
     /// The once-only nudge was answered on this phone for this account.
     @State private var nudgeDone = true
 
@@ -67,6 +70,10 @@ struct TestTab: View {
                 }
             }
             .task(id: suly != nil) { await suly?.load() }
+            .onAppear { if atrium { follow(); publishMarks() } }
+            .onChange(of: chrome?.day) { _, _ in if atrium, chrome?.room == .test { follow() } }
+            .onChange(of: chrome?.room) { _, r in if atrium, r == .test { follow(); publishMarks() } }
+            .onChange(of: weighIns) { _, _ in if atrium { publishMarks() } }
             .onChange(of: ritmus?.weightTick) { Task { await suly?.load(force: true) } }
             .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load() } } }
             .connectCover(link, isPresented: $connecting)
@@ -88,6 +95,16 @@ struct TestTab: View {
     }
 
     private var today: String { vitals?.today.isEmpty == false ? vitals!.today : testDay(Date()) }
+
+    private func follow() {
+        guard let chrome else { return }
+        let want: String? = chrome.isToday ? nil : chrome.ymd
+        if want != pastDay { pick(chrome.isToday ? nil : chrome.day) }
+    }
+
+    private func publishMarks() {
+        chrome?.marks[.test] = Dictionary(uniqueKeysWithValues: weighIns.map { ($0, ATDayMark.done) })
+    }
 
     /// The days with a weigh-in — the strip's mark on the Test tab (`.349`).
     private var weighIns: Set<String> { Set((suly?.snapshot?.logs ?? []).map { String($0.date.prefix(10)) }) }
@@ -142,7 +159,33 @@ struct TestPage: View {
     var onNudgeLater: () -> Void = {}
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    @Environment(\.atriumHosted) private var atrium
+
     var body: some View {
+        if atrium { atriumBody } else { classicBody }
+    }
+
+    /// The Atrium face: the trio in front of the window, the same scenes and groups on the floor.
+    private var atriumBody: some View {
+        AtriumPage(room: .test) { m in
+            AtriumTestHero(state: state, onSleep: onSleep, onWeight: onWeight, width: m.width)
+        } floor: {
+            VStack(spacing: VK.gap) {
+                TestSceneCarousel(state: state, testadatok: testadatok, onSleep: onSleep, onSleepLog: onSleepLog,
+                                  onWeight: onWeight, onWeightLog: onWeightLog, onTestadatok: onTestadatok,
+                                  onWizard: onWizard)
+                summaryCard
+                if showNudge {
+                    TDNudgeCard(onStart: onNudgeStart, onLater: onNudgeLater)
+                        .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                }
+                ForEach(state.groups) { g in TestGroupCarousel(group: g) }
+            }
+            .padding(.horizontal, 16)
+        }
+    }
+
+    private var classicBody: some View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: VK.gap) {

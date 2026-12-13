@@ -12,6 +12,9 @@ struct AtriumPage<Hero: View, Floor: View>: View {
     @ViewBuilder let hero: (ATSceneMetrics) -> Hero
     @ViewBuilder let floor: () -> Floor
     @Environment(AtriumChrome.self) private var chrome
+    #if DEBUG
+    @State private var position = ScrollPosition(edge: .top)
+    #endif
 
     var body: some View {
         let m = chrome.metrics
@@ -32,6 +35,13 @@ struct AtriumPage<Hero: View, Floor: View>: View {
         }
         .atRefreshable(onRefresh)
         .background(Color.clear)
+        #if DEBUG
+        .scrollPosition($position)
+        .onChange(of: chrome.demoScroll.tick) { _, _ in
+            guard chrome.demoScroll.room == room else { return }
+            withAnimation(.smooth(duration: 1.1)) { position.scrollTo(y: chrome.demoScroll.y) }
+        }
+        #endif
     }
 }
 

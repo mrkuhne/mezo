@@ -51,6 +51,8 @@ struct KajaRoot: View {
     @State private var week: Week?
     @State private var started = false
     @Environment(EvadStore.self) private var evad: EvadStore?
+    /// The Atrium experiment's face (mezo-r36n9.428): its own instruments, the shell's header and shared day.
+    @Environment(\.atriumHosted) private var atrium
 
     private var cal: Calendar { food?.calendar ?? .current }
     private var today: String { ymd(Date()) }
@@ -71,7 +73,7 @@ struct KajaRoot: View {
     var body: some View {
         page
         .animation(reduceMotion ? nil : VKMotion.reveal, value: store?.day == nil)   // the skeleton fades into the day
-        .background(VK.ground.ignoresSafeArea())
+        .background { if !atrium { VK.ground.ignoresSafeArea() } }
         .navigationDestination(item: $sub) { which in
             if let model {
                 Group {
@@ -214,7 +216,20 @@ struct KajaRoot: View {
     }
 
     @ViewBuilder private var page: some View {
-        if let model, !ReviewSwitch.holdLoading {
+        if atrium {
+            if let model, !ReviewSwitch.holdLoading {
+                AtriumEtelPage(model: model, stale: store?.stale ?? false,
+                               onPick: { d in Task { await select(d) } },
+                               onOpen: { s in sub = s }, onMeal: openMeal,
+                               onFactor: { f in factor = f; Task { await loadFactorWeek() } },
+                               onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
+                               pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
+                               menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu,
+                               onWeek: { week = $0 }, onRefresh: { await reload() })
+            } else {
+                AtriumEtelEmpty(problem: store?.problem, loading: store?.loading ?? true) { Task { await reload() } }
+            }
+        } else if let model, !ReviewSwitch.holdLoading {
             KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,
                      onPick: { d in Task { await select(d) } },
                      onCalendar: { calendarOpen = true },
@@ -590,7 +605,7 @@ private struct KVHero: View {
 
 // MARK: - Small cards: Minőség · Vércukorhatás
 
-private struct KVSmallCards: View {
+struct KVSmallCards: View {
     let model: KVModel
     var body: some View {
         HStack(spacing: VK.gap) {
@@ -622,7 +637,7 @@ private struct KVSmallCards: View {
 
 // MARK: - One search door: Receptek · Ételek · Kamra
 
-private struct KVSearchButton: View {
+struct KVSearchButton: View {
     let onOpen: () -> Void
     var body: some View {
         Button(action: onOpen) {
@@ -646,7 +661,7 @@ private struct KVSearchButton: View {
 
 // MARK: - The week: menu and shopping list
 
-private struct KVWeekCard: View {
+struct KVWeekCard: View {
     let menu: EvadMenuStore
     let onOpen: (KajaRoot.Week) -> Void
 
@@ -694,7 +709,7 @@ private struct KVWeekCard: View {
 
 // MARK: - Kaja-célok
 
-private struct KVGoalsCard: View {
+struct KVGoalsCard: View {
     let model: KVModel
     let onOpen: () -> Void
     var body: some View {
@@ -766,7 +781,7 @@ struct KVGoalBar: View {
 
 // MARK: - Makrók
 
-private struct KVMacroCard: View {
+struct KVMacroCard: View {
     let model: KVModel
     @Binding var grams: Bool
     var body: some View {
@@ -814,7 +829,7 @@ private struct KVMacroCard: View {
 
 // MARK: - Nettó energia
 
-private struct KVNetEnergyCard: View {
+struct KVNetEnergyCard: View {
     let model: KVModel
     var body: some View {
         let net = model.net ?? model.eaten - (model.burned ?? 0)
@@ -881,7 +896,7 @@ private struct KVNetScale: View {
 
 // MARK: - Vércukorhatás day curve (estimated)
 
-private struct KVGlucoseCard: View {
+struct KVGlucoseCard: View {
     let model: KVModel
     let onMeal: (UUID) -> Void
     var body: some View {

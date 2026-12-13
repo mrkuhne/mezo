@@ -14,8 +14,46 @@ enum EdzesFulHue {
 struct EdzesFulView: View {
     let model: EdzesFulModel
     let actions: EdzesFulActions
+    /// The Atrium experiment's face (mezo-r36n9.428): today's session as the instrument, the shell's header and day.
+    @Environment(\.atriumHosted) private var atrium
+    @Environment(AtriumChrome.self) private var chrome: AtriumChrome?
 
     var body: some View {
+        if atrium { atriumBody } else { classicBody }
+    }
+
+    private var atriumBody: some View {
+        AtriumPage(room: .edzes) { m in
+            AtriumEdzesHero(model: model, actions: actions, width: m.width, archWidth: m.archWidth)
+        } floor: {
+            VStack(spacing: 30) {
+                VStack(spacing: 18) {
+                    if let mezo = model.mezo {
+                        EdzesFulMezoCard(mezo: mezo, onOpen: actions.openMezo)
+                    } else {
+                        EdzesFulBuildCard(onOpen: actions.buildOrStart)
+                    }
+                    EdzesFulFreeCards(actions: actions)
+                }
+                EdzesWeekCarousel(loads: model.loads, sport: model.sport, actions: actions)
+                EdzesFulMuscles(muscles: model.muscles)
+            }
+            .padding(.horizontal, 16)
+        }
+        .onAppear { follow(); chrome?.marks[.edzes] = model.atriumMarks }
+        .onChange(of: model.week) { _, _ in chrome?.marks[.edzes] = model.atriumMarks }
+        .onChange(of: chrome?.day) { _, _ in if chrome?.room == .edzes { follow() } }
+        .onChange(of: chrome?.room) { _, r in if r == .edzes { follow() } }
+    }
+
+    /// The shared day leads: when it is not the shown one, the room picks it (the old strip's tap).
+    private func follow() {
+        guard let chrome, let shown = model.week.first(where: \.isSelected)?.date ?? model.week.first(where: \.isToday)?.date,
+              chrome.ymd != shown else { return }
+        actions.pickDay(chrome.ymd)
+    }
+
+    private var classicBody: some View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: 22) {

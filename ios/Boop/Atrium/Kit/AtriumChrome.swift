@@ -27,6 +27,9 @@ final class AtriumChrome {
     private(set) var collapsed = false
     /// The visible tab has a pushed page: its own bar takes over, ours steps aside.
     var pushed = false
+    /// Whether each tab's root page is the one on screen: a page pushed from inside a page (Étel's search, Ma's
+    /// Rutin page, Edzés's layers) covers it, and the shared header and bar step aside with it.
+    var rootShown: [ATRoom: Bool] = [:]
     /// Page-provided header content.
     var marks: [ATRoom: [String: ATDayMark]] = [:]
     /// Whether a room can show days after today (only Edzés plans ahead).
@@ -72,6 +75,12 @@ final class AtriumChrome {
     }
 
     func expandBar() { collapsed = false; travel = 0 }
+
+    #if DEBUG
+    /// Simulator review only: asks the visible page to scroll to `y` (the demo autopilot and `-atriumScroll`).
+    var demoScroll: (room: ATRoom, y: CGFloat, tick: Int) = (.ma, 0, 0)
+    func askScroll(_ y: CGFloat) { demoScroll = (room, y, demoScroll.tick + 1) }
+    #endif
 
     func select(_ r: ATRoom) {
         guard r != room else { return }

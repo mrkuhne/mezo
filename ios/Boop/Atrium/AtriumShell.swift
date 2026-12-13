@@ -33,7 +33,7 @@ struct AtriumShell: View {
         Binding(get: { paths[r] ?? [] }, set: { paths[r] = $0 })
     }
     /// The shared header and bar belong to the five main pages only: a pushed page brings its own.
-    private var chromeShown: Bool { (paths[room] ?? []).isEmpty }
+    private var chromeShown: Bool { (paths[room] ?? []).isEmpty && chrome.rootShown[room] != false }
 
     var body: some View {
         GeometryReader { geo in
@@ -44,11 +44,14 @@ struct AtriumShell: View {
                         Tab(value: r) {
                             NavigationStack(path: path(r)) {
                                 roomPage(r)
+                                    .environment(\.atriumHosted, true)
                                     .background { AtriumRoomBackdrop(room: r) }
+                                    .onAppear { chrome.rootShown[r] = true }
+                                    .onDisappear { if (paths[r] ?? []).isEmpty, chrome.room == r { chrome.rootShown[r] = false } }
                                     .toolbar(.hidden, for: .navigationBar)
                                     .toolbarVisibility(.hidden, for: .tabBar)
                                     .navigationDestination(for: ShellPage.self) { p in
-                                        shellPage(p).tint(nil).vkZoomPage(p).vkPage()
+                                        shellPage(p).environment(\.atriumHosted, false).tint(nil).vkZoomPage(p).vkPage()
                                     }
                             }
                             .vkZoomScope(zoom)
@@ -224,6 +227,27 @@ struct AtriumShell: View {
     }
 
     #if DEBUG
+    /// The demo autopilot (`-atriumDemo YES`) for the screen recordings: the same calls a finger makes — scroll the
+    /// page (the bar folds, the header settles), scroll back, walk the five tabs, pick yesterday and come back, open a
+    /// score page and close it, fold the bar again and restore it with a tap on the icon.
+    private func demo() async {
+        func wait(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
+        await wait(4)
+        chrome.askScroll(560); await wait(2.6)
+        chrome.askScroll(0); await wait(2.2)
+        for r in [ATRoom.etel, .naplo, .edzes, .test] { select(r); await wait(2.6) }
+        if let y = Calendar.current.date(byAdding: .day, value: -1, to: Date()) {
+            withAnimation(ATMotion.nav) { chrome.pick(y) }; await wait(2.6)
+            withAnimation(ATMotion.nav) { chrome.goToday() }; await wait(2)
+        }
+        select(.ma); await wait(2.2)
+        push(.score(.regeneracio)); await wait(3)
+        pop(); await wait(2.4)
+        chrome.askScroll(560); await wait(2.4)
+        withAnimation(ATMotion.nav) { chrome.expandBar() }; await wait(2)
+        chrome.askScroll(0); await wait(2)
+    }
+
     /// Simulator review: `-vtab ma|etel|naplo|edzes|test`, `-previewScore …`, `-previewLayer chat`, `-previewRoom …`,
     /// `-atriumBar collapsed`, `-atriumDay -1` (days from today).
     private func applyPreview() {
@@ -253,6 +277,12 @@ struct AtriumShell: View {
             default: break
             }
         }
+        if d.object(forKey: "atriumScroll") != nil {
+            let y = CGFloat(d.double(forKey: "atriumScroll"))
+            Task { try? await Task.sleep(for: .seconds(3)); chrome.askScroll(y) }
+        }
+        if d.bool(forKey: "atriumDemo") { Task { await demo() } }
+        if d.bool(forKey: "atriumCalendar") { Task { try? await Task.sleep(for: .seconds(3)); calendarOpen = true } }
         if d.object(forKey: "atriumDay") != nil,
            let day = Calendar.current.date(byAdding: .day, value: d.integer(forKey: "atriumDay"), to: chrome.day) {
             chrome.pick(day)

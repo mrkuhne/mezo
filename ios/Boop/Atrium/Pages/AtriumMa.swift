@@ -147,6 +147,7 @@ struct AtriumMa: View {
                     }
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 12)
             .atSlab(radius: AT.slabRadius)
             .padding(.horizontal, AT.margin)

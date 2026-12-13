@@ -32,36 +32,15 @@ struct NaploPage: View {
     @State private var calendarOpen = false
     /// A missed moment of the shown day, caught up from the „Mai négy" strip.
     @State private var catchUpCover: NaploFourCover?
+    /// The Atrium experiment's face (mezo-r36n9.428): the four moments as its instrument, the shell's header and day.
+    @Environment(\.atriumHosted) private var atrium
+    @Environment(AtriumChrome.self) private var chrome: AtriumChrome?
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(spacing: VK.gap) {
-                    hero
-                    VStack(spacing: 10) {
-                        if let env {
-                            content(env)
-                        } else {
-                            NaploPlaceholderCards()
-                            hetedRow
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                }
-                .padding(.bottom, 170)   // room for the Boop bar and the tab bar
-            }
-            .scrollIndicators(.hidden)
-            .scrollDismissesKeyboard(.interactively)
-            #if DEBUG
-            // Simulator review: `-naploScroll manual|auto`, `-naploDay yyyy-MM-dd`.
-            .task {
-                guard let to = UserDefaults.standard.string(forKey: "naploScroll") else { return }
-                try? await Task.sleep(for: .milliseconds(900))
-                proxy.scrollTo(to, anchor: .top)
-            }
-            #endif
+        Group {
+            if atrium { atriumBody } else { classicBody }
         }
-        .background(VK.ground.ignoresSafeArea())
+        .background { if !atrium { VK.ground.ignoresSafeArea() } }
         .task(id: env.map(ObjectIdentifier.init)) {
             #if DEBUG
             if let day = UserDefaults.standard.string(forKey: "naploDay"), env != nil { pick(day) }
@@ -109,6 +88,75 @@ struct NaploPage: View {
                 Spacer()
                 Button("Kész") { typing = false }
             }
+        }
+    }
+
+    /// The Atrium face: the instrument in front of the window, the same sections on the floor.
+    private var atriumBody: some View {
+        AtriumPage(room: .naplo, onRefresh: { await refresh(); publishMarks() }) { _ in
+            if let env {
+                let d = day(env)
+                AtriumNaploHero(
+                    moments: DayFour.build(date: d, today: env.today, checkIns: env.ledger.ledger(for: d).checkIns,
+                                           closed: env.ledger.ledger(for: d).close != nil, now: BoopClock.now(), calendar: env.calendar),
+                    calendar: env.calendar,
+                    onNow: { slot in openPick(.cover(slot == "20:00" ? .este : .checkin)) },
+                    onCatchUp: { slot in catchUpCover = NaploFourCover(date: d, slot: slot) })
+            }
+        } floor: {
+            VStack(spacing: 10) {
+                if let env { content(env) } else { NaploPlaceholderCards(); hetedRow }
+            }
+            .padding(.horizontal, 16)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .onAppear { follow(); publishMarks() }
+        .onChange(of: chrome?.day) { _, _ in if chrome?.room == .naplo { follow() } }
+        .onChange(of: chrome?.room) { _, r in if r == .naplo { follow(); publishMarks() } }
+        .onChange(of: env?.marksTick) { _, _ in publishMarks() }
+    }
+
+    /// The shared day leads (the shell's week strip and calendar).
+    private func follow() {
+        guard let chrome, let env else { return }
+        if chrome.ymd != day(env), chrome.ymd <= env.today { pick(chrome.ymd) }
+    }
+
+    /// The week strip's marks on Napló: a dot on the days that hold an entry (the old strip's rule).
+    private func publishMarks() {
+        guard let chrome, let env else { return }
+        var marks: [String: ATDayMark] = [:]
+        for d in chrome.week where NaploWeek.hasEntry(env.ledger.ledger(for: d.ymd)) { marks[d.ymd] = .done }
+        chrome.marks[.naplo] = marks
+    }
+
+    private var classicBody: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: VK.gap) {
+                    hero
+                    VStack(spacing: 10) {
+                        if let env {
+                            content(env)
+                        } else {
+                            NaploPlaceholderCards()
+                            hetedRow
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+                .padding(.bottom, 170)   // room for the Boop bar and the tab bar
+            }
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+            #if DEBUG
+            // Simulator review: `-naploScroll manual|auto`, `-naploDay yyyy-MM-dd`.
+            .task {
+                guard let to = UserDefaults.standard.string(forKey: "naploScroll") else { return }
+                try? await Task.sleep(for: .milliseconds(900))
+                proxy.scrollTo(to, anchor: .top)
+            }
+            #endif
         }
     }
 
