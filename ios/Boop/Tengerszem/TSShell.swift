@@ -10,6 +10,9 @@ import BoopDesign
 struct TSShell: View {
     @SceneStorage("tstab") private var tabRaw = TSTab.ma.rawValue
     @State private var paths: [TSTab: [ShellPage]] = [:]
+    /// Tabs whose own page is covered by a page the tab pushed itself (`navigationDestination(item:)` and the like,
+    /// which never reach `paths`): the root disappears when something is pushed over it and appears on the way back.
+    @State private var covered: Set<TSTab> = []
     /// A page is built the first time it is opened and then kept, like a tab view would.
     @State private var visited: Set<TSTab> = []
     @State private var chrome = TSChrome()
@@ -22,7 +25,7 @@ struct TSShell: View {
     @Environment(\.accessibilityReduceMotion) private var still
 
     private var tab: TSTab { TSTab(rawValue: tabRaw) ?? .ma }
-    private var pushed: Bool { !(paths[tab] ?? []).isEmpty }
+    private var pushed: Bool { !(paths[tab] ?? []).isEmpty || covered.contains(tab) }
 
     private func path(_ t: TSTab) -> Binding<[ShellPage]> {
         Binding(get: { paths[t] ?? [] }, set: { paths[t] = $0 })
@@ -35,6 +38,8 @@ struct TSShell: View {
                 if t == tab || visited.contains(t) {
                     NavigationStack(path: path(t)) {
                         tabPage(t)
+                            .onAppear { covered.remove(t) }
+                            .onDisappear { covered.insert(t) }
                             .toolbar(.hidden, for: .navigationBar)
                             .navigationDestination(for: ShellPage.self) { p in
                                 shellPage(p).tint(nil).vkZoomPage(p).vkPage()
