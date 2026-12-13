@@ -272,6 +272,21 @@ struct CKShell: View {
             if let hue { push(.room(RoomEntry(hue, tab: d.string(forKey: "previewRoomTab"), sub: d.string(forKey: "previewRoomSub")))) }
         }
         if d.bool(forKey: "ckFolded") { chrome.folded = true }
+        if d.bool(forKey: "ckDemo") { Task { await demoTour() } }
+    }
+
+    /// Simulator review: `-ckDemo YES` walks the five pages, a day change and a detail page on its own, so one
+    /// screen recording shows the whole flow without touch automation.
+    private func demoTour() async {
+        func wait(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
+        await wait(2.5)
+        for t in [CKTab.etel, .naplo, .edzes, .test, .ma] { select(t); await wait(2.4) }
+        let today = CKWeek.ymd(Date())
+        if let y = Calendar.current.date(byAdding: .day, value: -1, to: Date()) {
+            day.share(CKWeek.ymd(y), today: today); await wait(2.4)
+            day.share(nil, today: today); await wait(2.0)
+        }
+        if let k = ScoreKind(rawValue: "regeneracio") { push(.score(k)); await wait(3.2); pop(); await wait(2.0) }
     }
     #endif
 }

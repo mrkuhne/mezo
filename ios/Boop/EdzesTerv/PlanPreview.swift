@@ -277,6 +277,17 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
                 return w
             case "deleteCustomWorkout": return [String: Any]()
             case "getExerciseCatalog": return Self.catalog
+            // „Izmok terhelése" (preview only): yesterday's back-and-shoulders day plus a run
+            case "getSportRecovery":
+                return ["muscles": [
+                    ["muscle": "lats", "fatigue": 0.78, "gymPart": 0.70, "sportPart": 0.0],
+                    ["muscle": "front_delts", "fatigue": 0.64, "gymPart": 0.60, "sportPart": 0.0],
+                    ["muscle": "biceps", "fatigue": 0.46, "gymPart": 0.42, "sportPart": 0.0],
+                    ["muscle": "quads", "fatigue": 0.38, "gymPart": 0.12, "sportPart": 0.30],
+                    ["muscle": "calves", "fatigue": 0.30, "gymPart": 0.0, "sportPart": 0.28],
+                    ["muscle": "core", "fatigue": 0.22, "gymPart": 0.10, "sportPart": 0.10],
+                    ["muscle": "chest", "fatigue": 0.08, "gymPart": 0.06, "sportPart": 0.0],
+                ] as [[String: Any]]] as [String: Any]
             // The technique video save (mezo-r36n9.234): the row as saved, editable.
             case "setExerciseVideo":
                 guard let id = request.path?.split(separator: "/").dropLast().last.map(String.init) else { return nil }

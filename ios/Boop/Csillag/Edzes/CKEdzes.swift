@@ -51,12 +51,15 @@ struct CKEdzesFace: View {
             .padding(.top, 14)
         }
         // the figure follows the profile's sex; read it if no other page has yet (it is the Test page's store)
-        .task {
-            #if DEBUG
-            if UserDefaults.standard.string(forKey: "ckDetail") == "muscles" { musclesOpen = true }
-            #endif
-            if testadatok?.profile == nil { await testadatok?.load() }
+        .task { if testadatok?.profile == nil { await testadatok?.load() } }
+        #if DEBUG
+        .task(id: model.muscles.contains { $0.level > 0 }) {
+            guard UserDefaults.standard.string(forKey: "ckDetail") == "muscles", !musclesOpen,
+                  model.muscles.contains(where: { $0.level > 0 }) else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            musclesOpen = true
         }
+        #endif
         .navigationDestination(isPresented: $musclesOpen) {
             CKMusclePage(muscles: model.muscles, onBack: { musclesOpen = false }).vkPage()
         }

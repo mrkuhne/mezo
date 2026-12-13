@@ -207,10 +207,13 @@ public struct CKPage<Header: View, Content: View>: View {
         .scrollPosition($position)
         #if DEBUG
         // simulator review: `-ckScrolled YES` scrolls the shown page down, so the bar folds and the row shades
-        .task {
+        .task(id: active) {
             guard active, UserDefaults.standard.bool(forKey: "ckScrolled") else { return }
             try? await Task.sleep(for: .seconds(1.5))
             withAnimation(CK.navigation) { position.scrollTo(y: 520) }
+            guard UserDefaults.standard.bool(forKey: "ckScrollBack") else { return }
+            try? await Task.sleep(for: .seconds(2.5))
+            withAnimation(CK.navigation) { position.scrollTo(edge: .top) }
         }
         #endif
         .ckChromeScroll(chrome, active: active)
@@ -220,10 +223,10 @@ public struct CKPage<Header: View, Content: View>: View {
                 .padding(.horizontal, CK.margin - 2)
                 .background(alignment: .top) {
                     // once the page runs under the row, the night closes over it so the row stays readable
-                    LinearGradient(stops: [.init(color: CK.ground0, location: 0), .init(color: CK.ground0.opacity(0.92), location: 0.55),
+                    LinearGradient(stops: [.init(color: CK.ground0, location: 0), .init(color: CK.ground0.opacity(0.96), location: 0.68),
                                            .init(color: CK.ground0.opacity(0), location: 1)],
                                    startPoint: .top, endPoint: .bottom)
-                        .padding(.bottom, -22)
+                        .padding(.bottom, -30)
                         .ignoresSafeArea(edges: .top)
                         .opacity(chrome?.compact == true ? 1 : 0)
                         .allowsHitTesting(false)

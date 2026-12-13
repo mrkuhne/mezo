@@ -64,8 +64,8 @@ struct CKTestFace: View {
             .animation(CK.motion(CK.component, reduce: reduce), value: showNudge)
         }
         #if DEBUG
-        .task {
-            guard UserDefaults.standard.string(forKey: "ckDetail") == "metric" else { return }
+        .task(id: state.groups.flatMap(\.metrics).filter(\.measured).count) {
+            guard UserDefaults.standard.string(forKey: "ckDetail") == "metric", metric == nil else { return }
             try? await Task.sleep(for: .seconds(1))
             metric = state.groups.flatMap(\.metrics).first(where: \.measured)?.id
         }
