@@ -354,8 +354,11 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 ## 1. Summary
 
 > **Experiment on a side branch, not on `main` (2026-12-13, `mezo-r36n9.434`):** branch `design/atlas-fenyasztal`
-> carries the **Atlas · Fényasztal** look — one cyan light, a stage (ring + hologram) per page, five equal tabs
-> Ma · Étel · Napló · Edzés · Test with a folding dock (`ios/Boop/Fenyasztal/`, kit `BoopDesign/Fenyasztal/`). It is
+> carries the **Atlas · Fényasztal** look — one cyan light, five equal tabs Ma · Étel · Napló · Edzés · Test with a
+> folding dock (`ios/Boop/Fenyasztal/`, kit `BoopDesign/Fenyasztal/`). Since its second round each page's top is
+> `FAHoloStage` (`FAHoloKit.swift`): the page's own function drawn on a plinth — `FADayDial`, `FAOrbitPlate`,
+> `FADayArc`, `FAMuscleHolo` (the app's body shapes, never a picture), a scanned figure — with leader-line callouts
+> that keep the old score cells' actions and zoom sources; doors are hologram `FAModule`s. It is
 > switched by `FALook.enabled` (UserDefaults `look`, `-look eredeti` restores this doc's look) and re-skins the `VK*`
 > kit when on; the pages keep their logic behind a `faBody` / `vkBody` seam. Its shell keeps visited tabs mounted except
 > Étel (its room polls meal jobs and offers sheets, so it runs only in front), and a food sub-page asked for from

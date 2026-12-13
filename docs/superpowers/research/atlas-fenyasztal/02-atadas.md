@@ -4,6 +4,11 @@
 > · **nincs main-be olvasztva, nincs kiadva** · a megbízás: [`00-megbizas.md`](00-megbizas.md) · a munkakánon (angol,
 > technikai): [`01-kreativ-irany-es-terv.md`](01-kreativ-irany-es-terv.md).
 
+> **Második kör (2026-12-13 este):** a tulajdonos visszajelzése után az oldalak teteje újraépült — a hologram most
+> maga az oldal funkciója, a bal menü kikerült, az ajtók hologram-modulok lettek. Ami ebben a dokumentumban az első
+> körről szól (színpad gyűrűvel, sín, pontszám-cellák, fényképes csempék), az **felülírva**; a második kör leírása:
+> [`03-masodik-kor.md`](03-masodik-kor.md), az eredménye és az új önértékelés: [13. fejezet](#13-második-kör--eredmény).
+
 ## 1. Hogyan nézd meg
 
 1. Szimulátor: **„Atlas · Fényasztal”** (iPhone 17 Pro Max). Az app ott van telepítve; ha nem fut, a kezdőképernyőn
@@ -20,7 +25,12 @@
    (a régi kinézet, összehasonlításhoz). A `-preview shell` kitalált, de valódinak látszó mintaadatot mutat; a
    szimulátorból a gép tűzfala miatt nincs élő szerver.
 
-**Képek és felvételek.** Az öt főoldal sötétben: [`kepek/otoldal-sotet.jpg`](kepek/otoldal-sotet.jpg), világosban:
+**Második kör képei.** Az öt főoldal sötétben: [`kepek/masodik-kor-sotet.jpg`](kepek/masodik-kor-sotet.jpg),
+világosban: [`kepek/masodik-kor-vilagos.jpg`](kepek/masodik-kor-vilagos.jpg); a hologramok közelről:
+[`kepek/masodik-kor-hologramok.jpg`](kepek/masodik-kor-hologramok.jpg); görgetve (Ma idővonal, Napló, Edzés):
+[`kepek/masodik-kor-gorgetve.jpg`](kepek/masodik-kor-gorgetve.jpg).
+
+**Első kör képei és felvételek** (összehasonlításhoz). Az öt főoldal sötétben: [`kepek/otoldal-sotet.jpg`](kepek/otoldal-sotet.jpg), világosban:
 [`kepek/otoldal-vilagos.jpg`](kepek/otoldal-vilagos.jpg); görgetve, összecsukott alsó sávval:
 [`kepek/gorgetve-osszecsukott-dokk.jpg`](kepek/gorgetve-osszecsukott-dokk.jpg); öt részoldal sötétben és világosban
 (Terhelés, bejelentkezés, Alvás, beszélgetés, étkezés-rögzítő):
@@ -259,3 +269,76 @@ kapcsolóval visszahozható.
 | Technikai minőség | 10 % | 7 | nincs logika-másolás, egy kapcsoló, lefordul; tesztek és nagy betűméret nincs ellenőrizve |
 | **Összesen** | | **6,95** | |
 
+
+## 13. Második kör — eredmény
+
+A tulajdonos visszajelzése: „nem az igazi … a bal menü felesleges … a design nem rossz, csak a funkciókkal nem ér
+össze … szabad kezet adok”. A teljes indoklás és az elemek leírása: [`03-masodik-kor.md`](03-masodik-kor.md).
+
+**Mi változott (mind az öt oldalon):**
+
+- A bal menü, a gyűrűs színpad és a három pontszám-doboz **kikerült**. A helyén `FAHoloStage` áll: középen
+  az oldal saját műszere a talapzaton, két oldalt 2+2 vezetővonalas felirat. Minden felirat arra a pontra
+  mutat, amiről szól, és koppintásra azt nyitja, amit a régi doboz.
+  - **Ma:** napóra.
+  - **Étel:** tányér a makró-pályák között.
+  - **Napló:** a nap íve a négy bejelentkezéssel.
+  - **Edzés:** izom-hologram.
+  - **Test:** testszkenner.
+- A pontszám → részletoldal nagyítós átmenet megmaradt, mert a felirat viszi tovább a forrást.
+- Az ajtók **hologram-modulok** lettek: 21 új hologram-tárgy, 0,168 USD. A képköltés összesen 0,447 USD az 1,00-ból.
+- **Ma:** az idővonal egy fénypálya. Atlas üzenetének fejléce beérkező adásként jelenik meg.
+- **Napló:** új „Napi átlag” panel fényoszlopokkal, ha van adat.
+- **Edzés:** a mezociklus hetei szakaszsávon látszanak.
+- **Test:** a mért értékek szakaszsávon látszanak.
+- A közös készlet egy új fájl: `ios/BoopKit/Sources/BoopDesign/Fenyasztal/FAHoloKit.swift`. Az öt oldal a saját
+  fájljában épült át. A régi oldalak, az adatok és a szerver nem változtak.
+
+**Menet közben javítva:**
+
+- Egy hiba a közös készletben miatt a vezetővonalak a teljes színpad méretével számoltak, ezért elcsúsztak.
+- A Ma oldalon a „Következő” kétszer szerepelt (középen és feliratként). A felirat most a nap pontjait számolja.
+- A Ma közepe „kész”-t írt kimaradt pontok mellett. Most, ha nincs több teendő, az órát mutatja.
+- A középső felirat ráfutott a belső gyűrűre.
+- A bal oldali vonalak keresztezték egymást.
+- A Ma idővonal a még meg nem jelölt pontokat „kimaradt”-nak festette. A régi oldal ezt soha nem ítélte meg,
+  ezért ez is javítva.
+- A blokk heteinek számozása kétszer jelent meg.
+
+**Önkritika — második kör:**
+
+- **A Ma napórája sűrű.** 24 órás sáv, alvássáv, a nap pontjai és három belső gyűrű van rajta. Telefonon olvasható,
+  de egy kisebb iPhone-on zsúfolt lehet. A gyűrűk nevét csak a feliratok adják.
+- **Étel:** a három makró-pálya vége jobb oldalt egymás közelében ér véget, a vonalak ott összefutnak. A tál kicsi.
+- **Napló:** a négy bejelentkezés panelje lent megmaradt (tömörítve), mert a kész bejelentkezés válaszai ott nyílnak
+  ki. Ez részben ismétlés.
+- **Edzés:**
+  - A „Mai edzés” felirat egy rögzített pontra mutat, mert az adat nem mondja meg izomcsoportokban, mi a mai edzés.
+  - A gyakorlatok haladása nincs kirajzolva, mert az adat nem tudja, hány gyakorlat kész.
+- **Test:** a testpontok a képhez vannak igazítva, nem orvosi pontossággal.
+- **A felső rész még mindig nagyjából 300 pont magas**, a többi tartalom ez alatt kezdődik. Cserébe most adatot
+  mutat, nem díszletet.
+- **Nem ellenőriztem:**
+  - a legkisebb iPhone-szélességet;
+  - egy teljes felolvasós bejárást;
+  - a képkocka-sebességet;
+  - élő szervert.
+- **A legnagyobb betűméreten** a felső rész átvált egymás alatti elrendezésre. Ezt egy képen megnéztem
+  (lásd lent).
+
+**Tesztek a második kör végleges kódján:** a kinézet-készlet 112 tesztje és az alkalmazás 1094 tesztje zöld. Képek:
+öt oldal sötétben és világosban, a hologramok közelről, görgetve és a legnagyobb betűméreten
+([`kepek/masodik-kor-gorgetve.jpg`](kepek/masodik-kor-gorgetve.jpg) utolsó két képe).
+
+**Új súlyozott pontszám (saját becslés):**
+
+| Szempont | Súly | Első kör | Második kör | Miért |
+|---|---|---|---|---|
+| Egyediség | 15 % | 8 | 8,5 | a hologram most maga a funkció; nincs másik egészség-app, ami így mutatja a napot |
+| Koherencia | 15 % | 8 | 8,5 | öt oldal ugyanazzal a mondattal: talapzat, műszer, vezetővonalas feliratok; az aloldalak varrata még levon |
+| Használhatóság | 20 % | 6 | 7 | a felső rész most adat és koppintható; a magassága és a kis feliratok még levonnak |
+| Hierarchia | 15 % | 6 | 7 | a fő szám a műszeren van, nem egy dobozban mellette; a napóra sűrűsége levon |
+| Mozgás | 10 % | 7 | 7,5 | minden mozgás jelent valamit: „most” jel, pályán futó fény, szkenner, berajzolódó vonalak |
+| Értékközvetítés | 15 % | 7 | 8 | egy pillantásra látszik, hol tart a nap, az étel, az edzés és a test |
+| Technikai minőség | 10 % | 7 | 7,5 | egy közös készlet, nincs adat- vagy logikamásolás, a tesztek zöldek; egy készlethibát menet közben kellett javítani |
+| **Összesen** | | **6,95** | **7,70** | |
