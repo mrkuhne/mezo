@@ -189,6 +189,12 @@ struct EdzesRoom: View {
         .onAppear { router?.workoutRoomAppeared() }
         .onDisappear { router?.workoutRoomDisappeared() }
         .onChange(of: router?.workoutReady) { _, ready in if ready == true { resumeAsked() } }
+        // Boop's chat button for an own workout (mezo-r36n9.447) lands on the Saját edzés page
+        .onChange(of: router?.ownWorkoutAsked, initial: true) { _, asked in
+            guard asked == true, let router else { return }
+            router.ownWorkoutAsked = false
+            Task { try? await Task.sleep(for: .milliseconds(350)); fulLayer = .custom }
+        }
         .onChange(of: covered) { _, now in if !now { resumeAsked() } }
         // The ceremony is gone, and its workout with it: an ask that waited behind its note sheet is spent (as on edzesTick).
         .onChange(of: closingNotes == nil) { _, gone in if gone, store?.session == nil { _ = router?.takeWorkout() } }

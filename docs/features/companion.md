@@ -2188,7 +2188,7 @@ catalogue next to the read tools. A tool checks and drafts (`ActionDrafter` → 
 | Table | `chat_action`: owner, conversation, message, type, payload, undo, status, `expires_at`, `executed_at` |
 | States | `pending → done → undone`; `dismissed` (can still be confirmed), `superseded`, `expired` |
 | Endpoints | `POST /api/companion/actions/{id}/confirm` (optional edited payload = full replacement), `/undo`, `/dismiss`; cards travel in `MessageResponse.actions[]` |
-| Handlers | one per type, each over the domain's own service: water, weight, journal, checkin, day_close, meal, move_workout, workout_time, skip_workout, skip_meal, recovery; `open_screen` has no write |
+| Handlers | one per type, each over the domain's own service: water, weight, journal, checkin, day_close, meal, move_workout, workout_time, skip_workout, skip_meal, recovery; `open_screen` has no write (its closed list includes `sajat_edzes`, which the app opens on the Saját edzés page; its card-ready line says it only opens, and `WITH_CARDS` forbids claiming more — `mezo-r36n9.447`) |
 
 - **Confirm** locks the row, runs `prepare` again on the (edited) payload and writes once; a repeated confirm returns the
   done card. A domain refusal (4xx) turns the card `expired` with a localized `reason`; a bad edited field is a plain 400.

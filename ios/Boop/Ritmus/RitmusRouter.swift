@@ -66,6 +66,8 @@ final class RitmusRouter {
     var shellCovered = false
     var workoutReady: Bool { workoutAsked && !shellCovered }
     private var workoutRooms = 0
+    /// Boop's chat button for an own workout (mezo-r36n9.447): the Edzés room opens its Saját edzés page and clears it.
+    var ownWorkoutAsked = false
     func workoutRoomAppeared() { workoutRooms += 1 }
     func workoutRoomDisappeared() { workoutRooms = max(0, workoutRooms - 1) }
     func openWorkout() {

@@ -31,7 +31,7 @@ Boop a válasza alá kártyát tesz arról, amit beírna. **Semmi nem íródik b
 | Kitöltés, esti zárás | Rögzíti az értékeléseidet, illetve lezárja a napot |
 | Edzés áthelyezése, időpontja, kihagyása | A hét egy szabad napjára teszi, átírja a kezdést, vagy kihagyja |
 | Étkezés kihagyása, kímélő mód | Átrendezi a napot, illetve be- vagy átállítja a kímélő módot |
-| Megnyitom | Amihez még nincs kártya, ahhoz a megfelelő képernyőt nyitja meg |
+| Megnyitom | Amihez még nincs kártya, ahhoz a megfelelő képernyőt nyitja meg; saját edzéshez egyenesen az Egyedi edzés oldalt |
 
 - **Ha bizonytalan vagy,** Boop előbb megnézi az adataidat, és egyszerre egy dolgot kérdez. Kártya csak akkor jön, ha már
   eldőlt, mit szeretnél. Ha mást javasolna, egyszer elmondja.
@@ -39,6 +39,8 @@ Boop a válasza alá kártyát tesz arról, amit beírna. **Semmi nem íródik b
 - **Minden szám átírható a kártyán** a *Módosítom* gombbal. A becsült mennyiség előtt „kb.” áll. Szóban is javíthatsz:
   új kártya jön, a régit Boop lezárja.
 - **24 óráig visszavonható.** Ha közben máshol módosítottad a tételt, Boop nem írja felül, hanem szól.
+- **Ha valamire még nincs kártyája** (például saját edzés összeállítására), ezt az első válaszában egy mondatban
+  kimondja, és megmondja, hol csinálhatod meg te. A megnyitó gombról sosem állítja, hogy többet tud.
 - A beírt „igen” nem elég: a kártyára kell koppintani. Net nélkül a kártya látszik, de nem koppintható.
 
 ## Nagyobb tervek, végigbeszélve
@@ -111,6 +113,7 @@ magától. A B3 ezt pótolja. A naptárcímek magánszféra-ok miatt maradnak ki
 | `ai_message` | A válaszhoz használt adatlekérések nyoma (90 nap után a részletek törlődnek) |
 
 ## Mi jön még
+- **Saját edzés a beszélgetésből:** Boop összerakja a mai edzést a gyakorlataidból, és egy koppintással elmenti.
 - **Pénz:** a kiadások is kártyára kerülhetnek, ha a Pénz rész elkészül.
 - **B6:** a Terv szabályai (engedett receptek, edzésblokk) minden AI-szövegbe bekerülnek.
 - **B8:** a chat mindent lát, a Tervet is, és az emlékezetben strukturált napi adatok is lesznek.

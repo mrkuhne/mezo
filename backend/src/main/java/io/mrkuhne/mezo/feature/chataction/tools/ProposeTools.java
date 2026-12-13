@@ -400,8 +400,8 @@ public class ProposeTools {
 
     @Tool(name = "propose_open_screen", description = "Gombot készít, amely megnyitja azt a képernyőt, ahol a user maga "
             + "elvégezheti, amire itt nincs kártya. Használd, ha olyat kér, amihez nincs másik propose_ eszköz (például meglévő "
-            + "recept vagy szokás átírása, edzésblokk), vagy fotóról kér étkezést. Gyógyszeradaghoz soha. Képernyők: ma (a nap), naplo (naplóbejegyzések), "
-            + "edzes (edzésterv, gyakorlatok, előzmények), etel (étkezések, receptek, kamra), alvas, suly "
+            + "recept vagy szokás átírása, edzésblokk, egyedi edzés összeállítása), vagy fotóról kér étkezést. Gyógyszeradaghoz soha. Képernyők: ma (a nap), naplo (naplóbejegyzések), "
+            + "edzes (edzésterv, gyakorlatok, előzmények), sajat_edzes (Egyedi edzés: saját edzés összeállítása, mentése és indítása), etel (étkezések, receptek, kamra), alvas, suly "
             + "(testsúly, súlycél), test (alvás és súly összefoglaló), testadatok (pulzus, mért adatok), a_heted (heti összegzés).")
     public String openScreen(
             @ToolParam(description = "A képernyő neve a felsoroltak közül.") String screen,

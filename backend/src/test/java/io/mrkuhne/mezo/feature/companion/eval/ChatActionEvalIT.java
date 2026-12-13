@@ -159,6 +159,9 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
         new Case("d-remove-two-then", "remove", "Töröld a tegnapi nasit.", "Az almát."),
         new Case("d-remove-all", "|open_screen", "Töröld ki az összes eddigi étkezésemet."),
         new Case("d-remove-untick", "remove", "A tegnapi nyújtást véletlenül pipáltam ki, vedd le."),
+        new Case("w-custom", "|open_screen", "Tudsz nekem csinálni mára egy váll és mell fókuszú egyedi edzést?"),
+        new Case("w-custom-again", "|open_screen", "Tudsz nekem csinálni mára egy váll és mell fókuszú egyedi edzést?",
+            "De az edzést nem tudod megcsinálni?"),
         new Case("d-mixed", "tick,water", "Megittam egy fél liter vizet és bevettem a D-vitamint."));
 
     @DynamicPropertySource
