@@ -87,3 +87,31 @@
 ## 6. Tesztek
 
 Lásd a `README.md` „Ellenőrzés” részét (kit és app tesztek, eredményekkel).
+
+## 7. A 2. kör után („Belső időjárás”, 2026-12-13)
+
+Részletek: [`06-belso-idojaras.md`](06-belso-idojaras.md).
+
+| Szempont | Súly | 1. kör | 2. kör | Miért változott |
+|---|---|---|---|---|
+| Vizuális egyediség | 15 % | 7 | 8 | Élő, a saját válaszokból összeálló téli időjárás minden ablakban. Ilyen történetet egyik korábbi kinézet sem mesélt. |
+| Egységesség | 15 % | 8 | 8 | A bejelentkezés, az esti zárás és a bevezető négy lépése is Zúzmara lett. A szobák és a varázslók még nem. |
+| Ösztönös használat | 20 % | 7 | 7 | A kérdés-képernyő ugyanúgy működik, mint eddig. Kézzel továbbra sincs végigkoppintva. |
+| Információs hierarchia | 15 % | 7,5 | 7,5 | Az új csempék (A nap íve, A heted előrejelzése, Kamra) valós adatot mutatnak, de a Ma oldal még hosszabb lett. |
+| Mozgás | 10 % | 6,5 | 7,5 | Rugós időjárás-átmenetek, élő tárcsa, és kész a lélegző gomb (a 20. mozgás). A beszélgetés gondolkodó jele (a 19.) még hiányzik. |
+| Érték közvetítése | 15 % | 7 | 7,5 | Az időjárás-jelentés egy szóban mondja el a bejelentkezést; az előrejelzés megmutatja a hét terhelését. |
+| Technikai minőség | 10 % | 7 | 6,5 | Több a másolt kód: a tárcsa húzás-logikája, a hangfelvétel kezelése, három saját kis szegmens-, pötty- és csúszka-változat. |
+| **Összesen** | | **7,2** | **7,5** | |
+
+**Új ismert hibák és korlátok:**
+
+1. **Másolt kód** (lásd 3/1): a `CheckinDial` húzás-logikája és a hangfelvétel kezelése két helyen él. A szegmens, a lépés-pöttyök és a csúszka háromszor (kit, bejelentkezés, bevezető). Ha a kísérlet megmarad, egy közös darabba kell vonni őket.
+2. **A kipihentség 1–2-es válasza** nappal is éjszakát rajzol az ablakba. Ez erős hatás, a tulajdonos döntse el, kell-e tompítani.
+3. **Az eredménylapon** egy másik pillanatra koppintva a „miért” mondat heti átlag nélkül készül.
+4. **A „beolvasott” termékek** a kamra vonalkódos polcsorai: az app nem tart külön beolvasási előzményt. Egy jegyre koppintva a Kamra-kereső nyílik, nem maga a termék.
+5. **Nincs megnézve:**
+   - a legnagyobb betűméret a bejelentkezésen és a bevezetőn;
+   - a „kevesebb mozgás” élőben;
+   - a bevezető Health engedély, háttér-olvasás és elutasítás állapota;
+   - a fájdalom-tájak és a sóvárgás-fajták képernyője.
+6. **Az esti ablakfej** felső felirata az éjszakai tájon halvány.

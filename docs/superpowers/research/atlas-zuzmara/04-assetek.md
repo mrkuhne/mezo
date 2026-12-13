@@ -38,3 +38,7 @@ nem volt szükség.
 Terv a keretből: 2 próbakép a stílushoz (egy család), ellenőrzés, majd a maradék 3 + éjszakai párok — kb. 10 kép,
 becsült költség 0,20–0,35 USD. A fájlok a `BoopDesign/Resources/Zuzmara/` mappába, `zm-<oldal>` és
 `zm-<oldal>-ejjel` néven kerülnének; ez a lista és a költségnapló bővülne.
+
+## 5. 2. kör (2026-12-13)
+
+Az időjárás-rétegek (nap, hold, felhő, hó, szél, köd, hajnal, ösvény, kivilágított házikó, alpesi izzás, fagycsillogás), a hét időjárás-jel, a vonalkód, az óralap, a hegygerinc, a kerek ablak és a felszerelés-jelek mind kódból rajzoltak. Új kép vagy fájl nem került be. **Költés: 0 USD.**

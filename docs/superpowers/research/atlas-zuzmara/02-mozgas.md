@@ -40,7 +40,9 @@ Minden rugó megszakítható (SwiftUI spring): görgetés vagy koppintás közbe
 | 17 | Sáv eltűnése/visszatérése belső oldalon | **kész** (alulról csúszik) | `ZMShell` |
 | 18 | Mentés/pipálás visszajelzés (siker-rezgés) | **kész** a szokásoknál; a többi oldalon az oldalak saját mentései | `sensoryFeedback(.success)` |
 | 19 | Atlas „gondolkodik” állapot a beszélgetésben | **nem készült** — a beszélgetés a meglévő képernyő | — |
-| 20 | Élő felület (Living Interface) finom légzése a fókuszcsempén | **nem készült** — tudatosan: díszítő lenne, adat nélkül | fenntartott hely: fókuszcsempe |
+| 20 | Élő felület (Living Interface) finom légzése a fókuszcsempén | **kész (2. kör)** — a Napló lámpás-gombja kb. 4 mp-es ütemben lélegzik, amíg a bejelentkezés nyitva van; „kevesebb mozgás” beállításnál áll | Napló fókuszcsempe |
+| 21 | Időjárás-átmenet (2. kör) | **kész** — rugós átmenet az ablakok időjárásában, a bejelentkezés tárcsájára élőben; részecskék felső korláttal; „kevesebb mozgás” beállításnál állókép | minden ablak, bejelentkezés |
+| 22 | Kirajzolódó táj (2. kör) | **kész** — a bevezető négy lépésén át rajzolódik ki a táj | bevezető |
 
 ## 3. Reduce Motion és teljesítmény
 
