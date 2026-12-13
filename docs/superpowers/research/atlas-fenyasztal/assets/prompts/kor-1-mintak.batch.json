@@ -1,0 +1,122 @@
+{
+ "round": "kor-1-mintak",
+ "round_cap_usd": 0.06,
+ "jobs": [
+  {
+   "id": "s1-holo-figure-m",
+   "kind": "image",
+   "family": "HOLO",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Test page stage hologram (male); style sample",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "creative-lab ledger 2026-12-12 (pricing API): $0.009 per image at 1K; re-checked with the free estimate API by `plan`",
+   "estimate": true,
+   "input": {
+    "prompt": "A holographic projection of a standing adult man, whole body from the top of the head to the feet, seen straight from the front, relaxed neutral anatomical stance with the arms hanging slightly away from the body and the feet a little apart, average athletic build, smooth featureless head with no face, no clothing, no anatomical detail, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+    "image_size": {
+     "width": 768,
+     "height": 1152
+    },
+    "num_images": 1,
+    "seed": 4101,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s1-holo-figure-m.jpg"
+  },
+  {
+   "id": "s1-holo-bowl",
+   "kind": "image",
+   "family": "HOLO",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Étel"
+   ],
+   "purpose": "Étel page stage hologram; style sample",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "creative-lab ledger 2026-12-12 (pricing API): $0.009 per image at 1K; re-checked with the free estimate API by `plan`",
+   "estimate": true,
+   "input": {
+    "prompt": "A holographic projection of a single round bowl of food seen from a three-quarter angle slightly above: grains, leaves and a halved egg inside, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 4102,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s1-holo-bowl.jpg"
+  },
+  {
+   "id": "s1-holo-kettlebell",
+   "kind": "image",
+   "family": "HOLO",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Edzés"
+   ],
+   "purpose": "Edzés page stage hologram; style sample",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "creative-lab ledger 2026-12-12 (pricing API): $0.009 per image at 1K; re-checked with the free estimate API by `plan`",
+   "estimate": true,
+   "input": {
+    "prompt": "A holographic projection of a single kettlebell standing upright, seen from a three-quarter angle, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 4103,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s1-holo-kettlebell.jpg"
+  },
+  {
+   "id": "s1-tile-rutin",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Ma"
+   ],
+   "purpose": "Door tile: Rutin; style sample",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "creative-lab ledger 2026-12-12 (pricing API): $0.009 per image at 1K; re-checked with the free estimate API by `plan`",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a brass compass lying on a folded paper map on a dark wooden desk.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4104,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s1-tile-rutin.jpg"
+  }
+ ]
+}

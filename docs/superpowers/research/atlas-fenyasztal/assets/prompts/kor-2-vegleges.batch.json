@@ -1,0 +1,647 @@
+{
+ "round": "kor-2-vegleges",
+ "round_cap_usd": 0.24,
+ "jobs": [
+  {
+   "id": "s2-holo-figure-f",
+   "kind": "image",
+   "family": "HOLO",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Test page stage hologram (female)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "A holographic projection of a standing adult woman, whole body from the top of the head to the feet, seen straight from the front, relaxed neutral anatomical stance with the arms hanging slightly away from the body and the feet a little apart, smooth featureless head with no face, average athletic build with a clearly female silhouette, narrower shoulders and wider hips, smooth mannequin-like surface, no clothing, no anatomical detail, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+    "image_size": {
+     "width": 768,
+     "height": 1152
+    },
+    "num_images": 1,
+    "seed": 4201,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-holo-figure-f.jpg"
+  },
+  {
+   "id": "s2-holo-figure-n",
+   "kind": "image",
+   "family": "HOLO",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Test page stage hologram (neutral fallback)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "A holographic projection of a standing adult human of no particular sex, whole body from the top of the head to the feet, seen straight from the front, relaxed neutral anatomical stance with the arms hanging slightly away from the body and the feet a little apart, smooth featureless head with no face, slim neutral androgynous mannequin silhouette, no clothing, no anatomical detail, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+    "image_size": {
+     "width": 768,
+     "height": 1152
+    },
+    "num_images": 1,
+    "seed": 4202,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-holo-figure-n.jpg"
+  },
+  {
+   "id": "s2-holo-journal",
+   "kind": "image",
+   "family": "HOLO",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Napló"
+   ],
+   "purpose": "Napló page stage hologram",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "A holographic projection of an open hardcover notebook lying flat with a pen resting across its right page, seen from a three-quarter angle slightly above, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 4203,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-holo-journal.jpg"
+  },
+  {
+   "id": "s2-tile-szokasok",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Ma"
+   ],
+   "purpose": "Door tile: Szokások",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a glass of water, a closed notebook and a small potted plant on a bedside table at dawn.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4300,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-szokasok.jpg"
+  },
+  {
+   "id": "s2-tile-szakertok",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Ma"
+   ],
+   "purpose": "Door tile: Szakértők",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: three empty designer chairs around a small round table in a dark studio under one overhead light.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4301,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-szakertok.jpg"
+  },
+  {
+   "id": "s2-tile-heted",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Ma",
+    "Napló"
+   ],
+   "purpose": "Door tile: A heted",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: an open weekly planner with a ribbon bookmark on a dark desk, a pen beside it.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4302,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-heted.jpg"
+  },
+  {
+   "id": "s2-tile-receptek",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Étel"
+   ],
+   "purpose": "Door tile: Receptek",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: an open cookbook on a dark kitchen counter with fresh herbs and a wooden spoon.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4303,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-receptek.jpg"
+  },
+  {
+   "id": "s2-tile-kamra",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Étel"
+   ],
+   "purpose": "Door tile: Kamra",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: pantry shelves with neat rows of glass jars filled with grains, beans and pasta.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4304,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-kamra.jpg"
+  },
+  {
+   "id": "s2-tile-italok",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Étel"
+   ],
+   "purpose": "Door tile: Italok",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a tall glass of water with ice and a slice of lemon next to a small espresso cup on a dark stone counter.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4305,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-italok.jpg"
+  },
+  {
+   "id": "s2-tile-menu",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Étel"
+   ],
+   "purpose": "Door tile: Heti menü",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: five glass meal-prep containers with colourful cooked food lined up in a row on a dark counter.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4306,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-menu.jpg"
+  },
+  {
+   "id": "s2-tile-lista",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Étel"
+   ],
+   "purpose": "Door tile: Bevásárlólista",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a brown paper bag with fresh vegetables and a loaf of bread on a dark kitchen counter.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4307,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-lista.jpg"
+  },
+  {
+   "id": "s2-tile-checkin",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Napló"
+   ],
+   "purpose": "Door tile: Bejelentkezés",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a calm mountain lake at blue hour with one smooth stone in the foreground.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4308,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-checkin.jpg"
+  },
+  {
+   "id": "s2-tile-este",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Napló"
+   ],
+   "purpose": "Door tile: Esti zárás",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a bedside lamp glowing softly next to a closed book in a dark bedroom at night.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4309,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-este.jpg"
+  },
+  {
+   "id": "s2-tile-iras",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Napló"
+   ],
+   "purpose": "Door tile: Naplóírás",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a fountain pen resting on an open leather journal with blank pages.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4310,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-iras.jpg"
+  },
+  {
+   "id": "s2-tile-mezo",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Edzés"
+   ],
+   "purpose": "Door tile: Mezociklus",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a loaded barbell resting on a squat rack in a dark empty gym.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4311,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-mezo.jpg"
+  },
+  {
+   "id": "s2-tile-egyedi",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Edzés"
+   ],
+   "purpose": "Door tile: Egyedi edzés",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a pair of black hex dumbbells on a rubber gym floor.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4312,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-egyedi.jpg"
+  },
+  {
+   "id": "s2-tile-sport",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Edzés"
+   ],
+   "purpose": "Door tile: Sport",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a pair of running shoes on a wet running track at night under distant floodlights.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4313,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-sport.jpg"
+  },
+  {
+   "id": "s2-tile-alvas",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Door tile: Alvás",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: an unmade bed with dark linen sheets in soft moonlight from a window.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4314,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-alvas.jpg"
+  },
+  {
+   "id": "s2-tile-suly",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Door tile: Súly",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a minimalist glass bathroom scale on a dark slate bathroom floor.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4315,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-suly.jpg"
+  },
+  {
+   "id": "s2-tile-testadatok",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Door tile: Testadatok és célok",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a tailor's measuring tape coiled on a dark slate surface next to a steel caliper.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4316,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-testadatok.jpg"
+  },
+  {
+   "id": "s2-tile-viz",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Étel",
+    "Napló"
+   ],
+   "purpose": "Door tile: Víz",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a clear glass of water with droplets on its side on a dark stone surface.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4317,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-viz.jpg"
+  },
+  {
+   "id": "s2-tile-kiegeszitok",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Étel",
+    "Napló"
+   ],
+   "purpose": "Door tile: Kiegészítők",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a small ceramic dish with a few vitamin capsules next to a glass of water on a dark table.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4318,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s2-tile-kiegeszitok.jpg"
+  }
+ ]
+}

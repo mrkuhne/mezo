@@ -1,0 +1,152 @@
+{
+ "round": "kor-3-javitas",
+ "round_cap_usd": 0.06,
+ "jobs": [
+  {
+   "id": "s3-tile-checkin",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Napló"
+   ],
+   "purpose": "Door tile: Bejelentkezés (second take: the first one showed a person)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: one smooth grey stone resting in the shallow still water of an empty mountain lake at blue hour, close-up of the stone. Still life of objects only: the scene is completely empty of people, nobody is there, no person, no figure, no silhouette, no body part.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4401,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s3-tile-checkin.jpg"
+  },
+  {
+   "id": "s3-tile-mezo",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Edzés"
+   ],
+   "purpose": "Door tile: Mezociklus (second take: the first one showed a person)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: close-up of the end of a loaded barbell with black weight plates resting on a steel rack in a dark empty gym. Still life of objects only: the scene is completely empty of people, nobody is there, no person, no figure, no silhouette, no body part.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4402,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s3-tile-mezo.jpg"
+  },
+  {
+   "id": "s3-tile-szakertok",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Ma"
+   ],
+   "purpose": "Door tile: Szakértők (second take: the first one showed a person)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: three empty wooden chairs standing around a small empty round table in a dark empty studio under one overhead light. Still life of objects only: the scene is completely empty of people, nobody is there, no person, no figure, no silhouette, no body part.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4403,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s3-tile-szakertok.jpg"
+  },
+  {
+   "id": "s3-tile-kiegeszitok",
+   "kind": "image",
+   "family": "TILE",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Étel",
+    "Napló"
+   ],
+   "purpose": "Door tile: Kiegészítők (second take: the first one showed a person)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: close-up from above of a small ceramic dish holding a few vitamin capsules beside a glass of water on a dark stone table. Still life of objects only: the scene is completely empty of people, nobody is there, no person, no figure, no silhouette, no body part.",
+    "image_size": {
+     "width": 768,
+     "height": 896
+    },
+    "num_images": 1,
+    "seed": 4404,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s3-tile-kiegeszitok.jpg"
+  },
+  {
+   "id": "s3-holo-figure-n",
+   "kind": "image",
+   "family": "HOLO",
+   "concepts": [
+    "Fenyasztal"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Test page stage hologram (neutral fallback) (second take: the first one read as male)",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "measured in round kor-1-mintak 2026-12-13: balance deducted $0.036 for 4 images = $0.009 per image",
+   "estimate": true,
+   "input": {
+    "prompt": "A holographic projection of a standing adult human of no particular sex, whole body from the top of the head to the feet, seen straight from the front, relaxed neutral anatomical stance with the arms hanging slightly away from the body and the feet a little apart, smooth featureless head with no face, a plain smooth artist's mannequin with simplified rounded limbs, slim, with no muscle definition and no sex characteristics at all, no clothing, no anatomical detail, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+    "image_size": {
+     "width": 768,
+     "height": 1152
+    },
+    "num_images": 1,
+    "seed": 4405,
+    "enable_prompt_expansion": false,
+    "output_format": "jpeg"
+   },
+   "out": "raw/s3-holo-figure-n.jpg"
+  }
+ ]
+}

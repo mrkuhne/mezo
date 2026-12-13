@@ -1,0 +1,236 @@
+[
+ {
+  "asset": "fa-holo-bowl",
+  "source": "s1-holo-bowl.jpg",
+  "size": [
+   640,
+   640
+  ],
+  "bytes": 59122
+ },
+ {
+  "asset": "fa-holo-figure-f",
+  "source": "s2-holo-figure-f.jpg",
+  "size": [
+   600,
+   900
+  ],
+  "bytes": 63416
+ },
+ {
+  "asset": "fa-holo-figure-m",
+  "source": "s1-holo-figure-m.jpg",
+  "size": [
+   600,
+   900
+  ],
+  "bytes": 71429
+ },
+ {
+  "asset": "fa-holo-figure-n",
+  "source": "s3-holo-figure-n.jpg",
+  "size": [
+   600,
+   900
+  ],
+  "bytes": 55630
+ },
+ {
+  "asset": "fa-holo-journal",
+  "source": "s2-holo-journal.jpg",
+  "size": [
+   640,
+   640
+  ],
+  "bytes": 37807
+ },
+ {
+  "asset": "fa-holo-kettlebell",
+  "source": "s1-holo-kettlebell.jpg",
+  "size": [
+   640,
+   640
+  ],
+  "bytes": 39635
+ },
+ {
+  "asset": "fa-tile-alvas",
+  "source": "s2-tile-alvas.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 16094
+ },
+ {
+  "asset": "fa-tile-checkin",
+  "source": "s3-tile-checkin.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 16010
+ },
+ {
+  "asset": "fa-tile-egyedi",
+  "source": "s2-tile-egyedi.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 13341
+ },
+ {
+  "asset": "fa-tile-este",
+  "source": "s2-tile-este.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 12924
+ },
+ {
+  "asset": "fa-tile-heted",
+  "source": "s2-tile-heted.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 12269
+ },
+ {
+  "asset": "fa-tile-iras",
+  "source": "s2-tile-iras.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 13440
+ },
+ {
+  "asset": "fa-tile-italok",
+  "source": "s2-tile-italok.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 13958
+ },
+ {
+  "asset": "fa-tile-kamra",
+  "source": "s2-tile-kamra.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 22393
+ },
+ {
+  "asset": "fa-tile-kiegeszitok",
+  "source": "s3-tile-kiegeszitok.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 14542
+ },
+ {
+  "asset": "fa-tile-lista",
+  "source": "s2-tile-lista.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 15706
+ },
+ {
+  "asset": "fa-tile-menu",
+  "source": "s2-tile-menu.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 13749
+ },
+ {
+  "asset": "fa-tile-mezo",
+  "source": "s3-tile-mezo.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 14053
+ },
+ {
+  "asset": "fa-tile-receptek",
+  "source": "s2-tile-receptek.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 14749
+ },
+ {
+  "asset": "fa-tile-rutin",
+  "source": "s1-tile-rutin.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 17376
+ },
+ {
+  "asset": "fa-tile-sport",
+  "source": "s2-tile-sport.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 17205
+ },
+ {
+  "asset": "fa-tile-suly",
+  "source": "s2-tile-suly.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 14182
+ },
+ {
+  "asset": "fa-tile-szakertok",
+  "source": "s3-tile-szakertok.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 11433
+ },
+ {
+  "asset": "fa-tile-szokasok",
+  "source": "s2-tile-szokasok.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 10655
+ },
+ {
+  "asset": "fa-tile-testadatok",
+  "source": "s2-tile-testadatok.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 15471
+ },
+ {
+  "asset": "fa-tile-viz",
+  "source": "s2-tile-viz.jpg",
+  "size": [
+   384,
+   448
+  ],
+  "bytes": 13794
+ }
+]

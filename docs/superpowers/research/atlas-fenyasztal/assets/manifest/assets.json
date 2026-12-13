@@ -1,0 +1,1215 @@
+[
+  {
+    "id": "s1-holo-bowl",
+    "round": "kor-1-mintak",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Étel page stage hologram; style sample",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a single round bowl of food seen from a three-quarter angle slightly above: grains, leaves and a halved egg inside, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a single round bowl of food seen from a three-quarter angle slightly above: grains, leaves and a halved egg inside, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 4102,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4102,
+    "request_id": "01a26fd7-1b57-7dc0-b153-7d063a27f901",
+    "generated_at": "2026-12-13T14:38:21.564Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s1-holo-bowl.jpg",
+    "bytes": 643735,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s1-holo-kettlebell",
+    "round": "kor-1-mintak",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Edzés"
+    ],
+    "purpose": "Edzés page stage hologram; style sample",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a single kettlebell standing upright, seen from a three-quarter angle, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a single kettlebell standing upright, seen from a three-quarter angle, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 4103,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4103,
+    "request_id": "01a26fd7-1b5c-7013-a730-2ce2fa7940d8",
+    "generated_at": "2026-12-13T14:38:21.647Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s1-holo-kettlebell.jpg",
+    "bytes": 463280,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s1-holo-figure-m",
+    "round": "kor-1-mintak",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Test page stage hologram (male); style sample",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a standing adult man, whole body from the top of the head to the feet, seen straight from the front, relaxed neutral anatomical stance with the arms hanging slightly away from the body and the feet a little apart, average athletic build, smooth featureless head with no face, no clothing, no anatomical detail, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a standing adult man, whole body from the top of the head to the feet, seen straight from the front, relaxed neutral anatomical stance with the arms hanging slightly away from the body and the feet a little apart, average athletic build, smooth featureless head with no face, no clothing, no anatomical detail, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 1152
+      },
+      "num_images": 1,
+      "seed": 4101,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4101,
+    "request_id": "01a26fd7-1b49-7522-b93a-e94cd23ec408",
+    "generated_at": "2026-12-13T14:38:21.802Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 1152,
+    "file": "raw/s1-holo-figure-m.jpg",
+    "bytes": 512142,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s1-tile-rutin",
+    "round": "kor-1-mintak",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "Door tile: Rutin; style sample",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a brass compass lying on a folded paper map on a dark wooden desk.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a brass compass lying on a folded paper map on a dark wooden desk.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4104,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4104,
+    "request_id": "01a26fd7-1b63-72b3-9def-d488d6be2e31",
+    "generated_at": "2026-12-13T14:38:23.409Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s1-tile-rutin.jpg",
+    "bytes": 412363,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-szokasok",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "Door tile: Szokások",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a glass of water, a closed notebook and a small potted plant on a bedside table at dawn.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a glass of water, a closed notebook and a small potted plant on a bedside table at dawn.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4300,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4300,
+    "request_id": "01a26fd8-984e-7bf0-a6e0-c6c717ae4983",
+    "generated_at": "2026-12-13T14:39:58.904Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-szokasok.jpg",
+    "bytes": 356058,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-holo-journal",
+    "round": "kor-2-vegleges",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Napló"
+    ],
+    "purpose": "Napló page stage hologram",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of an open hardcover notebook lying flat with a pen resting across its right page, seen from a three-quarter angle slightly above, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of an open hardcover notebook lying flat with a pen resting across its right page, seen from a three-quarter angle slightly above, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 4203,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4203,
+    "request_id": "01a26fd8-9848-7c83-9124-dfd37221b229",
+    "generated_at": "2026-12-13T14:39:59.109Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s2-holo-journal.jpg",
+    "bytes": 459502,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-holo-figure-f",
+    "round": "kor-2-vegleges",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Test page stage hologram (female)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a standing adult woman, whole body from the top of the head to the feet, seen straight from the front, relaxed neutral anatomical stance with the arms hanging slightly away from the body and the feet a little apart, smooth featureless head with no face, average athletic build with a clearly female silhouette, narrower shoulders and wider hips, smooth mannequin-like surface, no clothing, no anatomical detail, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a standing adult woman, whole body from the top of the head to the feet, seen straight from the front, relaxed neutral anatomical stance with the arms hanging slightly away from the body and the feet a little apart, smooth featureless head with no face, average athletic build with a clearly female silhouette, narrower shoulders and wider hips, smooth mannequin-like surface, no clothing, no anatomical detail, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 1152
+      },
+      "num_images": 1,
+      "seed": 4201,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4201,
+    "request_id": "01a26fd8-9836-74f1-a37e-d76529d9f176",
+    "generated_at": "2026-12-13T14:39:59.317Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 1152,
+    "file": "raw/s2-holo-figure-f.jpg",
+    "bytes": 460201,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-holo-figure-n",
+    "round": "kor-2-vegleges",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Test page stage hologram (neutral fallback)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a standing adult human of no particular sex, whole body from the top of the head to the feet, seen straight from the front, relaxed neutral anatomical stance with the arms hanging slightly away from the body and the feet a little apart, smooth featureless head with no face, slim neutral androgynous mannequin silhouette, no clothing, no anatomical detail, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a standing adult human of no particular sex, whole body from the top of the head to the feet, seen straight from the front, relaxed neutral anatomical stance with the arms hanging slightly away from the body and the feet a little apart, smooth featureless head with no face, slim neutral androgynous mannequin silhouette, no clothing, no anatomical detail, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 1152
+      },
+      "num_images": 1,
+      "seed": 4202,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4202,
+    "request_id": "01a26fd8-983c-7d13-821a-e5999cd50963",
+    "generated_at": "2026-12-13T14:39:59.318Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 1152,
+    "file": "raw/s2-holo-figure-n.jpg",
+    "bytes": 435689,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-szakertok",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "Door tile: Szakértők",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: three empty designer chairs around a small round table in a dark studio under one overhead light.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: three empty designer chairs around a small round table in a dark studio under one overhead light.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4301,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4301,
+    "request_id": "01a26fd8-a613-7821-b3a1-0538d38bdf0f",
+    "generated_at": "2026-12-13T14:40:02.507Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-szakertok.jpg",
+    "bytes": 319190,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-heted",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Ma",
+      "Napló"
+    ],
+    "purpose": "Door tile: A heted",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: an open weekly planner with a ribbon bookmark on a dark desk, a pen beside it.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: an open weekly planner with a ribbon bookmark on a dark desk, a pen beside it.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4302,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4302,
+    "request_id": "01a26fd8-a6e9-76f3-8703-ecd451d9cb00",
+    "generated_at": "2026-12-13T14:40:02.705Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-heted.jpg",
+    "bytes": 330222,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-receptek",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Door tile: Receptek",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: an open cookbook on a dark kitchen counter with fresh herbs and a wooden spoon.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: an open cookbook on a dark kitchen counter with fresh herbs and a wooden spoon.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4303,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4303,
+    "request_id": "01a26fd8-a7b3-7931-90a9-0dbd32498be3",
+    "generated_at": "2026-12-13T14:40:04.898Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-receptek.jpg",
+    "bytes": 421316,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-kamra",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Door tile: Kamra",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: pantry shelves with neat rows of glass jars filled with grains, beans and pasta.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: pantry shelves with neat rows of glass jars filled with grains, beans and pasta.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4304,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4304,
+    "request_id": "01a26fd8-a7b8-7543-b35d-2e2935e2885f",
+    "generated_at": "2026-12-13T14:40:04.903Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-kamra.jpg",
+    "bytes": 441291,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-italok",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Door tile: Italok",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a tall glass of water with ice and a slice of lemon next to a small espresso cup on a dark stone counter.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a tall glass of water with ice and a slice of lemon next to a small espresso cup on a dark stone counter.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4305,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4305,
+    "request_id": "01a26fd8-b430-7782-b169-8728bcfbea9f",
+    "generated_at": "2026-12-13T14:40:06.435Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-italok.jpg",
+    "bytes": 471643,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-menu",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Door tile: Heti menü",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: five glass meal-prep containers with colourful cooked food lined up in a row on a dark counter.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: five glass meal-prep containers with colourful cooked food lined up in a row on a dark counter.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4306,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4306,
+    "request_id": "01a26fd8-b4f1-7e02-be8c-240f4151a192",
+    "generated_at": "2026-12-13T14:40:06.526Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-menu.jpg",
+    "bytes": 385562,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-lista",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Door tile: Bevásárlólista",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a brown paper bag with fresh vegetables and a loaf of bread on a dark kitchen counter.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a brown paper bag with fresh vegetables and a loaf of bread on a dark kitchen counter.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4307,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4307,
+    "request_id": "01a26fd8-bd82-75f1-98d7-0664e7468979",
+    "generated_at": "2026-12-13T14:40:08.445Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-lista.jpg",
+    "bytes": 370017,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-checkin",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Napló"
+    ],
+    "purpose": "Door tile: Bejelentkezés",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a calm mountain lake at blue hour with one smooth stone in the foreground.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a calm mountain lake at blue hour with one smooth stone in the foreground.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4308,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4308,
+    "request_id": "01a26fd8-bddb-75f1-9e80-8933f3647186",
+    "generated_at": "2026-12-13T14:40:08.523Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-checkin.jpg",
+    "bytes": 327294,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-este",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Napló"
+    ],
+    "purpose": "Door tile: Esti zárás",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a bedside lamp glowing softly next to a closed book in a dark bedroom at night.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a bedside lamp glowing softly next to a closed book in a dark bedroom at night.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4309,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4309,
+    "request_id": "01a26fd8-c37f-7b72-8a1c-4007d74cd2de",
+    "generated_at": "2026-12-13T14:40:09.837Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-este.jpg",
+    "bytes": 322772,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-iras",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Napló"
+    ],
+    "purpose": "Door tile: Naplóírás",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a fountain pen resting on an open leather journal with blank pages.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a fountain pen resting on an open leather journal with blank pages.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4310,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4310,
+    "request_id": "01a26fd8-c3de-73f2-ba2c-0df9cd4f758a",
+    "generated_at": "2026-12-13T14:40:10.106Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-iras.jpg",
+    "bytes": 394521,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-mezo",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Edzés"
+    ],
+    "purpose": "Door tile: Mezociklus",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a loaded barbell resting on a squat rack in a dark empty gym.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a loaded barbell resting on a squat rack in a dark empty gym.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4311,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4311,
+    "request_id": "01a26fd8-cb5c-7e50-ac8f-4e96226d44d7",
+    "generated_at": "2026-12-13T14:40:12.059Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-mezo.jpg",
+    "bytes": 407668,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-egyedi",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Edzés"
+    ],
+    "purpose": "Door tile: Egyedi edzés",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a pair of black hex dumbbells on a rubber gym floor.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a pair of black hex dumbbells on a rubber gym floor.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4312,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4312,
+    "request_id": "01a26fd8-cc78-7491-9083-c8b97d3721c2",
+    "generated_at": "2026-12-13T14:40:12.100Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-egyedi.jpg",
+    "bytes": 345959,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-sport",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Edzés"
+    ],
+    "purpose": "Door tile: Sport",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a pair of running shoes on a wet running track at night under distant floodlights.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a pair of running shoes on a wet running track at night under distant floodlights.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4313,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4313,
+    "request_id": "01a26fd8-d0cd-7062-9271-c572aded0b81",
+    "generated_at": "2026-12-13T14:40:13.552Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-sport.jpg",
+    "bytes": 390859,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-alvas",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Door tile: Alvás",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: an unmade bed with dark linen sheets in soft moonlight from a window.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: an unmade bed with dark linen sheets in soft moonlight from a window.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4314,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4314,
+    "request_id": "01a26fd8-d1fc-7222-a94d-11f007cb2057",
+    "generated_at": "2026-12-13T14:40:13.556Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-alvas.jpg",
+    "bytes": 422253,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-suly",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Door tile: Súly",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a minimalist glass bathroom scale on a dark slate bathroom floor.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a minimalist glass bathroom scale on a dark slate bathroom floor.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4315,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4315,
+    "request_id": "01a26fd8-d97b-7bc3-9492-efa533cef0d5",
+    "generated_at": "2026-12-13T14:40:15.471Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-suly.jpg",
+    "bytes": 327327,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-kiegeszitok",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Étel",
+      "Napló"
+    ],
+    "purpose": "Door tile: Kiegészítők",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a small ceramic dish with a few vitamin capsules next to a glass of water on a dark table.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a small ceramic dish with a few vitamin capsules next to a glass of water on a dark table.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4318,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4318,
+    "request_id": "01a26fd8-df54-7e13-b762-b0f2ea8423f2",
+    "generated_at": "2026-12-13T14:40:16.990Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-kiegeszitok.jpg",
+    "bytes": 361635,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-viz",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Étel",
+      "Napló"
+    ],
+    "purpose": "Door tile: Víz",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a clear glass of water with droplets on its side on a dark stone surface.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a clear glass of water with droplets on its side on a dark stone surface.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4317,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4317,
+    "request_id": "01a26fd8-df5b-7333-8b94-a6136368c758",
+    "generated_at": "2026-12-13T14:40:16.993Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-viz.jpg",
+    "bytes": 404518,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s2-tile-testadatok",
+    "round": "kor-2-vegleges",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Door tile: Testadatok és célok",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a tailor's measuring tape coiled on a dark slate surface next to a steel caliper.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: a tailor's measuring tape coiled on a dark slate surface next to a steel caliper.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4316,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4316,
+    "request_id": "01a26fd8-d9a2-72c3-bb78-921e14ee062c",
+    "generated_at": "2026-12-13T14:40:17.935Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s2-tile-testadatok.jpg",
+    "bytes": 355319,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s3-tile-checkin",
+    "round": "kor-3-javitas",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Napló"
+    ],
+    "purpose": "Door tile: Bejelentkezés (second take: the first one showed a person)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: one smooth grey stone resting in the shallow still water of an empty mountain lake at blue hour, close-up of the stone. Still life of objects only: the scene is completely empty of people, nobody is there, no person, no figure, no silhouette, no body part.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: one smooth grey stone resting in the shallow still water of an empty mountain lake at blue hour, close-up of the stone. Still life of objects only: the scene is completely empty of people, nobody is there, no person, no figure, no silhouette, no body part.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4401,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4401,
+    "request_id": "01a26fd9-d01e-7a03-9faf-2117e7f5a242",
+    "generated_at": "2026-12-13T14:41:18.991Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s3-tile-checkin.jpg",
+    "bytes": 371155,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s3-tile-szakertok",
+    "round": "kor-3-javitas",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "Door tile: Szakértők (second take: the first one showed a person)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: three empty wooden chairs standing around a small empty round table in a dark empty studio under one overhead light. Still life of objects only: the scene is completely empty of people, nobody is there, no person, no figure, no silhouette, no body part.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: three empty wooden chairs standing around a small empty round table in a dark empty studio under one overhead light. Still life of objects only: the scene is completely empty of people, nobody is there, no person, no figure, no silhouette, no body part.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4403,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4403,
+    "request_id": "01a26fd9-d02a-7a91-87c8-ef26d1cde46d",
+    "generated_at": "2026-12-13T14:41:19.340Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s3-tile-szakertok.jpg",
+    "bytes": 312309,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s3-tile-mezo",
+    "round": "kor-3-javitas",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Edzés"
+    ],
+    "purpose": "Door tile: Mezociklus (second take: the first one showed a person)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: close-up of the end of a loaded barbell with black weight plates resting on a steel rack in a dark empty gym. Still life of objects only: the scene is completely empty of people, nobody is there, no person, no figure, no silhouette, no body part.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: close-up of the end of a loaded barbell with black weight plates resting on a steel rack in a dark empty gym. Still life of objects only: the scene is completely empty of people, nobody is there, no person, no figure, no silhouette, no body part.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4402,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4402,
+    "request_id": "01a26fd9-d024-7461-9b5d-aae4162e5926",
+    "generated_at": "2026-12-13T14:41:19.341Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s3-tile-mezo.jpg",
+    "bytes": 347462,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s3-tile-kiegeszitok",
+    "round": "kor-3-javitas",
+    "family": "TILE",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Étel",
+      "Napló"
+    ],
+    "purpose": "Door tile: Kiegészítők (second take: the first one showed a person)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: close-up from above of a small ceramic dish holding a few vitamin capsules beside a glass of water on a dark stone table. Still life of objects only: the scene is completely empty of people, nobody is there, no person, no figure, no silhouette, no body part.",
+    "input": {
+      "prompt": "Dark, moody cinematic photograph. Deep navy and teal colour grade, one cool cyan accent light from the side, heavy shadows, shallow depth of field, fine film grain. The subject sits in the upper two thirds of the frame; the lower third falls into soft darkness and stays empty. Calm, premium, quiet. No people, no faces, no hands, no text, no letters, no numbers, no logo, no screen, no interface, no frame, no border. Subject: close-up from above of a small ceramic dish holding a few vitamin capsules beside a glass of water on a dark stone table. Still life of objects only: the scene is completely empty of people, nobody is there, no person, no figure, no silhouette, no body part.",
+      "image_size": {
+        "width": 768,
+        "height": 896
+      },
+      "num_images": 1,
+      "seed": 4404,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4404,
+    "request_id": "01a26fd9-d017-7ce0-8313-c45e6093e3fa",
+    "generated_at": "2026-12-13T14:41:19.548Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 896,
+    "file": "raw/s3-tile-kiegeszitok.jpg",
+    "bytes": 339977,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "s3-holo-figure-n",
+    "round": "kor-3-javitas",
+    "family": "HOLO",
+    "concepts": [
+      "Fenyasztal"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Test page stage hologram (neutral fallback) (second take: the first one read as male)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A holographic projection of a standing adult human of no particular sex, whole body from the top of the head to the feet, seen straight from the front, relaxed neutral anatomical stance with the arms hanging slightly away from the body and the feet a little apart, smooth featureless head with no face, a plain smooth artist's mannequin with simplified rounded limbs, slim, with no muscle definition and no sex characteristics at all, no clothing, no anatomical detail, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+    "input": {
+      "prompt": "A holographic projection of a standing adult human of no particular sex, whole body from the top of the head to the feet, seen straight from the front, relaxed neutral anatomical stance with the arms hanging slightly away from the body and the feet a little apart, smooth featureless head with no face, a plain smooth artist's mannequin with simplified rounded limbs, slim, with no muscle definition and no sex characteristics at all, no clothing, no anatomical detail, built only of fine glowing cyan wireframe mesh lines and tiny points of light, translucent and hollow, like a medical scan projected into the air. Thin horizontal scan lines, a soft volumetric glow close around the lines. The subject is perfectly centred with empty margin on every side and floats on a pure solid black background that fills the whole frame. Only cyan and white light on pure black: no floor, no platform, no pedestal, no reflection, no text, no letters, no numbers, no interface elements, no frame, no border, no other colours, no photograph.",
+      "image_size": {
+        "width": 768,
+        "height": 1152
+      },
+      "num_images": 1,
+      "seed": 4405,
+      "enable_prompt_expansion": false,
+      "output_format": "jpeg"
+    },
+    "seed": 4405,
+    "request_id": "01a26fd9-df17-7273-8e9f-aa67e3e47ee8",
+    "generated_at": "2026-12-13T14:41:22.763Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 768,
+    "height": 1152,
+    "file": "raw/s3-holo-figure-n.jpg",
+    "bytes": 430175,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  }
+]
