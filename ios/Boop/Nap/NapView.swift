@@ -27,6 +27,8 @@ struct NapView: View {
     @State private var atrendezes = false
     @Environment(KapacitasStore.self) private var kapacitas: KapacitasStore?
     @Environment(\.openDestination) private var openDestination
+    /// The Edzés tab (Tengerszem, `mezo-r36n9.432`): its gate states are drawn by `TSEdzesGate` when the look is on.
+    @Environment(\.edzesVilagos) private var edzesVilagos
 
     /// What the wall's Átrendezés card calls (nil before sign-in: no store, no card action).
     private var atrendezesOpener: (@MainActor @Sendable () -> Void)? {
@@ -138,7 +140,13 @@ struct NapView: View {
     /// Not connected, syncing, learning, offline, loading or a failed brief — in the new look (S6 `mezo-r36n9.288.10`):
     /// back and the account on the glass, a quiet lit head with a still ring holding the state's word, the words and
     /// the one action; the Health row and the calendar note below.
+    @ViewBuilder
     private func page(_ s: NapEmptyState, copy: NapCopy, offline: Bool, onAction: @escaping () -> Void) -> some View {
+        if TSLook.on, edzesVilagos, initialRoom == .mozgas {
+            // Tengerszem: the Edzés tab's gate in the new look — the same words and actions (`TSEdzesGate.swift`).
+            TSEdzesGate(state: s, copy: copy, offline: offline, link: link, onAction: onAction,
+                        onConnect: { connecting = true })
+        } else {
         ScrollView {
             VStack(spacing: VK.gap) {
                 VStack(spacing: 14) {
@@ -187,6 +195,7 @@ struct NapView: View {
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
         .vkScheme()
+        }
     }
 
     private func act(_ s: NapEmptyState) {

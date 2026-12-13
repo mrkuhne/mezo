@@ -86,10 +86,13 @@ struct EdzesFulFixtureTab: View {
 
     var body: some View {
         ZStack {
-            EdzesFulView(model: EdzesFulFixture.model(variant, selected: selected), actions: EdzesFulActions(
+            let model = EdzesFulFixture.model(variant, selected: selected)
+            let actions = EdzesFulActions(
                 openMezo: {}, buildOrStart: {}, customWorkout: { layer = "custom" },
                 calendar: { calendar = true },
-                pickDay: { d in selected = (Int(d.suffix(2)) ?? 10) - 7 }))
+                pickDay: { d in selected = (Int(d.suffix(2)) ?? 10) - 7 })
+            // Tengerszem (`mezo-r36n9.432`): the same fixture in the new look (`-look tengerszem`).
+            if TSLook.on { TSEdzesFul(model: model, actions: actions) } else { EdzesFulView(model: model, actions: actions) }
         }
         .navigationDestination(item: $layer) { _ in
             EdzesFulCustomPage(workouts: EdzesFulFixture.customs, onBack: { layer = nil }).vkPage()

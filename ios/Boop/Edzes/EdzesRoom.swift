@@ -503,7 +503,16 @@ struct EdzesRoom: View {
     // MARK: - Világos face (S4)
 
     @ViewBuilder private var vilagosFace: some View {
-        EdzesFulView(model: fulModel, actions: fulActions)
+        Group {
+            if TSLook.on {
+                // Tengerszem (`mezo-r36n9.432`): the same model and actions in the new look; the shared header's day
+                // drives the room's own day (`tsFollowDay`).
+                TSEdzesFul(model: fulModel, actions: fulActions)
+                    .onChange(of: TSDay.shared.day, initial: true) { _, _ in tsFollowDay() }
+            } else {
+                EdzesFulView(model: fulModel, actions: fulActions)
+            }
+        }
         .navigationDestination(item: $fulLayer) { layer in
             fulLayerView(layer).environment(store?.videos).nkToast($toast).vkPage()
         }
@@ -511,6 +520,7 @@ struct EdzesRoom: View {
             VKCalendarSheet(selected: EdzesFulBuild.date(fulDay ?? fulToday) ?? Date(), hue: .terheles,
                             marks: fulCalendarMarks, latest: block.flatMap { EdzesFulBuild.date($0.endDate) }) { picked in
                 fulCalendar = false
+                if TSLook.on { TSDay.shared.select(picked) }
                 fulPick(EdzesFulBuild.ymd(picked))
             }
             .vkSheetStyle()
@@ -539,6 +549,13 @@ struct EdzesRoom: View {
 
     private func fulPick(_ date: String) {
         withAnimation(.smooth(duration: 0.25)) { fulDay = date == fulToday ? nil : date }
+    }
+
+    /// Tengerszem: the room follows the shared day of the five pages. The shared day never holds a future day (it
+    /// says „today" then), so a future day picked in this room's own calendar stays until another day is picked.
+    private func tsFollowDay() {
+        if TSDay.shared.isToday, let d = fulDay, d > fulToday { return }
+        fulPick(TSDay.shared.ymd)
     }
 
     /// The cached marks at once, the fresh read behind them; a failed read keeps what was there.
