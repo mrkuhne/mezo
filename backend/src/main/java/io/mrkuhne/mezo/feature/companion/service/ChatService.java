@@ -262,6 +262,8 @@ public class ChatService {
     private final OwnerToday ownerToday;
     /** mezo-r36n9.407: the action cards; no bean = the feature is off. */
     private final ObjectProvider<ChatActionPort> chatActions;
+    /** mezo-r36n9.453: simple requests with no chosen mode take the cheap one-round path. */
+    private final FastPathClassifier fastPathClassifier;
 
     /** One prepared chat turn — everything the LLM call needs, produced inside one transaction.
      *  {@code recalledRefs} (W3.1 Memory refs followed by the W2.4 GraphNode refs) are the ambient
@@ -313,7 +315,7 @@ public class ChatService {
                 routed.turnContext(), history, request.getContent(),
                 routed.memory().refs(),
                 RecalledMemoriesEnvelope.withExtra(routed.memory().recalled(), routed.extra()),
-                routed.gear(), today, AnswerMode.ofWire(request.getMode() == null ? null : request.getMode().getValue()),
+                routed.gear(), today, modeFor(request),
                 turnBinding(userId, conversationId, request.getContent(), photoIds, fileId),
                 routed.stableContext());
     }
@@ -388,10 +390,20 @@ public class ChatService {
         return withActions(userId, conversationId, audit, mapper.toMessageResponse(assistant, userMessageId));
     }
 
+    /**
+     * The turn's answer mode: the one the user chose, or — with none chosen — FAST for a simple request
+     * (mezo-r36n9.453, {@link FastPathClassifier}). The resolved mode is what the assistant row stores; the
+     * app does not render it, and it lets the log tell fast turns from deep ones.
+     */
+    AnswerMode modeFor(SendMessageRequest request) {
+        AnswerMode requested = AnswerMode.ofWire(request.getMode() == null ? null : request.getMode().getValue());
+        return fastPathClassifier.effectiveMode(request.getContent(), requested);
+    }
+
     @Transactional
     public MessageResponse sendMessage(UUID userId, UUID conversationId, SendMessageRequest request) {
         // mezo-r36n9.18: the answer mode is bound for the whole turn (router + planner read it)
-        AnswerMode mode = AnswerMode.ofWire(request.getMode() == null ? null : request.getMode().getValue());
+        AnswerMode mode = modeFor(request);
         // mezo-r36n9.313: the question's photos are checked first (ownership, at most four) and bound for the turn
         List<UUID> photoIds = chatPhotoService.validate(userId, request.getPhotoIds());
         UUID fileId = chatFileService.validate(userId, conversationId, request.getFileId());

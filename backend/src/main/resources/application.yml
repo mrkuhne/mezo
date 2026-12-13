@@ -946,6 +946,7 @@ mezo:
           # so it needs far less thinking than the tier default; the level is the replay-measured one.
           features:
             "[meal_draft]": none
+            "[chat_fast_path]": low   # mezo-r36n9.453: a one-word SIMPLE/DEEP verdict needs no deep thinking
         # How long ONE attempt may take, per feature (mezo-r36n9.231); others keep the client's 60 s.
         # The recipe prose took 20-91 s in our tests; the client drops and restarts an attempt
         # at 60 s, which fits the 104-243 s seen in production (single attempts are not logged).
@@ -980,6 +981,10 @@ mezo:
     conversation:
       # Conversation-first smart retrieval; false restores the previous gear pipeline.
       enabled: true
+      # mezo-r36n9.453: a simple request with no chosen mode (logging, creating, a short own-data question)
+      # runs as AnswerMode.FAST — cheap model, low reasoning, one round. FastPathClassifier; every doubt stays adaptive.
+      fast-path:
+        enabled: true
       # Bounded dependent retrieval batches, sharing tools.max-calls-per-turn.
       max-read-rounds: 5
       # Recent history plus on-demand older pages; all sizes have explicit truncation markers.
