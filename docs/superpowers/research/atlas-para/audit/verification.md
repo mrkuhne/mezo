@@ -59,7 +59,12 @@ An independent read of `ebdd02570..HEAD -- ios/` found nine issues; all nine are
   (0 % CPU) — the main thread waited on a synchronous notification‑centre call in pre‑existing code
   (`RestEndSignal.apply()` → `SystemReminderCenter.cancel`), reproducible after a reboot. Not spike code; evidence
   added to the existing bug `mezo-r36n9.441`. The picture it froze on (the page in a small box at the top left) is
-  the normal launch animation mid‑way: the big simulator shows the same box for a moment at every launch. The small width therefore stays unverified in pictures; the layouts
+  the normal launch animation mid‑way: the big simulator shows the same box for a moment at every launch.
+  Later the big simulator froze the same way right after a fresh boot, so the trigger is a freshly booted
+  simulator, not the screen size. **Fixed on this branch** (not on main): the notification centre's removals and
+  adds now go through one background queue (`NotificationQueue`), so nothing on the UI path waits and a cancel
+  still lands before the add that follows it; after the fix the freshly booted simulator opens the app normally.
+  The small width was not re‑shot (the machine had no memory left for a second simulator). The small width therefore stays unverified in pictures; the layouts
   use flexible grids and stack at large type sizes.
 - Reduce Motion: implemented (every animation goes through the motion tokens with a `still` fallback), not
   recorded.

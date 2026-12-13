@@ -29,7 +29,7 @@ struct SystemWallRinger: WallRinger {
         let request = UNNotificationRequest(
             identifier: id, content: content,
             trigger: UNTimeIntervalNotificationTrigger(timeInterval: max(1, at.timeIntervalSinceNow), repeats: false))
-        try await UNUserNotificationCenter.current().add(request)
+        try await NotificationQueue.add(request)
     }
 
     func pendingIds(withPrefix prefix: String) async -> [String] {
@@ -37,7 +37,7 @@ struct SystemWallRinger: WallRinger {
     }
 
     func cancel(ids: [String]) {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
+        NotificationQueue.removePending(ids: ids)   // never a synchronous round trip on the main actor (mezo-r36n9.441)
     }
 }
 

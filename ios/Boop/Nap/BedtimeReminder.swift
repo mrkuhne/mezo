@@ -67,7 +67,7 @@ struct SystemReminderCenter: ReminderCenter {
         content.body = body
         content.sound = .default
         let request = UNNotificationRequest(identifier: id, content: content, trigger: Self.trigger(hour: hour, minute: minute))
-        try await UNUserNotificationCenter.current().add(request)
+        try await NotificationQueue.add(request)
     }
 
     func scheduleOnce(id: String, on day: DateComponents, hour: Int, minute: Int, title: String, body: String, route: String) async throws {
@@ -85,7 +85,7 @@ struct SystemReminderCenter: ReminderCenter {
         when.calendar = .current
         let request = UNNotificationRequest(identifier: id, content: content,
                                             trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false))
-        try await UNUserNotificationCenter.current().add(request)
+        try await NotificationQueue.add(request)
     }
 
     func scheduleAt(id: String, fireAt: Date, title: String, body: String, route: String) async throws {
@@ -96,7 +96,7 @@ struct SystemReminderCenter: ReminderCenter {
         content.userInfo = ["route": route]
         let request = UNNotificationRequest(identifier: id, content: content,
                                             trigger: UNTimeIntervalNotificationTrigger(timeInterval: max(1, fireAt.timeIntervalSinceNow), repeats: false))
-        try await UNUserNotificationCenter.current().add(request)
+        try await NotificationQueue.add(request)
     }
 
     /// `<uuid>|<yyyy-MM-dd>` for `boop.rem.<uuid>.<day>` and `boop.rem.snooze.<uuid>` (the snooze takes the day it is set
@@ -122,7 +122,7 @@ struct SystemReminderCenter: ReminderCenter {
     }
 
     func cancel(id: String) {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
+        NotificationQueue.removePending(ids: [id])
     }
 
     func isPending(id: String) async -> Bool {
@@ -134,15 +134,42 @@ struct SystemReminderCenter: ReminderCenter {
     }
 
     func removeDelivered(ids: [String]) {
-        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids)
+        NotificationQueue.removeDelivered(ids: ids)
     }
 
     func removeDelivered(withPrefix prefix: String) {
         Task {
             let center = UNUserNotificationCenter.current()
             let ids = await center.deliveredNotifications().map(\.request.identifier).filter { $0.hasPrefix(prefix) }
-            if !ids.isEmpty { center.removeDeliveredNotifications(withIdentifiers: ids) }
+            if !ids.isEmpty { NotificationQueue.removeDelivered(ids: ids) }
         }
+    }
+}
+
+/// The notification centre's removals are synchronous XPC round trips. Called on the main actor, a stalled
+/// notification service froze the whole app at launch (mezo-r36n9.441: `RestEndSignal.apply` → `cancel`, on a
+/// freshly booted simulator). Removals and adds go through one serial queue instead: nothing on the UI path waits,
+/// and a cancel still lands before the add that follows it with the same id.
+enum NotificationQueue {
+    private static let queue = DispatchQueue(label: "boop.notifications", qos: .utility)
+
+    static func add(_ request: UNNotificationRequest) async throws {
+        nonisolated(unsafe) let request = request   // immutable once built; the system copies it into the XPC message
+        try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
+            queue.async {
+                UNUserNotificationCenter.current().add(request) { error in
+                    if let error { done.resume(throwing: error) } else { done.resume() }
+                }
+            }
+        }
+    }
+
+    static func removePending(ids: [String]) {
+        queue.async { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids) }
+    }
+
+    static func removeDelivered(ids: [String]) {
+        queue.async { UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ids) }
     }
 }
 
