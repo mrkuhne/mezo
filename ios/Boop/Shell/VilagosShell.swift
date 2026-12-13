@@ -55,6 +55,9 @@ struct VilagosShell: View {
                 }
             }
             if !pushed {
+                // the floor the dock floats over: drawn here, full width and down to the screen's edge, so nothing
+                // reads through under the dock
+                RZDockFloor().zIndex(2).transition(.opacity)
                 RZDock(items: Self.dockItems, selected: tab.rawValue, folded: chrome.dockCollapsed,
                        onSelect: { id in if let t = VKTab(rawValue: id) { tapped(t) } },
                        onOpen: { withAnimation(RZMotion.nav) { chrome.dockCollapsed = false } },
@@ -87,7 +90,6 @@ struct VilagosShell: View {
     private func place(_ t: VKTab) -> some View {
         NavigationStack(path: path(t)) {
             tabPage(t)
-                .overlay(alignment: .bottom) { RZDockFloor() }
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: ShellPage.self) { p in
                     shellPage(p).tint(nil).vkZoomPage(p).vkPage()

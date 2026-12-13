@@ -38,7 +38,8 @@ private func rgb(_ c: Color) -> (Int, Int, Int) {
     }
 }
 
-@Test func groundMatchesSpec() { #expect(rgb(NK.ground) == (0x0D, 0x12, 0x18)) }
+// atlas-rose: the old kit's ground follows the Rosé ground (blush by day, warm umber at night); resolved light here
+@Test func groundMatchesSpec() { #expect(rgb(NK.ground) == (0xF4, 0xE1, 0xDA)) }
 
 @Test func formaGlowMatchesSpike() { #expect(rgb(Hue.forma.glow) == (0x8B, 0x6C, 0xF0)) }
 

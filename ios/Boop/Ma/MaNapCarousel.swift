@@ -38,11 +38,11 @@ private struct MaTileHead: View {
     let label: String
     var tag: String?
     var body: some View {
-        HStack(spacing: 8) {
-            RZMedal(symbol, size: 34, style: .hue(hue))
-            Text(label).rzLabel(hue)
-            Spacer(minLength: 4)
-            if let tag { RZTag(tag, color: hue) }
+        HStack(spacing: 6) {
+            RZMedal(symbol, size: 30, style: .hue(hue))
+            Text(label).rzLabel(hue).lineLimit(1).minimumScaleFactor(0.7).layoutPriority(1)
+            Spacer(minLength: 2)
+            if let tag { RZTag(tag, color: hue).fixedSize() }
         }
     }
 }

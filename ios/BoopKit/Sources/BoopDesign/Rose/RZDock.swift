@@ -162,9 +162,11 @@ public struct RZDock: View {
 public struct RZDockFloor: View {
     public init() {}
     public var body: some View {
-        LinearGradient(colors: [RZ.groundLow.opacity(0), RZ.groundLow.opacity(0.80), RZ.groundLow.opacity(0.96)],
-                       startPoint: .top, endPoint: .init(x: 0.5, y: 0.7))
-            .frame(height: 128)
+        LinearGradient(stops: [.init(color: RZ.groundLow.opacity(0), location: 0),
+                               .init(color: RZ.groundLow.opacity(0.82), location: 0.45),
+                               .init(color: RZ.groundLow, location: 0.78)],
+                       startPoint: .top, endPoint: .bottom)
+            .frame(height: 150)
             .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
             .accessibilityHidden(true)

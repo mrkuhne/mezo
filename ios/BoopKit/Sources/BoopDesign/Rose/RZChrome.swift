@@ -25,7 +25,9 @@ public struct RZWeekDay: Identifiable, Equatable, Sendable {
     public var accessibility: String
     public init(id: String, letter: String, number: String, isToday: Bool = false, isSelected: Bool = false, isDisabled: Bool = false,
                 mark: Mark = .none, secondDot: Color? = nil, accessibility: String) {
-        self.id = id; self.letter = letter; self.number = number; self.isToday = isToday; self.isSelected = isSelected
+        // one letter set on every page: „Sze" / „Szo" from older week models read „Sz", like the shared week
+        self.id = id; self.letter = letter.count > 2 ? String(letter.prefix(2)) : letter; self.number = number
+        self.isToday = isToday; self.isSelected = isSelected
         self.isDisabled = isDisabled; self.mark = mark; self.secondDot = secondDot; self.accessibility = accessibility
     }
 }

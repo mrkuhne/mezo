@@ -13,7 +13,6 @@ struct EdzesPosterScene: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var isRest: Bool { today.kind == .rest }
-    private var art: String { isRest ? "kaja-ikon-sleep" : "kaja-edzes-dumbbell" }
     private var icon: String {
         switch today.kind {
         case .rest: "moon.zzz.fill"
@@ -61,9 +60,10 @@ struct EdzesPosterScene: View {
                 }
                 if today.showsPoster && !stacked {
                     Spacer(minLength: 0)
-                    Image(art).resizable().scaledToFit().frame(width: 84, height: 84)
-                        .rotationEffect(.degrees(isRest ? 8 : -12))
-                        .accessibilityHidden(true)
+                    // Rosé: the day's emblem struck as a large medallion (copper for a workout, teal for rest)
+                    // instead of the glossy 3D object of the old look
+                    RZMedal(isRest ? "moon.zzz" : "dumbbell", size: 76, style: isRest ? .teal : .copper)
+                        .rotationEffect(.degrees(isRest ? 0 : -12))
                 }
             }
             if !today.facts.isEmpty { facts }

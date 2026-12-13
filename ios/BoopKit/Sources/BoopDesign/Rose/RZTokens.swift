@@ -25,8 +25,12 @@ public enum RZ {
     public static let copperLight = Color.vk(Color(hex: 0xF6D6BB), light: Color(hex: 0xE2B08A))
     public static let copperShade = Color.vk(Color(hex: 0xA5653F), light: Color(hex: 0x8F4F2D))
     /// The lit face of a medallion or the primary pill.
+    /// In the dark the face is struck deeper than the rims' copper, so the white words on it keep their contrast.
     public static var metal: LinearGradient {
-        LinearGradient(colors: [copperLight, copper, copperShade], startPoint: .topLeading, endPoint: .bottomTrailing)
+        LinearGradient(colors: [Color.vk(Color(hex: 0xD49A72), light: Color(hex: 0xE2B08A)),
+                                Color.vk(Color(hex: 0xA9683F), light: Color(hex: 0xB5704A)),
+                                Color.vk(Color(hex: 0x7A4528), light: Color(hex: 0x8F4F2D))],
+                       startPoint: .topLeading, endPoint: .bottomTrailing)
     }
     /// A hairline of metal: the rim of a pane, a ring's edge.
     public static var metalLine: LinearGradient {

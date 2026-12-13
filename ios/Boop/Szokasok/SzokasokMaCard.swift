@@ -96,7 +96,7 @@ struct SzokasokMaCard: View {
                 Text(line).font(.footnote).foregroundStyle(VK.ink2)
             }
         }
-        .maPainted(hue.color, art: "kaja-\(hue.art)")   // the Ma painted card (mezo-r36n9.400)
+        .maPainted(hue.color, art: "kaja-\(hue.art)")   // the Ma painted card (mezo-r36n9.400), a pearl pane in Rosé
         .sensoryFeedback(.success, trigger: lead?.isComplete == true)
     }
 
@@ -134,7 +134,7 @@ struct SzokasokMaCard: View {
                     .accessibilityLabel("\(n.title), \(n.accessibilityState), koppints a rögzítéshez")
             }
         }
-        .padding(12).background(RoundedRectangle(cornerRadius: 18).fill(VK.track))
+        .padding(12).background(RoundedRectangle(cornerRadius: RZ.Radius.tile, style: .continuous).fill(RZ.well))
     }
 
     private func pill(_ title: String, hue: SzHue, action: @escaping () -> Void) -> some View {
@@ -172,7 +172,7 @@ struct SzokasokMaCard: View {
             }
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18).fill(VK.track))
+        .background(RoundedRectangle(cornerRadius: RZ.Radius.tile, style: .continuous).fill(RZ.well))
         .accessibilityElement(children: .combine)
     }
 

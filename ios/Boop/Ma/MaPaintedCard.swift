@@ -11,59 +11,32 @@ struct MaPaintedCard<Ground: View, Content: View>: View {
     @ViewBuilder let ground: () -> Ground
     @ViewBuilder let content: () -> Content
 
+    // Rosé (atlas-rose): one material on Ma — the painted sky and the glossy 3D object gave way to a pearl pane with
+    // the scene's hue as a faint wash; `art` and `ground` are kept for the callers but no longer drawn.
     var body: some View {
         VStack(alignment: .leading, spacing: 16) { content() }
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                ZStack(alignment: .topTrailing) {
-                    ground()
-                    if let art {
-                        Image(art).resizable().scaledToFit().frame(width: artSize, height: artSize)
-                            .rotationEffect(.degrees(-8)).shadow(color: glow.opacity(0.55), radius: 28)
-                            .offset(x: 24, y: 16)
-                            .accessibilityHidden(true)
-                    }
-                }
-                .background(VK.ground)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(VK.fg.opacity(0.10)))
+            .rzPane(padding: 20, tint: glow == .clear ? nil : glow)
     }
 }
 
-/// The card's dark chip eyebrow („SZAKÉRTŐK”, „RUTIN”), optionally with a second chip beside it.
 struct MaChip: View {
     let text: String
     var tint: Color = VK.ink
     var body: some View {
-        Text(text.uppercased()).font(.caption.weight(.bold)).tracking(1.4).foregroundStyle(tint)
+        // Rosé: a quiet pearl capsule with the copper label (the scene's own tint stays for the second chip's meaning
+        // only through its words)
+        Text(text.uppercased()).font(.caption.weight(.bold)).tracking(1.4).foregroundStyle(RZ.copperText)
             .lineLimit(1).minimumScaleFactor(0.8)
             .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(Capsule().fill(.black.opacity(0.28)))
+            .background(Capsule().fill(RZ.well))
     }
 }
 
 extension View {
     /// The painted card as a modifier for a card that lays out its own content (the Szokások card): the hue's
     /// gradient, a small glossy object tucked into the top right corner, radius 28.
+    /// Rosé (atlas-rose): a pearl pane with the hue as a faint wash; the glossy object is no longer drawn.
     func maPainted(_ hue: Color, art: String?, artSize: CGFloat = 76) -> some View {
-        padding(18)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                ZStack(alignment: .topTrailing) {
-                    LinearGradient(colors: [hue.opacity(0.42), hue.opacity(0.12), VK.ground.opacity(0.9)],
-                                   startPoint: .topTrailing, endPoint: .bottomLeading)
-                    if let art {
-                        Image(art).resizable().scaledToFit().frame(width: artSize, height: artSize)
-                            .rotationEffect(.degrees(-8)).shadow(color: hue.opacity(0.5), radius: 20)
-                            .offset(x: 14, y: -10)
-                            .accessibilityHidden(true)
-                    }
-                }
-                .background(VK.ground)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).strokeBorder(VK.fg.opacity(0.10)))
+        rzPane(padding: 18, tint: hue)
     }
 }

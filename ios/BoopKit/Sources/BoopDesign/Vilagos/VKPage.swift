@@ -56,13 +56,18 @@ public struct VKPageHead: View {
     let title: String
     let line: String?
     public init(_ title: String, line: String? = nil) { self.title = title; self.line = line }
+    // Rosé (atlas-rose, owner 2026-12-13 „a header legyen nagyon rövid egy sor"): a deeper page's head is one line
+    // between the back button and its right-hand button — the small ATLAS mark and the title. The sub-line is no
+    // longer drawn; VoiceOver still reads it with the title.
     public var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            RZBrand(compact: true).scaleEffect(0.82, anchor: .leading).padding(.bottom, 1)
-            Text(title).font(RZType.display(24, .medium, relativeTo: .title2)).foregroundStyle(RZ.ink).accessibilityAddTraits(.isHeader)
-                .fixedSize(horizontal: false, vertical: true)
-            if let line { Text(line).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true) }
+        HStack(spacing: 8) {
+            RZEmblem(size: 20)
+            Text(title).font(RZType.display(22, .medium, relativeTo: .title2)).foregroundStyle(RZ.ink)
+                .lineLimit(2).minimumScaleFactor(0.8)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(line.map { "\(title), \($0)" } ?? title)
+        .accessibilityAddTraits(.isHeader)
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .padding(.horizontal, 56)
     }

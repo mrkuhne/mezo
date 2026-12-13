@@ -65,10 +65,9 @@ struct SzakertokMaCard: View {
                 Button(action: onOpenToday) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(t.label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                        Text(t.text).font(.system(size: 30, weight: .semibold, design: .serif)).foregroundStyle(VK.ink)
+                        Text(t.text).font(RZType.hero).foregroundStyle(RZ.ink)
                             .fixedSize(horizontal: false, vertical: true).minimumScaleFactor(0.7)
                     }
-                    .padding(.trailing, 92)   // clear of the glossy object
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
@@ -145,15 +144,10 @@ struct SzakertokMaCard: View {
         }
     }
 
+    /// Rosé: Ma's one copper pill is Atlas's „Beszéljük meg", so the experts answer with pearl pills.
     private func wide(_ title: String, primary: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(primary ? VK.ground : VK.ink)
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .background(Capsule().fill(primary ? AnyShapeStyle(VK.fg) : AnyShapeStyle(Color.black.opacity(0.25))))
-                .contentShape(.capsule)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(title)
+        RZPillButton(title, style: primary ? .secondary : .quiet, action: action)
+            .accessibilityLabel(title)
     }
 
     /// The small label and the one sentence of the „Most jön” row, per card kind.
