@@ -14,6 +14,11 @@ extension MaPage {
                onPick: { pick($0) },
                onWeek: { pick(faWeekStep(from: faDay, by: $0)) },
                onCalendar: { calendarOpen = true },
+               onRefresh: {
+                   // the same loads the page runs when it comes back to the front
+                   if pastDay == nil { await morning?.load(date: Date()) } else { pick(pastDay) }
+                   await loadFood(); await vitals?.load(); await testadatok?.loadCard(); await aHeted?.load()
+               },
                controls: { EmptyView() }) { proxy in
             faStage(proxy)
             FADoors(doors: faDoors(proxy))

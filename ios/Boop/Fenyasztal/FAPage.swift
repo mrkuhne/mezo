@@ -15,10 +15,14 @@ struct FAPage<Controls: View, Content: View>: View {
     /// −1 / +1: a week back or forward; `nil` leaves the strip without the swipe.
     var onWeek: ((Int) -> Void)?
     let onCalendar: () -> Void
+    /// Pull to refresh: the page's own loads (nil = the page has none).
+    var onRefresh: (() async -> Void)?
     @ViewBuilder var controls: () -> Controls
     @ViewBuilder var content: (ScrollViewProxy) -> Content
 
     @State private var compact = false
+    /// Which way the week strip slides when the week changes.
+    @State private var weekForward = true
     @Environment(\.openAccount) private var openAccount
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -26,15 +30,14 @@ struct FAPage<Controls: View, Content: View>: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: FA.gap) {
-                    FAWeekStrip(days: week, selected: maDayString(day),
-                                onPick: { id in if let d = faDate(id) { onPick(d) } }, onWeek: onWeek)
-                        .id(FAPageAnchor.top)
+                    weekStrip.id(FAPageAnchor.top)
                     content(proxy)
                 }
                 .padding(.top, 2)
                 .padding(.bottom, FAPageAnchor.dockRoom)
             }
             .scrollIndicators(.hidden)
+            .faRefreshable(onRefresh)
             .faTracksScroll(compact: $compact)
             .safeAreaInset(edge: .top, spacing: 0) {
                 FAHeader(page: page, dateSpoken: maDateLabel(day), isToday: Calendar.current.isDateInToday(day),
@@ -56,6 +59,30 @@ struct FAPage<Controls: View, Content: View>: View {
             #endif
         }
         .background { FAGround() }
+    }
+
+    /// The week slides in from the side it comes from; the day cells keep their place inside one week.
+    private var weekStrip: some View {
+        let monday = maDayString(faMonday(day))
+        return ZStack {
+            FAWeekStrip(days: week, selected: maDayString(day),
+                        onPick: { id in if let d = faDate(id) { onPick(d) } },
+                        onWeek: onWeek.map { step in { dir in weekForward = dir > 0; step(dir) } })
+                .id(monday)
+                .transition(reduceMotion ? .opacity : .push(from: weekForward ? .trailing : .leading))
+        }
+        .clipped()
+        .animation(reduceMotion ? .easeOut(duration: 0.12) : FAMotion.nav, value: monday)
+        .onChange(of: day) { old, new in
+            // a pick from the calendar: slide the way time went
+            if faMonday(new) != faMonday(old) { weekForward = new > old }
+        }
+    }
+}
+
+private extension View {
+    @ViewBuilder func faRefreshable(_ action: (() async -> Void)?) -> some View {
+        if let action { refreshable { await action() } } else { self }
     }
 }
 
