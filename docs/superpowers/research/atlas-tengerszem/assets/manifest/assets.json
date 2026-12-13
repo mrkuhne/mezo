@@ -873,5 +873,145 @@
     "reference_fields": {},
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts3-a-il-path-fast",
+    "round": "ts3-a",
+    "family": "illustration",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "il-path"
+    ],
+    "purpose": "soft painted illustration \"path\" for cards and empty states",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Soft gouache illustration of a winding path of smooth stepping stones across a soft misty meadow at sunrise. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+    "input": {
+      "prompt": "Soft gouache illustration of a winding path of smooth stepping stones across a soft misty meadow at sunrise. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+      "resolution": "1k",
+      "aspect_ratio": "1:1",
+      "seed": 5305,
+      "output_format": "jpeg"
+    },
+    "seed": 5305,
+    "request_id": "01a2717f-6d49-7df2-9f7e-8c7720817230",
+    "generated_at": "2026-12-13T22:21:54.244Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/ts3-a/ts3-a-il-path-fast.jpg",
+    "bytes": 372544,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts3-a-il-notebook-fast",
+    "round": "ts3-a",
+    "family": "illustration",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "il-notebook"
+    ],
+    "purpose": "soft painted illustration \"notebook\" for cards and empty states",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Soft gouache illustration of an open notebook with a pressed leaf and a pencil lying on it, seen from above. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+    "input": {
+      "prompt": "Soft gouache illustration of an open notebook with a pressed leaf and a pencil lying on it, seen from above. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+      "resolution": "1k",
+      "aspect_ratio": "1:1",
+      "seed": 5308,
+      "output_format": "jpeg"
+    },
+    "seed": 5308,
+    "request_id": "01a2717f-6d48-7b00-bc6a-417e636978cf",
+    "generated_at": "2026-12-13T22:21:54.351Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/ts3-a/ts3-a-il-notebook-fast.jpg",
+    "bytes": 242687,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts3-a-il-pebbles-fast",
+    "round": "ts3-a",
+    "family": "illustration",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "il-pebbles"
+    ],
+    "purpose": "soft painted illustration \"pebbles\" for cards and empty states",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Soft gouache illustration of five smooth pebbles in different pastel colours arranged in a loose circle on pale sand. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+    "input": {
+      "prompt": "Soft gouache illustration of five smooth pebbles in different pastel colours arranged in a loose circle on pale sand. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+      "resolution": "1k",
+      "aspect_ratio": "1:1",
+      "seed": 5307,
+      "output_format": "jpeg"
+    },
+    "seed": 5307,
+    "request_id": "01a2717f-6d48-7342-8e13-266231d5c152",
+    "generated_at": "2026-12-13T22:21:54.415Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/ts3-a/ts3-a-il-pebbles-fast.jpg",
+    "bytes": 416029,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts3-a-il-trail-fast",
+    "round": "ts3-a",
+    "family": "illustration",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "il-trail"
+    ],
+    "purpose": "soft painted illustration \"trail\" for cards and empty states",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "Soft gouache illustration of a gentle mountain trail rising to a small flag on a misty summit. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+    "input": {
+      "prompt": "Soft gouache illustration of a gentle mountain trail rising to a small flag on a misty summit. Gentle pastel palette of sage green, pale sky blue, blush pink, warm cream and fog white; smooth rounded shapes, subtle paper grain, soft light, minimal detail, lots of empty calm space, centred composition. Calm, kind, modern editorial style. No people, no text, no letters, no watermark, no border, no frame.",
+      "resolution": "1k",
+      "aspect_ratio": "1:1",
+      "seed": 5306,
+      "output_format": "jpeg"
+    },
+    "seed": 5306,
+    "request_id": "01a2717f-6d54-7410-985a-6477fbf9db97",
+    "generated_at": "2026-12-13T22:21:54.472Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/ts3-a/ts3-a-il-trail-fast.jpg",
+    "bytes": 353948,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]

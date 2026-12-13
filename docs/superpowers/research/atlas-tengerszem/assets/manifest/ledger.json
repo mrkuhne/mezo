@@ -374,6 +374,66 @@
       "completed_at": "2026-12-13T21:07:31.914Z",
       "billable_units": "1",
       "billed_usd": 0.015
+    },
+    {
+      "id": "ts3-a-il-path-fast",
+      "round": "ts3-a",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.015,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-13T22:21:45.294Z",
+      "request_id": "01a2717f-6d49-7df2-9f7e-8c7720817230",
+      "completed_at": "2026-12-13T22:21:54.242Z",
+      "billable_units": "1",
+      "billed_usd": 0.015
+    },
+    {
+      "id": "ts3-a-il-trail-fast",
+      "round": "ts3-a",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.015,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-13T22:21:45.295Z",
+      "request_id": "01a2717f-6d54-7410-985a-6477fbf9db97",
+      "completed_at": "2026-12-13T22:21:54.471Z",
+      "billable_units": "1",
+      "billed_usd": 0.015
+    },
+    {
+      "id": "ts3-a-il-pebbles-fast",
+      "round": "ts3-a",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.015,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-13T22:21:45.295Z",
+      "request_id": "01a2717f-6d48-7342-8e13-266231d5c152",
+      "completed_at": "2026-12-13T22:21:54.415Z",
+      "billable_units": "1",
+      "billed_usd": 0.015
+    },
+    {
+      "id": "ts3-a-il-notebook-fast",
+      "round": "ts3-a",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.015,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-13T22:21:45.295Z",
+      "request_id": "01a2717f-6d48-7b00-bc6a-417e636978cf",
+      "completed_at": "2026-12-13T22:21:54.350Z",
+      "billable_units": "1",
+      "billed_usd": 0.015
     }
   ],
   "balance_checks": [
@@ -467,6 +527,21 @@
       "balance_after": 13.5040003,
       "deducted_usd": 0.045,
       "booked_usd": 0.045
+    },
+    {
+      "at": "2026-12-13T22:22:15.679Z",
+      "batch": "ts3-a.batch.json",
+      "round": "ts3-a",
+      "jobs": [
+        "ts3-a-il-path-fast",
+        "ts3-a-il-trail-fast",
+        "ts3-a-il-pebbles-fast",
+        "ts3-a-il-notebook-fast"
+      ],
+      "balance_before": 13.3540003,
+      "balance_after": 13.2940003,
+      "deducted_usd": 0.06,
+      "booked_usd": 0.06
     }
   ]
 }

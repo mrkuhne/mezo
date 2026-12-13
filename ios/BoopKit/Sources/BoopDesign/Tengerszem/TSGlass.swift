@@ -281,7 +281,7 @@ public struct TSRoundButton: View {
 
 /// One of the soft painted illustrations (sun, leaf, moon, cairn, reeds), in a rounded frame.
 public struct TSIllustration: View {
-    public enum Name: String, Sendable, CaseIterable { case sun, leaf, moon, cairn, reeds }
+    public enum Name: String, Sendable, CaseIterable { case sun, leaf, moon, cairn, reeds, path, trail, pebbles, notebook }
     private let name: Name
     private let radius: CGFloat
     public init(_ name: Name, radius: CGFloat = 16) { self.name = name; self.radius = radius }
@@ -292,6 +292,65 @@ public struct TSIllustration: View {
             .clipShape(shape)
             .overlay { shape.strokeBorder(.white.opacity(0.6), lineWidth: 1) }
             .accessibilityHidden(true)
+    }
+}
+
+/// A door (round 3, owner 2026-12-13: "not so much info at first, just that it takes you somewhere"): a light glass
+/// card with a painted picture, a small caps eyebrow, a title, one line, and a chevron; the whole card opens the
+/// detail page. An optional single quiet action sits under the line (for a quick action the card had before).
+public struct TSDoor: View {
+    private let picture: TSIllustration.Name
+    private let eyebrow: String?
+    private let title: String
+    private let line: String?
+    private let badge: String?
+    private let actionTitle: String?
+    private let onAction: (() -> Void)?
+    private let onOpen: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    public init(_ picture: TSIllustration.Name, eyebrow: String? = nil, title: String, line: String? = nil,
+                badge: String? = nil, actionTitle: String? = nil, onAction: (() -> Void)? = nil,
+                onOpen: @escaping () -> Void) {
+        self.picture = picture; self.eyebrow = eyebrow; self.title = title; self.line = line; self.badge = badge
+        self.actionTitle = actionTitle; self.onAction = onAction; self.onOpen = onOpen
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button(action: onOpen) {
+                HStack(alignment: .center, spacing: 14) {
+                    if !typeSize.isAccessibilitySize {
+                        TSIllustration(picture, radius: 14).frame(width: 64, height: 64)
+                    }
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 6) {
+                            if let eyebrow { Text(eyebrow).tsPanelTitle() }
+                            if let badge { TSBadge(badge) }
+                        }
+                        Text(title).font(TSType.bodyStrong).foregroundStyle(TS.ink)
+                            .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                        if let line {
+                            Text(line).font(TSType.small).foregroundStyle(TS.ink2)
+                                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(TSPressStyle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel([eyebrow, title, line, badge].compactMap { $0 }.joined(separator: ", "))
+            .accessibilityAddTraits(.isButton)
+            if let actionTitle, let onAction {
+                TSButton(actionTitle, kind: .secondary, action: onAction)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .tsGlass(in: RoundedRectangle(cornerRadius: TS.rCard, style: .continuous), .clear)
     }
 }
 

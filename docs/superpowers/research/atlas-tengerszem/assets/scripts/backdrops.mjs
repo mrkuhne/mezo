@@ -54,6 +54,10 @@ const ILS = {
   moon: 'a crescent moon above a still lake with soft mist and two small hills',
   cairn: 'a small balanced stack of smooth river stones on a misty lakeshore',
   reeds: 'a few tall reeds and grasses by calm water with a soft mist behind',
+  path: 'a winding path of smooth stepping stones across a soft misty meadow at sunrise',
+  trail: 'a gentle mountain trail rising to a small flag on a misty summit',
+  pebbles: 'five smooth pebbles in different pastel colours arranged in a loose circle on pale sand',
+  notebook: 'an open notebook with a pressed leaf and a pencil lying on it, seen from above',
 };
 
 const MODELS = {

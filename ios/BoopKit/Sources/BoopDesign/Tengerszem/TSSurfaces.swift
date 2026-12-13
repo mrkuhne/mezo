@@ -46,9 +46,10 @@ private struct TSGlassModifier<S: InsettableShape>: ViewModifier {
                     switch level {
                     case .pane:
                         shape.fill(.ultraThinMaterial)
-                        shape.fill(dark ? Color(red: 0.10, green: 0.15, blue: 0.18).opacity(0.40) : Color.white.opacity(0.36))
+                        // round 3 (owner: "talán kicsit áttetszőbb"): a thinner veil, more of the photograph shows through
+                        shape.fill(dark ? Color(red: 0.10, green: 0.15, blue: 0.18).opacity(0.30) : Color.white.opacity(0.24))
                     case .inner:
-                        shape.fill(dark ? Color.white.opacity(0.07) : Color.white.opacity(0.44))
+                        shape.fill(dark ? Color.white.opacity(0.07) : Color.white.opacity(0.38))
                     case .chrome:
                         shape.fill(.regularMaterial)
                         shape.fill(dark ? Color(red: 0.10, green: 0.15, blue: 0.18).opacity(0.30) : Color.white.opacity(0.30))
