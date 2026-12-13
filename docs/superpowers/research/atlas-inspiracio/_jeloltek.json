@@ -1,0 +1,535 @@
+{
+ "_leiras": "Curated outside references for the Atlas look research (mezo-r36n9.426). d = direction: ob = organic bento, fc = fluid canvas, im = immersive interface. fit: jo = fits the Atlas look as is, elv = take the principle only (tone or colour does not fit). Dribbble image = https://cdn.dribbble.com/userupload/<img>?resize=1000x ; shot = https://dribbble.com/shots/<shot>. Pictures are hotlinked from their owners, never copied into the repo. tabla.html is generated from this file by _epit.mjs.",
+ "dribbble": [
+  {
+   "d": "ob",
+   "fit": "jo",
+   "shot": "27220668-Cycle-Tracking-Mobile-App-Design-Concept",
+   "title": "Cycle Tracking Mobile App Design Concept",
+   "by": "Victoria Grinevich",
+   "img": "47186667/file/aa26ff411896478e2f7f1b545b2c00e3.png",
+   "hu": "Meleg papírtónus, talpas címek, az adatok körökben és szabálytalan foltokban ülnek. Hangulatban ez áll a legközelebb az Atlashoz."
+  },
+  {
+   "d": "ob",
+   "fit": "jo",
+   "shot": "27363629-Relaxation-Mobile-App",
+   "title": "Relaxation Mobile App",
+   "by": "Pocolo",
+   "img": "47683980/file/27d23f3957561613992372c39b416964.png",
+   "hu": "Fehér alap, halvány színű csempék, mindegyikben egy finom vonalrajz. Szinte ugyanaz a nyelv, mint a mi rajzos kártyáink."
+  },
+  {
+   "d": "ob",
+   "fit": "jo",
+   "shot": "25943402-Pill-Wellness-Mobile-app",
+   "title": "Pill & Wellness – Mobile app",
+   "by": "Tino",
+   "img": "43055098/file/original-2373151b8014fcacbbb2d463adade0ee.png",
+   "hu": "Olajzöld, különböző méretű, puha csempék; a nagy csempe kapja a rajzot, a kicsik a számokat. Pont „a fontosabb kapja a nagyobbat” elv."
+  },
+  {
+   "d": "ob",
+   "fit": "jo",
+   "shot": "26883825-Calorie-Tracking-Mobile-App",
+   "title": "Calorie Tracking Mobile App",
+   "by": "Nixtio",
+   "img": "46061426/file/cc2317431d6f178252491e31c0625c01.png",
+   "hu": "A makrók szirmokként veszik körül a tálat: maga az ábra organikus forma. Jó minta a Kaja napi összesítőjéhez."
+  },
+  {
+   "d": "ob",
+   "fit": "jo",
+   "shot": "27666382-Health-Care-App-Patient-Portal",
+   "title": "Health Care App – Patient Portal",
+   "by": "Ronas IT",
+   "img": "48782522/file/still-67bdb5a2a8a32be857b9248bba4fd443.png",
+   "hu": "Halvány mentazöld, nagy pirula alakú csempék, a grafikon a csempén belül ül. Nyugodt és jól olvasható."
+  },
+  {
+   "d": "ob",
+   "fit": "jo",
+   "shot": "24147135-Habit-Tracker-Mobile-App",
+   "title": "Habit Tracker Mobile App",
+   "by": "Ronas IT",
+   "img": "14505185/file/original-0cf9f4f37b40bb7de453106b4fb639b2.png",
+   "hu": "A szokások különböző méretű körök, egymás mellé pakolva; a méret mutatja a fontosságot. Játékos változat a Szokásokhoz."
+  },
+  {
+   "d": "ob",
+   "fit": "jo",
+   "shot": "27377874-Food-Tracking-Mobile-App-UI-with-AI-Scan",
+   "title": "Food Tracking Mobile App UI with AI Scan",
+   "by": "Nixtio",
+   "img": "47734559/file/f5992514e860864742c28bca2beb663b.png",
+   "hu": "Íves, szeletekre osztott mérő és kerek ételképek meleg szürke alapon. A kerek és a szögletes formák keverése adja az életet."
+  },
+  {
+   "d": "ob",
+   "fit": "elv",
+   "shot": "27919514-Medical-Records-Health-Folder-App",
+   "title": "Medical Records & Health Folder App",
+   "by": "UI Wiki Studio",
+   "img": "49729658/file/c2b27028091e6dbc0fd2449eef36f101.png",
+   "hu": "A csempék sarkai egymásba illenek, mint a mappafülek, így látszik, hogy összetartoznak. A lila szín nem a miénk, a forma igen."
+  },
+  {
+   "d": "ob",
+   "fit": "elv",
+   "shot": "27587386-AuraFit-Fitness-Activity-Tracker-Holistic-Wellness-Mobile-Ap",
+   "title": "AuraFit — Fitness Activity Tracker & Holistic Wellness",
+   "by": "Rasel Mahmud Shakil",
+   "img": "48487848/file/322e83eb4e33d0889acb6d3b5efcd774.jpeg",
+   "hu": "Gyűrűs mérő mellett szabálytalan, folt alakú térképcsempe. A barackszín nem a miénk; a formák keverése a tanulság."
+  },
+  {
+   "d": "ob",
+   "fit": "jo",
+   "shot": "27255038-Arcana-Complete-Brand-Identity-System",
+   "title": "Arcana — Complete Brand Identity System",
+   "by": "Orix Creative",
+   "img": "47304399/file/f1600edb1c4d3aff241f2f663656182a.png",
+   "hu": "Nem app, hanem arculati tábla: akvarell égbolt, olajzöld csempék, hajszálvékony vonalas jel. Megmutatja, hogyan fér össze a festett kép és a szigorú rács."
+  },
+  {
+   "d": "ob",
+   "fit": "jo",
+   "shot": "27930471-TAILS-FABLES-Botanical-Pet-Wellness-Supplements-by-Up-Brands",
+   "title": "TAILS & FABLES — Botanical Pet Wellness",
+   "by": "Up-Brands",
+   "img": "49768973/file/6c7d7f169e011c5bf62e9e76527958a9.jpg",
+   "hu": "Arculati tábla tompa zsálya, rózsa és petrol palettával, botanikus vonaljelekkel. Színreferencia a mi kék–zöld–petrol hármasunkhoz."
+  },
+  {
+   "d": "fc",
+   "fit": "jo",
+   "shot": "27695612-Waymark-Trip-Planner-App-UI",
+   "title": "Waymark · Trip Planner App UI",
+   "by": "sleek.design",
+   "img": "48891201/file/ee3fbe3f1809119f0b8d3d707c7eb099.jpg",
+   "hu": "Bézs papír, sötétzöld tinta, rajzolt térkép útvonallal, mellette a nap egyetlen vonalra fűzve. Színben és hangulatban szinte Atlas."
+  },
+  {
+   "d": "fc",
+   "fit": "jo",
+   "shot": "27872787-Sleep-Apnea-App-Mobile-iOS-App-Design",
+   "title": "Sleep Apnea App Mobile iOS App Design",
+   "by": "Purrweb UI/UX Agency",
+   "img": "49558335/file/still-8350c438725644981d79fe40089a2315.png",
+   "hu": "Bézs papír, ceruzarajz-szerű profil, vékony pályavonalak, petrol gomb. A legközelebbi rokon a grafitos rajzainkhoz."
+  },
+  {
+   "d": "fc",
+   "fit": "jo",
+   "shot": "27000076-Outdoor-Hunt-App-UI-Onboarding-Flow-for-Hunting-Map-Tracking",
+   "title": "Outdoor Hunt App UI — Onboarding Flow",
+   "by": "Mayank Prajapati",
+   "img": "46443434/file/dee9815a250a92f41618655c3b22dae9.png",
+   "hu": "Fehér képernyők, az egyetlen díszítés a domborzati szintvonal. Pontosan az, amit mi is háttérnek használunk."
+  },
+  {
+   "d": "fc",
+   "fit": "jo",
+   "shot": "27587355-VTH-Health-AI-Sleep-Insights-Biomarker-Tracking-Mobile-App",
+   "title": "VTH Health — AI Sleep Insights & Biomarker Tracking",
+   "by": "Rasel Mahmud Shakil",
+   "img": "48487781/file/1ba53d58ceca13284c0065626d73a608.jpeg",
+   "hu": "Fehér lap, a grafikonok keret nélkül, hajszálvonalakkal állnak rajta; a részeket vékony vonal választja el, nem doboz."
+  },
+  {
+   "d": "fc",
+   "fit": "jo",
+   "shot": "27285879-Eli-App-Health-Tracking-App-UI-Mobile",
+   "title": "Eli App – Health Tracking App UI",
+   "by": "RonDesignLab",
+   "img": "47412406/file/fd62fd631e2a02f9869179661e50960f.png",
+   "hu": "Egyetlen vékony görbe megy végig a képernyőn, jelölt pontokkal és egy nagy számmal. A Rutin és a Test trendjei ilyenek lehetnek."
+  },
+  {
+   "d": "fc",
+   "fit": "jo",
+   "shot": "26970862-Oura-Mobile-App-Smart-Ring-Health-Tracking-UI",
+   "title": "Oura Mobile App – Smart Ring Health Tracking UI (koncepció)",
+   "by": "RonDesignLab",
+   "img": "46342796/file/38b5e42b27254424dbe82d11520249cc.jpg",
+   "hu": "A pontszám körül sugárirányban szóródó pontok: az adat maga a díszítés, nincs körülötte keret."
+  },
+  {
+   "d": "fc",
+   "fit": "jo",
+   "shot": "26845450-Oura-Mobile-App-Smart-Ring-Health-Tracking-UI",
+   "title": "Oura Mobile App – Recovery index (koncepció)",
+   "by": "RonDesignLab",
+   "img": "45938028/file/c5d3573ff37d95e9b2b65d7b3c3ca419.jpg",
+   "hu": "Számok és rövid színes sávok lebegnek a fehér lapon, halvány rács előtt. Így néz ki egy összehasonlítás doboz nélkül."
+  },
+  {
+   "d": "fc",
+   "fit": "jo",
+   "shot": "27472030-Synvy-Neuro-Mobile-App-Health-Tracking-App-UI",
+   "title": "Synvy Neuro Mobile App",
+   "by": "RonDesignLab",
+   "img": "48066655/file/adc2c8cb26d98eec1817e0d95208de82.png",
+   "hu": "A képernyő alján vonalzószerű ív mutatja a napi szintet: a mérő a lap széléből nő ki, nem kártyában ül."
+  },
+  {
+   "d": "fc",
+   "fit": "jo",
+   "shot": "27871132-Alvor-Health-Sleep-Tracking-Mobile-App-UI-Design",
+   "title": "Alvor — Health & Sleep Tracking",
+   "by": "Dipa Inhouse",
+   "img": "49551461/file/be0aea99710ed045e9d30fe0c56290cc.png",
+   "hu": "Halványzöld alapon az alvásszakaszok sávjai és a görbék nyugodtan, kevés kerettel. Minta az Alvás részletező oldalához."
+  },
+  {
+   "d": "fc",
+   "fit": "elv",
+   "shot": "27809413-Bike-Rental-App-Map-Navigation",
+   "title": "Bike Rental App – Map Navigation",
+   "by": "Nixtio",
+   "img": "49316683/file/d82fd2dba77d1cc777a5fb240f7ebc14.jpg",
+   "hu": "A domborzati térkép az egész képernyő, az út egy vonal rajta, az összegzés is egy vonal. Sötétebb, mint mi; az elv a fontos."
+  },
+  {
+   "d": "fc",
+   "fit": "elv",
+   "shot": "26415940-Dayree-AI-Wellness-Mood-Tracker-App",
+   "title": "Dayree – AI Wellness & Mood Tracker App",
+   "by": "Plainthing Studio",
+   "img": "44554641/file/f332100da68b1ff635c01d032fbb2418.png",
+   "hu": "Lágy hajnali színátmenet, talpas cím, a hangulatgörbe közvetlenül a lapra rajzolva. Nálunk a színátmenet helyén akvarell lenne."
+  },
+  {
+   "d": "im",
+   "fit": "jo",
+   "shot": "26842330-Flexitee-mobile-login",
+   "title": "Flexitee – mobile login",
+   "by": "Dominik Tyka",
+   "img": "45927594/file/da92aef0700a1fcea6b93f805b45f638.jpg",
+   "hu": "Akvarell táj fut az űrlap mögött és körül, a széle belesimul a fehér lapba. Pontosan így ülhet a mi festett tájunk a tartalom mögött."
+  },
+  {
+   "d": "im",
+   "fit": "jo",
+   "shot": "27881105-Mobile-App-for-a-Wellness-Product-Aroe",
+   "title": "Mobile App for a Wellness Product ✦ Aroe",
+   "by": "HALO LAB",
+   "img": "49590955/file/4a22927130c15852c8f866d23ef98ba0.png",
+   "hu": "Égbolt-jelenet egy tárggyal, rajta talpas betűs üzenet („Ma egyensúlyban van a tested”), a grafikon a jeleneten ül. A Ma nyitóüzenetének rokona."
+  },
+  {
+   "d": "im",
+   "fit": "jo",
+   "shot": "27755701-SleepFlow-Sleep-Better-Unwind-Faster",
+   "title": "SleepFlow — Sleep Better, Unwind Faster",
+   "by": "Orely",
+   "img": "49113449/file/90e579fdde7df67817cfdcc6fd74fd1c.png",
+   "hu": "Rajzolt folyóparti táj tölti ki a nyitóképet, a tartalom a puha horizont alól indul. Minta az alvás és az este jeleneteihez."
+  },
+  {
+   "d": "im",
+   "fit": "jo",
+   "shot": "27684281-Plant-Identification-App-AI-Plant-Scanner-UI",
+   "title": "Plant Identification App, AI Plant Scanner UI",
+   "by": "Diana Larussa",
+   "img": "48848894/file/b9063a31cd35b94ee5c7ebdb1c9f5fe0.png",
+   "hu": "Egyetlen növény nagy főszereplőként fehér alapon, alatta sorban az adatok. Az „egy élő forma, nagyban” elv tiszta példája."
+  },
+  {
+   "d": "im",
+   "fit": "jo",
+   "shot": "27297057-Verdant-Botanical-Wellness-Nutrition-Shopping-App-UI-Design",
+   "title": "Verdant — Botanical Wellness & Nutrition",
+   "by": "Trakshym LLP",
+   "img": "47449742/file/d011c8db008934ca8bff9ed7b4d18ef4.png",
+   "hu": "Mélyzöld levél a teljes nyitóképernyőn, dőlt talpas mondat, egyetlen pirula gomb. Minta egy ünnepélyes belépő- vagy összegző képernyőhöz."
+  },
+  {
+   "d": "im",
+   "fit": "elv",
+   "shot": "27630346-Wellness-App-Mobile-iOS-App-Design",
+   "title": "Wellness App Mobile iOS App Design",
+   "by": "Purrweb UI/UX Agency",
+   "img": "48648462/file/still-bd063a8bf2f7e09fef752102e44e9c28.png",
+   "hu": "Az anatómiai szív kitölti a képernyőt, a pulzusszámok rajta lebegnek. Nálunk ugyanez grafitrajzzal készülne, nem piros térhatású képpel."
+  },
+  {
+   "d": "im",
+   "fit": "elv",
+   "shot": "27866616-Health-Wellness-Tracker-Mobile-App",
+   "title": "Health & Wellness Tracker Mobile App",
+   "by": "Nexux Lab",
+   "img": "49533718/file/still-b4ec1eeda6c77d1d5a47b0305a92ecc5.png",
+   "hu": "Szív és izomzat mint az oldal főszereplője. A Test oldal anatómiai rajzaihoz ad elrendezési mintát."
+  },
+  {
+   "d": "im",
+   "fit": "elv",
+   "shot": "27562191-Mivo-Smart-Personal-Health-Care-Mobile-App",
+   "title": "Mivo – Smart Personal Health Care Mobile App",
+   "by": "RonDesignLab",
+   "img": "48397108/file/4fe06a6280b6f79c84f3245714e53f2a.jpg",
+   "hu": "Fent áttetsző testábra mint jelenet, alulról rácsúszik a tünetek lapja. A „jelenet fent, rácsúszó lap lent” szerkezet jól átvehető."
+  },
+  {
+   "d": "im",
+   "fit": "elv",
+   "shot": "27865485-Neka-UI-Health-Monitoring-Mobile-App-Design",
+   "title": "Neka UI – Health Monitoring Mobile App Design",
+   "by": "RonDesignLab",
+   "img": "49529702/file/cbe4e286e5f3b8fad2b060b2c264d04b.png",
+   "hu": "A felső részt egy sziluett tölti ki, a számok mellette lebegnek, lent puha csempék. Jelenet fent, adatok lent."
+  },
+  {
+   "d": "im",
+   "fit": "elv",
+   "shot": "27566513-Travel-Planning-App-Map-UI-Design",
+   "title": "Travel Planning App Map UI Design",
+   "by": "SoftDoes",
+   "img": "48412205/file/4fbf3cc429383c50c4073ffe10e5997e.jpg",
+   "hu": "Hegygerinc-fotó teljes képernyőn, az útvonal rá van rajzolva. Így lehet a táj egyszerre kép és adat."
+  },
+  {
+   "d": "im",
+   "fit": "elv",
+   "shot": "27149427-AI-Adventure-Travel-App-Concept",
+   "title": "AI Adventure & Travel App Concept",
+   "by": "Sheikh Elias",
+   "img": "46950763/file/61b43d4a4483ee7b095a788e13d7f974.jpg",
+   "hu": "Hegyi jelenetek, a kártyák beleolvadnak a képbe. A kékesszürke, ködös hangulat közel áll az akvarell tájainkhoz."
+  },
+  {
+   "d": "im",
+   "fit": "elv",
+   "shot": "26616534-Meditation-landscape-illustration",
+   "title": "Meditation landscape illustration",
+   "by": "Victoria Aitken",
+   "img": "45201341/file/46ca8ec691b70f195ff6c8dd7fe2df52.png",
+   "hu": "Csak illusztráció: egymás mögötti síkokból épített táj, kis alakkal. A mélységet a rétegek adják, ezeket lehet görgetéskor finoman elmozdítani."
+  },
+  {
+   "d": "im",
+   "fit": "elv",
+   "shot": "27711679-Solara-Wellnes-Tracker-Mobile-App",
+   "title": "Solara – Wellness Tracker Mobile App",
+   "by": "Odama",
+   "img": "48950067/file/e39d531b93a685be23ce886bf9b8158f.png",
+   "hu": "Sötét erdőfotó a teljes háttér, előtte áttetsző lapok. A sötét tónus nem a miénk: ellenpéldának és az elv kedvéért van itt."
+  }
+ ],
+ "pins": [
+  {
+   "pin": "118078821477055583",
+   "title": "Connect Health Tracker & Biomarker Cards UI",
+   "img": "59/f9/ba/59f9bae4c0f200314041dff1b78acf79.jpg",
+   "fit": "elv",
+   "hu": "Puha, párnaszerű csempék különböző színnel és egy-egy nagy számmal. Közelről mutatja, milyen egy „organikus” csempe felülete; a rózsaszín és a fényes hatás nem a miénk."
+  },
+  {
+   "pin": "34691859628693813",
+   "title": "Luma Health App — Modern Wellness & Supplement Tracker UI",
+   "img": "02/b9/4e/02b94e1cf5f5c313126a25f1ba712121.jpg",
+   "fit": "elv",
+   "hu": "Egy fotó tölti ki a képernyőt, rajta a kérdés és egyetlen szám; mellette világos, levegős csempék. Jelenet és adat egy képernyőn."
+  },
+  {
+   "pin": "855472891766834427",
+   "title": "Health tracker app home screen",
+   "img": "56/84/f9/5684f93bea9aed1ac0989e6631600336.jpg",
+   "src": "https://dribbble.com/shots/27178752-AI-Wellness-Mood-Tracker-Mobile-App",
+   "fit": "jo",
+   "hu": "Világos alap, puha csempék és hangulatjelek sora. Nyugodt, levegős elrendezés a napi áttekintéshez."
+  }
+ ],
+ "apps": [
+  {
+   "d": "ob",
+   "fit": "jo",
+   "name": "Balance: Meditation & Sleep",
+   "seller": "Elevate Labs, LLC",
+   "url": "https://apps.apple.com/us/app/balance-meditation-sleep/id1361356590",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/14/3f/55/143f5540-8dc8-da7a-fd91-1302ea42453e/4.jpg/600x1300bb.jpg",
+   "hu": "Megjelent meditációs app: fehér alapon vonalrajzos csempék rácsa. A legtisztább élő példa a „rajz + csempe” párosra."
+  },
+  {
+   "d": "ob",
+   "fit": "jo",
+   "name": "stoic. journal & mental health",
+   "seller": "Stoic app inc.",
+   "url": "https://apps.apple.com/us/app/stoic-journal-mental-health/id1312926037",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/ff/d3/29/ffd329aa-2ff3-659c-17cf-5a1d7fd9a41d/2-iphone-small-en.jpg/600x1300bb.jpg",
+   "hu": "Megjelent naplóapp: fekete-fehér csempék tusrajzokkal. Bizonyítja, hogy a rajzos, egyszínű csempe élesben is működik."
+  },
+  {
+   "d": "ob",
+   "fit": "jo",
+   "name": "Bevel: AI Health Coach",
+   "seller": "Starlight Tech LLC",
+   "url": "https://apps.apple.com/us/app/bevel-ai-health-coach/id6456176249",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/46/fa/41/46fa41ef-5b53-3140-b791-f41730bc6176/1_EN.jpg/600x1300bb.jpg",
+   "hu": "Megjelent egészség-coach: különböző méretű kerek és szögletes csempék alvásra, terhelésre, regenerációra. Ugyanaz a három szám, mint nálunk."
+  },
+  {
+   "d": "ob",
+   "fit": "jo",
+   "name": "Lifesum: AI Calorie Counter",
+   "seller": "Lifesum AB",
+   "url": "https://apps.apple.com/us/app/lifesum-ai-calorie-counter/id286906691",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/a4/e6/a5/a4e6a56e-6608-6d15-36a2-df96c5bb595f/1_hero_ios69_en.jpg/600x1300bb.jpg",
+   "hu": "Megjelent étkezésnapló: világoszöld alap, gyűrű és puha csempék. A Kaja oldal közvetlen rokona."
+  },
+  {
+   "d": "ob",
+   "fit": "jo",
+   "name": "TIDE: Sleep, Focus, Meditation",
+   "seller": "Guangzhou Moreless Network Technology Co., Ltd",
+   "url": "https://apps.apple.com/us/app/tide-sleep-focus-meditation/id1077776989",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/5d/4e/91/5d4e910c-47dc-d04c-021b-89e976e7aa48/05.png/600x1300bb.jpg",
+   "hu": "Megjelent alvás- és fókuszapp: természetképek lekerekített, különböző formájú csempékben. Így lehet tájképet csempébe tenni."
+  },
+  {
+   "d": "ob",
+   "fit": "elv",
+   "name": "How We Feel",
+   "seller": "The How We Feel Project, Inc.",
+   "url": "https://apps.apple.com/us/app/how-we-feel/id1562706384",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/b1/71/46/b1714685-ca5c-f1f3-9eba-9635d201701e/b0bad75c-812d-4171-900c-978c52387b04_HWF-5-5in-Screen-2.png/600x1300bb.jpg",
+   "hu": "Megjelent érzelemnapló: az érzések különböző méretű, egymáshoz simuló körök. Sötét háttéren van, de a pakolás elve tisztán látszik."
+  },
+  {
+   "d": "ob",
+   "fit": "elv",
+   "name": "Headspace: Sleep & Meditation",
+   "seller": "Headspace Inc.",
+   "url": "https://apps.apple.com/us/app/headspace-sleep-meditation/id493145008",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/17/aa/29/17aa2961-e804-11d8-d196-58c486554ffe/7cfe3748-bd48-4629-8716-8735363c19b2_1242x2208bb__U002833_U0029.png/600x1300bb.jpg",
+   "hu": "Megjelent app: lekerekített, puha foltformák és meleg színek. A formái barátságosak, de a hangja gyerekesebb a miénknél."
+  },
+  {
+   "d": "ob",
+   "fit": "elv",
+   "name": "Seek by iNaturalist",
+   "seller": "iNaturalist",
+   "url": "https://apps.apple.com/us/app/seek-by-inaturalist/id1353224144",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource114/v4/30/9b/37/309b3775-6975-8bee-fa2d-38d49ab67dec/46fc4e87-fa48-4f86-9bae-42a59bf2e2b0_iPhone8Plus-1.png/600x1300bb.jpg",
+   "hu": "Megjelent természetfelismerő: kör alakú képek szabad elrendezésben, zöld alapon. Minta a rajzos körcsempékhez."
+  },
+  {
+   "d": "fc",
+   "fit": "jo",
+   "name": "Gentler Streak Workout Tracker",
+   "seller": "Gentler Stories d.o.o.",
+   "url": "https://apps.apple.com/us/app/gentler-streak-workout-tracker/id1576857102",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/f6/63/30/f66330b7-70f0-94d8-b1bf-a8594d5abab2/product_page_alt_1_iphone_1@3x.png/600x1300bb.jpg",
+   "hu": "Megjelent, Apple-díjas edzésapp: a terhelés egy széles, puha „ösvény”, amin belül érdemes maradni. A legjobb élő példa a lapba simuló adatra."
+  },
+  {
+   "d": "fc",
+   "fit": "jo",
+   "name": "Tiimo: To-Do List Planner",
+   "seller": "tiimo ApS",
+   "url": "https://apps.apple.com/us/app/tiimo-to-do-list-planner/id1480220328",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/40/ce/dc/40cedc1c-bb09-4693-9bf5-c5a280804582/iPhone_1290_U00d72796_03.png/600x1300bb.jpg",
+   "hu": "Megjelent, díjazott tervezőapp: a nap egyetlen függőleges idővonal színes, puha állomásokkal. Az Idővonalunk közvetlen mintája."
+  },
+  {
+   "d": "fc",
+   "fit": "jo",
+   "name": "Structured: Daily Planner Todo",
+   "seller": "unorderly GmbH",
+   "url": "https://apps.apple.com/us/app/structured-daily-planner-todo/id1499198946",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/08/16/1f/08161f74-1e5b-3317-1a09-78fc6d0b4a87/6.9__baseline_2.jpg/600x1300bb.jpg",
+   "hu": "Megjelent napirend-app: egy vonalra fűzött nap, pirula alakú állomásokkal. Egyszerűbb, szigorúbb változat ugyanarra."
+  },
+  {
+   "d": "fc",
+   "fit": "jo",
+   "name": "Sunlitt: Sun Tracker & Seeker",
+   "seller": "Flipping Hues Srls",
+   "url": "https://apps.apple.com/us/app/sunlitt-sun-tracker-seeker/id1628751457",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/6b/df/b5/6bdfb522-3c3f-d84e-b078-01b43fa39581/01.jpg/600x1300bb.jpg",
+   "hu": "Megjelent napkövető: bézs alapon a nap pályája ívként rajzolva. Papírtónus és vékony ívek, nagyon közel hozzánk."
+  },
+  {
+   "d": "fc",
+   "fit": "elv",
+   "name": "RISE: Sleep Tracker",
+   "seller": "Rise Science Inc",
+   "url": "https://apps.apple.com/us/app/rise-sleep-tracker/id1453884781",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/aa/66/1b/aa661bed-d23c-2f8b-3473-cbd790fc2582/0177d225-7314-4684-a2e1-6d1c340666be_5.5_SS3.png/600x1300bb.jpg",
+   "hu": "Megjelent alvásapp: a napi energiaszint egyetlen hullám, csúcs és mélypont felirattal. Sötét, de a „görbe a főszereplő” elv átvehető."
+  },
+  {
+   "d": "fc",
+   "fit": "elv",
+   "name": "Flighty – Live Flight Tracker",
+   "seller": "Flighty LLC",
+   "url": "https://apps.apple.com/us/app/flighty-live-flight-tracker/id1358823008",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/aa/9d/fe/aa9dfea2-1574-504f-8d8a-7cf6c1fb2dfa/Title_2.png/600x1300bb.jpg",
+   "hu": "Megjelent, Apple-díjas repülőkövető: az út egy folytonos ív a földgömbön, nem lista. A „folyamat mint útvonal” mintája."
+  },
+  {
+   "d": "im",
+   "fit": "jo",
+   "name": "Water tracker Waterllama",
+   "seller": "Llama Luna Apps Inc",
+   "url": "https://apps.apple.com/us/app/water-tracker-waterllama/id1454778585",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/23/ef/08/23ef0884-6a6e-1e31-803a-07321e4c4870/11c7ef47-7734-478b-ab82-9123e8f0dd80_3_-_waterminder_-_plant_nanny_-_water_reminder_free.png/600x1300bb.jpg",
+   "hu": "Megjelent vízivás-követő: a rajzolt figura maga a mérő, színnel telik meg. „Élő forma mint mérőműszer”: ez nagyon a miénk lehet."
+  },
+  {
+   "d": "im",
+   "fit": "jo",
+   "name": "Planta: Plant & Garden Care",
+   "seller": "Planta AB",
+   "url": "https://apps.apple.com/us/app/planta-plant-garden-care/id1410126781",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/3d/a9/cb/3da9cbd0-7d4e-850b-25a8-ec5c23b082bf/89ccdf54-1ee6-4acf-a87e-c61e1823ba9d_1242x2208bb-2.png/600x1300bb.jpg",
+   "hu": "Megjelent növénygondozó: világos alap, nagy növénykép a tartalom mögött és mellett. Világos, levegős jelenet, tónusban közel hozzánk."
+  },
+  {
+   "d": "im",
+   "fit": "elv",
+   "name": "Oura",
+   "seller": "Oura Health Oy",
+   "url": "https://apps.apple.com/us/app/oura/id1043837948",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/5b/fe/41/5bfe410b-f7ee-fac9-b256-c4d2505d9593/02_-_AS_-_EN_-__1284x2778_-_Home_view_-_Morning.jpg/600x1300bb.jpg",
+   "hu": "Megjelent app: a napi pontszám egy hegyi táj előtt áll. A „képernyő mint hely” legismertebb egészségappos példája; sötét, ezért csak az elv."
+  },
+  {
+   "d": "im",
+   "fit": "elv",
+   "name": "Finch: Self-Care Pet",
+   "seller": "Finch Care Public Benefit Corporation",
+   "url": "https://apps.apple.com/us/app/finch-self-care-pet/id1528595748",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/e8/ca/ee/e8caee25-4118-702c-c751-02a9ce6b8c66/iPhone_social_large_02.jpg/600x1300bb.jpg",
+   "hu": "Megjelent önápoló app: fent rajzolt, élő jelenet, alatta a napi teendők lapja. Jelenet és lista egy képernyőn."
+  },
+  {
+   "d": "im",
+   "fit": "elv",
+   "name": "(Not Boring) Weather",
+   "seller": "Not Boring Software LLC",
+   "url": "https://apps.apple.com/us/app/not-boring-weather/id1531063436",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/6b/ab/1e/6bab1e8e-2705-4718-5ff9-2e9b0e579589/81964e46-2d92-4644-96ce-d3a864bb5d58_weather-iphoneB-2.png/600x1300bb.jpg",
+   "hu": "Megjelent, díjazott időjárásapp: egy lebegő sziget a főszereplő, az adat alatta. Megmutatja, mennyit elbír egyetlen erős kép."
+  },
+  {
+   "d": "im",
+   "fit": "elv",
+   "name": "Calm",
+   "seller": "Calm.com, Inc.",
+   "url": "https://apps.apple.com/us/app/calm/id571800810",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/0a/f0/92/0af09220-f75a-0039-30fb-8547a2985c71/App_Store_iOS_Day_-_1__U005b5.5in_U005d.jpg/600x1300bb.jpg",
+   "hu": "Megjelent app: hegyi tó a teljes háttér. Egyszerű, de működik: a kép adja a nyugalmat, nem a díszítés."
+  },
+  {
+   "d": "im",
+   "fit": "elv",
+   "name": "Lumy",
+   "seller": "Raja Vijayaraman",
+   "url": "https://apps.apple.com/us/app/lumy/id908905093",
+   "img": "https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/ce/69/9c/ce699cdb-6980-ac3a-4a48-87c17587f033/03_APP_IPHONE_65.png/600x1300bb.jpg",
+   "hu": "Megjelent napfény-app: a nap pályája az égbolt-jelenetben. A napszak mint háttér ötlete jó az alváshoz és a reggelhez."
+  }
+ ]
+}
