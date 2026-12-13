@@ -83,13 +83,16 @@ struct EdzesFulFixtureTab: View {
     @State private var layer: String?
     @State private var calendar = false
     @State private var selected = 3
+    @Environment(\.ckLook) private var ckLook
 
     var body: some View {
         ZStack {
-            EdzesFulView(model: EdzesFulFixture.model(variant, selected: selected), actions: EdzesFulActions(
+            let model = EdzesFulFixture.model(variant, selected: selected)
+            let actions = EdzesFulActions(
                 openMezo: {}, buildOrStart: {}, customWorkout: { layer = "custom" },
                 calendar: { calendar = true },
-                pickDay: { d in selected = (Int(d.suffix(2)) ?? 10) - 7 }))
+                pickDay: { d in selected = (Int(d.suffix(2)) ?? 10) - 7 })
+            if ckLook { CKEdzesFace(model: model, actions: actions) } else { EdzesFulView(model: model, actions: actions) }
         }
         .navigationDestination(item: $layer) { _ in
             EdzesFulCustomPage(workouts: EdzesFulFixture.customs, onBack: { layer = nil }).vkPage()

@@ -119,6 +119,7 @@ struct EdzesRoom: View {
     @State private var mezoFlow = MezoFlowState()
     /// S4 (`mezo-r36n9.288.6`): the shell's Edzés tab shows the Világos face; the room's flows stay the same.
     @Environment(\.edzesVilagos) private var vilagos
+    @Environment(\.ckLook) private var ckLook
     @Environment(SportStore.self) private var sportStore: SportStore?
     @State private var fulDay: String?
     @State private var fulLayer: EdzesFulLayer?
@@ -503,7 +504,10 @@ struct EdzesRoom: View {
     // MARK: - Világos face (S4)
 
     @ViewBuilder private var vilagosFace: some View {
-        EdzesFulView(model: fulModel, actions: fulActions)
+        Group {
+            // the Csillagkép look experiment (`mezo-r36n9.436`): the same model and actions, another face
+            if ckLook { CKEdzesFace(model: fulModel, actions: fulActions) } else { EdzesFulView(model: fulModel, actions: fulActions) }
+        }
         .navigationDestination(item: $fulLayer) { layer in
             fulLayerView(layer).environment(store?.videos).nkToast($toast).vkPage()
         }
