@@ -30,6 +30,20 @@ struct AtriumHeader: View {
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
             }
         }
+        // compact: the floor scrolls under the header, so a soft veil of the floor's colour keeps the row legible
+        .background(alignment: .top) {
+            if compact {
+                let total = chrome.topInset + ATSceneMetrics.headerRow + 30
+                let solid = (chrome.topInset + ATSceneMetrics.headerRow - 2) / total
+                LinearGradient(stops: [.init(color: AT.floor, location: 0), .init(color: AT.floor.opacity(0.96), location: solid),
+                                       .init(color: AT.floor.opacity(0), location: 1)],
+                               startPoint: .top, endPoint: .bottom)
+                    .frame(height: total)
+                    .offset(y: -chrome.topInset)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
+        }
         .animation(reduceMotion ? .easeInOut(duration: 0.18) : ATMotion.nav, value: compact)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }

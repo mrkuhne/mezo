@@ -249,7 +249,8 @@ struct AtriumShell: View {
     }
 
     /// Simulator review: `-vtab ma|etel|naplo|edzes|test`, `-previewScore …`, `-previewLayer chat`, `-previewRoom …`,
-    /// `-atriumBar collapsed`, `-atriumDay -1` (days from today).
+    /// `-atriumScroll 560` (scroll the page: the bar folds), `-atriumDay 2` (the shared day N days back),
+    /// `-atriumCalendar YES`, `-atriumDemo YES` (the recording autopilot).
     private func applyPreview() {
         let d = UserDefaults.standard
         if let t = d.string(forKey: "vtab").flatMap(ATRoom.init(rawValue:)) { chrome.room = t }
@@ -284,7 +285,7 @@ struct AtriumShell: View {
         if d.bool(forKey: "atriumDemo") { Task { await demo() } }
         if d.bool(forKey: "atriumCalendar") { Task { try? await Task.sleep(for: .seconds(3)); calendarOpen = true } }
         if d.object(forKey: "atriumDay") != nil,
-           let day = Calendar.current.date(byAdding: .day, value: d.integer(forKey: "atriumDay"), to: chrome.day) {
+           let day = Calendar.current.date(byAdding: .day, value: -abs(d.integer(forKey: "atriumDay")), to: chrome.day) {
             chrome.pick(day)
         }
     }

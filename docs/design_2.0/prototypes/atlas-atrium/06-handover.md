@@ -22,7 +22,7 @@ xcrun simctl launch booted io.mrkuhne.boop -preview shell -appearance light -vta
 ```
 
 Launch arguments (DEBUG): `-preview shell` (local preview data, no network), `-appearance light|dark`,
-`-vtab ma|etel|naplo|edzes|test`, `-atrium NO` (baseline for comparison), `-atriumDay -1` (shared day N days back),
+`-vtab ma|etel|naplo|edzes|test`, `-atrium NO` (baseline for comparison), `-atriumDay 2` (shared day N days back), `-atriumScroll 560` (page scrolled: bar folded), `-atriumCalendar YES`, `-atriumDemo YES` (the recording autopilot),
 plus the baseline's own review flags (`-previewScore …`, `-previewLayer chat`, `-previewRoom alvas|suly|sport|etel`,
 `-holdLoading YES` for skeletons, `-previewOffline YES`).
 

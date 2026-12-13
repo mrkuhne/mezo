@@ -11,7 +11,6 @@ import BoopDesign
 struct AtriumBar: View {
     @Environment(AtriumChrome.self) private var chrome
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Namespace private var marker
     let onSelect: (ATRoom) -> Void
     let onAsk: () -> Void
     let onPlus: () -> Void
@@ -46,12 +45,6 @@ struct AtriumBar: View {
                 } label: {
                     VStack(spacing: 2) {
                         ZStack {
-                            if active {
-                                ATArch(foot: 9).fill(AT.sage)
-                                    .overlay { ATArch(foot: 9).strokeBorder(.white.opacity(0.3), lineWidth: 0.8) }
-                                    .frame(width: 40, height: collapsed ? 40 : 30)
-                                    .matchedGeometryEffect(id: "marker", in: marker)
-                            }
                             ATGlyphView(glyph: r.glyph, size: 21, weight: active ? 1.9 : 1.6,
                                         color: active ? AT.onSage : AT.ink2)
                                 .offset(y: active ? 1.5 : 0)
@@ -74,6 +67,22 @@ struct AtriumBar: View {
                 .accessibilityLabel(collapsed ? "Menü megnyitása, most: \(r.title)" : r.title)
                 .accessibilityAddTraits(active && !collapsed ? [.isSelected] : [])
             }
+        }
+        // the active tile: one shape that slides between the tabs (a matched-geometry tile could stay behind at the
+        // old tab when the room changed without an animation, e.g. on launch)
+        .background(alignment: .topLeading) {
+            GeometryReader { g in
+                let idx = CGFloat(chrome.room.index)
+                let tab = collapsed ? g.size.width : g.size.width / CGFloat(ATRoom.allCases.count)
+                let h: CGFloat = collapsed ? 40 : 30
+                let top: CGFloat = collapsed ? (g.size.height - 40) / 2 : (g.size.height - 44) / 2
+                ATArch(foot: 9).fill(AT.sage)
+                    .overlay { ATArch(foot: 9).strokeBorder(.white.opacity(0.3), lineWidth: 0.8) }
+                    .frame(width: 40, height: h)
+                    .offset(x: (collapsed ? 0 : idx * tab) + (tab - 40) / 2, y: top)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
         .padding(.horizontal, collapsed ? 0 : 6)
         .frame(maxWidth: collapsed ? Self.height : .infinity, maxHeight: .infinity)
