@@ -291,7 +291,7 @@ struct NaploStone: View {
             .accessibilityHidden(true)
         case .add(let label, _, let action):
             Button(action: action) {
-                Text(label).font(.footnote.weight(.bold)).foregroundStyle(RZ.ink)
+                Text(label).font(.footnote.weight(.bold)).foregroundStyle(RZ.cocoaSolid)
                     .padding(.horizontal, 16).frame(minHeight: 44)
                     .background(Capsule().fill(.white).shadow(color: .black.opacity(0.18), radius: 6, y: 3))
                     .contentShape(Capsule())
@@ -305,7 +305,7 @@ struct NaploStone: View {
 
     private func stoneButton(_ symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(RZ.ink)
+            Image(systemName: symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(RZ.cocoaSolid)
                 .frame(width: 38, height: 38)
                 .background(Circle().fill(.white).shadow(color: .black.opacity(0.18), radius: 5, y: 2))
                 .frame(width: 44, height: 44).contentShape(Circle())

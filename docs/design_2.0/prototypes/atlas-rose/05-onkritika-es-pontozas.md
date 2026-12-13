@@ -63,3 +63,35 @@ egyszerű színfordítás. Atlas arca a délkörös rézérme. Az üzenete föl�
 | Értékközvetítés | 15 | 11 | Prémium, nyugodt; az adatok elöl |
 | Technikai minőség | 10 | 8 | Ugyanazok az adatforrások, nincs új szerverlogika, fordul, a készlet tesztjei zöldek |
 | **Összesen** | **100** | **73** | |
+
+## Második, bátor kör (2026-12-13) — újraértékelés
+
+**Mi változott.** Az első kör az eredeti app elrendezését színezte át. A második a referencia saját tárgyaiból
+rakja össze az oldalakat:
+
+- Ma, Étel és Test egy-egy középre állított rózsaarany ékszer-címerrel nyit.
+- Napló és Edzés egy tájképes kártyával nyit, rajta fehér gombbal.
+- A műveletcsoportok díszcsempék lettek.
+- A listák vastag gyöngyház kapszulák, bennük csokoládé érme.
+- A Napló kézi rögzítése három kiemelő kő: mélyzöld víz, réz koffein, barack alkohol.
+- A betű talpas lett, és az egész képernyő egy üveglap, átlós fénysávokkal.
+
+**Ami még gyenge:**
+
+- A mély aloldalak (szobák, varázslók, beállítások) még az első kör anyagában vannak. Színben illeszkednek, de nem
+  kaptak címert, tájképet vagy köveket.
+- Az alvás oszlopai a saját levendula színükben maradtak (ez mért szín). A rózsás képen ez az egyetlen hideg folt.
+- Néhány hosszú szöveg sűrű a kis csempéken, például az Egészség csempe mondata a Ma oldalon.
+- A Ma oldalon a Terhelés felirata („Mai cél 20–40 %”) két sorba törik.
+- A tájképek csak hangulatot adnak. Ha nincs kép, a kártya akkor is olvasható, de a rózsás hatás gyengébb.
+
+| Szempont | Súly | Pont (2. kör) | Indok |
+|---|---|---|---|
+| Egyediség | 15 | 13 | Saját „ékszerdoboz” nyelv: címer, kövek, tájkép, talpas betű; már nem az eredeti vonal |
+| Koherencia | 15 | 12 | Az öt főoldal és a sáv egy nyelv; a mély aloldalak még nem |
+| Használhatóság | 20 | 15 | Ugyanaz a rövid fejléc és közös nap; a címerek több helyet vesznek el a tartalom elől |
+| Hierarchia | 15 | 13 | Oldalanként egy erős nyitó tárgy, utána csempék és kapszulák |
+| Mozgás | 10 | 6 | Az első kör átmenetei megmaradtak, újak nem készültek |
+| Értékközvetítés | 15 | 13 | Prémium, nyugodt, a referencia hangulata mindenhol |
+| Technikai minőség | 10 | 8 | Ugyanazok az adatforrások és műveletek; fordul, tesztek a 04-es dokumentumban |
+| **Összesen** | **100** | **80** | |

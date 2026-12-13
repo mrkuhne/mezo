@@ -366,6 +366,10 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
 > (`RZPage`/`RZHeader`), the shared day `AtlasDay`, Étel promoted from the Kaja room to a tab. Stores, routes and
 > server calls are unchanged. Everything below still describes `main`. Direction, function map, run guide and
 > self-critique: `docs/design_2.0/prototypes/atlas-rose/`.
+> Second, bolder round on the same branch (owner: round one was too close to the old layout): serif type, cocoa
+> medallions, a rose-gold jewel crest (`RZCrest`, `RZGaugeMedal` ≥ 150 pt), photo cards (`RZPhotoCard`, six generated
+> mood photos `rz-*` in `BoopDesign/Resources/Photos.xcassets`, ~0.12 USD), jewel tiles (`RZJewelTile`) and the
+> glass-slab ground with reflections; every page keeps its stores, actions and DEBUG flags.
 
 - **The app icon (`mezo-r36n9.34`, 2026-11-13):** the Napkelte scene itself — Forma's painted sky, the four hazy
   ridges and the orb cresting them — with the iOS 18 dark and tinted variants. It is generated, not hand-drawn:

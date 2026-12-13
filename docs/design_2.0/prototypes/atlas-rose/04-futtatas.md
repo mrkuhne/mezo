@@ -51,3 +51,17 @@ token tests that pin the ground and the light ink now expect the Rosé values).
   follows → „Ma" back → score zoom into the detail → back), `03-sotet-plusz-es-atlas` (dark: „+" panel, Atlas chat,
   Étel scroll), `04-teljes-ut` (one longer walk through all of it). HEVC, 390 px wide, made with `simctl io
   recordVideo` and re-encoded to stay small.
+
+## Második, bátor kör (2026-12-13)
+
+- **Tesztek:**
+  - az app tesztjei: `✔ Test run with 1094 tests in 135 suites passed`;
+  - a készlet tesztjei: `✔ Test run with 112 tests in 9 suites passed`.
+
+  Egy készletteszt ennek a körnek a közepén néha a sötét színt olvasta: a tesztek párhuzamosan futnak, és ez
+  megzavarta a megjelenítési módot. Javítás: a teszt most mindig a világos módban olvassa a színt.
+- **Képek:** `kepek/` — az új 20 képernyőkép és két áttekintő lap. Az első kör képei a `kepek/1-kor/` mappában
+  maradtak.
+- **Felvétel:** `felvetelek/05-bator-kor-fulek.mp4`. A Ma oldal görgetése (a sáv összecsukódik, majd visszajön),
+  aztán Étel, Napló, Edzés, Test, végül görgetés a Test oldalon.
+- **A bemutató fejlesztői kapcsolói** változatlanok (03-as dokumentum, 8. szakasz).

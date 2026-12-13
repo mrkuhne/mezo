@@ -256,11 +256,11 @@ private struct MaHealthSlide: View {
     }
 }
 
-func slideLabel(_ t: String) -> some View {
+@MainActor func slideLabel(_ t: String) -> some View {
     Text(t).rzLabel(RZ.copperText, tracking: 2)
 }
 
-func slidePill(_ t: String) -> some View {
+@MainActor func slidePill(_ t: String) -> some View {
     Text(t).font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(RZ.ink)
         .padding(.horizontal, 10).padding(.vertical, 5)
         .background(Capsule().fill(Color.vk(.white.opacity(0.12), light: .white.opacity(0.8))))

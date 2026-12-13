@@ -5,7 +5,7 @@ import SwiftUI
 
 private func rgb(_ c: Color) -> (Int, Int, Int) {
     var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-    UIColor(c).getRed(&r, green: &g, blue: &b, alpha: &a)
+    UIColor(c).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)).getRed(&r, green: &g, blue: &b, alpha: &a)
     return (Int((r * 255).rounded()), Int((g * 255).rounded()), Int((b * 255).rounded()))
 }
 
@@ -39,7 +39,7 @@ private func rgb(_ c: Color) -> (Int, Int, Int) {
 }
 
 // atlas-rose: the old kit's ground follows the Rosé ground (blush by day, warm umber at night); resolved light here
-@Test func groundMatchesSpec() { #expect(rgb(NK.ground) == (0xEF, 0xD7, 0xCE)) }
+@Test func groundMatchesSpec() { #expect(rgb(NK.ground) == (0xF4, 0xE1, 0xDA)) }
 
 @Test func formaGlowMatchesSpike() { #expect(rgb(Hue.forma.glow) == (0x8B, 0x6C, 0xF0)) }
 

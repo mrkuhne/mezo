@@ -100,3 +100,39 @@ elemeik (fejléc, szakaszcím, gombok, chipek, Atlas-érme) kapták meg az új a
 `-preview shell` mellett: `-vtab ma|etel|naplo|edzes|test` · `-appearance light|dark` · `-dock folded` ·
 `-atlasIntel YES` (az intelligencia-helyek mintája a Ma oldalon: egy fő gomb a hősben „Miért látom ezt?”-tel és egy
 „Atlas észrevette” kártya; kitalált minta-szöveg, szerverhívás nélkül).
+
+## 9. Második, bátor kör (2026-12-13): hová került a funkció
+
+Az oldalak ugyanazokat az adatokat és műveleteket hívják. Csak a megjelenés és az elrendezés változott. Ahol egy
+funkció máshová került:
+
+- **Ma.**
+  - A három pontszám közül a Regeneráció középen áll, nagy ékszerként.
+  - A Terhelés és az Alvás alatta két kis kapszula. Mindhárom ugyanúgy a saját részletoldalát nyitja.
+  - Atlas üzenete tájképes kártya lett: a „Beszéljük meg” gomb nyitja a beszélgetést, a teljes szöveg a kártya alján
+    olvasható. A kép maga nem gomb.
+  - „Atlas a tegnapodról” a kártya alján, kapszulaként.
+  - Az idővonal sorait egy vékony rézszál köti össze.
+- **Étel.**
+  - A pontszám ékszer-címer; koppintásra ugyanúgy a pontszám aloldalát nyitja.
+  - A három makró egy-egy kis érme.
+  - A rögzítés hat díszcsempe.
+  - Az óránkénti „+” rács helyett egyetlen „Étkezés egy adott órára” sor van, amely 06 és 22 óra közötti
+    választót nyit. A rács „most” vonala megszűnt.
+  - A keresés tájképes kártya lett.
+- **Napló.**
+  - A négy bejelentkezés a tájképes kártya alján négy érme: kész, kimaradt + „Pótlom”, most.
+  - A kész érmére koppintva továbbra is látszanak a válaszok.
+  - A víz, a koffein és az alkohol kő-csempék, ugyanazokkal a gombokkal.
+- **Edzés.**
+  - A mai edzés tájképes kártya: Indítás, Folytatás vagy az eredmény a képen, „Másik nap” alatta.
+  - A blokk hetei érmék.
+  - A szabad edzések két csempe; a teljes leírásuk a felolvasó szövegében maradt.
+  - A sportok kapszulák, kész vagy tervezett jellel.
+  - Az izmok egyenként kis csempék.
+- **Test.**
+  - Az Egészségfigyelő ékszer-címer.
+  - Az Alvás tájképes kártya, a „Részletek” gomb nyitja az éjszakát.
+  - A Súly és a Testadatok két tábla nagy számokkal.
+
+Egyetlen funkció sem maradt ki.
