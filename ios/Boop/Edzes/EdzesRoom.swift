@@ -177,8 +177,12 @@ struct EdzesRoom: View {
         }
         .sheet(isPresented: $showGym) {
             if let store {
-                GymSheet(store: store, hue: hue)
-                    .vkSheetStyle([.large])
+                if vilagos {
+                    KVEdzesGymSheet(store: store).kvSheetStyle([.large])   // Kavics look; the player keeps `GymSheet`
+                } else {
+                    GymSheet(store: store, hue: hue)
+                        .vkSheetStyle([.large])
+                }
             }
         }
         // The per-user folders are built when the session signs in, which can land a render
@@ -503,17 +507,17 @@ struct EdzesRoom: View {
     // MARK: - Világos face (S4)
 
     @ViewBuilder private var vilagosFace: some View {
-        EdzesFulView(model: fulModel, actions: fulActions)
+        KVEdzesPage(model: fulModel, actions: fulActions)   // Kavics look (mezo-r36n9.435); `EdzesFulView` is the old face
         .navigationDestination(item: $fulLayer) { layer in
             fulLayerView(layer).environment(store?.videos).nkToast($toast).vkPage()
         }
         .sheet(isPresented: $fulCalendar) {
-            VKCalendarSheet(selected: EdzesFulBuild.date(fulDay ?? fulToday) ?? Date(), hue: .terheles,
+            KVCalendarSheet(selected: EdzesFulBuild.date(fulDay ?? fulToday) ?? Date(), hue: .clay,
                             marks: fulCalendarMarks, latest: block.flatMap { EdzesFulBuild.date($0.endDate) }) { picked in
                 fulCalendar = false
                 fulPick(EdzesFulBuild.ymd(picked))
             }
-            .vkSheetStyle()
+            .kvSheetStyle()
         }
         .sheet(isPresented: $fulSportLog) {
             SportLogSheet(tonight: sportStore?.week?.tonight, lastRpe: sportStore?.lastRpe ?? 6, withWhen: true) { payload in

@@ -13,6 +13,7 @@ struct NapView: View {
     /// The way back to the home screen's ring (nil = Ma is the place's own root).
     var onHome: (@MainActor @Sendable () -> Void)? = nil
     @Environment(\.openAccount) private var openAccount
+    @Environment(\.edzesVilagos) private var edzesVilagos
     @Environment(HealthLink.self) private var link: HealthLink?
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(Session.self) private var session
@@ -138,7 +139,22 @@ struct NapView: View {
     /// Not connected, syncing, learning, offline, loading or a failed brief — in the new look (S6 `mezo-r36n9.288.10`):
     /// back and the account on the glass, a quiet lit head with a still ring holding the state's word, the words and
     /// the one action; the Health row and the calendar note below.
-    private func page(_ s: NapEmptyState, copy: NapCopy, offline: Bool, onAction: @escaping () -> Void) -> some View {
+    @ViewBuilder private func page(_ s: NapEmptyState, copy: NapCopy, offline: Bool, onAction: @escaping () -> Void) -> some View {
+        if edzesVilagos {
+            // The Edzés tab's Kavics frame (mezo-r36n9.435): the same words and action, in the one-line header page.
+            KVEdzesEmptyPage(copy: copy, fraction: s.syncFraction, offline: offline, onAction: onAction) {
+                if let link { ConnectCard(link: link) { connecting = true } }
+                if s == .noCalendar {
+                    VKNote(icon: "calendar", title: "A naptárad még üres nálam",
+                           line: "Add hozzá a Google-fiókod az iPhone-on: Beállítások › Naptár › Fiókok, és onnan én is látom.")
+                }
+            }
+        } else {
+            napPage(s, copy: copy, offline: offline, onAction: onAction)
+        }
+    }
+
+    private func napPage(_ s: NapEmptyState, copy: NapCopy, offline: Bool, onAction: @escaping () -> Void) -> some View {
         ScrollView {
             VStack(spacing: VK.gap) {
                 VStack(spacing: 14) {

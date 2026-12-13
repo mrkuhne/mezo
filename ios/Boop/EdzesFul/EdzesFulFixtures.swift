@@ -86,7 +86,7 @@ struct EdzesFulFixtureTab: View {
 
     var body: some View {
         ZStack {
-            EdzesFulView(model: EdzesFulFixture.model(variant, selected: selected), actions: EdzesFulActions(
+            KVEdzesPage(model: KVEdzesFixture.model(variant, selected: selected), actions: EdzesFulActions(
                 openMezo: {}, buildOrStart: {}, customWorkout: { layer = "custom" },
                 calendar: { calendar = true },
                 pickDay: { d in selected = (Int(d.suffix(2)) ?? 10) - 7 }))
@@ -95,8 +95,8 @@ struct EdzesFulFixtureTab: View {
             EdzesFulCustomPage(workouts: EdzesFulFixture.customs, onBack: { layer = nil }).vkPage()
         }
         .sheet(isPresented: $calendar) {
-            VKCalendarSheet(selected: Date(), hue: .terheles, marks: [], latest: nil) { _ in }
-                .vkSheetStyle()
+            KVCalendarSheet(selected: Date(), hue: .clay, marks: [], latest: nil) { _ in }
+                .kvSheetStyle()
         }
         .onAppear {
             if ["plan", "custom"].contains(variant) { layer = variant }
