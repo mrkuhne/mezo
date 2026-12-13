@@ -100,6 +100,9 @@ struct ParaNaploFour: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(spoken(m))
         .accessibilityAddTraits(isDone ? .isButton : [])
+        .accessibilityActions {
+            if case .missed(catchUp: true) = m.state { Button("Pótlom") { onCatchUp(m.slot) } }
+        }
     }
 
     private func spoken(_ m: DayFour.Moment) -> String {

@@ -434,13 +434,15 @@ struct ParaLoadGauge: View {
     var hue: Color = .white
     /// Nothing measured: only the empty scale.
     var empty = false
+    /// Past the top of the scale (Terhelés over 100 %): a bright bar at the arc's end, as the old dial drew.
+    var over = false
     @State private var shown: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduce
 
     private var target: Double { empty ? 0 : min(max(value / max(top, 1), 0), 1) }
 
     var body: some View {
-        ParaLoadGaugeFace(t: shown, band: band.map { ($0.lowerBound / max(top, 1))...min($0.upperBound / max(top, 1), 1) }, hue: hue, empty: empty)
+        ParaLoadGaugeFace(t: shown, band: band.map { ($0.lowerBound / max(top, 1))...min($0.upperBound / max(top, 1), 1) }, hue: hue, empty: empty, over: over)
             .onAppear { withAnimation(reduce ? nil : PRMotion.settle.delay(0.15)) { shown = target } }
             .onChange(of: target) { _, v in withAnimation(reduce ? PRMotion.still : PRMotion.settle) { shown = v } }
             .accessibilityHidden(true)
@@ -452,6 +454,7 @@ private struct ParaLoadGaugeFace: View, @preconcurrency Animatable {
     let band: ClosedRange<Double>?
     let hue: Color
     let empty: Bool
+    var over = false
     var animatableData: Double { get { t } set { t = newValue } }
 
     var body: some View {
@@ -467,6 +470,7 @@ private struct ParaLoadGaugeFace: View, @preconcurrency Animatable {
             }
             guard !empty else { return }
             ctx.stroke(arc(0, max(t, 0.001)), with: .color(hue), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+            if over { ctx.stroke(arc(0.93, 1), with: .color(.white), style: StrokeStyle(lineWidth: 7, lineCap: .round)) }
             let ang = Angle.degrees(180 + 180 * t).radians
             let pt = CGPoint(x: c.x + r * cos(ang), y: c.y + r * sin(ang))
             ctx.fill(Path(ellipseIn: CGRect(x: pt.x - 6.5, y: pt.y - 6.5, width: 13, height: 13)), with: .color(.white))

@@ -40,7 +40,7 @@ struct ParaScorePage: View {
                 RegeneracioSumCard(breakdown: b, score: c.ring.percent, hue: c.hue)
             }
             if let reading = c.reading {
-                ParaMaMessage(title: reading.title, text: reading.text, time: brief.map { maClock($0.generatedAt) }, onOpen: onChat)
+                ParaMaMessage(title: reading.title, text: reading.text, time: brief.map { maClock($0.generatedAt) }, lines: 8, onOpen: onChat)
             }
             if c.breakdown == nil, let why = c.whyNoData { why_(why) }
             if !c.timeline.isEmpty { ParaMaTimeline(entries: c.timeline, brief: brief) }
@@ -161,5 +161,6 @@ struct ParaScorePage: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(t.accessibility)
         .accessibilityHint(hasSeries ? (isOpen ? "Bezárja a grafikont" : "Megnyitja a grafikont") : "")
+        .accessibilityRemoveTraits(hasSeries ? [] : .isButton)
     }
 }

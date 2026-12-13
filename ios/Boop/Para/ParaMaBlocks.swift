@@ -40,7 +40,7 @@ struct ParaMaScores: View {
         VStack(spacing: 6) {
             ParaLoadGauge(value: Double(min(ring.percent ?? 0, 100)), top: 100,
                           band: ring.band.map { Double(min(max($0.lowerBound, 0), 100))...Double(min(max($0.upperBound, $0.lowerBound), 100)) },
-                          hue: hue(ring.kind), empty: ring.percent == nil)
+                          hue: hue(ring.kind), empty: ring.percent == nil, over: ring.over)
                 .frame(height: 64).frame(maxWidth: 120)
                 .overlay(alignment: .bottom) {
                     if let p = ring.percent {
@@ -75,6 +75,8 @@ struct ParaMaMessage: View {
     /// Yesterday's short review, when one exists.
     var yesterday: String? = nil
     var onYesterday: () -> Void = {}
+    /// How many lines of the text show before it is cut (the conversation has the rest).
+    var lines = 6
     let onOpen: () -> Void
 
     var body: some View {
@@ -90,7 +92,7 @@ struct ParaMaMessage: View {
                         }
                         Text(title).font(.prTitle).prInk(1).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         Text(text).font(.prBody).lineSpacing(3).prInk(2).multilineTextAlignment(.leading)
-                            .lineLimit(6).fixedSize(horizontal: false, vertical: true)
+                            .lineLimit(lines).fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 8) {
                             Text("Beszéljük meg").font(.pr(15, .medium, relativeTo: .subheadline))
                             Image(systemName: "arrow.right").font(.system(size: 13, weight: .semibold))
@@ -145,7 +147,7 @@ struct ParaMaDay: View {
 
     var body: some View {
         VStack(spacing: PR.gap) {
-            food.vkZoomSource(ShellPage.room(RoomEntry(.fuel)), radius: PR.radius)
+            food
             let stacked = typeSize >= .xxLarge
             let layout = stacked ? AnyLayout(VStackLayout(spacing: PR.gap)) : AnyLayout(HStackLayout(alignment: .top, spacing: PR.gap))
             layout {
@@ -239,7 +241,7 @@ struct ParaMaDay: View {
                     Spacer(minLength: 4)
                     if let t = it?.time { Text(t).font(.prLabel).monospacedDigit().foregroundStyle(PR.ink2) }
                 }
-                Text(it?.title ?? "Ma pihenőnap").font(.prHeadline).foregroundStyle(PR.ink).lineLimit(3).minimumScaleFactor(0.85)
+                Text(it?.title ?? (today ? "Ma pihenőnap" : "Pihenőnap")).font(.prHeadline).foregroundStyle(PR.ink).lineLimit(3).minimumScaleFactor(0.85)
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 if let it, !it.detail.isEmpty { Text(it.detail).font(.prCaption).foregroundStyle(PR.ink3) }
                 if let it, it.done {
@@ -275,7 +277,7 @@ struct ParaMaDay: View {
         let d = brief.day
         var parts = ["Mozgás"]
         if let it = item { parts.append("\(it.title)\(it.time.map { ", \($0)" } ?? "")\(it.detail.isEmpty ? "" : ", \(it.detail)")\(it.done ? ", kész" : "")") }
-        else { parts.append("ma pihenőnap") }
+        else { parts.append(today ? "ma pihenőnap" : "pihenőnap") }
         if let steps = d.steps { parts.append("\(steps) lépés a \(d.stepsGoal)-ből") }
         return parts.joined(separator: ". ")
     }

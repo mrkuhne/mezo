@@ -138,20 +138,19 @@ struct ParaTestPage: View {
         } else {
             let noNight = state.sleep.lastNight == nil
             PRTile(.porcelain) {
-                let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-                                                       : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-                row {
-                    VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(alignment: .firstTextBaseline) {
                         Text("Rögzítés").font(.prHeadline).prInk(1)
+                        Spacer(minLength: 8)
                         if let last = state.weight.lastWeighIn {
-                            Text("Utolsó mérés: \(last)").font(.prLabel).prInk(3).fixedSize(horizontal: false, vertical: true)
+                            Text("Utolsó mérés: \(last)").font(.prLabel).prInk(3).multilineTextAlignment(.trailing)
                         }
                     }
-                    if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
-                    HStack(spacing: 8) {
-                        PRPill(noNight ? "Alvás" : "Mérés", icon: "plus", action: noNight ? onSleepLog : onWeightLog)
+                    let pills = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+                    pills {
+                        PRPill(noNight ? "Alvás" : "Mérés", icon: "plus", wide: true, action: noNight ? onSleepLog : onWeightLog)
                             .accessibilityLabel(noNight ? "Alvás rögzítése" : "Súly mérése")
-                        PRPill(noNight ? "Mérés" : "Alvás", icon: "plus", kind: .secondary, action: noNight ? onWeightLog : onSleepLog)
+                        PRPill(noNight ? "Mérés" : "Alvás", icon: "plus", kind: .secondary, wide: true, action: noNight ? onWeightLog : onSleepLog)
                             .accessibilityLabel(noNight ? "Súly mérése" : "Alvás rögzítése")
                     }
                 }
@@ -367,6 +366,7 @@ struct ParaTestPage: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(m.accessibility)
         .accessibilityHint(hasSeries ? (isOpen ? "Bezárja a grafikont" : "Megnyitja a grafikont") : "")
+        .accessibilityRemoveTraits(hasSeries ? [] : .isButton)
     }
 }
 

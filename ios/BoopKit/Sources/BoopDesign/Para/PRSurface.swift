@@ -103,6 +103,8 @@ public struct PRTile<Content: View>: View {
             .environment(\.prOnPorcelain, kind == .porcelain)
             .background { PRSurface(kind, shape: shape) }
             .contentShape(shape)
+            // the whole tile opens its page, not only the corner arrow (inner buttons still take their own taps)
+            .onTapGesture { onOpen?() }
             .overlay(alignment: .topTrailing) {
                 if let onOpen {
                     PROpenButton(label: openLabel ?? "Megnyitás", action: onOpen)
@@ -253,7 +255,9 @@ public struct PRRoundButton: View {
                 .foregroundStyle(porcelain ? PR.onPorcelain : PR.ink)
                 .frame(width: size, height: size)
                 .background { Circle().fill(porcelain ? PR.onPorcelain.opacity(0.07) : .white.opacity(0.16)).overlay(Circle().strokeBorder(porcelain ? PR.porcelainLine : .white.opacity(0.28), lineWidth: 1)) }
-                .contentShape(Circle())
+                // a small disc still answers a full 44-point finger
+                .frame(width: max(size, PR.touch), height: max(size, PR.touch))
+                .contentShape(Rectangle())
         }
         .buttonStyle(PRPressStyle(scale: 0.92))
         .accessibilityLabel(label)

@@ -7,9 +7,12 @@ import SwiftUI
 @MainActor @Observable public final class PRChromeState {
     /// The bar is folded into one row (scrolling down).
     public var folded = false
-    /// How many pushed pages are on screen (every pushed page reports through `vkPage()`); the bar hides above zero.
-    public var pushed = 0
+    /// How many pushed pages each place has on its stack (every pushed page reports through `vkPage()`, under the
+    /// place it was pushed in — hidden tabs stay mounted, so one shared count would hide the bar on the wrong tab).
+    public var pushedIn: [String: Int] = [:]
     public init() {}
+    /// The bar hides while the shown place has a page pushed.
+    public func pushed(in place: String) -> Int { pushedIn[place] ?? 0 }
     public func unfold() { if folded { folded = false } }
 }
 
@@ -446,7 +449,7 @@ public struct PRBar: View {
                         .frame(width: 48, height: Self.height).contentShape(Rectangle())
                 }
                 .buttonStyle(PRPressStyle(scale: 0.9))
-                .accessibilityLabel("Kérdezd hanggal")
+                .accessibilityLabel("Kérdezd Atlastól, hanggal is")
                 .transition(.opacity)
             }
         }
@@ -470,9 +473,19 @@ public struct PRBar: View {
 /// A pushed page says so, and the bar steps aside while it is up.
 struct PRPushedMarker: ViewModifier {
     @Environment(PRChromeState.self) private var chrome: PRChromeState?
+    @Environment(\.prPlace) private var place
     func body(content: Content) -> some View {
         content
-            .onAppear { chrome?.pushed += 1 }
-            .onDisappear { if let chrome { chrome.pushed = max(0, chrome.pushed - 1) } }
+            .onAppear { chrome?.pushedIn[place, default: 0] += 1 }
+            .onDisappear { if let chrome { chrome.pushedIn[place] = max(0, (chrome.pushedIn[place] ?? 0) - 1) } }
+    }
+}
+
+/// Which main place (tab) a view lives in; the shell sets it on each place's stack.
+private struct PRPlaceKey: EnvironmentKey { static let defaultValue = "" }
+public extension EnvironmentValues {
+    var prPlace: String {
+        get { self[PRPlaceKey.self] }
+        set { self[PRPlaceKey.self] = newValue }
     }
 }

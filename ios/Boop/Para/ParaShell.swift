@@ -51,7 +51,7 @@ struct ParaShell: View {
     private func path(_ t: PRTab) -> Binding<[ShellPage]> {
         Binding(get: { paths[t] ?? [] }, set: { paths[t] = $0 })
     }
-    private var barShown: Bool { (paths[tab] ?? []).isEmpty && chrome.pushed == 0 }
+    private var barShown: Bool { (paths[tab] ?? []).isEmpty && chrome.pushed(in: tab.rawValue) == 0 }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -66,6 +66,7 @@ struct ParaShell: View {
                     }
                     .vkZoomScope(zoom)
                     .environment(\.prTone, t.tone)
+                    .environment(\.prPlace, t.rawValue)
                     .opacity(t == tab ? 1 : 0)
                     .scaleEffect(t == tab || reduce ? 1 : 0.985)
                     .allowsHitTesting(t == tab)
