@@ -25,7 +25,8 @@ struct EsteView: View {
 
     var body: some View {
         Group {
-            if !flow.showsSummary && flow.phase == .questions { questions.transition(.opacity) } else { page.transition(.opacity) }
+            if ZMLook.isOn { ZMEsteView(env: env, flow: flow, onClose: onClose) }   // Atlas · Zúzmara
+            else if !flow.showsSummary && flow.phase == .questions { questions.transition(.opacity) } else { page.transition(.opacity) }
         }
         .animation(.easeInOut(duration: 0.45), value: flow.phase)
         .vkScheme()
