@@ -65,6 +65,25 @@ public enum TS {
     public static let sandText = dyn(light: 0x7A6636, dark: 0xE3D3B2)
     public static let slate = dyn(light: 0x2F3E46, dark: 0xC9D6D8)
 
+    // Data hues — one hue per domain, the same as the page weathers, tuned to read as fills on the ground (≥ 3 : 1)
+    /// Load and training: lake stone.
+    public static let stone = dyn(light: 0x566E7C, dark: 0xAFC2C9)
+    public static let stoneLight = dyn(light: 0x8FA3AE, dark: 0xCBD9DD)
+    public static let stoneText = dyn(light: 0x3E5562, dark: 0xC3D2D7)
+    /// Recovery: moss — the sage of the action colour, a step lighter so dark ink still reads on it.
+    public static let moss = dyn(light: 0x5E9082, dark: 0x7FB5A5)
+    public static let mossLight = dyn(light: 0x8DB5A8, dark: 0xA9D3C6)
+    /// Sleep and mind: the dusk sky.
+    public static let dusk = dyn(light: 0x6C93BF, dark: 0x9CC2E8)
+    public static let duskLight = dyn(light: 0xA3C2E0, dark: 0xBED8F2)
+    public static let duskText = dyn(light: 0x34608A, dark: 0xA9CCEE)
+    /// Food: ochre, the deeper sand.
+    public static let ochre = dyn(light: 0xBF9A55, dark: 0xDCC08A)
+    public static let ochreLight = dyn(light: 0xD9BE8A, dark: 0xEAD7AE)
+    public static let ochreText = dyn(light: 0x7A5C1E, dark: 0xE6CF9E)
+    /// Protein, and the fill behind "look at this": a deeper blush.
+    public static let rose = dyn(light: 0xCE7F8D, dark: 0xEDB5BE)
+
     /// Attention without alarm (a thing to look at): blush. Real problems use `blushText` + an icon, never red.
     public static let notice = blushText
 

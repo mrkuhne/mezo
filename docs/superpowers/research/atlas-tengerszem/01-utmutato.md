@@ -166,8 +166,67 @@ look reserves its places without adding logic:
 
 ## 8. Imagery
 
-The plate is **drawn** (`TSPlate`, seeded per weather, light and dark) — crisp at every size, free, and it can
-follow the page's data. A bundled image named `ts-plate-<weather>` replaces the drawing where generated artwork
-is better. There are no human figures in this concept, so no male/female pairs are needed; the existing unisex
-muscle-map vector stays the only anatomy, as functional (not decorative) drawing. Budget for generated images:
-at most 1 USD (owner, 2026-12-13); the ledger is `assets/ledger.json` in this folder.
+The plate is a **picture**: ten generated plates (five pages × light and dark), one place in five weathers —
+Ma a sage dawn with the sun on the water, Étel a warm sand morning over low hills, Napló the clear blue hour,
+Edzés steep slate granite in overcast, Test the first alpenglow; the dark set is the same lake at night. They
+live in the kit's own catalog (`BoopDesign/Resources/Tengerszem.xcassets`, `ts-plate-<weather>`, each with a
+light and a dark picture) and are shown by `TSPlate`. The drawn plate (`TSPlateArt`) stays as the fallback when a
+picture is missing. With photographs the data-shaped skyline of the first draft is dropped: data as landscape
+lives in the charts. There are no human figures in this concept, so no male/female pairs are needed; the
+existing unisex muscle-map vector stays the only anatomy, as functional (not decorative) drawing. Budget for
+generated images: at most 1 USD (owner, 2026-12-13); runner, prompts, manifest and ledger are in `assets/`.
+
+## 9. The old kit under Tengerszem (app-wide coherence)
+
+About a hundred sub-pages and many embedded components are built from the shipped kit (`BoopDesign/Vilagos`,
+`VK…`). They are not redrawn one by one: when `TSLook.on`, the old kit itself answers in the new look, so every
+screen behind the five pages follows. `TSLook.current` is fixed for a launch (set in `BoopApp.init`), so a token
+may choose its value once. With the look off (and in unit tests) nothing changes.
+
+**One hue = one domain = one page weather.** sage = recovery and every action (Ma); sand/ochre = food (Étel);
+sky/dusk blue = sleep and mind (Napló); slate = load and training (Edzés); blush = body (Test) and attention.
+
+| Old token / part | Under Tengerszem |
+|---|---|
+| `VK.ground`, `ink`, `ink2`, `ink3`, `fg`, `track`, `hairline` | `TS.ground`, `ink`, `ink2`, `ink3`, `ink`, `track`, `hairline` |
+| `VK.terheles` / `terheles2` (orange) | slate stone `TS.stone` / `stoneLight`, text `stoneText` |
+| `VK.regen` / `regen2` (green) | `TS.moss` / `mossLight`, text `TS.sageText` |
+| `VK.alvas` / `alvas2` (violet) | `TS.dusk` / `duskLight`, text `duskText` |
+| `VKHue.kaja` (lime) | `TS.ochre` / `ochreLight`, text `ochreText` |
+| `VK.protein`, `carbs`, `fat` | `TS.rose`, `TS.ochre`, `TS.dusk` |
+| `VK.better`, `VK.worse` | `TS.sageText`, `TS.blushText` (never alarm red) |
+| `VK.cardRadius` 24 | `TS.rCard` 26 |
+| `VKGlass` / `VKPillow` (raised glossy pillow) | the solid shore card: `TS.shore` fill, hairline, one soft shadow — no gloss, no glint |
+| `VKHeroPanel(tone:)` (mesh-lit panel) | a fog wash in the tone's hue fading into the ground; no rounded panel edge |
+| `VKDialRing` (knurled tick dial) | the tarn gauge `TSDepthGauge`; the healthy band is a ring of mist, "over" an outer ring |
+| `VKButton` primary | sage fill, `TS.onSage` text; secondary = `TS.well` fill, ink text |
+| `VKGlossIcon` (glossy 3D icon / picture) | the outline SF Symbol in the hue's text colour on a soft pebble; no gloss |
+| `VKFloatingPlus` | the bar's sage plus |
+
+## 10. Face recipe (for every main page)
+
+1. **Host switch.** In the host's `body`, wrap only the drawing: `Group { if TSLook.on { tsFace } else { <old
+   body content> } }` and leave every existing modifier (`.task`, `.sheet`, `.fullScreenCover`,
+   `.navigationDestination`, `.onChange`) after the group, unchanged, so both looks share state, loaders and
+   presentations. Where host members are `private`, drop `private` only on what the face reads (never rename).
+2. **The face** is `extension <Host> { var tsFace: some View }` in `ios/Boop/Tengerszem/TS<Page>Face.swift`,
+   always a `TSPage` with `TSMainHeader` (§4). No state of its own except pure presentation state (an open
+   fold, a chart scrub).
+3. **The day.** The header writes `TSDay.shared`. The host follows it: `.onChange(of: TSDay.shared.day, initial:
+   true) { _, day in <the host's own existing day-change function> }` inside the `TSLook.on` branch only, and the
+   host's own calendar sheet, when it picks a day, also calls `TSDay.shared.select(…)`. Week-strip marks come
+   from data the host already has; no new fetches for marks.
+4. **Rebuild the glance and the page's own sections** from the kit; **embed** an existing complex component
+   unchanged (it follows the look through §9) when rebuilding it would copy logic — list every embedded one in
+   the report. Never nest an embedded card in a `TSCard`.
+5. **Parity.** Walk the page's audit file row by row: every field, control, route, conditional block and state
+   has a place in the face. Loading → `TSSkeleton`, empty → `TSEmpty`, problem → `TSProblem`, stale/offline → a
+   quiet line under the header. Past-day behaviour as the host has it.
+6. **Words.** Hungarian, the companion is **Atlas** in every new string (old components that still say Boop are
+   listed in the report, not edited). No emoji.
+7. **Access.** VoiceOver label + hint on every control, 44 pt targets, text scales (use `ViewThatFits` or
+   `dynamicTypeSize.isAccessibilitySize` to stack rows), `accessibilityReduceMotion` honoured.
+8. **Motion.** `.tsRise(index, shown:)` stagger for the first appearance of sections, `TSMotion` tokens only,
+   `.contentTransition(.numericText())` on numbers, folds open with `TSMotion.component`.
+9. **DEBUG review flags** the old body honours (`-maScroll`, `-naploScroll`, `-holdLoading`, …) keep working
+   where cheap (ids on sections).
