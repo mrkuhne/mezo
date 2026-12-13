@@ -503,7 +503,11 @@ struct EdzesRoom: View {
     // MARK: - Világos face (S4)
 
     @ViewBuilder private var vilagosFace: some View {
-        EdzesFulView(model: fulModel, actions: fulActions)
+        // The Menta design experiment (`mezo-r36n9.437`, this branch only): the same model and actions, another face.
+        Group {
+            if MentaLook.on { MentaEdzesFace(model: fulModel, actions: fulActions) }
+            else { EdzesFulView(model: fulModel, actions: fulActions) }
+        }
         .navigationDestination(item: $fulLayer) { layer in
             fulLayerView(layer).environment(store?.videos).nkToast($toast).vkPage()
         }

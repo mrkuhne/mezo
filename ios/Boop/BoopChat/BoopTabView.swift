@@ -246,6 +246,8 @@ struct BoopTabView: View {
         } message: { _ in Text("Van egy elkezdett, de el nem fogadott Rutinod. Ha lecseréled, az elvész.") }
         .task {
             await chat?.openDaily()
+            // The Menta bar's microphone (`mezo-r36n9.437`, this branch only): the chat opens already listening.
+            if MentaLook.takeListening() { mic() }
             #if DEBUG
             switch UserDefaults.standard.string(forKey: "previewOpen") {
             case "chatDrawer": drawer = true
