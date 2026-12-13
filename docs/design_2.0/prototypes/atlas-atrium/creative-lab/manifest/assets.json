@@ -1,0 +1,224 @@
+[
+  {
+    "id": "atrium-r2-bg-ma",
+    "round": "atrium-r2",
+    "family": "atrium-r2",
+    "concepts": [
+      "atrium"
+    ],
+    "screens": [
+      "ma"
+    ],
+    "purpose": "full-bleed page background behind the glass tiles (ma)",
+    "kind": "image",
+    "endpoint": "fal-ai/flux-pro/v1.1-ultra",
+    "prompt": "Photorealistic architectural interior photograph, vertical composition. A sunlit Mediterranean atrium: a curving colonnade of tall white rounded arches, a young olive tree in a low round stone planter on the left, a round shallow reflecting pool with pale celadon water in the lower right, potted small trees in the distance. Soft warm morning sunlight streaming in, airy and high-key, bright ivory plaster and pale cream limestone, accents of muted sage green foliage and thin champagne-gold details, polished pale marble floor with soft reflections, gentle haze and glow, shallow depth of field with creamy bokeh, calm quiet luxury, editorial architecture photography, no people, no text, no logos.",
+    "input": {
+      "prompt": "Photorealistic architectural interior photograph, vertical composition. A sunlit Mediterranean atrium: a curving colonnade of tall white rounded arches, a young olive tree in a low round stone planter on the left, a round shallow reflecting pool with pale celadon water in the lower right, potted small trees in the distance. Soft warm morning sunlight streaming in, airy and high-key, bright ivory plaster and pale cream limestone, accents of muted sage green foliage and thin champagne-gold details, polished pale marble floor with soft reflections, gentle haze and glow, shallow depth of field with creamy bokeh, calm quiet luxury, editorial architecture photography, no people, no text, no logos.",
+      "aspect_ratio": "9:16",
+      "output_format": "jpeg",
+      "num_images": 1,
+      "seed": 4280,
+      "enable_safety_checker": true,
+      "raw": false
+    },
+    "seed": 4280,
+    "request_id": "01a27131-dc95-7710-a30f-5ad246fa4678",
+    "generated_at": "2026-12-13T20:57:11.924Z",
+    "cost_usd": 0.06,
+    "billable_units": "1",
+    "width": 1536,
+    "height": 2752,
+    "file": "art/atrium-r2-bg-ma.jpg",
+    "bytes": 986566,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "atrium-r2-bg-etel",
+    "round": "atrium-r2",
+    "family": "atrium-r2",
+    "concepts": [
+      "atrium"
+    ],
+    "screens": [
+      "etel"
+    ],
+    "purpose": "full-bleed page background behind the glass tiles (etel)",
+    "kind": "image",
+    "endpoint": "fal-ai/flux-pro/v1.1-ultra",
+    "prompt": "Photorealistic architectural interior photograph, vertical composition. A sunlit atrium kitchen courtyard: a long pale travertine table under a tall rounded arch, a ceramic bowl of lemons and figs, olive branches in a glass vase, open shelves with linen and stoneware, a small fig tree by the arched window. Soft warm morning sunlight streaming in, airy and high-key, bright ivory plaster and pale cream limestone, accents of muted sage green foliage and thin champagne-gold details, polished pale marble floor with soft reflections, gentle haze and glow, shallow depth of field with creamy bokeh, calm quiet luxury, editorial architecture photography, no people, no text, no logos.",
+    "input": {
+      "prompt": "Photorealistic architectural interior photograph, vertical composition. A sunlit atrium kitchen courtyard: a long pale travertine table under a tall rounded arch, a ceramic bowl of lemons and figs, olive branches in a glass vase, open shelves with linen and stoneware, a small fig tree by the arched window. Soft warm morning sunlight streaming in, airy and high-key, bright ivory plaster and pale cream limestone, accents of muted sage green foliage and thin champagne-gold details, polished pale marble floor with soft reflections, gentle haze and glow, shallow depth of field with creamy bokeh, calm quiet luxury, editorial architecture photography, no people, no text, no logos.",
+      "aspect_ratio": "9:16",
+      "output_format": "jpeg",
+      "num_images": 1,
+      "seed": 4281,
+      "enable_safety_checker": true,
+      "raw": false
+    },
+    "seed": 4281,
+    "request_id": "01a27131-dd29-7d13-9ddc-59a7e6cc9bd9",
+    "generated_at": "2026-12-13T20:57:14.385Z",
+    "cost_usd": 0.06,
+    "billable_units": "1",
+    "width": 1536,
+    "height": 2752,
+    "file": "art/atrium-r2-bg-etel.jpg",
+    "bytes": 1062409,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "atrium-r2-bg-edzes",
+    "round": "atrium-r2",
+    "family": "atrium-r2",
+    "concepts": [
+      "atrium"
+    ],
+    "screens": [
+      "edzes"
+    ],
+    "purpose": "full-bleed page background behind the glass tiles (edzes)",
+    "kind": "image",
+    "endpoint": "fal-ai/flux-pro/v1.1-ultra",
+    "prompt": "Photorealistic architectural interior photograph, vertical composition. A bright airy atrium wellness hall: tall rounded arches opening to a garden, a long narrow lap pool with pale celadon water, a pale wooden bench and rolled linen towels, a large potted olive tree, clean stone columns. Soft warm morning sunlight streaming in, airy and high-key, bright ivory plaster and pale cream limestone, accents of muted sage green foliage and thin champagne-gold details, polished pale marble floor with soft reflections, gentle haze and glow, shallow depth of field with creamy bokeh, calm quiet luxury, editorial architecture photography, no people, no text, no logos.",
+    "input": {
+      "prompt": "Photorealistic architectural interior photograph, vertical composition. A bright airy atrium wellness hall: tall rounded arches opening to a garden, a long narrow lap pool with pale celadon water, a pale wooden bench and rolled linen towels, a large potted olive tree, clean stone columns. Soft warm morning sunlight streaming in, airy and high-key, bright ivory plaster and pale cream limestone, accents of muted sage green foliage and thin champagne-gold details, polished pale marble floor with soft reflections, gentle haze and glow, shallow depth of field with creamy bokeh, calm quiet luxury, editorial architecture photography, no people, no text, no logos.",
+      "aspect_ratio": "9:16",
+      "output_format": "jpeg",
+      "num_images": 1,
+      "seed": 4283,
+      "enable_safety_checker": true,
+      "raw": false
+    },
+    "seed": 4283,
+    "request_id": "01a27131-dead-72a2-824c-9ad1b1a0df44",
+    "generated_at": "2026-12-13T20:57:18.372Z",
+    "cost_usd": 0.06,
+    "billable_units": "1",
+    "width": 1536,
+    "height": 2752,
+    "file": "art/atrium-r2-bg-edzes.jpg",
+    "bytes": 1072382,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "atrium-r2-bg-naplo",
+    "round": "atrium-r2",
+    "family": "atrium-r2",
+    "concepts": [
+      "atrium"
+    ],
+    "screens": [
+      "naplo"
+    ],
+    "purpose": "full-bleed page background behind the glass tiles (naplo)",
+    "kind": "image",
+    "endpoint": "fal-ai/flux-pro/v1.1-ultra",
+    "prompt": "Photorealistic architectural interior photograph, vertical composition. A quiet sunlit reading alcove in a white atrium: a deep rounded arched window with sheer linen curtains, a low cushioned stone bench, a small potted olive tree, an open notebook and a glass of water on a marble ledge, long soft shadows. Soft warm morning sunlight streaming in, airy and high-key, bright ivory plaster and pale cream limestone, accents of muted sage green foliage and thin champagne-gold details, polished pale marble floor with soft reflections, gentle haze and glow, shallow depth of field with creamy bokeh, calm quiet luxury, editorial architecture photography, no people, no text, no logos.",
+    "input": {
+      "prompt": "Photorealistic architectural interior photograph, vertical composition. A quiet sunlit reading alcove in a white atrium: a deep rounded arched window with sheer linen curtains, a low cushioned stone bench, a small potted olive tree, an open notebook and a glass of water on a marble ledge, long soft shadows. Soft warm morning sunlight streaming in, airy and high-key, bright ivory plaster and pale cream limestone, accents of muted sage green foliage and thin champagne-gold details, polished pale marble floor with soft reflections, gentle haze and glow, shallow depth of field with creamy bokeh, calm quiet luxury, editorial architecture photography, no people, no text, no logos.",
+      "aspect_ratio": "9:16",
+      "output_format": "jpeg",
+      "num_images": 1,
+      "seed": 4282,
+      "enable_safety_checker": true,
+      "raw": false
+    },
+    "seed": 4282,
+    "request_id": "01a27131-ddda-7780-acf2-404f790e4a05",
+    "generated_at": "2026-12-13T20:57:18.610Z",
+    "cost_usd": 0.06,
+    "billable_units": "1",
+    "width": 1536,
+    "height": 2752,
+    "file": "art/atrium-r2-bg-naplo.jpg",
+    "bytes": 916120,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "atrium-r2-thumb-lake",
+    "round": "atrium-r2",
+    "family": "atrium-r2",
+    "concepts": [
+      "atrium"
+    ],
+    "screens": [
+      "ma"
+    ],
+    "purpose": "small square picture on the morning-message player tile",
+    "kind": "image",
+    "endpoint": "fal-ai/flux-pro/v1.1-ultra",
+    "prompt": "Photorealistic landscape photograph: a calm alpine lake at sunrise, a single leafy tree on a grassy bank in the foreground, soft blue mountains in the distance, pastel sky, gentle mist on the water, fresh green and soft blue palette, serene, no people, no text.",
+    "input": {
+      "prompt": "Photorealistic landscape photograph: a calm alpine lake at sunrise, a single leafy tree on a grassy bank in the foreground, soft blue mountains in the distance, pastel sky, gentle mist on the water, fresh green and soft blue palette, serene, no people, no text.",
+      "aspect_ratio": "1:1",
+      "output_format": "jpeg",
+      "num_images": 1,
+      "seed": 4299,
+      "enable_safety_checker": true,
+      "raw": false
+    },
+    "seed": 4299,
+    "request_id": "01a27132-0b97-7111-8140-349088eb6f8f",
+    "generated_at": "2026-12-13T20:57:24.136Z",
+    "cost_usd": 0.06,
+    "billable_units": "1",
+    "width": 2048,
+    "height": 2048,
+    "file": "art/atrium-r2-thumb-lake.jpg",
+    "bytes": 1338207,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "atrium-r2-bg-test",
+    "round": "atrium-r2",
+    "family": "atrium-r2",
+    "concepts": [
+      "atrium"
+    ],
+    "screens": [
+      "test"
+    ],
+    "purpose": "full-bleed page background behind the glass tiles (test)",
+    "kind": "image",
+    "endpoint": "fal-ai/flux-pro/v1.1-ultra",
+    "prompt": "Photorealistic architectural interior photograph, vertical composition. A serene sunlit atrium spa: a round stone basin with still pale celadon water, smooth white marble pebbles, a tall rounded arch with a slim gold frame, delicate white flowers and green leaves in a clear glass vase, soft steam in the light. Soft warm morning sunlight streaming in, airy and high-key, bright ivory plaster and pale cream limestone, accents of muted sage green foliage and thin champagne-gold details, polished pale marble floor with soft reflections, gentle haze and glow, shallow depth of field with creamy bokeh, calm quiet luxury, editorial architecture photography, no people, no text, no logos.",
+    "input": {
+      "prompt": "Photorealistic architectural interior photograph, vertical composition. A serene sunlit atrium spa: a round stone basin with still pale celadon water, smooth white marble pebbles, a tall rounded arch with a slim gold frame, delicate white flowers and green leaves in a clear glass vase, soft steam in the light. Soft warm morning sunlight streaming in, airy and high-key, bright ivory plaster and pale cream limestone, accents of muted sage green foliage and thin champagne-gold details, polished pale marble floor with soft reflections, gentle haze and glow, shallow depth of field with creamy bokeh, calm quiet luxury, editorial architecture photography, no people, no text, no logos.",
+      "aspect_ratio": "9:16",
+      "output_format": "jpeg",
+      "num_images": 1,
+      "seed": 4284,
+      "enable_safety_checker": true,
+      "raw": false
+    },
+    "seed": 4284,
+    "request_id": "01a27132-00bf-7031-a03b-228d0bb787de",
+    "generated_at": "2026-12-13T20:57:25.256Z",
+    "cost_usd": 0.06,
+    "billable_units": "1",
+    "width": 1536,
+    "height": 2752,
+    "file": "art/atrium-r2-bg-test.jpg",
+    "bytes": 1187839,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  }
+]
