@@ -182,7 +182,7 @@ struct RTMaPreview: View {
                 RutinMaCard(state: .ended) {}
             }.padding(.horizontal, 16).padding(.vertical, 60)
         }
-        .background(VK.ground.ignoresSafeArea()).vkScheme()
+        .background(PRGround().ignoresSafeArea()).vkScheme()
     }
 }
 #endif
@@ -228,7 +228,7 @@ struct RutinPage: View {
                 }.padding(24).padding(.top, 120)
             }
         }
-        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea())
+        .scrollIndicators(.hidden).background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: { dismiss() })
         .fullScreenCover(item: $launch) { l in RutinWizardCover(launch: l, hub: hub) }
         .navigationDestination(isPresented: $szokasokRoom) { if let szokasok { SzokasokRoom(store: szokasok).vkPage() } }

@@ -43,7 +43,7 @@ struct BoopJavasolSheet: View {
             }
             .padding(20)
         }
-        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea())
+        .scrollIndicators(.hidden).background(PRGround().ignoresSafeArea())
         .task(id: chainKey) { await load() }
         .onAppear { if chainKey.isEmpty { chainKey = store.chains.first(where: \.isActive)?.key ?? "" } }
         .vkScheme()

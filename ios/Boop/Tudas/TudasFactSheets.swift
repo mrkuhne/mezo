@@ -47,7 +47,7 @@ struct TudasEditSheet: View {
             Spacer(minLength: 0)
         }
         .padding(20)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkSheetStyle()
         .onAppear { focused = true }
     }

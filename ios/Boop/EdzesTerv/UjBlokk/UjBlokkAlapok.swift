@@ -92,7 +92,7 @@ struct UjBlokkAlapok: View {
         }
         .scrollIndicators(.hidden)
         .modifier(PlanInitialScroll())
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .sensoryFeedback(.selection, trigger: model.tiers)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             UjBlokkBottomBar(title: "Mutasd a lehetőségeket", action: onNext)

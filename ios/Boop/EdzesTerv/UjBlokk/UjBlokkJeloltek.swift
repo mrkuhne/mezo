@@ -24,7 +24,7 @@ struct UjBlokkJeloltek: View {
         }
         .scrollIndicators(.hidden)
         .modifier(PlanInitialScroll())
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .sensoryFeedback(.selection, trigger: chosen)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if let c = shown, !c.nothingFits, c.candidates.indices.contains(chosen) {

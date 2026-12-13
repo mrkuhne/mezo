@@ -54,10 +54,14 @@ private struct VKAppearanceRoot: ViewModifier {
     func body(content: Content) -> some View {
         let choice = VKAppearance(rawValue: raw) ?? .fallback
         SystemSchemeReader(following: choice == .system) { system in
-            content
-                .environment(\.vkScheme, choice.scheme ?? system)
-                .preferredColorScheme(choice.scheme ?? system)
-                .animation(.easeInOut(duration: 0.25), value: raw)
+            // Pára experiment (mezo-r36n9.431): „Világos" is day mist, „Sötét" is night mist. The system scheme stays
+            // dark in both, so system glass, keyboards and not-yet-redesigned pages keep white ink on the mist.
+            PRRoot(day: (choice.scheme ?? system) == .light) {
+                content
+                    .environment(\.vkScheme, .dark)
+                    .preferredColorScheme(.dark)
+            }
+            .animation(.easeInOut(duration: 0.35), value: raw)
         }
     }
 }

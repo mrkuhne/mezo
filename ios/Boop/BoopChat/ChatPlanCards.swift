@@ -361,7 +361,7 @@ private struct ChatPlanPage: View {
                 }
                 .padding(20)
             }
-            .background(VK.ground.ignoresSafeArea())
+            .background(PRGround().ignoresSafeArea())
             .safeAreaInset(edge: .bottom) {
                 VKButton(t.confirm, action: onConfirm).disabled(!online).padding(.horizontal, 20).padding(.vertical, 10)
                     .background(VK.ground)

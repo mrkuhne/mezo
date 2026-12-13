@@ -50,7 +50,7 @@ struct SulyRoom: View {
             .padding(.bottom, 120)
         }
         .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .refreshable { await store?.load(force: true) }
         .vkPageBar(onBack: { if let closeRoom { closeRoom() } else { dismiss() } }) {
             VKRoundButton("plus", label: "Súly rögzítése") { openPick(.quick(.weight)) }

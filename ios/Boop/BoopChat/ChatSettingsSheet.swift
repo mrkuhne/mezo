@@ -71,7 +71,7 @@ struct ChatSettingsSheet: View {
             }
             .padding(20)
         }
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
     }
 
     private func section(_ title: String) -> some View {

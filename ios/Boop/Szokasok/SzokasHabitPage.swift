@@ -57,7 +57,7 @@ struct SzokasHabitPage: View {
             }
             .padding(.bottom, 60)
         }
-        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea())
+        .scrollIndicators(.hidden).background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: { dismiss() })
         .navigationBarBackButtonHidden()
         .task { formation = await store.formation(habit.key); loaded = true }

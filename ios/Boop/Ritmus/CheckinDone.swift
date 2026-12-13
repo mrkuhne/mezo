@@ -70,7 +70,7 @@ struct CheckinDone: View {
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .environment(\.colorScheme, .dark)
         .task {
             guard summary == nil, let saved = flow.saved else { return }

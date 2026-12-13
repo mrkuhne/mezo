@@ -39,7 +39,7 @@ struct VilagosShell: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            VK.ground.ignoresSafeArea()
+            PRGround().ignoresSafeArea()
             TabView(selection: shellSelection) {
                 ForEach(VKTab.allCases) { t in
                     Tab(t.title, systemImage: t.symbol, value: ShellTab.tab(t)) {

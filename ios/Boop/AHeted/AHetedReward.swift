@@ -15,7 +15,7 @@ struct AHetedRewardScreen: View {
     var body: some View {
         ZStack {
             LinearGradient(colors: [VK.alvas.opacity(0.75), VK.ground, VK.ground], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
-                .background(VK.ground.ignoresSafeArea())
+                .background(PRGround().ignoresSafeArea())
             AHetedConfetti().ignoresSafeArea().allowsHitTesting(false)
             ScrollView {
                 VStack(spacing: 22) {

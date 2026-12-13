@@ -142,7 +142,7 @@ struct SportRoom: View {
             .padding(.bottom, 120)
         }
         .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: back) {
             Button { openDestination(.chat) } label: {
                 VKBoopDot(size: 22).frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle)

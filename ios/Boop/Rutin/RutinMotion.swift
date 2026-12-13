@@ -209,7 +209,7 @@ struct RTIntro: View {
     var close: () -> Void = {}
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            VK.ground.ignoresSafeArea()
+            PRGround().ignoresSafeArea()
             VStack(spacing: 0) {
                 ZStack {
                     RTLivingHero(tone: .regeneracio).frame(height: 400)
@@ -258,7 +258,7 @@ struct RTInterstitial: View {
     var tone: VKHeroTone { switch kind { case .ismerlek: .regeneracio; case .etel: .kaja; case .alvas: .alvas } }
     var body: some View {
         ZStack(alignment: .top) {
-            VK.ground.ignoresSafeArea()
+            PRGround().ignoresSafeArea()
             RTLivingHero(tone: tone).frame(height: 760)
             VStack(spacing: 18) {
                 Spacer()
@@ -593,7 +593,7 @@ struct RTBuilding: View {
                                                     ("Alvás és emlékeztetők", "lefekvés, kiegészítők", "ikon-sleep-time", VK.alvas)]
     var body: some View {
         ZStack(alignment: .top) {
-            VK.ground.ignoresSafeArea()
+            PRGround().ignoresSafeArea()
             RTLivingHero(tone: .regeneracio).frame(height: 900)
             VStack(spacing: 18) {
                 Spacer().frame(height: 50)
@@ -664,7 +664,7 @@ struct RTKesz: View {
     }
     var body: some View {
         ZStack(alignment: .top) {
-            VK.ground.ignoresSafeArea()
+            PRGround().ignoresSafeArea()
             RTLivingHero(tone: .regeneracio).frame(height: 900)
             if !reduceMotion {
                 ZStack {

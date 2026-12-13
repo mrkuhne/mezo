@@ -35,7 +35,7 @@ struct WeekReviewDeck: View {
         let muscles = review.reviewMuscles
         let count = muscles.count + 2
         return ZStack {
-            VK.ground.ignoresSafeArea()
+            PRGround().ignoresSafeArea()
             VStack(spacing: 0) {
                 top(review, count: count)
                 TabView(selection: $index) {

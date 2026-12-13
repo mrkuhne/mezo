@@ -192,7 +192,7 @@ struct TudasPreviewRoot: View {
                 default: TudasScreen().environment(store)
                 }
             } else {
-                VK.ground.ignoresSafeArea()
+                PRGround().ignoresSafeArea()
             }
         }
         .environment(pause)

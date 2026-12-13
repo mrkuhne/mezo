@@ -119,7 +119,7 @@ struct KajaScorePage: View {
             .padding(.horizontal, 16).padding(.bottom, 80)
         }
         .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: onClose)
     }
 
@@ -241,7 +241,7 @@ struct KajaFactorPage: View {
             .padding(.horizontal, 16).padding(.bottom, 80)
         }
         .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: onClose)
     }
 
@@ -511,7 +511,7 @@ struct KajaSearchPage: View {
             .scrollDismissesKeyboard(.immediately)
         }
         .padding(.horizontal, 16)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: onClose)
         .task { await load() }
         .task(id: query) {
@@ -555,7 +555,7 @@ struct KajaGoalsPage: View {
             .padding(.horizontal, 16).padding(.bottom, 60)
         }
         .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: onClose)
         .sheet(item: $editing) { g in
             KVGoalEditor(goal: g, onSet: onSet) { editing = nil }
@@ -644,7 +644,7 @@ struct KVGoalEditor: View {
             Spacer(minLength: 0)
         }
         .padding(20)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .onAppear { focused = true }
     }
 }

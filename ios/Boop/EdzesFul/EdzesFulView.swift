@@ -68,7 +68,7 @@ struct EdzesFulView: View {
         }
         #endif
         }
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
     }
 }
 

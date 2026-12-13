@@ -185,7 +185,7 @@ struct NapView: View {
             .padding(.bottom, 120)
         }
         .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkScheme()
     }
 

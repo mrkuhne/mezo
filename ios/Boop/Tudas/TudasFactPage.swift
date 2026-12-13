@@ -17,7 +17,7 @@ struct TudasDeck: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            VK.ground.ignoresSafeArea()
+            PRGround().ignoresSafeArea()
             if let group, !group.facts.isEmpty {
                 let hue = TudasLook.groupHue(store?.page, group.id)
                 ScrollView(.horizontal) {

@@ -40,7 +40,7 @@ struct SzokasokRoom: View {
             }
             .padding(.bottom, 60)
         }
-        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea())
+        .scrollIndicators(.hidden).background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: { dismiss() })
         .navigationBarBackButtonHidden()
         .task { await store.refresh(); await store.loadYesterday() }

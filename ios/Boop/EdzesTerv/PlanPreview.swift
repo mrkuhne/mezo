@@ -94,7 +94,7 @@ struct MezoPreviewRoot: View {
 
     private var content: some View {
         ZStack {
-            VK.ground.ignoresSafeArea()
+            PRGround().ignoresSafeArea()
             NKAreaSubPage(hue: planHue, crumb: "Edzés", eyebrow: "Mezociklus", title: model.groups.running?.title ?? "Edzés",
                           sentence: "", onBack: nil) {
                 MezoHero(state: previewHeroState, hue: planHue, offlineReason: nil,
@@ -173,7 +173,7 @@ struct PlanPreviewRoot: View {
 
     private var content: some View {
         ZStack {
-            VK.ground.ignoresSafeArea()
+            PRGround().ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: VK.gap) {
                     VStack(alignment: .leading, spacing: 4) {

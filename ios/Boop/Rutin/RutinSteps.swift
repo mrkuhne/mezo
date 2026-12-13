@@ -311,7 +311,7 @@ struct RTStepFrame<H: View, C: View>: View {
             }
         }
         .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
                 if let line = problem ?? blocked ?? status {
@@ -707,7 +707,7 @@ struct RTHowSheet: View {
             }
         }
         .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkSheetStyle([.large])
         .task { for i in 1...5 { try? await Task.sleep(for: .milliseconds(i == 1 ? 500 : 650)); withAnimation(.spring(duration: 0.7, bounce: 0.25)) { shown = i } } }
     }

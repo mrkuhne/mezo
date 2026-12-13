@@ -14,7 +14,7 @@ struct TechniquePreviewRoot: View {
     private static let ig = "https://www.instagram.com/reel/PROBA0000/"
 
     var body: some View {
-        VK.ground.ignoresSafeArea()
+        PRGround().ignoresSafeArea()
             .sheet(isPresented: .constant(true)) {
                 TechniqueSheet(target: target, videos: model, hue: .mozgas, restEnds: restEnds, onBack: nil, preset: preset)
                     .vkSheetStyle([.large])

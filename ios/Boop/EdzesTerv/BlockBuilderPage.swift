@@ -95,7 +95,7 @@ struct BlockBuilderPage: View {
 
     private var ready: some View {
         ZStack {
-            VK.ground.ignoresSafeArea()
+            PRGround().ignoresSafeArea()
             VStack(spacing: 0) {
                 if let wizard {
                     VStack(spacing: 0) {

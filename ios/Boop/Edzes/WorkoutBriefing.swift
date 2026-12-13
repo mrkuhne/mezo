@@ -59,7 +59,7 @@ struct WorkoutBriefing: View {
             }
         }
         .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkScheme()
         .sheet(item: $why) { mission in
             VKSheetFrame(tone: .terheles, eyebrow: mission.exerciseName, title: mission.kind.hungarian) {

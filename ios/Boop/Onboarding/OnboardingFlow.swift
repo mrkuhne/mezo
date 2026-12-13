@@ -37,7 +37,7 @@ struct OnboardingFlow: View {
         Group {
             if let model {
                 switch model.step {
-                case .loading: ZStack { VK.ground.ignoresSafeArea(); ProgressView().tint(VK.fg) }.vkScheme()
+                case .loading: ZStack { PRGround().ignoresSafeArea(); ProgressView().tint(VK.fg) }.vkScheme()
                 case .failed:
                     VKScreen(tone: .nodata, onBack: nil) {
                         VStack(spacing: 14) {
@@ -71,7 +71,7 @@ struct OnboardingFlow: View {
                     }
                 }
             } else {
-                VK.ground.ignoresSafeArea()
+                PRGround().ignoresSafeArea()
             }
         }
         .animation(.easeInOut(duration: 0.3), value: model?.step)

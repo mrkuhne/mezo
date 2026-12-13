@@ -31,7 +31,7 @@ struct EvesTervLetrehozas: View {
         .scrollPosition($position)
         .scrollIndicators(.hidden)
         .modifier(EvesInitialScroll(position: $position))
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 0) {
                 if let e = model.actionError {

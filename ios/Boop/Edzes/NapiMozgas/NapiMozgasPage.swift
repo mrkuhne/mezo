@@ -26,7 +26,7 @@ struct NapiMozgasPage: View {
             .padding(.horizontal, 20).padding(.bottom, 120)   // clear of the „Kérdezd Boopot" bar
         }
         .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: onBack)
         .vkScheme()
         .task(id: store.date) { await store.load() }

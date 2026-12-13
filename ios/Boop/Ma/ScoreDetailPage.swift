@@ -68,7 +68,7 @@ struct ScoreDetailPage: View {
             .padding(.bottom, 60)
         }
         .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: onBack) { VKRoundButton("info.circle", label: "Mit jelent ez a pontszám?") { info = true } }
         .task { await vitals?.load() }
         .sheet(isPresented: $info) {

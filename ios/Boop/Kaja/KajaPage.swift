@@ -71,7 +71,7 @@ struct KajaRoot: View {
     var body: some View {
         page
         .animation(reduceMotion ? nil : VKMotion.reveal, value: store?.day == nil)   // the skeleton fades into the day
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .navigationDestination(item: $sub) { which in
             if let model {
                 Group {
@@ -414,7 +414,7 @@ struct KajaEmptyState: View {
             }
         }
         .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: onClose)
     }
 
@@ -507,7 +507,7 @@ struct KajaPage: View {
             .padding(.bottom, 120)
         }
         .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: onClose) { VKCalendarButton(action: onCalendar) }
     }
 }

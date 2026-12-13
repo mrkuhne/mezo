@@ -132,7 +132,7 @@ struct EvesTervTerkep: View {
         .scrollPosition($position)
         .scrollIndicators(.hidden)
         .modifier(EvesInitialScroll(position: $position))
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
     }
 
     private func lines(_ plan: WireYearPlan) -> some View {

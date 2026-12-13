@@ -26,7 +26,7 @@ struct FinderDetail: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            VK.ground.ignoresSafeArea()
+            PRGround().ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     head
@@ -257,7 +257,7 @@ struct FinderDetail: View {
             .disabled(disabled)
         }
         .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 8)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .overlay(alignment: .top) { Rectangle().fill(VK.hairline).frame(height: 0.5) }
     }
 }

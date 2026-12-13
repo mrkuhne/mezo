@@ -47,7 +47,7 @@ struct TestadatokRoot: View {
                 .vkPageBar(onBack: onClose)
             }
         }
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .navigationDestination(isPresented: $heti) {
             if let store { HetiTanulasPage(store: store, suly: suly, onClose: { heti = false }).vkPage() }
         }
@@ -156,7 +156,7 @@ struct TestadatokPage: View {
         }
         #endif
         }
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: onClose)
         .sheet(item: $sheet) { s in sheetView(s) }
         .vkToast($toast)

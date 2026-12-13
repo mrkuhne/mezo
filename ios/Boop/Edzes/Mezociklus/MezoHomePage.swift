@@ -63,7 +63,7 @@ struct MezoHomePage: View {
 
     var body: some View {
         ZStack {
-            VK.ground.ignoresSafeArea()
+            PRGround().ignoresSafeArea()
             ScrollView {
                 VStack(spacing: VK.gap) {
                     hero

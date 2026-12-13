@@ -71,7 +71,7 @@ struct WorkoutCeremony: View {
             let k = min(g.size.width / 340,
                         facts.records.isEmpty ? max(0.86, min(1.24, tall * 1.2)) : max(0.8, min(1, tall)))
             ZStack {
-                VK.ground.ignoresSafeArea()
+                PRGround().ignoresSafeArea()
                 if details {
                     WorkoutCeremonyDetails(facts: facts, session: session, closedAt: closedAt, energy: energy, notes: notes, review: review, safeTop: safeTop,
                                            onNote: { editingNote = true }, onBack: { go(toDetails: false) }, onDone: { leave() })

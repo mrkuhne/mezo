@@ -5,7 +5,8 @@ import SwiftUI
 public enum VK {
     // ground and ink
     /// A soft grey dark, not near-black (owner 2026-12-07: „túl sötét", wanted a greyer dark everywhere).
-    public static let ground = Color.vk(Color(red: 0.125, green: 0.13, blue: 0.145),          // #202125
+    // Pára experiment (mezo-r36n9.431): the flat ground (fades, legacy fills) is the mist's deep slate.
+    public static let ground = Color.vk(Color(red: 0.09, green: 0.13, blue: 0.17),          // #17212B
                                          light: Color(red: 0.941, green: 0.941, blue: 0.961))  // #F0F0F5
     public static let ink = Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))      // #17181C
     public static let ink2 = Color.vk(.white.opacity(0.64), light: Color(red: 0.29, green: 0.294, blue: 0.32))   // #4A4B52

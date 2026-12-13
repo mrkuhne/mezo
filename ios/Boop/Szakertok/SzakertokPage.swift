@@ -71,7 +71,7 @@ struct SzakertokPage: View {
             }
             #endif
         }
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: onClose)
         .task { await store.loadPage() }
     }

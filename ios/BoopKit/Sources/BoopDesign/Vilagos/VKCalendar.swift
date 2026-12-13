@@ -69,7 +69,7 @@ public struct VKCalendarSheet: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 24)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 

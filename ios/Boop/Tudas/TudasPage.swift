@@ -145,7 +145,7 @@ private struct TudasShelfPage: View {
             }
         }
         .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .refreshable { await store?.load(force: true); await pause?.load() }
         .task { await pause?.load() }
     }

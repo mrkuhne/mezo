@@ -104,7 +104,7 @@ struct ChatDrawer: View {
             }
             .padding(.horizontal, 18).padding(.top, 12).padding(.bottom, 18)
             .frame(width: 320).frame(maxHeight: .infinity, alignment: .top)
-            .background(VK.ground.ignoresSafeArea())
+            .background(PRGround().ignoresSafeArea())
         }
         .alert("Átnevezés", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Cím", text: $newTitle)

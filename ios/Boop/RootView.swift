@@ -440,7 +440,7 @@ private struct WeeklyReviewTriggers: View {
 private struct Splash: View {
     var body: some View {
         ZStack {
-            VK.ground.ignoresSafeArea()
+            PRGround().ignoresSafeArea()
             VKBoopDot(size: 72)
         }
         .vkScheme()

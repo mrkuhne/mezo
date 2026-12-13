@@ -69,7 +69,7 @@ struct EsteView: View {
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
     }
 
     // MARK: - The sky

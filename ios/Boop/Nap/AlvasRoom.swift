@@ -38,7 +38,7 @@ struct AlvasRoom: View {
             .padding(.bottom, 120)
         }
         .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: back) { VKRoundButton("info.circle", label: "Mit jelent ez a pontszám?") { info = true } }
         .toolbar(.hidden, for: .navigationBar)
         .background(RoomSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true))

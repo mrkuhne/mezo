@@ -22,7 +22,7 @@ public struct VKFlowFrame<Content: View>: View {
             }
         }
         .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: page ? onBack : nil)
         .vkScheme()
     }
@@ -147,7 +147,7 @@ public struct VKScreen<Content: View>: View {
     }
     public var body: some View {
         ZStack(alignment: .topLeading) {
-            VK.ground.ignoresSafeArea()
+            PRGround().ignoresSafeArea()
             VStack(spacing: 0) {
                 VKHeroPanel(tone: tone).frame(height: 380)
                     .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))

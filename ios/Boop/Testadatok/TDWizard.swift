@@ -82,7 +82,7 @@ struct TDWizard: View {
         .overlay(alignment: .topTrailing) {
             if !saved && !busy && !closing { VKCloseButton(label: "Kilépek", action: close).padding(.top, 8).padding(.trailing, 16) }
         }
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkScheme()
         .task { await prepare() }
     }

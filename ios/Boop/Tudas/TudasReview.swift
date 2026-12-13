@@ -24,7 +24,7 @@ struct TudasReview: View {
 
     var body: some View {
         ZStack {
-            VK.ground.ignoresSafeArea()
+            PRGround().ignoresSafeArea()
             LinearGradient(colors: [VK.alvas.opacity(0.55), VK.ground], startPoint: .top, endPoint: .center).ignoresSafeArea()
             VStack(spacing: 18) {
                 HStack {

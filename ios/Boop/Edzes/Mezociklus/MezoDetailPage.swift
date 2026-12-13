@@ -30,7 +30,7 @@ struct MezoDetailPage: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            VK.ground.ignoresSafeArea()
+            PRGround().ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: VK.gap) {
                     heroPanel

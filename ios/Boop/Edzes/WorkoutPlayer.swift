@@ -104,7 +104,7 @@ struct WorkoutPlayer: View {
         ZStack {
             // **The player is dark** — the new look's grey ground, the training orange on the numbers and the
             // set table, white for the one big button. No painted sky: a gym at 7 p.m. wants the number, not a view.
-            VK.ground.ignoresSafeArea()
+            PRGround().ignoresSafeArea()
             VStack(spacing: 0) {
                 header
                 ScrollView {

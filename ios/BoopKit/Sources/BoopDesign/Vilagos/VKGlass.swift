@@ -9,7 +9,8 @@ public struct VKGlass: View {
     var radius: CGFloat
     @Environment(\.colorScheme) private var scheme
     public init(radius: CGFloat = VK.cardRadius) { self.radius = radius }
-    public var body: some View { VKPillow(radius: radius, dark: scheme == .dark) }
+    // Pára experiment (mezo-r36n9.431): every not-yet-redesigned card is a pane of the same misted glass.
+    public var body: some View { PRSurface(.pane, shape: PRTileShape(radius: radius)) }
 }
 
 /// The card in both looks (§13.3, owner 2026-12-08: the Bevel-like raised feel): an opaque pillow — a bright top

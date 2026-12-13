@@ -148,7 +148,7 @@ struct BoopTabView: View {
                     }
                 }
                 .refreshable { await chat?.refresh() }
-                .background(VK.ground.ignoresSafeArea())
+                .background(PRGround().ignoresSafeArea())
                 .overlay(alignment: .top) {
                     VStack(spacing: 6) { topBar; TudasPauseStrip().padding(.horizontal, 16) }   // „Most ne tanulj” (mezo-r36n9.319)
                         .task { await learningPause?.load() }

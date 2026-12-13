@@ -67,7 +67,7 @@ struct HetiTanulasPage: View {
             }
             #endif
         }
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: onClose)
         .sheet(item: $daySheet) { t in
             TDDaySheet(tile: t, store: store) { await loadDays() }

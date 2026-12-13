@@ -33,7 +33,7 @@ struct LancSzerkeszto: View {
                 Color.clear.frame(height: 120)   // clear of the „Kérdezd Boopot" bar
             }
         }
-        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea())
+        .scrollIndicators(.hidden).background(PRGround().ignoresSafeArea())
         .vkPageBar(onBack: { dismiss() })
         .navigationBarBackButtonHidden()
         .disabled(busy)

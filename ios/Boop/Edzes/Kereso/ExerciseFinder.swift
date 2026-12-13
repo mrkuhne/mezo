@@ -75,7 +75,7 @@ struct ExerciseFinder<Top: View>: View {
         NavigationStack(path: $path) {
             let r = result
             ZStack(alignment: .bottom) {
-                VK.ground.ignoresSafeArea()
+                PRGround().ignoresSafeArea()
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                         hero
@@ -451,7 +451,7 @@ struct ExerciseFinder<Top: View>: View {
             .accessibilityLabel("\(selection.count) gyakorlat hozzáadása")
         }
         .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 8)
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .overlay(alignment: .top) { Rectangle().fill(VK.hairline).frame(height: 0.5) }
     }
 

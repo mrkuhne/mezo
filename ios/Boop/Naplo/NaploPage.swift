@@ -61,7 +61,7 @@ struct NaploPage: View {
             }
             #endif
         }
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
         .task(id: env.map(ObjectIdentifier.init)) {
             #if DEBUG
             if let day = UserDefaults.standard.string(forKey: "naploDay"), env != nil { pick(day) }

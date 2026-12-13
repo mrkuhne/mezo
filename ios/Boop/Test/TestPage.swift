@@ -172,7 +172,7 @@ struct TestPage: View {
         }
         #endif
         }
-        .background(VK.ground.ignoresSafeArea())
+        .background(PRGround().ignoresSafeArea())
     }
 
     /// The head (owner 2026-12-10, `.349`): only the calendar button, the name with the day, and the week strip —

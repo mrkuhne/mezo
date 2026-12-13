@@ -152,7 +152,7 @@ struct SzokasVarazslo: View {
         .onScrollPhaseChange { _, phase in scrolling = phase.isScrolling || UserDefaults.standard.bool(forKey: "szokasScroll") }
         .animation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.2), value: step)
         .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.3), value: draft.chainKey)
-        .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea())
+        .scrollIndicators(.hidden).background(PRGround().ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {
                 if step == 4 { floatingGauge.transition(.move(edge: .bottom).combined(with: .opacity)) }
