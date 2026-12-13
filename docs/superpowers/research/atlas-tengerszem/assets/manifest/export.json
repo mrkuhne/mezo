@@ -1,0 +1,95 @@
+{
+  "total_bytes": 549462,
+  "assets": [
+    {
+      "asset": "ts-plate-ma",
+      "appearance": "light",
+      "raw": "raw/ts-0/ts-0-ma-fast.jpg",
+      "width": 1184,
+      "height": 880,
+      "bytes": 50186,
+      "quality": 78
+    },
+    {
+      "asset": "ts-plate-ma",
+      "appearance": "dark",
+      "raw": "raw/ts-0/ts-0-ma-d-fast.jpg",
+      "width": 1184,
+      "height": 880,
+      "bytes": 45053,
+      "quality": 78
+    },
+    {
+      "asset": "ts-plate-etel",
+      "appearance": "light",
+      "raw": "raw/ts-1/ts-1-etel-fast.jpg",
+      "width": 1184,
+      "height": 880,
+      "bytes": 55639,
+      "quality": 78
+    },
+    {
+      "asset": "ts-plate-etel",
+      "appearance": "dark",
+      "raw": "raw/ts-1/ts-1-etel-d-fast.jpg",
+      "width": 1184,
+      "height": 880,
+      "bytes": 59053,
+      "quality": 78
+    },
+    {
+      "asset": "ts-plate-naplo",
+      "appearance": "light",
+      "raw": "raw/ts-1/ts-1-naplo-fast.jpg",
+      "width": 1184,
+      "height": 880,
+      "bytes": 49168,
+      "quality": 78
+    },
+    {
+      "asset": "ts-plate-naplo",
+      "appearance": "dark",
+      "raw": "raw/ts-1/ts-1-naplo-d-fast.jpg",
+      "width": 1184,
+      "height": 880,
+      "bytes": 34081,
+      "quality": 78
+    },
+    {
+      "asset": "ts-plate-edzes",
+      "appearance": "light",
+      "raw": "raw/ts-0/ts-0-edzes-fast.jpg",
+      "width": 1184,
+      "height": 880,
+      "bytes": 92251,
+      "quality": 78
+    },
+    {
+      "asset": "ts-plate-edzes",
+      "appearance": "dark",
+      "raw": "raw/ts-1/ts-1-edzes-d-fast.jpg",
+      "width": 1184,
+      "height": 880,
+      "bytes": 63258,
+      "quality": 78
+    },
+    {
+      "asset": "ts-plate-test",
+      "appearance": "light",
+      "raw": "raw/ts-1/ts-1-test-fast.jpg",
+      "width": 1184,
+      "height": 880,
+      "bytes": 40974,
+      "quality": 78
+    },
+    {
+      "asset": "ts-plate-test",
+      "appearance": "dark",
+      "raw": "raw/ts-1/ts-1-test-d-fast.jpg",
+      "width": 1184,
+      "height": 880,
+      "bytes": 59799,
+      "quality": 78
+    }
+  ]
+}

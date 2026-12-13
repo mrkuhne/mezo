@@ -178,23 +178,19 @@ public struct TSBars: View {
 
     public var body: some View {
         GeometryReader { geo in
-            let all = values.compactMap { $0 } + (band.map { [$0.lowerBound, $0.upperBound] } ?? [])
-            let lo = range?.lowerBound ?? 0
-            let hi = range?.upperBound ?? max((all.max() ?? 1) * 1.08, 0.0001)
             let h = geo.size.height
-            func y(_ v: Double) -> CGFloat { h * CGFloat(min(max((v - lo) / max(hi - lo, 0.0001), 0), 1)) }
             ZStack(alignment: .bottomLeading) {
                 if let band {
                     RoundedRectangle(cornerRadius: 6, style: .continuous).fill(tint.opacity(0.10))
-                        .frame(height: max(y(band.upperBound) - y(band.lowerBound), 2))
-                        .offset(y: -y(band.lowerBound))
+                        .frame(height: max(y(band.upperBound, h) - y(band.lowerBound, h), 2))
+                        .offset(y: -y(band.lowerBound, h))
                 }
                 HStack(alignment: .bottom, spacing: 0) {
                     ForEach(Array(values.enumerated()), id: \.offset) { i, v in
                         Capsule()
                             .fill(v == nil ? TS.track : (highlight == nil || highlight == i ? tint : tint.opacity(0.42)))
                             .frame(width: min(10, geo.size.width / CGFloat(max(values.count, 1)) * 0.5),
-                                   height: v.map { max(y($0), 6) * (grown ? 1 : 0.05) } ?? 6)
+                                   height: v.map { max(y($0, h), 6) * (grown ? 1 : 0.05) } ?? 6)
                             .frame(maxWidth: .infinity)
                             .animation(still ? nil : TSMotion.component.delay(Double(i) * 0.02), value: grown)
                     }
@@ -204,6 +200,13 @@ public struct TSBars: View {
         .frame(height: height)
         .onAppear { grown = true }
         .accessibilityHidden(true)
+    }
+
+    private func y(_ v: Double, _ h: CGFloat) -> CGFloat {
+        let all = values.compactMap { $0 } + (band.map { [$0.lowerBound, $0.upperBound] } ?? [])
+        let lo = range?.lowerBound ?? 0
+        let hi = range?.upperBound ?? max((all.max() ?? 1) * 1.08, 0.0001)
+        return h * CGFloat(min(max((v - lo) / max(hi - lo, 0.0001), 0), 1))
     }
 }
 

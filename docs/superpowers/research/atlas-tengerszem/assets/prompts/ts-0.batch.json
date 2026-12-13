@@ -1,0 +1,81 @@
+{
+  "round": "ts-0",
+  "round_cap_usd": 0.95,
+  "jobs": [
+    {
+      "id": "ts-0-ma-fast",
+      "kind": "image",
+      "family": "mist-plate",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "ma"
+      ],
+      "purpose": "mist plate behind the ma page header (light appearance)",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "unit_price_usd": 0.015,
+      "price_usd": 0.015,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "A quiet alpine tarn at early dawn, a small pale sun just above the farthest ridge and a faint path of light on the water, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of sage green, misty grey-green and fog white. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare.",
+        "resolution": "1k",
+        "aspect_ratio": "4:3",
+        "seed": 4300,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts-0/ts-0-ma-fast.jpg"
+    },
+    {
+      "id": "ts-0-edzes-fast",
+      "kind": "image",
+      "family": "mist-plate",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "edzes"
+      ],
+      "purpose": "mist plate behind the edzes page header (light appearance)",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "unit_price_usd": 0.015,
+      "price_usd": 0.015,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "A quiet alpine tarn at an overcast highland morning, steep rugged granite peaks with sharp ridgelines rising out of the fog, their silhouettes darker and more defined, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of deep slate blue-grey, cool stone grey and fog white. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare.",
+        "resolution": "1k",
+        "aspect_ratio": "4:3",
+        "seed": 4303,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts-0/ts-0-edzes-fast.jpg"
+    },
+    {
+      "id": "ts-0-ma-d-fast",
+      "kind": "image",
+      "family": "mist-plate",
+      "concepts": [
+        "tengerszem"
+      ],
+      "screens": [
+        "ma"
+      ],
+      "purpose": "mist plate behind the ma page header (dark appearance)",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "unit_price_usd": 0.015,
+      "price_usd": 0.015,
+      "price_source": "creative-lab ledger, pricing API 2026-12-12; re-checked by the estimate API at plan time",
+      "estimate": true,
+      "input": {
+        "prompt": "A quiet alpine tarn at deep night under a clear sky, a small low moon just above the farthest ridge and a faint path of moonlight on the water, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of near-black slate, deep pine green and dim silver. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare. The whole image is very dark and low-key: the sky is an almost uniform deep slate, nothing in the frame is brighter than a dim glow.",
+        "resolution": "1k",
+        "aspect_ratio": "4:3",
+        "seed": 4300,
+        "output_format": "jpeg"
+      },
+      "out": "raw/ts-0/ts-0-ma-d-fast.jpg"
+    }
+  ]
+}

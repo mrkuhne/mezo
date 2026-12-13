@@ -1,0 +1,352 @@
+[
+  {
+    "id": "ts-0-ma-d-fast",
+    "round": "ts-0",
+    "family": "mist-plate",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "ma"
+    ],
+    "purpose": "mist plate behind the ma page header (dark appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "A quiet alpine tarn at deep night under a clear sky, a small low moon just above the farthest ridge and a faint path of moonlight on the water, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of near-black slate, deep pine green and dim silver. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare. The whole image is very dark and low-key: the sky is an almost uniform deep slate, nothing in the frame is brighter than a dim glow.",
+    "input": {
+      "prompt": "A quiet alpine tarn at deep night under a clear sky, a small low moon just above the farthest ridge and a faint path of moonlight on the water, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of near-black slate, deep pine green and dim silver. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare. The whole image is very dark and low-key: the sky is an almost uniform deep slate, nothing in the frame is brighter than a dim glow.",
+      "resolution": "1k",
+      "aspect_ratio": "4:3",
+      "seed": 4300,
+      "output_format": "jpeg"
+    },
+    "seed": 4300,
+    "request_id": "01a26fd3-fcbf-70e0-a8be-7bd317f69c52",
+    "generated_at": "2026-12-13T14:34:59.234Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1184,
+    "height": 880,
+    "file": "raw/ts-0/ts-0-ma-d-fast.jpg",
+    "bytes": 234117,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts-0-ma-fast",
+    "round": "ts-0",
+    "family": "mist-plate",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "ma"
+    ],
+    "purpose": "mist plate behind the ma page header (light appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "A quiet alpine tarn at early dawn, a small pale sun just above the farthest ridge and a faint path of light on the water, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of sage green, misty grey-green and fog white. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare.",
+    "input": {
+      "prompt": "A quiet alpine tarn at early dawn, a small pale sun just above the farthest ridge and a faint path of light on the water, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of sage green, misty grey-green and fog white. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare.",
+      "resolution": "1k",
+      "aspect_ratio": "4:3",
+      "seed": 4300,
+      "output_format": "jpeg"
+    },
+    "seed": 4300,
+    "request_id": "01a26fd3-fc95-78e2-a847-b8c791d06b7d",
+    "generated_at": "2026-12-13T14:34:59.488Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1184,
+    "height": 880,
+    "file": "raw/ts-0/ts-0-ma-fast.jpg",
+    "bytes": 237793,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts-0-edzes-fast",
+    "round": "ts-0",
+    "family": "mist-plate",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "edzes"
+    ],
+    "purpose": "mist plate behind the edzes page header (light appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "A quiet alpine tarn at an overcast highland morning, steep rugged granite peaks with sharp ridgelines rising out of the fog, their silhouettes darker and more defined, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of deep slate blue-grey, cool stone grey and fog white. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare.",
+    "input": {
+      "prompt": "A quiet alpine tarn at an overcast highland morning, steep rugged granite peaks with sharp ridgelines rising out of the fog, their silhouettes darker and more defined, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of deep slate blue-grey, cool stone grey and fog white. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare.",
+      "resolution": "1k",
+      "aspect_ratio": "4:3",
+      "seed": 4303,
+      "output_format": "jpeg"
+    },
+    "seed": 4303,
+    "request_id": "01a26fd3-fc9b-79f3-86d4-a0a84690fc49",
+    "generated_at": "2026-12-13T14:35:01.811Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1184,
+    "height": 880,
+    "file": "raw/ts-0/ts-0-edzes-fast.jpg",
+    "bytes": 335946,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts-1-naplo-fast",
+    "round": "ts-1",
+    "family": "mist-plate",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "naplo"
+    ],
+    "purpose": "mist plate behind the naplo page header (light appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "A quiet alpine tarn at the clear blue hour before sunrise, thin horizontal bands of mist lying on the water, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of pale sky blue, soft periwinkle grey and fog white. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare.",
+    "input": {
+      "prompt": "A quiet alpine tarn at the clear blue hour before sunrise, thin horizontal bands of mist lying on the water, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of pale sky blue, soft periwinkle grey and fog white. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare.",
+      "resolution": "1k",
+      "aspect_ratio": "4:3",
+      "seed": 4302,
+      "output_format": "jpeg"
+    },
+    "seed": 4302,
+    "request_id": "01a26fd4-e05c-78e0-952e-1afd1b931298",
+    "generated_at": "2026-12-13T14:35:57.239Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1184,
+    "height": 880,
+    "file": "raw/ts-1/ts-1-naplo-fast.jpg",
+    "bytes": 249350,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts-1-etel-fast",
+    "round": "ts-1",
+    "family": "mist-plate",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "etel"
+    ],
+    "purpose": "mist plate behind the etel page header (light appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "A quiet alpine tarn at a warm hazy mid-morning, low rounded hills instead of peaks and a thin line of reeds on the far shore, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of warm sand, pale wheat, soft olive and fog white. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare.",
+    "input": {
+      "prompt": "A quiet alpine tarn at a warm hazy mid-morning, low rounded hills instead of peaks and a thin line of reeds on the far shore, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of warm sand, pale wheat, soft olive and fog white. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare.",
+      "resolution": "1k",
+      "aspect_ratio": "4:3",
+      "seed": 4301,
+      "output_format": "jpeg"
+    },
+    "seed": 4301,
+    "request_id": "01a26fd4-e04f-7780-a689-2a2b968cc81b",
+    "generated_at": "2026-12-13T14:35:57.497Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1184,
+    "height": 880,
+    "file": "raw/ts-1/ts-1-etel-fast.jpg",
+    "bytes": 258293,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts-1-test-fast",
+    "round": "ts-1",
+    "family": "mist-plate",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "test"
+    ],
+    "purpose": "mist plate behind the test page header (light appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "A quiet alpine tarn at the first alpenglow, a faint rose light touching the highest snowy ridge, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of dusty blush pink, pale mauve grey and fog white. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare.",
+    "input": {
+      "prompt": "A quiet alpine tarn at the first alpenglow, a faint rose light touching the highest snowy ridge, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of dusty blush pink, pale mauve grey and fog white. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare.",
+      "resolution": "1k",
+      "aspect_ratio": "4:3",
+      "seed": 4304,
+      "output_format": "jpeg"
+    },
+    "seed": 4304,
+    "request_id": "01a26fd4-e048-7b33-8bf6-e23d2ebc157a",
+    "generated_at": "2026-12-13T14:35:57.605Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1184,
+    "height": 880,
+    "file": "raw/ts-1/ts-1-test-fast.jpg",
+    "bytes": 220844,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts-1-etel-d-fast",
+    "round": "ts-1",
+    "family": "mist-plate",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "etel"
+    ],
+    "purpose": "mist plate behind the etel page header (dark appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "A quiet alpine tarn at a still warm night, low rounded hills instead of peaks and a thin line of reeds on the far shore, a last trace of amber on the horizon, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of near-black slate, deep umber and dim amber. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare. The whole image is very dark and low-key: the sky is an almost uniform deep slate, nothing in the frame is brighter than a dim glow.",
+    "input": {
+      "prompt": "A quiet alpine tarn at a still warm night, low rounded hills instead of peaks and a thin line of reeds on the far shore, a last trace of amber on the horizon, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of near-black slate, deep umber and dim amber. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare. The whole image is very dark and low-key: the sky is an almost uniform deep slate, nothing in the frame is brighter than a dim glow.",
+      "resolution": "1k",
+      "aspect_ratio": "4:3",
+      "seed": 4301,
+      "output_format": "jpeg"
+    },
+    "seed": 4301,
+    "request_id": "01a26fd4-e05d-7801-abad-8e0644e8ec38",
+    "generated_at": "2026-12-13T14:35:59.662Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1184,
+    "height": 880,
+    "file": "raw/ts-1/ts-1-etel-d-fast.jpg",
+    "bytes": 281450,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts-1-naplo-d-fast",
+    "round": "ts-1",
+    "family": "mist-plate",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "naplo"
+    ],
+    "purpose": "mist plate behind the naplo page header (dark appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "A quiet alpine tarn at deep blue night, thin horizontal bands of luminous mist lying on the water, a few faint stars, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of near-black slate, deep midnight blue and dim silver blue. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare. The whole image is very dark and low-key: the sky is an almost uniform deep slate, nothing in the frame is brighter than a dim glow.",
+    "input": {
+      "prompt": "A quiet alpine tarn at deep blue night, thin horizontal bands of luminous mist lying on the water, a few faint stars, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of near-black slate, deep midnight blue and dim silver blue. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare. The whole image is very dark and low-key: the sky is an almost uniform deep slate, nothing in the frame is brighter than a dim glow.",
+      "resolution": "1k",
+      "aspect_ratio": "4:3",
+      "seed": 4302,
+      "output_format": "jpeg"
+    },
+    "seed": 4302,
+    "request_id": "01a26fd4-f617-7343-acd3-967563ccf73e",
+    "generated_at": "2026-12-13T14:36:05.365Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1184,
+    "height": 880,
+    "file": "raw/ts-1/ts-1-naplo-d-fast.jpg",
+    "bytes": 197213,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts-1-test-d-fast",
+    "round": "ts-1",
+    "family": "mist-plate",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "test"
+    ],
+    "purpose": "mist plate behind the test page header (dark appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "A quiet alpine tarn at the last trace of dusk, a faint rose afterglow on the highest snowy ridge, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of near-black slate, deep plum and dim dusty rose. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare. The whole image is very dark and low-key: the sky is an almost uniform deep slate, nothing in the frame is brighter than a dim glow.",
+    "input": {
+      "prompt": "A quiet alpine tarn at the last trace of dusk, a faint rose afterglow on the highest snowy ridge, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of near-black slate, deep plum and dim dusty rose. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare. The whole image is very dark and low-key: the sky is an almost uniform deep slate, nothing in the frame is brighter than a dim glow.",
+      "resolution": "1k",
+      "aspect_ratio": "4:3",
+      "seed": 4304,
+      "output_format": "jpeg"
+    },
+    "seed": 4304,
+    "request_id": "01a26fd4-f785-70c1-904c-0d343d24d84a",
+    "generated_at": "2026-12-13T14:36:06.287Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1184,
+    "height": 880,
+    "file": "raw/ts-1/ts-1-test-d-fast.jpg",
+    "bytes": 273042,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "ts-1-edzes-d-fast",
+    "round": "ts-1",
+    "family": "mist-plate",
+    "concepts": [
+      "tengerszem"
+    ],
+    "screens": [
+      "edzes"
+    ],
+    "purpose": "mist plate behind the edzes page header (dark appearance)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+    "prompt": "A quiet alpine tarn at a moonless overcast night, steep rugged granite peaks with sharp ridgelines rising out of thin fog, their silhouettes almost black, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of near-black slate, graphite and dim steel grey. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare. The whole image is very dark and low-key: the sky is an almost uniform deep slate, nothing in the frame is brighter than a dim glow.",
+    "input": {
+      "prompt": "A quiet alpine tarn at a moonless overcast night, steep rugged granite peaks with sharp ridgelines rising out of thin fog, their silhouettes almost black, seen from the shore at eye level. A perfectly still mountain lake lies in the lower third of the frame; behind it layered mountain ridges recede into dense soft fog, each ridge paler than the one in front, strong atmospheric perspective. A vast, empty, even sky fills the whole upper half as calm negative space. Fine-art landscape photograph with the softness of a matte aquatint print: fine film grain, very low contrast, no hard edges, restrained muted palette of near-black slate, graphite and dim steel grey. Minimal, serene, uncluttered. No people, no animals, no buildings, no boats, no foreground trees or branches, no text, no watermark, no border, no frame, no lens flare. The whole image is very dark and low-key: the sky is an almost uniform deep slate, nothing in the frame is brighter than a dim glow.",
+      "resolution": "1k",
+      "aspect_ratio": "4:3",
+      "seed": 4303,
+      "output_format": "jpeg"
+    },
+    "seed": 4303,
+    "request_id": "01a26fd4-f71a-7f02-ba29-726dbc77e609",
+    "generated_at": "2026-12-13T14:36:06.490Z",
+    "cost_usd": 0.015,
+    "billable_units": "1",
+    "width": 1184,
+    "height": 880,
+    "file": "raw/ts-1/ts-1-edzes-d-fast.jpg",
+    "bytes": 268947,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  }
+]

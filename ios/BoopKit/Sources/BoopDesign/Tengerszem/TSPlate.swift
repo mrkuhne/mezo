@@ -45,7 +45,8 @@ public struct TSPlate: View {
 
     static func bundled(_ name: String) -> Image? {
         #if canImport(UIKit)
-        if UIImage(named: name) != nil { return Image(name) }
+        // The plates live in the kit's own catalog (Resources/Tengerszem.xcassets), each with a light and a dark picture.
+        if UIImage(named: name, in: .module, compatibleWith: nil) != nil { return Image(name, bundle: .module) }
         #endif
         return nil
     }
