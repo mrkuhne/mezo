@@ -14,6 +14,8 @@
 - Stand-alone (tag `AtlasView`, owner JWT):
   - `POST /api/atlas/views` - body `AtlasViewRequest { blocks: 1..12 x { kind, params } }`, data kinds only.
   - `GET /api/atlas/views/kinds` - the kinds, their block type, whether they read data, their params.
+    The list also carries the kinds other capabilities serve through the same block SPI (`discovery`,
+    `experiment_result`, `review_summary`, `twin_node`, `import_preview`), each only while its capability is switched on.
   - `GET /api/atlas/views/metrics` - the askable metrics (key, label, unit, domain, `allowed` = the data-use switch).
 
 ## Types
@@ -61,3 +63,8 @@ The model supplies only kind and params, never numbers: values are read server-s
 ## UX integration suggestion
 
 Draw the blocks under the answer text in order, each with its title; show the uncertainty chip when the level is not `high`; show `evidence` blocks with the "association, not a cause" statement; hide the source list behind a "Forrasok" disclosure. Stand-alone: a "Mutasd" sheet that posts a few data kinds (e.g. today's summary).
+
+## Changed after the final review (2026-12-13)
+
+- `daily_summary`, `timeline` and `routine_progress` no longer need the habit feature: with `mezo.feature.habit.enabled=false`
+  the day is built without habits and `routine_progress` is refused as "nothing to show" (`AtlasViewHabitOffIT`).

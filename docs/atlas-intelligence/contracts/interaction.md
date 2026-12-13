@@ -84,10 +84,17 @@ should create an interaction whose origin is the object named by the event.
 | Type | Recorded when | objectKind | Suggested origin and intent |
 |---|---|---|---|
 | `workout_finished` | a workout is finished | `workout` | `workout` / `workout`, intent `celebrate` or `analyze` |
-| `checkin_saved` | a check-in is saved | `day` (the date) | `dashboard` / `day`, intent `discuss` |
+| `checkin_saved` | a check-in is saved | `check_in`, no object id (the date is in the payload) | `dashboard` / `day`, intent `discuss` |
 | `discovery_new` | a new discovery is found | `discovery` | `discovery` / `discovery`, intent `discuss` or `explain_source` |
 | `experiment_started` | an experiment starts | `experiment` | `experiment` / `experiment`, intent `plan_next` |
 | `experiment_closed` | an experiment is closed | `experiment` | `experiment` / `experiment`, intent `analyze` |
 | `review_ready` | a completed week, month or year review was built | `review` | `review` / `review_scene` (scene `opening_summary`, the period from the payload), intent `discuss` |
 | `import_confirmed` | an import is confirmed | `import` | `chat` / `import`, intent `discuss` |
-| `plan_executed` | a proposed plan was carried out | `action_plan` | `chat` / `action_plan`, intent `discuss` |
+| `plan_executed` | a proposed plan was carried out | `action` (the plan card's id) | `chat` / `action_plan`, intent `discuss` |
+
+## Changed after the final review (2026-12-13)
+
+- **Data-use switch:** an interaction on a workout (`training`), habit (`habits`), fact (`memory`) or person (`people`) whose
+  domain is switched off answers the same 404 as a missing object, and nothing is stored.
+- **Turn guidance:** every free-text value (`title`, `metric`, `sceneId`) is fenced and the untrusted-content rule sentence
+  is part of the guidance.

@@ -26,6 +26,12 @@ data gives it something to say: `opening_summary`, `key_metrics`, `significant_e
 `next_actions`. Scene `emphasis` is `lead`, `normal` or `quiet`. `narrativeSource` is `computed` or `model`, per scene
 and for the storyboard. Discriminators are plain strings; unknown values must be shown with their fallback text.
 
+### Added during integration
+
+The `experiment_results` scene also carries the owner's **personal experiments** (the Atlas experiment store) that
+ended inside the period, next to the older experiment stores. Verdicts use the experiment vocabulary; `not_followed`
+is worded as "followed on too few days, so there is no result". Each block's evidence includes `experiment:<uuid>`.
+
 ## Example responses
 - [week-training-heavy](../../../api/fixtures/atlas/review/week-training-heavy.json)
 - [week-rest-and-recovery](../../../api/fixtures/atlas/review/week-rest-and-recovery.json)
@@ -79,3 +85,9 @@ Present the storyboard as a vertical sequence of scenes, one idea per scene, the
 last. Offer the period picker from `/periods`. Let each scene open an interaction (see `interaction.md`, origin
 `review_scene` with the scene kind and the period). Show `narrativeSource: model` as a quiet "reworded" marker if the
 design wants to; never hide the fallback text.
+
+## Changed after the final review (2026-12-13)
+
+- Recovery periods are left out when the `recovery` domain is switched off.
+- Journal and day-close prose is filtered by the learning pause's note rule (written during a pause → not quoted), not
+  only by the day.

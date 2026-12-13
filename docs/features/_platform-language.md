@@ -2,7 +2,7 @@
 title: Language (Hungarian + English)
 type: feature-platform
 status: mixed
-updated: 2026-12-12
+updated: 2026-12-13
 tags: [platform, frontend, backend, auth, ai, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/auth/service/UserLanguage.java
@@ -20,6 +20,7 @@ related: [_platform-auth-security, _platform-design-system, companion, settings,
 >
 > **2026-12-09 — reviewed after Boop chat photos (`mezo-r36n9.313`, no mechanism change).** Two new error keys in both bundles (parity kept): `COMPANION_PHOTO_INVALID`, `COMPANION_TOO_MANY_PHOTOS`.
 >
+> **2026-12-13 — reviewed after Atlas Intelligence (`mezo-r36n9.420`, no language-layer change).** 52 `ATLAS_*` error and safety keys added to both `messages_hu` and `messages_en` (parity kept; bundles now 476 keys each), among them the parameterised `ATLAS_SAFETY_*` sentences (`{0}`/`{1}` arguments passed as already formatted strings). Atlas reads the account language through `AtlasLanguage`. See [`atlas-intelligence.md`](atlas-intelligence.md).
 > **2026-12-09 — reviewed after Rutin (`mezo-r36n9.317`, wording only).** The Hungarian texts of the `SEASON_*` / `EXPERIMENT_*` keys in `messages_hu.properties` say „Rutin” instead of „évad”; keys, parity with `messages_en` and the language layer are unchanged.
 >
 > **2026-12-08 — mezociklus life-cycle codes (`mezo-r36n9.288.28`).** Both bundles gain `TRAIN_MESO_NOT_PAUSED`, `TRAIN_MESO_WEEKS_OVERLAP` (`{0}` = the planned run's title), `TRAIN_MESO_WEEKS_INVALID`, `TRAIN_DAY_NAME_INVALID`; `TRAIN_MESO_NOT_ACTIVE` now covers pausing too. Key parity kept.

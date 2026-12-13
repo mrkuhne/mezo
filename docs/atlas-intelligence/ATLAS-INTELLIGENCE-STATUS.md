@@ -12,16 +12,16 @@ Status vocabulary (brief section 3): `production-ready`, `works, needs improveme
 
 | Capability | Brief's starting state | Audited state on main | What this program adds | State on the branch |
 |---|---|---|---|---|
-| Living Interface | Almost entirely missing | `missing` — no server-side living state; only building blocks (`BoopScores.compute`, `CapacityDayService#day`) and a client-only 3-phase rule `ios/Boop/Nap/MaPhases.swift:19` | Deterministic `GET /api/atlas/living-state` (time of day, recovery, load, energy, activity phase, attention, primary context, confidence, evidence refs, validUntil); no model call (arch 4.2) | pending |
-| Adaptive Dashboard | Small part done | `partial` — fixed client-side section order only, no server input: `ios/Boop/Ma/MaSections.swift:6-30` | `GET /api/atlas/dashboard-decision` (visible/highlighted modules, order, CTA, rationale, evidence, expiry) with stability window and opt-out (arch 4.3) | pending |
-| Cinematic Navigation | Partly done, mainly client side | `partial` — client-only; server has no interaction context or semantic event feed: events gap `E §5`, closed screen-key list `ios/Boop/BoopChat/ChatActionCard.swift` (open_screen); animation/navigation code itself not audited | `POST /api/atlas/interactions` (origin, destination, opener, evidence) and `GET /api/atlas/events` over `atlas_event`; client owns animation (arch 4.4) | pending |
-| Generative UI | Barely exists | `partial` — only typed AI part is `actions[]` / `ChatAction` with free-form payload: `api/feature/companion/companion.yml:1836`; answer text is free prose, no block schema (`A`), client Markdown limited: `ios/BoopKit/Sources/BoopCore/Chat/ChatText.swift:21-40` | `AtlasResponse` with typed blocks, server-resolved numbers, `show_view` tool, optional `MessageResponse.atlas`, `POST /api/atlas/views` (arch 4.1) | pending |
-| Digital Twin | Data and memory foundations exist | `partial` — substrate exists (`knowledge_node`/`knowledge_edge`, facts, patterns, portrait) but ~9 overlapping stores, no unified item read model (`missing`), edges not readable by clients: `BE/companion/graph/entity/GraphEdgeEntity.java:39` | `GET /api/atlas/twin` read model classified by provenance, confirm/reject/correct/delete routed to owning service, data-use settings (arch 4.5) | pending |
-| Atlas Discoveries | Mostly done | `works, needs improvement` — nightly pattern engine solid (`BE/companion/service/PatternDetectionService.java`, `PearsonCorrelation.java:16`) but no multiple-comparison control, no CI, and `PatternResponse` has no numeric r/n/p (`companion.yml` ~2231) | Shared stats, multiple-comparison flag, confounder check, evidence read model, wording from fact sheet only (arch 4.6) | pending |
-| AI Agent | Partly done | `partial` — single cards `production-ready` (`BE/feature/chataction/service/ChatActionService.java:46-104`), but no multi-step plan, no dependencies, no plan-level confirm/undo; flag default false: `application.yml:943` | Composite `agent_plan` handler with per-step ledger, `propose_agent_plan`, central `HealthSafetyGuard` around every `prepare` (arch 4.8) | pending |
-| Atlas Vision | Partly done | `partial` — ~9 single-purpose pipelines (e.g. `BE/feature/meal/service/MealAiDraftService.java:119`), no generic import proposal, no video, no lab/statement import (`D §0`) | Persisted `import_proposal` with provenance, units, duplicates, correction, confirm, undo; still-frame movement analysis, off by default (arch 4.9) | pending |
-| Personal Experiments | Mostly done | `works, needs improvement` — three systems with different verdicts; most complete is season: `BE/season/entity/SeasonExperimentEntity.java:33`; proactive experiment job is off in prod (`application.yml:654-694`) | Full life cycle on the existing store (baseline, adherence, outliers, overlap, abort, safety screen, decision, follow-up) (arch 4.7) | pending |
-| Weekly Review | Basic function done | `works, needs improvement` — numbers `production-ready` (`BE/companion/service/MeWeekService.java:76`), prose via `WeeklyReviewGenerator`; month = text only, quarter internal only, year and arbitrary period `missing` | `GET /api/atlas/reviews/storyboard?kind=week\|month\|year\|custom` with typed scenes and number-checked narrative (arch 4.10) | pending |
+| Living Interface | Almost entirely missing | `missing` — no server-side living state; only building blocks (`BoopScores.compute`, `CapacityDayService#day`) and a client-only 3-phase rule `ios/Boop/Nap/MaPhases.swift:19` | Deterministic `GET /api/atlas/living-state` (time of day, recovery, load, energy, activity phase, attention, primary context, confidence, evidence refs, validUntil); no model call (arch 4.2) | `works, needs improvement` — server side built and tested (rules, data-use, expiry, fixtures); no client, not deployed |
+| Adaptive Dashboard | Small part done | `partial` — fixed client-side section order only, no server input: `ios/Boop/Ma/MaSections.swift:6-30` | `GET /api/atlas/dashboard-decision` (visible/highlighted modules, order, CTA, rationale, evidence, expiry) with stability window and opt-out (arch 4.3) | `works, needs improvement` — decision endpoint, stability window, opt-out, CTA to discovery / experiment / review; tested incl. the review→dashboard chain; no client |
+| Cinematic Navigation | Partly done, mainly client side | `partial` — client-only; server has no interaction context or semantic event feed: events gap `E §5`, closed screen-key list `ios/Boop/BoopChat/ChatActionCard.swift` (open_screen); animation/navigation code itself not audited | `POST /api/atlas/interactions` (origin, destination, opener, evidence) and `GET /api/atlas/events` over `atlas_event`; client owns animation (arch 4.4) | `partial` — the server half only: interaction contexts and the semantic event feed, tested; every transition and animation is client work that does not exist yet |
+| Generative UI | Barely exists | `partial` — only typed AI part is `actions[]` / `ChatAction` with free-form payload: `api/feature/companion/companion.yml:1836`; answer text is free prose, no block schema (`A`), client Markdown limited: `ios/BoopKit/Sources/BoopCore/Chat/ChatText.swift:21-40` | `AtlasResponse` with typed blocks, server-resolved numbers, `show_view` tool, optional `MessageResponse.atlas`, `POST /api/atlas/views` (arch 4.1) | `works, needs improvement` — typed answers with server-read numbers in chat and on demand, 18 view kinds plus 5 capability kinds, text guard; tested with a scripted model only; no client renderer |
+| Digital Twin | Data and memory foundations exist | `partial` — substrate exists (`knowledge_node`/`knowledge_edge`, facts, patterns, portrait) but ~9 overlapping stores, no unified item read model (`missing`), edges not readable by clients: `BE/companion/graph/entity/GraphEdgeEntity.java:39` | `GET /api/atlas/twin` read model classified by provenance, confirm/reject/correct/delete routed to owning service, data-use settings (arch 4.5) | `works, needs improvement` — one read model over the existing stores plus personal experiments, provenance, confirm / reject / correct / delete, data-use switches; no new store; tested; no client |
+| Atlas Discoveries | Mostly done | `works, needs improvement` — nightly pattern engine solid (`BE/companion/service/PatternDetectionService.java`, `PearsonCorrelation.java:16`) but no multiple-comparison control, no CI, and `PatternResponse` has no numeric r/n/p (`companion.yml` ~2231) | Shared stats, multiple-comparison flag, confounder check, evidence read model, wording from fact sheet only (arch 4.6) | `works, needs improvement` — recomputed statistics (interval, multiple-comparison flag, confounders, coverage), feedback, experiment offer; tested on synthetic series; wording by a real model not verified |
+| AI Agent | Partly done | `partial` — single cards `production-ready` (`BE/feature/chataction/service/ChatActionService.java:46-104`), but no multi-step plan, no dependencies, no plan-level confirm/undo; flag default false: `application.yml:943` | Composite `agent_plan` handler with per-step ledger, `propose_agent_plan`, central `HealthSafetyGuard` around every `prepare` (arch 4.8) | `works, needs improvement` — multi-step plan card with per-step ledger, owner confirmation, undo, retry, and the health guard around every handler; tested end to end through a chat turn with a scripted model |
+| Atlas Vision | Partly done | `partial` — ~9 single-purpose pipelines (e.g. `BE/feature/meal/service/MealAiDraftService.java:119`), no generic import proposal, no video, no lab/statement import (`D §0`) | Persisted `import_proposal` with provenance, units, duplicates, correction, confirm, undo; still-frame movement analysis, off by default (arch 4.9) | `partial` — document import (proposal, correction, confirm, undo) and still-frame movement notes, both **off by default**; tested with text / CSV fixtures and a scripted model; no real image, PDF or video was processed |
+| Personal Experiments | Mostly done | `works, needs improvement` — three systems with different verdicts; most complete is season: `BE/season/entity/SeasonExperimentEntity.java:33`; proactive experiment job is off in prod (`application.yml:654-694`) | Full life cycle on the existing store (baseline, adherence, outliers, overlap, abort, safety screen, decision, follow-up) (arch 4.7) | `works, needs improvement` — full life cycle in a new store (`atlas_experiment`, a deviation from the plan to reuse an existing one), safety screen, baseline, adherence, verdict vocabulary, decision, write-back to the discovery, review and twin; legacy experiments listed read-only |
+| Weekly Review | Basic function done | `works, needs improvement` — numbers `production-ready` (`BE/companion/service/MeWeekService.java:76`), prose via `WeeklyReviewGenerator`; month = text only, quarter internal only, year and arbitrary period `missing` | `GET /api/atlas/reviews/storyboard?kind=week\|month\|year\|custom` with typed scenes and number-checked narrative (arch 4.10) | `works, needs improvement` — storyboard for week / month / year / custom with typed scenes, personal experiment results included; optional model narration is guarded and **off by default**; tested; no client |
 
 ## 2. Capability matrix of the existing system
 
@@ -247,23 +247,125 @@ The end-of-program numbers and the comparison with this baseline are in `ATLAS-I
 
 ## 7. Final report
 
+State of the branch `feat/atlas-intelligence` at the end of the program. Nothing here is on `main`, deployed, or
+verified against production data, a real model or a device. "Tested" always means: automated tests with synthetic
+owners and a scripted fake model (see [ATLAS-INTELLIGENCE-EVALUATIONS.md](ATLAS-INTELLIGENCE-EVALUATIONS.md)).
+
 ### Worked before the program
-pending — filled by the lead
+
+- The AI platform: model port with two tiers, tool catalogue, prompt assembly, model-call log, cost caps, fake model for tests (audit A).
+- Single action cards in chat with owner confirmation and undo (audit C).
+- The nightly pattern engine, facts, memory items, people, portrait and the knowledge graph stores (audit B).
+- About nine single-purpose photo / screenshot pipelines (audit D).
+- The weekly numbers (`MeWeekService`) and the weekly prose review; three separate experiment systems (audits B, E).
+- The test infrastructure and the architecture rules.
 
 ### Improved by the program
-pending — filled by the lead
+
+- **Chat answers** can carry a typed, server-grounded view next to the prose (`MessageResponse.atlas`, optional and additive).
+- **Action cards**: every existing handler is now behind the deterministic health guard; a multi-step plan is one card with one confirmation and one undo.
+- **Patterns** are readable as discoveries with recomputed statistics (interval, multiple-comparison flag, confounders, coverage) instead of a bare sentence.
+- **Experiments** gained a complete, safety-screened life cycle whose result is written back to the discovery, the review and the twin.
+- **The weekly review** became a period storyboard (week, month, year, custom) with typed scenes.
+- **The model-call log** keeps no payload for the three new document / image call types.
+- **The fake model** can be scripted per prompt, so guard behaviour is testable.
 
 ### Newly implemented
-pending — filled by the lead
+
+| Capability | What exists on the branch |
+|---|---|
+| Atlas core | Evidence references, uncertainty rules, statistics helpers, block SPI and composer, text guard, untrusted-content fence, typed inference with validation and one repair lap, semantic event feed, preferences, data-use switches, 14 feature switches |
+| Generative UI | `AtlasResponse` blocks; 15 resolvers; `show_view` chat tool; `POST /api/atlas/views`; kinds and metrics catalogue |
+| Living Interface | `GET /api/atlas/living-state` (deterministic rules, expiry, evidence) |
+| Adaptive Dashboard | `GET /api/atlas/dashboard-decision`, preference endpoint, stability window, CTAs |
+| Interaction contexts | `POST /api/atlas/interactions`, `GET /api/atlas/interactions/{id}`, turn guidance |
+| Digital Twin | `GET /api/atlas/twin`, node detail and actions, data-use endpoints, `twin_node` block |
+| Discoveries | `/api/atlas/discoveries` (list, detail with view, feedback, experiment draft) |
+| Personal Experiments | `/api/atlas/experiments` (drafts, from text, start, observations, abort, result, decision) |
+| Agent plans + safety | `agent_plan` card, step ledger, plan view and retry, `propose_agent_plan` tool, `HealthSafetyGuard`, concern screen, `POST /api/atlas/safety/check` |
+| Vision | `/api/atlas/imports` (create, fields, confirm, undo), still-frame movement notes — both off by default |
+| Review | `GET /api/atlas/reviews/storyboard`, refresh, periods, `review_summary` block, optional guarded narration (off by default) |
+| Cross-feature chain | discovery → twin item → experiment offer → experiment → result and decision → discovery feedback, review scene, twin item, dashboard highlight (one end-to-end test) |
+
+Size: 42 new paths under `/api/atlas`, 120 new `Atlas*` schemas, 9 new tables in 6 changesets, one changed existing schema
+(`MessageResponse`, one optional field). The merged contract was compared with `main` by meaning: nothing existing was
+removed or changed.
 
 ### Needs client integration
-pending — filled by the lead
+
+Everything above is server side only. The client session integrates from
+[ATLAS-INTELLIGENCE-FRONTEND-CONTRACTS.md](ATLAS-INTELLIGENCE-FRONTEND-CONTRACTS.md) (endpoints, types, fixtures,
+states, checklist). In particular: a renderer for the block types (unknown types fall back to `fallbackText`), the
+living state and dashboard decision as inputs of the home screen, the twin, discovery, experiment and review screens,
+the plan card, the import flow, and passing an interaction context when a screen opens the chat. No Swift code, asset
+or animation was written by this program.
 
 ### Actually tested
-pending — filled by the lead
+
+- Whole backend suite: green on `main` before the program (10500 tests). On the integrated branch a local whole-suite run was **not completed** — the machine was overloaded by other work and infrastructure waits timed out — so the whole suite runs in the cloud on a draft, do-not-merge pull request; its result is on that pull request and in bd `mezo-r36n9.420`.
+- Locally on the final code: the touched areas (46 test classes, 462 tests; the two failures were new tests with a wrong fixture, corrected and re-run green together with a habit test: 37 tests).
+- Atlas tests: 73 test classes, 526 test methods (see the inventory in the evaluations document).
+- Four end-to-end chain tests over HTTP: plan through a chat turn → confirm → undo; twin item → typed answer; review → dashboard highlight → seen; discovery → experiment → result → review → twin.
+- Architecture rules (`ArchitectureTest`, 11 rules) on the integrated branch.
+- The merged API contract against `main` (additive only).
+
+### Found by the final independent review, and fixed
+
+A fresh-context review of the whole branch (most capable model, read-only) reported one critical and several
+important defects. All of the following were confirmed in the code, fixed and covered by a test:
+
+| Finding | Fix |
+|---|---|
+| **Critical:** retrying a plan ran its failed or skipped steps with no validation and no health check, at any later time. | Each step is validated and safety-checked again before it runs; a step that is now refused, or would now need its own confirmation, is recorded as failed and not run; retry is possible only inside the undo window. |
+| An experiment said "supported" / "not supported" from five days per side on effect size alone, and wrote that back to the discovery as a confirmation. | A rank-sum test must also pass (p < 0.05); otherwise the verdict is "inconclusive" and nothing is written back. |
+| The multiple-comparison correction ran only over the pairs strong enough to list, so it was too lenient. | It runs over every examined pair; the count shown is the full one. |
+| Switching personal experiments off alone, or the old habit feature off, stopped the server from starting. | The dependencies are optional now; two start-up tests with the switches off. |
+| A switched-off data category still got through in five places (chat context from a screen, a running experiment's values, discovery side factors, sleep-based readiness, recovery periods in the review). | Checked in the shared readers; one test per place except the review's recovery periods. |
+| An experiment could be extended past the safety length limit. | Refused past 28 days in total. |
+| Journal text written during a learning pause but dated to another day could be quoted in a review. | Filtered by the note rule, not only by the day. |
+| Two free-text fields from a screen reached the chat prompt without the untrusted-content fence. | Fenced, with the rule sentence. |
+| A double tap on an experiment decision could write two events. | Row lock on decide and abort. |
+
+Left open on purpose (recorded with risk and follow-up in the security document §9, rows 12–19, and in bd
+`mezo-r36n9.423`): the number check's handling of dates, the view store sharing the chat turn's transaction, two
+learning-pause questions and the supplement-dose question for the owner, a read of weights during import with the body
+category off, a start/observation double tap, and a slow discovery detail with many patterns.
 
 ### Not verified
-pending — filled by the lead
+
+- Any behaviour of a **real model**: tool choice, wording, resistance to planted instructions, quality of extraction from real documents or images. Every model answer in the tests is scripted.
+- Any **client**: no iOS code decodes these contracts yet; fixture files are checked against the generated server types, not against a live response or a Swift decoder.
+- **Production**: no changeset was applied to a populated database; no deploy; no performance measurement under real data volume.
+- The iOS test suites (untouched by this program).
+- The gaps listed per requirement in the evaluations document (§8) and in the security document (§9).
 
 ### Could not be built, and why
-pending — filled by the lead
+
+- **Workout video analysis**: not built as video. The brief forbids sending real user video to an external service without consent and data-handling rules; the contract takes still frames chosen on the device instead, and is off by default.
+- **Real-model evaluation runs**: not run; new paid inference needs separate approval.
+- **Client-side parts of Living Interface, Adaptive Dashboard and Cinematic Navigation**: owned by the parallel design session; this program was not allowed to touch its files.
+- **Data-use switches inside the existing chat context**: the existing chat slice was out of this program's write scope beyond the one port; the switches cover the Atlas capabilities only.
+
+## 8. Migration notes (for the day this branch is merged)
+
+1. **Database**: six additive Liquibase changesets (`2026121*_mezo-r36n9.420_atlas_*.sql`) create nine tables: `atlas_event`, `atlas_preference`, `atlas_experiment`, `atlas_experiment_day`, `atlas_plan_step`, `atlas_message_view`, `atlas_import_proposal`, `atlas_review_storyboard`, `atlas_interaction`. No existing table is altered. They have never been applied outside the test containers.
+2. **Switches** (`mezo.feature.atlas-*.enabled`): eleven default to true, `atlas-import`, `atlas-movement` and `atlas-narration` default to false. To deploy dark, set the wanted switches to false in the deployment (the existing hyphenated switches are overridden by variables of the form `MEZO_FEATURE_LLM_LOG_ENABLED`; the Atlas ones follow the same naming — not verified on a deployment).
+3. **Chat behaviour changes on deploy with the defaults**: the model gets two more tools (`show_view`, `propose_agent_plan`) and every action handler is guarded. Production has action cards on (`MEZO_COMPANION_ACTIONS_ENABLED=true`), so plan cards can appear as soon as the branch is live. A client that does not know `agent_plan` or `MessageResponse.atlas` must ignore them; check the current app before turning the two tools on (`atlas-view`, `atlas-agent-plan`).
+4. **Action types**: `agent_plan` was added to `mezo.companion.actions.types`.
+5. **Model routing**: task classes map to the two existing tiers; no new model id, key or provider.
+   One new setting with a default: `mezo.atlas.experiment.alpha` (0.05), the chance level an experiment verdict must beat.
+6. **Rollback**: switch the capability off (beans and endpoints disappear, stored rows stay); the tables can stay unused.
+7. `main` has moved since the branch was cut; merge `main` into the branch and rerun the suite before merging the other way.
+
+## 9. Known limits
+
+Security and privacy limits: [ATLAS-INTELLIGENCE-SECURITY.md](ATLAS-INTELLIGENCE-SECURITY.md) §9. Evaluation gaps:
+[ATLAS-INTELLIGENCE-EVALUATIONS.md](ATLAS-INTELLIGENCE-EVALUATIONS.md) §8. Others:
+
+- Three experiment stores now exist side by side (legacy proactive, season, Atlas); the Atlas API lists the legacy ones read-only. Consolidation was not attempted.
+- The planner's own proposal rules do not mention `propose_agent_plan`; the model reaches it through the tool catalogue only.
+- Dashboard: habit progress is read from rows directly; a routine milestone is the streak only.
+- Discoveries: when one outlier decides a verdict the raw verdict stays, flagged with an `outliers` reason; metric evidence references carry internal metric names.
+- Review: several scenes are covered only by pure-function tests; interaction kinds `habit` and `action_plan` have no positive integration test.
+- A twin read recomputes nothing statistical, but it does read every store on each call; there is no cache.
+- No rate limiting, pagination beyond fixed caps, or background precomputation was added.

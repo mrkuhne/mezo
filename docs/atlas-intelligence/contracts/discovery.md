@@ -97,3 +97,12 @@ Present a discovery as a statement with its strength and its honest limits: the 
 level and note next to it, the number of days behind it, and the alternative explanations one tap away. Offer the four verdicts
 as plain choices ("useful", "obvious", "not true", "not now") and the experiment draft as the natural next step for a
 watched discovery. Mark exploratory discoveries distinctly from corrected ones. The design system decides how.
+
+## Changed after the final review (2026-12-13)
+
+- **Correction over the whole family.** Benjamini–Hochberg runs over every pair with a computable p-value; the
+  minimum-effect filter is applied afterwards. `testedTogether` is the full examined count.
+- The feedback path corrects over the same family as the list; the y-window for lag ≥ 1 ends yesterday.
+- **Confounders respect the data-use switches:** `recovery_days` needs `recovery`, `alcohol_days` / `caffeine_days` need `nutrition`.
+- **Experiments switched off:** `POST /discoveries/{id}/experiment-draft` answers `409 ATLAS_DISCOVERY_NO_TEMPLATE`; the
+  application starts with `mezo.feature.atlas-experiment.enabled=false` alone (`AtlasDiscoveryExperimentOffIT`).

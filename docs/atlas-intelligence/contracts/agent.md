@@ -74,3 +74,14 @@ Present one confirmation for the whole plan with the ordered step lines; mark a 
 and show its reason; say plainly which steps can be taken back and which cannot before the tap. After the tap show each
 step's state; for `partial` offer a retry of the failed steps and keep the done ones visible. Undo is one action; when
 it answers 409 explain which steps stayed.
+
+## Changed after the final review (2026-12-13)
+
+- **Retry is validated again.** `POST /api/atlas/action-plans/{id}/retry` runs every step it is about to execute through
+  its handler's `prepare` (the guarded proxy, so the health rules too) before `execute`. A refusal records the step as
+  `failed` with the rule's code. A step that now needs explicit confirmation and did not at confirm time fails with
+  `ATLAS_AGENT_STEP_NEEDS_CONFIRMATION`. The stored arguments are executed unchanged (ledger and undo stay consistent).
+- **Retry has a time limit:** only inside the card's undo window (`mezo.companion.actions.undo-window`, 24 h); later it is
+  `409 ATLAS_AGENT_RETRY_NOT_POSSIBLE`.
+- Tests: `AgentPlanExecutionIT` (`testRetry_shouldNotRunAStepThatIsNoLongerAllowed_andRecordWhy`,
+  `testRetry_shouldNotRunAStepThatNowNeedsItsOwnConfirmation_whenTheGuardAsksForOne`, `testRetry_shouldBeRefused_whenTheUndoWindowPassed`).

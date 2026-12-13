@@ -48,6 +48,12 @@ Life cycle and rules:
 - `source` is `atlas` for experiments of this feature (editable); `season`, `council` and `proactive` rows belong to other
   features: they are listed with `editable: false`, and every write on them answers `409 ATLAS_EXPERIMENT_READ_ONLY`.
 
+### Added during integration
+
+A personal experiment is visible outside its own endpoints: in the twin as `experiment:<uuid>` (see `twin.md`), in the
+period review's `experiment_results` scene once it has ended (see `review.md`), and on the dashboard through the
+`experiment_closed` event. All three read through one class, `experiment/service/ExperimentPeriodReader`.
+
 ## Example responses
 - `api/fixtures/atlas/experiment/draft-valid.json`, `draft-refused-unsafe.json` — `AtlasExperimentDraft`.
 - `api/fixtures/atlas/experiment/result-supported.json`, `result-insufficient-data.json`, `result-not-followed.json`,
@@ -104,3 +110,15 @@ refused draft explains the reason and offers the safe alternative as the only wa
 question and the day count. The result leads with the verdict word and the honest data-quality note; the owner then picks
 keep, drop, extend or repeat. Present a verdict as "in your own days this happened", never as a general truth. The design
 system decides how it looks.
+
+## Changed after the final review (2026-12-13)
+
+- **Verdict needs a test, not only an effect size.** `supported` / `not_supported` require a two-sided Mann–Whitney
+  p-value below `mezo.atlas.experiment.alpha` (0.05) on top of the earlier conditions; otherwise the verdict is
+  `inconclusive`. Only `supported` / `not_supported` are written back to the source discovery as confirm / reject.
+- **Data-use switch at read time.** `ExperimentSeriesReader.series` returns nothing for a metric whose domain is switched
+  off, so a running or finished experiment on that metric shows `insufficient_data` and no values (result, block, review).
+- **Extension cannot pass the safety limit:** `extend` is refused with `409 ATLAS_EXPERIMENT_EXTEND_TOO_LONG` when planned +
+  extended + added days exceed `max-days` (28).
+- **Row lock** on decide and abort (`findWithLockByIdAndCreatedByAndDeletedFalse`): a double tap cannot write two events.
+- `ExperimentSeriesReader` no longer depends on the experiment switch (discovery statistics use it too).

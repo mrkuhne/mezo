@@ -3720,5 +3720,18 @@
     "valasztas": "Nyolc új kártya: kipipálás, sport, sport a naptárba, kamra, kiegészítő, étrendi beállítás, javítás, törlés. A Pénz kimarad.",
     "miert": "A tulajdonos a „mindennapi dolgok” csomagot választotta: ezek jönnek elő naponta, és ezeket a leggyorsabb egy mondattal elmondani.",
     "kovetkezmeny": "Egy kártya egy bejegyzést töröl vagy javít, tömegesen nem. Ha több is illik a kérésre, Boop kérdez. Adagot nem talál ki, gyógyszert nem kezel, érzékenységet csak második megerősítéssel enyhít. A heti menü és a bevásárlólista újra megnyílik a Kaja oldalról."
+  },
+  "d-2026-12-12-atlas-intelligencia": {
+    "cim": "Az okos funkciók szerveroldala külön ágon készül el, élesítés nélkül",
+    "datum": "2026-12-12",
+    "suly": "Nagy",
+    "terulet": [
+      "AI és memória",
+      "Boop"
+    ],
+    "levaltotta": "Az okos funkciók nagy része hiányzott vagy csak részben létezett: szöveges válaszok, rögzített kezdőlap, külön-külön kis megoldások.",
+    "valasztas": "Teljes megvalósítás a szerveren, tíz képességre (ábrás válaszok, élő állapot, igazodó kezdőlap, tudáskép, felfedezések bizonyítékkal, saját kísérletek, több lépéses megerősíthető tervek, dokumentum-beolvasás, időszaki áttekintő, biztonsági szabályok). Külön ágon, a fő ágra és az élő alkalmazásra nem kerül, az új kinézeten dolgozó munkához nem nyúl.",
+    "miert": "A tulajdonos megbízása: ne terv készüljön, hanem működő, tesztelt alap, amelyre az új felület ráépülhet; közben az élő alkalmazás és a párhuzamos kinézet-munka sértetlen marad.",
+    "kovetkezmeny": "Csak kitalált tesztadatokkal és próba-modellel készült és lett ellenőrizve: valódi modell, valódi adat és telefon nélkül. A telefonos felület bekötése, az élesítés és a fizetős modellhívások bekapcsolása külön döntés. A számokat mindig a szerver olvassa ki, a modell nem találhat ki adatot; írás csak a te megerősítéseddel történik."
   }
 }

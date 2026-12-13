@@ -78,3 +78,8 @@ Treat `visualMood` and `motionIntensity` as inputs to the design system's mood a
 reason to surface one contextual affordance, `attentionLevel` as how loudly. Use `confidence` to soften: below about 0.5
 prefer the neutral look. `progress.share` can feed a quiet day-completion indicator. Never show a raw state word; the
 design system owns every word and colour.
+
+## Changed after the final review (2026-12-13)
+
+- Readiness is derived from sleep and recovery data; with either domain switched off it is treated as missing
+  (`recoveryState` unknown, no sleep or resting-pulse evidence).

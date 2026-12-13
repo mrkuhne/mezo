@@ -4962,5 +4962,51 @@
     "mit_kapsz": "A szerver felkészül arra, hogy az asszisztens ne csak szöveggel, hanem ábrákkal, összehasonlításokkal és megerősíthető lépésekkel válaszoljon; a nyitóoldal az állapotodhoz igazodjon; lásd, mit tud rólad és honnan; a felfedezések mellé bizonyíték és bizonytalanság kerüljön; saját kísérleteket futtass; dokumentumból adatot olvasson be; és heti, havi, éves áttekintőt kapj. Külön ágon készül, az élő alkalmazáshoz és az új kinézethez nem nyúl; az iPhone-ba kötés külön lépés.",
     "session": "Atlas — intelligencia program",
     "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.422": {
+    "cim": "Atlas — az okos funkciók bekötése a telefonba",
+    "tipus": "Funkció",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "AI és memória",
+      "Boop"
+    ],
+    "mit_kapsz": "A szerveren elkészült okos funkciók megjelennek az alkalmazásban: ábrás válaszok, az állapotodhoz igazodó kezdőlap, a tudáskép, a felfedezések és kísérletek, a megerősíthető tervek, a dokumentum-beolvasás és az időszaki áttekintő. Előtte el kell döntened, mi kerüljön be először.",
+    "session": "Atlas — intelligencia program",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.423": {
+    "cim": "Atlas — biztonsági és adatvédelmi utómunkák",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "AI és memória"
+    ],
+    "mit_kapsz": "Az átnézés során feljegyzett kisebb hiányok pótlása, például hogy az adatkategória-kapcsolók a sima beszélgetésre is érvényesek legyenek, és a naplókba kevesebb tartalom kerüljön.",
+    "session": "Atlas — intelligencia program",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.424": {
+    "cim": "Atlas — próba valódi modellel, kitalált adatokon",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "AI és memória"
+    ],
+    "mit_kapsz": "Mielőtt a fizetős modellt használó funkciók bekapcsolnak, egy felügyelt próba megmutatja, hogyan viselkedik a valódi modell kitalált adatokon. Ez új költség, ezért a te jóváhagyásod kell hozzá.",
+    "session": "Atlas — intelligencia program",
+    "szulo": "mezo-r36n9"
+  },
+  "mezo-r36n9.425": {
+    "cim": "Atlas — élesítés lépésenként",
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "AI és memória",
+      "Boop"
+    ],
+    "mit_kapsz": "A külön ágon elkészült munka bekerül az élő alkalmazás szerverére, képességenként bekapcsolva. Csak a te döntésed után indul; addig az élő alkalmazás változatlan.",
+    "session": "Atlas — intelligencia program",
+    "szulo": "mezo-r36n9"
   }
 }

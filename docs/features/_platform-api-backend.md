@@ -2,7 +2,7 @@
 title: Platform · API Contract & Backend Architecture
 type: feature-platform
 status: done
-updated: 2026-12-12
+updated: 2026-12-13
 tags: [platform, backend, data-layer, frontend, boop, b4-etel, idempotency]
 key_files:
   - api/openapi.yml
@@ -20,6 +20,7 @@ related: [_platform-data-layer, _platform-auth-security, _platform-notifications
 >
 > **2026-12-09 — reviewed after Boop chat photos (`mezo-r36n9.313`, no mechanism change).** `PhotoEtagConfiguration` (techcore) also covers the chat photo route; two new `COMPANION_*` error keys follow the usual `SystemMessage` pattern.
 >
+> **2026-12-13 — Atlas Intelligence (`mezo-r36n9.420`, branch `feat/atlas-intelligence` only; not merged).** Nine new fragments `api/feature/atlas/atlas-{common,blocks,view,living,twin,discovery,agent,vision,review}.yml` appended to `api/generate/merge.yml` (the `/api/atlas/**` paths, DTOs generated into the `api.dto` package; `openapi.yml` regenerated; `companion.yml` gained the optional `MessageResponse.atlas`). Nine Liquibase changesets under `1.1.0/script/*mezo-r36n9.420*` (tables `atlas_event`, `atlas_preference`, `atlas_experiment`, `atlas_experiment_day`, `atlas_plan_step`, `atlas_message_view`, `atlas_import_proposal`, `atlas_review_storyboard`, `atlas_interaction`). `techcore/configuration/FeaturesConfiguration` gained 14 `ATLAS_*` switch constants (`mezo.feature.atlas-<capability>.enabled`); `application.yml` gained the `mezo.atlas` block; `messages_hu/en` gained 52 `ATLAS_*` keys each. No change to the platform mechanics; see [`atlas-intelligence.md`](atlas-intelligence.md).
 > **2026-12-09 — Rutin (`mezo-r36n9.317`, additive contract).** `season.yml` gains **`approveRutin`** (POST `/api/seasons/rutin`, body `RutinApprove`: draft + meals per day + sensitivity + nutrient-goal overrides; one transaction that writes the food settings and creates-and-activates or applies the season), `SeasonDraft.rutin` (`SeasonRutin`) and `SeasonNumbers.days` (seven `SeasonDayNumbers`); `biometrics` profile gains `stepsPerDay`. The user-visible word for a season is now **Rutin** in `messages_hu.properties`; error codes keep their `SEASON_*` names.
 >
 > **2026-12-09 — `train-movement.yml` fragment (`mezo-r36n9.326`).** Appended to `api/generate/merge.yml` after `train-sport.yml` (tag Movement: `getDayMovement`, `listMovementDays`); the finish body is now `WorkoutFinishRequest`. Detail: [`train.md`](train.md) §4 *Day movement*.

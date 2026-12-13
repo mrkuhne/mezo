@@ -28,6 +28,18 @@ Every node has exactly one `category`: `stated_fact`, `measured`, `preference`, 
 
 **Known limitation.** The data-use switches reach the twin and the Atlas features built on the core service. They do **not** yet reach the existing chat context assembly (the older companion path); that path was deliberately left untouched. Do not tell the owner that switching a domain off removes it from every chat answer.
 
+### Added during integration
+
+- **Personal experiments are twin items.** Every experiment of the Atlas experiment store is a read-only
+  `experiment:<uuid>` node (no allowed actions; its actions live on the experiment endpoints): running → `hypothesis`,
+  completed → `statistical_observation`, completed with decision `keep` → `confirmed_insight`, aborted or dropped →
+  `retired`. Its evidence references are the experiment itself and, when it tested a discovery, `pattern:<uuid>`. The
+  list carries no verdict sentence; the node detail does.
+- **A twin item as an answer block.** Block request kind `twin_node` with `{ kind, id }` returns one `insight` block
+  (basis `stated`, `measured`, `statistical` or `model_text` from the item's provenance) with the item's evidence.
+  Refusals: `missing_reference`, `not_found` (unknown, another owner's, or a switched-off data domain), `retired`,
+  `no_data`.
+
 ## Example responses
 Fixtures in `api/fixtures/atlas/twin/`: `twin-overview.json`, `node-detail-hypothesis.json`, `node-detail-measured.json`, `node-detail-retired.json`, `data-use.json`, `twin-domain-withheld.json`.
 
