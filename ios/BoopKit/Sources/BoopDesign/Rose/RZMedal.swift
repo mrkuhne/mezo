@@ -3,7 +3,7 @@ import SwiftUI
 /// **The medallion** — Rosé's jewel. Every icon that matters sits on a small coin: copper for the thing you act on,
 /// pearl for a quiet fact, teal for the one cool accent, or a hue for a measured value.
 public struct RZMedal: View {
-    public enum Style: Sendable, Equatable { case copper, pearl, teal, hue(Color) }
+    public enum Style: Sendable, Equatable { case copper, pearl, teal, cocoa, hue(Color) }
     let symbol: String
     let size: CGFloat
     let style: Style
@@ -21,7 +21,12 @@ public struct RZMedal: View {
             // the struck rim: a light edge on top, a darker one below
             Circle().strokeBorder(LinearGradient(colors: [.white.opacity(style == .pearl ? 0.9 : 0.55), .white.opacity(0), .black.opacity(style == .pearl ? 0.05 : 0.16)],
                                                  startPoint: .top, endPoint: .bottom), lineWidth: max(1, size * 0.04))
-            Circle().strokeBorder(inner, lineWidth: 0.7).padding(size * 0.09)
+            Circle().strokeBorder(inner, lineWidth: style == .cocoa ? 1.1 : 0.7).padding(size * 0.09)
+            if style == .cocoa {
+                // the gloss of a polished stone: a soft highlight across the upper half
+                Ellipse().fill(LinearGradient(colors: [.white.opacity(0.28), .white.opacity(0)], startPoint: .top, endPoint: .bottom))
+                    .frame(width: size * 0.66, height: size * 0.36).offset(y: -size * 0.2)
+            }
             Image(systemName: symbol).font(.system(size: size * 0.42, weight: .medium)).foregroundStyle(ink)
         }
         .frame(width: size, height: size)
@@ -34,19 +39,21 @@ public struct RZMedal: View {
         case .pearl: AnyShapeStyle(LinearGradient(colors: [Color.vk(.white.opacity(0.16), light: .white), Color.vk(.white.opacity(0.07), light: Color(hex: 0xF6E9E3))],
                                                   startPoint: .top, endPoint: .bottom))
         case .teal: AnyShapeStyle(LinearGradient(colors: [Color(hex: 0x3C7C8C), Color(hex: 0x1F4A5C)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        case .cocoa: AnyShapeStyle(RZ.cocoa)
         case .hue(let c): AnyShapeStyle(c.opacity(0.16))
         }
     }
     private var inner: Color {
         switch style {
         case .copper, .teal: .white.opacity(0.30)
+        case .cocoa: Color(hex: 0xE2B08A).opacity(0.55)
         case .pearl: RZ.copper.opacity(0.28)
         case .hue(let c): c.opacity(0.35)
         }
     }
     private var ink: Color {
         switch style {
-        case .copper, .teal: RZ.onMetal
+        case .copper, .teal, .cocoa: RZ.onMetal
         case .pearl: RZ.copperText
         case .hue(let c): c
         }
@@ -155,31 +162,43 @@ public struct RZGaugeMedal: View {
     }
 
     public var body: some View {
-        let stroke = max(5, size * 0.075)
+        let stroke = max(5, size * 0.07)
+        let jewel = size >= 150
         ZStack {
-            // the coin's face
-            Circle().fill(LinearGradient(colors: [Color.vk(.white.opacity(0.13), light: .white.opacity(0.95)), Color.vk(.white.opacity(0.05), light: .white.opacity(0.62))],
-                                         startPoint: .top, endPoint: .bottom))
-                .padding(stroke * 1.55)
-                .shadow(color: RZ.glassShadow, radius: size * 0.08, x: 0, y: size * 0.05)
-            Circle().strokeBorder(RZ.metalLine, lineWidth: 0.8).padding(stroke * 1.55)
+            // the coin's face: pearl, or rose gold for the one big value of a page
+            Circle().fill(jewel ? AnyShapeStyle(LinearGradient(colors: [Color(hex: 0xF3D2BC), Color(hex: 0xD99B76), Color(hex: 0xB0694A)],
+                                                                startPoint: .topLeading, endPoint: .bottomTrailing))
+                                : AnyShapeStyle(LinearGradient(colors: [Color.vk(.white.opacity(0.14), light: .white), Color.vk(.white.opacity(0.05), light: Color(hex: 0xF7E7E0))],
+                                                               startPoint: .top, endPoint: .bottom)))
+                .padding(stroke * 1.7)
+                .shadow(color: RZ.glassShadow.opacity(1.2), radius: size * 0.09, x: 0, y: size * 0.06)
+            if jewel {
+                Ellipse().fill(LinearGradient(colors: [.white.opacity(0.38), .white.opacity(0)], startPoint: .top, endPoint: .bottom))
+                    .frame(width: size * 0.5, height: size * 0.26).offset(y: -size * 0.2)
+                Circle().strokeBorder(.white.opacity(0.35), lineWidth: 1).padding(stroke * 1.7 + size * 0.05)
+            }
+            Circle().strokeBorder(RZ.metalLine, lineWidth: jewel ? 2.4 : 1.4).padding(stroke * 1.7)
             if let band {
-                RZArc(from: band.lowerBound, to: band.upperBound).stroke(hue.opacity(0.32), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
+                RZArc(from: band.lowerBound, to: band.upperBound).stroke(RZ.copper.opacity(0.38), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
                     .padding(-1)
             }
             RZArc(to: 1).stroke(RZ.well, style: StrokeStyle(lineWidth: stroke, lineCap: .round)).padding(stroke * 0.5 + 3)
             if value != nil {
-                RZArc(to: shown).stroke(LinearGradient(colors: [hue2 ?? hue.opacity(0.55), hue], startPoint: .bottomLeading, endPoint: .topTrailing),
+                RZArc(to: shown).stroke(LinearGradient(colors: [Color(hex: 0xE9BC9A), Color(hex: 0xB5704A), Color(hex: 0x5A2E1F)],
+                                                       startPoint: .bottomLeading, endPoint: .topTrailing),
                                         style: StrokeStyle(lineWidth: stroke, lineCap: .round))
                     .padding(stroke * 0.5 + 3)
                 bead(stroke: stroke)
             }
             VStack(spacing: 0) {
-                Text(text).font(RZType.number(size * 0.30)).foregroundStyle(RZ.ink).contentTransition(.numericText())
+                Text(text).font(RZType.number(size * 0.31)).foregroundStyle(jewel ? RZ.onMetal : RZ.ink).contentTransition(.numericText())
                     .minimumScaleFactor(0.6).lineLimit(1)
-                if let unit { Text(unit).font(.system(size: max(9, size * 0.10), weight: .semibold)).foregroundStyle(RZ.ink3) }
+                if let unit {
+                    Text(unit).font(.system(size: max(9, size * 0.085), weight: .semibold)).textCase(.uppercase).tracking(1)
+                        .foregroundStyle(jewel ? RZ.onMetal.opacity(0.85) : RZ.copperText)
+                }
             }
-            .padding(.horizontal, stroke * 2.6)
+            .padding(.horizontal, stroke * 2.8)
         }
         .frame(width: size, height: size)
         .onAppear { set(value ?? 0, first: true) }
@@ -191,7 +210,9 @@ public struct RZGaugeMedal: View {
         GeometryReader { geo in
             let r = min(geo.size.width, geo.size.height) / 2 - (stroke * 0.5 + 3)
             let a = Angle.degrees(135 + 270 * max(0, min(1, shown))).radians
-            Circle().fill(.white).frame(width: stroke * 0.52, height: stroke * 0.52)
+            // the bead carries the value's own colour — the one hint of meaning on a monochrome jewel
+            Circle().fill(.white).frame(width: stroke * 0.62, height: stroke * 0.62)
+                .overlay(Circle().fill(hue).padding(stroke * 0.16))
                 .shadow(color: hue.opacity(0.7), radius: 3)
                 .position(x: geo.size.width / 2 + CGFloat(cos(a)) * r, y: geo.size.height / 2 + CGFloat(sin(a)) * r)
         }

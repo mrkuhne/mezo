@@ -44,14 +44,8 @@ public struct RZWeekStrip: View {
         self.days = days; self.accent = accent; self.onPick = onPick; self.onShift = onShift
     }
     public var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 2) {
             ForEach(days) { d in cell(d) }
-        }
-        .padding(5)
-        .background {
-            Capsule().fill(LinearGradient(colors: [RZ.glassTop, RZ.glassLow], startPoint: .top, endPoint: .bottom))
-                .overlay(Capsule().strokeBorder(RZ.glassEdge, lineWidth: 0.7))
-                .shadow(color: RZ.glassShadow.opacity(0.6), radius: 10, x: 0, y: 5)
         }
         .id(days.first?.id)
         .transition(.opacity)
@@ -69,22 +63,30 @@ public struct RZWeekStrip: View {
 
     private func cell(_ d: RZWeekDay) -> some View {
         Button { onPick(d.id) } label: {
-            VStack(spacing: 3) {
-                Text(d.letter).font(.system(size: 11, weight: .semibold)).foregroundStyle(d.isSelected ? RZ.onMetal.opacity(0.85) : RZ.ink3)
+            VStack(spacing: 5) {
+                Text(d.letter).font(.system(size: 10, weight: .bold)).textCase(.uppercase).tracking(1)
+                    .foregroundStyle(d.isSelected ? RZ.copperText : RZ.ink3)
+                // each day is its own small coin: pearl, the chosen one a cocoa jewel with a copper rim
                 Text(d.number).font(RZType.number(17, relativeTo: .body)).foregroundStyle(d.isSelected ? RZ.onMetal : RZ.ink)
+                    .frame(width: 42, height: 42)
+                    .background {
+                        if d.isSelected {
+                            Circle().fill(RZ.cocoa)
+                                .overlay(Circle().strokeBorder(RZ.metalLine, lineWidth: 1.6))
+                                .overlay(Ellipse().fill(LinearGradient(colors: [.white.opacity(0.25), .white.opacity(0)], startPoint: .top, endPoint: .bottom))
+                                    .frame(width: 26, height: 14).offset(y: -9))
+                                .shadow(color: RZ.glassShadow.opacity(1.3), radius: 8, x: 0, y: 5)
+                                .matchedGeometryEffect(id: "sel", in: ns)
+                        } else {
+                            Circle().fill(LinearGradient(colors: [RZ.glassTop, RZ.glassLow], startPoint: .top, endPoint: .bottom))
+                                .overlay(Circle().strokeBorder(d.isToday ? AnyShapeStyle(RZ.metalLine) : AnyShapeStyle(RZ.glassRim.opacity(0.8)),
+                                                               lineWidth: d.isToday ? 1.6 : 1))
+                                .shadow(color: RZ.glassShadow.opacity(0.7), radius: 6, x: 0, y: 3)
+                        }
+                    }
                 mark(d).frame(height: 8)
             }
-            .frame(maxWidth: .infinity, minHeight: 58)
-            .background {
-                if d.isSelected {
-                    Capsule().fill(RZ.metal)
-                        .overlay(Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0)], startPoint: .top, endPoint: .center), lineWidth: 1))
-                        .shadow(color: RZ.glassShadow, radius: 6, x: 0, y: 3)
-                        .matchedGeometryEffect(id: "sel", in: ns)
-                } else if d.isToday {
-                    Capsule().strokeBorder(RZ.copper.opacity(0.6), lineWidth: 1.2)
-                }
-            }
+            .frame(maxWidth: .infinity, minHeight: 76)
             .opacity(d.isDisabled ? 0.38 : 1)
             .contentShape(.rect)
         }
@@ -96,21 +98,21 @@ public struct RZWeekStrip: View {
     }
 
     @ViewBuilder private func mark(_ d: RZWeekDay) -> some View {
-        let c = d.isSelected ? RZ.onMetal : accent
+        let c = d.isSelected ? RZ.copperText : accent
         HStack(spacing: 3) {
             switch d.mark {
             case .none: Color.clear.frame(width: 6, height: 6)
             case .dot: Circle().fill(c).frame(width: 5, height: 5)
             case .done: Image(systemName: "checkmark").font(.system(size: 8, weight: .black)).foregroundStyle(c)
             case .planned: Circle().strokeBorder(c, lineWidth: 1.3).frame(width: 7, height: 7)
-            case .missed: Circle().strokeBorder(d.isSelected ? RZ.onMetal : RZ.alert, style: StrokeStyle(lineWidth: 1.3, dash: [2, 1.6])).frame(width: 7, height: 7)
+            case .missed: Circle().strokeBorder(RZ.alert, style: StrokeStyle(lineWidth: 1.3, dash: [2, 1.6])).frame(width: 7, height: 7)
             case .ring(let v):
                 ZStack {
                     Circle().stroke(c.opacity(0.25), lineWidth: 1.6)
                     Circle().trim(from: 0, to: max(0.04, min(1, v))).stroke(c, style: StrokeStyle(lineWidth: 1.6, lineCap: .round)).rotationEffect(.degrees(-90))
                 }.frame(width: 8, height: 8)
             }
-            if let s = d.secondDot { Circle().fill(d.isSelected ? RZ.onMetal.opacity(0.8) : s).frame(width: 4, height: 4) }
+            if let s = d.secondDot { Circle().fill(s).frame(width: 4, height: 4) }
         }
     }
 }
@@ -146,28 +148,31 @@ public struct RZHeader: View {
     let scrolled: Bool
     public init(_ spec: RZHeaderSpec, scrolled: Bool = false) { self.spec = spec; self.scrolled = scrolled }
     public var body: some View {
-        HStack(spacing: 8) {
+        ZStack {
             RZBrand(spoken: "Atlas, \(spec.title), \(spec.dateLine)")
                 .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            if !spec.isToday, let onToday = spec.onToday {
-                Button(action: onToday) {
-                    Label("Ma", systemImage: "arrow.uturn.backward").font(.subheadline.weight(.semibold))
-                        .foregroundStyle(RZ.copperText).padding(.horizontal, 12).frame(minHeight: 34)
-                        .background(RZ.copper.opacity(0.14), in: Capsule())
-                        .frame(minHeight: 44).contentShape(.rect)
+            HStack(spacing: 8) {
+                RZCalendarButton(day: spec.dayNumber, picked: !spec.isToday, label: "Naptár, \(spec.dateLine)", action: spec.onCalendar)
+                if !spec.isToday, let onToday = spec.onToday {
+                    Button(action: onToday) {
+                        Label("Ma", systemImage: "arrow.uturn.backward").font(.subheadline.weight(.semibold))
+                            .foregroundStyle(RZ.copperText).padding(.horizontal, 12).frame(minHeight: 34)
+                            .background(Color.vk(.white.opacity(0.1), light: .white.opacity(0.75)), in: Capsule())
+                            .overlay(Capsule().strokeBorder(RZ.copper.opacity(0.35), lineWidth: 0.8))
+                            .frame(minHeight: 44).contentShape(.rect)
+                    }
+                    .buttonStyle(RZPress())
+                    .accessibilityLabel("Vissza a mai napra")
+                    .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .leading)))
                 }
-                .buttonStyle(RZPress())
-                .accessibilityLabel("Vissza a mai napra")
-                .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .trailing)))
+                Spacer(minLength: 8)
+                if let onAccount = spec.onAccount { RZCircleButton("gearshape", label: "Beállítások és fiók", action: onAccount) }
             }
-            RZCalendarButton(day: spec.dayNumber, picked: !spec.isToday, label: "Naptár, \(spec.dateLine)", action: spec.onCalendar)
-            if let onAccount = spec.onAccount { RZCircleButton("gearshape", label: "Beállítások és fiók", action: onAccount) }
         }
         .padding(.horizontal, RZ.Space.page)
         .padding(.top, 2).padding(.bottom, 6)
         .background(alignment: .bottom) {
-            Rectangle().fill(.ultraThinMaterial).overlay(RZ.groundTop.opacity(0.35))
+            Rectangle().fill(.ultraThinMaterial).overlay(RZ.groundTop.opacity(0.45))
                 .overlay(alignment: .bottom) { Rectangle().fill(RZ.hairline).frame(height: 0.6) }
                 .ignoresSafeArea(edges: .top)
                 .opacity(scrolled ? 1 : 0)
@@ -177,7 +182,6 @@ public struct RZHeader: View {
     }
 }
 
-/// The calendar control: a small calendar page with the chosen day's number on it. Copper while another day is open.
 public struct RZCalendarButton: View {
     let day: String?
     let picked: Bool
@@ -230,7 +234,7 @@ public struct RZBrand: View {
     public var body: some View {
         HStack(spacing: 8) {
             RZEmblem(size: compact ? 20 : 26)
-            Text("ATLAS").font(RZType.display(compact ? 14 : 16, .semibold, relativeTo: .headline)).tracking(compact ? 3 : 4)
+            Text("ATLAS").font(RZType.display(compact ? 15 : 18, .regular, relativeTo: .headline)).tracking(compact ? 4 : 6)
                 .foregroundStyle(RZ.copperText)
         }
         .accessibilityElement(children: .ignore)

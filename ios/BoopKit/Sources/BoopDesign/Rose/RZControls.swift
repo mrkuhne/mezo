@@ -20,12 +20,12 @@ public struct RZPillButton: View {
             HStack(spacing: 8) {
                 if busy { ProgressView().tint(ink) } else {
                     if let symbol { Image(systemName: symbol).font(.subheadline.weight(.semibold)).accessibilityHidden(true) }
-                    Text(title).font(.subheadline.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.75).multilineTextAlignment(.center)
+                    Text(title).font(RZType.display(16, .semibold, relativeTo: .subheadline)).lineLimit(2).minimumScaleFactor(0.75).multilineTextAlignment(.center)
                 }
             }
             .foregroundStyle(ink)
             .padding(.horizontal, 20)
-            .frame(maxWidth: fill ? .infinity : nil, minHeight: 48)
+            .frame(maxWidth: fill ? .infinity : nil, minHeight: 50)
             .background { ground }
             .opacity(enabled ? 1 : 0.45)
             .contentShape(Capsule())
@@ -39,13 +39,14 @@ public struct RZPillButton: View {
     @ViewBuilder private var ground: some View {
         switch style {
         case .primary:
-            Capsule().fill(LinearGradient(colors: [Color(hex: 0xB5704A), Color(hex: 0x8F4F2D)], startPoint: .top, endPoint: .bottom))
+            Capsule().fill(LinearGradient(colors: [Color(hex: 0xC27E57), Color(hex: 0x8F4F2D), Color(hex: 0x6E3A22)], startPoint: .top, endPoint: .bottom))
                 .overlay(Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.45), .white.opacity(0)], startPoint: .top, endPoint: .center), lineWidth: 1))
                 .shadow(color: Color(hex: 0x8A4B2A).opacity(0.30), radius: 10, x: 0, y: 6)
         case .secondary:
-            Capsule().fill(LinearGradient(colors: [RZ.glassTop, RZ.glassLow], startPoint: .top, endPoint: .bottom))
-                .overlay(Capsule().strokeBorder(RZ.glassEdge, lineWidth: 0.8))
-                .shadow(color: RZ.glassShadow.opacity(0.7), radius: 8, x: 0, y: 4)
+            // the reference's white pill: solid pearl white by day, smoked glass by night
+            Capsule().fill(Color.vk(.white.opacity(0.13), light: .white))
+                .overlay(Capsule().strokeBorder(Color.vk(.white.opacity(0.18), light: Color(hex: 0xB5704A).opacity(0.10)), lineWidth: 0.8))
+                .shadow(color: RZ.glassShadow.opacity(0.9), radius: 12, x: 0, y: 6)
         case .quiet:
             Capsule().fill(.clear)
         }
@@ -130,28 +131,43 @@ public struct RZPillRow<Trailing: View>: View {
         } else { row(chevron: false) }
     }
     private func row(chevron: Bool) -> some View {
-        HStack(spacing: 12) {
-            RZMedal(symbol, size: 40, style: medal)
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: 14) {
+            ZStack {
+                RZMedal(symbol, size: 48, style: coin)
+                // a measured value keeps its colour as a thin ring round the cocoa coin
+                if case .hue(let c) = medal { Circle().strokeBorder(c, lineWidth: 2).frame(width: 54, height: 54) }
+            }
+            .frame(width: 54, height: 54)
+            VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(RZType.rowTitle).foregroundStyle(RZ.ink).lineLimit(2)
                 if let detail { Text(detail).font(.footnote).foregroundStyle(RZ.ink2).lineLimit(2) }
             }
             Spacer(minLength: 6)
             trailing
             if chevron {
+                // the reference's ghost button at the end of a capsule
                 Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(RZ.copperText)
-                    .frame(width: 30, height: 30).background(RZ.well, in: Circle()).accessibilityHidden(true)
+                    .frame(width: 36, height: 36)
+                    .background(Circle().fill(Color.vk(.white.opacity(0.05), light: .white.opacity(0.35))))
+                    .overlay(Circle().strokeBorder(RZ.copper.opacity(0.35), lineWidth: 1))
+                    .accessibilityHidden(true)
             }
         }
-        .padding(.leading, 10).padding(.trailing, 12).padding(.vertical, 9)
-        .frame(minHeight: 60)
+        .padding(.leading, 9).padding(.trailing, 12).padding(.vertical, 9)
+        .frame(minHeight: 72)
         .background {
-            Capsule().fill(LinearGradient(colors: [RZ.glassTop, RZ.glassLow], startPoint: .top, endPoint: .bottom))
-                .overlay(Capsule().strokeBorder(RZ.glassEdge, lineWidth: 0.7))
-                .shadow(color: RZ.glassShadow.opacity(0.7), radius: 9, x: 0, y: 5)
+            Capsule().fill(LinearGradient(colors: [RZ.glassTop, RZ.glassLow], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .overlay(Capsule().strokeBorder(LinearGradient(colors: [RZ.glassRim, RZ.glassRim.opacity(0.15), RZ.glassRim.opacity(0.5)],
+                                                               startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.5))
+                .overlay(Capsule().strokeBorder(RZ.glassEdge, lineWidth: 0.6))
+                .shadow(color: RZ.glassShadow, radius: 14, x: 0, y: 8)
         }
         .contentShape(Capsule())
         .accessibilityElement(children: .combine)
+    }
+    /// Every row coin is the dark cocoa jewel (copper and teal stay as asked); pearl and hue rows map onto cocoa.
+    private var coin: RZMedal.Style {
+        switch medal { case .copper: .copper; case .teal: .teal; default: .cocoa }
     }
 }
 
@@ -205,7 +221,7 @@ public struct RZDisclosure<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             Button { withAnimation(RZMotion.component) { open.toggle() } } label: {
                 HStack(spacing: 12) {
-                    RZMedal(symbol, size: 36, style: .pearl)
+                    RZMedal(symbol, size: 40, style: .cocoa)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title).font(RZType.rowTitle).foregroundStyle(RZ.ink)
                         if let summary, !open { Text(summary).font(.footnote).foregroundStyle(RZ.ink2).lineLimit(1) }

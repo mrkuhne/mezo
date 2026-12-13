@@ -36,6 +36,8 @@ public struct RZDock: View {
     }
 
     private let height: CGFloat = 62
+    /// The reference's white dock pills (smoked glass by night).
+    static let pill = Color.vk(.white.opacity(0.06), light: .white.opacity(0.72))
 
     public var body: some View {
         GlassEffectContainer(spacing: 8) {
@@ -65,7 +67,7 @@ public struct RZDock: View {
         .padding(.horizontal, folded ? 0 : 5)
         .frame(maxWidth: folded ? height : .infinity)
         .frame(height: height)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .glassEffect(.regular.tint(RZDock.pill).interactive(), in: .capsule)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(folded ? "Menü, összecsukva" : "Főoldalak")
     }
@@ -81,12 +83,14 @@ public struct RZDock: View {
                     Text(item.title).font(.system(size: 10, weight: on ? .bold : .medium)).lineLimit(1).fixedSize()
                 }
             }
-            .foregroundStyle(on ? RZ.copperText : RZ.ink2)
+            .foregroundStyle(on && !folded ? RZ.onMetal : (on ? RZ.copperText : RZ.ink2))
             .frame(maxWidth: .infinity, minHeight: 52)
             .background {
                 if on && !folded {
-                    Capsule().fill(RZ.copper.opacity(0.16))
-                        .overlay(Capsule().strokeBorder(RZ.copper.opacity(0.35), lineWidth: 0.8))
+                    // the chosen place: a small cocoa jewel inside the white pill
+                    Capsule().fill(RZ.cocoa)
+                        .overlay(Capsule().strokeBorder(RZ.metalLine, lineWidth: 1))
+                        .shadow(color: RZ.glassShadow, radius: 5, x: 0, y: 3)
                         .matchedGeometryEffect(id: "on", in: ns)
                 }
             }
@@ -111,7 +115,10 @@ public struct RZDock: View {
                         Spacer(minLength: 0)
                     } else {
                         VStack(spacing: 3) {
-                            RZEmblem(size: 24, filled: true).frame(height: 24)
+                            ZStack {
+                                Circle().strokeBorder(RZ.metalLine, lineWidth: 2.2).frame(width: 30, height: 30)
+                                RZEmblem(size: 18)
+                            }.frame(height: 30)
                             Text("Atlas").font(.system(size: 10, weight: .semibold)).foregroundStyle(RZ.copperText).fixedSize()
                         }
                     }
@@ -135,7 +142,7 @@ public struct RZDock: View {
         }
         .frame(maxWidth: folded ? .infinity : height + 4)
         .frame(height: height)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .glassEffect(.regular.tint(RZDock.pill).interactive(), in: .capsule)
     }
 
     // MARK: +
@@ -162,13 +169,20 @@ public struct RZDock: View {
 public struct RZDockFloor: View {
     public init() {}
     public var body: some View {
-        LinearGradient(stops: [.init(color: RZ.groundLow.opacity(0), location: 0),
-                               .init(color: RZ.groundLow.opacity(0.82), location: 0.45),
-                               .init(color: RZ.groundLow, location: 0.78)],
-                       startPoint: .top, endPoint: .bottom)
-            .frame(height: 150)
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+        VStack(spacing: 0) {
+            // a short fade, then the reference's rose plate: a slab of deeper blush with a bright top edge
+            LinearGradient(colors: [RZ.plate.opacity(0), RZ.plate.opacity(0.55)], startPoint: .top, endPoint: .bottom).frame(height: 26)
+            UnevenRoundedRectangle(topLeadingRadius: 34, topTrailingRadius: 34, style: .continuous)
+                .fill(LinearGradient(colors: [RZ.plate.opacity(0.96), RZ.plate], startPoint: .top, endPoint: .bottom))
+                .overlay(alignment: .top) {
+                    UnevenRoundedRectangle(topLeadingRadius: 34, topTrailingRadius: 34, style: .continuous)
+                        .strokeBorder(LinearGradient(colors: [RZ.glassRim, RZ.glassRim.opacity(0)], startPoint: .top, endPoint: .center), lineWidth: 1.4)
+                }
+                .overlay { RZReflections().opacity(0.6).clipShape(UnevenRoundedRectangle(topLeadingRadius: 34, topTrailingRadius: 34, style: .continuous)) }
+                .frame(height: 96)
+        }
+        .ignoresSafeArea(edges: .bottom)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

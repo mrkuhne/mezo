@@ -1,19 +1,56 @@
 import SwiftUI
 
-/// The ground of a main page: a still dawn wash — blush from pearl to peach, a cool silver corner, the page's own
-/// bloom. Painted once (no blur, no animation), so a long page scrolls over it for free.
+/// The ground of every page: **one glass slab** — a monochrome blush (umber at night) with the reference's
+/// architectural reflections: two broad diagonal beams of light and the thin lines of a window frame crossing the
+/// whole screen. The page's tone is only a whisper in the upper corner. Painted once (no blur, no animation), so a
+/// long page scrolls over it for free.
 public struct RZGround: View {
     let tone: RZTone
     public init(_ tone: RZTone = .ma) { self.tone = tone }
     public var body: some View {
         ZStack {
             LinearGradient(colors: [RZ.groundTop, RZ.groundMid, RZ.groundLow], startPoint: .top, endPoint: .bottom)
-            RadialGradient(colors: [RZ.cool, RZ.cool.opacity(0)], center: .init(x: 0.02, y: 0.0), startRadius: 0, endRadius: 380)
-            RadialGradient(colors: [tone.bloom, tone.bloom.opacity(0)], center: .init(x: 1.0, y: 0.10), startRadius: 0, endRadius: 420)
-            RadialGradient(colors: [RZ.copper.opacity(0.10), .clear], center: .init(x: 0.5, y: 1.05), startRadius: 0, endRadius: 460)
+            RadialGradient(colors: [RZ.cool.opacity(0.75), RZ.cool.opacity(0)], center: .init(x: 0.0, y: 0.0), startRadius: 0, endRadius: 340)
+            RadialGradient(colors: [tone.bloom.opacity(0.55), tone.bloom.opacity(0)], center: .init(x: 1.0, y: 0.06), startRadius: 0, endRadius: 360)
+            RZReflections()
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
+    }
+}
+
+/// The reference's window reflections: two soft diagonal beams and a few hairline frame lines, in white light (by
+/// day) or a faint copper glow (by night). Decoration only; never moves.
+public struct RZReflections: View {
+    @Environment(\.colorScheme) private var scheme
+    public init() {}
+    public var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let light: Color = scheme == .dark ? Color(hex: 0xE0A47B) : .white
+            let k: Double = scheme == .dark ? 0.10 : 1
+            ZStack {
+                beam(w: w, h: h, x: 0.18, width: 0.34, color: light, alpha: 0.42 * k)
+                beam(w: w, h: h, x: 0.62, width: 0.16, color: light, alpha: 0.30 * k)
+                Path { p in
+                    // two parallel mullions and one transom, tilted like a reflected window
+                    p.move(to: CGPoint(x: w * 0.30, y: -20)); p.addLine(to: CGPoint(x: w * 1.05, y: h * 0.62))
+                    p.move(to: CGPoint(x: w * 0.42, y: -20)); p.addLine(to: CGPoint(x: w * 1.10, y: h * 0.56))
+                    p.move(to: CGPoint(x: -20, y: h * 0.40)); p.addLine(to: CGPoint(x: w * 0.75, y: -10))
+                }
+                .stroke(light.opacity(0.55 * k), lineWidth: 1)
+            }
+            .blendMode(scheme == .dark ? .plusLighter : .normal)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+    private func beam(w: CGFloat, h: CGFloat, x: CGFloat, width: CGFloat, color: Color, alpha: Double) -> some View {
+        LinearGradient(stops: [.init(color: color.opacity(0), location: 0), .init(color: color.opacity(alpha), location: 0.5),
+                               .init(color: color.opacity(0), location: 1)], startPoint: .leading, endPoint: .trailing)
+            .frame(width: w * width, height: h * 1.6)
+            .rotationEffect(.degrees(-34))
+            .position(x: w * x, y: h * 0.42)
     }
 }
 
@@ -34,17 +71,20 @@ public struct RZPaneShape: View {
     }
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        shape.fill(solid ? AnyShapeStyle(RZ.groundTop) : AnyShapeStyle(LinearGradient(colors: [RZ.glassTop, RZ.glassLow], startPoint: .top, endPoint: .bottom)))
+        shape.fill(solid ? AnyShapeStyle(RZ.groundTop) : AnyShapeStyle(LinearGradient(colors: [RZ.glassTop, RZ.glassLow], startPoint: .topLeading, endPoint: .bottomTrailing)))
+            // the slab's own reflection: one faint diagonal band, so every pane reads as a piece of glass
+            .overlay { if !solid { RZSheen(radius: radius).opacity(0.55) } }
             // the tint is a wash from the top-trailing corner, never a flat fill: pass it already faint (≈ 0.1–0.2)
             .overlay { if let tint { shape.fill(LinearGradient(colors: [tint, tint.opacity(0)], startPoint: .topTrailing, endPoint: .bottomLeading)) } }
-            .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: RZ.glassRim, location: 0), .init(color: RZ.glassRim.opacity(0), location: 0.45)],
-                                                       startPoint: .top, endPoint: .bottom), lineWidth: 1.2))
+            .overlay(shape.strokeBorder(LinearGradient(stops: [.init(color: RZ.glassRim, location: 0), .init(color: RZ.glassRim.opacity(0.2), location: 0.5),
+                                                              .init(color: RZ.glassRim.opacity(0.6), location: 1)],
+                                                       startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.6))
             .overlay(shape.strokeBorder(contrast == .increased ? RZ.ink3 : RZ.glassEdge, lineWidth: contrast == .increased ? 1 : 0.7))
             .background {
                 switch lift {
                 case .flat: EmptyView()
-                case .raised: shape.fill(RZ.glassLow.opacity(0.01)).shadow(color: RZ.glassShadow, radius: 16, x: 0, y: 9)
-                case .floating: shape.fill(RZ.glassLow.opacity(0.01)).shadow(color: RZ.glassShadow.opacity(1.4), radius: 26, x: 0, y: 14)
+                case .raised: shape.fill(RZ.glassLow.opacity(0.01)).shadow(color: RZ.glassShadow, radius: 20, x: 0, y: 12)
+                case .floating: shape.fill(RZ.glassLow.opacity(0.01)).shadow(color: RZ.glassShadow.opacity(1.4), radius: 30, x: 0, y: 18)
                 }
             }
             .accessibilityHidden(true)
