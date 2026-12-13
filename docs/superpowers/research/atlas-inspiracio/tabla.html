@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas — külső minták három irányhoz</title>
+<style>
+:root{--paper:#F3F4F1;--card:#FBFBF9;--ink:#171D21;--muted:#586369;--line:#D7DCD6;--petrol:#154B50;--green:#287B58;--blue:#24668B}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--petrol)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 20px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--green);font-weight:700;margin:0 0 6px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:0 0 14px;letter-spacing:-.02em}
+h2{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0 0 18px;letter-spacing:-.02em}
+h2 .hu{color:var(--muted);font-weight:500;font-size:.6em;letter-spacing:0}
+h3{font-size:15px;margin:0 0 6px}
+h3.group{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:34px 0 14px;padding-top:14px;border-top:1px solid var(--line)}
+.lead{font-size:18px;max-width:780px;margin:0 0 18px}
+nav{position:sticky;top:0;z-index:5;background:rgba(243,244,241,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:8px;padding-top:10px;padding-bottom:10px;overflow-x:auto}
+nav a{flex:0 0 auto;text-decoration:none;font-weight:600;font-size:14px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+nav a:hover{background:var(--petrol);color:#fff;border-color:var(--petrol)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;color:var(--muted);margin:0 0 8px}
+.legend b{color:var(--ink)}
+section{padding:54px 0 12px;border-top:1px solid var(--line);margin-top:34px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px 34px;margin-bottom:18px}
+.two p{margin:0}
+.rules>div{background:var(--card);border:1px solid var(--line);border-radius:22px 22px 22px 8px;padding:16px 18px}
+.rules .care{border-radius:22px 22px 8px 22px}
+.rules ul{margin:0;padding-left:18px}.rules li{margin:4px 0}
+.take h3{color:var(--green)}.care h3{color:var(--blue)}
+.grid{columns:3 300px;column-gap:18px}
+.card{break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin:0 0 18px}
+.pic{display:block;background:#E6EAE5;position:relative;min-height:120px}
+.pic img{display:block;width:100%;height:auto}
+.card.app .pic{padding:18px 0 0;text-align:center}
+.card.app .pic img{width:auto;max-width:78%;height:auto;max-height:470px;margin:0 auto;border-radius:18px 18px 0 0;box-shadow:0 8px 28px rgba(23,29,33,.14)}
+.fallback{display:none;padding:44px 18px;text-align:center;color:var(--muted);font-size:14px}
+.pic.broken img{display:none}.pic.broken .fallback{display:block}
+.body{padding:14px 16px 16px}
+.chips{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.chip.fit-jo{background:var(--green);border-color:var(--green);color:#fff}
+.chip.fit-elv{border-color:var(--blue);color:var(--blue)}
+h4{margin:0;font-size:16px;line-height:1.25}h4 a{color:var(--ink);text-decoration:none}h4 a:hover{text-decoration:underline}
+.by{margin:2px 0 8px;font-size:13px;color:var(--muted)}
+.note{margin:0;font-size:14.5px}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.more{columns:2 320px;column-gap:34px;padding-left:18px}.more li{margin:0 0 8px;break-inside:avoid}
+footer{color:var(--muted);font-size:13.5px;padding:30px 0 70px}
+@media(max-width:720px){.two{grid-template-columns:1fr}header{padding-top:34px}}
+</style></head>
+<body>
+<header><div class="wrap">
+<p class="eyebrow">Atlas · arculatkutatás · 2026. december 13.</p>
+<h1>Külső minták három irányhoz</h1>
+<p class="lead">59 válogatott példa arra, hogyan néz ki jól megcsinálva a <b>fluid canvas</b>, az <b>organic bento</b> és az <b>immersive interface</b>, megszűrve arra, ami az Atlas világához illik: világos papír alap, grafit és akvarell rajzok, kék–zöld–petrol, vékony gyűrűk, pirula gombok.</p>
+<p class="legend"><span><b>Illik hozzánk</b> = hangulatban és színben is közel van.</span><span><b>Csak az elv</b> = az elrendezés ötlete jó, a színe vagy a hangja nem a miénk.</span><span>Minden kép a forrására visz.</span></p>
+</div></header>
+<nav><div class="wrap"><a href="#fc">1 · Fluid canvas</a><a href="#ob">2 · Organic bento</a><a href="#im">3 · Immersive interface</a><a href="#pin">Pinterest</a><a href="#ajanlas">Ajánlás</a><a href="#tovabb">Hol nézz még körül</a></div></nav>
+<main class="wrap">
+<section id="fc">
+<p class="eyebrow">1. irány · 17 példa</p>
+<h2>Fluid canvas <span class="hu">· folyó vászon</span></h2>
+<div class="two"><div><h3>Mi ez?</h3><p>Az adat nem dobozban ül, hanem közvetlenül a lapon: görbe, idővonal, útvonal, amit a szem megszakítás nélkül végig tud követni. A szakmában nincs rá egységes név (hívják „kártya nélküli” elrendezésnek is). A mozgás oldaláról az Apple „folyékony felület” elvei tartoznak ide: minden azonnal reagál, bármikor megszakítható, és rugószerűen áll meg.</p></div><div><h3>Az Atlasban mire való?</h3><p>Arra, ami időben folytonos: a Rutin hetei és görbéje, az Idővonal, a Test trendjei, az Edzés heti terhelése. Ez a mostani kompozíciós rendszered 5. eleme, és ez illik a legjobban a papír + szintvonal + vékony gyűrű világhoz.</p></div></div>
+<div class="two rules"><div class="take"><h3>Ezt vegyük át</h3><ul><li>Hajszálvékony elválasztóvonal doboz helyett.</li><li>Egy főszereplő görbe és mellette egy nagy szám; minden más halk.</li><li>A mérő a lap széléből nő ki (ív, vonalzó, ösvény), nem kártyában ül.</li><li>Szintvonal és grafit csak háttérnek: az adat mindig éles, a háttér mindig halvány.</li></ul></div><div class="care"><h3>Erre figyeljünk</h3><ul><li>Keret nélkül nem látszik, mi koppintható: minden sor kapjon lenyomott állapotot és elég nagy érintési területet.</li><li>Díszes háttér fölött a görbe és a szám nem veszhet el: a háttér erőssége legyen felülről korlátos.</li><li>A legnagyobb betűméretnél is tördelődjön szépen; a keret nélküli lap ilyenkor esik szét a legkönnyebben.</li></ul></div></div>
+<h3 class="group">Megjelent, valódi appok</h3>
+<div class="grid"><article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/gentler-streak-workout-tracker/id1576857102" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/f6/63/30/f66330b7-70f0-94d8-b1bf-a8594d5abab2/product_page_alt_1_iphone_1@3x.png/600x1300bb.jpg" alt="Gentler Streak Workout Tracker" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/gentler-streak-workout-tracker/id1576857102" target="_blank" rel="noopener noreferrer">Gentler Streak Workout Tracker</a></h4><p class="by">Gentler Stories d.o.o. · App Store</p><p class="note">Megjelent, Apple-díjas edzésapp: a terhelés egy széles, puha „ösvény”, amin belül érdemes maradni. A legjobb élő példa a lapba simuló adatra.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/tiimo-to-do-list-planner/id1480220328" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/aa/42/2b/aa422b0e-93c6-ef45-695a-0fa2f76d43f4/iPhone_1290_U00d72796_02.png/600x1300bb.jpg" alt="Tiimo: To-Do List Planner" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/tiimo-to-do-list-planner/id1480220328" target="_blank" rel="noopener noreferrer">Tiimo: To-Do List Planner</a></h4><p class="by">tiimo ApS · App Store</p><p class="note">Megjelent, díjazott tervezőapp: a nap egyetlen függőleges idővonal színes, puha állomásokkal. Az Idővonalunk közvetlen mintája.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/structured-daily-planner-todo/id1499198946" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/08/16/1f/08161f74-1e5b-3317-1a09-78fc6d0b4a87/6.9__baseline_2.jpg/600x1300bb.jpg" alt="Structured: Daily Planner Todo" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/structured-daily-planner-todo/id1499198946" target="_blank" rel="noopener noreferrer">Structured: Daily Planner Todo</a></h4><p class="by">unorderly GmbH · App Store</p><p class="note">Megjelent napirend-app: egy vonalra fűzött nap, pirula alakú állomásokkal. Egyszerűbb, szigorúbb változat ugyanarra.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/sunlitt-sun-tracker-seeker/id1628751457" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/6b/df/b5/6bdfb522-3c3f-d84e-b078-01b43fa39581/01.jpg/600x1300bb.jpg" alt="Sunlitt: Sun Tracker &amp; Seeker" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/sunlitt-sun-tracker-seeker/id1628751457" target="_blank" rel="noopener noreferrer">Sunlitt: Sun Tracker &amp; Seeker</a></h4><p class="by">Flipping Hues Srls · App Store</p><p class="note">Megjelent napkövető: bézs alapon a nap pályája ívként rajzolva. Papírtónus és vékony ívek, nagyon közel hozzánk.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/rise-sleep-tracker/id1453884781" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/aa/66/1b/aa661bed-d23c-2f8b-3473-cbd790fc2582/0177d225-7314-4684-a2e1-6d1c340666be_5.5_SS3.png/600x1300bb.jpg" alt="RISE: Sleep Tracker" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/rise-sleep-tracker/id1453884781" target="_blank" rel="noopener noreferrer">RISE: Sleep Tracker</a></h4><p class="by">Rise Science Inc · App Store</p><p class="note">Megjelent alvásapp: a napi energiaszint egyetlen hullám, csúcs és mélypont felirattal. Sötét, de a „görbe a főszereplő” elv átvehető.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/flighty-live-flight-tracker/id1358823008" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/aa/9d/fe/aa9dfea2-1574-504f-8d8a-7cf6c1fb2dfa/Title_2.png/600x1300bb.jpg" alt="Flighty – Live Flight Tracker" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/flighty-live-flight-tracker/id1358823008" target="_blank" rel="noopener noreferrer">Flighty – Live Flight Tracker</a></h4><p class="by">Flighty LLC · App Store</p><p class="note">Megjelent, Apple-díjas repülőkövető: az út egy folytonos ív a földgömbön, nem lista. A „folyamat mint útvonal” mintája.</p></div>
+</article></div>
+<h3 class="group">Tervezői koncepciók</h3>
+<div class="grid"><article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27695612-Waymark-Trip-Planner-App-UI" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/48891201/file/ee3fbe3f1809119f0b8d3d707c7eb099.jpg?resize=1000x" alt="Waymark · Trip Planner App UI" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27695612-Waymark-Trip-Planner-App-UI" target="_blank" rel="noopener noreferrer">Waymark · Trip Planner App UI</a></h4><p class="by">sleek.design · Dribbble</p><p class="note">Bézs papír, sötétzöld tinta, rajzolt térkép útvonallal, mellette a nap egyetlen vonalra fűzve. Színben és hangulatban szinte Atlas.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27872787-Sleep-Apnea-App-Mobile-iOS-App-Design" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/49558335/file/still-8350c438725644981d79fe40089a2315.png?resize=1000x" alt="Sleep Apnea App Mobile iOS App Design" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27872787-Sleep-Apnea-App-Mobile-iOS-App-Design" target="_blank" rel="noopener noreferrer">Sleep Apnea App Mobile iOS App Design</a></h4><p class="by">Purrweb UI/UX Agency · Dribbble</p><p class="note">Bézs papír, ceruzarajz-szerű profil, vékony pályavonalak, petrol gomb. A legközelebbi rokon a grafitos rajzainkhoz.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27000076-Outdoor-Hunt-App-UI-Onboarding-Flow-for-Hunting-Map-Tracking" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/46443434/file/dee9815a250a92f41618655c3b22dae9.png?resize=1000x" alt="Outdoor Hunt App UI — Onboarding Flow" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27000076-Outdoor-Hunt-App-UI-Onboarding-Flow-for-Hunting-Map-Tracking" target="_blank" rel="noopener noreferrer">Outdoor Hunt App UI — Onboarding Flow</a></h4><p class="by">Mayank Prajapati · Dribbble</p><p class="note">Fehér képernyők, az egyetlen díszítés a domborzati szintvonal. Pontosan az, amit mi is háttérnek használunk.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27587355-VTH-Health-AI-Sleep-Insights-Biomarker-Tracking-Mobile-App" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/48487781/file/1ba53d58ceca13284c0065626d73a608.jpeg?resize=1000x" alt="VTH Health — AI Sleep Insights &amp; Biomarker Tracking" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27587355-VTH-Health-AI-Sleep-Insights-Biomarker-Tracking-Mobile-App" target="_blank" rel="noopener noreferrer">VTH Health — AI Sleep Insights &amp; Biomarker Tracking</a></h4><p class="by">Rasel Mahmud Shakil · Dribbble</p><p class="note">Fehér lap, a grafikonok keret nélkül, hajszálvonalakkal állnak rajta; a részeket vékony vonal választja el, nem doboz.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27285879-Eli-App-Health-Tracking-App-UI-Mobile" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/47412406/file/fd62fd631e2a02f9869179661e50960f.png?resize=1000x" alt="Eli App – Health Tracking App UI" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27285879-Eli-App-Health-Tracking-App-UI-Mobile" target="_blank" rel="noopener noreferrer">Eli App – Health Tracking App UI</a></h4><p class="by">RonDesignLab · Dribbble</p><p class="note">Egyetlen vékony görbe megy végig a képernyőn, jelölt pontokkal és egy nagy számmal. A Rutin és a Test trendjei ilyenek lehetnek.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/26970862-Oura-Mobile-App-Smart-Ring-Health-Tracking-UI" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/46342796/file/38b5e42b27254424dbe82d11520249cc.jpg?resize=1000x" alt="Oura Mobile App – Smart Ring Health Tracking UI (koncepció)" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/26970862-Oura-Mobile-App-Smart-Ring-Health-Tracking-UI" target="_blank" rel="noopener noreferrer">Oura Mobile App – Smart Ring Health Tracking UI (koncepció)</a></h4><p class="by">RonDesignLab · Dribbble</p><p class="note">A pontszám körül sugárirányban szóródó pontok: az adat maga a díszítés, nincs körülötte keret.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/26845450-Oura-Mobile-App-Smart-Ring-Health-Tracking-UI" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/45938028/file/c5d3573ff37d95e9b2b65d7b3c3ca419.jpg?resize=1000x" alt="Oura Mobile App – Recovery index (koncepció)" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/26845450-Oura-Mobile-App-Smart-Ring-Health-Tracking-UI" target="_blank" rel="noopener noreferrer">Oura Mobile App – Recovery index (koncepció)</a></h4><p class="by">RonDesignLab · Dribbble</p><p class="note">Számok és rövid színes sávok lebegnek a fehér lapon, halvány rács előtt. Így néz ki egy összehasonlítás doboz nélkül.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27472030-Synvy-Neuro-Mobile-App-Health-Tracking-App-UI" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/48066655/file/adc2c8cb26d98eec1817e0d95208de82.png?resize=1000x" alt="Synvy Neuro Mobile App" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27472030-Synvy-Neuro-Mobile-App-Health-Tracking-App-UI" target="_blank" rel="noopener noreferrer">Synvy Neuro Mobile App</a></h4><p class="by">RonDesignLab · Dribbble</p><p class="note">A képernyő alján vonalzószerű ív mutatja a napi szintet: a mérő a lap széléből nő ki, nem kártyában ül.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27871132-Alvor-Health-Sleep-Tracking-Mobile-App-UI-Design" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/49551461/file/be0aea99710ed045e9d30fe0c56290cc.png?resize=1000x" alt="Alvor — Health &amp; Sleep Tracking" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27871132-Alvor-Health-Sleep-Tracking-Mobile-App-UI-Design" target="_blank" rel="noopener noreferrer">Alvor — Health &amp; Sleep Tracking</a></h4><p class="by">Dipa Inhouse · Dribbble</p><p class="note">Halványzöld alapon az alvásszakaszok sávjai és a görbék nyugodtan, kevés kerettel. Minta az Alvás részletező oldalához.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27809413-Bike-Rental-App-Map-Navigation" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/49316683/file/d82fd2dba77d1cc777a5fb240f7ebc14.jpg?resize=1000x" alt="Bike Rental App – Map Navigation" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27809413-Bike-Rental-App-Map-Navigation" target="_blank" rel="noopener noreferrer">Bike Rental App – Map Navigation</a></h4><p class="by">Nixtio · Dribbble</p><p class="note">A domborzati térkép az egész képernyő, az út egy vonal rajta, az összegzés is egy vonal. Sötétebb, mint mi; az elv a fontos.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/26415940-Dayree-AI-Wellness-Mood-Tracker-App" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/44554641/file/f332100da68b1ff635c01d032fbb2418.png?resize=1000x" alt="Dayree – AI Wellness &amp; Mood Tracker App" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/26415940-Dayree-AI-Wellness-Mood-Tracker-App" target="_blank" rel="noopener noreferrer">Dayree – AI Wellness &amp; Mood Tracker App</a></h4><p class="by">Plainthing Studio · Dribbble</p><p class="note">Lágy hajnali színátmenet, talpas cím, a hangulatgörbe közvetlenül a lapra rajzolva. Nálunk a színátmenet helyén akvarell lenne.</p></div>
+</article></div>
+</section>
+<section id="ob">
+<p class="eyebrow">2. irány · 19 példa</p>
+<h2>Organic bento <span class="hu">· organikus rekeszek</span></h2>
+<div class="two"><div><h3>Mi ez?</h3><p>Különböző méretű csempék egy csoportban, mint egy bentó doboz rekeszei, de nem szigorú rácsban: a sarkok egyenetlenek, a csempék egymás felé hajolnak, kerek, pirula és lekerekített négyzet formák keverednek. A sima bentó 2022–24-ben volt nagy divat, és sokak szerint túl van a csúcsán; az „organikus” változatra nincs bevett szakszó, ezért kevés a megjelent példa, a tervezői koncepciók járnak elöl.</p></div><div><h3>Az Atlasban mire való?</h3><p>Összetartozó, de nem egyforma fontos kis adatokra: Szokások (reggeli és esti lánc), a Kaja makrói, a Test mérései. Ez a kompozíciós rendszered 4. eleme.</p></div></div>
+<div class="two rules"><div class="take"><h3>Ezt vegyük át</h3><ul><li>A fontosabb (ami most soron van) kapja a nagyobb csempét.</li><li>A rajz a csempe része, nem ráragasztott matrica.</li><li>Kör, pirula és lekerekített négyzet keverése; a szomszéd felé kisebb a lekerekítés.</li><li>Telefonon egy csoportban legfeljebb két-három csempe.</li></ul></div><div class="care"><h3>Erre figyeljünk</h3><ul><li>Telefonon a nagy bentó úgyis egy oszloppá esik szét: sok csempe itt csak zajt ad.</li><li>A felolvasó sorrendje kövesse azt, amit a szem lát; a látványos elrendezés ezt könnyen elrontja.</li><li>Nagy betűméretnél a csempék kerüljenek egymás alá, ne vágódjon le a szöveg.</li><li>Ha minden csempe, semmi sem kiemelt.</li></ul></div></div>
+<h3 class="group">Megjelent, valódi appok</h3>
+<div class="grid"><article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/balance-meditation-sleep/id1361356590" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/14/3f/55/143f5540-8dc8-da7a-fd91-1302ea42453e/4.jpg/600x1300bb.jpg" alt="Balance: Meditation &amp; Sleep" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/balance-meditation-sleep/id1361356590" target="_blank" rel="noopener noreferrer">Balance: Meditation &amp; Sleep</a></h4><p class="by">Elevate Labs, LLC · App Store</p><p class="note">Megjelent meditációs app: fehér alapon vonalrajzos csempék rácsa. A legtisztább élő példa a „rajz + csempe” párosra.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/stoic-journal-mental-health/id1312926037" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/ff/d3/29/ffd329aa-2ff3-659c-17cf-5a1d7fd9a41d/2-iphone-small-en.jpg/600x1300bb.jpg" alt="stoic. journal &amp; mental health" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/stoic-journal-mental-health/id1312926037" target="_blank" rel="noopener noreferrer">stoic. journal &amp; mental health</a></h4><p class="by">Stoic app inc. · App Store</p><p class="note">Megjelent naplóapp: fekete-fehér csempék tusrajzokkal. Bizonyítja, hogy a rajzos, egyszínű csempe élesben is működik.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/bevel-ai-health-coach/id6456176249" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/46/fa/41/46fa41ef-5b53-3140-b791-f41730bc6176/1_EN.jpg/600x1300bb.jpg" alt="Bevel: AI Health Coach" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/bevel-ai-health-coach/id6456176249" target="_blank" rel="noopener noreferrer">Bevel: AI Health Coach</a></h4><p class="by">Starlight Tech LLC · App Store</p><p class="note">Megjelent egészség-coach: különböző méretű kerek és szögletes csempék alvásra, terhelésre, regenerációra. Ugyanaz a három szám, mint nálunk.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/lifesum-ai-calorie-counter/id286906691" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/f8/00/52/f8005207-5098-862b-5cfa-11692d6c3b8a/2_photo_ios69_EN.jpg/600x1300bb.jpg" alt="Lifesum: AI Calorie Counter" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/lifesum-ai-calorie-counter/id286906691" target="_blank" rel="noopener noreferrer">Lifesum: AI Calorie Counter</a></h4><p class="by">Lifesum AB · App Store</p><p class="note">Megjelent étkezésnapló: világoszöld alap, gyűrű és puha csempék. A Kaja oldal közvetlen rokona.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/tide-sleep-focus-meditation/id1077776989" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/5d/4e/91/5d4e910c-47dc-d04c-021b-89e976e7aa48/05.png/600x1300bb.jpg" alt="TIDE: Sleep, Focus, Meditation" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/tide-sleep-focus-meditation/id1077776989" target="_blank" rel="noopener noreferrer">TIDE: Sleep, Focus, Meditation</a></h4><p class="by">Guangzhou Moreless Network Technology Co., Ltd · App Store</p><p class="note">Megjelent alvás- és fókuszapp: természetképek lekerekített, különböző formájú csempékben. Így lehet tájképet csempébe tenni.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/how-we-feel/id1562706384" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/b1/71/46/b1714685-ca5c-f1f3-9eba-9635d201701e/b0bad75c-812d-4171-900c-978c52387b04_HWF-5-5in-Screen-2.png/600x1300bb.jpg" alt="How We Feel" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/how-we-feel/id1562706384" target="_blank" rel="noopener noreferrer">How We Feel</a></h4><p class="by">The How We Feel Project, Inc. · App Store</p><p class="note">Megjelent érzelemnapló: az érzések különböző méretű, egymáshoz simuló körök. Sötét háttéren van, de a pakolás elve tisztán látszik.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/headspace-sleep-meditation/id493145008" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/17/aa/29/17aa2961-e804-11d8-d196-58c486554ffe/7cfe3748-bd48-4629-8716-8735363c19b2_1242x2208bb__U002833_U0029.png/600x1300bb.jpg" alt="Headspace: Sleep &amp; Meditation" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/headspace-sleep-meditation/id493145008" target="_blank" rel="noopener noreferrer">Headspace: Sleep &amp; Meditation</a></h4><p class="by">Headspace Inc. · App Store</p><p class="note">Megjelent app: lekerekített, puha foltformák és meleg színek. A formái barátságosak, de a hangja gyerekesebb a miénknél.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/seek-by-inaturalist/id1353224144" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource114/v4/30/9b/37/309b3775-6975-8bee-fa2d-38d49ab67dec/46fc4e87-fa48-4f86-9bae-42a59bf2e2b0_iPhone8Plus-1.png/600x1300bb.jpg" alt="Seek by iNaturalist" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/seek-by-inaturalist/id1353224144" target="_blank" rel="noopener noreferrer">Seek by iNaturalist</a></h4><p class="by">iNaturalist · App Store</p><p class="note">Megjelent természetfelismerő: kör alakú képek szabad elrendezésben, zöld alapon. Minta a rajzos körcsempékhez.</p></div>
+</article></div>
+<h3 class="group">Tervezői koncepciók</h3>
+<div class="grid"><article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27220668-Cycle-Tracking-Mobile-App-Design-Concept" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/47186667/file/aa26ff411896478e2f7f1b545b2c00e3.png?resize=1000x" alt="Cycle Tracking Mobile App Design Concept" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27220668-Cycle-Tracking-Mobile-App-Design-Concept" target="_blank" rel="noopener noreferrer">Cycle Tracking Mobile App Design Concept</a></h4><p class="by">Victoria Grinevich · Dribbble</p><p class="note">Meleg papírtónus, talpas címek, az adatok körökben és szabálytalan foltokban ülnek. Hangulatban ez áll a legközelebb az Atlashoz.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27363629-Relaxation-Mobile-App" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/47683980/file/27d23f3957561613992372c39b416964.png?resize=1000x" alt="Relaxation Mobile App" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27363629-Relaxation-Mobile-App" target="_blank" rel="noopener noreferrer">Relaxation Mobile App</a></h4><p class="by">Pocolo · Dribbble</p><p class="note">Fehér alap, halvány színű csempék, mindegyikben egy finom vonalrajz. Szinte ugyanaz a nyelv, mint a mi rajzos kártyáink.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/25943402-Pill-Wellness-Mobile-app" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/43055098/file/original-2373151b8014fcacbbb2d463adade0ee.png?resize=1000x" alt="Pill &amp; Wellness – Mobile app" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/25943402-Pill-Wellness-Mobile-app" target="_blank" rel="noopener noreferrer">Pill &amp; Wellness – Mobile app</a></h4><p class="by">Tino · Dribbble</p><p class="note">Olajzöld, különböző méretű, puha csempék; a nagy csempe kapja a rajzot, a kicsik a számokat. Pont „a fontosabb kapja a nagyobbat” elv.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/26883825-Calorie-Tracking-Mobile-App" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/46061426/file/cc2317431d6f178252491e31c0625c01.png?resize=1000x" alt="Calorie Tracking Mobile App" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/26883825-Calorie-Tracking-Mobile-App" target="_blank" rel="noopener noreferrer">Calorie Tracking Mobile App</a></h4><p class="by">Nixtio · Dribbble</p><p class="note">A makrók szirmokként veszik körül a tálat: maga az ábra organikus forma. Jó minta a Kaja napi összesítőjéhez.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27666382-Health-Care-App-Patient-Portal" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/48782522/file/still-67bdb5a2a8a32be857b9248bba4fd443.png?resize=1000x" alt="Health Care App – Patient Portal" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27666382-Health-Care-App-Patient-Portal" target="_blank" rel="noopener noreferrer">Health Care App – Patient Portal</a></h4><p class="by">Ronas IT · Dribbble</p><p class="note">Halvány mentazöld, nagy pirula alakú csempék, a grafikon a csempén belül ül. Nyugodt és jól olvasható.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/24147135-Habit-Tracker-Mobile-App" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/14505185/file/original-0cf9f4f37b40bb7de453106b4fb639b2.png?resize=1000x" alt="Habit Tracker Mobile App" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/24147135-Habit-Tracker-Mobile-App" target="_blank" rel="noopener noreferrer">Habit Tracker Mobile App</a></h4><p class="by">Ronas IT · Dribbble</p><p class="note">A szokások különböző méretű körök, egymás mellé pakolva; a méret mutatja a fontosságot. Játékos változat a Szokásokhoz.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27377874-Food-Tracking-Mobile-App-UI-with-AI-Scan" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/47734559/file/f5992514e860864742c28bca2beb663b.png?resize=1000x" alt="Food Tracking Mobile App UI with AI Scan" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27377874-Food-Tracking-Mobile-App-UI-with-AI-Scan" target="_blank" rel="noopener noreferrer">Food Tracking Mobile App UI with AI Scan</a></h4><p class="by">Nixtio · Dribbble</p><p class="note">Íves, szeletekre osztott mérő és kerek ételképek meleg szürke alapon. A kerek és a szögletes formák keverése adja az életet.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27255038-Arcana-Complete-Brand-Identity-System" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/47304399/file/f1600edb1c4d3aff241f2f663656182a.png?resize=1000x" alt="Arcana — Complete Brand Identity System" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27255038-Arcana-Complete-Brand-Identity-System" target="_blank" rel="noopener noreferrer">Arcana — Complete Brand Identity System</a></h4><p class="by">Orix Creative · Dribbble</p><p class="note">Nem app, hanem arculati tábla: akvarell égbolt, olajzöld csempék, hajszálvékony vonalas jel. Megmutatja, hogyan fér össze a festett kép és a szigorú rács.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27930471-TAILS-FABLES-Botanical-Pet-Wellness-Supplements-by-Up-Brands" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/49768973/file/6c7d7f169e011c5bf62e9e76527958a9.jpg?resize=1000x" alt="TAILS &amp; FABLES — Botanical Pet Wellness" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27930471-TAILS-FABLES-Botanical-Pet-Wellness-Supplements-by-Up-Brands" target="_blank" rel="noopener noreferrer">TAILS &amp; FABLES — Botanical Pet Wellness</a></h4><p class="by">Up-Brands · Dribbble</p><p class="note">Arculati tábla tompa zsálya, rózsa és petrol palettával, botanikus vonaljelekkel. Színreferencia a mi kék–zöld–petrol hármasunkhoz.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27919514-Medical-Records-Health-Folder-App" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/49729658/file/c2b27028091e6dbc0fd2449eef36f101.png?resize=1000x" alt="Medical Records &amp; Health Folder App" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27919514-Medical-Records-Health-Folder-App" target="_blank" rel="noopener noreferrer">Medical Records &amp; Health Folder App</a></h4><p class="by">UI Wiki Studio · Dribbble</p><p class="note">A csempék sarkai egymásba illenek, mint a mappafülek, így látszik, hogy összetartoznak. A lila szín nem a miénk, a forma igen.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27587386-AuraFit-Fitness-Activity-Tracker-Holistic-Wellness-Mobile-Ap" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/48487848/file/322e83eb4e33d0889acb6d3b5efcd774.jpeg?resize=1000x" alt="AuraFit — Fitness Activity Tracker &amp; Holistic Wellness" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27587386-AuraFit-Fitness-Activity-Tracker-Holistic-Wellness-Mobile-Ap" target="_blank" rel="noopener noreferrer">AuraFit — Fitness Activity Tracker &amp; Holistic Wellness</a></h4><p class="by">Rasel Mahmud Shakil · Dribbble</p><p class="note">Gyűrűs mérő mellett szabálytalan, folt alakú térképcsempe. A barackszín nem a miénk; a formák keverése a tanulság.</p></div>
+</article></div>
+</section>
+<section id="im">
+<p class="eyebrow">3. irány · 20 példa</p>
+<h2>Immersive interface <span class="hu">· magával ragadó felület</span></h2>
+<div class="two"><div><h3>Mi ez?</h3><p>A képernyő nem dobozok listája, hanem egy hely: egy kép vagy jelenet tölti ki, a szöveg és a számok rajta vagy előtte lebegnek, görgetéskor a rétegek finoman elmozdulnak egymáshoz képest. A fogalom laza, sokszor csak „nagy nyitóképet” értenek alatta; telefonon az Apple Időjárás a mérce.</p></div><div><h3>Az Atlasban mire való?</h3><p>A kiemelt pillanatokra, amikor az app mond valamit: a Ma nyitóüzenete, az alvás és az este, az edzés utáni összegzés, a heti áttekintés. Nem az egész appra.</p></div></div>
+<div class="two rules"><div class="take"><h3>Ezt vegyük át</h3><ul><li>Az akvarell táj a tartalom mögött fut, és a széle belesimul a papírba.</li><li>Egy élő forma nagyban (levél, szív, hold) mint az oldal főszereplője.</li><li>A rajz maga lehet a mérő: megtelik, kinyílik, felkel.</li><li>Jelenet fent, rácsúszó lap lent: a kép és az adatok nem keverednek.</li></ul></div><div class="care"><h3>Erre figyeljünk</h3><ul><li>Szöveg a kép fölött csak nyugodt, világos folton állhat, különben olvashatatlan.</li><li>Ha a telefonon be van kapcsolva a mozgás csökkentése, a rétegek álljanak.</li><li>A nagy képek nem lassíthatják a görgetést: kevés réteg, előre méretezett képek.</li><li>Egy képernyőn egy jelenet; az alsó sáv mindig maradjon látható.</li></ul></div></div>
+<h3 class="group">Megjelent, valódi appok</h3>
+<div class="grid"><article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/water-tracker-waterllama/id1454778585" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/23/ef/08/23ef0884-6a6e-1e31-803a-07321e4c4870/11c7ef47-7734-478b-ab82-9123e8f0dd80_3_-_waterminder_-_plant_nanny_-_water_reminder_free.png/600x1300bb.jpg" alt="Water tracker Waterllama" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/water-tracker-waterllama/id1454778585" target="_blank" rel="noopener noreferrer">Water tracker Waterllama</a></h4><p class="by">Llama Luna Apps Inc · App Store</p><p class="note">Megjelent vízivás-követő: a rajzolt figura maga a mérő, színnel telik meg. „Élő forma mint mérőműszer”: ez nagyon a miénk lehet.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/planta-plant-garden-care/id1410126781" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/3d/a9/cb/3da9cbd0-7d4e-850b-25a8-ec5c23b082bf/89ccdf54-1ee6-4acf-a87e-c61e1823ba9d_1242x2208bb-2.png/600x1300bb.jpg" alt="Planta: Plant &amp; Garden Care" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/planta-plant-garden-care/id1410126781" target="_blank" rel="noopener noreferrer">Planta: Plant &amp; Garden Care</a></h4><p class="by">Planta AB · App Store</p><p class="note">Megjelent növénygondozó: világos alap, nagy növénykép a tartalom mögött és mellett. Világos, levegős jelenet, tónusban közel hozzánk.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/oura/id1043837948" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/5b/fe/41/5bfe410b-f7ee-fac9-b256-c4d2505d9593/02_-_AS_-_EN_-__1284x2778_-_Home_view_-_Morning.jpg/600x1300bb.jpg" alt="Oura" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/oura/id1043837948" target="_blank" rel="noopener noreferrer">Oura</a></h4><p class="by">Oura Health Oy · App Store</p><p class="note">Megjelent app: a napi pontszám egy hegyi táj előtt áll. A „képernyő mint hely” legismertebb egészségappos példája; sötét, ezért csak az elv.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/finch-self-care-pet/id1528595748" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/e8/ca/ee/e8caee25-4118-702c-c751-02a9ce6b8c66/iPhone_social_large_02.jpg/600x1300bb.jpg" alt="Finch: Self-Care Pet" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/finch-self-care-pet/id1528595748" target="_blank" rel="noopener noreferrer">Finch: Self-Care Pet</a></h4><p class="by">Finch Care Public Benefit Corporation · App Store</p><p class="note">Megjelent önápoló app: fent rajzolt, élő jelenet, alatta a napi teendők lapja. Jelenet és lista egy képernyőn.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/not-boring-weather/id1531063436" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/6b/ab/1e/6bab1e8e-2705-4718-5ff9-2e9b0e579589/81964e46-2d92-4644-96ce-d3a864bb5d58_weather-iphoneB-2.png/600x1300bb.jpg" alt="(Not Boring) Weather" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/not-boring-weather/id1531063436" target="_blank" rel="noopener noreferrer">(Not Boring) Weather</a></h4><p class="by">Not Boring Software LLC · App Store</p><p class="note">Megjelent, díjazott időjárásapp: egy lebegő sziget a főszereplő, az adat alatta. Megmutatja, mennyit elbír egyetlen erős kép.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/calm/id571800810" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource211/v4/0a/f0/92/0af09220-f75a-0039-30fb-8547a2985c71/App_Store_iOS_Day_-_1__U005b5.5in_U005d.jpg/600x1300bb.jpg" alt="Calm" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/calm/id571800810" target="_blank" rel="noopener noreferrer">Calm</a></h4><p class="by">Calm.com, Inc. · App Store</p><p class="note">Megjelent app: hegyi tó a teljes háttér. Egyszerű, de működik: a kép adja a nyugalmat, nem a díszítés.</p></div>
+</article>
+<article class="card app">
+  <a class="pic" href="https://apps.apple.com/us/app/lumy/id908905093" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://is1-ssl.mzstatic.com/image/thumb/PurpleSource221/v4/ce/69/9c/ce699cdb-6980-ac3a-4a48-87c17587f033/03_APP_IPHONE_65.png/600x1300bb.jpg" alt="Lumy" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Megjelent app</span></p>
+  <h4><a href="https://apps.apple.com/us/app/lumy/id908905093" target="_blank" rel="noopener noreferrer">Lumy</a></h4><p class="by">Raja Vijayaraman · App Store</p><p class="note">Megjelent napfény-app: a nap pályája az égbolt-jelenetben. A napszak mint háttér ötlete jó az alváshoz és a reggelhez.</p></div>
+</article></div>
+<h3 class="group">Tervezői koncepciók</h3>
+<div class="grid"><article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/26842330-Flexitee-mobile-login" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/45927594/file/da92aef0700a1fcea6b93f805b45f638.jpg?resize=1000x" alt="Flexitee – mobile login" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/26842330-Flexitee-mobile-login" target="_blank" rel="noopener noreferrer">Flexitee – mobile login</a></h4><p class="by">Dominik Tyka · Dribbble</p><p class="note">Akvarell táj fut az űrlap mögött és körül, a széle belesimul a fehér lapba. Pontosan így ülhet a mi festett tájunk a tartalom mögött.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27881105-Mobile-App-for-a-Wellness-Product-Aroe" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/49590955/file/4a22927130c15852c8f866d23ef98ba0.png?resize=1000x" alt="Mobile App for a Wellness Product ✦ Aroe" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27881105-Mobile-App-for-a-Wellness-Product-Aroe" target="_blank" rel="noopener noreferrer">Mobile App for a Wellness Product ✦ Aroe</a></h4><p class="by">HALO LAB · Dribbble</p><p class="note">Égbolt-jelenet egy tárggyal, rajta talpas betűs üzenet („Ma egyensúlyban van a tested”), a grafikon a jeleneten ül. A Ma nyitóüzenetének rokona.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27755701-SleepFlow-Sleep-Better-Unwind-Faster" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/49113449/file/90e579fdde7df67817cfdcc6fd74fd1c.png?resize=1000x" alt="SleepFlow — Sleep Better, Unwind Faster" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27755701-SleepFlow-Sleep-Better-Unwind-Faster" target="_blank" rel="noopener noreferrer">SleepFlow — Sleep Better, Unwind Faster</a></h4><p class="by">Orely · Dribbble</p><p class="note">Rajzolt folyóparti táj tölti ki a nyitóképet, a tartalom a puha horizont alól indul. Minta az alvás és az este jeleneteihez.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27684281-Plant-Identification-App-AI-Plant-Scanner-UI" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/48848894/file/b9063a31cd35b94ee5c7ebdb1c9f5fe0.png?resize=1000x" alt="Plant Identification App, AI Plant Scanner UI" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27684281-Plant-Identification-App-AI-Plant-Scanner-UI" target="_blank" rel="noopener noreferrer">Plant Identification App, AI Plant Scanner UI</a></h4><p class="by">Diana Larussa · Dribbble</p><p class="note">Egyetlen növény nagy főszereplőként fehér alapon, alatta sorban az adatok. Az „egy élő forma, nagyban” elv tiszta példája.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27297057-Verdant-Botanical-Wellness-Nutrition-Shopping-App-UI-Design" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/47449742/file/d011c8db008934ca8bff9ed7b4d18ef4.png?resize=1000x" alt="Verdant — Botanical Wellness &amp; Nutrition" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27297057-Verdant-Botanical-Wellness-Nutrition-Shopping-App-UI-Design" target="_blank" rel="noopener noreferrer">Verdant — Botanical Wellness &amp; Nutrition</a></h4><p class="by">Trakshym LLP · Dribbble</p><p class="note">Mélyzöld levél a teljes nyitóképernyőn, dőlt talpas mondat, egyetlen pirula gomb. Minta egy ünnepélyes belépő- vagy összegző képernyőhöz.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27630346-Wellness-App-Mobile-iOS-App-Design" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/48648462/file/still-bd063a8bf2f7e09fef752102e44e9c28.png?resize=1000x" alt="Wellness App Mobile iOS App Design" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27630346-Wellness-App-Mobile-iOS-App-Design" target="_blank" rel="noopener noreferrer">Wellness App Mobile iOS App Design</a></h4><p class="by">Purrweb UI/UX Agency · Dribbble</p><p class="note">Az anatómiai szív kitölti a képernyőt, a pulzusszámok rajta lebegnek. Nálunk ugyanez grafitrajzzal készülne, nem piros térhatású képpel.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27866616-Health-Wellness-Tracker-Mobile-App" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/49533718/file/still-b4ec1eeda6c77d1d5a47b0305a92ecc5.png?resize=1000x" alt="Health &amp; Wellness Tracker Mobile App" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27866616-Health-Wellness-Tracker-Mobile-App" target="_blank" rel="noopener noreferrer">Health &amp; Wellness Tracker Mobile App</a></h4><p class="by">Nexux Lab · Dribbble</p><p class="note">Szív és izomzat mint az oldal főszereplője. A Test oldal anatómiai rajzaihoz ad elrendezési mintát.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27562191-Mivo-Smart-Personal-Health-Care-Mobile-App" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/48397108/file/4fe06a6280b6f79c84f3245714e53f2a.jpg?resize=1000x" alt="Mivo – Smart Personal Health Care Mobile App" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27562191-Mivo-Smart-Personal-Health-Care-Mobile-App" target="_blank" rel="noopener noreferrer">Mivo – Smart Personal Health Care Mobile App</a></h4><p class="by">RonDesignLab · Dribbble</p><p class="note">Fent áttetsző testábra mint jelenet, alulról rácsúszik a tünetek lapja. A „jelenet fent, rácsúszó lap lent” szerkezet jól átvehető.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27865485-Neka-UI-Health-Monitoring-Mobile-App-Design" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/49529702/file/cbe4e286e5f3b8fad2b060b2c264d04b.png?resize=1000x" alt="Neka UI – Health Monitoring Mobile App Design" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27865485-Neka-UI-Health-Monitoring-Mobile-App-Design" target="_blank" rel="noopener noreferrer">Neka UI – Health Monitoring Mobile App Design</a></h4><p class="by">RonDesignLab · Dribbble</p><p class="note">A felső részt egy sziluett tölti ki, a számok mellette lebegnek, lent puha csempék. Jelenet fent, adatok lent.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27566513-Travel-Planning-App-Map-UI-Design" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/48412205/file/4fbf3cc429383c50c4073ffe10e5997e.jpg?resize=1000x" alt="Travel Planning App Map UI Design" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27566513-Travel-Planning-App-Map-UI-Design" target="_blank" rel="noopener noreferrer">Travel Planning App Map UI Design</a></h4><p class="by">SoftDoes · Dribbble</p><p class="note">Hegygerinc-fotó teljes képernyőn, az útvonal rá van rajzolva. Így lehet a táj egyszerre kép és adat.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27149427-AI-Adventure-Travel-App-Concept" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/46950763/file/61b43d4a4483ee7b095a788e13d7f974.jpg?resize=1000x" alt="AI Adventure &amp; Travel App Concept" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27149427-AI-Adventure-Travel-App-Concept" target="_blank" rel="noopener noreferrer">AI Adventure &amp; Travel App Concept</a></h4><p class="by">Sheikh Elias · Dribbble</p><p class="note">Hegyi jelenetek, a kártyák beleolvadnak a képbe. A kékesszürke, ködös hangulat közel áll az akvarell tájainkhoz.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/26616534-Meditation-landscape-illustration" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/45201341/file/46ca8ec691b70f195ff6c8dd7fe2df52.png?resize=1000x" alt="Meditation landscape illustration" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/26616534-Meditation-landscape-illustration" target="_blank" rel="noopener noreferrer">Meditation landscape illustration</a></h4><p class="by">Victoria Aitken · Dribbble</p><p class="note">Csak illusztráció: egymás mögötti síkokból épített táj, kis alakkal. A mélységet a rétegek adják, ezeket lehet görgetéskor finoman elmozdítani.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://dribbble.com/shots/27711679-Solara-Wellnes-Tracker-Mobile-App" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://cdn.dribbble.com/userupload/48950067/file/e39d531b93a685be23ce886bf9b8158f.png?resize=1000x" alt="Solara – Wellness Tracker Mobile App" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Tervezői koncepció</span></p>
+  <h4><a href="https://dribbble.com/shots/27711679-Solara-Wellnes-Tracker-Mobile-App" target="_blank" rel="noopener noreferrer">Solara – Wellness Tracker Mobile App</a></h4><p class="by">Odama · Dribbble</p><p class="note">Sötét erdőfotó a teljes háttér, előtte áttetsző lapok. A sötét tónus nem a miénk: ellenpéldának és az elv kedvéért van itt.</p></div>
+</article></div>
+</section>
+<section id="pin"><p class="eyebrow">Kiegészítés</p><h2>Pinterest-találatok</h2><p>A Pinterest belépés nélkül nem adja ki a keresési találatok forrását, ezért innen csak egyenként megnyitott és ellenőrzött pinek kerültek a táblára. A legtöbb pin egyébként Dribbble- vagy Behance-munkát mutat tovább; ahol megvan, az eredeti forrást is jelöltem. Lent, a „Hol nézz még körül” résznél kész keresőlinkeket találsz, ezek a saját belépéseddel működnek.</p><div class="grid" style="margin-top:20px"><article class="card ">
+  <a class="pic" href="https://www.pinterest.com/pin/118078821477055583/" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://i.pinimg.com/736x/59/f9/ba/59f9bae4c0f200314041dff1b78acf79.jpg" alt="Connect Health Tracker &amp; Biomarker Cards UI" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Pinterest-pin</span></p>
+  <h4><a href="https://www.pinterest.com/pin/118078821477055583/" target="_blank" rel="noopener noreferrer">Connect Health Tracker &amp; Biomarker Cards UI</a></h4><p class="by">Pinterest</p><p class="note">Puha, párnaszerű csempék különböző színnel és egy-egy nagy számmal. Közelről mutatja, milyen egy „organikus” csempe felülete; a rózsaszín és a fényes hatás nem a miénk.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://www.pinterest.com/pin/34691859628693813/" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://i.pinimg.com/736x/02/b9/4e/02b94e1cf5f5c313126a25f1ba712121.jpg" alt="Luma Health App — Modern Wellness &amp; Supplement Tracker UI" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-elv">Csak az elv</span><span class="chip kind">Pinterest-pin</span></p>
+  <h4><a href="https://www.pinterest.com/pin/34691859628693813/" target="_blank" rel="noopener noreferrer">Luma Health App — Modern Wellness &amp; Supplement Tracker UI</a></h4><p class="by">Pinterest</p><p class="note">Egy fotó tölti ki a képernyőt, rajta a kérdés és egyetlen szám; mellette világos, levegős csempék. Jelenet és adat egy képernyőn.</p></div>
+</article>
+<article class="card ">
+  <a class="pic" href="https://www.pinterest.com/pin/855472891766834427/" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="https://i.pinimg.com/736x/56/84/f9/5684f93bea9aed1ac0989e6631600336.jpg" alt="Health tracker app home screen" onerror="this.closest('.pic').classList.add('broken')"><span class="fallback">A kép most nem töltődik be. Koppints a forráshoz.</span></a>
+  <div class="body"><p class="chips"><span class="chip fit-jo">Illik hozzánk</span><span class="chip kind">Pinterest-pin</span></p>
+  <h4><a href="https://www.pinterest.com/pin/855472891766834427/" target="_blank" rel="noopener noreferrer">Health tracker app home screen</a></h4><p class="by">Pinterest · eredeti: dribbble.com</p><p class="note">Világos alap, puha csempék és hangulatjelek sora. Nyugodt, levegős elrendezés a napi áttekintéshez.</p></div>
+</article></div></section>
+<section id="ajanlas"><p class="eyebrow">Összegzés</p><h2>Az ajánlásom</h2>
+<p class="lead">A három irány nem egymás vetélytársa: mindegyiknek más a dolga. A kutatás megerősíti azt a felosztást, amit a kompozíciós rendszeredben már kijelöltél.</p>
+<table><tr><th>Irány</th><th>Hol használjuk</th><th>Mennyit belőle</th><th>A három legjobb minta</th></tr>
+<tr><td><b>Fluid canvas</b></td><td>Rutin, Idővonal, Test trendjei, Edzés heti terhelése</td><td>Ez legyen az alap: ez illik legjobban a papírhoz és a vékony vonalakhoz.</td><td>Waymark · Sleep Apnea App · Gentler Streak</td></tr>
+<tr><td><b>Organic bento</b></td><td>Szokások, Kaja makrói, Test mérései</td><td>Keveset: csak ahol két-három összetartozó kis adat van.</td><td>Relaxation Mobile App · Balance · Cycle Tracking</td></tr>
+<tr><td><b>Immersive interface</b></td><td>Ma nyitóüzenete, alvás és este, edzés utáni összegzés, heti áttekintés</td><td>Ritkán: képernyőnként legfeljebb egy jelenet, a kiemelt pillanatokra.</td><td>Flexitee · Aroe · Waterllama</td></tr></table>
+</section>
+<section id="tovabb"><p class="eyebrow">Folytatás</p><h2>Hol nézz még körül</h2>
+<ul class="more">
+<li><a href="https://www.pinterest.com/search/pins/?q=organic%20bento%20ui%20mobile%20app" target="_blank" rel="noopener noreferrer">Pinterest: organic bento ui mobile app</a></li>
+<li><a href="https://www.pinterest.com/search/pins/?q=wellness%20app%20ui%20botanical%20illustration" target="_blank" rel="noopener noreferrer">Pinterest: wellness app ui botanical illustration</a></li>
+<li><a href="https://www.pinterest.com/search/pins/?q=immersive%20mobile%20app%20interface%20illustration" target="_blank" rel="noopener noreferrer">Pinterest: immersive mobile app interface</a></li>
+<li><a href="https://www.pinterest.com/search/pins/?q=health%20app%20data%20visualization%20minimal%20line" target="_blank" rel="noopener noreferrer">Pinterest: health app data visualization minimal</a></li>
+<li><a href="https://dribbble.com/search/health-timeline-mobile" target="_blank" rel="noopener noreferrer">Dribbble: health timeline mobile</a> (itt volt a legtöbb jó fluid canvas találat)</li>
+<li><a href="https://dribbble.com/search/bento-wellness-mobile" target="_blank" rel="noopener noreferrer">Dribbble: bento wellness mobile</a></li>
+<li><a href="https://dribbble.com/search/topographic-map-app" target="_blank" rel="noopener noreferrer">Dribbble: topographic map app</a></li>
+<li><a href="https://dribbble.com/RonDesignLab" target="_blank" rel="noopener noreferrer">RonDesignLab a Dribbble-ön</a>: tőlük van a legtöbb keret nélküli egészségadat-minta</li>
+<li><a href="https://developer.apple.com/design/awards/" target="_blank" rel="noopener noreferrer">Apple Design Awards</a>: az évente díjazott appok, a megjelent minőség mércéje</li>
+<li><a href="https://developer.apple.com/videos/play/wwdc2018/803/" target="_blank" rel="noopener noreferrer">Apple: Designing Fluid Interfaces</a>: a „folyékony” mozgás alapelőadása (2018, máig ez a hivatkozási alap)</li>
+<li><a href="https://muz.li/blog/bento-ui-grids/" target="_blank" rel="noopener noreferrer">Muzli: Bento UI grids</a>: mi az a bentó elrendezés, sok példával</li>
+<li><a href="https://design.google/library/expressive-material-design-google-research" target="_blank" rel="noopener noreferrer">Google: Material 3 Expressive</a>: a formákkal játszó, „organikus” irány hivatalos háttere</li>
+<li><a href="https://mobbin.com" target="_blank" rel="noopener noreferrer">Mobbin</a> és <a href="https://60fps.design" target="_blank" rel="noopener noreferrer">60fps.design</a>: megjelent appok képernyői és mozgásai (a Mobbin nagy része belépéshez kötött)</li>
+</ul></section>
+</main>
+<footer><div class="wrap">
+<p>A képeket nem másoltuk le: mindegyik a szerzője oldaláról töltődik be, és a forrására mutat. A „megjelent app” képek az App Store nyilvános képernyőképei. A koncepciók tervezői tanulmányok, nem megjelent termékek; arra jók, hogy egy ötletet lássunk, nem arra, hogy egy az egyben átvegyük.</p>
+<p>Források: Dribbble (13 keresés, kb. 390 találat átnézve), App Store (38 app megnézve), Pinterest (csak egyenként ellenőrzött pinek), szakmai cikkek. A Behance keresője belépés nélkül nem a keresett témát adja vissza, ezért onnan nincs külön válogatás.</p>
+</div></footer>
+</body></html>
