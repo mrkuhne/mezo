@@ -51,7 +51,7 @@ struct ZMMaPage: View {
     private var shownDay: String { pastDay.map(maDayString) ?? ZMDay.today() }
 
     var body: some View {
-        ZMPage(compactTitle: "Ma · \(ZMDay.short(shownDay))", refresh: { await refreshAll() }) {
+        ZMPage(refresh: { await refreshAll() }) {
             header
         } content: {
             VStack(spacing: ZM.gap) {
@@ -137,7 +137,7 @@ struct ZMMaPage: View {
                  onToday: { zday.pick(nil) }, onPick: { zday.pick($0) },
                  onWeek: { zday.shift(weeks: $0, allowFuture: false) }) {
             ZMCoinButton(.calendar, label: "Naptár", hint: "Másik nap választása") { calendarOpen = true }
-            ZMCoinButton(.person, label: "Fiók", action: openAccount)
+            ZMCoinButton(.settings, label: "Beállítások", hint: "Fiók és beállítások", action: openAccount)
         }
     }
 

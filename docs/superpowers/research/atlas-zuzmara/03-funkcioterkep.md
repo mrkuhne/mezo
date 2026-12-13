@@ -13,7 +13,9 @@ ATLAS
 │   └─ (+)                                     ← gyorsrögzítés (eddig: „Rögzítés” fül) — ugyanaz a panel
 │   összecsukva görgetéskor: (aktív fül) [Kérdezd Atlastól · mikrofon] (+)
 │
-├─ Közös fejléc minden fő oldalon: ATLAS · oldalnév · dátumsor · „Vissza ma” · érmegombok · hétsáv (oldalanként saját jelekkel)
+├─ Közös fejléc minden fő oldalon, egyetlen rövid sor: ATLAS · („Vissza ma” másik napon) · naptár · beállítások;
+│   közvetlenül alatta a hétsáv (oldalanként saját jelekkel). Nincs oldalcím és dátumsor, görgetéskor sem
+│   (tulajdonos, 2026-12-13); a kiválasztott napot a hétsáv mutatja, a hangfelolvasó az oldalt és a napot is kimondja.
 │   közös kiválasztott nap: egy oldalon választott nap a többin is az lesz (Ma, Napló, Test a mai napnál nem megy tovább;
 │   Étel és Edzés előre is lapozhat)
 │
@@ -43,7 +45,7 @@ ATLAS
 | Rögzítés „+” | a rendszer sávjának kiemelt jobb oldali „füle” | külön kör a sáv jobb végén; összecsukott sávban is marad | ugyanaz a panel, ugyanannyi koppintás |
 | Kérdezd Boopot | sáv feletti kiegészítő sor | **Atlas-érme** a sávban; összecsukva „Kérdezd Atlastól” mező mikrofonnal | kevesebb hely nyugalomban, nagyobb cél görgetés közben |
 | Dátum | oldalanként saját naptárgomb és hétsáv, saját kiválasztott nap | egy közös fejléc, egy hétsáv-komponens, **egy közös kiválasztott nap** | egységes napváltás; minden oldal tartja a saját szabályát |
-| Fiók | Ma fejlécének jobb sarka | ugyanott (Ma fejléc érmegomb) | változatlan |
+| Fiók és beállítások | Ma fejlécének jobb sarka | **minden fő oldal fejlécén** a beállítás-érme (ugyanaz a fióklap) | a tulajdonos kérése: app neve, naptár, beállítások egy sorban |
 | Ma tetején a három mutató | világító hero-panel | pala fókuszcsempe, fagytüske-tárcsák | a referencia kék/fehér ritmusa |
 | Atlas üzenete | festett jelenet-kártya | téli ablakcsempe, serif dőlt hang | egy ablak oldalanként |
 | „A mai napod” | 3 lapozható kártya | bento: Étel + Edzés pár, alatta Egészségfigyelő | egy pillantásra mind a három, lapozás nélkül |
@@ -108,5 +110,5 @@ hozzá hívás, mock adat sem a valódi útvonalon**. A helyek, ahová illeszked
 | Szakértők: vezető kártya, Igen/Nem, Döntök, Válaszolok, Megnézem a próbát, reggeli kérdés, +N további, oldal, mai lap | Szakértők csempe, minden gomb és lap |
 | Idővonal | Idővonal csempe |
 | Hiba / nincs net / üres (nincs összekötve, szinkron, tanulás) | hibacsempe „Újra”, üres csempe a meglévő teendővel |
-| Naptár lap, múlt nap, „Vissza a mai napra”, fiók | fejléc: naptár- és fiók-érme, „Vissza ma”, hétsáv |
+| Naptár lap, múlt nap, „Vissza a mai napra”, fiók | fejléc: naptár- és beállítás-érme, „Vissza ma”, hétsáv |
 | Frissítés visszatéréskor, húzásra frissítés | megvan (húzásra frissítés új) |

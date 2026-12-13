@@ -17,10 +17,11 @@ struct ZMEdzesFace: View {
     var reload: (@MainActor @Sendable () async -> Void)? = nil
 
     @Environment(ZMDay.self) private var zday: ZMDay?
+    @Environment(\.openAccount) private var openAccount
 
     var body: some View {
         let m = shown
-        ZMPage(compactTitle: "Edzés · \(ZMDay.short(m.selectedDate))", refresh: reload) {
+        ZMPage(refresh: reload) {
             header(m)
         } content: {
             VStack(spacing: ZM.gap) {
@@ -69,8 +70,9 @@ struct ZMEdzesFace: View {
                             else { actions.pickDay(EdzesFulBuild.shifted(m.selectedDate, days: 7 * w)) }
                         }) {
             ZMCoinButton(.calendar, label: "Naptár", hint: "Másik nap választása", action: actions.calendar)
-            ZMCoinButton(.settings, label: "Mi van a termemben", hint: "Megnyitja a terem felszereltségét",
+            ZMCoinButton(.edzes, label: "Mi van a termemben", hint: "Megnyitja a terem felszereltségét",
                          action: actions.openSettings)
+            ZMCoinButton(.settings, label: "Beállítások", hint: "Fiók és beállítások", action: openAccount)
         }
     }
 

@@ -32,6 +32,7 @@ struct ZMEtelPage: View {
     var onRetry: () -> Void = {}
 
     @Environment(ZMDay.self) private var sharedDay: ZMDay?
+    @Environment(\.openAccount) private var openAccount
     @Environment(\.zmTabRoot) private var tabRoot
     @Environment(\.openCapture) private var openCapture
     @Environment(\.accessibilityReduceMotion) private var reduce
@@ -45,7 +46,7 @@ struct ZMEtelPage: View {
     private var waiting: Bool { model == nil && ((loading && problem == nil) || ReviewSwitch.holdLoading) }
 
     var body: some View {
-        ZMPage(compactTitle: "Étel · \(ZMDay.short(shown))") {
+        ZMPage() {
             header
         } content: {
             VStack(spacing: ZM.gap) {
@@ -99,6 +100,7 @@ struct ZMEtelPage: View {
                      onToday: { zday.pick(nil) }, onPick: { zday.pick($0) },
                      onWeek: { zday.shift(weeks: $0, allowFuture: true) }) {
                 ZMCoinButton(.calendar, label: "Naptár", hint: "Másik nap választása", action: onCalendar)
+                ZMCoinButton(.settings, label: "Beállítások", hint: "Fiók és beállítások", action: openAccount)
             }
         }
     }

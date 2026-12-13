@@ -29,7 +29,7 @@ public struct ZMPage<Header: View, Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var offset: CGFloat = 0
 
-    public init(compactTitle: String, refresh: (@MainActor @Sendable () async -> Void)? = nil,
+    public init(compactTitle: String = "", refresh: (@MainActor @Sendable () async -> Void)? = nil,
                 @ViewBuilder header: () -> Header, @ViewBuilder content: () -> Content) {
         self.compactTitle = compactTitle; self.refresh = refresh; self.header = header(); self.content = content()
     }
@@ -84,7 +84,9 @@ public struct ZMCompactBar: View {
         Button(action: onTap) {
             HStack(spacing: 10) {
                 Text("ATLAS").font(.caption.weight(.bold)).tracking(3.5).foregroundStyle(ZM.glacier)
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink).lineLimit(1)
+                if !title.isEmpty {
+                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink).lineLimit(1)
+                }
                 Spacer(minLength: 0)
                 ZMGlyphView(.chevron, size: 12, weight: 1.8).rotationEffect(.degrees(-90)).foregroundStyle(ZM.ink3)
             }
@@ -98,14 +100,14 @@ public struct ZMCompactBar: View {
                 .overlay(alignment: .bottom) { Rectangle().fill(ZM.hairline).frame(height: 1) }
                 .ignoresSafeArea(edges: .top)
         }
-        .accessibilityLabel("\(title). Vissza az oldal tetejére")
+        .accessibilityLabel(title.isEmpty ? "Atlas. Vissza az oldal tetejére" : "\(title). Vissza az oldal tetejére")
     }
 }
 
 // MARK: - header
 
-/// The one header of all five main pages: wordmark + page name, the page's coins on the right, the date line (with
-/// „Vissza ma" on another day), and the shared week strip. Identical metrics on every page.
+/// The one header of all five main pages: one short row — the ATLAS wordmark, „Vissza ma" on another day, the
+/// calendar and settings coins — and the shared week strip under it. Identical metrics on every page.
 public struct ZMHeader<Trailing: View>: View {
     let page: String
     let dateLine: String
@@ -125,22 +127,16 @@ public struct ZMHeader<Trailing: View>: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top, spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("ATLAS").font(.caption.weight(.bold)).tracking(4).foregroundStyle(ZM.glacier)
-                        .accessibilityLabel("Atlas")
-                    Text(page).font(.system(.largeTitle, weight: .light)).foregroundStyle(ZM.ink)
-                        .accessibilityAddTraits(.isHeader).lineLimit(1).minimumScaleFactor(0.7)
-                }
-                Spacer(minLength: 8)
-                HStack(spacing: 8) { trailing }.padding(.top, 4)
-            }
-            HStack(spacing: 8) {
-                Text(dateLine).font(.subheadline.weight(.medium)).foregroundStyle(ZM.ink2)
-                    .contentTransition(.opacity).lineLimit(1).minimumScaleFactor(0.8)
+        // Owner 2026-12-13: one short row — the app's name, the calendar and settings — and the day picker right under
+        // it. No page title and no date line (the selected day lives in the week strip; VoiceOver hears both).
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center, spacing: 8) {
+                Text("ATLAS").font(.system(.title3, weight: .bold)).tracking(5).foregroundStyle(ZM.glacier)
+                    .lineLimit(1).fixedSize()
+                    .accessibilityLabel("Atlas, \(page). \(dateLine)")
+                    .accessibilityAddTraits(.isHeader)
                 if offline { ZMChip("nincs net", dot: ZM.watch).accessibilityLabel("Nincs internet") }
-                Spacer(minLength: 0)
+                Spacer(minLength: 4)
                 if !isToday {
                     Button(action: onToday) {
                         Text("Vissza ma").font(.caption.weight(.semibold)).foregroundStyle(ZM.onSlate)
@@ -152,6 +148,7 @@ public struct ZMHeader<Trailing: View>: View {
                     .accessibilityHint("Visszaugrik a mai napra")
                     .transition(.scale(scale: 0.8).combined(with: .opacity))
                 }
+                HStack(spacing: 8) { trailing }
             }
             .animation(ZMMotion.component, value: isToday)
             if !week.isEmpty { ZMWeekStrip(days: week, onPick: onPick, onWeek: onWeek) }

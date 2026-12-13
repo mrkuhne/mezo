@@ -27,7 +27,7 @@ Minden rugó megszakítható (SwiftUI spring): görgetés vagy koppintás közbe
 | 4 | Fülváltás: oldalirányú 28 pt eltolás + áttűnés a sorrend szerint | **kész** | `ZMShell` |
 | 5 | Kiválasztott nap érméje csúszik a hétsávon | **kész** | `ZMWeekStrip` |
 | 6 | Hétváltás söpréssel | **kész** (+ VoiceOver-műveletek) | `ZMWeekStrip` |
-| 7 | Fejléc összehúzódása görgetéskor (kompakt sáv a tetején, koppintásra fel) | **kész** | `ZMPage` |
+| 7 | Fejléc összehúzódása görgetéskor (vékony sáv csak az ATLAS felirattal, koppintásra fel) | **kész** | `ZMPage` |
 | 8 | Csempe-nyomás (0,97 + rezgés) | **kész** | `ZMPressStyle` |
 | 9 | Tábla lépcsőzetes beúszása | **kész** | `.zmReveal` |
 | 10 | Tárcsa vonásainak feltöltődése | **kész** | `ZMDial` / `ZMTickRing` |

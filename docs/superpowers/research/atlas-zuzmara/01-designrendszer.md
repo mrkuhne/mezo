@@ -33,7 +33,7 @@ megfordul (jégfehér) — így sötétben is egy világos pont vezeti a szemet,
 | Szerep | Betű | Megjegyzés |
 |---|---|---|
 | Oldalnév | rendszer `.largeTitle`, **light** | nagy, vékony, sok levegő („Ma”, „Étel”) |
-| ATLAS védjegy | `.caption` bold, 4 pt betűköz, gleccserkék | minden oldal fejlécén, mindig látszik |
+| ATLAS védjegy | `.title3` bold, 5 pt betűköz, gleccserkék (összecsukva `.caption`) | minden fő oldal fejlécének egyetlen sorában, mindig látszik |
 | Címke (`ZMLabel`) | `.caption2` semibold, nagybetű, 1,4 pt köz | csempék neve |
 | Szám (`ZMNumeral`) | rendszer **light**, monospace számjegy, `numericText` átmenet | a műszerek nyelve: vékony, nagy |
 | Atlas hangja (`ZMVoice`) | **serif italic** (`.callout` / `.title2`) | csak ott, ahol Atlas beszél |
@@ -51,7 +51,7 @@ megfordul (jégfehér) — így sötétben is egy világos pont vezeti a szemet,
 | Komponens | Mire |
 |---|---|
 | `ZMPage` | görgethető oldal: fejléc + tartalom, húzásra frissítés, összecsukott fejlécsáv 150 pt görgetés után, görgetési jel a sávnak |
-| `ZMHeader` | ATLAS + oldalnév + dátumsor + „Vissza ma” + jobb oldali érmegombok + **közös hétsáv** |
+| `ZMHeader` | egyetlen sor: ATLAS + „Vissza ma” (másik napon) + naptár- és beállítás-érme; alatta a **közös hétsáv**. Oldalcím és dátumsor nincs (tulajdonos, 2026-12-13) |
 | `ZMWeekStrip` / `ZMWeekDay` / `ZMDayMark` | hét nap, kiválasztott gleccser-érme (együtt csúszik), mai gyűrű, oldalanként saját jel: gyűrű / pipa / pötty / kész / elmaradt; söprés = előző/következő hét |
 | `ZMTile` / `ZMTapTile` | csempe: `milk`, `slate`, `tinted`, `clear`; a koppintható változat nyomásra 0,97-re húzódik + könnyű rezgés |
 | `ZMPair` | két csempe egymás mellett (1:1 vagy 3:2), nagy betűméretnél egymás alá kerül |
@@ -85,7 +85,7 @@ SF Symbols nincs a Zúzmara-felületeken.
 | Töltés | a csempék helyén fagyos csontváz, csillogás (Reduce Motion alatt áll) |
 | Üres | `ZMEmptyTile`: jel, cím, egy mondat, egy teendő (pl. „Kapcsold össze”) |
 | Hiba / nincs net | `ZMErrorTile` a lap tetején „Újra” gombbal; a fejlécen „nincs net” címke; a meglévő adat marad |
-| Múltbeli nap | fejléc dátumsora + „Vissza ma” kapszula; csak az adott naphoz tartozó blokkok |
+| Múltbeli nap | a hétsávon kiemelt nap + „Vissza ma” kapszula a fejléc sorában; csak az adott naphoz tartozó blokkok |
 | Jövőbeli nap | csak Étel és Edzés enged előre (menü, tervezett edzés); a többi oldalon a jövő napjai zárva |
 
 ## 9. Hozzáférhetőség

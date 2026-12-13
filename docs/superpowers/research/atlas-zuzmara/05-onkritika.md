@@ -50,7 +50,6 @@
    - Az Étel keresőablakának felső felirata világos módban halvány.
    - A vércukor-sáv inkább háttérnek hat, mint „nyugodt zónának”.
    - Az Edzés hétsávján a tervezett és a kész nap jele kicsi, nehéz megkülönböztetni.
-   - A legnagyobb betűméretnél az összecsukott fejléc címe levágódik (például „Test · dec…”).
 8. **Sötét mód fókuszcsempéje.** Éjszaka a fókuszcsempe világos fagylámpa lesz (szándékos fordítás, hogy éjjel is ez
    legyen a legfényesebb pont). Az egyik segéd szerint túl erősen kiemelkedik; ez ízlés kérdése, a tulajdonos dönt.
 9. **Egy javítás a kapcsolón kívül.** Az Étel régi betöltése hidegindításkor a csontváz-állapotban ragadhatott (a
@@ -63,6 +62,11 @@
     érintett vezérlőn megvannak.
 
 ## 4. Kompromisszumok, amelyeket tudatosan vállaltunk
+
+- **Egysoros fejléc oldalcím nélkül** (a tulajdonos kérése, 2026-12-13, egy párhuzamos munkamenet adta át). A fejléc
+  csak az ATLAS feliratot, a naptárat és a beállításokat tartja, alatta rögtön a hétsáv; az oldalt az alsó sáv aktív
+  füle mutatja. Ára: másik héten a hónap neve nem látszik, csak a nap száma. Az Edzés fejlécén harmadik érmeként
+  megmaradt a „Mi van a termemben” (súlyzó ikonnal), mert különben elveszne egy útvonal.
 
 - **Öt fül a régi négy helyett.** Az Étel előlépett fő fülnek, így minden fül kisebb. Cserébe a leggyakoribb szoba
   egy koppintásra van, és a Ma rövid ételösszefoglalója ide vezet.

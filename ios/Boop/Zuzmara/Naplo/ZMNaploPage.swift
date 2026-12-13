@@ -13,6 +13,7 @@ struct ZMNaploPage: View {
     var onHeted: () -> Void = {}
 
     @Environment(ZMDay.self) private var zday
+    @Environment(\.openAccount) private var openAccount
     @Environment(AHetedStore.self) private var aHeted: AHetedStore?
     @Environment(RitmusEnvironment.self) private var env: RitmusEnvironment?
     @Environment(MorningStore.self) private var morning: MorningStore?
@@ -46,7 +47,7 @@ struct ZMNaploPage: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-            ZMPage(compactTitle: "Napló · \(ZMDay.short(shownDay))", refresh: { await refresh(force: true) }) {
+            ZMPage(refresh: { await refresh(force: true) }) {
                 header
             } content: {
                 VStack(spacing: ZM.gap) {
@@ -181,6 +182,7 @@ struct ZMNaploPage: View {
                  onWeek: { zday.shift(weeks: $0, allowFuture: false) }) {
             ZMCoinButton(.calendar, label: "Naptár", hint: "Nap választása") { calendarOpen = true }
                 .disabled(env == nil)
+            ZMCoinButton(.settings, label: "Beállítások", hint: "Fiók és beállítások", action: openAccount)
         }
     }
 

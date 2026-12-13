@@ -14,16 +14,17 @@ struct ZMEdzesGate: View {
     let onAction: () -> Void
 
     @Environment(ZMDay.self) private var zday: ZMDay?
+    @Environment(\.openAccount) private var openAccount
 
     private var shownDay: String { zday?.day(allowFuture: true) ?? ZMDay.today() }
 
     var body: some View {
-        ZMPage(compactTitle: "Edzés · \(ZMDay.short(shownDay))") {
+        ZMPage() {
             ZMHeader(page: "Edzés", dateLine: ZMDay.dateLine(shownDay), isToday: shownDay == ZMDay.today(),
                      offline: offline, week: zday?.week(allowFuture: true, mark: { _ in .none }) ?? [],
                      onToday: { zday?.pick(nil) }, onPick: { zday?.pick($0) },
                      onWeek: { zday?.shift(weeks: $0, allowFuture: true) }) {
-                EmptyView()
+                ZMCoinButton(.settings, label: "Beállítások", hint: "Fiók és beállítások", action: openAccount)
             }
         } content: {
             VStack(spacing: ZM.gap) {

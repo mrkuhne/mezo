@@ -13,6 +13,7 @@ struct ZMTestPage: View {
     var onTestadatok: () -> Void = {}
 
     @Environment(ZMDay.self) private var zday
+    @Environment(\.openAccount) private var openAccount
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
     @Environment(VitalsStore.self) private var vitals: VitalsStore?
     @Environment(SulyStore.self) private var suly: SulyStore?
@@ -42,7 +43,7 @@ struct ZMTestPage: View {
         let s = state
         let load = loadState
         let sulyFailed = !hold && suly?.problem != nil && s.weight.kg == nil
-        ZMPage(compactTitle: "Test · \(ZMDay.short(shownDay))", refresh: { await reload() }) {
+        ZMPage(refresh: { await reload() }) {
             header
         } content: {
             VStack(spacing: ZM.gap) {
@@ -122,6 +123,7 @@ struct ZMTestPage: View {
                  onToday: { zday.pick(nil) }, onPick: { zday.pick($0) },
                  onWeek: { zday.shift(weeks: $0, allowFuture: false) }) {
             ZMCoinButton(.calendar, label: "Naptár", hint: "Másik nap választása") { calendarOpen = true }
+            ZMCoinButton(.settings, label: "Beállítások", hint: "Fiók és beállítások", action: openAccount)
         }
     }
 
