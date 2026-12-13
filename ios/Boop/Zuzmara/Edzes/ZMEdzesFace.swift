@@ -1,0 +1,144 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+/// **Edzés** in Atlas · Zúzmara (mezo-r36n9.439): the same tab as `EdzesFulView` — the same model, the same actions,
+/// every sheet, cover and push still owned by `EdzesRoom` — laid out as the frost board: today's session in the one
+/// slate focus tile (Indítás · Folytatom · eredmény · Másik nap · Aznapi mozgás), the running mezociklus as the page's
+/// window onto the season (or the Rutin build card when none runs), the two free cards, „A heted" as two tick dials
+/// and the sport tile, then „Izmok terhelése". The day is the shared `ZMDay`; Edzés may look at the week ahead, and
+/// the room's own selected day (`fulDay`) follows it both ways.
+struct ZMEdzesFace: View {
+    let model: EdzesFulModel
+    let actions: EdzesFulActions
+    /// Today's plan could not be read because the phone is offline (the header's „nincs net" pill).
+    var offline: Bool = false
+    /// Pull to refresh: the room's own loads (today, the week, the sport week).
+    var reload: (@MainActor @Sendable () async -> Void)? = nil
+
+    @Environment(ZMDay.self) private var zday: ZMDay?
+
+    var body: some View {
+        let m = shown
+        ZMPage(compactTitle: "Edzés · \(ZMDay.short(m.selectedDate))", refresh: reload) {
+            header(m)
+        } content: {
+            VStack(spacing: ZM.gap) {
+                ZMEdzesToday(today: holding ? loadingToday : debugToday ?? m.today, ageText: m.ageText, hasMezo: m.mezo != nil,
+                             offline: offline || debugOffline, actions: actions,
+                             retry: reload.map { r in { _ = Task { await r() } } })
+                    .zmReveal(0)
+                ZMEdzesSeason(mezo: m.mezo, actions: actions).zmReveal(1)
+                ZMEdzesFree(actions: actions).zmReveal(2)
+                ZMSectionHead("A heted")
+                ZMEdzesLoads(loads: m.loads).zmReveal(3)
+                ZMEdzesSport(sport: m.sport, actions: actions).zmReveal(4)
+                ZMSectionHead("Izmok terhelése")
+                ZMEdzesMuscles(muscles: m.muscles).zmReveal(5)
+            }
+        }
+        // the shared day: a pick on any page moves Edzés too (the week ahead allowed) …
+        .onChange(of: zday?.selected, initial: true) { _, _ in
+            guard !fixture, let zday else { return }
+            let d = zday.day(allowFuture: true)
+            if d != model.selectedDate { actions.pickDay(d) }
+        }
+        // … and a pick made here (the room's calendar sheet) moves every other page.
+        .onChange(of: model.selectedDate) { _, d in
+            guard !fixture, let zday, d != zday.day(allowFuture: true) else { return }
+            zday.pick(d)
+        }
+    }
+
+    // MARK: - header
+
+    private func header(_ m: EdzesFulModel) -> some View {
+        let byDate = Dictionary(m.week.map { ($0.date, $0) }, uniquingKeysWith: { a, _ in a })
+        let week: [ZMWeekDay] = zday?.week(allowFuture: true,
+                                          mark: { Self.mark(byDate[$0], running: m.today.progress) },
+                                          words: { Self.words(byDate[$0]) })
+            ?? m.week.map { d in
+                ZMWeekDay(date: d.date, letter: d.letter, number: d.number, isToday: d.isToday, isSelected: d.isSelected,
+                          mark: Self.mark(d, running: m.today.progress), accessibility: d.accessibility)
+            }
+        return ZMHeader(page: "Edzés", dateLine: ZMDay.dateLine(m.selectedDate), isToday: m.selectedDate == ZMDay.today(),
+                        offline: offline || debugOffline, week: week,
+                        onToday: { pick(nil) }, onPick: { pick($0) },
+                        onWeek: { w in
+                            if let zday { zday.shift(weeks: w, allowFuture: true) }
+                            else { actions.pickDay(EdzesFulBuild.shifted(m.selectedDate, days: 7 * w)) }
+                        }) {
+            ZMCoinButton(.calendar, label: "Naptár", hint: "Másik nap választása", action: actions.calendar)
+            ZMCoinButton(.settings, label: "Mi van a termemben", hint: "Megnyitja a terem felszereltségét",
+                         action: actions.openSettings)
+        }
+    }
+
+    private func pick(_ d: String?) {
+        if let zday { zday.pick(d) } else { actions.pickDay(d ?? ZMDay.today()) }
+    }
+
+    /// Edzés's mark on the shared strip: a done session (gym or sport) is a full dot, a planned one a ring — today's
+    /// running workout its progress ring — a missed one the dashed ring, a rest day nothing.
+    static func mark(_ d: EdzesFulDay?, running: Double?) -> ZMDayMark {
+        guard let d else { return .none }
+        if d.isToday, let running { return .ring(running) }
+        if d.gym == .done || d.sport == .done { return .done }
+        if d.gym == .planned || d.sport == .planned { return .dot }
+        if d.gym == .missed || d.sport == .missed { return .missed }
+        return .none
+    }
+
+    static func words(_ d: EdzesFulDay?) -> String {
+        guard let d else { return "" }
+        func say(_ m: EdzesFulDay.Mark, _ what: String) -> String? {
+            switch m {
+            case .done: "\(what) megvolt"
+            case .planned: "\(what) tervezve"
+            case .missed: "\(what) kimaradt"
+            case .rest: nil
+            }
+        }
+        let parts = [say(d.gym, "Edzés"), say(d.sport, "Sport")].compactMap { $0 }
+        return parts.isEmpty ? "" : parts.joined(separator: ", ") + "."
+    }
+
+    // MARK: - review switches
+
+    /// `-holdLoading YES` keeps today's block in its first-load state (simulator review of the skeleton).
+    private var holding: Bool { ReviewSwitch.holdLoading }
+    private var loadingToday: EdzesFulToday {
+        EdzesFulToday(kind: .loading, label: "ma", title: "Betöltöm…", line: nil, primary: .none,
+                      canPickOtherDay: false, canTakeToday: false)
+    }
+
+    #if DEBUG
+    /// `-edzesFul active|none|running|rest|start`: the spike's invented models drawn in this look (simulator review).
+    private var fixture: Bool { EdzesFulFixture.asked != nil }
+    private var shown: EdzesFulModel {
+        guard let v = EdzesFulFixture.asked else { return model }
+        let sel = (zday?.day(allowFuture: true)).flatMap { d in (0..<7).first { "2026-12-\(String(format: "%02d", 7 + $0))" == d } } ?? 3
+        return EdzesFulFixture.model(v, selected: sel)
+    }
+    /// `-zmEdzesState problem|offline`: the today tile's error state, with or without the no-net wording (review only;
+    /// the copy is the room's own unreachable sentence).
+    private var debugState: String? { UserDefaults.standard.string(forKey: "zmEdzesState") }
+    private var debugOffline: Bool { debugState == "offline" }
+    private var debugToday: EdzesFulToday? {
+        guard debugState != nil else { return nil }
+        return EdzesFulToday(kind: .unreachable, label: "ma", title: "Most nem érem el",
+                             line: "A mai edzéstervedet most nem érem el. Ha visszajön a net, itt lesz.",
+                             primary: .none, canPickOtherDay: false, canTakeToday: false)
+    }
+    #else
+    private var fixture: Bool { false }
+    private var shown: EdzesFulModel { model }
+    private var debugOffline: Bool { false }
+    private var debugToday: EdzesFulToday? { nil }
+    #endif
+}
+
+extension EdzesFulModel {
+    /// The day the model is about (the strip's selected day).
+    @MainActor var selectedDate: String { week.first(where: \.isSelected)?.date ?? ZMDay.today() }
+}

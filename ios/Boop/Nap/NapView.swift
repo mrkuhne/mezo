@@ -98,11 +98,11 @@ struct NapView: View {
                     }
                 }
             case .loading:
-                page(s, copy: loadingCopy, offline: false) {}
+                gate(s, copy: loadingCopy, offline: false, kind: .loading) {}
             case .problem(let problem):
-                page(s, copy: morningProblemCopy(problem), offline: problem == .offline) { Task { await morning?.load(date: Date()) } }
+                gate(s, copy: morningProblemCopy(problem), offline: problem == .offline, kind: .problem) { Task { await morning?.load(date: Date()) } }
             case .empty(let e):
-                page(e, copy: napCopy(e), offline: e == .offline) { act(e) }
+                gate(e, copy: napCopy(e), offline: e == .offline, kind: e == .offline || e == .syncFailed ? .problem : .empty) { act(e) }
             }
         }
         .nkToast($toast)
@@ -133,6 +133,16 @@ struct NapView: View {
         if let k = UserDefaults.standard.string(forKey: "previewSheet").flatMap(Brief.Link.init(rawValue:)) { return DetailSheet(k) }
         #endif
         return nil
+    }
+
+    /// Atlas · Zúzmara (mezo-r36n9.439): on the Edzés tab the same states in the frost look (the gating stays here).
+    @ViewBuilder private func gate(_ s: NapEmptyState, copy: NapCopy, offline: Bool, kind: ZMEdzesGate.Kind,
+                                   onAction: @escaping () -> Void) -> some View {
+        if ZMLook.isOn, initialRoom == .mozgas {
+            ZMEdzesGate(kind: kind, copy: copy, offline: offline, onAction: onAction)
+        } else {
+            page(s, copy: copy, offline: offline, onAction: onAction)
+        }
     }
 
     /// Not connected, syncing, learning, offline, loading or a failed brief — in the new look (S6 `mezo-r36n9.288.10`):

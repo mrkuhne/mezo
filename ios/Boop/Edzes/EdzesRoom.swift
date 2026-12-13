@@ -252,10 +252,17 @@ struct EdzesRoom: View {
         .fullScreenCover(isPresented: Binding(get: { shown == .briefing && workout != nil },
                                               set: { if !$0 { closed(.briefing) } })) {
             if let w = workout {
+                if ZMLook.isOn {
+                    ZMEdzesBriefing(workout: w, missions: store?.missions ?? [], dayLine: briefingDayLine,
+                                    released: $released, running: running,
+                                    onClose: { phase = running ? .playing : .hidden },
+                                    onStart: { running ? phase = .playing : beginWorkout() })
+                } else {
                 WorkoutBriefing(workout: w, missions: store?.missions ?? [], hue: hue,
                                 dayLine: briefingDayLine, released: $released, running: running,
                                 onClose: { phase = running ? .playing : .hidden },
                                 onStart: { running ? phase = .playing : beginWorkout() })
+                }
             }
         }
         .fullScreenCover(isPresented: Binding(get: { shown == .playing && store?.session != nil },
@@ -503,7 +510,19 @@ struct EdzesRoom: View {
     // MARK: - Világos face (S4)
 
     @ViewBuilder private var vilagosFace: some View {
-        EdzesFulView(model: fulModel, actions: fulActions)
+        Group {
+            if ZMLook.isOn {
+                // Atlas · Zúzmara (mezo-r36n9.439): the same model and actions in the frost look.
+                ZMEdzesFace(model: fulModel, actions: fulActions, offline: store?.problem == .offline) {
+                    await store?.load(force: true)
+                    await loadWeek()
+                    await sportStore?.load()
+                    await sportStore?.schedule.load()
+                }
+            } else {
+                EdzesFulView(model: fulModel, actions: fulActions)
+            }
+        }
         .navigationDestination(item: $fulLayer) { layer in
             fulLayerView(layer).environment(store?.videos).nkToast($toast).vkPage()
         }
