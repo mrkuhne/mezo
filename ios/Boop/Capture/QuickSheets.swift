@@ -281,6 +281,11 @@ struct JournalSheet: View {
     private var words: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
+        // Atlas · Zúzmara experiment (mezo-r36n9.439): the same sheet in the frost look; off = unchanged.
+        if ZMLook.isOn { ZMNaploJournalSheet(onDone: onDone) } else { vilagos }
+    }
+
+    private var vilagos: some View {
         VKSheetFrame(tone: .naplo, eyebrow: quickEyebrow, title: "Napló") {
             VStack(alignment: .leading, spacing: 12) {
                 VKTintCard(hue: VK.alvas2, strength: 0.16, padding: 16) {
