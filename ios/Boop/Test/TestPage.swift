@@ -26,6 +26,8 @@ struct TestTab: View {
     /// The guided setup from the card or the nudge (a page-level cover).
     @State private var wizard = false
     @Environment(RutinHub.self) private var rutin: RutinHub?
+    /// The day the five pages share (the Pára shell); nil outside it.
+    @Environment(ParaDay.self) private var shared: ParaDay?
     /// The once-only nudge was answered on this phone for this account.
     @State private var nudgeDone = true
 
@@ -42,16 +44,20 @@ struct TestTab: View {
 
     var body: some View {
         let selected = pastDay ?? today
-        TestPage(state: state, onCalendar: { calendarOpen = true },
-                 dateLine: EdzesFulBuild.dateLine(selected), week: TestWeek.days(today: today, selected: selected, weighIns: weighIns),
+        ParaTestPage(state: state, day: Para.headerDay(selected, today: today),
+                 week: TestWeek.days(today: today, selected: selected, weighIns: weighIns),
+                 onCalendar: { calendarOpen = true },
                  onPickDay: { pick(testNoon($0)) },
                  onWeek: { pick(testNoon(NaploWeek.shift(selected, weeks: $0, today: today))) },
+                 onToday: { pick(nil) },
                  onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
                  onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },
                  testadatok: testadatok, showNudge: showNudge,
                  onTestadatok: onTestadatok, onWizard: { wizard = true },
                  onNudgeStart: { answerNudge(); wizard = true }, onNudgeLater: answerNudge)
             .task(id: vitals != nil) { await vitals?.load() }
+            .onChange(of: pastDay) { _, d in if shared?.picked != d { shared?.picked = d } }
+            .onChange(of: shared?.picked, initial: true) { _, d in if d != pastDay { pick(d.flatMap(testNoon)) } }
             .task(id: testadatok != nil) {
                 if let id = link?.userId { nudgeDone = UserDefaults.standard.bool(forKey: TDNudge.key(id)) }
                 #if DEBUG

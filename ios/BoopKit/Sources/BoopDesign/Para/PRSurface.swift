@@ -83,12 +83,14 @@ public struct PRTile<Content: View>: View {
     var padding: CGFloat
     var openLabel: String?
     var onOpen: (() -> Void)?
+    /// Fill the height the row offers (two tiles side by side end on one line).
+    var stretch: Bool
     @ViewBuilder var content: Content
 
     public init(_ kind: PRSurfaceKind = .glass, radius: CGFloat = PR.radius, padding: CGFloat = PR.pad,
-                openLabel: String? = nil, onOpen: (() -> Void)? = nil, @ViewBuilder content: () -> Content) {
+                openLabel: String? = nil, onOpen: (() -> Void)? = nil, stretch: Bool = false, @ViewBuilder content: () -> Content) {
         self.kind = kind; self.radius = radius; self.padding = padding
-        self.openLabel = openLabel; self.onOpen = onOpen; self.content = content()
+        self.openLabel = openLabel; self.onOpen = onOpen; self.stretch = stretch; self.content = content()
     }
 
     private static var notch: CGFloat { 58 }
@@ -96,7 +98,7 @@ public struct PRTile<Content: View>: View {
     public var body: some View {
         let shape = PRTileShape(radius: radius, notch: onOpen == nil ? 0 : Self.notch)
         content
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: stretch ? .infinity : nil, alignment: .topLeading)
             .padding(padding)
             .environment(\.prOnPorcelain, kind == .porcelain)
             .background { PRSurface(kind, shape: shape) }

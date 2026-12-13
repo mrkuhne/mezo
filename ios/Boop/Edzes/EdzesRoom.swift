@@ -121,6 +121,8 @@ struct EdzesRoom: View {
     @Environment(\.edzesVilagos) private var vilagos
     @Environment(SportStore.self) private var sportStore: SportStore?
     @State private var fulDay: String?
+    /// The day the five pages share (the Pára shell); nil outside it.
+    @Environment(ParaDay.self) private var sharedDay: ParaDay?
     @State private var fulLayer: EdzesFulLayer?
     @State private var fulMovementDay = ""
     /// Days with any done workout, logged or watch-only, for the last half year (Aznapi mozgás, mezo-r36n9.326).
@@ -503,7 +505,11 @@ struct EdzesRoom: View {
     // MARK: - Világos face (S4)
 
     @ViewBuilder private var vilagosFace: some View {
-        EdzesFulView(model: fulModel, actions: fulActions)
+        ParaEdzesPage(model: fulModel, actions: fulActions, today: fulToday, selected: fulDay ?? fulToday,
+                      onWeek: { fulPick(EdzesFulBuild.shifted(fulDay ?? fulToday, days: 7 * $0)) },
+                      onToday: { fulPick(fulToday) })
+        .onChange(of: fulDay) { _, d in if sharedDay?.picked != d { sharedDay?.picked = d } }
+        .onChange(of: sharedDay?.picked, initial: true) { _, d in if d != fulDay { fulPick(d ?? fulToday) } }
         .navigationDestination(item: $fulLayer) { layer in
             fulLayerView(layer).environment(store?.videos).nkToast($toast).vkPage()
         }
