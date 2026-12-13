@@ -75,7 +75,34 @@ Ami a referenciából **nem** jött át: az okosotthon-tartalom, az orosz szöve
 
 ## 5. Mozgás
 
-<!-- filled in after the motion pass -->
+Egy rugócsalád az egész appban (gyors: 0,28 s · navigáció: 0,38 s · mutató: 0,75 s, mind túllövés nélkül), minden
+mozgás megszakítható, és a „Mozgás csökkentése” beállításnál halványításra vagy azonnali váltásra cserélődik. A
+megbízás 20 pontja:
+
+| # | Mozgás | Itt így működik | Állapot |
+|---|---|---|---|
+| 1 | Főoldalak közti váltás | a tartalom 28 pt-t csúszik a fül irányába és áttűnik; minden fül megtartja a saját helyét és görgetését | kész |
+| 2 | Alsó sáv összecsukása | görgetésre az öt fül az aktív ikonba csúszik, a mező kitágul; visszafelé ugyanaz, közben is megfordítható | kész |
+| 3 | Dátum- és hétváltás | a napsáv a hét irányába tolódik ki és be; napváltáskor a falak a helyükön frissülnek | kész |
+| 4 | Görgetésfüggő fejléc | az egysoros fejléc alá tömör alap és fénycsík kerül, ahogy a tartalom alácsúszik | kész |
+| 5 | Mutató → részletoldal | a Ma három mutatója a rendszer „zoom” átmenetével nyílik a saját részletoldalába, és oda zárul vissza | kész |
+| 6 | Kártyák, beágyazott oldalak | ajtók és panelek a rendszer tolásával nyílnak; a dokk eltűnik, visszatéréskor visszajön | kész |
+| 7 | Visszalépés húzással | a rendszer szélhúzása minden ráborított oldalon | kész (rendszer) |
+| 8 | Lapok, felugrók | rendszer-lapok (a „+” panel, rögzítők, naptár) | kész (rendszer) |
+| 9 | Grafikonok, mérőszámok változása | ívmérők és gyűrűk rugóval töltődnek, oszlopok lépcsőzetesen nőnek; napváltáskor az új értékre mozdulnak | kész |
+| 10 | Szokás teljesítése | a régi szokáskártya visszajelzése, új keretben | régi, átöltöztetve |
+| 11 | Étkezés rögzítése | a régi eredménylap (csillagok) | régi, átöltöztetve |
+| 12 | Edzés indítása / vége | a régi lejátszó és záróceremónia | régi, átöltöztetve |
+| 13 | AI-válaszok megjelenése | a régi beszélgetés; az Intelligence keretei csak helyként vannak kijelölve | nincs új |
+| 14 | Váz → tartalom | fénycsík fut át a vázpaneleken, utána a panelek lépcsőzetesen beúsznak | kész |
+| 15 | Mentés / hiba visszajelzés | hiba sor „Újra” gombbal; a régi mentési jelzések maradtak | részben |
+| 16 | Kinyíló részek | a Napló bejelentkezés-cellái helyben nyitják a részleteket | részben |
+| 17 | Húzásos frissítés | minden főoldalon, az oldal saját újratöltésével (az Edzésen nincs mit újratölteni) | kész |
+| 18 | Üres ↔ aktív állapot | üres állapot saját panellel; az átmenet áttűnés | részben |
+| 19 | Billentyűzet | a rendszer kezeli (Napló írás, beszélgetés) | rendszer |
+| 20 | Lapozók, interaktív grafikonok | a választók rugóval váltanak; a színpad gyűrűje és hologramja 30 kép/mp-vel él, háttérben és csökkentett mozgásnál áll | kész |
+
+**Nincs megmérve**: a 60/120 kép/mp-t mérőprogrammal nem mértem; a szimulátoron szemre folyamatos.
 
 ## 6. Saját képek
 
@@ -84,4 +111,125 @@ Részletek és költség: [`assets/README.md`](assets/README.md). Röviden: 31 k
 ajtócsempe. A kérésekben nem szerepelt név, termék vagy személyes adat. Az emberalak csak illusztráció, az
 izomterhelést továbbra is az app ellenőrzött izomjelei mutatják.
 
-<!-- sections 7– (IA map, function map, checked states, self-critique, score) are filled in after the pages -->
+## 7. Oldaltérkép (IA)
+
+```
+Fejléc (minden főoldalon): ATLAS · naptár · beállítások (fiók, értesítések, kinézet)
+Napválasztó (minden főoldalon) ─ a kiválasztott nap minden falat átállít
+
+Ma ─ színpad: földgömb · Terhelés / Regeneráció / Alvás mutató → részletoldal (zoom)
+   ├ ajtók: Szokások · Rutin · Szakértők · A heted
+   └ fal: Atlas üzenete (→ beszélgetés, „Atlas a tegnapodról”) · Étel | Mozgás pár · Egészségfigyelő → Test
+          · Heti tanulás · Rutin · Idővonal · Rutin kártya · Szakértők · Szokások · (múlt nap: „Vissza a mai napra”)
+Étel ─ színpad: tál · Keret / Fehérje / Pontszám (→ pontszám oldal)
+   ├ ajtók: Keresés · Heti menü · Bevásárlólista (ha van futó Rutin)
+   └ fal: futó feldolgozások · A nap pontszáma · Minőség | Vércukorhatás · Kaja-célok (→ célok) · Makrók g/%
+          · Nettó energia · Vércukor-görbe (étkezés-pöttyökkel) · Minőségi tényezők (→ tényező) · Étkezések
+          (rögzítés, 06–22 óra gyorsgombok, étkezés → saját oldal) · Heti menü
+Napló ─ színpad: jegyzetfüzet · Energia / Hangulat / Feszültség átlag
+   ├ ajtók: Bejelentkezés · Esti zárás · A heted · Naplóírás
+   └ fal: (múlt nap: Atlas a napról) · Négy bejelentkezés (pótlás, részletek helyben) · A napod átlaga
+          · A heted · Kézi rögzítés (víz, koffein, alkohol, kiegészítők, sport) · Bejegyzések · Automatikus
+Edzés ─ színpad: kettlebell · Kardió terhelés / Izom terhelés / Heti edzések; fejléc: „Mi van a termemben”
+   ├ ajtók: Mezociklus · Egyedi edzés · Egyedi sport
+   └ fal: Mai edzés (indítás / folytatás / eredmény / másik nap / aznapi mozgás) · Mezociklus (→ blokk)
+          vagy Rutin építése · A heted (kardió, izom sávval) · Sport a héten (→ Sport szoba, rögzítés)
+          · Izmok terhelése (8 izomcsoport, az app saját izomjeleivel)
+Test ─ színpad: alak (férfi / női / semleges a profil szerint) · Alvás / Súlytrend / Egészség
+   ├ ajtók: Alvás · Súly · Testadatok
+   └ fal: Egészségfigyelő · Beállítási javaslat · Alvás (14 éjszaka) · Súly · Testadatok és célok
+          · Összetétel · Szív · Egyéb mérések
+
+Alsó sáv: Ma · Étel · Napló · Edzés · Test │ Kérdezd Atlastól (→ beszélgetés, mikrofon) │ + (gyors rögzítés:
+étkezés fotó/szöveg/vonalkód/recept/kamra/ital · víz · kiegészítők · edzés indítása · sport · súly · bejelentkezés
+· napló · alvás)
+```
+
+## 8. Funkciók helye — régi → új
+
+Elv: **semmi nem tűnt el**. Minden oldal régi logikája érintetlen; az új oldal ugyanazokat a műveleteket hívja.
+Amit valami több helyre is kitesz, az új út, nem új funkció.
+
+| Oldal | Régi blokk | Új helye |
+|---|---|---|
+| mind | oldalcím, dátumsor, saját naptár gomb | egysoros fejléc naptár ikonja; cím és dátum nincs (kérésed szerint) |
+| mind | saját hétsáv | közös napválasztó, ugyanazokkal a napjelekkel |
+| Ma | festett napkártyák (Étel, Mozgás, Egészség) | Étel / Mozgás panelpár + Egészségfigyelő panel |
+| Ma | Boop üzenete | „Atlas üzenete” panel (ugyanaz a szöveg és gombok) |
+| Ma | Szokások / Rutin / Szakértők | ajtók + a régi kártyák a falon |
+| Étel | pontszám-tárcsa a fejben | színpad „Pontszám” mutató + „A nap pontszáma” panel |
+| Étel | órás idővonal-rács | Étkezések panel: lista + 06–22 óra gyorsgombok (minden óra elérhető, de nincs „most” vonal a rácson) |
+| Étel | heti menü kártya | két ajtó + Heti menü panel |
+| Étel | vissza gomb | megszűnt: az Étel főoldal lett, a fül viszi |
+| Étel | jövőbeli nap a hétsávon (csendben a mára rögzített) | jövőbeli nap nem választható, mint a naptárban |
+| Napló | négy bejelentkezés jelenet | Négy bejelentkezés panel + ajtó + sín |
+| Napló | A napod átlaga | színpad három mutatója + átlag panel |
+| Napló | (új út) | Bejelentkezés és Esti zárás ajtó a mai napon (eddig csak a „+” vagy a nyitott esti sáv vitt oda) |
+| Edzés | mai edzés kártya + plakát | Mai edzés panel (minden állapot: pihenő, sport, kész, múlt, jövő) |
+| Edzés | Egyedi körhinta | két ajtó: Egyedi edzés, Egyedi sport |
+| Edzés | (új út) | Mezociklus ajtó is (ugyanaz, mint a panel) |
+| Test | Alvás / Súly jelenetek | mutató + ajtó + teljes panel |
+| Test | összegző kártya | panel a színpad után |
+
+**Szándékosan nem bekötött, ma sem elérhető dolgok az Étel szobából** (nem kerültek új ajtóra, hogy ne nőjön a
+felület döntés nélkül): receptimport, „Ezt főztem”, kamra hozzáadás, kiegészítő-szerkesztő, kihagyás / kímélő,
+érzékenység-szerkesztő. A víz és a kiegészítők a „+” panelben maradtak.
+
+## 9. Mit ellenőriztem, mit nem
+
+**Ellenőrizve (szimulátor, saját képernyőképek):**
+- mind az öt főoldal sötét és világos módban, felül és görgetve; összecsukott alsó sáv görgetéskor; a fejléc tömör
+  alapja görgetéskor; a múlt napi állapot a Ma oldalon;
+- részoldalak: Terhelés részletoldal, „+” gyors rögzítő, étkezés-rögzítő (adatbevitel), bejelentkezés kérdés
+  (adatbevitel), Alvás szoba, beszélgetés;
+- a teljes app lefordul; az öt oldal kódját egyetlen javítás nélkül sikerült összefésülni.
+
+**Nem ellenőrizve / ismert gyengeségek:**
+- a legnagyobb betűméretek (Dynamic Type) és a VoiceOver végig nincs kipróbálva — a címkék kódban megvannak;
+- kis iPhone (SE méret) nincs lefotózva; a színpad mutatóinak feliratai ott szűkek lehetnek;
+- a régi automata tesztek (egység- és felülettesztek) nem futottak le ezen az ágon;
+- a `-faScroll` (görgetés egy részhez) csak kicsit görget — ez csak fejlesztői segéd;
+- élő szerver nincs (a gép tűzfala), mindent mintaadaton néztem;
+- a mélyebb aloldalak a régi szerkezetükben, csak átöltöztetve jelennek meg (a megbízás szerint itt állok meg).
+
+## 10. Atlas Intelligence — kijelölt helyek
+
+Részletek: [`audit/intelligence-kapcsolodas.md`](audit/intelligence-kapcsolodas.md). A Ma szakaszsorrendje, az
+„Atlas üzenete” panel, a színpad élő mozgása és a panelkeretek azok a helyek, ahová a külön fejlesztett
+Intelligence program elemei illeszkednek. **Egyik szerződéshez sem nyúltam**, mintaadat nincs élesítve.
+Névütközés: az Intelligence szerződései szerint a társ neve „Boop”, a kísérletben „Atlas” — a látható szövegek az
+új kinézetben „Atlas”-t mondanak, a szerver felől érkező szövegek nem változtak.
+
+## 11. Önkritika
+
+**Ami működik.** A közös keret erős: egy sor fejléc, ugyanaz a napválasztó és ugyanaz a színpad–ajtók–műszerfal
+rend minden oldalon, ezért az öt oldal egy appnak érződik, és a szem mindig tudja, hol keresse a nap számait. A
+hologramok egy képpel szolgálják ki a sötét és a világos módot. A régi logika érintetlen, a régi kinézet egy
+kapcsolóval visszahozható.
+
+**Ami gyenge.**
+- **A színpad sok helyet eszik**: a képernyő felső harmada minden oldalon ugyanaz a gyűrű-talapzat. Látványos, de
+  a harmadik oldalnál már ismétlés, és a fontos panel a hajtás alá kerül. Javítás: görgetésre összezsugorodó
+  színpad, vagy csak a Ma oldalon teljes méretű.
+- **A színpad három mutatója apró** (9–10 pt felirat), nagy betűméretnél nem fér el.
+- **A falak hosszúak**: a régi tartalom mind megmaradt, ezért egy-egy oldal 8–10 panel. A rangsor (mi legyen
+  felül) ma kézzel van beállítva; ide jönne az Intelligence „melyik panel számít most” jelzése.
+- **A mélyebb aloldalak csak átöltöztetve**: a régi elrendezésük maradt, ezért ott érezhető a két világ varrata
+  (pl. a „+” panel színes ikonjai, a pontszám-oldal narancs gyűrűje).
+- **Két színfolt maradt jelzésként**: a Terhelés / Alvás saját színe a részletoldalakon — a megkülönböztetés
+  miatt hagytam, de az „egy fényszín” elvet gyengíti.
+- A Napló és az Étel kézi rögzítő sorai sima ikonsorok, nem használják a már elkészült csempeképeket.
+
+## 12. Súlyozott pontszám (saját becslés, 1–10)
+
+| Szempont | Súly | Pont | Miért |
+|---|---|---|---|
+| Egyediség | 15 % | 8 | saját „fényasztal” nyelv: színpad, hologram, műszerfal; nem a referencia másolata |
+| Koherencia | 15 % | 8 | egy keret, egy fény, egy rugócsalád öt oldalon; az aloldalak varrata levon |
+| Használhatóság | 20 % | 6 | a fontos dolgok elérhetők, semmi nem veszett el, de a színpad lejjebb tolja őket, a mutatók aprók |
+| Hierarchia | 15 % | 6 | a színpad mindig első, akkor is, ha ma nem az a legfontosabb |
+| Mozgás | 10 % | 7 | a fő mozgások készek és megszakíthatók; a mentés / AI-válasz pillanatai a régiek |
+| Értékközvetítés | 15 % | 7 | látszik, hogy egy „rendszer” figyeli a napot; a „miért fontos ma” még nem elég erős |
+| Technikai minőség | 10 % | 7 | nincs logika-másolás, egy kapcsoló, lefordul; tesztek és nagy betűméret nincs ellenőrizve |
+| **Összesen** | | **6,95** | |
+
