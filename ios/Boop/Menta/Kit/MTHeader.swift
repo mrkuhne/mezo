@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// **The one header of the five main pages** (addendum §20): the ATLAS wordmark, the page's name, the selected
-/// day, the calendar door and the week strip — the same composition, type, margins and sizes everywhere. A page
-/// may add its own controls on the right (`trailing`) and its own meaning to the dots under the days (`marks`),
-/// nothing else.
+/// **The one header of the five main pages** (addendum §20, owner 2026-12-13: „a header legyen nagyon rövid, egy
+/// sor kb.: app név, naptár ikon és beállítások, és egyből jöjjön alatta a tartalom vagy nap választó”): one row —
+/// the ATLAS wordmark, the page's own controls (`trailing`), the way back to today when another day is picked, the
+/// calendar and the settings — and the week strip right under it. No page title and no date line: the selected
+/// capsule of the strip is the date. VoiceOver still hears the page's name on the wordmark.
 struct MTHeader<Trailing: View>: View {
     let tab: MTTab
     /// "yyyy-MM-dd" → the dot under that day (the page says what a dot means: logged, trained, weighed).
@@ -13,62 +14,56 @@ struct MTHeader<Trailing: View>: View {
     let onCalendar: () -> Void
     @ViewBuilder var trailing: () -> Trailing
 
-    @Environment(MentaDay.self) private var day
-    @Environment(\.openAccount) private var openAccount
-
     var body: some View {
-        VStack(alignment: .leading, spacing: MT.s4) {
-            HStack(spacing: MT.s2) {
-                MTWordmark()
-                Spacer(minLength: MT.s2)
-                trailing()
-                MTRoundButton(symbol: "person", label: "Fiók és beállítások") { openAccount() }
-            }
-            HStack(alignment: .lastTextBaseline, spacing: MT.s3) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(tab.title).font(MT.hero).foregroundStyle(MT.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    MTDateLine()
-                }
-                Spacer(minLength: MT.s2)
-                MTRoundButton(symbol: "calendar", label: "Naptár, \(day.longLine)") { onCalendar() }
-            }
+        VStack(alignment: .leading, spacing: MT.s3) {
+            MTHeaderRow(tab: tab, onCalendar: onCalendar, trailing: trailing)
             if showsWeek {
                 MTWeekStrip(marks: marks, allowsFuture: allowsFuture)
             }
         }
         .mtMargin()
-        .padding(.top, MT.s2)
+        .padding(.top, MT.s1)
     }
 }
 
-/// The day under the page name: today in the accent, a past day in ink with the way back to today.
-struct MTDateLine: View {
+/// The header's one row, shared by the full header and the frosted one that stays after scrolling.
+struct MTHeaderRow<Trailing: View>: View {
+    let tab: MTTab
+    var compact: Bool = false
+    let onCalendar: () -> Void
+    var onWordmark: (() -> Void)? = nil
+    @ViewBuilder var trailing: () -> Trailing
+
     @Environment(MentaDay.self) private var day
+    @Environment(\.openAccount) private var openAccount
     @Environment(\.accessibilityReduceMotion) private var reduce
 
     var body: some View {
         HStack(spacing: MT.s2) {
-            Text(day.isToday ? "ma · \(day.longLine)" : day.longLine)
-                .font(MT.text(14, .bold, relativeTo: .subheadline))
-                .foregroundStyle(day.isToday ? MT.leafText : MT.ink2)
-                .contentTransition(.opacity)
-                .lineLimit(1).minimumScaleFactor(0.8)
-            if !day.isToday {
-                Button {
-                    MTHaptic.select()
-                    withAnimation(MTMotion.pick(MTMotion.component, reduce: reduce)) { day.pick(nil) }
-                } label: {
-                    MTChip(text: "Vissza mára", ink: .leaf, symbol: "arrow.uturn.backward")
-                        .frame(minHeight: 44)
-                        .contentShape(.rect)
+            Group {
+                if let onWordmark {
+                    Button(action: onWordmark) { MTWordmark(compact: compact).frame(minHeight: 44).contentShape(.rect) }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Az oldal tetejére")
+                } else {
+                    MTWordmark(compact: compact)
                 }
-                .mtPressable()
-                .transition(.scale(scale: 0.8).combined(with: .opacity))
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Atlas, \(tab.title)")
+            .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: MT.s2)
+            trailing()
+            if !day.isToday {
+                MTRoundButton(symbol: "arrow.uturn.backward", label: "Vissza a mai napra") {
+                    withAnimation(MTMotion.pick(MTMotion.component, reduce: reduce)) { day.pick(nil) }
+                }
+                .transition(.scale(scale: 0.7).combined(with: .opacity))
+            }
+            MTRoundButton(symbol: "calendar", label: "Naptár, kiválasztva: \(day.isToday ? "ma, " : "")\(day.longLine)") { onCalendar() }
+            MTRoundButton(symbol: "gearshape", label: "Beállítások és fiók") { openAccount() }
         }
-        .frame(minHeight: 26)
-        .animation(MTMotion.pick(MTMotion.component, reduce: reduce), value: day.pickedKey)
+        .animation(MTMotion.pick(MTMotion.component, reduce: reduce), value: day.isToday)
     }
 }
 
@@ -162,47 +157,20 @@ struct MTWeekStrip: View {
     }
 }
 
-/// The header once the page has scrolled: one frosted capsule — the mark, the page, the day, the calendar door.
+/// The header once the page has scrolled: the same one row in a frosted capsule (the wordmark takes you back to
+/// the top). Still no page title (owner 2026-12-13).
 struct MTCompactHeader: View {
     let tab: MTTab
     let onCalendar: () -> Void
     let onTop: () -> Void
-    @Environment(MentaDay.self) private var day
 
     var body: some View {
-        HStack(spacing: MT.s2) {
-            Button(action: onTop) {
-                HStack(spacing: MT.s2) {
-                    MTWordmark(compact: true)
-                    Text("·").foregroundStyle(MT.ink3)
-                    Text(tab.title).font(MT.display(15, .semibold, relativeTo: .subheadline)).foregroundStyle(MT.ink)
-                }
-                .frame(minHeight: 44)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Atlas, \(tab.title). Az oldal tetejére")
-            Spacer(minLength: MT.s2)
-            Button { MTHaptic.tick(); onCalendar() } label: {
-                HStack(spacing: 6) {
-                    Text(day.isToday ? "ma" : day.shortLine).font(MT.label)
-                        .foregroundStyle(day.isToday ? MT.leafText : MT.ink)
-                    Image(systemName: "calendar").font(.system(size: 13, weight: .semibold)).foregroundStyle(MT.ink2)
-                }
-                .padding(.horizontal, MT.s3)
-                .frame(minHeight: 36)
-                .background(MT.milkStrong, in: .capsule)
-                .frame(minHeight: 44)
-                .contentShape(.rect)
-            }
-            .mtPressable()
-            .accessibilityLabel("Naptár, \(day.longLine)")
-        }
-        .padding(.leading, MT.s4).padding(.trailing, MT.s2)
-        .frame(height: 52)
-        .mtFrost(in: Capsule())
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .mtMargin()
+        MTHeaderRow(tab: tab, compact: true, onCalendar: onCalendar, onWordmark: onTop) { EmptyView() }
+            .padding(.leading, MT.s4).padding(.trailing, 4)
+            .frame(height: 54)
+            .mtFrost(in: Capsule())
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .mtMargin()
     }
 }
 

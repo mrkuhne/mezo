@@ -83,8 +83,11 @@ A real photo (a meal the user photographed) always wins over an object.
 ## 5. The frame a page lives in
 
 - A main page's root is `MTPage(tab:marks:allowsFuture:showsWeek:onRefresh:trailing:content:)`. It draws the shared
-  header (ATLAS wordmark · page name · day · calendar · week strip), the compact header after scrolling, reports the
-  scroll to the bar, and owns the calendar sheet. **Do not draw another header or another date control.**
+  header — **one short row** (ATLAS wordmark · the page's own `trailing` controls · „vissza mára” when another day is
+  picked · calendar · settings) with the week strip right under it — the frosted copy of that row after scrolling,
+  reports the scroll to the bar, and owns the calendar sheet. **Owner rule (2026-12-13): no page title, no date or
+  subtitle line anywhere in the header, not even after scrolling** — the strip's selected day is the date. Do not draw
+  another header, a page title or another date control; the hero is the first thing under the strip.
 - **The selected day is shared**: `@Environment(MentaDay.self) var day` — `day.pickedKey` (`"yyyy-MM-dd"`, nil =
   today), `day.picked` (`Date?`), `day.key`, `day.isToday`. A page feeds its existing loader from it
   (`.onChange(of: day.pickedKey, initial: true)`), and passes `marks` (`[ "yyyy-MM-dd": MTInk ]`) to say what the

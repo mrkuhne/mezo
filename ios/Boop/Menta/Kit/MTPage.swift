@@ -51,6 +51,16 @@ struct MTPage<Trailing: View, Content: View>: View {
                     .presentationDragIndicator(.visible)
                     .vkScheme()
             }
+            #if DEBUG
+            // Simulator review: `-mtScrollY 900` scrolls the shown page 1.2 s after launch; `-mtCalendar YES` opens the calendar.
+            .task {
+                let y = UserDefaults.standard.double(forKey: "mtScrollY")
+                if UserDefaults.standard.bool(forKey: "mtCalendar") { calendar = true }
+                guard y > 0 else { return }
+                try? await Task.sleep(for: .milliseconds(1200))
+                position.scrollTo(y: y)
+            }
+            #endif
     }
 
     @ViewBuilder private var scroll: some View {
