@@ -60,7 +60,9 @@ final class AtriumChrome {
         return Calendar.current.date(from: DateComponents(year: p[0], month: p[1], day: p[2]))
     }
 
-    func metrics(width: CGFloat) -> ATSceneMetrics { ATSceneMetrics(width: width, topInset: topInset) }
+    /// The screen's width, set by the shell.
+    var width: CGFloat = 393
+    var metrics: ATSceneMetrics { ATSceneMetrics(width: width, topInset: topInset) }
 
     /// A page's scroll moved. Thresholds with hysteresis; direction with a little travel, so a jitter never flips it.
     func scrolled(_ r: ATRoom, to y: CGFloat) {
