@@ -320,8 +320,11 @@ struct KajaSearchPage: View {
     /// The card opens the thing itself (recipe page, pantry item sheet) to read or edit it; the „+" logs it.
     var onOpenRecipe: (UUID) -> Void = { _ in }
     var onOpenPantry: (PantryRow) -> Void = { _ in }
+    /// The pill the page opens on (the Kavics Étel page's search chips: Receptek · Szokásos · Kamra).
+    var initialMode: Mode = .all
     @Environment(\.foodClient) private var food
     @State private var mode = Mode.all
+    @State private var seeded = false
     @State private var query = ""
     @State private var filters: Set<Filter> = []
     @State private var recipes: [Recipe] = []
@@ -513,6 +516,7 @@ struct KajaSearchPage: View {
         .padding(.horizontal, 16)
         .background(VK.ground.ignoresSafeArea())
         .vkPageBar(onBack: onClose)
+        .onAppear { if !seeded { seeded = true; mode = initialMode } }
         .task { await load() }
         .task(id: query) {
             guard let food, !query.isEmpty else { return }

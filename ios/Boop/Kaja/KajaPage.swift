@@ -53,6 +53,12 @@ struct KajaRoot: View {
     @State private var week: Week?
     @State private var started = false
     @Environment(EvadStore.self) private var evad: EvadStore?
+    /// Étel as a tab (Kavics): the day the five pages share, the score page's opening tab, the search page's scope, and a
+    /// day asked for before the first read could start.
+    @Environment(KVShell.self) private var kvShell: KVShell?
+    @State private var scoreTab: KVEtelScoreTab = .points
+    @State private var searchMode: KajaSearchPage.Mode = .all
+    @State private var wantDay: String?
 
     private var cal: Calendar { food?.calendar ?? .current }
     private var today: String { ymd(Date()) }
@@ -84,11 +90,13 @@ struct KajaRoot: View {
                                                      if let food, etel.recipes.first(where: { $0.id == id }) == nil { await etel.loadRecipes(food: food) }
                                                      if sub == .search { subRecipe = KajaRecipeRef(id: id) }   // he may have gone back while it loaded
                                                  } },
-                                                 onOpenPantry: { row in subPantry = KajaPantryRef(row: row) })
+                                                 onOpenPantry: { row in subPantry = KajaPantryRef(row: row) },
+                                                 initialMode: searchMode)
                     case .goals: KajaGoalsPage(model: model, onClose: { sub = nil },
                                                onSet: setGoal)
-                    case .score: KajaScorePage(model: model, onClose: { sub = nil },
-                                               onMeal: openMeal)
+                    case .score:
+                        if asTab { KVEtelScorePage(model: model, tab: scoreTab, onClose: { sub = nil }, onMeal: openMeal) }
+                        else { KajaScorePage(model: model, onClose: { sub = nil }, onMeal: openMeal) }
                     }
                 }
                 .modifier(itemPages(meal: $subMeal, recipe: $subRecipe, pantry: $subPantry))
@@ -175,13 +183,24 @@ struct KajaRoot: View {
         }
         .mealMoment(moment)
         .sheet(isPresented: $calendarOpen) {
-            VKCalendarSheet(selected: date(store?.date ?? today), hue: .kaja, latest: Date()) { picked in
-                calendarOpen = false
-                Task { await select(ymd(picked)) }
+            if asTab {
+                KVCalendarSheet(selected: date(store?.date ?? today), hue: .honey,
+                                marks: Set((model?.week ?? []).filter { $0.score != nil }.map(\.date)),
+                                latest: Date()) { picked in
+                    calendarOpen = false
+                    kvPick(ymd(picked))
+                }
+                .kvSheetStyle()
+            } else {
+                VKCalendarSheet(selected: date(store?.date ?? today), hue: .kaja, latest: Date()) { picked in
+                    calendarOpen = false
+                    Task { await select(ymd(picked)) }
+                }
+                .vkSheetStyle()
             }
-            .vkSheetStyle()
         }
         .vkToast($toast, action: undo.action(for: toast)) { undo.undo() }
+        .kvFollowDay(mine: asTab ? (kvDay == today ? nil : kvDay) : kvShell?.day) { kvPick($0) }
         .sheet(item: $watcher.offer) { card in
             KajaReadyDrawer(card: card, onOpen: {
                 watcher.offer = nil
@@ -209,14 +228,71 @@ struct KajaRoot: View {
             moment.onRefresh = { Task { await reload() } }
             let s = KajaStore(cache: cache) { try await food.kajaDay($0) }
             store = s
-            await s.load(date: today)
-            await etel.loadDay(food: food, now: Date())
+            await s.load(date: wantDay ?? today)
+            await etel.loadDay(food: food, now: wantDay.map(date) ?? Date())
             await etel.loadWords(food: food)   // Boop's written verdicts on the meal pages
+            #if DEBUG
+            // simulator review: `-etelOpen score|glucose|goals|search` opens that page once the day is in
+            switch UserDefaults.standard.string(forKey: "etelOpen") {
+            case "score": scoreTab = .points; sub = .score
+            case "glucose": scoreTab = .glucose; sub = .score
+            case "goals": sub = .goals
+            case "search": sub = .search
+            default: break
+            }
+            #endif
         }
     }
 
+    /// The day on screen (Étel as a tab): the store's, else the one asked for, else today.
+    private var kvDay: String {
+        if let d = store?.date, !d.isEmpty { return d }
+        return wantDay ?? today
+    }
+
+    /// A day asked for by the week strip, the calendar or the other tabs (Étel as a tab): never a future day, and the
+    /// shared day follows it. Before the first read exists the day is kept for it.
+    private func kvPick(_ d: String?) {
+        let target = d ?? today
+        guard target <= today else { return }
+        kvShell?.day = target == today ? nil : target
+        guard store != nil else { wantDay = target; return }
+        guard target != kvDay else { return }
+        Task { await select(target) }
+    }
+
+    /// The Kavics page: the shared header and week strip stay while the day loads, the content swaps under them.
+    private var kvPage: some View {
+        let shown = ReviewSwitch.holdLoading ? nil : model
+        return KVEtelPage(
+            model: shown, day: kvDay, today: today,
+            stale: store?.stale ?? false,
+            waiting: ((store?.loading ?? true) && store?.problem == nil) || ReviewSwitch.holdLoading,
+            problem: store?.problem, pending: etel.pending, online: ritmus?.online ?? true,
+            menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu,
+            onPickDay: kvPick, onCalendar: { calendarOpen = true },
+            onScore: { tab in scoreTab = tab; sub = .score },
+            onOpen: { s in sub = s },
+            onSearch: { mode in searchMode = mode; sub = .search },
+            onCapture: { entrance in
+                // today: now; another day: that day's noon, so the meal lands on the day on screen
+                composer = MealStart(entrance: entrance, at: model?.isToday == false ? at(12) : nil)
+            },
+            onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
+            onMeal: openMeal,
+            onFactor: { f in
+                factor = f
+                Task { await loadFactorWeek() }
+            },
+            onCard: cardAction, onWeek: { week = $0 },
+            onRetry: { Task { await reload() } },
+            onRefresh: { await reload() })
+    }
+
     @ViewBuilder private var page: some View {
-        if let model, !ReviewSwitch.holdLoading {
+        if asTab {
+            kvPage
+        } else if let model, !ReviewSwitch.holdLoading {
             KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,
                      onPick: { d in Task { await select(d) } },
                      onCalendar: { calendarOpen = true },
