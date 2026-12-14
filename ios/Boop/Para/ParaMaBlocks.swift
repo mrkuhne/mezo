@@ -321,8 +321,10 @@ struct ParaMaDay: View {
 /// The round ↗ of a tile that is one button as a whole (decoration: the tile itself is the control).
 struct ParaOpenMark: View {
     var body: some View {
-        Image(systemName: "arrow.up.right").font(.system(size: 15, weight: .medium)).foregroundStyle(PR.onPorcelain)
-            .frame(maxWidth: .infinity, maxHeight: .infinity).background(Circle().fill(.white))
+        // glass like every other ↗ (owner: no bright white blocks)
+        Image(systemName: "arrow.up.right").font(.system(size: 15, weight: .medium)).foregroundStyle(PR.ink)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Circle().fill(.white.opacity(0.14)).overlay(Circle().strokeBorder(.white.opacity(0.35), lineWidth: 1)))
             .accessibilityHidden(true)
     }
 }

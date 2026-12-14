@@ -66,6 +66,26 @@ rain and crumple (~5 %) on the cards, calming, not sad.
 Left as is: the Napló journal card keeps its „Mentés" / „Másik napra" text buttons (a shared old component, not part
 of the Pára files).
 
+## Owner round 3 (2026-12-14)
+
+Asked: still too much text. Ma — Atlas as a message icon + name opening the morning message; weekly learning as „Mennyit
+égetsz valójában" + a tiny ± graphic; the day block without the score and the „Étel" label (kcal + three macros),
+workout name + play, steps apart, 9/9 + arc; habits only the gauges and the next habit; „Őszi fogyás" → „Rutin" + one
+thin length line. Look — the white (porcelain) cards and the calendar's white day were too bright: every card light
+glass. Edzés — today's workout only name + start + swap; the program only name + progress; no „A heted" title; the
+sport tiles out, the day's scheduled sport in a carousel next to the workout with „+" to logging. Test — sleep and
+weight stripped to number + graphic; body data as one figure + chart.
+
+| What | Result |
+|---|---|
+| Ma | as asked; the full morning message opens on its own page (`ParaMaMessagePage`) with „Beszéljük meg" and „Atlas a tegnapodról" |
+| Light glass | porcelain is now a lifted light glass with light ink (white text ≈ 4.4–5.3:1 on day mist, 7.8–9.5:1 on night mist); the selected day and the „Ma" chip are glass; the ↗ marks are glass |
+| Edzés | the custom workout / custom sport entries moved into the swap button's menu; the sport page opens from the cardio tile |
+| Test | as asked |
+| Build | **BUILD SUCCEEDED**; pictures `round3-pages.jpg` |
+
+Left as is: the bottom bar's selected disc, the „+" panel's white discs and the Napló journal card's text buttons.
+
 ## Not checked (honest)
 
 - Touch‑driven scrolling and gestures by hand: the simulator panel was not granted to this session (the owner was

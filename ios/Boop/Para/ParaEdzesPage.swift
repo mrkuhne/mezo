@@ -44,7 +44,7 @@ struct ParaEdzesPage: View {
             } else {
                 buildTile.prArrive(1)
             }
-            PRSectionTitle("A heted").id("loads")
+            Color.clear.frame(height: 4).id("loads").accessibilityHidden(true)   // owner: no „A heted" title (the tiles say it)
             loads.prArrive(3)
             muscles.id("muscles")
             Color.clear.frame(height: 1).id("bottom")
