@@ -62,6 +62,17 @@ built and shot. It names what is weak, not only what works.
 - **Preview data does not change by day.** Picking a past day changes the words („Így telt:", „erre a napra"), but the preview's numbers stay today's; the real app loads the day.
 - **Hero copy:** the evening Ma hero can read „Jó estét, / Elég jó reggel" (the server's morning headline), and the Test off-state hero runs long.
 
+## 5a. Follow-up 2026-12-14: show, don't write
+
+The owner asked to cut the needless words on the five main pages and let gauges, bars and colour say a value's
+direction, with icons for obvious buttons (design system §9a). Done on all five pages and the two save sheets: tile
+captions became band gauges, progress toward goals became bars, state words became marks, „terem · sport" lines became
+split bars, explanatory subtitles and the past-day date line went, and save / write / other day / chat / yes-no became
+icons. Every removed word is still read by VoiceOver. Checked at normal and at the largest text size (two fixes: the
+Edzés calendar icon moved beside „Indítom", and pills may wrap to two lines at accessibility sizes). Not walked with
+VoiceOver itself. Hierarchy and value communication read better (less to read before the number); the risk is that a
+few icon-only buttons (the weekly-learning „Rendben" check, the Napló catch-up arrow) are less obvious to a new user.
+
 ## 6. What I would do next (only after approval)
 
 1. Tap-through of every remaining control, VoiceOver and Reduce Motion pass on the five pages; fix what it finds.

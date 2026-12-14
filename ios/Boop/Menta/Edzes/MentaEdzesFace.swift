@@ -134,22 +134,23 @@ struct MentaEdzesFace: View {
             if let p = t.progress {
                 MTBar(label: "Edzés közben", value: "\(Int((p * 100).rounded())) % megvan", fraction: p, ink: .peach)
             }
-            switch t.primary {
-            case .start: MTPill(title: "Indítom", symbol: "play.fill", action: actions.start)
-            case .resume: MTPill(title: "Folytatom", symbol: "play.fill", action: actions.start)
-            case .result: MTPill(title: "Megnézem az eredményt", symbol: "chart.bar.fill", action: actions.result)
-            case .none:
-                if m.mezo == nil && t.kind != .past && t.kind != .future {
-                    MTPill(title: RutinFeature.enabled ? "Rutin építése" : "Mezociklus építése", action: actions.buildOrStart)
+            // the primary pill and the calendar icon share one row (the icon alone on its own row looked orphaned)
+            HStack(spacing: MT.s3) {
+                switch t.primary {
+                case .start: MTPill(title: "Indítom", symbol: "play.fill", action: actions.start)
+                case .resume: MTPill(title: "Folytatom", symbol: "play.fill", action: actions.start)
+                case .result: MTPill(title: "Megnézem az eredményt", symbol: "chart.bar.fill", action: actions.result)
+                case .none:
+                    if m.mezo == nil && t.kind != .past && t.kind != .future {
+                        MTPill(title: RutinFeature.enabled ? "Rutin építése" : "Mezociklus építése", action: actions.buildOrStart)
+                    }
                 }
-            }
-            HStack(spacing: MT.s2) {
                 if t.canPickOtherDay {
                     MTIconPill(symbol: "calendar", label: "Másik nap", kind: .soft, action: actions.otherDay)
                 }
-                if t.movement {
-                    MTPill(title: "Aznapi mozgás", kind: .soft, symbol: nil, action: actions.movement)
-                }
+            }
+            if t.movement {
+                MTPill(title: "Aznapi mozgás", kind: .soft, symbol: nil, action: actions.movement)
             }
             if t.canTakeToday {
                 MTPill(title: "Mégis a mai napot csinálom", kind: .quiet, symbol: nil, action: actions.takeToday)

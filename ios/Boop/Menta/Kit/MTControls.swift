@@ -13,12 +13,14 @@ struct MTPill: View {
     let action: () -> Void
 
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Button { MTHaptic.tick(); action() } label: {
             HStack(spacing: MT.s3) {
+                // at the accessibility sizes a pill beside an icon button may take two lines instead of „Új bejelentke…"
                 Text(title).font(MT.display(17, .semibold, relativeTo: .headline))
-                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.8)
                 if wide { Spacer(minLength: 0) }
                 if busy {
                     ProgressView().tint(kind == .primary ? MT.onLeaf : MT.leafText)
