@@ -5318,5 +5318,16 @@
     "szulo": "mezo-r36n9",
     "cim": "A szintek újraárazása egy hónap mérés után",
     "mit_kapsz": "Egy hónap valódi használat után újra megmérjük, mennyibe kerül egy mély válasz, egy gyors válasz és a háttérmunka, és új kereteket, árakat javaslok — app-frissítés nélkül, csak a szerver beállításával."
+  },
+  "mezo-r36n9.476": {
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Üzlet — fizetős szintek és kredit",
+    "szulo": "mezo-r36n9",
+    "cim": "Kredit: apró javítások az árusítás bekapcsolása előtt",
+    "mit_kapsz": "Néhány ritka helyzet javítása az árusítás indulása előtt: ne járjon kétszer feltöltés a vásárlás napján, egy visszavont visszatérítés adja vissza a kreditet, és a telefon mindig a valódi okot mondja, ha egy AI-funkcióhoz nem elég a keret vagy a kredit."
   }
 }

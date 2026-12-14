@@ -701,7 +701,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/credit/credit.yml` — 4 operations
   - **endpoints:** GET /api/credit/me · POST /api/credit/extras · POST /api/credit/apple/transactions ·
     POST /api/credit/apple/notifications
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/credit` — 11 IT + 2 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/credit` — 11 IT + 3 unit
   - **ITs:** `ApplePurchaseServiceIT`, `BackgroundTierIT`, `ChatAllowanceIT`, `ChatAllowanceOffIT`, `CreditApiIT`,
     `CreditEarnIT`, `CreditGateIT`, `CreditGateOffIT`, `CreditLedgerServiceIT`, `LazyGateIT`, `MonthlyGrantJobIT`
   - **populators:** `AiConversationPopulator`, `DatabasePopulator`
