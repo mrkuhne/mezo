@@ -3375,5 +3375,18 @@
       "mezo-r36n9.477"
     ],
     "mi_valtozott": "Boop eddig a hosszabb távú állapotodat (testadatok és súlytrend, cél, évad, kapacitás, életcélok, mezociklus, kímélő mód, napi szokások, gyógyszer) csak akkor látta, ha külön rákeresett. Mostantól minden válasznál megkapja, a mai nap és az elmúlt napok mellett. Így például ha beteg vagy sérült vagy, nem tervez úgy, mintha nem tudna róla."
+  },
+  "4d13b341f": {
+    "cim": "A heti jóslat edzésszámába a sport is beleszámít",
+    "datum": "2026-12-14",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.461"
+    ],
+    "mi_valtozott": "A heti jóslat edzésszáma eddig csak a terem-edzéseket számolta. Mostantól azoknak a napoknak a száma, amelyeken terem-edzés vagy sport (például futás) volt; egy nap egyszer számít. A múlt heti érték és a hét eredménye is így számolódik, így egy futós héten sem téved a jóslat. A telefonon nincs teendő."
   }
 }
