@@ -2,7 +2,7 @@
 title: Évad — the season (Boop B6)
 type: feature-domain
 status: in-progress
-updated: 2026-12-12
+updated: 2026-12-14
 tags: [backend, boop, season, goal, train, sleep, fuel, companion, b6-evad]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/season
@@ -462,7 +462,7 @@ No season (nil overview), no candidates. The Ma wall loads the overview once (ca
   no kcal effect). `replaceAllowed` is entity-level (a bulk JPQL delete + re-save of the same composite keys silently lost
   kept rows inside one persistence context).
 - **Overview** — `SeasonOverview.menu` = next week's `{weekStart, weekId, status, menuDay, menuTime}` (null with
-  `menu_day` null): the Menü tab's dot and the wall card read it.
+  `menu_day` null): the Menü tab's dot and the wall card read it. Since 2026-12-14 (`mezo-r36n9.460`) the bell's „Kész a jövő heti menü” card and its phone notification read it too, through the same `evadMenuDueWeekStart` (`BoopCore/Evad/EvadMenuLogic.swift`) the wall card uses — see [`boop-ios.md`](boop-ios.md) *The bell*.
 
 ### 3.12 The day plan reads the menu (S3, spec §5.7)
 
