@@ -6,9 +6,12 @@ import com.apple.itunes.storekit.model.ResponseBodyV2DecodedPayload;
 import com.apple.itunes.storekit.verification.SignedDataVerifier;
 import com.apple.itunes.storekit.verification.VerificationException;
 import io.mrkuhne.mezo.feature.credit.config.CreditProperties;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,8 +20,10 @@ import org.springframework.stereotype.Component;
 
 /**
  * The App Store Server Library's {@link SignedDataVerifier}: the JWS chain up to Apple Root CA - G3 (bundled public
- * certificate), the bundle id, the app id and the environment. With {@code acceptXcode} a local StoreKit-configuration
- * transaction (signed by Xcode, not Apple) is accepted too — dev profile only.
+ * certificate), the bundle id, the app id and the environment. {@code environment=Production} verifies against
+ * Production first and falls back to Sandbox (Apple's recommended pattern: App Review buys with sandbox accounts against
+ * the production server; sandbox builds come only from the owner's own team). {@code Sandbox} checks Sandbox only;
+ * {@code Xcode} (a local StoreKit configuration, signed by Xcode) only with {@code acceptXcode} — dev profile.
  */
 @Slf4j
 @Component
@@ -28,43 +33,57 @@ public class LibraryAppleVerifier implements AppleVerifier {
     private static final String ROOT = "apple/AppleRootCA-G3.cer";
 
     private final CreditProperties properties;
-    private volatile SignedDataVerifier verifier;
+    private volatile List<SignedDataVerifier> verifiers;
+
+    /** Which environments to try, in order (review finding 2). Production needs the app's Apple id. */
+    static List<Environment> environments(CreditProperties.Apple apple) {
+        Environment configured = Environment.fromValue(apple.environment());
+        if (configured == Environment.XCODE) {
+            return apple.acceptXcode() ? List.of(Environment.XCODE) : List.of();
+        }
+        if (configured == Environment.PRODUCTION) {
+            return apple.appAppleId() == null ? List.of(Environment.SANDBOX)
+                    : List.of(Environment.PRODUCTION, Environment.SANDBOX);
+        }
+        return List.of(Environment.SANDBOX);
+    }
 
     @Override
     public AppleTransaction transaction(String signedTransaction) {
-        try {
-            return map(verifier().verifyAndDecodeTransaction(signedTransaction));
-        } catch (AppleVerificationException e) {
-            throw e;
-        } catch (VerificationException | RuntimeException e) {
-            log.info("apple transaction did not verify: {}", e.toString());
-            throw new AppleVerificationException();
+        for (SignedDataVerifier v : verifiers()) {
+            try {
+                return map(v.verifyAndDecodeTransaction(signedTransaction));
+            } catch (VerificationException | RuntimeException e) {
+                log.debug("apple transaction did not verify in one environment: {}", e.toString());
+            }
         }
+        log.info("apple transaction did not verify");
+        throw new AppleVerificationException();
     }
 
     @Override
     public AppleNotification notification(String signedPayload) {
-        try {
-            SignedDataVerifier v = verifier();
-            ResponseBodyV2DecodedPayload n = v.verifyAndDecodeNotification(signedPayload);
-            AppleTransaction tx = null;
-            String renewal = null;
-            if (n.getData() != null) {
-                if (n.getData().getSignedTransactionInfo() != null) {
-                    tx = map(v.verifyAndDecodeTransaction(n.getData().getSignedTransactionInfo()));
+        for (SignedDataVerifier v : verifiers()) {
+            try {
+                ResponseBodyV2DecodedPayload n = v.verifyAndDecodeNotification(signedPayload);
+                AppleTransaction tx = null;
+                String renewal = null;
+                if (n.getData() != null) {
+                    if (n.getData().getSignedTransactionInfo() != null) {
+                        tx = map(v.verifyAndDecodeTransaction(n.getData().getSignedTransactionInfo()));
+                    }
+                    if (n.getData().getSignedRenewalInfo() != null) {
+                        renewal = v.verifyAndDecodeRenewalInfo(n.getData().getSignedRenewalInfo()).getAutoRenewProductId();
+                    }
                 }
-                if (n.getData().getSignedRenewalInfo() != null) {
-                    renewal = v.verifyAndDecodeRenewalInfo(n.getData().getSignedRenewalInfo()).getAutoRenewProductId();
-                }
+                return new AppleNotification(n.getNotificationType() == null ? null : n.getNotificationType().getValue(),
+                        n.getSubtype() == null ? null : n.getSubtype().getValue(), tx, renewal);
+            } catch (VerificationException | RuntimeException e) {
+                log.debug("apple notification did not verify in one environment: {}", e.toString());
             }
-            return new AppleNotification(n.getNotificationType() == null ? null : n.getNotificationType().getValue(),
-                    n.getSubtype() == null ? null : n.getSubtype().getValue(), tx, renewal);
-        } catch (AppleVerificationException e) {
-            throw e;
-        } catch (VerificationException | RuntimeException e) {
-            log.info("apple notification did not verify: {}", e.toString());
-            throw new AppleVerificationException();
         }
+        log.info("apple notification did not verify");
+        throw new AppleVerificationException();
     }
 
     private static AppleTransaction map(JWSTransactionDecodedPayload t) {
@@ -74,8 +93,8 @@ public class LibraryAppleVerifier implements AppleVerifier {
                 t.getRevocationDate() == null ? null : Instant.ofEpochMilli(t.getRevocationDate()));
     }
 
-    private SignedDataVerifier verifier() {
-        SignedDataVerifier v = verifier;
+    private List<SignedDataVerifier> verifiers() {
+        List<SignedDataVerifier> v = verifiers;
         if (v != null) {
             return v;
         }
@@ -84,20 +103,23 @@ public class LibraryAppleVerifier implements AppleVerifier {
             log.warn("mezo.credit.apple is not configured; purchases cannot be verified");
             throw new AppleVerificationException();
         }
-        Environment env = Environment.fromValue(apple.environment());
-        if (env == Environment.XCODE && !apple.acceptXcode()) {
-            log.warn("Xcode-signed purchases are not accepted here");
-            throw new AppleVerificationException();
-        }
-        try (InputStream root = new ClassPathResource(ROOT).getInputStream()) {
-            byte[] bytes = root.readAllBytes();
-            v = new SignedDataVerifier(Set.of(new java.io.ByteArrayInputStream(bytes)), apple.bundleId(),
-                    apple.appAppleId(), env, env == Environment.PRODUCTION);
+        byte[] root;
+        try (InputStream in = new ClassPathResource(ROOT).getInputStream()) {
+            root = in.readAllBytes();
         } catch (IOException e) {
             log.error("Apple root certificate missing", e);
             throw new AppleVerificationException();
         }
-        verifier = v;
-        return v;
+        List<SignedDataVerifier> built = new ArrayList<>();
+        for (Environment env : environments(apple)) {
+            built.add(new SignedDataVerifier(Set.of(new ByteArrayInputStream(root)), apple.bundleId(),
+                    env == Environment.PRODUCTION ? apple.appAppleId() : null, env, env == Environment.PRODUCTION));
+        }
+        if (built.isEmpty()) {
+            log.warn("no App Store environment is accepted here (Xcode without accept-xcode)");
+            throw new AppleVerificationException();
+        }
+        verifiers = List.copyOf(built);
+        return verifiers;
     }
 }

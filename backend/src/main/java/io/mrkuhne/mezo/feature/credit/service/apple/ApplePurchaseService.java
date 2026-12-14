@@ -51,11 +51,14 @@ public class ApplePurchaseService {
     @Transactional
     public void fromApp(UUID userId, String signedTransaction) {
         AppleTransaction tx = verifier.transaction(signedTransaction);
-        if (tx.appAccountToken() != null && !tx.appAccountToken().equals(userId)) {
-            log.warn("apple transaction {} carries another account's token; ignored", tx.transactionId());
+        // review finding 5: the verified token names who paid — a purchase redelivered while another account is
+        // signed in still reaches its buyer (the app finishes it either way)
+        UUID owner = tx.appAccountToken() != null ? tx.appAccountToken() : userId;
+        if (!owner.equals(userId) && !accounts.userExists(owner)) {
+            log.warn("apple transaction {} carries an unknown account token; ignored", tx.transactionId());
             return;
         }
-        apply(userId, tx.revokedAt() != null ? "REFUND" : "APP", tx, null);
+        apply(owner, tx.revokedAt() != null ? "REFUND" : "APP", tx, null);
     }
 
     /** One App Store Server Notification V2. Unverifiable → {@link AppleVerifier.AppleVerificationException}. */
@@ -69,7 +72,8 @@ public class ApplePurchaseService {
         Optional<UUID> owner = Optional.ofNullable(tx.appAccountToken())
                 .or(() -> accounts.findFirstByAppleOriginalTransactionId(tx.originalTransactionId())
                         .map(CreditAccountEntity::getUserId));
-        if (owner.isEmpty()) {
+        if (owner.isEmpty() || !accounts.userExists(owner.get())) {
+            // review finding 7: answered 200 so Apple does not retry for days
             log.warn("apple notification {} for transaction {} has no known account; ignored", n.type(), tx.transactionId());
             return;
         }
@@ -90,13 +94,21 @@ public class ApplePurchaseService {
             log.warn("apple product {} is not one of ours; ignored", tx.productId());
             return;
         }
-        CreditAccountEntity account = ledger.account(userId);
+        CreditAccountEntity account = ledger.lockedAccount(userId);
         Instant now = Instant.now();
         if ("DID_CHANGE_RENEWAL_PREF".equals(type)) {
             account.setPendingTier(nextProduct == null ? null : SUBSCRIPTIONS.get(nextProduct));
             accounts.save(account);
             return;
         }
+        // review finding 1: an older period's event (a retried notification, a redelivered renewal) never moves the
+        // expiry back and never ends the newer period
+        Instant stored = account.getSubscriptionExpiresAt();
+        if (tx.expiresAt() != null && stored != null && tx.expiresAt().isBefore(stored)) {
+            log.info("apple {} for an older period of {} ignored", type, tx.originalTransactionId());
+            return;
+        }
+        boolean newPeriod = stored == null || (tx.expiresAt() != null && tx.expiresAt().isAfter(stored));
         if (ENDED.contains(type) || tx.revokedAt() != null
                 || (tx.expiresAt() != null && !tx.expiresAt().isAfter(now))) {
             end(account);
@@ -105,8 +117,8 @@ public class ApplePurchaseService {
         Tier before = tiers.tierOf(account, now);
         boolean wasPaying = account.getSubscriptionExpiresAt() != null && account.getSubscriptionExpiresAt().isAfter(now);
         Tier next = bought;
-        if (wasPaying && bought.ordinal() < account.getTier().ordinal() && !"DID_RENEW".equals(type)) {
-            // a downgrade takes effect at the renewal
+        if (wasPaying && !newPeriod && bought.ordinal() < account.getTier().ordinal() && !"DID_RENEW".equals(type)) {
+            // a downgrade chosen mid-period takes effect at the renewal (its new period applies it)
             account.setPendingTier(bought);
             next = account.getTier();
         } else {

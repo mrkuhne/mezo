@@ -24,6 +24,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** mezo-r36n9.458 Task 10: App Store purchases verified on the server and applied once. */
 @TestPropertySource(properties = "mezo.credit.default-tier=FREE")
@@ -32,6 +35,7 @@ class ApplePurchaseServiceIT extends ApiIntegrationTest {
     @MockitoBean private AppleVerifier verifier;
     @Autowired private CreditLedgerService ledger;
     @Autowired private CreditAccountRepository accounts;
+    @Autowired private PlatformTransactionManager txManager;
 
     private static final Instant FUTURE = Instant.now().plus(30, ChronoUnit.DAYS);
 
@@ -117,12 +121,72 @@ class ApplePurchaseServiceIT extends ApiIntegrationTest {
     }
 
     @Test
-    void foreignAccountTokenIgnored() {
-        RegisteredUser u = registerUser("Apple Foreign");
-        when(verifier.transaction("jws-other")).thenReturn(tx("t-for-1", "boop.credit.40", UUID.randomUUID(), null, null));
-        postTx(u, "jws-other");
-        assertThat(ledger.balance(u.id())).isZero();
+    void foreignTokenCreditsItsOwner() {
+        // review finding 5: a pack bought on account A and redelivered while B is signed in still reaches A
+        RegisteredUser a = registerUser("Apple Owner A");
+        RegisteredUser b = registerUser("Apple Signed B");
+        when(verifier.transaction("jws-a")).thenReturn(tx("t-for-1", "boop.credit.40", a.id(), null, null));
+        postTx(b, "jws-a");
+        assertThat(ledger.balance(a.id())).isEqualTo(400);
+        assertThat(ledger.balance(b.id())).isZero();
     }
+
+    @Test
+    void unknownTokenIsIgnored() {
+        // review finding 7: a token of no user here (a dev build's sandbox purchase) answers 200, not 500
+        AppleTransaction stranger = tx("t-unk-1", "boop.credit.40", UUID.randomUUID(), null, null);
+        when(verifier.notification("n-unknown")).thenReturn(new AppleNotification("ONE_TIME_CHARGE", null, stranger, null));
+        notify("n-unknown", HttpStatus.OK);
+    }
+
+    @Test
+    void aStaleExpiryKeepsTheNewPeriod() {
+        // review finding 1: Apple retries an old period's EXPIRED after the user resubscribed
+        RegisteredUser u = registerUser("Apple Stale");
+        AppleTransaction old = tx("t-st-1", "boop.plus.monthly", u.id(), FUTURE, null);
+        AppleTransaction renewed = new AppleTransaction("t-st-2", old.originalTransactionId(), "boop.plus.monthly", u.id(),
+                FUTURE.plus(30, ChronoUnit.DAYS), null);
+        when(verifier.transaction("jws-old")).thenReturn(old);
+        when(verifier.transaction("jws-new")).thenReturn(renewed);
+        postTx(u, "jws-old");
+        postTx(u, "jws-new");
+        postTx(u, "jws-old");
+        when(verifier.notification("n-old-expired")).thenReturn(new AppleNotification("EXPIRED", null, old, null));
+        notify("n-old-expired", HttpStatus.OK);
+        var account = accounts.findById(u.id()).orElseThrow();
+        assertThat(account.getTier()).isEqualTo(Tier.PLUS);
+        assertThat(account.getSubscriptionExpiresAt()).isEqualTo(renewed.expiresAt());
+    }
+
+    @Test
+    void aDowngradeRenewalTakesTheLowerTier() {
+        RegisteredUser u = registerUser("Apple Down");
+        AppleTransaction pro = tx("t-dn-1", "boop.pro.monthly", u.id(), FUTURE, null);
+        AppleTransaction plus = new AppleTransaction("t-dn-2", pro.originalTransactionId(), "boop.plus.monthly", u.id(),
+                FUTURE.plus(30, ChronoUnit.DAYS), null);
+        when(verifier.transaction("jws-pro")).thenReturn(pro);
+        when(verifier.transaction("jws-plus-renewal")).thenReturn(plus);
+        postTx(u, "jws-pro");
+        postTx(u, "jws-plus-renewal");
+        assertThat(accounts.findById(u.id()).orElseThrow().getTier()).isEqualTo(Tier.PLUS);
+    }
+
+    @Test
+    void aPostOverAStaleReadKeepsTheOtherChange() {
+        // review finding 3: the account read before another transaction changed the balance must not write it back
+        RegisteredUser u = registerUser("Apple Stale Read");
+        ledger.account(u.id()); // the row exists before the two transactions race (no insert lock held)
+        TransactionTemplate outer = new TransactionTemplate(txManager);
+        TransactionTemplate inner = new TransactionTemplate(txManager);
+        inner.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        outer.executeWithoutResult(s -> {
+            ledger.account(u.id());
+            inner.executeWithoutResult(t -> ledger.post(u.id(), CreditKind.EARN, 10, null, "test:inner"));
+            ledger.post(u.id(), CreditKind.EARN, 5, null, "test:outer");
+        });
+        assertThat(ledger.balance(u.id())).isEqualTo(15);
+    }
+
 
     @Test
     void unverifiedNotificationRejected() {
