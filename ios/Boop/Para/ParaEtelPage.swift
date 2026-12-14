@@ -67,14 +67,10 @@ struct ParaEtelPage: View {
             energy
             if !model.meals.isEmpty { glucose }
             if let menu { doors(menu) }
-            PRSectionTitle("Minőségi tényezők", note: "\(model.factors.filter { $0.points > 0 }.count) ad, \(model.factors.filter { $0.points < 0 }.count) von le")
+            PRSectionTitle("Minőségi tényezők")
             factors
-            PRSectionTitle("Idővonal").id("timeline")
-            if model.meals.isEmpty {
-                Text(model.isToday ? "Még nem rögzítettél ma. Az órák melletti + jellel bármikorra beírhatod." : "Erre a napra nincs rögzített étkezés.")
-                    .font(.prLabel).foregroundStyle(PR.ink2).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12)
-            }
-            KVDayGrid(model: model, onMeal: onMeal, onAdd: onAdd)
+            // the hour grid is its own timeline; its + beside each hour logs a meal for that hour
+            KVDayGrid(model: model, onMeal: onMeal, onAdd: onAdd).id("timeline")
         }
     }
 
@@ -83,7 +79,6 @@ struct ParaEtelPage: View {
     private var score: some View {
         PRTile(.thin, openLabel: "Miből áll a pontszám", onOpen: { onOpen(.score) }) {
             VStack(alignment: .leading, spacing: 12) {
-                PRTileTitle("Napi pontszám").padding(.trailing, 44)
                 Button { onOpen(.score) } label: {
                     ZStack(alignment: .bottom) {
                         PRDial(value: model.locked ? nil : model.score.map { Double($0) / 100 }, hue: PRTone.etel.accent) {
@@ -91,7 +86,7 @@ struct ParaEtelPage: View {
                                 .foregroundStyle(PRTone.etel.accentInk)
                         }
                         VStack(spacing: 0) {
-                            if let s = model.score, !model.locked { PRValue("\(s)", unit: "pont", font: .prDisplay) }
+                            if let s = model.score, !model.locked { PRValue("\(s)", font: .prDisplay) }
                             else { Text(model.locked ? "zárva" : "nincs adat").font(.prHeadline).foregroundStyle(PR.ink2).padding(.bottom, 18) }
                         }
                         .padding(.bottom, 2)
@@ -102,11 +97,15 @@ struct ParaEtelPage: View {
                 .buttonStyle(PRPressStyle(scale: 0.985))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Étel-pontszám" + (model.locked ? ", zárva" : model.score.map { ", \($0) pont" } ?? ", nincs adat")
-                                    + (model.dayWord.map { ", \($0)" } ?? ""))
+                                    + (model.dayWord.map { ", \($0)" } ?? "")
+                                    + (model.score != nil && !model.locked ? ". \(model.summary)" : ""))
                 .accessibilityHint("Megnyitja, miből áll a pontszám")
                 VStack(alignment: .leading, spacing: 4) {
                     if let w = model.dayWord { Text(kajaSentence(w)).font(.prHeadline).foregroundStyle(PR.ink) }
-                    caption.font(.prBody).foregroundStyle(PR.ink2).fixedSize(horizontal: false, vertical: true)
+                    // the day's long summary sentence is in the dial's spoken label
+                    if model.locked || model.score == nil {
+                        caption.font(.prBody).foregroundStyle(PR.ink2).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
         }
@@ -127,21 +126,18 @@ struct ParaEtelPage: View {
     private var action: some View {
         PRTile(.porcelain) {
             VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(model.isToday ? "Mit ettél?" : "Pótlás erre a napra").font(.prHeadline).prInk(1)
-                    Text(model.isToday ? "Fotó, szöveg, vonalkód, recept vagy a kamrád." : "Az idővonalon válaszd ki az órát.")
-                        .font(.prLabel).prInk(3).fixedSize(horizontal: false, vertical: true)
-                }
                 let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
                 row {
                     if model.isToday {
                         PRPill("Rögzítés", icon: "plus", wide: true, action: onLog).accessibilityLabel("Étkezés rögzítése")
+                            .accessibilityHint("Mit ettél? Fotó, szöveg, vonalkód, recept vagy a kamrád")
                     } else {
                         PRPill("Idővonal", icon: "arrow.down", wide: true) { scrollTo = "timeline" }
-                            .accessibilityHint("Az óránkénti idővonalhoz visz")
+                            .accessibilityLabel("Pótlás erre a napra")
+                            .accessibilityHint("Az óránkénti idővonalhoz visz, ott válaszd ki az órát")
                     }
-                    PRPill("Keresés", icon: "magnifyingglass", kind: .secondary, wide: true) { onOpen(.search) }
-                        .accessibilityLabel("Receptek, ételek, kamra").accessibilityHint("Megnyitja a kereső oldalt")
+                    PRRoundButton("magnifyingglass", label: "Receptek, ételek, kamra keresése") { onOpen(.search) }
+                        .accessibilityHint("Megnyitja a kereső oldalt")
                 }
             }
         }
@@ -153,11 +149,16 @@ struct ParaEtelPage: View {
         PRTile(.glass, padding: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Étkezések").font(.prHeadline).foregroundStyle(PR.ink).accessibilityAddTraits(.isHeader)
+                    Image(systemName: "fork.knife").font(.system(size: 16, weight: .regular)).foregroundStyle(PRTone.etel.accent)
                     Spacer(minLength: 8)
                     PRValue("\(model.eaten)", unit: "/ \(model.kcalGoal) kcal", font: .pr(20, .regular, relativeTo: .title3))
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Étkezések: \(model.eaten) a \(model.kcalGoal) kilokalóriából")
+                .accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, PR.pad).padding(.top, 18).padding(.bottom, 10)
+                PRTrack(value: model.kcalGoal > 0 ? Double(model.eaten) / Double(model.kcalGoal) : 0, hue: PRTone.etel.accent)
+                    .padding(.horizontal, PR.pad).padding(.bottom, 8).accessibilityHidden(true)
                 if model.meals.isEmpty {
                     Text(model.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzített étkezés.")
                         .font(.prBody).foregroundStyle(PR.ink2).padding(.horizontal, PR.pad).padding(.bottom, 6)
@@ -169,13 +170,11 @@ struct ParaEtelPage: View {
                 }
                 PRDivider().padding(.horizontal, PR.pad)
                 Button { scrollTo = "timeline" } label: {
-                    HStack(spacing: 6) {
-                        Text("Idővonal óránként").font(.prLabel).foregroundStyle(PR.ink2)
-                        Image(systemName: "arrow.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(PR.ink3)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: PR.touch + 4).contentShape(Rectangle())
+                    Image(systemName: "arrow.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(PR.ink2)
+                        .frame(maxWidth: .infinity, minHeight: PR.touch + 4).contentShape(Rectangle())
                 }
                 .buttonStyle(PRPressStyle())
+                .accessibilityLabel("Idővonal óránként")
                 .accessibilityHint("Az óránkénti idővonalhoz visz, ahol bármelyik órára rögzíthetsz")
             }
         }
@@ -212,11 +211,14 @@ struct ParaEtelPage: View {
         let (met, of) = model.goalsMet
         return PRTile(.glass, openLabel: "Célok megnyitása", onOpen: { onOpen(.goals) }) {
             VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Célok").font(.prHeadline).foregroundStyle(PR.ink).accessibilityAddTraits(.isHeader)
-                    Text("\(met) / \(of) teljesült").font(.prLabel).foregroundStyle(PR.ink3)
+                HStack(spacing: 10) {
+                    Image(systemName: "scope").font(.system(size: 16, weight: .regular)).foregroundStyle(PRTone.etel.accent).accessibilityHidden(true)
+                    PRValue("\(met)", unit: "/ \(of)", font: .pr(20, .regular, relativeTo: .title3))
                 }
                 .padding(.trailing, 44)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Célok: \(met) / \(of) teljesült")
+                .accessibilityAddTraits(.isHeader)
                 goalGroup("Energia és makrók", model.goalsEnergy)
                 goalGroup("Érd el", Array(model.goalsTarget.prefix(3)), more: model.goalsTarget.count - 3)
                 goalGroup("Ne lépd túl", model.goalsLimit)
@@ -227,12 +229,11 @@ struct ParaEtelPage: View {
     @ViewBuilder private func goalGroup(_ title: String, _ goals: [KVGoal], more: Int = 0) -> some View {
         if !goals.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text(title.uppercased()).font(.prCaption).tracking(0.9).foregroundStyle(PR.ink3)
-                    Spacer()
-                    if more > 0 { Text("+\(more) további cél").font(.prCaption).foregroundStyle(PR.ink3) }
-                }
                 ForEach(goals) { ParaGoalBar(goal: $0) }
+                if more > 0 {
+                    Text("+\(more)").font(.prCaption).monospacedDigit().foregroundStyle(PR.ink3)
+                        .accessibilityLabel("\(more) további cél")
+                }
             }
         }
     }
@@ -243,7 +244,6 @@ struct ParaEtelPage: View {
         PRTile(.glass) {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
-                    Text("Makrók").font(.prHeadline).foregroundStyle(PR.ink).accessibilityAddTraits(.isHeader)
                     Spacer()
                     HStack(spacing: 0) {
                         seg("g", grams, label: "Gramm") { grams = true }
@@ -283,7 +283,6 @@ struct ParaEtelPage: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: 5) { Circle().fill(hue).frame(width: 7, height: 7); Text(word).font(.prLabel).foregroundStyle(PR.ink) }
                     .lineLimit(1).minimumScaleFactor(0.8)
-                Text("cél \(Int(goal)) g").font(.prCaption).foregroundStyle(PR.ink3)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -313,7 +312,6 @@ struct ParaEtelPage: View {
                 if let value {
                     Text(value).font(.prNumberSmall).foregroundStyle(PR.ink).lineLimit(1).minimumScaleFactor(0.6)
                     PRTrack(value: fraction)
-                    Text(sub).font(.prCaption).foregroundStyle(PR.ink3).fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text("–").font(.prNumberSmall).foregroundStyle(PR.ink3)
                     Text(model.locked ? "zárva" : "nincs adat").font(.prCaption).foregroundStyle(PR.ink3)
@@ -321,7 +319,8 @@ struct ParaEtelPage: View {
                 Spacer(minLength: 0)
             }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title): \(value ?? (model.locked ? "zárva" : "nincs adat")), \(value == nil ? "" : sub)")
     }
 
     // ── energy balance ───────────────────────────────────────────────────────────────────────────────────
@@ -332,18 +331,19 @@ struct ParaEtelPage: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(model.burned == nil ? "Evett energia (nincs mozgásadat)" : "Nettó energia").font(.prLabel).foregroundStyle(PR.ink3)
+                        Text(model.burned == nil ? "Evett energia" : "Nettó energia").font(.prLabel).foregroundStyle(PR.ink3)
                         PRValue("\(net)", unit: "kcal")
                     }
                     Spacer(minLength: 8)
                     HStack(spacing: 16) {
-                        side("bolt", model.burned.map(String.init) ?? "–", "égetett")
-                        side("flame", "\(model.eaten)", "evett")
+                        side("flame", model.burned.map(String.init) ?? "–", "égetett")
+                        side("fork.knife", "\(model.eaten)", "evett")
                     }
                 }
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel((model.burned == nil ? "Evett energia, nincs mozgásadat" : "Nettó energia") + ": \(net) kilokalória. Égetett \(model.burned.map(String.init) ?? "nincs adat"), evett \(model.eaten)")
                 if model.burned != nil || model.eaten > 0 {
-                    PRTrack(value: (min(max(Double(net), -1500), 1500) + 1500) / 3000, target: 0.5, lowLabel: "−1500", highLabel: "+1500")
+                    PRTrack(value: (min(max(Double(net), -1500), 1500) + 1500) / 3000, target: 0.5).accessibilityHidden(true)
                 }
             }
         }
@@ -355,8 +355,8 @@ struct ParaEtelPage: View {
                 Image(systemName: icon).font(.system(size: 12, weight: .medium)).foregroundStyle(PR.ink2).accessibilityHidden(true)
                 Text(v).font(.pr(18, .regular, relativeTo: .headline)).monospacedDigit().foregroundStyle(PR.ink)
             }
-            Text(t).font(.prCaption).foregroundStyle(PR.ink3)
         }
+        .accessibilityLabel(t)
     }
 
     // ── the estimated glucose curve (its own drawing, kept) ──────────────────────────────────────────────
@@ -487,13 +487,13 @@ struct ParaGoalBar: View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(goal.name).font(.prLabel).foregroundStyle(PR.ink).lineLimit(1).minimumScaleFactor(0.8)
-                if goal.own { Text("saját cél").font(.prCaption).foregroundStyle(PRTone.etel.accent) }
+                if goal.own { Image(systemName: "person.fill").font(.system(size: 10)).foregroundStyle(PRTone.etel.accent).accessibilityLabel("saját cél") }
                 Spacer(minLength: 6)
                 if let v = goal.value {
                     Text("\(fmt(v)) / \(fmt(goal.goal)) \(goal.unit)").font(.prLabel).monospacedDigit()
                         .foregroundStyle(over ? PR.worse : PR.ink2).lineLimit(1)
                 } else {
-                    Text("nincs adat").font(.prLabel).foregroundStyle(PR.ink3)
+                    Text("–").font(.prLabel).foregroundStyle(PR.ink3).accessibilityLabel("nincs adat")
                 }
             }
             GeometryReader { geo in
@@ -511,6 +511,7 @@ struct ParaGoalBar: View {
             .frame(height: 3)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityHint(goal.kind == .limit ? "Ezt ne lépd túl" : "Ezt érd el")
     }
     private func fmt(_ v: Double) -> String {
         v < 10 && v != floor(v) ? String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",") : String(Int(v.rounded()))

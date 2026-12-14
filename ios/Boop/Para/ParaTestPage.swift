@@ -60,14 +60,13 @@ struct ParaTestPage: View {
         let h = state.hero
         return PRTile(.thin) {
             VStack(alignment: .leading, spacing: 14) {
-                PRTileTitle("Egészségfigyelő", trailing: h.dial.map { "\($0.checked) érték" })
                 if let d = h.dial {
                     ZStack(alignment: .bottom) {
                         PRDial(value: Double(d.normal) / Double(max(d.checked, 1)), hue: h.off.isEmpty ? PR.better : PR.warn) {
                             Image(systemName: "heart.fill").font(.system(size: 20, weight: .semibold))
                                 .foregroundStyle(PRTone.test.accentInk)
                         }
-                        PRValue("\(d.normal)/\(d.checked)", unit: "normál", font: .prDisplay).padding(.bottom, 4)
+                        PRValue("\(d.normal)/\(d.checked)", font: .prDisplay).padding(.bottom, 4)
                     }
                     .frame(height: 178)
                     .frame(maxWidth: 380).frame(maxWidth: .infinity)
@@ -78,7 +77,7 @@ struct ParaTestPage: View {
                 } else {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(h.headline).font(.prHeadline).foregroundStyle(PR.ink).fixedSize(horizontal: false, vertical: true)
-                        Text(h.sentence).font(.prBody).foregroundStyle(PR.ink2).fixedSize(horizontal: false, vertical: true)
+                        // the long sentence is in the tile's spoken label
                     }
                 }
                 if !h.off.isEmpty {
@@ -113,20 +112,15 @@ struct ParaTestPage: View {
             PRTile(.porcelain) {
                 VStack(alignment: .leading, spacing: 14) {
                     PRTileTitle("Egészség app")
-                    Text("Kapcsold össze, hogy lássam az órád és a mérleged adatait.").font(.prBody).prInk(2)
-                        .fixedSize(horizontal: false, vertical: true)
                     PRPill("Kapcsold össze", icon: "arrow.right", wide: true, action: onConnect)
-                        .accessibilityHint("Megnyitja az Egészség app összekapcsolását")
+                        .accessibilityHint("Megnyitja az Egészség app összekapcsolását, hogy lássam az órád és a mérleged adatait")
                 }
             }
         } else if showNudge {
             PRTile(.porcelain) {
                 VStack(alignment: .leading, spacing: 14) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("Pontosabb napi keret pár perc alatt").font(.prHeadline).prInk(1).fixedSize(horizontal: false, vertical: true)
-                        Text("Hiányzik a célod vagy az életmódod. Ha végigmegyünk rajta együtt, pontosan tudom, mennyit egyél.")
-                            .font(.prBody).prInk(2).fixedSize(horizontal: false, vertical: true)
-                    }
+                    Text("Pontosabb napi keret pár perc alatt").font(.prHeadline).prInk(1).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityHint("Hiányzik a célod vagy az életmódod. Ha végigmegyünk rajta együtt, pontosan tudom, mennyit egyél.")
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 8) { nudgeButtons }
                         VStack(spacing: 8) { nudgeButtons }
@@ -139,12 +133,13 @@ struct ParaTestPage: View {
             let noNight = state.sleep.lastNight == nil
             PRTile(.porcelain) {
                 VStack(alignment: .leading, spacing: 14) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("Rögzítés").font(.prHeadline).prInk(1)
-                        Spacer(minLength: 8)
-                        if let last = state.weight.lastWeighIn {
-                            Text("Utolsó mérés: \(last)").font(.prLabel).prInk(3).multilineTextAlignment(.trailing)
+                    if let last = state.weight.lastWeighIn {
+                        HStack(spacing: 6) {
+                            Image(systemName: "scalemass").font(.system(size: 12, weight: .medium)).accessibilityHidden(true)
+                            Text(last).font(.prLabel).multilineTextAlignment(.leading)
                         }
+                        .prInk(3)
+                        .accessibilityElement(children: .ignore).accessibilityLabel("Utolsó mérés: \(last)")
                     }
                     let pills = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
                     pills {
@@ -160,7 +155,7 @@ struct ParaTestPage: View {
 
     @ViewBuilder private var nudgeButtons: some View {
         PRPill("Beállítom", wide: true, action: onNudgeStart).accessibilityHint("Elindítja a vezetett beállítást")
-        PRPill("Most nem", kind: .secondary, wide: true, action: onNudgeLater)
+        PRRoundButton("xmark", label: "Most nem", action: onNudgeLater)
             .accessibilityHint("Elrejti ezt a kártyát. A Testadatok oldalon később is beállíthatod.")
     }
 
@@ -181,11 +176,8 @@ struct ParaTestPage: View {
         return PRTile(.glass, openLabel: "Alvás részletei", onOpen: onSleep, stretch: true) {
             VStack(alignment: .leading, spacing: 10) {
                 VStack(alignment: .leading, spacing: 10) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Alvás").font(.prHeadline).foregroundStyle(PR.ink)
-                        Text("tegnap éjjel").font(.prLabel).foregroundStyle(PR.ink3)
-                    }
-                    .padding(.trailing, 44)
+                    Text("Alvás").font(.prHeadline).foregroundStyle(PR.ink).padding(.trailing, 44)
+                        .accessibilityLabel("Alvás, tegnap éjjel")
                     PRValue(s.lastNight ?? "Nincs éjszaka", font: s.lastNight == nil ? .prHeadline : .prNumberSmall)
                     if let t = s.times { Text(t).font(.prLabel).foregroundStyle(PR.ink2) }
                     if let st = s.status { ParaStatus(text: st.text, color: Para.status(st.color), icon: st.icon) }
@@ -196,8 +188,7 @@ struct ParaTestPage: View {
                 if !s.nights.compactMap({ $0 }).isEmpty {
                     ParaNightBars(nights: s.nights, band: s.band).frame(height: 64).accessibilityHidden(true)
                 }
-                PRPill("Rögzítés", icon: "plus", kind: .secondary, wide: true, action: onSleepLog)
-                    .accessibilityLabel("Alvás rögzítése")
+                PRRoundButton("plus", label: "Alvás rögzítése", action: onSleepLog)
             }
         }
     }
@@ -219,7 +210,7 @@ struct ParaTestPage: View {
                                 Image(systemName: up ? "arrow.up.right" : "arrow.down.right").font(.system(size: 11, weight: .bold))
                                     .accessibilityHidden(true)
                             }
-                            Text("Trend · \(p)").font(.prLabel)
+                            Text(p).font(.prLabel)
                         }
                         .foregroundStyle(Para.status(w.paceColor) == PR.ink3 ? PR.ink2 : Para.status(w.paceColor))
                     }
@@ -236,15 +227,14 @@ struct ParaTestPage: View {
                         }
                         .foregroundStyle(PR.ink)
                     }
-                    if let n = w.note { Text(n).font(.prCaption).foregroundStyle(PR.ink3).fixedSize(horizontal: false, vertical: true) }
                 }
                 .accessibilityElement(children: .combine)
+                .accessibilityHint(w.note ?? "")
                 Spacer(minLength: 0)
                 if w.series.count > 1 {
                     PRMistChart(values: w.series.map { Optional($0) }, hue: PR.terheles).frame(height: 44).accessibilityHidden(true)
                 }
-                PRPill("Mérés", icon: "plus", kind: .secondary, wide: true, action: onWeightLog)
-                    .accessibilityLabel("Súly mérése")
+                PRRoundButton("plus", label: "Súly mérése", action: onWeightLog)
             }
         }
     }
@@ -283,8 +273,6 @@ struct ParaTestPage: View {
                             .foregroundStyle(PR.ink)
                             .padding(.horizontal, 11).padding(.vertical, 7).background(Capsule().fill(.white.opacity(0.14)))
                         }
-                        if let line = m.sourceLine { Text(line).font(.prLabel).foregroundStyle(PR.ink2).fixedSize(horizontal: false, vertical: true) }
-                        if let f = m.footnote { Text(f).font(.prCaption).foregroundStyle(PR.ink3).fixedSize(horizontal: false, vertical: true) }
                     } else if store?.loading ?? false {
                         PRSkeleton(height: 44).accessibilityLabel("Betöltés")
                     } else {
@@ -293,6 +281,7 @@ struct ParaTestPage: View {
                     }
                 }
                 .accessibilityElement(children: .combine)
+                .accessibilityHint([m.sourceLine, m.footnote].compactMap { $0 }.joined(separator: ". "))
                 if m.wizard {
                     PRPill(m.primaryLabel, icon: "arrow.right", kind: .secondary, wide: true, action: onWizard)
                         .accessibilityHint("Elindítja a vezetett beállítást")
@@ -353,9 +342,6 @@ struct ParaTestPage: View {
                 if isOpen {
                     PRMistChart(values: m.series, hue: m.hue, band: m.band).frame(height: 120)
                         .padding(.top, 2).transition(.opacity.combined(with: .scale(scale: 0.98, anchor: .top)))
-                    if m.band != nil {
-                        Text("A halvány sáv a saját szokásos tartományod.").font(.prCaption).foregroundStyle(PR.ink3)
-                    }
                 }
             }
             .padding(.horizontal, PR.pad).padding(.vertical, 16)
@@ -365,7 +351,8 @@ struct ParaTestPage: View {
         .buttonStyle(PRPressStyle(scale: 0.985))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(m.accessibility)
-        .accessibilityHint(hasSeries ? (isOpen ? "Bezárja a grafikont" : "Megnyitja a grafikont") : "")
+        .accessibilityHint((hasSeries ? (isOpen ? "Bezárja a grafikont" : "Megnyitja a grafikont") : "")
+                           + (isOpen && m.band != nil ? ". A halvány sáv a saját szokásos tartományod." : ""))
         .accessibilityRemoveTraits(hasSeries ? [] : .isButton)
     }
 }

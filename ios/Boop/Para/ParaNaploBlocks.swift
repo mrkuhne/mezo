@@ -27,17 +27,13 @@ struct ParaNaploFour: View {
         PRTile(.porcelain) {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("A nap négy bejelentkezése").font(.prLabel).prInk(3).accessibilityAddTraits(.isHeader)
-                        PRValue("\(done)", unit: "/ 4 kész", font: .prNumber)
-                    }
+                    PRValue("\(done)", unit: "/ 4", font: .prNumber)
                     Spacer(minLength: 8)
-                    PRMiniDial(value: Double(done) / 4, hue: PR.teal, lineWidth: 4).frame(width: 64, height: 40).accessibilityHidden(true)
+                    PRMiniDial(value: Double(done) / 4, hue: PR.teal, lineWidth: 4).frame(width: 64, height: 40)
                 }
-                if let open {
-                    Text("A \(open.title.lowercased())i bejelentkezés most nyitva").font(.prHeadline).prInk(1)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("A nap négy bejelentkezéséből \(done) kész")
+                .accessibilityAddTraits(.isHeader)
                 let columns = typeSize.isAccessibilitySize
                     ? [GridItem(.flexible(), alignment: .top), GridItem(.flexible(), alignment: .top)]
                     : Array(repeating: GridItem(.flexible(), spacing: 4, alignment: .top), count: 4)
@@ -46,14 +42,13 @@ struct ParaNaploFour: View {
                     detail(c).environment(\.colorScheme, .dark)
                         .padding(12).background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(PR.onPorcelain))
                         .transition(.opacity)
-                } else if done > 0 {
-                    Text("Koppints egy kész bejelentkezésre a válaszaidért.").font(.prCaption).prInk(3)
                 }
                 if let open {
-                    PRPill("Most kitöltöm · \(open.title)", icon: "arrow.right", wide: true) { onNow(open.slot) }
-                        .accessibilityHint("Elindítja a \(open.title.lowercased())i bejelentkezést")
+                    PRPill("Kitöltöm", icon: "arrow.right", wide: true) { onNow(open.slot) }
+                        .accessibilityLabel("Most kitöltöm: \(open.title)")
+                        .accessibilityHint("Elindítja a \(open.title.lowercased())i bejelentkezést, ami most nyitva van")
                 } else if let onNew {
-                    PRPill("Új bejelentkezés", icon: "plus", kind: .secondary, action: onNew)
+                    PRRoundButton("plus", label: "Új bejelentkezés", action: onNew)
                 }
             }
         }
@@ -77,19 +72,21 @@ struct ParaNaploFour: View {
             Text(m.title).font(.prLabel).prInk(1).lineLimit(1).minimumScaleFactor(0.8)
             switch m.state {
             case .done(let time, let energy):
-                Text(naploTime(time, calendar: calendar) + (energy.map { "\nenergia \($0)" } ?? ""))
-                    .font(.prCaption).prInk(3).multilineTextAlignment(.center)
-            case .missed(let catchUp):
-                Text("kimaradt").font(.prCaption).prInk(3)
-                if catchUp {
-                    Button { onCatchUp(m.slot) } label: {
-                        Text("Pótlom").font(.prCaption).foregroundStyle(.white).padding(.horizontal, 12).frame(minHeight: 30)
-                            .background(Capsule().fill(PR.teal)).frame(minHeight: PR.touch).contentShape(Rectangle())
+                Text(naploTime(time, calendar: calendar)).font(.prCaption).prInk(3).multilineTextAlignment(.center)
+                if let energy {
+                    HStack(spacing: 2) {
+                        Image(systemName: "bolt").font(.system(size: 10, weight: .medium))
+                        Text("\(energy)").font(.prCaption).monospacedDigit()
                     }
-                    .buttonStyle(PRPressStyle())
+                    .prInk(3)
+                }
+            case .missed(let catchUp):
+                // the dashed ring says „kimaradt"; VoiceOver reads it in the moment's label
+                if catchUp {
+                    PRRoundButton("plus", label: "Pótlom: \(m.title)", size: 34) { onCatchUp(m.slot) }
                 }
             case .now:
-                Text("most").font(.prCaption).foregroundStyle(PR.teal)
+                EmptyView()   // the teal ring is „most"
             case .upcoming(let when):
                 Text(when).font(.prCaption).prInk(3).multilineTextAlignment(.center)
             }
@@ -100,6 +97,7 @@ struct ParaNaploFour: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(spoken(m))
         .accessibilityAddTraits(isDone ? .isButton : [])
+        .accessibilityHint(isDone ? "Megmutatja a válaszaidat" : "")
         .accessibilityActions {
             if case .missed(catchUp: true) = m.state { Button("Pótlom") { onCatchUp(m.slot) } }
         }
@@ -126,7 +124,7 @@ struct ParaNaploAverages: View {
 
     var body: some View {
         if !items.isEmpty {
-            PRSectionTitle("A napod átlaga", note: "10-es skálán")
+            PRSectionTitle("A napod átlaga")
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: PR.gap, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 2),
                       spacing: PR.gap) {
                 ForEach(items) { tile($0) }
@@ -138,9 +136,17 @@ struct ParaNaploAverages: View {
         PRTile(.glass, padding: 16, stretch: true) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(a.title).font(.prLabel).foregroundStyle(PR.ink3)
-                PRValue(a.day.map(naploOneDecimal) ?? "–", unit: "/ 10", font: .prNumberSmall)
-                if let v = a.versusWeek {
-                    Text(v.text).font(.prCaption).foregroundStyle(v.good ? PR.better : PR.worse).fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    PRValue(a.day.map(naploOneDecimal) ?? "–", font: .prNumberSmall)
+                    if let v = a.versusWeek, let d = a.day, let w = a.week {
+                        let diff = d - w
+                        HStack(spacing: 2) {
+                            Image(systemName: abs(diff) < 0.3 ? "equal" : (diff > 0 ? "arrow.up.right" : "arrow.down.right"))
+                                .font(.system(size: 11, weight: .bold))
+                            if abs(diff) >= 0.3 { Text(naploOneDecimal(abs(diff))).font(.prCaption).monospacedDigit() }
+                        }
+                        .foregroundStyle(v.good ? PR.better : PR.worse)
+                    }
                 }
                 Spacer(minLength: 2)
                 HStack(alignment: .bottom, spacing: 6) {
@@ -164,7 +170,7 @@ struct ParaNaploAverages: View {
     }
 
     private func spoken(_ a: NaploDayAverage) -> String {
-        var parts = ["\(a.title): napi átlag \(a.day.map(naploOneDecimal) ?? "nincs")"]
+        var parts = ["\(a.title): napi átlag \(a.day.map(naploOneDecimal) ?? "nincs") a tízből"]
         if let v = a.versusWeek { parts.append(v.text) }
         for (m, v) in zip(Self.moments, a.moments) { parts.append("\(m) \(v.map(String.init) ?? "nincs")") }
         return parts.joined(separator: ", ")

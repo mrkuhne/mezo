@@ -186,13 +186,12 @@ struct NaploPage: View {
             previous: NaploDayAverages.previousDays(d).map { env.ledger.ledger(for: $0).checkIns }))
         hetedRow
 
-        PRSectionTitle(isToday ? "Mai bejegyzések" : "Bejegyzések")
         NaploJournalCard(lines: ledger.journal, calendar: env.calendar, draft: $draft, typing: $typing,
                          saving: saving, problem: journalProblem,
                          onSave: { Task { await saveJournal(env) } }, onLonger: { openPick(.quick(.journal)) },
                          isToday: isToday)
 
-        PRSectionTitle(isToday ? "Kézi rögzítés" : "Kézi rögzítés · ezen a napon").id("manual")
+        PRSectionTitle("Kézi rögzítés").id("manual")
         manualRows(env, day: d, isToday: isToday)
 
         PRSectionTitle("Automatikus").id("auto")

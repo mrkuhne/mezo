@@ -106,6 +106,12 @@ public enum PR {
     public static let carbs = Color(hex: 0xF4D592)
     public static let fat = Color(hex: 0xADCBF7)
 
+    // ── weather on the glass (PRTexture): a breath, readable only on a second look ──
+    /// Opacity of the rain-and-crumple layer on glass tiles (day / night mist) and on the porcelain tile.
+    public static let rainGlass: Double = 0.30
+    public static let rainGlassNight: Double = 0.34
+    public static let rainPorcelain: Double = 0.07
+
     // ── space, shape ─────────────────────────────────────────────────────────────────────────────────────────
     /// Tiles sit close, like pebbles: the gap is small on purpose.
     public static let gap: CGFloat = 6

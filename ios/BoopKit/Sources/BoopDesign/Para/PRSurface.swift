@@ -58,6 +58,7 @@ public struct PRSurface: View {
         switch kind {
         case .porcelain:
             shape.fill(PR.porcelain(day: day))
+                .overlay { PRRainLayer(porcelain: true).clipShape(shape) }
                 .overlay { shape.strokeBorder(.white.opacity(day ? 0.9 : 0.5), lineWidth: 1) }
                 .shadow(color: .black.opacity(day ? 0.16 : 0.34), radius: 18, y: 10)
         case .glass, .thin, .pane:
@@ -67,6 +68,7 @@ public struct PRSurface: View {
                 .overlay(Color.white.opacity(kind == .pane ? 0.07 : 0))
                 // the sheen: light falls from the top leading corner
                 .overlay(LinearGradient(colors: [.white.opacity(day ? 0.16 : 0.08), .clear], startPoint: .topLeading, endPoint: .center))
+                .overlay(PRRainLayer(porcelain: false))
                 .clipShape(shape)
                 .overlay {
                     shape.strokeBorder(LinearGradient(colors: [.white.opacity(contrast == .increased ? 0.7 : 0.42), .white.opacity(contrast == .increased ? 0.4 : 0.08)],

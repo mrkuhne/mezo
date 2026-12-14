@@ -118,10 +118,7 @@ struct ParaEdzesPage: View {
                     }
                 }
                 if let p = t.progress {
-                    VStack(alignment: .leading, spacing: 6) {
-                        PRTrack(value: p, hue: PR.teal)
-                        Text("\(Int((p * 100).rounded())) % megvan").font(.prLabel).prInk(2)
-                    }
+                    PRTrack(value: p, hue: PR.teal)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(Int((p * 100).rounded())) százalék megvan")
                 }
@@ -142,7 +139,7 @@ struct ParaEdzesPage: View {
                     case .none: EmptyView()
                     }
                     if t.canPickOtherDay {
-                        PRPill("Másik nap", icon: "arrow.left.arrow.right", kind: .secondary, action: actions.otherDay)
+                        PRRoundButton("arrow.left.arrow.right", label: "Másik nap", action: actions.otherDay)
                     }
                 }
             }
@@ -191,11 +188,8 @@ struct ParaEdzesPage: View {
     private func mezoTile(_ mezo: EdzesFulMezo) -> some View {
         PRTile(.glass, openLabel: "Mezociklus részletei", onOpen: actions.openMezo, stretch: true) {
             VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Mezociklus").font(.prLabel).foregroundStyle(PR.ink3)
-                    Text(mezo.title).font(.prHeadline).foregroundStyle(PR.ink).fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.trailing, 44)
+                Text(mezo.title).font(.prHeadline).foregroundStyle(PR.ink).fixedSize(horizontal: false, vertical: true)
+                    .padding(.trailing, 44)
                 PRValue("\(mezo.week)", unit: "/ \(mezo.weeks) hét", font: .prNumber)
                 Text([mezo.split, mezo.dateText].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(.prLabel).foregroundStyle(PR.ink2).fixedSize(horizontal: false, vertical: true)
@@ -212,7 +206,7 @@ struct ParaEdzesPage: View {
     private func free(_ which: Free) -> some View {
         let gym = which == .gym
         let title = gym ? "Egyedi edzés" : "Egyedi sport"
-        let line = gym ? "Egy saját edzésed, a blokkon kívül." : "Futás, röplabda, bármi, amit mozogtál."
+        let line = gym ? "Egy saját edzésed, a blokkon kívül" : "Futás, röplabda, bármi, amit mozogtál"
         let act = gym ? actions.customWorkout : actions.customSport
         return Button(action: act) {
             VStack(alignment: .leading, spacing: 8) {
@@ -225,7 +219,6 @@ struct ParaEdzesPage: View {
                 }
                 Spacer(minLength: 0)
                 Text(title).font(.prHeadline).foregroundStyle(PR.ink).fixedSize(horizontal: false, vertical: true)
-                Text(line).font(.prCaption).foregroundStyle(PR.ink3).fixedSize(horizontal: false, vertical: true)
             }
             .padding(16)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -240,15 +233,11 @@ struct ParaEdzesPage: View {
     private var buildTile: some View {
         PRTile(showsToday ? .glass : .porcelain) {
             VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("MEZOCIKLUS").font(.prCaption).tracking(1.1).prInk(3)
-                    Text(RutinFeature.enabled ? "Építsd fel a Rutinod" : "Mezociklus építése / indítása").font(.prTitle).prInk(1)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Text(RutinFeature.enabled ? "Most nincs futó mezociklusod. Az edzésblokk a Rutinnal indul: cél, edzés, étel és alvás egyben."
-                     : "Most nincs futó mezociklusod. Építs újat az évad edzésnapjaira, vagy indíts el egyet a sablonjaid közül.")
-                    .font(.prBody).prInk(2).fixedSize(horizontal: false, vertical: true)
+                Text(RutinFeature.enabled ? "Építsd fel a Rutinod" : "Mezociklus építése / indítása").font(.prTitle).prInk(1)
+                    .fixedSize(horizontal: false, vertical: true)
                 PRPill(RutinFeature.enabled ? "Rutin építése" : "Építés vagy indítás", icon: "plus", wide: true, action: actions.buildOrStart)
+                    .accessibilityHint(RutinFeature.enabled ? "Most nincs futó mezociklusod. Az edzésblokk a Rutinnal indul: cél, edzés, étel és alvás egyben."
+                                       : "Most nincs futó mezociklusod. Építs újat az évad edzésnapjaira, vagy indíts el egyet a sablonjaid közül.")
             }
         }
     }
@@ -277,17 +266,16 @@ struct ParaEdzesPage: View {
         let (word, color) = loadStatus(l)
         return PRTile(.glass, stretch: true) {
             VStack(alignment: .leading, spacing: 8) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(l.title + " terhelés").font(.prLabel).foregroundStyle(PR.ink3)
-                    Text(word).font(.prHeadline).foregroundStyle(color)
+                HStack(spacing: 8) {
+                    Text(l.title).font(.prHeadline).foregroundStyle(PR.ink)
+                    if l.status == .calibrating { Text(word).font(.prLabel).foregroundStyle(color) }
+                    else { Circle().fill(color).frame(width: 8, height: 8) }   // the colour is the verdict, the band is on the gauge
                 }
                 ParaLoadGauge(value: Double(l.value), top: Double(max(1, l.top)),
                               band: l.status == .calibrating ? nil : Double(l.low)...Double(l.high))
                     .frame(height: 92)
                     .overlay(alignment: .bottom) { PRValue("\(l.value)", font: .prNumberSmall) }
                 Spacer(minLength: 0)
-                Text(l.status == .calibrating ? "Még tanulom, kell néhány hét adat" : "Optimális sáv: \(l.low)–\(l.high)")
-                    .font(.prCaption).foregroundStyle(PR.ink3).fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .ignore).accessibilityLabel(l.accessibility)
@@ -299,9 +287,10 @@ struct ParaEdzesPage: View {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Sport a héten").font(.prHeadline).foregroundStyle(PR.ink).padding(.trailing, 44)
-                    PRValue("\(s.done)", unit: s.planned > 0 ? "/ \(s.planned) alkalom" : "alkalom")
+                    PRValue("\(s.done)", unit: s.planned > 0 ? "/ \(s.planned)" : nil)
                 }
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Sport a héten: \(s.done)\(s.planned > 0 ? " a \(s.planned) tervezett alkalomból" : " alkalom")")
                 if s.rows.isEmpty {
                     Text("Ezen a héten nincs tervezett sport.").font(.prBody).foregroundStyle(PR.ink2)
                 } else {
@@ -321,8 +310,7 @@ struct ParaEdzesPage: View {
                         }
                     }
                 }
-                PRPill("Rögzítés", icon: "plus", kind: .secondary, wide: true, action: actions.logSport)
-                    .accessibilityLabel("Sport rögzítése")
+                PRRoundButton("plus", label: "Sport rögzítése", action: actions.logSport)
             }
         }
     }
@@ -338,7 +326,7 @@ struct ParaEdzesPage: View {
                     HStack(spacing: 10) { legend("terem", ParaEdzes.gym); legend("sport", ParaEdzes.sport) }
                 }
                 if model.muscles.isEmpty {
-                    Text("Ezen a héten még nincs terhelés. Az első edzés vagy sport után itt látod, melyik izmod mennyire terhelt.")
+                    Text("Ezen a héten még nincs terhelés.")
                         .font(.prBody).foregroundStyle(PR.ink2).fixedSize(horizontal: false, vertical: true)
                 } else {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14, alignment: .leading),
@@ -362,11 +350,8 @@ struct ParaEdzesPage: View {
                 .frame(width: 44, height: 44)
             VStack(alignment: .leading, spacing: 4) {
                 Text(m.name).font(.prBody).foregroundStyle(PR.ink).lineLimit(1).minimumScaleFactor(0.8)
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("\(Int((min(m.level, 1) * 100).rounded())) %").font(.prLabel).monospacedDigit().foregroundStyle(PR.ink2)
-                    Text("terhelés").font(.prLabel).foregroundStyle(PR.ink3)
-                }
-                .lineLimit(1).minimumScaleFactor(0.8)
+Text("\(Int((min(m.level, 1) * 100).rounded())) %").font(.prLabel).monospacedDigit().foregroundStyle(PR.ink2)
+                    .lineLimit(1).minimumScaleFactor(0.8)
                 ParaSegments(used: m.level, gymPart: gymPart)
             }
         }

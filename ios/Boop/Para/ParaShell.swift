@@ -90,7 +90,7 @@ struct ParaShell: View {
         .sensoryFeedback(.selection, trigger: tabRaw)
         .background { if let morning { MorningTriggers(store: morning) } }
         .onAppear { visited.insert(tab); if let d = router?.takeDestination() { route(d) } }
-        .task(id: prDay) { PRBackdropStore.shared.warm(day: prDay) }   // the other places' backdrops, off the main thread
+        .task(id: prDay) { PRBackdropStore.shared.warm(day: prDay); PRTextureStore.shared.warm() }   // the other places' backdrops, off the main thread
         .onChange(of: router?.destination) { _, d in if d != nil, let d = router?.takeDestination() { route(d) } }
         .onChange(of: router?.workoutAsked) { _, asked in if asked == true { open(.tab(.edzes)) } }
         #if DEBUG

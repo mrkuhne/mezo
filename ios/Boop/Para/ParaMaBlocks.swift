@@ -52,11 +52,7 @@ struct ParaMaScores: View {
                 }
             VStack(spacing: 1) {
                 Text(ring.kind.title).font(.prLabel).foregroundStyle(PR.ink).lineLimit(1).minimumScaleFactor(0.7)
-                if waiting { PRSkeleton(width: 62, height: 10).padding(.top, 4) }
-                else {
-                    Text(ring.caption).font(.prCaption).foregroundStyle(PR.ink3).multilineTextAlignment(.center)
-                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                }
+                // the caption under the dial is the arc and its band: it stays for VoiceOver only
             }
         }
         .padding(.vertical, 10).padding(.horizontal, 4)
@@ -87,7 +83,7 @@ struct ParaMaMessage: View {
                         HStack(spacing: 8) {
                             PRAtlasMark(color: PR.teal).frame(width: 20, height: 20)
                             Text("ATLAS").font(.prCaption).tracking(2.2).prInk(2)
-                            if let time { Text(today ? "ma \(time)" : time).font(.prCaption).prInk(3) }
+                            if let time { Text(time).font(.prCaption).prInk(3) }
                             Spacer(minLength: 0)
                         }
                         Text(title).font(.prTitle).prInk(1).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
@@ -107,7 +103,7 @@ struct ParaMaMessage: View {
                 }
                 .buttonStyle(PRPressStyle(scale: 0.985))
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Atlas üzenete: \(title). \(text)")
+                .accessibilityLabel("Atlas üzenete\(time.map { (today ? ", ma " : ", ") + $0 } ?? ""): \(title). \(text)")
                 .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
                 .accessibilityAddTraits(.isButton)
                 if let yesterday {
@@ -197,7 +193,6 @@ struct ParaMaDay: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text("\(g)").font(.pr(17, .regular, relativeTo: .headline)).monospacedDigit().foregroundStyle(PR.ink)
-                Text("g").font(.prCaption).foregroundStyle(PR.ink3)
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -237,7 +232,8 @@ struct ParaMaDay: View {
         return Button(action: onSport) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("Mozgás").font(.prLabel).foregroundStyle(PR.ink3)
+                    Image(systemName: it?.gym == false ? "figure.run" : "dumbbell").font(.system(size: 15, weight: .regular))
+                        .foregroundStyle(ParaEdzes.gym).accessibilityHidden(true)
                     Spacer(minLength: 4)
                     if let t = it?.time { Text(t).font(.prLabel).monospacedDigit().foregroundStyle(PR.ink2) }
                 }
@@ -245,13 +241,10 @@ struct ParaMaDay: View {
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 if let it, !it.detail.isEmpty { Text(it.detail).font(.prCaption).foregroundStyle(PR.ink3) }
                 if let it, it.done {
-                    Label("Kész", systemImage: "checkmark").font(.prLabel).foregroundStyle(PR.better)
+                    Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(PR.better)
                 } else if it != nil, today {
-                    HStack(spacing: 6) {
-                        Text("Indítás").font(.prLabel)
-                        Image(systemName: "arrow.right").font(.system(size: 11, weight: .semibold))
-                    }
-                    .foregroundStyle(PR.onPorcelain).padding(.horizontal, 12).frame(minHeight: 30).background(Capsule().fill(.white))
+                    Image(systemName: "play.fill").font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(PR.onPorcelain).frame(width: 36, height: 30).background(Capsule().fill(.white))
                 }
                 Spacer(minLength: 0)
                 if let steps = d.steps {
@@ -287,7 +280,8 @@ struct ParaMaDay: View {
     private func healthTile(_ h: MaHealthFacts) -> some View {
         Button(action: onHealth) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Egészség").font(.prLabel).foregroundStyle(PR.ink3)
+                Image(systemName: "heart.fill").font(.system(size: 15, weight: .regular)).foregroundStyle(PR.regeneracio)
+                    .accessibilityHidden(true)
                 if let s = h.summary {
                     ParaLoadGauge(value: Double(s.normal), top: Double(max(s.checked, 1)), band: nil, hue: PR.regeneracio)
                         .frame(height: 52).frame(maxWidth: 110)
@@ -303,7 +297,6 @@ struct ParaMaDay: View {
                 } else {
                     Text(h.headline).font(.pr(15.5, .medium, relativeTo: .subheadline)).foregroundStyle(PR.ink)
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    Text(h.sub).font(.prCaption).foregroundStyle(PR.ink3).multilineTextAlignment(.leading).lineLimit(4)
                 }
                 Spacer(minLength: 0)
             }
@@ -335,7 +328,6 @@ struct ParaMaTimeline: View {
     var brief: Brief?
 
     var body: some View {
-        PRSectionTitle("Idővonal")
         PRTile(.glass, padding: 0) {
             if entries.isEmpty {
                 Text("Ma még nem történt semmi.").font(.prBody).foregroundStyle(PR.ink2).padding(PR.pad)
@@ -380,7 +372,7 @@ struct ParaMaTimeline: View {
                 // a meal's detail is already its kcal and protein: the numbers below say it once
                 if !e.detail.isEmpty, meal(e) == nil { Text(e.detail).font(.prCaption).foregroundStyle(PR.ink3).fixedSize(horizontal: false, vertical: true) }
                 if let m = meal(e) {
-                    Text("\(m.kcal) kcal · \(m.proteinG) g fehérje").font(.prCaption).monospacedDigit().foregroundStyle(PR.ink2)
+                    Text("\(m.kcal) kcal · F \(m.proteinG) g").font(.prCaption).monospacedDigit().foregroundStyle(PR.ink2)
                 }
             }
             .padding(.top, 6).padding(.bottom, 12)

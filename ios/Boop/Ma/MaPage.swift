@@ -214,9 +214,39 @@ struct MaPage: View {
             }
         case .timeline:
             if let brief { ParaMaTimeline(entries: dayTimeline(brief), brief: brief).id("bottom") }
-        default:
-            // the weekly card, the habits, the Rutin and the experts keep their own views (skinned by the kit)
-            section(s)
+        case .rutinCard:
+            if let state = rutinState {
+                ParaRutinCard(state: state, overview: evadStore?.overview) {
+                    switch state {
+                    case .planned, .active: rutinZoom = "rutin-card"; rutinPage = true
+                    default: rutinLaunch = rutin?.startLaunch()
+                    }
+                }
+                .vkZoomSource("rutin-card", radius: PR.radius)
+            }
+        case .szakertok:
+            if let szakertok { ParaSzakertokRow(store: szakertok).id("szakertok") }
+        case .szokasok:
+            if let szokasok {
+                ParaSzokasokCard(store: szokasok, onOpenRoom: { szokasokRoom = true },
+                                 onOpenWizard: { szokasWizard = SzWizardLaunch.new(szokasok) },
+                                 onOpenLog: { onRoom($0.room) })
+                    .id("szokasok")
+            }
+        case .tanulas:
+            if let aHeted, aHeted.cardOpen {
+                ParaHetedTile(store: aHeted, onOpen: onHeted).vkZoomSource(ShellPage.aHeted, radius: PR.radius).id("heted")
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+            } else if let card = testadatok?.card {
+                ParaTanulasTile(card: card, onOpen: onHeti, onDismiss: { Task { await testadatok?.dismissCard() } })
+                    .vkZoomSource(ShellPage.testadatok(.het), radius: PR.radius)
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
+            }
+        case .rutinScene:
+            if let o = evadStore?.overview {
+                ParaRutinTile(overview: o) { rutinZoom = "rutin-scene"; rutinPage = true }
+                    .vkZoomSource("rutin-scene", radius: PR.radius).id("rutin")
+            }
         }
     }
 
