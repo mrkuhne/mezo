@@ -1,4 +1,19 @@
 {
+  "08aec4b5a": {
+    "cim": "Boop összerakja a mai edzést, az app ajánlásával",
+    "datum": "2026-12-14",
+    "tipus": "Új funkció",
+    "hova": [
+      "Háttérrendszer",
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.449"
+    ],
+    "mi_valtozott": "Ha edzést kérsz mára, Boop előbb egy kérdéskártyán megkérdezi, mennyi időd van, hogy vagy, mennyire nyomnád, és ha van betervezett edzésed, helyette vagy mellé. Utána összerakja az edzést a gyakorlatkatalógusból, az app ajánlott ismétlésével, tartalékával, technikájával és egy kihívással; a súly az utolsó munkasúlyod. Elmentem, vagy Módosítom a megszokott szerkesztőben; mentés után Indítom. 24 óráig visszavonható. Az egyedi edzéseid kézzel összerakva is az app ajánlásával érkeznek, a régiek nem változnak."
+  },
   "350147934": {
     "cim": "A napnak saját gömbje lett — a kezdőlap köre nyolc gömbből áll",
     "datum": "2026-11-16",

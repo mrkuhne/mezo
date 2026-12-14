@@ -669,13 +669,17 @@
   "train-sajat-edzesek": {
     "cim": "Saját edzések blokkon kívül",
     "terulet": "Edzés",
-    "app": "Tervben",
-    "mit_tud": "Blokktól független, bármikor ismételhető saját edzéseket menthetsz és indíthatsz.",
-    "app_megjegyzes": "Az Edzés áttekintő a tervezett részek között sorolja, a telefonon még nincs.",
-    "jegyek": [],
+    "app": "Kész",
+    "mit_tud": "Blokktól független, bármikor ismételhető saját edzéseket menthetsz és indíthatsz; az újonnan betett gyakorlatok az app ajánlásával érkeznek (ismétlés, tartalék, technika, kihívás).",
+    "app_megjegyzes": "Az Edzés fülön az Egyedi edzés oldal: lista, szerkesztő, indítás. A beszélgetésből Boop is összerak egyet mára, kérdéskártya után.",
+    "jegyek": [
+      "mezo-r36n9.449"
+    ],
     "kezikonyv": [
       "07-edzes/00-attekintes",
-      "07-edzes/02-mezociklus-terv"
+      "07-edzes/02-mezociklus-terv",
+      "07-edzes/21-edzes-ful",
+      "09-boop/mit-tud-a-beszelgetes"
     ],
     "csomag": "train"
   },
