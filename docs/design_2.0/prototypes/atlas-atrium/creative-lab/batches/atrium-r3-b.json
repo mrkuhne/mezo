@@ -1,0 +1,58 @@
+{
+  "round": "atrium-r3",
+  "round_cap_usd": 0.5,
+  "jobs": [
+    {
+      "id": "atrium-r3c-glass-1",
+      "family": "atrium-r3",
+      "concepts": [
+        "atrium"
+      ],
+      "screens": [
+        "all"
+      ],
+      "purpose": "rendered glass slab, its rim stretched (nine-slice) over every glass block",
+      "kind": "image",
+      "endpoint": "fal-ai/flux-pro/v1.1-ultra",
+      "price_usd": 0.06,
+      "price_source": "https://fal.ai/models/fal-ai/flux-pro/v1.1-ultra (list price per image)",
+      "estimate": true,
+      "input": {
+        "prompt": "Studio product render of a single empty slab of thick clear optical glass with rounded corners, viewed perfectly straight on from the front, orthographic, no perspective, no tilt, centered and filling about 80 percent of the frame, on a flat uniform medium grey background. Thick polished beveled edges catching bright white specular highlights along the top and left edges, a thin darker refraction line just inside the edges, a faint pale green tint in the thick glass edges, the face perfectly clear and empty with one soft diagonal reflection, crisp, minimal, high detail, no text, no objects, no shadow.",
+        "aspect_ratio": "1:1",
+        "output_format": "png",
+        "num_images": 1,
+        "seed": 6201,
+        "enable_safety_checker": true,
+        "raw": false
+      },
+      "out": "art/atrium-r3c-glass-1.png"
+    },
+    {
+      "id": "atrium-r3c-glass-2",
+      "family": "atrium-r3",
+      "concepts": [
+        "atrium"
+      ],
+      "screens": [
+        "all"
+      ],
+      "purpose": "rendered glass slab, its rim stretched (nine-slice) over every glass block",
+      "kind": "image",
+      "endpoint": "fal-ai/flux-pro/v1.1-ultra",
+      "price_usd": 0.06,
+      "price_source": "https://fal.ai/models/fal-ai/flux-pro/v1.1-ultra (list price per image)",
+      "estimate": true,
+      "input": {
+        "prompt": "Studio product render of a single empty slab of thick clear optical glass with rounded corners, viewed perfectly straight on from the front, orthographic, no perspective, no tilt, centered and filling about 80 percent of the frame, on a flat uniform medium grey background. Thick polished beveled edges catching bright white specular highlights along the top and left edges, a thin darker refraction line just inside the edges, a faint pale green tint in the thick glass edges, the face perfectly clear and empty with one soft diagonal reflection, crisp, minimal, high detail, no text, no objects, no shadow.",
+        "aspect_ratio": "3:2",
+        "output_format": "png",
+        "num_images": 1,
+        "seed": 6202,
+        "enable_safety_checker": true,
+        "raw": false
+      },
+      "out": "art/atrium-r3c-glass-2.png"
+    }
+  ]
+}

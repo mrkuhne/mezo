@@ -21,6 +21,17 @@ kept; (2) the reference's glass is glossy and see-through, ours was solid — �
   baseline cards under the heroes (for example Heti tanulás with its red target picture) keep their own look; dark
   mode is the dimmed day photo; no new recording; `xcodebuild test` not rerun on round-3 code.
 
+### Round 3/d (2026-12-14, owner: „de hát ez clearly nem olyan”)
+
+- Honest diagnosis: the boxes read as milky paper cards with a white base, not glass. The reference's glass shows a
+  bright highlight and a darker, faintly green refraction line at the rim, and no white base.
+- Fix: a **rendered slab of thick glass** (fal, flux-pro ultra on a mid-grey ground, 0.06 USD; the second render had
+  screws and was dropped, 0.06 USD) cut out with a difference matte against the grey (`atrium-r3c-glass-rim-full.png`),
+  desaturated by half, shipped as `at-glass-rim` (@3x, 180 pt) and stretched by its middle (nine-slice, 24 pt caps)
+  over every glass block of at least 56 pt; the white thickness block under the face was removed. Spend now 0.60 of 1.00 USD.
+- Still different from the picture: the picture floats its tiles in 3D perspective (a render, not a usable screen);
+  the Napló hero text sits on the photo; baseline cards such as Heti tanulás keep their own surface.
+
 ### Round 3/c (2026-12-14, owner: contrast 62 with the slider kept; boxes still not glassy enough; replace the remaining pictures)
 
 - Contrast default **0.62**, slider kept. Glass clearer at the same contrast: frost 0.12 + 0.30·c (was 0.40 + 0.38·c),

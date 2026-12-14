@@ -68,37 +68,37 @@ public struct VKCrystal<S: InsettableShape>: View {
             // the shadow, cut out under the block
             shape.fill(Color(hex: 0x4A3E28)).blur(radius: 16).offset(y: 10 + d).opacity(dark ? 0.55 : 0.15 + 0.22 * c)
                 .mask { outside }
-            // the block's thickness: its lower face catching the light, seen only outside the clear face
-            shape.fill(LinearGradient(colors: [.white.opacity(dark ? 0.14 : 0.95), .white.opacity(dark ? 0.05 : 0.60)],
-                                      startPoint: .top, endPoint: .bottom))
-                .overlay(shape.strokeBorder(.white.opacity(dark ? 0.24 : 1), lineWidth: 1))
-                .offset(x: d * 0.35, y: d)
-                .mask { outside }
+            // (round 3/c: the white "thickness" block under the face is gone — it read as a second paper card)
             // the face: real glass that blurs and bends the scene behind it (round 3, owner: „clean transparent glass”)
             face(c)
             // a faint milky film so type stays readable
             shape.fill(LinearGradient(colors: dark ? [.black.opacity(0.10), .black.opacity(0.22)]
                                                    : [.white.opacity(0.10 + 0.16 * c), .white.opacity(0.02 + 0.08 * c)],
                                       startPoint: .topLeading, endPoint: .bottomTrailing))
-            // the reflections: a glint from the top-left and one diagonal streak across the slab
-            shape.fill(LinearGradient(stops: [.init(color: .white.opacity(dark ? 0.12 : 0.50 + 0.30 * c), location: 0),
-                                              .init(color: .white.opacity(0), location: 0.32),
-                                              .init(color: .white.opacity(0), location: 0.52),
-                                              .init(color: .white.opacity(dark ? 0.06 : 0.26 + 0.22 * c), location: 0.58),
-                                              .init(color: .white.opacity(0), location: 0.66),
-                                              .init(color: .white.opacity(0), location: 0.72),
-                                              .init(color: .white.opacity(dark ? 0.04 : 0.16 + 0.12 * c), location: 0.75),
-                                              .init(color: .white.opacity(0), location: 0.79)],
+            // a soft glint from the top-left
+            shape.fill(LinearGradient(stops: [.init(color: .white.opacity(dark ? 0.10 : 0.30 + 0.20 * c), location: 0),
+                                              .init(color: .white.opacity(0), location: 0.30)],
                                       startPoint: .topLeading, endPoint: .bottomTrailing))
-            // the thick edge glowing from inside, as polished glass does
-            shape.inset(by: 1.5).strokeBorder(.white.opacity(dark ? 0.16 : 0.60 + 0.35 * c), lineWidth: 5 + 3 * c).blur(radius: 3.5)
-                .clipShape(shape)
-            // the bevel: bright at the top-left edge, catching light again at the bottom-right
-            shape.strokeBorder(LinearGradient(stops: [.init(color: .white.opacity(dark ? 0.60 : 1), location: 0),
-                                                      .init(color: .white.opacity(dark ? 0.10 : 0.45), location: 0.5),
-                                                      .init(color: .white.opacity(dark ? 0.34 : 0.95), location: 1)],
-                                              startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.6 + 1.0 * c)
-            shape.inset(by: 2.4).strokeBorder(.white.opacity(dark ? 0.10 : 0.45), lineWidth: 0.6)
+            // the rim: on a block big enough, a rendered slab of thick glass (generated art, round 3/c — bright
+            // highlights, the dark refraction line, the faint green of thick glass) stretched by its middle; on
+            // small blocks and round shapes, the drawn bevel
+            GeometryReader { g in
+                if min(g.size.width, g.size.height) >= 56 {
+                    Image("at-glass-rim")
+                        .resizable(capInsets: EdgeInsets(top: 24, leading: 24, bottom: 24, trailing: 24), resizingMode: .stretch)
+                        .padding(-1)
+                        .opacity(dark ? 0.55 : 0.80 + 0.20 * c)
+                        .clipShape(shape)
+                } else {
+                    ZStack {
+                        shape.strokeBorder(LinearGradient(stops: [.init(color: .white.opacity(dark ? 0.60 : 1), location: 0),
+                                                                  .init(color: .white.opacity(dark ? 0.10 : 0.45), location: 0.5),
+                                                                  .init(color: .white.opacity(dark ? 0.34 : 0.95), location: 1)],
+                                                          startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.6 + 1.0 * c)
+                        shape.inset(by: 2.4).strokeBorder(Color(hex: 0x2E3A30).opacity(dark ? 0.2 : 0.10), lineWidth: 0.8)
+                    }
+                }
+            }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

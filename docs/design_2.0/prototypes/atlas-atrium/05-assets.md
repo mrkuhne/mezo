@@ -25,7 +25,7 @@ from his other project's settings file for this (loaded into the environment per
 | atrium-r2 | five sunlit atrium page backgrounds (`at-bg-{ma,etel,naplo,edzes,test}`, 9:16) + the player's lake picture (`at-thumb-lake`) | flux-pro v1.1 ultra | 0.36 USD |
 | atrium-r3 | one sheet of four 3D weather icons (sun, sun behind cloud, cloud, moon → `at-icon-*`, the Ma form tile tells the value's band as weather) + one crystal orb (`at-orb`, Atlas's mark in the dock and the player) | flux-pro v1.1 ultra | 0.12 USD |
 
-- **Spend for the experiment: 0.48 USD of the owner's 1.00 USD cap** (ledger `creative-lab/manifest/ledger.json`,
+- **Spend for the experiment: 0.60 USD of the owner's 1.00 USD cap** (round 3/d added two glass-slab renders, 0.12 USD, one used as the nine-slice rim `at-glass-rim`) (ledger `creative-lab/manifest/ledger.json`,
   rounds `atrium-r2`, `atrium-r3`). Batches in `creative-lab/batches/atrium-r2-a.json`, `atrium-r3-a.json`.
 - The round-3 objects were cut out **locally and free** with Apple's Vision subject lifting
   (`VNGenerateForegroundInstanceMaskRequest`), no paid background-removal call. Originals and cut-outs:

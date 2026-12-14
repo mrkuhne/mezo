@@ -111,6 +111,34 @@
       "request_id": "01a27201-4ca3-7fe0-a005-bbb549b57aab",
       "completed_at": "2026-12-14T00:43:49.720Z",
       "billable_units": "1"
+    },
+    {
+      "id": "atrium-r3c-glass-1",
+      "round": "atrium-r3",
+      "endpoint": "fal-ai/flux-pro/v1.1-ultra",
+      "kind": "image",
+      "cost_usd": 0.06,
+      "price_source": "https://fal.ai/models/fal-ai/flux-pro/v1.1-ultra (list price per image)",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-14T01:45:48.685Z",
+      "request_id": "01a2723a-3f40-7b42-bb9f-192c0d5e01a9",
+      "completed_at": "2026-12-14T01:46:00.021Z",
+      "billable_units": "1"
+    },
+    {
+      "id": "atrium-r3c-glass-2",
+      "round": "atrium-r3",
+      "endpoint": "fal-ai/flux-pro/v1.1-ultra",
+      "kind": "image",
+      "cost_usd": 0.06,
+      "price_source": "https://fal.ai/models/fal-ai/flux-pro/v1.1-ultra (list price per image)",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-14T01:45:48.686Z",
+      "request_id": "01a2723a-3f49-7eb2-b2eb-a6377ff4cbce",
+      "completed_at": "2026-12-14T01:46:00.006Z",
+      "billable_units": "1"
     }
   ],
   "balance_checks": [
@@ -141,6 +169,19 @@
       ],
       "balance_before": 13.2940003,
       "balance_after": 13.1740003,
+      "deducted_usd": 0.12,
+      "booked_usd": 0.12
+    },
+    {
+      "at": "2026-12-14T01:46:21.275Z",
+      "batch": "atrium-r3-b.json",
+      "round": "atrium-r3",
+      "jobs": [
+        "atrium-r3c-glass-1",
+        "atrium-r3c-glass-2"
+      ],
+      "balance_before": 12.7930003,
+      "balance_after": 12.6730003,
       "deducted_usd": 0.12,
       "booked_usd": 0.12
     }

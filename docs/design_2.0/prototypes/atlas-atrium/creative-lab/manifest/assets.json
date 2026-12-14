@@ -294,5 +294,79 @@
     "reference_fields": {},
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "atrium-r3c-glass-2",
+    "round": "atrium-r3",
+    "family": "atrium-r3",
+    "concepts": [
+      "atrium"
+    ],
+    "screens": [
+      "all"
+    ],
+    "purpose": "rendered glass slab, its rim stretched (nine-slice) over every glass block",
+    "kind": "image",
+    "endpoint": "fal-ai/flux-pro/v1.1-ultra",
+    "prompt": "Studio product render of a single empty slab of thick clear optical glass with rounded corners, viewed perfectly straight on from the front, orthographic, no perspective, no tilt, centered and filling about 80 percent of the frame, on a flat uniform medium grey background. Thick polished beveled edges catching bright white specular highlights along the top and left edges, a thin darker refraction line just inside the edges, a faint pale green tint in the thick glass edges, the face perfectly clear and empty with one soft diagonal reflection, crisp, minimal, high detail, no text, no objects, no shadow.",
+    "input": {
+      "prompt": "Studio product render of a single empty slab of thick clear optical glass with rounded corners, viewed perfectly straight on from the front, orthographic, no perspective, no tilt, centered and filling about 80 percent of the frame, on a flat uniform medium grey background. Thick polished beveled edges catching bright white specular highlights along the top and left edges, a thin darker refraction line just inside the edges, a faint pale green tint in the thick glass edges, the face perfectly clear and empty with one soft diagonal reflection, crisp, minimal, high detail, no text, no objects, no shadow.",
+      "aspect_ratio": "3:2",
+      "output_format": "png",
+      "num_images": 1,
+      "seed": 6202,
+      "enable_safety_checker": true,
+      "raw": false
+    },
+    "seed": 6202,
+    "request_id": "01a2723a-3f49-7eb2-b2eb-a6377ff4cbce",
+    "generated_at": "2026-12-14T01:46:00.009Z",
+    "cost_usd": 0.06,
+    "billable_units": "1",
+    "width": 2496,
+    "height": 1664,
+    "file": "art/atrium-r3c-glass-2.png",
+    "bytes": 1824781,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "atrium-r3c-glass-1",
+    "round": "atrium-r3",
+    "family": "atrium-r3",
+    "concepts": [
+      "atrium"
+    ],
+    "screens": [
+      "all"
+    ],
+    "purpose": "rendered glass slab, its rim stretched (nine-slice) over every glass block",
+    "kind": "image",
+    "endpoint": "fal-ai/flux-pro/v1.1-ultra",
+    "prompt": "Studio product render of a single empty slab of thick clear optical glass with rounded corners, viewed perfectly straight on from the front, orthographic, no perspective, no tilt, centered and filling about 80 percent of the frame, on a flat uniform medium grey background. Thick polished beveled edges catching bright white specular highlights along the top and left edges, a thin darker refraction line just inside the edges, a faint pale green tint in the thick glass edges, the face perfectly clear and empty with one soft diagonal reflection, crisp, minimal, high detail, no text, no objects, no shadow.",
+    "input": {
+      "prompt": "Studio product render of a single empty slab of thick clear optical glass with rounded corners, viewed perfectly straight on from the front, orthographic, no perspective, no tilt, centered and filling about 80 percent of the frame, on a flat uniform medium grey background. Thick polished beveled edges catching bright white specular highlights along the top and left edges, a thin darker refraction line just inside the edges, a faint pale green tint in the thick glass edges, the face perfectly clear and empty with one soft diagonal reflection, crisp, minimal, high detail, no text, no objects, no shadow.",
+      "aspect_ratio": "1:1",
+      "output_format": "png",
+      "num_images": 1,
+      "seed": 6201,
+      "enable_safety_checker": true,
+      "raw": false
+    },
+    "seed": 6201,
+    "request_id": "01a2723a-3f40-7b42-bb9f-192c0d5e01a9",
+    "generated_at": "2026-12-14T01:46:00.021Z",
+    "cost_usd": 0.06,
+    "billable_units": "1",
+    "width": 2048,
+    "height": 2048,
+    "file": "art/atrium-r3c-glass-1.png",
+    "bytes": 2161433,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]
