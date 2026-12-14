@@ -141,6 +141,39 @@ The tier limits are what users meet. The rolling USD cap stays only as an abuse/
 Plus 25, Pro 60 USD as a starting point), and when it trips Boop says so honestly („Ma túl sok volt; holnap újra
 megy”) and the owner is alerted. No silent model swap remains anywhere.
 
+### 4.6 Rules settled for the builder (session's calls after the builder check, correctable)
+
+- **Period.** Paid allowances run on the subscription cycle (from the renewal date, as Apple bills); Free's weekly
+  items on the calendar week (Monday, Europe/Budapest). Per-week tier items (Plus: 2 council evenings, 1 night search)
+  run on **fixed server-chosen days** (council Wednesday + Sunday, night search Sunday), not user-picked.
+- **Upgrade** (Apple applies it at once): the new tier's full allowance starts at that moment, the monthly grant of the
+  new tier is added (ceiling applies). **Downgrade** takes effect at the next renewal (Apple's rule). **Lapse/expiry**
+  → Free; the credit balance stays and stays spendable (nothing expires). Unused allowance never carries over (credits
+  do).
+- **Account, not device:** tier, allowances and balance are per account on the server; every device of the account
+  sees the same.
+- **Deep vs quick:** automatic. Boop routes simple requests (logging, short look-ups — the `.453` fast path) to the
+  quick model, which never consumes allowance; real questions use a deep answer while the allowance lasts. After that
+  the answer comes on the quick model with the „gyors válasz” mark and „Mélyebben (1 kredit)”, which re-answers the
+  same question on the deep model.
+- **Denied state:** a gated action never fails silently. The server answers `402` with a typed body
+  `{reason: ALLOWANCE_USED | NOT_ENOUGH_CREDIT | TIER_REQUIRED, priceTenths, balanceTenths}`; the app shows the unlock
+  sheet with the balance, the price, „Kredit vásárlása” and „Szint váltása”. Features are never hidden for lack of
+  credit; their price is on the button.
+- **Ledger invariants:** spending never takes the balance below zero (checked in the same transaction, row lock per
+  user). Purchases are deduplicated by Apple transaction id (app post and server notification may both arrive). A
+  refunded pack revokes up to the remaining balance; the rest becomes a debt paid first from future credits — the one
+  case where the number may drop, because the user asked Apple for the money back.
+- **Watch:** no counter and no purchase on the Watch in v1; any AI the Watch triggers obeys the same server-side tier.
+- **Comped tiers:** the owner can give an account a tier without payment (server setting, no UI) — needed for the
+  owner, existing users and testers.
+
+### 4.7 Rollout
+
+The server parts (slice 1) ship with **gating off** behind a switch until `.453` is live and the iOS screens exist; then
+it is switched on. Existing accounts get the tier settled with the owner (§2 D6), new sign-ups start on Free with the
+7-day Plus trial once StoreKit (slice 4) is live.
+
 ## 5. What the user sees (to be designed in the Simulator spike)
 
 1. **Header credit counter** — an icon and the number, no text. On the home ring's top area, and wherever a room
