@@ -133,14 +133,6 @@ struct ParaTestPage: View {
             let noNight = state.sleep.lastNight == nil
             PRTile(.porcelain) {
                 VStack(alignment: .leading, spacing: 14) {
-                    if let last = state.weight.lastWeighIn {
-                        HStack(spacing: 6) {
-                            Image(systemName: "scalemass").font(.system(size: 12, weight: .medium)).accessibilityHidden(true)
-                            Text(last).font(.prLabel).multilineTextAlignment(.leading)
-                        }
-                        .prInk(3)
-                        .accessibilityElement(children: .ignore).accessibilityLabel("Utolsó mérés: \(last)")
-                    }
                     let pills = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
                     pills {
                         PRPill(noNight ? "Alvás" : "Mérés", icon: "plus", wide: true, action: noNight ? onSleepLog : onWeightLog)
@@ -148,6 +140,7 @@ struct ParaTestPage: View {
                         PRPill(noNight ? "Mérés" : "Alvás", icon: "plus", kind: .secondary, wide: true, action: noNight ? onWeightLog : onSleepLog)
                             .accessibilityLabel(noNight ? "Súly mérése" : "Alvás rögzítése")
                     }
+                    .accessibilityHint(state.weight.lastWeighIn.map { "Utolsó mérés: \($0)" } ?? "")
                 }
             }
         }
@@ -179,11 +172,11 @@ struct ParaTestPage: View {
                     Text("Alvás").font(.prHeadline).foregroundStyle(PR.ink).padding(.trailing, 44)
                         .accessibilityLabel("Alvás, tegnap éjjel")
                     PRValue(s.lastNight ?? "Nincs éjszaka", font: s.lastNight == nil ? .prHeadline : .prNumberSmall)
-                    if let t = s.times { Text(t).font(.prLabel).foregroundStyle(PR.ink2) }
-                    if let st = s.status { ParaStatus(text: st.text, color: Para.status(st.color), icon: st.icon) }
-                    if let sc = s.score { Text("\(sc) pont").font(.prLabel).foregroundStyle(PR.ink2) }
                 }
-                .accessibilityElement(children: .combine)
+                // the times, the verdict and the score are spoken, and live on the opened page
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(["Alvás, tegnap éjjel", s.lastNight ?? "nincs éjszaka", s.times, s.status?.text, s.score.map { "\($0) pont" }]
+                    .compactMap { $0 }.joined(separator: ". "))
                 Spacer(minLength: 0)
                 if !s.nights.compactMap({ $0 }).isEmpty {
                     ParaNightBars(nights: s.nights, band: s.band).frame(height: 64).accessibilityHidden(true)
@@ -198,37 +191,20 @@ struct ParaTestPage: View {
         return PRTile(.glass, openLabel: "Súly részletei", onOpen: onWeight, stretch: true) {
             VStack(alignment: .leading, spacing: 10) {
                 VStack(alignment: .leading, spacing: 10) {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text("Súly").font(.prHeadline).foregroundStyle(PR.ink)
-                        if let g = w.goal { Text(g).font(.prLabel).foregroundStyle(PR.ink3).fixedSize(horizontal: false, vertical: true) }
-                    }
-                    .padding(.trailing, 44)
-                    if let kg = w.kg { PRValue(kg, unit: "kg", font: .prNumberSmall) } else { PRValue("–", font: .prNumberSmall) }
-                    if let p = w.pace {
-                        HStack(spacing: 5) {
-                            if let up = w.paceUp {
-                                Image(systemName: up ? "arrow.up.right" : "arrow.down.right").font(.system(size: 11, weight: .bold))
-                                    .accessibilityHidden(true)
-                            }
-                            Text(p).font(.prLabel)
+                    Text("Súly").font(.prHeadline).foregroundStyle(PR.ink).padding(.trailing, 44)
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        if let kg = w.kg { PRValue(kg, unit: "kg", font: .prNumberSmall) } else { PRValue("–", font: .prNumberSmall) }
+                        if let up = w.paceUp {
+                            Image(systemName: up ? "arrow.up.right" : "arrow.down.right").font(.system(size: 14, weight: .bold))
+                                .foregroundStyle(Para.status(w.paceColor) == PR.ink3 ? PR.ink2 : Para.status(w.paceColor))
                         }
-                        .foregroundStyle(Para.status(w.paceColor) == PR.ink3 ? PR.ink2 : Para.status(w.paceColor))
-                    }
-                    if let when = w.latestWhen, let kg = w.latestKg {
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("\(when): \(kg) kg").font(.prLabel).foregroundStyle(PR.ink)
-                            if let d = w.latestDelta { Text(d).font(.prLabel).foregroundStyle(PR.ink3) }
-                        }
-                    }
-                    if let t = w.toGoal {
-                        HStack(spacing: 6) {
-                            Image(systemName: "flag.checkered").font(.system(size: 12, weight: .semibold)).accessibilityHidden(true)
-                            Text(t).font(.prLabel)
-                        }
-                        .foregroundStyle(PR.ink)
                     }
                 }
-                .accessibilityElement(children: .combine)
+                // the goal, the pace, the last weigh-in and the way to the goal are spoken, and live on the opened page
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(["Súly", w.kg.map { "\($0) kilogramm" }, w.goal, w.pace,
+                                     w.latestWhen.flatMap { when in w.latestKg.map { "\(when): \($0) kg" } }, w.latestDelta, w.toGoal]
+                    .compactMap { $0 }.joined(separator: ". "))
                 .accessibilityHint(w.note ?? "")
                 Spacer(minLength: 0)
                 if w.series.count > 1 {
@@ -265,23 +241,15 @@ struct ParaTestPage: View {
                                     .frame(maxWidth: .infinity).accessibilityHidden(true)
                             }
                         }
-                        if let goal {
-                            HStack(spacing: 6) {
-                                Image(systemName: goal.trajectory.symbol).font(.system(size: 12, weight: .semibold)).accessibilityHidden(true)
-                                Text(goal.pill).font(.prLabel)
-                            }
-                            .foregroundStyle(PR.ink)
-                            .padding(.horizontal, 11).padding(.vertical, 7).background(Capsule().fill(.white.opacity(0.14)))
-                        }
                     } else if store?.loading ?? false {
                         PRSkeleton(height: 44).accessibilityLabel("Betöltés")
                     } else {
-                        Text("Itt adod meg a testadataidat, a célodat és az alvásod időpontját. Ebből számolom a napi keretedet.")
-                            .font(.prBody).foregroundStyle(PR.ink2).fixedSize(horizontal: false, vertical: true)
+                        Text("Még nincs megadva").font(.prLabel).foregroundStyle(PR.ink2)
                     }
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityHint([m.sourceLine, m.footnote].compactMap { $0 }.joined(separator: ". "))
+                .accessibilityHint([goal?.pill, m.sourceLine, m.footnote, hasData ? nil : "Itt adod meg a testadataidat, a célodat és az alvásod időpontját. Ebből számolom a napi keretedet."]
+                    .compactMap { $0 }.joined(separator: ". "))
                 if m.wizard {
                     PRPill(m.primaryLabel, icon: "arrow.right", kind: .secondary, wide: true, action: onWizard)
                         .accessibilityHint("Elindítja a vezetett beállítást")

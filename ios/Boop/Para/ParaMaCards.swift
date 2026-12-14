@@ -49,55 +49,71 @@ private struct ParaGaugeColumn: View {
     }
 }
 
+/// One thin line (a capsule track and its fill): the quiet way a tile says how far along something is.
+private struct ParaThinBar: View {
+    let value: Double
+    var hue: Color = PR.regeneracio
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(.white.opacity(0.16))
+                Capsule().fill(hue).frame(width: max(geo.size.width * min(max(value, 0), 1), 3))
+            }
+        }
+        .frame(height: 3)
+        .accessibilityHidden(true)
+    }
+}
+
 private func paraKg(_ v: Double) -> String { String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",") }
 
 // MARK: - Heti tanulás
 
-/// The weekly lesson: the days that counted as a gauge, the kcal step as the big number, the new base under it.
-/// „Rendben” (hide) is the round ✕; the corner arrow opens the lesson.
+/// The weekly lesson, one line: its question, and a tiny ± mark that says whether this week's step is up or down.
+/// Everything else (dates, numbers) is for VoiceOver and the page. „Rendben” (hide) is the round ✕.
 struct ParaTanulasTile: View {
     let card: TDWeeklyCard
     let onOpen: () -> Void
     let onDismiss: () -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let stack = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .center, spacing: 0))
+        let step = card.stepKcal
         PRTile(.glass, openLabel: "Heti tanulás megnyitása", onOpen: onOpen) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(tdWeekRange(card.weekStart)).font(.prCaption).foregroundStyle(PR.ink3).padding(.trailing, 46)
-                stack {
-                    ParaGaugeColumn(gauge: ParaGauge(value: Double(card.usableDays), top: 7,
-                                                     band: Double(min(card.minUsableDays, 7))...7, hue: PR.regeneracio,
-                                                     center: "\(card.usableDays)"),
-                                    label: "jó nap")
-                    if !typeSize.isAccessibilitySize { Rectangle().fill(PR.faint).frame(width: 1).padding(.vertical, 14) }
-                    VStack(spacing: 2) {
-                        PRValue(tdSigned(card.stepKcal), unit: "kcal")
-                        HStack(spacing: 6) {
-                            Image(systemName: "arrow.right").font(.system(size: 11, weight: .medium))
-                            Text(tdKcal(card.appliedBaseKcal)).monospacedDigit()
-                        }
-                        .font(.prLabel).foregroundStyle(PR.ink3)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Heti tanulás, \(tdWeekRange(card.weekStart)). \(tdCardHeadline(card)). \(card.usableDays) jó nap a hétből, "
-                                    + "\(tdSigned(card.stepKcal)) kcal, az új alap \(tdKcal(card.appliedBaseKcal)) kcal, az előző \(tdKcal(card.appliedBaseKcal - card.stepKcal)) kcal volt.")
-                if let line = tdSuspiciousLine(card) {
-                    HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "questionmark.circle").font(.system(size: 14, weight: .regular)).foregroundStyle(PR.warn)
-                            .accessibilityHidden(true)
-                        Text(line).font(.prLabel).foregroundStyle(PR.ink2).fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                HStack {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Mennyit égetsz valójában").font(.prHeadline).foregroundStyle(PR.ink)
+                    .fixedSize(horizontal: false, vertical: true).padding(.trailing, 46)
+                    .accessibilityAddTraits(.isHeader)
+                HStack(spacing: 12) {
+                    stepMark(step)
                     Spacer(minLength: 0)
                     PRRoundButton("xmark", label: "Rendben, elrejtem a kártyát", action: onDismiss)
                 }
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Heti tanulás, \(tdWeekRange(card.weekStart)). \(tdCardHeadline(card)). \(card.usableDays) jó nap a hétből, "
+                            + "\(tdSigned(step)) kcal, az új alap \(tdKcal(card.appliedBaseKcal)) kcal, az előző \(tdKcal(card.appliedBaseKcal - step)) kcal volt."
+                            + (tdSuspiciousLine(card).map { " \($0)" } ?? ""))
+    }
+
+    /// A tiny ± bar: the fill grows to the right (more burned than thought) or to the left (less), around a centre tick.
+    private func stepMark(_ step: Int) -> some View {
+        let hue = step > 0 ? PR.better : step < 0 ? PR.worse : PR.ink3
+        let f = min(Double(abs(step)) / 300, 1)
+        return HStack(spacing: 8) {
+            Image(systemName: step > 0 ? "plus" : step < 0 ? "minus" : "equal").font(.system(size: 12, weight: .semibold)).foregroundStyle(hue)
+            GeometryReader { geo in
+                let half = geo.size.width / 2
+                ZStack {
+                    Capsule().fill(.white.opacity(0.16))
+                    Capsule().fill(hue).frame(width: max(half * f, step == 0 ? 0 : 4)).frame(width: half, alignment: step >= 0 ? .leading : .trailing)
+                        .offset(x: step >= 0 ? half / 2 : -half / 2)
+                    Rectangle().fill(PR.ink3).frame(width: 1, height: 9)
+                }
+            }
+            .frame(width: 72, height: 9)
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -125,7 +141,10 @@ struct ParaHetedTile: View {
                     .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 120)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(store.range).font(.prCaption).foregroundStyle(PR.ink3)
-                    Text(title).font(.prHeadline).foregroundStyle(PR.ink).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                    // the generic title ("Átnézzük a hetedet") is only the section's name: it stays for VoiceOver
+                    if week.memoir?.title != nil {
+                        Text(title).font(.prHeadline).foregroundStyle(PR.ink).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                    }
                     if !week.asks.isEmpty {
                         Text(ahWaitingLine(week)).font(.prCaption).foregroundStyle(PR.ink3).fixedSize(horizontal: false, vertical: true)
                     }
@@ -154,42 +173,21 @@ struct ParaRutinCard: View {
     let state: RutinCardState
     var overview: EvadOverview?
     let tap: () -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         // the copy per state is the legacy card's, so the two faces never say different things
         let legacy = RutinMaCard(state: state, overview: overview, tap: tap)
-        let center: String? = {
+        let bar: Bool = {
             switch state {
-            case .active(let w, _): "\(w)"
-            case .halfDone(let s): "\(s)"
-            case .ended: "✓"
-            default: nil
+            case .active, .halfDone: true
+            default: false
             }
         }()
-        let caption: String = {
-            switch state {
-            case .active(_, let n): "hét / \(n)"
-            case .halfDone: "lépés / \(RutinStep.count)"
-            case .planned(let start): "indul: \(RutinHub.day(start))"
-            case .ended: "véget ért"
-            case .none: "Rutin"
-            }
-        }()
-        let stack = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
-        PRTile(.glass, openLabel: state == .none || state == .ended ? "Rutin felépítése" : "Rutin megnyitása", onOpen: tap) {
-            stack {
-                ParaGaugeColumn(gauge: ParaGauge(value: legacy.target, top: 1, hue: PR.regeneracio, center: center, empty: legacy.target == 0),
-                                label: caption)
-                    .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 120)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(legacy.title).font(.prHeadline).foregroundStyle(PR.ink).lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                    if case .halfDone = state {} else if !legacy.line.isEmpty {
-                        Text(legacy.line).font(.prCaption).foregroundStyle(PR.ink3).fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .padding(.trailing, typeSize.isAccessibilitySize ? 0 : 40)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        return PRTile(.glass, openLabel: state == .none || state == .ended ? "Rutin felépítése" : "Rutin megnyitása", onOpen: tap) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(bar ? "Rutin" : legacy.title).font(.prHeadline).foregroundStyle(PR.ink)
+                    .lineLimit(3).fixedSize(horizontal: false, vertical: true).padding(.trailing, 46)
+                if bar { ParaThinBar(value: legacy.target) }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([legacy.eyebrow, legacy.title, legacy.line].filter { !$0.isEmpty }.joined(separator: ". "))
@@ -202,63 +200,28 @@ struct ParaRutinCard: View {
 struct ParaRutinTile: View {
     let overview: EvadOverview
     let tap: () -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let h = overview.head, p = overview.pillars, wt = overview.weight
-        let pts = (wt.series + wt.projection).map(\.kg)
         let progress: Double? = {
             guard let start = wt.series.first?.kg, let now = wt.trendKg, let target = wt.targetKg, abs(start - target) > 0.05 else { return nil }
             return min(max((start - now) / (start - target), 0), 1)
         }()
-        let sleep = p.sleep.needMin.map { "\($0 / 60):" + String(format: "%02d", $0 % 60) } ?? "–"
-        let kcal = p.food.trainDayKcal.map { maThousands($0) } ?? "–"
-        let stack = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
-        let figures = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+        let sleep = p.sleep.needMin.map { "\($0 / 60) óra \($0 % 60) perc" } ?? "nincs adat"
+        let kcal = p.food.trainDayKcal.map { "\($0) kalória edzésnapon" } ?? "nincs kalória"
         PRTile(.glass, openLabel: "Rutin megnyitása", onOpen: tap) {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(h.title).font(.prHeadline).foregroundStyle(PR.ink).lineLimit(2).padding(.trailing, 46)
-                    .accessibilityAddTraits(.isHeader)
-                stack {
-                    ParaGaugeColumn(gauge: ParaGauge(value: Double(h.week), top: Double(max(h.weeks, 1)), hue: PR.regeneracio, center: "\(h.week)"),
-                                    label: "hét / \(h.weeks)")
-                        .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 120)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(h.week). hét a \(h.weeks)-ből")
-                    VStack(alignment: .leading, spacing: 6) {
-                        PRValue(wt.trendKg.map(paraKg) ?? "–", unit: "kg")
-                        if let progress { PRTrack(value: progress, hue: PR.regeneracio) }
-                        if let t = wt.targetKg { Text("cél \(paraKg(t)) kg").font(.prCaption).foregroundStyle(PR.ink3) }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Testsúly: " + (wt.trendKg.map { "\(paraKg($0)) kg" } ?? "még nincs adat")
-                                        + (wt.targetKg.map { ", cél \(paraKg($0)) kg" } ?? "")
-                                        + (progress.map { ", az út \(Int(($0 * 100).rounded())) százaléka megvan" } ?? ""))
-                }
-                if pts.count > 1 {
-                    PRMistChart(values: pts.map { Optional($0) }, hue: PR.regeneracio, baseline: wt.targetKg)
-                        .frame(height: 56)
-                        .accessibilityHidden(true)
-                }
-                PRDivider()
-                figures {
-                    figure(kcal, "kcal edzésnapon", label: "\(kcal) kalória edzésnapon")
-                    figure(sleep, p.sleep.bedtime.map { "alvás · \($0)" } ?? "alvás",
-                           label: p.sleep.needMin.map { "Alvás: \($0 / 60) óra \($0 % 60) perc" + (p.sleep.bedtime.map { ", lefekvés \($0)" } ?? "") } ?? "Alvás: nincs adat")
-                    figure("\(p.block.gymDays.count)×", "edzés a héten", label: "\(p.block.gymDays.count) edzés a héten")
-                }
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Rutin").font(.prHeadline).foregroundStyle(PR.ink).padding(.trailing, 46)
+                ParaThinBar(value: Double(h.week) / Double(max(h.weeks, 1)))
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Rutin, \(h.title). \(h.week). hét a \(h.weeks)-ből. "
+                                + "Testsúly: " + (wt.trendKg.map { "\(paraKg($0)) kg" } ?? "még nincs adat")
+                                + (wt.targetKg.map { ", cél \(paraKg($0)) kg" } ?? "")
+                                + (progress.map { ", az út \(Int(($0 * 100).rounded())) százaléka megvan" } ?? "")
+                                + ". \(kcal). Alvás: \(sleep)" + (p.sleep.bedtime.map { ", lefekvés \($0)" } ?? "")
+                                + ". \(p.block.gymDays.count) edzés a héten.")
         }
-    }
-
-    private func figure(_ value: String, _ caption: String, label: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(.prNumberSmall).monospacedDigit().foregroundStyle(PR.ink).lineLimit(1).minimumScaleFactor(0.6)
-            Text(caption).font(.prCaption).foregroundStyle(PR.ink3).lineLimit(2)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore).accessibilityLabel(label)
     }
 }
 
@@ -322,11 +285,8 @@ struct ParaSzokasokCard: View {
         return PRTile(.glass, openLabel: "Szokások szobája", onOpen: onOpenRoom) {
             VStack(alignment: .leading, spacing: 12) {
                 if store.phase == .offline {
-                    HStack(spacing: 6) {
-                        Image(systemName: "wifi.slash").font(.system(size: 12, weight: .medium))
-                        Text("nincs net")
-                    }
-                    .font(.prCaption).foregroundStyle(PR.ink3).padding(.trailing, 46)
+                    Image(systemName: "wifi.slash").font(.system(size: 12, weight: .medium)).foregroundStyle(PR.ink3)
+                        .padding(.trailing, 46).accessibilityLabel("Nincs net")
                 }
                 columns {
                     ForEach(Array(chains.prefix(2).enumerated()), id: \.element.key) { i, c in
@@ -346,48 +306,31 @@ struct ParaSzokasokCard: View {
         .sensoryFeedback(.success, trigger: lead?.isComplete == true)
     }
 
+    /// Only the gauge ("3/5"); the chain's name, streak and week are for VoiceOver.
     private func chain(_ c: SzChainView) -> some View {
         let days = c.streak?.streakDays ?? 0
-        let restart = days == 0 && (c.streak?.bestStreakDays ?? 0) > 0
-        return VStack(spacing: 4) {
-            ParaGaugeColumn(gauge: ParaGauge(value: Double(c.done), top: Double(max(c.total, 1)), hue: hue(c.hue), center: "\(c.done)/\(c.total)"),
-                            label: c.title)
-            HStack(spacing: 8) {
-                Text(restart ? "Kezdjük újra" : "\(days) nap").font(.prCaption).foregroundStyle(PR.ink3)
-                weekDots(c)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(c.title), \(c.done) szokás kész a \(c.total)-ból, "
-                            + (days == 0 ? "még nincs sorozat" : "\(days) napos sorozat")
-                            + (c.streak?.forgivenThisWeek == true ? ", egy kihagyást ezen a héten elengedtünk" : ""))
+        return ParaGaugeColumn(gauge: ParaGauge(value: Double(c.done), top: Double(max(c.total, 1)), hue: hue(c.hue), center: "\(c.done)/\(c.total)"))
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(c.title), \(c.done) szokás kész a \(c.total)-ból, "
+                                + (days == 0 ? "még nincs sorozat" : "\(days) napos sorozat")
+                                + (c.streak?.forgivenThisWeek == true ? ", egy kihagyást ezen a héten elengedtünk" : "")
+                                + weekSpoken(c))
     }
 
-    private func weekDots(_ c: SzChainView) -> some View {
+    private func weekSpoken(_ c: SzChainView) -> String {
         let w = c.streak?.week.map(\.state) ?? []
-        let week = w.count == 7 ? w : Array(repeating: SzWeekState.ahead, count: 7)
-        return HStack(spacing: 3) {
-            ForEach(Array(week.enumerated()), id: \.offset) { _, s in
-                switch s {
-                case .done: Circle().fill(hue(c.hue)).frame(width: 6, height: 6)
-                case .forgiven: Circle().strokeBorder(hue(c.hue), lineWidth: 1.2).frame(width: 6, height: 6)
-                case .missed: Circle().fill(PR.worse.opacity(0.7)).frame(width: 6, height: 6)
-                case .skipped, .ahead: Circle().fill(Color.white.opacity(0.22)).frame(width: 6, height: 6)
-                }
-            }
-        }
+        guard w.count == 7 else { return "" }
+        let done = w.filter { $0 == .done }.count
+        return ". A héten \(done) nap kész"
     }
 
     private func nextRow(_ n: SzHabitView, hue h: SzHue) -> some View {
         let target = n.derived ? SzLogTarget.of(metric: n.metric) : nil
         let sub = (n.anchorCopy?.isEmpty == false ? n.anchorCopy : nil) ?? n.sourceLine
         return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(n.title).font(.prBody).foregroundStyle(PR.ink).fixedSize(horizontal: false, vertical: true)
-                if let sub { Text(sub).font(.prCaption).foregroundStyle(PR.ink3).fixedSize(horizontal: false, vertical: true) }
-            }
-            .accessibilityElement(children: .combine)
+            Text(n.title).font(.prBody).foregroundStyle(PR.ink).fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(n.title + (sub.map { ". \($0)" } ?? ""))
             Spacer(minLength: 4)
             if !n.derived {
                 PRRoundButton("checkmark", label: "\(n.title), \(n.accessibilityState), koppints a pipáláshoz") { Task { await store.tick(n.key) } }
@@ -401,10 +344,7 @@ struct ParaSzokasokCard: View {
         let cheer = c.habits.compactMap(\.celebration).first { !$0.isEmpty } ?? "„Igen!”"
         return HStack(spacing: 10) {
             Image(systemName: "checkmark.circle").font(.system(size: 22, weight: .light)).foregroundStyle(hue(c.hue)).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(c.hue.perfect).font(.prBody).foregroundStyle(PR.ink)
-                Text(cheer).font(.prCaption).foregroundStyle(PR.ink3)
-            }
+            Text(c.hue.perfect).font(.prBody).foregroundStyle(PR.ink)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(c.hue.perfect). Ünneplésül: \(cheer)")
@@ -414,7 +354,7 @@ struct ParaSzokasokCard: View {
     private func waiting(_ c: SzChainView) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "clock").font(.system(size: 18, weight: .light)).foregroundStyle(PR.ink2).accessibilityHidden(true)
-            Text("Minden megvan, amit most tehetsz").font(.prLabel).foregroundStyle(PR.ink2)
+            Text("Most nincs több").font(.prLabel).foregroundStyle(PR.ink2)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Minden megvan, amit most tehetsz. A többi este dől el, vagy holnap reggel az alvásodból.")

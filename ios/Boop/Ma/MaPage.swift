@@ -56,6 +56,8 @@ struct MaPage: View {
     @Environment(ParaDay.self) private var sharedDay: ParaDay?
     @Environment(SulyStore.self) private var sulyStore: SulyStore?
     @State private var paraScroll: String?
+    /// Atlas's message page (the Ma page itself shows only a small row).
+    @State private var paraMessageOpen = false
 
     private var waiting: Bool { brief == nil && (ReviewSwitch.holdLoading || morning?.loading ?? false || (pastDay != nil && !pastFailed)) }
     private var brief: Brief? { ReviewSwitch.holdLoading ? nil : pastDay == nil ? morning?.brief : pastBrief }
@@ -160,6 +162,7 @@ struct MaPage: View {
             ForEach(sections, id: \.self) { paraSection($0) }
             if brief == nil, !waiting, pastDay == nil, problemNote == nil { paraEmpty(napEmptyState(link)) }
         }
+        .sheet(isPresented: $paraMessageOpen) { paraMessagePage }
         .onChange(of: pastDay) { _, d in
             // only a day this page picked itself goes back to the shared day: a future day another page holds
             // (Edzés shows the coming days) reads here as today and must not be overwritten by it
@@ -181,6 +184,23 @@ struct MaPage: View {
         #endif
     }
 
+    @ViewBuilder private var paraMessagePage: some View {
+        if let brief {
+            let head = maiCopy(brief, .forma).headline
+            let text = brief.brief.map(\.text).joined(separator: " ")
+            ParaMaMessagePage(title: head.isEmpty ? "Atlas üzenete" : head, text: text.isEmpty ? "Még gyűjtöm a mai képet." : text,
+                              time: maClock(brief.generatedAt), today: pastDay == nil, yesterday: yesterdayReview?.preview,
+                              onYesterday: {
+                                  paraMessageOpen = false
+                                  let review = yesterdayReview
+                                  Task { try? await Task.sleep(for: .milliseconds(450)); yesterdayOpen = review }
+                              },
+                              onChat: { paraMessageOpen = false; onChat() },
+                              onClose: { paraMessageOpen = false })
+                .vkSheetStyle([.large])
+        }
+    }
+
     @ViewBuilder private func paraSection(_ s: MaSection) -> some View {
         switch s {
         case .problem:
@@ -192,15 +212,11 @@ struct MaPage: View {
         case .boop:
             if let brief {
                 let head = maiCopy(brief, .forma).headline
-                let text = brief.brief.map(\.text).joined(separator: " ")
-                ParaMaMessage(title: head.isEmpty ? "Atlas üzenete" : head, text: text.isEmpty ? "Még gyűjtöm a mai képet." : text,
-                              time: maClock(brief.generatedAt), today: pastDay == nil, yesterday: yesterdayReview?.preview,
-                              onYesterday: { yesterdayOpen = yesterdayReview }, onOpen: onChat)
+                ParaMaMessageRow(title: head.isEmpty ? "Atlas üzenete" : head) { paraMessageOpen = true }
                     .id("scene").prArrive(1)
             }
         case .napCarousel:
             if let brief {
-                PRSectionTitle(pastDay == nil ? "A mai napod" : "A napod")
                 ParaMaDay(brief: brief, kajaPoints: pastDay == nil ? kaja?.score : nil, today: pastDay == nil,
                           health: pastDay == nil ? MaHealthFacts(vitals: vitals, suly: sulyStore?.snapshot, brief: morning?.brief) : nil,
                           onKaja: { onRoom(RoomEntry(.fuel)) }, onSport: { onTab(.edzes) }, onHealth: { onTab(.test) })

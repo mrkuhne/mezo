@@ -10,8 +10,8 @@ enum ParaEdzes {
 
 /// **Edzés in the mist** — what I train today, how, and where I stand.
 ///
-/// Glance: today's workout as the one porcelain tile with its main button. Explore: the mezociklus beside the two
-/// free entries, then the week (cardio and muscle load against your own band, the week's sport). Deep dive: load
+/// Glance: today's workout as the one lifted light-glass tile with its main button, the day's sport as the carousel's
+/// second card. Explore: the mezociklus (name and its graphic), then the week (cardio and muscle load against your own band, the week's sport). Deep dive: load
 /// per muscle group. A pure view over `EdzesFulModel` and `EdzesFulActions` — the Edzés room owns every flow.
 struct ParaEdzesPage: View {
     let model: EdzesFulModel
@@ -23,6 +23,7 @@ struct ParaEdzesPage: View {
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var scrollTo: String?
+    @State private var page: String? = "workout"
 
     private var showsToday: Bool { model.mezo != nil || model.today.kind != .none }
 
@@ -35,19 +36,16 @@ struct ParaEdzesPage: View {
                     VStack(alignment: .leading, spacing: 14) { PRSkeleton(width: 90, height: 12); PRSkeleton(width: 240, height: 30); PRSkeleton(width: 130); PRSkeleton(height: 48) }
                 }
                 .accessibilityElement(children: .ignore).accessibilityLabel("Töltöm a mai edzésedet")
-            } else if showsToday {
-                todayTile.prArrive(0)
+            } else if showsToday || daySport != nil {
+                carousel.prArrive(0)
             }
             if let mezo = model.mezo {
-                bento(mezo).prArrive(1)
+                mezoTile(mezo).prArrive(1)
             } else {
                 buildTile.prArrive(1)
-                HStack(alignment: .top, spacing: PR.gap) { free(.gym); free(.sport) }
-                    .fixedSize(horizontal: false, vertical: true).prArrive(2)
             }
             PRSectionTitle("A heted").id("loads")
             loads.prArrive(3)
-            sportTile.prArrive(4)
             muscles.id("muscles")
             Color.clear.frame(height: 1).id("bottom")
         }
@@ -77,51 +75,73 @@ struct ParaEdzesPage: View {
 
     // ── glance: today ────────────────────────────────────────────────────────────────────────────────────
 
+    /// The sport planned (or done) on the picked day: the week's rows carry their date in the id.
+    private var daySport: EdzesFulSport.Row? { model.sport.rows.first { $0.id.hasPrefix(selected) } }
+
+    private var carouselCount: Int { (showsToday ? 1 : 0) + (daySport != nil ? 1 : 0) }
+
+    /// Today's workout, and — when the day has one — its sport as the second page. Paged, with dots.
+    private var carousel: some View {
+        VStack(spacing: 8) {
+            ScrollView(.horizontal) {
+                HStack(alignment: .top, spacing: PR.gap) {
+                    if showsToday {
+                        todayTile.id("workout").containerRelativeFrame(.horizontal) { w, _ in carouselCount > 1 ? w - 36 : w }
+                    }
+                    if let s = daySport {
+                        sportCard(s).id("sport").containerRelativeFrame(.horizontal) { w, _ in carouselCount > 1 ? w - 36 : w }
+                    }
+                }
+                .scrollTargetLayout()
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .scrollIndicators(.hidden)
+            .scrollClipDisabled()
+            .scrollTargetBehavior(.viewAligned)
+            .scrollPosition(id: $page)
+            if carouselCount > 1 {
+                HStack(spacing: 7) {
+                    ForEach(["workout", "sport"], id: \.self) { id in
+                        Circle().fill(.white.opacity((page ?? "workout") == id ? 0.95 : 0.35)).frame(width: 6, height: 6)
+                    }
+                }
+                .prAnimation(PRMotion.micro, value: page)
+                .accessibilityHidden(true)
+            }
+        }
+    }
+
+    private func sportCard(_ r: EdzesFulSport.Row) -> some View {
+        PRTile(.glass, stretch: true) {
+            HStack(spacing: 12) {
+                Image(systemName: r.done ? "checkmark.circle.fill" : "figure.run").font(.system(size: 20, weight: .regular))
+                    .foregroundStyle(r.done ? PR.better : ParaEdzes.sport).accessibilityHidden(true)
+                Text(r.name).font(.prTitle).foregroundStyle(PR.ink).lineLimit(2).minimumScaleFactor(0.7)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel("Sport: \(r.name), \(r.when), \(r.done ? "megvolt" : "tervezett")" + (r.detail.map { ", \($0)" } ?? ""))
+                Spacer(minLength: 4)
+                if !r.done { PRRoundButton("plus", label: "Sport rögzítése", action: actions.logSport) }
+            }
+        }
+    }
+
+    /// Everything the tile no longer prints, for VoiceOver.
+    private func spokenToday(_ t: EdzesFulToday) -> String {
+        var parts: [String?] = [t.label.capitalized, t.title, t.badge, t.focus, t.line]
+        parts += t.facts.map { "\($0.value) \($0.label)" }
+        if t.progress != nil { parts.append("fut") }
+        if let p = t.progress { parts.append("\(Int((p * 100).rounded())) százalék megvan") }
+        parts.append(model.ageText)
+        return parts.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ". ")
+    }
+
     private var todayTile: some View {
         let t = model.today
-        return PRTile(.porcelain) {
+        return PRTile(.porcelain, stretch: true) {
             VStack(alignment: .leading, spacing: 16) {
-                HStack(spacing: 8) {
-                    Image(systemName: todayIcon).font(.system(size: 13, weight: .semibold)).prInk(2).accessibilityHidden(true)
-                    Text(t.label.uppercased()).font(.prCaption).tracking(1.1).prInk(2)
-                    if t.progress != nil {
-                        Text("FUT").font(.pr(10.5, .semibold, relativeTo: .caption2)).tracking(1).foregroundStyle(.white)
-                            .padding(.horizontal, 7).padding(.vertical, 2).background(Capsule().fill(PR.teal))
-                    }
-                    Spacer(minLength: 8)
-                    if let badge = t.badge {
-                        Text(badge).font(.prLabel).prInk(2).lineLimit(1)
-                            .padding(.horizontal, 10).padding(.vertical, 5).background(Capsule().fill(PR.onPorcelain.opacity(0.07)))
-                    } else if let age = model.ageText {
-                        Text(age).font(.prLabel).prInk(3)
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(t.title).font(.prTitle).prInk(1).fixedSize(horizontal: false, vertical: true)
-                    if let sub = t.focus ?? t.line {
-                        Text(sub).font(.prBody).prInk(2).fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                if !t.facts.isEmpty {
-                    HStack(alignment: .top, spacing: 0) {
-                        ForEach(Array(t.facts.enumerated()), id: \.element.id) { i, f in
-                            if i > 0 { Rectangle().fill(PR.porcelainLine).frame(width: 1, height: 36).padding(.trailing, 14) }
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(f.value).font(.pr(22, .regular, relativeTo: .title3)).monospacedDigit().prInk(1)
-                                    .lineLimit(1).minimumScaleFactor(0.7)
-                                Text(f.label).font(.prCaption).prInk(3).lineLimit(1).minimumScaleFactor(0.8)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .accessibilityElement(children: .combine)
-                        }
-                    }
-                }
-                if let p = t.progress {
-                    PRTrack(value: p, hue: PR.teal)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(Int((p * 100).rounded())) százalék megvan")
-                }
+                Text(t.title).font(.prTitle).prInk(1).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(spokenToday(t)).accessibilityAddTraits(.isHeader)
+                if let p = t.progress { PRTrack(value: p, hue: PR.teal).accessibilityHidden(true) }
                 todayActions(t)
             }
         }
@@ -129,27 +149,38 @@ struct ParaEdzesPage: View {
 
     @ViewBuilder private func todayActions(_ t: EdzesFulToday) -> some View {
         VStack(spacing: 4) {
-            if t.primary != .none {
-                let stack = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-                stack {
-                    switch t.primary {
-                    case .start: PRPill("Indítás", icon: "play.fill", wide: true, action: actions.start)
-                    case .resume: PRPill("Folytatom", icon: "play.fill", wide: true, action: actions.start)
-                    case .result: PRPill("Megnézem a mai eredményt", icon: "arrow.right", wide: true, action: actions.result)
-                    case .none: EmptyView()
-                    }
-                    if t.canPickOtherDay {
-                        PRRoundButton("arrow.left.arrow.right", label: "Másik nap", action: actions.otherDay)
-                    }
+            let stack = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+            stack {
+                switch t.primary {
+                case .start: PRPill("Indítás", icon: "play.fill", wide: true, action: actions.start)
+                case .resume: PRPill("Folytatom", icon: "play.fill", wide: true, action: actions.start)
+                case .result: PRPill("Megnézem a mai eredményt", icon: "arrow.right", wide: true, action: actions.result)
+                case .none: EmptyView()
                 }
+                moreMenu(t)
             }
             if t.movement && t.primary == .none {
                 PRPill("Aznapi mozgás", icon: "figure.mixed.cardio", kind: .secondary, wide: true, action: actions.movement)
             }
             if t.movement && t.primary != .none { link("Aznapi mozgás", action: actions.movement) }
-            if t.canPickOtherDay && t.primary == .none { link("Másik napot csinálok ma", action: actions.otherDay) }
             if t.canTakeToday { link("Mégis a mai napot csinálom", action: actions.takeToday) }
         }
+    }
+
+    /// The swap icon: another day, and the free entries that used to be tiles of their own.
+    private func moreMenu(_ t: EdzesFulToday) -> some View {
+        Menu {
+            if t.canPickOtherDay { Button { actions.otherDay() } label: { Label("Másik nap", systemImage: "arrow.left.arrow.right") } }
+            Button { actions.customWorkout() } label: { Label("Egyedi edzés", systemImage: "dumbbell") }
+            Button { actions.customSport() } label: { Label("Egyedi sport", systemImage: "figure.run") }
+        } label: {
+            Image(systemName: t.canPickOtherDay ? "arrow.left.arrow.right" : "plus").font(.system(size: 17, weight: .medium))
+                .foregroundStyle(PR.ink)
+                .frame(width: PR.touch, height: PR.touch)
+                .background { Circle().fill(.white.opacity(0.16)).overlay(Circle().strokeBorder(.white.opacity(0.28), lineWidth: 1)) }
+                .contentShape(Circle())
+        }
+        .accessibilityLabel(t.canPickOtherDay ? "Másik nap, egyedi edzés vagy sport" : "Egyedi edzés vagy sport")
     }
 
     private var todayIcon: String {
@@ -172,62 +203,19 @@ struct ParaEdzesPage: View {
         .buttonStyle(PRPressStyle())
     }
 
-    // ── explore: the mezociklus and the two free entries ─────────────────────────────────────────────────
-
-    private func bento(_ mezo: EdzesFulMezo) -> some View {
-        let stacked = typeSize >= .xxLarge
-        let layout = stacked ? AnyLayout(VStackLayout(spacing: PR.gap)) : AnyLayout(HStackLayout(alignment: .top, spacing: PR.gap))
-        return layout {
-            mezoTile(mezo)
-            VStack(spacing: PR.gap) { free(.gym); free(.sport) }
-                .frame(maxWidth: stacked ? .infinity : 150)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-    }
+    // ── explore: the mezociklus — its name and its graphic ───────────────────────────────────────────────
 
     private func mezoTile(_ mezo: EdzesFulMezo) -> some View {
-        PRTile(.glass, openLabel: "Mezociklus részletei", onOpen: actions.openMezo, stretch: true) {
-            VStack(alignment: .leading, spacing: 12) {
+        PRTile(.glass, openLabel: "Mezociklus részletei", onOpen: actions.openMezo) {
+            VStack(alignment: .leading, spacing: 14) {
                 Text(mezo.title).font(.prHeadline).foregroundStyle(PR.ink).fixedSize(horizontal: false, vertical: true)
                     .padding(.trailing, 44)
-                PRValue("\(mezo.week)", unit: "/ \(mezo.weeks) hét", font: .prNumber)
-                Text([mezo.split, mezo.dateText].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(.prLabel).foregroundStyle(PR.ink2).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
                 ParaWeekBars(mezo: mezo).frame(height: 72)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Mezociklus: \(mezo.title), \(mezo.week). hét a \(mezo.weeks)-ből. \(mezo.phases.indices.contains(mezo.week - 1) ? mezo.phases[mezo.week - 1] : "")")
+            .accessibilityLabel("Mezociklus: \(mezo.title), \(mezo.week). hét a \(mezo.weeks)-ből. \(mezo.phases.indices.contains(mezo.week - 1) ? mezo.phases[mezo.week - 1] : "") "
+                                + [mezo.split, mezo.dateText].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
         }
-    }
-
-    private enum Free { case gym, sport }
-
-    private func free(_ which: Free) -> some View {
-        let gym = which == .gym
-        let title = gym ? "Egyedi edzés" : "Egyedi sport"
-        let line = gym ? "Egy saját edzésed, a blokkon kívül" : "Futás, röplabda, bármi, amit mozogtál"
-        let act = gym ? actions.customWorkout : actions.customSport
-        return Button(action: act) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Image(systemName: gym ? "dumbbell" : "figure.run").font(.system(size: 17, weight: .regular))
-                        .foregroundStyle(gym ? ParaEdzes.gym : ParaEdzes.sport).accessibilityHidden(true)
-                    Spacer(minLength: 4)
-                    Image(systemName: "plus").font(.system(size: 13, weight: .semibold)).foregroundStyle(PR.ink2)
-                        .frame(width: 30, height: 30).background(Circle().fill(.white.opacity(0.16)))
-                }
-                Spacer(minLength: 0)
-                Text(title).font(.prHeadline).foregroundStyle(PR.ink).fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background { PRSurface(.glass, shape: PRTileShape(radius: PR.radiusSmall + 4)) }
-            .contentShape(PRTileShape(radius: PR.radiusSmall + 4))
-        }
-        .buttonStyle(PRPressStyle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title).accessibilityHint(line).accessibilityAddTraits(.isButton)
     }
 
     private var buildTile: some View {
@@ -264,13 +252,15 @@ struct ParaEdzesPage: View {
 
     private func loadTile(_ l: EdzesFulLoad) -> some View {
         let (word, color) = loadStatus(l)
-        return PRTile(.glass, stretch: true) {
+        let sporty = l.title == "Kardió"
+        return PRTile(.glass, openLabel: sporty ? "Sport részletei" : nil, onOpen: sporty ? actions.openSport : nil, stretch: true) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
                     Text(l.title).font(.prHeadline).foregroundStyle(PR.ink)
                     if l.status == .calibrating { Text(word).font(.prLabel).foregroundStyle(color) }
                     else { Circle().fill(color).frame(width: 8, height: 8) }   // the colour is the verdict, the band is on the gauge
                 }
+                .padding(.trailing, sporty ? 44 : 0)
                 ParaLoadGauge(value: Double(l.value), top: Double(max(1, l.top)),
                               band: l.status == .calibrating ? nil : Double(l.low)...Double(l.high))
                     .frame(height: 92)
@@ -279,40 +269,6 @@ struct ParaEdzesPage: View {
             }
         }
         .accessibilityElement(children: .ignore).accessibilityLabel(l.accessibility)
-    }
-
-    private var sportTile: some View {
-        let s = model.sport
-        return PRTile(.glass, openLabel: "Sport részletei", onOpen: actions.openSport) {
-            VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Sport a héten").font(.prHeadline).foregroundStyle(PR.ink).padding(.trailing, 44)
-                    PRValue("\(s.done)", unit: s.planned > 0 ? "/ \(s.planned)" : nil)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Sport a héten: \(s.done)\(s.planned > 0 ? " a \(s.planned) tervezett alkalomból" : " alkalom")")
-                if s.rows.isEmpty {
-                    Text("Ezen a héten nincs tervezett sport.").font(.prBody).foregroundStyle(PR.ink2)
-                } else {
-                    VStack(spacing: 0) {
-                        ForEach(Array(s.rows.prefix(3).enumerated()), id: \.element.id) { i, r in
-                            if i > 0 { PRDivider() }
-                            HStack(spacing: 10) {
-                                Image(systemName: r.done ? "checkmark.circle.fill" : "circle").font(.system(size: 15))
-                                    .foregroundStyle(r.done ? PR.better : PR.ink3).accessibilityHidden(true)
-                                Text(r.name).font(.prBody).foregroundStyle(PR.ink)
-                                Spacer(minLength: 8)
-                                Text(r.when).font(.prLabel).foregroundStyle(PR.ink2)
-                            }
-                            .padding(.vertical, 10)
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel("\(r.name), \(r.when), \(r.done ? "megvolt" : "tervezett")")
-                        }
-                    }
-                }
-                PRRoundButton("plus", label: "Sport rögzítése", action: actions.logSport)
-            }
-        }
     }
 
     // ── deep dive: load per muscle group ─────────────────────────────────────────────────────────────────

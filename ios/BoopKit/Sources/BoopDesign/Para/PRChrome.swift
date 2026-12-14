@@ -62,6 +62,7 @@ public struct PRWeekStrip: View {
     /// −1 = the week before, +1 = the week after (a swipe across the strip, or the VoiceOver actions).
     var onWeek: ((Int) -> Void)?
     @Environment(\.prTone) private var tone
+    @Environment(\.prDay) private var day0
     @Namespace private var pill
     public init(days: [VKWeekDay], disabled: Set<String> = [], onPick: @escaping (String) -> Void, onWeek: ((Int) -> Void)? = nil) {
         self.days = days; self.disabled = disabled; self.onPick = onPick; self.onWeek = onWeek
@@ -72,16 +73,17 @@ public struct PRWeekStrip: View {
             ForEach(days) { day in
                 Button { onPick(day.date) } label: {
                     VStack(spacing: 3) {
-                        Text(day.letter).font(.prCaption).foregroundStyle(day.isSelected ? PR.onPorcelain2 : PR.ink3)
+                        Text(day.letter).font(.prCaption).foregroundStyle(day.isSelected ? PR.ink2 : PR.ink3)
                         Text(day.number).font(.pr(17, day.isSelected ? .medium : .regular, relativeTo: .body)).monospacedDigit()
-                            .foregroundStyle(day.isSelected ? PR.onPorcelain : PR.ink)
+                            .foregroundStyle(PR.ink)
                         mark(day)
                     }
                     .frame(maxWidth: .infinity, minHeight: 62)
                     .background {
                         if day.isSelected {
-                            RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white)
-                                .shadow(color: .black.opacity(0.18), radius: 8, y: 4)
+                            RoundedRectangle(cornerRadius: 20, style: .continuous).fill((day0 ? tone.day : tone.night).opacity(0.5))
+                                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.white.opacity(0.20)))
+                                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(.white.opacity(0.5), lineWidth: 1))
                                 .matchedGeometryEffect(id: "pill", in: pill)
                         } else if day.isToday {
                             RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(.white.opacity(0.45), lineWidth: 1)
@@ -108,16 +110,16 @@ public struct PRWeekStrip: View {
     }
 
     @ViewBuilder private func mark(_ day: VKWeekDay) -> some View {
-        let ink = day.isSelected ? tone.accentInk : tone.accent
+        let ink = tone.accent
         ZStack {
             switch day.mark {
             case .done: Circle().fill(ink).frame(width: 7, height: 7)
             case .planned: Circle().strokeBorder(ink, lineWidth: 1.5).frame(width: 8, height: 8)
-            case .missed: Circle().strokeBorder(day.isSelected ? PR.worseInk : PR.worse, style: StrokeStyle(lineWidth: 1.5, dash: [2, 2])).frame(width: 8, height: 8)
+            case .missed: Circle().strokeBorder(PR.worse, style: StrokeStyle(lineWidth: 1.5, dash: [2, 2])).frame(width: 8, height: 8)
             case .ring(let p):
-                Circle().stroke((day.isSelected ? PR.onPorcelain : .white).opacity(0.25), lineWidth: 2).frame(width: 9, height: 9)
+                Circle().stroke(Color.white.opacity(0.25), lineWidth: 2).frame(width: 9, height: 9)
                 Circle().trim(from: 0, to: min(max(p, 0), 1)).stroke(ink, style: StrokeStyle(lineWidth: 2, lineCap: .round)).rotationEffect(.degrees(-90)).frame(width: 9, height: 9)
-            case .none: Circle().fill((day.isSelected ? PR.onPorcelain : .white).opacity(0.22)).frame(width: 4, height: 4)
+            case .none: Circle().fill(Color.white.opacity(0.22)).frame(width: 4, height: 4)
             }
         }
         .frame(height: 11)
@@ -144,6 +146,7 @@ public struct PRPage<Controls: View, Content: View>: View {
     @ViewBuilder var content: Content
 
     @Environment(PRChromeState.self) private var chrome: PRChromeState?
+    @Environment(\.prDay) private var dayLook
     @Environment(\.accessibilityReduceMotion) private var reduce
     @Environment(\.prOpenSettings) private var settings
     @State private var pinned: Double = 0
@@ -235,8 +238,9 @@ public struct PRPage<Controls: View, Content: View>: View {
                         Image(systemName: "arrow.uturn.backward").font(.system(size: 11, weight: .semibold))
                         Text("Ma").font(.pr(14, .medium, relativeTo: .subheadline))
                     }
-                    .foregroundStyle(PR.onPorcelain)
-                    .padding(.horizontal, 12).frame(height: 34).background(Capsule().fill(.white))
+                    .foregroundStyle(PR.ink)
+                    .padding(.horizontal, 12).frame(height: 34)
+                    .background(Capsule().fill((dayLook ? tone.day : tone.night).opacity(0.5)).overlay(Capsule().fill(.white.opacity(0.20))).overlay(Capsule().strokeBorder(.white.opacity(0.5), lineWidth: 1)))
                     .frame(minHeight: PR.touch).contentShape(Rectangle())
                 }
                 .buttonStyle(PRPressStyle())

@@ -151,6 +151,7 @@ struct ParaMaDay: View {
                 if let health { healthTile(health) }
             }
             .fixedSize(horizontal: false, vertical: true)
+            if let steps = brief.day.steps { stepsTile(steps) }
         }
     }
 
@@ -160,20 +161,12 @@ struct ParaMaDay: View {
         let d = brief.day
         return Button(action: onKaja) {
             VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Étel").font(.prHeadline).foregroundStyle(PR.ink)
-                    if let p = kajaPoints {
-                        Text("\(p) pont").font(.prCaption).foregroundStyle(PR.ink)
-                            .padding(.horizontal, 9).padding(.vertical, 4).background(Capsule().fill(.white.opacity(0.16)))
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(.trailing, 44)
                 PRValue(maThousands(d.kcalSoFar), unit: "/ \(maThousands(d.kcalTarget)) kcal")
+                    .padding(.trailing, 44)
                 HStack(spacing: 12) {
-                    bar("Fehérje", d.proteinG, Double(d.proteinG) / max(Double(d.proteinTarget), 1), PR.protein)
-                    bar("Szénhidrát", d.carbsG, Double(d.carbsG) / max(Double(d.kcalTarget) * 0.5 / 4, 1), PR.carbs)
-                    bar("Zsír", d.fatG, Double(d.fatG) / max(Double(d.kcalTarget) * 0.3 / 9, 1), PR.fat)
+                    bar(d.proteinG, Double(d.proteinG) / max(Double(d.proteinTarget), 1), PR.protein)
+                    bar(d.carbsG, Double(d.carbsG) / max(Double(d.kcalTarget) * 0.5 / 4, 1), PR.carbs)
+                    bar(d.fatG, Double(d.fatG) / max(Double(d.kcalTarget) * 0.3 / 9, 1), PR.fat)
                 }
             }
             .padding(PR.pad)
@@ -189,11 +182,9 @@ struct ParaMaDay: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    private func bar(_ word: String, _ g: Int, _ f: Double, _ hue: Color) -> some View {
+    private func bar(_ g: Int, _ f: Double, _ hue: Color) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text("\(g)").font(.pr(17, .regular, relativeTo: .headline)).monospacedDigit().foregroundStyle(PR.ink)
-            }
+            Text("\(g)").font(.pr(17, .regular, relativeTo: .headline)).monospacedDigit().foregroundStyle(PR.ink)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Capsule().fill(.white.opacity(0.16))
@@ -201,7 +192,6 @@ struct ParaMaDay: View {
                 }
             }
             .frame(height: 3)
-            Text(word).font(.prCaption).foregroundStyle(PR.ink3).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -227,31 +217,19 @@ struct ParaMaDay: View {
     }
 
     private var sport: some View {
-        let d = brief.day
         let it = item
         return Button(action: onSport) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Image(systemName: it?.gym == false ? "figure.run" : "dumbbell").font(.system(size: 15, weight: .regular))
-                        .foregroundStyle(ParaEdzes.gym).accessibilityHidden(true)
-                    Spacer(minLength: 4)
-                    if let t = it?.time { Text(t).font(.prLabel).monospacedDigit().foregroundStyle(PR.ink2) }
-                }
+            VStack(alignment: .leading, spacing: 10) {
+                Image(systemName: it?.gym == false ? "figure.run" : "dumbbell").font(.system(size: 15, weight: .regular))
+                    .foregroundStyle(ParaEdzes.gym).accessibilityHidden(true)
                 Text(it?.title ?? (today ? "Ma pihenőnap" : "Pihenőnap")).font(.prHeadline).foregroundStyle(PR.ink).lineLimit(3).minimumScaleFactor(0.85)
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                if let it, !it.detail.isEmpty { Text(it.detail).font(.prCaption).foregroundStyle(PR.ink3) }
+                Spacer(minLength: 0)
                 if let it, it.done {
                     Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(PR.better)
                 } else if it != nil, today {
                     Image(systemName: "play.fill").font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(PR.onPorcelain).frame(width: 36, height: 30).background(Capsule().fill(.white))
-                }
-                Spacer(minLength: 0)
-                if let steps = d.steps {
-                    VStack(alignment: .leading, spacing: 4) {
-                        PRTrack(value: Double(steps) / Double(max(d.stepsGoal, 1)), hue: ParaEdzes.gym)
-                        Text("\(maThousands(steps)) lépés").font(.prCaption).monospacedDigit().foregroundStyle(PR.ink2)
-                    }
+                        .foregroundStyle(PR.onPorcelain).frame(width: 44, height: 34).background(Capsule().fill(.white))
                 }
             }
             .padding(16)
@@ -266,12 +244,39 @@ struct ParaMaDay: View {
         .accessibilityAddTraits(.isButton)
     }
 
+    /// The steps: their own small tile, the number and a thin track (taps through to Edzés like the workout).
+    private func stepsTile(_ steps: Int) -> some View {
+        let goal = brief.day.stepsGoal
+        return Button(action: onSport) {
+            HStack(spacing: 14) {
+                Image(systemName: "figure.walk").font(.system(size: 15, weight: .regular)).foregroundStyle(ParaEdzes.gym)
+                    .accessibilityHidden(true)
+                Text(maThousands(steps)).font(.prNumberSmall).monospacedDigit().foregroundStyle(PR.ink)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(.white.opacity(0.16))
+                        Capsule().fill(ParaEdzes.gym).frame(width: max(geo.size.width * min(max(Double(steps) / Double(max(goal, 1)), 0), 1), 3))
+                    }
+                }
+                .frame(height: 3)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: PR.touch, alignment: .leading)
+            .background { PRSurface(.glass, shape: PRTileShape(radius: PR.radius)) }
+            .contentShape(PRTileShape(radius: PR.radius))
+        }
+        .buttonStyle(PRPressStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Lépések: \(steps) a \(goal)-ből")
+        .accessibilityHint("Megnyitja az Edzés oldalt")
+        .accessibilityAddTraits(.isButton)
+    }
+
     private var sportSpoken: String {
-        let d = brief.day
         var parts = ["Mozgás"]
         if let it = item { parts.append("\(it.title)\(it.time.map { ", \($0)" } ?? "")\(it.detail.isEmpty ? "" : ", \(it.detail)")\(it.done ? ", kész" : "")") }
         else { parts.append(today ? "ma pihenőnap" : "pihenőnap") }
-        if let steps = d.steps { parts.append("\(steps) lépés a \(d.stepsGoal)-ből") }
         return parts.joined(separator: ". ")
     }
 
@@ -293,8 +298,8 @@ struct ParaMaDay: View {
                         .padding(.bottom, 4)
                 }
                 if h.waiting {
-                    VStack(alignment: .leading, spacing: 8) { PRSkeleton(width: 110, height: 16); PRSkeleton(height: 10) }
-                } else {
+                    VStack(alignment: .leading, spacing: 8) { PRSkeleton(width: 110, height: 16) }
+                } else if h.summary == nil {
                     Text(h.headline).font(.pr(15.5, .medium, relativeTo: .subheadline)).foregroundStyle(PR.ink)
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 }

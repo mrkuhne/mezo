@@ -110,7 +110,11 @@ public enum PR {
     /// Opacity of the rain-and-crumple layer on glass tiles (day / night mist) and on the porcelain tile.
     public static let rainGlass: Double = 0.30
     public static let rainGlassNight: Double = 0.34
-    public static let rainPorcelain: Double = 0.07
+    public static let rainPorcelain: Double = 0.30
+    // ── the lifted light glass (the old porcelain, retired 2026-12-14): milky veil over the frost ──
+    public static let liftVeilDay: Double = 0.09
+    public static let liftVeilNight: Double = 0.12
+    public static let liftShadeDay: Double = 0.24
 
     // ── space, shape ─────────────────────────────────────────────────────────────────────────────────────────
     /// Tiles sit close, like pebbles: the gap is small on purpose.
@@ -166,8 +170,10 @@ extension EnvironmentValues {
     @Entry public var prTone: PRTone = .ma
     /// The screen's full size, for aligning the frosted copy of the backdrop under every tile.
     @Entry public var prCanvas: CGSize = .zero
-    /// True on a porcelain tile: text styles answer in dark ink.
+    /// True on a dark-ink tile (none in the light-glass look: the porcelain kind is now a lifted glass with light ink).
     @Entry public var prOnPorcelain: Bool = false
+    /// True on the lifted (light-glass) tile: ink stays light, only the primary pill turns teal.
+    @Entry public var prLifted: Bool = false
 }
 
 public extension View {

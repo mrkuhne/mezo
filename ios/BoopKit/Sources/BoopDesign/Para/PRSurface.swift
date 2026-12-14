@@ -7,7 +7,7 @@ public enum PRSurfaceKind: Sendable, Equatable {
     case glass
     /// The same glass with less tint: a quieter second level (rows inside a section, chips).
     case thin
-    /// Solid and bright: the one tile that carries the screen's action.
+    /// Light glass: the same frost with a milky veil — the one lifted tile that carries the screen's action. Ink stays light.
     case porcelain
     /// A lighter pane on the frosted ground of a not-yet-redesigned page.
     case pane
@@ -52,15 +52,32 @@ public struct PRSurface: View {
     @Environment(\.prTone) private var tone
     @Environment(\.prDay) private var day
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceTransparency) private var solid
     public init(_ kind: PRSurfaceKind = .glass, shape: PRTileShape = PRTileShape()) { self.kind = kind; self.shape = shape }
 
     public var body: some View {
         switch kind {
         case .porcelain:
-            shape.fill(PR.porcelain(day: day))
-                .overlay { PRRainLayer(porcelain: true).clipShape(shape) }
-                .overlay { shape.strokeBorder(.white.opacity(day ? 0.9 : 0.5), lineWidth: 1) }
-                .shadow(color: .black.opacity(day ? 0.16 : 0.34), radius: 18, y: 10)
+            // light glass: the frost, a deepened tone tint (keeps white text readable), a milky white veil and a brighter rim
+            let base = day ? tone.day : tone.night
+            ZStack {
+                if solid {
+                    base.overlay(Color.white.opacity(0.08))   // Reduce Transparency: a solid, dark-ish tinted fill — never white
+                } else {
+                    PRFrost(tone)
+                    base.opacity(day ? 0.90 : 0.66)
+                    if day { Color.black.opacity(PR.liftShadeDay) }
+                    Color.white.opacity(day ? PR.liftVeilDay : PR.liftVeilNight)
+                    LinearGradient(colors: [.white.opacity(day ? 0.15 : 0.14), .clear], startPoint: .topLeading, endPoint: .center)
+                    PRRainLayer(porcelain: false)
+                }
+            }
+            .clipShape(shape)
+            .overlay {
+                shape.strokeBorder(LinearGradient(colors: [.white.opacity(contrast == .increased ? 0.85 : 0.62), .white.opacity(contrast == .increased ? 0.5 : 0.16)],
+                                                  startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1)
+            }
+            .shadow(color: .black.opacity(day ? 0.12 : 0.26), radius: 14, y: 8)
         case .glass, .thin, .pane:
             let tint = (day ? tone.day : tone.night).opacity(kind == .glass ? (day ? 0.66 : 0.62) : kind == .thin ? (day ? 0.42 : 0.40) : (day ? 0.34 : 0.30))
             PRFrost(tone)
@@ -102,7 +119,7 @@ public struct PRTile<Content: View>: View {
         content
             .frame(maxWidth: .infinity, maxHeight: stretch ? .infinity : nil, alignment: .topLeading)
             .padding(padding)
-            .environment(\.prOnPorcelain, kind == .porcelain)
+            .environment(\.prLifted, kind == .porcelain)
             .background { PRSurface(kind, shape: shape) }
             .contentShape(shape)
             // the whole tile opens its page, not only the corner arrow (inner buttons still take their own taps)
@@ -168,6 +185,7 @@ public struct PRPill: View {
     var wide: Bool
     let action: () -> Void
     @Environment(\.prOnPorcelain) private var porcelain
+    @Environment(\.prLifted) private var lifted
     @Environment(\.prDay) private var day
 
     public init(_ title: String, icon: String? = nil, kind: PRButtonKind = .primary, wide: Bool = false, action: @escaping () -> Void) {
@@ -191,13 +209,13 @@ public struct PRPill: View {
 
     private var ink: Color {
         switch kind {
-        case .primary: porcelain ? .white : PR.onPorcelain
+        case .primary: (porcelain || lifted) ? .white : PR.onPorcelain
         case .secondary, .quiet: porcelain ? PR.onPorcelain : PR.ink
         }
     }
     private var fill: Color {
         switch kind {
-        case .primary: porcelain ? PR.teal : PR.porcelain(day: day)
+        case .primary: (porcelain || lifted) ? PR.teal : PR.porcelain(day: day)
         case .secondary: porcelain ? PR.onPorcelain.opacity(0.07) : .white.opacity(0.16)
         case .quiet: .clear
         }
