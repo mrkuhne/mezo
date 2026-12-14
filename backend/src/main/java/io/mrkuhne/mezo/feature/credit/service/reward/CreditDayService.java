@@ -71,7 +71,7 @@ public class CreditDayService {
             week.add(new CreditWeekDay().date(d).state(state));
         }
         int stillAhead = 7 - today.getDayOfWeek().getValue() + 1;
-        int needed = (int) Math.ceil((counted + stillAhead) * 0.8);
+        int needed = Math.max(3, (int) Math.ceil((counted + stillAhead) * 0.8));
 
         return new CreditDay()
                 .date(today)

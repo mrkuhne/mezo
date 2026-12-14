@@ -29,6 +29,11 @@ struct KeretemPage: View {
                     if showWarning {
                         NKNote("A havi mély válaszaid 80 %-át elhasználtad. Ha elfogynak, egy kredit egy újabbat ad.", hue: hue)
                     }
+                    if let day = store.day {
+                        KeretemNap(hue: hue, day: day)
+                    } else if store.dayFailed {
+                        Text("A mai napod kreditjei most nem töltődtek be.").nkFont(14).foregroundStyle(VK.ink3)
+                    }
                     NKBare("Ami még maradt", hue: hue) {
                         VStack(spacing: 10) { ForEach(meters(o), id: \.feature) { meter($0, o) } }
                     }
@@ -44,7 +49,11 @@ struct KeretemPage: View {
                 }
             }
         }
-        .task { await store.refresh(); markWarning() }
+        .task {
+            async let day: Void = store.refreshDay(today: Self.today())
+            await store.refresh(); markWarning()
+            await day
+        }
         .sheet(item: Binding(get: { store.denial.map(DenialBox.init) }, set: { if $0 == nil { store.denial = nil } })) { box in
             CreditUnlockSheet(denial: box.denial, storeEnabled: store.overview?.storeEnabled == true,
                               what: "Kredit vásárlása", why: KeretemPage.why(box.denial)) {}
@@ -81,7 +90,7 @@ struct KeretemPage: View {
                 }
                 .accessibilityElement(children: .ignore).accessibilityLabel("Kredit: \(creditText(o.balanceTenths))")
                 if o.tier == "FREE" {
-                    Text("Minden naplózás hoz egy keveset.").nkFont(14).foregroundStyle(VK.ink2)
+                    Text("A megtervezett napod hozza a kreditet.").nkFont(14).foregroundStyle(VK.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if let renews = o.renewsOn.flatMap(creditDay) {
                     Text("\(renews) +\(creditText(o.nextGrantTenths)) · plafon \(creditText(o.ceilingTenths))")

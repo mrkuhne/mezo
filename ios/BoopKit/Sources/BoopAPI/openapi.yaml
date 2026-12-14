@@ -48793,7 +48793,7 @@ components:
           type: integer
           description: >-
             Perfect days the week needs for its bonus, counting the days still
-            ahead as real days
+            ahead as real days (at least 3)
         weekBonusTenths:
           type: integer
         weekNeutralDays:

@@ -72,11 +72,36 @@ enum CreditPreview {
     }
 }
 
+extension CreditPreview {
+    /// mezo-r36n9.480: the spike's sample day; `-previewCreditDay kimelo` shows a kímélő day.
+    static var day: String {
+        let kimelo = UserDefaults.standard.string(forKey: "previewCreditDay") == "kimelo"
+        let today = KeretemPage.today()
+        return #"""
+        {"date":"\#(today)","todayTenths":\#(kimelo ? 0 : 3),"maxTenths":10,"yesterdayTenths":8,"neutral":\#(kimelo),
+         "items":[{"key":"chain-morning","tenths":1,"status":"\#(kimelo ? "none" : "done")","detail":"kész"},
+                  {"key":"chain-evening","tenths":1,"status":"\#(kimelo ? "none" : "open")","detail":"még nincs kész"},
+                  {"key":"checkins","tenths":2,"status":"\#(kimelo ? "none" : "open")","detail":"2 / 4 megvan"},
+                  {"key":"food","tenths":2,"status":"\#(kimelo ? "none" : "open")","detail":"kalória ±10 %, fehérje a célig · éjjel dől el"},
+                  {"key":"training","tenths":2,"status":"\#(kimelo ? "none" : "done")","detail":"1 / 1 kész"},
+                  {"key":"perfect-day","tenths":2,"status":"\#(kimelo ? "none" : "open")","detail":"ha minden megvan, ami mára tervezve volt"}],
+         "week":[{"date":"2026-12-14","state":"perfect"},{"date":"2026-12-15","state":"perfect"},
+                 {"date":"2026-12-16","state":"short"},{"date":"2026-12-17","state":"perfect"},
+                 {"date":"2026-12-18","state":"neutral"},{"date":"2026-12-19","state":"today"},
+                 {"date":"2026-12-20","state":"ahead"}],
+         "weekPerfectDays":3,"weekNeededDays":5,"weekBonusTenths":10,"weekNeutralDays":1}
+        """#
+    }
+}
+
 struct CreditPreviewTransport: ClientTransport {
     func send(_ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String) async throws -> (HTTPResponse, HTTPBody?) {
         try await Task.sleep(for: .milliseconds(300))
         if CreditPreview.state == "offline" { throw URLError(.notConnectedToInternet) }
         var h = HTTPFields(); h[.contentType] = "application/json"
+        if operationID == "getCreditDay" {
+            return (HTTPResponse(status: .ok, headerFields: h), HTTPBody(CreditPreview.day))
+        }
         if operationID == "buyCreditExtra" {
             var sent = Data()
             if let body { sent = try await Data(collecting: body, upTo: 1 << 12) }

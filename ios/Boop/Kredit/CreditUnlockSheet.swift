@@ -40,7 +40,7 @@ struct CreditUnlockSheet: View {
                 ? "Most \(creditText(denial.balanceTenths)) kredited van, ez nem elég"
                 : "Egyenleg utána: \(creditText(denial.balanceTenths - denial.priceTenths)) kredit")
             if denial.needsCredit && !storeEnabled {
-                Text("Kreditet venni hamarosan itt lehet. Addig minden naplózás hoz egy keveset.")
+                Text("Kreditet venni hamarosan itt lehet. Addig a megtervezett napod hoz egy keveset.")
                     .nkFont(15).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             } else {
                 NKPill(denial.needsCredit ? "Kredit vásárlása" : what) {

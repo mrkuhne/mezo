@@ -11,6 +11,11 @@ public struct CreditClient: Sendable {
         try await call(.get, "/api/credit/me", operationID: "getCreditOverview", body: nil)
     }
 
+    /// mezo-r36n9.480: today's planned-day items, yesterday's earning and the week (Keretem's day card).
+    public func day() async throws(CreditError) -> CreditDay {
+        try await call(.get, "/api/credit/day", operationID: "getCreditDay", body: nil)
+    }
+
     /// Buys one background extra (a council evening, a night search) for `date` (yyyy-MM-dd).
     public func buyExtra(_ feature: String, date: String) async throws(CreditError) -> CreditOverview {
         struct Body: Encodable { let feature: String; let date: String }
@@ -27,8 +32,8 @@ public struct CreditClient: Sendable {
         return try await call(.post, "/api/credit/apple/transactions", operationID: "postAppleTransaction", body: data)
     }
 
-    private func call(_ method: HTTPRequestMethod, _ path: String, operationID: String,
-                      body: Data?) async throws(CreditError) -> CreditOverview {
+    private func call<T: Decodable>(_ method: HTTPRequestMethod, _ path: String, operationID: String,
+                                    body: Data?) async throws(CreditError) -> T {
         let answer: (status: Int, body: Data)
         do {
             answer = try await raw.sendStatus(method.http, path, operationID: operationID, body: body)
@@ -37,7 +42,7 @@ public struct CreditClient: Sendable {
         }
         switch answer.status {
         case 200..<300:
-            do { return try PlanJSON.decoder.decode(CreditOverview.self, from: answer.body) } catch { throw .fetch(.server) }
+            do { return try PlanJSON.decoder.decode(T.self, from: answer.body) } catch { throw .fetch(.server) }
         case 402:
             do { throw CreditError.denied(try PlanJSON.decoder.decode(CreditDenial.self, from: answer.body)) }
             catch let e as CreditError { throw e } catch { throw .fetch(.server) }

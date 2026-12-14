@@ -12,6 +12,10 @@ public final class CreditStore {
     public private(set) var fetchedAt: Date?
     /// True when nothing could be shown at all (no answer, nothing cached) — the page offers a retry.
     public private(set) var failed = false
+    /// mezo-r36n9.480: Keretem's day card; cached per day, so a day-old answer never shows as today.
+    public private(set) var day: CreditDay?
+    /// True when the day card has nothing to show (no answer, nothing cached for today).
+    public private(set) var dayFailed = false
     /// The refusal waiting for the unlock sheet; the page sets it back to nil when the sheet closes.
     public var denial: CreditDenial?
 
@@ -21,6 +25,7 @@ public final class CreditStore {
 
     static let endpoint = "credit/me"
     static let key = "current"
+    static let dayEndpoint = "credit/day"
     static let maxAge: TimeInterval = 12 * 3600
 
     public init(client: CreditClient?, cache: ServerCache?) {
@@ -39,6 +44,22 @@ public final class CreditStore {
         } catch {
             stale = overview != nil
             failed = overview == nil
+        }
+    }
+
+    /// Reads today's planned-day card (`today` = yyyy-MM-dd on the phone); offline the cached one for today stays.
+    public func refreshDay(today: String) async {
+        if day?.date != today {
+            day = await cache?.get(CreditDay.self, endpoint: Self.dayEndpoint, date: today, maxAge: Self.maxAge)?.value
+        }
+        guard let client else { dayFailed = day == nil; return }
+        do {
+            let value = try await client.day()
+            day = value
+            dayFailed = false
+            try? await cache?.put(value, endpoint: Self.dayEndpoint, date: today)
+        } catch {
+            dayFailed = day == nil
         }
     }
 

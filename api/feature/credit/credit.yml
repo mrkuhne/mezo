@@ -212,7 +212,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/CreditWeekDay' }
         weekPerfectDays: { type: integer }
-        weekNeededDays: { type: integer, description: 'Perfect days the week needs for its bonus, counting the days still ahead as real days' }
+        weekNeededDays: { type: integer, description: 'Perfect days the week needs for its bonus, counting the days still ahead as real days (at least 3)' }
         weekBonusTenths: { type: integer }
         weekNeutralDays: { type: integer }
     AppleSignedTransaction:
