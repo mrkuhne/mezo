@@ -33299,6 +33299,13 @@ components:
             / grounding / clinical) even after the corrective retry — render it
             flagged, honest (old docs §4.5 [degraded] semantics). Always false
             on user rows.
+        smartModel:
+          type: boolean
+          description: >-
+            mezo-r36n9.458 (D7) — true when the smart model made this answer
+            (not fast mode and not degraded to the cheap model by the budget);
+            the app shows a tiny mark. Old rows fall back to mode != fast.
+            Always false on user rows.
         tools:
           type: array
           description: >-

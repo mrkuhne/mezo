@@ -84,6 +84,13 @@ struct ChatAnswerView: View {
     }
 
     @ViewBuilder private var pills: some View {
+        // mezo-r36n9.458 (D7): the smart model's tiny mark leads the row; a quick answer has none
+        if message.smartModel {
+            VKSmartGlyph(color: VK.ink2, size: 13)
+                .frame(width: 22, height: 30)
+                .accessibilityElement()
+                .accessibilityLabel("Okos modell")
+        }
         if !message.sources.isEmpty {
             pill(.sources, icon: "search", count: message.sources.count, label: "Utánanézett", unit: "forrás")
         }

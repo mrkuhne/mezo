@@ -90,12 +90,17 @@ public struct ChatMessage: Equatable, Identifiable, Sendable, Codable {
     public var attribution: String?
     /// Boop's action cards under the answer (mezo-r36n9.407) — optional so older saved conversations still load.
     public var actionCards: [ChatAction]?
+    /// The smart model made this answer (mezo-r36n9.458, D7) — stored optional so older saved conversations still load.
+    public var servedSmart: Bool?
+    /// The tiny smart-model mark shows on this answer.
+    public var smartModel: Bool { servedSmart ?? false }
     public init(id: String, mine: Bool, text: String, sources: [ChatSource] = [], memories: [ChatMemory] = [],
                 facts: [String] = [], factTopics: [String] = [], council: [ChatCouncilLine] = [], followUps: [String] = [],
                 reaction: ChatReaction? = nil, degraded: Bool = false,
                 turnUserMessageId: String? = nil, state: State = .shown, photoIds: [String] = [], file: ChatFileRef? = nil,
-                attribution: String? = nil, actions: [ChatAction] = []) {
+                attribution: String? = nil, actions: [ChatAction] = [], smartModel: Bool = false) {
         actionCards = actions.isEmpty ? nil : actions
+        servedSmart = smartModel ? true : nil
         self.file = file; self.attribution = attribution
         self.id = id; self.mine = mine; self.text = text; self.sources = sources; self.memories = memories
         self.facts = facts; self.factTopics = factTopics.isEmpty ? nil : factTopics; self.councilLines = council.isEmpty ? nil : council; self.followUps = followUps; self.reaction = reaction; self.degraded = degraded
@@ -173,6 +178,7 @@ struct ChatWireMessage: Decodable, Sendable {
     struct File: Decodable, Sendable { let id: String; let name: String?; let pages: Int? }
     let file: File?
     let actions: [ChatWireAction]?
+    let smartModel: Bool?
 }
 
 /// `ConversationResponse`, lenient.
@@ -234,7 +240,8 @@ enum ChatMapping {
                            followUps: Array((w.followUps ?? []).prefix(3)), degraded: w.degraded ?? false,
                            turnUserMessageId: w.turnUserMessageId, photoIds: Array((w.photoIds ?? []).prefix(4)),
                            file: w.file.map { ChatFileRef(id: $0.id, name: $0.name ?? "fájl", pages: $0.pages) },
-                           attribution: w.attribution, actions: (w.actions ?? []).compactMap(\.action))
+                           attribution: w.attribution, actions: (w.actions ?? []).compactMap(\.action),
+                           smartModel: w.smartModel ?? false)
     }
 
     static func thread(_ c: ChatWireConversation) -> ChatThread {

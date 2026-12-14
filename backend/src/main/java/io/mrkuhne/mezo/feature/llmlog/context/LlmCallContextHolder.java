@@ -59,6 +59,14 @@ public class LlmCallContextHolder {
         return level != null ? level : LlmBudgetLevel.OK;
     }
 
+    /**
+     * mezo-r36n9.458: the level a call of {@code feature} would get right now, outside any tagged scope — so a
+     * finished chat answer can say whether the budget sent it to the cheap model (the smart-model mark).
+     */
+    public LlmBudgetLevel levelFor(String feature) {
+        return llmBudgetGate.levelFor(feature);
+    }
+
     public void clear() {
         CONTEXT.remove();
         BUDGET.remove();
