@@ -1280,6 +1280,21 @@ mezo:
       # Monday 07:30 — after the dawn cluster and outside the 22:00-07:00 quiet window, so the one
       # "Rendet raktam" notification lands when the user wakes, not at 03:00.
       cron: "0 30 7 * * MON"
+    # Atlas memória switch catalogue (mezo-r36n9.485, plan 2026-12-14-atlas-phase-1.md). Every switch ships OFF;
+    # production flips one only with the owner's named OK (k8s env MEZO_ATLAS_*).
+    atlas:
+      # 1.2 — one current-fact rule in every reader.
+      current-rule: ${MEZO_ATLAS_CURRENT_RULE:false}
+      # 1.2 — the extractor proposes which fact a correction replaces; acceptance supersedes it.
+      supersede-on-correction: ${MEZO_ATLAS_SUPERSEDE:false}
+      # 1.3 — forget reaches every derived copy and cannot be relearned.
+      forget-v2: ${MEZO_ATLAS_FORGET_V2:false}
+      # 1.4 — memory blocks fenced as data, with provenance labels.
+      trust-fence: ${MEZO_ATLAS_TRUST_FENCE:false}
+      # 1.4 — extraction sees only the user's own words.
+      user-only-evidence: ${MEZO_ATLAS_USER_ONLY_EVIDENCE:false}
+      # 1.4 — tools apply the prompt's visibility rules.
+      tool-parity: ${MEZO_ATLAS_TOOL_PARITY:false}
     memory-platform:
       # Vector generation served by the new retrieval path; re-embedding never flips this value.
       # mezo-lb2yb: production serves openai-text-embedding-3-small-768-v1 (k3s env) — the same
