@@ -3418,5 +3418,19 @@
     ],
     "mi_valtozott": "Boop minden AI-funkciója az OpenAI újabb generációján fut. Az egyszerű kérések, a kártyák, az ételfelismerés és a rövid háttérmunkák a 6 Lunán, a mély chatkérdések, a napi kártyák, a heti áttekintés, az emlékkönyv és a profil a 6.1 Terrán, a hipotézisek a 6.2 Solon. Egy funkciónkénti mérés szerint a válaszok legalább olyan jók, a havi AI-költség kb. 40%-kal kisebb. A telefonon nincs teendő.",
     "verzio": "3.121.0"
+  },
+  "83585ccec": {
+    "cim": "Kredit a megtervezett napért",
+    "datum": "2026-12-14",
+    "tipus": "Új funkció",
+    "hova": [
+      "Háttérrendszer",
+      "iPhone app"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.480"
+    ],
+    "mi_valtozott": "Nem a naplózás hoz kreditet, hanem az, ha megcsinálod, amit a napra terveztél: a reggeli és az esti lánc (0,1–0,1), mind a négy check-in (0,2), a kalória és a fehérje a célon (0,2), a tervezett edzés (0,2), és ha minden megvan, a tökéletes nap (+0,2). Ha a hét napjainak legalább 80 %-a tökéletes, még +1,0 jár. A szerver hajnalban írja jóvá az előző napot; a kímélő nap semleges. A Keretem oldalon látod, mi van már meg ma, mennyi jött tegnap, és hány tökéletes nap kell még a hétből. Az első így jóváírt nap december 15."
   }
 }
