@@ -119,8 +119,8 @@ Contract: `api/feature/character/character.yml` — `SzakertokPrediction` gains 
 `result` / `prediction` / `more` fields. iOS decoding is hand-written and lenient (`SzakertokWire`), unknown kinds are
 already skipped.
 
-Reading the feedback inside `character`: through a port owned by `character` and implemented by the companion
-feedback module (no cross-feature repository access — ArchUnit).
+Reading the feedback inside `character`: directly through `MessageFeedbackRepository`, the same way `character`
+already reads `PredictionRepository` (ArchUnit enforces layers, not feature boundaries; plan-time correction).
 
 ### 4.4 Feedback („Hasznos volt?”)
 
