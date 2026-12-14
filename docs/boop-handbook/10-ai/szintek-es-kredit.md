@@ -68,7 +68,7 @@ indulásakor vagy a következő hajnalon pótolja, és egy hónapban csak egysze
 3. A havi feltöltés a megújulás napján jön, és csak a plafonig tölt (Plus: +15, plafon 30; Pro: +50, plafon 100).
    A kredit nem jár le.
 4. Hajnali fél ötkor a szerver minden fiókra megnézi a tegnapi és a tegnapelőtti napot: a Szokások láncait, a négy
-   check-int, az Évad napi ítéletét (étel, tervezett edzés, kímélő nap), és tételenként jóváírja, ami megvolt; hétfőn (és kedden még
+   check-int, a Rutin napi ítéletét (étel, tervezett edzés, kímélő nap), és tételenként jóváírja, ami megvolt; hétfőn (és kedden még
    egyszer, hogy a vasárnap késve beírt dolgok is számítsanak) a múlt hetet is. Az új szabály szerint az első jóváírt nap 2026. december 15. Ugyanaz a tétel soha nem jár kétszer. A Keretem napi kártyája ugyanezt a számolást mutatja a mai
    napra, élőben; a telefon a következő frissítéskor pörgeti fel a számot.
 5. Vásárláskor a telefon az App Store-tól kapott, aláírt igazolást elküldi a szervernek. A szerver Apple tanúsítványával
