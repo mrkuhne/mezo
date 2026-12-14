@@ -98,6 +98,9 @@ struct BoopTabView: View {
     @State private var fileImporterOpen = false
     @State private var fileViewer: FileViewing?
     @State private var previewURL: URL?
+    /// The workout editor over the chat (*Módosítom* on an own workout card).
+    @State private var workoutEdit: WorkoutEdit?
+    @Environment(\.planClient) private var plan
     @FocusState private var typing: Bool
 
     static let offlineLine = "Nincs net · a kérdésed elküldöm, amint lesz"
@@ -237,6 +240,13 @@ struct BoopTabView: View {
         }
         .nkToast($toast)
         .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
+        .fullScreenCover(item: $workoutEdit) { w in
+            NavigationStack {
+                BlockBuilderPage(model: w.model, initialMode: .napok,
+                                 custom: .init(back: { workoutEdit = nil }, onSaved: {}, onDeleted: { workoutEdit = nil }),
+                                 onClose: { workoutEdit = nil })
+            }
+        }
         .confirmationDialog("Lecseréled a félbehagyott Rutinodat?",
                             isPresented: Binding { rutinWaiting != nil } set: { if !$0 { rutinWaiting = nil } },
                             titleVisibility: .visible, presenting: rutinWaiting) { draft in
@@ -389,14 +399,43 @@ struct BoopTabView: View {
         return ChatActionCards(
             actions: m.actions, busy: chat.busyActions, problems: chat.actionProblems, online: online,
             onConfirm: { list, edited in
-                if let card = list.first, card.kind == .rutin { handOver(card) } else {
+                if let card = list.first, card.kind == .questions {
+                    // the answers go on as his message: Boop builds the workout from them (mezo-r36n9.449)
+                    let words = ChatActionText.answerMessage(edited[card.id] ?? card.payload)
+                    Task {
+                        await chat.confirm(list, edited: edited, online: ritmus?.online ?? true)
+                        // only a card the server took: an expired one would send answers Boop cannot use
+                        if chat.actionProblems[card.id] == nil, chat.status(of: card.id) == .done, !chat.answering {
+                            _ = await chat.ask(words, online: ritmus?.online ?? true)
+                        }
+                    }
+                } else if let card = list.first, card.kind == .rutin { handOver(card) } else {
                     Task { await chat.confirm(list, edited: edited, online: ritmus?.online ?? true) }
                 }
             },
             onUndo: { a in Task { await chat.undo(a, online: ritmus?.online ?? true) } },
             onDismiss: { list in Task { await chat.dismiss(list) } },
             onReopen: { chat.reopen($0) }, onOpen: onScreen,
-            onSay: { words in if !chat.answering { Task { _ = await chat.ask(words, online: ritmus?.online ?? true) } } })
+            onSay: { words in if !chat.answering { Task { _ = await chat.ask(words, online: ritmus?.online ?? true) } } },
+            onEdit: { card in editWorkout(card, chat) })
+    }
+
+    /// *Módosítom* on an own workout card: the existing workout editor with the card's rows; its *Mentés* confirms the
+    /// card with what he set (mezo-r36n9.449). A refusal keeps the editor open.
+    private func editWorkout(_ card: ChatAction, _ chat: ChatStore2) {
+        guard let plan else { toast = "Most nem tudom megnyitni a szerkesztőt."; return }
+        let model = BlockBuilderModel(client: plan, source: .custom(id: nil))
+        model.customName = card.payload["name"]?.text ?? ""
+        model.seed = ChatActionText.workoutExercises(card.payload)
+        model.saveDraft = { name, rows throws(PlanFetchError) in
+            let edited = ChatActionText.workoutPayload(card.payload, name: name, rows: rows)
+            await chat.confirm([card], edited: [card.id: edited], online: ritmus?.online ?? true)
+            // a refusal, or a card the server put away (expired): the editor stays open with the failure line
+            if chat.actionProblems[card.id] != nil || chat.status(of: card.id) != .done { throw PlanFetchError.rejected(nil) }
+            workoutEdit = nil
+        }
+        workoutEdit = WorkoutEdit(model: model)
+        Task { await model.load() }
     }
 
     /// „Átnézem a végigvezetőben": the talked-through Rutin opens on the guided flow's summary; only there is it accepted.
@@ -625,4 +664,10 @@ extension BoopTabView {
         addPhotos(ChatPhotoSamples.all.prefix(n).compactMap { $0.jpegData(compressionQuality: 0.9) })
         #endif
     }
+}
+
+/// The workout editor opened from Boop's card.
+struct WorkoutEdit: Identifiable {
+    let id = UUID()
+    let model: BlockBuilderModel
 }

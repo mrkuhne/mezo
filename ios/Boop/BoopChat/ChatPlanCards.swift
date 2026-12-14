@@ -7,7 +7,7 @@ import BoopDesign
 
 extension ChatAction {
     var isPlan: Bool {
-        switch kind { case .habit, .experiment, .recipe, .menu, .rutin: true; default: false }
+        switch kind { case .habit, .experiment, .recipe, .menu, .rutin, .customWorkout, .questions: true; default: false }
     }
 }
 
@@ -30,6 +30,8 @@ struct ChatPlanCard: View {
     let onConfirm: ([ChatAction], [String: ChatActionPayload]) -> Void
     let onDismiss: ([ChatAction]) -> Void
     let onSay: (String) -> Void
+    /// *Módosítom* on an own workout: the workout editor opens over the chat with the card's rows.
+    var onEdit: (ChatAction) -> Void = { _ in }
     @State private var editing = false
     @State private var page = false
 
@@ -38,9 +40,12 @@ struct ChatPlanCard: View {
     var body: some View {
         if let t = ChatActionText(action, payload: payload.wrappedValue, now: now) {
             let paged = t.kind == .recipe || t.kind == .menu
+            let workout = t.kind == .customWorkout
             ChatCardFrame(art: ChatActionLook.art(t), title: t.title, hue: ChatActionLook.hue(t.kind), confirm: t.confirm,
-                          busy: busy, problem: problem, online: online, editing: paged || t.kind == .rutin ? nil : $editing,
-                          writable: t.writable, second: paged ? ("Megnézem", { page = true }) : nil, wide: t.kind == .rutin,
+                          busy: busy, problem: problem, online: online, editing: paged || workout || t.kind == .rutin || t.kind == .questions ? nil : $editing,
+                          writable: t.writable,
+                          second: paged ? ("Megnézem", { page = true }) : workout ? ("Módosítom", { onEdit(action) }) : nil,
+                          wide: t.kind == .rutin || t.kind == .questions,
                           onConfirm: confirm, onDismiss: { onDismiss([action]) }) {
                 VStack(alignment: .leading, spacing: 14) {
                     switch t.kind {
@@ -49,6 +54,8 @@ struct ChatPlanCard: View {
                     case .recipe: RecipeFace(text: t)
                     case .menu: MenuFace(text: t, busy: busy || !online) { onSay("Kérek másik heti menüt.") }
                     case .rutin: RutinFace(text: t)
+                    case .customWorkout: WorkoutFace(text: t)
+                    case .questions: QuestionsFace(text: t, payload: payload)
                     default: EmptyView()
                     }
                 }
@@ -58,7 +65,9 @@ struct ChatPlanCard: View {
             }
             #if DEBUG
             .onAppear {
-                if UserDefaults.standard.bool(forKey: "chatCardEdit") { if paged { page = true } else { editing = true } }
+                if UserDefaults.standard.bool(forKey: "chatCardEdit") {
+                    if t.kind == .customWorkout { onEdit(action) } else if paged { page = true } else { editing = true }
+                }
             }
             #endif
         }
@@ -261,6 +270,87 @@ private struct RecipeFace: View {
             let more = text.foods.count - 5
             Text([more > 0 ? "és még \(more) hozzávaló" : nil, "\(text.servings) adag", "\(text.steps.count) lépés"]
                 .compactMap(\.self).joined(separator: " · ")).font(.footnote).foregroundStyle(VK.ink2)
+        }
+    }
+}
+
+// MARK: - Own workout (mezo-r36n9.449)
+
+private struct WorkoutFace: View {
+    let text: ChatActionText
+    var body: some View {
+        let rows = text.workoutRows
+        PlanValue(words: text.value, changed: text.changed("name"))
+        Text(["\(rows.count) gyakorlat", text.workoutMinutes.map { "kb. \($0) perc" }].compactMap(\.self).joined(separator: " · "))
+            .font(.subheadline.weight(.medium)).foregroundStyle(VK.ink2)
+        VStack(alignment: .leading, spacing: 9) {
+            ForEach(rows.prefix(8)) { r in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        HStack(spacing: 6) {
+                            Text(r.name).font(.subheadline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+                            if r.changed { ChangedTag() }
+                        }
+                        let sub = [r.weight, r.reserve].compactMap(\.self).joined(separator: " · ")
+                        if !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(VK.ink2) }
+                        if r.technique != nil || r.challenge {
+                            HStack(spacing: 6) {
+                                if let tech = r.technique { WorkoutTag(words: "Utolsó: " + tech) }
+                                if r.challenge { WorkoutTag(words: "Kihívás") }
+                            }
+                        }
+                    }
+                    Spacer(minLength: 8)
+                    Text(r.sets).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).monospacedDigit()
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if rows.count > 8 { Text("és még \(rows.count - 8) gyakorlat").font(.footnote).foregroundStyle(VK.ink2) }
+        }
+        if let style = text.workoutStyle {
+            Text("Ismétlés, tartalék és technika: ahogy az app ajánlja (\(style.lowercased()) edzésmód)")
+                .font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+        }
+        if let replaced = text.replacedWorkout {
+            HStack(spacing: 8) {
+                Image(systemName: "arrow.uturn.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2).accessibilityHidden(true)
+                Text("\(replaced) mára kimarad").font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+private struct WorkoutTag: View {
+    let words: String
+    var body: some View {
+        Text(words).font(.caption.weight(.semibold)).foregroundStyle(VKHue.terheles.text)
+            .padding(.horizontal, 8).padding(.vertical, 3)
+            .background(Capsule().fill(VKHue.terheles.text.opacity(0.14)))
+    }
+}
+
+// MARK: - Questions before a plan (mezo-r36n9.449)
+
+private struct QuestionsFace: View {
+    let text: ChatActionText
+    @Binding var payload: ChatActionPayload
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            ForEach(text.questions) { q in
+                VStack(alignment: .leading, spacing: 9) {
+                    Text(q.text).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+                    NKFlowRow(spacing: 8, rowSpacing: 8) {
+                        ForEach(q.options) { o in
+                            VKChip(o.label, on: q.answer == o.id) {
+                                payload = ChatActionText.answering(payload, question: q.id, option: o.id)
+                            }
+                            .accessibilityAddTraits(q.answer == o.id ? .isSelected : [])
+                        }
+                    }
+                }
+            }
         }
     }
 }

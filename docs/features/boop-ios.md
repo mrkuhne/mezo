@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-12
+updated: 2026-12-14
 tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -17,6 +17,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 ---
 
 # Boop — native iOS app — Feature Documentation
+
+> **2026-12-14 — A workout for today from the chat (`mezo-r36n9.449`).** Two new card kinds: `questions` (tap chips, `NKFlowRow` + `VKChip`; *Kész, rakd össze* only when every question has an answer; on a successful confirm `BoopTabView` sends `ChatActionText.answerMessage` as his message) and `custom_workout` (`WorkoutFace`: rows with sets × reps, kb. weight, reserve, „Utolsó: <technique>” and „Kihívás” tags, the style line, the „… mára kimarad” row; second button *Módosítom*). *Módosítom* opens `BlockBuilderPage` in custom mode over the chat with `BlockBuilderModel.source = .custom(id: nil)`, `seed` = the card's rows and `saveDraft` = confirm the card with `ChatActionText.workoutPayload(...)` (a refusal keeps the editor open). The done card's **Indítom** routes `edzes_indit:<id>` → `RitmusRouter.ownWorkoutStart` → `EdzesRoom.startOwnWorkout` (the same start as the Egyedi edzés page; „Már fut egy edzés” when one runs). The custom editor now evaluates with the running block's style (else `balanced`), so the rep range shows „ajánlott” and the technique picker „Boop ajánlása”. DEBUG: `-chatCard workout|workoutdone|workoutq|workoutq2`, `-chatCardEdit YES` opens the editor from the workout card.
 
 > **2026-12-13 — Boop's chat opens the Saját edzés page (`mezo-r36n9.447`).** `VilagosShell.openScreen("sajat_edzes")` sets `RitmusRouter.ownWorkoutAsked` and opens the Edzés tab; `EdzesRoom` takes the flag once (`onChange(initial:)`) and sets `fulLayer = .custom` after the tab settles (a destination set in the same tick is dropped). DEBUG: `-previewOwnWorkout YES`. The open card uses the barbell art.
 

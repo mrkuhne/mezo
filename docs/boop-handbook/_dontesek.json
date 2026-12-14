@@ -1,5 +1,30 @@
 {
   "_leiras": "Tulajdonosi döntések magyarul (forrás: docs/superpowers/research/boop-standalone/14-decisions.md + a Boop specek). Új döntés = új sor, a kulcs soha nem változik.",
+  "d-2026-12-14-edzes-kerdesekkel": {
+    "cim": "Mielőtt Boop edzést rak össze, mindig kérdez",
+    "datum": "2026-12-14",
+    "suly": "Közepes",
+    "terulet": [
+      "Boop",
+      "Edzés"
+    ],
+    "levaltotta": "Boop nem tudott edzést összerakni, csak az Egyedi edzés oldalt nyitotta meg.",
+    "valasztas": "Előbb egy kérdéskártya jön legalább három kérdéssel (idő, hogy érzed magad, mennyire nyomnád; ha van betervezett edzés, helyette vagy mellé), koppintós válaszokkal. Utána jön az edzéskártya, amit a megszokott szerkesztőben lehet átírni.",
+    "miert": "A tulajdonos szava: a chatnek „kötelezően legalább 3 releváns kérdést” kell feltennie, mielőtt edzést csinál, és a válaszokból kell kijönnie a legoptimálisabb edzésnek.",
+    "kovetkezmeny": "Kérdéskártya nélkül Boop nem tud edzéskártyát adni. A válaszok üzenetként a beszélgetésben is látszanak. Fáradtan kevesebb sorozat, fájdalomnál kíméli azt a részt, könnyedén nincs technika és kihívás."
+  },
+  "d-2026-12-14-egyedi-edzes-ajanlas": {
+    "cim": "Az egyedi edzés is az app ajánlásával érkezik",
+    "datum": "2026-12-14",
+    "suly": "Közepes",
+    "terulet": [
+      "Edzés"
+    ],
+    "levaltotta": "Az egyedi edzések gyakorlatai pontosan úgy mentődtek, ahogy beírtad: ajánlott ismétlés, tartalék, technika és kihívás nélkül.",
+    "valasztas": "Amit újonnan teszel egy egyedi edzésbe (kézzel vagy Boop-pal), az a futó mezociklusod edzésmódja szerinti ismétléssel, tartalékkal és pihenővel érkezik, a gyakorlathoz ajánlott technikával (legfeljebb kettő), egy új edzés pedig egy kihívással. A szerkesztő megmutatja, mit ajánl Boop.",
+    "miert": "A tulajdonos 12-13-i egyedi edzésén egyik gyakorlatnál sem volt ajánlás; szerinte „automatikusan ezzel beállítva kéne érkeznie a gyakorlatoknak és az edzéseknek”.",
+    "kovetkezmeny": "A már elmentett egyedi edzések nem változnak maguktól; amit kézzel állítasz be, az marad. Ha a mezociklusodban ki vannak kapcsolva a technikák, technika és kihívás sem jön."
+  },
   "d-2026-12-14-ai-koltseg": {
     "cim": "Egy felhasználó AI-költsége havi 20 dollár körül, utána olcsó modell",
     "datum": "2026-12-14",

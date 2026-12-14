@@ -341,30 +341,70 @@ class MesoTemplateStyleIT extends ApiIntegrationTest {
     }
 
     @Test
-    void styledExerciseInCustomWorkoutIsNotStamped() {
+    void customWorkoutStampsOnlyTheRowsItHasNotStoredBefore() {
+        // mezo-r36n9.449: no current run → balanced; an exercise's own style beats it
         UUID owner = ownerId();
         GymExerciseInput press = styled(ex("Machine Chest Press", "chest-mid", GymExerciseInput.TypeEnum.COMPOUND,
             catalog("machine-chest-press")), TrainingStyle.VOLUME);
-        GymExerciseInput fly = styled(ex("Cable Fly", "chest-mid", GymExerciseInput.TypeEnum.ISOLATION,
-            catalog("cable-fly")), TrainingStyle.HEAVY);
-        fly.setRestSec(75);
+        GymExerciseInput fly = ex("Cable Fly", "chest-mid", GymExerciseInput.TypeEnum.ISOLATION, catalog("cable-fly"));
 
         CustomWorkoutResponse created = trainService.createCustomWorkout(owner,
             CustomWorkoutUpsertRequest.builder().name("Saját").exercises(List.of(press, fly)).build());
 
         List<GymExercise> e = created.getExercises();
-        assertStamp(e.get(0), 8, 12, 3, 1, null, null);
-        assertThat(e.get(0).getTrainingStyle()).isEqualTo(TrainingStyle.VOLUME);
-        assertStamp(e.get(1), 8, 12, 3, 1, 75, null);
-        // a web-style update (no style field) carries the exercise's own fields over, still unstamped
+        assertThat(e.get(0).getRepMin()).isEqualTo(10);
+        assertThat(e.get(0).getRepMax()).isEqualTo(15);
+        assertThat(e.get(0).getTargetRIR()).isEqualTo(2);
+        assertThat(e.get(1).getRepMin()).isEqualTo(10);
+        assertThat(e.get(1).getRepMax()).isEqualTo(15);
+        assertThat(e.get(1).getTargetRIR()).isEqualTo(1);
+        // the stored rows come back by hand-set values (as a pre-style row would): kept, not stamped again
+        List<GymExerciseInput> back = new java.util.ArrayList<>(e.stream().map(MesoTemplateStyleIT::webInput).toList());
+        back.get(1).setRepMin(12);
+        back.get(1).setRepMax(14);
+        back.add(ex("Pec Deck", "chest-mid", GymExerciseInput.TypeEnum.ISOLATION, catalog("pec-deck")));
         CustomWorkoutResponse updated = trainService.updateCustomWorkout(owner, created.getId(),
-            CustomWorkoutUpsertRequest.builder().name("Saját").exercises(e.stream().map(MesoTemplateStyleIT::webInput)
-                .toList()).build());
-        assertThat(updated.getExercises().get(0).getTrainingStyle()).isEqualTo(TrainingStyle.VOLUME);
-        assertThat(updated.getExercises().get(1).getTrainingStyle()).isEqualTo(TrainingStyle.HEAVY);
-        assertStamp(updated.getExercises().get(1), 8, 12, 3, 1, 75, null);
-        assertThat(trainService.listCustomWorkouts(owner).get(0).getExercises().get(0).getEffectiveTrainingStyle())
-            .isNull();
+            CustomWorkoutUpsertRequest.builder().name("Saját").exercises(back).build());
+        assertThat(updated.getExercises().get(1).getRepMin()).isEqualTo(12);
+        assertThat(updated.getExercises().get(1).getRepMax()).isEqualTo(14);
+        // the row new to the workout is stamped
+        assertThat(updated.getExercises().get(2).getRepMin()).isEqualTo(10);
+        assertThat(updated.getExercises().get(2).getRepMax()).isEqualTo(15);
+    }
+
+    @Test
+    void customWorkoutGetsTheRecommendedTechniquesAndOneChallenge() {
+        UUID owner = ownerId();
+        GymExerciseInput press = ex("Machine Chest Press", "chest-mid", GymExerciseInput.TypeEnum.COMPOUND,
+            catalog("machine-chest-press"));
+        GymExerciseInput fly = ex("Cable Fly", "chest-mid", GymExerciseInput.TypeEnum.ISOLATION, catalog("cable-fly"));
+        GymExerciseInput deck = ex("Pec Deck", "chest-mid", GymExerciseInput.TypeEnum.ISOLATION, catalog("pec-deck"));
+        deck.setTechnique(io.mrkuhne.mezo.api.dto.Technique.NONE); // his explicit "straight sets"
+
+        List<GymExercise> e = trainService.createCustomWorkout(owner,
+            CustomWorkoutUpsertRequest.builder().name("Saját").exercises(List.of(press, fly, deck)).build()).getExercises();
+
+        assertThat(e.get(0).getTechnique()).isEqualTo(io.mrkuhne.mezo.api.dto.Technique.REST_DROP);
+        assertThat(e.get(1).getTechnique()).isEqualTo(io.mrkuhne.mezo.api.dto.Technique.MYO);
+        assertThat(e.get(0).getTechniqueSource()).isEqualTo(io.mrkuhne.mezo.api.dto.TechniqueSource.PLANNER);
+        assertThat(e.get(2).getTechnique()).isIn(null, io.mrkuhne.mezo.api.dto.Technique.NONE);
+        assertThat(e.stream().filter(x -> Boolean.TRUE.equals(x.getChallenge())).count()).isEqualTo(1);
+    }
+
+    @Test
+    void customWorkoutPreviewStoresExactlyAsShown() {
+        UUID owner = ownerId();
+        GymExerciseInput fly = ex("Cable Fly", "chest-mid", GymExerciseInput.TypeEnum.ISOLATION, catalog("cable-fly"));
+        List<GymExerciseInput> shown = trainService.previewCustomWorkout(owner, List.of(fly), true);
+        assertThat(shown.get(0).getRepMax()).isEqualTo(15);
+        assertThat(shown.get(0).getTechnique()).isEqualTo(io.mrkuhne.mezo.api.dto.Technique.MYO);
+        assertThat(trainService.listCustomWorkouts(owner)).isEmpty();
+
+        assertThat(trainService.previewCustomWorkout(owner, List.of(fly), false).get(0).getTechnique()).isNull();
+        List<GymExercise> stored = trainService.createCustomWorkout(owner,
+            CustomWorkoutUpsertRequest.builder().name("Saját").exercises(shown).build(), false).getExercises();
+        assertThat(stored.get(0).getRepMax()).isEqualTo(15);
+        assertThat(stored.get(0).getTechnique()).isEqualTo(io.mrkuhne.mezo.api.dto.Technique.MYO);
     }
 
     // ── helpers ─────────────────────────────────────────────────────────────────

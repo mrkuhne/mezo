@@ -44,7 +44,7 @@ class ChatActionPlanIT extends AbstractChatActionIT {
 
     /** The real clock, except that a test may set the week it needs. */
     static final class SettableClock extends Clock {
-        private volatile Clock delegate = Clock.systemUTC();
+        volatile Clock delegate = Clock.systemUTC();
 
         @Override public ZoneId getZone() { return delegate.getZone(); }
         @Override public Clock withZone(ZoneId zone) { return delegate.withZone(zone); }
@@ -294,7 +294,9 @@ class ChatActionPlanIT extends AbstractChatActionIT {
     /** The database keeps microseconds; a server clock with nanoseconds (Linux) must not tell two times for one tap. */
     @Test
     void testConfirm_shouldTellTheSameMoment_whenTheClockIsFinerThanTheDatabase() {
-        clock.delegate = Clock.fixed(onTuesday().atTime(12, 0).atZone(BUD).toInstant().plusNanos(123_456_789), BUD);
+        // today, not this week's Tuesday: on a Monday that is tomorrow, and the recovery service (real clock) refuses
+        // a start in the future
+        clock.delegate = Clock.fixed(LocalDate.now(BUD).atTime(12, 0).atZone(BUD).toInstant().plusNanos(123_456_789), BUD);
         ChatAction card = propose(user, "propose_recovery", "{\"category\":\"ILLNESS\",\"estimate\":\"FEW_DAYS\"}");
         ChatAction done = actions.confirm(user, card.getId(), null);
         assertThat(done.getExecutedAt()).isNotNull();

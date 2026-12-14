@@ -16,6 +16,7 @@ struct FinderHistoryLoadTests {
     private func builder(_ stub: StubTransport) async -> BlockBuilderModel {
         stub.on("getExerciseCatalog", .json(200, PlanFixtures.catalogJSON))
         stub.on("listMesocycles", .json(200, "[]"))
+        stub.on("listMesocycles", .json(200, "[]"))   // and the style new rows get (mezo-r36n9.449)
         stub.on("evaluateMesoPlan", .json(200, PlanFixtures.evaluationJSON))
         let m = BlockBuilderModel(client: PlanFixtures.planClient(stub), source: .custom(id: nil), debounce: .milliseconds(20))
         await m.load()

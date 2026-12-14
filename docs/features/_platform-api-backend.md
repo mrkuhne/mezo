@@ -2,7 +2,7 @@
 title: Platform · API Contract & Backend Architecture
 type: feature-platform
 status: done
-updated: 2026-12-12
+updated: 2026-12-14
 tags: [platform, backend, data-layer, frontend, boop, b4-etel, idempotency]
 key_files:
   - api/openapi.yml
@@ -13,6 +13,8 @@ key_files:
 related: [_platform-data-layer, _platform-auth-security, _platform-notifications, train, today, fuel, ritual, companion]
 ---
 
+
+> **2026-12-14 — `CHAT_ACTION_WORKOUT_QUESTIONS_FIRST` (`mezo-r36n9.449`).** New message key: the own-workout card is refused until a questions card was answered (see [`companion.md`](companion.md)).
 
 > **2026-12-11 — Szakértők S2 (`mezo-r36n9.362`).** New message codes `SZAKERTOK_EXPERIMENT_NOT_FOUND`, `_STATE`, `_BUSY`, `SZAKERTOK_TICK_OUT_OF_WINDOW`, `_EMPTY`, `_VALUE_INVALID` (hu + en) for the council-experiment endpoints ([`character.md`](character.md)).
 > **2026-12-10 — Boop chat search (`mezo-r36n9.315`, additive contract, no platform change).** `GET /api/companion/search` (`searchConversations`, schemas `ChatSearchResponse` / `ChatSearchHit`) in `api/feature/companion/companion.yml`; one new error key `COMPANION_SEARCH_QUERY_INVALID` (400); plain `NamedParameterJdbcTemplate` read (`ChatSearchQuery`) using the existing `unaccent` extension; no table, no `ResetDatabase` change. Detail: [`companion.md`](companion.md).

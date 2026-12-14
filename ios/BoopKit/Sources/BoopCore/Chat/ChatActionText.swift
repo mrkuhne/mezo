@@ -39,6 +39,8 @@ public struct ChatActionText {
         case .recipe: "Recept"
         case .menu: "Heti menü · " + dates(text("weekStart"), days: 7)
         case .rutin: payload["editing"] == .bool(true) ? "A Rutinod módosítása" : "Rutin"
+        case .customWorkout: "Edzés" + (isToday ? " · ma" : daySuffix)
+        case .questions: text("title") ?? "Pár kérdés"
         case .tick: "Kipipálom" + daySuffix
         case .sport: "Sport · " + day
         case .sportEvent: "Sport a naptárba"
@@ -64,7 +66,8 @@ public struct ChatActionText {
         case .openScreen: "Megnyitom"
         case .habit: "Felveszem"
         case .experiment: "Elindítom"
-        case .recipe: "Elmentem"
+        case .recipe, .customWorkout: "Elmentem"
+        case .questions: "Kész, rakd össze"
         case .menu: "Jóváhagyom"
         case .rutin: "Átnézem a végigvezetőben"
         case .tick: "Kipipálom"
@@ -101,6 +104,8 @@ public struct ChatActionText {
         case .openScreen: ""
         case .habit, .experiment: text("title") ?? ""
         case .recipe: text("name") ?? "Recept"
+        case .customWorkout: text("name") ?? "Edzés"
+        case .questions: ""
         case .menu: "\(menuDays.count) nap"
         case .rutin: rutinGoal
         }
@@ -153,6 +158,8 @@ public struct ChatActionText {
         case .habit: "Szokás: " + value
         case .experiment: "Kísérlet: " + value + ", \(whole("lengthDays") ?? 14) nap"
         case .recipe: "Recept: " + value
+        case .customWorkout: "Edzés: " + value + (isToday ? "" : ", " + day)
+        case .questions: questions.compactMap { q in q.options.first { $0.id == q.answer }?.label }.joined(separator: " · ")
         case .menu: "Heti menü, " + dates(text("weekStart"), days: 7)
         case .tick: ticks.filter { $0.on && !$0.done }.map(\.name).joined(separator: ", ")
         case .sport: sportName + ", " + value + (isToday ? "" : ", " + day)
@@ -172,6 +179,8 @@ public struct ChatActionText {
         case .tick: ticks.contains { $0.on && !$0.done }
         case .journal: !(text("text") ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         case .workoutTime: time("time") != nil && time("time") != time("fromTime")
+        case .customWorkout: !workoutRows.isEmpty
+        case .questions: !questions.isEmpty && questions.allSatisfy { $0.answer != nil }
         default: true
         }
     }
@@ -305,6 +314,142 @@ public struct ChatActionText {
         items.remove(at: food)
         var out = payload
         out["items"] = .list(items)
+        return out
+    }
+
+    // MARK: Own workout (mezo-r36n9.449)
+
+    public struct WorkoutRow: Equatable, Identifiable, Sendable {
+        public let id: Int
+        public let name: String
+        /// „4 × 6–10"
+        public let sets: String
+        /// „kb. 60 kg", nil when he never did it
+        public let weight: String?
+        /// „2 tartalék": the reserve the app recommends
+        public let reserve: String?
+        /// The last set's technique the app recommends („Myo set"), nil for straight sets
+        public let technique: String?
+        public let challenge: Bool
+        public let changed: Bool
+    }
+
+    public var workoutRows: [WorkoutRow] {
+        (payload["exercises"]?.list ?? []).enumerated().compactMap { i, v -> WorkoutRow? in
+            guard let o = v.object, let name = o["name"]?.text else { return nil }
+            let sets = Int(o["sets"]?.number ?? 3)
+            let lo = Int(o["repMin"]?.number ?? 8), hi = o["repMax"]?.number.map { Int($0) } ?? lo
+            let reps = lo == hi ? "\(lo)" : "\(lo)–\(hi)"
+            let weight = o["weightKg"]?.number.map { "kb. " + Self.decimal($0) + " kg" }
+            let reserve = o["rir"]?.number.map { "\(Int($0)) tartalék" }
+            let tech = SetTechnique(wire: o["technique"]?.text)
+            return WorkoutRow(id: i, name: name, sets: "\(sets) × \(reps)", weight: weight, reserve: reserve,
+                              technique: tech == .none ? nil : tech.name, challenge: o["challenge"] == .bool(true),
+                              changed: changed("item:" + name))
+        }
+    }
+    /// The training style the rows were set by („Kiegyensúlyozott"), nil when none.
+    public var workoutStyle: String? {
+        switch text("style") {
+        case "balanced": "Kiegyensúlyozott"; case "volume": "Sok ismétlés"; case "heavy": "Nagyobb súly"; case "allout": "Két sorozat bukásig"
+        default: nil
+        }
+    }
+    /// The estimated length in minutes.
+    public var workoutMinutes: Int? { whole("minutes") }
+    /// The planned workout this one takes the place of (it is skipped by the same tap), nil when it comes on top.
+    public var replacedWorkout: String? {
+        guard payload["replacesPlanned"] == .bool(true) else { return nil }
+        return payload["planned"]?.object?["label"]?.text ?? "A betervezett edzés"
+    }
+    /// The card's rows as the workout editor's (Módosítom): one new custom workout, nothing stored yet.
+    public static func workoutExercises(_ payload: ChatActionPayload) -> [WireExercise] {
+        (payload["exercises"]?.list ?? []).compactMap { v -> WireExercise? in
+            guard let o = v.object, let name = o["name"]?.text else { return nil }
+            func int(_ k: String) -> Int? { o[k]?.number.map { Int($0) } }
+            return WireExercise(id: nil, name: name, muscle: o["muscle"]?.text ?? "", warmupSets: int("warmupSets"),
+                                workingSets: int("sets") ?? 3, repMin: int("repMin"), repMax: int("repMax"),
+                                targetRIR: int("rir"), anchorWeightKg: o["weightKg"]?.number, type: o["type"]?.text,
+                                warning: nil, catalogId: o["catalogId"]?.text, countsTowardVolume: nil, trainingStyle: nil,
+                                effectiveTrainingStyle: nil, restSec: int("restSec"), overrides: nil,
+                                technique: o["technique"]?.text, techniqueSource: o["technique"] == nil ? nil : "planner",
+                                challenge: o["challenge"] == .bool(true))
+        }
+    }
+
+    /// The card's payload with what he set in the editor: its name and rows (the server checks every number again).
+    /// The editor sends an untouched row without its technique trio and rest (nil = carried over): those come back
+    /// from the card's own row, so Boop's technique, challenge and rest survive a save that changed only the name.
+    public static func workoutPayload(_ payload: ChatActionPayload, name: String, rows: [WireExerciseInput]) -> ChatActionPayload {
+        var out = payload
+        out["name"] = .string(name)
+        let before = (payload["exercises"]?.list ?? []).compactMap(\.object)
+        func card(_ r: WireExerciseInput) -> [String: ChatActionValue]? {
+            if let id = r.catalogId?.lowercased(), let o = before.first(where: { $0["catalogId"]?.text?.lowercased() == id }) { return o }
+            return before.first { $0["name"]?.text == r.name }
+        }
+        out["exercises"] = .list(rows.map { r in
+            let old = card(r)
+            var o: [String: ChatActionValue] = [
+                "name": .string(r.name), "muscle": .string(r.muscle), "type": .string(r.type),
+                "warmupSets": .number(Double(r.warmupSets)), "sets": .number(Double(r.workingSets)),
+                "repMin": .number(Double(r.repMin)), "repMax": .number(Double(r.repMax)), "rir": .number(Double(r.targetRIR)),
+                "challenge": .bool(r.challenge ?? (old?["challenge"] == .bool(true)))]
+            if let id = r.catalogId { o["catalogId"] = .string(id) }
+            if let kg = r.anchorWeightKg { o["weightKg"] = .number(kg) }
+            if let rest = r.restSec { o["restSec"] = .number(Double(rest)) } else if let rest = old?["restSec"] { o["restSec"] = rest }
+            if r.challenge == nil {
+                if let t = old?["technique"] { o["technique"] = t }   // pick untouched: the card's
+            } else if let t = r.technique, t != "none" { o["technique"] = .string(t) }
+            return .object(o)
+        })
+        return out
+    }
+
+    /// His answers on the questions card as the message the phone sends for him.
+    public static func answerMessage(_ payload: ChatActionPayload) -> String {
+        let qs = (payload["questions"]?.list ?? []).compactMap { v -> String? in
+            guard let o = v.object, let text = o["text"]?.text, let answer = o["answer"]?.text else { return nil }
+            let label = (o["options"]?.list ?? []).compactMap(\.object).first { $0["id"]?.text == answer }?["label"]?.text ?? answer
+            return text + " " + label
+        }
+        return "A kérdéskártya válaszai: " + qs.joined(separator: " · ")
+    }
+
+    /// The saved workout's id (after the tap): *Indítom* starts it.
+    public var workoutId: String? { text("workoutId") }
+
+    // MARK: Questions before a plan (mezo-r36n9.449)
+
+    public struct Question: Equatable, Identifiable, Sendable {
+        public struct Option: Equatable, Identifiable, Sendable { public let id: String; public let label: String }
+        public let id: String
+        public let text: String
+        public let options: [Option]
+        public let answer: String?
+    }
+
+    public var questions: [Question] {
+        (payload["questions"]?.list ?? []).compactMap { v in
+            guard let o = v.object, let id = o["id"]?.text, let text = o["text"]?.text else { return nil }
+            let options = (o["options"]?.list ?? []).compactMap { opt -> Question.Option? in
+                guard let p = opt.object, let oid = p["id"]?.text, let label = p["label"]?.text else { return nil }
+                return Question.Option(id: oid, label: label)
+            }
+            return Question(id: id, text: text, options: options, answer: o["answer"]?.text)
+        }
+    }
+
+    /// The payload with one question answered.
+    public static func answering(_ payload: ChatActionPayload, question: String, option: String) -> ChatActionPayload {
+        guard var qs = payload["questions"]?.list else { return payload }
+        for i in qs.indices {
+            guard var o = qs[i].object, o["id"]?.text == question else { continue }
+            o["answer"] = .string(option)
+            qs[i] = .object(o)
+        }
+        var out = payload
+        out["questions"] = .list(qs)
         return out
     }
 

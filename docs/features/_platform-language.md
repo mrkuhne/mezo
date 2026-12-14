@@ -2,7 +2,7 @@
 title: Language (Hungarian + English)
 type: feature-platform
 status: mixed
-updated: 2026-12-12
+updated: 2026-12-14
 tags: [platform, frontend, backend, auth, ai, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/auth/service/UserLanguage.java
@@ -13,6 +13,8 @@ key_files:
 related: [_platform-auth-security, _platform-design-system, companion, settings, _platform-api-backend]
 ---
 
+
+> **2026-12-14 — `CHAT_ACTION_WORKOUT_QUESTIONS_FIRST` in both bundles (`mezo-r36n9.449`).** hu and en, the own-workout card's refusal before the questions card.
 
 > **2026-12-11 — Szakértők S2 (`mezo-r36n9.362`).** New message codes `SZAKERTOK_EXPERIMENT_NOT_FOUND`, `_STATE`, `_BUSY`, `SZAKERTOK_TICK_OUT_OF_WINDOW`, `_EMPTY`, `_VALUE_INVALID` (hu + en) for the council-experiment endpoints ([`character.md`](character.md)).
 > **2026-12-10 — reviewed after Boop chat search (`mezo-r36n9.315`, no mechanism change).** One new error key in both bundles (parity kept): `COMPANION_SEARCH_QUERY_INVALID`.

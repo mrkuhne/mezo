@@ -68,6 +68,8 @@ final class RitmusRouter {
     private var workoutRooms = 0
     /// Boop's chat button for an own workout (mezo-r36n9.447): the Edzés room opens its Saját edzés page and clears it.
     var ownWorkoutAsked = false
+    /// A saved own workout to start now (*Indítom* on Boop's card, mezo-r36n9.449); the Edzés tab takes it.
+    var ownWorkoutStart: String?
     func workoutRoomAppeared() { workoutRooms += 1 }
     func workoutRoomDisappeared() { workoutRooms = max(0, workoutRooms - 1) }
     func openWorkout() {

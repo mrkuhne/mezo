@@ -138,6 +138,12 @@ struct VilagosShell: View {
 
     /// The screen one of Boop's chat cards points to (mezo-r36n9.407); the server's closed list of names.
     private func openScreen(_ name: String) {
+        // *Indítom* on a saved own-workout card (mezo-r36n9.449): the Edzés tab starts it
+        if name.hasPrefix("edzes_indit:") {
+            router?.ownWorkoutStart = String(name.dropFirst("edzes_indit:".count))
+            open(.tab(.edzes))
+            return
+        }
         switch name {
         case "ma": open(.tab(.ma))
         case "naplo": open(.tab(.naplo))

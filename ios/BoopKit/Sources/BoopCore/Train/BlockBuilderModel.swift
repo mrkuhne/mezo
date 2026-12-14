@@ -77,6 +77,11 @@ public final class BlockBuilderModel {
     public var isCustom: Bool { if case .custom = source { true } else { false } }
     /// Edited apart from any run (a template or a custom workout): no proposals, coverage, lock or discard.
     public var isDetached: Bool { isTemplate || isCustom }
+    /// The rows a new custom workout opens with (the chat card's draft, mezo-r36n9.449); empty for a blank one.
+    public var seed: [WireExercise] = []
+    /// Where *Mentés* of a new custom workout goes instead of the server's list: Boop's card, confirmed with what he
+    /// set here (one write path, the card's). A throw keeps the editor open with the failure line.
+    public var saveDraft: ((_ name: String, _ rows: [WireExerciseInput]) async throws(PlanFetchError) -> Void)?
     /// The custom workout's name as he types it (`.custom` only).
     public var customName: String = ""
     /// The name as last loaded or saved.
@@ -85,7 +90,7 @@ public final class BlockBuilderModel {
     public var canSaveCustom: Bool {
         guard isCustom else { return false }
         let named = !customName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        return named && !(draft?.days.first?.exercises.isEmpty ?? true) && hasChanges
+        return named && !(draft?.days.first?.exercises.isEmpty ?? true) && (hasChanges || saveDraft != nil)
     }
     /// The template as the server last sent it — the save base (fields the builder does not edit ride along).
     private var templateBase: WireTemplate?
@@ -168,22 +173,25 @@ public final class BlockBuilderModel {
             templateBase = t
             return try Self.block(of: t)
         case .custom(let id):
-            guard let id else { return Self.block(of: WireCustomWorkout(id: "new", name: customName, exercises: [])) }
+            // The style new rows get on the server (mezo-r36n9.449): the running block's, else balanced. With it the
+            // evaluator returns the recommendations and the rep range shows „ajánlott".
+            let style = (try? await client.runningBlock())?.trainingStyle ?? "balanced"
+            guard let id else { return Self.block(of: WireCustomWorkout(id: "new", name: customName, exercises: seed), style: style) }
             guard let w = try await client.customWorkouts().first(where: { $0.id == id }) else { throw .notFound }
             customName = w.name
             savedCustomName = w.name
-            return Self.block(of: w)
+            return Self.block(of: w, style: style)
         }
     }
 
     /// One custom workout as a one-day block: day `c0`, rows `c0-<i>`, techniques on (mezo-r36n9.352). The evaluator
     /// requires a weekday and a non-empty day type (`MesoDayInput` minLength 1): a custom workout has no weekday, so it
     /// stands on Monday (its sport-same-day hint is never shown) and an unnamed one is „Egyedi edzés".
-    static func block(of w: WireCustomWorkout) -> WireBlock {
+    static func block(of w: WireCustomWorkout, style: String? = "balanced") -> WireBlock {
         let type = w.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Egyedi edzés" : w.name
         let rows = w.exercises.enumerated().map { i, e -> WireExercise in var e = e; e.id = "c0-\(i)"; return e }
         return WireBlock(id: w.id, title: w.name, shortTitle: nil, status: "custom", weeks: 1, currentWeek: 0,
-                         phaseCurve: ["MAV"], musclePriorities: nil, sportGroups: nil, trainingStyle: nil,
+                         phaseCurve: ["MAV"], musclePriorities: nil, sportGroups: nil, trainingStyle: style,
                          techniquesEnabled: true, weeklyReviewMode: nil, startDate: nil,
                          days: [WireDay(id: "c0", day: "Hét", type: type, muscle: nil, muscleAccent: nil, note: nil, exercises: rows)])
     }
@@ -652,7 +660,7 @@ public final class BlockBuilderModel {
     /// says what was saved, and keeps every edit that was not saved on screen so he can try again.
     public func save() async {
         guard let draft, let original else { return }
-        guard hasChanges else { saveState = .saved; return }
+        guard hasChanges || saveDraft != nil else { saveState = .saved; return }
         saveState = .saving
         // The re-read after the save evaluates; a pending debounced evaluation of the pre-save draft is moot.
         evaluationTask?.cancel()
@@ -660,6 +668,15 @@ public final class BlockBuilderModel {
             let name = customName.trimmingCharacters(in: .whitespacesAndNewlines)
             let rows = draft.days.first.map { draft.dayInput($0, forSave: true).exercises } ?? []
             let body = WireCustomWorkoutUpsert(name: name, exercises: rows)
+            if id == nil, let saveDraft {
+                do {
+                    try await saveDraft(name, rows)
+                    saveState = .saved
+                } catch {
+                    saveState = .failed(saved: [], error: error)
+                }
+                return
+            }
             do {
                 let saved = if let id { try await client.updateCustomWorkout(id: id, body) }
                             else { try await client.createCustomWorkout(body) }

@@ -658,6 +658,12 @@ public final class ChatStore2 {
         for card in answers where card.rawStatus == writes.rawValue { onActionWritten?(card) }
     }
 
+    /// A card's state as the store holds it now (after a tap: what the server answered).
+    public func status(of id: String) -> ChatAction.Status? {
+        for m in messages { if let c = m.actionCards?.first(where: { $0.id == id }) { return ChatAction.Status(rawValue: c.rawStatus) } }
+        return nil
+    }
+
     private func replace(_ card: ChatAction) {
         for i in messages.indices {
             if let k = messages[i].actionCards?.firstIndex(where: { $0.id == card.id }) { messages[i].actionCards?[k] = card }
