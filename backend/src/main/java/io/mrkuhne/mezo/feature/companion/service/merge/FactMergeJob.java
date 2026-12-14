@@ -36,7 +36,8 @@ public class FactMergeJob {
 
     @Scheduled(cron = "${mezo.companion.fact-merge.cron}", zone = "Europe/Budapest")
     public void run() {
-        userFanOut.forEachActiveUser("Fact merge", user -> {
+        userFanOut.forEachUserAllowed("Fact merge", io.mrkuhne.mezo.techcore.credit.CreditFeature.FACT_MERGE,
+                io.mrkuhne.mezo.techcore.credit.CreditDays.today(), user -> {
             try {
                 FactMergeService.Outcome outcome = factMergeService.runFor(user.getId());
                 log.info("Fact merge for user {}: {} merged, {} proposed", user.getId(), outcome.merged(),

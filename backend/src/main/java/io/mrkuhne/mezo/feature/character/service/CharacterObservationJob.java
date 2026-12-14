@@ -33,7 +33,8 @@ public class CharacterObservationJob {
     public void run() {
         LocalDate yesterday = LocalDate.now().minusDays(1);
         LocalDate from = yesterday.minusDays(properties.observation().catchUpDays() - 1L);
-        userFanOut.forEachPremiumUser("Character observation", user -> {
+        userFanOut.forEachUserAllowed("Character observation", io.mrkuhne.mezo.techcore.credit.CreditFeature.COUNCIL,
+                io.mrkuhne.mezo.techcore.credit.CreditDays.today(), user -> {
             int written = 0;
             for (LocalDate date = from; !date.isAfter(yesterday); date = date.plusDays(1)) {
                 try {

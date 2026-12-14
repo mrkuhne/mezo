@@ -36,7 +36,8 @@ public class PredictionJob {
     public void runWeekly() {
         LocalDate weekStart = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         AtomicInteger generated = new AtomicInteger();
-        userFanOut.forEachActiveUser("Prediction weekly", user -> {
+        userFanOut.forEachUserAllowed("Prediction weekly", io.mrkuhne.mezo.techcore.credit.CreditFeature.PREDICTION,
+                io.mrkuhne.mezo.techcore.credit.CreditDays.today(), user -> {
             if (learningPause.allDaysPaused(user.getId(), weekStart.minusDays(7), weekStart.minusDays(1))) {
                 return; // mezo-rrjxe ("Most ne tanulj"): no new predictions off a week paused end to end
             }

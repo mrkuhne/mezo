@@ -62,6 +62,12 @@ paths:
       tags: [MealAiLog]
       operationId: draftMealFromAi
       summary: Parse + match a meal draft from free text and/or a photo (stateless, nothing persisted)
+      parameters:
+        - name: pay
+          in: query
+          required: false
+          description: "mezo-r36n9.458: the user tapped the priced button — spend credit when the tier's allowance is used up (otherwise a 402 CreditDenial)"
+          schema: { type: boolean, default: false }
       requestBody:
         required: true
         content:
@@ -80,6 +86,7 @@ paths:
                   type: string
                   format: binary
       responses:
+        '402': { description: "mezo-r36n9.458: the tier's allowance is used up and pay was not set, or the credit is not enough", content: { application/json: { schema: { $ref: '#/components/schemas/CreditDenial' } } } }
         '200':
           description: Editable draft (empty items = nothing recognized, honest empty)
           content:
@@ -95,6 +102,12 @@ paths:
       tags: [MealAiLog]
       operationId: submitMealDraftJob
       summary: Start a background AI meal draft (mezo-r36n9.303) — returns at once; idempotent on clientRef
+      parameters:
+        - name: pay
+          in: query
+          required: false
+          description: "mezo-r36n9.458: the user tapped the priced button — spend credit when the tier's allowance is used up (otherwise a 402 CreditDenial)"
+          schema: { type: boolean, default: false }
       requestBody:
         required: true
         content:
@@ -116,6 +129,7 @@ paths:
                   type: string
                   format: binary
       responses:
+        '402': { description: "mezo-r36n9.458: the tier's allowance is used up and pay was not set, or the credit is not enough", content: { application/json: { schema: { $ref: '#/components/schemas/CreditDenial' } } } }
         '202': { description: Job accepted (or the existing job for this clientRef), content: { application/json: { schema: { $ref: '#/components/schemas/MealDraftJob' } } } }
         '400': { description: Validation error, content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } } }
         '401': { description: Missing/invalid token, content: { application/json: { schema: { $ref: '#/components/schemas/SystemMessageList' } } } }

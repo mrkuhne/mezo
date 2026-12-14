@@ -44,7 +44,8 @@ public class SzakertokDailyJob {
     /** The body at an explicit local time — package-visible so tests can pin the clock. */
     void run(ZonedDateTime now) {
         LocalDate today = now.toLocalDate();
-        users.forEachPremiumUser("Szakértők daily step", user -> {
+        users.forEachUserAllowed("Szakértők daily step", io.mrkuhne.mezo.techcore.credit.CreditFeature.COUNCIL,
+                io.mrkuhne.mezo.techcore.credit.CreditDays.today(), user -> {
             UUID owner = user.getId();
             // "Most ne tanulj" (mezo-rrjxe): while learning is paused nothing is judged or proposed from the data —
             // only stale offers are dropped (maintenance). Judging and closing resume on the first morning after the

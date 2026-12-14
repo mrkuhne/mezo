@@ -163,6 +163,13 @@ public class DayReviewService {
     private final ObjectProvider<DayReviewLlm> llm;
     private final ObjectMapper objectMapper;
     private final LlmCallContextHolder llmCallContextHolder;
+    /** mezo-r36n9.458: the tier gate — Free gets the numbers only; setter-injected (null = no gate). */
+    private io.mrkuhne.mezo.techcore.credit.AiCreditGate creditGate;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setCreditGate(io.mrkuhne.mezo.techcore.credit.AiCreditGate creditGate) {
+        this.creditGate = creditGate;
+    }
 
     /** One day's full evaluation — deterministic always, prose when the day has earned one. */
     public DayEvaluationResponse assemble(UUID userId, LocalDate date) {
@@ -328,6 +335,10 @@ public class DayReviewService {
             DayReviewLlm port = llm.getIfAvailable();
             if (port == null) {
                 return null;   // day-review or companion switch off — the numbers stand alone
+            }
+            if (creditGate != null && !creditGate.allowsBackground(userId,
+                    io.mrkuhne.mezo.techcore.credit.CreditFeature.BASE_AI, date)) {
+                return null;   // mezo-r36n9.458: a tier without base AI — the numbers stand alone
             }
             String userMessage = userMessage(date, evaluation, signals, priorBaseScores);
             String answer = llmCallContextHolder.runWith(

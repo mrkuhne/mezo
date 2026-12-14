@@ -96,6 +96,10 @@ public class WeeklyReviewGenerator {
     /** Prompt prefix the fake dispatches on — MIRRORED as a literal in FakeCompanionLlm. */
     public static final String WEEKLY_REVIEW_MARKER = "HETI-ELEMZES-FELADAT";
 
+    /** mezo-r36n9.458: the Free tier's short review. */
+    private static final String SHORT_SUFFIX = "\nRÖVID VÁLTOZAT: az összefoglaló legfeljebb 5 mondat, napi jegyzet "
+            + "csak a legfontosabb 2 naphoz.";
+
     private static final String PROMPT = WEEKLY_REVIEW_MARKER + "\n"
             + "Elemezd {{NÉV}} hetét KIZÁRÓLAG a megadott adatokból: mi ment jól, mi tört meg, milyen "
             + "összefüggés látszik a napok között. Társ-hangnem, nem jelentés; számot kitalálni tilos; "
@@ -191,6 +195,12 @@ public class WeeklyReviewGenerator {
 
     @Transactional
     public WeeklyReviewEntity generate(UUID userId, LocalDate weekStart) {
+        return generate(userId, weekStart, false);
+    }
+
+    /** mezo-r36n9.458: {@code shortVariant} = the Free tier's review — the cheap model, at most five sentences. */
+    @Transactional
+    public WeeklyReviewEntity generate(UUID userId, LocalDate weekStart, boolean shortVariant) {
         WeeklyReviewEntity existing = weeklyReviewRepository
                 .findByCreatedByAndWeekStart(userId, weekStart).orElse(null);
         if (existing != null) {
@@ -210,7 +220,9 @@ public class WeeklyReviewGenerator {
         // mezo-eq85.8 fix round 2: CONTEXT is also the memory-retrieval feature in memoryBlock —
         // see its javadoc.
         String answer = llmCallContextHolder.runWith(CONTEXT,
-                () -> companionLlm.completeSmart(promptPersona.render(userId, PROMPT), gather.payload()));
+                () -> shortVariant
+                        ? companionLlm.complete(promptPersona.render(userId, PROMPT + SHORT_SUFFIX), gather.payload())
+                        : companionLlm.completeSmart(promptPersona.render(userId, PROMPT), gather.payload()));
         ParsedReview parsed = parse(answer);
         if (parsed == null || parsed.summary() == null || parsed.summary().isBlank()) {
             log.warn("Unusable weekly review answer for {} week {} — no row", userId, weekStart);

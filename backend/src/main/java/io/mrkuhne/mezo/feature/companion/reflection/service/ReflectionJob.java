@@ -58,7 +58,7 @@ public class ReflectionJob {
     /** The direct-call seam {@code ReflectionJobIT} drives (the {@code DailySummaryJob} idiom).
      *  Every step isolated per user, on top of the fan-out's own per-user isolation. */
     public void runFor(LocalDate today) {
-        userFanOut.forEachActiveUser("Reflection", user -> {
+        userFanOut.forEachUserAllowed("Reflection", io.mrkuhne.mezo.techcore.credit.CreditFeature.NIGHT_SEARCH, today, user -> {
             UUID userId = user.getId();
             step("catch-up", userId, () -> catchUpService.catchUp(userId, today));
             step("chat-day", userId, () -> chatDaySignalService.extractDay(userId, today.minusDays(1)));

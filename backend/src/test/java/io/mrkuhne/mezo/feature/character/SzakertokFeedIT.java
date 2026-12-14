@@ -89,17 +89,6 @@ class SzakertokFeedIT extends ApiIntegrationTest {
     }
 
     @Test
-    void testToday_shouldBeUnavailable_whenNotPremium() {
-        UUID owner = owner(false);
-        claim(owner, dimension(owner), "edzo", "Reggel erősebb.", daysAgo(5));
-
-        SzakertokToday today = getForBody(TODAY, ownerAuthHeaders(), HttpStatus.OK, SzakertokToday.class);
-
-        assertThat(today.getAvailable()).isFalse();
-        assertThat(today.getCards()).isEmpty();
-    }
-
-    @Test
     void testToday_shouldBeUnavailable_whenCouncilNeverRan() {
         owner(true);
 

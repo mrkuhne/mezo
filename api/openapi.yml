@@ -7207,6 +7207,16 @@ paths:
       summary: >-
         Parse + match a meal draft from free text and/or a photo (stateless,
         nothing persisted)
+      parameters:
+        - name: pay
+          in: query
+          required: false
+          description: >-
+            mezo-r36n9.458: the user tapped the priced button — spend credit
+            when the tier's allowance is used up (otherwise a 402 CreditDenial)
+          schema:
+            type: boolean
+            default: false
       requestBody:
         required: true
         content:
@@ -7244,6 +7254,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+        '402':
+          description: >-
+            mezo-r36n9.458: the tier's allowance is used up and pay was not set,
+            or the credit is not enough
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditDenial'
         '502':
           description: Photo/LLM extraction failed
           content:
@@ -7264,6 +7282,16 @@ paths:
       summary: >-
         Start a background AI meal draft (mezo-r36n9.303) — returns at once;
         idempotent on clientRef
+      parameters:
+        - name: pay
+          in: query
+          required: false
+          description: >-
+            mezo-r36n9.458: the user tapped the priced button — spend credit
+            when the tier's allowance is used up (otherwise a 402 CreditDenial)
+          schema:
+            type: boolean
+            default: false
       requestBody:
         required: true
         content:
@@ -7305,6 +7333,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+        '402':
+          description: >-
+            mezo-r36n9.458: the tier's allowance is used up and pay was not set,
+            or the credit is not enough
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditDenial'
         '503':
           description: LLM port unavailable (companion off)
           content:
@@ -15630,6 +15666,15 @@ paths:
       operationId: regenerateBoopBrief
       summary: Regenerate the brief of a day (at most 3 manual regenerations per day)
       parameters:
+        - name: pay
+          in: query
+          required: false
+          description: >-
+            mezo-r36n9.458: the user tapped the priced button — spend credit
+            when the tier's allowance is used up (otherwise a 402 CreditDenial)
+          schema:
+            type: boolean
+            default: false
         - name: date
           in: query
           required: true
@@ -15658,6 +15703,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+        '402':
+          description: >-
+            mezo-r36n9.458: the tier's allowance is used up and pay was not set,
+            or the credit is not enough
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditDenial'
         '409':
           description: >-
             BOOP_REGENERATE_LIMIT_REACHED; the daily regeneration limit is used
