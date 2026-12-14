@@ -220,3 +220,50 @@ public struct TSSegments: View {
         .accessibilityLabel("\(done). hét a \(total)-ból")
     }
 }
+
+/// A goal track that says its kind with colour instead of words (owner round 5: no „Érd el” / „Ne lépd túl”):
+/// `.reach` fills from ochre toward sage and ends in a small flag — reaching it is green; `.limit` fills from sage
+/// toward rose and ends in a cap line — getting near it turns red, past it is fully rose. `progress` is value / goal.
+public struct TSGoalBar: View {
+    public enum Kind: Sendable { case reach, limit }
+    private let progress: Double?
+    private let kind: Kind
+    private let height: CGFloat
+
+    public init(progress: Double?, kind: Kind, height: CGFloat = 6) {
+        self.progress = progress; self.kind = kind; self.height = height
+    }
+
+    /// The fill colour for a progress, so callers can tint the number beside the bar the same way.
+    public static func tint(_ progress: Double?, _ kind: Kind) -> Color {
+        guard let p = progress else { return TS.ink3 }
+        switch kind {
+        case .reach: return p >= 1 ? TS.sage : (p >= 0.6 ? TS.sage.opacity(0.75) : TS.ochre)
+        case .limit: return p > 1 ? TS.rose : (p >= 0.85 ? TS.ochre : TS.sage)
+        }
+    }
+
+    public var body: some View {
+        HStack(spacing: 6) {
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(TS.track)
+                    if let p = progress {
+                        Capsule().fill(Self.tint(p, kind))
+                            .frame(width: geo.size.width * min(max(p, 0), 1))
+                    }
+                }
+            }
+            .frame(height: height)
+            switch kind {
+            case .reach:
+                Image(systemName: (progress ?? 0) >= 1 ? "checkmark.circle.fill" : "flag.fill")
+                    .font(.system(size: height + 6, weight: .semibold))
+                    .foregroundStyle((progress ?? 0) >= 1 ? TS.sage : TS.ink3)
+            case .limit:
+                Capsule().fill((progress ?? 0) > 1 ? TS.rose : TS.ink3).frame(width: 3, height: height + 8)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}

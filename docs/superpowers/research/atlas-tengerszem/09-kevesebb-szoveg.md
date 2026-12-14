@@ -98,3 +98,21 @@ Added rules:
 
 Kit: arrows removed from `TSDoor`, `TSPanel`'s action, the kit row, `TSPhotoCard` (its round button is now opt-in:
 `symbol: nil` default); new `TSSegments(total:done:)` (one segment per week).
+
+### Round 5b (same day)
+
+Owner, verbatim:
+
+> azt, hogy Energia ne írjuk ki, azt hogy Érd el és Ne Lépd túl grafikával mutassuk ne írjuk ki. zöld felé haladjunk
+> ahol el kell érni pl és piros felé, ahol nem szabad elérni ezt vizuálisan tudjuk jelezni. eszerint a Test részt is
+> gondold újra kérlek, sportnak amúgy ugyanolyan kártyát kéne kapnia mint ahogy az edzést indítjuk csak indítani a
+> sport logolást és lehetne carousel, két szép kártya. a súly kiírás nagyon béna így. kcal és a fogyás tempó is mehet
+> egy sorba, fogyást ne írjuk ki, jelezzük, hogy a 82kg az fogyás és pozitív vizuálisan - ez mindenkinek cél aki fogyni
+> akar, aki hízni akar, annak viszont ugye rossz bulkingra szóval erre figyeljünk.
+
+12. **Reach = toward green, limit = toward red** (`TSGoalBar(progress:kind:)`, `TSGoalBar.tint`): no „Érd el” /
+    „Ne lépd túl” / „Energia” labels.
+13. **Direction-aware colour**: "good" follows the user's own goal direction (losing weight is green for a cutting
+    goal, bad for a bulking goal) — read it from the data (target vs current), never a fixed direction.
+
+Also: [`10-prompt-kevesebb-szoveg.md`](10-prompt-kevesebb-szoveg.md) — the reusable prompt for other sessions.
