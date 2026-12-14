@@ -3732,6 +3732,6 @@
     "levaltotta": "A havi 30 dolláros, láthatatlan AI-plafon, amely a hónap közepén szó nélkül olcsó modellre tette vagy leállította Boopot.",
     "valasztas": "Három szint: Free, Plus (6 990 Ft/hó, havi 60 mély válasz) és Pro (16 990 Ft/hó, havi 250 mély válasz). A mély válaszok után a chat korlátlanul megy tovább a gyors modellen, egy kredit egy újabb mély választ ér. A fejlécben egy ikon és egy szám mutatja a kreditet; naplózáskor lassan, tizedenként pörög fel, magyarázó szöveg nélkül. Semmi nem jár le, a havi feltöltés csak egy plafonig tölt. A Free-ben minden AI nélküli funkció korlátlan, AI a naplózásért gyűjtött kreditből jár, és egy hét ingyenes Plus-próba is van.",
     "miert": "Látható és motiváló legyen, ne láthatatlan levonás: mindig tudod, mennyi maradt. A számítás szerint ez az árszint a futó költségcsökkentés után fedezi a költséget.",
-    "kovetkezmeny": "Pontok és szintek továbbra sincsenek (a Szokások döntése marad). Az árak és a keretek a szerveren állíthatók. A pénzért vett kredit soha nem jár le. Az animációt a szimulátorban tervezzük meg."
+    "kovetkezmeny": "Pontok és szintek továbbra sincsenek (a Szokások döntése marad). Az árak és a keretek a szerveren állíthatók. A pénzért vett kredit soha nem jár le. Az animációt a szimulátorban tervezzük meg. Egyelőre minden fiók ajándékba Pro-t kap. A chatben egy apró ikon jelzi, ha az okos modell válaszolt; ez önállóan, elsőként készül el."
   }
 }
