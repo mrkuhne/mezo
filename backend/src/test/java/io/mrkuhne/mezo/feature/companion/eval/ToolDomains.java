@@ -21,6 +21,7 @@ final class ToolDomains {
         Map.entry("get_training_plan", "train"),
         Map.entry("get_training_log", "train"),
         Map.entry("get_exercise_records", "train"),
+        Map.entry("get_exercise_catalog", "train"),
         Map.entry("get_fuel_log", "fuel"),
         Map.entry("get_pantry", "fuel"),
         Map.entry("get_recipes", "fuel"),
