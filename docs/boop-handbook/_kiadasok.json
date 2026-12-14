@@ -3207,5 +3207,21 @@
       "mezo-r36n9.447"
     ],
     "mi_valtozott": "Ha valamire még nincs kártyája, például saját edzés összeállítására, Boop ezt az első válaszában kimondja, és a gombja egyenesen az Egyedi edzés oldalra visz. Nem állítja többé, hogy egy megnyitó gomb létre is hoz valamit."
+  },
+  "f5eaaae8c": {
+    "cim": "Olcsóbb AI: háttérmunka olcsó modellen, egyszerű chatkérés gyors úton",
+    "datum": "2026-12-14",
+    "tipus": "Fejlesztés",
+    "hova": [
+      "Háttérrendszer",
+      "AI"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.453",
+      "mezo-r36n9.451"
+    ],
+    "mi_valtozott": "A napi kártyák, a heti áttekintés, az emlékkönyv, az előrejelzés, a kihívás, Boop karakterének frissítése, a tények összefésülése és a rólad szóló profil mostantól az olcsó modellen készül; a hipotézisek és a Szkeptikus maradnak az okoson. Ha nem választasz módot, egy gyors előszűrő eldönti, egyszerű-e a kérés (rögzítés, egy dolog létrehozása, rövid kérdés a saját adatodról): ilyenkor a válasz olcsón és gyorsan jön, javasolt kérdések és szakértői nézőpont nélkül. A mélyebb kérdés, a fotós vagy fájlos kérdés és a kézzel választott mód a megszokott úton marad. Boop állandó utasításai gyorsítótárba jelölve mennek, így a második kérdéstől olcsóbbak. Az olcsó modellre váltás 21 helyett 20 dollárnál jön. Az élő hatást három nap múlva mérjük; a telefonon nincs teendő.",
+    "verzio": "3.107.0"
   }
 }
