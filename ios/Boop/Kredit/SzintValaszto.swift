@@ -40,7 +40,9 @@ struct SzintValaszto: View {
     }
 
     private var renewalText: String {
-        let plus = purchaser.product(StorePurchaser.plus)?.displayPrice ?? "6 990 Ft"
+        // a price never breaks across lines
+        let plus = (purchaser.product(StorePurchaser.plus)?.displayPrice ?? "6 990 Ft")
+            .replacingOccurrences(of: " ", with: "\u{00A0}")
         return "Az előfizetés havonta megújul, amíg le nem mondod az App Store-ban, legalább 24 órával a megújulás előtt. A próbahét után a Plus \(plus) / hó."
     }
 
