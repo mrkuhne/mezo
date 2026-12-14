@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-13
+updated: 2026-12-14
 tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -1960,7 +1960,9 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
 > **Design experiment branch (not on main):** `design/atlas-kavics` (`mezo-r36n9.435`) re-skins the five main
 > pages (Ma · Étel · Napló · Edzés · Test — Étel promoted from the pushed Kaja page to a tab) in the „Kavics” look
 > with a one-line header and a folding bottom bar, on the same stores. It is one of six parallel experiments and
-> waits for the owner's choice; everything about it lives in `docs/superpowers/research/atlas-kavics/README.md`.
+> waits for the owner's choice (he liked the direction on 2026-12-14 and asked for a text diet on the five pages:
+> fewer words, gauges / colour / icon buttons instead); everything about it lives in
+> `docs/superpowers/research/atlas-kavics/README.md`.
 > This doc keeps describing `main`.
 
 - **Chat small fixes (2026-12-11, `mezo-r36n9.347`, `.316`, `.361`, `.355`).** A failed photo/file question shows „Elvetem” next to *Újra*: `ChatStore2.drop` removes it locally and from the outbox and deletes its server uploads (best effort). A 400 on a photo/file send (the thread changed under a retried question) re-uploads once from the `photos`/`files` cache into the current thread. `ChatPickedFile.load` reads through `NSFileCoordinator` off the main actor; the preview temp folders are removed on dismiss and swept on the next preview; the `chat-files` cache is capped at 100 MB at store init (oldest first). Offline questions typed into one new draft thread now share the thread the first delivery created (`adoptDraft` rewrites the queued siblings) — in memory only, so an app relaunch in between falls back to one thread each. A retried answer reads back a delivery that arrived meanwhile (`settle`). `ChatDrawer` builds its `ChatSearchModel` on the first typed letter; `AHetedStore.loading` is a counter of loads in flight.
