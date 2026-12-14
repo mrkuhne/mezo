@@ -8,9 +8,8 @@ import BoopDesign
 // MARK: - today: the slate focus tile
 
 /// Today's block (or the picked day's): the skeleton while it loads, the error tile when the plan cannot be read,
-/// otherwise the one slate tile — what it is, where it sits in the block, the facts as coins, the running workout's
-/// ticks, and every act of the old poster and card (Indítás · Folytatom · eredmény · Másik nap · Aznapi mozgás ·
-/// Mégis a mai napot).
+/// otherwise one compact slate card — the session's name, a small drawing and every act of the old poster and card as a
+/// round button (Indítás · Folytatom · eredmény · Másik nap · Aznapi mozgás · Mégis a mai napot).
 struct ZMEdzesToday: View {
     let today: EdzesFulToday
     let ageText: String?
@@ -22,7 +21,7 @@ struct ZMEdzesToday: View {
     var body: some View {
         switch today.kind {
         case .loading:
-            ZMSkeletonTile(height: 236, style: .slate)
+            ZMSkeletonTile(height: 150, style: .slate)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Töltöm a mai edzésedet")
         case .unreachable:
@@ -35,110 +34,47 @@ struct ZMEdzesToday: View {
         }
     }
 
+    /// The compact card: the session's name, a small drawn graphic, the round acts. Everything else the old card said
+    /// (what it is, the place in the block, the facts, the running ticks) is in the VoiceOver label.
     private var focus: some View {
-        ZMTile(.slate, padding: 18) {
+        ZMTile(.slate, padding: 16) {
             VStack(alignment: .leading, spacing: 0) {
-                head
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(today.title).font(.system(.title, weight: .semibold)).zmInk(.primary)
+                HStack(alignment: .top, spacing: 10) {
+                    Text(today.title).font(.system(.title3, design: .serif, weight: .semibold)).zmInk(.primary)
                         .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    if let focus = today.focus {
-                        Text(focus).font(.subheadline).zmInk(.secondary).fixedSize(horizontal: false, vertical: true)
-                    } else if let line = today.line, !quietLine {
-                        Text(line).font(.subheadline).zmInk(.secondary).fixedSize(horizontal: false, vertical: true)
-                    }
+                        .accessibilityHidden(true)
+                    Spacer(minLength: 4)
+                    art.accessibilityHidden(true)
                 }
-                .accessibilityElement(children: .combine)
-                .accessibilityValue(quietLine ? today.line ?? "" : "")
-                .padding(.top, 12)
-                if !today.facts.isEmpty { facts.padding(.top, 18) }
-                if let p = today.progress { progress(p).padding(.top, 16) }
-                if hasActs { acts.padding(.top, 16) }
+                Spacer(minLength: 12)
+                if hasActs { acts }
             }
         }
+        .frame(minHeight: 150)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(spoken)
     }
 
-    // MARK: head
-
-    @Environment(\.dynamicTypeSize) private var type
-
-    private var head: some View {
-        Group {
-            if type.isAccessibilitySize {
-                // one column: the label and the badge each get the full width instead of being cut
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 8) { ZMGlyphView(glyph, size: 18).zmInk(.accent); label }
-                    trailing
-                }
-            } else {
-                HStack(spacing: 8) {
-                    ZMGlyphView(glyph, size: 18).zmInk(.accent)
-                    label
-                    Spacer(minLength: 8)
-                    trailing
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    @ViewBuilder private var label: some View {
-        ZMLabel(today.label, ink: .secondary)
-        if today.progress != nil { ZMChip("FUT", on: true).accessibilityLabel("Fut") }
-    }
-
-    @ViewBuilder private var trailing: some View {
-        if let badge = today.badge {
-            ZMChip(badge)
-        }
-    }
-
-    /// A rest or finished day: the title (and the check) already say it; the sentence stays for VoiceOver.
-    private var quietLine: Bool { today.kind == .rest || today.kind == .done }
-
-    private var glyph: ZMGlyph {
+    @ViewBuilder private var art: some View {
         switch today.kind {
-        case .rest: .sleep
-        case .sport: .run
-        case .done, .past: .check
-        case .future: .calendar
-        default: .edzes
+        case .rest: ZMGlyphView(.sleep, size: 40, weight: 1.2).zmInk(.accent)
+        case .sport: ZMGlyphView(.run, size: 40, weight: 1.2).zmInk(.accent)
+        default: ZMBarbellArt().zmInk(.accent).frame(width: 64, height: 40)
         }
     }
 
-    // MARK: facts as coins
-
-    private var facts: some View {
-        HStack(alignment: .top, spacing: 0) {
-            ForEach(today.facts) { f in
-                ZMCoin(coinValue(f), label: coinLabel(f), size: 62)
-                    .frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(f.label): \(f.value)")
-            }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    /// What the card says in words: the kind and the day, the title, the muscles, the place in the block, the facts and
+    /// the running state.
+    private var spoken: String {
+        var parts = [today.label.prefix(1).uppercased() + today.label.dropFirst(), today.title]
+        if let b = today.badge { parts.append(b) }
+        if let f = today.focus { parts.append(f) }
+        else if let l = today.line, !l.isEmpty { parts.append(l) }
+        parts += today.facts.map { "\($0.label): \($0.value)" }
+        if let p = today.progress { parts.append("Fut, \(Int((p * 100).rounded())) százalék megvan") }
+        return parts.joined(separator: ". ")
     }
 
-    /// „62 perc" reads as a coin „62" over „kb. perc"; the other facts keep their value and their label.
-    private func coinValue(_ f: EdzesFulFact) -> String {
-        f.value.hasSuffix(" perc") ? String(f.value.dropLast(5)) : f.value
-    }
-
-    private func coinLabel(_ f: EdzesFulFact) -> String {
-        guard f.value.hasSuffix(" perc") else { return f.label }
-        return f.label.hasPrefix("kb.") ? "kb. perc" : "perc"
-    }
-
-    private func progress(_ p: Double) -> some View {
-        let pct = Int((p * 100).rounded())
-        return VStack(alignment: .leading, spacing: 6) {
-            ZMTicks(p, count: 36)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(pct) százalék megvan")
-    }
 
     // MARK: acts
 
@@ -637,58 +573,5 @@ struct ZMEdzesGymTile: View {
                 Spacer(minLength: 4)
             }
         }
-    }
-}
-
-// MARK: - the day's training and the sport week: one card deck
-
-/// The day's training card and the week's sport card as two equal, swipeable cards in one paging row, with page dots
-/// under it (outside any card). The cards share the taller one's height; the second peeks in from the right so the
-/// swipe is visible; with no training card (no block, nothing today) the sport card stands alone, without dots.
-struct ZMEdzesDeck<A: View, B: View>: View {
-    let today: A
-    let showToday: Bool
-    let sport: B
-    @State private var position: Int?
-    @State private var heights: [Int: CGFloat] = [:]
-    @Environment(\.dynamicTypeSize) private var type
-
-    private var index: Int { position ?? 0 }
-    private var tall: CGFloat { heights.values.max() ?? 0 }
-
-    var body: some View {
-        if showToday {
-            VStack(spacing: 10) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: ZM.gap) {
-                        page(0) { today }
-                        page(1) { sport }
-                    }
-                    .scrollTargetLayout()
-                }
-                .scrollClipDisabled()
-                .scrollTargetBehavior(.viewAligned)
-                .scrollPosition(id: $position)
-                HStack(spacing: 7) {
-                    ForEach(0..<2, id: \.self) { i in
-                        Circle().fill(i == index ? ZM.glacier : ZM.frost).frame(width: i == index ? 7 : 6, height: i == index ? 7 : 6)
-                    }
-                }
-                .animation(ZMMotion.tap, value: index)
-                .frame(minHeight: 24)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(index + 1). kártya a 2 közül: \(index == 0 ? "a mai edzés" : "a sport a héten")")
-            }
-        } else {
-            sport
-        }
-    }
-
-    private func page<V: View>(_ i: Int, @ViewBuilder _ content: () -> V) -> some View {
-        content()
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[i] = $1 }
-            .frame(minHeight: tall, alignment: .top)
-            .containerRelativeFrame(.horizontal) { w, _ in w * (type.isAccessibilitySize ? 0.94 : 0.88) }
-            .id(i)
     }
 }

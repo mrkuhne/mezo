@@ -620,7 +620,7 @@ struct EdzesRoom: View {
                 let detail = item.done ? item.durationMin.map { "\($0) perc" }
                     : d.date < today ? "kimaradt" : item.durationMin.map { "tervezett, \($0) perc" } ?? "tervezett"
                 return EdzesFulSport.Row(id: "\(d.date)-\(i)", name: item.label ?? item.kind.name, when: when,
-                                         done: item.done, detail: detail)
+                                         done: item.done, detail: detail, date: d.date, kind: item.sport)
             }
         }
         return EdzesFulSport(rows: rows, done: rows.filter(\.done).count, planned: rows.count)

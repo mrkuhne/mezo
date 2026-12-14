@@ -25,15 +25,18 @@ struct ZMEdzesFace: View {
             header(m)
         } content: {
             VStack(spacing: ZM.gap) {
-                ZMEdzesDeck(today: ZMEdzesToday(today: holding ? loadingToday : debugToday ?? m.today, ageText: m.ageText,
+                ZMEdzesDeck(today: ZMEdzesToday(today: shownToday(m), ageText: m.ageText,
                                                 hasMezo: m.mezo != nil, offline: offline || debugOffline, actions: actions,
                                                 retry: reload.map { r in { _ = Task { await r() } } }),
-                            showToday: !((holding ? loadingToday : debugToday ?? m.today).kind == .none && m.mezo == nil),
-                            sport: ZMEdzesSport(sport: m.sport, actions: actions))
+                            showToday: showToday(m),
+                            sport: ZMSportDayCard(row: sportRow(m) ?? .init(id: "", name: "", when: "", done: false, detail: nil),
+                                                  actions: actions),
+                            showSport: showSport(m))
                     .zmReveal(0)
                 ZMEdzesSeason(mezo: m.mezo, actions: actions).zmReveal(1)
                 ZMEdzesFree(actions: actions).zmReveal(2)
                 ZMEdzesLoads(loads: m.loads).zmSilentTitle("A heted").zmReveal(3)
+                ZMEdzesSport(sport: m.sport, actions: actions).zmReveal(4)
                 ZMEdzesMuscles(muscles: m.muscles).zmReveal(5)
                 ZMEdzesGymTile(onOpen: actions.openSettings).zmReveal(6)
             }
@@ -49,6 +52,27 @@ struct ZMEdzesFace: View {
             guard !fixture, let zday, d != zday.day(allowFuture: true) else { return }
             zday.pick(d)
         }
+    }
+
+    // MARK: - the two cards on top
+
+    private func shownToday(_ m: EdzesFulModel) -> EdzesFulToday { holding ? loadingToday : debugToday ?? m.today }
+
+    /// The selected day's sport (the first one not skipped), when the room read the sport week.
+    private func sportRow(_ m: EdzesFulModel) -> EdzesFulSport.Row? {
+        guard !holding, debugToday == nil else { return nil }
+        return m.sport.rows.first { $0.date == m.selectedDate }
+    }
+
+    private func showSport(_ m: EdzesFulModel) -> Bool { sportRow(m) != nil }
+
+    /// The training card: not for „nothing today and no mezociklus" (the build card says it), and not when the day is a
+    /// sport day the sport card already shows. While loading or unreadable it stands alone.
+    private func showToday(_ m: EdzesFulModel) -> Bool {
+        let t = shownToday(m)
+        if t.kind == .none && m.mezo == nil { return false }
+        if t.kind == .sport && showSport(m) { return false }
+        return true
     }
 
     // MARK: - header
