@@ -69,7 +69,7 @@ func areaName(_ hue: Hue) -> String {
     case .penz: "Pénz"
     case .level: "Levél"
     case .suly: "Súly"
-    case .evad: "Évad"
+    case .evad: "Rutin"
     case .sport: "Sport"
     }
 }

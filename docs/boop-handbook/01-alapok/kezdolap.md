@@ -22,8 +22,8 @@ fotózott ködös hegygerinc, előtte lassan szálló köd.
 | **Étel** | Az Étel szoba (Ma · Receptek · Kamra · Hét) |
 | **Edzés** | Az edzés területe |
 | **Energia** | A közérzeted területe |
-| **Évad** | Az Évad szoba (lila gömb): négy füllel — Most · Hét · Terv · Kísérlet —, visszagombbal; a gömb a heti betartásodat mutatja (2026-11-28 óta) |
-| **Súly** | A Súly területe — a súlytrend és az évad ütemének tartása (2026-11-24 óta) |
+| **Rutin** | A Rutin szoba (lila gömb): négy füllel — Most · Hét · Terv · Kísérlet —, visszagombbal; a gömb a heti betartásodat mutatja (2026-11-28 óta) |
+| **Súly** | A Súly területe — a súlytrend és a Rutin ütemének tartása (2026-11-24 óta) |
 | **Forma** | Az összképed területe |
 | **Pénz** | A Pénz területe |
 | **Levél** | A reggeli posta területe |
@@ -32,10 +32,10 @@ Minden gömbben a mai száma áll, és annyira van tele, amennyi a szám (péld�
 „–” áll, sosem 0. Öt gömb nem a reggeli összefoglaló pontszámát mondja: a **Nap gömbje** azt mutatja, mennyire van
 tele a napod a naptárad szerint; az **Étel gömb** a mai étkezéseid pontjainak átlagát; a **Pénz gömb** a heti
 keretedből megmaradt részt százalékban (keret nélkül „–”, túlköltésnél 0); a **Súly gömb** azt, mennyire tartod az
-évad tervezett ütemét; az új, lila **Évad gömb** pedig a **heti betartásodat** százalékban (évad nélkül, vagy ha még
+Rutin tervezett ütemét; az új, lila **Rutin gömb** pedig a **heti betartásodat** százalékban (Rutin nélkül, vagy ha még
 semmit nem lehetett megítélni, „–”). Amíg Boop a Formát még „tanulja”, csak a **Forma** gömbje áll „–”-on.
 
-**Nincs alsó sáv** (2026-11-28 óta): a régi Ma · Évad · Napló · Boop sáv és a plusz eltűnt, és a Boop alatti öt kis
+**Nincs alsó sáv** (2026-11-28 óta): a régi Ma · Rutin · Napló · Boop sáv és a plusz eltűnt, és a Boop alatti öt kis
 ajtó (Étkezés · Víz · Súly · Check-in · Napló) is — mind az öt megvan a „Mit rögzítesz?” lapon. Helyette:
 
 - **Középen Boop gömbje**, alatta a napi mondata és a **„KÉRDEZD BOOPOT”** felirat — erre (vagy a gömbre) koppintva
@@ -52,10 +52,10 @@ ajtó (Étkezés · Víz · Súly · Check-in · Napló) is — mind az öt megv
 4. Ha a telefonodon be van kapcsolva a **csökkentett mozgás**, mindhárom mozgásnak van álló változata: a képek
    egyszerűen átúsznak egymásba.
 5. A gömbök számai a napi összefoglalóból jönnek, amit a kezdőlap tölt be és tart frissen; az Étel, a Pénz és a
-   Súly gömbé a saját területük adatából (a mai étkezések, a heti keret, a súlytrend az évad ütemén, a heti betartás), amit a
+   Súly gömbé a saját területük adatából (a mai étkezések, a heti keret, a súlytrend a Rutin ütemén, a heti betartás), amit a
    kezdőlap külön olvas — nyitáskor, az app előtérbe jöttekor, egy terület bezárásakor, és amikor egy étkezés, egy
    kiadás vagy egy mérés elmegy.
-6. A gyors rögzítő lap „Edzés indítása” gombja bárhonnan ide hoz, és a kör megnyitja az Edzés szobát. Minden korábbi „menj oda” hivatkozás (Boop-kérdések, az Edzés „évad megnyitása”, a Súly „Évad”, a Ma fal Évad kártyái) most szobába visz. Egy korábban megjegyzett hely az első indításkor egyszer átfordul: Napló → Nap › Napok, Boop → beszélgetés, Évad → Évad szoba, minden más → a kör.
+6. A gyors rögzítő lap „Edzés indítása” gombja bárhonnan ide hoz, és a kör megnyitja az Edzés szobát. Minden korábbi „menj oda” hivatkozás (Boop-kérdések, az Edzés „Rutin megnyitása”, a Súly „Rutin”, a Ma fal Rutin kártyái) most szobába visz. Egy korábban megjegyzett hely az első indításkor egyszer átfordul: Napló → Nap › Napok, Boop → beszélgetés, Rutin → Rutin szoba, minden más → a kör.
 
 ## Miért így
 Egy képen látszik az egész életed, és egy koppintással bárhova eljutsz. A kör ugyanazt a munkát végzi, amire
@@ -67,4 +67,4 @@ Nincs saját beállítása. A csökkentett mozgást a telefon Kisegítő lehető
 
 ## Mi jön még
 - A Levél gömbje megépült (a reggeli posta); a Pénz gömbje a saját területével él, és 2026-11-24 óta számot is mond.
-- Az Évad szoba 2026-11-28 óta saját füles szoba (lásd [Évad](../04-terv/00-attekintes.md)).
+- A Rutin szoba 2026-11-28 óta saját füles szoba (lásd [Rutin](../04-terv/00-attekintes.md)).

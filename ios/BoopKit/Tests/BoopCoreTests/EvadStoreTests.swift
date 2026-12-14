@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import BoopCore
 
-@Suite("Évad — the store")
+@Suite("Rutin — the store")
 @MainActor
 struct EvadStoreTests {
     final class Clock: @unchecked Sendable { var now = Date(timeIntervalSince1970: 1_795_089_600) }
@@ -77,7 +77,7 @@ struct EvadStoreTests {
 }
 
 /// This week's read behind the Évad orb (`mezo-r36n9.196`).
-@Suite("Évad — this week")
+@Suite("Rutin — this week")
 @MainActor
 struct EvadStoreWeekTests {
     static let weekJSON = #"""

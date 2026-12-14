@@ -10,7 +10,7 @@ osszefoglalo: Vasárnap este Boop összeállítja a jövő heti menüt a kivála
 ---
 
 ## Mit csinál
-Az **Étel szoba Hét fülén** (2026-11-28 óta; régen az Évad Menü füle volt, döntés #133) a jövő heti menü látszik: hét napkártya (lapozható), mindegyiken a nap teljes kalóriája,
+Az **Étel szoba Hét fülén** (2026-11-28 óta; régen a Rutin Menü füle volt, döntés #133) a jövő heti menü látszik: hét napkártya (lapozható), mindegyiken a nap teljes kalóriája,
 hogy edzésnap, sportnap (például röplabda) vagy pihenőnap, és az étkezések ablakonként (reggeli, ebéd, uzsonna,
 vacsora) a kalóriájukkal.
 - **Jóváhagyom** — a menü élesedik: az Étel szoba napi tervében ezek az ételek jönnek javaslatként, és elkészül a
@@ -21,7 +21,7 @@ vacsora) a kalóriájukkal.
 - **Menübe jöhet** — hogy mely receptjeidből állhat össze a menü, azt 2026-11-28 óta a recepteknél jelölöd (Étel ›
   Receptek: minden receptnél egy „Menübe jöhet” kapcsoló, és egy „Menübe jöhet · N” szűrő; döntés #137). A menü lapján
   egy sor („12 recept a menüben”) a szűrt listára visz. Ami ütközik az érzékenységeiddel vagy feldolgozottabb, mint az
-  évad szabálya engedi, ott a kapcsoló helyett az ok látszik. Évad nélkül a kapcsoló rejtve van; internet nélkül a
+  Rutin szabálya engedi, ott a kapcsoló helyett az ok látszik. Rutin nélkül a kapcsoló rejtve van; internet nélkül a
   koppintás azt mondja: „Ehhez internet kell.”
 - Ha **még egy receptet sem jelöltél meg**, a menü ezt kéri először („Válaszd ki, melyik receptjeidből álljon a menü”).
 - Ha **kevés a recept** a héthez, a menü ismétel, és ezt meg is mondja.
@@ -34,9 +34,9 @@ vacsora) a kalóriájukkal.
 színt viseli), a recept fotójával, vagy ha nincs, rajzolt étellel; a cserelap zöld alapon nyílik. Semmi nem változott abban, mit lehet átírni vagy cserélni.
 
 ## Hogyan működik
-- **Mikor:** az évad szabályaiban beállított napon és időpontban (alapból vasárnap 18:00) a háttérrendszer percenként
+- **Mikor:** a Rutin szabályaiban beállított napon és időpontban (alapból vasárnap 18:00) a háttérrendszer percenként
   ellenőrzi, kell-e menüt készíteni, és hetente egyszer elkészíti. Ha a szerver épp nem futott, aznap később pótolja.
-- **Mennyit:** minden nap kerete az évad számaiból jön, és **a tervezett edzés előre beleszámít** (2026-12-01-től, döntés
+- **Mennyit:** minden nap kerete a Rutin számaiból jön, és **a tervezett edzés előre beleszámít** (2026-12-01-től, döntés
   #178): az edzés- és sportnapok többet kapnak, a pihenőnapok kevesebbet, és a bevásárlólista is eszerint készül. Az
   Étel szoba napi kerete továbbra is csak akkor nő, amikor rögzíted az edzést, ezért addig a menü többet mutat nála.
   A jóváhagyott ételek a rögzítés előtt és után is a napi tervben maradnak, amíg az étkezés ablakának tervezett
@@ -49,7 +49,7 @@ színt viseli), a recept fotójával, vagy ha nincs, rajzolt étellel; a cserela
   használt a héten, az előnyt kap.
 - **Sportnap:** a sport előtti uzsonna „Röplabda előtt” néven jelenik meg, és inkább szénhidrátos ételt kap. Ha egy
   napon több sportalkalom van (például reggel futás, este röpi), mindegyik elé jár egy saját uzsonna (2026-11-27-től).
-- **Hét közbeni módosítás:** ha szerdán elfogadsz egy változtatást az évadban, a jóváhagyott hét hátralévő napjai
+- **Hét közbeni módosítás:** ha szerdán elfogadsz egy változtatást a Rutinban, a jóváhagyott hét hátralévő napjai
   (csütörtöktől) igazodnak az új keretekhez: ami még belefér, marad (új adaggal), ami nem, lecserélődik. A már elmúlt
   napokhoz nem nyúl. A Módosítás oldal ezt előre jelzi („A hét hátralévő napjai”), a bevásárlólista pedig egy rövid
   „változott” részben mutatja a különbséget.

@@ -15,7 +15,7 @@ Epic: `mezo-r36n9` · tükör jegy: `mezo-r36n9.29`.
 | `01-alapok/` | Alapok — fiók, telepítés, kinézet, navigáció, értesítések |
 | `02-ma/` | Ma — a kezdőlap: reggel, napközben, este |
 | `03-naplo/` | Napló — check-in, napi cél, napló, esti zárás története |
-| `04-terv/` | Terv — az **Évad**, 2026-12-09 óta **Rutin** (a Terv új neve, 2026-11-20): az évad, célok, testsúly, Test kártya, étrend + edzésterv. A Notion-terület neve marad „Terv”, hogy a jegyek és az oldalak egy csoportban maradjanak |
+| `04-terv/` | Terv — a **Rutin** (2026-12-09 előtt Évad; a Terv új neve, 2026-11-20): a Rutin, célok, testsúly, Test kártya, étrend + edzésterv. A Notion-terület neve marad „Terv”, hogy a jegyek és az oldalak egy csoportban maradjanak |
 | `05-alvas/` | Alvás |
 | `06-etel/` | Étel |
 | `07-edzes/` | Edzés — edzés + Apple Watch |
@@ -24,7 +24,7 @@ Epic: `mezo-r36n9` · tükör jegy: `mezo-r36n9.29`.
 | `10-ai/` | AI és memória — emlékezet, éjszakai konzílium, javaslatok „miért?” |
 | `11-penz/` | Pénz — a heti maradék, a költések, a hónapzárás, később befektetések és gyakorlás |
 | `12-level/` | Levél — a reggeli posta: négy csoport, pontozott ajánlatok, csengetés, a tükörfiók és a szabályok |
-| `13-suly/` | Súly — a súlytrend, az évad ütemének tartása (a kilencedik gömb száma), a mérleg testzsírja és izomtömege, a mérések naplója |
+| `13-suly/` | Súly — a súlytrend, a Rutin ütemének tartása (a kilencedik gömb száma), a mérleg testzsírja és izomtömege, a mérések naplója |
 
 ## Szerverfunkciók (`_funkciok.json`)
 

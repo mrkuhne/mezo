@@ -6,7 +6,7 @@ allapot: Élesben
 hol: [iPhone app, Háttérrendszer, AI, Naptár, Apple Health]
 szulo: 00-attekintes
 szakasz: [B7]
-osszefoglalo: Reggel egy mondatban megtudod, belefér-e a nap; ha egy nap vagy hét túl sok, Boop egy új oldalon megmutatja, mit tenne át, minden kereszthatással, és a jóváhagyásod után mindenhol átkerül, de az Évad terve nem változik.
+osszefoglalo: Reggel egy mondatban megtudod, belefér-e a nap; ha egy nap vagy hét túl sok, Boop egy új oldalon megmutatja, mit tenne át, minden kereszthatással, és a jóváhagyásod után mindenhol átkerül, de a Rutin terve nem változik.
 ---
 
 ## Mit csinál
@@ -19,7 +19,7 @@ osszefoglalo: Reggel egy mondatban megtudod, belefér-e a nap; ha egy nap vagy h
   rövidebb vagy könnyebb edzést, később fekvést a másnap reggeli edzés csúsztatásával, más ételelosztást, egy program
   lemondását vagy áttételét. Minden javaslatnál látod az összes kereszthatását (kalória, alvás, heti edzésszám,
   súlycél), és egyenként hagyod jóvá.
-- **Az Évad oldalon** hétről hétre látod a terhedet a pihenésedhez mérve, és Boop szól, ha a teher hetek óta
+- **A Rutin oldalon** hétről hétre látod a terhedet a pihenésedhez mérve, és Boop szól, ha a teher hetek óta
   gyorsabban nő, mint ahogy pihensz.
 - **Előre szól:** vasárnap este 18 órakor átnézi a jövő hetet, és ha túl sok lenne, már akkor javasol; ettől kezdve
   a Ma oldal kártyája és az Átrendezés már a jövő hetet mutatja.
@@ -27,10 +27,10 @@ osszefoglalo: Reggel egy mondatban megtudod, belefér-e a nap; ha egy nap vagy h
   áttétel (például „bevált — az edzés megvolt”, „maradt így”), az elmúlt nyolc hétre visszamenőleg. Az „Ebből tanulok”
   rész csak azt a mintát mutatja, ami legalább háromszor előfordult, és legalább kétszer úgy is alakult (például: „A
   csütörtök a gyenge pontod — az elmúlt 8 hét 6 csütörtökéből 4 volt túl sok”).
-- **Az Évadban:** a „Mennyit bírsz az évadban” számok alatt „Amit a mozgatásokból tanultam” sorolja a mintákat. Ha
+- **A Rutinban:** a „Mennyit bírsz a Rutinban” számok alatt „Amit a mozgatásokból tanultam” sorolja a mintákat. Ha
   három hete több a teher, mint amennyit a pihenés visszaad, és a könnyebb hét még messze van, Boop egy kártyán szól,
   hogy érdemes lenne előrébb hozni. Ez csak szól: egyetlen gombja a „Megbeszélem Boop-pal”, a tervhez nem nyúl.
-- **Új évadnál** az edzésnapok mellett ott vannak a tanulságok, hogy tudatosan tedd le a napokat.
+- **Új Rutinnál** az edzésnapok mellett ott vannak a tanulságok, hogy tudatosan tedd le a napokat.
 
 ## Hogyan működik
 1. A telefon a naptár minden adatát elküldi (cím, időpont, résztvevők, helyszín, ismétlődés). Az MI minden programot
@@ -42,9 +42,9 @@ osszefoglalo: Reggel egy mondatban megtudod, belefér-e a nap; ha egy nap vagy h
 4. A kettő arányából lesz a reggeli szó. Az esti zárásod („milyen volt a nap?”) mutatja meg, mennyire találta el;
    ebből hétről hétre pontosodik. Amíg kevés az adat, kiírja: „még tanulom, mennyit bírsz”.
 5. Ha egy nap túl sok, a javaslatokat szabályok rakják össze, a hatásokat pedig ugyanazok a számolások adják, mint az
-   Évadnál. Az MI csak megfogalmazza a szöveget, számot nem talál ki.
+   Rutinnál. Az MI csak megfogalmazza a szöveget, számot nem talál ki.
 6. Ha jóváhagysz egy javaslatot, az egy közös „heti áttételek” listába kerül, és innen olvas a Ma oldal, a napod
-   oldala, az Edzés, az Étel, az esti lefekvési emlékeztető és Boop is. Az Évad terve nem változik.
+   oldala, az Edzés, az Étel, az esti lefekvési emlékeztető és Boop is. A Rutin terve nem változik.
 7. Egy megbeszélés áttételét a Boop nem csinálja meg a naptáradban: teendőként felírja, és amikor a naptárban átkerült,
    mindent ahhoz igazít.
 8. Minden javaslatot, a döntésedet és azt, hogyan sült el a nap, megjegyzi. Ha valami többször ismétlődik (például a
@@ -52,7 +52,7 @@ osszefoglalo: Reggel egy mondatban megtudod, belefér-e a nap; ha egy nap vagy h
 
 ## Miért így
 Döntések, 2026-11-21: a napi bírást mindenből tanulja a Boop; Átrendezés jóváhagyással, csak arra a napra és hétre;
-a naptárat továbbra sem írja; a naptár minden adatát láthatja az MI; minden áttételt megjegyez, és az évad szintjén is
+a naptárat továbbra sem írja; a naptár minden adatát láthatja az MI; minden áttételt megjegyez, és a Rutin szintjén is
 figyel.
 
 ## Beállítások
@@ -70,25 +70,25 @@ figyel.
 | `capacity_pattern` | A tanult minták: hányszor fordult elő, hányszor alakult úgy |
 
 ## Mi jön még
-Négy lépésben épült: alap (címkézés és becslés), reggel és Évad, Átrendezés, előrejelzés. Mind a négy kész:
+Négy lépésben épült: alap (címkézés és becslés), reggel és Rutin, Átrendezés, előrejelzés. Mind a négy kész:
 - a Ma oldal reggeli sorában a nap szava és az oka, a napod oldalán a „Mennyit bírsz ma”, a „Mi visz el ma energiát”
-  és az „Amiből gazdálkodsz” rész, az Évad oldalon a heti teher és pihenés képe;
+  és az „Amiből gazdálkodsz” rész, a Rutin oldalon a heti teher és pihenés képe;
 - **Átrendezés:** ha egy nap túl sok, a Ma oldalon megjelenik egy kártya, ami az Átrendezés oldalra visz. Ott minden
   javaslatnál látod a hatásait („Minden hatása”), egyenként jóváhagyhatod, visszavonhatod, vagy azt mondhatod: „Most
-  nem”. Egy jóváhagyott edzés-áttétel a Ma oldalon, a napod oldalán, az Edzésnél, az Ételnél és az Évad „Hogy megy”
+  nem”. Egy jóváhagyott edzés-áttétel a Ma oldalon, a napod oldalán, az Edzésnél, az Ételnél és a Rutin „Hogy megy”
   részén is az új napon látszik, egyszer számolva. Egy megbeszélés áttétele teendő lesz, ami magától „kész”, amikor a
   naptáradban átkerült.
-- Ha közben az Évad oldalon módosítod az edzésnapjaidat, vagy új blokk indul, a terv nyer: a már nem illő áttételek
+- Ha közben a Rutin oldalon módosítod az edzésnapjaidat, vagy új blokk indul, a terv nyer: a már nem illő áttételek
   lejárnak, a már letolt edzések viszont megmaradnak a múltban. Ha az új blokknak is van edzése egy régi áttétel
   valamelyik napján, az új blokk edzése is látszik: a régi áttétel nem takarja el.
 
-- **Előrejelzés:** vasárnap esti átnézés, a korábbi áttételek kimenete, a tanult minták az Átrendezésen, az Évadban
-  és az Új évadnál, és a könnyebb hét előrehozásáról szóló kártya.
+- **Előrejelzés:** vasárnap esti átnézés, a korábbi áttételek kimenete, a tanult minták az Átrendezésen, a Rutinban
+  és az Új Rutinnál, és a könnyebb hét előrehozásáról szóló kártya.
 
 Következik: a könnyebb hét előrehozása egy koppintással, a hatásaival együtt (külön jegy). Addig a Boop csak szól.
 
 ## Mi marad ki
 - A Boop nem ír a naptáradba, és nem mond le helyetted megbeszélést.
-- Az Évad tervét egy javaslat nem módosítja. A könnyebb hétről szóló évadkártya csak szól (döntés 2026-11-27, „Csak
-  szóljon”); a tervet továbbra is az Évad saját módosító oldalán változtatod.
+- A Rutin tervét egy javaslat nem módosítja. A könnyebb hétről szóló Rutin-kártya csak szól (döntés 2026-11-27, „Csak
+  szóljon”); a tervet továbbra is a Rutin saját módosító oldalán változtatod.
 - A mintákat szabályok számolják, az MI nem talál ki mintát és számot.

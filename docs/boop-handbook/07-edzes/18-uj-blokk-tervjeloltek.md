@@ -19,8 +19,8 @@ Ha nincs futó blokkod, az Edzés → Mezociklus fülön megjelenik az **Új blo
 - **Meddig tarthat egy edzés** (percben) — a pihenővel együtt;
 - **Melyik izomnak mi a szintje:** Hangsúly (itt építesz a legtöbbet), Építés (rendesen nő) vagy Tartás (megtartja, amit eddig
   felépítettél).
-Az edzésnapokat az évadodból veszi (az Évad oldalon állítható); ha még nincs évadod, előbb azt kéri, és nem csinál semmit.
-Ha az évadodban 2-nél kevesebb vagy 6-nál több edzésnap van, megmondja, hogy a tervajánló 2–6 napra tud tervet adni, és az Évad
+Az edzésnapokat a Rutinodból veszi (a Rutin oldalon állítható); ha még nincs Rutinod, előbb azt kéri, és nem csinál semmit.
+Ha a Rutinodban 2-nél kevesebb vagy 6-nál több edzésnap van, megmondja, hogy a tervajánló 2–6 napra tud tervet adni, és a Rutin
 oldalra küld. Alul egy **heti keret** sor mutatja, mennyi adag fér az első hét napjaiba, és mennyit használ most a tervezett
 szint-beállításod. Egy izmot csak akkor tehetsz feljebb, ha Boop úgy is talál hibátlan tervet; ha nem, a sor alatt megmondja,
 miért nem.
@@ -38,7 +38,7 @@ rögzítettél benne edzést, nem dobható el — akkor le kell zárni.)
 
 **Ha semmi nem fér bele.** Boop nem ad hibás tervet. Azt mondja: „Ebbe az időbe most nem fér bele jó terv”, megmutatja a
 legközelebbit (ha mégis kéred), és **javításokat** ajánl, amelyek megoldanák: több perc (ha 90 percnél több kell, az is
-megjelenik választhatóként), egy megnevezett izom Hangsúly helyett Építésen, vagy több edzésnap (ez utóbbi az Évad oldalon
+megjelenik választhatóként), egy megnevezett izom Hangsúly helyett Építésen, vagy több edzésnap (ez utóbbi a Rutin oldalon
 állítható). Egy koppintással alkalmazod, és a jelöltek újraszámolódnak.
 
 ## Hogyan működik
@@ -53,13 +53,13 @@ megjelenik választhatóként), egy megnevezett izom Hangsúly helyett Építés
    a választ követi, nem számol semmit magától. A blokképítőben a keret a legnehezebb hetet mutatja, mert ott egy emelés a
    későbbi heteket növeli.
 5. **Az Ezzel kezdem** gomb kéri a teljes tervet a választott felosztáshoz (az időkerettel együtt: ha az AI gyakorlatválasztása
-   kilógna belőle, a szabályokból készült terv marad), elmenti sablonnak, és elindítja a blokkot az aktív évadodhoz kötve. Ha az indítás elakad, a jelöltek a képernyőn maradnak, és újra megpróbálhatod.
+   kilógna belőle, a szabályokból készült terv marad), elmenti sablonnak, és elindítja a blokkot az aktív Rutinodhoz kötve. Ha az indítás elakad, a jelöltek a képernyőn maradnak, és újra megpróbálhatod.
 6. A blokképítőben minden izomnál ott a **„miért?”** (honnan jön a sávja), a nagy adag két egymást követő napon jelzést kap,
    és a becsült edzésidő a pihenőkkel együtt számolt.
 
 ## Miért így
 - A tulajdonos döntései (2026-11-20/21): **Boop javasol kész tervet** (2–3 jelölt), nem kérdez végtelenül; **csak hibátlan
-  jelölt** kerül elő; a **heti keret és legfeljebb 2 Hangsúly** határozza meg, mi fér bele; az **új blokk az aktív évadhoz
+  jelölt** kerül elő; a **heti keret és legfeljebb 2 Hangsúly** határozza meg, mi fér bele; az **új blokk az aktív Rutinhoz
   kerül**; **reálisabb bemelegítés** (csak az izom első nehéz gyakorlata előtt); **a Tartás a sáv aljáról indul**.
 - Az időkeret választja ki a felosztást, de **sosem vág le csendben a heti adagból**: ha hosszabb, megmutatja, és hátrébb
   sorolja.

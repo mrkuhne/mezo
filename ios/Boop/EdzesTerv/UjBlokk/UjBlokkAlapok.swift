@@ -49,7 +49,7 @@ struct UjBlokkAlapok: View {
 
                 PlanCard("Edzésnapok") {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("az évadodból:").font(.subheadline).foregroundStyle(VK.ink2)
+                        Text("a Rutinodból:").font(.subheadline).foregroundStyle(VK.ink2)
                         Text(daysLine).font(.title3.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     Text("A Rutinban állíthatod át; amíg a mezociklus fut, ezek a napok maradnak.")

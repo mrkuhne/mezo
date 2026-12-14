@@ -422,7 +422,7 @@ public struct NKAreaBar: View {
         case "Most": "most-ink"
         case "Kísérlet": "kiserlet-ink"
         case "Napok": "napok-ink"
-        case "Évad": "evad-ink"
+        case "Rutin": "evad-ink"
         default: "chart-deep"
         }
     }

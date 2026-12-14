@@ -23,7 +23,7 @@ enum Area: Int, CaseIterable, Identifiable {
         case .edzes: "Edzés"
         case .sport: "Sport"
         case .energia: "Energia"
-        case .evad: "Évad"
+        case .evad: "Rutin"
         case .suly: "Súly"
         case .forma: "Forma"
         case .penz: "Pénz"

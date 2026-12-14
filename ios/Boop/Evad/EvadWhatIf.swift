@@ -24,7 +24,7 @@ struct EvadWhatIf: View {
     private var acceptable: Bool { evadCanAccept(previewOf: previewFor, current: draft) }
 
     var body: some View {
-        NKAreaSubPage(hue: evadHue, crumb: "Évad", eyebrow: "Módosítás", title: "Mi változna?",
+        NKAreaSubPage(hue: evadHue, crumb: "Rutin", eyebrow: "Módosítás", title: "Mi változna?",
                       sentence: "Állíts át bármit, és Boop *azonnal* megmutatja, mire hat. Amíg nem fogadod el, semmi sem változik.",
                       onBack: close) {
             if let draft {
@@ -46,7 +46,7 @@ struct EvadWhatIf: View {
                                      primary: true, action: accept),
                            NKAction(title: "Mégsem", action: close)], hue: evadHue)
             } else {
-                NKBare("Beállítások", hue: evadHue, glyph: "pen-sun", state: .failed("Ezt az évadot most nem tudom betölteni.", close)) {
+                NKBare("Beállítások", hue: evadHue, glyph: "pen-sun", state: .failed("Ezt a Rutint most nem tudom betölteni.", close)) {
                     EmptyView()
                 }
             }

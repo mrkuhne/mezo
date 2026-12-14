@@ -164,7 +164,7 @@ final class EvadPreviewModel: @unchecked Sendable {
             todo.append(["key": "block", "title": "A mezociklus", "body": "A futó mezociklusod napjai az új edzésnapokra kerülnek, lent látod, melyik hova. Ezt is az Elfogadom teszi meg."])
         }
         if let wa = a["weeksToTarget"] as? Int, let wb = b["weeksToTarget"] as? Int, wa != wb, let date = b["targetDate"] as? String {
-            todo.append(["key": "length", "title": "Az évad hossza", "body": "Az évad \(wb > wa ? "hosszabb" : "rövidebb") lesz, a célt \(evadShortDate(date)) körül éred el."])
+            todo.append(["key": "length", "title": "A Rutin hossza", "body": "A Rutin \(wb > wa ? "hosszabb" : "rövidebb") lesz, a célt \(evadShortDate(date)) körül éred el."])
         }
         let oldSport = Set(((draft["sport"] as? [[String: Any]]) ?? []).compactMap { $0["dayOfWeek"] as? Int })
         let newSport = Set(((new["sport"] as? [[String: Any]]) ?? []).compactMap { $0["dayOfWeek"] as? Int })

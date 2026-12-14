@@ -143,18 +143,18 @@ struct SulyMa: View {
         // Évad is hidden (`mezo-r36n9.288.3`): the row shows the goal but points nowhere
         let evadShown = !HiddenAreas.isHidden(HiddenArea.evad)
         guard let season else {
-            if !evadShown { return VKListRow(id: "goal", icon: "star.fill", title: "Nincs évad") }
+            if !evadShown { return VKListRow(id: "goal", icon: "star.fill", title: "Nincs Rutin") }
             return VKListRow(id: "goal", icon: "star.fill", title: "Nincs Rutin", sub: "a súlycélt a Rutinban állítod") { openEvad() }
         }
         let course = SulyCourse(trajectory: season.head.trajectory)
         if course == .maintain, let band = season.weight.band ?? season.pillars.weight.band {
             return VKListRow(id: "goal", icon: "star.fill", title: "Tartás · \(sulyKg(band.lowKg))–\(sulyKg(band.highKg)) kg",
-                             sub: evadShown ? "az évad súlyának tartása · az évadban módosítod" : "az évad súlyának tartása",
+                             sub: evadShown ? "a Rutin súlyának tartása · a Rutinban módosítod" : "a Rutin súlyának tartása",
                              action: evadShown ? openEvadAction : nil)
         }
         let title = [season.weight.targetKg.map { "\(sulyKg($0)) kg" }, sulyDateText(season.pillars.weight.targetDate)]
             .compactMap { $0 }.joined(separator: " · ")
-        let sub = [season.weight.kgPerWeek.map { "heti \(sulyKg(abs($0))) kg" }, evadShown ? "az évadban módosítod" : nil].compactMap { $0 }.joined(separator: " · ")
+        let sub = [season.weight.kgPerWeek.map { "heti \(sulyKg(abs($0))) kg" }, evadShown ? "a Rutinban módosítod" : nil].compactMap { $0 }.joined(separator: " · ")
         return VKListRow(id: "goal", icon: "star.fill", title: title.isEmpty ? season.head.title : title, sub: sub,
                          action: evadShown ? openEvadAction : nil)
     }

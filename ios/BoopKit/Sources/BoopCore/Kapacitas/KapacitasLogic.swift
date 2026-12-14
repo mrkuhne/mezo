@@ -154,7 +154,7 @@ public struct KapacitasSeasonStat: Equatable, Sendable {
 public func kapacitasSeasonStats(_ s: KapacitasSeasonStats) -> [KapacitasSeasonStat] {
     var out = [KapacitasSeasonStat(value: "\(s.overloadedDays4w)", label: "túl sok nap az elmúlt 4 hétben")]
     if s.moves > 0 {
-        out.append(KapacitasSeasonStat(value: "\(s.moves)", label: "mozgatás az évadban", hot: true))
+        out.append(KapacitasSeasonStat(value: "\(s.moves)", label: "mozgatás a Rutinban", hot: true))
         out.append(KapacitasSeasonStat(value: "\(s.movesGood)", target: "\(s.moves)", label: "sült el jól"))
     }
     return out
@@ -324,7 +324,7 @@ public func kapacitasLineTopic(_ line: String) -> (glyph: String, topic: String)
     if has(["naptár"]) { return ("link-deep", "Naptár") }
     if has(["kcal", "kalória", "ebéd", "vacsora", "uzsonna", "reggeli", "keret", "étel", "evés"]) { return ("bowl-sage", "Étel") }
     if has(["alv", "lefekv", "éjszak", "fekü"]) { return ("moon-ink", "Alvás") }
-    if has(["évad", "rutin", "súlycél", "heti "]) { return ("check-ink", "Rutin") }
+    if has(["Ã©vad", "rutin", "súlycél", "heti "]) { return ("check-ink", "Rutin") }
     if has(["röpi", "röplabda", "sport"]) { return ("ball-sun", "Sport") }
     if has(["edzés", "lábnap", "hátedzés", "pihenőnap", "blokk", "mezociklus"]) { return ("dumbbell-ink", "Edzés") }
     if has(["terh", "túl sok", "szoros", "laza", "rendben", "enyhül"]) { return ("bolt-ink", "Terhelés") }

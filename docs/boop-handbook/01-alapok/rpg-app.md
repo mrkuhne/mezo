@@ -23,7 +23,7 @@ az igazi napszakkal és időjárással. Minden helyen egy szereplő lakik, és a
 - **Csillagvizsgáló** — egyelőre csak egy rövid Boop-sor
 
 Van egy „A völgy lakói” lista is, és a völgy beállításaiban megadhatod a városod az időjáráshoz. Hat terület teljes
-másolata a Boopénak: **Edzés, Sport, Súly, Alvás, Energia és Étel**. Ami ezeken kívül van (az Évad, a Forma, a Pénz,
+másolata a Boopénak: **Edzés, Sport, Súly, Alvás, Energia és Étel**. Ami ezeken kívül van (a Rutin, a Forma, a Pénz,
 a Levél, a Nap oldal, az esti zárás, az egysoros napló, a heti átnézés, a „+” alatti Napló és Kiadás), ott egy sor áll:
 „… a Boop appban van.”
 
@@ -57,6 +57,6 @@ Nincs. Az app a Boop meglévő adatait használja, saját új adattábla nincs.
 - A játék része: pontok, küldetések, a szereplők saját hangja.
 
 ## Mi marad ki
-- Az Évad, a Forma, a Pénz és a Levél: ezek a Boop appban vannak.
+- A Rutin, a Forma, a Pénz és a Levél: ezek a Boop appban vannak.
 - Az esti zárás, az egysoros napló és a heti átnézés: szintén a Boopban.
 - Az Apple Egészség és a naptár feltöltése: a Boop marad az egyetlen feltöltő.

@@ -23,7 +23,7 @@ struct EvadYearStrip: View {
                 EvesStripWeek(kind: w <= o.head.week ? .upper : .empty, load: 0.6, light: false, running: w == o.head.week)
             }, bracket: 1...n, now: o.head.week)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Az évad \(n) hete, most a \(o.head.week). hétnél tartasz")
+            .accessibilityLabel("A Rutin \(n) hete, most a \(o.head.week). hétnél tartasz")
         }
     }
 
@@ -54,7 +54,7 @@ struct EvadYearStrip: View {
                     p.move(to: CGPoint(x: sx, y: barY - 4)); p.addLine(to: CGPoint(x: sx, y: barY - 12))
                     p.addLine(to: CGPoint(x: ex, y: barY - 12)); p.addLine(to: CGPoint(x: ex, y: barY - 4))
                 }, with: .color(hue.glow), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                ctx.draw(Text("ÉVAD").font(.system(size: 10, weight: .semibold, design: .monospaced)).foregroundStyle(hue.glowText),
+                ctx.draw(Text("RUTIN").font(.system(size: 10, weight: .semibold, design: .monospaced)).foregroundStyle(hue.glowText),
                          at: CGPoint(x: min(max((sx + ex) / 2, 18), w - 18), y: barY - 22))
             }
             if let now, now >= 1, now <= weeks.count {
@@ -73,7 +73,7 @@ struct EvadYearStrip: View {
 /// "Az év 52 hete, az évad a 31–42. hét, most a 37." — the strip read aloud.
 func evadYearStripSpoken(total: Int, bracket: ClosedRange<Int>?, now: Int?) -> String {
     var parts = ["Az év \(total) hete"]
-    if let b = bracket { parts.append("az évad a \(b.lowerBound)–\(b.upperBound). hét") }
+    if let b = bracket { parts.append("a Rutin a \(b.lowerBound)–\(b.upperBound). hét") }
     if let now { parts.append("most a \(now).") }
     return parts.joined(separator: ", ")
 }

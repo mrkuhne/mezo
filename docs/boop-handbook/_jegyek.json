@@ -174,13 +174,13 @@
     "munkamenet": "boop-b5-edzes"
   },
   "mezo-r36n9.16": {
-    "cim": "B6 Évad — edzés, étel, alvás és súly egy tervben",
+    "cim": "B6 Rutin — edzés, étel, alvás és súly egy tervben",
     "tipus": "Szakasz",
     "szakasz": "B6 A Terv",
     "terulet": [
       "Terv"
     ],
-    "mit_kapsz": "Egy néhány hetes évad céllal, amelyből az edzés, az étkezés, az alvás és a súly is következik; minden módosításnál élőben látod, mire hat. Heti menü, bevásárlólista és kísérletek arról, mi hat rád.",
+    "mit_kapsz": "Egy néhány hetes Rutin céllal, amelyből az edzés, az étkezés, az alvás és a súly is következik; minden módosításnál élőben látod, mire hat. Heti menü, bevásárlólista és kísérletek arról, mi hat rád.",
     "munkamenet": "boop-penz-l7-d2ae5b"
   },
   "mezo-r36n9.17": {
@@ -191,7 +191,7 @@
       "Ma",
       "AI és memória"
     ],
-    "mit_kapsz": "Reggel egy mondatban megtudod, belefér-e a nap. Egy új Átrendezés oldalon Boop megmutatja, mit tenne át a héten (edzés, alvás, étel, programok), minden kereszthatással; a jóváhagyásod után az appban mindenhol átkerül, de az Évad terve nem változik. Az áttételekből tanul, és előre szól, mielőtt túlvállalnád magad.",
+    "mit_kapsz": "Reggel egy mondatban megtudod, belefér-e a nap. Egy új Átrendezés oldalon Boop megmutatja, mit tenne át a héten (edzés, alvás, étel, programok), minden kereszthatással; a jóváhagyásod után az appban mindenhol átkerül, de a Rutin terve nem változik. Az áttételekből tanul, és előre szól, mielőtt túlvállalnád magad.",
     "munkamenet": "optimistic-moore-728819"
   },
   "mezo-r36n9.18": {
@@ -1305,28 +1305,28 @@
     "munkamenet": "boop-penz-followups"
   },
   "mezo-r36n9.122": {
-    "cim": "Évad: az edzésnapok módosítása a futó blokkot is átrendezi",
+    "cim": "Rutin: az edzésnapok módosítása a futó blokkot is átrendezi",
     "tipus": "Funkció",
     "szakasz": "B6 A Terv",
     "terulet": [
       "Terv"
     ],
-    "mit_kapsz": "Ha az Évadban másik napokra vagy több/kevesebb edzésre váltasz, az előnézet napról napra megmutatja a futó edzésblokk új hetét, és egyetlen „Elfogadom” a blokkot is átrendezi a kalóriával és az alvással együtt. Nincs többé zárolt edzésnap.",
+    "mit_kapsz": "Ha a Rutinban másik napokra vagy több/kevesebb edzésre váltasz, az előnézet napról napra megmutatja a futó edzésblokk új hetét, és egyetlen „Elfogadom” a blokkot is átrendezi a kalóriával és az alvással együtt. Nincs többé zárolt edzésnap.",
     "szulo": "mezo-r36n9.16",
     "munkamenet": "evad-blokk-napok"
   },
   "mezo-r36n9.123": {
-    "cim": "Évad: korábbi évadok és a mostani súly az új évad céljánál",
+    "cim": "Rutin: korábbi Rutinok és a mostani súly az új Rutin céljánál",
     "tipus": "Apróságok",
     "szakasz": "B6 A Terv",
     "terulet": [
       "Terv"
     ],
-    "mit_kapsz": "Visszanézheted a lezárt évadjaidat, és az új évad első lépése a mostani súlyodtól a célig mutatja az utat.",
+    "mit_kapsz": "Visszanézheted a lezárt Rutinjaidat, és az új Rutin első lépése a mostani súlyodtól a célig mutatja az utat.",
     "szulo": "mezo-r36n9.16"
   },
   "mezo-r36n9.124": {
-    "cim": "Évad: belső rendrakás az étkezési cél számításában",
+    "cim": "Rutin: belső rendrakás az étkezési cél számításában",
     "tipus": "Karbantartás",
     "szakasz": "B6 A Terv",
     "terulet": [
@@ -1406,18 +1406,18 @@
     "munkamenet": "mezo-nippard-exercise-selection"
   },
   "mezo-r36n9.131": {
-    "cim": "Évad: edzés és sport egy napon két alkalomnak számít",
+    "cim": "Rutin: edzés és sport egy napon két alkalomnak számít",
     "tipus": "Hiba",
     "szakasz": "B6 A Terv",
     "terulet": [
       "Terv"
     ],
-    "mit_kapsz": "Ha egy napon edzőterem és sport (például röplabda) is van, az Évad mostantól két alkalomnak veszi: a „Hogy megy” külön mutatja, hány edzés és hány sportalkalom volt meg, egy indokolt kihagyás csak azt az egy alkalmat menti fel, és a heti étel-összeg is számol a dupla napok nagyobb keretével. Az ilyen nap neve „edzés + sport nap”.",
+    "mit_kapsz": "Ha egy napon edzőterem és sport (például röplabda) is van, a Rutin mostantól két alkalomnak veszi: a „Hogy megy” külön mutatja, hány edzés és hány sportalkalom volt meg, egy indokolt kihagyás csak azt az egy alkalmat menti fel, és a heti étel-összeg is számol a dupla napok nagyobb keretével. Az ilyen nap neve „edzés + sport nap”.",
     "szulo": "mezo-r36n9.16",
     "munkamenet": "evad-kettos-nap"
   },
   "mezo-r36n9.132": {
-    "cim": "Évad menü: kevesebb zaj a szerver naplójában, ha a heti menü nem készül el",
+    "cim": "Rutin menü: kevesebb zaj a szerver naplójában, ha a heti menü nem készül el",
     "tipus": "Karbantartás",
     "szakasz": "B6 A Terv",
     "terulet": [
@@ -1460,7 +1460,7 @@
     "munkamenet": "etel-kereses"
   },
   "mezo-r36n9.136": {
-    "cim": "Évad kísérletek — apró javítások",
+    "cim": "Rutin kísérletek — apró javítások",
     "tipus": "Apróságok",
     "szakasz": "B6 A Terv",
     "terulet": [
@@ -1477,7 +1477,7 @@
     "terulet": [
       "AI és memória"
     ],
-    "mit_kapsz": "Ha éjfél körül kérdezed Boopot az alvásodról, edzésedről vagy az évadról, a te napodról válaszol, nem a szomszédosról.",
+    "mit_kapsz": "Ha éjfél körül kérdezed Boopot az alvásodról, edzésedről vagy a Rutinról, a te napodról válaszol, nem a szomszédosról.",
     "munkamenet": "b6-b7-epites-5d50e3"
   },
   "mezo-r36n9.138": {
@@ -1575,7 +1575,7 @@
   "mezo-r36n9.146": {
     "cim": "A heti menü edzésnapra is ugyanannyi ételt tervezett",
     "tipus": "Hiba",
-    "szakasz": "B6 Évad",
+    "szakasz": "B6 Rutin",
     "terulet": [
       "Terv"
     ],
@@ -1686,7 +1686,7 @@
       "Súly",
       "Ma"
     ],
-    "mit_kapsz": "A kör kilenc gömbből áll: az arany Súly gömb száma azt mondja, mennyire tartod az évad tervezett ütemét. Mögötte a Súly terület a Pénz mintájára: Ma (a mai mérés és a trend, a cél, a súlygörbe a terv vonalával, a hét mérései), Test (a Feelfit testzsírja és izomtömege, BMI), Napló (minden mérés hetenként). Net nélkül az utolsó kép a korával.",
+    "mit_kapsz": "A kör kilenc gömbből áll: az arany Súly gömb száma azt mondja, mennyire tartod a Rutin tervezett ütemét. Mögötte a Súly terület a Pénz mintájára: Ma (a mai mérés és a trend, a cél, a súlygörbe a terv vonalával, a hét mérései), Test (a Feelfit testzsírja és izomtömege, BMI), Napló (minden mérés hetenként). Net nélkül az utolsó kép a korával.",
     "munkamenet": "suly-orb-gyorsajtok"
   },
   "mezo-r36n9.159": {
@@ -1784,13 +1784,13 @@
     "munkamenet": "boop-ebreszto-widget"
   },
   "mezo-r36n9.174": {
-    "cim": "Edzés: egy évad-módosítással későbbi napra költözött, már elvégzett edzés ne jelenjen meg újra ugyanazon a héten",
+    "cim": "Edzés: egy Rutin-módosítással későbbi napra költözött, már elvégzett edzés ne jelenjen meg újra ugyanazon a héten",
     "tipus": "Hiba",
     "szakasz": "B5 Edzés + Watch",
     "terulet": [
       "Edzés"
     ],
-    "mit_kapsz": "Ha az Évadban átrakod az edzésnapokat, és egy ezen a héten már megcsinált edzésnap a hét egy későbbi napjára költözik, Boop nem kínálja fel újra ugyanazon a héten.",
+    "mit_kapsz": "Ha a Rutinban átrakod az edzésnapokat, és egy ezen a héten már megcsinált edzésnap a hét egy későbbi napjára költözik, Boop nem kínálja fel újra ugyanazon a héten.",
     "szulo": "mezo-r36n9.15"
   },
   "mezo-r36n9.175": {
@@ -1814,13 +1814,13 @@
     "szulo": "mezo-r36n9.17"
   },
   "mezo-r36n9.178": {
-    "cim": "Évad Módosítás: az átrendezés üres pihenőnapot is edzésnapra tehet",
+    "cim": "Rutin Módosítás: az átrendezés üres pihenőnapot is edzésnapra tehet",
     "tipus": "Hiba",
     "szakasz": "B6 A Terv",
     "terulet": [
       "Terv"
     ],
-    "mit_kapsz": "Ha az Évadban több edzésnapot választasz, minden edzésnapra valódi edzés kerül, nem egy üres pihenőnap — így nem jelez elmaradt edzést ott, ahol nem is volt mit csinálni.",
+    "mit_kapsz": "Ha a Rutinban több edzésnapot választasz, minden edzésnapra valódi edzés kerül, nem egy üres pihenőnap — így nem jelez elmaradt edzést ott, ahol nem is volt mit csinálni.",
     "szulo": "mezo-r36n9.17"
   },
   "mezo-r36n9.179": {
@@ -1928,11 +1928,11 @@
     "szulo": "mezo-r36n9.17"
   },
   "mezo-r36n9.187": {
-    "cim": "Évad: a könnyebb hét előrehozása egy koppintással",
+    "cim": "Rutin: a könnyebb hét előrehozása egy koppintással",
     "tipus": "Funkció",
     "szakasz": "B7 Napi kapacitás",
     "terulet": [
-      "Évad"
+      "Rutin"
     ],
     "mit_kapsz": "Ha a Boop azt javasolja, hogy a könnyebb hetet hozd előrébb, egy koppintással meg is tudod tenni, és látod, mi változik vele (a célod dátuma, az edzéseid). Addig a Boop csak szól, és megbeszélheted vele.",
     "szulo": "mezo-r36n9.17"
@@ -1943,7 +1943,7 @@
     "szakasz": "B7 Napi kapacitás",
     "terulet": [
       "Ma",
-      "Évad"
+      "Rutin"
     ],
     "mit_kapsz": "Megnézzük élesben, hogy éjjel Boop tényleg feljegyzi, hogyan sültek el az áthelyezések, és vasárnap este elkészül a jövő heti előnézet. Neked semmi teendőd vele.",
     "szulo": "mezo-r36n9.17"
@@ -2193,14 +2193,14 @@
     "szulo": "mezo-r36n9"
   },
   "mezo-r36n9.196": {
-    "cim": "Új kezdőlap sáv nélkül, és az Évad saját szobája vasárnapi átnézéssel",
+    "cim": "Új kezdőlap sáv nélkül, és a Rutin saját szobája vasárnapi átnézéssel",
     "tipus": "Funkció",
-    "szakasz": "B6 Évad",
+    "szakasz": "B6 Rutin",
     "terulet": [
       "Terv",
       "Alapok"
     ],
-    "mit_kapsz": "A kezdőlapon tíz gömb, alsó sáv nélkül; az Évad saját gömböt és szobát kap (Most · Hét · Terv · Kísérlet), vasárnap este pedig Boop lépésenként végigvezet a héten és a jövő héten.",
+    "mit_kapsz": "A kezdőlapon tíz gömb, alsó sáv nélkül; a Rutin saját gömböt és szobát kap (Most · Hét · Terv · Kísérlet), vasárnap este pedig Boop lépésenként végigvezet a héten és a jövő héten.",
     "szulo": "mezo-r36n9"
   },
   "mezo-r36n9.207": {
@@ -2293,13 +2293,13 @@
     "szulo": "mezo-r36n9"
   },
   "mezo-r36n9.213": {
-    "cim": "Évad › Most: a nap pöttye azt a napot nyissa meg",
+    "cim": "Rutin › Most: a nap pöttye azt a napot nyissa meg",
     "tipus": "Feladat",
-    "szakasz": "B6 Évad",
+    "szakasz": "B6 Rutin",
     "terulet": [
       "Terv"
     ],
-    "mit_kapsz": "Ha az Évad Most fülén egy nap pöttyére koppintasz, egyből az a nap nyílik meg, nem csak a Napok lista.",
+    "mit_kapsz": "Ha a Rutin Most fülén egy nap pöttyére koppintasz, egyből az a nap nyílik meg, nem csak a Napok lista.",
     "szulo": "mezo-r36n9"
   },
   "mezo-r36n9.216": {
@@ -2667,7 +2667,7 @@
     "szakasz": "B7 Napi kapacitás",
     "terulet": [
       "Ma",
-      "Évad"
+      "Rutin"
     ],
     "munkamenet": "done-move-block-fix",
     "mit_kapsz": "Ha egy edzést áttettél, és közben új blokk indul, az új blokk saját edzése akkor is megjelenik, ha az áttett edzés egyik napjára esik.",
@@ -4318,7 +4318,7 @@
     "terulet": [
       "Alapok"
     ],
-    "mit_kapsz": "A „még nincs évad / éves terv” esetek nem hibaként, hanem egysoros figyelmeztetésként kerülnek a naplóba, így nem okoznak téves hibariasztást. Az igazi hibáknál is csak a lényeges kb. 10 sor marad meg a több száz helyett. Egy rövid paranccsal a napló olvasható sorokban is megnézhető.",
+    "mit_kapsz": "A „még nincs Rutin / éves terv” esetek nem hibaként, hanem egysoros figyelmeztetésként kerülnek a naplóba, így nem okoznak téves hibariasztást. Az igazi hibáknál is csak a lényeges kb. 10 sor marad meg a több száz helyett. Egy rövid paranccsal a napló olvasható sorokban is megnézhető.",
     "session": "Szervernapló rendrakás",
     "szulo": "mezo-r36n9"
   },
@@ -5350,7 +5350,7 @@
     "session": "Boop — teendők a beszélgetésből",
     "szulo": "mezo-r36n9",
     "cim": "Boop minden üzenetnél látja a hátteredet",
-    "mit_kapsz": "Boop minden válasznál látja a testadataidat és a súlytrendet, a célodat, az évadot, a mezociklus állását, a kímélő módot (ha beteg vagy sérült vagy), a napi szokásaidat és a gyógyszered ciklusát, nem csak akkor, ha rákeres."
+    "mit_kapsz": "Boop minden válasznál látja a testadataidat és a súlytrendet, a célodat, a Rutinot, a mezociklus állását, a kímélő módot (ha beteg vagy sérült vagy), a napi szokásaidat és a gyógyszered ciklusát, nem csak akkor, ha rákeres."
   },
   "mezo-r36n9.478": {
     "tipus": "Feladat",

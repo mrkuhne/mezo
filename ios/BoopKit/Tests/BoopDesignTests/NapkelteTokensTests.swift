@@ -13,7 +13,7 @@ private func rgb(_ c: Color) -> (Int, Int, Int) {
     // The five metric worlds first, then the two the life dashboard added (Pénz, Levél): they have no metric,
     // so anything that means "a metric" iterates `Hue.metrics`, not `allCases`.
     #expect(Hue.metrics.map(\.name) == ["Forma", "Alvás", "Mozgás", "Fuel", "Pulzus"])
-    #expect(Hue.allCases.map(\.name) == ["Forma", "Alvás", "Mozgás", "Fuel", "Pulzus", "Pénz", "Levél", "Súly", "Évad", "Sport"])
+    #expect(Hue.allCases.map(\.name) == ["Forma", "Alvás", "Mozgás", "Fuel", "Pulzus", "Pénz", "Levél", "Súly", "Rutin", "Sport"])
 }
 
 /// The ninth area's world (owner 2026-11-24, `mezo-r36n9.158`): gold, the one colour the ring did not have.
@@ -69,7 +69,7 @@ private func rgb(_ c: Color) -> (Int, Int, Int) {
     #expect(rgb(Hue.evad.glow) == (0xC7, 0x7D, 0xE0))
     #expect(Hue.evad.orb.count == 4 && Hue.evad.sky.count == 3)
     #expect(rgb(Hue.evad.top) == (0x2A, 0x12, 0x42))
-    #expect(Hue.evad.name == "Évad")
+    #expect(Hue.evad.name == "Rutin")
 }
 
 @Test func tabGlyphOverrideWins() {

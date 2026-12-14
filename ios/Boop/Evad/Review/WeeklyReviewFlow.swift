@@ -244,7 +244,7 @@ func weeklyReviewTakeaway(accepted: [KapacitasProposal], o: EvadOverview?) -> St
 /// Page 4's one line about next week's menu. nil status = no weekly menu in this season.
 func weeklyReviewMenuLine(_ m: EvadMenuStatus?) -> String {
     switch m?.status {
-    case nil: "Ebben az évadban nincs heti menü."
+    case nil: "Ebben a Rutinban nincs heti menü."
     case "seeding": "Még nem választottad ki, melyik receptekből álljon a menü."
     case "none": "A jövő heti menü még nem készült el."
     case "proposed": "Kész a javaslat — még nem hagytad jóvá."

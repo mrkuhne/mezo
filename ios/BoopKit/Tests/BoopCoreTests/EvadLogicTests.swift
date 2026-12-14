@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import BoopCore
 
-@Suite("Évad — the words")
+@Suite("Rutin — the words")
 struct EvadLogicTests {
     @Test func maintainInBandSaysTartod() {
         let o = EvadFixtures.overview(status: "in_band", trajectory: "maintain", band: #"{"lowKg":81,"highKg":83}"#)

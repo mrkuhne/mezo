@@ -47,12 +47,12 @@ public func evadCandidates(_ o: EvadOverview?, experiments: EvadExperiments? = n
         out.append(WallCandidate(
             id: EvadWallID.end + o.season.id, role: .happened, kind: .tortent, area: WallSources.evad,
             happenedAt: calendar.startOfDay(for: now),
-            text: left == 0 ? "*Ma* véget ér az évad" : "*\(left) nap múlva* véget ér az évad",
+            text: left == 0 ? "*Ma* véget ér a Rutin" : "*\(left) nap múlva* véget ér a Rutin",
             sub: evadEyebrow(o.head),
             primary: "Megnézem",
             settled: "Rutin vége megnézve",
             // "dec. 27." already ends the sentence; the season-end line itself would only repeat the card
-            why: "Az évad utolsó napja: \(evadShortDate(o.season.endDate))"))
+            why: "A Rutin utolsó napja: \(evadShortDate(o.season.endDate))"))
     }
     if let x = experiments { out += evadExperimentCandidates(x, now: now, calendar: calendar) }
     return out

@@ -57,7 +57,7 @@ struct UjBlokkNemFer: View {
 
     private func apply(_ fix: WireFix) {
         if model.applyFix(fix) == .needsSeasonDays {
-            onOpenSeason("Az edzésnapok számát az évadodnál állíthatod át.")
+            onOpenSeason("Az edzésnapok számát a Rutinodnál állíthatod át.")
         }
     }
 

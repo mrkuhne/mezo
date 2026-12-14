@@ -39,5 +39,5 @@ Nincs: a választás csak a telefonon tárolódik, a szerverre nem megy.
 Semmi tervezett.
 
 ## Mi marad ki
-A rejtett területek (Pénz, Levél, Évad, Energia, Forma, Kapacitás, Emlékeztetők) is megkapták a világos színeket,
+A rejtett területek (Pénz, Levél, Rutin, Energia, Forma, Kapacitás, Emlékeztetők) is megkapták a világos színeket,
 de mivel most nem nyithatók meg, képernyőn még nem néztük végig őket. Az Apple Watch nem változik.
