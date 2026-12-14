@@ -21,6 +21,8 @@ import io.mrkuhne.mezo.support.populator.MemoryEmbeddingPopulator;
 import io.mrkuhne.mezo.support.populator.MemoryItemPopulator;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
+import io.mrkuhne.mezo.support.populator.AiMessagePopulator;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -31,6 +33,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
@@ -289,5 +292,52 @@ class MemoryRetrievalDeterministicEvalIT extends AbstractIntegrationTest {
     }
 
     private record Comparison(EvalMetrics legacy, EvalMetrics candidate) {
+    }
+
+    @Autowired private AiConversationPopulator conversations;
+    @Autowired private AiMessagePopulator messages;
+
+    /**
+     * Atlas scale check (harvested from the Codex branch, mezo-r36n9.485.1): a dated synthetic index with one rare
+     * event and unrelated newer turns at 100 / 500 / 1000 / 5000 threads. Opt-in {@code -Datlas.scale=true}; no model.
+     */
+    @Test
+    @EnabledIfSystemProperty(named = "atlas.scale", matches = "true")
+    void testRetrieve_shouldRecallRareEvent_whenHistoryGrows() {
+        UUID owner = databasePopulator.populateUser("atlas-scale@test.local");
+        UUID target = null;
+        for (int i = 1; i <= 5000; i++) {
+            LocalDate day = AS_OF.minusDays(330 - (i - 1) % 331);
+            String content = i == 1 ? "Borealis expedition in Tromsø" : "Napi séta sorszáma " + i;
+            var thread = conversations.conversation(owner, "Napló " + i,
+                    day.atStartOfDay(java.time.ZoneOffset.UTC).toInstant());
+            messages.message(thread, "user", content);
+            var reply = messages.message(thread, "assistant", "OK");
+            var item = memoryPopulator.item(owner, "chat_turn", reply.getId(), content, day);
+            memoryPopulator.vector(item, EMBEDDING_VERSION, axisVector(i == 1 ? 1 : 2));
+            if (i == 1) target = reply.getId();
+            if (i != 100 && i != 500 && i != 1000 && i != 5000) continue;
+            List<Long> timings = new ArrayList<>();
+            int chars = 0;
+            for (int trial = 0; trial < 22; trial++) {
+                String query = (trial % 2 == 0 ? "Hol volt a Borealis?" : "Where was Borealis?") + fakeAxisMarker(1);
+                long start = System.nanoTime();
+                MemoryContext result = memoryContextService.retrieve(new MemoryRequest(owner,
+                        ConsumerPolicy.CHAT_AMBIENT, query, List.of(), AS_OF, 1200, stableUuid("atlas"), false));
+                long micros = (System.nanoTime() - start) / 1000;
+                assertThat(result.items()).extracting(row -> row.sourceId()).contains(target);
+                if (trial >= 2) {
+                    timings.add(micros);
+                    chars += result.promptBlock().length();
+                }
+            }
+            timings.sort(Long::compareTo);
+            var bytes = jdbcTemplate.queryForObject("""
+                    select sum(pg_column_size(i) + pg_column_size(v)) from memory_item i
+                    join memory_vector v on v.memory_item_id=i.id where i.created_by=?
+                    """, Long.class, owner);
+            System.out.printf("ATLAS n=%d samples=20 p50us=%d p95us=%d meanChars=%d bytes=%d%n",
+                    i, timings.get(9), timings.get(18), chars / 20, bytes);
+        }
     }
 }

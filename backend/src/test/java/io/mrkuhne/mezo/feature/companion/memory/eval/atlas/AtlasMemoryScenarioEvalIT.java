@@ -66,7 +66,7 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
     @Autowired private AiConversationPopulator conversations;
     @Autowired private JdbcTemplate jdbc;
     @Autowired @Qualifier("applicationTaskExecutor") private ThreadPoolTaskExecutor executor;
-    @Autowired private AtlasScriptedLlm llm;
+    @Autowired private AtlasScriptBook llm;
     @Autowired private AtlasFixedClock clock;
     @Autowired private AtlasMemoryProperties switches;
 
@@ -96,8 +96,12 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
 
     @TestConfiguration
     static class Configuration {
-        @Bean @Primary AtlasScriptedLlm atlasScriptedLlm() {
-            return new AtlasScriptedLlm();
+        @Bean AtlasScriptBook atlasScriptBook() {
+            return new AtlasScriptBook();
+        }
+
+        @Bean @Primary AtlasScriptedLlm atlasScriptedLlm(AtlasScriptBook book) {
+            return new AtlasScriptedLlm(book);
         }
 
         @Bean @Primary AtlasFixedClock atlasFixedClock() {

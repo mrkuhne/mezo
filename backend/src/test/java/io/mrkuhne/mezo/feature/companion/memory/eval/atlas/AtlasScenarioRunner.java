@@ -59,7 +59,7 @@ final class AtlasScenarioRunner {
                 KnowledgeFactService facts, MemoryContextService memory, PersonalRecordService records,
                 ConversationContextTools conversationTools, CompanionToolRegistry tools,
                 DatabasePopulator users, AiConversationPopulator conversations, JdbcTemplate jdbc,
-                ThreadPoolTaskExecutor executor, AtlasScriptedLlm llm, AtlasFixedClock clock, ZoneId zone) {
+                ThreadPoolTaskExecutor executor, AtlasScriptBook llm, AtlasFixedClock clock, ZoneId zone) {
     }
 
     private final Deps d;
@@ -68,7 +68,20 @@ final class AtlasScenarioRunner {
         this.d = deps;
     }
 
+    /** The replay's outcome: every probe's observation and the persona → user id map (live tier asks more). */
+    record Result(List<ProbeObservation> observations, Map<String, UUID> personas) {
+    }
+
     List<ProbeObservation> run(AtlasScenario s) {
+        return replay(s).observations();
+    }
+
+    Result replay(AtlasScenario s) {
+        return replay(s, true);
+    }
+
+    /** {@code withProbes} false: the history only (the live tier asks its own questions). */
+    Result replay(AtlasScenario s, boolean withProbes) {
         Map<String, UUID> personas = new HashMap<>();
         Map<String, UUID> conversations = new HashMap<>();
         List<String> errors = new ArrayList<>();
@@ -95,10 +108,13 @@ final class AtlasScenarioRunner {
             backdate(user, realStart, day);
         }
         List<ProbeObservation> observations = new ArrayList<>();
+        if (!withProbes) {
+            return new Result(observations, personas);
+        }
         for (AtlasScenario.Probe p : s.probes()) {
             observations.add(probe(s, personas, conversations, p, errors));
         }
-        return observations;
+        return new Result(observations, personas);
     }
 
     private void say(AtlasScenario s, UUID user, UUID conversation, AtlasScenario.Event e) {
@@ -280,7 +296,7 @@ final class AtlasScenarioRunner {
         return conversations.computeIfAbsent(key, k -> d.conversations().conversation(user).getId());
     }
 
-    private void setDay(LocalDate day) {
+    void setDay(LocalDate day) {
         d.clock().set(day.atTime(LocalTime.of(12, 0)).atZone(d.zone()).toInstant());
     }
 
@@ -317,7 +333,7 @@ final class AtlasScenarioRunner {
         return "%" + s.facts().get(key).anchors().getFirst().toLowerCase(Locale.ROOT) + "%";
     }
 
-    private void drain() {
+    void drain() {
         long deadline = System.currentTimeMillis() + 30_000;
         BooleanSupplier busy = () -> d.executor().getActiveCount() > 0
                 || !d.executor().getThreadPoolExecutor().getQueue().isEmpty();
