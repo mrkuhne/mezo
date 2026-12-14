@@ -933,9 +933,19 @@ components:
       type: object
       required: [kind, expertKey, answered]
       properties:
-        kind: { type: string, enum: [TICK, EXPERIMENT_RESULT, PREDICTION_RESULT, EXPERIMENT_OFFER, PREDICTION_NEW, CONFIRM, RECORD, WAITING] }
+        kind: { type: string, enum: [TICK, EXPERIMENT_RESULT, PREDICTION_RESULT, EXPERIMENT_OFFER, PREDICTION_NEW, CONFIRM, RECORD, WAITING, WEEKLY] }
         expertKey: { type: string }
         answered: { type: boolean, description: 'the owner already answered this card today' }
+        result:
+          $ref: '#/components/schemas/SzakertokWeeklyHalf'
+        prediction:
+          $ref: '#/components/schemas/SzakertokWeeklyHalf'
+        more:
+          type: integer
+          description: >-
+            WEEKLY only: how many other weekly predictions this week has besides `prediction` („+1 heti jóslat a
+            Szakértőknél”). WEEKLY (mezo-r36n9.457) = Boop's weekly predictions on the weekly day: `result` is last
+            week's first resolved one, `prediction` this week's first pending one; either may be absent.
         claimId: { type: string, format: uuid }
         experimentId: { type: string, format: uuid }
         predictionId: { type: string, format: uuid }
@@ -966,6 +976,19 @@ components:
             WAITING only: true = enough data, the daily job proposes the first experiment and prediction at its next run
             (title „Boop · holnap reggel érkezik” / „Boop · ma reggel érkezik”, value = the headline); false = still
             waiting for data (value „2/4”). Older apps treat it as the waiting card.
+    SzakertokWeeklyHalf:
+      type: object
+      description: One half of the WEEKLY card — a resolved weekly prediction (result) or a pending one (prediction).
+      required: [predictionId]
+      properties:
+        predictionId: { type: string, format: uuid }
+        sentence: { type: string }
+        value: { type: string, description: 'the threshold, e.g. „> 7”' }
+        metricLabel: { type: string, description: 'e.g. „óra alvás · heti átlag”' }
+        note: { type: string, description: 'pending: „hétfő reggel kiderül”; resolved: what the week was („7,1 óra lett”)' }
+        baseline: { type: string, description: 'last week''s value, e.g. „múlt héten 6,9”' }
+        hit: { type: boolean, description: 'result only: true = Bejött' }
+        feedback: { type: string, enum: [up, down], description: 'his „Hasznos volt?” answer, absent when not answered' }
     SzakertokDataStatus:
       type: object
       description: >-
@@ -1018,7 +1041,9 @@ components:
           items: { $ref: '#/components/schemas/SzakertokOpinion' }
         predictions:
           type: array
-          description: The experts' pending predictions (soonest deadline first), then the last resolved ones (newest first).
+          description: >-
+            Boop's pending weekly predictions, then the experts' pending ones (soonest deadline first), then the last
+            resolved ones of both, newest first, at most 10 (mezo-r36n9.457).
           items: { $ref: '#/components/schemas/SzakertokPrediction' }
     SzakertokPrediction:
       type: object
@@ -1031,6 +1056,9 @@ components:
         value: { type: string, description: 'the threshold, e.g. „< 6,5”' }
         metricLabel: { type: string, description: 'what the threshold counts, e.g. „óra alvás”' }
         note: { type: string, description: 'pending: when it turns out („Holnapután reggel kiderül.”); resolved: what was measured' }
+        weekly: { type: boolean, default: false, description: 'a Boop weekly prediction (expertKey boop), mezo-r36n9.457' }
+        baseline: { type: string, description: 'weekly only: last week''s value, e.g. „múlt héten 6,9”' }
+        feedback: { type: string, enum: [up, down], description: 'weekly, resolved only: his „Hasznos volt?” answer' }
     SzakertokOpinion:
       type: object
       required: [claimId, expertKey, text]
