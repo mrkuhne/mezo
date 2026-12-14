@@ -203,13 +203,13 @@ struct GLNaploPage: View {
         hetedRow
 
         VStack(alignment: .leading, spacing: GL.s3) {
-            GLSection(isToday ? "Kézi rögzítés" : "Kézi rögzítés · ezen a napon")
             manualRows(env, day: d, isToday: isToday)
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(isToday ? "Kézi rögzítés" : "Kézi rögzítés ezen a napon")
         .id("manual")
 
         VStack(alignment: .leading, spacing: GL.s3) {
-            GLSection(isToday ? "Mai bejegyzések" : "Bejegyzések")
             NaploJournalCard(lines: ledger.journal, calendar: env.calendar, draft: $draft, typing: $typing,
                              saving: saving, problem: journalProblem,
                              onSave: { Task { await saveJournal(env) } }, onLonger: { openPick(.quick(.journal)) },
@@ -218,9 +218,10 @@ struct GLNaploPage: View {
         .id("journal")
 
         VStack(alignment: .leading, spacing: GL.s3) {
-            GLSection("Automatikus")
             autoRows(env, day: d, brief: brief?.date == d ? brief : nil)
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Automatikus")
         .id("auto")
     }
 
@@ -232,17 +233,14 @@ struct GLNaploPage: View {
         let canWrite = NaploPage.markWritable(d, today: env.today)
         VStack(spacing: 0) {
             GLRow("drop.fill", title: "Víz",
-                  note: water.map { w in w.target > 0 ? "\(naploWater(w.ml)) / \(naploWater(w.target))" : naploWater(w.ml) }
-                    ?? (etel.dayProblem != nil ? "most nem elérhető" : "–"), tint: GL.fat) {
-                if water != nil {
-                    Button { Task { markNote = await etel.addWater(200) } } label: {
-                        Text("+2 dl").font(GLType.caption).foregroundStyle(GL.azure)
-                            .padding(.horizontal, 14).frame(minHeight: 36)
-                            .background(Capsule().fill(GL.azure.opacity(0.13)))
-                            .frame(minHeight: 44).contentShape(.rect)
+                  note: water.map { naploWater($0.ml) } ?? (etel.dayProblem != nil ? "most nem elérhető" : "–"), tint: GL.fat) {
+                if let w = water {
+                    HStack(spacing: 10) {
+                        if w.target > 0 { miniLens(Double(w.ml) / Double(w.target), .ma, aim: .reach) }
+                        GLIconButton("plus", label: "Két deci víz hozzáadása", size: 40) {
+                            Task { markNote = await etel.addWater(200) }
+                        }
                     }
-                    .buttonStyle(GLPressStyle())
-                    .accessibilityLabel("Két deci víz hozzáadása")
                 }
             }
             .accessibilityElement(children: .contain)
@@ -254,14 +252,14 @@ struct GLNaploPage: View {
             if isToday {
                 GLDivider()
                 Button { openPick(.quick(.supplements)) } label: {
-                    GLRow("pills.fill", title: "Kiegészítők", note: "mai adagok", tint: GLTint.etel.strong, arrow: true)
+                    GLRow("pills.fill", title: "Kiegészítők", tint: GLTint.etel.strong)
                 }
                 .buttonStyle(GLPressStyle())
                 .accessibilityLabel("Kiegészítők. Megnyitja a mai adagokat.")
             }
             GLDivider()
             Button { openPick(.quick(.sport)) } label: {
-                GLRow("figure.run", title: "Sport rögzítése", tint: GLTint.edzes.strong, arrow: true)
+                GLRow("figure.run", title: "Sport rögzítése", tint: GLTint.edzes.strong)
             }
             .buttonStyle(GLPressStyle())
         }
@@ -298,9 +296,9 @@ struct GLNaploPage: View {
         let loading = brief == nil
         VStack(spacing: 0) {
             GLRow("figure.walk", title: "Lépés",
-                  note: n.steps.map { "\(naploGrouped($0)) / \(naploGrouped(n.stepsGoal))" } ?? (loading ? "–" : "nincs adat"),
+                  note: n.steps.map { naploGrouped($0) } ?? (loading ? "–" : "nincs adat"),
                   tint: GLTint.edzes.strong) {
-                if let s = n.steps { miniLens(Double(s) / Double(max(n.stepsGoal, 1)), .edzes) }
+                if let s = n.steps { miniLens(Double(s) / Double(max(n.stepsGoal, 1)), .edzes, aim: .reach) }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(n.steps.map { "Lépés: \($0), a cél \(n.stepsGoal)" } ?? "Lépés: nincs adat")
@@ -308,7 +306,7 @@ struct GLNaploPage: View {
             Button { onTab(.edzes) } label: {
                 GLRow("dumbbell.fill", title: "Edzés",
                       note: n.edzes.map { "\($0) perc" } ?? (brief?.day.session.map { _ in "tervezett" } ?? "0 perc"),
-                      tint: GLTint.edzes.strong, arrow: true)
+                      tint: GLTint.edzes.strong)
             }
             .buttonStyle(GLPressStyle())
             .accessibilityLabel("Edzés: " + (n.edzes.map { "\($0) perc" } ?? "nincs kész edzés"))
@@ -321,9 +319,9 @@ struct GLNaploPage: View {
             stressRow(n.stress)
             GLDivider()
             GLRow("fork.knife", title: "Étel-pontszám",
-                  note: n.kaja.map { "\($0) / 100" } ?? (kaja?.locked == true ? "még zárva" : (etel.day != nil || etel.dayProblem != nil ? "nincs pontszám" : "–")),
+                  note: n.kaja.map { "\($0)" } ?? (kaja?.locked == true ? "még zárva" : (etel.day != nil || etel.dayProblem != nil ? "nincs pontszám" : "–")),
                   tint: GLTint.etel.strong) {
-                if let k = n.kaja { miniLens(Double(k) / 100, .etel) }
+                if let k = n.kaja { miniLens(Double(k) / 100, .etel, aim: .reach) }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(n.kaja.map { "Étel-pontszám: \($0) a százból" } ?? "Étel-pontszám: nincs még")
@@ -332,8 +330,9 @@ struct GLNaploPage: View {
         .glFrost()
     }
 
-    private func miniLens(_ value: Double, _ tint: GLTint) -> some View {
-        GLLens(value: value, text: "", tint: tint, size: 34).accessibilityHidden(true)
+    /// A row's value against its goal: a short bar (a tiny open ring read like a loading spinner).
+    private func miniLens(_ value: Double, _ tint: GLTint, aim: GLAim = .none) -> some View {
+        GLLevel(value, tint: tint, height: 6, aim: aim).frame(width: 56).accessibilityHidden(true)
     }
 
     private func stressRow(_ s: NaploNumbers.Stress?) -> some View {
@@ -344,9 +343,18 @@ struct GLNaploPage: View {
             case .neutral: s.baseline == nil ? nil : "a szokott szinten"
             }
         }
-        let kind: GLStatus.Kind = switch s?.tone { case .worse: .watch; case .better: .good; default: .neutral }
-        return GLRow("waveform.path.ecg", title: "Stressz", note: s.map { "\($0.value) / 10" } ?? "nincs bejelentkezés", tint: GLTint.naplo.strong) {
-            if let word { GLStatus(word, kind: kind) }
+        return GLRow("waveform.path.ecg", title: "Stressz", note: s.map { "\($0.value)" } ?? "nincs bejelentkezés", tint: GLTint.naplo.strong) {
+            if let s {
+                HStack(spacing: 8) {
+                    // the arrow carries meaning: up = higher than usual (red), down = lower (green)
+                    switch s.tone {
+                    case .worse: Image(systemName: "arrow.up").font(.footnote.weight(.bold)).foregroundStyle(GL.worse)
+                    case .better: Image(systemName: "arrow.down").font(.footnote.weight(.bold)).foregroundStyle(GL.done)
+                    case .neutral: EmptyView()
+                    }
+                    miniLens(Double(s.value) / 10, .naplo, aim: .limit)
+                }
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Stressz: " + (s.map { "\($0.value) a tízből" + (word.map { ", \($0)" } ?? "") } ?? "nincs bejelentkezés"))
@@ -421,26 +429,24 @@ struct GLNaploFour: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: GL.s5) {
-            GLGlance(sentence, label: "A nap négy bejelentkezése", object: .feather, tint: .naplo)
-
             let columns = typeSize.isAccessibilitySize
                 ? [GridItem(.flexible(), alignment: .top), GridItem(.flexible(), alignment: .top)]
                 : Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .top), count: 4)
             LazyVGrid(columns: columns, alignment: .center, spacing: 14) {
                 ForEach(moments) { moment($0) }
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(sentence)
 
             if let slot = selected, let c = checkIns.filter({ $0.slot == slot }).max(by: { $0.capturedAt < $1.capturedAt }) {
                 detail(c).padding(16).frame(maxWidth: .infinity, alignment: .leading).glFrost().transition(.opacity)
-            } else if done > 0 {
-                Text("Koppints egy kész bejelentkezésre a válaszaidért.").font(GLType.caption).foregroundStyle(GL.ink3)
             }
 
-            if let open {
-                GLButton("Most kitöltöm · \(open.title)", arrow: true, wide: true) { onNow(open.slot) }
-                    .accessibilityHint("Elindítja a \(open.title.lowercased())i bejelentkezést")
-            } else if let onNew {
-                GLButton("Új bejelentkezés", symbol: "plus", style: .frost, action: onNew)
+            if open == nil, let onNew {
+                HStack {
+                    Spacer()
+                    GLIconButton("plus", label: "Új bejelentkezés", action: onNew)
+                }
             }
         }
         .animation(GLMotion.pick(GLMotion.component, reduce: reduce), value: selected)
@@ -482,20 +488,11 @@ struct GLNaploFour: View {
             .accessibilityHidden(true)
             Text(m.title).font(GLType.strong).foregroundStyle(GL.ink).lineLimit(1).minimumScaleFactor(0.7)
             switch m.state {
-            case .done(let time, let energy):
-                Text(naploTime(time, calendar: calendar) + (energy == nil ? "" : "\nenergia"))
-                    .font(GLType.text(12.5, .medium, relativeTo: .caption)).monospacedDigit()
-                    .foregroundStyle(GL.ink2).multilineTextAlignment(.center)
+            case .done:
+                EmptyView()
             case .missed(let catchUp):
-                Text("kimaradt").font(GLType.text(12.5, .medium, relativeTo: .caption)).foregroundStyle(GL.ink2)
                 if catchUp {
-                    Button { onCatchUp(m.slot) } label: {
-                        Text("Pótlom").font(GLType.caption).foregroundStyle(GL.azure)
-                            .padding(.horizontal, 12).frame(minHeight: 32)
-                            .background(Capsule().fill(GL.azure.opacity(0.13)))
-                            .frame(minHeight: 44).contentShape(.rect)
-                    }
-                    .buttonStyle(GLPressStyle())
+                    GLIconButton("plus", label: "\(m.title) pótlása", size: 36) { onCatchUp(m.slot) }
                 }
             case .now:
                 Text("most").font(GLType.caption).foregroundStyle(GL.azure)
@@ -505,10 +502,13 @@ struct GLNaploFour: View {
         }
         .frame(maxWidth: .infinity)
         .contentShape(.rect)
-        .onTapGesture { if isDone { selected = selected == m.slot ? nil : m.slot } }
+        .onTapGesture {
+            if isDone { selected = selected == m.slot ? nil : m.slot } else if isNow { onNow(m.slot) }
+        }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(a11y(m))
-        .accessibilityAddTraits(isDone ? .isButton : [])
+        .accessibilityAddTraits(isDone || isNow ? .isButton : [])
+        .accessibilityHint(isNow ? "Elindítja a \(m.title.lowercased())i bejelentkezést" : isDone ? "Megmutatja a válaszaidat" : "")
         .opacity(isDone || isNow ? 1 : 0.92)
     }
 

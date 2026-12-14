@@ -15,17 +15,25 @@ public struct GLLens: View {
     var line: CGFloat
     /// A target range on the same 0…1 scale: a fine arc just inside the ring.
     var band: ClosedRange<Double>?
-    /// The value ran past the scale's end: the glint turns amber.
+    /// The value ran past the scale's end: the glint turns red.
     var over: Bool
+    /// Which way is good: the arc runs from the tint toward green (a goal) or red (a limit).
+    var aim: GLAim
     @State private var drawn: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduce
     @Environment(\.colorScheme) private var scheme
 
     public init(value: Double?, text: String, unit: String? = nil, caption: String? = nil, tint: GLTint = .ma,
-                size: CGFloat = 120, line: CGFloat? = nil, band: ClosedRange<Double>? = nil, over: Bool = false) {
+                size: CGFloat = 120, line: CGFloat? = nil, band: ClosedRange<Double>? = nil, over: Bool = false,
+                aim: GLAim = .none) {
         self.value = value; self.text = text; self.unit = unit; self.caption = caption; self.tint = tint
-        self.size = size; self.line = line ?? max(5, size * 0.062); self.band = band; self.over = over
+        self.size = size; self.line = line ?? max(5, size * 0.062); self.band = band ?? aim.range; self.over = over
+        self.aim = aim
     }
+
+    /// An open gauge: the arc spans `sweep` of the circle with the opening at the bottom.
+    private let sweep = 0.8
+    private var start: Double { 90 + 360 * (1 - sweep) / 2 }
 
     public var body: some View {
         let v = min(max(value ?? 0, 0), 1)
@@ -40,24 +48,25 @@ public struct GLLens: View {
                 .shadow(color: GL.shadow, radius: size * 0.09, x: 0, y: size * 0.05)
             // the target range, a fine arc between the ring and the glass
             if let band {
-                Circle().trim(from: min(max(band.lowerBound, 0), 1), to: min(max(band.upperBound, 0), 1))
-                    .stroke(tint.strong.opacity(0.55), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
+                Circle().trim(from: min(max(band.lowerBound, 0), 1) * sweep, to: min(max(band.upperBound, 0), 1) * sweep)
+                    .stroke(GL.ink.opacity(0.32), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
+                    .rotationEffect(.degrees(start))
                     .padding(line + size * 0.028)
             }
             // track and arc
-            Circle().stroke(GL.track, lineWidth: line).padding(line / 2)
-            Circle().trim(from: 0, to: drawn)
-                .stroke(AngularGradient(colors: [tint.soft, tint.strong], center: .center,
-                                        startAngle: .degrees(0), endAngle: .degrees(360 * max(drawn, 0.02))),
+            Circle().trim(from: 0, to: sweep).stroke(GL.track, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                .rotationEffect(.degrees(start)).padding(line / 2)
+            Circle().trim(from: 0, to: drawn * sweep)
+                .stroke(AngularGradient(colors: [tint.soft, over ? GL.worse : aim.end(value ?? 0, tint: tint)], center: .center,
+                                        startAngle: .degrees(0), endAngle: .degrees(360 * sweep * max(drawn, 0.02))),
                         style: StrokeStyle(lineWidth: line, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+                .rotationEffect(.degrees(start))
                 .padding(line / 2)
             // the glint at the arc's end
             if value != nil, drawn > 0.03 {
-                Circle().fill(over ? GL.amber : .white).frame(width: line * (over ? 0.7 : 0.46), height: line * (over ? 0.7 : 0.46))
+                Circle().fill(over ? GL.worse : .white).frame(width: line * (over ? 0.7 : 0.46), height: line * (over ? 0.7 : 0.46))
                     .offset(y: -(size / 2 - line / 2))
-                    .rotationEffect(.degrees(360 * drawn))
+                    .rotationEffect(.degrees(start + 90 + 360 * sweep * drawn))
                     .opacity(0.9)
             }
             VStack(spacing: 0) {
@@ -176,16 +185,24 @@ public struct GLLevel: View {
     var tint: GLTint
     var height: CGFloat
     var over: Bool
-    public init(_ value: Double?, tint: GLTint = .ma, height: CGFloat = 8, over: Bool = false) {
-        self.value = value; self.tint = tint; self.height = height; self.over = over
+    var aim: GLAim
+    public init(_ value: Double?, tint: GLTint = .ma, height: CGFloat = 8, over: Bool = false, aim: GLAim = .none) {
+        self.value = value; self.tint = tint; self.height = height; self.over = over; self.aim = aim
     }
     public var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(GL.track)
+                // the good range, faint on the track
+                if let r = aim.range {
+                    Capsule().fill(GL.ink.opacity(0.14))
+                        .frame(width: geo.size.width * CGFloat(min(r.upperBound, 1) - max(r.lowerBound, 0)))
+                        .offset(x: geo.size.width * CGFloat(max(r.lowerBound, 0)))
+                }
                 Capsule()
-                    .fill(over ? AnyShapeStyle(GL.amber)
-                          : AnyShapeStyle(LinearGradient(colors: [tint.soft, tint.strong], startPoint: .leading, endPoint: .trailing)))
+                    .fill(over ? AnyShapeStyle(GL.worse)
+                          : AnyShapeStyle(LinearGradient(colors: [tint.soft, aim.end(value ?? 0, tint: tint)],
+                                                         startPoint: .leading, endPoint: .trailing)))
                     .frame(width: max(height, geo.size.width * CGFloat(min(max(value ?? 0, 0), 1))))
                     .opacity(value == nil ? 0 : 1)
             }

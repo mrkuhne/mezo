@@ -64,11 +64,16 @@ struct NaploJournalCard: View {
                     HStack(spacing: 10) { actions }
                     VStack(alignment: .leading, spacing: 10) { actions }
                 }
+                } else if GLLook.on {
+                    GLIconButton("square.and.pencil", label: "Hozzáírás", action: onLonger)
                 } else {
                     VKButton("Hozzáírás", primary: false, icon: "square.and.pencil", action: onLonger).vkHug()
                 }
                 if let problem { Text(problem).font(.footnote).foregroundStyle(VK.worse) }
-                if shown.isEmpty {
+                // in the Gleccser look the empty field is the empty state: no line under it
+                if shown.isEmpty, GLLook.on {
+                    EmptyView()
+                } else if shown.isEmpty {
                     Text(isToday ? "Ma még nincs napló-sor." : "Erre a napra nincs napló-sor.").font(.footnote).foregroundStyle(VK.ink3)
                 } else {
                     VStack(alignment: .leading, spacing: 12) {
@@ -80,9 +85,16 @@ struct NaploJournalCard: View {
     }
 
     @ViewBuilder private var actions: some View {
-        VKButton(saving ? "Mentés…" : "Mentés", primary: !words.isEmpty, icon: "checkmark", action: onSave).vkHug()
-            .disabled(words.isEmpty || saving)
-        VKButton("Másik napra", primary: false, icon: "calendar", action: onLonger).vkHug()
+        if GLLook.on {
+            // one row of round icon buttons: check = save, calendar = another day (faint while there is nothing to save)
+            GLIconButton("checkmark", label: saving ? "Mentés folyamatban" : "Mentés", action: onSave)
+                .disabled(words.isEmpty || saving)
+            GLIconButton("calendar", label: "Másik napra", action: onLonger)
+        } else {
+            VKButton(saving ? "Mentés…" : "Mentés", primary: !words.isEmpty, icon: "checkmark", action: onSave).vkHug()
+                .disabled(words.isEmpty || saving)
+            VKButton("Másik napra", primary: false, icon: "calendar", action: onLonger).vkHug()
+        }
     }
 
     private func row(_ line: LedgerJournal) -> some View {

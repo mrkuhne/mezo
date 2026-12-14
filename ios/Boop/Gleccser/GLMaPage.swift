@@ -168,17 +168,12 @@ struct GLMaPage: View {
 
     // MARK: - Glance: Atlas's sentence and the three lenses, on the open atmosphere
 
+    /// The three gauges say how the morning is; the brief's headline is their group's VoiceOver label.
     private var glance: some View {
-        VStack(alignment: .leading, spacing: GL.s6) {
-            if waiting {
-                VStack(alignment: .leading, spacing: 10) { GLBone(width: 250, height: 22, radius: 11); GLBone(width: 170, height: 22, radius: 11) }
-                    .glGlint().accessibilityHidden(true)
-            } else if let brief {
-                let head = maiCopy(brief, .forma).headline
-                GLGlance(head.isEmpty ? "Atlas üzenete" : head, object: .globe, tint: .ma).transition(.opacity)
-            }
-            lenses
-        }
+        lenses
+            .padding(.top, GL.s3)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(brief.map { maiCopy($0, .forma).headline } ?? "")
     }
 
     @ViewBuilder private var lenses: some View {
@@ -271,48 +266,35 @@ struct GLMaPage: View {
         }
     }
 
-    /// Atlas's message: the day's words on frost, one tap into the conversation, yesterday's review under a rule.
+    /// Atlas's message: the words stay readable; the label, the time and the text link are gone — the orb says who
+    /// speaks, the round buttons open the conversation and yesterday's review.
     private func atlasPane(_ brief: Brief) -> some View {
         let text = brief.brief.map(\.text).joined(separator: " ")
         let review = yesterdayReview
-        return VStack(alignment: .leading, spacing: 0) {
-            Button(action: onChat) {
-                VStack(alignment: .leading, spacing: GL.s3) {
-                    HStack(spacing: 10) {
-                        GLAtlasOrb(size: 28)
-                        Text("Atlas üzenete").glLabel(GL.ink2)
-                        Spacer(minLength: 8)
-                        Text(isToday ? "ma \(maClock(brief.generatedAt))" : maClock(brief.generatedAt))
-                            .font(GLType.caption).monospacedDigit().foregroundStyle(GL.ink3)
-                    }
-                    Text(text.isEmpty ? "Még gyűjtöm a mai képet." : text)
-                        .font(GLType.body).foregroundStyle(GL.ink).lineSpacing(4)
-                        .lineLimit(typeSize.isAccessibilitySize ? 12 : 7)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    HStack(spacing: 6) {
-                        Text("Beszéljük meg").font(GLType.button)
-                        Image(systemName: "arrow.right").font(.footnote.weight(.bold))
-                    }
-                    .foregroundStyle(GL.azure)
-                    .padding(.top, 2)
+        return VStack(alignment: .leading, spacing: GL.s3) {
+            HStack(spacing: 10) {
+                GLObject(.globe, size: 46).accessibilityHidden(true)
+                Spacer(minLength: 8)
+                if let review {
+                    GLIconButton("clock.arrow.circlepath", label: "Atlas a tegnapodról", size: 40) { yesterdayOpen = review }
+                        .accessibilityHint(review.preview)
                 }
-                .padding(18)
-                .contentShape(.rect)
+                GLIconButton("bubble.left.and.bubble.right", label: "Beszéljük meg", size: 40, action: onChat)
+                    .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
+            }
+            Button(action: onChat) {
+                Text(text.isEmpty ? "Még gyűjtöm a mai képet." : text)
+                    .font(GLType.body).foregroundStyle(GL.ink).lineSpacing(4)
+                    .lineLimit(typeSize.isAccessibilitySize ? 12 : 7)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(.rect)
             }
             .buttonStyle(GLPressStyle())
-            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Atlas üzenete: \(text)")
             .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
-            if let review {
-                GLDivider(inset: 18)
-                Button { yesterdayOpen = review } label: {
-                    GLRow("clock.arrow.circlepath", title: "Atlas a tegnapodról", note: review.preview, arrow: true)
-                        .padding(.horizontal, 18).padding(.vertical, 8)
-                }
-                .buttonStyle(GLPressStyle())
-                .accessibilityHint("Megnyitja Atlas rövid értékelését a tegnapi napról")
-            }
         }
+        .padding(16)
         .glFrost()
     }
 
@@ -355,25 +337,23 @@ struct GLMaLens: View {
             HStack(spacing: GL.s4) { lens; words(.leading) ; Spacer(minLength: 0) }
                 .padding(.horizontal, 14).padding(.vertical, 12).glFrost(radius: GL.rTile, level: .low, shadow: false)
         } else {
-            VStack(spacing: 10) { lens; words(.center) }
+            VStack(spacing: 6) { lens; words(.center) }
         }
+    }
+
+    /// Terhelés has a good range (inside green, past it red); recovery and sleep are goals (toward green).
+    private var aim: GLAim {
+        ring.dialBand.map { .band(($0.lowerBound / 100)...($0.upperBound / 100)) } ?? .reach
     }
 
     private var lens: some View {
         GLLens(value: ring.fraction, text: ring.percent.map { "\($0)" } ?? "–", tint: ring.kind.glTint, size: size,
-               band: ring.dialBand.map { ($0.lowerBound / 100)...($0.upperBound / 100) }, over: ring.over)
+               over: ring.over, aim: aim)
             .vkZoomSource(ShellPage.score(ring.kind), radius: size / 2)
     }
 
     private func words(_ alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: 2) {
-            Text(ring.kind.title).font(GLType.strong).foregroundStyle(GL.ink).lineLimit(1).minimumScaleFactor(0.7)
-            if waiting { GLBone(width: 62, height: 10).glGlint().padding(.top, 4) } else {
-                Text(ring.caption).font(GLType.text(12.5, .medium, relativeTo: .caption)).foregroundStyle(GL.ink2)
-                    .multilineTextAlignment(alignment == .center ? .center : .leading)
-                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-            }
-        }
+        Text(ring.kind.title).font(GLType.caption).foregroundStyle(GL.ink2).lineLimit(1).minimumScaleFactor(0.7)
     }
 }
 
@@ -391,7 +371,6 @@ struct GLMaDay: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: GL.s3) {
-            GLSection(today ? "A mai napod" : "A nap")
             etelPane
             if typeSize.isAccessibilitySize || !today {
                 sportTile
@@ -412,26 +391,27 @@ struct GLMaDay: View {
         let share = Double(d.kcalSoFar) / max(Double(d.kcalTarget), 1)
         return Button(action: onEtel) {
             VStack(alignment: .leading, spacing: GL.s4) {
-                HStack(spacing: 10) {
-                    GLBead("fork.knife", tint: GLTint.etel.strong, size: 34)
-                    Text("Étel").font(GLType.title).foregroundStyle(GL.ink)
-                    Spacer(minLength: 8)
-                    if let kajaPoints { GLStatus("\(kajaPoints) pont") }
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(GL.ink3)
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(maThousands(d.kcalSoFar)).font(GLType.numberXL).monospacedDigit().foregroundStyle(GL.ink)
-                            .contentTransition(.numericText())
-                        Text("/ \(maThousands(d.kcalTarget)) kcal").font(GLType.callout).foregroundStyle(GL.ink2)
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .center, spacing: 10) {
+                        GLBead("fork.knife", tint: GLTint.etel.strong, size: 34)
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text(maThousands(d.kcalSoFar)).font(GLType.numberXL).monospacedDigit().foregroundStyle(GL.ink)
+                                .contentTransition(.numericText())
+                            Text("kcal").font(GLType.caption).foregroundStyle(GL.ink3)
+                        }
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        Spacer(minLength: 8)
+                        if let kajaPoints {
+                            GLLens(value: Double(kajaPoints) / 100, text: "\(kajaPoints)", tint: .etel, size: 46, aim: .reach)
+                        }
                     }
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    GLLevel(share, tint: .etel, height: 9, over: share > 1.08)
+                    // the bar's end is 120 % of the target, so the faint good range (±8 %) and an overshoot both show
+                    GLLevel(share / 1.2, tint: .etel, height: 9, aim: .band((0.92 / 1.2)...(1.08 / 1.2)))
                 }
                 HStack(alignment: .top, spacing: GL.s4) {
-                    macro("Fehérje", d.proteinG, Double(d.proteinG) / max(Double(d.proteinTarget), 1), GL.protein)
-                    macro("Szénhidrát", d.carbsG, Double(d.carbsG) / max(Double(d.kcalTarget) * 0.5 / 4, 1), GL.carbs)
-                    macro("Zsír", d.fatG, Double(d.fatG) / max(Double(d.kcalTarget) * 0.3 / 9, 1), GL.fat)
+                    macro(.protein, d.proteinG, Double(d.proteinG) / max(Double(d.proteinTarget), 1), aim: .reach)
+                    macro(.carbs, d.carbsG, Double(d.carbsG) / max(Double(d.kcalTarget) * 0.5 / 4, 1))
+                    macro(.fat, d.fatG, Double(d.fatG) / max(Double(d.kcalTarget) * 0.3 / 9, 1))
                 }
             }
             .padding(18)
@@ -446,14 +426,11 @@ struct GLMaDay: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    private func macro(_ name: String, _ grams: Int, _ share: Double, _ color: Color) -> some View {
+    /// One macro: its icon (the same on every screen) and grams, the bar under it.
+    private func macro(_ m: GLMacro, _ grams: Int, _ share: Double, aim: GLAim = .none) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text("\(grams)").font(GLType.numberM).monospacedDigit().foregroundStyle(GL.ink)
-                Text("g").font(GLType.caption).foregroundStyle(GL.ink3)
-            }
-            GLLevel(share, tint: GLTint(strong: color, soft: color.opacity(0.55)), height: 5)
-            Text(name).font(GLType.text(12, .semibold, relativeTo: .caption)).foregroundStyle(GL.ink2).lineLimit(1).minimumScaleFactor(0.7)
+            GLIconValue(m.symbol, "\(grams)", unit: "g", label: m.word, tint: m.color)
+            GLLevel(share, tint: m.tint, height: 5, aim: aim)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -484,33 +461,25 @@ struct GLMaDay: View {
             VStack(alignment: .leading, spacing: GL.s3) {
                 HStack(spacing: 8) {
                     GLBead(it?.gym == false ? "figure.run" : "dumbbell.fill", tint: GLTint.edzes.strong, size: 34)
-                    Text("Mozgás").glLabel(GL.ink2)
                     Spacer(minLength: 4)
-                    if let t = it?.time { Text(t).font(GLType.caption).monospacedDigit().foregroundStyle(GL.ink3) }
+                    if let it, it.done {
+                        Image(systemName: "checkmark.circle.fill").font(.system(size: 22)).foregroundStyle(GL.done)
+                    } else if it != nil, today {
+                        Image(systemName: "play.fill").font(.system(size: 13, weight: .bold)).foregroundStyle(GL.onFill)
+                            .frame(width: 38, height: 38)
+                            .background(Circle().fill(LinearGradient(colors: [GL.fillA, GL.fillB], startPoint: .topLeading, endPoint: .bottomTrailing)))
+                    }
                 }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(it?.title ?? (today ? "Ma pihenőnap" : "Pihenőnap")).font(GLType.title).foregroundStyle(GL.ink)
                         .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.leading)
-                    if let it, !it.detail.isEmpty {
-                        Text(it.detail).font(GLType.caption).foregroundStyle(GL.ink2).lineLimit(2)
-                    }
+                    if let t = it?.time { GLIconValue("clock", t, label: "Kezdés") }
                 }
                 Spacer(minLength: 0)
-                if let it, it.done {
-                    GLStatus("Kész", kind: .good)
-                } else if it != nil, today {
-                    HStack(spacing: 6) {
-                        Image(systemName: "play.fill").font(.caption2)
-                        Text("Indítás").font(GLType.button)
-                    }
-                    .foregroundStyle(GL.onFill)
-                    .padding(.horizontal, 16).frame(minHeight: 38)
-                    .background(Capsule().fill(LinearGradient(colors: [GL.fillA, GL.fillB], startPoint: .leading, endPoint: .trailing)))
-                }
                 if let steps = d.steps {
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("\(maThousands(steps)) lépés").font(GLType.caption).monospacedDigit().foregroundStyle(GL.ink2)
-                        GLLevel(Double(steps) / Double(max(d.stepsGoal, 1)), tint: .edzes, height: 5)
+                        GLIconValue("shoeprints.fill", maThousands(steps), label: "Lépés")
+                        GLLevel(Double(steps) / Double(max(d.stepsGoal, 1)), tint: .edzes, height: 5, aim: .reach)
                     }
                 }
             }
@@ -529,7 +498,7 @@ struct GLMaDay: View {
     private var sportAccessibility: String {
         let d = brief.day
         var parts = ["Mozgás"]
-        if let it = item { parts.append("\(it.title)\(it.time.map { ", \($0)" } ?? "")\(it.detail.isEmpty ? "" : ", \(it.detail)")\(it.done ? ", kész" : "")") }
+        if let it = item { parts.append("\(it.title)\(it.time.map { ", \($0)" } ?? "")\(it.detail.isEmpty ? "" : ", \(it.detail)")\(it.done ? ", kész" : today ? ", indítható" : "")") }
         else { parts.append(today ? "ma pihenőnap" : "pihenőnap") }
         if let steps = d.steps { parts.append("\(steps) lépés a \(d.stepsGoal)-ből") }
         return parts.joined(separator: ". ")
@@ -552,26 +521,27 @@ struct GLMaHealthTile: View {
         let waiting = if summary == nil, case .loading = gap { true } else { false }
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: GL.s3) {
-                HStack(spacing: 8) {
-                    GLBead("waveform.path.ecg", tint: GLTint.test.strong, size: 34)
-                    Text("Egészség").glLabel(GL.ink2)
-                    Spacer(minLength: 4)
-                    if let summary {
-                        GLLens(value: Double(summary.normal) / Double(max(summary.checked, 1)),
-                               text: "\(summary.normal)/\(summary.checked)", tint: .test, size: 46)
-                    }
-                }
+                GLBead("waveform.path.ecg", tint: GLTint.test.strong, size: 34)
                 if waiting {
                     VStack(alignment: .leading, spacing: 8) { GLBone(width: 120, height: 16); GLBone(width: 90, height: 11) }
                         .glGlint()
-                } else {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(headline).font(GLType.title).foregroundStyle(GL.ink)
-                            .lineLimit(3).minimumScaleFactor(0.8).multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(sub).font(GLType.caption).foregroundStyle(GL.ink2).lineLimit(4).multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
+                } else if let summary {
+                    HStack(alignment: .center, spacing: GL.s3) {
+                        GLLens(value: Double(summary.normal) / Double(max(summary.checked, 1)),
+                               text: "\(summary.normal)/\(summary.checked)", tint: .test, size: 78, aim: .reach)
+                        VStack(alignment: .leading, spacing: 6) {
+                            ForEach(Array(offTopics(summary).prefix(3)), id: \.self) { GLTopicMark($0) }
+                        }
                     }
+                } else if case .learning(let have) = gap {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Tanulom").font(GLType.title).foregroundStyle(GL.ink)
+                        GLSlices(count: vitalsDaysNeeded, filled: have, tint: .test, height: 7)
+                    }
+                } else {
+                    Text(headline).font(GLType.title).foregroundStyle(GL.ink)
+                        .lineLimit(3).minimumScaleFactor(0.8).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
@@ -591,6 +561,28 @@ struct GLMaHealthTile: View {
             guard !Task.isCancelled else { return }
             await suly?.load()
         }
+    }
+
+    /// The values off their usual range, as topic marks (a heart for the pulse, a moon for sleep…).
+    private func offTopics(_ s: BodySummary) -> [GLTopic] {
+        var seen: [GLTopic] = []
+        for f in s.off {
+            let t: GLTopic = switch f.item {
+            case .sleep: .sleep
+            case .vital(let k):
+                switch k {
+                case .restingHr, .hrv: .heart
+                case .respRate: .breath
+                case .spo2: .oxygen
+                case .wristTemp: .temperature
+                case .steps: .steps
+                case .activeKcal: .energy
+                }
+            case .sparse: .weight
+            }
+            if !seen.contains(t) { seen.append(t) }
+        }
+        return seen
     }
 
     /// Why there is no summary: still loading, no Health data, no measurement from last night yet, or still learning.
@@ -632,7 +624,6 @@ struct GLMaTimeline: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: GL.s3) {
-            GLSection("Idővonal")
             GLPane(padding: 16) {
                 if entries.isEmpty {
                     Text("Ma még nem történt semmi.").font(GLType.callout).foregroundStyle(GL.ink2)
@@ -669,35 +660,24 @@ struct GLMaTimeline: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(e.title).font(GLType.strong).foregroundStyle(e.planned ? GL.ink2 : GL.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                if !e.detail.isEmpty {
-                    Text(e.detail).font(GLType.caption).foregroundStyle(GL.ink3).fixedSize(horizontal: false, vertical: true)
-                }
                 if let m = meal(e) {
-                    HStack(spacing: 10) {
-                        chip("\(maThousands(m.kcal))", "kcal", GLTint.etel.strong)
-                        chip("\(m.proteinG)", "g fehérje", GL.protein)
+                    HStack(spacing: 12) {
+                        GLIconValue("bolt.fill", maThousands(m.kcal), unit: "kcal", label: "Energia", tint: GLTint.etel.strong)
+                        GLIconValue(GLMacro.protein.symbol, "\(m.proteinG)", unit: "g", label: GLMacro.protein.word, tint: GL.protein)
                     }
                     .padding(.top, 3)
+                } else if !e.detail.isEmpty {
+                    Text(e.detail).font(GLType.caption).foregroundStyle(GL.ink3).fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(.top, 8).padding(.bottom, last ? 0 : 14)
             Spacer(minLength: 4)
             if let s = score(e) {
-                GLLens(value: Double(s) / 100, text: "\(s)", tint: .naplo, size: 40).padding(.top, 4)
-            } else if e.planned {
-                Text("terv").glLabel().padding(.top, 12)
+                GLLens(value: Double(s) / 100, text: "\(s)", tint: .test, size: 40, aim: .reach).padding(.top, 4)
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibility(e))
-    }
-
-    private func chip(_ value: String, _ unit: String, _ color: Color) -> some View {
-        HStack(spacing: 5) {
-            Circle().fill(color).frame(width: 6, height: 6)
-            Text(value).font(GLType.caption).monospacedDigit().foregroundStyle(GL.ink)
-            Text(unit).font(GLType.text(12, .medium, relativeTo: .caption)).foregroundStyle(GL.ink3)
-        }
     }
 
     private func meal(_ e: TimelineEntry) -> (kcal: Int, proteinG: Int)? {

@@ -75,8 +75,8 @@ struct GLEtelPage: View {
         let lens = Button { onOpen(.score) } label: {
             GLLens(value: model.locked ? nil : model.score.map { Double($0) / 100 },
                    text: model.locked ? "–" : model.score.map { "\($0)" } ?? "–",
-                   caption: model.locked ? "zárva" : model.dayWord ?? (model.score == nil ? "nincs adat" : nil),
-                   tint: .etel, size: stack ? 132 : 148)
+                   caption: model.locked ? "zárva" : nil,
+                   tint: .etel, size: stack ? 132 : 148, aim: .reach)
         }
         .buttonStyle(GLPressStyle())
         .accessibilityElement(children: .ignore)
@@ -84,14 +84,14 @@ struct GLEtelPage: View {
         .accessibilityHint("Megnyitja, miből áll a pontszám")
         .accessibilityAddTraits(.isButton)
         let energy = VStack(alignment: .leading, spacing: 10) {
-            Text("Evett energia").glLabel()
-            VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(maThousands(model.eaten)).font(GLType.numberXL).monospacedDigit().foregroundStyle(GL.ink)
-                    .contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.6)
-                Text("/ \(maThousands(model.kcalGoal)) kcal").font(GLType.callout).foregroundStyle(GL.ink2)
+                    .contentTransition(.numericText())
+                Text("kcal").font(GLType.caption).foregroundStyle(GL.ink3)
             }
-            GLLevel(share, tint: .etel, height: 9, over: share > 1.08)
-            Text(remaining).font(GLType.caption).foregroundStyle(GL.ink2).fixedSize(horizontal: false, vertical: true)
+            .lineLimit(1).minimumScaleFactor(0.6)
+            // the bar's end is 120 % of the target: the faint good range (±8 %) and an overshoot both show
+            GLLevel(share / 1.2, tint: .etel, height: 9, aim: .band((0.92 / 1.2)...(1.08 / 1.2)))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
@@ -116,20 +116,16 @@ struct GLEtelPage: View {
         Button { onOpen(.search) } label: {
             HStack(spacing: 12) {
                 Image(systemName: "magnifyingglass").font(.system(size: 17, weight: .semibold)).foregroundStyle(GLTint.etel.strong)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Receptek, ételek, kamra").font(GLType.strong).foregroundStyle(GL.ink)
-                    Text("Keress, és egy érintéssel rögzítsd").font(GLType.caption).foregroundStyle(GL.ink3)
-                }
-                .multilineTextAlignment(.leading)
+                Text("Receptek, ételek, kamra").font(GLType.strong).foregroundStyle(GL.ink)
+                    .multilineTextAlignment(.leading)
                 Spacer(minLength: 8)
-                Image(systemName: "arrow.right").font(.footnote.weight(.bold)).foregroundStyle(GL.ink3)
             }
             .padding(.horizontal, 18).frame(minHeight: 58)
             .contentShape(.rect)
         }
         .buttonStyle(GLPressStyle())
         .glFrost(radius: 29, level: .high)
-        .accessibilityHint("Megnyitja a kereső oldalt")
+        .accessibilityHint("Megnyitja a kereső oldalt: keress, és egy érintéssel rögzítsd")
     }
 
     // MARK: - Macros: three lenses, grams or share of energy
@@ -138,42 +134,39 @@ struct GLEtelPage: View {
         GLPane {
             VStack(alignment: .leading, spacing: GL.s4) {
                 HStack {
-                    Text("Makrók").font(GLType.title).foregroundStyle(GL.ink).accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
                     GLSegments([(value: true, title: "g"), (value: false, title: "%")], selection: $grams).frame(width: 104)
                 }
                 HStack(alignment: .top, spacing: GL.s3) {
-                    macro("Zsír", model.fat, model.fatGoal, kcalPer: 9, color: GL.fat)
-                    macro("Szénhidrát", model.carbs, model.carbsGoal, kcalPer: 4, color: GL.carbs)
-                    macro("Fehérje", model.protein, model.proteinGoal, kcalPer: 4, color: GL.protein)
+                    macro(.fat, model.fat, model.fatGoal, kcalPer: 9)
+                    macro(.carbs, model.carbs, model.carbsGoal, kcalPer: 4)
+                    macro(.protein, model.protein, model.proteinGoal, kcalPer: 4, aim: .reach)
                 }
             }
         }
     }
 
-    private func macro(_ name: String, _ v: Double, _ goal: Double, kcalPer: Double, color: Color) -> some View {
+    private func macro(_ m: GLMacro, _ v: Double, _ goal: Double, kcalPer: Double, aim: GLAim = .none) -> some View {
         let total = model.fat * 9 + model.carbs * 4 + model.protein * 4
         let text = grams ? "\(Int(v))" : "\(Int((v * kcalPer / max(total, 1) * 100).rounded()))"
-        return VStack(spacing: 8) {
-            GLLens(value: goal > 0 ? v / goal : nil, text: text, unit: grams ? "g" : "%",
-                   tint: GLTint(strong: color, soft: color.opacity(0.5)), size: 84)
-            VStack(spacing: 1) {
-                Text(name).font(GLType.strong).foregroundStyle(GL.ink).lineLimit(1).minimumScaleFactor(0.7)
-                Text("cél \(Int(goal)) g").font(GLType.text(12.5, .medium, relativeTo: .caption)).foregroundStyle(GL.ink3)
-            }
+        return VStack(spacing: 6) {
+            GLLens(value: goal > 0 ? v / goal : nil, text: text, unit: grams ? "g" : "%", tint: m.tint, size: 84, aim: aim)
+            Image(systemName: m.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(m.color)
+                .frame(height: 20)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(name): \(Int(v)) gramm, cél \(Int(goal)) gramm")
+        .accessibilityLabel("\(m.word): \(Int(v)) gramm, cél \(Int(goal)) gramm")
     }
 
     // MARK: - Minőség · Vércukorhatás
 
     private var smallTiles: some View {
         let quality = small("rosette", "Minőség", model.locked ? nil : model.qualityWord.map(kajaSentence),
-                            "\(model.factors.filter { $0.points > 0 }.count) pozitív tényező", model.qualityFraction)
+                            GLIconValue("hand.thumbsup.fill", "\(model.factors.filter { $0.points > 0 }.count)", label: "Pozitív tényező"),
+                            model.qualityFraction)
         let glucose = small("waveform.path.ecg", "Vércukorhatás", model.locked ? nil : model.glucoseWord.map(kajaSentence),
-                            model.spikes == 0 ? "nem volt nagy kiugrás" : "\(model.spikes) várható kiugrás",
+                            GLIconValue("arrow.up.forward", "\(model.spikes)", label: "Várható kiugrás"),
                             max(0.05, 1 - Double(model.spikes) / 3))
         return Group {
             if typeSize.isAccessibilitySize { VStack(spacing: GL.s3) { quality; glucose } }
@@ -181,26 +174,26 @@ struct GLEtelPage: View {
         }
     }
 
-    private func small(_ symbol: String, _ title: String, _ value: String?, _ sub: String, _ fraction: Double) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+    private func small(_ symbol: String, _ title: String, _ value: String?, _ count: GLIconValue, _ fraction: Double) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 GLBead(symbol, tint: GLTint.etel.strong, size: 30)
                 Text(title).glLabel(GL.ink2)
             }
-            if let value {
-                Text(value).font(GLType.title).foregroundStyle(GL.ink).lineLimit(2).minimumScaleFactor(0.7)
-                GLLevel(fraction, tint: .etel, height: 6)
-                Text(sub).font(GLType.caption).foregroundStyle(GL.ink3).fixedSize(horizontal: false, vertical: true)
+            if value != nil {
+                GLLevel(fraction, tint: .etel, height: 8, aim: .reach)
+                count
             } else {
                 Text("–").font(GLType.title).foregroundStyle(GL.ink3)
-                Text(model.locked ? "zárva" : "nincs adat").font(GLType.caption).foregroundStyle(GL.ink3)
+                if model.locked { Image(systemName: "lock.fill").font(.caption).foregroundStyle(GL.ink3) }
             }
             Spacer(minLength: 0)
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .glFrost()
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title): \(value ?? (model.locked ? "zárva" : "nincs adat"))")
     }
 
     // MARK: - Energy balance: eaten against burned
@@ -209,12 +202,19 @@ struct GLEtelPage: View {
         let net = model.net ?? model.eaten - (model.burned ?? 0)
         return GLPane {
             VStack(alignment: .leading, spacing: GL.s4) {
-                HStack(alignment: .top, spacing: GL.s4) {
-                    GLStat(model.burned == nil ? "Evett energia (nincs mozgásadat)" : "Nettó energia",
-                           value: maThousands(net), unit: "kcal", big: true)
+                HStack(alignment: .center, spacing: GL.s4) {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(net > 0 ? "+\(maThousands(net))" : maThousands(net)).font(GLType.numberL).monospacedDigit()
+                            .foregroundStyle(GL.ink)
+                        Text("kcal").font(GLType.caption).foregroundStyle(GL.ink3)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(model.burned == nil ? "Evett energia, nincs mozgásadat: \(net) kilokalória" : "Nettó energia: \(net) kilokalória")
                     Spacer(minLength: 8)
-                    GLStat("Égetett", value: model.burned.map(maThousands) ?? "–")
-                    GLStat("Evett", value: maThousands(model.eaten))
+                    VStack(alignment: .leading, spacing: 6) {
+                        GLIconValue("flame", model.burned.map(maThousands) ?? "–", label: "Égetett", tint: GLTint.edzes.strong)
+                        GLIconValue("fork.knife", maThousands(model.eaten), label: "Evett", tint: GLTint.etel.strong)
+                    }
                 }
                 // the scale shows as soon as either side has a number (owner 2026-12-08)
                 if model.burned != nil || model.eaten > 0 { GLNetScale(net: Double(net)) }
@@ -228,15 +228,15 @@ struct GLEtelPage: View {
         let (met, of) = model.goalsMet
         return Button { onOpen(.goals) } label: {
             VStack(alignment: .leading, spacing: GL.s4) {
-                HStack(spacing: 8) {
-                    Text("Célok").font(GLType.title).foregroundStyle(GL.ink)
-                    Spacer(minLength: 8)
-                    GLStatus("\(met) / \(of) teljesült", kind: met == of && of > 0 ? .good : .neutral)
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(GL.ink3)
+                HStack(spacing: 10) {
+                    Image(systemName: "target").font(.system(size: 16, weight: .semibold)).foregroundStyle(GLTint.etel.strong)
+                    GLSlices(count: of, filled: met, tint: GLTint(strong: GL.done, soft: GL.done.opacity(0.5)), height: 7)
                 }
-                group("Energia és makrók", model.goalsEnergy)
-                group("Érd el", Array(model.goalsTarget.prefix(3)), more: model.goalsTarget.count - 3)
-                group("Ne lépd túl", model.goalsLimit)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Célok: \(met) a \(of)-ból teljesült")
+                group(model.goalsEnergy)
+                group(Array(model.goalsTarget.prefix(3)), more: model.goalsTarget.count - 3)
+                group(model.goalsLimit)
             }
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -247,15 +247,14 @@ struct GLEtelPage: View {
         .accessibilityHint("Megnyitja a célok oldalát")
     }
 
-    @ViewBuilder private func group(_ title: String, _ goals: [KVGoal], more: Int = 0) -> some View {
+    @ViewBuilder private func group(_ goals: [KVGoal], more: Int = 0) -> some View {
         if !goals.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text(title).glLabel()
-                    Spacer()
-                    if more > 0 { Text("+\(more) további cél").font(GLType.text(12, .medium, relativeTo: .caption)).foregroundStyle(GL.ink3) }
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(goals) { g in GLGoalLine(goal: g) }
+                if more > 0 {
+                    Text("+\(more)").font(GLType.caption).foregroundStyle(GL.ink3)
+                        .accessibilityLabel("még \(more) cél")
                 }
-                ForEach(goals) { g in KVGoalBar(goal: g, compact: true) }
             }
         }
     }
@@ -264,10 +263,9 @@ struct GLEtelPage: View {
 
     private func weekDoors(_ menu: EvadMenuStore) -> some View {
         VStack(alignment: .leading, spacing: GL.s3) {
-            GLSection("A heted")
             VStack(spacing: 0) {
                 Button { onWeek(.menu) } label: {
-                    GLRow("calendar", title: "Heti menü", note: menuLine(menu), tint: GLTint.etel.strong, arrow: true)
+                    GLRow("calendar", title: "Heti menü", note: menuLine(menu), tint: GLTint.etel.strong)
                         .padding(.horizontal, 16).padding(.vertical, 6)
                 }
                 .buttonStyle(GLPressStyle())
@@ -276,8 +274,8 @@ struct GLEtelPage: View {
                     GLDivider(inset: 68)
                     Button { onWeek(.list) } label: {
                         GLRow("basket", title: "Bevásárlólista",
-                              note: live.isEmpty ? "Még üres" : "\(live.count(where: \.checked)) / \(live.count) a kosárban",
-                              tint: GLTint.etel.strong, arrow: true)
+                              note: live.isEmpty ? "–" : "\(live.count(where: \.checked)) / \(live.count)",
+                              tint: GLTint.etel.strong)
                             .padding(.horizontal, 16).padding(.vertical, 6)
                     }
                     .buttonStyle(GLPressStyle())
@@ -304,27 +302,16 @@ struct GLEtelPage: View {
         GLPane {
             VStack(alignment: .leading, spacing: GL.s3) {
                 HStack(spacing: 8) {
-                    Text("Vércukorhatás ma").font(GLType.title).foregroundStyle(GL.ink).accessibilityAddTraits(.isHeader)
+                    Text("Vércukorhatás").glLabel(GL.ink2).accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
                     Text("becsült").glLabel().padding(.horizontal, 8).padding(.vertical, 4)
                         .background(Capsule().strokeBorder(GL.ink3.opacity(0.6), lineWidth: 1))
                 }
                 KVGlucoseCurve(meals: model.meals, from: 6, to: 23, now: model.nowHour ?? 23, onMeal: onMeal)
                     .frame(height: 120)
-                HStack(spacing: 14) {
-                    legend(GL.done, "szépen simít")
-                    legend(GL.amber, "szelídebb domb")
-                    legend(GL.worse, "megdobja")
-                }
             }
         }
-    }
-
-    private func legend(_ c: Color, _ t: String) -> some View {
-        HStack(spacing: 5) {
-            Circle().fill(c).frame(width: 7, height: 7)
-            Text(t).font(GLType.text(12, .medium, relativeTo: .caption2)).foregroundStyle(GL.ink3)
-        }
+        .accessibilityHint("Zöld: szépen simít, borostyán: szelídebb domb, piros: megdobja")
     }
 
     // MARK: - Quality factors: the strongest first, all of them one tap away
@@ -344,12 +331,6 @@ struct GLEtelPage: View {
 
     private var timeline: some View {
         VStack(alignment: .leading, spacing: GL.s3) {
-            GLSection("Idővonal")
-            if model.meals.isEmpty {
-                Text(model.isToday ? "Még nem rögzítettél ma. Az órák melletti + jellel bármikorra beírhatod." : "Erre a napra nincs rögzített étkezés.")
-                    .font(GLType.callout).foregroundStyle(GL.ink3).frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 4)
-            }
             KVDayGrid(model: model, onMeal: onMeal, onAdd: onAdd)
         }
     }
@@ -376,12 +357,6 @@ struct GLNetScale: View {
                 .frame(height: 22)
             }
             .frame(height: 22)
-            HStack {
-                ForEach(["−1500", "−750", "0", "+750", "+1500"], id: \.self) { t in
-                    Text(t).font(GLType.text(11.5, .medium, relativeTo: .caption2)).monospacedDigit().foregroundStyle(GL.ink3)
-                    if t != "+1500" { Spacer() }
-                }
-            }
         }
         .accessibilityHidden(true)
     }
@@ -407,5 +382,26 @@ struct GLEtelEmpty: View {
                           symbol: problem == .offline ? "wifi.slash" : "exclamationmark.triangle", retry: onRetry)
             }
         }
+    }
+}
+
+/// One goal: its name and value, the bar running toward green for a goal to reach and toward red for a limit.
+struct GLGoalLine: View {
+    let goal: KVGoal
+    var body: some View {
+        let v = goal.value
+        let fraction = v.map { $0 / max(goal.goal, 0.0001) }
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(goal.name).font(GLType.text(13.5, .semibold, relativeTo: .footnote)).foregroundStyle(GL.ink)
+                Spacer(minLength: 8)
+                Text(v.map { "\(Int($0.rounded())) \(goal.unit)" } ?? "–").font(GLType.caption).monospacedDigit()
+                    .foregroundStyle(GL.ink2)
+            }
+            GLLevel(fraction.map { min($0, 1.2) / (goal.kind == .limit ? 1.2 : 1) }, tint: .etel, height: 6,
+                    aim: goal.kind == .limit ? .limit : .reach)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(goal.name): \(v.map { "\(Int($0.rounded()))" } ?? "nincs adat") a \(Int(goal.goal)) \(goal.unit)-ból\(goal.kind == .limit ? ", felső határ" : "")")
     }
 }

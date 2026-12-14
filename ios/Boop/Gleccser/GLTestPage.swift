@@ -57,32 +57,29 @@ struct GLTestPage: View {
         let h = state.hero
         VStack(alignment: .leading, spacing: GL.s4) {
             if h.loading {
-                GLGlance("Olvasom az órád méréseit", label: "Egészségfigyelő", object: body3D, tint: .test)
+                GLGlance("Olvasom az órád méréseit", object: body3D, tint: .test)
                 VStack(alignment: .leading, spacing: 10) { GLBone(width: 230); GLBone(width: 170) }
                     .glGlint().accessibilityHidden(true)
             } else {
-                GLGlance(h.headline, label: "Egészségfigyelő", object: body3D, tint: .test)
                 let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: GL.s4))
                                                           : AnyLayout(HStackLayout(alignment: .center, spacing: GL.s4))
                 layout {
                     if let d = h.dial {
                         GLLens(value: Double(d.normal) / Double(max(d.checked, 1)), text: "\(d.normal)/\(d.checked)",
-                               caption: "normál", tint: .test, size: 104)
+                               tint: .test, size: 104, aim: .reach)
                     }
-                    Text(h.sentence).font(GLType.callout).foregroundStyle(GL.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                    if !h.off.isEmpty {
+                        VStack(alignment: .leading, spacing: 8) { offChips(h.off) }
+                    }
+                    if !typeSize.isAccessibilitySize {
+                        Spacer(minLength: 0)
+                        GLObject(body3D, tint: .test, size: 110).accessibilityHidden(true)
+                    }
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Egészségfigyelő. " + h.headline + ". " + h.sentence
-                                    + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? ""))
-                if !h.off.isEmpty {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 8) { offChips(h.off) }
-                        VStack(alignment: .leading, spacing: 8) { offChips(h.off) }
-                    }
-                    .accessibilityHidden(true)
-                }
+                                    + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? "")
+                                    + (h.off.isEmpty ? "" : " Eltér: " + h.off.joined(separator: ", ")))
                 if h.connect { GLButton("Kapcsold össze", symbol: "heart.text.square", action: onConnect)
                         .accessibilityHint("Megnyitja az Egészség app összekapcsolását") }
             }
@@ -105,12 +102,16 @@ struct GLTestPage: View {
         return VStack(alignment: .leading, spacing: GL.s3) {
             Button(action: onSleep) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Alvás · tegnap éjjel").glLabel(GLTint.test.strong)
-                    Text(s.lastNight ?? "Nincs éjszaka").font(GLType.numberM).foregroundStyle(GL.ink)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                    if let t = s.times { Text(t).font(GLType.caption).monospacedDigit().foregroundStyle(GL.ink2) }
-                    if let st = s.status { status(st) }
-                    if let sc = s.score { Text("\(sc) pont").font(GLType.caption).foregroundStyle(GL.ink2) }
+                    HStack(alignment: .top) {
+                        GLBead("moon.fill", tint: GLTint.test.strong, size: 32)
+                        Spacer(minLength: 4)
+                        if let sc = s.score { GLLens(value: Double(min(sc, 100)) / 100, text: "\(sc)", tint: .test, size: 44, aim: .reach) }
+                    }
+                    HStack(spacing: 6) {
+                        Text(s.lastNight ?? "–").font(GLType.numberM).foregroundStyle(GL.ink)
+                            .lineLimit(1).minimumScaleFactor(0.6)
+                        if let st = s.status { statusIcon(st) }
+                    }
                     Spacer(minLength: 0)
                     if !s.nights.compactMap({ $0 }).isEmpty {
                         TestNightBars(nights: s.nights, band: s.band, hue: GLTint.test.strong, light: GLTint.test.soft)
@@ -120,9 +121,11 @@ struct GLTestPage: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).contentShape(.rect)
             }
             .buttonStyle(GLPressStyle())
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Alvás, tegnap éjjel: \(s.lastNight ?? "nincs éjszaka")\(s.times.map { ", \($0)" } ?? "")\(s.status.map { ", \($0.text)" } ?? "")\(s.score.map { ", \($0) pont" } ?? "")")
             .accessibilityHint("Megnyitja az éjszaka részleteit")
-            minis(primary: "Részletek", onPrimary: onSleep, secondary: "Rögzítés", onSecondary: onSleepLog)
+            .accessibilityAddTraits(.isButton)
+            minis(secondary: "Alvás rögzítése", onSecondary: onSleepLog)
         }
         .padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .glFrost()
@@ -133,7 +136,7 @@ struct GLTestPage: View {
         return VStack(alignment: .leading, spacing: GL.s3) {
             Button(action: onWeight) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Súly").glLabel(GLTint.edzes.strong)
+                    GLBead("scalemass.fill", tint: GLTint.edzes.strong, size: 32)
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text(w.kg ?? "–").font(GLType.numberM).monospacedDigit().foregroundStyle(GL.ink)
                         if w.kg != nil { Text("kg").font(GLType.caption).foregroundStyle(GL.ink2) }
@@ -144,14 +147,9 @@ struct GLTestPage: View {
                                 Image(systemName: up ? "arrow.up.right" : "arrow.down.right").font(.caption.weight(.heavy))
                                     .accessibilityHidden(true)
                             }
-                            Text("Trend · \(p)")
+                            Text(p)
                         }
                         .font(GLType.caption).foregroundStyle(w.paceColor)
-                    }
-                    if let g = w.goal { Text(g).font(GLType.caption).foregroundStyle(GL.ink2) }
-                    if let when = w.latestWhen, let kg = w.latestKg {
-                        Text("\(when): \(kg) kg").font(GLType.caption).foregroundStyle(GL.ink)
-                        if let d = w.latestDelta { Text(d).font(GLType.caption).foregroundStyle(GL.ink3) }
                     }
                     if let t = w.toGoal {
                         Label(t, systemImage: "flag.checkered").font(GLType.caption).foregroundStyle(GL.ink)
@@ -165,30 +163,26 @@ struct GLTestPage: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).contentShape(.rect)
             }
             .buttonStyle(GLPressStyle())
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(["Súly: \(w.kg.map { "\($0) kilogramm" } ?? "nincs mérés")", w.pace.map { "trend \($0)" }, w.goal,
+                                 w.latestWhen.flatMap { when in w.latestKg.map { "\(when): \($0) kilogramm" } }, w.latestDelta, w.toGoal, w.note]
+                                .compactMap { $0 }.joined(separator: ". "))
             .accessibilityHint("Megnyitja a Súly részleteit")
-            minis(primary: "Részletek", onPrimary: onWeight, secondary: "Mérés", onSecondary: onWeightLog)
+            .accessibilityAddTraits(.isButton)
+            minis(secondary: "Súly mérése", onSecondary: onWeightLog)
         }
         .padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .glFrost()
     }
 
-    private func status(_ st: TestStatus) -> some View {
-        Label(st.text, systemImage: st.icon).font(GLType.caption).foregroundStyle(st.color)
-            .labelStyle(.titleAndIcon).fixedSize(horizontal: false, vertical: true)
+    /// The status as its coloured icon only; its words are in the card's VoiceOver label.
+    private func statusIcon(_ st: TestStatus) -> some View {
+        Image(systemName: st.icon).font(.footnote.weight(.bold)).foregroundStyle(st.color).accessibilityHidden(true)
     }
 
-    /// Two small actions under a half-width pane: the details as text, the log as a „+" circle.
-    private func minis(primary: String, onPrimary: @escaping () -> Void, secondary: String, onSecondary: @escaping () -> Void) -> some View {
-        HStack(spacing: 8) {
-            Button(action: onPrimary) {
-                HStack(spacing: 4) {
-                    Text(primary).font(GLType.caption)
-                    Image(systemName: "arrow.right").font(.caption2.weight(.bold))
-                }
-                .foregroundStyle(GL.azure).frame(minHeight: 44).contentShape(.rect)
-            }
-            .buttonStyle(GLPressStyle())
+    /// The pane opens its details on a tap; the log is the round „+".
+    private func minis(secondary: String, onSecondary: @escaping () -> Void) -> some View {
+        HStack {
             Spacer(minLength: 0)
             GLIconButton("plus", label: secondary, size: 40, action: onSecondary)
         }
@@ -206,7 +200,6 @@ struct GLTestPage: View {
                               learned: store?.energy?.baseSource == "learned", hasGoal: goal != nil, missing: missing.count,
                               needMin: store?.sleep?.targetMinutes ?? store?.season?.season.sleepNeedMin, ageText: store?.ageText)
         return VStack(alignment: .leading, spacing: GL.s3) {
-            GLSection("Testadatok és célok")
             GLPane {
                 VStack(alignment: .leading, spacing: GL.s4) {
                     Button(action: onTestadatok) {
@@ -214,7 +207,7 @@ struct GLTestPage: View {
                             if hasData {
                                 HStack(alignment: .bottom, spacing: GL.s4) {
                                     VStack(alignment: .leading, spacing: 4) {
-                                        Text("Napi alap").font(GLType.caption).foregroundStyle(GL.ink2)
+                                        Text("Napi alap").glLabel(GL.ink2)
                                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                                             Text(m.base).font(GLType.numberL).monospacedDigit().foregroundStyle(GL.ink)
                                             Text("kcal").font(GLType.caption).foregroundStyle(GL.ink2)
@@ -227,10 +220,7 @@ struct GLTestPage: View {
                                     }
                                 }
                                 if let goal { TDPill(text: goal.pill, color: GL.azure, icon: goal.trajectory.symbol) }
-                                if let line = m.sourceLine { Text(line).font(GLType.callout).foregroundStyle(GL.ink2) }
-                                if let f = m.footnote {
-                                    Text(f).font(GLType.caption).foregroundStyle(GL.ink3).fixedSize(horizontal: false, vertical: true)
-                                }
+                                if let line = m.sourceLine { Text(line).font(GLType.caption).foregroundStyle(GL.ink3) }
                             } else if store?.loading ?? false {
                                 GLBone(height: 54).glGlint().accessibilityLabel("Betöltés")
                             } else {
@@ -242,9 +232,13 @@ struct GLTestPage: View {
                     }
                     .buttonStyle(GLPressStyle())
                     .accessibilityElement(children: .combine)
+                    .accessibilityLabel("Testadatok és célok")
+                    .accessibilityValue(m.footnote ?? "")
                     .accessibilityHint("Megnyitja a testadatokat és a célokat")
-                    GLButton(m.primaryLabel, arrow: true, wide: true, action: m.wizard ? onWizard : onTestadatok)
-                        .accessibilityHint(m.wizard ? "Elindítja a vezetett beállítást" : "Megnyitja a testadatokat és a célokat")
+                    if m.wizard {
+                        GLButton(m.primaryLabel, symbol: "plus", wide: true, action: onWizard)
+                            .accessibilityHint("Elindítja a vezetett beállítást")
+                    }
                 }
             }
         }
@@ -300,10 +294,10 @@ struct GLTrendRow: View {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(value ?? "–").font(GLType.numberM).monospacedDigit().foregroundStyle(GL.ink)
                     if value != nil, !unit.isEmpty { Text(unit).font(GLType.caption).foregroundStyle(GL.ink3) }
-                }
-                if let status {
-                    Label(status.text, systemImage: status.icon).font(GLType.text(12, .semibold, relativeTo: .caption))
-                        .foregroundStyle(status.color).lineLimit(2)
+                    if let status {
+                        Image(systemName: status.icon).font(.footnote.weight(.bold)).foregroundStyle(status.color)
+                            .padding(.leading, 4)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

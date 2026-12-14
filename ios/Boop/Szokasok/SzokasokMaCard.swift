@@ -63,7 +63,7 @@ struct SzokasokMaCard: View {
                             Text("nincs net").font(.caption2.weight(.semibold)).foregroundStyle(VK.ink3)
                                 .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(VK.track))
                         }
-                        Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
+                        if !GLLook.on { Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2) }
                         Spacer(minLength: 0)
                     }
                     ViewThatFits(in: .horizontal) {
@@ -119,16 +119,23 @@ struct SzokasokMaCard: View {
             VKGlossIcon(symbol: "circle", hue: hue.color, size: 15, art: n.art(hue)).frame(width: 38, height: 38)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
-                Text("Most jön").font(.caption.weight(.semibold)).foregroundStyle(hue.text)
+                // Gleccser look (owner 2026-12-14): the habit's name is the line; "Most jön" and its anchor go to VoiceOver
+                if !GLLook.on { Text("Most jön").font(.caption.weight(.semibold)).foregroundStyle(hue.text) }
                 Text(n.title).font(.headline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
-                if let a = n.anchorCopy, !a.isEmpty { Text(a).font(.caption).foregroundStyle(VK.ink2) }
+                if GLLook.on {
+                    EmptyView()
+                } else if let a = n.anchorCopy, !a.isEmpty { Text(a).font(.caption).foregroundStyle(VK.ink2) }
                 else if let s = n.sourceLine { Text(s).font(.caption).foregroundStyle(VK.ink2) }
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 4)
-            if !n.derived {
+            if !n.derived, GLLook.on {
+                GLIconButton("checkmark", label: "\(n.title), \(n.accessibilityState), megvan") { Task { await store.tick(n.key) } }
+            } else if !n.derived {
                 pill("Megvan", hue: hue) { Task { await store.tick(n.key) } }
                     .accessibilityLabel("\(n.title), \(n.accessibilityState), koppints a pipáláshoz")
+            } else if let target, GLLook.on {
+                GLIconButton("plus", label: "\(n.title), \(n.accessibilityState), rögzítés") { onOpenLog(target) }
             } else if let target {
                 pill("Rögzítem", hue: hue) { onOpenLog(target) }
                     .accessibilityLabel("\(n.title), \(n.accessibilityState), koppints a rögzítéshez")

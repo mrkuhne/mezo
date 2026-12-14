@@ -75,41 +75,51 @@ struct GLEdzesView: View {
                     }
                 }
                 if !t.facts.isEmpty {
-                    HStack(alignment: .top, spacing: GL.s3) {
-                        ForEach(t.facts) { f in
-                            GLStat(f.label, value: f.value)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
+                    // the facts as icon cells on one grid: a clock for the start, a timer for the length…
+                    HStack(alignment: .firstTextBaseline, spacing: GL.s4) {
+                        ForEach(t.facts) { f in GLIconValue(f.icon, f.value, label: f.label, tint: GLTint.edzes.strong, big: true) }
+                        Spacer(minLength: 0)
                     }
-                    .padding(16).glFrost(radius: GL.rTile, level: .low, shadow: false)
                 }
                 if let p = t.progress {
-                    VStack(alignment: .leading, spacing: 6) {
-                        GLLevel(p, tint: .edzes, height: 8)
-                        Text("\(Int((p * 100).rounded())) % megvan").font(GLType.caption).foregroundStyle(GL.ink2)
-                    }
-                    .accessibilityElement(children: .combine)
+                    GLLevel(p, tint: .edzes, height: 8, aim: .reach)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(Int((p * 100).rounded())) százalék megvan")
                 }
                 actionsRow(t)
             }
         }
     }
 
+    /// The card's actions as one row of round icon buttons: play = start, medal = the result, calendar = another
+    /// day, the return arrow = back to today's plan, the figure = the day's movement. The main one is filled.
     @ViewBuilder private func actionsRow(_ t: EdzesFulToday) -> some View {
-        VStack(alignment: .leading, spacing: GL.s2) {
+        HStack(spacing: GL.s3) {
             switch t.primary {
-            case .start: GLButton("Indítás", symbol: "play.fill", wide: true, action: actions.start)
-            case .resume: GLButton("Folytatom", symbol: "play.fill", wide: true, action: actions.start)
-            case .result: GLButton("Megnézem a mai eredményt", symbol: "medal.fill", style: .frost, wide: true, action: actions.result)
+            case .start: primaryRound("play.fill", "Indítás", action: actions.start)
+            case .resume: primaryRound("play.fill", "Folytatom", action: actions.start)
+            case .result: GLIconButton("medal.fill", label: "Megnézem a mai eredményt", size: 52, action: actions.result)
             case .none: EmptyView()
             }
             if t.canPickOtherDay {
-                GLButton(t.primary == .none ? "Másik napot csinálok ma" : "Másik nap", symbol: "arrow.left.arrow.right",
-                         style: .quiet, action: actions.otherDay)
+                GLIconButton("calendar", label: t.primary == .none ? "Másik napot csinálok ma" : "Másik nap", action: actions.otherDay)
             }
-            if t.canTakeToday { GLButton("Mégis a mai napot csinálom", style: .quiet, action: actions.takeToday) }
-            if t.movement { GLButton("Aznapi mozgás", symbol: "figure.mixed.cardio", style: .quiet, action: actions.movement) }
+            if t.canTakeToday { GLIconButton("arrow.uturn.backward", label: "Mégis a mai napot csinálom", action: actions.takeToday) }
+            if t.movement { GLIconButton("figure.mixed.cardio", label: "Aznapi mozgás", action: actions.movement) }
+            Spacer(minLength: 0)
         }
+    }
+
+    private func primaryRound(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 20, weight: .bold)).foregroundStyle(GL.onFill)
+                .frame(width: 60, height: 60)
+                .background(Circle().fill(LinearGradient(colors: [GL.fillA, GL.fillB], startPoint: .topLeading, endPoint: .bottomTrailing)))
+                .shadow(color: GL.fillA.opacity(0.35), radius: 10, y: 4)
+                .contentShape(.circle)
+        }
+        .buttonStyle(GLPressStyle())
+        .accessibilityLabel(label)
     }
 
     // MARK: - The block (mezociklus) or the way to build one
@@ -118,39 +128,28 @@ struct GLEdzesView: View {
         if let m = model.mezo {
             Button(action: actions.openMezo) {
                 VStack(alignment: .leading, spacing: GL.s4) {
-                    HStack(spacing: 8) {
-                        Text("Mezociklus").glLabel()
-                        Spacer(minLength: 8)
-                        Text("\(m.week). hét / \(m.weeks)").font(GLType.caption).monospacedDigit().foregroundStyle(GL.ink2)
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(GL.ink3)
-                    }
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(m.title).font(GLType.title).foregroundStyle(GL.ink).multilineTextAlignment(.leading)
-                        Text([m.split, m.dateText].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
-                            .font(GLType.caption).foregroundStyle(GL.ink3)
-                    }
+                    Text(m.title).font(GLType.title).foregroundStyle(GL.ink).multilineTextAlignment(.leading)
                     GLBars(m.loads.map { Optional($0) }, picked: max(0, m.week - 1), tint: .edzes)
-                        .frame(height: 72)
-                    if m.phases.indices.contains(m.week - 1) {
-                        Text("Most: \(m.phases[m.week - 1])").font(GLType.caption).foregroundStyle(GLTint.edzes.strong)
-                    }
+                        .frame(height: 64)
+                    // one slice per week of the block, this week outlined
+                    GLSlices(count: m.weeks, filled: m.week, current: m.week - 1, tint: .edzes, height: 7)
                 }
                 .padding(18).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
             }
             .buttonStyle(GLPressStyle())
             .glFrost()
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Mezociklus: \(m.title), \(m.week). hét a \(m.weeks)-ből\(m.phases.indices.contains(m.week - 1) ? ", most \(m.phases[m.week - 1])" : "")")
             .accessibilityHint("Megnyitja a mezociklusokat")
+            .accessibilityAddTraits(.isButton)
         } else {
             GLPane {
-                VStack(alignment: .leading, spacing: GL.s3) {
-                    Text("Mezociklus").glLabel()
+                HStack(spacing: GL.s3) {
                     Text(RutinFeature.enabled ? "Építsd fel a Rutinod" : "Mezociklus építése / indítása")
                         .font(GLType.title).foregroundStyle(GL.ink)
-                    Text(RutinFeature.enabled ? "Most nincs futó mezociklusod. Az edzésblokk a Rutinnal indul: cél, edzés, étel és alvás egyben."
-                         : "Most nincs futó mezociklusod. Építs újat az évad edzésnapjaira, vagy indíts el egyet a sablonjaid közül.")
-                        .font(GLType.callout).foregroundStyle(GL.ink2).fixedSize(horizontal: false, vertical: true)
-                    GLButton(RutinFeature.enabled ? "Rutin építése" : "Építés vagy indítás", symbol: "plus", action: actions.buildOrStart)
+                    Spacer(minLength: 8)
+                    GLIconButton("plus", label: RutinFeature.enabled ? "Rutin építése" : "Építés vagy indítás", action: actions.buildOrStart)
+                        .accessibilityHint("Most nincs futó mezociklusod")
                 }
             }
         }
@@ -160,38 +159,30 @@ struct GLEdzesView: View {
 
     private var free: some View {
         VStack(alignment: .leading, spacing: GL.s3) {
-            GLSection("Szabadon")
             let workout = freeTile("figure.strengthtraining.traditional", "Egyedi edzés", "Egy saját edzésed, a blokkon kívül.",
-                                   "Választok", action: actions.customWorkout)
-            let sport = freeTile("figure.run", "Egyedi sport", "Futás, röplabda, bármi, amit mozogtál.", "Rögzítem",
+                                   action: actions.customWorkout)
+            let sport = freeTile("figure.run", "Egyedi sport", "Futás, röplabda, bármi, amit mozogtál.",
                                  action: actions.customSport)
             if typeSize.isAccessibilitySize { VStack(spacing: GL.s3) { workout; sport } }
             else { HStack(alignment: .top, spacing: GL.s3) { workout; sport }.fixedSize(horizontal: false, vertical: true) }
             Button(action: actions.openSettings) {
-                GLRow("slider.horizontal.3", title: "Mi van a termemben", note: "Eszközök, amikkel az edzéseid számolnak",
-                      tint: GLTint.edzes.strong, arrow: true)
+                GLRow("slider.horizontal.3", title: "Mi van a termemben", tint: GLTint.edzes.strong)
                     .padding(.horizontal, 16).padding(.vertical, 4)
             }
             .buttonStyle(GLPressStyle())
             .glFrost()
+            .accessibilityHint("Eszközök, amikkel az edzéseid számolnak")
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Szabadon")
     }
 
-    private func freeTile(_ symbol: String, _ title: String, _ line: String, _ cta: String, action: @escaping () -> Void) -> some View {
+    private func freeTile(_ symbol: String, _ title: String, _ line: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: GL.s3) {
+            HStack(spacing: GL.s3) {
                 GLBead(symbol, tint: GLTint.edzes.strong, size: 36)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(GLType.strong).foregroundStyle(GL.ink)
-                    Text(line).font(GLType.caption).foregroundStyle(GL.ink3).fixedSize(horizontal: false, vertical: true)
-                }
-                .multilineTextAlignment(.leading)
+                Text(title).font(GLType.strong).foregroundStyle(GL.ink).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                HStack(spacing: 4) {
-                    Text(cta).font(GLType.caption)
-                    Image(systemName: "arrow.right").font(.caption2.weight(.bold))
-                }
-                .foregroundStyle(GL.azure)
             }
             .padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).contentShape(.rect)
         }
@@ -207,7 +198,6 @@ struct GLEdzesView: View {
 
     private var week: some View {
         VStack(alignment: .leading, spacing: GL.s3) {
-            GLSection("A heted")
             if !model.loads.isEmpty {
                 GLPane {
                     HStack(alignment: .top, spacing: GL.s3) {
@@ -221,21 +211,12 @@ struct GLEdzesView: View {
 
     private func load(_ l: EdzesFulLoad) -> some View {
         let top = Double(max(l.top, 1))
-        let (word, kind): (String, GLStatus.Kind) = switch l.status {
-        case .calibrating: ("Tanulom", .neutral)
-        case .low: ("Alacsony", .watch)
-        case .optimal: ("Optimális", .good)
-        case .high: ("Magas", .bad)
-        }
-        return VStack(spacing: 10) {
-            Text("\(l.title) terhelés").glLabel()
+        let aim: GLAim = l.status == .calibrating ? .none : .band((Double(l.low) / top)...(Double(max(l.high, l.low)) / top))
+        return VStack(spacing: 8) {
+            Text(l.title).glLabel()
             GLLens(value: Double(l.value) / top, text: "\(l.value)", tint: .edzes, size: typeSize.isAccessibilitySize ? 96 : 112,
-                   band: l.status == .calibrating ? nil : (Double(l.low) / top)...(Double(max(l.high, l.low)) / top),
-                   over: l.value > l.top)
-            GLStatus(word, kind: kind)
-            Text(l.status == .calibrating ? "Még tanulom, kell néhány hét adat" : "Optimális sáv: \(l.low)–\(l.high)")
-                .font(GLType.text(12, .medium, relativeTo: .caption)).foregroundStyle(GL.ink3)
-                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                   over: l.value > l.top, aim: aim)
+            if l.status == .calibrating { Text("tanulom").font(GLType.caption).foregroundStyle(GL.ink3) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(l.accessibility)
@@ -245,15 +226,25 @@ struct GLEdzesView: View {
         let s = model.sport
         return GLPane {
             VStack(alignment: .leading, spacing: GL.s3) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("Sport a héten").font(GLType.title).foregroundStyle(GL.ink)
-                    Spacer(minLength: 8)
-                    Text("\(s.done)").font(GLType.numberL).monospacedDigit().foregroundStyle(GL.ink)
-                    Text(s.planned > 0 ? "/ \(s.planned) alkalom" : "alkalom").font(GLType.caption).foregroundStyle(GL.ink2)
+                HStack(spacing: GL.s3) {
+                    Button(action: actions.openSport) {
+                        HStack(spacing: 10) {
+                            GLBead("figure.run", tint: GLTint.edzes.strong, size: 34)
+                            if s.planned > 0 {
+                                GLSlices(count: s.planned, filled: s.done, tint: GLTint(strong: GL.done, soft: GL.done.opacity(0.5)), height: 8)
+                            } else {
+                                Text("\(s.done)").font(GLType.numberM).monospacedDigit().foregroundStyle(GL.ink)
+                            }
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(GLPressStyle())
+                    .accessibilityLabel("Sport a héten: \(s.done)\(s.planned > 0 ? " a \(s.planned) alkalomból" : " alkalom")")
+                    .accessibilityHint("Megnyitja a sport részleteit")
+                    GLIconButton("plus", label: "Sport rögzítése", action: actions.logSport)
                 }
-                .accessibilityElement(children: .combine)
                 if s.rows.isEmpty {
-                    Text("Ezen a héten nincs tervezett sport.").font(GLType.callout).foregroundStyle(GL.ink2)
+                    Text("Nincs tervezett sport").font(GLType.callout).foregroundStyle(GL.ink3)
                 } else {
                     VStack(spacing: 0) {
                         ForEach(Array(s.rows.prefix(3).enumerated()), id: \.element.id) { i, r in
@@ -270,10 +261,6 @@ struct GLEdzesView: View {
                         }
                     }
                 }
-                HStack(spacing: GL.s2) {
-                    GLButton("Részletek", style: .frost, action: actions.openSport)
-                    GLButton("Rögzítés", symbol: "plus", style: .quiet, action: actions.logSport)
-                }
             }
         }
     }
@@ -285,13 +272,13 @@ struct GLEdzesView: View {
             HStack(spacing: 10) {
                 GLSection("Izmok terhelése")
                 Spacer(minLength: 0)
-                legend(GLTint.edzes.strong, "terem")
-                legend(GLTint.test.strong, "sport")
+                legend(GLTint.edzes.strong, "dumbbell.fill", "terem")
+                legend(GLTint.test.strong, "figure.run", "sport")
             }
             GLPane {
                 if model.muscles.isEmpty {
-                    Text("Ezen a héten még nincs terhelés. Az első edzés vagy sport után itt látod, melyik izmod mennyire terhelt.")
-                        .font(GLType.callout).foregroundStyle(GL.ink2).fixedSize(horizontal: false, vertical: true)
+                    Text("Még nincs terhelés ezen a héten").font(GLType.callout).foregroundStyle(GL.ink3)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     let columns = typeSize.isAccessibilitySize ? [GridItem(.flexible())]
                         : [GridItem(.flexible(), spacing: GL.s5), GridItem(.flexible(), spacing: GL.s5)]
@@ -303,12 +290,11 @@ struct GLEdzesView: View {
         }
     }
 
-    private func legend(_ c: Color, _ t: String) -> some View {
-        HStack(spacing: 5) {
-            Circle().fill(c).frame(width: 7, height: 7)
-            Text(t).font(GLType.text(12, .medium, relativeTo: .caption)).foregroundStyle(GL.ink3)
-        }
-        .accessibilityHidden(true)
+    private func legend(_ c: Color, _ symbol: String, _ word: String) -> some View {
+        Image(systemName: symbol).font(.system(size: 12, weight: .semibold)).foregroundStyle(c)
+            .frame(width: 26, height: 22)
+            .background(Capsule().fill(c.opacity(0.14)))
+            .accessibilityLabel(word)
     }
 
     private func muscle(_ m: EdzesFulMuscle) -> some View {
@@ -318,8 +304,6 @@ struct GLEdzesView: View {
         return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
                 Text(m.name).font(GLType.strong).foregroundStyle(GL.ink).lineLimit(1).minimumScaleFactor(0.8)
-                Spacer(minLength: 4)
-                Text("\(Int((used * 100).rounded())) %").font(GLType.caption).monospacedDigit().foregroundStyle(GL.ink2)
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {

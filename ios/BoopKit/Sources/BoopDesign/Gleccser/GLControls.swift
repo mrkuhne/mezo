@@ -81,6 +81,7 @@ public struct GLIconButton: View {
     let label: String
     var size: CGFloat
     let action: () -> Void
+    @Environment(\.isEnabled) private var enabled
     public init(_ symbol: String, label: String, size: CGFloat = 44, action: @escaping () -> Void) {
         self.symbol = symbol; self.label = label; self.size = size; self.action = action
     }
@@ -92,6 +93,7 @@ public struct GLIconButton: View {
                 .frame(width: size, height: size)
                 .contentShape(.circle)
                 .glassEffect(.regular.interactive(), in: .circle)
+                .opacity(enabled ? 1 : 0.4)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
