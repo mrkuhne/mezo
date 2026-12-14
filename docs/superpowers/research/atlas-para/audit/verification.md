@@ -82,7 +82,7 @@ weight stripped to number + graphic; body data as one figure + chart.
 | Light glass | porcelain is now a lifted light glass with light ink (white text ≈ 4.4–5.3:1 on day mist, 7.8–9.5:1 on night mist); the selected day and the „Ma" chip are glass; the ↗ marks are glass |
 | Edzés | the custom workout / custom sport entries moved into the swap button's menu; the sport page opens from the cardio tile |
 | Test | as asked |
-| Build | **BUILD SUCCEEDED**; pictures `round3-pages.jpg` |
+| Build and tests | **BUILD SUCCEEDED**; app tests **1 094 / 1 094 passed**; pictures `round3-pages.jpg` |
 
 Left as is: the bottom bar's selected disc, the „+" panel's white discs and the Napló journal card's text buttons.
 
