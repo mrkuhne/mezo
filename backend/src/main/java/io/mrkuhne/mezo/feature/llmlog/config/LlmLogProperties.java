@@ -85,6 +85,7 @@ public record LlmLogProperties(
         Boolean tierFuseEnabled
     ) {
         /** The binder hands a record component null for an omitted key AND for an empty one. */
+        @org.springframework.boot.context.properties.bind.ConstructorBinding
         public Budget {
             throttledFeatures = throttledFeatures == null ? Set.of() : Set.copyOf(throttledFeatures);
             exemptFeatures = exemptFeatures == null ? Set.of() : Set.copyOf(exemptFeatures);
@@ -92,7 +93,10 @@ public record LlmLogProperties(
             tierFuseEnabled = tierFuseEnabled == null ? Boolean.FALSE : tierFuseEnabled;
         }
 
-        /** The pre-fuse shape (tests and older callers): degrade on, one cap for everyone. */
+        /**
+         * The pre-fuse shape (tests and older callers): degrade on, one cap for everyone. Binding must not pick it,
+         * so the canonical constructor carries {@code @ConstructorBinding} (mezo-r36n9.458).
+         */
         public Budget(boolean enabled, BigDecimal hardCapUsd, int cycleDays, int degradeAtPercent,
                 int throttleCronAtPercent, int stopAtPercent, Set<String> throttledFeatures, Set<String> exemptFeatures) {
             this(enabled, hardCapUsd, cycleDays, degradeAtPercent, throttleCronAtPercent, stopAtPercent,

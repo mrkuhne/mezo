@@ -72,7 +72,7 @@ class LlmBudgetServiceTest {
         when(provider.getIfAvailable()).thenReturn(mock(EventPublishingLlmCallRecorder.class));
         LlmLogProperties base = properties(true);
         LlmLogProperties.Budget b = base.budget();
-        LlmLogProperties props = new LlmLogProperties(base.maxPayloadChars(), base.zone(), base.executor(),
+        LlmLogProperties props = new LlmLogProperties(base.maxPayloadChars(), base.reportZone(), base.executor(),
             base.retention(), new LlmLogProperties.Budget(true, b.hardCapUsd(), b.cycleDays(), b.degradeAtPercent(),
                 b.throttleCronAtPercent(), b.stopAtPercent(), b.throttledFeatures(), b.exemptFeatures(), false, true));
         LlmBudgetService service = new LlmBudgetService(repository, props, provider);
