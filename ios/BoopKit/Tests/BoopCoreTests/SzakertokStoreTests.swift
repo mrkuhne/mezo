@@ -190,4 +190,52 @@ struct SzakertokStoreTests {
         #expect(stub.sent.last?.path == "/api/character/szakertok/experiment/e2/decision")
         #expect(stub.sent.last?.body == #"{"decision":"accept"}"#)
     }
+
+    // MARK: „Hasznos volt?” (mezo-r36n9.457)
+
+    static let weeklyTodayJSON = """
+    {"available":true,"day":"2026-12-14","cards":[{"kind":"WEEKLY","expertKey":"boop","answered":false,
+      "result":{"predictionId":"w1","sentence":"A heti alvásátlagod 7 óra fölött lesz.","value":"> 7","note":"7,1 óra lett","hit":true},
+      "prediction":{"predictionId":"w2","sentence":"Legalább 4 edzés lesz.","value":"> 3","baseline":"múlt héten 3","note":"hétfő reggel kiderül"}}]}
+    """
+    static let weeklyPageJSON = """
+    {"available":true,"experts":["edzo"],"opinionCount":0,"closed":[],"records":[],"opinions":[],
+     "predictions":[{"id":"w1","expertKey":"boop","status":"hit","weekly":true,"sentence":"A heti alvásátlagod 7 óra fölött lesz.","note":"7,1 óra lett"}]}
+    """
+
+    @Test func testRate_updatesPageAndTodayAtOnce() async {
+        let stub = StubTransport()
+        stub.on("getSzakertokToday", .json(200, Self.weeklyTodayJSON))
+        stub.on("getSzakertokPage", .json(200, Self.weeklyPageJSON))
+        stub.on("putFeedback", .json(200, #"{"artifactKind":"prediction"}"#))
+        let store = SzakertokStore(client: Self.client(stub), cache: nil, clock: { szNow })
+        await store.load()
+        await store.loadPage()
+        await store.rate(predictionID: "w1", .up)
+        #expect(store.today?.cards.first?.result?.feedback == .up)
+        #expect(store.page?.predictions.first?.feedback == .up)
+        #expect(stub.sent.contains { $0.op == "putFeedback" && ($0.body ?? "").contains(#""verdict":"up""#) })
+        // a refresh whose server copy has no answer yet keeps his
+        stub.on("getSzakertokToday", .json(200, Self.weeklyTodayJSON))
+        await store.load(force: true)
+        #expect(store.today?.cards.first?.result?.feedback == .up)
+    }
+
+    @Test func testRate_offlineThenChange_lastWins() async {
+        let stub = StubTransport()
+        stub.on("getSzakertokToday", .json(200, Self.weeklyTodayJSON))
+        stub.on("putFeedback", .fail(URLError(.notConnectedToInternet)))
+        let outbox = Outbox(directory: Self.tempDir("rate"), sender: NoSender())
+        let store = SzakertokStore(client: Self.client(stub), cache: nil, outbox: outbox, clock: { szNow })
+        await store.load()
+        await store.rate(predictionID: "w1", .up)
+        stub.on("putFeedback", .fail(URLError(.notConnectedToInternet)))
+        await store.rate(predictionID: "w1", .down)
+        #expect(store.today?.cards.first?.result?.feedback == .down)
+        let queued = await outbox.pending
+        #expect(queued.count == 1)
+        #expect(queued.first.flatMap { RitmusPayload.decode(SzakertokAnswerPayload.self, from: $0.payload) }
+                == SzakertokAnswerPayload(action: "feedback", ref: "w1", value: "down"))
+    }
 }
+

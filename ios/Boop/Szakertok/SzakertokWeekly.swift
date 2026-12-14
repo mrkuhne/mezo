@@ -98,7 +98,8 @@ struct SzWeeklyBlock: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(szSpokenThreshold(p.value, p.metricLabel))
             if let s = p.sentence {
                 Text("„\(s)”").font(.body.weight(.semibold)).foregroundStyle(VK.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -110,4 +111,13 @@ struct SzWeeklyBlock: View {
             }
         }
     }
+}
+
+/// „> 7” + „óra alvás · heti átlag” read as „több mint 7 óra alvás, heti átlag” (VoiceOver would say the raw symbol).
+func szSpokenThreshold(_ value: String?, _ unit: String?) -> String {
+    var v = (value ?? "").trimmingCharacters(in: .whitespaces)
+    if v.hasPrefix(">") { v = "több mint " + v.dropFirst().trimmingCharacters(in: .whitespaces) }
+    else if v.hasPrefix("<") { v = "kevesebb mint " + v.dropFirst().trimmingCharacters(in: .whitespaces) }
+    let u = (unit ?? "").replacingOccurrences(of: " · ", with: ", ")
+    return [v, u].filter { !$0.isEmpty }.joined(separator: " ")
 }

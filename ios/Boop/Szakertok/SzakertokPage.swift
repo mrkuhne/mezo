@@ -12,7 +12,6 @@ struct SzakertokPage: View {
     let onClose: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// „Hasznos volt?” answers given on this page (spike: local only).
-    @State private var feedbackAnswers: [String: SzFeedback] = [:]
 
     private var page: SzakertokPageData? { store.page }
 
@@ -285,7 +284,7 @@ struct SzakertokPage: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             if p.weekly {
-                SzFeedbackRow(answer: feedbackAnswers[p.id] ?? p.feedback) { feedbackAnswers[p.id] = $0 }
+                SzFeedbackRow(answer: p.feedback) { answer in Task { await store.rate(predictionID: p.id, answer) } }
             }
         }
     }

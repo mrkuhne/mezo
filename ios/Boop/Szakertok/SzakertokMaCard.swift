@@ -46,7 +46,6 @@ struct SzakertokMaCard: View {
     var onCheckin: (() -> Void)? = nil
     var onFeedback: (String, SzFeedback) -> Void = { _, _ in }
     /// Answers given on this card, ahead of the server's copy (the store updates it in the real build).
-    @State private var answers: [String: SzFeedback] = [:]
 
     var body: some View {
         let d = SzMaDigest(cards)
@@ -67,8 +66,7 @@ struct SzakertokMaCard: View {
             if let lead = d.lead, lead.kind == .weekly {
                 Text("A héted jóslata").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                     .accessibilityAddTraits(.isHeader)
-                SzWeeklyBlock(card: lead, feedback: lead.result.flatMap { answers[$0.predictionId] },
-                              onFeedback: { id, f in answers[id] = f; onFeedback(id, f) }, compact: true)
+                SzWeeklyBlock(card: lead, onFeedback: onFeedback, compact: true)
                 if let more = lead.more, more > 0 {
                     Button(action: onOpenPage) {
                         HStack(spacing: 6) {

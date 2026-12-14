@@ -105,4 +105,34 @@ struct SzakertokWireTests {
         #expect(page.predictions.first?.status == .pending && page.predictions.first?.value == "< 6")
         #expect(try JSONDecoder().decode(SzakertokPageData.self, from: Data(#"{"available":true}"#.utf8)).predictions.isEmpty)
     }
+
+    // MARK: Boop's weekly predictions (mezo-r36n9.457)
+
+    @Test func testDecode_weeklyCard_halves() throws {
+        let json = """
+        {"available":true,"day":"2026-12-14","cards":[{"kind":"WEEKLY","expertKey":"boop","answered":false,
+          "result":{"predictionId":"w1","sentence":"A heti alvásátlagod 7 óra fölött lesz.","value":"> 7","note":"7,1 óra lett","hit":true,"feedback":"up"},
+          "prediction":{"predictionId":"w2","sentence":"Legalább 4 edzés lesz.","value":"> 3","metricLabel":"edzés a héten","baseline":"múlt héten 3","note":"hétfő reggel kiderül"},
+          "more":1}]}
+        """
+        let card = try JSONDecoder().decode(SzakertokToday.self, from: Data(json.utf8)).cards[0]
+        #expect(card.kind == .weekly && card.expert == .boop)
+        #expect(card.result?.predictionId == "w1" && card.result?.hit == true && card.result?.feedback == .up)
+        #expect(card.result?.note == "7,1 óra lett")
+        #expect(card.prediction?.baseline == "múlt héten 3" && card.prediction?.hit == nil && card.prediction?.feedback == nil)
+        #expect(card.more == 1)
+    }
+
+    @Test func testDecode_prediction_withoutNewFields_defaults() throws {
+        let json = #"{"available":true,"predictions":[{"id":"p1","expertKey":"edzo","status":"pending","value":"< 6,5"}]}"#
+        let p = try JSONDecoder().decode(SzakertokPageData.self, from: Data(json.utf8)).predictions[0]
+        #expect(p.weekly == false && p.baseline == nil && p.feedback == nil)
+    }
+
+    @Test func testDecode_weeklyPrediction_unknownFeedbackIgnored() throws {
+        let json = #"{"available":true,"predictions":[{"id":"w1","expertKey":"boop","status":"hit","weekly":true,"baseline":"múlt héten 6,9","feedback":"meh"}]}"#
+        let p = try JSONDecoder().decode(SzakertokPageData.self, from: Data(json.utf8)).predictions[0]
+        #expect(p.weekly && p.baseline == "múlt héten 6,9" && p.feedback == nil)
+    }
 }
+

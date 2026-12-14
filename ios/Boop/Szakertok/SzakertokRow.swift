@@ -17,7 +17,8 @@ struct SzakertokRow: View {
                 SzakertokMaCard(cards: today.cards, errorLine: store.errorLine,
                                 onOpenPage: { pageOpen = true }, onOpenToday: { todayOpen = true },
                                 onTick: { did in Task { await store.tick(did: did) } },
-                                onCheckin: router.map { r in { r.open(.checkin) } })
+                                onCheckin: router.map { r in { r.open(.checkin) } },
+                                onFeedback: { id, answer in Task { await store.rate(predictionID: id, answer) } })
                 .environment(\.colorScheme, .dark)   // the card's sky stays night in the light look, so its words stay light
                 .vkZoomSource(Self.zoom)
             } else if let line = store.errorLine {
@@ -79,6 +80,7 @@ struct SzakertokTodaySheet: View {
                                },
                                onTick: { did in Task { await store.tick(did: did) } },
                                onMeasure: { value in Task { await store.measure(value) } },
+                               onFeedback: { id, answer in Task { await store.rate(predictionID: id, answer) } },
                                onDecide: { decision in
                                    if let id = card.experimentId { Task { await store.decide(experimentID: id, decision) } }
                                    if decision == .keep, SzokasokFeature.enabled, let szokasok, let title = card.title {

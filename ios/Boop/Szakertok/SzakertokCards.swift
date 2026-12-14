@@ -300,6 +300,8 @@ struct SzCardView: View {
     var onAnswer: (SzAnswer) -> Void = { _ in }
     var onTick: (Bool) -> Void = { _ in }
     var onMeasure: (Double) -> Void = { _ in }
+    /// „Hasznos” / „Nem hasznos” on the WEEKLY card's result half (mezo-r36n9.457).
+    var onFeedback: (String, SzFeedback) -> Void = { _, _ in }
     var onDecide: (SzDecision) -> Void = { _ in }
     var onAll: () -> Void = {}
     /// Opens the morning check-in (nil = no button).
@@ -327,7 +329,7 @@ struct SzCardView: View {
         case .waiting: waiting
         case .weekly:
             SzHeader(labels: ["Boop · a héted jóslata"])
-            SzWeeklyBlock(card: card)
+            SzWeeklyBlock(card: card, onFeedback: onFeedback)
         }
     }
 

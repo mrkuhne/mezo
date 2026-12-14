@@ -22,6 +22,8 @@ public final class SzakertokStore {
     public private(set) var measured: Set<String> = []
     /// What he decided about each experiment in this run.
     public private(set) var decisions: [String: SzDecision] = [:]
+    /// His „Hasznos volt?” answers in this run (prediction id → up / down), kept over a refresh while on their way.
+    public private(set) var feedbacks: [String: SzFeedback] = [:]
 
     @ObservationIgnored private let client: SzakertokClient?
     @ObservationIgnored private let cache: ServerCache?
@@ -94,14 +96,17 @@ public final class SzakertokStore {
     private struct Snapshot {
         let today: SzakertokToday?, page: SzakertokPageData?, answers: [String: SzAnswer]
         let ticks: [String: Bool], measured: Set<String>, decisions: [String: SzDecision]
+        let feedbacks: [String: SzFeedback]
     }
 
     private var snapshot: Snapshot {
-        Snapshot(today: today, page: page, answers: answers, ticks: ticks, measured: measured, decisions: decisions)
+        Snapshot(today: today, page: page, answers: answers, ticks: ticks, measured: measured, decisions: decisions,
+                 feedbacks: feedbacks)
     }
 
     private func restore(_ s: Snapshot) {
         today = s.today; page = s.page; answers = s.answers; ticks = s.ticks; measured = s.measured; decisions = s.decisions
+        feedbacks = s.feedbacks
     }
 
     /// Shows the answer at once and sends it. A refusal rolls it back with a line; no net, a fault or a signed-out
@@ -157,6 +162,28 @@ public final class SzakertokStore {
         }
     }
 
+    /// „Hasznos” / „Nem hasznos” on a closed weekly prediction (mezo-r36n9.457): the chip is marked at once on the Ma
+    /// card and the page; changing his mind overwrites it. Offline it waits in the outbox, where an older answer for
+    /// the same prediction that has not gone out yet is dropped, so only the last one is sent.
+    public func rate(predictionID: String, _ answer: SzFeedback) async {
+        let before = snapshot
+        feedbacks[predictionID] = answer
+        applyFeedback(predictionID, answer)
+        await submit(SzakertokAnswerPayload(action: "feedback", ref: predictionID, value: answer.rawValue), rollbackTo: before) { (client) async throws(PlanFetchError) in
+            try await client.rate(predictionID: predictionID, verdict: answer.rawValue)
+        }
+    }
+
+    private func applyFeedback(_ id: String, _ answer: SzFeedback) {
+        mutateCards { c in
+            if c.kind == .weekly, c.result?.predictionId == id { c.result?.feedback = answer }
+        }
+        if var p = page, let i = p.predictions.firstIndex(where: { $0.id == id }) {
+            p.predictions[i].feedback = answer
+            page = p
+        }
+    }
+
     /// Sends one answer: online → straight to the server; no net / signed out / a fault → the outbox; a 409 / 404 is
     /// not an error; a refusal rolls back to the state before the tap.
     private func submit(_ payload: SzakertokAnswerPayload, rollbackTo rollback: Snapshot,
@@ -182,7 +209,7 @@ public final class SzakertokStore {
     public func clear() {
         generation += 1
         today = nil; page = nil; loadState = .idle; pageState = .idle; errorLine = nil; answers = [:]
-        ticks = [:]; measured = []; decisions = [:]
+        ticks = [:]; measured = []; decisions = [:]; feedbacks = [:]
     }
 
     // MARK: Internals
@@ -219,6 +246,15 @@ public final class SzakertokStore {
             return
         }
         let day = today?.day ?? Self.dayString(clock())
+        if payload.action == "feedback" {
+            // a later „Hasznos volt?” answer replaces one still waiting for the same prediction
+            for old in await outbox.pending where old.kind == .szakertokAnswer {
+                if let p = RitmusPayload.decode(SzakertokAnswerPayload.self, from: old.payload),
+                   p.action == "feedback", p.ref == payload.ref {
+                    await outbox.remove(old.id)
+                }
+            }
+        }
         let item = OutboxItem(kind: .szakertokAnswer, date: day, capturedAt: clock(), payload: RitmusPayload.encode(payload))
         do {
             try await outbox.enqueue(item)
@@ -256,6 +292,9 @@ public final class SzakertokStore {
             default: break
             }
         }
+        for i in t.cards.indices where t.cards[i].kind == .weekly {
+            if let id = t.cards[i].result?.predictionId, let f = feedbacks[id] { t.cards[i].result?.feedback = f }
+        }
         return t
     }
 
@@ -266,6 +305,7 @@ public final class SzakertokStore {
 
     private func retiredRemoved(_ fresh: SzakertokPageData) -> SzakertokPageData {
         var p = fresh
+        for i in p.predictions.indices { if let f = feedbacks[p.predictions[i].id] { p.predictions[i].feedback = f } }
         let retired = Set(answers.filter { $0.value == .nemIgaz }.keys)
         if !retired.isEmpty {
             p.opinions.removeAll { retired.contains($0.claimId) }
