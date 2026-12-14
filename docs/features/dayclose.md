@@ -29,6 +29,8 @@ related: [boop-ios, ritual, intention, journal, companion, today]
 
 # Day close — the Boop evening close record — Feature Documentation
 
+> **Change 2026-12-14 (`mezo-r36n9.476`):** the supplement tick sender in `RitmusClient` treats the new `FoodFetchError.needsCredit` like a rejection (400); nothing else changed here.
+
 > **2026-12-09 — reviewed after Boop chat slice 1 (`mezo-r36n9.18`, no dayclose change).** `RitmusClient`'s outbox sender for `chatQuestion` now creates a titled thread when the payload has a `title` and sends the answer `mode`; the day-close path is untouched.
 
 > **2026-12-08 — outbox send mapping (`mezo-r36n9.303`).** `RitmusClient` treats the new `FoodFetchError.slow` (a timeout, not „no net”) like a server hiccup: the queued item is retried later instead of being reported offline.
