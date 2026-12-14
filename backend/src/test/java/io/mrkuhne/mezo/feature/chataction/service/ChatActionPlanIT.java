@@ -93,7 +93,9 @@ class ChatActionPlanIT extends AbstractChatActionIT {
 
     /** Tuesday 07:00 of this week, so the rest of the week is always ahead. */
     private LocalDate onTuesday() {
-        LocalDate tuesday = LocalDate.now(BUD).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).plusDays(1);
+        // mezo-r36n9.459: never in the future — on a Monday "this week's Tuesday" is tomorrow, and the recovery
+        // service (real clock) refuses a start that has not come yet
+        LocalDate tuesday = LocalDate.now(BUD).with(TemporalAdjusters.previousOrSame(DayOfWeek.TUESDAY));
         clock.delegate = Clock.fixed(tuesday.atTime(7, 0).atZone(BUD).toInstant(), BUD);
         return tuesday;
     }
