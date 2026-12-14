@@ -177,6 +177,11 @@ public class CompanionController implements CompanionApi {
     }
 
     @Override
+    public MessageResponse deepenMessage(UUID conversationId, UUID messageId) {
+        return chatService.deepen(currentUserId.get(), conversationId, messageId);
+    }
+
+    @Override
     public List<KnowledgeFactResponse> listFacts() {
         return knowledgeFactService.list(currentUserId.get());
     }

@@ -90,6 +90,10 @@ public class AiMessageEntity extends OwnedEntity {
     @Column(name = "served_smart")
     private Boolean servedSmart;
 
+    /** mezo-r36n9.458: what „Mélyebben” costs (credit tenths) on a quick answer standing in for a deep one. */
+    @Column(name = "deeper_price_tenths")
+    private Integer deeperPriceTenths;
+
     /** mezo-r36n9.18: up to three suggested next questions — null when none. */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "follow_ups", columnDefinition = "jsonb")

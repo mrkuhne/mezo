@@ -89,6 +89,7 @@ public interface CompanionMapper {
                 .degraded(entity.isDegraded())
                 // mezo-r36n9.458 (D7): the smart-model mark; older rows fall back to their mode
                 .smartModel(smartModel(entity))
+                .deeperPriceTenths(entity.getDeeperPriceTenths())
                 .turnUserMessageId(turnUserMessageId)
                 .build();
     }
