@@ -24,6 +24,7 @@ Ez a szekció azt írja le, ami Boop „feje” mögött történik:
 - **Riasztások** — B0 óta jelez, ha az emlékezet leáll.
 - **Az egy AI (B8)** — a tervezett mély változat.
 
+- [Szintek és kredit](szintek-es-kredit.md) (2026-12-14): Free / Plus / Pro, a kredit a fejlécben, Keretem, Mélyebben, kredit a naplózásért; a vásárlás az App Store-beállításokig rejtve.
 - [Mit tud rólam Boop](mit-tud-rolam-boop.md) (2026-12-10): a tényeid színes polcokon, megerősítés, hol használja, javítás és felejtés.
 - [Boop a napról](boop-a-naprol.md) (2026-12-09): a lezárt nap értékelése reggel a Ma oldalon és a Naplóban, pontszám nélkül.
 
