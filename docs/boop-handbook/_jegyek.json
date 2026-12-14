@@ -5329,5 +5329,16 @@
     "szulo": "mezo-r36n9",
     "cim": "Kredit: apró javítások az árusítás bekapcsolása előtt",
     "mit_kapsz": "Néhány ritka helyzet javítása az árusítás indulása előtt: ne járjon kétszer feltöltés a vásárlás napján, egy visszavont visszatérítés adja vissza a kreditet, és a telefon mindig a valódi okot mondja, ha egy AI-funkcióhoz nem elég a keret vagy a kredit."
+  },
+  "mezo-r36n9.477": {
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "session": "Boop — teendők a beszélgetésből",
+    "szulo": "mezo-r36n9",
+    "cim": "Boop minden üzenetnél látja a hátteredet",
+    "mit_kapsz": "Boop minden válasznál látja a testadataidat és a súlytrendet, a célodat, az évadot, a mezociklus állását, a kímélő módot (ha beteg vagy sérült vagy), a napi szokásaidat és a gyógyszered ciklusát, nem csak akkor, ha rákeres."
   }
 }
