@@ -742,6 +742,80 @@ mezo:
     terheles-full-units: 1200
     terheles-curve-units: 300
   # LLM call audit log (mezo-2zyu) — binds LlmLogProperties + LlmPricingProperties.
+  # mezo-r36n9.458 — paid tiers + Boop credit (spec 2026-12-14-boop-fizetos-szintek-kredit-design.md §4).
+  # Credits are integer tenths (124 = 12,4). Allowance -1 = unlimited, absent = 0.
+  credit:
+    gating-enabled: ${MEZO_CREDIT_GATING_ENABLED:false}
+    default-tier: ${MEZO_CREDIT_DEFAULT_TIER:PRO}
+    store-enabled: ${MEZO_CREDIT_STORE_ENABLED:false}
+    pack-tenths: 400
+    price-tenths:
+      DEEP_ANSWER: 10
+      QUICK_ANSWER: 2
+      BASE_AI: 2
+      MA_REFRESH: 2
+      COUNCIL: 5
+      NIGHT_SEARCH: 10
+      WEEKLY_REVIEW: 15
+    tiers:
+      FREE:
+        price-huf: 0
+        grant-tenths: 0
+        ceiling-tenths: 0
+        allowance:
+          MA_REFRESH: 1
+        period-override:
+          MA_REFRESH: WEEK
+        fact-merge-cadence: MONTHLY
+      PLUS:
+        price-huf: 6990
+        grant-tenths: 150
+        ceiling-tenths: 300
+        allowance:
+          DEEP_ANSWER: 60
+          QUICK_ANSWER: -1
+          BASE_AI: -1
+          MA_REFRESH: 3
+          WEEKLY_REVIEW: -1
+          MAIL_ITEM: 40
+        council-days: [WEDNESDAY, SUNDAY]
+        night-search-days: [SUNDAY]
+        fact-merge-cadence: BIWEEKLY
+      PRO:
+        price-huf: 16990
+        grant-tenths: 500
+        ceiling-tenths: 1000
+        allowance:
+          DEEP_ANSWER: 250
+          QUICK_ANSWER: -1
+          BASE_AI: -1
+          MA_REFRESH: 6
+          WEEKLY_REVIEW: -1
+          MAIL_ITEM: 100
+          PREDICTION: -1
+        council-days: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY]
+        night-search-days: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY]
+        fact-merge-cadence: WEEKLY
+    earn:
+      daily-ceiling-tenths: 10
+      tenths:
+        meal: 2
+        workout-or-sport: 3
+        sleep: 1
+        checkin: 1
+        journal-or-gratitude: 1
+        chain: 1
+      max-per-day:
+        meal: 4
+        workout-or-sport: 1
+        sleep: 1
+        checkin: 1
+        journal-or-gratitude: 1
+        chain: 2
+    fuse-usd:
+      FREE: 5
+      PLUS: 25
+      PRO: 60
   llm-log:
     # Prompt/response payloads are truncated to this many characters before persisting
     max-payload-chars: 64000
