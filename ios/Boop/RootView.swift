@@ -19,6 +19,9 @@ struct RootView: View {
     @State private var penz: PenzStore?
     /// mezo-r36n9.458: the credit counter, Keretem and the unlock sheet read this one store.
     @State private var credit: CreditStore?
+    /// mezo-r36n9.458 Task 11: App Store purchases (shown only when the server says selling is live).
+    @State private var purchaser: StorePurchaser?
+    @State private var storeUpdates: Task<Void, Never>?
     /// The Levél area's data (mezo-r36n9.39): the morning post, the mailbox, the rules.
     @State private var level: LevelStore?
     /// The Évad page's data (B6, mezo-r36n9.16): the season overview, its cache and the season writes.
@@ -114,6 +117,7 @@ struct RootView: View {
         .environment(\.workoutFolder, workoutFolder)
         .environment(penz)
         .environment(credit)
+        .environment(purchaser)
         .environment(level)
         .environment(evad)
         .environment(suly)
@@ -176,7 +180,7 @@ struct RootView: View {
             session.storePhotos(in: nil)
             Task { await WorkoutLiveActions.activities.endAll() }     // a workout card never outlives the account
             ritmus?.retire(); link = nil; morning = nil; ritmus = nil; food = nil; train = nil; cache = nil; workoutFolder = nil
-            penz = nil; credit = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; tudas?.clear(); tudas = nil; learningPause = nil; szakertok?.clear(); szakertok = nil; szokasok?.clear(); szokasok = nil; aHeted = nil; if let c = csengo { Task { await c.signOut() } }; csengo = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
+            penz = nil; credit = nil; purchaser = nil; storeUpdates?.cancel(); storeUpdates = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; tudas?.clear(); tudas = nil; learningPause = nil; szakertok?.clear(); szakertok = nil; szokasok?.clear(); szokasok = nil; aHeted = nil; if let c = csengo { Task { await c.signOut() } }; csengo = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
             BackgroundSyncHost.ritmus = nil; return
         }
         if link?.userId != me.id {
@@ -200,7 +204,11 @@ struct RootView: View {
                 cache = ServerCache(directory: previewCache)
                 let previewPenz = PenzStore(client: PenzPreview.client, cache: cache)
                 penz = previewPenz
-                credit = CreditStore(client: CreditPreview.client, cache: cache)
+                let previewCredit = CreditStore(client: CreditPreview.client, cache: cache)
+                credit = previewCredit
+                purchaser = StorePurchaser(backend: CreditPreview.store, userId: me.id,
+                                           post: { _ in CreditPreview.balance += 400 },
+                                           refresh: { await previewCredit.refresh() })
                 Task { await PenzPreview.primeCache(previewCache) }
                 level = LevelStore(client: LevelPreview.client, cache: cache)
                 Task { await LevelPreview.primeCache(previewCache) }
@@ -256,7 +264,16 @@ struct RootView: View {
             food = FoodClient(client: session.client, photos: session.photos)
             train = liveTrain
             penz = PenzStore(client: PenzClient(raw: session.raw), cache: cache)
-            credit = CreditStore(client: CreditClient(raw: session.raw), cache: cache)
+            let creditClient = CreditClient(raw: session.raw)
+            let liveCredit = CreditStore(client: creditClient, cache: cache)
+            credit = liveCredit
+            let livePurchaser = StorePurchaser(backend: StoreKitBackend(), userId: me.id,
+                                               post: { jws in _ = try await creditClient.postAppleTransaction(jws) },
+                                               refresh: { await liveCredit.refresh() })
+            purchaser = livePurchaser
+            // renewals, Ask to Buy and unfinished purchases arrive here; started off the launch path
+            storeUpdates?.cancel()
+            storeUpdates = StoreKitBackend.updates { p in await livePurchaser.deliver(p) }
             level = LevelStore(client: LevelClient(raw: session.raw), cache: cache)
             evad = EvadStore(client: EvadClient(raw: session.raw), cache: cache)
             suly = SulyStore(evad: EvadClient(raw: session.raw), client: SulyClient(raw: session.raw), health: HealthKitReader(), cache: cache)

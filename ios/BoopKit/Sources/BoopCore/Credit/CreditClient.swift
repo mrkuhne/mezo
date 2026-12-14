@@ -19,6 +19,14 @@ public struct CreditClient: Sendable {
         return try await call(.post, "/api/credit/extras", operationID: "buyCreditExtra", body: data)
     }
 
+    /// Hands one StoreKit-verified transaction to the server (it verifies again and applies it once).
+    public func postAppleTransaction(_ jws: String) async throws(CreditError) -> CreditOverview {
+        struct Body: Encodable { let signedTransaction: String }
+        let data: Data
+        do { data = try PlanJSON.encoder.encode(Body(signedTransaction: jws)) } catch { throw .fetch(.server) }
+        return try await call(.post, "/api/credit/apple/transactions", operationID: "postAppleTransaction", body: data)
+    }
+
     private func call(_ method: HTTPRequestMethod, _ path: String, operationID: String,
                       body: Data?) async throws(CreditError) -> CreditOverview {
         let answer: (status: Int, body: Data)
