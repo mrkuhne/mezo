@@ -3253,6 +3253,7 @@
     "mi_valtozott": "Boop heti jóslatai eddig csak a szerveren készültek. Mostantól hétfőn a Ma oldal Szakértők kártyája „A héted jóslata”: felül a múlt heti jóslat eredménye (Bejött / Nem jött be, mennyi lett) és a „Hasznos volt ez a jóslat?” kérdés, alatta az e heti jóslat egy nagy számmal (például „> 7 óra alvás · heti átlag”) és azzal, mennyi volt a múlt héten. A Szakértők oldalon a jóslatok között Boop heti jóslatai állnak elöl, a mérlegben Boop sora az első. A jóslat mindig egy számhoz köt (heti alvásátlag, edzések száma, átlagsúly), a múlt heti érték közelében, és Boop a válaszaidat a következő heti jóslatnál figyelembe veszi. Ha hétfőn valamiért nem készül jóslat, kedd reggel újra próbálja; ha egy héten kevés volt az adat, egy hétig pótolhatod, utána a jóslat csendben lezárul, és nem számít bele a mérlegbe. A régi, irány szerinti jóslatok nem jelennek meg a telefonon.",
     "verzio": "3.108.0"
   },
+<<<<<<< HEAD
   "a78111af7": {
     "cim": "Boop mai edzése az Edzés fül tetején",
     "datum": "2026-12-14",
@@ -3279,5 +3280,21 @@
       "mezo-r36n9.460"
     ],
     "mi_valtozott": "Minden fül fejlécében csengő: a szám mutatja, hány teendő vár rád. Koppintásra kinyílik a lap kártyánként egy gombbal, ami egyenesen a helyére visz: kész a jövő heti menü (jóváhagyáshoz), lezárhatod a hetet, nyitva az esti bejelentkezés, és ha ezen a héten kevés a mérés, holnap reggel mérj. „Később” éjfélig félreteszi, a „Korábban” alatt az elintézettek és a kész bevásárlólista. A kész menü és a hiányzó mérés a telefonon is szól (a menü ideje után fél órával, illetve este 8-kor), és nem szól, ha közben elintézted."
+=======
+  "14364dd97": {
+    "cim": "Apró jel a chatben, ha az okos modell válaszolt",
+    "datum": "2026-12-14",
+    "tipus": "Funkció",
+    "hova": [
+      "iPhone",
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.458"
+    ],
+    "mi_valtozott": "Boop válaszai alatt, a kis ikonok sorának elején mostantól egy apró dupla szikra jelzi, ha a választ az okos (drágább, alaposabb) modell adta. A gyors válaszoknál nincs jel. VoiceOver „Okos modell”-ként olvassa fel. Ez a fizetős szintek és a kredit első lépése: később ebből látszik, mikor fogy a havi mély-válasz keret. A régebbi válaszoknál a jel abból jön, milyen módban készültek.",
+    "verzio": "v3.111.0"
+>>>>>>> 5aec41842 (chore(boop): release row for the smart-model mark (mezo-r36n9.458))
   }
 }
