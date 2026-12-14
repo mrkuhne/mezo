@@ -147,6 +147,15 @@ spec:
               value: "NEW"
             - name: MEZO_FEATURE_COMPANION_ENABLED
               value: "true"
+            # mezo-r36n9.458 (plan Task 9, owner OK 2026-12-14): the paid-tier gates go on — every account is comped
+            # Pro until selling is live, so Pro's allowances bound the AI. The silent 30 USD cap with its cheap-model
+            # swap gives way to the per-tier fuse (mezo.credit.fuse-usd) in the same step.
+            - name: MEZO_CREDIT_GATING_ENABLED
+              value: "true"
+            - name: MEZO_LLM_BUDGET_TIER_FUSE_ENABLED
+              value: "true"
+            - name: MEZO_LLM_BUDGET_DEGRADE_ENABLED
+              value: "false"
             # mezo-lb2yb (B0, owner decision 2026-11-11): memory embeddings on OpenAI. The Gemini
             # prepay credits ran dry (HTTP 402 on every embed from 2026-10-21), so nothing new
             # reached the vector store for three weeks. text-embedding-3-small at 768 dims fits the
