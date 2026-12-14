@@ -968,7 +968,7 @@ mezo:
       # OFF until every card type is live; production turns it on explicitly.
       enabled: false
       # A card type left out is neither offered to the model nor executed.
-      types: [water, weight, journal, checkin, day_close, meal, move_workout, workout_time, skip_workout, skip_meal, recovery, open_screen, habit, recipe, rutin, menu, experiment, tick, sport, sport_event, pantry, supplement, food_settings, fix, remove]
+      types: [water, weight, journal, checkin, day_close, meal, move_workout, workout_time, skip_workout, skip_meal, recovery, open_screen, habit, recipe, rutin, menu, experiment, tick, sport, sport_event, pantry, supplement, food_settings, fix, remove, questions, custom_workout]
       # How long a tapped card can be taken back.
       undo-window: 24h
       # An untapped card lives until the end of the day, but at least this long.
