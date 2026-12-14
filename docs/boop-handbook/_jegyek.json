@@ -5241,5 +5241,16 @@
     "szulo": "mezo-r36n9",
     "cim": "Értesítések a csengő mögött",
     "mit_kapsz": "Minden fül tetején egy csengő, rajta a szám, hány teendő vár rád. Koppintásra egy lap nyílik kártyákkal (kész a jövő heti menü, lezárhatod a hetet, nyitva az esti bejelentkezés, holnap reggel mérj), és mindegyik gomb oda visz, ahol elintézed. A menünél és a mérésnél a telefon is szól."
+  },
+  "mezo-r36n9.469": {
+    "tipus": "Hiba",
+    "szakasz": "Kezdőlap",
+    "terulet": [
+      "Boop"
+    ],
+    "session": "Csengő — értesítések",
+    "szulo": "mezo-r36n9",
+    "cim": "Három automatikus ellenőrzés a teljes futásban tévesen hibát jelez",
+    "mit_kapsz": "Megbízható automatikus ellenőrzések: ma három, időzítésre érzékeny ellenőrzés csak a teljes futásban bukik el, egyenként átmegy. Az appban nincs változás."
   }
 }
