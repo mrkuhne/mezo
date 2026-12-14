@@ -52,3 +52,13 @@ test('costOfPricesCachedTokensSeparately', () => {
   const usage = { prompt_tokens: 1_000_000, prompt_tokens_details: { cached_tokens: 500_000 }, completion_tokens: 100_000 };
   assert.equal(costOf(usage, { input: 8, cached: 0.4, output: 40 }), 4 + 0.2 + 4);
 });
+
+test('personaContextDatesEveryDayIndex', async () => {
+  const { personaContext, dateOf } = await import('./model-compare-judge.mjs');
+  assert.equal(dateOf('2026-12-14', 27), '2026-12-13');
+  assert.equal(dateOf('2026-12-14', 0), '2026-11-16');
+  const ctx = personaContext({ id: 'x', sleep: Array.from({ length: 28 }, (_, i) => [7, i]),
+    meals: [{ day: 27, name: 'Zab' }] }, '2026-12-14');
+  assert.ok(ctx.includes('"2026-12-13":[7,27]'));
+  assert.ok(ctx.includes('"date":"2026-12-13"'));
+});

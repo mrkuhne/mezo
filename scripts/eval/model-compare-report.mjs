@@ -42,6 +42,7 @@ export function deterministicPass(item) {
 /** Absolute % kcal error of a meal item, or null. */
 export function kcalErrorPct(item) {
   const c = item.check ?? {};
+  if (c.errPct && c.errPct.kcal != null) return Math.abs(Number(c.errPct.kcal));
   const key = Object.keys(c).find((k) => /kcal/i.test(k) && /err|pct|percent/i.test(k));
   return key == null || c[key] == null ? null : Math.abs(Number(c[key]));
 }

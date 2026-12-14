@@ -13,7 +13,7 @@ REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 ROOT="$REPO/backend/target/eval/model-compare"
 PUBLISH="$REPO/docs/superpowers/research/ai-modell-osszevetes"
 CAP=15
-JUDGE_RESERVE=4
+JUDGE_RESERVE=6.5
 MODE=full
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -58,6 +58,7 @@ run_arm() { # arm limit budget
 
 if [[ "$MODE" == dry ]]; then
   rm -rf "$ROOT"
+  mkdir -p "$ROOT" && TZ=Europe/Budapest date +%F > "$ROOT/run-date"
   run_arm L6 2 0.5
   node "$REPO/scripts/eval/model-compare-judge.mjs" --root "$ROOT" --cap 0.5 --limit 2 --repass 0
   node "$REPO/scripts/eval/model-compare-report.mjs" --root "$ROOT" --volumes "$PUBLISH/volumes.json"
@@ -67,6 +68,7 @@ if [[ "$MODE" == dry ]]; then
 fi
 
 if [[ "$MODE" == full ]]; then
+  mkdir -p "$ROOT" && [[ -f "$ROOT/run-date" ]] || TZ=Europe/Budapest date +%F > "$ROOT/run-date"
   for arm in L6 L56 L6-low T61 T56 S62; do
     left="$(node -e "console.log(Math.max(0, $CAP - $JUDGE_RESERVE - $(spent)).toFixed(4))")"
     if [[ "$(node -e "console.log($left <= 0.05)")" == true ]]; then

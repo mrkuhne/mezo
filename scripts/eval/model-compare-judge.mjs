@@ -174,12 +174,34 @@ function args(argv) {
   return out;
 }
 
-function personaSummaries() {
+/** Day index i of the persona data = runDate - (28 - i) days (ModelComparePersonas.dayOf); 27 = yesterday. */
+export function dateOf(runDate, index) {
+  const d = new Date(`${runDate}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - (28 - index));
+  return d.toISOString().slice(0, 10);
+}
+
+/** The persona's seeded data with every day index turned into its calendar date, so the judge can check claims. */
+export function personaContext(p, runDate) {
+  const dated = {};
+  for (const [key, value] of Object.entries(p)) {
+    if (Array.isArray(value) && value.length === 28 && value.every((v) => typeof v !== 'object' || v === null || !('day' in v))) {
+      dated[key] = Object.fromEntries(value.map((v, i) => [dateOf(runDate, i), v]).filter(([, v]) => v != null));
+    } else if (Array.isArray(value)) {
+      dated[key] = value.map((v) => (v && typeof v === 'object' && 'day' in v ? { date: dateOf(runDate, v.day), ...v } : v));
+    } else {
+      dated[key] = value;
+    }
+  }
+  return `Run date (today): ${runDate}. sleep = [hours, quality 1-10]; checkins e = energy, s = stress (1-10).\n${JSON.stringify(dated)}`;
+}
+
+function personaSummaries(runDate) {
   const file = path.resolve('backend/src/test/resources/eval/model-compare/personas.json');
   if (!fs.existsSync(file)) return {};
   const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
   const list = Array.isArray(raw) ? raw : raw.personas ?? [];
-  return Object.fromEntries(list.map((p) => [p.id, p.summary ?? JSON.stringify(p).slice(0, 4000)]));
+  return Object.fromEntries(list.map((p) => [p.id, personaContext(p, runDate)]));
 }
 
 async function main() {
@@ -193,7 +215,10 @@ async function main() {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) throw new Error('OPENAI_API_KEY is not set');
   const rubric = JSON.parse(fs.readFileSync(new URL('./model-compare-rubrics.json', import.meta.url), 'utf8'));
-  const personas = personaSummaries();
+  const runDateFile = path.join(root, 'run-date');
+  const runDate = a['run-date'] ?? (fs.existsSync(runDateFile) ? fs.readFileSync(runDateFile, 'utf8').trim()
+    : new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Budapest' }));
+  const personas = personaSummaries(runDate);
   const out = path.join(root, 'judge.jsonl');
   const done = new Set(fs.existsSync(out) ? fs.readFileSync(out, 'utf8').split('\n').filter(Boolean)
     .map((l) => JSON.parse(l)).map((v) => `${v.feature}|${v.itemId}|${v.pass}`) : []);
