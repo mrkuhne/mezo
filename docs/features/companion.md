@@ -31,7 +31,10 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > `PromptCacheWireIT` (real Spring AI client → WireMock). (3) Fast path: `FastPathClassifier.effectiveMode` (one cheap
 > call `chat_fast_path/classify`, effort `low`, answer SIMPLE/DEEP) turns an ADAPTIVE request into FAST when it is
 > simple; an explicit mode, a disabled switch (`conversation.fast-path.enabled`, false in tests), a blank message, any
-> other answer or an error keeps the requested mode. `ChatService.modeFor` is called by both `sendMessage` and
+> other answer, an error or the 3 s hard deadline (`conversation.fast-path.timeout`; the verdict runs on its own
+> virtual thread, `LlmActorContext.runAsCaptured` carries the account) keeps the requested mode, and a request with
+> photos or a file never classifies. The streamed path resolves the mode before `prepareTurn`'s transaction
+> (`prepareTurn(..., AnswerMode)`); a FAST answer gets no follow-ups, council or attribution, as before. `ChatService.modeFor` is called by both `sendMessage` and
 > `prepareTurn`; the assistant row stores the **effective** mode (the app never renders a message's mode). FAST may now
 > look things up twice (`ConversationTurnService.readRoundsFor`): with one round "move today's workout to 6 pm" read the
 > plan and never proposed the card. Tests `FastPathClassifierTest`, `ChatServiceFastPathTest`,

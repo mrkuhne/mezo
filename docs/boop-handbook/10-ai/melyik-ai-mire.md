@@ -29,8 +29,9 @@ osszefoglalo: Az app két szolgáltatót használ — az OpenAI ír és gondolko
 - Modellt cserélni beállítással lehet, kódváltoztatás nélkül.
 - **Chat-előszűrő (2026-12-14):** ha a felhasználó nem választott módot, egy olcsó, egyszavas döntés megmondja, egyszerű-e
   a kérés. Egyszerűnél a válasz a „Gyors” módban fut: olcsó modell, kevés gondolkodás, legfeljebb két adatlekérő kör.
-  Minden kétes esetben (mélyebb kérdés, értelmetlen válasz, hiba) marad a megszokott út. A kézzel választott mód mindig
-  nyer.
+  Minden kétes esetben (mélyebb kérdés, értelmetlen válasz, hiba, 3 másodpercnél lassabb döntés) marad a megszokott út,
+  és fotós vagy fájlos kérdésnél sincs gyors út. A kézzel választott mód mindig nyer. A gyors válasz alá nem kerülnek
+  javasolt kérdések, szakértői nézőpontok és „Erre építettem” jelölés — ahogy eddig a kézzel választott „Gyors” módban sem.
 - **Gyorsítótár (2026-12-14):** a kérés elejének állandó része (Boop utasításai) külön jelölve megy az OpenAI-nak, így
   a második kérdéstől a tizedébe kerül.
 - Minden szöveg magyarul készül; angol fiókhoz egy angol nyelvi utasítás kerül a végére.
