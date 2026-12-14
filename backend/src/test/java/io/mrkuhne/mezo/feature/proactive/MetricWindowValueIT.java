@@ -5,7 +5,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity;
 import io.mrkuhne.mezo.feature.proactive.service.MetricWindowEvaluator;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
+import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
+import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
 import io.mrkuhne.mezo.support.populator.WeightLogPopulator;
 import java.math.BigDecimal;
@@ -24,6 +26,7 @@ class MetricWindowValueIT extends AbstractIntegrationTest {
     @Autowired private UserPopulator userPopulator;
     @Autowired private SleepLogPopulator sleepLogPopulator;
     @Autowired private WeightLogPopulator weightLogPopulator;
+    @Autowired private TrainPopulator trainPopulator;
 
     private UUID user(String name) {
         return userPopulator.createUser(name + "@test.local").getId();
@@ -58,6 +61,19 @@ class MetricWindowValueIT extends AbstractIntegrationTest {
         weightLogPopulator.createWeightLog(u, MON.plusDays(4), new BigDecimal("81.0"));
         assertThat(evaluator.windowValue(u, PredictionEntity.METRIC_WEIGHT_TREND, MON, SUN))
                 .isEqualByComparingTo("81.500");
+    }
+
+    /** mezo-r36n9.461 (owner 2026-12-14: „számítson”): a sport session counts as a workout day, a day counts once. */
+    @Test
+    void testWindowValue_workoutsCountSportDays() {
+        UUID u = user("mwv-sport");
+        WorkoutSessionEntity template = trainPopulator.createTemplateDay(u, trainPopulator.createActiveMeso(u).getId(), "Hét");
+        trainPopulator.createWorkoutInstance(u, template, MON, "completed");
+        trainPopulator.createSportSession(u, MON.plusDays(1));
+        trainPopulator.createWorkoutInstance(u, template, MON.plusDays(2), "completed");
+        trainPopulator.createSportSession(u, MON.plusDays(2));
+        trainPopulator.createSportSession(u, MON.plusDays(9));   // next week: outside the window
+        assertThat(evaluator.windowValue(u, "training_volume", MON, MON.plusDays(6))).isEqualByComparingTo("3");
     }
 
     @Test

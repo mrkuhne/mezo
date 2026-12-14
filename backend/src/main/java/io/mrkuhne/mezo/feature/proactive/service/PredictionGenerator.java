@@ -237,7 +237,7 @@ public class PredictionGenerator {
     private static String unit(String metric) {
         return switch (metric) {
             case PredictionEntity.METRIC_SLEEP_AVG -> "óra (heti átlag)";
-            case PredictionEntity.METRIC_TRAINING_VOLUME -> "edzés";
+            case PredictionEntity.METRIC_TRAINING_VOLUME -> "edzésnap (terem vagy sport)";
             default -> "kg (heti átlag)";
         };
     }

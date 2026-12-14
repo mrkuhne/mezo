@@ -440,7 +440,7 @@ contract below for new rows:**
   targetValue}]}`; `targetValue` may be a number or a string with a decimal comma („7,0”), parsed in code, anything
   else drops the row. The gather adds `MŰVELETEK: lt | gt`, a `MÚLT HÉT` block (the week before `weekStart` per
   metric, from `MetricWindowEvaluator.windowValue`: sleep mean needs ≥ 4 nights, weight mean ≥ 2 weigh-ins, workouts
-  are a count that may be 0; „nincs adat” otherwise) and a `VISSZAJELZÉS` block (the last 8 rated number-based weekly
+  are the count of days with a done gym instance or a logged sport session — since `mezo-r36n9.461` (decision #255) — and may be 0; „nincs adat” otherwise) and a `VISSZAJELZÉS` block (the last 8 rated number-based weekly
   rows, newest first, from `message_feedback` `artifact_kind = prediction`, verdict up|down).
 - **Guard:** pure `WeeklyPredictionGuard.accept(metric, op, value, baseline)` — a last-week value must exist, plausible
   band (sleep 3–11 h, workouts 0–7 distinct days, weight baseline ± 5 kg; a threshold on the band edge that a strict comparison can never meet is rejected) and an „open” distance from last week (sleep 1.5 h,
