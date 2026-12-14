@@ -138,6 +138,8 @@ final class RitmusEnvironment {
         outbox = Outbox(directory: outboxDirectory, sender: gated, clock: clock, calendar: greg) { item, body in
             // A recording's transcript lands on the day (its journal line or its check-in's note).
             await ledger.applyDelivered(item, body: body)
+            // mezo-r36n9.458: any log that reached the server may have earned a little credit — the counter re-reads.
+            await me.env?.delivered()
             // A question asked without the net: the chat keeps the conversation and fetches Boop's answer.
             if item.kind == .chatQuestion {
                 await chatRef.store?.delivered(item, body: body)
@@ -225,6 +227,9 @@ final class RitmusEnvironment {
     // MARK: - Pénz cash (L5)
 
     /// Bumped when a cash expense is queued or reaches the server: the Pénz area re-reads the outbox (and the server).
+    /// mezo-r36n9.458: bumps on every outbox delivery (the credit counter re-reads after a saved log).
+    private(set) var deliveredTick = 0
+    func delivered() { deliveredTick += 1 }
     private(set) var penzTick = 0
     func penzChanged() { penzTick += 1 }
     /// Bumped when a workout's start or finish reached the server: whoever shows today's session re-reads.

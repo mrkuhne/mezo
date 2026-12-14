@@ -77,7 +77,7 @@ public class WearableSleepService {
         nights.stream().max(Comparator.comparing(SleepNightIn::getDate))
             .filter(newest -> insertedIds.contains(newest.getExternalId()))
             .filter(newest -> !newest.getDate().isBefore(today.minusDays(1)))
-            .ifPresent(newest -> eventPublisher.publishEvent(new SleepLogSavedEvent(createdBy, newest.getDate())));
+            .ifPresent(newest -> eventPublisher.publishEvent(new SleepLogSavedEvent(createdBy, newest.getDate(), false)));
         return new IngestResult(inserted, updated);
     }
 
