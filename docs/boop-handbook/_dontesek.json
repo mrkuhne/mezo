@@ -3913,5 +3913,18 @@
     "valasztas": "A kifejezetten kimondott, nem érzékeny, biztos tények automatikusan mentődnek. A tulajdonos látja őket, és bármikor visszavonhatja. Az egészségi, kapcsolati és bizonytalan dolgok továbbra is jóváhagyásra várnak.",
     "miert": "A tulajdonos: „mentődhet igen, ha látom és visszavonhatom őket”.",
     "kovetkezmeny": "Kevesebb kattintás, frissebb tudás. Téves tény is bekerülhet, ezért a 2. szakasz csak mérési alap mellett indul (cél: az automatikusan mentett tények legalább 95%-a pontos), és a visszavonás minden automatikus mentésnél elérhető."
+  },
+  "d-2026-12-14-nincs-projekt-memoria": {
+    "cim": "Nincs külön projekt-memória; az érzékeny témák visszafogása és a témajelölés beépül",
+    "datum": "2026-12-14",
+    "suly": "Közepes",
+    "terulet": [
+      "Boop",
+      "AI és memória"
+    ],
+    "levaltotta": "A ChatGPT-terv 0-ról 4-re emelte volna a projekt- és témamemóriát (külön terek saját emlékkel).",
+    "valasztas": "Külön terek nem lesznek. Az érzékeny témák (egészség, kapcsolatok, pénz) csak akkor kerülnek elő, ha a kérdés róluk szól (4. szakasz), és minden emlék témajelölést kap a jobb válogatáshoz (2. szakasz). A célhoz kötött emlékek később jöhetnek, ha igény lesz rá.",
+    "miert": "Boop egy ember egy életéről szól, ahol az összefüggés (alvás → edzés) az érték; a mappákba zárás ezt vágná el. A tulajdonos: „mehet igen”.",
+    "kovetkezmeny": "Kb. 1 hét munka marad el. Az átszivárgás elleni védelmet az érzékenységi szabály adja."
   }
 }
