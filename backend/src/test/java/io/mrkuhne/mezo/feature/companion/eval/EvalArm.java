@@ -1,0 +1,77 @@
+package io.mrkuhne.mezo.feature.companion.eval;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.springframework.test.context.DynamicPropertyRegistry;
+
+/**
+ * One arm of the per-feature model comparison (mezo-r36n9.466): which OpenAI model, which reasoning effort, and which
+ * eval features it runs. Selected with {@code -Dmezo.eval.arm=<id>}; one arm per JVM, because the model is wired
+ * through Spring properties.
+ *
+ * <p>The trap this class exists for: production pins ten features to {@code gpt-5.6-luna} through
+ * {@code mezo.companion.llm.openai.feature-models}, and {@code LlmModelRouter} resolves feature-models BEFORE the tier
+ * models. An eval that only sets chat-model/smart-model therefore measures luna on those features in every arm.
+ * {@link #register} overrides every key in {@link #PRODUCTION_FEATURE_MODEL_KEYS}, and {@code EvalArmTest} fails
+ * when production grows a key this list does not know.
+ */
+public record EvalArm(String id, String model, String effort, Set<String> features) {
+
+    public static final String ARM_PROPERTY = "mezo.eval.arm";
+
+    /** Every eval feature id, in report order. {@code chat_deep}/{@code chat_actions} are eval names, not llm keys. */
+    public static final List<String> ALL_FEATURES = List.of(
+        "chat_deep", "chat_actions", "proactive_feed", "proactive_weekly_review", "proactive_memoir", "character",
+        "companion_fact_merge", "companion_profile", "companion_hypothesis", "meal_draft");
+
+    static final Set<String> BACKGROUND = Set.of(
+        "proactive_feed", "proactive_weekly_review", "proactive_memoir", "character", "companion_fact_merge",
+        "companion_profile", "companion_hypothesis");
+
+    static final Set<String> PRODUCTION_FEATURE_MODEL_KEYS = Set.of(
+        "proactive_feed", "proactive_weekly_review", "proactive_memoir", "proactive_prediction", "proactive_challenge",
+        "proactive_weekly", "character", "character_edition", "companion_fact_merge", "companion_profile");
+
+    private static final Map<String, EvalArm> ARMS = Map.of(
+        "L56", new EvalArm("L56", "gpt-5.6-luna", null, Set.copyOf(ALL_FEATURES)),
+        "L6", new EvalArm("L6", "gpt-6-luna", null, Set.copyOf(ALL_FEATURES)),
+        "T56", new EvalArm("T56", "gpt-5.6-terra", null, Set.copyOf(ALL_FEATURES)),
+        "T61", new EvalArm("T61", "gpt-6.1-terra", null, Set.copyOf(ALL_FEATURES)),
+        "L6-low", new EvalArm("L6-low", "gpt-6-luna", "low", BACKGROUND),
+        "S62", new EvalArm("S62", "gpt-6.2-sol", null, Set.of("proactive_weekly_review", "companion_hypothesis")));
+
+    public static EvalArm of(String id) {
+        EvalArm arm = ARMS.get(id);
+        if (arm == null) {
+            throw new IllegalArgumentException("Unknown eval arm '" + id + "' — one of " + ARMS.keySet());
+        }
+        return arm;
+    }
+
+    /** The arm named by {@link #ARM_PROPERTY}, or null when the property is absent (the IT is then disabled). */
+    public static EvalArm fromSystemProperties() {
+        String raw = System.getProperty(ARM_PROPERTY);
+        return raw == null || raw.isBlank() ? null : of(raw.trim());
+    }
+
+    public boolean covers(String feature) {
+        return features.contains(feature);
+    }
+
+    /** Real keys, OpenAI as provider, this model on both tiers and every production feature-models key, and the effort. */
+    public void register(DynamicPropertyRegistry registry) {
+        EvalTarget.registerRealApiKeys(registry);
+        String prefix = "mezo.companion.llm.openai.";
+        registry.add("mezo.companion.llm.provider", () -> "openai");
+        registry.add(prefix + "chat-model", this::model);
+        registry.add(prefix + "smart-model", this::model);
+        for (String key : PRODUCTION_FEATURE_MODEL_KEYS) {
+            registry.add(prefix + "feature-models.[" + key + "]", this::model);
+        }
+        if (effort != null) {
+            registry.add(prefix + "reasoning-effort.chat", this::effort);
+            registry.add(prefix + "reasoning-effort.smart", this::effort);
+        }
+    }
+}

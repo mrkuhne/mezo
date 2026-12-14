@@ -927,10 +927,17 @@ mezo:
         "[text-embedding-3-small]": { embed-per-million-chars: 0.005 }
         # GPT-5.6 (mezo-ozri.2). No thinking-per-million on purpose: OpenAI reports reasoning
         # tokens INSIDE completion_tokens, so INCLUDED_IN_OUTPUT is what stops the same tokens
-        # being billed twice. WARNING (spec §8.13): these rates are PROMOTIONAL and guaranteed only
-        # until 2026-11-21 — re-run the cost model then.
+        # being billed twice. The 5.6 Luna/Terra cuts of 2026-07-30 are permanent (re-checked
+        # 2026-12-14 on developers.openai.com/api/docs/pricing; only 5.6 Sol's cut was promotional).
         "[gpt-5.6-luna]":         { input-per-million: 0.20, output-per-million: 1.20, cached-per-million: 0.02, reasoning-billing: INCLUDED_IN_OUTPUT }
         "[gpt-5.6-terra]":        { input-per-million: 2.00, output-per-million: 12.0, cached-per-million: 0.20, reasoning-billing: INCLUDED_IN_OUTPUT }
+        # GPT-6.x standard short-context rates (<= 272K input), developers.openai.com/api/docs/pricing,
+        # read 2026-12-14 (mezo-r36n9.466). Priced so the model comparison eval logs real costs; no
+        # feature runs on them until an owner-approved switch. Not modelled: cache-write surcharge.
+        "[gpt-6-luna]":           { input-per-million: 0.10, output-per-million: 0.50, cached-per-million: 0.01, reasoning-billing: INCLUDED_IN_OUTPUT }
+        "[gpt-6.1-terra]":        { input-per-million: 1.00, output-per-million: 5.00, cached-per-million: 0.05, reasoning-billing: INCLUDED_IN_OUTPUT }
+        "[gpt-6.2-sol]":          { input-per-million: 2.00, output-per-million: 10.0, cached-per-million: 0.10, reasoning-billing: INCLUDED_IN_OUTPUT }
+        "[gpt-6.3-astra]":        { input-per-million: 8.00, output-per-million: 40.0, cached-per-million: 0.40, reasoning-billing: INCLUDED_IN_OUTPUT }
   companion:
     # Companion LLM providers and model tiers (ADR 0008 + mezo-ozri spec §M1/§A1) — config, never
     # code. Binds onto CompanionProperties.Llm.
