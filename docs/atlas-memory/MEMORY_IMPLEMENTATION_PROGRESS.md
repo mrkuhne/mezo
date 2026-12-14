@@ -85,5 +85,7 @@ phase-1 plan session must review it and reuse what holds up** (re-test everythin
   - 31 scenarios instead of ≥ 24 and each spans ≥ 8 months; long history = 160 filler conversations (plan ≥ 150).
   - Two real defects confirmed by numbers: the iPhone drawer forget throws without a trigger message (F04, 1.3) and
     a quoted „ne jegyezd meg” forgets the turn (1.3).
+- **Red main after the merge (fixed, 819cd2fc7):** `PromptOrderFixtureGearGuardTest` wants a `// gear-audited:` marker on
+  every companion test call site that sends forwarded text; the Atlas runner/live IT lacked them. CI green again.
 - **Follow-ups:** scale latency (p50 2.1 s at 5 000 conversations) → retrieval slices (phase 4), `mezo-r36n9.485.19`; Hungarian anchors for the EN scenarios before paid run 2, `mezo-r36n9.485.18`.
 
