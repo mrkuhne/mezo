@@ -3720,5 +3720,18 @@
     "valasztas": "Nyolc új kártya: kipipálás, sport, sport a naptárba, kamra, kiegészítő, étrendi beállítás, javítás, törlés. A Pénz kimarad.",
     "miert": "A tulajdonos a „mindennapi dolgok” csomagot választotta: ezek jönnek elő naponta, és ezeket a leggyorsabb egy mondattal elmondani.",
     "kovetkezmeny": "Egy kártya egy bejegyzést töröl vagy javít, tömegesen nem. Ha több is illik a kérésre, Boop kérdez. Adagot nem talál ki, gyógyszert nem kezel, érzékenységet csak második megerősítéssel enyhít. A heti menü és a bevásárlólista újra megnyílik a Kaja oldalról."
+  },
+  "d-2026-12-14-boop-fizetos-szintek": {
+    "cim": "Fizetős szintek és saját kredit a láthatatlan dollárplafon helyett",
+    "datum": "2026-12-14",
+    "suly": "Nagy",
+    "terulet": [
+      "Alapok",
+      "Boop"
+    ],
+    "levaltotta": "A havi 30 dolláros, láthatatlan AI-plafon, amely a hónap közepén szó nélkül olcsó modellre tette vagy leállította Boopot.",
+    "valasztas": "Három szint: Free, Plus (6 990 Ft/hó, havi 60 mély válasz) és Pro (16 990 Ft/hó, havi 250 mély válasz). A mély válaszok után a chat korlátlanul megy tovább a gyors modellen, egy kredit egy újabb mély választ ér. A fejlécben egy ikon és egy szám mutatja a kreditet; naplózáskor lassan, tizedenként pörög fel, magyarázó szöveg nélkül. Semmi nem jár le, a havi feltöltés csak egy plafonig tölt. A Free-ben minden AI nélküli funkció korlátlan, AI a naplózásért gyűjtött kreditből jár, és egy hét ingyenes Plus-próba is van.",
+    "miert": "Látható és motiváló legyen, ne láthatatlan levonás: mindig tudod, mennyi maradt. A számítás szerint ez az árszint a futó költségcsökkentés után fedezi a költséget.",
+    "kovetkezmeny": "Pontok és szintek továbbra sincsenek (a Szokások döntése marad). Az árak és a keretek a szerveren állíthatók. A pénzért vett kredit soha nem jár le. Az animációt a szimulátorban tervezzük meg."
   }
 }

@@ -137,6 +137,8 @@ ul{padding-left:1.1em}li{margin:.2em 0}
 <li>Kreditszámláló a fejlécben: ikon és szám, szöveg nélkül; gyűjtéskor lassan, tizedenként pörög fel.</li>
 <li>Mély válasz keretben: a keret után a chat a gyors modellen megy tovább, kreditért kérhető egy-egy mély válasz.</li>
 <li>Plafonig gyűlik: semmi nem jár le, a havi feltöltés csak a plafonig tölt.</li>
+<li>Free = kóstoló: az AI nélküli funkciók korlátlanok, AI a gyűjtött kreditből; egy hét ingyenes Plus-próba.</li>
+<li>Magasabb ár: Plus 6 990 Ft (60 mély válasz), Pro 16 990 Ft (250 mély válasz); a szerveren állítható.</li>
 </ul>
 <button id="reset">Alapértékek vissza</button>
 </div>
@@ -156,14 +158,14 @@ const BG=['hypothesis','council','fact_merge','weekly','prediction','memory'];
 const DEF={
  tiers:[
   {id:'free',n:'Free',price:0,base:0,deep:0,cred:0,ceil:0,qd:0,mail:0,brief:.15,hyp:0,council:0,weekly:.4,fact:.25,pred:0},
-  {id:'plus',n:'Plus',price:4990,base:100,deep:50,cred:15,ceil:30,qd:20,mail:40,brief:2,hyp:1,council:1,weekly:1,fact:.5,pred:0},
-  {id:'pro',n:'Pro',price:11990,base:100,deep:200,cred:50,ceil:100,qd:60,mail:100,brief:6,hyp:7,council:7,weekly:1,fact:1,pred:1}],
+  {id:'plus',n:'Plus',price:6990,base:100,deep:60,cred:15,ceil:30,qd:999,mail:40,brief:3,hyp:1,council:2,weekly:1,fact:.5,pred:0},
+  {id:'pro',n:'Pro',price:16990,base:100,deep:250,cred:50,ceil:100,qd:999,mail:100,brief:6,hyp:7,council:7,weekly:1,fact:1,pred:1}],
  earn:[6,12,20,26,30], mix:[50,25,15,7,3], pick:['free','free','plus','pro','pro']
 };
-const TF=[['price','Ár, Ft/hó',100],['base','Alap AI-funkciók (étel-felismerés, étel-tanács, napértékelés…), a használat %-a',10],['deep','Mély válasz / hó',10],['cred','Havi kredit',5],['ceil','Kredit-plafon',10],['qd','Gyors válasz / nap',5],['mail','Levél-osztályozás / nap',10],['brief','Ma-értékelés frissítés / nap',.05],['hyp','Éjszakai észrevétel-keresés, éj / hét',1],['council','Szakértők esti tanácskozása, est / hét',1],['weekly','Heti áttekintés (1 = teljes, 0,4 = rövid)',.1],['fact','Tény-összevonás (1 = hetente)',.25],['pred','Heti előrejelzések (0/1)',1]];
+const TF=[['price','Ár, Ft/hó',100],['base','Alap AI-funkciók (étel-felismerés, étel-tanács, napértékelés…), a használat %-a',10],['deep','Mély válasz / hó',10],['cred','Havi kredit',5],['ceil','Kredit-plafon',10],['qd','Gyors válasz / nap (999 = korlátlan)',5],['mail','Levél-osztályozás / nap',10],['brief','Ma-értékelés frissítés / nap',.05],['hyp','Éjszakai észrevétel-keresés, éj / hét',1],['council','Szakértők esti tanácskozása, est / hét',1],['weekly','Heti áttekintés (1 = teljes, 0,4 = rövid)',.1],['fact','Tény-összevonás (1 = hetente)',.25],['pred','Heti előrejelzések (0/1)',1]];
 let S;
-const load=()=>{try{const s=JSON.parse(localStorage.getItem('boop-tiers-v2'));if(s&&s.tiers)return s}catch(e){}return JSON.parse(JSON.stringify(DEF))};
-const save=()=>{try{localStorage.setItem('boop-tiers-v2',JSON.stringify(S))}catch(e){}};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem('boop-tiers-v3'));if(s&&s.tiers)return s}catch(e){}return JSON.parse(JSON.stringify(DEF))};
+const save=()=>{try{localStorage.setItem('boop-tiers-v3',JSON.stringify(S))}catch(e){}};
 S=load();
 const $=id=>document.getElementById(id);
 const fmt=(x,d=1)=>x.toLocaleString('hu-HU',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -203,7 +205,7 @@ function render(){
  const sumCap=U.map((_,u)=>DATA.capped[u]);
  $('figs').innerHTML=[[fmt(rev,2)+' USD','átlagos nettó bevétel / fő / hó'],[fmt(cst,2)+' USD','átlagos AI-költség / fő / hó'],[fmt(paid*100,0)+'%','fizetők aránya a körben'],[S.tiers.slice(1).map(t=>fmt(t.price,0)+' Ft').join(' · '),'Plus · Pro havidíj']].map(([b,s])=>`<div class="fig"><b>${b}</b><span>${s}</span></div>`).join('');
  const packPer=(+$('packp').value)/G.fx/(1+G.vat)*(1-G.comm)/Math.max(1,+$('packn').value);
- const R=[['Mély válasz (chat)',1,DEEPC[G.sc]],['Éjszakai észrevétel-keresés, egy éj',1,fc('hypothesis',2,G.sc)/30],['Szakértők esti tanácskozása, egy este',.5,fc('council',2,G.sc)/30],['Teljes heti áttekintés, egy hét',1.5,fc('weekly',2,G.sc)/30*7],['Heti előrejelzések, egy hét',.5,fc('prediction',2,G.sc)/30*7]];
+ const R=[['Mély válasz (chat)',1,DEEPC[G.sc]],['Gyors válasz (Free)',.2,G.quick],['Étel felismerése fotóból (Free)',.2,fc('meal_draft',2,G.sc)/120],['Éjszakai észrevétel-keresés, egy éj',1,fc('hypothesis',2,G.sc)/30],['Szakértők esti tanácskozása, egy este',.5,fc('council',2,G.sc)/30],['Teljes heti áttekintés, egy hét',1.5,fc('weekly',2,G.sc)/30*7],['Heti előrejelzések, egy hét',.5,fc('prediction',2,G.sc)/30*7]];
  $('rate').innerHTML='<thead><tr><th>Funkció</th><th>Kredit</th><th>Valós költség, cent</th><th>Árrés a csomag árán</th></tr></thead><tbody>'+R.map(([n,k,c])=>{const m=(k*packPer-c)/(k*packPer);return `<tr><td>${n}</td><td>${fmt(k,1)}</td><td>${fmt(c*100,1)}</td><td class="${m>=0?'pos':'neg'}">${fmt(m*100,0)}%</td></tr>`}).join('')+'</tbody>';
  $('packline').textContent=`Egy kredit nettó bevétele a csomagból ${fmt(packPer*100,1)} cent. A költség az átlagos felhasználó adataiból számolva, a kiválasztott költség-állapotban.`;
  $('earn').innerHTML='<thead><tr><th>Mit rögzítesz</th><th>Kredit</th><th>Naponta legfeljebb</th></tr></thead><tbody>'+[['Étkezés',.2,4],['Edzés vagy sport',.3,1],['Alvás',.1,1],['Reggeli közérzet',.1,1],['Esti napló vagy hála',.1,1],['Teljes reggeli vagy esti lánc',.1,2]].map(([n,k,m])=>`<tr><td>${n}</td><td>${fmt(k,1)}</td><td>${m}×</td></tr>`).join('')+'<tr><td><b>Napi plafon</b></td><td><b>1,0</b></td><td></td></tr></tbody>';
