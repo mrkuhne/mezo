@@ -68,6 +68,8 @@ related: [_platform-data-layer, _platform-auth-security, _platform-notifications
 
 # Platform · API Contract & Backend Architecture — Feature Documentation
 
+> **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** the `techcore/credit` port (`AiCreditGate`, `CreditFeature`, `CreditDenial`, `CreditRequiredException` → 402 with a typed `CreditDenial` body) and `credit.yml`; message key `COMPANION_MESSAGE_NOT_FOUND`. See [credit](credit.md).
+
 > **2026-12-09 — reviewed after Boop „Az egy AI” slice 1 (`mezo-r36n9.18`, additive contract, no platform change).** `companion.yml` and `companion-feedback.yml` gained optional fields (send mode, follow-ups, preferences, thread title, conversation channel/daily, neutral verdict); `openapi.yml` regenerated; one new error key in both `messages_hu` and `messages_en` (parity kept): `COMPANION_DAILY_CONVERSATION` (409). See [`companion.md`](companion.md).
 
 > **2026-12-08 — new error codes (`mezo-r36n9.303`).** `MEAL_DRAFT_JOB_NOT_FOUND` (404 on a background meal-draft job of another owner or a purged one) and `MEAL_AI_DRAFT_FAILED` (the stored `errorCode` of a job whose model call failed) — both in `messages_hu/en.properties`; the jobs contract lives in [`fuel.md`](fuel.md).

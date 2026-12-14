@@ -2,7 +2,7 @@
 title: Auth & Security
 type: feature-platform
 status: done
-updated: 2026-12-10
+updated: 2026-12-14
 tags: [platform, auth, backend, frontend]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/auth
@@ -13,6 +13,8 @@ related: [_platform-data-layer, _platform-api-backend, _platform-notifications, 
 ---
 
 # Auth & Security — Feature Documentation
+
+> **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** `UserFanOut.forEachUserAllowed(job, feature, day, body)` replaces `forEachPremiumUser`: background AI runs per tier via the credit gate, not the `premium` flag. See [credit](credit.md).
 
 > **2026-12-11 — Sliding token renewal (`mezo-r36n9.381`).** The owner's phone token (issued 2026-11-11) expired after 30 days and Boop only said „Nem érem el a szervert”: the resource server answers an expired JWT with a **bare 401** (no body), which the generated client cannot decode as the documented `SystemMessageList` 401, so it surfaced as a transport error. Server: `feature/auth/config/TokenRenewalFilter` (a plain `@Component` servlet filter, ordered after Spring Security's chain) sends a fresh 30-day token in **`X-Mezo-Token`** on any authenticated request whose JWT `iat` is older than a day (`AuthService.issueToken(subject, email)`); an expired token is still 401 with no header. App: `BoopCore/SessionTransport` wraps every call (generated client + `RawJSONClient`): it stores a fresh token, and a 401 on a call made with the stored token signs out with `Session.loginExpired` → sign-in shows „Lejárt a belépésed. Lépj be újra – minden adatod megvan.” Tests: `TokenRenewalIT`, `SessionTests` (bare 401, fresh token, later 401, re-sign-in). The chat stream's own URLSession does not read the header — every other call renews.
 

@@ -2,7 +2,7 @@
 title: Fuel (Nutrition)
 type: feature-domain
 status: done
-updated: 2026-12-12
+updated: 2026-12-14
 tags: [fuel, kaja, kaja-score, frontend, data-layer, boop, b4-etel, day-plan, meal-photos, client-ref]
 key_files:
   - api/feature/fuel/fuel.yml
@@ -22,6 +22,8 @@ related: [_platform-data-layer, _platform-design-system, train, today, _platform
 > **2026-12-09 — `KajaDayFuelAdapter` (`mezo-r36n9.326`).** Meal-side adapter of train's `DayFuelPort`: the Aznapi mozgás page reads the Kaja day's eaten / burned kcal and protein through `KajaDayService.day(owner, date, false)`, so both pages show the same numbers. See [`train.md`](train.md) §4 *Day movement*.
 
 # Fuel (Nutrition) — Feature Documentation
+
+> **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** meal AI drafts (`draftMealFromAi`, `submitMealDraftJob`) take `?pay` and are gated as BASE_AI (402 `CreditDenial`). See [credit](credit.md).
 
 > **2026-12-09 — Burned kcal from Health workouts when no day total arrives (`mezo-r36n9.325`).** Huawei Health writes only each workout's energy to Apple Health, no active-energy day samples, so `daily_metric.active_kcal` stays null while `wearable_workout.kcal` is filled. `wearable/service/BurnedEnergy.of(dayTotal, workoutKcals)` gives the day's burn: the day total, the sum of the day's live Health workouts when there is none, the larger of the two when both exist. `KajaDayService` (net energy) and `BoopDayAssembler` (the brief's `activeKcal`, Ma „Aktív energia”) read it. Test `BurnedEnergyTest`.
 
