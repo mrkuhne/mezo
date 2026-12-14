@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boop szintek és kredit</title>
+<meta name="claude:search" content="Gazdasági modell egy alkalmazás fizetős szintjeihez (Free, Plus, Pro) és saját kreditjéhez. Állítható szintárak, havi keretek és kreditárak mellett megmutatja öt felhasználótípus havi AI-költségét, a nettó bevételt áfa és App Store-jutalék után, és a fedezetet. Árazási kalkulátor, előfizetési modell, unit economics táblázat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);--mute:light-dark(#5a6268,#9fb0ba);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#7cc0e0);--panel:light-dark(#e3ecf0,#18262d);--rule:light-dark(#c9d5db,#2a3b44);--good:light-dark(#2e6f8e,#7cc0e0);--bad:light-dark(#e3120b,#ff5a4f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:17px;margin:0 0 .4em}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 10px;margin-bottom:14px}
+.lead{font-size:18px;max-width:68ch;color:var(--ink)}
+.small{font-size:13px;color:var(--mute)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border-top:2px solid var(--ink);margin-top:22px}
+.fig{padding:12px 14px 14px 0;border-right:1px solid var(--rule)}
+.fig:last-child{border-right:0}
+.fig b{display:block;font:600 clamp(26px,3.2vw,38px)/1.1 "Source Serif 4",Georgia,serif}
+.fig span{font-size:14px;color:var(--mute)}
+.panel{background:var(--panel)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink)}
+.pos{color:var(--good);font-weight:600}.neg{color:var(--bad);font-weight:600}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.tier{border-top:4px solid var(--slate);padding-top:10px}
+.tier.pro{border-top-color:var(--red)}
+.tier.free{border-top-color:var(--mute)}
+label{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;padding:3px 0}
+input[type=number]{width:96px;font:16px Inter,sans-serif;padding:6px 8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:4px;text-align:right;min-height:40px}
+select{font:16px Inter,sans-serif;padding:6px 8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:4px;min-height:40px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+button{font:600 15px Inter,sans-serif;padding:10px 14px;min-height:44px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px}
+.track{position:relative;height:22px;background:var(--panel)}
+.track i{position:absolute;top:0;bottom:0;left:0;background:var(--slate)}
+.track i.c{background:var(--red);opacity:.85}
+.legend{font-size:13px;color:var(--mute)}
+.legend b{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:4px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}
+ul{padding-left:1.1em}li{margin:.2em 0}
+.note{border-left:3px solid var(--red);padding:4px 0 4px 12px;margin:14px 0}
+@media(max-width:600px){table{font-size:13px}.bar{grid-template-columns:7em minmax(0,1fr) 5.5em}}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<span class="tab">Boop · fizetős szintek és kredit · javaslat</span>
+<h1 id="head">Gazdasági modell</h1>
+<p class="lead" id="sub"></p>
+<div class="figs" id="figs"></div>
+<p class="small">Költség: az AI-költség-audit (2026-12-14) mért és becsült egységárai, öt felhasználótípus egy hónapjára. Bevétel: a bolti ár mínusz 27% magyar áfa, mínusz az App Store jutaléka. Minden szám állítható lent.</p>
+</div>
+</section>
+
+<section class="band panel">
+<div class="wrap">
+<h2>Fedezet felhasználótípusonként és szintenként</h2>
+<p class="small">Havi nettó bevétel mínusz AI-költség, USD. Feltevés: mindenki kihasználja a szintje teljes mély-válasz keretét, a havi kreditjét és a gyűjtött kreditjét is mély válaszra költi; ami ezen felül van, gyors válasz lesz a napi plafonig.</p>
+<div class="scroll"><table id="matrix"></table></div>
+<div class="bars" id="bars"></div>
+<p class="legend"><b style="background:var(--red);opacity:.85"></b>AI-költség &nbsp; <b style="background:var(--slate)"></b>nettó bevétel — a kijelölt szinten (lent állítható felhasználónként)</p>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Szintek</h2>
+<div class="grid3" id="tiers"></div>
+</div>
+</section>
+
+<section class="band panel">
+<div class="wrap cols">
+<div>
+<h2>Közös feltevések</h2>
+<label for="scen">Költség-állapot <select id="scen"><option value="ma">Ma</option><option value="453" selected>A futó csökkentés után</option><option value="audit">+ az audit javaslatai</option></select></label>
+<label for="comm">App Store jutalék, % <input type="number" id="comm" value="15" step="1" min="0" max="30"></label>
+<label for="vat">Áfa, % <input type="number" id="vat" value="27" step="1" min="0" max="30"></label>
+<label for="fx">Ft / USD <input type="number" id="fx" value="360" step="5"></label>
+<label for="share">A kérdések hány %-ára kérne mély választ <input type="number" id="share" value="70" step="5" min="0" max="100"></label>
+<label for="quick">Gyors válasz ára, cent <input type="number" id="quick" value="1.0" step="0.1" min="0"></label>
+<p class="small">Mély válasz ára állapotonként: ma 9,1 c, a csökkentés után 4,3 c, az audit javaslataival 4,1 c (a válasz utáni feldolgozással együtt). A gyors válasz az olcsó modellen fut, a drága kb. tizedáráért.</p>
+</div>
+<div>
+<h2>Felhasználók</h2>
+<div class="scroll"><table id="users"></table></div>
+<p class="small">Kérdés/nap az audit feltevése. A gyűjtött kredit havi becslés a napi 1 kredites plafon mellett. Az arányok egy elképzelt felhasználói kört írnak le, csak a vegyes eredményhez.</p>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap cols">
+<div>
+<h2>Kredit → funkció</h2>
+<div class="scroll"><table id="rate"></table></div>
+<label for="packp">Kreditcsomag ára, Ft <input type="number" id="packp" value="1990" step="100"></label>
+<label for="packn">Kredit a csomagban <input type="number" id="packn" value="40" step="5"></label>
+<p class="small" id="packline"></p>
+</div>
+<div>
+<h2>Kredit a naplózásért</h2>
+<div class="scroll"><table id="earn"></table></div>
+<div class="note">Csak kézi rögzítés ér kreditet (a Health-ből jövő automatikus adat nem). Szerkesztés nem ad újra. Napi plafon 1,0 kredit. Ha egy rögzítést 24 órán belül törölsz, a kreditjét a következő gyűjtésből levonjuk — így a fejléc száma magától sosem csökken.</div>
+</div>
+</div>
+</section>
+
+<section class="band panel">
+<div class="wrap cols">
+<div>
+<h2>App Store-szabályok, röviden</h2>
+<ul>
+<li>A pénzért vett kredit csak alkalmazáson belüli vásárlással adható el, és soha nem járhat le (3.1.1).</li>
+<li>Az előfizetés adhat havi kreditet (3.1.2a). Amit a szint ígér, azt naplózás nélkül is meg kell kapni: a gyűjtött kredit csak ráadás.</li>
+<li>Vásárlás előtt pontosan ki kell írni, mit ad a szint (3.1.2c).</li>
+<li>Kredit pénzre nem váltható, véletlen jutalom nincs.</li>
+<li>Jutalék: 15% a kisfejlesztői programban (évi 1 millió USD alatt) és az előfizetések második évétől, különben 30% (az EU-ban 2026. október 1-jétől 26%).</li>
+</ul>
+</div>
+<div>
+<h2>Döntések eddig</h2>
+<ul>
+<li>Kreditszámláló a fejlécben: ikon és szám, szöveg nélkül; gyűjtéskor lassan, tizedenként pörög fel.</li>
+<li>Mély válasz keretben: a keret után a chat a gyors modellen megy tovább, kreditért kérhető egy-egy mély válasz.</li>
+<li>Plafonig gyűlik: semmi nem jár le, a havi feltöltés csak a plafonig tölt.</li>
+</ul>
+<button id="reset">Alapértékek vissza</button>
+</div>
+</div>
+</section>
+
+<script>
+{
+const DATA={"f":[{"k":"chat","n":"Chat — tervezés és válasz","g":"Használat","usd":[5.22,13.05,40.39,69.37,117.6],"unit":8.7,"ul":"kérdés","src":"mért"},{"k":"chat_post","n":"Chat — utómunka (forrásjelölés, Szakértők-jelölés, javasolt kérdések, tényfelismerés)","g":"Használat","usd":[0.25,0.63,1.89,3.15,5.04],"unit":0.42,"ul":"kérdés","src":"mért"},{"k":"chat_media","n":"Chat — fotó vagy fájl a kérdéshez","g":"Használat","usd":[0.0,0.02,0.06,0.14,0.27],"unit":0.45,"ul":"csatolás","src":"becsült"},{"k":"meal_draft","n":"Étel felismerése (fotó vagy szöveg)","g":"Használat","usd":[0.18,0.36,0.72,0.9,1.08],"unit":0.6,"ul":"étkezés","src":"mért"},{"k":"meal_coach","n":"Étel-tanács minden mentés után","g":"Használat","usd":[0.27,0.55,1.09,1.36,1.64],"unit":0.91,"ul":"étkezés","src":"mért"},{"k":"recipe_import","n":"Recept beolvasása (szöveg vagy fotó; a weblap legtöbbször ingyen)","g":"Használat","usd":[0.0,0.01,0.03,0.04,0.07],"unit":0.3,"ul":"recept","src":"becsült"},{"k":"recipe_breakdown","n":"Recept-elemzés szövege","g":"Használat","usd":[0.0,0.02,0.04,0.06,0.1],"unit":0.4,"ul":"recept","src":"mért"},{"k":"recipe_workshop","n":"Receptműhely (receptet írni Boop-pal)","g":"Használat","usd":[0.0,0.01,0.03,0.05,0.1],"unit":0.5,"ul":"üzenet","src":"becsült"},{"k":"recipe_cooked","n":"„Ezt főztem” rögzítés","g":"Használat","usd":[0.0,0.0,0.01,0.01,0.02],"unit":0.12,"ul":"főzés","src":"mért"},{"k":"pantry","n":"Kamra: címkefotó, webes termék, gyors hozzáadás","g":"Használat","usd":[0.01,0.01,0.02,0.04,0.09],"unit":0.3,"ul":"tétel","src":"becsült"},{"k":"journal","n":"Napló, hála: jelek és gyors észrevétel","g":"Használat","usd":[0.0,0.01,0.03,0.04,0.06],"unit":0.1,"ul":"bejegyzés","src":"becsült"},{"k":"voice","n":"Hangjegyzet leírása","g":"Használat","usd":[0.0,0.0,0.01,0.03,0.06],"unit":0.1,"ul":"hangjegyzet","src":"mért"},{"k":"train","n":"Edzésblokk készítése, blokk-értékelés, heti technika-finomítás","g":"Használat","usd":[0.04,0.12,0.12,0.21,0.29],"unit":1.0,"ul":"(összevont)","src":"mért"},{"k":"habit","n":"„Boop javasol” szokás-ötletek","g":"Használat","usd":[0.02,0.05,0.1,0.14,0.24],"unit":2.4,"ul":"kérés","src":"becsült"},{"k":"portrait","n":"„Mit tud rólam Boop” összefoglaló","g":"Használat","usd":[0.01,0.03,0.06,0.11,0.19],"unit":0.75,"ul":"frissítés","src":"mért"},{"k":"brief","n":"Ma oldal: Boop napi értékelése","g":"Használat","usd":[0.25,0.42,0.76,1.01,1.34],"unit":0.28,"ul":"frissítés","src":"mért"},{"k":"day_review","n":"Napértékelés","g":"Használat","usd":[0.11,0.17,0.27,0.33,0.44],"unit":0.37,"ul":"frissítés","src":"mért"},{"k":"capacity","n":"Naptár-terhelés pontozása, átrendezési javaslatok","g":"Használat","usd":[0.05,0.07,0.1,0.15,0.21],"unit":0.2,"ul":"pontozás","src":"mért"},{"k":"szakertok","n":"Szakértők napi javaslata (kísérlet, előrejelzés)","g":"Használat","usd":[0.02,0.02,0.02,0.04,0.05],"unit":0.6,"ul":"javaslat","src":"mért"},{"k":"penz","n":"Pénz: napi hír-összefoglaló és heti áttekintés","g":"Használat","usd":[0.09,0.09,0.16,0.16,0.16],"unit":0.25,"ul":"összefoglaló","src":"becsült"},{"k":"mail","n":"Levelek osztályozása (ha be van kötve postafiók)","g":"Használat","usd":[0.39,0.78,1.56,2.34,3.9],"unit":0.13,"ul":"levél","src":"becsült"},{"k":"hypothesis","n":"Éjszakai észrevétel-keresés (hipotézis javaslat + bírálat)","g":"Háttér","usd":[2.93,3.56,4.19,4.82,5.44],"unit":13.96,"ul":"nap","src":"mért"},{"k":"council","n":"Szakértők esti tanácskozása (javaslat, vita, bírálat, havi mélyolvasás)","g":"Háttér","usd":[1.09,1.32,1.56,1.79,2.02],"unit":5.19,"ul":"nap","src":"mért"},{"k":"fact_merge","n":"Heti tény-összevonás (minden tényt újra elbírál)","g":"Háttér","usd":[0.15,0.24,0.44,0.59,0.88],"unit":0.98,"ul":"nap","src":"mért"},{"k":"weekly","n":"Heti áttekintés és vasárnapi visszatekintés","g":"Háttér","usd":[0.28,0.32,0.35,0.39,0.42],"unit":1.18,"ul":"nap","src":"mért"},{"k":"prediction","n":"Heti előrejelzések","g":"Háttér","usd":[0.09,0.1,0.11,0.12,0.13],"unit":0.36,"ul":"nap","src":"mért"},{"k":"memory","n":"Emlékezet karbantartása (napi összefoglaló, kapcsolati háló, emberek, profil, keresés)","g":"Háttér","usd":[0.04,0.06,0.07,0.1,0.12],"unit":0.25,"ul":"nap","src":"mért"}],"total":[11.52,22.02,54.19,87.5,141.99],"after453":[6.99,12.81,29.47,46.41,73.81],"afteraudit":[4.6,9.55,24.6,40.17,65.8],"capped":[11.52,21.34,28.62,30.0,30.0]};
+const U=['1. Alkalmi','2. Laza','3. Átlagos','4. Elkötelezett','5. Power'];
+const QD=[2,5,15,25,40], MAIL=[10,20,40,60,100], BRIEF=[3,5,9,12,16];
+const A453={chat:.45,hypothesis:.71,council:.69,fact_merge:.1,weekly:.1,prediction:.1};
+const AUD=Object.assign({},A453,{hypothesis:.3*.71,council:.4*.69,fact_merge:.03,prediction:0,chat_post:.5,meal_coach:.4,brief:.5,day_review:.6,recipe_breakdown:.6});
+const SC={ma:{},'453':A453,audit:AUD};
+const DEEPC={ma:.0912,'453':.0434,audit:.0413};
+const BG=['hypothesis','council','fact_merge','weekly','prediction','memory'];
+const DEF={
+ tiers:[
+  {id:'free',n:'Free',price:0,base:0,deep:0,cred:0,ceil:0,qd:0,mail:0,brief:.15,hyp:0,council:0,weekly:.4,fact:.25,pred:0},
+  {id:'plus',n:'Plus',price:4990,base:100,deep:50,cred:15,ceil:30,qd:20,mail:40,brief:2,hyp:1,council:1,weekly:1,fact:.5,pred:0},
+  {id:'pro',n:'Pro',price:11990,base:100,deep:200,cred:50,ceil:100,qd:60,mail:100,brief:6,hyp:7,council:7,weekly:1,fact:1,pred:1}],
+ earn:[6,12,20,26,30], mix:[50,25,15,7,3], pick:['free','free','plus','pro','pro']
+};
+const TF=[['price','Ár, Ft/hó',100],['base','Alap AI-funkciók (étel-felismerés, étel-tanács, napértékelés…), a használat %-a',10],['deep','Mély válasz / hó',10],['cred','Havi kredit',5],['ceil','Kredit-plafon',10],['qd','Gyors válasz / nap',5],['mail','Levél-osztályozás / nap',10],['brief','Ma-értékelés frissítés / nap',.05],['hyp','Éjszakai észrevétel-keresés, éj / hét',1],['council','Szakértők esti tanácskozása, est / hét',1],['weekly','Heti áttekintés (1 = teljes, 0,4 = rövid)',.1],['fact','Tény-összevonás (1 = hetente)',.25],['pred','Heti előrejelzések (0/1)',1]];
+let S;
+const load=()=>{try{const s=JSON.parse(localStorage.getItem('boop-tiers-v2'));if(s&&s.tiers)return s}catch(e){}return JSON.parse(JSON.stringify(DEF))};
+const save=()=>{try{localStorage.setItem('boop-tiers-v2',JSON.stringify(S))}catch(e){}};
+S=load();
+const $=id=>document.getElementById(id);
+const fmt=(x,d=1)=>x.toLocaleString('hu-HU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const F={};DATA.f.forEach(f=>F[f.k]=f);
+const g=()=>({sc:$('scen').value,comm:+$('comm').value/100,vat:+$('vat').value/100,fx:+$('fx').value,share:+$('share').value/100,quick:+$('quick').value/100});
+const fc=(k,u,sc)=>F[k]?F[k].usd[u]*(SC[sc][k]??1):0;
+function net(t,G){return t.price/G.fx/(1+G.vat)*(1-G.comm)}
+function cost(t,u,G){
+ const q=QD[u]*30, want=q*G.share;
+ const deep=Math.min(want,t.deep+t.cred+S.earn[u]);
+ const quick=Math.min(q-deep,t.qd*30);
+ let c=deep*DEEPC[G.sc]+quick*G.quick+fc('chat_media',u,G.sc);
+ for(const f of DATA.f){if(f.g!=='Használat'||['chat','chat_post','chat_media','mail','brief'].includes(f.k))continue;c+=fc(f.k,u,G.sc)*t.base/100}
+ c+=fc('mail',u,G.sc)*Math.min(1,t.mail/MAIL[u]);
+ c+=fc('brief',u,G.sc)*Math.min(1,t.brief/BRIEF[u]);
+ c+=fc('hypothesis',u,G.sc)*t.hyp/7+fc('council',u,G.sc)*t.council/7+fc('weekly',u,G.sc)*t.weekly+fc('fact_merge',u,G.sc)*t.fact+fc('prediction',u,G.sc)*t.pred+fc('memory',u,G.sc);
+ return c;
+}
+function renderInputs(){
+ $('tiers').innerHTML=S.tiers.map((t,i)=>`<div class="tier ${t.id}"><h3>${t.n}</h3>${TF.map(([k,l,st])=>`<label for="t${i}${k}">${l}<input type="number" id="t${i}${k}" data-t="${i}" data-k="${k}" value="${t[k]}" step="${st}" min="0"></label>`).join('')}<p class="small" id="net${i}"></p></div>`).join('');
+ $('users').innerHTML='<thead><tr><th>Típus</th><th>Kérdés/nap</th><th>Gyűjtött kredit/hó</th><th>Arány, %</th><th>Szint</th></tr></thead><tbody>'+U.map((n,u)=>`<tr><td>${n}</td><td>${QD[u]}</td><td><input type="number" id="e${u}" data-e="${u}" value="${S.earn[u]}" step="1" min="0" max="30" aria-label="${n} gyűjtött kredit"></td><td><input type="number" id="m${u}" data-m="${u}" value="${S.mix[u]}" step="5" min="0" aria-label="${n} aránya"></td><td><select id="p${u}" data-p="${u}" aria-label="${n} szintje">${S.tiers.map(t=>`<option value="${t.id}"${S.pick[u]===t.id?' selected':''}>${t.n}</option>`).join('')}</select></td></tr>`).join('')+'</tbody>';
+}
+function render(){
+ const G=g();
+ const M=S.tiers.map(t=>U.map((_,u)=>({c:cost(t,u,G),n:net(t,G)})));
+ $('matrix').innerHTML='<thead><tr><th>Típus</th>'+S.tiers.map(t=>`<th>${t.n}<br><span class="small">nettó ${fmt(net(t,G),2)}</span></th>`).join('')+'<th>Ma, plafon nélkül</th></tr></thead><tbody>'+U.map((n,u)=>`<tr><td>${n}</td>${S.tiers.map((t,i)=>{const r=M[i][u],m=r.n-r.c;return `<td><span class="${m>=0?'pos':'neg'}">${m>=0?'+':'−'}${fmt(Math.abs(m),2)}</span><br><span class="small">költség ${fmt(r.c,2)}</span></td>`}).join('')}<td>${fmt(DATA.total[u],2)}</td></tr>`).join('')+'</tbody>';
+ const mx=Math.max(...U.map((_,u)=>{const i=S.tiers.findIndex(t=>t.id===S.pick[u]);return Math.max(M[i][u].c,M[i][u].n)}),1);
+ $('bars').innerHTML=U.map((n,u)=>{const i=S.tiers.findIndex(t=>t.id===S.pick[u]),r=M[i][u];return `<div class="bar"><span>${n} · ${S.tiers[i].n}</span><div class="track"><i style="width:${r.n/mx*100}%"></i><i class="c" style="width:${r.c/mx*100}%;height:45%;top:auto"></i></div><span class="${r.n>=r.c?'pos':'neg'}">${r.n>=r.c?'+':'−'}${fmt(Math.abs(r.n-r.c),2)}</span></div>`}).join('');
+ S.tiers.forEach((t,i)=>{$('net'+i).textContent=`Nettó ${fmt(net(t,G),2)} USD/hó (${fmt(t.price/G.fx,2)} USD bolti ár). Mély válaszok értéke a mostani áron: ${fmt((t.deep+t.cred)*DEEPC[G.sc],2)} USD.`});
+ const tot=S.mix.reduce((a,b)=>a+b,0)||1;
+ let rev=0,cst=0;U.forEach((_,u)=>{const i=S.tiers.findIndex(t=>t.id===S.pick[u]);rev+=M[i][u].n*S.mix[u]/tot;cst+=M[i][u].c*S.mix[u]/tot});
+ const paid=U.reduce((a,_,u)=>a+(S.pick[u]!=='free'?S.mix[u]:0),0)/tot;
+ const cov=U.map((_,u)=>{const i=S.tiers.findIndex(t=>t.id===S.pick[u]);return M[i][u].n>=M[i][u].c});
+ const bad=U.filter((_,u)=>!cov[u]).map(n=>n.split('. ')[1].toLowerCase());
+ $('head').textContent=rev>=cst?`A szintek kitermelik az AI-költséget: átlag ${fmt(rev-cst,2)} USD marad felhasználónként`:`A szintek nem fedezik az AI-költséget: felhasználónként ${fmt(cst-rev,2)} USD hiányzik`;
+ $('sub').textContent=bad.length?`A kijelölt szintválasztás mellett ${bad.join(', ')} felhasználónál veszteséges a hónap. A legnagyobb tétel a chat: a mély válasz kb. ${fmt(DEEPC[G.sc]*100,1)} cent, a gyors kb. ${fmt(G.quick*100,1)} cent.`:'Minden kijelölt felhasználótípus fedezi a saját AI-költségét.';
+ const sumCap=U.map((_,u)=>DATA.capped[u]);
+ $('figs').innerHTML=[[fmt(rev,2)+' USD','átlagos nettó bevétel / fő / hó'],[fmt(cst,2)+' USD','átlagos AI-költség / fő / hó'],[fmt(paid*100,0)+'%','fizetők aránya a körben'],[S.tiers.slice(1).map(t=>fmt(t.price,0)+' Ft').join(' · '),'Plus · Pro havidíj']].map(([b,s])=>`<div class="fig"><b>${b}</b><span>${s}</span></div>`).join('');
+ const packPer=(+$('packp').value)/G.fx/(1+G.vat)*(1-G.comm)/Math.max(1,+$('packn').value);
+ const R=[['Mély válasz (chat)',1,DEEPC[G.sc]],['Éjszakai észrevétel-keresés, egy éj',1,fc('hypothesis',2,G.sc)/30],['Szakértők esti tanácskozása, egy este',.5,fc('council',2,G.sc)/30],['Teljes heti áttekintés, egy hét',1.5,fc('weekly',2,G.sc)/30*7],['Heti előrejelzések, egy hét',.5,fc('prediction',2,G.sc)/30*7]];
+ $('rate').innerHTML='<thead><tr><th>Funkció</th><th>Kredit</th><th>Valós költség, cent</th><th>Árrés a csomag árán</th></tr></thead><tbody>'+R.map(([n,k,c])=>{const m=(k*packPer-c)/(k*packPer);return `<tr><td>${n}</td><td>${fmt(k,1)}</td><td>${fmt(c*100,1)}</td><td class="${m>=0?'pos':'neg'}">${fmt(m*100,0)}%</td></tr>`}).join('')+'</tbody>';
+ $('packline').textContent=`Egy kredit nettó bevétele a csomagból ${fmt(packPer*100,1)} cent. A költség az átlagos felhasználó adataiból számolva, a kiválasztott költség-állapotban.`;
+ $('earn').innerHTML='<thead><tr><th>Mit rögzítesz</th><th>Kredit</th><th>Naponta legfeljebb</th></tr></thead><tbody>'+[['Étkezés',.2,4],['Edzés vagy sport',.3,1],['Alvás',.1,1],['Reggeli közérzet',.1,1],['Esti napló vagy hála',.1,1],['Teljes reggeli vagy esti lánc',.1,2]].map(([n,k,m])=>`<tr><td>${n}</td><td>${fmt(k,1)}</td><td>${m}×</td></tr>`).join('')+'<tr><td><b>Napi plafon</b></td><td><b>1,0</b></td><td></td></tr></tbody>';
+ save();
+}
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.t!==undefined)S.tiers[d.t][d.k]=+e.target.value;else if(d.e!==undefined)S.earn[d.e]=+e.target.value;else if(d.m!==undefined)S.mix[d.m]=+e.target.value;else if(d.p!==undefined)S.pick[d.p]=e.target.value;render()});
+$('reset').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(DEF));renderInputs();render()});
+renderInputs();render();
+}
+</script>
+</body>
+</html>
