@@ -826,7 +826,7 @@
     },
     "kezikonyv:09-boop/boop-latja-es-kesz-kerdesek": {
       "page_id": "4168968e-752b-8173-b999-d70c4608d5b9",
-      "hash": "2e3ccbec9d27"
+      "hash": "e2ec5e400882"
     },
     "kezikonyv:09-boop/boop-mindent-lat": {
       "page_id": "4168968e-752b-8188-b37f-ed235475ede7",
@@ -6170,7 +6170,7 @@
     },
     "jegyek:mezo-r36n9.476": {
       "page_id": "4368968e-752b-81f7-9753-d68d4f74d28f",
-      "hash": "bf0795ac2466"
+      "hash": "0f7225f3fe6c"
     },
     "jegyek:mezo-r36n9.470": {
       "page_id": "4368968e-752b-8188-9b32-f808ee1ac2a6",
@@ -6206,7 +6206,7 @@
     },
     "kezikonyv:10-ai/szintek-es-kredit": {
       "page_id": "4368968e-752b-8129-bd8f-ec7be14dc59f",
-      "hash": "fa5a4ae452a3"
+      "hash": "8df9f8159afe"
     },
     "funkciok:credit-szintek-kredit": {
       "page_id": "4368968e-752b-812c-872c-c1fa374ff029",
@@ -6215,6 +6215,18 @@
     "jegyek:mezo-r36n9.466": {
       "page_id": "4368968e-752b-8133-b979-da86a7ea12c2",
       "hash": "fee706a55c47"
+    },
+    "jegyek:mezo-r36n9.477": {
+      "page_id": "4368968e-752b-81a4-87b0-e752b2c2d23f",
+      "hash": "2a34c8551c45"
+    },
+    "kiadasok:0e86f0d22": {
+      "page_id": "4368968e-752b-8192-9704-f93e7ca55b96",
+      "hash": "d9658e660854"
+    },
+    "kiadasok:6d8f27a4a": {
+      "page_id": "4368968e-752b-81b1-a2b2-f328e19d35d1",
+      "hash": "4d1f0f0f353f"
     }
   }
 }
