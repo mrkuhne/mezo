@@ -18,6 +18,11 @@ struct ChatAnswerView: View {
     let onDecide: (TurnMemory.Item, Bool) -> Void
     let onUndo: (TurnMemory.Item) -> Void
     let onRetry: () -> Void
+    /// mezo-r36n9.458 „Mélyebben”: re-answer this quick answer on the smart model for one credit (nil = not offered).
+    var onDeepen: (() -> Void)? = nil
+    var deepening = false
+    /// The quiet 80 % line under the newest answer, once per cycle (nil = none).
+    var deepNote: String? = nil
     @State private var detail: ChatDetail?
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -37,6 +42,8 @@ struct ChatAnswerView: View {
                 }
                 cards
                 row
+                if let price = message.deeperPriceTenths, let onDeepen { deepenButton(price, onDeepen) }
+                if let deepNote { Text(deepNote).font(.footnote).foregroundStyle(VK.ink3) }
                 if stepsOpen && !message.sources.isEmpty {
                     Text("Utánanéztem: " + message.sources.map(\.title).joined(separator: ", "))
                         .font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
@@ -77,6 +84,29 @@ struct ChatAnswerView: View {
                 reactions
             }
         }
+    }
+
+    /// „Mélyebben · 1” — the price is said on the button itself (the priced tap); a refusal opens the unlock sheet.
+    private func deepenButton(_ price: Int, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                if deepening {
+                    ProgressView().controlSize(.mini).tint(VK.ink2)
+                } else {
+                    VKSmartGlyph(color: VK.ink, size: 13)
+                }
+                Text("Mélyebben · ").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                    + Text(price % 10 == 0 ? "\(price / 10)" : creditText(price)).font(.subheadline.weight(.semibold))
+                        .foregroundStyle(VK.ink)
+                VKCreditGlyph(color: VK.ink2, size: 13)
+            }
+            .padding(.horizontal, 14).frame(minHeight: 44)
+            .glassEffect(.regular.interactive(), in: .capsule)
+        }
+        .buttonStyle(.plain)
+        .disabled(deepening)
+        .accessibilityLabel("Mélyebben, \(creditText(price)) kredit")
+        .accessibilityHint("Az okos modell újra, részletesebben válaszol")
     }
 
     private var pillCount: Int {

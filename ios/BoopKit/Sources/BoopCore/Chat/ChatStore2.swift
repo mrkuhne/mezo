@@ -25,6 +25,10 @@ public final class ChatStore2 {
     public private(set) var turnMemory: [String: TurnMemory] = [:]
     /// The action cards a tap is on its way for, and what went wrong with the last one, by card id (mezo-r36n9.407).
     public private(set) var busyActions: Set<String> = []
+    /// mezo-r36n9.458: a refused „Mélyebben” waiting for the unlock sheet; the page clears it when the sheet closes.
+    public var creditDenial: CreditDenial?
+    /// The answer whose „Mélyebben” is on its way (the button shows progress, a second tap does nothing).
+    public private(set) var deepening: String?
     public private(set) var actionProblems: [String: ChatActionProblem] = [:]
     /// A card wrote or took back something: whoever shows that area re-reads.
     @ObservationIgnored public var onActionWritten: ((ChatAction) -> Void)?
@@ -359,6 +363,23 @@ public final class ChatStore2 {
             log.info("chat stream broke: \(String(describing: error), privacy: .public)")
         }
         finishBroken(answerId: answerId, started: started, question: question.id)
+    }
+
+    /// mezo-r36n9.458 „Mélyebben”: one credit re-answers a quick answer on the smart model, in the same place. A refusal
+    /// (not enough credit) leaves the quick answer and raises the unlock sheet through `creditDenial`.
+    public func deepen(messageId: String) async {
+        guard deepening == nil, let thread, messages.contains(where: { $0.id == messageId }) else { return }
+        deepening = messageId
+        defer { deepening = nil }
+        do {
+            let deep = try await api.deepen(thread.id, messageId)
+            if let i = messages.firstIndex(where: { $0.id == messageId }) { messages[i] = deep }
+            saveCache()
+        } catch let denial as CreditDenial {
+            creditDenial = denial
+        } catch {
+            log.info("chat deepen failed: \(String(describing: error), privacy: .public)")
+        }
     }
 
     /// mezo-r36n9.458: the reason a failed question shows instead of the retry line.

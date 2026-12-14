@@ -10,6 +10,8 @@ public final class CreditStore {
     /// True when the shown numbers come from the cache because the server could not be reached.
     public private(set) var stale = false
     public private(set) var fetchedAt: Date?
+    /// True when nothing could be shown at all (no answer, nothing cached) — the page offers a retry.
+    public private(set) var failed = false
     /// The refusal waiting for the unlock sheet; the page sets it back to nil when the sheet closes.
     public var denial: CreditDenial?
 
@@ -36,6 +38,7 @@ public final class CreditStore {
             try? await cache?.put(value, endpoint: Self.endpoint, date: Self.key)
         } catch {
             stale = overview != nil
+            failed = overview == nil
         }
     }
 
@@ -82,6 +85,7 @@ public final class CreditStore {
     private func apply(_ value: CreditOverview, fresh: Bool) {
         overview = value
         balanceTenths = value.balanceTenths
+        failed = false
         if fresh {
             stale = false
             fetchedAt = Date()

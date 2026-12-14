@@ -10,6 +10,16 @@ public func creditText(_ tenths: Int) -> String {
     return "\(sign)\(v / 10),\(v % 10)"
 }
 
+/// A renewal or reset day (yyyy-MM-dd) as he reads it after „Megújul”: „jan. 14-én”.
+public func creditDay(_ iso: String) -> String? {
+    let parts = iso.split(separator: "-").compactMap { Int($0) }
+    guard parts.count == 3, (1...12).contains(parts[1]), (1...31).contains(parts[2]) else { return nil }
+    let months = ["jan.", "febr.", "márc.", "ápr.", "máj.", "jún.", "júl.", "aug.", "szept.", "okt.", "nov.", "dec."]
+    let suffix = ["", "jén", "án", "án", "én", "én", "án", "én", "án", "én", "én", "én", "én", "án", "én", "én", "án",
+                  "én", "án", "én", "án", "én", "én", "án", "én", "én", "án", "én", "án", "én", "án", "én"]
+    return "\(months[parts[1] - 1]) \(parts[2])-\(suffix[parts[2]])"
+}
+
 public struct CreditAllowance: Codable, Sendable, Equatable {
     public let feature: String
     public let used: Int

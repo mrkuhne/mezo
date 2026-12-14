@@ -30,6 +30,9 @@ struct NaploPage: View {
     @State private var journalProblem: String?
     @FocusState private var typing: Bool
     @State private var calendarOpen = false
+    /// mezo-r36n9.458: the header credit counter opens Keretem.
+    @Environment(CreditStore.self) private var credit: CreditStore?
+    @State private var keretemOpen = false
     /// A missed moment of the shown day, caught up from the „Mai négy" strip.
     @State private var catchUpCover: NaploFourCover?
 
@@ -84,6 +87,7 @@ struct NaploPage: View {
                 }
             }
         }
+        .sheet(isPresented: $keretemOpen) { if let credit { KeretemPage(store: credit).vkSheetStyle([.large]) } }
         .sheet(isPresented: $calendarOpen) {
             if let env {
                 let d = day(env)
@@ -186,6 +190,10 @@ struct NaploPage: View {
                     Text(headDate).font(.subheadline).foregroundStyle(VK.ink2)
                 }
                 Spacer(minLength: 0)
+                if let credit, credit.overview != nil {
+                    VKCreditCounter(tenths: credit.balanceTenths) { keretemOpen = true }
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                }
                 CsengoBell()
             }
             .padding(.top, 6)
