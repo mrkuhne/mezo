@@ -3241,9 +3241,9 @@
   "e3c68a603": {
     "cim": "Heti jóslatok a telefonon: Boop számmal jósol, és megkérdezi, hasznos volt-e",
     "datum": "2026-12-14",
-    "tipus": "Funkció",
+    "tipus": "Új funkció",
     "hova": [
-      "iPhone",
+      "iPhone app",
       "Háttérrendszer"
     ],
     "szakasz": "B8 Az egy AI",

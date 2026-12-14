@@ -850,7 +850,7 @@
     },
     "kezikonyv:09-boop/mit-tud-a-beszelgetes": {
       "page_id": "4168968e-752b-8125-a67c-d714e31135b0",
-      "hash": "2a97d4c91d57"
+      "hash": "47b70af37968"
     },
     "kezikonyv:10-ai/00-attekintes": {
       "page_id": "4168968e-752b-81bd-be6e-f5cc9ab9e4cd",
@@ -1690,7 +1690,7 @@
     },
     "funkciok:train-sajat-edzesek": {
       "page_id": "41e8968e-752b-81ff-a495-ec597f63c057",
-      "hash": "649179a60f8d"
+      "hash": "6f3addd0435a"
     },
     "funkciok:train-kihagyas": {
       "page_id": "41e8968e-752b-815d-8b17-da0fef46442f",
@@ -2442,7 +2442,7 @@
     },
     "funkciok:proactive-elorejelzesek": {
       "page_id": "41e8968e-752b-81e4-8645-c7e1bc385d01",
-      "hash": "819a89901808"
+      "hash": "c0cdb64abfed"
     },
     "funkciok:proactive-minta-hatasa": {
       "page_id": "41e8968e-752b-8117-8d09-c3f75d4b1693",
@@ -4594,7 +4594,7 @@
     },
     "kezikonyv:07-edzes/21-edzes-ful": {
       "page_id": "42f8968e-752b-81ec-b4e8-c379c77e6d0e",
-      "hash": "8c97122ba120"
+      "hash": "2e1c09066eaf"
     },
     "funkciok:sport-izom-faradtsag": {
       "page_id": "42f8968e-752b-8161-bdfb-efc91ce4228b",
@@ -5574,7 +5574,7 @@
     },
     "kezikonyv:10-ai/szakertok": {
       "page_id": "4328968e-752b-8102-8780-f566712f9bf0",
-      "hash": "aaf9955240df"
+      "hash": "050103aa1b9d"
     },
     "kiadasok:0b77e50ff": {
       "page_id": "4328968e-752b-81bf-ae75-dc8c95bded27",
@@ -6010,7 +6010,7 @@
     },
     "jegyek:mezo-r36n9.449": {
       "page_id": "4358968e-752b-810c-bd1e-fda0edfb4f7d",
-      "hash": "1db08f3d7a26"
+      "hash": "425694973a8f"
     },
     "jegyek:mezo-r36n9.447": {
       "page_id": "4358968e-752b-816a-928b-e39613818390",
@@ -6042,7 +6042,7 @@
     },
     "jegyek:mezo-r36n9.459": {
       "page_id": "4368968e-752b-81cf-962d-c4d6bd906d56",
-      "hash": "bc9acefbf6aa"
+      "hash": "5d5e6580059e"
     },
     "dontesek:d-2026-12-14-ai-koltseg": {
       "page_id": "4368968e-752b-81e8-a698-f171c02f74d6",
@@ -6051,6 +6051,66 @@
     "kiadasok:f5eaaae8c": {
       "page_id": "4368968e-752b-819c-9519-e083019382e8",
       "hash": "8a27ebe75977"
+    },
+    "jegyek:mezo-r36n9.463": {
+      "page_id": "4368968e-752b-8161-936e-e3289c875e93",
+      "hash": "605f51772061"
+    },
+    "jegyek:mezo-r36n9.458": {
+      "page_id": "4368968e-752b-81eb-8d46-e88f33f738de",
+      "hash": "9c4ad5ab6ae5"
+    },
+    "jegyek:mezo-r36n9.457": {
+      "page_id": "4368968e-752b-81b6-af2c-e07164de23ef",
+      "hash": "6e6c90641023"
+    },
+    "jegyek:mezo-r36n9.465": {
+      "page_id": "4368968e-752b-81e2-aa49-f02d66c2e6c6",
+      "hash": "087c62238d61"
+    },
+    "jegyek:mezo-r36n9.464": {
+      "page_id": "4368968e-752b-81d9-8668-c0ab716667b5",
+      "hash": "b3ea31052e35"
+    },
+    "jegyek:mezo-r36n9.462": {
+      "page_id": "4368968e-752b-81f9-849d-f9313d71c77d",
+      "hash": "41a89ddbe47b"
+    },
+    "jegyek:mezo-r36n9.461": {
+      "page_id": "4368968e-752b-81d3-9c35-feabf634dfa2",
+      "hash": "072c621aa21e"
+    },
+    "dontesek:d-2026-12-14-boop-fizetos-szintek": {
+      "page_id": "4368968e-752b-816e-babf-feedf96be749",
+      "hash": "8b9fad0af4b9"
+    },
+    "dontesek:d-2026-12-14-edzes-kerdesekkel": {
+      "page_id": "4368968e-752b-815d-858e-eb49d896026a",
+      "hash": "4259f1302d1b"
+    },
+    "dontesek:d-2026-12-14-egyedi-edzes-ajanlas": {
+      "page_id": "4368968e-752b-81aa-91a5-ddb5a3bfa60d",
+      "hash": "938eed8227bb"
+    },
+    "dontesek:d-2026-12-14-boop-heti-joslat-szakertok": {
+      "page_id": "4368968e-752b-8196-b019-c68a8b0e4f69",
+      "hash": "b2c1b1323516"
+    },
+    "dontesek:d-2026-12-14-boop-heti-joslat-szam": {
+      "page_id": "4368968e-752b-8124-8327-f795fcab11a7",
+      "hash": "225a24d824e7"
+    },
+    "dontesek:d-2026-12-14-boop-heti-joslat-hasznos": {
+      "page_id": "4368968e-752b-8187-a954-e96fd507de2a",
+      "hash": "daf48aad6be4"
+    },
+    "kiadasok:08aec4b5a": {
+      "page_id": "4368968e-752b-8141-9321-dd7b08c429ab",
+      "hash": "40b6061318a4"
+    },
+    "kiadasok:e3c68a603": {
+      "page_id": "4368968e-752b-8119-9fa2-cb0594f02448",
+      "hash": "96938a1b970e"
     }
   }
 }
