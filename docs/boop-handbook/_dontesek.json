@@ -3939,5 +3939,18 @@
     "valasztas": "A tulajdonos minden szeletnél friss munkamenetet nyit, és a vezérlő skill megkeresi a következő szeletet, végigviszi, majd frissíti a jegyeket és a haladási naplót az eltérésekkel. Szakaszonként egy jóváhagyás kell. Minden változás kikapcsolva kerül élesbe, és a bekapcsoláshoz külön engedély kell.",
     "miert": "A tulajdonos szerint a program túl nagy egy munkamenethez: „csináljunk most egy skillt amiben minden benne van és mindig friss sessiont fogok hívni”.",
     "kovetkezmeny": "17 helyett 5 döntési pont. Az eltérések a haladási naplóban és a jegyekben követhetők. A szeletek nem futhatnak párhuzamosan."
+  },
+  "d-2026-12-14-rovid-szovegek-gyorsabban": {
+    "cim": "A rövid AI-szövegek kevesebbet gondolkodnak, hogy hamarabb megjelenjenek",
+    "datum": "2026-12-14",
+    "suly": "Közepes",
+    "terulet": [
+      "Boop",
+      "AI és memória"
+    ],
+    "levaltotta": "Minden rövid szöveg (Ma értékelések, ételtipp, napzáró, Szakértők) az alapos gondolkodási szinten futott: 20–35 másodperc várakozás.",
+    "valasztas": "Hét funkció a gyorsabb beállítást kapja: a Ma oldal értékelései, az ételtipp, a napzáró, a Szakértők javaslatai és havi összegzése, a chat továbbkérdezés-gombjai és tanácskozás-jelölése. A chat „ki mondta mit” jelölése marad a mostani. Ugyanebben a munkában: egy ételhez egy tipp készül, az időpont- vagy címmódosítás nem törli, és a Szakértők esti tanácsa rejtett vitakör nélkül fut.",
+    "miert": "20 valódi kérésen összevetve a gyorsabb beállítás kb. háromszor rövidebb várakozást adott azonos minőségben; a „ki mondta mit” jelölés viszont 20-ból 11 esetben forrásokat hagyott ki. A tulajdonos: „Az ajánlott 7”.",
+    "kovetkezmeny": "Az ételtipp kb. 25 helyett 8, a napzáró 24 helyett 7, a Ma értékelések 19 helyett 6 másodperc alatt készülnek el (próbamérés). Az AI-költség kb. havi 0,65 dollárral kisebb. Funkciónként egy beállítással visszaállítható."
   }
 }

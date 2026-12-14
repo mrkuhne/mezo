@@ -18,7 +18,12 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > `feature/operation` key of `reasoning-effort.features` first (e.g. `"[companion_chat/follow_ups]": low`), then the bare
 > feature, then the tier — so one short call of a mixed feature (the chat's follow-ups, a character proposal) can think less
 > without touching its heavy siblings (the chat answer, `character/integrate-complex`). Test:
-> `LlmModelRouterTest.testReasoningEffortFor_shouldPreferTheOperationKey_*`.
+> `LlmModelRouterTest.testReasoningEffortFor_shouldPreferTheOperationKey_*`. Shipped levels (owner pick „Az ajánlott 7”,
+> decision #257) from a replay of 20 real calls per feature/op on `gpt-6-luna`, `high` vs `low`: `low` for
+> `boop_brief/verdicts` (median 18.7 → 6.2 s), `meal_coach/verdict` (24.5 → 7.5 s), `day_review/narrate` (24.0 → 6.5 s),
+> `character/propose` (8.8 → 3.9 s), `character/monthly` (15.6 → 5.8 s), `companion_chat/follow_ups` (2.8 → 2.3 s),
+> `companion_chat/council_attribution` (3.3 → 1.8 s, 18/20 identical). `companion_chat/answer_attribution` stays on the
+> tier: on `low` it dropped sources in 11 of 20 cases. Binding: `CompanionPropertiesIT`.
 
 > **2026-12-14 — the smart model's mark (`mezo-r36n9.458`, decision #250 D7).** `MessageResponse.smartModel` (required boolean): `ai_message.served_smart` is stamped in `ChatService.finishAnswer` = mode ≠ `FAST` and `LlmCallContextHolder.levelFor("companion_chat")` below `DEGRADED` (a budget-degraded turn ran on the cheap model). Rows from before the column fall back to `answer_mode != 'fast'` (`CompanionMapper.smartModel`); user rows are always false. Changeset `202612141400_mezo-r36n9.458_ai_message_served_smart` (one nullable column, no backfill). Test `ChatSmartModelIT`. First slice of paid tiers + Boop credit (spec `docs/superpowers/specs/2026-12-14-boop-fizetos-szintek-kredit-design.md`).
 

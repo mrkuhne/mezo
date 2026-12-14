@@ -28,6 +28,22 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
                 java.util.Map.entry("meal_draft", java.time.Duration.ofSeconds(45)));
     }
 
+    /** mezo-r36n9.486: the bracketed "feature/operation" keys survive binding with their slash intact. */
+    @Test
+    void testLlmConfig_shouldBindThePerOperationEffortKeys_whenContextStarts() {
+        assertThat(properties.llm().openai().reasoningEffort().features())
+            .containsEntry("boop_brief/verdicts", "low")
+            .containsEntry("meal_coach/verdict", "low")
+            .containsEntry("day_review/narrate", "low")
+            .containsEntry("character/propose", "low")
+            .containsEntry("character/monthly", "low")
+            .containsEntry("companion_chat/follow_ups", "low")
+            .containsEntry("companion_chat/council_attribution", "low")
+            .doesNotContainKey("companion_chat/answer_attribution")
+            .doesNotContainKey("character")
+            .doesNotContainKey("companion_chat");
+    }
+
     /** mezo-ozri.2: the shipped default stays Gemini — flipping providers is a YAML edit, not a deploy. */
     @Test
     void testLlmConfig_shouldDefaultToTheGeminiProvider_whenContextStarts() {
