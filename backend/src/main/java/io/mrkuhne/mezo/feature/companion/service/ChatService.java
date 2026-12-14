@@ -296,6 +296,15 @@ public class ChatService {
      */
     @Transactional
     public PreparedTurn prepareTurn(UUID userId, UUID conversationId, SendMessageRequest request) {
+        return prepareTurn(userId, conversationId, request, modeFor(request));
+    }
+
+    /**
+     * mezo-r36n9.453: the streamed path resolves the mode ({@link #modeFor}) BEFORE this transaction opens, so the
+     * classifier's network round trip never holds a connection and an uncommitted question row.
+     */
+    @Transactional
+    public PreparedTurn prepareTurn(UUID userId, UUID conversationId, SendMessageRequest request, AnswerMode mode) {
         AiConversationEntity conversation = conversationService.getOwned(userId, conversationId);
         List<UUID> photoIds = chatPhotoService.validate(userId, request.getPhotoIds());
         UUID fileId = chatFileService.validate(userId, conversationId, request.getFileId());
@@ -315,7 +324,7 @@ public class ChatService {
                 routed.turnContext(), history, request.getContent(),
                 routed.memory().refs(),
                 RecalledMemoriesEnvelope.withExtra(routed.memory().recalled(), routed.extra()),
-                routed.gear(), today, modeFor(request),
+                routed.gear(), today, mode,
                 turnBinding(userId, conversationId, request.getContent(), photoIds, fileId),
                 routed.stableContext());
     }
@@ -395,18 +404,21 @@ public class ChatService {
      * (mezo-r36n9.453, {@link FastPathClassifier}). The resolved mode is what the assistant row stores; the
      * app does not render it, and it lets the log tell fast turns from deep ones.
      */
-    AnswerMode modeFor(SendMessageRequest request) {
+    public AnswerMode modeFor(SendMessageRequest request) {
         AnswerMode requested = AnswerMode.ofWire(request.getMode() == null ? null : request.getMode().getValue());
-        return fastPathClassifier.effectiveMode(request.getContent(), requested);
+        boolean attachment = request.getFileId() != null
+                || (request.getPhotoIds() != null && !request.getPhotoIds().isEmpty());
+        // a photo or a file needs the full path: the cheap model at low effort reads them worse
+        return attachment ? requested : fastPathClassifier.effectiveMode(request.getContent(), requested);
     }
 
     @Transactional
     public MessageResponse sendMessage(UUID userId, UUID conversationId, SendMessageRequest request) {
-        // mezo-r36n9.18: the answer mode is bound for the whole turn (router + planner read it)
-        AnswerMode mode = modeFor(request);
         // mezo-r36n9.313: the question's photos are checked first (ownership, at most four) and bound for the turn
         List<UUID> photoIds = chatPhotoService.validate(userId, request.getPhotoIds());
         UUID fileId = chatFileService.validate(userId, conversationId, request.getFileId());
+        // mezo-r36n9.18: the answer mode is bound for the whole turn (router + planner read it)
+        AnswerMode mode = modeFor(request);
         TurnImages photos = turnBinding(userId, conversationId, request.getContent(), photoIds, fileId);
         return photos.bind(() -> mode.bind(() -> sendMessageInMode(userId, conversationId, request, mode, photoIds, fileId)));
     }

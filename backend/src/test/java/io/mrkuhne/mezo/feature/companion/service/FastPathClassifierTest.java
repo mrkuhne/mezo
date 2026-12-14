@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.feature.companion.llm.AnswerMode;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
+import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
@@ -43,7 +44,7 @@ class FastPathClassifierTest {
     void testEffectiveMode_shouldStayAdaptive_whenTheClassifierFails() {
         FastPathClassifier failing = new FastPathClassifier((system, user) -> {
             throw new IllegalStateException("provider down");
-        }, new FastPathProperties(true), contextHolder);
+        }, new FastPathProperties(true, Duration.ofSeconds(3)), contextHolder);
 
         assertThat(failing.effectiveMode("ettem egy almát", AnswerMode.ADAPTIVE)).isEqualTo(AnswerMode.ADAPTIVE);
     }
@@ -61,11 +62,44 @@ class FastPathClassifierTest {
         FastPathClassifier tagged = new FastPathClassifier((system, user) -> {
             feature.set(contextHolder.get().feature() + "/" + contextHolder.get().operation());
             return "SIMPLE";
-        }, new FastPathProperties(true), contextHolder);
+        }, new FastPathProperties(true, Duration.ofSeconds(3)), contextHolder);
 
         tagged.effectiveMode("ettem egy almát", AnswerMode.ADAPTIVE);
 
         assertThat(feature).hasValue("chat_fast_path/classify");
+    }
+
+    @Test
+    void testEffectiveMode_shouldStayAdaptiveWithinItsDeadline_whenTheCheapModelHangs() {
+        FastPathClassifier hanging = new FastPathClassifier((system, user) -> {
+            try {
+                Thread.sleep(5_000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return "SIMPLE";
+        }, new FastPathProperties(true, Duration.ofMillis(200)), contextHolder);
+
+        long started = System.nanoTime();
+        AnswerMode mode = hanging.effectiveMode("ettem egy almát", AnswerMode.ADAPTIVE);
+
+        assertThat(mode).isEqualTo(AnswerMode.ADAPTIVE);
+        assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(2));
+    }
+
+    @Test
+    void testEffectiveMode_shouldChargeTheAsker_whenTheVerdictRunsOnItsOwnThread() {
+        java.util.UUID asker = java.util.UUID.randomUUID();
+        AtomicReference<java.util.UUID> seen = new AtomicReference<>();
+        FastPathClassifier tagged = new FastPathClassifier((system, user) -> {
+            seen.set(io.mrkuhne.mezo.techcore.security.LlmActorContext.capture());
+            return "SIMPLE";
+        }, new FastPathProperties(true, Duration.ofSeconds(3)), contextHolder);
+
+        io.mrkuhne.mezo.techcore.security.LlmActorContext.runAsOverride(asker,
+            () -> tagged.effectiveMode("ettem egy almát", AnswerMode.ADAPTIVE));
+
+        assertThat(seen).hasValue(asker);
     }
 
     @Test
@@ -77,6 +111,6 @@ class FastPathClassifierTest {
         return new FastPathClassifier((system, user) -> {
             calls.incrementAndGet();
             return answer;
-        }, new FastPathProperties(enabled), contextHolder);
+        }, new FastPathProperties(enabled, Duration.ofSeconds(3)), contextHolder);
     }
 }

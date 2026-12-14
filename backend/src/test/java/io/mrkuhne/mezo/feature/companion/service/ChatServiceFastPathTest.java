@@ -73,7 +73,7 @@ class ChatServiceFastPathTest {
         mock(BoopDayContext.class),
         mock(OwnerToday.class),
         mock(ObjectProvider.class),
-        new FastPathClassifier((system, user) -> "SIMPLE", new FastPathProperties(true), new LlmCallContextHolder()));
+        new FastPathClassifier((system, user) -> "SIMPLE", new FastPathProperties(true, java.time.Duration.ofSeconds(3)), new LlmCallContextHolder()));
 
     @Test
     void testModeFor_shouldSendASimpleRequestWithNoChosenModeDownTheFastPath() {
@@ -90,5 +90,18 @@ class ChatServiceFastPathTest {
         request.setMode(SendMessageRequest.ModeEnum.THINKING);
 
         assertThat(chatService.modeFor(request)).isEqualTo(AnswerMode.THINKING);
+    }
+
+    @Test
+    void testModeFor_shouldKeepAPhotoOrFileQuestionOnTheFullPath() {
+        SendMessageRequest photo = new SendMessageRequest();
+        photo.setContent("mennyi kalória van ebben az ebédben?");
+        photo.setPhotoIds(List.of(java.util.UUID.randomUUID()));
+        SendMessageRequest file = new SendMessageRequest();
+        file.setContent("mit jelent ez a mai edzéstervben?");
+        file.setFileId(java.util.UUID.randomUUID());
+
+        assertThat(chatService.modeFor(photo)).isEqualTo(AnswerMode.ADAPTIVE);
+        assertThat(chatService.modeFor(file)).isEqualTo(AnswerMode.ADAPTIVE);
     }
 }

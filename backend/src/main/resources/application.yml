@@ -985,6 +985,8 @@ mezo:
       # runs as AnswerMode.FAST — cheap model, low reasoning, one round. FastPathClassifier; every doubt stays adaptive.
       fast-path:
         enabled: true
+        # Hard deadline of the one-word verdict; past it the turn stays adaptive (measured verdicts: well under 1 s).
+        timeout: 3s
       # Bounded dependent retrieval batches, sharing tools.max-calls-per-turn.
       max-read-rounds: 5
       # Recent history plus on-demand older pages; all sizes have explicit truncation markers.

@@ -5,7 +5,15 @@ import io.mrkuhne.mezo.feature.companion.llm.AnswerMode;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
+import io.mrkuhne.mezo.techcore.security.LlmActorContext;
 import java.util.Locale;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -37,6 +45,8 @@ public class FastPathClassifier {
     private final GearClassifier.CheapCompletion completion;
     private final FastPathProperties properties;
     private final LlmCallContextHolder llmCallContextHolder;
+    /** The verdict runs here so a hanging provider cannot hold the turn past {@link FastPathProperties#timeout()}. */
+    private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
 
     public FastPathClassifier(GearClassifier.CheapCompletion completion, FastPathProperties properties,
                               LlmCallContextHolder llmCallContextHolder) {
@@ -54,13 +64,24 @@ public class FastPathClassifier {
         if (requested != AnswerMode.ADAPTIVE || !properties.enabled() || userMessage == null || userMessage.isBlank()) {
             return requested;
         }
+        // the verdict runs on its own thread: carry the account over, or the budget and the log see no one
+        UUID actor = LlmActorContext.capture();
+        CompletableFuture<String> verdict = CompletableFuture.supplyAsync(() -> LlmActorContext.runAsCaptured(actor,
+            () -> llmCallContextHolder.runWith(new LlmCallContext("chat_fast_path", "classify", null, null),
+                () -> completion.complete(PROMPT, userMessage))), executor);
         try {
-            String answer = llmCallContextHolder.runWith(new LlmCallContext("chat_fast_path", "classify", null, null),
-                () -> completion.complete(PROMPT, userMessage));
+            String answer = verdict.get(properties.timeout().toMillis(), TimeUnit.MILLISECONDS);
             boolean simple = answer != null && answer.trim().toUpperCase(Locale.ROOT).equals("SIMPLE");
             log.debug("fast path: {} (answer {})", simple ? "FAST" : "ADAPTIVE", answer);
             return simple ? AnswerMode.FAST : AnswerMode.ADAPTIVE;
-        } catch (RuntimeException e) {
+        } catch (TimeoutException e) {
+            verdict.cancel(true);
+            log.info("fast path classifier passed its {} deadline, staying adaptive", properties.timeout());
+            return AnswerMode.ADAPTIVE;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return AnswerMode.ADAPTIVE;
+        } catch (ExecutionException | RuntimeException e) {
             log.debug("fast path classifier failed, staying adaptive: {}", e.toString());
             return AnswerMode.ADAPTIVE;
         }
