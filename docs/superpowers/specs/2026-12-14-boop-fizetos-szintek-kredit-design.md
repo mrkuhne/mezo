@@ -36,6 +36,8 @@ a second round later) and this work does not touch its files; it prices on the p
 | D3 | Month end? | „Plafonig gyűlik” | Nothing expires. The monthly subscription top-up only fills up to a ceiling (2× the monthly grant). The header number never drops by itself. |
 | D4 | Free tier? | „Kóstoló + próbahét” | Free: every non-AI function without limit; AI only from credits earned by logging, plus one Ma evaluation a week and the short weekly review. New users get a **7-day free Plus trial** (App Store introductory offer). |
 | D5 | Price level? | „Magasabb ár” | Plus **6 990 Ft/month**, Pro **16 990 Ft/month**. Prices and allowances live on the server, so they can move after the second cost-reduction round without an app release. |
+| D6 | The two existing users (and the owner)? | „most mindenki Pro-t kap” | Every account is comped **Pro** for now. Reading (correctable): until purchases are live (slice 4) every account, new ones included, is Pro; from then on the existing accounts stay comped Pro and new sign-ups start on Free with the 7-day Plus trial. |
+| D7 | How does the chat show the model? | „a chatben egy picike ikonnal mostantól akkor jelezzük kérlek, ha az okos modellt használja valaki. UX UI kérdés” | A **tiny icon marks an answer made by the smart model** (a deep answer); quick answers carry no mark. Designed in the Simulator spike. „Mostantól”: it does not wait for the tiers — it ships as the first, stand-alone slice, driven by the answer mode the server already stores per message (`ai_message.answer_mode`, effective mode since `.453`). |
 
 Interpretation recorded with D1 (correctable): the balance shows **one decimal** (`12,4`) and rolls up in tenths,
 which also lets a single log be worth a small amount (0,1–0,3).
@@ -154,8 +156,8 @@ megy”) and the owner is alerted. No silent model swap remains anywhere.
   sees the same.
 - **Deep vs quick:** automatic. Boop routes simple requests (logging, short look-ups — the `.453` fast path) to the
   quick model, which never consumes allowance; real questions use a deep answer while the allowance lasts. After that
-  the answer comes on the quick model with the „gyors válasz” mark and „Mélyebben (1 kredit)”, which re-answers the
-  same question on the deep model.
+  the answer comes on the quick model (no mark) with „Mélyebben (1 kredit)”, which re-answers the same question on the
+  deep model; deep answers carry the smart-model icon (D7).
 - **Denied state:** a gated action never fails silently. The server answers `402` with a typed body
   `{reason: ALLOWANCE_USED | NOT_ENOUGH_CREDIT | TIER_REQUIRED, priceTenths, balanceTenths}`; the app shows the unlock
   sheet with the balance, the price, „Kredit vásárlása” and „Szint váltása”. Features are never hidden for lack of
@@ -170,9 +172,10 @@ megy”) and the owner is alerted. No silent model swap remains anywhere.
 
 ### 4.7 Rollout
 
-The server parts (slice 1) ship with **gating off** behind a switch until `.453` is live and the iOS screens exist; then
-it is switched on. Existing accounts get the tier settled with the owner (§2 D6), new sign-ups start on Free with the
-7-day Plus trial once StoreKit (slice 4) is live.
+The smart-model icon (slice 0) ships first, on its own. The server parts (slice 1) ship with **gating off** behind a
+switch until `.453` is live and the iOS screens exist; then it is switched on. Every account is comped Pro (D6) until
+StoreKit (slice 4) is live; from then the three existing accounts stay comped Pro and new sign-ups start on Free with
+the 7-day Plus trial. Production writes: the tier of the three accounts (named in the plan).
 
 ## 5. What the user sees (to be designed in the Simulator spike)
 
@@ -188,8 +191,9 @@ it is switched on. Existing accounts get the tier settled with the owner (§2 D6
    7-day trial on Plus, Terms of Use + Privacy Policy links, restore purchases. Built on StoreKit 2's
    `SubscriptionStoreView` styled to the canon, or a custom view over `Product.purchase()` if the canon can't be met.
 4. **Unlock moment** — when an allowance is used up and the user asks for more: a small sheet „Ez 1 kredit” with the
-   balance after, one button. In the chat: an answer given on the quick model carries a quiet „gyors válasz” mark and a
-   „Mélyebben (1 kredit)” action. No dialogs stacking, no countdowns.
+   balance after, one button. In the chat (D7): a deep answer carries a tiny smart-model icon (VoiceOver: „Okos
+   modell”); a quick answer has no mark. When the deep allowance is used up, a quick answer to a real question offers
+   „Mélyebben (1 kredit)”. No dialogs stacking, no countdowns.
 5. **Free user** — sees the same screens; AI entry points show their credit price on the button („Felismerés ·
    0,2”). The home and logging look identical to Plus.
 
@@ -259,6 +263,8 @@ Net revenue per month = price ÷ 1,27 (Hungarian VAT) × (1 − 15 % App Store, 
 - **Purchases:** `POST /api/credit/apple/notifications` (ASSN V2, JWS-verified) for SUBSCRIBED / DID_RENEW / EXPIRED
   / REFUND / ONE_TIME_CHARGE; the app also posts each verified transaction after purchase for instant effect.
   Refund of a pack → WITHHOLD from future credits (number never drops) or block spending below zero.
+- **Smart-model icon:** `ai_message.answer_mode` (adaptive / thinking / fast) already exists; `.453` stores the
+  effective mode. Expose it on the chat message DTO (contract + iOS model); deep = not `fast`.
 - **iOS:** `BoopCore/Credit/CreditStore.swift` (balance, allowances, prices; cached, refreshed on foreground and after
   any gated action), `BoopDesign` counter component with the roll-up motion, Keretem page, tier chooser, unlock sheet,
   chat „gyors válasz” mark. StoreKit 2 (iOS 26 target, so every current API is available).
@@ -266,6 +272,8 @@ Net revenue per month = price ÷ 1,27 (Hungarian VAT) × (1 − 15 % App Store, 
 
 ## 10. Slices (each mergeable, each with its own „Kész, ha…”; refined in the plan)
 
+0. **Smart-model icon in the chat** (D7): the chat API exposes each answer's effective mode; the bubble shows the
+   tiny icon on deep answers. Independent of everything below.
 1. **Ledger + tiers on the server**, no purchases yet: tier column, ledger, allowances, policy, gates, the owner →
    Pro; the cap becomes a fuse.
 2. **iOS: counter, Keretem, chat mark, unlock sheet** against slice 1 (tier set by hand).
@@ -276,7 +284,7 @@ Net revenue per month = price ÷ 1,27 (Hungarian VAT) × (1 − 15 % App Store, 
 
 ## 11. Left to the builder / later
 
-- Exact placement of the counter per room, the roll-up curve and duration, the icon (spike).
+- Exact placement of the counter per room, the roll-up curve and duration, the counter icon and the smart-model icon (spike).
 - Yearly plans, family sharing, a higher „Max” tier for power users (after real usage data).
 - Repricing after the second cost-reduction round (configuration only).
 - English strings for the new screens (language switch).
