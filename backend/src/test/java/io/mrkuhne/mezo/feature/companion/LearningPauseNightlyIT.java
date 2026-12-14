@@ -75,7 +75,10 @@ class LearningPauseNightlyIT extends AbstractIntegrationTest {
         assertThat(embeddings.findByKindAndRefId(MemoryEmbeddingEntity.KIND_JOURNAL_ENTRY, control.getId())).isPresent();
 
         var pausedNote = checkIns.createCheckIn(owner, day, "08:00", 3, 3, "Titkos kajaktúra a check-inben.");
-        var controlNote = checkIns.createCheckIn(owner, day, "20:00", 3, 3, "Hegymászás a check-inben, jó volt.");
+        // mezo-r36n9.459: two days back — the 10-hour pause reaches into yesterday before 05:00, and the sweep
+        // skips every day a pause touched, so a control on yesterday was skipped in the small hours
+        var controlNote = checkIns.createCheckIn(owner, day.minusDays(1), "20:00", 3, 3,
+                "Hegymászás a check-inben, jó volt.");
         backdater.backdate("check_in", pausedNote.getId(), now.minus(7, ChronoUnit.HOURS));
         noteCatchUp.run(owner, LocalDate.now());
         assertThat(embeddings.findByKindAndRefId(MemoryEmbeddingEntity.KIND_CHECKIN_NOTE, controlNote.getId())).isPresent();
