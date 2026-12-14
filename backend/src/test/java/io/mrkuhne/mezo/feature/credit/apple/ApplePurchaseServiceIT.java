@@ -40,7 +40,8 @@ class ApplePurchaseServiceIT extends ApiIntegrationTest {
     @Autowired private PlatformTransactionManager txManager;
     @Autowired private MonthlyGrantJob grantJob;
 
-    private static final Instant FUTURE = Instant.now().plus(30, ChronoUnit.DAYS);
+    // microseconds: the DB column keeps micros, and Linux clocks give nanos (a round-trip would never compare equal)
+    private static final Instant FUTURE = Instant.now().plus(30, ChronoUnit.DAYS).truncatedTo(ChronoUnit.MICROS);
 
     private static AppleTransaction tx(String id, String product, UUID token, Instant expires, Instant revoked) {
         return new AppleTransaction(id, "orig-" + product + "-" + token, product, token, expires, revoked);

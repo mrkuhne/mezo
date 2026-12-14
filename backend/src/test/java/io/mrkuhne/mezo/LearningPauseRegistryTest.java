@@ -77,6 +77,9 @@ class LearningPauseRegistryTest {
             Map.entry("io.mrkuhne.mezo.feature.capacity.service.CalendarTodoWatcher", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.proactive.service.CompanionMessageEventListener", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.capacity.service.EventScoringRunner", neutral()),
+            // credit: grants and pays credits from counts of what was logged; never turns content into knowledge
+            Map.entry("io.mrkuhne.mezo.feature.credit.service.MonthlyGrantJob", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.credit.service.reward.DayRewardJob", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.goal.service.ExpenditureWeekNotificationListener", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.companion.flags.service.FlagEvaluationListener", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.companion.flags.service.FlagSweepJob", neutral()),

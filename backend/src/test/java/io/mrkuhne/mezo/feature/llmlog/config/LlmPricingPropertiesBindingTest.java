@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.llmlog.config;
 import io.mrkuhne.mezo.feature.llmlog.entity.ReasoningBilling;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.context.properties.bind.PropertySourcesPlaceholdersResolver;
 import org.springframework.boot.context.properties.source.ConfigurationPropertySources;
 import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.core.env.PropertySource;
@@ -27,7 +28,8 @@ class LlmPricingPropertiesBindingTest {
         List<PropertySource<?>> sources =
             new YamlPropertySourceLoader().load("application.yml", new ClassPathResource("application.yml"));
         sources.forEach(env.getPropertySources()::addFirst);
-        return new Binder(ConfigurationPropertySources.get(env));
+        // resolve ${ENV:default} placeholders the way Spring does (mezo.llm-log.budget.degrade-enabled uses one)
+        return new Binder(ConfigurationPropertySources.get(env), new PropertySourcesPlaceholdersResolver(env));
     }
 
     @Test
