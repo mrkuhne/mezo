@@ -865,6 +865,11 @@ mezo:
       degrade-at-percent: 67          # every call routes onto the provider's cheap tier
       throttle-cron-at-percent: 90    # the expensive background generators below are suspended too
       stop-at-percent: 100            # every capped call is refused until the window rolls
+      # mezo-r36n9.458 §4.5 (paid tiers): the cap becomes a per-tier safety fuse (mezo.credit.fuse-usd) and the
+      # silent cheap-model swap goes away. Both flip together with mezo.credit.gating-enabled (plan Task 9), when the
+      # tier limits are what bounds the cost; until then today's cap + degrade step stand.
+      degrade-enabled: ${MEZO_LLM_BUDGET_DEGRADE_ENABLED:true}
+      tier-fuse-enabled: ${MEZO_LLM_BUDGET_TIER_FUSE_ENABLED:false}
       # Suspended from the throttle step up: the expensive generators nobody is sitting and waiting
       # for. Each is an idempotent catch-up inside UserFanOut's per-user try/catch, so a refusal just
       # skips one run. Slugs must match the first argument of a real `new LlmCallContext(...)` — a

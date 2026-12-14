@@ -88,6 +88,8 @@ public struct ChatMessage: Equatable, Identifiable, Sendable, Codable {
     /// The server's after-answer check of what the answer built on (mezo-r36n9.371): `pending`, `done`, `failed`,
     /// `skipped`, or nil on older answers.
     public var attribution: String?
+    /// mezo-r36n9.458: why a failed question failed, when it is worth saying (the AI cost fuse); nil = the retry line.
+    public var failureNote: String?
     /// Boop's action cards under the answer (mezo-r36n9.407) — optional so older saved conversations still load.
     public var actionCards: [ChatAction]?
     /// The smart model made this answer (mezo-r36n9.458, D7) — stored optional so older saved conversations still load.

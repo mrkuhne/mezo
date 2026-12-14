@@ -331,13 +331,23 @@ public final class ChatStore2 {
                     messages.removeAll { $0.id == answerId }
                     append(answer: message, for: question.id)
                     return
-                case .failed:
+                case .failed(let code):
                     finishBroken(answerId: answerId, started: started, question: question.id)
+                    if !started, let text = ChatFailure.note(status: nil, code: code) {
+                        note(question.id, text)
+                        saveCache()
+                    }
                     return
                 }
             }
         } catch ChatStreamError.offline where !started && !heard && !withPhotos {
             await enqueue(question)
+            return
+        } catch ChatStreamError.http(429) where !started {
+            // mezo-r36n9.458: the AI cost fuse — said honestly, not as a generic failure
+            mark(question.id, .failed)
+            note(question.id, ChatFailure.note(status: 429, code: nil))
+            saveCache()
             return
         } catch ChatStreamError.http(400) where !started && !heard && withPhotos && !reuploaded {
             // the uploads belong to another conversation (the thread changed since): upload them into this one, once
@@ -349,6 +359,11 @@ public final class ChatStore2 {
             log.info("chat stream broke: \(String(describing: error), privacy: .public)")
         }
         finishBroken(answerId: answerId, started: started, question: question.id)
+    }
+
+    /// mezo-r36n9.458: the reason a failed question shows instead of the retry line.
+    private func note(_ id: String, _ text: String?) {
+        if let i = messages.firstIndex(where: { $0.id == id }) { messages[i].failureNote = text }
     }
 
     /// The arrived text stays and offers *Újra*; with nothing arrived the question itself offers it.
@@ -810,7 +825,10 @@ public final class ChatStore2 {
     #endif
 
     private func mark(_ id: String, _ state: ChatMessage.State) {
-        if let i = messages.firstIndex(where: { $0.id == id }) { messages[i].state = state }
+        if let i = messages.firstIndex(where: { $0.id == id }) {
+            messages[i].state = state
+            if state != .failed { messages[i].failureNote = nil }
+        }
     }
 
     static func dayString(_ date: Date, _ calendar: Calendar) -> String {

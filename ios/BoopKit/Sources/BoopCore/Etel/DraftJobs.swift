@@ -43,6 +43,8 @@ extension FoodClient: DraftJobClient {
             case .accepted(let ok): return Self.map(try ok.body.json)
             case .unauthorized: throw FoodFetchError.unauthorized
             case .badRequest: throw FoodFetchError.rejected
+            // mezo-r36n9.458: Free's AI draft needs the priced tap (only once gating is on)
+            case .code402: throw FoodFetchError.rejected
             case .serviceUnavailable: throw FoodFetchError.unavailable
             case .undocumented: throw FoodFetchError.server
             }

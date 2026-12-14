@@ -1,0 +1,18 @@
+import SwiftUI
+import BoopCore
+
+/// mezo-r36n9.458: keeps the credit counter current — on open and on every return to the foreground. Gated actions
+/// and saved captures refresh it themselves when they answer.
+struct CreditTriggers: View {
+    let store: CreditStore
+    @Environment(\.scenePhase) private var phase
+
+    var body: some View {
+        Color.clear
+            .task { await store.refresh() }
+            .onChange(of: phase) { _, now in
+                if now == .active { Task { await store.refresh() } }
+            }
+            .accessibilityHidden(true)
+    }
+}

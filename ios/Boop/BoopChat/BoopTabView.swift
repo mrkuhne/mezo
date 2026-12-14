@@ -505,7 +505,16 @@ struct BoopTabView: View {
                         .textSelection(.enabled)
                 }
             }
-            if m.state == .failed {
+            if m.state == .failed, let note = m.failureNote {
+                // mezo-r36n9.458: the AI cost fuse — honest words, no retry button (it would fail the same way today)
+                Text(note).font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
+                    .frame(minHeight: 44)
+                Button { drop(m.id) } label: {
+                    Text("Elvetem").font(.footnote.weight(.medium)).foregroundStyle(VK.ink3).frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Elvetem ezt a kérdést")
+            } else if m.state == .failed {
                 Button { retry(m.id) } label: {
                     Text("Nem sikerült elküldeni · Újra").font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
                         .frame(minHeight: 44)

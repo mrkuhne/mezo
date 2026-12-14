@@ -17,6 +17,8 @@ struct RootView: View {
     @State private var workoutFolder: URL?
     /// The Pénz area's data (L5): the area page and the cash capture read the same store.
     @State private var penz: PenzStore?
+    /// mezo-r36n9.458: the credit counter, Keretem and the unlock sheet read this one store.
+    @State private var credit: CreditStore?
     /// The Levél area's data (mezo-r36n9.39): the morning post, the mailbox, the rules.
     @State private var level: LevelStore?
     /// The Évad page's data (B6, mezo-r36n9.16): the season overview, its cache and the season writes.
@@ -111,6 +113,7 @@ struct RootView: View {
         .environment(\.serverCache, cache)
         .environment(\.workoutFolder, workoutFolder)
         .environment(penz)
+        .environment(credit)
         .environment(level)
         .environment(evad)
         .environment(suly)
@@ -142,6 +145,7 @@ struct RootView: View {
             }
         }
         .background { if let ritmus, let penz, case .ready = session.state { PenzTriggers(env: ritmus, store: penz) } }
+        .background { if let credit, case .ready = session.state { CreditTriggers(store: credit) } }
         .background {
             if let ritmus, let kapacitasStore, case .ready = session.state { KapacitasTriggers(env: ritmus, store: kapacitasStore) }
         }
@@ -172,7 +176,7 @@ struct RootView: View {
             session.storePhotos(in: nil)
             Task { await WorkoutLiveActions.activities.endAll() }     // a workout card never outlives the account
             ritmus?.retire(); link = nil; morning = nil; ritmus = nil; food = nil; train = nil; cache = nil; workoutFolder = nil
-            penz = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; tudas?.clear(); tudas = nil; learningPause = nil; szakertok?.clear(); szakertok = nil; szokasok?.clear(); szokasok = nil; aHeted = nil; if let c = csengo { Task { await c.signOut() } }; csengo = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
+            penz = nil; credit = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; tudas?.clear(); tudas = nil; learningPause = nil; szakertok?.clear(); szakertok = nil; szokasok?.clear(); szokasok = nil; aHeted = nil; if let c = csengo { Task { await c.signOut() } }; csengo = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
             BackgroundSyncHost.ritmus = nil; return
         }
         if link?.userId != me.id {
@@ -196,6 +200,7 @@ struct RootView: View {
                 cache = ServerCache(directory: previewCache)
                 let previewPenz = PenzStore(client: PenzPreview.client, cache: cache)
                 penz = previewPenz
+                credit = CreditStore(client: CreditPreview.client, cache: cache)
                 Task { await PenzPreview.primeCache(previewCache) }
                 level = LevelStore(client: LevelPreview.client, cache: cache)
                 Task { await LevelPreview.primeCache(previewCache) }
@@ -251,6 +256,7 @@ struct RootView: View {
             food = FoodClient(client: session.client, photos: session.photos)
             train = liveTrain
             penz = PenzStore(client: PenzClient(raw: session.raw), cache: cache)
+            credit = CreditStore(client: CreditClient(raw: session.raw), cache: cache)
             level = LevelStore(client: LevelClient(raw: session.raw), cache: cache)
             evad = EvadStore(client: EvadClient(raw: session.raw), cache: cache)
             suly = SulyStore(evad: EvadClient(raw: session.raw), client: SulyClient(raw: session.raw), health: HealthKitReader(), cache: cache)

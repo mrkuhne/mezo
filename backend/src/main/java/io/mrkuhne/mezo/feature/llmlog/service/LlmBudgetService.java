@@ -6,6 +6,8 @@ import io.mrkuhne.mezo.feature.llmlog.context.LlmBudgetLevel;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallStatus;
 import io.mrkuhne.mezo.feature.llmlog.repository.LlmLogRepository;
 import io.mrkuhne.mezo.techcore.security.LlmActorContext;
+import io.micrometer.core.instrument.MeterRegistry;
+import java.util.Optional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
@@ -51,6 +53,19 @@ public class LlmBudgetService implements LlmBudgetGate {
 
     /** The blind-cap warning is worth saying, and worth saying ONCE per boot rather than per call. */
     private final AtomicBoolean blindWarningLogged = new AtomicBoolean();
+    /** mezo-r36n9.458: the per-tier fuse source and the trip counter; setter-injected, both optional. */
+    private ActorTierLookup actorTierLookup;
+    private MeterRegistry meterRegistry;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setActorTierLookup(ActorTierLookup actorTierLookup) {
+        this.actorTierLookup = actorTierLookup;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setMeterRegistry(MeterRegistry meterRegistry) {
+        this.meterRegistry = meterRegistry;
+    }
 
     @Override
     @Transactional(readOnly = true)
@@ -70,14 +85,25 @@ public class LlmBudgetService implements LlmBudgetGate {
 
         Instant since = Instant.now().minus(Duration.ofDays(budget.cycleDays()));
         BigDecimal spent = llmLogRepository.sumCostSince(since, actor, CallStatus.ERROR);
+        // mezo-r36n9.458 §4.5: with the tier fuse on, the cap is the account's tier fuse
+        Optional<ActorTierLookup.ActorFuse> fuse = budget.tierFuseEnabled() && actorTierLookup != null
+            ? actorTierLookup.fuseFor(actor) : Optional.empty();
+        BigDecimal cap = fuse.map(ActorTierLookup.ActorFuse::usd).orElse(budget.hardCapUsd());
         BigDecimal percent = spent.multiply(HUNDRED)
-            .divide(budget.hardCapUsd(), 4, RoundingMode.HALF_UP);
+            .divide(cap, 4, RoundingMode.HALF_UP);
 
         LlmBudgetLevel level = levelOf(percent, budget);
+        if (level == LlmBudgetLevel.DEGRADED && !budget.degradeEnabled()) {
+            level = LlmBudgetLevel.OK;   // no silent model swap: the tier limits decide, the fuse only stops
+        }
         if (level != LlmBudgetLevel.OK) {
             log.info("LLM budget {} for user {}: ${} of ${} over {}d ({}%)",
-                level, actor, spent, budget.hardCapUsd(), budget.cycleDays(),
+                level, actor, spent, cap, budget.cycleDays(),
                 percent.setScale(1, RoundingMode.HALF_UP));
+        }
+        if (level == LlmBudgetLevel.STOPPED && meterRegistry != null) {
+            meterRegistry.counter("mezo_llm_fuse_tripped", "tier",
+                fuse.map(ActorTierLookup.ActorFuse::tier).orElse("NONE")).increment();
         }
         return level;
     }

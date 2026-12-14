@@ -64,6 +64,51 @@ class LlmBudgetServiceTest {
         return seen.get();
     }
 
+    // --- mezo-r36n9.458 §4.5: the cap becomes a per-tier fuse, with no silent model swap ---------
+
+    @SuppressWarnings("unchecked")
+    private LlmBudgetService fuseService(String tier, String fuseUsd) {
+        ObjectProvider<EventPublishingLlmCallRecorder> provider = mock(ObjectProvider.class);
+        when(provider.getIfAvailable()).thenReturn(mock(EventPublishingLlmCallRecorder.class));
+        LlmLogProperties base = properties(true);
+        LlmLogProperties.Budget b = base.budget();
+        LlmLogProperties props = new LlmLogProperties(base.maxPayloadChars(), base.zone(), base.executor(),
+            base.retention(), new LlmLogProperties.Budget(true, b.hardCapUsd(), b.cycleDays(), b.degradeAtPercent(),
+                b.throttleCronAtPercent(), b.stopAtPercent(), b.throttledFeatures(), b.exemptFeatures(), false, true));
+        LlmBudgetService service = new LlmBudgetService(repository, props, provider);
+        service.setActorTierLookup(actor -> java.util.Optional.of(
+            new ActorTierLookup.ActorFuse(tier, new BigDecimal(fuseUsd))));
+        service.setMeterRegistry(new io.micrometer.core.instrument.simple.SimpleMeterRegistry());
+        return service;
+    }
+
+    @Test
+    void fuseFollowsTier() {
+        spent("59.00");
+        assertThat(levelAs(USER, "companion_chat", fuseService("PRO", "60"))).isNotEqualTo(LlmBudgetLevel.STOPPED);
+        spent("61.00");
+        assertThat(levelAs(USER, "companion_chat", fuseService("PRO", "60"))).isEqualTo(LlmBudgetLevel.STOPPED);
+        spent("5.10");
+        assertThat(levelAs(USER, "companion_chat", fuseService("FREE", "5"))).isEqualTo(LlmBudgetLevel.STOPPED);
+    }
+
+    @Test
+    void noDegradeWhenDisabled() {
+        spent("48.00");   // 80 % of a 60 USD fuse
+        assertThat(levelAs(USER, "companion_chat", fuseService("PRO", "60"))).isEqualTo(LlmBudgetLevel.OK);
+    }
+
+    @Test
+    void trippedFuseIsCountedByTier() {
+        spent("61.00");
+        LlmBudgetService service = fuseService("PRO", "60");
+        io.micrometer.core.instrument.simple.SimpleMeterRegistry registry =
+            new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
+        service.setMeterRegistry(registry);
+        levelAs(USER, "companion_chat", service);
+        assertThat(registry.counter("mezo_llm_fuse_tripped", "tier", "PRO").count()).isEqualTo(1.0);
+    }
+
     @Test
     void testLevelFor_shouldReportOk_whenSpendIsBelowEveryThreshold() {
         spent("3.49");
