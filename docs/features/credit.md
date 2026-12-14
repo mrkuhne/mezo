@@ -85,7 +85,17 @@ ceiling, next grant, renewal, allowances, prices, tiers, pack, storeEnabled), `P
 
 ## 5. Integrations
 
-LLM cost ledger (fuse), Micrometer/vmalert, App Store (Tasks 10–12, hidden until the owner's App Store Connect setup).
+LLM cost ledger (fuse), Micrometer/vmalert, and the **App Store** (Task 10, server side): the app posts each StoreKit
+transaction to `POST /api/credit/apple/transactions`; Apple posts App Store Server Notifications V2 to
+`POST /api/credit/apple/notifications` (its own permit-all chain — the JWS is the proof). `LibraryAppleVerifier`
+(App Store Server Library 3.5.0) checks the chain up to the bundled Apple Root CA - G3, the bundle id, the app id
+(`MEZO_CREDIT_APPLE_APP_ID`, needed for Production) and the environment (`Sandbox | Production | Xcode`, Xcode only
+with `accept-xcode`); anything unverifiable answers 400 `CREDIT_APPLE_UNVERIFIED` and changes nothing.
+`ApplePurchaseService`: products `boop.plus.monthly`, `boop.pro.monthly` (one group, the 7-day trial is Plus's intro
+offer), `boop.credit.40`; subscription → tier + expiry + original transaction id, an upgrade grants at once
+(`grant:upgrade:<tx>`), a downgrade waits for the renewal (`pending_tier`), expiry/refund → Free unless comped
+(balance kept); pack → BUY 400 (`buy:<tx>`, app post and notification dedupe), refunded pack → REFUND up to the
+balance, the rest `debt_tenths`; a transaction whose app-account token is another user's is ignored.
 
 ## 6. How to use it (consume)
 
@@ -100,7 +110,7 @@ a Keretem label in `KeretemLabels`.
 ## 8. Testing
 
 `CreditApiIT`, `MonthlyGrantJobIT`, `ChatAllowanceIT`, `ChatAllowanceOffIT`, `CreditEarnIT`, `BackgroundTierIT`, `LazyGateIT`,
-`LlmBudgetServiceTest` (fuse), iOS `CreditStoreTests`, `CreditFormatTests`, `ChatDeepenTests`, `KeretemLabelsTests`.
+`ApplePurchaseServiceIT`, `LlmBudgetServiceTest` (fuse), iOS `CreditStoreTests`, `CreditFormatTests`, `ChatDeepenTests`, `KeretemLabelsTests`.
 
 ## 9. Decisions, gotchas & deferred
 

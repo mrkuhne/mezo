@@ -696,13 +696,14 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **services:** `AllowanceService`, `CreditEarnListener`, `CreditGate`, `CreditLedgerService`,
     `CreditOverviewService`, `CreditPeriods`, `CreditTierLookup`, `MonthlyGrantJob`, `TierService`
   - **controllers→contract:** `CreditController`→`CreditApi`, `CreditExceptionHandler`
-  - **config:** `CreditProperties`
-  - **other:** `CreditKind`, `Tier`
-- **Contract** `api/feature/credit/credit.yml` — 2 operations
-  - **endpoints:** GET /api/credit/me · POST /api/credit/extras
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/credit` — 10 IT + 2 unit
-  - **ITs:** `BackgroundTierIT`, `ChatAllowanceIT`, `ChatAllowanceOffIT`, `CreditApiIT`, `CreditEarnIT`,
-    `CreditGateIT`, `CreditGateOffIT`, `CreditLedgerServiceIT`, `LazyGateIT`, `MonthlyGrantJobIT`
+  - **config:** `AppleNotificationSecurityConfig`, `CreditProperties`
+  - **other:** `ApplePurchaseService`, `AppleVerifier`, `CreditKind`, `LibraryAppleVerifier`, `Tier`
+- **Contract** `api/feature/credit/credit.yml` — 4 operations
+  - **endpoints:** GET /api/credit/me · POST /api/credit/extras · POST /api/credit/apple/transactions ·
+    POST /api/credit/apple/notifications
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/credit` — 11 IT + 2 unit
+  - **ITs:** `ApplePurchaseServiceIT`, `BackgroundTierIT`, `ChatAllowanceIT`, `ChatAllowanceOffIT`, `CreditApiIT`,
+    `CreditEarnIT`, `CreditGateIT`, `CreditGateOffIT`, `CreditLedgerServiceIT`, `LazyGateIT`, `MonthlyGrantJobIT`
   - **populators:** `AiConversationPopulator`, `DatabasePopulator`
 
 ### dayclose

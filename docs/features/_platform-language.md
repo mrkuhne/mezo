@@ -81,6 +81,8 @@ related: [_platform-auth-security, _platform-design-system, companion, settings,
 
 # Language — Feature Documentation
 
+> **Change 2026-12-14 (App Store purchases, `mezo-r36n9.458` Task 10):** message key `CREDIT_APPLE_UNVERIFIED` (hu + en). See [credit](credit.md).
+
 > **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** new message keys for the credit 402 refusals and `COMPANION_MESSAGE_NOT_FOUND` (hu + en). See [credit](credit.md).
 
 > **2026-12-09 — reviewed after Boop „Az egy AI” slice 1 (`mezo-r36n9.18`, no mechanism change).** One new error key in both bundles (parity kept): `COMPANION_DAILY_CONVERSATION`. The new prompts (follow-ups, tone line) are Hungarian like every Boop prompt and follow the output-language directive unchanged.
