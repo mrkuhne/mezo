@@ -2,7 +2,9 @@ package io.mrkuhne.mezo.feature.credit.controller;
 
 import io.mrkuhne.mezo.api.controller.CreditApi;
 import io.mrkuhne.mezo.api.dto.CreditExtraRequest;
+import io.mrkuhne.mezo.api.dto.CreditDay;
 import io.mrkuhne.mezo.api.dto.CreditOverview;
+import io.mrkuhne.mezo.feature.credit.service.reward.CreditDayService;
 import io.mrkuhne.mezo.feature.credit.service.CreditGate;
 import io.mrkuhne.mezo.feature.credit.service.CreditOverviewService;
 import io.mrkuhne.mezo.techcore.credit.CreditDays;
@@ -24,10 +26,16 @@ public class CreditController implements CreditApi {
     private final CreditGate gate;
     private final CurrentUserId currentUserId;
     private final ApplePurchaseService apple;
+    private final CreditDayService dayService;
 
     @Override
     public CreditOverview getCreditOverview() {
         return overviewService.overview(currentUserId.get(), CreditDays.today());
+    }
+
+    @Override
+    public CreditDay getCreditDay() {
+        return dayService.day(currentUserId.get(), CreditDays.today());
     }
 
     @Override

@@ -20514,6 +20514,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+  /api/credit/day:
+    get:
+      tags:
+        - Credit
+      operationId: getCreditDay
+      summary: >-
+        What the planned day earns — today's items so far, yesterday's earning
+        and the week toward its bonus (Keretem)
+      responses:
+        '200':
+          description: The day and the week
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditDay'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
   /api/credit/extras:
     post:
       tags:
@@ -48680,6 +48701,98 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CreditTierRow'
+    CreditDayItem:
+      type: object
+      required:
+        - key
+        - tenths
+        - status
+        - detail
+      properties:
+        key:
+          type: string
+          description: >-
+            chain-morning | chain-evening | checkins | food | training |
+            perfect-day
+        tenths:
+          type: integer
+          description: What the item pays when done
+        status:
+          type: string
+          enum:
+            - done
+            - open
+            - none
+          description: 'none = not part of the day (not planned, skipped with a reason)'
+        detail:
+          type: string
+          description: 'Short Hungarian line, e.g. „2 / 4 megvan”'
+    CreditWeekDay:
+      type: object
+      required:
+        - date
+        - state
+      properties:
+        date:
+          type: string
+          format: date
+        state:
+          type: string
+          enum:
+            - perfect
+            - short
+            - neutral
+            - today
+            - ahead
+    CreditDay:
+      type: object
+      required:
+        - date
+        - todayTenths
+        - maxTenths
+        - yesterdayTenths
+        - neutral
+        - items
+        - week
+        - weekPerfectDays
+        - weekNeededDays
+        - weekBonusTenths
+        - weekNeutralDays
+      properties:
+        date:
+          type: string
+          format: date
+        todayTenths:
+          type: integer
+          description: What today would pay as it stands (paid at night)
+        maxTenths:
+          type: integer
+          description: The most one day pays
+        yesterdayTenths:
+          type: integer
+          description: What the night judge paid for yesterday
+        neutral:
+          type: boolean
+          description: 'Today is a kímélő day: nothing is paid, nothing is missed'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreditDayItem'
+        week:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreditWeekDay'
+        weekPerfectDays:
+          type: integer
+        weekNeededDays:
+          type: integer
+          description: >-
+            Perfect days the week needs for its bonus, counting the days still
+            ahead as real days
+        weekBonusTenths:
+          type: integer
+        weekNeutralDays:
+          type: integer
     AppleSignedTransaction:
       type: object
       required:
