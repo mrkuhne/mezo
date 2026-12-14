@@ -47,12 +47,26 @@ class MonthlyGrantJobIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void grantIsOncePerCycleDayAndOnlyOnIt() {
+    void grantIsOncePerCycle() {
+        // a missed run (the account appeared after the night job) is caught up later in the same cycle, once
         UUID u = pro("grant-once@test.local", 0);
+        job.grant(LocalDate.of(2026, 11, 20));
+        assertThat(ledger.balance(u)).isEqualTo(500);
         job.grant(LocalDate.of(2026, 12, 13));
-        assertThat(ledger.balance(u)).isZero();
+        assertThat(ledger.balance(u)).isEqualTo(500);
         job.grant(LocalDate.of(2026, 12, 14));
         job.grant(LocalDate.of(2026, 12, 14));
+        assertThat(ledger.balance(u)).isEqualTo(1000);
+    }
+
+    @Test
+    void anAccountMadeAfterTheNightRunGetsItsGrantNextDay() {
+        // the 2026-12-14 go-live: accounts made comped Pro at 05:00, after the 04:10 run
+        UUID u = pro("grant-late@test.local", 0);
+        var a = accounts.findById(u).orElseThrow();
+        a.setCycleAnchor(LocalDate.of(2026, 12, 14));
+        accounts.save(a);
+        job.grant(LocalDate.of(2026, 12, 15));
         assertThat(ledger.balance(u)).isEqualTo(500);
     }
 }

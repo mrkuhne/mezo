@@ -50,6 +50,12 @@ public class CreditLedgerService {
         return account;
     }
 
+    /** Whether a change with this key was already posted for the user. */
+    @Transactional(readOnly = true)
+    public boolean posted(UUID userId, String sourceKey) {
+        return ledgerRepository.existsByCreatedByAndSourceKey(userId, sourceKey);
+    }
+
     @Transactional
     public int balance(UUID userId) {
         return account(userId).getBalanceTenths();

@@ -24,6 +24,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import io.mrkuhne.mezo.techcore.credit.CreditDays;
+import io.mrkuhne.mezo.feature.credit.service.MonthlyGrantJob;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -36,6 +38,7 @@ class ApplePurchaseServiceIT extends ApiIntegrationTest {
     @Autowired private CreditLedgerService ledger;
     @Autowired private CreditAccountRepository accounts;
     @Autowired private PlatformTransactionManager txManager;
+    @Autowired private MonthlyGrantJob grantJob;
 
     private static final Instant FUTURE = Instant.now().plus(30, ChronoUnit.DAYS);
 
@@ -118,6 +121,33 @@ class ApplePurchaseServiceIT extends ApiIntegrationTest {
         var account = accounts.findById(u.id()).orElseThrow();
         assertThat(account.getBalanceTenths()).isZero();
         assertThat(account.getDebtTenths()).isEqualTo(300);
+    }
+
+    @Test
+    void theNightJobDoesNotGrantTheFirstMonthAgain() {
+        // review minor 4: a first purchase before 04:10 got the upgrade grant and then the job's grant the same day
+        RegisteredUser u = registerUser("Apple Night");
+        when(verifier.transaction("jws-night")).thenReturn(tx("t-night-1", "boop.plus.monthly", u.id(), FUTURE, null));
+        postTx(u, "jws-night");
+        assertThat(ledger.balance(u.id())).isEqualTo(150);
+        grantJob.grant(CreditDays.today());
+        assertThat(ledger.balance(u.id())).isEqualTo(150);
+    }
+
+    @Test
+    void aReversedPackRefundCreditsAgain() {
+        // review minor 6
+        RegisteredUser u = registerUser("Apple Reversed");
+        AppleTransaction pack = tx("t-rev-1", "boop.credit.40", u.id(), null, null);
+        when(verifier.transaction("jws-rev")).thenReturn(pack);
+        postTx(u, "jws-rev");
+        when(verifier.notification("n-refund")).thenReturn(new AppleNotification("REFUND", null, pack, null));
+        notify("n-refund", HttpStatus.OK);
+        assertThat(ledger.balance(u.id())).isZero();
+        when(verifier.notification("n-reversed")).thenReturn(new AppleNotification("REFUND_REVERSED", null, pack, null));
+        notify("n-reversed", HttpStatus.OK);
+        notify("n-reversed", HttpStatus.OK);
+        assertThat(ledger.balance(u.id())).isEqualTo(400);
     }
 
     @Test
