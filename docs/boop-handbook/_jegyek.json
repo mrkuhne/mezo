@@ -5329,5 +5329,16 @@
     "szulo": "mezo-r36n9",
     "cim": "Kredit: apró javítások az árusítás bekapcsolása előtt",
     "mit_kapsz": "Néhány ritka helyzet javítása az árusítás indulása előtt: ne járjon kétszer feltöltés a vásárlás napján, egy visszavont visszatérítés adja vissza a kreditet, és a telefon mindig a valódi okot mondja, ha egy AI-funkcióhoz nem elég a keret vagy a kredit."
+  },
+  "mezo-r36n9.466": {
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "AI — modellek minőség és ár",
+    "szulo": "mezo-r36n9",
+    "cim": "Melyik AI-modell elég jó funkciónként — minőség és ár összevetése",
+    "mit_kapsz": "Kitalált felhasználókon lemérjük, hogy az olcsó és a drága modell mennyire jól csinálja a chatet, az akciókártyákat, a napi kártyákat, a heti áttekintést, a hipotéziseket és az ételfelismerést, és mennyibe kerül egy-egy hívás. Egy oldalon funkciónként látod a minőséget, az árat és az ajánlásunkat, és te döntöd el, hol melyik modell fusson."
   }
 }
