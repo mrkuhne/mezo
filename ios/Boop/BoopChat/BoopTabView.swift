@@ -74,6 +74,10 @@ struct BoopTabView: View {
     @State private var toast: String?
     @Environment(RutinHub.self) private var rutin: RutinHub?
     @Environment(EvadStore.self) private var evad: EvadStore?
+    /// mezo-r36n9.458: „Mélyebben” refusals open the unlock sheet; the 80 % line reads the month's deep answers.
+    @Environment(CreditStore.self) private var credit: CreditStore?
+    @AppStorage("keretem.warned") private var warnedCycle = ""
+    @State private var deepNoteShown: String?
     @State private var rutinLaunch: RutinLaunch?
     /// Boop's Rutin waiting for „Lecseréled a félbehagyott Rutinodat?"
     @State private var rutinWaiting: RutinDraft?
@@ -205,6 +209,13 @@ struct BoopTabView: View {
                     .zIndex(3)
             }
         }
+        .sheet(item: Binding(get: { chat?.creditDenial.map(DenialBox.init) },
+                             set: { if $0 == nil { chat?.creditDenial = nil } })) { box in
+            CreditUnlockSheet(denial: box.denial, storeEnabled: credit?.overview?.storeEnabled == true,
+                              what: "Mélyebben", why: KeretemPage.why(box.denial)) {}
+                .presentationDetents([.height(360)])
+        }
+        .onChange(of: chat?.messages.count) { Task { await credit?.refresh(); markDeepNote() } }
         .sheet(isPresented: $attachOpen) {
             ChatAttachSheet(
                 onCamera: PhotoCapture.cameraAvailable && photos.count < ChatPhotoPrep.maxPerQuestion
@@ -456,6 +467,18 @@ struct BoopTabView: View {
 
     // MARK: - The conversation
 
+    /// mezo-r36n9.458: „A havi mély válaszaid 80 %-át elhasználtad.” — once per cycle in total (shared with Keretem).
+    private var deepNote: String? { deepNoteShown }
+
+    private func markDeepNote() {
+        guard deepNoteShown == nil, let o = credit?.overview, o.tier != "FREE", let deep = o.allowance("DEEP_ANSWER"),
+              deep.total > 0, Double(deep.used) / Double(deep.total) >= 0.8 else { return }
+        let cycle = o.renewsOn ?? ""
+        guard warnedCycle != cycle else { return }
+        warnedCycle = cycle
+        deepNoteShown = "A havi mély válaszaid 80 %-át elhasználtad."
+    }
+
     @ViewBuilder private func conversation(_ chat: ChatStore2) -> some View {
         let newestAnswer = chat.messages.last(where: { !$0.mine })?.id
         ForEach(chat.messages) { m in
@@ -471,7 +494,10 @@ struct BoopTabView: View {
                                onHide: { mem, undo in Task { await chat.hide(mem, in: m.id, undo: undo) } },
                                onDecide: { item, yes in Task { await chat.decide(item, accept: yes, answerId: m.id) } },
                                onUndo: { item in Task { await chat.undo(item, answerId: m.id) } },
-                               onRetry: { retry(m.id) })
+                               onRetry: { retry(m.id) },
+                               onDeepen: { Task { await chat.deepen(messageId: m.id) } },
+                               deepening: chat.deepening == m.id,
+                               deepNote: m.id == newestAnswer ? deepNote : nil)
                     .transition(.opacity)
             }
             }
@@ -505,7 +531,16 @@ struct BoopTabView: View {
                         .textSelection(.enabled)
                 }
             }
-            if m.state == .failed {
+            if m.state == .failed, let note = m.failureNote {
+                // mezo-r36n9.458: the AI cost fuse — honest words, no retry button (it would fail the same way today)
+                Text(note).font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
+                    .frame(minHeight: 44)
+                Button { drop(m.id) } label: {
+                    Text("Elvetem").font(.footnote.weight(.medium)).foregroundStyle(VK.ink3).frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Elvetem ezt a kérdést")
+            } else if m.state == .failed {
                 Button { retry(m.id) } label: {
                     Text("Nem sikerült elküldeni · Újra").font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
                         .frame(minHeight: 44)

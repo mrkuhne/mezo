@@ -98,8 +98,9 @@ public class ChatStreamService {
             UUID userId, UUID conversationId, SendMessageRequest request) {
         // Eager (pre-Flux) so 404/validation problems are normal HTTP errors, not SSE frames.
         // mezo-r36n9.453: the fast-path verdict is a provider call — resolved before prepareTurn's transaction opens
-        ChatService.PreparedTurn turn = chatService.prepareTurn(userId, conversationId, request,
-                chatService.modeFor(request));
+        // mezo-r36n9.458: the tier gate (a 402 here is a normal HTTP error, before the stream starts)
+        ChatCreditGate.Gated gated = chatService.gateTurn(userId, request, chatService.modeFor(request), false);
+        ChatService.PreparedTurn turn = chatService.prepareTurn(userId, conversationId, request, gated.mode());
         // V0.5: per-turn audit — tool calls executed during the stream land in the done row
         ToolCallAudit audit = toolRegistry.newTurnAudit();
 
@@ -302,10 +303,10 @@ public class ChatStreamService {
                         TurnProvenance.Built provenance = TurnProvenance.build(
                                 pipelineOutcomes != null ? pipelineOutcomes : audit.toolOutcomes(),
                                 conversationProperties);
-                        return ServerSentEvent.<Object>builder(
+                        return ServerSentEvent.<Object>builder(chatService.withOffer(
                                         chatService.completeTurn(userId, conversationId, turn.userMessageId(),
                                                 turn.userContent(), finalAnswer, audit, provenance.ask(),
-                                                provenance.result(), degraded, turn.recalled(), turn.mode()))
+                                                provenance.result(), degraded, turn.recalled(), turn.mode()), gated))
                                 .event(EVENT_DONE).build();
                     }))));
 

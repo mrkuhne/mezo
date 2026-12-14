@@ -75,12 +75,32 @@ public record LlmLogProperties(
          * inspection bills the INSPECTED user's spend, so capping it would make exactly the accounts
          * worth inspecting the ones that cannot be inspected.
          */
-        Set<String> exemptFeatures
+        Set<String> exemptFeatures,
+        /**
+         * mezo-r36n9.458 §4.5: false = no silent model swap — the degrade step answers OK (the tier limits, not the
+         * cap, decide what a user meets). Omitted = true (today's behaviour).
+         */
+        Boolean degradeEnabled,
+        /** mezo-r36n9.458 §4.5: true = the cap is the account's tier fuse ({@code mezo.credit.fuse-usd}). */
+        Boolean tierFuseEnabled
     ) {
         /** The binder hands a record component null for an omitted key AND for an empty one. */
+        @org.springframework.boot.context.properties.bind.ConstructorBinding
         public Budget {
             throttledFeatures = throttledFeatures == null ? Set.of() : Set.copyOf(throttledFeatures);
             exemptFeatures = exemptFeatures == null ? Set.of() : Set.copyOf(exemptFeatures);
+            degradeEnabled = degradeEnabled == null ? Boolean.TRUE : degradeEnabled;
+            tierFuseEnabled = tierFuseEnabled == null ? Boolean.FALSE : tierFuseEnabled;
+        }
+
+        /**
+         * The pre-fuse shape (tests and older callers): degrade on, one cap for everyone. Binding must not pick it,
+         * so the canonical constructor carries {@code @ConstructorBinding} (mezo-r36n9.458).
+         */
+        public Budget(boolean enabled, BigDecimal hardCapUsd, int cycleDays, int degradeAtPercent,
+                int throttleCronAtPercent, int stopAtPercent, Set<String> throttledFeatures, Set<String> exemptFeatures) {
+            this(enabled, hardCapUsd, cycleDays, degradeAtPercent, throttleCronAtPercent, stopAtPercent,
+                throttledFeatures, exemptFeatures, true, false);
         }
 
         /** Cross-field: the steps only mean anything ascending, and jakarta cannot say so per field. */

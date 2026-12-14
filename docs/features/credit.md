@@ -1,0 +1,108 @@
+---
+title: Credit — paid tiers (Free/Plus/Pro) and Boop's own credit
+type: feature-domain
+status: in-progress
+updated: 2026-12-14
+tags: [backend, boop, credit, tier, allowance, llm, cost, ios]
+key_files:
+  - backend/src/main/java/io/mrkuhne/mezo/feature/credit
+  - backend/src/main/java/io/mrkuhne/mezo/techcore/credit
+  - backend/src/main/resources/db/changelog/1.1.0/script/202612141410_mezo-r36n9.458_credit.sql
+  - api/feature/credit/credit.yml
+  - backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/ChatCreditGate.java
+  - ios/BoopKit/Sources/BoopCore/Credit
+  - ios/Boop/Kredit
+  - backend/src/test/java/io/mrkuhne/mezo/feature/credit
+related: [companion, boop-ios, proactive, character, mail, fuel, _platform-api-backend]
+---
+
+# Credit — paid tiers and Boop's own credit — Feature Documentation
+
+> Spec `docs/superpowers/specs/2026-12-14-boop-fizetos-szintek-kredit-design.md`, plan
+> `docs/superpowers/plans/2026-12-14-boop-fizetos-szintek-kredit.md`, epic issue `mezo-r36n9.458`, owner decision #250.
+
+## 1. Summary
+
+The invisible 30 USD/month AI cap is replaced by a transparent tier + credit system. Every user has a tier
+(**FREE / PLUS / PRO**) that gives a monthly allowance per AI feature; past the allowance a feature costs **credit**
+(stored in integer tenths: 10 = „1,0”). Paid tiers get a monthly grant that accumulates up to a ceiling and never
+expires; logging earns small amounts (slice 2). The gate is switchable: with `mezo.credit.gating-enabled=false`
+(production until Task 9) every call passes and is only counted.
+
+Until selling is live **everyone is Pro** (`default-tier: PRO`); the migration made the three existing accounts
+comped Pro forever (`tier_comped`).
+
+## 2. User-facing behavior
+
+- **Header counter** on Ma and Napló: the credit glyph + balance; tap opens **Keretem**.
+- **Keretem** (sheet): tier + price, the balance ring against the ceiling with the next grant dashed, renewal day,
+  „Ami még maradt” meters (deep answers, councils, night insight, Ma refresh, weekly review, mail), the per-feature
+  credit prices, „Szint váltása” and „Kredit vásárlása” (a calm „hamarosan” line until the store is live), and
+  „+1 este ma · 0,5” / „+1 éjszaka ma · 1,0” to buy one extra background run for today.
+- **Chat:** a turn that wanted the smart model but whose monthly deep answers are used up is answered on the quick
+  model and carries „Mélyebben · 1”: one credit re-answers it on the smart model in the same place. A refusal opens
+  the unlock sheet („Ez 1,0 kredit”, balance after). An 80 % note appears once per cycle (Keretem and chat share it).
+- **Fuse:** when a user's own daily USD fuse trips (Task 9 switch), the chat shows „Ma túl sok volt; holnap újra
+  megy.” instead of a retry.
+
+## 3. Architecture & data flow
+
+- **Port in techcore** (`techcore/credit`): `AiCreditGate` (`use(user, feature, pay, sourceKey, day)` → outcome,
+  `allowsBackground(user, feature, day)`, `gatingEnabled()`), `CreditFeature`, `Period`, `CreditDenial`,
+  `CreditRequiredException` (402 via `CreditExceptionHandler`), `CreditDays` (Europe/Budapest „today”). Consumers
+  (companion, boop, meal, mail, proactive, character, recall jobs) depend only on the port.
+- **Gate flow** (`CreditGate`): gating off → FREE_PASS (still counts usage); allowance left → ALLOWANCE; no price →
+  TIER_REQUIRED; `pay=false` → ALLOWANCE_USED; `pay=true` → SPEND (idempotent by `sourceKey`) or
+  NOT_ENOUGH_CREDIT.
+- **Chat** (`ChatCreditGate`): a non-FAST turn tries DEEP_ANSWER without pay; on ALLOWANCE_USED it downgrades to
+  FAST and stamps `ai_message.deeper_price_tenths`; then QUICK_ANSWER with the client's `payWithCredit`.
+  `POST …/messages/{mid}/deepen` pays (`deepen:<id>`), soft-deletes the pair and re-asks in THINKING mode, prepaid.
+- **Background** (`UserFanOut.forEachUserAllowed`): councils (COUNCIL — Plus Wed+Sun, Pro daily), reflection
+  (NIGHT_SEARCH — Plus Sunday), fact merge (FACT_MERGE cadence), predictions (PREDICTION, Pro). A bought extra
+  (`POST /api/credit/extras`) opens one more day. The weekly review runs a short cheap variant without
+  WEEKLY_REVIEW; day-review prose is skipped without BASE_AI; mail classification counts MAIL_ITEM (over it: rules
+  only, reason `cap`).
+- **On demand with `?pay`**: brief refresh (MA_REFRESH), meal AI drafts (BASE_AI) answer 402 `CreditDenial`.
+- **Monthly grant** (`MonthlyGrantJob`, 04:10 Budapest): paid tiers on their cycle day get
+  `min(grant, ceiling − balance)`, `grant:<day>`.
+- **Fuse** (`feature/llmlog`): `ActorTierLookup` (implemented read-only by `CreditTierLookup`) gives the user's
+  tier fuse; with `tier-fuse-enabled` it replaces the global hard cap, with `degrade-enabled=false` the silent
+  cheap-model swap stops. Both switches flip in Task 9. Tripped fuses count `mezo_llm_fuse_tripped{tier}` → vmalert
+  `LlmFuseTripped`.
+
+## 4. Data model & API
+
+Tables `credit_account` (tier, tier_comped, balance_tenths, cycle anchor, subscription fields), `credit_ledger`
+(kind GRANT/SPEND/EARN/…, amount, unique `source_key`), `feature_usage` (user, feature, period start, used);
+`ai_message.served_smart`, `ai_message.deeper_price_tenths`. API: `GET /api/credit/me` (overview: tier, balance,
+ceiling, next grant, renewal, allowances, prices, tiers, pack, storeEnabled), `POST /api/credit/extras`,
+`POST /api/companion/conversation/{cid}/messages/{mid}/deepen`, `?pay` on brief refresh and meal drafts.
+
+## 5. Integrations
+
+LLM cost ledger (fuse), Micrometer/vmalert, App Store (Tasks 10–12, hidden until the owner's App Store Connect setup).
+
+## 6. How to use it (consume)
+
+Inject `AiCreditGate`; call `use(...)` with a stable `sourceKey` before the AI call, or `allowsBackground(...)` in a
+job. Hand-built services take it through a public setter (`no_field_injection`).
+
+## 7. How to extend it
+
+New feature: a `CreditFeature` value, its allowance per tier and price in `CreditProperties` / `application.yml`,
+a Keretem label in `KeretemLabels`.
+
+## 8. Testing
+
+`CreditApiIT`, `MonthlyGrantJobIT`, `ChatAllowanceIT`, `ChatAllowanceOffIT`, `BackgroundTierIT`, `LazyGateIT`,
+`LlmBudgetServiceTest` (fuse), iOS `CreditStoreTests`, `CreditFormatTests`, `ChatDeepenTests`, `KeretemLabelsTests`.
+
+## 9. Decisions, gotchas & deferred
+
+- Two `Budget` constructors broke Spring's record binding: the canonical one carries `@ConstructorBinding`.
+- The Szakértők feed's old premium check is gone; the `premium` column is unused (drop: follow-up).
+- Gating, the fuse and no-degrade flip together (Task 9) so cost cannot jump while gating is off.
+
+## 10. Key files
+
+See `key_files` above.

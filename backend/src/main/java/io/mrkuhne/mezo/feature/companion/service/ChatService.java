@@ -38,6 +38,7 @@ import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import org.springframework.http.HttpStatus;
 import io.mrkuhne.mezo.feature.companion.port.ChatActionPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -227,6 +228,13 @@ public class ChatService {
     private final CompanionMapper mapper;
     private final ApplicationEventPublisher eventPublisher;
     private final LlmCallContextHolder llmCallContextHolder;
+    /** mezo-r36n9.458: the tier gate; setter-injected so the hand-built unit tests need no change (null = no gate). */
+    private ChatCreditGate chatCreditGate;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setChatCreditGate(ChatCreditGate chatCreditGate) {
+        this.chatCreditGate = chatCreditGate;
+    }
     private final PromptPersona promptPersona;
     private final LearningPauseService learningPause;
     /** spec 2026-09-16 — decides how much thinking a turn earns before any context is assembled. */
@@ -415,13 +423,62 @@ public class ChatService {
 
     @Transactional
     public MessageResponse sendMessage(UUID userId, UUID conversationId, SendMessageRequest request) {
+        return sendMessage(userId, conversationId, request, false);
+    }
+
+    private MessageResponse sendMessage(UUID userId, UUID conversationId, SendMessageRequest request, boolean prepaid) {
         // mezo-r36n9.313: the question's photos are checked first (ownership, at most four) and bound for the turn
         List<UUID> photoIds = chatPhotoService.validate(userId, request.getPhotoIds());
         UUID fileId = chatFileService.validate(userId, conversationId, request.getFileId());
-        // mezo-r36n9.18: the answer mode is bound for the whole turn (router + planner read it)
-        AnswerMode mode = modeFor(request);
+        // mezo-r36n9.18: the answer mode is bound for the whole turn (router + planner read it);
+        // mezo-r36n9.458: the tier gate may turn a deep turn quick (with a „Mélyebben” offer) or refuse it (402)
+        ChatCreditGate.Gated gated = gateTurn(userId, request, modeFor(request), prepaid);
+        AnswerMode mode = gated.mode();
         TurnImages photos = turnBinding(userId, conversationId, request.getContent(), photoIds, fileId);
-        return photos.bind(() -> mode.bind(() -> sendMessageInMode(userId, conversationId, request, mode, photoIds, fileId)));
+        MessageResponse response = photos.bind(
+                () -> mode.bind(() -> sendMessageInMode(userId, conversationId, request, mode, photoIds, fileId)));
+        return chatCreditGate == null ? response : chatCreditGate.withOffer(response, gated);
+    }
+
+    /** mezo-r36n9.458: the turn's tier gate — none for a prepaid „Mélyebben” or without the credit feature. */
+    public ChatCreditGate.Gated gateTurn(UUID userId, SendMessageRequest request, AnswerMode mode, boolean prepaid) {
+        return prepaid || chatCreditGate == null ? ChatCreditGate.Gated.as(mode)
+                : chatCreditGate.gate(userId, request, mode);
+    }
+
+    /** mezo-r36n9.458: stamps a „Mélyebben” offer on a finished answer (the streamed path's done frame). */
+    public MessageResponse withOffer(MessageResponse response, ChatCreditGate.Gated gated) {
+        return chatCreditGate == null ? response : chatCreditGate.withOffer(response, gated);
+    }
+
+    /**
+     * mezo-r36n9.458 „Mélyebben”: one deep answer's price in credits, then the same question again on the smart model.
+     * The quick answer and its question are retired (soft-deleted) so the conversation keeps one question and the
+     * deep answer. Refused with 402 before any model call when the credit is not there.
+     */
+    @Transactional
+    public MessageResponse deepen(UUID userId, UUID conversationId, UUID messageId) {
+        conversationService.getOwned(userId, conversationId);
+        AiMessageEntity quick = messageRepository
+                .findByIdAndConversationIdAndCreatedByAndDeletedFalse(messageId, conversationId, userId)
+                .filter(m -> AiMessageEntity.ROLE_ASSISTANT.equals(m.getRole()))
+                .orElseThrow(() -> new SystemRuntimeErrorException(
+                        SystemMessage.error("COMPANION_MESSAGE_NOT_FOUND").build(), HttpStatus.NOT_FOUND));
+        AiMessageEntity question = messageRepository
+                .findFirstByConversationIdAndRoleAndDeletedFalseAndCreatedAtLessThanEqualOrderByCreatedAtDesc(
+                        conversationId, AiMessageEntity.ROLE_USER, quick.getCreatedAt())
+                .orElseThrow(() -> new SystemRuntimeErrorException(
+                        SystemMessage.error("COMPANION_MESSAGE_NOT_FOUND").build(), HttpStatus.NOT_FOUND));
+        if (chatCreditGate != null) {
+            chatCreditGate.payDeepen(userId, messageId);
+        }
+        messageRepository.delete(quick);
+        messageRepository.delete(question);
+        messageRepository.flush();
+        SendMessageRequest again = SendMessageRequest.builder().content(question.getContent())
+                .mode(SendMessageRequest.ModeEnum.THINKING)
+                .photoIds(new java.util.ArrayList<>(question.getPhotoIds())).build();
+        return sendMessage(userId, conversationId, again, true);
     }
 
     private MessageResponse sendMessageInMode(UUID userId, UUID conversationId, SendMessageRequest request,

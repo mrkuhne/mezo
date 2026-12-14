@@ -48,6 +48,9 @@ struct MaPage: View {
     @State private var pastBrief: Brief?
     @State private var pastFailed = false
     @State private var calendarOpen = false
+    /// mezo-r36n9.458: the header credit counter opens Keretem.
+    @Environment(CreditStore.self) private var credit: CreditStore?
+    @State private var keretemOpen = false
     /// „Boop a tegnapodról” sheet (`mezo-r36n9.327`).
     @State private var yesterdayOpen: DayReview?
 
@@ -116,6 +119,7 @@ struct MaPage: View {
                 .vkSheetStyle([.large])
         }
         .task(id: dayReviews?.yesterday) { if let dayReviews { await dayReviews.load(dayReviews.yesterday) } }
+        .sheet(isPresented: $keretemOpen) { if let credit { KeretemPage(store: credit).vkSheetStyle([.large]) } }
         .sheet(isPresented: $calendarOpen) {
             VKCalendarSheet(selected: pastDay ?? Date(), hue: .terheles, latest: Date()) { picked in
                 calendarOpen = false
@@ -176,6 +180,10 @@ struct MaPage: View {
                 }
             }
             Spacer()
+            if let credit, credit.overview != nil {
+                VKCreditCounter(tenths: credit.balanceTenths) { keretemOpen = true }
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            }
             CsengoBell()
             Button(action: openAccount) {
                 Image(systemName: "person.crop.circle").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)

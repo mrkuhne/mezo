@@ -81,6 +81,8 @@ related: [_platform-auth-security, _platform-design-system, companion, settings,
 
 # Language — Feature Documentation
 
+> **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** new message keys for the credit 402 refusals and `COMPANION_MESSAGE_NOT_FOUND` (hu + en). See [credit](credit.md).
+
 > **2026-12-09 — reviewed after Boop „Az egy AI” slice 1 (`mezo-r36n9.18`, no mechanism change).** One new error key in both bundles (parity kept): `COMPANION_DAILY_CONVERSATION`. The new prompts (follow-ups, tone line) are Hungarian like every Boop prompt and follow the output-language directive unchanged.
 
 > **2026-12-08 — two meal-draft job messages (`mezo-r36n9.303`).** `MEAL_DRAFT_JOB_NOT_FOUND` and `MEAL_AI_DRAFT_FAILED` added in Hungarian and English; the draft-ready push text („Kész a(z) <slot> naplózása”) is Hungarian-only, like the other Boop notifications.

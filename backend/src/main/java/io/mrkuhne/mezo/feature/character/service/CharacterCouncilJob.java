@@ -37,7 +37,8 @@ public class CharacterCouncilJob {
         if (now.toLocalTime().isBefore(LocalTime.parse(properties.readyAt()))) return;
         boolean deadlinePassed = !now.toLocalTime().isBefore(LocalTime.parse(properties.editionDeadline()));
         var today = now.toLocalDate();
-        users.forEachPremiumUser("Daily character council", user -> {
+        users.forEachUserAllowed("Daily character council", io.mrkuhne.mezo.techcore.credit.CreditFeature.COUNCIL,
+                io.mrkuhne.mezo.techcore.credit.CreditDays.today(), user -> {
             for (int offset = properties.catchUpDays() - 1; offset >= 0; offset--) {
                 var day = today.minusDays(offset);
                 try {

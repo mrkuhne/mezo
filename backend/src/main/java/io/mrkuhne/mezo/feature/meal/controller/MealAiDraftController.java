@@ -39,18 +39,27 @@ public class MealAiDraftController implements MealAiLogApi {
     private final MealAiDraftService service;
     private final MealDraftJobService jobs;
     private final CurrentUserId currentUserId;
+    private final io.mrkuhne.mezo.techcore.credit.AiCreditGate creditGate;
 
     @Override
-    public MealAiDraftResponse draftMealFromAi(LocalDate date, String text, MultipartFile photo) {
-        return service.draft(currentUserId.get(), date, text, photo);
+    public MealAiDraftResponse draftMealFromAi(LocalDate date, Boolean pay, String text, MultipartFile photo) {
+        UUID owner = currentUserId.get();
+        // mezo-r36n9.458: base AI — unlimited on Plus/Pro, a priced tap on Free
+        creditGate.use(owner, io.mrkuhne.mezo.techcore.credit.CreditFeature.BASE_AI, Boolean.TRUE.equals(pay),
+                "meal-draft:" + UUID.randomUUID(), io.mrkuhne.mezo.techcore.credit.CreditDays.today());
+        return service.draft(owner, date, text, photo);
     }
 
     // Background drafts (mezo-r36n9.303 Task 8) — submit returns at once, the phone polls or is told by push.
 
     @Override
-    public MealDraftJob submitMealDraftJob(LocalDate date, UUID clientRef, String text, MultipartFile photo) {
+    public MealDraftJob submitMealDraftJob(LocalDate date, UUID clientRef, Boolean pay, String text,
+            MultipartFile photo) {
         boolean hasPhoto = photo != null && !photo.isEmpty();
         UUID owner = currentUserId.get();
+        // mezo-r36n9.458: base AI; keyed by clientRef so a re-sent capture is never charged twice
+        creditGate.use(owner, io.mrkuhne.mezo.techcore.credit.CreditFeature.BASE_AI, Boolean.TRUE.equals(pay),
+                "meal-draft:" + clientRef, io.mrkuhne.mezo.techcore.credit.CreditDays.today());
         try {
             return toDto(jobs.submit(owner, clientRef, date, text, hasPhoto ? bytes(photo) : null,
                     hasPhoto ? photo.getContentType() : null));

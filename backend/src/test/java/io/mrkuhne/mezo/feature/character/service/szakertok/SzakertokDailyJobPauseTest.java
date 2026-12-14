@@ -45,10 +45,10 @@ class SzakertokDailyJobPauseTest {
         AppUserEntity u = new AppUserEntity();
         u.setId(id);
         doAnswer(inv -> {
-            Consumer<AppUserEntity> body = inv.getArgument(1);
+            Consumer<AppUserEntity> body = inv.getArgument(3);
             body.accept(u);
             return null;
-        }).when(users).forEachPremiumUser(anyString(), any());
+        }).when(users).forEachUserAllowed(anyString(), any(), any(), any());
     }
 
     @Test

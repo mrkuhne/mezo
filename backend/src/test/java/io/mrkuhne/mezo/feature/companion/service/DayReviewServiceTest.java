@@ -311,6 +311,22 @@ class DayReviewServiceTest {
         assertThat(fakeLlm.calls).isEqualTo(1);
     }
 
+    /** mezo-r36n9.458: a tier without base AI (Free, gating on) gets the numbers only — no model call. */
+    @Test
+    void testAssemble_shouldSkipTheProse_whenTheTierHasNoBaseAi() {
+        fakeLlm.answer = answer("""
+            {"narrative":["Első."],"dimensionNotes":{},"highlights":[],"adjustment":null}""");
+        io.mrkuhne.mezo.techcore.credit.AiCreditGate gate = org.mockito.Mockito.mock(
+            io.mrkuhne.mezo.techcore.credit.AiCreditGate.class);
+        when(gate.allowsBackground(any(), any(), any())).thenReturn(false);
+        service.setCreditGate(gate);
+
+        DayEvaluationResponse response = service.assemble(USER, DAY);
+
+        assertThat(response.getNarrative()).isNullOrEmpty();
+        assertThat(fakeLlm.calls).isZero();
+    }
+
     @Test
     void testAssemble_shouldNormalizeHighlightKinds_whenTheModelInventsOne() {
         fakeLlm.answer = answer("""

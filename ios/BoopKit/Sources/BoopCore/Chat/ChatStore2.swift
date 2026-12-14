@@ -25,6 +25,10 @@ public final class ChatStore2 {
     public private(set) var turnMemory: [String: TurnMemory] = [:]
     /// The action cards a tap is on its way for, and what went wrong with the last one, by card id (mezo-r36n9.407).
     public private(set) var busyActions: Set<String> = []
+    /// mezo-r36n9.458: a refused „Mélyebben” waiting for the unlock sheet; the page clears it when the sheet closes.
+    public var creditDenial: CreditDenial?
+    /// The answer whose „Mélyebben” is on its way (the button shows progress, a second tap does nothing).
+    public private(set) var deepening: String?
     public private(set) var actionProblems: [String: ChatActionProblem] = [:]
     /// A card wrote or took back something: whoever shows that area re-reads.
     @ObservationIgnored public var onActionWritten: ((ChatAction) -> Void)?
@@ -331,13 +335,23 @@ public final class ChatStore2 {
                     messages.removeAll { $0.id == answerId }
                     append(answer: message, for: question.id)
                     return
-                case .failed:
+                case .failed(let code):
                     finishBroken(answerId: answerId, started: started, question: question.id)
+                    if !started, let text = ChatFailure.note(status: nil, code: code) {
+                        note(question.id, text)
+                        saveCache()
+                    }
                     return
                 }
             }
         } catch ChatStreamError.offline where !started && !heard && !withPhotos {
             await enqueue(question)
+            return
+        } catch ChatStreamError.http(429) where !started {
+            // mezo-r36n9.458: the AI cost fuse — said honestly, not as a generic failure
+            mark(question.id, .failed)
+            note(question.id, ChatFailure.note(status: 429, code: nil))
+            saveCache()
             return
         } catch ChatStreamError.http(400) where !started && !heard && withPhotos && !reuploaded {
             // the uploads belong to another conversation (the thread changed since): upload them into this one, once
@@ -349,6 +363,28 @@ public final class ChatStore2 {
             log.info("chat stream broke: \(String(describing: error), privacy: .public)")
         }
         finishBroken(answerId: answerId, started: started, question: question.id)
+    }
+
+    /// mezo-r36n9.458 „Mélyebben”: one credit re-answers a quick answer on the smart model, in the same place. A refusal
+    /// (not enough credit) leaves the quick answer and raises the unlock sheet through `creditDenial`.
+    public func deepen(messageId: String) async {
+        guard deepening == nil, let thread, messages.contains(where: { $0.id == messageId }) else { return }
+        deepening = messageId
+        defer { deepening = nil }
+        do {
+            let deep = try await api.deepen(thread.id, messageId)
+            if let i = messages.firstIndex(where: { $0.id == messageId }) { messages[i] = deep }
+            saveCache()
+        } catch let denial as CreditDenial {
+            creditDenial = denial
+        } catch {
+            log.info("chat deepen failed: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    /// mezo-r36n9.458: the reason a failed question shows instead of the retry line.
+    private func note(_ id: String, _ text: String?) {
+        if let i = messages.firstIndex(where: { $0.id == id }) { messages[i].failureNote = text }
     }
 
     /// The arrived text stays and offers *Újra*; with nothing arrived the question itself offers it.
@@ -810,7 +846,10 @@ public final class ChatStore2 {
     #endif
 
     private func mark(_ id: String, _ state: ChatMessage.State) {
-        if let i = messages.firstIndex(where: { $0.id == id }) { messages[i].state = state }
+        if let i = messages.firstIndex(where: { $0.id == id }) {
+            messages[i].state = state
+            if state != .failed { messages[i].failureNote = nil }
+        }
     }
 
     static func dayString(_ date: Date, _ calendar: Calendar) -> String {

@@ -52,6 +52,12 @@ spec:
           for: 0m
           labels: { severity: critical }
           annotations: { summary: "postgres-backup has not succeeded in 26 hours" }
+        - alert: LlmFuseTripped
+          # mezo-r36n9.458 §4.5: an account hit its tier's USD safety fuse — AI calls are refused until the window rolls
+          expr: sum by (tier) (increase(mezo_llm_fuse_tripped_total[1h])) > 0
+          for: 0m
+          labels: { severity: warning }
+          annotations: { summary: "a Boop account hit its tier's AI cost fuse in the last hour ({{ $labels.tier }}); its AI is stopped until the rolling window frees up" }
         - alert: PenzQuotesProviderDown
           expr: max(mezo_penz_provider_fail_streak{kind="quotes"}) >= 3
           for: 0m

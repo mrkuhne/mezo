@@ -88,19 +88,25 @@ public struct ChatMessage: Equatable, Identifiable, Sendable, Codable {
     /// The server's after-answer check of what the answer built on (mezo-r36n9.371): `pending`, `done`, `failed`,
     /// `skipped`, or nil on older answers.
     public var attribution: String?
+    /// mezo-r36n9.458: why a failed question failed, when it is worth saying (the AI cost fuse); nil = the retry line.
+    public var failureNote: String?
     /// Boop's action cards under the answer (mezo-r36n9.407) — optional so older saved conversations still load.
     public var actionCards: [ChatAction]?
     /// The smart model made this answer (mezo-r36n9.458, D7) — stored optional so older saved conversations still load.
     public var servedSmart: Bool?
     /// The tiny smart-model mark shows on this answer.
     public var smartModel: Bool { servedSmart ?? false }
+    /// mezo-r36n9.458: a quick answer standing in for a deep one carries what „Mélyebben” costs (credit tenths).
+    public var deeperPriceTenths: Int?
     public init(id: String, mine: Bool, text: String, sources: [ChatSource] = [], memories: [ChatMemory] = [],
                 facts: [String] = [], factTopics: [String] = [], council: [ChatCouncilLine] = [], followUps: [String] = [],
                 reaction: ChatReaction? = nil, degraded: Bool = false,
                 turnUserMessageId: String? = nil, state: State = .shown, photoIds: [String] = [], file: ChatFileRef? = nil,
-                attribution: String? = nil, actions: [ChatAction] = [], smartModel: Bool = false) {
+                attribution: String? = nil, actions: [ChatAction] = [], smartModel: Bool = false,
+                deeperPriceTenths: Int? = nil) {
         actionCards = actions.isEmpty ? nil : actions
         servedSmart = smartModel ? true : nil
+        self.deeperPriceTenths = deeperPriceTenths
         self.file = file; self.attribution = attribution
         self.id = id; self.mine = mine; self.text = text; self.sources = sources; self.memories = memories
         self.facts = facts; self.factTopics = factTopics.isEmpty ? nil : factTopics; self.councilLines = council.isEmpty ? nil : council; self.followUps = followUps; self.reaction = reaction; self.degraded = degraded
@@ -179,6 +185,7 @@ struct ChatWireMessage: Decodable, Sendable {
     let file: File?
     let actions: [ChatWireAction]?
     let smartModel: Bool?
+    let deeperPriceTenths: Int?
 }
 
 /// `ConversationResponse`, lenient.
@@ -241,7 +248,7 @@ enum ChatMapping {
                            turnUserMessageId: w.turnUserMessageId, photoIds: Array((w.photoIds ?? []).prefix(4)),
                            file: w.file.map { ChatFileRef(id: $0.id, name: $0.name ?? "fájl", pages: $0.pages) },
                            attribution: w.attribution, actions: (w.actions ?? []).compactMap(\.action),
-                           smartModel: w.smartModel ?? false)
+                           smartModel: w.smartModel ?? false, deeperPriceTenths: w.deeperPriceTenths)
     }
 
     static func thread(_ c: ChatWireConversation) -> ChatThread {

@@ -2,7 +2,10 @@ package io.mrkuhne.mezo.feature.auth.service;
 
 import io.mrkuhne.mezo.feature.auth.entity.AppUserEntity;
 import io.mrkuhne.mezo.feature.auth.repository.AppUserRepository;
+import io.mrkuhne.mezo.techcore.credit.AiCreditGate;
+import io.mrkuhne.mezo.techcore.credit.CreditFeature;
 import io.mrkuhne.mezo.techcore.security.LlmActorContext;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserFanOut {
 
     private final AppUserRepository appUserRepository;
+    private final AiCreditGate creditGate;
 
     @Transactional(readOnly = true)
     public List<AppUserEntity> activeUsers() {
@@ -33,11 +37,15 @@ public class UserFanOut {
     }
 
     /**
-     * Like {@link #forEachActiveUser} but only over PREMIUM accounts (mezo-r36n9.344): for the
-     * costly AI jobs that are a premium feature (the expert council and its observations).
+     * Like {@link #forEachActiveUser} but only over the accounts whose tier runs this background AI
+     * feature on {@code day} (mezo-r36n9.458 spec §4.4 — replaces the premium flag): e.g. the council
+     * on Plus's Wednesday and Sunday, every day on Pro, on Free only on a day bought with credit.
+     * With gating off every active account runs (D6: everyone is Pro until selling is live).
      */
-    public void forEachPremiumUser(String jobName, Consumer<AppUserEntity> body) {
-        fanOut(jobName, activeUsers().stream().filter(AppUserEntity::isPremium).toList(), body);
+    public void forEachUserAllowed(String jobName, CreditFeature feature, LocalDate day,
+            Consumer<AppUserEntity> body) {
+        fanOut(jobName, activeUsers().stream()
+                .filter(u -> creditGate.allowsBackground(u.getId(), feature, day)).toList(), body);
     }
 
     private void fanOut(String jobName, List<AppUserEntity> users, Consumer<AppUserEntity> body) {

@@ -214,6 +214,8 @@ public final class MorningStore {
                 case .badRequest: throw Failure.server
                 case .unauthorized: throw Failure.unauthorized
                 case .conflict: throw Failure.limit
+                // mezo-r36n9.458: the tier's refreshes are used up (the priced unlock comes with the credit screens)
+                case .code402: throw Failure.limit
                 case .undocumented: throw Failure.server
                 }
             }

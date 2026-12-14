@@ -30,6 +30,7 @@ public class WeeklyReviewJob {
 
     private final UserFanOut userFanOut;
     private final WeeklyReviewGenerator generator;
+    private final io.mrkuhne.mezo.techcore.credit.AiCreditGate creditGate;
 
     @Scheduled(cron = "${mezo.proactive.weekly-review.cron}")
     public void run() {
@@ -38,7 +39,11 @@ public class WeeklyReviewJob {
         AtomicInteger generated = new AtomicInteger();
         userFanOut.forEachActiveUser("Weekly review", user -> {
             try {
-                if (generator.generate(user.getId(), weekStart) != null) {
+                // mezo-r36n9.458: a tier without the weekly review (Free) gets the short one on the cheap model
+                boolean shortVariant = !creditGate.allowsBackground(user.getId(),
+                        io.mrkuhne.mezo.techcore.credit.CreditFeature.WEEKLY_REVIEW,
+                        io.mrkuhne.mezo.techcore.credit.CreditDays.today());
+                if (generator.generate(user.getId(), weekStart, shortVariant) != null) {
                     generated.incrementAndGet();
                 }
             } catch (Exception e) {

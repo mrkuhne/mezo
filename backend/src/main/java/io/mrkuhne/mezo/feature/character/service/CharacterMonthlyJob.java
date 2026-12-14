@@ -48,7 +48,8 @@ public class CharacterMonthlyJob {
         }
         LocalDate monthStart = today.withDayOfMonth(1);
         AtomicInteger held = new AtomicInteger();
-        userFanOut.forEachPremiumUser("Character monthly", user -> {
+        userFanOut.forEachUserAllowed("Character monthly", io.mrkuhne.mezo.techcore.credit.CreditFeature.COUNCIL,
+                io.mrkuhne.mezo.techcore.credit.CreditDays.today(), user -> {
             try {
                 if (monthlyService.run(user.getId(), monthStart) != null) {
                     held.incrementAndGet();

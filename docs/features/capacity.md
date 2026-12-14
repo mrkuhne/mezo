@@ -2,7 +2,7 @@
 title: Capacity (day load vs. what the owner can carry)
 type: feature-domain
 status: done
-updated: 2026-12-12
+updated: 2026-12-14
 tags: [capacity, boop, b7-kapacitas, backend, ai, calendar, energy-curve, wearable]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/capacity
@@ -27,6 +27,8 @@ related: [boop-ios, companion, _platform-language, train]
 > **2026-11-28 — reviewed after Boop Sport S2 (`mezo-r36n9.202`, no capacity change).** `BoopWorkoutKinds` moved to `train/service/sport/SportWorkoutKinds` (`BoopDayAssembler` imports it from there); behaviour unchanged.
 
 # Capacity — how much the day demands vs. how much he can carry
+
+> **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** the brief refresh (`regenerateBoopBrief`) takes `?pay` and answers 402 `CreditDenial` past the tier's MA_REFRESH allowance. See [credit](credit.md).
 
 > **2026-11-27 — K4 „Előrejelzés” shipped (`mezo-r36n9.17`, merge `df974dcad`, backend v3.46.0): outcomes, learned patterns, the Sunday preview, the season's advisory lighter-week card (decision #121) and new-season hints — see §4 *Outcomes and patterns (K4)*. B7 is complete with K4.**
 >

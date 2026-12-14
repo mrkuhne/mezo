@@ -88,6 +88,13 @@ public class MailDigestService {
     private final MailProperties properties;
     private final ObjectProvider<MailClassifierLlm> llm;
     private final ObjectProvider<Clock> clock;
+    /** mezo-r36n9.458: the tier's daily mail allowance (one per model-read mail); setter-injected, null = none. */
+    private io.mrkuhne.mezo.techcore.credit.AiCreditGate creditGate;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setCreditGate(io.mrkuhne.mezo.techcore.credit.AiCreditGate creditGate) {
+        this.creditGate = creditGate;
+    }
 
     /** One message to turn into a card: from this run's intake, or an earlier one a crash left behind. */
     private record Work(UUID messageId, MailHeaders headers, RedactedMail redacted, RuleVerdict verdict,
@@ -427,6 +434,24 @@ public class MailDigestService {
 
     // ---- the model funnel -----------------------------------------------------------------------------------
 
+    /**
+     * mezo-r36n9.458: one model-read mail = one of the tier's daily mail items (Plus 40, Pro 100, Free none). Over it,
+     * the rest stays grouped by the rules — exactly like the per-day cost cap.
+     */
+    private boolean tierAllows(Pass pass, Work w) {
+        if (creditGate == null) {
+            return true;
+        }
+        try {
+            creditGate.use(pass.owner, io.mrkuhne.mezo.techcore.credit.CreditFeature.MAIL_ITEM, false,
+                "mail:" + w.messageId(), java.time.LocalDate.ofInstant(pass.now, pass.zone));
+            return true;
+        } catch (io.mrkuhne.mezo.techcore.credit.CreditRequiredException denied) {
+            pass.limit("cap");   // the column allows cap|failure: the tier allowance is a cap too
+            return false;
+        }
+    }
+
     private void saveModelled(Pass pass, Clock c, Work w, RuleVerdict.NeedsModel nm, List<Pending> pending) {
         Optional<ClassifiedMail> classified = classify(pass, c, w);
         if (classified.isEmpty()) {
@@ -474,7 +499,7 @@ public class MailDigestService {
     }
 
     private Optional<ClassifiedMail> classify(Pass pass, Clock c, Work w) {
-        if (!pass.canCall()) {
+        if (!pass.canCall() || !tierAllows(pass, w)) {
             return Optional.empty();
         }
         Optional<String> raw = pass.model.classify(ClassifyPrompt.SYSTEM_PROMPT,

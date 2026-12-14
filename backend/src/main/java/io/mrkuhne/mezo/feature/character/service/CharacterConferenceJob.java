@@ -36,7 +36,8 @@ public class CharacterConferenceJob {
     public void run() {
         LocalDate latestWeekStart = latestWeekStart(LocalDate.now());
         LocalDate earliestWeekStart = latestWeekStart.minusWeeks(properties.conference().catchUpWeeks() - 1L);
-        userFanOut.forEachPremiumUser("Character conference", user -> {
+        userFanOut.forEachUserAllowed("Character conference", io.mrkuhne.mezo.techcore.credit.CreditFeature.COUNCIL,
+                io.mrkuhne.mezo.techcore.credit.CreditDays.today(), user -> {
             int held = 0;
             for (LocalDate weekStart = earliestWeekStart; !weekStart.isAfter(latestWeekStart);
                     weekStart = weekStart.plusWeeks(1)) {

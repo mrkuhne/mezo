@@ -78,6 +78,8 @@ related: [companion, proactive, insights, me, _platform-api-backend]
 
 # Karakter (user character dossier) — Feature Documentation
 
+> **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** councils, conferences, observations, monthly runs and the Szakértők daily job run through `forEachUserAllowed(COUNCIL)` (Plus Wed+Sun, Pro daily, a bought extra opens one day); the feed's premium check is gone. See [credit](credit.md).
+
 > **2026-11-19 — reviewed after Boop Pénz L4 (`mezo-r36n9.102`, no dossier change).** A new changelog script (`202611191400_mezo-r36n9.102_penz.sql`, nine `penz_*` tables) landed in the shared script folder; no Karakter table, detector or signal reads money yet.
 
 > **2026-11-19 — the XP world left the server (`mezo-r36n9.97.5`, #52).** The `quest-completion-calibration` META detector is deleted together with the quest reads of `CharacterMetaReads` (`MetaWindow` has no `quests` any more); its stored claims stay in the database. `get_growth` is gone from `ChatToolDomains`. See [`growth.md`](growth.md) §9.

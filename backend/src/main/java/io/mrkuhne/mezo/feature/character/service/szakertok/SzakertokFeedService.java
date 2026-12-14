@@ -9,7 +9,6 @@ import io.mrkuhne.mezo.api.dto.SzakertokPrediction;
 import io.mrkuhne.mezo.api.dto.SzakertokRecord;
 import io.mrkuhne.mezo.api.dto.SzakertokToday;
 import io.mrkuhne.mezo.api.dto.SzakertokWeeklyHalf;
-import io.mrkuhne.mezo.feature.auth.repository.AppUserRepository;
 import io.mrkuhne.mezo.feature.character.entity.CharacterClaimEntity;
 import io.mrkuhne.mezo.feature.character.entity.CharacterSzakertokDayEntity;
 import io.mrkuhne.mezo.feature.character.repository.CharacterClaimRepository;
@@ -70,7 +69,6 @@ public class SzakertokFeedService {
     /** The expert key of cards no single expert owns (the quiet fallback) — the client draws Boop's own sky for it. */
     private static final String BOOP = "boop";
 
-    private final AppUserRepository users;
     private final CharacterClaimRepository claims;
     private final CharacterSzakertokDayRepository days;
     private final SzakertokRecordService records;
@@ -362,10 +360,9 @@ public class SzakertokFeedService {
                 + best + " nap " + metric + ".";
     }
 
-    /** Premium account and the council has produced at least one opinion. */
+    /** The council has produced at least one opinion (mezo-r36n9.458: the tier decides when it runs, not a flag). */
     private boolean available(UUID owner) {
-        boolean premium = users.findById(owner).map(u -> u.isPremium()).orElse(false);
-        return premium && !claims.findByCreatedByAndStatusOrderByConfidenceDesc(owner, "ACTIVE").isEmpty();
+        return !claims.findByCreatedByAndStatusOrderByConfidenceDesc(owner, "ACTIVE").isEmpty();
     }
 
     /** ACTIVE, not sensitive, by one of the shown experts — the opinions the owner may see, most confident first. */

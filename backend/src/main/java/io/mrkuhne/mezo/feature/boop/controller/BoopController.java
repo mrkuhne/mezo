@@ -21,6 +21,7 @@ public class BoopController implements BoopApi {
     private final BoopBriefService briefService;
     private final SessionTimeService sessionTimeService;
     private final CurrentUserId currentUserId;
+    private final io.mrkuhne.mezo.techcore.credit.AiCreditGate creditGate;
 
     @Override
     public BoopBrief getBoopBrief(String date) {
@@ -28,8 +29,13 @@ public class BoopController implements BoopApi {
     }
 
     @Override
-    public BoopBrief regenerateBoopBrief(String date) {
-        return briefService.regenerate(currentUserId.get(), day(date));
+    public BoopBrief regenerateBoopBrief(String date, Boolean pay) {
+        LocalDate day = day(date);
+        java.util.UUID owner = currentUserId.get();
+        // mezo-r36n9.458: a manual refresh uses the tier's refreshes, then costs credit (402 without the priced tap)
+        creditGate.use(owner, io.mrkuhne.mezo.techcore.credit.CreditFeature.MA_REFRESH, Boolean.TRUE.equals(pay),
+                "brief:" + day + ":" + java.util.UUID.randomUUID(), io.mrkuhne.mezo.techcore.credit.CreditDays.today());
+        return briefService.regenerate(owner, day);
     }
 
     /** The pattern lets 2026-02-30 through; an impossible date is a 400, not a 500. */

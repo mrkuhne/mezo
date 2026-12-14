@@ -71,10 +71,10 @@ class CharacterCouncilJobTest {
 
     private void runBodyFor(AppUserEntity... fanOutUsers) {
         doAnswer(inv -> {
-            Consumer<AppUserEntity> body = inv.getArgument(1);
+            Consumer<AppUserEntity> body = inv.getArgument(3);
             for (AppUserEntity u : fanOutUsers) body.accept(u);
             return null;
-        }).when(users).forEachPremiumUser(anyString(), any());
+        }).when(users).forEachUserAllowed(anyString(), any(), any(), any());
     }
 
     /** {@code TeamEditionService} is behind an {@code ObjectProvider} — route ifAvailable to the mock. */
@@ -199,6 +199,6 @@ class CharacterCouncilJobTest {
     void run_beforeReadyAt_touchesNothing() {
         job(1).run(EVENING.withHour(20).withMinute(45));
 
-        verify(users, never()).forEachPremiumUser(anyString(), any());
+        verify(users, never()).forEachUserAllowed(anyString(), any(), any(), any());
     }
 }

@@ -1,0 +1,123 @@
+openapi: 3.0.3
+info: { title: '', version: '' }
+tags:
+  - name: Credit
+    description: >-
+      Paid tiers and the Boop credit (mezo-r36n9.458). One balance in integer tenths (124 = 12,4); the tier's
+      allowances first, credits after a tap on the priced action. A refused action is HTTP 402 with CreditDenial.
+paths:
+  /api/credit/me:
+    get:
+      tags: [Credit]
+      operationId: getCreditOverview
+      summary: The account's tier, balance, allowances, prices and the tier table (Keretem, the header counter, the tier chooser)
+      responses:
+        '200':
+          description: The overview
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreditOverview' }
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/credit/extras:
+    post:
+      tags: [Credit]
+      operationId: buyCreditExtra
+      summary: Spend credits on one extra background run for a day (a Szakértők evening, a night insight search)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreditExtraRequest' }
+      responses:
+        '200':
+          description: Bought (idempotent per feature and day); the fresh overview
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreditOverview' }
+        '400':
+          description: Not a buyable extra
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '402':
+          description: Not enough credit
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreditDenial' }
+components:
+  schemas:
+    CreditDenial:
+      type: object
+      required: [reason, priceTenths, balanceTenths]
+      description: Why a gated action was refused (HTTP 402).
+      properties:
+        reason: { type: string, enum: [ALLOWANCE_USED, NOT_ENOUGH_CREDIT, TIER_REQUIRED] }
+        feature: { type: string, nullable: true }
+        priceTenths: { type: integer }
+        balanceTenths: { type: integer }
+    CreditExtraRequest:
+      type: object
+      required: [feature, date]
+      properties:
+        feature: { type: string, enum: [COUNCIL, NIGHT_SEARCH] }
+        date: { type: string, format: date }
+    CreditAllowance:
+      type: object
+      required: [feature, used, total, resetsOn]
+      properties:
+        feature: { type: string }
+        used: { type: integer }
+        total: { type: integer, description: '-1 = unlimited, 0 = not in this tier' }
+        resetsOn: { type: string, format: date }
+    CreditPrice:
+      type: object
+      required: [feature, priceTenths]
+      properties:
+        feature: { type: string }
+        priceTenths: { type: integer }
+    CreditTierRow:
+      type: object
+      required: [tier, priceHuf, grantTenths, ceilingTenths, allowance, councilDaysPerWeek, nightSearchDaysPerWeek]
+      properties:
+        tier: { type: string, enum: [FREE, PLUS, PRO] }
+        priceHuf: { type: integer }
+        grantTenths: { type: integer }
+        ceilingTenths: { type: integer }
+        allowance:
+          type: object
+          description: 'feature → uses per period (-1 unlimited); a feature absent is not in the tier'
+          additionalProperties: { type: integer }
+        councilDaysPerWeek: { type: integer }
+        nightSearchDaysPerWeek: { type: integer }
+    CreditOverview:
+      type: object
+      required: [tier, comped, balanceTenths, nextGrantTenths, ceilingTenths, gatingEnabled, storeEnabled, allowances, prices, tiers, packTenths]
+      properties:
+        tier: { type: string, enum: [FREE, PLUS, PRO] }
+        comped: { type: boolean, description: 'The tier is the owner''s gift (or the default before selling), not a subscription' }
+        renewsOn: { type: string, format: date, nullable: true, description: 'Next renewal / grant day; null on Free' }
+        balanceTenths: { type: integer }
+        debtTenths: { type: integer }
+        nextGrantTenths: { type: integer, description: 'What the next renewal adds after the ceiling' }
+        ceilingTenths: { type: integer }
+        gatingEnabled: { type: boolean }
+        storeEnabled: { type: boolean }
+        packTenths: { type: integer }
+        allowances:
+          type: array
+          items: { $ref: '#/components/schemas/CreditAllowance' }
+        prices:
+          type: array
+          items: { $ref: '#/components/schemas/CreditPrice' }
+        tiers:
+          type: array
+          items: { $ref: '#/components/schemas/CreditTierRow' }

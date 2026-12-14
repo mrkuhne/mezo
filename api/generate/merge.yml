@@ -66,4 +66,5 @@ inputs:
   - inputFile: ../feature/capacity/capacity.yml
   - inputFile: ../feature/mail/mail.yml
   - inputFile: ../feature/day-marker/day-marker.yml
+  - inputFile: ../feature/credit/credit.yml
 output: ../openapi.yml

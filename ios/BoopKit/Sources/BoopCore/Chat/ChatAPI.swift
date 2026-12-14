@@ -44,6 +44,8 @@ public struct ChatAPI: Sendable {
     public var confirmAction: @Sendable (_ id: String, _ edited: ChatActionPayload?) async throws -> ChatAction = { _, _ in throw PlanFetchError.server }
     public var undoAction: @Sendable (_ id: String) async throws -> ChatAction = { _ in throw PlanFetchError.server }
     public var dismissAction: @Sendable (_ id: String) async throws -> ChatAction = { _ in throw PlanFetchError.server }
+    /// mezo-r36n9.458 „Mélyebben”: one credit re-answers a quick answer on the smart model. A refusal throws `CreditDenial`.
+    public var deepen: @Sendable (_ threadId: String, _ messageId: String) async throws -> ChatMessage = { _, _ in throw PlanFetchError.server }
     /// The no-stream path with the question's photos and file (mezo-r36n9.329: the plain `send` dropped them).
     public var sendWith: (@Sendable (_ threadId: String, _ text: String, _ mode: ChatMode, _ photoIds: [String], _ fileId: String?) async throws -> ChatMessage)?
 
@@ -131,7 +133,23 @@ public struct ChatPreferences: Equatable, Sendable {
 
 extension ChatAPI {
     /// The real server, over the app's raw JSON caller.
-    public static func live(_ raw: RawJSONClient) -> ChatAPI { liveCalls(raw).withReadyQuestions(raw).withActions(raw) }
+    public static func live(_ raw: RawJSONClient) -> ChatAPI {
+        var api = liveCalls(raw).withReadyQuestions(raw).withActions(raw)
+        api.deepen = { thread, message in
+            let answer = try await raw.sendStatus(.post, "/api/companion/conversation/\(thread)/messages/\(message)/deepen",
+                                                  operationID: "deepenMessage", body: nil)
+            switch answer.status {
+            case 200..<300: return ChatMapping.message(try ChatWireIO.decode(answer.body, ChatWireMessage.self))
+            case 402:
+                if let d = try? PlanJSON.decoder.decode(CreditDenial.self, from: answer.body) { throw d }
+                throw PlanFetchError.server
+            case 401: throw PlanFetchError.unauthorized
+            case 404: throw PlanFetchError.notFound
+            default: throw PlanFetchError.server
+            }
+        }
+        return api
+    }
 
     private static func liveCalls(_ raw: RawJSONClient) -> ChatAPI {
         let base = "/api/companion"

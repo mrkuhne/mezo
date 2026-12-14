@@ -2,7 +2,7 @@
 title: Mail — Boop Levél, the morning post (his own Gmail → scored digest)
 type: feature-domain
 status: done
-updated: 2026-11-25
+updated: 2026-12-14
 tags: [backend, boop, level, mail, imap, google, gmail-api, oauth, llm, privacy]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/mail
@@ -16,6 +16,8 @@ related: [boop-ios, penz, companion, _platform-api-backend, _platform-auth-secur
 ---
 
 # Mail — Boop Levél, the morning post (L1 + L2) — Feature Documentation
+
+> **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** classification counts MAIL_ITEM per tier; past it a mail goes rules-only (reason `cap`). See [credit](credit.md).
 
 > **Change 2026-11-25 (owner decision, spec §12, `mezo-r36n9.38`/`.39`): Google sign-in to his own Gmail, no mirror
 > mailbox.** The mailbox is reached through a **„Belépés Google-lel”** button (OAuth, `gmail.readonly`, Gmail REST API)

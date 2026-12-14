@@ -2,7 +2,7 @@
 title: Proactive layer (companion feed, weekly prose, predictions, experiments, workout challenges)
 type: feature-domain
 status: complete
-updated: 2026-12-11
+updated: 2026-12-14
 tags: [proactive, companion-feed, ai, llm, backend, phase-4]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/proactive
@@ -11,6 +11,8 @@ related: [companion, today, insights, train, me, character, _platform-api-backen
 ---
 
 # Proactive layer (companion feed, weekly prose, predictions) — Feature Documentation
+
+> **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** reflection = NIGHT_SEARCH, fact merge = FACT_MERGE cadence, predictions = PREDICTION, the weekly review runs a short cheap variant without WEEKLY_REVIEW, day-review prose needs BASE_AI. See [credit](credit.md).
 
 > **2026-12-11 — expert predictions stay out of the weekly readers (`mezo-r36n9.362`).** Memoir, weekly review (generator + digest), the predictions GET and the Karakter detector reads filter `expert_key IS NULL`; the rollback of the expert-prediction changeset first deletes the expert rows.
 
