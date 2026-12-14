@@ -2,7 +2,7 @@ package io.mrkuhne.mezo.feature.credit.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.mrkuhne.mezo.feature.credit.entity.Period;
+import io.mrkuhne.mezo.techcore.credit.Period;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 

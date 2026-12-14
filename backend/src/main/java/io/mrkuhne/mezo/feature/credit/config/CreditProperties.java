@@ -1,7 +1,7 @@
 package io.mrkuhne.mezo.feature.credit.config;
 
-import io.mrkuhne.mezo.feature.credit.entity.CreditFeature;
-import io.mrkuhne.mezo.feature.credit.entity.Period;
+import io.mrkuhne.mezo.techcore.credit.CreditFeature;
+import io.mrkuhne.mezo.techcore.credit.Period;
 import io.mrkuhne.mezo.feature.credit.entity.Tier;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;

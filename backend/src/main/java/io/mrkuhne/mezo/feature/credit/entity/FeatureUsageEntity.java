@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.credit.entity;
 
+import io.mrkuhne.mezo.techcore.credit.CreditFeature;
 import io.mrkuhne.mezo.techcore.persistence.OwnedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

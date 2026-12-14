@@ -1,4 +1,4 @@
-package io.mrkuhne.mezo.feature.credit.service;
+package io.mrkuhne.mezo.techcore.credit;
 
 /**
  * mezo-r36n9.458 spec §4.6: why a gated action was refused — the 402 body. {@code reason} is ALLOWANCE_USED,

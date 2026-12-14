@@ -1,4 +1,4 @@
-package io.mrkuhne.mezo.feature.credit.service;
+package io.mrkuhne.mezo.techcore.credit;
 
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;

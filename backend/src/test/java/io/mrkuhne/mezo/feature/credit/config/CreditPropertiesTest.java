@@ -2,8 +2,8 @@ package io.mrkuhne.mezo.feature.credit.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.mrkuhne.mezo.feature.credit.entity.CreditFeature;
-import io.mrkuhne.mezo.feature.credit.entity.Period;
+import io.mrkuhne.mezo.techcore.credit.CreditFeature;
+import io.mrkuhne.mezo.techcore.credit.Period;
 import io.mrkuhne.mezo.feature.credit.entity.Tier;
 import java.io.IOException;
 import java.time.DayOfWeek;

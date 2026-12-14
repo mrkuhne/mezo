@@ -1,6 +1,6 @@
 package io.mrkuhne.mezo.feature.credit.repository;
 
-import io.mrkuhne.mezo.feature.credit.entity.CreditFeature;
+import io.mrkuhne.mezo.techcore.credit.CreditFeature;
 import io.mrkuhne.mezo.feature.credit.entity.FeatureUsageEntity;
 import java.time.Instant;
 import java.time.LocalDate;

@@ -1,7 +1,10 @@
 package io.mrkuhne.mezo.feature.credit.service;
 
+import io.mrkuhne.mezo.techcore.credit.AiCreditGate;
+import io.mrkuhne.mezo.techcore.credit.CreditDenial;
+import io.mrkuhne.mezo.techcore.credit.CreditRequiredException;
 import io.mrkuhne.mezo.feature.credit.config.CreditProperties;
-import io.mrkuhne.mezo.feature.credit.entity.CreditFeature;
+import io.mrkuhne.mezo.techcore.credit.CreditFeature;
 import io.mrkuhne.mezo.feature.credit.entity.CreditKind;
 import io.mrkuhne.mezo.feature.credit.entity.Tier;
 import java.time.LocalDate;
@@ -19,9 +22,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 @RequiredArgsConstructor
-public class CreditGate {
-
-    public enum Use { ALLOWANCE, CREDIT, FREE_PASS }
+public class CreditGate implements AiCreditGate {
 
     private final CreditProperties properties;
     private final AllowanceService allowances;
@@ -32,6 +33,7 @@ public class CreditGate {
         return tierService.tierOf(userId);
     }
 
+    @Override
     public boolean gatingEnabled() {
         return properties.gatingEnabled();
     }
@@ -40,6 +42,7 @@ public class CreditGate {
      * @param pay       the user tapped the priced action, so credits may be spent
      * @param sourceKey makes a paid use idempotent (a double tap or a retry spends once)
      */
+    @Override
     public Use use(UUID userId, CreditFeature feature, boolean pay, String sourceKey, LocalDate today) {
         if (!properties.gatingEnabled()) {
             allowances.count(userId, feature, today);
@@ -61,7 +64,7 @@ public class CreditGate {
         return Use.CREDIT;
     }
 
-    /** Whether a background job may run {@code feature} for the user on {@code day}; never spends. */
+    @Override
     public boolean allowsBackground(UUID userId, CreditFeature feature, LocalDate day) {
         if (!properties.gatingEnabled()) {
             return true;

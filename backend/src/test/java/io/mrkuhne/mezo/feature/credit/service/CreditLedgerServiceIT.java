@@ -1,9 +1,11 @@
 package io.mrkuhne.mezo.feature.credit.service;
 
+import io.mrkuhne.mezo.techcore.credit.CreditDenial;
+import io.mrkuhne.mezo.techcore.credit.CreditRequiredException;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import io.mrkuhne.mezo.feature.credit.entity.CreditFeature;
+import io.mrkuhne.mezo.techcore.credit.CreditFeature;
 import io.mrkuhne.mezo.feature.credit.entity.CreditKind;
 import io.mrkuhne.mezo.feature.credit.repository.CreditAccountRepository;
 import io.mrkuhne.mezo.feature.credit.repository.CreditLedgerRepository;

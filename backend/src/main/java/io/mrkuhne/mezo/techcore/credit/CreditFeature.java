@@ -1,4 +1,4 @@
-package io.mrkuhne.mezo.feature.credit.entity;
+package io.mrkuhne.mezo.techcore.credit;
 
 /**
  * mezo-r36n9.458: everything a tier limits (spec §4.1) with its default reset period; a tier may override the period

@@ -1,6 +1,6 @@
 package io.mrkuhne.mezo.feature.credit.service;
 
-import io.mrkuhne.mezo.feature.credit.entity.Period;
+import io.mrkuhne.mezo.techcore.credit.Period;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;

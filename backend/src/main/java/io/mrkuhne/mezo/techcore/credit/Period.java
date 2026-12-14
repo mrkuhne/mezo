@@ -1,4 +1,4 @@
-package io.mrkuhne.mezo.feature.credit.entity;
+package io.mrkuhne.mezo.techcore.credit;
 
 /**
  * mezo-r36n9.458: how often an allowance resets (spec §4.6). {@code MONTH} follows the subscription cycle, {@code WEEK}

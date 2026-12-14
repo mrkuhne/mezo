@@ -2,9 +2,9 @@ package io.mrkuhne.mezo.feature.credit.service;
 
 import io.mrkuhne.mezo.feature.credit.config.CreditProperties;
 import io.mrkuhne.mezo.feature.credit.entity.CreditAccountEntity;
-import io.mrkuhne.mezo.feature.credit.entity.CreditFeature;
+import io.mrkuhne.mezo.techcore.credit.CreditFeature;
 import io.mrkuhne.mezo.feature.credit.entity.FeatureUsageEntity;
-import io.mrkuhne.mezo.feature.credit.entity.Period;
+import io.mrkuhne.mezo.techcore.credit.Period;
 import io.mrkuhne.mezo.feature.credit.entity.Tier;
 import io.mrkuhne.mezo.feature.credit.repository.FeatureUsageRepository;
 import java.time.Instant;

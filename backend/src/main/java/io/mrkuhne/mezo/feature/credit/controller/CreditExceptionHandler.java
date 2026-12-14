@@ -1,7 +1,7 @@
 package io.mrkuhne.mezo.feature.credit.controller;
 
-import io.mrkuhne.mezo.feature.credit.service.CreditDenial;
-import io.mrkuhne.mezo.feature.credit.service.CreditRequiredException;
+import io.mrkuhne.mezo.techcore.credit.CreditDenial;
+import io.mrkuhne.mezo.techcore.credit.CreditRequiredException;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;

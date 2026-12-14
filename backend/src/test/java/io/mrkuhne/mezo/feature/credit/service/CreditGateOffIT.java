@@ -2,7 +2,7 @@ package io.mrkuhne.mezo.feature.credit.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.mrkuhne.mezo.feature.credit.entity.CreditFeature;
+import io.mrkuhne.mezo.techcore.credit.CreditFeature;
 import io.mrkuhne.mezo.feature.credit.entity.Tier;
 import io.mrkuhne.mezo.feature.credit.repository.CreditAccountRepository;
 import io.mrkuhne.mezo.feature.credit.repository.FeatureUsageRepository;
