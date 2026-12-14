@@ -1,0 +1,54 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { blindItem, parseVerdict, shouldStop, costOf, rng, CRITERIA } from './model-compare-judge.mjs';
+
+const rubric = JSON.parse(fs.readFileSync(new URL('./model-compare-rubrics.json', import.meta.url), 'utf8'));
+const item = (arm, model, output, error = null) => ({ arm, model, feature: 'chat_deep', itemId: 'q1', personaId: 'p1',
+  input: 'Hogy aludtam a héten?', output, error });
+const byArm = {
+  L56: item('L56', 'gpt-5.6-luna', 'Átlag 6,1 óra.'),
+  T61: item('T61', 'gpt-6.1-terra', 'Hat óra körül.'),
+  L6: item('L6', 'gpt-6-luna', '', 'TimeoutException'),
+};
+
+test('blindPromptContainsNoModelIds', () => {
+  const b = blindItem(byArm, { feature: 'chat_deep', rubric, personaSummary: 'persona', random: rng(1) });
+  const text = b.system + b.user;
+  for (const leak of ['gpt-', 'luna', 'terra', 'L56', 'T61', 'L6']) assert.ok(!text.includes(leak), leak);
+  assert.deepEqual(b.labels, ['A', 'B']);
+  assert.deepEqual(Object.values(b.labelToArm).sort(), ['L56', 'T61']);
+});
+
+test('labelsAreShuffledPerItem', () => {
+  const random = rng(7);
+  const orders = new Set();
+  for (let i = 0; i < 20; i++) {
+    orders.add(blindItem(byArm, { feature: 'chat_deep', rubric, random }).labelToArm.A);
+  }
+  assert.equal(orders.size, 2);
+});
+
+test('criteriaOrderIsShuffled', () => {
+  const random = rng(3);
+  const firsts = new Set();
+  for (let i = 0; i < 30; i++) firsts.add(blindItem(byArm, { feature: 'chat_deep', rubric, random }).criteria[0]);
+  assert.ok(firsts.size > 1);
+});
+
+test('parseVerdictRejectsMissingLabel', () => {
+  const ok = { label: 'A', ...Object.fromEntries(CRITERIA.map((c) => [c, 4])), note: '' };
+  assert.throws(() => parseVerdict({ scores: [ok] }, ['A', 'B']), /missing label/);
+  assert.throws(() => parseVerdict({ scores: [{ ...ok, facts: 6 }] }, ['A']), /bad facts/);
+  assert.equal(parseVerdict(JSON.stringify({ scores: [ok] }), ['A']).A.facts, 4);
+});
+
+test('stopsBeforeCap', () => {
+  assert.equal(shouldStop(14.97, 0.05, 15), true);
+  assert.equal(shouldStop(14.9, 0.05, 15), false);
+});
+
+test('costOfPricesCachedTokensSeparately', () => {
+  const usage = { prompt_tokens: 1_000_000, prompt_tokens_details: { cached_tokens: 500_000 }, completion_tokens: 100_000 };
+  assert.equal(costOf(usage, { input: 8, cached: 0.4, output: 40 }), 4 + 0.2 + 4);
+});
