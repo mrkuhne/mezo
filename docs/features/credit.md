@@ -18,6 +18,10 @@ related: [companion, boop-ios, proactive, character, mail, fuel, _platform-api-b
 
 # Credit — paid tiers and Boop's own credit — Feature Documentation
 
+> **Change 2026-12-14 (mezo-r36n9.480):** credit is earned for the planned day, not per log: `service/reward`
+> (`DayRewardRules`, `DayRewardReader`, `DayRewardJob` 04:20, `CreditDayService` + `GET /api/credit/day`);
+> `CreditEarnListener` and `mezo.credit.earn.*` removed. iOS Keretem shows the day card and the week strip.
+
 > **Change 2026-12-14 (mezo-r36n9.476):** `MonthlyGrantJob` grants each paying account its current cycle once, keyed `grant:<cycle start>`, on every run and at startup (`ApplicationReadyEvent`) — accounts made paid after the 04:10 run no longer wait a month; a first subscription's upgrade grant uses the same key (no double grant); a pack's `REFUND_REVERSED` credits it back once (`refund-reversed:<tx>`); `CreditEarnListener` counts its caps under the account row lock. iOS: a bare stream 402 is judged after `CreditPay.refresh()` (`refusal()`), a meal 402 is `FoodFetchError.needsCredit`.
 
 > **Change 2026-12-14 (final review):** App Store events for an older period are ignored (never move the expiry back or end a newer period); a downgrade's new period applies at once; every balance write re-reads the account under its row lock (`CreditLedgerService.lockedAccount`); `environment=Production` verifies Production, then Sandbox (App Review); a purchase is credited to its token's owner, an unknown token is ignored with 200. Deferred minors: mezo-r36n9.476.
@@ -30,7 +34,7 @@ related: [companion, boop-ios, proactive, character, mail, fuel, _platform-api-b
 The invisible 30 USD/month AI cap is replaced by a transparent tier + credit system. Every user has a tier
 (**FREE / PLUS / PRO**) that gives a monthly allowance per AI feature; past the allowance a feature costs **credit**
 (stored in integer tenths: 10 = „1,0”). Paid tiers get a monthly grant that accumulates up to a ceiling and never
-expires; logging earns small amounts (slice 2). The gate is switchable: with `mezo.credit.gating-enabled=false`
+expires; doing the planned day earns small amounts (mezo-r36n9.480). The gate is switchable: with `mezo.credit.gating-enabled=false`
 (production until Task 9) every call passes and is only counted.
 
 Until selling is live **everyone is Pro** (`default-tier: PRO`); the migration made the three existing accounts
@@ -66,11 +70,16 @@ comped Pro forever (`tier_comped`).
   (`POST /api/credit/extras`) opens one more day. The weekly review runs a short cheap variant without
   WEEKLY_REVIEW; day-review prose is skipped without BASE_AI; mail classification counts MAIL_ITEM (over it: rules
   only, reason `cap`).
-- **Earning** (`CreditEarnListener`, AFTER_COMMIT + REQUIRES_NEW, whatever the gating switch): meal 0,2 (4 a day),
-  workout or sport 0,3 (1), a hand-typed night 0,1 (wearable imports carry `manual=false`), check-in 0,1, journal or
-  gratitude 0,1; daily ceiling 1,0 across kinds (a partial amount up to it). The source key is the thing logged, so an
-  edit never re-earns. Deferred: the morning/evening chain reward (after `mezo-r36n9.380`) and withholding a log
-  deleted within 24 h (no delete events yet).
+- **Earning for the planned day** (`service/reward`, mezo-r36n9.480; replaced the per-log `CreditEarnListener`):
+  pure `DayRewardRules` judge one day's `DayFacts` — morning chain 0,1, evening chain 0,1, all four check-in slots
+  0,2, food 0,2 (kcal within ±10 % of target AND protein ≥ target; nothing logged = open), every non-excused planned
+  session done 0,2 (none planned = not part of the day), perfect day +0,2 when every planned item is done; a kímélő
+  day is neutral. Perfect week +1,0 when perfect days ≥ ⌈0.8 × counted days⌉ with ≥ 3 counted. `DayRewardReader`
+  reads the facts read-only: Szokások chains via `HabitStreakService.streaks(user, day)` (done → done; missed/forgiven
+  → open; skipped/ahead/none → not part), check-in slots, `AdherenceService.range` (food, sessions, kímélő), and
+  `SeasonTrainPort.doneSessions` for today's live preview. `DayRewardJob` (04:20 Budapest, `mezo.credit.reward-cron`)
+  pays D-1 and D-2 per item (`earn:<item>:<date>`, `earn:perfect-day:<date>`) and on Mondays last week
+  (`earn:perfect-week:<monday>`); idempotent, never taken back, whatever the gating switch.
 - **On demand with `?pay`**: brief refresh (MA_REFRESH), meal AI drafts (BASE_AI) answer 402 `CreditDenial`.
 - **Monthly grant** (`MonthlyGrantJob`, 04:10 Budapest): paid tiers on their cycle day get
   `min(grant, ceiling − balance)`, `grant:<day>`.
@@ -84,7 +93,8 @@ comped Pro forever (`tier_comped`).
 Tables `credit_account` (tier, tier_comped, balance_tenths, cycle anchor, subscription fields), `credit_ledger`
 (kind GRANT/SPEND/EARN/…, amount, unique `source_key`), `feature_usage` (user, feature, period start, used);
 `ai_message.served_smart`, `ai_message.deeper_price_tenths`. API: `GET /api/credit/me` (overview: tier, balance,
-ceiling, next grant, renewal, allowances, prices, tiers, pack, storeEnabled), `POST /api/credit/extras`,
+ceiling, next grant, renewal, allowances, prices, tiers, pack, storeEnabled), `GET /api/credit/day` (Keretem's day card: today's items as they stand, `yesterdayTenths` paid, the Monday-first
+week with perfect/short/neutral/today/ahead and the perfect days still needed), `POST /api/credit/extras`,
 `POST /api/companion/conversation/{cid}/messages/{mid}/deepen`, `?pay` on brief refresh and meal drafts.
 
 ## 4b. The app's purchase flow (Task 11)
@@ -122,8 +132,9 @@ a Keretem label in `KeretemLabels`.
 
 ## 8. Testing
 
-`CreditApiIT`, `MonthlyGrantJobIT`, `ChatAllowanceIT`, `ChatAllowanceOffIT`, `CreditEarnIT`, `BackgroundTierIT`, `LazyGateIT`,
-`ApplePurchaseServiceIT`, `LlmBudgetServiceTest` (fuse), iOS `CreditStoreTests`, `CreditFormatTests`, `ChatDeepenTests`, `KeretemLabelsTests`.
+`CreditApiIT`, `MonthlyGrantJobIT`, `ChatAllowanceIT`, `ChatAllowanceOffIT`, `DayRewardRulesTest`, `DayRewardJobIT`,
+`DayRewardReaderIT`, `CreditDayApiIT`, `BackgroundTierIT`, `LazyGateIT`,
+`ApplePurchaseServiceIT`, `LlmBudgetServiceTest` (fuse), iOS `CreditStoreTests`, `CreditDayTests`, `CreditFormatTests`, `ChatDeepenTests`, `KeretemLabelsTests`.
 
 ## 9. Decisions, gotchas & deferred
 

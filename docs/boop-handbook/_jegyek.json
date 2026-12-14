@@ -5384,5 +5384,16 @@
     "szulo": "mezo-r36n9",
     "cim": "Váltás az újabb, olcsóbb AI-modellekre",
     "mit_kapsz": "Boop minden AI-funkciója az újabb OpenAI-modelleken fut: a chat, a kártyák, a háttérmunkák és a hipotézisek. A havi AI-költség kb. 40%-kal kisebb, a válaszok legalább olyan jók."
+  },
+  "mezo-r36n9.480": {
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Üzlet — fizetős szintek és kredit",
+    "szulo": "mezo-r36n9",
+    "cim": "Kredit a megtervezett napért, nem a naplózásért",
+    "mit_kapsz": "Kreditet az kap, aki megcsinálja, amit a napra tervezett: reggeli és esti lánc, mind a négy check-in, kalória és fehérje a célon, a tervezett edzés, plusz tökéletes nap és tökéletes hét. A Keretem oldalon látod, mi van már meg ma, mennyi jött tegnap, és hány tökéletes nap kell még a heti jutalomhoz. A kézi naplózás nem ér többet, mint az automatikus adat."
   }
 }
