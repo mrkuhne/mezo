@@ -100,9 +100,9 @@ struct FAEtelPage: View {
 
     private func macroCallout(_ i: Int) -> FACallout {
         let m = macroValues(i)
-        return FACallout("macro\(i)", title: m.name, value: "\(Int(m.eaten))", unit: "g",
-                         caption: m.goal > 0 ? "/ \(Int(m.goal)) g" : nil, fraction: macroFraction(i),
-                         anchor: FAOrbitPlate.anchor(orbit: i))
+        return FACallout("macro\(i)", title: m.name, value: "\(Int(m.eaten))", unit: m.goal > 0 ? "/\(Int(m.goal)) g" : "g",
+                         fraction: macroFraction(i), anchor: FAOrbitPlate.anchor(orbit: i),
+                         voice: m.goal > 0 ? "\(Int(m.eaten)) gramm, cél \(Int(m.goal)) gramm" : "\(Int(m.eaten)) gramm")
     }
 
     /// Keret: the kcal left of the day's target.
@@ -112,33 +112,52 @@ struct FAEtelPage: View {
         let anchor = UnitPoint(x: 0.36, y: 0.46)
         if goal > 0 {
             return FACallout("keret", title: "Keret", value: "\(abs(left))", unit: "kcal",
-                             caption: left < 0 ? "a keret fölött" : "maradt",
-                             tone: left < 0 ? .warm : .normal, fraction: Double(model.eaten) / Double(goal), anchor: anchor)
+                             tone: left < 0 ? .warm : .normal, fraction: Double(model.eaten) / Double(goal), anchor: anchor,
+                             voice: left < 0 ? "\(abs(left)) kilokalória a keret fölött" : "\(left) kilokalória maradt")
         }
         return FACallout("keret", title: "Keret", value: model.eaten > 0 ? "\(model.eaten)" : nil, unit: model.eaten > 0 ? "kcal" : nil,
-                         caption: model.eaten > 0 ? "evett · nincs cél" : "nincs adat", anchor: anchor)
+                         anchor: anchor,
+                         voice: model.eaten > 0 ? "\(model.eaten) kilokalória, nincs cél" : "nincs adat")
     }
 
     private var scoreCallout: FACallout {
         FACallout("pontszam", title: "Pontszám", value: model.locked ? nil : model.score.map { "\($0)" },
-                  caption: model.locked ? "zárva" : (model.score == nil ? "nincs adat" : model.dayWord),
+                  glyph: model.locked ? "lock.fill" : nil, tone: scoreTone,
                   fraction: model.locked ? nil : model.score.map { Double($0) / 100 },
                   anchor: UnitPoint(x: 0.40, y: 0.60), hint: "Megnyitja, miből áll a pontszám",
+                  voice: model.locked ? "zárva" : (model.score == nil ? "nincs adat" : model.dayWord),
                   action: { onOpen(.score) })
+    }
+
+    /// The day word's bands (`KVModel.dayWord`) as a tone: good days green, middling warm, weak red.
+    private var scoreTone: FATone {
+        guard let s = model.score, !model.locked else { return .normal }
+        return s >= 65 ? .ok : (s >= 45 ? .warm : .alert)
+    }
+
+    /// The weekly menu in one or two words (the door's value).
+    private func menuState(_ menu: EvadMenuStore) -> String {
+        guard let w = menu.week else { return menu.menuProblem == nil ? "…" : "–" }
+        return switch w.status {
+        case "seeding": "válogatás"
+        case "none": "nincs menü"
+        case "proposed": "jóváhagyásra vár"
+        default: "jóváhagyva"
+        }
     }
 
     // MARK: - Doors
 
     private var doors: [FADoor] {
-        var out = [FADoor(id: "kereses", title: "Keresés", icon: "magnifyingglass", note: "receptek, ételek, kamra",
+        var out = [FADoor(id: "kereses", title: "Keresés", icon: "magnifyingglass",
                           image: "fa-tile-receptek", hint: "Megnyitja a kereső oldalt") { onOpen(.search) }]
         if let menu {
-            out.append(FADoor(id: "menu", title: "Heti menü", icon: "calendar", note: kajaMenuLine(menu), image: "fa-tile-menu",
+            out.append(FADoor(id: "menu", title: "Heti menü", icon: "calendar", value: menuState(menu), image: "fa-tile-menu",
                               hint: "Megnyitja a heti menüt") { onWeek(.menu) })
             if let l = menu.list {
                 let live = l.items.filter { !$0.removed }
                 out.append(FADoor(id: "lista", title: "Bevásárlólista", icon: "cart",
-                                  note: live.isEmpty ? "még üres" : "\(live.count(where: \.checked)) / \(live.count) a kosárban",
+                                  value: live.isEmpty ? nil : "\(live.count(where: \.checked))/\(live.count)",
                                   image: "fa-tile-lista", hint: "Megnyitja a bevásárlólistát") { onWeek(.list) })
             }
         }
@@ -147,24 +166,39 @@ struct FAEtelPage: View {
 
     // MARK: - The wall
 
-    /// The day in a sentence: what the score rests on (or what is missing for one).
+    /// The day: what the score rests on — the factor that lifts most and the one that pulls down most, as two chips.
     private var dayPanel: some View {
-        Button { FAHaptics.tap(); onOpen(.score) } label: {
-            FAPanel("A nap pontszáma", icon: "rosette", trailing: model.locked ? "zárva" : model.dayWord, arrow: true) {
+        let plus = model.factors.filter { $0.points > 0 }.max { $0.points < $1.points }
+        let minus = model.factors.filter { $0.points < 0 }.min { $0.points < $1.points }
+        return Button { FAHaptics.tap(); onOpen(.score) } label: {
+            FAPanel("A nap pontszáma", icon: "rosette", arrow: true) {
                 Group {
                     if model.locked {
                         if model.isToday {
-                            Text("Rögzíts még \(model.kcalToUnlock) kcal-t a mai pontszámhoz.")
+                            HStack(spacing: 6) {
+                                Image(systemName: "lock.fill").font(.system(size: 13, weight: .light)).foregroundStyle(FA.light)
+                                Text("+\(model.kcalToUnlock) kcal").font(FAFont.num(17, .regular, relativeTo: .body)).monospacedDigit()
+                                    .foregroundStyle(FA.ink)
+                            }
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("Zárva, még \(model.kcalToUnlock) kilokalória kell a mai pontszámhoz")
                         } else {
-                            Text("Kevés rögzítés ezen a napon.")
+                            Text("Kevés adat").font(FAFont.caption).foregroundStyle(FA.ink3)
                         }
                     } else if model.score != nil {
-                        Text(model.summary)
+                        if plus != nil || minus != nil {
+                            ViewThatFits(in: .horizontal) {
+                                HStack(spacing: 8) { dayChips(plus, minus) }
+                                VStack(alignment: .leading, spacing: 6) { dayChips(plus, minus) }
+                            }
+                        } else {
+                            Text("Kevés adat").font(FAFont.caption).foregroundStyle(FA.ink3)
+                        }
                     } else {
-                        Text(model.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzítés.")
+                        Text("–").font(FAFont.headline).foregroundStyle(FA.ink3)
+                            .accessibilityLabel(model.isToday ? "Még nem rögzítettél ma" : "Erre a napra nincs rögzítés")
                     }
                 }
-                .font(FAFont.body).foregroundStyle(FA.ink2).multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -172,31 +206,44 @@ struct FAEtelPage: View {
         .accessibilityHint("Megnyitja, miből áll a pontszám")
     }
 
+    @ViewBuilder private func dayChips(_ plus: KVFactor?, _ minus: KVFactor?) -> some View {
+        if let plus { FAChip(plus.name, icon: "plus", tone: .ok).accessibilityLabel("Legtöbbet ad: \(plus.name)") }
+        if let minus { FAChip(minus.name, icon: "minus", tone: .warm).accessibilityLabel("Legtöbbet von le: \(minus.name)") }
+    }
+
     /// Minőség · Vércukorhatás: one word each, a level, one line.
     private var qualityPair: some View {
         FAPair {
             small("Minőség", icon: "rosette", value: model.locked ? nil : model.qualityWord.map(kajaSentence),
-                  sub: "\(model.factors.filter { $0.points > 0 }.count) pozitív tényező", fraction: model.qualityFraction)
+                  sub: nil, fraction: model.qualityFraction, tone: faQualityTone(model.qualityFraction))
         } right: {
             small("Vércukorhatás", icon: "waveform.path.ecg", value: model.locked ? nil : model.glucoseWord.map(kajaSentence),
-                  sub: model.spikes == 0 ? "nem volt nagy kiugrás" : "\(model.spikes) várható kiugrás",
-                  fraction: max(0.05, 1 - Double(model.spikes) / 3))
+                  sub: model.spikes == 0 ? nil : "\(model.spikes)×",
+                  fraction: max(0.05, 1 - Double(model.spikes) / 3), tone: model.spikes == 0 ? .ok : (model.spikes == 1 ? .warm : .alert),
+                  voice: model.spikes == 0 ? "nem volt nagy kiugrás" : "\(model.spikes) várható kiugrás")
         }
     }
 
-    private func small(_ title: String, icon: String, value: String?, sub: String, fraction: Double) -> some View {
+    private func faQualityTone(_ f: Double) -> FATone { f >= 0.66 ? .ok : (f >= 0.33 ? .warm : .alert) }
+
+    private func small(_ title: String, icon: String, value: String?, sub: String?, fraction: Double,
+                       tone: FATone = .normal, voice: String? = nil) -> some View {
         FAPanel(title, icon: icon) {
             VStack(alignment: .leading, spacing: 8) {
                 if let value {
                     Text(value).font(FAFont.headline).foregroundStyle(FA.ink).lineLimit(2).minimumScaleFactor(0.7)
-                    FAProgress(fraction)
-                    Text(sub).font(FAFont.caption).foregroundStyle(FA.ink2).fixedSize(horizontal: false, vertical: true)
+                    FAProgress(fraction, tone: tone)
+                    if let sub {
+                        Text(sub).font(FAFont.caption).monospacedDigit().foregroundStyle(tone.color)
+                    }
+                } else if model.locked {
+                    Image(systemName: "lock.fill").font(.system(size: 15, weight: .light)).foregroundStyle(FA.ink3)
                 } else {
                     Text("–").font(FAFont.headline).foregroundStyle(FA.ink3)
-                    Text(model.locked ? "zárva" : "nincs adat").font(FAFont.caption).foregroundStyle(FA.ink3)
                 }
             }
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel([title, value ?? (model.locked ? "zárva" : "nincs adat"), voice].compactMap { $0 }.joined(separator: ", "))
         }
     }
 
@@ -205,18 +252,16 @@ struct FAEtelPage: View {
     private var mealsPanel: some View {
         let kcal = model.meals.reduce(0) { $0 + $1.kcal }
         return FAPanel("Étkezések", icon: "fork.knife",
-                       trailing: model.meals.isEmpty ? nil : "\(model.meals.count) · \(kcal) kcal") {
+                       trailing: model.meals.isEmpty ? nil : "\(kcal) kcal") {
             VStack(alignment: .leading, spacing: 12) {
-                Button { FAHaptics.tap(); onAdd(model.isToday ? 23 : 12) } label: {
-                    Label("Étkezés rögzítése", systemImage: "plus")
+                HStack {
+                    Spacer(minLength: 0)
+                    FAIconButton("plus", label: "Étkezés rögzítése", lit: true) { onAdd(model.isToday ? 23 : 12) }
                 }
-                .buttonStyle(.fa(.primary, wide: true))
-                .accessibilityHint("Megnyitja a rögzítést")
                 hourChips
                 if model.meals.isEmpty {
-                    Text(model.isToday ? "Még nem rögzítettél ma. Az órák alatti gombokkal bármikorra beírhatod."
-                                       : "Erre a napra nincs rögzített étkezés.")
-                        .font(FAFont.body).foregroundStyle(FA.ink2).fixedSize(horizontal: false, vertical: true)
+                    Text("–").font(FAFont.headline).foregroundStyle(FA.ink3)
+                        .accessibilityLabel(model.isToday ? "Még nem rögzítettél ma" : "Erre a napra nincs rögzített étkezés")
                 } else {
                     VStack(spacing: 0) {
                         ForEach(Array(model.meals.enumerated()), id: \.element.id) { i, m in
@@ -232,7 +277,6 @@ struct FAEtelPage: View {
     /// „+" on any hour: the composer stamped to that hour of the shown day.
     private var hourChips: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Másik órára").faMicro(FA.ink3)
             ScrollView(.horizontal) {
                 HStack(spacing: 6) {
                     ForEach(6..<23, id: \.self) { h in
@@ -290,7 +334,7 @@ struct FAEtelPage: View {
     private var goalsPanel: some View {
         let (met, of) = model.goalsMet
         return Button { FAHaptics.tap(); onOpen(.goals) } label: {
-            FAPanel("Kaja-célok", icon: "target", trailing: "\(met) / \(of) teljesült", arrow: true) {
+            FAPanel("Kaja-célok", icon: "target", trailing: "\(met)/\(of)", arrow: true) {
                 VStack(alignment: .leading, spacing: 14) {
                     goalGroup("Energia és makrók", model.goalsEnergy)
                     goalGroup("Érd el", Array(model.goalsTarget.prefix(3)), more: model.goalsTarget.count - 3)
@@ -322,19 +366,22 @@ struct FAEtelPage: View {
         return VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 Text(g.name).font(FAFont.body).foregroundStyle(FA.ink).lineLimit(1).minimumScaleFactor(0.8)
-                if g.own { Text("saját cél").faMicro(FA.light) }
+                if g.own {
+                    Image(systemName: "person").font(.system(size: 11, weight: .light)).foregroundStyle(FA.light)
+                        .accessibilityHidden(true)
+                }
                 Spacer(minLength: 4)
                 if let v = g.value {
                     Text("\(faNum(v)) / \(faNum(g.goal)) \(g.unit)").font(FAFont.caption).monospacedDigit()
                         .foregroundStyle(over ? FA.alert : FA.ink2).lineLimit(1).minimumScaleFactor(0.7)
                 } else {
-                    Text("nincs adat").font(FAFont.caption).foregroundStyle(FA.ink3)
+                    Text("–").font(FAFont.caption).foregroundStyle(FA.ink3)
                 }
             }
             FAProgress(g.value == nil ? 0 : fraction, marker: g.kind == .limit ? 1 : nil, tone: tone, height: 4)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(g.value.map { "\(g.name): \(faNum($0)) a \(faNum(g.goal)) \(g.unit)-ból" + (over ? ", a határ fölött" : "") }
+        .accessibilityLabel(g.value.map { "\(g.name): \(faNum($0)) a \(faNum(g.goal)) \(g.unit)-ból" + (over ? ", a határ fölött" : "") + (g.own ? ", saját cél" : "") }
                             ?? "\(g.name): nincs adat")
     }
 
@@ -363,8 +410,7 @@ struct FAEtelPage: View {
             Text(name).faMicro(color).lineLimit(1).minimumScaleFactor(0.7)
             Text(value).font(FAFont.num(24, .regular, relativeTo: .title2)).monospacedDigit().foregroundStyle(FA.ink)
                 .lineLimit(1).minimumScaleFactor(0.6)
-            FAProgress(goal > 0 ? v / goal : 0, color: color)
-            Text("cél \(Int(goal)) g").font(FAFont.caption).foregroundStyle(FA.ink3)
+            FAProgress(goal > 0 ? v / goal : 0, marker: goal > 0 ? 1 : nil, color: color)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
@@ -376,13 +422,12 @@ struct FAEtelPage: View {
     private var netPanel: some View {
         let net = model.net ?? model.eaten - (model.burned ?? 0)
         return FAPanel("Nettó energia", icon: "bolt",
-                       trailing: model.burned == nil ? "nincs mozgásadat" : nil) {
+                       trailing: nil) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         FAReadout("\(net)", unit: "kcal", size: 34)
-                        Text(model.burned == nil ? "Evett energia (nincs mozgásadat)" : "Nettó energia")
-                            .font(FAFont.caption).foregroundStyle(FA.ink2).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityLabel(model.burned == nil ? "Evett energia \(net) kilokalória, nincs mozgásadat" : "Nettó energia \(net) kilokalória")
                     }
                     Spacer(minLength: 4)
                     HStack(spacing: 14) {
@@ -415,10 +460,10 @@ struct FAEtelPage: View {
             VStack(alignment: .leading, spacing: 10) {
                 FAGlucoseCurve(meals: model.meals, from: 6, to: 23, now: model.nowHour ?? 23, onMeal: onMeal)
                     .frame(height: 130)
-                HStack(spacing: 14) {
-                    legend(FA.ok, "szépen simít")
-                    legend(FA.warm, "szelídebb domb")
-                    legend(FA.alert, "megdobja")
+                HStack(spacing: 10) {
+                    legend(FA.ok, "simít")
+                    legend(FA.warm, "domb")
+                    legend(FA.alert, "kiugrik")
                 }
             }
         }
@@ -437,7 +482,7 @@ struct FAEtelPage: View {
         FAPanel("Heti menü", icon: "calendar") {
             VStack(spacing: 0) {
                 Button { FAHaptics.tap(); onWeek(.menu) } label: {
-                    menuRow("Heti menü", kajaMenuLine(menu), icon: "calendar")
+                    menuRow("Heti menü", menuState(menu), icon: "calendar")
                 }
                 .buttonStyle(FAPressStyle())
                 .accessibilityHint("Megnyitja a heti menüt")
@@ -446,7 +491,7 @@ struct FAEtelPage: View {
                     let checked = live.count(where: \.checked)
                     Rectangle().fill(FA.lineSoft).frame(height: 1)
                     Button { FAHaptics.tap(); onWeek(.list) } label: {
-                        menuRow("Bevásárlólista", live.isEmpty ? "Még üres" : "\(checked) / \(live.count) a kosárban", icon: "cart",
+                        menuRow("Bevásárlólista", live.isEmpty ? "–" : "\(checked)/\(live.count)", icon: "cart",
                                 level: live.isEmpty ? nil : Double(checked) / Double(live.count))
                     }
                     .buttonStyle(FAPressStyle())
