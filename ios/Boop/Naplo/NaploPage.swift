@@ -186,6 +186,7 @@ struct NaploPage: View {
                     Text(headDate).font(.subheadline).foregroundStyle(VK.ink2)
                 }
                 Spacer(minLength: 0)
+                CsengoBell()
             }
             .padding(.top, 6)
             if let env {
