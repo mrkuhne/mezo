@@ -707,6 +707,8 @@ When Slice C lands, add MSW handlers so real-mode hook tests exercise `fuelApi`,
 
 ## 9. Decisions, gotchas & deferred
 
+> **2026-12-14 (`mezo-r36n9.468`):** `MealRepository.findFirstByCreatedByAndDeletedFalseAndMealDateBetweenOrderByMealDateDescCreatedAtDesc` — the latest day with a meal in a window, read by Boop's `[Elmúlt napok]` block (`BoopDayContext.renderRecent`, [`companion.md`](companion.md)) when today has no meal yet. Read-only; no fuel behaviour changed.
+
 - **Meals and water from the chat (`mezo-r36n9.407`).** The meal card drafts with `MealAiDraftService.draft`, which no longer holds a transaction while the AI answers (two short ones around the call), through `preview`, which writes nothing: a catalogue food reaches the shelf only with the tap; undo deletes the meal only if it is untouched ([`companion.md`](companion.md) §Action cards).
 - **Even nutrition mode on a kímélő maintenance day** (`mezo-r36n9.317`): `DayTargetProjector.even` adds a negative daily energy balance back to the week's kcal (a surplus stays), so the served target is maintenance, still floored at BMR.
 
