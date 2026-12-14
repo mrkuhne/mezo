@@ -29,7 +29,7 @@ the truth it writes into. 4.1 needs 3.1 (one user model replaces the facts-alway
 
 | Slice | bd | Research rows | Capability target (from → to) | Latency / cost implication |
 |---|---|---|---|---|
-| 1.1 Mérési alap | .485.1 | R01–R03 | C22 4→5 | none at runtime; live eval ≤ 10 USD/run |
+| 1.1 Mérési alap | .485.1 | R01–R03 | C22 4→5 | none at runtime; paid eval run 1 of 3 (≤ 3 USD hard cap) |
 | 1.2 Idő és ellentmondás | .485.2 | R04, R05, R07 | C08 2→4, C09 2→3 | extraction prompt +≤ 20 short facts (~+300 tokens per extraction call) |
 | 1.3 Felejtés végig | .485.3 | R10–R14 | C16 2→4, C17 2→3 | one embedding per forget; summary regeneration on forget only |
 | 1.4 Bizalom és biztonság | .485.4 | R15–R18 | C18 3→4, C17 →4 | fence adds ~1 line per memory block |
@@ -49,9 +49,13 @@ the truth it writes into. 4.1 needs 3.1 (one user model replaces the facts-alway
 
 Targets are honest (owner report §6): capability average ≈ 3.9, 5/5 only for testability.
 
+**Paid (real-model) measurement — three runs in the whole programme** (owner, 2026-12-14,
+`d-2026-12-14-fizetos-meres-3x`): 1.1 baseline · end of phase 2 (before auto-learning goes live) · programme
+close-out. Narrowed set, ≤ 3 USD hard cap per run. Every other slice and phase review uses the free deterministic suite.
+
 ## Phase status
 
 | Phase | Plan | Status |
 |---|---|---|
-| 1 Megbízható alap | `docs/superpowers/plans/2026-12-14-atlas-phase-1.md` | plan written, waits for the owner's OK |
+| 1 Megbízható alap | `docs/superpowers/plans/2026-12-14-atlas-phase-1.md` | **approved 2026-12-14** (with the narrowed paid measurement) — building 1.1 |
 | 2–5 | written at the start of each phase from what the previous one taught | — |

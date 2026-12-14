@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| Current phase | **1 — Megbízható alap** (plan written 2026-12-14, waits for the owner's OK) |
-| Next slice | **1.1 Mérési alap** (`mezo-r36n9.485.1`, in progress, branch `feat/atlas-1-1`) — built right after the plan OK |
+| Current phase | **1 — Megbízható alap** (plan **approved** 2026-12-14) |
+| Next slice | **1.1 Mérési alap** (`mezo-r36n9.485.1`, in progress, branch `feat/atlas-1-1`) — being built |
 | Phase plan | [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md) |
-| Waits on the owner | **phase-1 plan OK** (one message, permission list in the plan's last section) |
+| Waits on the owner | nothing until the phase-1 review (switch-on request) |
 | Switches in production | none added yet |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
@@ -52,3 +52,14 @@ phase-1 plan session must review it and reuse what holds up** (re-test everythin
 - Retrieval: dense query ranks first, then applies the source-visibility filter (`offset 0` subquery); English
   small-talk / reference words in `MemoryQueryAnalyzer`; `MemoryRetrievalDeterministicEvalIT` gains an optional
   `-Datlas.scale=true` 100–5000-thread scale run.
+
+### 2026-12-14 · phase-1 plan approved · (mezo-r36n9.485.1)
+- Plan `docs/superpowers/plans/2026-12-14-atlas-phase-1.md` + `MEMORY_RESEARCH_SYNTHESIS.md`,
+  `MEMORY_TARGET_ARCHITECTURE.md`, `MEMORY_IMPLEMENTATION_ROADMAP.md` written (recon: investigator + researcher).
+- **Owner OK** after one change: „na várj a mérés így elég drága lesz 😃 nem tudjuk ezt valahogy sokkal szűkebbre
+  venni? …” → chose „3 times, narrowed”. New decision `d-2026-12-14-fizetos-meres-3x`: three paid real-model runs in
+  the whole programme (1.1 baseline, end of phase 2 before auto-learning, close-out), ≤ 3 USD hard cap each.
+- **Eltérések a tervtől:** the phase-1 review has no paid run (deterministic suite only); 1.4's extraction-recall check
+  becomes deterministic, its real-model check moves to paid run 2 (end of phase 2).
+- Recon corrections to the 2026-12-14 notes: `superseded_by` IS written (drift + merge), only `valid_*` are unwritten;
+  production has 0 forgotten items and 0 `extraction_blocked` messages → phase 1 needs no production data change.

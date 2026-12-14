@@ -19,6 +19,7 @@ phase (the phase plan). Everything here was set by him on 2026-12-14; do not re-
 | **One fresh session per slice**, driven by this skill; bd + the progress log carry the state between sessions. This is the owner's explicit exception to munkamenet rule 1 for this programme: a slice is "one piece of work". Within a slice the munkamenet rules apply in full (compact in place, never hand off for length). | owner, 2026-12-14 |
 | **One plan OK per phase**, not per slice. Later phases are planned from what earlier ones taught, not from the 2026-12-14 draft. | owner, 2026-12-14 |
 | **Ship dark, switch on with OK.** Every behaviour change merges to main behind a switch that is off in production. Turning it on in production, and every production data change, needs his named OK (usually at the phase review). | brief §16 + CLAUDE.md |
+| **Paid (real-model) eval: three runs in the whole programme** — 1.1 baseline, end of phase 2 (before auto-learning goes live), close-out; narrowed set, ≤ 3 USD hard cap per run. Everything else uses the free deterministic suite. | `d-2026-12-14-fizetos-meres-3x` |
 | Targets are honest: capability average ≈ 3.9 (not 4–5); "ChatGPT level" is never claimed without comparative evidence. | report §6 |
 
 ## Canon (read narrowly, in this order)

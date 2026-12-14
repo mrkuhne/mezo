@@ -3952,5 +3952,18 @@
     "valasztas": "Hét funkció a gyorsabb beállítást kapja: a Ma oldal értékelései, az ételtipp, a napzáró, a Szakértők javaslatai és havi összegzése, a chat továbbkérdezés-gombjai és tanácskozás-jelölése. A chat „ki mondta mit” jelölése marad a mostani. Ugyanebben a munkában: egy ételhez egy tipp készül, az időpont- vagy címmódosítás nem törli, és a Szakértők esti tanácsa rejtett vitakör nélkül fut.",
     "miert": "20 valódi kérésen összevetve a gyorsabb beállítás kb. háromszor rövidebb várakozást adott azonos minőségben; a „ki mondta mit” jelölés viszont 20-ból 11 esetben forrásokat hagyott ki. A tulajdonos: „Az ajánlott 7”.",
     "kovetkezmeny": "Az ételtipp kb. 25 helyett 8, a napzáró 24 helyett 7, a Ma értékelések 19 helyett 6 másodperc alatt készülnek el (próbamérés). Az AI-költség kb. havi 0,65 dollárral kisebb. Funkciónként egy beállítással visszaállítható."
+  },
+  "d-2026-12-14-fizetos-meres-3x": {
+    "cim": "A memória valódi modellel futó (fizetős) mérése az egész programban csak háromszor fut",
+    "datum": "2026-12-14",
+    "suly": "Kicsi",
+    "terulet": [
+      "Boop",
+      "AI és memória"
+    ],
+    "levaltotta": "A terv szakaszonként két fizetős mérést javasolt (összesen 10 futás, kb. 10–20 dollár, futásonként 10 dolláros plafonnal).",
+    "valasztas": "Három szűkített fizetős futás: most a kiinduló mérés, a 2. szakasz végén az automatikus tanulás élesítése előtt, és a program legvégén. Futásonként kemény 3 dolláros plafon. Minden más mérés az ingyenes, gépen futó tesztkészlettel megy.",
+    "miert": "A tulajdonos: „na várj a mérés így elég drága lesz … nem tudjuk ezt valahogy sokkal szűkebbre venni?”, majd a szűkített, háromszori változatot választotta.",
+    "kovetkezmeny": "Az egész program mérési költsége kb. 3–6 dollár. Az 1., 3. és 4. szakasz végén nincs valódi modelles összevetés, csak az ingyenes; az automatikus tanulás bekapcsolása előtt viszont van."
   }
 }

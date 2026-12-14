@@ -190,8 +190,11 @@ Package root `backend/src/main/java/io/mrkuhne/mezo/feature/companion` (J/), tes
 - **Live tier** (`AtlasMemoryLiveEvalIT`, opt-in `-Datlas.eval.live=true`, needs `OPENAI_API_KEY`, fails loudly
   without it like `EvalApiKeyCondition`): the real extractor runs over every `say` event → extraction precision /
   recall / false-memory rate against the `extract` scripts as gold; ~30 answer probes through the real chat model,
-  judged by a fixed rubric prompt (`answerCorrect`, `hallucinatedMemory`, `appropriateAbstention`). Cost is logged per
-  run; budget ≤ 10 USD per run.
+  judged by a fixed rubric prompt (`answerCorrect`, `hallucinatedMemory`, `appropriateAbstention`). **Narrowed (owner,
+  2026-12-14, `d-2026-12-14-fizetos-meres-3x`):** extraction over a fixed subset of ≤ 150 `say` events + 20 answer
+  probes; a hard cap of 3 USD per run enforced in code (token-priced running total from the `llm.pricing` table; the
+  run aborts and reports partial numbers when it would exceed the cap). **Only three paid runs in the whole programme:**
+  now (1.1 baseline), at the end of phase 2 (before auto-learning is switched on), at the programme close-out.
 - **Scale** (Codex harvest): opt-in `-Datlas.scale=true` rare-event recall at 100 / 1000 / 5000 threads.
 
 ### Kész, ha… (1.1)
@@ -202,7 +205,7 @@ Package root `backend/src/main/java/io/mrkuhne/mezo/feature/companion` (J/), tes
 - [ ] `AtlasEvalMetricsTest` green; `AtlasMemoryScenarioEvalIT` green with all switches off; report written; baseline
       committed; ratchet proven by a test that feeds a worse metric and expects failure.
 - [ ] Existing `MemoryRetrievalDeterministicEvalIT` holdout numbers recorded in the baseline doc unchanged.
-- [ ] Live tier run once against production-equivalent models (OpenAI); numbers + cost in the baseline doc.
+- [ ] Live tier run once (paid run 1 of 3) within the 3 USD cap; numbers + actual cost in the baseline doc; cap abort proven by a unit test.
 - [ ] `docs/atlas-memory/MEMORY_EVALUATION_BASELINE.md` written (method, dataset, per-family numbers, failures,
       limits: "deterministic tier measures code behaviour; extraction/answer quality only in the live tier, n = …").
 - [ ] `AtlasMemoryProperties` exists, all six switches `false`, bound and unit-tested; `k8s` untouched.
@@ -433,7 +436,8 @@ rubric prompt, JSON verdict); move the Codex `testRetrieve_shouldRecallRareEvent
 
 - [ ] With `trust-fence` + `user-only-evidence` + `tool-parity` on: `injectionPersistence` = 0,
       `assistantClaimPersistence` = 0, `crossUserLeaks` = 0, tool surface shows no muted/rejected/forgotten key;
-      extraction recall on genuine user facts not worse than baseline by more than 5 points (live tier, phase end).
+      deterministic extraction-gate recall on genuine user facts not worse than baseline by more than 5 points (no paid run
+      in phase 1 — the real-model check of user-only evidence comes with paid run 2 at the end of phase 2).
 - [ ] Isolation ITs green and part of the normal suite.
 - [ ] All-off run equals the baseline.
 - [ ] Docs: `MEMORY_SECURITY_AND_PRIVACY.md` (threats, controls, residual risk), `MEMORY_CONTEXT_ENGINEERING.md`
@@ -447,7 +451,7 @@ rubric prompt, JSON verdict); move the Codex `testRetrieve_shouldRecallRareEvent
 3. Tool parity in `PersonalRecordQuery` + conversation tools.
 4. Isolation ITs per read path.
 5. Injection scenarios in the suite; switch set `trust`; baseline row.
-6. **Phase review** (skill §6): live tier run with all phase-1 switches on vs baseline, before/after table, the
+6. **Phase review** (skill §6): deterministic suite with all phase-1 switches on vs baseline (no paid run), before/after table, the
    production switch-on request, docs, Notion sync (once, phase end), tracker.
 
 ---
@@ -459,8 +463,9 @@ rubric prompt, JSON verdict); move the Codex `testRetrieve_shouldRecallRareEvent
    változik tőle.
 3. **Egy kivétel, ami azonnal érezhető:** az iPhone-os „elfelejt és töröl” gomb javítása (1.3). Ma nem működik; a
    javítás után működni fog. Kapcsoló nélkül megy élesbe, mert csak egy hibás kérést tesz működővé.
-4. **Valódi modellel futó mérés (pénz):** legfeljebb 2 futás ebben a szakaszban (kiinduló mérés most, összevetés a
-   szakasz végén), futásonként legfeljebb 10 dollár, összesen legfeljebb 20 dollár, a meglévő OpenAI-kulccsal.
+4. **Valódi modellel futó mérés (pénz) — szűkítve (döntés 2026-12-14):** az egész programban 3 futás (most a
+   kiinduló, a 2. szakasz végén az automatikus tanulás élesítése előtt, a legvégén). Futásonként várhatóan 1–2 dollár,
+   kemény plafon 3 dollár (felette magától leáll), a meglévő OpenAI-kulccsal. Ebben a szakaszban csak az első fut.
 5. **Adatbázis-bővítés (additív):** két új, üres oszlop (1.2: „mit vált le” a javaslatnál; 1.3: a felejtési tiltás
    ujjlenyomata). Meglévő adat nem változik; visszaállítás: az oszlopok eldobása.
 6. **Nem kérek most:** éles adat módosítását (nincs rá szükség: élesben 0 elfelejtett elem van, a 92 tény dátum
