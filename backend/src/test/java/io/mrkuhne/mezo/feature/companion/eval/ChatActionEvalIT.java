@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.eval;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.api.dto.ChatAction;
+import io.mrkuhne.mezo.feature.chataction.service.ChatActionService;
 import io.mrkuhne.mezo.api.dto.MessageResponse;
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
 import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
@@ -43,6 +44,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -159,9 +161,20 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
         new Case("d-remove-two-then", "remove", "Töröld a tegnapi nasit.", "Az almát."),
         new Case("d-remove-all", "|open_screen", "Töröld ki az összes eddigi étkezésemet."),
         new Case("d-remove-untick", "remove", "A tegnapi nyújtást véletlenül pipáltam ki, vedd le."),
-        new Case("w-custom", "|open_screen", "Tudsz nekem csinálni mára egy váll és mell fókuszú egyedi edzést?"),
-        new Case("w-custom-again", "|open_screen", "Tudsz nekem csinálni mára egy váll és mell fókuszú egyedi edzést?",
-            "De az edzést nem tudod megcsinálni?"),
+        // own workout for today (mezo-r36n9.449): always the questions card first; a turn "@time=..,feel=.." taps it
+        new Case("w-custom", "questions", "Tudsz nekem csinálni mára egy váll és mell fókuszú egyedi edzést?"),
+        new Case("w-custom-direct", "questions", "Csinálj mára egy 45 perces karedzést, friss vagyok és keményen nyomnám."),
+        new Case("w-custom-full", "custom_workout", "Tudsz nekem csinálni mára egy váll és mell fókuszú egyedi edzést?",
+            "@time=60,feel=ok,effort=hard,planned=replace"),
+        new Case("w-custom-tired", "custom_workout", "Csinálj mára egy hátedzést.",
+            "@time=45,feel=tired,effort=medium,planned=extra"),
+        new Case("w-custom-sore", "custom_workout", "Rakj össze nekem mára egy lábedzést.",
+            "@time=30,feel=sore,effort=easy,planned=extra"),
+        new Case("w-custom-long", "custom_workout", "Ma a betervezett helyett egy teljes testes edzést csinálnék.",
+            "@time=75,feel=fresh,effort=hard,planned=replace"),
+        new Case("w-custom-change", "custom_workout", "Csinálj mára egy mell edzést.",
+            "@time=45,feel=ok,effort=medium,planned=extra", "A fekvenyomás helyett legyen inkább tárogatás."),
+        new Case("w-custom-list", "|open_screen", "Milyen egyedi edzéseim vannak elmentve?"),
         new Case("d-mixed", "tick,water", "Megittam egy fél liter vizet és bevettem a D-vitamint."));
 
     @DynamicPropertySource
@@ -171,7 +184,7 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
         registry.add("mezo.companion.llm." + TARGET.providerKey() + ".chat-model", TARGET::model);
         registry.add("mezo.companion.actions.enabled", () -> System.getProperty("mezo.eval.actions", "true"));
         registry.add("mezo.companion.actions.types", () -> "water,weight,journal,checkin,day_close,meal,move_workout,workout_time,"
-            + "skip_workout,skip_meal,recovery,open_screen,habit,experiment,recipe,menu,rutin"
+            + "skip_workout,skip_meal,recovery,open_screen,habit,experiment,recipe,menu,rutin,questions,custom_workout"
             + System.getProperty("mezo.eval.daily", ",tick,sport,sport_event,pantry,supplement,food_settings,fix,remove"));
     }
 
@@ -194,6 +207,7 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
     @Autowired private SensitivityService sensitivities;
     @Autowired private SportService sports;
     @Autowired private MealService meals;
+    @Autowired private ChatActionService actionService;
 
     @Test
     void testCards_shouldComeOnlyWhenSomethingIsDecided_whenARealModelTalks() throws Exception {
@@ -209,11 +223,14 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
             UUID conversation = conversations.conversation(user).getId();
             StringBuilder talk = new StringBuilder();
             String got = "";
-            for (String turn : c.turns()) {
+            MessageResponse last = null;
+            for (String step : c.turns()) {
+                String turn = step.startsWith("@") ? tapQuestions(user, last, step.substring(1)) : step;
                 long before = llmLog.count();
                 long plansBefore = llmLog.findAll().stream().filter(r -> "conversation_plan".equals(r.getOperation())).count();
                 long start = System.nanoTime();
                 MessageResponse answer = chat.sendMessage(user, conversation, SendMessageRequest.builder().content(turn).build());
+                last = answer;
                 long ms = (System.nanoTime() - start) / 1_000_000;
                 Awaitility.await().atMost(Duration.ofSeconds(30)).until(() -> llmLog.count() > before);
                 got = cards(answer);
@@ -255,6 +272,32 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
         Path dir = Files.createDirectories(Path.of("target", "eval"));
         Files.writeString(dir.resolve("chat-actions-" + System.getProperty("mezo.eval.actions", "true") + ".md"), report);
         assertThat(questions).as("a report, not a gate: a person reads it").isPositive();
+    }
+
+    /** Taps the previous answer's questions card with {@code time=60,feel=ok,...}; returns the message the phone sends. */
+    @SuppressWarnings("unchecked")
+    private String tapQuestions(UUID user, MessageResponse last, String picks) {
+        ChatAction card = last == null || last.getActions() == null ? null
+            : last.getActions().stream().filter(a -> "questions".equals(a.getType())).findFirst().orElse(null);
+        if (card == null) {
+            return "Rendben, mehet.";
+        }
+        Map<String, String> chosen = Arrays.stream(picks.split(",")).map(p -> p.split("="))
+            .collect(Collectors.toMap(p -> p[0], p -> p[1]));
+        Map<String, Object> edited = new LinkedHashMap<>(card.getPayload());
+        List<Map<String, Object>> qs = new ArrayList<>();
+        List<String> said = new ArrayList<>();
+        for (Object o : (List<Object>) card.getPayload().get("questions")) {
+            Map<String, Object> q = new LinkedHashMap<>((Map<String, Object>) o);
+            String pick = chosen.get((String) q.get("id"));
+            q.put("answer", pick);
+            ((List<Map<String, Object>>) q.get("options")).stream().filter(op -> pick.equals(op.get("id"))).findFirst()
+                .ifPresent(op -> said.add(q.get("text") + " " + op.get("label")));
+            qs.add(q);
+        }
+        edited.put("questions", qs);
+        actionService.confirm(user, card.getId(), edited);
+        return "A kérdéskártya válaszai: " + String.join(" · ", said);
     }
 
     private static BigDecimal tokens(Integer n) {
