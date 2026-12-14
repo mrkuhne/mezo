@@ -796,22 +796,10 @@ mezo:
         council-days: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY]
         night-search-days: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY]
         fact-merge-cadence: WEEKLY
-    earn:
-      daily-ceiling-tenths: 10
-      tenths:
-        meal: 2
-        workout-or-sport: 3
-        sleep: 1
-        checkin: 1
-        journal-or-gratitude: 1
-        chain: 1
-      max-per-day:
-        meal: 4
-        workout-or-sport: 1
-        sleep: 1
-        checkin: 1
-        journal-or-gratitude: 1
-        chain: 2
+    # mezo-r36n9.480: credit is earned for the planned day (DayRewardJob, rules in DayRewardRules), not per log.
+    reward-cron: "0 20 4 * * *"
+    # The first day paid by the night judge; earlier days earned under the old per-log rule (no double pay).
+    reward-from: "2026-12-15"
     # Task 10: App Store purchases. app-apple-id comes from App Store Connect (needed for Production verification).
     apple:
       bundle-id: ${MEZO_CREDIT_APPLE_BUNDLE_ID:io.mrkuhne.boop}

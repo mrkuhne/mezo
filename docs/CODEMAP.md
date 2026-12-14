@@ -694,17 +694,19 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **entities→tables:** `CreditAccountEntity`→`credit_account`, `CreditLedgerEntity`→`credit_ledger`,
     `FeatureUsageEntity`→`feature_usage`
   - **repositories:** `CreditAccountRepository`, `CreditLedgerRepository`, `FeatureUsageRepository`
-  - **services:** `AllowanceService`, `CreditEarnListener`, `CreditGate`, `CreditLedgerService`,
-    `CreditOverviewService`, `CreditPeriods`, `CreditTierLookup`, `MonthlyGrantJob`, `TierService`
+  - **services:** `AllowanceService`, `CreditGate`, `CreditLedgerService`, `CreditOverviewService`, `CreditPeriods`,
+    `CreditTierLookup`, `MonthlyGrantJob`, `TierService`
   - **controllers→contract:** `CreditController`→`CreditApi`, `CreditExceptionHandler`
   - **config:** `AppleNotificationSecurityConfig`, `CreditProperties`
-  - **other:** `ApplePurchaseService`, `AppleVerifier`, `CreditKind`, `LibraryAppleVerifier`, `Tier`
-- **Contract** `api/feature/credit/credit.yml` — 4 operations
-  - **endpoints:** GET /api/credit/me · POST /api/credit/extras · POST /api/credit/apple/transactions ·
-    POST /api/credit/apple/notifications
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/credit` — 11 IT + 3 unit
+  - **other:** `ApplePurchaseService`, `AppleVerifier`, `CreditDayService`, `CreditKind`, `DayRewardJob`,
+    `DayRewardReader`, `DayRewardRules`, `LibraryAppleVerifier`, `Tier`
+- **Contract** `api/feature/credit/credit.yml` — 5 operations
+  - **endpoints:** GET /api/credit/me · GET /api/credit/day · POST /api/credit/extras ·
+    POST /api/credit/apple/transactions · POST /api/credit/apple/notifications
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/credit` — 13 IT + 4 unit
   - **ITs:** `ApplePurchaseServiceIT`, `BackgroundTierIT`, `ChatAllowanceIT`, `ChatAllowanceOffIT`, `CreditApiIT`,
-    `CreditEarnIT`, `CreditGateIT`, `CreditGateOffIT`, `CreditLedgerServiceIT`, `LazyGateIT`, `MonthlyGrantJobIT`
+    `CreditDayApiIT`, `CreditGateIT`, `CreditGateOffIT`, `CreditLedgerServiceIT`, `DayRewardJobIT`,
+    `DayRewardReaderIT`, `LazyGateIT`, `MonthlyGrantJobIT`
   - **populators:** `AiConversationPopulator`, `DatabasePopulator`
 
 ### dayclose

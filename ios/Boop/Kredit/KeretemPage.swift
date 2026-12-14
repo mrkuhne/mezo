@@ -29,6 +29,11 @@ struct KeretemPage: View {
                     if showWarning {
                         NKNote("A havi mély válaszaid 80 %-át elhasználtad. Ha elfogynak, egy kredit egy újabbat ad.", hue: hue)
                     }
+                    if let day = store.day {
+                        KeretemNap(hue: hue, day: day)
+                    } else if store.dayFailed {
+                        Text("A mai napod kreditjei most nem töltődtek be.").nkFont(14).foregroundStyle(VK.ink3)
+                    }
                     NKBare("Ami még maradt", hue: hue) {
                         VStack(spacing: 10) { ForEach(meters(o), id: \.feature) { meter($0, o) } }
                     }
@@ -44,7 +49,11 @@ struct KeretemPage: View {
                 }
             }
         }
-        .task { await store.refresh(); markWarning() }
+        .task {
+            async let day: Void = store.refreshDay(today: Self.today())
+            await store.refresh(); markWarning()
+            await day
+        }
         .sheet(item: Binding(get: { store.denial.map(DenialBox.init) }, set: { if $0 == nil { store.denial = nil } })) { box in
             CreditUnlockSheet(denial: box.denial, storeEnabled: store.overview?.storeEnabled == true,
                               what: "Kredit vásárlása", why: KeretemPage.why(box.denial)) {}
@@ -69,7 +78,10 @@ struct KeretemPage: View {
     // MARK: hero
 
     private func hero(_ o: CreditOverview) -> some View {
-        HStack(alignment: .center, spacing: 18) {
+        // at the accessibility sizes the ring goes above the words, so a sentence never breaks inside a word
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 18)) : AnyLayout(HStackLayout(alignment: .center, spacing: 18))
+        return layout {
             KeretemRing(balance: o.balanceTenths, ceiling: max(o.ceilingTenths, 100), next: o.nextGrantTenths, hue: hue)
                 .frame(width: 128, height: 128)
             VStack(alignment: .leading, spacing: 8) {
@@ -81,7 +93,7 @@ struct KeretemPage: View {
                 }
                 .accessibilityElement(children: .ignore).accessibilityLabel("Kredit: \(creditText(o.balanceTenths))")
                 if o.tier == "FREE" {
-                    Text("Minden naplózás hoz egy keveset.").nkFont(14).foregroundStyle(VK.ink2)
+                    Text("A megtervezett napod hozza a kreditet.").nkFont(14).foregroundStyle(VK.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if let renews = o.renewsOn.flatMap(creditDay) {
                     Text("\(renews) +\(creditText(o.nextGrantTenths)) · plafon \(creditText(o.ceilingTenths))")
