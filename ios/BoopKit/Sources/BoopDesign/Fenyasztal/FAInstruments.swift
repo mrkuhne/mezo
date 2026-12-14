@@ -207,20 +207,34 @@ public struct FASpark: View {
 public struct FAProgress: View {
     var value: Double
     var marker: Double?
+    var band: ClosedRange<Double>?
     var tone: FATone
     var color: Color?
     var height: CGFloat
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    public init(_ value: Double, marker: Double? = nil, tone: FATone = .normal, color: Color? = nil, height: CGFloat = 4) {
-        self.value = value; self.marker = marker; self.tone = tone; self.color = color; self.height = height
+    /// `band` is the zone the value should sit in, drawn on the track with a tick at each end — it replaces a
+    /// written goal such as „Mai cél 20–40 %".
+    public init(_ value: Double, marker: Double? = nil, band: ClosedRange<Double>? = nil, tone: FATone = .normal,
+                color: Color? = nil, height: CGFloat = 4) {
+        self.value = value; self.marker = marker; self.band = band; self.tone = tone; self.color = color; self.height = height
     }
     public var body: some View {
         let c = color ?? tone.color
         GeometryReader { geo in
+            let w = geo.size.width
+            let lo = min(max(band?.lowerBound ?? 0, 0), 1), hi = min(max(band?.upperBound ?? 0, 0), 1)
             ZStack(alignment: .leading) {
                 Capsule().fill(FA.track)
-                Capsule().fill(c).frame(width: max(geo.size.width * min(max(value, 0), 1), value > 0 ? height : 0))
+                if band != nil {
+                    Capsule().fill(FA.light.opacity(0.22)).frame(width: max(w * (hi - lo), height)).offset(x: w * lo)
+                }
+                Capsule().fill(c).frame(width: max(w * min(max(value, 0), 1), value > 0 ? height : 0))
                     .shadow(color: c.opacity(0.5), radius: 3)
+                if band != nil {
+                    ForEach([lo, hi], id: \.self) { x in
+                        Capsule().fill(FA.ink.opacity(0.75)).frame(width: 1.2, height: height + 5).offset(x: w * x - 0.6)
+                    }
+                }
                 if let marker {
                     Rectangle().fill(FA.ink).frame(width: 1.5, height: height + 6)
                         .offset(x: geo.size.width * min(max(marker, 0), 1) - 0.75)

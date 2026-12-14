@@ -62,6 +62,29 @@ public enum FA {
     }
     /// The soft lift of a panel by day; nothing in the dark (light is the elevation there).
     public static let lift = Color.vk(.clear, light: Color(hex: 0x0B5C78).opacity(0.10))
+
+    // MARK: Holographic glass (third round): a box is a thin pane the field shows through, lit at its rim.
+    /// The glass body: barely there, so the field and its lights show through.
+    public static let glass = Color.vk(Color(hex: 0x0A1E2C).opacity(0.34), light: Color.white.opacity(0.42))
+    /// The sheen where the light enters the glass (top-left corner).
+    public static let sheen = Color.vk(Color(hex: 0xBFF6FF).opacity(0.10), light: Color.white.opacity(0.80))
+    /// The rim: bright where the light hits (top), faint underneath.
+    public static let rimHi = Color.vk(Color(hex: 0xBFF6FF).opacity(0.62), light: Color.white)
+    public static let rimLo = Color.vk(Color(hex: 0x3FE0FF).opacity(0.14), light: Color(hex: 0x0B6E8C).opacity(0.22))
+    /// The holographic film on a rim: the hues drift round the edge.
+    public static let film: [Color] = [
+        Color.vk(Color(hex: 0x3FE0FF), light: Color(hex: 0x19B8DC)),
+        Color.vk(Color(hex: 0x9D8CFF), light: Color(hex: 0x7B6CF0)),
+        Color.vk(Color(hex: 0xFF8AD8), light: Color(hex: 0xE070C0)),
+        Color.vk(Color(hex: 0x7DFFD4), light: Color(hex: 0x3ACFA0)),
+        Color.vk(Color(hex: 0x3FE0FF), light: Color(hex: 0x19B8DC)),
+    ]
+    /// The soft breath around a glass box: cyan in the dark, a tinted lift by day.
+    public static let halo = Color.vk(Color(hex: 0x3FE0FF).opacity(0.07), light: Color(hex: 0x0B5C78).opacity(0.10))
+    /// The three soft lights of the field the glass shows: cyan above, violet right, mint low left.
+    public static let aura1 = Color.vk(Color(hex: 0x3FE0FF).opacity(0.10), light: Color(hex: 0x19B8DC).opacity(0.12))
+    public static let aura2 = Color.vk(Color(hex: 0x8E7BFF).opacity(0.08), light: Color(hex: 0x7B6CF0).opacity(0.08))
+    public static let aura3 = Color.vk(Color(hex: 0x3EE0B0).opacity(0.06), light: Color(hex: 0x3ACFA0).opacity(0.08))
     /// The veil under white type on a photo.
     public static func veil(_ opacity: Double) -> Color { Color(hex: 0x02070D).opacity(opacity) }
 

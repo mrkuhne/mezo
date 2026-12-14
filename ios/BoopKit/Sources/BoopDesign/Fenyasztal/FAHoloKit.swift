@@ -17,19 +17,26 @@ public struct FACallout: Identifiable {
     public var value: String?
     public var unit: String?
     public var caption: String?
+    /// A small symbol before the caption (a trend arrow, a moon) — says with a shape what a word would.
+    public var glyph: String?
     public var tone: FATone
     public var fraction: Double?
+    /// The zone the bar should sit in, drawn on the bar instead of a written goal.
+    public var band: ClosedRange<Double>?
     public var anchor: UnitPoint
     public var hint: String?
+    /// What the screen no longer writes but VoiceOver still says („jó formában", „mai cél 20–40 %").
+    public var voice: String?
     /// The zoom-transition source id of the page it opens (`vkZoomSource`), so the detail grows out of the callout.
     public var zoom: AnyHashable?
     public var action: (() -> Void)?
     public init(_ id: String, title: String, value: String?, unit: String? = nil, caption: String? = nil,
-                tone: FATone = .normal, fraction: Double? = nil, anchor: UnitPoint, hint: String? = nil,
+                glyph: String? = nil, tone: FATone = .normal, fraction: Double? = nil, band: ClosedRange<Double>? = nil,
+                anchor: UnitPoint, hint: String? = nil, voice: String? = nil,
                 zoom: AnyHashable? = nil, action: (() -> Void)? = nil) {
         self.id = id; self.title = title; self.value = value; self.unit = unit; self.caption = caption
-        self.tone = tone; self.fraction = fraction; self.anchor = anchor; self.hint = hint; self.zoom = zoom
-        self.action = action
+        self.glyph = glyph; self.tone = tone; self.fraction = fraction; self.band = band; self.anchor = anchor
+        self.hint = hint; self.voice = voice; self.zoom = zoom; self.action = action
     }
 }
 
@@ -180,6 +187,7 @@ struct FAProjectionCone: View {
 struct FACalloutView: View {
     let c: FACallout
     let waiting: Bool
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         if let action = c.action {
@@ -221,18 +229,27 @@ struct FACalloutView: View {
                     Text(c.value ?? "–").font(FAFont.num(24, .light, relativeTo: .title2)).monospacedDigit()
                         .foregroundStyle(valueColor).lineLimit(1).minimumScaleFactor(0.55)
                         .contentTransition(.numericText())
+                        .shadow(color: scheme == .dark ? valueColor.opacity(0.55) : .clear, radius: 6)
                     if let unit = c.unit, c.value != nil {
                         Text(unit).font(FAFont.micro).foregroundStyle(FA.ink2).lineLimit(1)
                     }
                 }
             }
             if let f = c.fraction, !waiting {
-                FAProgress(max(0, min(f, 1)), tone: c.tone == .nodata ? .normal : c.tone, height: 3).padding(.vertical, 1)
+                FAProgress(max(0, min(f, 1)), band: c.band, tone: c.tone == .nodata ? .normal : c.tone, height: 3)
+                    .padding(.vertical, 1)
             }
-            if let caption = c.caption, !waiting {
-                Text(caption).font(.custom(Lagy.manropeFamily, size: 10, relativeTo: .caption2).weight(.medium))
-                    .foregroundStyle(c.tone == .normal || c.tone == .nodata ? FA.ink2 : c.tone.color)
-                    .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
+            if !waiting, c.caption != nil || c.glyph != nil {
+                HStack(spacing: 3) {
+                    if let glyph = c.glyph {
+                        Image(systemName: glyph).font(.system(size: 9, weight: .bold)).accessibilityHidden(true)
+                    }
+                    if let caption = c.caption {
+                        Text(caption).font(.custom(Lagy.manropeFamily, size: 10, relativeTo: .caption2).weight(.medium))
+                            .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .foregroundStyle(c.tone == .normal || c.tone == .nodata ? FA.ink2 : c.tone.color)
             }
         }
         .padding(.horizontal, 9).padding(.vertical, 8)
@@ -241,7 +258,8 @@ struct FACalloutView: View {
         .contentShape(.rect)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(waiting ? "\(c.title), töltöm"
-                                    : [c.title, c.value.map { v in [v, c.unit].compactMap { $0 }.joined(separator: " ") }, c.caption]
+                                    : [c.title, c.value.map { v in [v, c.unit].compactMap { $0 }.joined(separator: " ") }, c.caption,
+                                       c.voice]
                                         .compactMap { $0 }.joined(separator: ", "))
     }
 }

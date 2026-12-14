@@ -67,8 +67,9 @@ public struct FAIconButton: View {
                 .foregroundStyle(lit ? FA.lightHi : FA.light)
                 .frame(width: size, height: size)
                 .background {
-                    Circle().fill(lit ? FA.cellLit : FA.cell)
-                    Circle().strokeBorder(lit ? FA.lineStrong : FA.line, lineWidth: lit ? 1.4 : 1)
+                    Circle().fill(lit ? FA.cellLit : FA.glass)
+                    Circle().fill(LinearGradient(colors: [FA.sheen, FA.sheen.opacity(0)], startPoint: .topLeading, endPoint: .center))
+                    FAGlassRim(Circle(), lit: lit)
                 }
                 .shadow(color: lit ? FA.glow(0.5) : .clear, radius: 7)
                 .frame(minWidth: 44, minHeight: 44)

@@ -252,7 +252,8 @@ public struct FADock: View {
         .background {
             let shape = RoundedRectangle(cornerRadius: FA.rCell, style: .continuous)
             shape.fill(on ? FA.cellLit : FA.cell)
-            shape.strokeBorder(on ? FA.lineStrong : FA.line, lineWidth: on ? 1.3 : 1)
+            shape.fill(LinearGradient(colors: [FA.sheen, FA.sheen.opacity(0)], startPoint: .topLeading, endPoint: .center))
+            FAGlassRim(shape, lit: on)
         }
         .shadow(color: on ? FA.glow(0.5) : .clear, radius: 7)
         .contentShape(.rect)
@@ -270,7 +271,8 @@ public struct FADock: View {
             .frame(maxWidth: .infinity, minHeight: 46)
             .background {
                 Capsule().fill(FA.panel)
-                Capsule().strokeBorder(FA.line, lineWidth: 1)
+                Capsule().fill(LinearGradient(colors: [FA.sheen, FA.sheen.opacity(0)], startPoint: .top, endPoint: .center))
+                FAGlassRim(Capsule())
             }
             .contentShape(.capsule)
         }

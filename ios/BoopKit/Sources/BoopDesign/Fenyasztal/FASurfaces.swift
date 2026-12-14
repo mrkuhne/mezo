@@ -12,6 +12,10 @@ public struct FAGround: View {
         ZStack {
             FA.ground
             LinearGradient(colors: [FA.ground2, FA.ground2.opacity(0)], startPoint: .top, endPoint: .init(x: 0.5, y: 0.55))
+            // the holographic air: three soft lights the glass boxes show through
+            RadialGradient(colors: [FA.aura1, .clear], center: .init(x: 0.5, y: 0.2), startRadius: 0, endRadius: 330)
+            RadialGradient(colors: [FA.aura2, .clear], center: .init(x: 1.0, y: 0.58), startRadius: 0, endRadius: 320)
+            RadialGradient(colors: [FA.aura3, .clear], center: .init(x: 0.0, y: 0.9), startRadius: 0, endRadius: 320)
             FAGrid().stroke(FA.lineSoft.opacity(scheme == .dark ? 0.55 : 0.8), lineWidth: 0.5)
         }
         .ignoresSafeArea()
@@ -56,31 +60,68 @@ struct FABrackets: Shape {
     }
 }
 
-/// The frame of every instrument: fill, hairline, corner brackets; `active` is lit and glows.
+/// The hologram's scan lines: a hairline every few points.
+struct FAScanLines: Shape {
+    var step: CGFloat = 3
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        var y = r.minY + 1
+        while y < r.maxY { p.move(to: CGPoint(x: r.minX, y: y)); p.addLine(to: CGPoint(x: r.maxX, y: y)); y += step }
+        return p
+    }
+}
+
+/// The rim of a glass pane: bright where the light hits, a holographic film drifting round the edge.
+public struct FAGlassRim<S: InsettableShape>: View {
+    let shape: S
+    var lit: Bool
+    @Environment(\.colorScheme) private var scheme
+    public init(_ shape: S, lit: Bool = false) { self.shape = shape; self.lit = lit }
+    public var body: some View {
+        ZStack {
+            shape.strokeBorder(LinearGradient(colors: [lit ? FA.lightHi : FA.rimHi, lit ? FA.light.opacity(0.55) : FA.rimLo],
+                                              startPoint: .top, endPoint: .bottom), lineWidth: lit ? 1.2 : 1)
+            shape.strokeBorder(AngularGradient(colors: FA.film, center: .center, angle: .degrees(-40)), lineWidth: 1)
+                .opacity(scheme == .dark ? 0.5 : 0.55)
+        }
+    }
+}
+
+/// The frame of every instrument (third round): a very light holographic glass box — a thin pane the field shows
+/// through, a sheen where the light enters, faint scan lines, a lit rim with a drifting holographic film, and the two
+/// corner brackets. Still no blur and no material, so a wall of them scrolls for free. `active` is lit and glows;
+/// Reduce Transparency brings back the solid pane.
 public struct FAPanelBackground: View {
     var radius: CGFloat
     var style: FAPanelStyle
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceTransparency) private var solid
     public init(radius: CGFloat = FA.rPanel, style: FAPanelStyle = .standard) {
         self.radius = radius; self.style = style
     }
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        let lit = style == .active
         ZStack {
-            if style != .quiet {
-                shape.fill(FA.panel)
-                if scheme == .dark {
-                    shape.fill(LinearGradient(colors: [FA.lightHi.opacity(style == .active ? 0.13 : 0.06), .clear],
-                                              startPoint: .top, endPoint: .center))
-                }
+            shape.fill(solid ? FA.panel : FA.glass.opacity(style == .quiet ? 0.75 : 1))
+            shape.fill(LinearGradient(stops: [.init(color: FA.sheen, location: 0),
+                                              .init(color: FA.sheen.opacity(0), location: 0.4),
+                                              .init(color: FA.light.opacity(lit ? 0.10 : 0.035), location: 1)],
+                                      startPoint: .topLeading, endPoint: .bottomTrailing))
+            // the glint: one thin reflection across the pane, as on real glass
+            shape.fill(LinearGradient(stops: [.init(color: .clear, location: 0.16),
+                                              .init(color: FA.sheen.opacity(0.9), location: 0.2),
+                                              .init(color: .clear, location: 0.25)],
+                                      startPoint: .topLeading, endPoint: .bottomTrailing))
+            if !solid {
+                FAScanLines().stroke(FA.light.opacity(scheme == .dark ? 0.05 : 0.045), lineWidth: 0.5).clipShape(shape)
             }
-            shape.strokeBorder(style == .active ? FA.lineStrong : FA.line, lineWidth: style == .active ? 1.2 : 1)
+            FAGlassRim(shape, lit: lit)
             FABrackets(radius: radius)
-                .stroke(FA.lineStrong.opacity(style == .quiet ? 0.45 : 0.85), style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
+                .stroke(FA.lineStrong.opacity(style == .quiet ? 0.4 : 0.75), style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
         }
         .compositingGroup()
-        .shadow(color: style == .active ? FA.glow(0.5) : FA.lift, radius: style == .active ? 9 : 8,
-                y: style == .active ? 0 : 3)
+        .shadow(color: lit ? FA.glow(0.5) : FA.halo, radius: lit ? 10 : 12, y: scheme == .dark ? 0 : 4)
     }
 }
 
