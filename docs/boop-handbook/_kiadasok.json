@@ -3211,10 +3211,9 @@
   "f5eaaae8c": {
     "cim": "Olcsóbb AI: háttérmunka olcsó modellen, egyszerű chatkérés gyors úton",
     "datum": "2026-12-14",
-    "tipus": "Fejlesztés",
+    "tipus": "Funkció és javítás",
     "hova": [
-      "Háttérrendszer",
-      "AI"
+      "Háttérrendszer"
     ],
     "szakasz": "B8 Az egy AI",
     "jegyek": [

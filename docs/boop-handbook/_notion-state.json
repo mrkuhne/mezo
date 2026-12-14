@@ -886,11 +886,11 @@
     },
     "kezikonyv:10-ai/koltsegkeret-es-naplo": {
       "page_id": "4168968e-752b-8142-80f7-d62b678a9858",
-      "hash": "fd79be65cfe6"
+      "hash": "e9fcbfa52db2"
     },
     "kezikonyv:10-ai/melyik-ai-mire": {
       "page_id": "4168968e-752b-817d-bec8-d89cac8ee5a1",
-      "hash": "b413631ce7c8"
+      "hash": "4fb2d64d8a32"
     },
     "kezikonyv:10-ai/mintak-es-hipotezisek": {
       "page_id": "4168968e-752b-814a-8a80-ecea9b41aeab",
@@ -6010,7 +6010,7 @@
     },
     "jegyek:mezo-r36n9.449": {
       "page_id": "4358968e-752b-810c-bd1e-fda0edfb4f7d",
-      "hash": "bb6094b703e6"
+      "hash": "1db08f3d7a26"
     },
     "jegyek:mezo-r36n9.447": {
       "page_id": "4358968e-752b-816a-928b-e39613818390",
@@ -6034,11 +6034,23 @@
     },
     "jegyek:mezo-r36n9.453": {
       "page_id": "4358968e-752b-8186-b586-e90360c20a72",
-      "hash": "cfdc00eceb28"
+      "hash": "51d6757fa751"
     },
     "jegyek:mezo-r36n9.455": {
       "page_id": "4358968e-752b-8105-9fcf-dc14a54f5f4c",
       "hash": "84ef4d167817"
+    },
+    "jegyek:mezo-r36n9.459": {
+      "page_id": "4368968e-752b-81cf-962d-c4d6bd906d56",
+      "hash": "bc9acefbf6aa"
+    },
+    "dontesek:d-2026-12-14-ai-koltseg": {
+      "page_id": "4368968e-752b-81e8-a698-f171c02f74d6",
+      "hash": "77e2bdc0e2e1"
+    },
+    "kiadasok:f5eaaae8c": {
+      "page_id": "4368968e-752b-819c-9519-e083019382e8",
+      "hash": "8a27ebe75977"
     }
   }
 }
