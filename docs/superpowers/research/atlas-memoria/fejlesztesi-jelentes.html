@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas memória-fejlesztés</title>
+<meta name="claude:search" content="Döntés-előkészítő jelentés egy személyes AI-társ memóriájának fejlesztéséről. Számozott fejezetek: a mai állapot mért adatai, 23 képesség jelenlegi és reális célpontszáma sávokon, öt fejlesztési szakasz előnyökkel, hátrányokkal, mérőszámokkal és ráfordítással, majd a szükséges döntések. Fehér lapon fekete szöveg, piros kiemelés, mint egy heti elemzőlap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#555,#a9b6bd);--red:light-dark(#e3120b,#ff5a4f);--slate:light-dark(#2e6f8e,#7fb6d1);--panel:light-dark(#e3ecf0,#1a2830);--rule:light-dark(#d3dbdf,#2c3b44);--grey:light-dark(#b9c3c8,#4a5a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:24ch}
+h2{font-size:clamp(26px,3vw,36px);padding-top:.6em;border-top:2px solid var(--ink)}
+h3{font-size:22px}
+p{max-width:70ch;margin:.4em 0 .9em}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;padding:4px 12px;margin-bottom:18px}
+.lede{font-size:18px;max-width:64ch}
+.small{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto;display:flex;gap:18px;padding:12px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.scroll a{flex:none;color:var(--slate);text-decoration:none;font-weight:600}
+.scroll a:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border-top:1px solid var(--rule);margin:24px 0}
+.figs div{padding:14px 16px 14px 0;border-bottom:1px solid var(--rule)}
+.figs b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:36px;line-height:1.1}
+.figs b.hot{color:var(--red)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.caps{background:var(--panel);padding:16px 18px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:8px}
+.sw{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.row{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 4.6em;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.row:last-child{border-bottom:0}
+.track{position:relative;height:14px;background:light-dark(#fff,#0f1a20)}
+.track i{position:absolute;left:0;top:0;bottom:0}
+.track .t{background:var(--red)}.track .c{background:var(--grey)}
+.row .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .n em{font-style:normal;color:var(--red);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule)}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+.tw{overflow-x:auto}
+.phase{border-top:2px solid var(--ink);padding-top:16px;margin-top:34px}
+.phase .meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mute);margin:-4px 0 12px}
+.phase .meta b{color:var(--ink)}
+.feel{background:var(--panel);padding:12px 16px;margin:10px 0 14px;max-width:78ch}
+.feel b{color:var(--slate)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 36px}
+ol,ul{padding-left:1.3em;margin:.3em 0 .8em}
+li{margin:.25em 0;max-width:72ch}
+.pro h4,.con h4{font-size:15px;margin:.6em 0 .2em}
+.pro h4{color:var(--slate)}.con h4{color:var(--red)}
+.slices li b{font-weight:600}
+.diff li b{color:var(--red)}
+.ask{border:2px solid var(--red);padding:16px 20px;margin-top:18px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.row{grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.2em}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+<span class="tab">Atlas · memória-fejlesztés · döntés-előkészítő</span>
+<div class="hero">
+<div>
+<h1>Boop memóriája ma 2,8 / 5. Öt szakaszban reálisan 3,9-re emelhető, és a bizalom javul a legtöbbet.</h1>
+<p class="lede">Ez a jelentés a fejlesztés megkezdése előtt mutatja meg, mit hozna, mit javítana, hol éreznéd, mennyibe kerülne és mi lehet a hátránya. A délelőtti audit pontszámaira épül, amelyeket ma délután az éles rendszeren és a kódban újraellenőriztem.</p>
+<p class="small">2026-12-14 · kód: <code>b13456981</code> · alap: docs/memory-audit (rev. 8137cdc25) és hat új, kódszintű felderítés · az éles adatbázisból csak darabszámokat olvastam, tartalmat nem · a célpontszámok tervezett érettséget jelentenek, nem mért ChatGPT-szintet.</p>
+<div class="figs">
+<div><b>2,83</b>mai átlag, 23 képesség</div>
+<div><b class="hot">≈ 3,9</b>reális cél a teljes út után</div>
+<div><b>17</b>munkaszelet, 5 szakasz</div>
+<div><b>4–8 hét</b>naptári idő, becslés</div>
+</div>
+</div>
+<div class="caps" aria-label="Képességek: jelenlegi és célpontszám">
+<div class="legend"><span><span class="sw" style="background:var(--grey)"></span>ma (audit)</span><span><span class="sw" style="background:var(--red)"></span>reális cél</span><span>0–5 skála</span></div>
+<div id="caps"></div>
+</div>
+</div>
+</div></header>
+
+<nav class="band" style="padding-block:0"><div class="wrap scroll">
+<a href="#valasz">1. Egy munkamenet?</a><a href="#ma">2. Mért állapot</a><a href="#szakaszok">3. Az öt szakasz</a><a href="#hol">4. Hol érzed</a><a href="#merleg">5. Előnyök és hátrányok</a><a href="#elteres">6. Eltérés a ChatGPT-tervtől</a><a href="#dontes">7. Döntések</a>
+</div></nav>
+
+<main>
+<section class="band" id="valasz"><div class="wrap">
+<h2>1. Igen, ez óriási munka. Nem egy munkamenet, hanem nagyjából 17.</h2>
+<p>A ChatGPT-terv öt szakasza együtt kb. 17 önálló, ellenőrizhető darabra bomlik (a 3. fejezet sorolja). Mindegyik darab egy-egy saját munkamenet: elkészül, lefut rá a teszt, összevetjük a kiinduló méréssel, és csak utána jön a következő. Egy darab jellemzően fél–egy nap gépi munka.</p>
+<ul>
+<li><b>Naptári idő:</b> 4–8 hét, attól függően, mennyi más munka fut mellette (most is fut több Atlas-munka a szerveren).</li>
+<li><b>A te részed:</b> szakaszonként egy jóváhagyás (terv), és külön engedély az élesítéshez, mert a kért feladat kifejezetten tiltja az engedély nélküli élesítést.</li>
+<li><b>Első érezhető javulás:</b> az 1. szakasz után, kb. 1–1,5 hét múlva.</li>
+<li><b>Ha egyben futtatnánk:</b> a részeredmények nem lennének külön ellenőrizve, és egy hiba a végén derülne ki. Ezt nem javaslom.</li>
+</ul>
+</div></section>
+
+<section class="band" id="ma" style="background:var(--panel)"><div class="wrap">
+<h2>2. A mai állapot, mért számokkal</h2>
+<p>Ezek az éles rendszer darabszámai (2026-12-14), illetve a jelölt korábbi mérések. Tartalmat nem olvastam.</p>
+<div class="tw"><table class="stack">
+<thead><tr><th>Mit mértem</th><th>Érték</th><th>Mit jelent</th></tr></thead>
+<tbody id="facts"></tbody>
+</table></div>
+<p class="small">A délelőtti audithoz képest két pontosítás. (1) Az éles rendszer biztosan az új memória-motorral és OpenAI-modellekkel fut, a kód alapértéke nem ez. (2) Az ideiglenesség és az ellentmondás kezelésének adatmezői már léteznek, csak semmi nem tölti ki őket. Ez jó hír: az 1. szakasz egy része bekötés, nem új építés.</p>
+</div></section>
+
+<section class="band" id="szakaszok"><div class="wrap">
+<h2>3. Az öt szakasz: mit kapsz, mit javít, mivel mérjük</h2>
+<p>Minden szakasznál ugyanaz a felépítés: mit tapasztalsz, mely képességek javulnak, mivel mérjük, előnyök és hátrányok, ráfordítás. A mérőszámok célértékek. A tényleges eredményt az 1.1-es mérési alaphoz viszonyítjuk.</p>
+<div id="phases"></div>
+</div></section>
+
+<section class="band" id="hol" style="background:var(--panel)"><div class="wrap">
+<h2>4. Hol fogod érezni</h2>
+<div class="tw"><table class="stack">
+<thead><tr><th>Hol</th><th>Ma</th><th>Utána</th><th>Szakasz</th></tr></thead>
+<tbody id="where"></tbody>
+</table></div>
+</div></section>
+
+<section class="band" id="merleg"><div class="wrap">
+<h2>5. A teljes program előnyei és hátrányai</h2>
+<div class="two">
+<div class="pro"><h4>Ami mellette szól</h4><ol>
+<li>A bizalom javul a legtöbbet: amit elfelejtetsz, eltűnik, és ami megváltozott, nem keveredik a régivel.</li>
+<li>Kevesebb ismétlés: nem kell újra elmondanod, ami változott vagy amit egyszer már közöltél.</li>
+<li>Olcsóbb és gyorsabb kérdések: ma akár 200 tény megy minden kérdéshez. Releváns válogatással kevesebb szöveget kell elküldeni.</li>
+<li>Mérhető lesz: ma csak a keresés pontosságát mérjük, utána a tanulást, a felejtést és a válaszokat is.</li>
+<li>Nagy része meglévő alkatrészre épül, nem kell új adatbázis vagy külső szolgáltató.</li>
+</ol></div>
+<div class="con"><h4>Ami ellene szól, vagy kockázat</h4><ol>
+<li>Nagy munka (4–8 hét). Közben ugyanazokat a szerverfájlokat más Atlas-munkák is érintik, így ütközhetnek.</li>
+<li>Az automatikus tanulás téves tényt is menthet. Ma minden saját tényt te hagysz jóvá, ez lassú, de biztos.</li>
+<li>A „ChatGPT-szint” nem bizonyítható 3 felhasználóval, csak saját tesztkészleten. Valós felhasználói mérés hosszú távon jön össze.</li>
+<li>Pénz: a valódi modellel futó mérések futtatásonként néhány dollárba kerülnek (becslés). A beszélgetésenkénti memóriaköltség elhanyagolható (kutatási becslés: kb. 0,001 dollár).</li>
+<li>Éles adatot is érint: a 92 meglévő tény dátumozása és az elfelejtett tartalmak tényleges törlése. Mindkettőhöz külön, pontosan megnevezett engedélyed kell.</li>
+<li>A régi viselkedés megváltozik: Boop máshogy fog válogatni, és ez eleinte szokatlan lehet.</li>
+</ol></div>
+</div>
+</div></section>
+
+<section class="band" id="elteres" style="background:var(--panel)"><div class="wrap">
+<h2>6. Ahol másként csinálnám, mint a ChatGPT-terv</h2>
+<ol class="diff">
+<li><b>A projekt-memóriát (0 → 4) kihagynám.</b> Egy személyes edző-társnál egy ember egy életéről van szó, és a területek (edzés, étel, alvás) már ma külön élnek. Sok munka, kevés haszon. Ha később kell, utólag beépíthető.</li>
+<li><b>Az 5/5-ös célokat 4-re vinném le.</b> Az audit szerint az 5-öshöz üzemi bizonyíték kell, ez 3 felhasználóval nem jön össze. Ezért a reális átlag ≈ 3,9, nem 4–5. Kivétel a tesztelhetőség, ott elérhető az 5.</li>
+<li><b>Az éles skálázás (5. szakasz) nagy része most korai.</b> 45 beszélgetésnél a párhuzamos háttérfeldolgozás és a terheléses teszt nem hoz érezhető hasznot. A megfigyelést és a régi párhuzamos út kivezetését megtartanám.</li>
+<li><b>Az elejére tennék gyors nyereségeket</b> az 1. szakaszon belül: iPhone-os törlési hiba, idézett „ne jegyezd meg”, angol felejtés-mondatok, időtúllépő kereső. Kevés munka, azonnal érezhető.</li>
+<li><b>A mérési alap legyen a legelső lépés.</b> Enélkül nem tudjuk megmondani, melyik változtatás javított és melyik rontott.</li>
+</ol>
+</div></section>
+
+<section class="band" id="dontes"><div class="wrap">
+<h2>7. Amit tőled kérek, mielőtt elindulunk</h2>
+<div class="ask"><ol>
+<li><b>Ki építi?</b> Ma reggel nyílt egy ág és egy feladat erre (Atlas memória), és a ChatGPT-ábra Codex-megvalósítást mutat. Ha azon már dolgozik valaki, két építő ugyanazokon a fájlokon ütközne. Javaslatom: egy építő legyen.</li>
+<li><b>Automatikus tanulás:</b> a kifejezett, nem érzékeny tények („mostantól nem eszem húst”) mentődhetnek-e jóváhagyás nélkül, ha látod és visszavonhatod őket? Javaslatom: igen. Egészségi, kapcsolati és bizonytalan dolgok továbbra is a Tudás oldalon várnak rád.</li>
+<li><b>Projekt-memória:</b> kimaradhat? Javaslatom: igen.</li>
+<li><b>Indulás:</b> az 1. szakasz 1.1-es mérési alappal. Javaslatom: igen, és az 1. szakasz végén mutatom az első összevetést.</li>
+</ol></div>
+<p class="small">Bizonyítékhatár: a darabszámok az éles adatbázisból származnak (csak számlálás). A keresési időtúllépés és a pontossági mérés korábbi hibajegyekből és mérésből való, ma nem mértem újra. A ráfordítás és a költség becslés. A forrásjegyzetek a nyilvántartó mezo-dy4ip tételében vannak.</p>
+</div></section>
+</main>
+
+<script>
+{
+const caps=[
+["Tartós memória",4,4],["Szálak közötti felidézés",3,4],["Ténykinyerés",3,4],["Szelektivitás",2,4],["Szemantikus keresés",4,4],["Kontextusfüggő keresés",3,4],["Asszociatív keresés",3,3],["Időbeliség",2,4],["Ellentmondás-kezelés",2,4],["Konszolidáció",3,4],["Tudásépítés",3,4],["Felhasználómodell",4,4],["Proaktív személyre szabás",3,4],["Kontextus összeállítása",3,4],["Magyarázhatóság",3,4],["Felhasználói kontroll",2,4],["Adatvédelem",2,4],["Biztonság",3,4],["Teljesítmény",2,3],["Skálázhatóság",2,3],["Karbantarthatóság",3,4],["Tesztelhetőség",4,5],["Költséghatékonyság",2,3]
+].sort((a,b)=>(b[2]-b[1])-(a[2]-a[1])||a[1]-b[1]);
+document.getElementById('caps').innerHTML=caps.map(([n,c,t])=>`<div class="row"><span>${n}</span><span class="track"><i class="t" style="width:${t*20}%"></i><i class="c" style="width:${c*20}%"></i></span><span class="n">${c} → ${t}${t>c?` <em>+${t-c}</em>`:''}</span></div>`).join('');
+
+const facts=[
+["Felhasználók / beszélgetések / üzenetek","3 / 45 / 222","Kicsi adat: a minőség most fontosabb, mint a skála."],
+["Jóváhagyott tények","92","Ezek mind bekerülhetnek minden kérdésbe (felső határ 200)."],
+["Érvényességi dátumot kapott tény","0 / 92","A „mikortól, meddig igaz” mező létezik, de üres. Régi és új állítás egyszerre aktuális."],
+["Jóváhagyásra váró tény-javaslat","21","Minden saját tényt kézzel kell elfogadni."],
+["Kereshető emlék / vektor","312 / 514","Két különböző modell vektorai élnek együtt (203 régi, 311 új)."],
+["Memóriakeresés az elmúlt 30 napban","277, mind az új motorral","Az új motor éles, a régi csak tartalék."],
+["Szöveges kereső időtúllépése","33 / 33 futás (dec. 4–10)","Hibajegy alapján, ma nem mértem újra. A szöveges találatok kiesnek."],
+["Keresési pontosság (szept., 324 kérdés)","0,16 → 0,84","Az új motor 5-ször jobb volt a régi találati pontosságnál (recall@5)."],
+["Elfelejtési tiltólista","0 sor","A funkció működik, de eddig nem volt használva."],
+["Fióktörlés és adatexport","nincs","Jogi (GDPR) hiány, ha más felhasználók is jönnek."]
+];
+document.getElementById('facts').innerHTML=facts.map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td></tr>`).join('');
+
+const ph=[
+{n:"1. szakasz",t:"Megbízható alap",risk:"közepes",imp:"nagy",work:"4 szelet · ~1–1,5 hét",
+feel:"Ha a térded már rendben van, Boop nem hozza fel aktuális fájdalomként. Amit elfelejtetsz vele, az összefoglalóból és a rólad alkotott képből is eltűnik.",
+caps:"Időbeliség 2→4 · Ellentmondás 2→4 · Kontroll 2→4 · Adatvédelem 2→4 · Biztonság 3→4 · Tesztelhetőség 4→5",
+slices:[["1.1 Mérési alap","egy 6–12 hónapos kitalált életút magyarul és angolul (munkahelyváltás, ideiglenes betegség, felejtés, idézett szöveg, beinjektált utasítás). Ezen mérjük a mai állapotot és minden későbbi lépést."],["1.2 Idő és ellentmondás a tényeknél","a meglévő, üres érvényességi mezők bekötése. A régi állítás „korábban” lesz, nem törlődik, és csak a jelenlegi számít aktuálisnak."],["1.3 Felejtés végig","az elfelejtett dolog nem tér vissza a napi és heti összefoglalóból, a profilból és a karakterből. Az iPhone-os kombinált törlési hiba, az idézett „ne jegyezd meg” és az angol felejtés-mondatok javítása."],["1.4 Bizalom és biztonság","az emlékek „adat, nem utasítás” keretben mennek a modellhez. Boop saját mondata nem számít bizonyítéknak rólad. A célzott olvasó sem adja ki a némított tényt."]],
+metric:"elfelejtett tény visszatérése: 0 · helyes aktuális tény javítás után: ≥ 95% · tartós beinjektált utasítás: 0",
+pro:["A bizalom gyorsan javul.","Részben meglévő mezők bekötése, ezért viszonylag olcsó.","Gyors nyereségek az első héten."],
+con:["A 92 meglévő tény dátuma csak becsülhető, a „nem tudni, mióta” állapotot is kezelni kell.","A tényleges törlés éles adatmódosítás, ehhez külön engedélyed kell."]},
+{n:"2. szakasz",t:"Intelligens tanulás",risk:"magas",imp:"nagy",work:"4 szelet · ~1,5 hét",
+feel:"Azt mondod: mostantól nem eszem húst. Boop megjegyzi, és nem kell a Tudás oldalon jóváhagynod. A „ma fáradt vagyok” viszont nem lesz belőled állandó tény.",
+caps:"Ténykinyerés 3→4 · Szelektivitás 2→4 · Ellentmondás (folytatás) · Konszolidáció (részben)",
+slices:[["2.1 Strukturált kinyerés","minden javaslatnál rögzül, kiről szól, kimondtad-e vagy kikövetkeztetett, ideiglenes-e, érzékeny-e és mennyire biztos."],["2.2 Döntésmotor","mentés előtt összeveti a meglévő tudással: új, frissít, összevon, leváltja a régit, figyelmen kívül hagyja vagy rákérdez. Ma csak a betűre egyező mondatot ismeri fel."],["2.3 Kockázat szerinti automatikus tanulás és „Jegyezd meg!”","a biztos, nem érzékeny tények azonnal mentődnek, visszavonhatóan. A „jegyezd meg” parancs még ugyanabban a beszélgetésben érvényes."],["2.4 Megbízható háttér","ma, ha a szerver a válasz után újraindul, az abból a beszélgetésből tanulás elveszhet. Ezt tartós feladatsorral szüntetjük meg."]],
+metric:"automatikusan mentett tények pontossága: ≥ 95% · téves emlék aránya a tesztkészleten · „jegyezd meg” azonnali hatása: 100%",
+pro:["Kevesebb kattintás, frissebb tudás.","A változás felismerése itt kezdődik igazán."],
+con:["Az automatikus mentés a legnagyobb kockázat, mert téves tény kerülhet be. Ezért kell az 1.1-es mérés.","Beszélgetésenként +1–2 olcsó háttérhívás (elhanyagolható összeg, de nő a modellhívások száma)."]},
+{n:"3. szakasz",t:"Élő felhasználómodell",risk:"magas",imp:"nagy",work:"3 szelet · ~1–1,5 hét",
+feel:"Boop érti, hogy ősszel a futás volt a fő célod, most az erősítés, és ehhez igazítja a tanácsait anélkül, hogy újra el kellene mondanod.",
+caps:"Felhasználómodell 4→4 (egyszerűbb, kevesebb átfedés) · Konszolidáció 3→4 · Tudásépítés 3→4 · Proaktív személyre szabás 3→4",
+slices:[["3.1 Egy kép rólad","ma kb. 10 helyen él a tudás rólad (tények, portré, tanult profil, karakter, minták, emberek, kapcsolatháló, célok), és a modell ezek közül több, átfedő változatot kap. Helyette egy, a tényekből bármikor újraépíthető kép lesz, rövid és területi (edzés, étel, alvás) nézettel."],["3.2 Háttérszintézis","csak akkor dolgozik, ha valami változott. Lejártatja az ideiglenes állapotokat, és frissíti a heti összefoglalót, ha késve érkezett adat. Ma egy kész heti összefoglaló sosem frissül."],["3.3 Változások története","„korábban X, most Y”: a célok, rutinok és körülmények változása visszakövethető."]],
+metric:"átfedő profil-szöveg a kérésben: ~0 · profil-ellentmondás a tesztkészleten: 0 · minta csak bizonyítékkal",
+pro:["A személyre szabás természetesebb lesz.","Kevesebb ismétlődő szöveg megy a modellhez."],
+con:["Ez a legnagyobb átalakítás, és a karakter-funkciót is érinti, amelyhez más munkák is nyúlnak.","Boop hangja és tanácsai érezhetően változhatnak."]},
+{n:"4. szakasz",t:"Kontextus-intelligencia",risk:"közepes–magas",imp:"nagy",work:"4 szelet · ~1,5 hét",
+feel:"Edzéstervnél a céljaidat, a rutinodat és a regenerációdat használja, a kapcsolati ügyeidet nem hozza elő. A „mit mondtam múlt héten?” kérdésre a múlt hétből válogat. A válasz gyorsabb.",
+caps:"Szálak közötti felidézés 3→4 · Kontextusfüggő keresés 3→4 · Kontextus összeállítása 3→4 · Teljesítmény 2→3 · Költség 2→3",
+slices:[["4.1 Egységes kontextuskeret","ma akár 200 tény és 12 000 tokennyi emlék megy minden kérdéshez. Helyette releváns válogatás lesz, egy közös felső határral."],["4.2 Szándék és dátum","a „múlt héten”, „tavaly ősszel” kifejezéseket érti (ma csak a 2026-12-01 formát), magyarul és angolul is."],["4.3 Hosszú beszélgetés tömörítése","ma 80 üzenet után a régebbi rész kiesik. Helyette tömör összefoglaló marad belőle."],["4.4 Gyorsítás és újrarangsorolás","az időtúllépő szöveges kereső javítása. A kikapcsolt újrarangsoroló csak akkor kapcsol be, ha a mérés hasznot mutat."]],
+metric:"releváns emlék megtalálása (recall@10): ≥ 90% · fölösleges személyeskedés aránya · válaszidő p95 · token kérdésenként: csökken",
+pro:["Itt érezhető legjobban, hogy „ért engem”.","Csökken a modellhez küldött szöveg, így a költség is."],
+con:["A válogatás kihagyhat olyat, ami ma véletlenül benne van (ezért kell a mérés).","Egyes kérdéseknél +1 rövid modellhívás a szándék felismeréséhez."]},
+{n:"5. szakasz",t:"Éles működés",risk:"közepes",imp:"kicsi most",work:"2 szelet · ~0,5–1 hét",
+feel:"Közvetlenül alig látszik. Az a lényeg, hogy semmi ne romoljon el csendben: október végén 3 hétig senki nem vette észre, hogy nem kerül be új kereshető emlék.",
+caps:"Karbantarthatóság 3→4 · Skálázhatóság 2→3",
+slices:[["5.1 Megfigyelés és riasztás","memória-minőségi mutatók, és riasztás, ha a tanulás vagy a keresés leáll."],["5.2 Régi párhuzamos út kivezetése","egy tároló és egy vektortér marad. A több szerverre bontást és a terheléses tesztet csak akkor csinálnám, ha nő a felhasználószám."]],
+metric:"csendes leállás észlelése < 1 óra · egy memóriatár",
+pro:["Olcsóbb üzemeltetés, kevesebb hibaforrás."],
+con:["Ma, 3 felhasználónál a skála-elemek nagy része korai befektetés."]}
+];
+document.getElementById('phases').innerHTML=ph.map(p=>`<article class="phase"><h3>${p.n} — ${p.t}</h3>
+<div class="meta"><span>Felhasználói hatás: <b>${p.imp}</b></span><span>Kockázat: <b>${p.risk}</b></span><span>Ráfordítás: <b>${p.work}</b></span></div>
+<div class="feel"><b>Mit tapasztalsz:</b> ${p.feel}</div>
+<p><b>Mit javít:</b> ${p.caps}</p>
+<ol class="slices">${p.slices.map(s=>`<li><b>${s[0]}:</b> ${s[1]}</li>`).join('')}</ol>
+<p><b>Mérés, célérték:</b> ${p.metric}</p>
+<div class="two"><div class="pro"><h4>Előny</h4><ul>${p.pro.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="con"><h4>Hátrány, kockázat</h4><ul>${p.con.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
+</article>`).join('');
+
+const where=[
+["Boop chat, új beszélgetés","Minden jóváhagyott tény bekerül, régi és új állítás keveredhet.","Csak a releváns és aktuális tudás kerül be, a régi „korábban” jelölést kap.","1, 4"],
+["Boop chat, „emlékszel, amikor…”","Ha a szöveges kereső kifut az időből, a találat kiesik. A dátumot csak számformában érti.","Érti a „múlt hét”-et, megtalálja a régi beszélgetést.","4"],
+["Tudás oldal","Minden saját tényt jóvá kell hagyni (most 21 vár).","Kevesebb jóváhagyandó tény. Látod, mit tanult magától, és visszavonhatod.","2"],
+["Felejtés („ne jegyezd meg”, törlés)","Magyar kifejezésre működik, de az összefoglalóban és a profilban megmaradhat.","Mindenhonnan eltűnik, angolul is működik.","1"],
+["Napi és heti összefoglaló, profil","Egyszer íródik, utána nem frissül.","Változásra frissül, és az ideiglenes állapot lejár.","3"],
+["Válaszidő, költség","Hosszú kérés, ismételt keresés.","Rövidebb kérés, gyorsabb válasz.","4, 5"]
+];
+document.getElementById('where').innerHTML=where.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+}
+</script>
+</body>
+</html>
