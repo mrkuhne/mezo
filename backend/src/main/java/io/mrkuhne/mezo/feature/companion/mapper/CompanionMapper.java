@@ -52,6 +52,17 @@ public interface CompanionMapper {
                 .build();
     }
 
+    /** mezo-r36n9.458 (D7): never on the user's rows; a stamped answer wins; older answers: mode != fast. */
+    static boolean smartModel(AiMessageEntity entity) {
+        if (!"assistant".equals(entity.getRole())) {
+            return false;
+        }
+        if (entity.getServedSmart() != null) {
+            return entity.getServedSmart();
+        }
+        return entity.getAnswerMode() != null && !"fast".equals(entity.getAnswerMode());
+    }
+
     default MessageResponse toMessageResponse(AiMessageEntity entity) {
         return toMessageResponse(entity, null);
     }
@@ -76,6 +87,8 @@ public interface CompanionMapper {
                 // mezo-r36n9.313: the photos sent with a question
                 .photoIds(new java.util.ArrayList<>(entity.getPhotoIds()))
                 .degraded(entity.isDegraded())
+                // mezo-r36n9.458 (D7): the smart-model mark; older rows fall back to their mode
+                .smartModel(smartModel(entity))
                 .turnUserMessageId(turnUserMessageId)
                 .build();
     }

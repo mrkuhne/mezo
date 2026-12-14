@@ -14,6 +14,8 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 ---
 
 
+> **2026-12-14 — the smart model's mark (`mezo-r36n9.458`, decision #250 D7).** `MessageResponse.smartModel` (required boolean): `ai_message.served_smart` is stamped in `ChatService.finishAnswer` = mode ≠ `FAST` and `LlmCallContextHolder.levelFor("companion_chat")` below `DEGRADED` (a budget-degraded turn ran on the cheap model). Rows from before the column fall back to `answer_mode != 'fast'` (`CompanionMapper.smartModel`); user rows are always false. Changeset `202612141400_mezo-r36n9.458_ai_message_served_smart` (one nullable column, no backfill). Test `ChatSmartModelIT`. First slice of paid tiers + Boop credit (spec `docs/superpowers/specs/2026-12-14-boop-fizetos-szintek-kredit-design.md`).
+
 > **2026-12-14 — AI cost per user cut (`mezo-r36n9.453`, measurement `mezo-r36n9.451`).** Measured: 13.39 USD / 30 days
 > for one user, 9.24 of it background on the smart tier; a chat question 6.5 c whatever it asked. Three changes, all
 > server-side. (1) `openai.feature-models` puts `proactive_feed`, `proactive_weekly_review`, `proactive_memoir`,

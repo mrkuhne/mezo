@@ -86,6 +86,10 @@ public class AiMessageEntity extends OwnedEntity {
     @Column(name = "answer_mode", length = 16)
     private String answerMode;
 
+    /** mezo-r36n9.458 (D7): the smart model made this answer — null on user rows and on answers before the column. */
+    @Column(name = "served_smart")
+    private Boolean servedSmart;
+
     /** mezo-r36n9.18: up to three suggested next questions — null when none. */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "follow_ups", columnDefinition = "jsonb")

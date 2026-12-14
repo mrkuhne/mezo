@@ -33,6 +33,7 @@ import io.mrkuhne.mezo.feature.companion.tools.CompanionToolRegistry;
 import io.mrkuhne.mezo.feature.companion.tools.RecordingToolCallback;
 import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmBudgetLevel;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
@@ -698,6 +699,9 @@ public class ChatService {
     private void finishAnswer(UUID userId, UUID conversationId, AiMessageEntity assistant, AnswerMode mode,
             String question, String answer) {
         assistant.setAnswerMode(mode.wire());
+        // mezo-r36n9.458 (D7): the smart model made it unless the turn was fast or the budget degraded it
+        assistant.setServedSmart(mode != AnswerMode.FAST
+                && !llmCallContextHolder.levelFor("companion_chat").atLeast(LlmBudgetLevel.DEGRADED));
         // mezo-r36n9.371: the app waits for the post-hoc check while it is pending
         assistant.setRecalledMemories(RecalledMemoriesEnvelope.withAttribution(assistant.getRecalledMemories(),
                 AnswerAttribution.applies(mode, answer)

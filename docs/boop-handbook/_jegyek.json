@@ -5197,5 +5197,16 @@
     "szulo": "mezo-r36n9",
     "cim": "Legnagyobb betűméretnél szétcsúszó gomb és kártya a Ma oldalon",
     "mit_kapsz": "A legnagyobb betűméretnél a „Rögzítem” gomb szó közben törik, és az Egészség kártya átfed. Rendbe tesszük, hogy nagy betűvel is szép legyen."
+  },
+  "mezo-r36n9.458": {
+    "tipus": "Funkció",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Üzlet — fizetős szintek és kredit",
+    "szulo": "mezo-r36n9",
+    "cim": "Fizetős szintek és saját kredit",
+    "mit_kapsz": "Free, Plus és Pro szint: az alapfunkciók mindenkinek járnak, a drága AI-funkciókból szintenként havi keret van. Az előfizetéshez havi kredit jár, a naplózásért bónuszkredit, és kreditből extra funkciók oldhatók fel — a láthatatlan dollárplafon helyett, amely a hónap közepén lekapcsolja az AI-t."
   }
 }
