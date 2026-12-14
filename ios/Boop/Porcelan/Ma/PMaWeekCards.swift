@@ -18,41 +18,41 @@ struct PMaTanulasCard: View {
                 Button(action: onOpen) {
                     VStack(alignment: .leading, spacing: 14) {
                         HStack(spacing: 8) {
-                            Text("HETI TANULÁS").font(PCFont.label).tracking(1.4).foregroundStyle(PC.ink3)
+                            PCGlyphSeat("lightbulb", hue: .food, size: 30)
                             PCStatusPill(tdWeekRange(card.weekStart), hue: .food)
                             Spacer(minLength: 0)
                         }
                         HStack(alignment: .center, spacing: 12) {
-                            VStack(alignment: .leading, spacing: 8) {
-                                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                    Text(tdSigned(card.stepKcal)).font(PCFont.number(46, .semibold, relativeTo: .largeTitle))
-                                        .foregroundStyle(PC.ink)
-                                    Text("kcal").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
-                                }
-                                .lineLimit(1).minimumScaleFactor(0.7)
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                Text(tdSigned(card.stepKcal)).font(PCFont.number(46, .semibold, relativeTo: .largeTitle))
+                                    .foregroundStyle(PC.ink)
+                                Text("kcal").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
                             }
+                            .lineLimit(1).minimumScaleFactor(0.7)
                             Spacer(minLength: 0)
                             if !typeSize.isAccessibilitySize {
-                                PCObject("pc-obj-etel", fallback: "fork.knife", hue: .food, size: 78, plinth: false)
+                                PCObject("pc-obj-etel", fallback: "fork.knife", hue: .food, size: 64, plinth: false)
                             }
                         }
                         HStack(spacing: 10) {
                             Text(tdKcal(card.appliedBaseKcal - card.stepKcal)).strikethrough().foregroundStyle(PC.ink3)
                             Image(systemName: "arrow.right").foregroundStyle(PC.actionText).accessibilityHidden(true)
                             Text("\(tdKcal(card.appliedBaseKcal)) kcal").foregroundStyle(PC.ink)
+                            Spacer(minLength: 0)
+                            if let line = tdSuspiciousLine(card) {
+                                // the question „Hiányos volt?” as a chip: the day only, the sentence is spoken
+                                HStack(spacing: 6) {
+                                    Image(systemName: "questionmark").font(.caption.weight(.bold)).foregroundStyle(PC.warmDeep)
+                                    Text(line.components(separatedBy: " ").first ?? "").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                                }
+                                .padding(.horizontal, 10).padding(.vertical, 6)
+                                .background(Capsule().fill(PC.warmSoft))
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(line)
+                            }
                         }
                         .font(PCFont.number(17, .semibold, relativeTo: .headline))
                         week
-                        if let line = tdSuspiciousLine(card) {
-                            PCWell(padding: 12) {
-                                HStack(alignment: .top, spacing: 10) {
-                                    PCGlyphSeat("questionmark", hue: .food, size: 28)
-                                    Text(line).font(PCFont.body).foregroundStyle(PC.ink2)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                    Spacer(minLength: 0)
-                                }
-                            }
-                        }
                     }
                     .contentShape(Rectangle())
                 }
@@ -73,17 +73,14 @@ struct PMaTanulasCard: View {
     private var week: some View {
         PCWell(padding: 12) {
             HStack(spacing: 6) {
-                ForEach(Array(["H", "K", "Sz", "Cs", "P", "Sz", "V"].enumerated()), id: \.offset) { i, d in
-                    VStack(spacing: 6) {
-                        Circle().fill(i < card.usableDays ? PC.better : PC.ink3.opacity(0.18)).frame(width: 12, height: 12)
-                        Text(d).font(.caption2.weight(.semibold)).foregroundStyle(PC.ink3)
-                    }
-                    .frame(maxWidth: .infinity)
+                ForEach(0..<7, id: \.self) { i in
+                    Circle().fill(i < card.usableDays ? PC.better : PC.ink3.opacity(0.18)).frame(width: 12, height: 12)
+                        .frame(maxWidth: .infinity)
                 }
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(card.usableDays) jó nap a hétből")
+        .accessibilityLabel("\(card.usableDays) jó nap a hétből, hétfőtől vasárnapig")
     }
 }
 
@@ -101,42 +98,48 @@ struct PMaHetedCard: View {
             PCTile {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(spacing: 8) {
-                        Text("A HETED").font(PCFont.label).tracking(1.4).foregroundStyle(PC.ink3)
                         PCStatusPill(store.range, hue: .sleep)
                         Spacer(minLength: 0)
+                        PCObject("pc-obj-naplo", fallback: "book.closed", hue: .sleep, size: 56, plinth: false)
                     }
-                    HStack(alignment: .center, spacing: 12) {
-                        Text(week.memoir?.title ?? "Átnézzük a hetedet").font(PCFont.display(26, .semibold, relativeTo: .title))
-                            .foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 0)
-                        PCObject("pc-obj-naplo", fallback: "book.closed", hue: .sleep, size: 72, plinth: false)
-                    }
+                    Text(week.memoir?.title ?? "Átnézzük a hetedet").font(PCFont.display(26, .semibold, relativeTo: .title))
+                        .foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 16) {
                         if steps > 0 {
                             PCDial(value: Double(done), max: Double(steps), hue: .sleep, size: 72,
                                    valueText: "\(done)/\(steps)", accessibilityName: "A heted")
                         }
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(week.asks.isEmpty ? "Elolvasod két perc alatt" : "\(week.asks.count) gyors kérdés vár")
-                                .font(PCFont.tile).foregroundStyle(PC.ink)
-                            if !week.asks.isEmpty {
-                                Text(ahWaitingLine(week)).font(PCFont.body).foregroundStyle(PC.ink2)
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack(spacing: 6) {
+                                Image(systemName: week.asks.isEmpty ? "clock" : "questionmark.bubble").foregroundStyle(PC.ink3)
+                                    .accessibilityHidden(true)
+                                Text(week.asks.isEmpty ? "2 perc" : "\(week.asks.count)")
+                                    .font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
                             }
-                            if store.streak > 0 { PCStatusPill("\(store.streak). hét sorban", hue: .load) }
+                            if store.streak > 0 {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "flame.fill").foregroundStyle(PC.load).accessibilityHidden(true)
+                                    Text("\(store.streak)").font(PCFont.number(17, .semibold, relativeTo: .headline)).foregroundStyle(PC.ink)
+                                }
+                            }
                         }
                         Spacer(minLength: 0)
+                        Image(systemName: done > 0 ? "arrow.right" : "play.fill").font(.headline.weight(.bold)).foregroundStyle(PC.onAction)
+                            .frame(width: 48, height: 48).background(Circle().fill(PC.action)).accessibilityHidden(true)
                     }
-                    HStack(spacing: 8) {
-                        Text(done > 0 ? "Folytatom" : "Kezdjük").font(PCFont.bodyStrong)
-                        Image(systemName: "arrow.right").font(.subheadline.weight(.bold))
-                    }
-                    .foregroundStyle(PC.onAction).frame(maxWidth: .infinity, minHeight: 50)
-                    .background(Capsule().fill(PC.action))
                 }
             }
         }
         .buttonStyle(PCPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(["A heted, \(store.range)", week.memoir?.title ?? "Átnézzük a hetedet",
+                             week.asks.isEmpty ? "Elolvasod két perc alatt" : "\(week.asks.count) gyors kérdés vár",
+                             week.asks.isEmpty ? nil : ahWaitingLine(week),
+                             steps > 0 ? "\(done) a \(steps) lépésből kész" : nil,
+                             store.streak > 0 ? "\(store.streak). hét sorban" : nil,
+                             done > 0 ? "Folytatom" : "Kezdjük"].compactMap { $0 }.joined(separator: ". "))
         .accessibilityHint("Megnyitja a heted")
+        .accessibilityAddTraits(.isButton)
         .task { if ahHetiCard(store, testadatok) == nil { await testadatok?.loadExplanation() } }
     }
 }

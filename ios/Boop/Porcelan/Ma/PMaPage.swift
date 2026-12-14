@@ -254,7 +254,7 @@ struct PMaPage: View {
         switch s {
         case .rutinCard:
             if let state = rutinState {
-                RutinMaCard(state: state, overview: evadStore?.overview) {
+                PMaRutinCard(state: state, overview: evadStore?.overview) {
                     switch state {
                     case .planned, .active: rutinZoom = "rutin-card"; rutinPage = true
                     default: rutinLaunch = rutin?.startLaunch()
@@ -267,10 +267,10 @@ struct PMaPage: View {
         case .boop:
             if let brief { atlasNote(brief) }
         case .szakertok:
-            if let szakertok { SzakertokRow(store: szakertok) }
+            if let szakertok { PMaSzakertokRow(store: szakertok) }
         case .szokasok:
             if let szokasok {
-                SzokasokMaCard(store: szokasok, onOpenRoom: { szokasokRoom = true },
+                PMaSzokasokCard(store: szokasok, onOpenRoom: { szokasokRoom = true },
                                onOpenWizard: { szokasWizard = SzWizardLaunch.new(szokasok) },
                                onOpenLog: { onRoom($0.room) })
             }
@@ -285,7 +285,7 @@ struct PMaPage: View {
             }
         case .rutinScene:
             if let o = evadStore?.overview {
-                MaRutinScene(overview: o) { rutinZoom = "rutin-scene"; rutinPage = true }.vkZoomSource("rutin-scene")
+                PMaRutinScene(overview: o) { rutinZoom = "rutin-scene"; rutinPage = true }.vkZoomSource("rutin-scene")
             }
         case .napCarousel:
             if let brief { dayDoors(brief) }
@@ -298,13 +298,20 @@ struct PMaPage: View {
 
     private func atlasNote(_ brief: Brief) -> some View {
         let head = maiCopy(brief, .forma).headline
-        let text = brief.brief.map(\.text).joined(separator: " ")
+        let full = brief.brief.map(\.text).joined(separator: " ")
+        // text diet: the headline plus the first sentence; the whole text is spoken and waits behind the chat door
+        var first = full
+        full.enumerateSubstrings(in: full.startIndex..., options: [.bySentences, .substringNotRequiringEnclosingRange]) { s, _, _, stop in
+            if let s, !s.isEmpty { first = s.trimmingCharacters(in: .whitespacesAndNewlines); stop = true }
+        }
         let clock = maClock(brief.generatedAt)
         return VStack(spacing: PC.gap) {
             PCAtlasNote(title: head.isEmpty ? "Atlas üzenete" : head,
-                        text: text.isEmpty ? "Még gyűjtöm a mai képet." : text,
+                        text: full.isEmpty ? "Még gyűjtöm a mai képet." : first,
                         stamp: clock,
                         door: "Beszéljük meg", doorSymbol: "bubble.left.and.text.bubble.right.fill", onOpen: onChat)
+                .lineLimit(2)
+                .accessibilityLabel("Atlas, \(clock). \(head.isEmpty ? "" : head + ". ")\(full.isEmpty ? "Még gyűjtöm a mai képet." : full)")
                 .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
             if let review = yesterdayReview {
                 Button { yesterdayOpen = review } label: {

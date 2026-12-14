@@ -119,9 +119,10 @@ struct PTMetricTile: View {
         PCWell(padding: 16, radius: PC.tileRadius) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
-                    PCGlyphSeat(metric.icon, hue: hue, size: 34)
-                    Text(metric.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink2).lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
+                    PCGlyphSeat(metric.icon, hue: hue, size: 30)
+                    Text(metric.title).pcLabel().lineLimit(1).minimumScaleFactor(0.7)
+                    Spacer(minLength: 0)
+                    if let s = metric.status { PTStatusIcon(status: s) }
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(metric.value ?? "–").font(PCFont.number(34, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
@@ -130,9 +131,8 @@ struct PTMetricTile: View {
                         Text(metric.unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
                     }
                 }
-                if let s = metric.status { PTStatusIcon(status: s) }
                 if metric.series.compactMap({ $0 }).count > 1 {
-                    PCSpark(values: metric.series, hue: hue).frame(height: 56)
+                    PCSpark(values: metric.series, hue: hue).frame(height: 48)
                 }
             }
         }

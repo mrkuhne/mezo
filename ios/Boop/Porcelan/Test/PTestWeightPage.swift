@@ -72,31 +72,70 @@ struct PTestWeightPage: View {
 
     // MARK: - Hero
 
+    /// The scale, the trend as the one number with its weekly rate as arrow + figure; the goal as a flag, a bar and the
+    /// kilos left. „Súlytrend", the goal sentence and the offline sentence go to VoiceOver.
     private var hero: some View {
         let r = reading
         let hue = PCHue.recovery
+        let spoken = ["Súlytrend", r.trendKg.map { "\(testNum($0)) kilogramm" },
+                      r.kgPerWeek.map { "\(testSigned($0)) kilogramm hetente" }, goalLine(r),
+                      store?.ageText.map { "\($0) adat, nincs net" }].compactMap { $0 }.joined(separator: ". ")
         return VStack(alignment: .leading, spacing: PC.gap) {
             PCObject("pc-obj-test", fallback: "scalemass.fill", hue: hue, size: 132).frame(maxWidth: .infinity)
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Súlytrend").pcLabel()
+            VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(r.trendKg.map { testNum($0) } ?? "–").font(PCFont.number(56, .semibold, relativeTo: .largeTitle))
                         .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
                     if r.trendKg != nil { Text("kg").font(.system(.title2, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3) }
+                    Spacer(minLength: 0)
+                    if let rate = r.kgPerWeek {
+                        HStack(spacing: 4) {
+                            Image(systemName: rate > 0.04 ? "arrow.up.right" : (rate < -0.04 ? "arrow.down.right" : "arrow.right"))
+                                .font(.headline.weight(.bold))
+                            Text(testSigned(rate)).font(PCFont.number(20, .semibold, relativeTo: .title3))
+                        }
+                        .foregroundStyle(verdictColor(r.verdict))
+                    }
+                    if store?.ageText != nil {
+                        Image(systemName: "wifi.slash").font(.subheadline).foregroundStyle(PC.ink3)
+                    }
                 }
-                if let rate = r.kgPerWeek {
-                    Text("Trend · \(testSigned(rate)) kg / hét").font(PCFont.bodyStrong).foregroundStyle(verdictColor(r.verdict))
-                }
-                if let g = goalLine(r) { Text(g).font(PCFont.body).foregroundStyle(PC.ink2) }
-                if let a = store?.ageText { Text("\(a) adat, nincs net").font(PCFont.footnote).foregroundStyle(PC.ink3) }
+                goalMarker(r)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spoken)
         }
     }
 
     private func verdictColor(_ v: WeightVerdict) -> Color {
         switch v { case .better: PC.better; case .worse: PC.worse; case .neutral: PC.ink2 }
+    }
+
+    /// The goal drawn: flag + target, a progress bar from where the 30-day trend began, the kilos left.
+    @ViewBuilder private func goalMarker(_ r: WeightReading) -> some View {
+        if r.hasSeason, let t = r.targetKg {
+            let left: Double? = r.trendKg.map { k in
+                switch r.course { case .cut: k - t; case .bulk: t - k; case .maintain: abs(k - t) }
+            }
+            let rr = left.map { ($0 * 10).rounded() / 10 }
+            let frac: Double? = {
+                guard r.course != .maintain, let k = r.trendKg, let s0 = r.series.first, abs(s0 - t) > 0.05 else { return nil }
+                return min(max((s0 - k) / (s0 - t), 0), 1)
+            }()
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    Image(systemName: "flag.checkered").font(.subheadline.weight(.semibold))
+                    Text("\(testKg(t)) kg").font(PCFont.number(18, .semibold, relativeTo: .body))
+                    Spacer(minLength: 0)
+                    if let rr { Text(rr < 0.1 ? "elérted" : "−\(testNum(rr)) kg").font(PCFont.bodyStrong) }
+                }
+                .foregroundStyle(PC.coolDeep)
+                if let frac { PCBar(fraction: frac, hue: .recovery, height: 8) }
+            }
+        } else if r.hasSeason {
+            Image(systemName: "equal.circle").font(.subheadline.weight(.semibold)).foregroundStyle(PC.coolDeep)
+        }
     }
 
     private func goalLine(_ r: WeightReading) -> String? {
@@ -117,7 +156,6 @@ struct PTestWeightPage: View {
     private var chart: some View {
         let pts = trend
         return VStack(alignment: .leading, spacing: PC.gap) {
-            PCGroupHead("Trend")
             HStack(spacing: 8) {
                 PCChip("30 nap", selected: days == 30) { days = 30 }
                 PCChip("90 nap", selected: days == 90) { days = 90 }
@@ -127,23 +165,17 @@ struct PTestWeightPage: View {
                 if pts.count > 1 {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Text(testNum(pts.map(\.trendKg).max() ?? 0) + " kg").font(PCFont.footnote).foregroundStyle(PC.ink3)
+                            Text(testNum(pts.map(\.trendKg).max() ?? 0)).font(PCFont.footnote).foregroundStyle(PC.ink3)
                             Spacer()
+                            Text(testNum(pts.map(\.trendKg).min() ?? 0)).font(PCFont.footnote).foregroundStyle(PC.ink3)
                         }
                         PCSpark(values: pts.map { Optional($0.trendKg) }, hue: .recovery, target: goalTarget(pts))
                             .frame(height: 170)
-                        HStack {
-                            Text(sulyDateText(String(pts.first?.date.prefix(10) ?? "")) ?? "").font(PCFont.footnote).foregroundStyle(PC.ink3)
-                            Spacer()
-                            Text(testNum(pts.map(\.trendKg).min() ?? 0) + " kg").font(PCFont.footnote).foregroundStyle(PC.ink3)
-                            Spacer()
-                            Text(sulyDateText(String(pts.last?.date.prefix(10) ?? "")) ?? "").font(PCFont.footnote).foregroundStyle(PC.ink3)
-                        }
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Súlytrend az elmúlt \(days) napban: \(testNum(pts.first?.trendKg ?? 0)) kilóról \(testNum(pts.last?.trendKg ?? 0)) kilóra")
+                    .accessibilityLabel("Súlytrend az elmúlt \(days) napban, \(sulyDateText(String(pts.first?.date.prefix(10) ?? "")) ?? "")–\(sulyDateText(String(pts.last?.date.prefix(10) ?? "")) ?? ""): \(testNum(pts.first?.trendKg ?? 0)) kilóról \(testNum(pts.last?.trendKg ?? 0)) kilóra, legalacsonyabb \(testNum(pts.map(\.trendKg).min() ?? 0)), legmagasabb \(testNum(pts.map(\.trendKg).max() ?? 0))")
                 } else {
-                    Text("Ehhez az időszakhoz még kevés a mérés, hogy trendet rajzoljak.")
+                    Text("Ehhez az időszakhoz még kevés a mérés.")
                         .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -160,26 +192,48 @@ struct PTestWeightPage: View {
 
     // MARK: - Latest weigh-in and distance to the trend
 
+    /// Icon + number pairs: the scale and the last weigh-in, an arrow and the gap to the trend, BMI. The words
+    /// („Ma mérve", „a trendhez képest") are spoken.
     private var readings: some View {
         let r = reading
         let when: String? = r.lastWeighInDaysAgo.map { $0 <= 0 ? "Ma mérve" : ($0 == 1 ? "Tegnap mérve" : "\($0) napja mérve") }
-        let delta: String? = {
+        let gap: Double? = {
             guard let kg = r.latestKg, let t = r.trendKg else { return nil }
-            let d = ((kg - t) * 10).rounded() / 10
-            return d == 0 ? "pont a trenden" : testSigned(d) + " kg a trendhez"
+            return ((kg - t) * 10).rounded() / 10
         }()
-        return VStack(alignment: .leading, spacing: PC.gap) {
-            PCGroupHead("Utolsó mérés")
-            PCWell(padding: 16, radius: PC.tileRadius) {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .topLeading), count: typeSize.isAccessibilitySize ? 1 : 2),
-                          alignment: .leading, spacing: 16) {
-                    PCStat(when ?? "Utolsó mérés", value: r.latestKg.map { testNum($0) } ?? "–", unit: r.latestKg == nil ? nil : "kg", hue: .recovery)
-                    PCStat("A trendhez képest", value: delta ?? "–", size: 18)
-                    if let bmi = store?.bmi { PCStat("BMI", value: sulyKg(bmi)) }
+        let spoken = ["Utolsó mérés", when, r.latestKg.map { "\(testNum($0)) kilogramm" },
+                      gap.map { $0 == 0 ? "pont a trenden" : "\(testSigned($0)) kilogramm a trendhez" },
+                      store?.bmi.map { "BMI \(sulyKg($0))" }].compactMap { $0 }.joined(separator: ", ")
+        return PCWell(padding: 16, radius: PC.tileRadius) {
+            HStack(alignment: .center, spacing: 16) {
+                HStack(spacing: 8) {
+                    PCObject("pc-obj-test", fallback: "scalemass.fill", hue: .recovery, size: 26, plinth: false)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(r.latestKg.map { testNum($0) } ?? "–").font(PCFont.number(24, .semibold, relativeTo: .title3))
+                            .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
+                        if let d = r.lastWeighInDaysAgo {
+                            Text(d <= 0 ? "ma" : (d == 1 ? "tegnap" : "\(d) napja")).font(PCFont.footnote).foregroundStyle(PC.ink3)
+                        }
+                    }
+                }
+                if let gap {
+                    HStack(spacing: 4) {
+                        Image(systemName: gap > 0 ? "arrow.up.right" : (gap < 0 ? "arrow.down.right" : "arrow.right")).font(.subheadline.weight(.bold))
+                        Text(testSigned(gap)).font(PCFont.number(20, .semibold, relativeTo: .title3))
+                    }
+                    .foregroundStyle(PC.ink2)
+                }
+                Spacer(minLength: 0)
+                if let bmi = store?.bmi {
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text(sulyKg(bmi)).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+                        Text("BMI").pcLabel()
+                    }
                 }
             }
-            .accessibilityElement(children: .combine)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
     }
 
     // MARK: - Body fat / lean (only when the scale gave them)
@@ -189,33 +243,39 @@ struct PTestWeightPage: View {
         let fat = snapshot.flatMap { sulyLatest($0.fatPct, now: now) }
         let lean = snapshot.flatMap { sulyLatest($0.leanKg, now: now) }
         if fat != nil || lean != nil {
-            VStack(alignment: .leading, spacing: PC.gap) {
-                PCGroupHead("Testösszetétel", line: "A mérleged szerint, az Egészségen át")
-                PCWell(padding: 16, radius: PC.tileRadius) {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .topLeading), count: typeSize.isAccessibilitySize ? 1 : 2),
-                              alignment: .leading, spacing: 16) {
-                        PCStat("Testzsír", value: fat.map { sulyKg($0) } ?? "–", unit: fat == nil ? nil : "%")
-                        PCStat("Izomtömeg", value: lean.map { sulyKg($0) } ?? "–", unit: lean == nil ? nil : "kg")
+            PCWell(padding: 16, radius: PC.tileRadius) {
+                HStack(spacing: 20) {
+                    HStack(spacing: 8) {
+                        PCGlyphSeat("percent", hue: .recovery, size: 30)
+                        Text(fat.map { sulyKg($0) } ?? "–").font(PCFont.number(24, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+                        if fat != nil { Text("%").font(PCFont.footnote).foregroundStyle(PC.ink3) }
                     }
+                    HStack(spacing: 8) {
+                        PCGlyphSeat("figure.strengthtraining.traditional", hue: .recovery, size: 30)
+                        Text(lean.map { sulyKg($0) } ?? "–").font(PCFont.number(24, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+                        if lean != nil { Text("kg").font(PCFont.footnote).foregroundStyle(PC.ink3) }
+                    }
+                    Spacer(minLength: 0)
                 }
-                .accessibilityElement(children: .combine)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Testösszetétel a mérleged szerint, az Egészségen át: testzsír \(fat.map { sulyKg($0) + " százalék" } ?? "nincs"), izomtömeg \(lean.map { sulyKg($0) + " kilogramm" } ?? "nincs")")
         }
     }
 
     // MARK: - Recent weigh-ins
 
     @ViewBuilder private var logs: some View {
-        let recent = Array((snapshot?.logs ?? []).sorted { $0.date > $1.date }.prefix(8))
+        let recent = Array((snapshot?.logs ?? []).sorted { $0.date > $1.date }.prefix(5))
         if !recent.isEmpty {
             VStack(alignment: .leading, spacing: PC.gap) {
-                PCGroupHead("A legutóbbi mérések")
+                PCGroupHead("Legutóbbi mérések")
                 PCTray {
                     ForEach(Array(recent.enumerated()), id: \.element.id) { i, log in
                         if i > 0 { PCRule() }
                         PCShelfRow(symbol: log.note == nil ? "scalemass.fill" : "pencil", hue: .recovery,
                                    title: "\(sulyLogTitle(log, calendar: .current)) · \(sulyShortDate(log.date))",
-                                   line: log.note ?? "mérés") {
+                                   line: log.note) {
                             Text("\(sulyKg(log.kg)) kg").font(PCFont.number(17, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
                         }
                     }
