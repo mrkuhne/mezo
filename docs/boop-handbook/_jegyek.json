@@ -5340,5 +5340,16 @@
     "szulo": "mezo-r36n9",
     "cim": "Melyik AI-modell elég jó funkciónként — minőség és ár összevetése",
     "mit_kapsz": "Kitalált felhasználókon lemérjük, hogy az olcsó és a drága modell mennyire jól csinálja a chatet, az akciókártyákat, a napi kártyákat, a heti áttekintést, a hipotéziseket és az ételfelismerést, és mennyibe kerül egy-egy hívás. Egy oldalon funkciónként látod a minőséget, az árat és az ajánlásunkat, és te döntöd el, hol melyik modell fusson."
+  },
+  "mezo-r36n9.477": {
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "session": "Boop — teendők a beszélgetésből",
+    "szulo": "mezo-r36n9",
+    "cim": "Boop minden üzenetnél látja a hátteredet",
+    "mit_kapsz": "Boop minden válasznál látja a testadataidat és a súlytrendet, a célodat, az évadot, a mezociklus állását, a kímélő módot (ha beteg vagy sérült vagy), a napi szokásaidat és a gyógyszered ciklusát, nem csak akkor, ha rákeres."
   }
 }

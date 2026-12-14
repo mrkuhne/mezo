@@ -867,6 +867,28 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
         assertThat(fuelLine).doesNotContain("Nyári cut");
     }
 
+    // mezo-r36n9.477 (owner 2026-12-14): the Boop chat gets the longer-term parts on every turn, without today's plan or food
+    @Test
+    void testRenderBoopBackground_shouldCarryProfileKimeloModPracticeAndMedication_withoutTodaysBlocks() {
+        UUID owner = userPopulator.createUser().getId();
+        LocalDate today = LocalDate.now();
+        biometricProfilePopulator.create(owner);
+        weightLogPopulator.createWeightLog(owner, today.minusDays(2), new BigDecimal("82.4"));
+        recoveryPeriodPopulator.open(owner, PlannedSkipEntity.Reason.INJURY, today.minusDays(1),
+            io.mrkuhne.mezo.feature.train.entity.RecoveryPeriodEntity.Estimate.WEEK);
+        var med = medicationPopulator.createMedication(owner);
+        medicationDosePopulator.createDose(owner, med.getId(), today.minusDays(3), new BigDecimal("6"));
+
+        String background = assembler.renderBoopBackground(owner, today);
+
+        assertThat(background).contains("[Háttér — Boop látja]")
+            .contains("[Profil] ").contains("82,4 kg")
+            .contains("[Edzés] mezociklus: nincs adat; Kímélő mód aktív: Sérülés, 2. nap, becslés: kb. egy hét.")
+            .contains("[Napi gyakorlat]")
+            .contains("[Gyógyszer] Teszt gyógyszer: ciklus 4. nap (Stabil)")
+            .doesNotContain("Ma (terv)").doesNotContain("[Mai üzemanyag]").doesNotContain("[Regeneráció]");
+    }
+
     @Test
     void testRender_shouldRenderCycleDayAndPhase_whenActiveMedicationWithDose() {
         UUID owner = userPopulator.createUser().getId();
