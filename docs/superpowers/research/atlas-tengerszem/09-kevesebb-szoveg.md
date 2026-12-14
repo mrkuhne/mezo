@@ -116,3 +116,34 @@ Owner, verbatim:
     goal, bad for a bulking goal) — read it from the data (target vs current), never a fixed direction.
 
 Also: [`10-prompt-kevesebb-szoveg.md`](10-prompt-kevesebb-szoveg.md) — the reusable prompt for other sessions.
+
+### Round 5c (same day)
+
+Owner, verbatim:
+
+> a Checkint azért valahogy jelezni kéne, most ott sok mindent vettünk ki nagyon. a mi történt ma? résznél a mentés
+> alatt mi az a kép, meg az a random calendar? ezeket egységesítsük már három ikonra kérlek egy sorban.
+
+14. **Don't over-cut**: the check-in panel got back a one-word name with a small icon ("Check-in") and a tiny state
+    mark under the steps ("most" pill on the open one, "pótold" on a missed one that can be caught up).
+15. **One icon family for actions**: the journal's save / write longer / another day are three equal round glass
+    icon buttons in one row (checkmark, square.and.pencil, calendar); the empty-state picture left today's writer.
+
+## What round 5 changed (screens in [`showcase-r5/`](showcase-r5/))
+
+- **Ma**: no "Mai állapot" title; the message card is the painted sun with a message bubble sticking out of its top
+  edge plus the topic marks (no title, no arrow); "Tegnap" photo card with only its name; no "17:30" on the workout;
+  Szokások = the next habit as the title with sun / moon chain gauges, no "Most jön"; Rutin = "Rutin" + one segment
+  per week; Szakértők = what it asks (the observation) with ✓ / ✕ right on the card for yes/no questions; no
+  "Idővonal" / "A mai napod" titles; no chevrons anywhere.
+- **Étel**: no "Nettó energia", "Mai étkezések", "Makrók", "Célok", "Minőség", "Tovább" titles; goals without
+  "Energia" / "Érd el" / "Ne lépd túl" — reach goals fill toward green and end in a flag, limits toward red and end in
+  a cap line (energy goals count as reach — that is what the data's group says); folds open with + / −.
+- **Napló**: "Check-in" named again (see 5c); no "Bejegyzések" / "Átlag" titles; three action icons; folds + / −.
+- **Edzés**: workout + sport as two photo cards in a swipeable row with dots (the sport card logs the next planned
+  sport; a logged one shows done and opens it); no section titles ("hét" chip over the load gauges); no arrows;
+  planned sport rows without "tervezett".
+- **Test**: no panel titles; one weight card — kg big, the goal as a flag on a track from the start weight, the walked
+  stretch and the pace coloured by the user's own goal direction (cutting: down is green; bulking: down is red; no
+  goal: neutral); daily base kcal and pace in one row; sleep / trends coloured good = sage, worse = rose; no "→"
+  between bedtime and wake; "Részletek" buttons gone (the card opens the details).

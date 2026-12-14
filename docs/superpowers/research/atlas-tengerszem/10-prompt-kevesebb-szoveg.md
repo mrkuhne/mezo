@@ -1,7 +1,8 @@
 # Prompt — „Kevesebb szöveg, a grafika mondja” (újrahasznosítható UX/UI-szabály)
 
 Ezt a promptot más munkamenetekbe lehet bemásolni, ahol képernyőkön dolgozunk. Az ATLAS · Tengerszem 4–5. körének
-tanulságait foglalja össze (2026-12-14).
+tanulságait foglalja össze (2026-12-14; frissítve az egységes ikonokkal, a „ne vágj túl” szabállyal és a
+lapozható kártyákkal).
 
 ---
 
@@ -58,10 +59,26 @@ képernyőn menj végig kártyáról kártyára, és alkalmazd ezeket a szabály
 12. A LÉNYEG A CÍM, NEM AZ ALCÍM. Ha a kártya egy konkrét dologról szól (a következő szokás, az edzés neve), az legyen
     a cím, ne a kategória neve („Szokások”) és ne kis alcím.
 
+13. EGYSÉGES IKONCSALÁD A MŰVELETEKHEZ. Egy kártya műveletei (mentés, hosszabb írás, másik nap, hozzáadás,
+    rögzítés) egyforma kerek ikon-gombok egy sorban — ne keveredjen szöveges gomb, dekorációs kép és egy magányos
+    ikon egymás alatt. Egy funkció = egy ikon, és mindenhol ugyanaz: pipa = mentés, ceruza = írás, naptár = másik
+    nap, + = új, lejátszás = indítás. Inaktív állapot halványítva. Minden ikonnak képernyőolvasó-címkéje van.
+
+14. NE VÁGJ TÚL. A cél az egy pillantás alatti megértés, nem a nulla szöveg. Ha egy kártya a szöveg kivétele után már
+    nem mondja meg, mi az (pl. a napi check-in lépései), kapjon egy egyszavas nevet egy kis ikonnal, és az állapot
+    („most”, „pótold”) apró jelként maradjon a helyén.
+
+15. ÜRES ÁLLAPOTHOZ NEM KELL DÍSZKÉP, ha a beviteli mező maga az üres állapot („Mi történt ma?”). Kép csak ott, ahol
+    tényleg nincs más a kártyán.
+
+16. KÉT FONTOS DOLOG = LAPOZHATÓ KÁRTYÁK, NEM EGYMÁS ALATTI DOBOZOK. Ha két egyenrangú indítás van (edzés és sport),
+    legyen két egyforma, szép kártya egy lapozható sorban, alatta pöttyökkel — a sor sosem kerül egy másik kártyába.
+
 Hogyan dolgozz:
 - Képernyőnként előbb listázd: mi a kártya egy gondolata, mi megy le, mi lesz belőle grafika, hová költözik minden
   kivett gomb. Utána építsd meg.
-- Közös elemekből dolgozz (mérőóra célsávval, témajelzés, ikon + érték cella, szeletelt sáv), hogy minden képernyő
+- Közös elemekből dolgozz (mérőóra célsávval, cél/korlát sáv, témajelzés, ikon + érték cella, szeletelt sáv,
+  egységes kerek ikon-gomb), hogy minden képernyő
   egyformán beszéljen — ne találja ki mindegyik a sajátját.
 - Ne találj ki adatot: ahol nincs adat, a grafika üres („–”).
 - Hozzáférhetőség marad: a kivett szöveg a képernyőolvasó címkéjébe kerül, 44 pt-os koppintási felületek,
