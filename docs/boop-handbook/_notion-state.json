@@ -854,7 +854,7 @@
     },
     "kezikonyv:10-ai/00-attekintes": {
       "page_id": "4168968e-752b-81bd-be6e-f5cc9ab9e4cd",
-      "hash": "5d928ce05e3d"
+      "hash": "ced5bfde9165"
     },
     "kezikonyv:10-ai/az-egy-ai-b8": {
       "page_id": "4168968e-752b-8167-bf3d-fc4cdb96fc7d",
@@ -6206,7 +6206,7 @@
     },
     "kezikonyv:10-ai/szintek-es-kredit": {
       "page_id": "4368968e-752b-8129-bd8f-ec7be14dc59f",
-      "hash": "8df9f8159afe"
+      "hash": "569a6322ec50"
     },
     "funkciok:credit-szintek-kredit": {
       "page_id": "4368968e-752b-812c-872c-c1fa374ff029",
@@ -6214,7 +6214,7 @@
     },
     "jegyek:mezo-r36n9.466": {
       "page_id": "4368968e-752b-8133-b979-da86a7ea12c2",
-      "hash": "fee706a55c47"
+      "hash": "61d579e60e6c"
     },
     "jegyek:mezo-r36n9.477": {
       "page_id": "4368968e-752b-81a4-87b0-e752b2c2d23f",
@@ -6242,7 +6242,7 @@
     },
     "jegyek:mezo-r36n9.479": {
       "page_id": "4368968e-752b-81b8-9d5b-dcfa63b1eea2",
-      "hash": "456208f6146d"
+      "hash": "c972b4484ec3"
     },
     "jegyek:mezo-r36n9.481": {
       "page_id": "4368968e-752b-8155-a552-c29cf21e3a28",
@@ -6259,6 +6259,22 @@
     "kiadasok:d0599e3cb": {
       "page_id": "4368968e-752b-81ca-937a-e363d3244931",
       "hash": "2a18dfaabac0"
+    },
+    "jegyek:mezo-r36n9.480": {
+      "page_id": "4368968e-752b-81a4-81b2-dc5b9a42ea41",
+      "hash": "43b352071098"
+    },
+    "jegyek:mezo-r36n9.482": {
+      "page_id": "4368968e-752b-8116-b6ff-dc882a0fd7b5",
+      "hash": "648997ea6a1a"
+    },
+    "jegyek:mezo-r36n9.483": {
+      "page_id": "4368968e-752b-819e-84e3-fe19450a8d9f",
+      "hash": "99e511d32659"
+    },
+    "kiadasok:83585ccec": {
+      "page_id": "4368968e-752b-8133-a8e3-c57b825c22f6",
+      "hash": "dc2ba9c3a11e"
     }
   }
 }
