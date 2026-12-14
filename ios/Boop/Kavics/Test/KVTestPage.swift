@@ -155,30 +155,31 @@ struct KVTestPage: View {
         if let t = s.times { spoken += " \(t)." }
         if let st = s.status { spoken += " \(st.text)." }
         if let sc = s.score { spoken += " \(sc) pont a százból." }
-        return VStack(alignment: .leading, spacing: KV.s12) {
+        // text diet, round 2 (owner 2026-12-14: „sok az adat … kevés a vizuális”): the night's length is the one
+        // number; the score is a small ring beside it, the fortnight a full-width bar row with the personal band.
+        // The clock times and the status words are spoken, not shown.
+        return VStack(alignment: .leading, spacing: KV.s16) {
             Button(action: onSleep) {
-                HStack(alignment: .top, spacing: KV.s12) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(spacing: 6) {
-                            Image(systemName: "moon.zzz.fill").font(.system(size: 12, weight: .semibold))
-                            Text("Alvás").kvLabel(hue.ink)
-                            Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(KV.ink3)
-                        }
-                        .foregroundStyle(hue.ink)
-                        if let n = s.lastNight {
-                            HStack(alignment: .center, spacing: 8) {
-                                Text(n).font(KVType.numL).foregroundStyle(off ? KVHue.brick.ink : KV.ink).lineLimit(1).minimumScaleFactor(0.6)
-                                if let st = s.status { KVTestStatusMark(status: st, size: 16) }
-                            }
-                        } else {
-                            Text("Nincs éjszaka").font(KVType.headline).foregroundStyle(KV.ink2)
-                        }
-                        if let t = s.times { Text(t).font(KVType.callout).foregroundStyle(KV.ink2) }
-                        if let st = s.status, kvTestNeedsWords(st) { KVTestStatusLine(status: st) }
+                VStack(alignment: .leading, spacing: KV.s12) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "moon.zzz.fill").font(.system(size: 13, weight: .semibold))
+                        Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(KV.ink3)
                     }
-                    Spacer(minLength: 0)
-                    if !typeSize.isAccessibilitySize {
-                        KVHeroArt(name: "kv-hero-alvas", hue: hue, height: 64).frame(maxWidth: 72)
+                    .foregroundStyle(hue.ink)
+                    HStack(alignment: .center, spacing: KV.s12) {
+                        if let n = s.lastNight {
+                            Text(n).font(KVType.numL).foregroundStyle(off ? KVHue.brick.ink : KV.ink)
+                                .lineLimit(1).minimumScaleFactor(0.6)
+                            if let st = s.status { KVTestStatusMark(status: st, size: 16) }
+                        } else {
+                            Text("–").font(KVType.numL).foregroundStyle(KV.ink3)
+                        }
+                        Spacer(minLength: 0)
+                        if let sc = s.score {
+                            KVRing(value: Double(sc) / 100, hue: ringHue, size: 52, line: 6) {
+                                Text("\(sc)").font(KVType.numS).foregroundStyle(off ? KVHue.brick.ink : KV.ink)
+                            }
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -189,19 +190,9 @@ struct KVTestPage: View {
             .accessibilityLabel(spoken)
             .accessibilityHint("Megnyitja az éjszaka részleteit")
             HStack(alignment: .center, spacing: KV.s12) {
-                if hasFoot {
+                if hasFoot, !s.nights.compactMap({ $0 }).isEmpty {
                     Button(action: onSleep) {
-                        HStack(alignment: .center, spacing: KV.s12) {
-                            if let sc = s.score {
-                                KVRing(value: Double(sc) / 100, hue: ringHue, size: 56, line: 7) {
-                                    Text("\(sc)").font(KVType.numS).foregroundStyle(off ? KVHue.brick.ink : KV.ink)
-                                }
-                            }
-                            if !s.nights.compactMap({ $0 }).isEmpty {
-                                KVTestNights(nights: s.nights, band: s.band, hue: hue).frame(height: 56)
-                            }
-                        }
-                        .contentShape(.rect)
+                        KVTestNights(nights: s.nights, band: s.band, hue: hue).frame(height: 64).contentShape(.rect)
                     }
                     .buttonStyle(.kvPress)
                     .accessibilityHidden(true)
@@ -225,51 +216,46 @@ struct KVTestPage: View {
         if let d = w.latestDelta { spoken += " \(d)." }
         if let t = w.toGoal { spoken += " \(t)." }
         if let n = w.note { spoken += " \(n)" }
-        return VStack(alignment: .leading, spacing: KV.s12) {
+        // text diet, round 2: the trend weight, its weekly direction and the distance to the goal; the line of the
+        // last weeks beside them. Today's scale reading, the goal sentence and the note are spoken.
+        return HStack(alignment: .bottom, spacing: KV.s12) {
             Button(action: onWeight) {
-                VStack(alignment: .leading, spacing: KV.s12) {
-                    VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .center, spacing: KV.s16) {
+                    VStack(alignment: .leading, spacing: KV.s8) {
                         HStack(spacing: 6) {
-                            Image(systemName: "scalemass.fill").font(.system(size: 12, weight: .semibold))
-                            Text("Súly").kvLabel(hue.ink)
+                            Image(systemName: "scalemass.fill").font(.system(size: 13, weight: .semibold))
                             Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(KV.ink3)
                         }
                         .foregroundStyle(hue.ink)
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(w.kg ?? "–").font(KVType.numL).foregroundStyle(KV.ink).lineLimit(1).minimumScaleFactor(0.6)
                             if w.kg != nil { Text("kg").font(KVType.callout).foregroundStyle(KV.ink2) }
                         }
-                    }
-                    if let p = w.pace {
-                        HStack(spacing: 6) {
-                            if let up = w.paceUp {
-                                KVTrend(way: up ? .up : .down, good: kvPaceGood(w.paceColor), size: 13)
-                            }
-                            Text(p).font(KVType.bodyStrong)
-                        }
-                        .foregroundStyle(paceInk(w.paceColor))
-                    }
-                    if w.goal != nil || w.toGoal != nil {
-                        HStack(spacing: 8) {
-                            Image(systemName: "flag.checkered").font(.system(size: 13, weight: .medium))
-                                .foregroundStyle(hue.ink)
-                            if let g = w.goal {
-                                Text(g.replacingOccurrences(of: "Cél: ", with: "")).font(KVType.callout).foregroundStyle(KV.ink2)
+                        HStack(spacing: KV.s12) {
+                            if let p = w.pace {
+                                HStack(spacing: 4) {
+                                    if let up = w.paceUp {
+                                        KVTrend(way: up ? .up : .down, good: kvPaceGood(w.paceColor), size: 12)
+                                    }
+                                    Text(p.replacingOccurrences(of: " kg / hét", with: "/hét")
+                                          .replacingOccurrences(of: " kg/hét", with: "/hét"))
+                                        .font(KVType.callout.weight(.semibold))
+                                }
+                                .foregroundStyle(paceInk(w.paceColor))
                             }
                             if let t = w.toGoal {
-                                Text(kvShortToGoal(t)).font(KVType.bodyStrong).foregroundStyle(KV.ink)
+                                HStack(spacing: 4) {
+                                    Image(systemName: "flag.checkered").font(.system(size: 11, weight: .medium))
+                                    Text(kvShortToGoal(t)).font(KVType.callout.weight(.semibold))
+                                }
+                                .foregroundStyle(hue.ink)
                             }
                         }
+                        .lineLimit(1).minimumScaleFactor(0.8)
                     }
-                    if let when = w.latestWhen, let kg = w.latestKg {
-                        HStack(spacing: 8) {
-                            Text("\(when.replacingOccurrences(of: " mérve", with: "")): \(kg) kg").font(KVType.body).foregroundStyle(KV.ink)
-                            if let d = w.latestDelta {
-                                Text(d.replacingOccurrences(of: " a trendhez", with: "")).font(KVType.callout).foregroundStyle(KV.ink2)
-                            }
-                        }
+                    if w.series.count > 1, !typeSize.isAccessibilitySize {
+                        KVSparkline(values: w.series.map { Optional($0) }, hue: hue).frame(height: 64).padding(.trailing, KV.s4)
                     }
-                    if let n = w.note { Text(n).font(KVType.callout).foregroundStyle(KV.ink3) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(.rect)
@@ -278,18 +264,7 @@ struct KVTestPage: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken)
             .accessibilityHint("Megnyitja a Súly részleteit")
-            HStack(alignment: .center, spacing: KV.s12) {
-                if w.series.count > 1 {
-                    Button(action: onWeight) {
-                        KVSparkline(values: w.series.map { Optional($0) }, hue: hue).frame(height: 56).contentShape(.rect)
-                    }
-                    .buttonStyle(.kvPress)
-                    .accessibilityHidden(true)
-                } else {
-                    Spacer(minLength: 0)
-                }
-                KVRoundButton(symbol: "plus", label: "Mérés", hint: "Új súlymérés rögzítése", action: onWeightLog)
-            }
+            KVRoundButton(symbol: "plus", label: "Mérés", hint: "Új súlymérés rögzítése", action: onWeightLog)
         }
         .padding(KV.s20)
         .kvRaised(tint: hue.tint)
@@ -309,27 +284,31 @@ struct KVTestPage: View {
             Button(action: onTestadatok) {
                 VStack(alignment: .leading, spacing: KV.s12) {
                     HStack(spacing: 6) {
-                        Image(systemName: "figure.stand").font(.system(size: 12, weight: .semibold))
-                        Text("Testadatok").kvLabel(hue.ink)
+                        Image(systemName: "figure.stand").font(.system(size: 13, weight: .semibold))
                         if !m.wizard { Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(KV.ink3) }
                     }
                     .foregroundStyle(hue.ink)
                     if hasData {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Image(systemName: "flame.fill").font(.system(size: 14, weight: .medium)).foregroundStyle(hue.ink)
-                            Text(m.base).font(KVType.numL).foregroundStyle(KV.ink).lineLimit(1).minimumScaleFactor(0.6)
-                            Text("kcal").font(KVType.callout).foregroundStyle(KV.ink2)
-                        }
-                        if let goal { KVChip(text: goal.pill, hue: hue, symbol: goal.trajectory.symbol) }
-                        if let line = m.sourceLine {
-                            Text(line.components(separatedBy: " · ").last ?? line).font(KVType.callout).foregroundStyle(KV.ink2)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        if series.count > 1 {
-                            KVSparkline(values: series.map { Optional($0) }, hue: hue).frame(height: 56).padding(.top, 2)
-                        }
-                        if let f = m.footnote {
-                            Text(f).font(KVType.caption).foregroundStyle(KV.ink3).fixedSize(horizontal: false, vertical: true)
+                        // text diet, round 2: the daily base is the number; today's budget a fork + number beside it;
+                        // the goal (already on the weight card), the source and the footnote are spoken
+                        HStack(alignment: .center, spacing: KV.s16) {
+                            VStack(alignment: .leading, spacing: KV.s8) {
+                                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                    Image(systemName: "flame.fill").font(.system(size: 14, weight: .medium)).foregroundStyle(hue.ink)
+                                    Text(m.base).font(KVType.numL).foregroundStyle(KV.ink).lineLimit(1).minimumScaleFactor(0.6)
+                                    Text("kcal").font(KVType.callout).foregroundStyle(KV.ink2)
+                                }
+                                if let t = store?.energy?.targetKcal, t > 0 {
+                                    HStack(spacing: 4) {
+                                        Image(systemName: "fork.knife").font(.system(size: 11, weight: .medium))
+                                        Text("\(t)").font(KVType.callout.weight(.semibold))
+                                    }
+                                    .foregroundStyle(hue.ink)
+                                }
+                            }
+                            if series.count > 1, !typeSize.isAccessibilitySize {
+                                KVSparkline(values: series.map { Optional($0) }, hue: hue).frame(height: 56)
+                            }
                         }
                     } else if store?.loading ?? false {
                         KVBone(height: 38, radius: 12).accessibilityLabel("Betöltés").accessibilityHidden(false)
@@ -342,7 +321,11 @@ struct KVTestPage: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.kvPress)
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(hasData
+                ? (["Testadatok. Napi alap \(m.base) kilokalória.", goal?.pill, m.sourceLine, m.footnote]
+                    .compactMap { $0 }.joined(separator: " "))
+                : "Testadatok. Itt állítod be a testadataidat és a célodat.")
             .accessibilityHint("Megnyitja a testadatokat és a célokat")
             if m.wizard {
                 HStack {
