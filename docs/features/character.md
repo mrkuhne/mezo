@@ -15,6 +15,12 @@ key_files:
 related: [companion, proactive, insights, me, _platform-api-backend]
 ---
 
+> **2026-12-14 — Cross-talk round off (`mezo-r36n9.486`).** `mezo.character.council-debate.cross-talk` (boolean,
+> unset = off; production `false`, the test profile `true`): with it off `KonziliumCrossTalkRound.runForPeriod` returns no
+> reaction and makes no call, for every caller (daily council, monthly, bootstrap, conference). The reactions were never
+> shown in the app (no iOS reader) and cost ~17 calls a night; the verdict round rules on the proposals alone, as it
+> already did when nothing was contested. Test: `KonziliumCrossTalkSwitchTest`. Rollback: `cross-talk: true`.
+
 > **2026-12-14 — Boop's weekly predictions in the Szakértők read model (`mezo-r36n9.457`).** The number-based weekly stream (proactive `prediction`, `expert_key` NULL, `target_value` set — see [proactive.md](proactive.md)) is shown under the voice **`boop`** without changing the stored key. Page `predictions`: pending weekly (by `valid_to`) → pending expert (soonest deadline) → resolved of both by `resolved_at` desc, ≤ 10; weekly items carry `weekly: true`, `sentence` = the row's title, `value` „> 7”, `metricLabel` „óra alvás · heti átlag” / „edzés a héten” / „kg · heti átlag”, `baseline` „múlt héten 6,9”, `note` „hétfő reggel kiderül” (once `valid_to` has passed and the row waits in the 7-day grace: „kevés volt az adat, jövő hétfőn újra megnézem”) or `actual`, `feedback` up|down (pure `WeeklyPredictionView`). Legacy direction rows and expired rows are never listed or counted. `SzakertokRecordService.records` puts Boop's record first (number-based resolved rows only; `weeklyResolved`, `recordOf("boop")`); the quiet RECORD fallback names it „Boop”. Ma: new card kind **`WEEKLY`** with `result` / `prediction` (`SzakertokWeeklyHalf`) and `more`, computed **at read time** on the weekly day (the local day this week's first number-based row was generated — Monday, or Tuesday after the catch-up — or Monday when only last week's result exists); it replaces the day's pick without storing or consuming it, so a pick made before the 06:30 generation is superseded on the next read (the `character_szakertok_day` kind check is untouched). „Hasznos volt?” answers are read directly from `MessageFeedbackRepository` (`artifact_kind = prediction`). Tests: `SzakertokFeedIT` (+8), `WeeklyPredictionViewTest`.
 
 > **2026-12-14 — `get_exercise_catalog` counts as training (`mezo-r36n9.449`).** `ChatToolDomains` maps the new catalogue read tool to `edzes`.

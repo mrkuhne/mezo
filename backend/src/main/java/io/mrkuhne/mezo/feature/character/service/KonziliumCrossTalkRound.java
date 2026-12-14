@@ -72,6 +72,9 @@ public class KonziliumCrossTalkRound {
 
     public Result runForPeriod(UUID owner, String periodLabel, List<ClaimProposal> proposals,
                                CharacterCouncilEvidenceTools.Session evidence) {
+        if (!properties.crossTalk()) {
+            return new Result(List.of());   // mezo-r36n9.486: the round is switched off — no call, no reaction
+        }
         var chapters = groupByChapter(owner, proposals).entrySet().stream()
                 .sorted(Comparator.comparingInt((Map.Entry<String, List<Integer>> entry) -> entry.getValue().size()).reversed())
                 .toList();

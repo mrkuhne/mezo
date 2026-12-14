@@ -15,6 +15,17 @@ key_files:
 related: [_platform-data-layer, _platform-design-system, train, today, _platform-notifications, goal-engine, me, character, season]
 ---
 
+> **2026-12-14 — One coach call per meal (`mezo-r36n9.486`).** Production ran `meal_coach` 2.2× per meal (11-19..12-14),
+> every repeat seconds apart: the after-save `MealCoachEagerListener` call (~30 s) was still running when the phone's
+> day/score-sheet read found no verdict and generated again. `MealCoachService` now keeps an in-process map of meals
+> being narrated: a second request joins the running call (`CompletableFuture`, waits ≤ 150 s, then degrades to "none
+> yet") instead of starting its own — one pod, so process-local is enough. And an edit that changes only the **time of
+> day or the title** keeps the prose: `MealCoachProseCarry` snapshots the material key (date, slot, every line's source,
+> recipe/pantry id, name, amount, unit, frozen kcal/P/C/F, recipe overrides — order-insensitive) before the edit and
+> puts the old prose sockets back on the fresh numbers when it is unchanged. Both edit paths use it
+> (`MealService.update`, `MealCorrectionService.apply`); the backfill `rescore` still clears prose. Tests:
+> `MealCoachSingleFlightIT`, `MealServiceIT.testUpdate_shouldKeepTheCoachProse_*` / `_shouldDropTheCoachProse_*`.
+
 > **2026-12-12 — Corrections, supplements and settings from the chat (`mezo-r36n9.417`).** `MealCorrectionService` takes a picture of a meal, changes it and puts the same lines and provenance back (`Content.fingerprint` tells whether he edited it since); `WaterLogService`, `IntakeService` and `ProtocolService` (`placed`, `putBack`) restore a deleted row. See [`companion.md`](companion.md) §Everyday cards.
 
 > **2026-12-10 — Macro styles in day targets (`mezo-r36n9.339`).** `DayTargetProjector` follows the diet settings' style (presets `balanced`, `high_protein`, `high_carb`, `low_carb`, `keto`, `custom`; `protein_gkg_x10`); `keto` keeps carbs ≤ 50 g every day, the fat floor is 0.6 g/kg. `MenuPlanner.ratioFits` ranks recipes whose carb share fits the window higher (never filters). Maths order and recommendation rule: [`goal-engine.md`](goal-engine.md), [`season.md`](season.md).

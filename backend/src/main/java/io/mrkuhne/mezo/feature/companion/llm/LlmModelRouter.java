@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.config.LlmProvider;
 import io.mrkuhne.mezo.feature.companion.config.ModelTier;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmBudgetLevel;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallKind;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -91,7 +92,16 @@ public class LlmModelRouter {
             return "xhigh";
         }
         // A feature may state its own level (mezo-r36n9.225); blank or unmatched = the tier's.
-        String byFeature = effort.features().get(llmCallContextHolder.get().feature());
+        // mezo-r36n9.486: a "feature/operation" key wins over the bare feature, so one short call of a
+        // feature (the chat's follow-ups) can think less without touching its siblings (the chat answer).
+        LlmCallContext context = llmCallContextHolder.get();
+        if (context.operation() != null) {
+            String byOperation = effort.features().get(context.feature() + "/" + context.operation());
+            if (StringUtils.hasText(byOperation)) {
+                return byOperation.trim();
+            }
+        }
+        String byFeature = effort.features().get(context.feature());
         if (StringUtils.hasText(byFeature)) {
             return byFeature.trim();
         }

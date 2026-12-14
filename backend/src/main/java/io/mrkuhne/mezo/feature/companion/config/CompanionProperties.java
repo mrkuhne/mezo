@@ -143,7 +143,8 @@ public record CompanionProperties(
                 @Pattern(regexp = "(none|low|medium|high|xhigh)?") String smart,
                 /**
                  * {@code LlmCallContext.feature()} -> effort; wins over the tier value
-                 * (mezo-r36n9.225). Bracket-quote the key in YAML. Unmatched or blank = the tier's.
+                 * (mezo-r36n9.225). A {@code feature/operation} key wins over the bare feature
+                 * (mezo-r36n9.486). Bracket-quote the key in YAML. Unmatched or blank = the tier's.
                  */
                 Map<String, @Pattern(regexp = "(none|low|medium|high|xhigh)?") String> features
             ) {

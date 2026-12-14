@@ -14,4 +14,9 @@ public record CharacterCouncilDebateProperties(
         /** Maximum domain completion calls per run. */ @Min(1) @Max(12) int maxCalls,
         /** Shared read budget across all participants. */ @Min(1) @Max(8) int maxToolCalls,
         /** Maximum references retained by the read audit. */ @Min(1) @Max(100) int maxRefs,
-        /** Maximum calendar days per comparison window. */ @Min(1) @Max(366) int maxComparisonDays) {}
+        /** Maximum calendar days per comparison window. */ @Min(1) @Max(366) int maxComparisonDays,
+        /**
+         * Whether the experts' cross-talk round runs at all (mezo-r36n9.486). Off in production: the
+         * round's reactions are never shown in the app, it cost ~17 calls a night, and the verdict
+         * round already decides on the proposals alone when nothing was contested. Unset = off.
+         */ boolean crossTalk) {}

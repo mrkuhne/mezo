@@ -85,6 +85,7 @@ public class MealCorrectionService {
     @Transactional
     public void apply(UUID owner, Content wanted) {
         MealEntity meal = meals.findByIdAndCreatedByAndDeletedFalse(wanted.id(), owner).orElseThrow();
+        MealCoachProseCarry.Snapshot before = MealCoachProseCarry.before(meal);
         Map<UUID, Line> keep = wanted.lines().stream().collect(Collectors.toMap(Line::id, Function.identity()));
         for (MealItemEntity item : new ArrayList<>(meal.getItems())) {
             Line line = keep.get(item.getId());
@@ -100,6 +101,7 @@ public class MealCorrectionService {
         meal.setMealDate(wanted.date());
         meal.setProvenance(wanted.provenance());
         mealService.applyScore(owner, meal, wanted.at().atZone(ownerZone.zoneId()).toOffsetDateTime());
+        before.restoreIfImmaterial(meal); // a time/title-only correction keeps the coach's tip (mezo-r36n9.486)
         meals.saveAndFlush(meal);
         events.publishEvent(new MealSavedEvent(owner, meal.getId()));
     }

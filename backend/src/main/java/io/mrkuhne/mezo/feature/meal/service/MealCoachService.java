@@ -21,11 +21,18 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -42,7 +49,8 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <p>Verdicts cache in the meal's own {@code breakdown} jsonb and need no explicit invalidation:
  * editing a meal re-runs {@code MealService.applyScore}, which rewrites the envelope with null
- * prose, so a stale verdict cannot outlive its numbers.
+ * prose, so a stale verdict cannot outlive its numbers. Exception (mezo-r36n9.486): an edit that
+ * changes only the time of day or the title keeps the prose ({@link MealCoachProseCarry}).
  *
  * <p>Any failure (companion off, LLM throw, unparseable answer, unknown mealId, blank summary)
  * drops that verdict, persists NOTHING and returns whatever was already cached — degraded honesty,
@@ -55,6 +63,23 @@ import tools.jackson.databind.ObjectMapper;
 @RequiredArgsConstructor
 @ConditionalOnProperty(name = FeaturesConfiguration.MEAL_COACH_SWITCH, havingValue = "true")
 public class MealCoachService {
+
+    /**
+     * How long a second request for a meal already being narrated waits for that one call
+     * (mezo-r36n9.486). The coach's p90 is ~110 s on a slow provider day; past this the waiter
+     * returns without the verdict and the next read serves the persisted one.
+     */
+    private static final long JOIN_WAIT_SECONDS = 150;
+
+    /**
+     * Meals whose verdict is being generated right now, by meal id (mezo-r36n9.486). Saving a meal
+     * starts the eager call, and the phone's day/score-sheet reads arrived while that ~30 s call was
+     * still running, found no verdict and started their own: 2.2 calls per meal in production
+     * (11-19..12-14), all seconds apart. A second request now joins the running call instead.
+     * Process-local on purpose: the backend runs as one pod.
+     */
+    private final ConcurrentHashMap<UUID, CompletableFuture<Optional<MealCoachVerdict>>> inFlight =
+        new ConcurrentHashMap<>();
 
     /** Card-sized by construction — a longer cut is truncated rather than shown broken. */
     private static final int TAGLINE_MAX = 60;
@@ -200,8 +225,48 @@ public class MealCoachService {
             return cached;
         }
         List<MealCoachVerdict> all = new ArrayList<>(cached);
-        all.addAll(generate(userId, date, day, missing));
+        // Claim each missing meal; one already claimed by a running call is joined, never re-asked.
+        Map<UUID, CompletableFuture<Optional<MealCoachVerdict>>> claimed = new LinkedHashMap<>();
+        Map<UUID, CompletableFuture<Optional<MealCoachVerdict>>> joined = new LinkedHashMap<>();
+        List<LoadedMeal> mine = new ArrayList<>();
+        for (LoadedMeal meal : missing) {
+            CompletableFuture<Optional<MealCoachVerdict>> claim = new CompletableFuture<>();
+            CompletableFuture<Optional<MealCoachVerdict>> running = inFlight.putIfAbsent(meal.id(), claim);
+            if (running == null) {
+                claimed.put(meal.id(), claim);
+                mine.add(meal);
+            } else {
+                joined.put(meal.id(), running);
+            }
+        }
+        List<MealCoachVerdict> generated = List.of();
+        try {
+            if (!mine.isEmpty()) {
+                generated = generate(userId, date, day, mine);
+                all.addAll(generated);
+            }
+        } finally {
+            Map<UUID, MealCoachVerdict> byMeal = new HashMap<>();
+            generated.forEach(v -> byMeal.put(v.getMealId(), v));
+            claimed.forEach((mealId, claim) -> {
+                inFlight.remove(mealId, claim);
+                claim.complete(Optional.ofNullable(byMeal.get(mealId)));
+            });
+        }
+        joined.values().forEach(running -> awaitJoined(running).ifPresent(all::add));
         return all;
+    }
+
+    /** The joined call's verdict; a timeout or interrupt degrades to "none yet", never an error. */
+    private static Optional<MealCoachVerdict> awaitJoined(CompletableFuture<Optional<MealCoachVerdict>> running) {
+        try {
+            return running.get(JOIN_WAIT_SECONDS, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return Optional.empty();
+        } catch (ExecutionException | TimeoutException e) {
+            return Optional.empty();
+        }
     }
 
     /** The LLM leg: prompt → call → parse → persist. Deliberately runs with no transaction open. */

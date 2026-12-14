@@ -8,9 +8,11 @@ import io.mrkuhne.mezo.api.dto.MealItemRequest;
 import io.mrkuhne.mezo.api.dto.MealProvenance;
 import io.mrkuhne.mezo.api.dto.MealRequest;
 import io.mrkuhne.mezo.api.dto.MealResponse;
+import io.mrkuhne.mezo.feature.meal.entity.MealEntity;
 import io.mrkuhne.mezo.feature.meal.entity.MealProvenanceJson;
 import io.mrkuhne.mezo.feature.meal.repository.MealRepository;
 import io.mrkuhne.mezo.feature.meal.service.MealService;
+import io.mrkuhne.mezo.feature.nutrition.entity.MealBreakdownJson;
 import io.mrkuhne.mezo.feature.pantry.entity.PantryItemEntity;
 import io.mrkuhne.mezo.feature.pantry.repository.PantryCatalogRepository;
 import io.mrkuhne.mezo.feature.pantry.repository.PantryItemRepository;
@@ -283,6 +285,58 @@ class MealServiceIT extends AbstractIntegrationTest {
         assertThat(after.getItems()).extracting("lineOrder").containsExactly(0, 1);
         // Bravo 150 g -> factor 1.5 -> 165 kcal ; recipe 1 adag -> 149 kcal -> rollup 314.
         assertThat(after.getMacros().getKcal()).isEqualByComparingTo(BigDecimal.valueOf(314));
+    }
+
+    /** Writes coach prose into the stored envelope, as {@code MealCoachStore.writeProse} would. */
+    private void narrate(UUID mealId) {
+        MealEntity meal = repository.findById(mealId).orElseThrow();
+        MealBreakdownJson b = meal.getBreakdown();
+        meal.setBreakdown(new MealBreakdownJson(b.value(), b.confidence(), "Rendben volt.", "Jó ebéd",
+            b.dimensions(), List.of(), b.tools(), b.formulaVersion(), List.of()));
+        repository.saveAndFlush(meal);
+    }
+
+    private MealBreakdownJson breakdownOf(UUID mealId) {
+        return repository.findById(mealId).orElseThrow().getBreakdown();
+    }
+
+    @Test
+    void testUpdate_shouldKeepTheCoachProse_whenOnlyTheTimeAndTitleChange() {
+        PantryItemEntity a = food(owner, "Alpha");
+        MealResponse created = service.create(owner, req("lunch", pantryItem(a.getId(), "100.0")));
+        narrate(created.getId());
+
+        MealRequest moved = req("lunch", pantryItem(a.getId(), "100"));
+        moved.setLoggedAt(OffsetDateTime.of(2026, 6, 24, 14, 5, 0, 0, ZoneOffset.UTC));
+        moved.setTitle("Késői ebéd");
+        service.update(owner, created.getId(), moved);
+
+        MealBreakdownJson after = breakdownOf(created.getId());
+        assertThat(after.summary()).isEqualTo("Rendben volt.");
+        assertThat(after.tagline()).isEqualTo("Jó ebéd");
+        assertThat(after.value()).isNotNull();
+    }
+
+    @Test
+    void testUpdate_shouldDropTheCoachProse_whenAnAmountChanges() {
+        PantryItemEntity a = food(owner, "Alpha");
+        MealResponse created = service.create(owner, req("lunch", pantryItem(a.getId(), "100")));
+        narrate(created.getId());
+
+        service.update(owner, created.getId(), req("lunch", pantryItem(a.getId(), "150")));
+
+        assertThat(breakdownOf(created.getId()).summary()).isNull();
+    }
+
+    @Test
+    void testUpdate_shouldDropTheCoachProse_whenTheSlotChanges() {
+        PantryItemEntity a = food(owner, "Alpha");
+        MealResponse created = service.create(owner, req("lunch", pantryItem(a.getId(), "100")));
+        narrate(created.getId());
+
+        service.update(owner, created.getId(), req("dinner", pantryItem(a.getId(), "100")));
+
+        assertThat(breakdownOf(created.getId()).summary()).isNull();
     }
 
     @Test

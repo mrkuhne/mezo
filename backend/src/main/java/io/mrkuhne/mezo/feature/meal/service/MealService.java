@@ -147,10 +147,12 @@ public class MealService {
     @Transactional
     public void update(UUID userId, UUID id, MealRequest req) {
         MealEntity meal = requireOwned(userId, id);
+        MealCoachProseCarry.Snapshot before = MealCoachProseCarry.before(meal);
         OffsetDateTime loggedAt = applyHeader(meal, req);
         meal.setProvenance(toProvenance(req.getProvenance())); // re-captured like the snapshots
         rebuildItems(userId, meal, req.getItems()); // dirty-checked; flush on tx commit
         applyScore(userId, meal, loggedAt); // re-scored like the snapshots are re-captured
+        before.restoreIfImmaterial(meal); // a time/title-only edit keeps the coach's tip (mezo-r36n9.486)
         events.publishEvent(new MealSavedEvent(userId, meal.getId()));
     }
 
