@@ -12,6 +12,7 @@ enum CreditPreview {
                                    token: { "preview" })
     static let client = CreditClient(raw: raw)
 
+    nonisolated(unsafe) static var reads = 0
     nonisolated(unsafe) static var balance: Int = state == "free" ? 6 : (state.hasPrefix("plus") ? 124 : 412)
 
     static func overview() -> String {
@@ -86,6 +87,11 @@ struct CreditPreviewTransport: ClientTransport {
                     #"{"reason":"NOT_ENOUGH_CREDIT","feature":"\#(feature)","priceTenths":\#(price),"balanceTenths":\#(CreditPreview.balance)}"#))
             }
             CreditPreview.balance -= price
+        }
+        // `-previewCreditEarn YES`: every re-read after the first acts as if a log earned 0,2 (the roll-up check)
+        if operationID != "buyCreditExtra", UserDefaults.standard.bool(forKey: "previewCreditEarn") {
+            if CreditPreview.reads > 0 { CreditPreview.balance += 2 }
+            CreditPreview.reads += 1
         }
         return (HTTPResponse(status: .ok, headerFields: h), HTTPBody(CreditPreview.overview()))
     }

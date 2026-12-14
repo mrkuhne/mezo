@@ -9,5 +9,6 @@ import java.util.UUID;
  * durable). Consumed by {@code CompanionMessageEventListener} to trigger the sleep-reaction
  * companion message.
  */
-public record SleepLogSavedEvent(UUID userId, LocalDate date) {
+/** {@code manual}: he logged it himself (earns credit, mezo-r36n9.458); a wearable import does not. */
+public record SleepLogSavedEvent(UUID userId, LocalDate date, boolean manual) {
 }

@@ -3294,5 +3294,20 @@
     ],
     "mi_valtozott": "Boop válaszai alatt, a kis ikonok sorának elején mostantól egy apró dupla szikra jelzi, ha a választ az okos (drágább, alaposabb) modell adta. A gyors válaszoknál nincs jel. VoiceOver „Okos modell”-ként olvassa fel. Ez a fizetős szintek és a kredit első lépése: később ebből látszik, mikor fogy a havi mély-válasz keret. A régebbi válaszoknál a jel abból jön, milyen módban készültek.",
     "verzio": "v3.111.0"
+  },
+  "ab60842ad": {
+    "cim": "A kredit és a szintek alapja (még kikapcsolva)",
+    "datum": "2026-12-14",
+    "tipus": "Fejlesztés",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.458"
+    ],
+    "mi_valtozott": "A szerver már tudja a Free, Plus és Pro szintet és a kreditet: számolja, melyik AI-funkciót hányszor használod, havonta jóváírja a kreditet a plafonig, és a beszélgetésben a „Mélyebben” gomb egy kreditért újra, részletesebben válaszol. A kapu még ki van kapcsolva, és mindenki Pro, így most semmi sem korlátoz; a három meglévő fiók végleg ajándék Pro. A régi, láthatatlan havi dollárplafon helyett szintenkénti napi biztosíték jön, ez is a kapuval együtt kapcsol be. Az iPhone-on a számláló és a Keretem lap a következő telepítéssel jelenik meg.",
+    "verzio": "v3.113.0"
   }
 }

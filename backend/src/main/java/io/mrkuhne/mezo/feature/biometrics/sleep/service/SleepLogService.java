@@ -43,7 +43,7 @@ public class SleepLogService {
         SleepNightMerge.applyEntry(e, entry);
         SleepLogResponse resp = mapper.toResponse(repository.save(e));
         // AFTER_COMMIT listener (CompanionMessageEventListener) reacts once this row is durable.
-        eventPublisher.publishEvent(new SleepLogSavedEvent(createdBy, req.getDate()));
+        eventPublisher.publishEvent(new SleepLogSavedEvent(createdBy, req.getDate(), true));
         return resp;
     }
 }
