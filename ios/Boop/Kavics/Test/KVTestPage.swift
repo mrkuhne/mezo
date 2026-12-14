@@ -75,7 +75,6 @@ struct KVTestPage: View {
         let content = VStack(alignment: .leading, spacing: KV.s16) {
             HStack(alignment: .top, spacing: KV.s12) {
                 VStack(alignment: .leading, spacing: KV.s8) {
-                    Text("Egészségfigyelő").kvLabel(hue.ink)
                     if h.loading {
                         VStack(alignment: .leading, spacing: 10) { KVBone(width: 200, height: 22); KVBone(width: 150, height: 22) }
                             .padding(.top, 2)
@@ -96,16 +95,17 @@ struct KVTestPage: View {
                                                           : AnyLayout(HStackLayout(alignment: .center, spacing: KV.s16))
                 layout {
                     if let d = h.dial {
-                        KVRing(value: Double(d.normal) / Double(max(d.checked, 1)), hue: hue, size: 92, line: 10) {
-                            VStack(spacing: 0) {
-                                Text("\(d.normal)/\(d.checked)").font(KVType.numM).foregroundStyle(KV.ink)
-                                Text("normál").font(.kv(10.5, .medium, relativeTo: .caption2)).foregroundStyle(KV.ink2)
-                            }
+                        KVRing(value: Double(d.normal) / Double(max(d.checked, 1)), hue: h.off.isEmpty ? hue : .brick, size: 92, line: 10) {
+                            Text("\(d.normal)/\(d.checked)").font(KVType.numM).foregroundStyle(h.off.isEmpty ? KV.ink : KVHue.brick.ink)
                         }
                     }
-                    Text(h.sentence).font(KVType.body).foregroundStyle(KV.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    // „9 mért érték, mind a szokásos sávodban” restates the ring: the sentence stays only where it
+                    // says something the ring does not (what to do, how to connect, still learning).
+                    if h.dial == nil || !h.off.isEmpty {
+                        Text(h.sentence).font(KVType.body).foregroundStyle(KV.ink2)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
             }
             if !h.off.isEmpty {
@@ -116,7 +116,7 @@ struct KVTestPage: View {
                 .accessibilityHidden(true)
             }
             if h.connect {
-                KVPillButton(title: "Kapcsold össze", kind: .primary, action: onConnect)
+                KVPillButton(title: "Kapcsold össze", kind: .primary, symbol: "link", action: onConnect)
                     .accessibilityHint("Megnyitja az Egészség app összekapcsolását")
             }
         }
@@ -126,6 +126,7 @@ struct KVTestPage: View {
         .accessibilityLabel(h.loading ? "Egészségfigyelő. Betöltöm. Az Egészség adataidat olvasom."
                             : "Egészségfigyelő. " + h.headline + ". " + h.sentence
                             + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? ""))
+        .accessibilityAddTraits(.isHeader)
         return Group {
             if h.connect { content.kvRaised(tint: tint) } else { content.kvFlat(radius: KV.rCard, tint: tint) }
         }
@@ -147,41 +148,68 @@ struct KVTestPage: View {
 
     private var sleepCard: some View {
         let s = state.sleep
-        return VStack(alignment: .leading, spacing: KV.s16) {
+        let off = s.status.map(kvTestIsOff) ?? false
+        let ringHue: KVHue = off ? .brick : hue
+        let hasFoot = s.score != nil || !s.nights.compactMap({ $0 }).isEmpty
+        var spoken = "Alvás, tegnap éjjel. " + (s.lastNight ?? "Nincs éjszaka") + "."
+        if let t = s.times { spoken += " \(t)." }
+        if let st = s.status { spoken += " \(st.text)." }
+        if let sc = s.score { spoken += " \(sc) pont a százból." }
+        return VStack(alignment: .leading, spacing: KV.s12) {
             Button(action: onSleep) {
-                VStack(alignment: .leading, spacing: KV.s12) {
-                    HStack(alignment: .top, spacing: KV.s12) {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("Alvás · tegnap éjjel").kvLabel(hue.ink)
-                            if let n = s.lastNight {
-                                Text(n).font(KVType.numL).foregroundStyle(KV.ink).lineLimit(1).minimumScaleFactor(0.6)
-                            } else {
-                                Text("Nincs éjszaka").font(KVType.headline).foregroundStyle(KV.ink2)
+                HStack(alignment: .top, spacing: KV.s12) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "moon.zzz.fill").font(.system(size: 12, weight: .semibold))
+                            Text("Alvás").kvLabel(hue.ink)
+                            Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(KV.ink3)
+                        }
+                        .foregroundStyle(hue.ink)
+                        if let n = s.lastNight {
+                            HStack(alignment: .center, spacing: 8) {
+                                Text(n).font(KVType.numL).foregroundStyle(off ? KVHue.brick.ink : KV.ink).lineLimit(1).minimumScaleFactor(0.6)
+                                if let st = s.status { KVTestStatusMark(status: st, size: 16) }
                             }
-                            if let t = s.times { Text(t).font(KVType.callout).foregroundStyle(KV.ink2) }
+                        } else {
+                            Text("Nincs éjszaka").font(KVType.headline).foregroundStyle(KV.ink2)
                         }
-                        Spacer(minLength: 0)
-                        if !typeSize.isAccessibilitySize {
-                            KVHeroArt(name: "kv-hero-alvas", hue: hue, height: 64).frame(maxWidth: 72)
-                        }
+                        if let t = s.times { Text(t).font(KVType.callout).foregroundStyle(KV.ink2) }
+                        if let st = s.status, kvTestNeedsWords(st) { KVTestStatusLine(status: st) }
                     }
-                    if s.status != nil || s.score != nil {
-                        HStack(spacing: KV.s12) {
-                            if let st = s.status { KVTestStatusLine(status: st) }
-                            if let sc = s.score { Text("\(sc) pont").font(KVType.numS).foregroundStyle(KV.ink2) }
-                        }
-                    }
-                    if !s.nights.compactMap({ $0 }).isEmpty {
-                        KVTestNights(nights: s.nights, band: s.band, hue: hue).frame(height: 76).padding(.top, 2)
+                    Spacer(minLength: 0)
+                    if !typeSize.isAccessibilitySize {
+                        KVHeroArt(name: "kv-hero-alvas", hue: hue, height: 64).frame(maxWidth: 72)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(.rect)
             }
             .buttonStyle(.kvPress)
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spoken)
             .accessibilityHint("Megnyitja az éjszaka részleteit")
-            actions(primary: "Részletek", onPrimary: onSleep, secondary: "Rögzítés", onSecondary: onSleepLog)
+            HStack(alignment: .center, spacing: KV.s12) {
+                if hasFoot {
+                    Button(action: onSleep) {
+                        HStack(alignment: .center, spacing: KV.s12) {
+                            if let sc = s.score {
+                                KVRing(value: Double(sc) / 100, hue: ringHue, size: 56, line: 7) {
+                                    Text("\(sc)").font(KVType.numS).foregroundStyle(off ? KVHue.brick.ink : KV.ink)
+                                }
+                            }
+                            if !s.nights.compactMap({ $0 }).isEmpty {
+                                KVTestNights(nights: s.nights, band: s.band, hue: hue).frame(height: 56)
+                            }
+                        }
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.kvPress)
+                    .accessibilityHidden(true)
+                } else {
+                    Spacer(minLength: 0)
+                }
+                KVRoundButton(symbol: "plus", label: "Rögzítés", hint: "Új alvás rögzítése", action: onSleepLog)
+            }
         }
         .padding(KV.s20)
         .kvRaised(tint: hue.tint)
@@ -190,12 +218,23 @@ struct KVTestPage: View {
 
     private var weightCard: some View {
         let w = state.weight
-        return VStack(alignment: .leading, spacing: KV.s16) {
+        var spoken = "Súly. " + (w.kg.map { "\($0) kilogramm." } ?? "Nincs adat.")
+        if let g = w.goal { spoken += " \(g)." }
+        if let p = w.pace { spoken += " Trend \(p)." }
+        if let when = w.latestWhen, let kg = w.latestKg { spoken += " \(when): \(kg) kilogramm." }
+        if let d = w.latestDelta { spoken += " \(d)." }
+        if let t = w.toGoal { spoken += " \(t)." }
+        if let n = w.note { spoken += " \(n)" }
+        return VStack(alignment: .leading, spacing: KV.s12) {
             Button(action: onWeight) {
                 VStack(alignment: .leading, spacing: KV.s12) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Súly").kvLabel(hue.ink)
-                        if let g = w.goal { Text(g).font(KVType.callout).foregroundStyle(KV.ink2) }
+                        HStack(spacing: 6) {
+                            Image(systemName: "scalemass.fill").font(.system(size: 12, weight: .semibold))
+                            Text("Súly").kvLabel(hue.ink)
+                            Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(KV.ink3)
+                        }
+                        .foregroundStyle(hue.ink)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text(w.kg ?? "–").font(KVType.numL).foregroundStyle(KV.ink).lineLimit(1).minimumScaleFactor(0.6)
                             if w.kg != nil { Text("kg").font(KVType.callout).foregroundStyle(KV.ink2) }
@@ -204,28 +243,31 @@ struct KVTestPage: View {
                     if let p = w.pace {
                         HStack(spacing: 6) {
                             if let up = w.paceUp {
-                                Image(systemName: up ? "arrow.up.right" : "arrow.down.right")
-                                    .font(.system(size: 12, weight: .bold)).accessibilityHidden(true)
+                                KVTrend(way: up ? .up : .down, good: kvPaceGood(w.paceColor), size: 13)
                             }
-                            Text("Trend · \(p)").font(KVType.bodyStrong)
+                            Text(p).font(KVType.bodyStrong)
                         }
                         .foregroundStyle(paceInk(w.paceColor))
                     }
-                    if let when = w.latestWhen, let kg = w.latestKg {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("\(when): \(kg) kg").font(KVType.body).foregroundStyle(KV.ink)
-                            if let d = w.latestDelta { Text(d).font(KVType.callout).foregroundStyle(KV.ink2) }
-                        }
-                    }
-                    if let t = w.toGoal {
+                    if w.goal != nil || w.toGoal != nil {
                         HStack(spacing: 8) {
                             Image(systemName: "flag.checkered").font(.system(size: 13, weight: .medium))
-                                .foregroundStyle(hue.ink).accessibilityHidden(true)
-                            Text(t).font(KVType.body).foregroundStyle(KV.ink)
+                                .foregroundStyle(hue.ink)
+                            if let g = w.goal {
+                                Text(g.replacingOccurrences(of: "Cél: ", with: "")).font(KVType.callout).foregroundStyle(KV.ink2)
+                            }
+                            if let t = w.toGoal {
+                                Text(kvShortToGoal(t)).font(KVType.bodyStrong).foregroundStyle(KV.ink)
+                            }
                         }
                     }
-                    if w.series.count > 1 {
-                        KVSparkline(values: w.series.map { Optional($0) }, hue: hue).frame(height: 56).padding(.top, 2)
+                    if let when = w.latestWhen, let kg = w.latestKg {
+                        HStack(spacing: 8) {
+                            Text("\(when.replacingOccurrences(of: " mérve", with: "")): \(kg) kg").font(KVType.body).foregroundStyle(KV.ink)
+                            if let d = w.latestDelta {
+                                Text(d.replacingOccurrences(of: " a trendhez", with: "")).font(KVType.callout).foregroundStyle(KV.ink2)
+                            }
+                        }
                     }
                     if let n = w.note { Text(n).font(KVType.callout).foregroundStyle(KV.ink3) }
                 }
@@ -233,9 +275,21 @@ struct KVTestPage: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.kvPress)
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spoken)
             .accessibilityHint("Megnyitja a Súly részleteit")
-            actions(primary: "Részletek", onPrimary: onWeight, secondary: "Mérés", onSecondary: onWeightLog)
+            HStack(alignment: .center, spacing: KV.s12) {
+                if w.series.count > 1 {
+                    Button(action: onWeight) {
+                        KVSparkline(values: w.series.map { Optional($0) }, hue: hue).frame(height: 56).contentShape(.rect)
+                    }
+                    .buttonStyle(.kvPress)
+                    .accessibilityHidden(true)
+                } else {
+                    Spacer(minLength: 0)
+                }
+                KVRoundButton(symbol: "plus", label: "Mérés", hint: "Új súlymérés rögzítése", action: onWeightLog)
+            }
         }
         .padding(KV.s20)
         .kvRaised(tint: hue.tint)
@@ -254,18 +308,22 @@ struct KVTestPage: View {
         return VStack(alignment: .leading, spacing: KV.s16) {
             Button(action: onTestadatok) {
                 VStack(alignment: .leading, spacing: KV.s12) {
-                    Text("Testadatok és célok").kvLabel(hue.ink)
+                    HStack(spacing: 6) {
+                        Image(systemName: "figure.stand").font(.system(size: 12, weight: .semibold))
+                        Text("Testadatok").kvLabel(hue.ink)
+                        if !m.wizard { Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(KV.ink3) }
+                    }
+                    .foregroundStyle(hue.ink)
                     if hasData {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Napi alap").font(KVType.callout).foregroundStyle(KV.ink2)
-                            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                Text(m.base).font(KVType.numL).foregroundStyle(KV.ink).lineLimit(1).minimumScaleFactor(0.6)
-                                Text("kcal").font(KVType.callout).foregroundStyle(KV.ink2)
-                            }
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Image(systemName: "flame.fill").font(.system(size: 14, weight: .medium)).foregroundStyle(hue.ink)
+                            Text(m.base).font(KVType.numL).foregroundStyle(KV.ink).lineLimit(1).minimumScaleFactor(0.6)
+                            Text("kcal").font(KVType.callout).foregroundStyle(KV.ink2)
                         }
                         if let goal { KVChip(text: goal.pill, hue: hue, symbol: goal.trajectory.symbol) }
                         if let line = m.sourceLine {
-                            Text(line).font(KVType.callout).foregroundStyle(KV.ink2).fixedSize(horizontal: false, vertical: true)
+                            Text(line.components(separatedBy: " · ").last ?? line).font(KVType.callout).foregroundStyle(KV.ink2)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         if series.count > 1 {
                             KVSparkline(values: series.map { Optional($0) }, hue: hue).frame(height: 56).padding(.top, 2)
@@ -276,7 +334,7 @@ struct KVTestPage: View {
                     } else if store?.loading ?? false {
                         KVBone(height: 38, radius: 12).accessibilityLabel("Betöltés").accessibilityHidden(false)
                     } else {
-                        Text("Itt adod meg a testadataidat, a célodat és az alvásod időpontját. Ebből számolom a napi keretedet.")
+                        Text("Itt állítod be a testadataidat és a célodat.")
                             .font(KVType.body).foregroundStyle(KV.ink).fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -287,31 +345,16 @@ struct KVTestPage: View {
             .accessibilityElement(children: .combine)
             .accessibilityHint("Megnyitja a testadatokat és a célokat")
             if m.wizard {
-                KVPillButton(title: m.primaryLabel, kind: .primary, symbol: "arrow.right", wide: true, action: onWizard)
-                    .accessibilityHint("Elindítja a vezetett beállítást")
-            } else {
-                KVPillButton(title: m.primaryLabel, kind: .secondary, wide: true, action: onTestadatok)
-                    .accessibilityHint("Megnyitja a testadatokat és a célokat")
+                HStack {
+                    Spacer(minLength: 0)
+                    KVRoundButton(symbol: "arrow.right", label: m.primaryLabel, hint: "Elindítja a vezetett beállítást",
+                                  primary: true, action: onWizard)
+                }
             }
         }
         .padding(KV.s20)
         .kvRaised(tint: hue.tint)
         .vkZoomSource(ShellPage.testadatok(.page), radius: KV.rCard)
-    }
-
-    @ViewBuilder private func actions(primary: String, onPrimary: @escaping () -> Void,
-                                      secondary: String, onSecondary: @escaping () -> Void) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: KV.s8) {
-                KVPillButton(title: primary, kind: .secondary, action: onPrimary)
-                KVPillButton(title: secondary, kind: .quiet, hue: hue, action: onSecondary)
-                Spacer(minLength: 0)
-            }
-            VStack(alignment: .leading, spacing: KV.s8) {
-                KVPillButton(title: primary, kind: .secondary, wide: true, action: onPrimary)
-                KVPillButton(title: secondary, kind: .quiet, hue: hue, wide: true, action: onSecondary)
-            }
-        }
     }
 
     /// The trend's colour: the old state says better (green) or worse (red); anything else is a calm grey.
@@ -327,20 +370,12 @@ struct KVTestPage: View {
         VStack(alignment: .leading, spacing: KV.s12) {
             Text("Pontosabb napi keret pár perc alatt").font(KVType.headline).foregroundStyle(KV.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Hiányzik a célod vagy az életmódod. Ha végigmegyünk rajta együtt, pontosan tudom, mennyit egyél.")
-                .font(KVType.callout).foregroundStyle(KV.ink2).fixedSize(horizontal: false, vertical: true)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: KV.s8) {
-                    KVPillButton(title: "Beállítom", kind: .primary, action: onNudgeStart)
-                        .accessibilityHint("Elindítja a vezetett beállítást")
-                    KVPillButton(title: "Most nem", kind: .quiet, hue: hue, action: onNudgeLater)
-                        .accessibilityHint("Elrejti ezt a kérdést")
-                    Spacer(minLength: 0)
-                }
-                VStack(alignment: .leading, spacing: KV.s8) {
-                    KVPillButton(title: "Beállítom", kind: .primary, wide: true, action: onNudgeStart)
-                    KVPillButton(title: "Most nem", kind: .quiet, hue: hue, wide: true, action: onNudgeLater)
-                }
+                .accessibilityHint("Hiányzik a célod vagy az életmódod. Ha végigmegyünk rajta együtt, pontosan tudom, mennyit egyél.")
+            HStack(spacing: KV.s12) {
+                Spacer(minLength: 0)
+                KVRoundButton(symbol: "xmark", label: "Most nem", hint: "Elrejti ezt a kérdést", action: onNudgeLater)
+                KVRoundButton(symbol: "checkmark", label: "Beállítom", hint: "Elindítja a vezetett beállítást",
+                              primary: true, action: onNudgeStart)
             }
         }
         .padding(KV.s20)
@@ -399,38 +434,36 @@ struct KVTestPage: View {
 
 // MARK: - Parts
 
-/// What a trend tile shows.
+/// What a trend tile shows. Words are kept for the name and the value; „in range” is a small mark, „off” a brick value
+/// with an arrow, „no measurement” a dash.
 struct KVTestTileFace: View {
     let metric: TestState.Metric
     let hue: KVHue
 
     var body: some View {
         let parts = kvTestSplitTitle(metric.title)
+        let off = metric.status.map(kvTestIsOff) ?? false
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 8) {
                 Image(systemName: metric.icon).font(.system(size: 14, weight: .medium)).foregroundStyle(hue.ink)
                     .frame(width: 30, height: 30).background(Circle().fill(hue.tint))
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(parts.name).font(KVType.callout).foregroundStyle(KV.ink).lineLimit(2).minimumScaleFactor(0.8)
-                    if let p = parts.period { Text(p).font(KVType.caption).foregroundStyle(KV.ink3) }
-                }
+                Text(parts.name).font(KVType.callout).foregroundStyle(KV.ink).lineLimit(2).minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
+                if metric.value != nil, let s = metric.status { KVTestStatusMark(status: s, size: 13) }
             }
             if let v = metric.value {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(v).font(KVType.numM).foregroundStyle(KV.ink).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(v).font(KVType.numM).foregroundStyle(off ? KVHue.brick.ink : KV.ink).lineLimit(1).minimumScaleFactor(0.6)
                     Text(metric.unit).font(KVType.caption).foregroundStyle(KV.ink2).lineLimit(1).minimumScaleFactor(0.7)
                 }
             } else {
-                Text("Nincs mai adat").font(KVType.callout).foregroundStyle(KV.ink3)
+                Text("–").font(KVType.numM).foregroundStyle(KV.ink3)
             }
-            if let s = metric.status { KVTestStatusLine(status: s, small: true) }
+            if metric.value != nil, let s = metric.status, kvTestNeedsWords(s) { KVTestStatusLine(status: s, small: true) }
             Spacer(minLength: 0)
             if metric.series.compactMap({ $0 }).count > 1 {
-                KVSparkline(values: metric.series, band: metric.band, hue: hue).frame(height: 40)
-            } else {
-                Text("Még nincs elég adat").font(KVType.caption).foregroundStyle(KV.ink3)
+                KVSparkline(values: metric.series, band: metric.band, hue: off ? .brick : hue).frame(height: 40)
             }
         }
         .padding(14)
@@ -443,7 +476,62 @@ func kvTestSplitTitle(_ t: String) -> (name: String, period: String?) {
     return (p[0], p.count > 1 ? p[1] : nil)
 }
 
-/// A status line: a glyph and words. In range = sage, out of range = brick, learning / none = grey.
+/// In range (or better than usual) — a good state that colour and a small mark say without words.
+func kvTestIsFine(_ s: TestStatus) -> Bool { s.icon == "checkmark.circle.fill" || s.icon == "arrow.up.circle.fill" }
+/// Out of the person's usual band.
+func kvTestIsOff(_ s: TestStatus) -> Bool { s.icon == "exclamationmark.circle.fill" }
+
+/// The direction an „off” status words: „Magasabb a szokásosnál” up, „Rövidebb a szokásosnál” down; nil = not said.
+func kvTestWay(_ s: TestStatus) -> KVTrend.Way? {
+    let t = s.text.lowercased()
+    if t.contains("magasabb") || t.contains("hosszabb") || t.contains("több") { return .up }
+    if t.contains("alacsonyabb") || t.contains("rövidebb") || t.contains("kevesebb") || t.contains("kisebb") { return .down }
+    return nil
+}
+
+/// Words stay only where a mark cannot say it: still learning, a stale value, or an off value with no direction.
+func kvTestNeedsWords(_ s: TestStatus) -> Bool {
+    if kvTestIsFine(s) { return false }
+    if kvTestIsOff(s) { return kvTestWay(s) == nil }
+    return s.icon != "minus.circle"      // „Nincs mérés” is the dash
+}
+
+/// The words-free mark of a status: a check for „in range”, a better-than-usual arrow, a brick arrow for „off”.
+struct KVTestStatusMark: View {
+    let status: TestStatus
+    var size: CGFloat = 13
+
+    var body: some View {
+        Group {
+            if status.icon == "arrow.up.circle.fill" {
+                KVTrend(way: .up, good: true, size: size)
+            } else if kvTestIsFine(status) {
+                Image(systemName: "checkmark").font(.system(size: size, weight: .bold)).foregroundStyle(KVHue.sage.strong)
+            } else if kvTestIsOff(status) {
+                if let way = kvTestWay(status) { KVTrend(way: way, good: false, size: size) }
+                else { Image(systemName: "exclamationmark").font(.system(size: size, weight: .bold)).foregroundStyle(KVHue.brick.strong) }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// The pace colour as good / bad for `KVTrend`.
+func kvPaceGood(_ c: Color) -> Bool? {
+    if c == VK.worse { return false }
+    if c == VK.better { return true }
+    return nil
+}
+
+/// „Még 2,1 kg a célig” → „2,1 kg”; „Elérted a célt” stays.
+func kvShortToGoal(_ t: String) -> String {
+    var r = t
+    if r.hasPrefix("Még ") { r.removeFirst(4) }
+    if r.hasSuffix(" a célig") { r.removeLast(8) }
+    return r
+}
+
+/// A status line with words, for the states a mark cannot carry: learning, stale, off without a direction.
 struct KVTestStatusLine: View {
     let status: TestStatus
     var small = false
@@ -456,10 +544,15 @@ struct KVTestStatusLine: View {
         }
     }
 
+    /// „Még tanulom · 2/7 nap” → the count only; the clock glyph says „learning”.
+    private var shown: String {
+        status.icon == "clock" ? (status.text.components(separatedBy: " · ").last ?? status.text) : status.text
+    }
+
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: status.icon).font(.system(size: small ? 10 : 12, weight: .semibold)).accessibilityHidden(true)
-            Text(status.text).font(small ? KVType.caption : KVType.callout).lineLimit(2)
+            Text(shown).font(small ? KVType.caption : KVType.callout).lineLimit(2)
         }
         .foregroundStyle(ink)
     }

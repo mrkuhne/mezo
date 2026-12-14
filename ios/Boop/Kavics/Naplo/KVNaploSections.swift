@@ -77,28 +77,28 @@ extension KVNaploPage {
                         .kvWell(radius: KV.rTile)
                         .accessibilityLabel("Napló sor")
                     HStack(spacing: KV.s8) {
-                        KVLink(title: "Másik napra", hue: .mist) { openPick(.quick(.journal)) }
+                        KVRoundButton(symbol: "calendar", label: "Másik napra", hint: "Napló-sor egy másik napra") {
+                            openPick(.quick(.journal))
+                        }
                         Spacer(minLength: 0)
                         if !words.isEmpty {
-                            KVPillButton(title: saving ? "Mentés…" : "Mentés", kind: .primary, symbol: "checkmark") {
+                            KVRoundButton(symbol: "checkmark", label: saving ? "Mentés folyamatban" : "Mentés",
+                                          hint: "Elmenti a napló-sort", primary: true) {
                                 Task { await saveJournal(env) }
                             }
-                            .disabled(saving)
+                            .disabled(saving).opacity(saving ? 0.6 : 1)
                             .transition(.scale(scale: 0.9).combined(with: .opacity))
                         }
                     }
                     .animation(KVMotion.pick(KVMotion.component, reduce: reduceMotion), value: words.isEmpty)
                 } else {
-                    KVPillButton(title: "Hozzáírás", kind: .secondary, symbol: "square.and.pencil") { openPick(.quick(.journal)) }
+                    KVRoundButton(symbol: "plus", label: "Hozzáírás", hint: "Napló-sor ehhez a naphoz") { openPick(.quick(.journal)) }
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 if let journalProblem {
                     KVNotice(text: journalProblem, symbol: "exclamationmark.circle")
                 }
-                if shown.isEmpty {
-                    Text(isToday ? "Ma még nincs napló-sor." : "Erre a napra nincs napló-sor.")
-                        .font(KVType.callout).foregroundStyle(KV.ink3)
-                        .padding(.top, KV.s4)
-                } else {
+                if !shown.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(Array(shown.enumerated()), id: \.element.id) { i, line in
                             if i > 0 { KVHair() }
@@ -135,7 +135,7 @@ extension KVNaploPage {
 
     func averageSection(_ items: [NaploDayAverage], index: Int) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            KVSectionLabel(index: index, title: "A napod átlaga", hue: .mist)
+            KVSectionLabel(index: index, title: "Napi átlag", hue: .mist)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: KV.s12), GridItem(.flexible())], spacing: KV.s12) {
                 ForEach(items) { KVNaploAverageTile(item: $0) }
             }
@@ -151,7 +151,7 @@ extension KVNaploPage {
         let water = etel.day.map { (ml: Int($0.consumed.water.rounded()), target: Int($0.targets.water.rounded())) }
         let canWrite = NaploPage.markWritable(d, today: env.today)
         return VStack(alignment: .leading, spacing: 0) {
-            KVSectionLabel(index: index, title: isToday ? "Kézi rögzítés" : "Kézi rögzítés · ezen a napon", hue: .mist)
+            KVSectionLabel(index: index, title: isToday ? "Kézi rögzítés" : "Kézi rögzítés", hue: .mist)
             VStack(alignment: .leading, spacing: KV.s12) {
                 waterTile(water)
                 HStack(alignment: .top, spacing: KV.s12) {
@@ -160,10 +160,10 @@ extension KVNaploPage {
                 }
                 HStack(alignment: .top, spacing: KV.s12) {
                     if isToday {
-                        KVNaploActionTile(symbol: "pills", title: "Kiegészítők", sub: "mai adagok", hue: .sage,
+                        KVNaploActionTile(symbol: "pills", title: "Kiegészítők", sub: nil, hue: .sage,
                                           a11y: "Kiegészítők. Megnyitja a mai adagokat.") { openPick(.quick(.supplements)) }
                     }
-                    KVNaploActionTile(symbol: "figure.run", title: "Sport rögzítése", sub: nil, hue: .clay,
+                    KVNaploActionTile(symbol: "figure.run", title: "Sport", sub: nil, hue: .clay,
                                       a11y: "Sport rögzítése") { openPick(.quick(.sport)) }
                 }
                 if let markNote {
@@ -179,26 +179,23 @@ extension KVNaploPage {
     }
 
     private func waterTile(_ water: (ml: Int, target: Int)?) -> some View {
-        let ratio: Double? = water.flatMap { $0.target > 0 ? Double($0.ml) / Double($0.target) : nil }
+        // the goal is a notch at 80 % of the groove, so an overshoot still shows past it
+        let ratio: Double? = water.flatMap { $0.target > 0 ? Double($0.ml) / (Double($0.target) * 1.25) : nil }
         return VStack(alignment: .leading, spacing: KV.s12) {
             HStack(spacing: KV.s8) {
                 KVIcon(glyph: .drop, size: 22).foregroundStyle(KVHue.mist.ink)
-                Text("Víz").font(KVType.callout).foregroundStyle(KV.ink)
                 Spacer(minLength: 0)
                 if water != nil {
-                    KVPillButton(title: "+2 dl", kind: .primary) {
+                    KVRoundButton(symbol: "plus", label: "Két deci víz hozzáadása", hint: "Hozzáad 2 decit a mai vízhez",
+                                  primary: true) {
                         Task { markNote = await etel.addWater(200) }
                     }
-                    .accessibilityLabel("Két deci víz hozzáadása")
                 }
             }
             Group {
                 if let water {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         KVNumber(text: naploWater(water.ml), font: KVType.numM)
-                        if water.target > 0 {
-                            Text("/ \(naploWater(water.target))").font(KVType.callout).foregroundStyle(KV.ink2)
-                        }
                     }
                 } else {
                     Text(etel.dayProblem != nil ? "most nem elérhető" : "–").font(KVType.callout).foregroundStyle(KV.ink3)
@@ -207,7 +204,7 @@ extension KVNaploPage {
             .accessibilityElement(children: .combine)
             .accessibilityLabel(water.map { "Víz: \(naploWater($0.ml))" + ($0.target > 0 ? ", a cél \(naploWater($0.target))" : "") }
                                 ?? "Víz: nincs adat")
-            KVTrack(value: ratio, hue: .mist)
+            KVTrack(value: ratio, hue: .mist, target: water.flatMap { $0.target > 0 ? 0.8 : nil })
         }
         .padding(KV.s16)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -224,7 +221,6 @@ extension KVNaploPage {
             HStack(spacing: KV.s8) {
                 Image(systemName: symbol).font(.system(size: 17, weight: .regular)).foregroundStyle(hue.ink)
                     .accessibilityHidden(true)
-                Text(title).font(KVType.callout).foregroundStyle(KV.ink)
             }
             if canWrite {
                 HStack(spacing: KV.s8) {
@@ -247,9 +243,9 @@ extension KVNaploPage {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(title): \(c) \(unit)")
             }
-            Text(unit).font(KVType.caption).foregroundStyle(KV.ink2)
         }
         .padding(14)
+        .accessibilityElement(children: .contain)
         .frame(maxWidth: .infinity, alignment: .leading)
         return Group {
             if canWrite { tile.kvRaised(radius: KV.rTile, lift: 0.8) } else { tile.kvFlat(radius: KV.rTile, tint: KVHue.mist.tint) }
@@ -275,41 +271,49 @@ extension KVNaploPage {
             case .neutral: s.baseline == nil ? nil : "a szokott szinten"
             }
         }
-        let stressColor: Color = switch stress?.tone { case .worse: KVHue.brick.ink; case .better: KVHue.sage.ink; default: KV.ink2 }
-        let stressValue = stress.map { s in ["\(s.value) / 10", stressWord].compactMap { $0 }.joined(separator: " · ") } ?? "nincs bejelentkezés"
-        let edzesValue = n.edzes.map { "\($0) perc" } ?? (brief?.day.session.map { _ in "tervezett" } ?? "0 perc")
+        let stressHue: KVHue = switch stress?.tone { case .worse: .brick; case .better: .sage; default: .clay }
+        let stressWay: KVTrend.Way = switch stress?.tone { case .worse: .up; case .better: .down; default: .flat }
+        let stressGood: Bool? = switch stress?.tone { case .worse: false; case .better: true; default: nil }
+        let edzesValue = n.edzes.map { "\($0) p" } ?? (brief?.day.session.map { _ in "tervezett" } ?? "0 p")
+        let kajaValue = n.kaja.map(String.init) ?? "–"
         return VStack(alignment: .leading, spacing: 0) {
             KVSectionLabel(index: index, title: "Automatikus", hue: .mist)
             VStack(alignment: .leading, spacing: 0) {
+                // the ring is the goal: the steps are a bare number, filled towards the day's step goal
                 KVNaploAutoRow(symbol: "figure.walk", title: "Lépés",
-                               value: n.steps.map { "\(naploGrouped($0)) / \(naploGrouped(n.stepsGoal))" } ?? (loading ? "–" : "nincs adat"),
-                               valueColor: n.steps == nil ? KV.ink3 : KV.ink2,
+                               value: n.steps.map { naploGrouped($0) } ?? "–",
+                               valueColor: n.steps == nil ? KV.ink3 : KV.ink,
                                ring: n.steps.map { Double($0) / Double(max(n.stepsGoal, 1)) }, ringHue: .mist,
-                               a11y: n.steps.map { "Lépés: \($0), a cél \(n.stepsGoal)" } ?? "Lépés: nincs adat")
+                               a11y: n.steps.map { "Lépés: \($0), a cél \(n.stepsGoal)" } ?? (loading ? "Lépés: töltöm" : "Lépés: nincs adat"))
                 KVHair().padding(.horizontal, KV.s12)
                 // the one row that opens something: the Edzés tab — raised, with a chevron
                 Button { onTab(.edzes) } label: {
                     KVNaploAutoRow(symbol: "dumbbell", title: "Edzés", value: edzesValue,
-                                   valueColor: n.edzes == nil ? KV.ink3 : KV.ink2, ring: nil, ringHue: .clay, chevron: true,
+                                   valueColor: n.edzes == nil ? KV.ink3 : KV.ink, ring: nil, ringHue: .clay, chevron: true,
                                    a11y: "Edzés: " + (n.edzes.map { "\($0) perc" } ?? "nincs kész edzés"))
                         .kvRaised(radius: KV.rTile, lift: 0.7)
                         .contentShape(RoundedRectangle(cornerRadius: KV.rTile, style: .continuous))
                 }
                 .buttonStyle(.kvPress)
+                .accessibilityHint("Megnyitja az Edzés oldalt")
                 .padding(.vertical, KV.s8)
-                KVNaploAutoRow(symbol: "heart", title: "Kardió", value: n.kardio.map { "\($0) perc" } ?? "0 perc",
-                               valueColor: n.kardio == nil ? KV.ink3 : KV.ink2, ring: nil, ringHue: .clay,
+                KVNaploAutoRow(symbol: "heart", title: "Kardió", value: n.kardio.map { "\($0) p" } ?? "0 p",
+                               valueColor: n.kardio == nil ? KV.ink3 : KV.ink, ring: nil, ringHue: .clay,
                                a11y: "Kardió: \(n.kardio ?? 0) perc")
                 KVHair().padding(.horizontal, KV.s12)
-                KVNaploAutoRow(symbol: "waveform.path.ecg", title: "Stressz", value: stressValue,
-                               valueColor: stress == nil ? KV.ink3 : stressColor, ring: nil, ringHue: .clay,
+                // the ring is the 0–10 answer, coloured by the usual level (brick above it, sage below), with the arrow
+                KVNaploAutoRow(symbol: "waveform.path.ecg", title: "Stressz",
+                               value: stress.map { String($0.value) } ?? "–",
+                               valueColor: stress == nil ? KV.ink3 : KV.ink,
+                               ring: stress.map { Double($0.value) / 10 }, ringHue: stressHue,
+                               trend: stress.flatMap { $0.baseline == nil ? nil : (stressWay, stressGood) },
                                a11y: "Stressz: " + (stress.map { "\($0.value) a tízből" + (stressWord.map { ", \($0)" } ?? "") } ?? "nincs bejelentkezés"))
                 KVHair().padding(.horizontal, KV.s12)
-                KVNaploAutoRow(symbol: "fork.knife", title: "Kaja-pontszám",
-                               value: n.kaja.map { "\($0) / 100" } ?? (kaja?.locked == true ? "még zárva" : (etel.day != nil || etel.dayProblem != nil ? "nincs pontszám" : "–")),
-                               valueColor: n.kaja == nil ? KV.ink3 : KV.ink2,
+                KVNaploAutoRow(symbol: "fork.knife", title: "Kaja-pontszám", value: kajaValue,
+                               valueColor: n.kaja == nil ? KV.ink3 : KV.ink,
                                ring: n.kaja.map { Double($0) / 100 }, ringHue: .honey,
-                               a11y: n.kaja.map { "Kaja-pontszám: \($0) a százból" } ?? "Kaja-pontszám: nincs még")
+                               a11y: n.kaja.map { "Kaja-pontszám: \($0) a százból" }
+                                   ?? (kaja?.locked == true ? "Kaja-pontszám: még zárva" : "Kaja-pontszám: nincs még"))
             }
             .padding(.horizontal, KV.s8)
         }
@@ -340,7 +344,6 @@ struct KVNaploFour: View {
 
     private var done: Int { moments.filter { if case .done = $0.state { true } else { false } }.count }
     private var open: DayFour.Moment? { moments.first { $0.state == .now } }
-    private var catchUps: [DayFour.Moment] { moments.filter { if case .missed(true) = $0.state { true } else { false } } }
     private var chosen: LedgerCheckIn? {
         guard let slot = openSlot else { return nil }
         return checkIns.filter { $0.slot == slot }.max(by: { $0.capturedAt < $1.capturedAt })
@@ -353,9 +356,6 @@ struct KVNaploFour: View {
             if let c = chosen {
                 detail(c)
                     .transition(.opacity.combined(with: .scale(scale: 0.94, anchor: .top)).combined(with: .offset(y: -8)))
-            } else if done > 0 {
-                Text("Koppints egy kész bejelentkezésre a válaszaidért.").font(KVType.caption).foregroundStyle(KV.ink3)
-                    .frame(maxWidth: .infinity, alignment: .center).multilineTextAlignment(.center)
             }
             actions
         }
@@ -369,19 +369,14 @@ struct KVNaploFour: View {
     private var head: some View {
         HStack(alignment: .top, spacing: KV.s12) {
             VStack(alignment: .leading, spacing: KV.s8) {
-                Text("A nap négy bejelentkezése").kvLabel(KV.ink2).accessibilityAddTraits(.isHeader)
-                    .fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     KVNumber(text: "\(done)", font: KVType.numXL)
                     Text("/ 4").font(KVType.numM).foregroundStyle(KV.ink3)
-                    Text("kész").font(KVType.callout).foregroundStyle(KV.ink2)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(done) a négyből kész")
-                if let open {
-                    Text("A \(open.title.lowercased())i bejelentkezés most nyitva").font(KVType.body).foregroundStyle(KV.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                .accessibilityLabel("A nap négy bejelentkezése: \(done) a négyből kész"
+                                    + (open.map { ". A \($0.title.lowercased())i bejelentkezés most nyitva" } ?? ""))
+                .accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: 0)
             KVHeroArt(name: "kv-hero-naplo", hue: .mist, height: 64)
@@ -434,15 +429,17 @@ struct KVNaploFour: View {
         }
         .frame(maxWidth: .infinity)
         .contentShape(.rect)
-        if isDone || isNow {
+        let isCatchUp: Bool = { if case .missed(true) = m.state { true } else { false } }()
+        if isDone || isNow || isCatchUp {
             Button {
-                if isDone { openSlot = lit ? nil : m.slot } else { onNow(m.slot) }
+                if isDone { openSlot = lit ? nil : m.slot } else if isNow { onNow(m.slot) } else { onCatchUp(m.slot) }
             } label: { column }
             .buttonStyle(.kvPress)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(a11y(m))
+            .accessibilityLabel(isNow ? "Most kitöltöm: \(m.title)" : (isCatchUp ? "Pótlom: \(m.title)" : a11y(m)))
+            .accessibilityValue(isNow || isCatchUp ? a11y(m) : "")
             .accessibilityHint(isDone ? (lit ? "Elrejti a válaszaidat." : "Megmutatja a válaszaidat.")
-                                      : "Elindítja a \(m.title.lowercased())i bejelentkezést")
+                                      : (isNow ? "Elindítja a \(m.title.lowercased())i bejelentkezést" : "Pótolja a kimaradt bejelentkezést"))
             .accessibilityAddTraits(lit ? [.isButton, .isSelected] : .isButton)
         } else {
             column
@@ -463,12 +460,16 @@ struct KVNaploFour: View {
                     Circle().strokeBorder(KVHue.mist.ink.opacity(0.55), lineWidth: 1.5).padding(-5)
                 }
             case .now:
-                KVRaisedShape(radius: size / 2, lift: 0.8)
-                Circle().strokeBorder(KVHue.mist.strong, lineWidth: 3)
-                Image(systemName: "arrow.right").font(.system(size: 18, weight: .medium)).foregroundStyle(KVHue.mist.ink)
-            case .missed:
+                // the open moment is the page's one call to action: a filled sage pebble with the arrow
+                Circle().fill(KVHue.sage.strong)
+                    .shadow(color: KV.liftShade, radius: 8, x: 3, y: 5)
+                Image(systemName: "arrow.right").font(.system(size: 20, weight: .semibold)).foregroundStyle(KV.onSage)
+            case .missed(let catchUp):
                 Circle().fill(KVHue.mist.tint)
                 Circle().strokeBorder(KVHue.brick.strong, style: StrokeStyle(lineWidth: 1.6, dash: [4, 4]))
+                if catchUp {
+                    Image(systemName: "arrow.uturn.backward").font(.system(size: 16, weight: .medium)).foregroundStyle(KVHue.brick.ink)
+                }
             case .upcoming:
                 // a shallow mist-tinted cup, not a black hole in the dark look
                 KVWellShape(radius: size / 2, tint: KVHue.mist.tint)
@@ -486,14 +487,18 @@ struct KVNaploFour: View {
         case .done(let time, let energy):
             VStack(spacing: 1) {
                 Text(naploTime(time, calendar: calendar)).font(KVType.numS).foregroundStyle(KV.ink)
-                if let energy { Text("energia \(energy)").font(KVType.caption).foregroundStyle(KV.ink2) }
+                if let energy {
+                    HStack(spacing: 2) {
+                        Image(systemName: "bolt.fill").font(.system(size: 9, weight: .regular))
+                        Text("\(energy)").font(KVType.caption)
+                    }
+                    .foregroundStyle(KV.ink2)
+                }
             }
-        case .missed:
-            Text("kimaradt").font(KVType.caption).foregroundStyle(KVHue.brick.ink)
-        case .now:
-            Text("most").font(KVType.caption).foregroundStyle(KVHue.mist.ink)
+        case .missed, .now:
+            EmptyView()   // the dashed brick ring / the filled sage pebble say it
         case .upcoming(let when):
-            Text(when.isEmpty ? "később" : when).font(KVType.caption).foregroundStyle(KV.ink3)
+            Text(when).font(KVType.caption).foregroundStyle(KV.ink3)
                 .multilineTextAlignment(.center)
         }
     }
@@ -501,19 +506,11 @@ struct KVNaploFour: View {
     // MARK: actions
 
     @ViewBuilder private var actions: some View {
-        if let open {
-            KVPillButton(title: "Most kitöltöm · \(open.title)", kind: .primary, symbol: "arrow.right", wide: true) { onNow(open.slot) }
-                .accessibilityHint("Elindítja a \(open.title.lowercased())i bejelentkezést")
-        } else if let onNew {
-            KVPillButton(title: "Új bejelentkezés", kind: .secondary, symbol: "plus", wide: true, action: onNew)
-        }
-        if !catchUps.isEmpty {
-            NapErtekelesFlow(spacing: KV.s8) {
-                ForEach(catchUps) { m in
-                    KVPillButton(title: "Pótlom · \(m.title)", kind: .secondary) { onCatchUp(m.slot) }
-                        .accessibilityLabel("Pótlom: \(m.title)")
-                        .accessibilityHint("Pótolja a kimaradt bejelentkezést")
-                }
+        // the open moment's pebble is the button; once all are filled, a fresh check-in is the plus
+        if open == nil, let onNew {
+            HStack {
+                Spacer(minLength: 0)
+                KVRoundButton(symbol: "plus", label: "Új bejelentkezés", hint: "Új bejelentkezést ír a mai napra", action: onNew)
             }
         }
     }
@@ -567,26 +564,37 @@ struct KVNaploDetail: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             KVHair()
-            Text("Az órád ekkor").kvLabel(KV.ink2)
-            LazyVGrid(columns: [GridItem(.flexible(), alignment: .topLeading), GridItem(.flexible(), alignment: .topLeading)],
-                      alignment: .leading, spacing: KV.s12) {
-                fact("pulzus", snapshot.hr.map(String.init) ?? "—")
-                fact(hrvLabel, snapshot.hrv.map { String(Int($0.rounded())) } ?? "—")
-                fact("lépés", snapshot.steps ?? "—")
-                fact("alvás", sleep)
+            // „Az órád ekkor”: the watch's four readings as icon + value
+            HStack(alignment: .top, spacing: KV.s8) {
+                fact("heart", "pulzus", snapshot.hr.map(String.init) ?? "—")
+                fact("waveform.path.ecg", hrvLabel, snapshot.hrv.map { String(Int($0.rounded())) } ?? "—", low: hrvLow)
+                fact("figure.walk", "lépés", snapshot.steps ?? "—")
+                fact("moon", "alvás", sleep)
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Az órád ekkor")
         }
         .padding(KV.s16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .kvWell(radius: KV.rTile)
     }
 
-    private func fact(_ label: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(value).font(KVType.numS).foregroundStyle(KV.ink)
-            Text(label).font(KVType.caption).foregroundStyle(KV.ink2)
+    private func fact(_ symbol: String, _ label: String, _ value: String, low: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Image(systemName: symbol).font(.system(size: 14, weight: .regular)).foregroundStyle(KVHue.mist.ink)
+            HStack(spacing: 3) {
+                Text(value).font(KVType.numS).foregroundStyle(KV.ink).lineLimit(1).minimumScaleFactor(0.7)
+                if low { KVTrend(way: .down, good: false, size: 10) }
+            }
         }
-        .accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label): \(value)")
+    }
+
+    private var hrvLow: Bool {
+        if let hrv = snapshot.hrv, let usual = snapshot.hrvUsual, hrv < usual { return true }
+        return false
     }
 
     /// „HRV · lejjebb" when the reading is below the usual, else „HRV" (the kit's own rule).
@@ -618,11 +626,9 @@ struct KVNaploAverageTile: View {
             Text(item.title).kvLabel(hue.ink)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 KVNumber(text: item.day.map(naploOneDecimal) ?? "–", font: KVType.numL)
-                Text("/ 10").font(KVType.caption).foregroundStyle(KV.ink2)
-            }
-            if let v = item.versusWeek {
-                Text(v.text).font(KVType.caption).foregroundStyle(v.good ? KVHue.sage.ink : KVHue.brick.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+                if let v = item.versusWeek, let day = item.day, let week = item.week {
+                    KVTrend(way: day - week >= 0.3 ? .up : (day - week <= -0.3 ? .down : .flat), good: v.good, size: 14)
+                }
             }
             Spacer(minLength: KV.s4)
             HStack(alignment: .bottom, spacing: KV.s8) {
@@ -651,7 +657,7 @@ struct KVNaploAverageTile: View {
     }
 
     private var a11y: String {
-        var parts = ["\(item.title): napi átlag \(item.day.map(naploOneDecimal) ?? "nincs")"]
+        var parts = ["\(item.title): napi átlag \(item.day.map { naploOneDecimal($0) + " a tízből" } ?? "nincs")"]
         if let v = item.versusWeek { parts.append(v.text) }
         for (m, v) in zip(Self.moments, item.moments) { parts.append("\(m) \(v.map(String.init) ?? "nincs")") }
         return parts.joined(separator: ", ")
@@ -704,16 +710,19 @@ struct KVNaploHeted: View {
         Button(action: onOpen) {
             HStack(spacing: KV.s16) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("A heted").font(KVType.bodyStrong).foregroundStyle(KV.ink)
                     Text(store.current?.memoir?.title ?? (store.isDone ? "Lezártad a hetet" : "A múlt heted egy helyen"))
-                        .font(KVType.callout).foregroundStyle(KV.ink2).lineLimit(2).multilineTextAlignment(.leading)
+                        .font(KVType.bodyStrong).foregroundStyle(KV.ink).lineLimit(2).multilineTextAlignment(.leading)
                     Text(store.range).font(KVType.caption).foregroundStyle(KV.ink3)
                 }
                 Spacer(minLength: 8)
                 if steps > 0 {
                     KVRing(value: store.isDone ? 1 : Double(done) / Double(steps), hue: .mist, size: 48, line: 6) {
-                        Text(store.isDone ? "kész" : "\(done)/\(steps)").font(KVType.caption).foregroundStyle(KV.ink)
-                            .minimumScaleFactor(0.6).lineLimit(1)
+                        if store.isDone {
+                            Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(KV.ink)
+                        } else {
+                            Text("\(done)/\(steps)").font(KVType.caption).foregroundStyle(KV.ink)
+                                .minimumScaleFactor(0.6).lineLimit(1)
+                        }
                     }
                 }
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(KV.ink3)
@@ -751,6 +760,8 @@ struct KVNaploAutoRow: View {
     var ring: Double? = nil
     var ringHue: KVHue = .mist
     var chevron = false
+    /// The direction against the usual, as an arrow coloured good / bad.
+    var trend: (KVTrend.Way, Bool?)? = nil
     let a11y: String
 
     var body: some View {
@@ -758,8 +769,11 @@ struct KVNaploAutoRow: View {
             Image(systemName: symbol).font(.system(size: 17, weight: .regular)).foregroundStyle(ringHue.ink)
                 .frame(width: 40, height: 40).kvWell(radius: 20)
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(KVType.body).foregroundStyle(KV.ink)
-                Text(value).font(KVType.callout).foregroundStyle(valueColor).fixedSize(horizontal: false, vertical: true)
+                Text(title).font(KVType.caption).foregroundStyle(KV.ink2)
+                HStack(spacing: 6) {
+                    Text(value).font(KVType.numS).foregroundStyle(valueColor).fixedSize(horizontal: false, vertical: true)
+                    if let trend { KVTrend(way: trend.0, good: trend.1) }
+                }
             }
             Spacer(minLength: 8)
             if let ring { KVRing(value: ring, hue: ringHue, size: 38, line: 5) { EmptyView() } }

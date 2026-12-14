@@ -66,26 +66,26 @@ struct KVMaNext: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(lead.done) kész a \(lead.total)-ból")
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 8) {
-                        Text("Most jön").kvLabel(hue.ink)
-                        if store.phase == .offline { KVChip(text: "nincs net") }
-                    }
+                    if store.phase == .offline { KVChip(text: "nincs net") }
                     Text(n.title).font(KVType.headline).foregroundStyle(KV.ink).fixedSize(horizontal: false, vertical: true)
                     if let a = n.anchorCopy, !a.isEmpty {
                         Text(a).font(KVType.caption).foregroundStyle(KV.ink2).fixedSize(horizontal: false, vertical: true)
                     } else if let s = n.sourceLine {
-                        Text(s).font(KVType.caption).foregroundStyle(KV.ink2).fixedSize(horizontal: false, vertical: true)
+                        // text diet: a habit that ticks itself shows the auto glyph; the source is spoken
+                        Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(KV.ink2)
+                            .accessibilityLabel(s)
                     }
                 }
                 .accessibilityElement(children: .combine)
                 Spacer(minLength: 0)
-            }
-            if !n.derived {
-                KVPillButton(title: "Megvan", kind: .primary, symbol: "checkmark", hue: hue) { Task { await store.tick(n.key) } }
-                    .accessibilityLabel("\(n.title), \(n.accessibilityState), koppints a pipáláshoz")
-            } else if let target {
-                KVPillButton(title: "Rögzítem", kind: .secondary) { onOpenLog(target) }
-                    .accessibilityLabel("\(n.title), \(n.accessibilityState), koppints a rögzítéshez")
+                if !n.derived {
+                    KVRoundButton(symbol: "checkmark", label: "Megvan: \(n.title), \(n.accessibilityState)",
+                                  hint: "Pipálja a szokást", size: 52, primary: true) { Task { await store.tick(n.key) } }
+                } else if let target {
+                    KVRoundButton(symbol: "plus", label: "Rögzítem: \(n.title), \(n.accessibilityState)",
+                                  hint: "Megnyitja a rögzítést", size: 52) { onOpenLog(target) }
+                }
             }
         }
         .padding(KV.s20)
@@ -100,7 +100,7 @@ struct KVMaNext: View {
             Image(systemName: "checkmark.circle").font(.system(size: 26, weight: .light)).foregroundStyle(hue.ink)
             VStack(alignment: .leading, spacing: 2) {
                 Text(c.hue.perfect).font(KVType.headline).foregroundStyle(KV.ink)
-                Text("Ünneplésül: \(cheer)").font(KVType.caption).foregroundStyle(KV.ink2)
+                Text(cheer).font(KVType.caption).foregroundStyle(KV.ink2)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
@@ -110,6 +110,7 @@ struct KVMaNext: View {
         .scaleEffect(celebrate || reduceMotion ? 1 : 0.96).opacity(celebrate || reduceMotion ? 1 : 0.6)
         .onAppear { withAnimation(KVMotion.pick(KVMotion.settle, reduce: reduceMotion)) { celebrate = true } }
         .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(c.hue.perfect). Ünneplésül: \(cheer)")
     }
 
     /// Only habits that decide themselves later are left (the evening): nothing to tap now.
@@ -118,14 +119,13 @@ struct KVMaNext: View {
             KVIcon(glyph: .leaf, size: 24).foregroundStyle(c.hue.kvMaHue.ink)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Minden megvan, amit most tehetsz").font(KVType.bodyStrong).foregroundStyle(KV.ink)
-                Text("A többi este dől el, vagy holnap reggel az alvásodból.").font(KVType.caption).foregroundStyle(KV.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
         .padding(KV.s16).frame(maxWidth: .infinity, alignment: .leading)
         .kvFlat(radius: KV.rCard, tint: KV.surfaceLo)
         .accessibilityElement(children: .combine)
+        .accessibilityLabel("Minden megvan, amit most tehetsz. A többi este dől el, vagy holnap reggel az alvásodból.")
     }
 
     /// No chains yet: the door to the wizard.
@@ -135,10 +135,7 @@ struct KVMaNext: View {
                 KVRing(value: 0, hue: .sage, size: 60, line: 7) { KVIcon(glyph: .leaf, size: 22).foregroundStyle(KVHue.sage.ink) }
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Szokások").kvLabel(KVHue.sage.ink)
                     Text("Építsd fel a reggeli láncod").font(KVType.headline).foregroundStyle(KV.ink)
-                        .multilineTextAlignment(.leading)
-                    Text("3 pici lépés, egymásra fűzve. Kb. 3 perc.").font(KVType.caption).foregroundStyle(KV.ink2)
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
@@ -151,6 +148,7 @@ struct KVMaNext: View {
         }
         .buttonStyle(.kvPress)
         .accessibilityElement(children: .combine)
+        .accessibilityLabel("Szokások. Építsd fel a reggeli láncod. 3 pici lépés, egymásra fűzve. Kb. 3 perc.")
     }
 }
 
@@ -197,7 +195,8 @@ struct KVMaHabits: View {
                     Text(c.title).font(KVType.bodyStrong).foregroundStyle(KV.ink)
                         .multilineTextAlignment(.leading).lineLimit(2).minimumScaleFactor(0.85)
                     if days == 0, (c.streak?.bestStreakDays ?? 0) > 0 {
-                        Text("Kezdjük újra").font(KVType.caption).foregroundStyle(KV.ink2)
+                        Image(systemName: "arrow.clockwise").font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(KV.ink2).accessibilityLabel("Kezdjük újra")
                     } else {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text("\(days)").font(KVType.numM).foregroundStyle(KV.ink)

@@ -126,11 +126,20 @@ struct KVEtelPage: View {
     }
 
     private var failed: some View {
-        KVEmpty(title: problem == .offline ? "Nincs net, és ez a nap még nincs elmentve." : "Most nem tudom betölteni a napot.",
-                text: "Próbáld újra, vagy húzd le a lapot.",
-                symbol: problem == .offline ? "wifi.slash" : "exclamationmark.triangle", hue: .honey,
-                actionTitle: "Újra", action: onRetry)
-            .padding(.horizontal, KV.margin)
+        let offline = problem == .offline
+        return HStack(spacing: KV.s12) {
+            Image(systemName: offline ? "wifi.slash" : "exclamationmark.triangle").font(.system(size: 20, weight: .light))
+                .foregroundStyle(KVHue.honey.ink).accessibilityHidden(true)
+            Text(offline ? "Nincs net." : "Nem töltődött be.").font(KVType.bodyStrong).foregroundStyle(KV.ink)
+            Spacer(minLength: 8)
+            KVRoundButton(symbol: "arrow.clockwise", label: "Újra", hint: "Újratölti a napot. A lapot lehúzva is frissül.",
+                          primary: true, action: onRetry)
+        }
+        .padding(KV.s20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .kvFlat(radius: KV.rCard, tint: KV.well.opacity(0.55))
+        .accessibilityElement(children: .contain)
+        .padding(.horizontal, KV.margin)
     }
 
     // MARK: The loaded day
@@ -173,7 +182,6 @@ struct KVEtelPage: View {
             VStack(alignment: .leading, spacing: KV.s16) {
                 HStack(alignment: .top, spacing: KV.s12) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(m.isToday ? "Mai pontszám" : "A nap pontszáma").kvLabel(KVHue.honey.ink)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text(m.locked ? "–" : (m.score.map(String.init) ?? "–")).font(KVType.numXL).foregroundStyle(KV.ink)
                                 .contentTransition(.numericText())
@@ -186,7 +194,7 @@ struct KVEtelPage: View {
                     Spacer(minLength: 0)
                     if !big { KVHeroArt(name: "kv-hero-etel", hue: .honey, height: 96).frame(maxWidth: 124) }
                 }
-                Text(sentence(m)).font(KVType.callout).foregroundStyle(KV.ink2).fixedSize(horizontal: false, vertical: true)
+                heroFactors(m)
                 energy(m, over: over)
             }
             .padding(KV.s20)
@@ -211,6 +219,40 @@ struct KVEtelPage: View {
         return m.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzítés."
     }
 
+    /// What lifted the day most and what pulled it down: two small arrow chips instead of a sentence. Same
+    /// factors as `KVModel.summary`. Locked days keep their one short line (how much to record).
+    @ViewBuilder private func heroFactors(_ m: KVModel) -> some View {
+        if m.locked {
+            if m.isToday {
+                Text("Még \(KVEtelFmt.kcal(m.kcalToUnlock)) kcal").font(KVType.callout).foregroundStyle(KV.ink2)
+            }
+        } else if m.score != nil {
+            let plus = m.factors.filter { $0.points > 0 }.max { $0.points < $1.points }
+            let minus = m.factors.filter { $0.points < 0 }.min { $0.points < $1.points }
+            if plus != nil || minus != nil {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: KV.s8) { factorChips(plus, minus) }
+                    VStack(alignment: .leading, spacing: KV.s8) { factorChips(plus, minus) }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func factorChips(_ plus: KVFactor?, _ minus: KVFactor?) -> some View {
+        if let plus { trendChip(plus.name, way: .up, good: true, hue: .sage) }
+        if let minus { trendChip(minus.name, way: .down, good: false, hue: .brick) }
+    }
+
+    private func trendChip(_ name: String, way: KVTrend.Way, good: Bool, hue: KVHue) -> some View {
+        HStack(spacing: 5) {
+            KVTrend(way: way, good: good, size: 11)
+            Text(name).font(KVType.caption).lineLimit(1)
+        }
+        .foregroundStyle(hue.ink)
+        .padding(.horizontal, 11).frame(minHeight: 28)
+        .background { Capsule().fill(hue.tint) }
+    }
+
     @ViewBuilder private func energy(_ m: KVModel, over: Bool) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             ViewThatFits(in: .horizontal) {
@@ -231,7 +273,7 @@ struct KVEtelPage: View {
     }
 
     @ViewBuilder private func overChip(_ m: KVModel, _ over: Bool) -> some View {
-        if over { KVChip(text: "\(KVEtelFmt.kcal(m.eaten - m.kcalGoal)) kcal-lal a kereten túl", hue: .brick) }
+        if over { KVChip(text: "+\(KVEtelFmt.kcal(m.eaten - m.kcalGoal))", hue: .brick, symbol: "arrow.up") }
     }
 
     private func heroSpoken(_ m: KVModel, over: Bool) -> String {
@@ -239,6 +281,10 @@ struct KVEtelPage: View {
         if !m.locked, let s = m.score { parts.append("\(s) pont") }
         parts.append(verdict(m))
         parts.append(sentence(m))
+        if !m.locked, m.score != nil {
+            if let p = m.factors.filter({ $0.points > 0 }).max(by: { $0.points < $1.points }) { parts.append("Felfelé visz: \(p.name)") }
+            if let n = m.factors.filter({ $0.points < 0 }).min(by: { $0.points < $1.points }) { parts.append("Lefelé húz: \(n.name)") }
+        }
         parts.append("Energia: \(m.eaten)" + (m.kcalGoal > 0 ? " a \(m.kcalGoal) kilokalóriából" : " kilokalória"))
         if over { parts.append("a kereten túl") }
         return parts.joined(separator: ". ")
@@ -250,6 +296,8 @@ struct KVEtelPage: View {
         let total = m.fat * 9 + m.carbs * 4 + m.protein * 4
         func tile(_ name: String, _ v: Double, _ goal: Double, _ hue: KVHue, _ per: Double) -> some View {
             let pct = Int((v * per / max(total, 1) * 100).rounded())
+            // The track's full width is a little past the goal; the notch marks the goal itself.
+            let top = max(goal * 1.25, v * 1.05, 1)
             return VStack(alignment: .leading, spacing: 6) {
                 Text(name).kvLabel(hue.ink).lineLimit(1).minimumScaleFactor(0.7)
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
@@ -257,9 +305,8 @@ struct KVEtelPage: View {
                         .contentTransition(.numericText())
                     Text("g").font(KVType.caption).foregroundStyle(KV.ink2)
                 }
-                KVTrack(value: goal > 0 ? v / goal : nil, hue: hue, height: 6)
-                Text(goal > 0 ? "cél \(KVEtelFmt.amount(goal)) g · \(pct) %" : "\(pct) %")
-                    .font(KVType.caption).foregroundStyle(KV.ink2).lineLimit(1).minimumScaleFactor(0.75)
+                KVTrack(value: goal > 0 ? v / top : nil, hue: hue, height: 6, target: goal > 0 ? goal / top : nil)
+                    .padding(.vertical, 3)
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -319,18 +366,18 @@ struct KVEtelPage: View {
     // MARK: 02 · A mai étkezések
 
     @ViewBuilder private func meals(_ m: KVModel, _ n: Int) -> some View {
-        KVSectionLabel(index: n, title: m.isToday ? "A mai étkezések" : "A nap étkezései", hue: .honey) {
+        KVSectionLabel(index: n, title: "Étkezések", hue: .honey) {
             let top = m.nowHour.map { max(6, min(22, Int($0))) } ?? 22
             Menu {
                 ForEach(6...top, id: \.self) { h in
                     Button(String(format: "%02d:00", h)) { onAdd(h) }
                 }
             } label: {
-                HStack(spacing: 4) {
-                    Text("Másik időre").font(KVType.callout)
-                    Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold))
-                }
-                .foregroundStyle(KVHue.honey.ink).frame(minHeight: 44).contentShape(.rect)
+                Image(systemName: "clock.arrow.circlepath").font(.system(size: 17, weight: .regular))
+                    .foregroundStyle(KV.ink2)
+                    .frame(width: 44, height: 44)
+                    .background { KVRaisedShape(radius: 22, lift: 0.55) }
+                    .contentShape(.circle)
             }
             .accessibilityLabel("Étkezés rögzítése másik időpontra")
             .accessibilityHint("Órát választasz, és megnyílik a rögzítés.")
@@ -338,10 +385,17 @@ struct KVEtelPage: View {
         if m.meals.isEmpty {
             VStack(spacing: KV.s12) {
                 KVHeroArt(name: "kv-ures", hue: .honey, height: 84).frame(maxWidth: .infinity)
-                KVEmpty(title: m.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzített étkezés.",
-                        text: m.isToday ? "A fenti csempék bármelyikével elkezdheted, vagy válassz másik időpontot."
-                                        : "Ha mégis volt, a „Másik időre” menüvel pótolhatod.",
-                        hue: .honey, actionTitle: "Rögzítek valamit") { m.isToday ? onCapture(.pick) : onAdd(12) }
+                HStack(spacing: KV.s12) {
+                    Text(m.isToday ? "Még üres a nap." : "Nincs étkezés.").font(KVType.bodyStrong).foregroundStyle(KV.ink)
+                    Spacer(minLength: 8)
+                    KVRoundButton(symbol: "plus", label: "Rögzítek valamit",
+                                  hint: m.isToday ? "Megnyitja a rögzítést." : "Rögzítés erre a napra, délre.",
+                                  primary: true) { m.isToday ? onCapture(.pick) : onAdd(12) }
+                }
+                .padding(KV.s20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .kvFlat(radius: KV.rCard, tint: KV.well.opacity(0.55))
+                .accessibilityElement(children: .contain)
             }
             .padding(.horizontal, KV.margin)
         } else {
@@ -350,7 +404,9 @@ struct KVEtelPage: View {
             VStack(spacing: KV.s12) {
                 ForEach(food) { meal in mealRow(meal) }
                 if !drinks.isEmpty {
-                    Text("Italok").kvLabel().frame(maxWidth: .infinity, alignment: .leading).padding(.top, KV.s8)
+                    Image(systemName: "cup.and.saucer").font(.system(size: 15, weight: .light)).foregroundStyle(KV.ink3)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.top, KV.s8)
+                        .accessibilityLabel("Italok").accessibilityAddTraits(.isHeader)
                     ForEach(drinks) { meal in mealRow(meal) }
                 }
             }
@@ -364,8 +420,8 @@ struct KVEtelPage: View {
                 Text(KVModel.time(meal.hour)).font(KVType.numS).foregroundStyle(KV.ink2).frame(width: 50, alignment: .leading)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(meal.name).font(KVType.bodyStrong).foregroundStyle(KV.ink).lineLimit(2).multilineTextAlignment(.leading)
-                    Text("\(KVEtelFmt.kcal(meal.kcal)) kcal · \(meal.p) g fehérje").font(KVType.caption).foregroundStyle(KV.ink2)
-                    Text("\(meal.c) g szénhidrát · \(meal.f) g zsír").font(KVType.caption).foregroundStyle(KV.ink3)
+                    Text("\(KVEtelFmt.kcal(meal.kcal)) kcal").font(KVType.caption).foregroundStyle(KV.ink2)
+                    KVEtelMacroBar(p: meal.p, c: meal.c, f: meal.f).frame(maxWidth: 150)
                 }
                 Spacer(minLength: 4)
                 if let s = meal.score { KVEtelScoreMark(score: s) }
@@ -379,7 +435,8 @@ struct KVEtelPage: View {
         }
         .buttonStyle(.kvPress)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(KVModel.time(meal.hour)), \(meal.name), \(meal.kcal) kilokalória" + (meal.score.map { ", pontszám \($0)" } ?? ""))
+        .accessibilityLabel("\(KVModel.time(meal.hour)), \(meal.name), \(meal.kcal) kilokalória, \(meal.p) gramm fehérje, \(meal.c) gramm szénhidrát, \(meal.f) gramm zsír"
+                            + (meal.score.map { ", pontszám \($0)" } ?? ""))
         .accessibilityHint("Megnyitja az étkezést")
     }
 
@@ -392,10 +449,12 @@ struct KVEtelPage: View {
         let pos = m.factors.filter { $0.points > 0 }.count
         let cards = Group {
             qualityTile(title: "Minőség", symbol: "rosette", value: q,
-                        sub: "\(pos) pozitív tényező", fraction: m.qualityFraction, locked: m.locked, tab: .points)
+                        sub: "\(pos) pozitív tényező", count: pos, fraction: m.qualityFraction,
+                        tone: .honey, locked: m.locked, tab: .points)
             qualityTile(title: "Vércukorhatás", symbol: "waveform.path.ecg", value: g,
-                        sub: m.spikes == 0 ? "nem volt nagy kiugrás" : "\(m.spikes) várható kiugrás",
-                        fraction: max(0.05, 1 - Double(m.spikes) / 3), locked: m.locked, tab: .glucose)
+                        sub: m.spikes == 0 ? "nem volt nagy kiugrás" : "\(m.spikes) várható kiugrás", count: nil,
+                        fraction: max(0.05, 1 - Double(m.spikes) / 3), tone: m.spikes >= 2 ? .brick : .honey,
+                        locked: m.locked, tab: .glucose)
         }
         Group {
             if big { VStack(spacing: KV.s12) { cards } } else { HStack(alignment: .top, spacing: KV.s12) { cards } }
@@ -403,22 +462,30 @@ struct KVEtelPage: View {
         .padding(.horizontal, KV.margin)
     }
 
-    private func qualityTile(title: String, symbol: String, value: String?, sub: String, fraction: Double,
-                             locked: Bool, tab: KVEtelScoreTab) -> some View {
+    /// A tile of the Minőség block: the glyph says which one (the title and the sentence live in VoiceOver), the value
+    /// word is the verdict, the track and the count badge carry the rest.
+    private func qualityTile(title: String, symbol: String, value: String?, sub: String, count: Int?, fraction: Double,
+                             tone: KVHue, locked: Bool, tab: KVEtelScoreTab) -> some View {
         Button { onScore(tab) } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Image(systemName: symbol).font(.system(size: 15, weight: .light)).foregroundStyle(KVHue.honey.ink)
-                    Text(title).font(KVType.callout).foregroundStyle(KV.ink2)
+                    Image(systemName: symbol).font(.system(size: 17, weight: .light)).foregroundStyle(KVHue.honey.ink)
+                    Spacer(minLength: 4)
+                    if value != nil, let count {
+                        HStack(spacing: 3) {
+                            KVTrend(way: .up, good: true, size: 11)
+                            Text("\(count)").font(KVType.caption).monospacedDigit().foregroundStyle(KVHue.sage.ink)
+                        }
+                    } else if value == nil, locked {
+                        Image(systemName: "lock").font(.system(size: 13, weight: .regular)).foregroundStyle(KV.ink3)
+                    }
                 }
                 Text(value ?? "–").font(KVType.headline).foregroundStyle(value == nil ? KV.ink3 : KV.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
-                if value != nil { KVTrack(value: fraction, hue: .honey, height: 7) }
-                Text(value == nil ? (locked ? "zárva" : "nincs adat") : sub)
-                    .font(KVType.caption).foregroundStyle(KV.ink2).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                if value != nil { KVTrack(value: fraction, hue: tone, height: 7) }
             }
             .padding(KV.s16)
-            .frame(maxWidth: .infinity, minHeight: 128, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
             .kvRaised(radius: KV.rTile, lift: 0.7)
             .contentShape(RoundedRectangle(cornerRadius: KV.rTile, style: .continuous))
         }
@@ -432,7 +499,7 @@ struct KVEtelPage: View {
     // MARK: 04 · Célok és energia
 
     @ViewBuilder private func goals(_ m: KVModel, _ n: Int) -> some View {
-        KVSectionLabel(index: n, title: "Célok és energia", hue: .honey)
+        KVSectionLabel(index: n, title: "Célok, energia", hue: .honey)
         VStack(spacing: KV.s12) {
             goalsCard(m)
             netCard(m)
@@ -446,31 +513,32 @@ struct KVEtelPage: View {
         let more = m.goalsTarget.count - target.count
         return KVCardButton(action: { onOpen(.goals) }) {
             VStack(alignment: .leading, spacing: KV.s16) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Célok").font(KVType.headline).foregroundStyle(KV.ink)
-                    Spacer(minLength: 8)
-                    if of > 0 {
-                        Text("\(met) / \(of) teljesült").font(KVType.callout).foregroundStyle(KVHue.honey.ink)
-                    }
+                HStack(spacing: 10) {
+                    Image(systemName: "target").font(.system(size: 17, weight: .light)).foregroundStyle(KVHue.honey.ink)
+                        .accessibilityHidden(true)
+                    if of > 0 { KVPills(count: of, first: met, hue: .honey) } else { Spacer(minLength: 8) }
                     Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(KV.ink3)
                         .accessibilityHidden(true)
                 }
                 if !target.isEmpty {
                     VStack(alignment: .leading, spacing: KV.s12) {
-                        Text("Érd el").kvLabel()
+                        Image(systemName: "arrow.up.to.line").font(.system(size: 13, weight: .semibold)).foregroundStyle(KV.ink3)
+                            .accessibilityLabel("Érd el").accessibilityAddTraits(.isHeader)
                         ForEach(target) { goalLine($0) }
-                        if more > 0 { Text("+\(more) további cél").font(KVType.caption).foregroundStyle(KV.ink3) }
+                        if more > 0 { Text("+\(more)").font(KVType.caption).foregroundStyle(KV.ink3) }
                     }
                 }
                 if !m.goalsLimit.isEmpty {
                     VStack(alignment: .leading, spacing: KV.s12) {
-                        Text("Ne lépd túl").kvLabel()
+                        Image(systemName: "arrow.down.to.line").font(.system(size: 13, weight: .semibold)).foregroundStyle(KV.ink3)
+                            .accessibilityLabel("Ne lépd túl").accessibilityAddTraits(.isHeader)
                         ForEach(m.goalsLimit) { goalLine($0) }
                     }
                 }
             }
             .padding(KV.s20)
         }
+        .accessibilityLabel(of > 0 ? "Célok: \(met) teljesült \(of)-ból" : "Célok")
         .accessibilityHint("Megnyitja a célokat")
     }
 
@@ -479,13 +547,18 @@ struct KVEtelPage: View {
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Text(g.name).font(KVType.callout).foregroundStyle(KV.ink).lineLimit(1)
-                if g.own { KVChip(text: "saját cél", hue: .honey) }
+                if g.own {
+                    Image(systemName: "person.fill").font(.system(size: 10, weight: .semibold)).foregroundStyle(KVHue.honey.ink)
+                }
                 Spacer(minLength: 6)
-                Text(g.value.map { "\(KVEtelFmt.amount($0)) / \(KVEtelFmt.amount(g.goal)) \(g.unit)" } ?? "nincs adat")
+                Text(g.value.map { "\(KVEtelFmt.amount($0)) \(g.unit)" } ?? "–")
                     .font(KVType.caption).monospacedDigit().foregroundStyle(over ? KVHue.brick.ink : KV.ink2)
                     .lineLimit(1).minimumScaleFactor(0.75)
             }
-            KVTrack(value: g.value.map { g.goal > 0 ? $0 / g.goal : 0 }, hue: over ? .brick : .honey, height: 6)
+            // The track's full width is a little past the goal; the notch is the goal itself.
+            let top = max(g.goal * 1.25, (g.value ?? 0) * 1.05, 0.0001)
+            KVTrack(value: g.value.map { g.goal > 0 ? $0 / top : 0 }, hue: over ? .brick : .honey, height: 6,
+                    target: g.goal > 0 ? g.goal / top : nil)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(g.name + (g.own ? ", saját cél" : "") + ": "
@@ -497,7 +570,7 @@ struct KVEtelPage: View {
         let net = m.net ?? m.eaten - (m.burned ?? 0)
         let top = Double(max(m.eaten, m.burned ?? 0, 1))
         return VStack(alignment: .leading, spacing: KV.s12) {
-            Text(m.burned == nil ? "Evett energia (nincs mozgásadat)" : "Nettó energia").kvLabel()
+            Text(m.burned == nil ? "Evett" : "Nettó").kvLabel()
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(KVEtelFmt.signed(Double(net)).replacingOccurrences(of: "+", with: "")).font(KVType.numL).foregroundStyle(KV.ink)
                     .contentTransition(.numericText())
@@ -505,8 +578,8 @@ struct KVEtelPage: View {
             }
             if m.burned != nil || m.eaten > 0 {
                 VStack(spacing: 10) {
-                    netLane("Evett", m.eaten, Double(m.eaten) / top, .honey)
-                    netLane("Égetett", m.burned, m.burned.map { Double($0) / top }, .clay)
+                    netLane("fork.knife", "Evett", m.eaten, Double(m.eaten) / top, .honey)
+                    netLane("flame", "Égetett", m.burned, m.burned.map { Double($0) / top }, .clay)
                 }
             }
         }
@@ -518,13 +591,16 @@ struct KVEtelPage: View {
                             + (m.burned.map { ", égetett \($0)" } ?? ""))
     }
 
-    private func netLane(_ name: String, _ v: Int?, _ f: Double?, _ hue: KVHue) -> some View {
+    private func netLane(_ symbol: String, _ name: String, _ v: Int?, _ f: Double?, _ hue: KVHue) -> some View {
         HStack(spacing: 12) {
-            Text(name).font(KVType.callout).foregroundStyle(KV.ink2).frame(width: 64, alignment: .leading)
+            Image(systemName: symbol).font(.system(size: 15, weight: .light)).foregroundStyle(hue.ink)
+                .frame(width: 24, alignment: .leading).accessibilityHidden(true)
             KVTrack(value: f, hue: hue, height: 8)
             Text(v.map(KVEtelFmt.kcal) ?? "–").font(KVType.numS).foregroundStyle(KV.ink)
                 .frame(minWidth: 52, alignment: .trailing)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(name + ": " + (v.map { "\($0) kilokalória" } ?? "nincs adat"))
     }
 
     // MARK: 05 · A hetem (Rutin only)
@@ -533,11 +609,12 @@ struct KVEtelPage: View {
         if let menu {
             KVSectionLabel(index: n, title: "A hetem", hue: .honey)
             VStack(spacing: KV.s12) {
-                weekDoor("calendar", "Heti menü", menuLine(menu)) { onWeek(.menu) }
+                weekDoor("calendar", "Heti menü", menuLine(menu), menuBadge(menu)) { onWeek(.menu) }
                 if let l = menu.list {
                     let live = l.items.filter { !$0.removed }
                     weekDoor("cart", "Bevásárlólista",
-                             live.isEmpty ? "Még üres" : "\(live.count(where: \.checked)) / \(live.count) a kosárban") { onWeek(.list) }
+                             live.isEmpty ? "Még üres" : "\(live.count(where: \.checked)) / \(live.count) a kosárban",
+                             live.isEmpty ? nil : WeekBadge.count("\(live.count(where: \.checked)) / \(live.count)")) { onWeek(.list) }
                 }
             }
             .padding(.horizontal, KV.margin)
@@ -555,7 +632,23 @@ struct KVEtelPage: View {
         }
     }
 
-    private func weekDoor(_ symbol: String, _ title: String, _ line: String, _ action: @escaping () -> Void) -> some View {
+    /// The right-hand mark of a week door: a state glyph or a count, instead of a status sentence.
+    private enum WeekBadge { case glyph(String, KVHue), count(String) }
+
+    /// Approved / waiting for approval / no menu yet / recipes to pick are glyphs; the full words stay in VoiceOver.
+    private func menuBadge(_ menu: EvadMenuStore) -> WeekBadge? {
+        guard let w = menu.week else { return nil }
+        return switch w.status {
+        case "seeding": .glyph("book.closed", .honey)
+        case "none": .glyph("circle.dashed", .honey)
+        case "proposed": .glyph("hourglass", .honey)
+        default: .glyph("checkmark.circle", .sage)
+        }
+    }
+
+    /// `line` is the full spoken status; the screen shows only the badge (and „Jövő hét” when it is next week's).
+    private func weekDoor(_ symbol: String, _ title: String, _ line: String, _ badge: WeekBadge?,
+                          _ action: @escaping () -> Void) -> some View {
         KVCardButton(radius: KV.rTile, action: action) {
             HStack(spacing: 14) {
                 Image(systemName: symbol).font(.system(size: 20, weight: .light)).foregroundStyle(KVHue.honey.ink)
@@ -563,16 +656,29 @@ struct KVEtelPage: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(KVType.bodyStrong).foregroundStyle(KV.ink)
-                    Text(line).font(KVType.caption).foregroundStyle(KV.ink2).fixedSize(horizontal: false, vertical: true)
+                    if badge == nil {
+                        Text(line).font(KVType.caption).foregroundStyle(KV.ink2).fixedSize(horizontal: false, vertical: true)
+                    } else if title == "Heti menü", menu?.showsNextWeek == true {
+                        Text("Jövő hét").font(KVType.caption).foregroundStyle(KV.ink2)
+                    }
                 }
                 .multilineTextAlignment(.leading)
                 Spacer(minLength: 8)
+                switch badge {
+                case let .glyph(name, hue):
+                    Image(systemName: name).font(.system(size: 17, weight: .regular)).foregroundStyle(hue.ink)
+                        .accessibilityHidden(true)
+                case let .count(t):
+                    Text(t).font(KVType.numS).monospacedDigit().foregroundStyle(KVHue.honey.ink).accessibilityHidden(true)
+                case nil: EmptyView()
+                }
                 Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold)).foregroundStyle(KV.ink3)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, KV.s16).padding(.vertical, 14)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title): \(line)")
     }
 
     // MARK: 06 · Keresés
@@ -583,8 +689,6 @@ struct KVEtelPage: View {
             Button { onSearch(.all) } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "magnifyingglass").font(.system(size: 16, weight: .regular)).foregroundStyle(KVHue.honey.ink)
-                    Text("Keresés receptek, szokásos, kamra között").font(KVType.body).foregroundStyle(KV.ink3)
-                        .lineLimit(2).multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, KV.s16).padding(.vertical, 12)
@@ -615,14 +719,10 @@ struct KVEtelPage: View {
         KVSectionLabel(index: n, title: "Részletek", hue: .honey)
         VStack(spacing: KV.s8) {
             if !m.meals.isEmpty {
-                KVExpander(closedTitle: "A vércukorgörbe", openTitle: "A vércukorgörbe elrejtése", hue: .honey,
+                KVExpander(closedTitle: "Vércukor", openTitle: "Vércukor", hue: .honey,
                            open: $showGlucose) {
                     VStack(alignment: .leading, spacing: KV.s12) {
-                        HStack {
-                            Text(m.isToday ? "Vércukorhatás ma" : "Vércukorhatás").font(KVType.bodyStrong).foregroundStyle(KV.ink)
-                            Spacer(minLength: 6)
-                            KVChip(text: "becsült")
-                        }
+                        KVChip(text: "becsült")
                         KVEtelGlucoseCurve(meals: m.meals, now: m.nowHour ?? 23, onMeal: onMeal).frame(height: 150)
                         KVEtelGlucoseLegend()
                     }
@@ -632,7 +732,7 @@ struct KVEtelPage: View {
                     .padding(.bottom, KV.s8)
                 }
             }
-            KVExpander(closedTitle: "Mi alakítja a pontszámot", openTitle: "A tényezők elrejtése", hue: .honey,
+            KVExpander(closedTitle: "Tényezők", openTitle: "Tényezők", hue: .honey,
                        open: $showFactors) {
                 factorList(KVFactor.all(m.factors)).padding(.horizontal, 8).padding(.vertical, 12)
             }

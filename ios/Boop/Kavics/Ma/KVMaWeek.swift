@@ -20,7 +20,6 @@ struct KVMaHeted: View {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: KV.s12) {
                     HStack(spacing: 8) {
-                        Text("A heted").kvLabel(KVHue.lavender.ink)
                         Text(store.range).font(KVType.caption).foregroundStyle(KV.ink2)
                         Spacer(minLength: 0)
                         if store.streak > 0 { KVChip(text: "\(store.streak). hét sorban", hue: .lavender) }
@@ -35,12 +34,14 @@ struct KVMaHeted: View {
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel("A heted: \(done) kész a \(steps)-ból")
                         }
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(week.asks.isEmpty ? "Elolvasod két perc alatt" : "\(week.asks.count) gyors kérdés vár")
-                                .font(KVType.bodyStrong).foregroundStyle(KV.ink)
-                            if !week.asks.isEmpty {
-                                Text(ahWaitingLine(week)).font(KVType.caption).foregroundStyle(KV.ink2)
+                        if !week.asks.isEmpty {
+                            HStack(spacing: 6) {
+                                Image(systemName: "questionmark.bubble").font(.system(size: 18, weight: .regular))
+                                    .foregroundStyle(KVHue.lavender.ink)
+                                Text("\(week.asks.count)").font(KVType.numS).foregroundStyle(KV.ink)
                             }
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("\(week.asks.count) gyors kérdés vár. \(ahWaitingLine(week))")
                         }
                         Spacer(minLength: 0)
                     }
@@ -50,7 +51,11 @@ struct KVMaHeted: View {
             }
             .buttonStyle(.kvPress)
             .accessibilityHint("Megnyitja a heted")
-            KVPillButton(title: done > 0 ? "Folytatom" : "Kezdjük", kind: .primary, symbol: "arrow.right", action: onOpen)
+            HStack {
+                KVRoundButton(symbol: "arrow.right", label: done > 0 ? "Folytatom" : "Kezdjük",
+                              hint: "Megnyitja a heted", size: 52, primary: true, action: onOpen)
+                Spacer(minLength: 0)
+            }
         }
         .padding(KV.s20)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -72,7 +77,6 @@ struct KVMaTanulas: View {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: KV.s12) {
                     HStack(spacing: 8) {
-                        Text("Heti tanulás").kvLabel(KVHue.lavender.ink)
                         Text(tdWeekRange(card.weekStart)).font(KVType.caption).foregroundStyle(KV.ink2)
                         Spacer(minLength: 0)
                     }
@@ -107,10 +111,7 @@ struct KVMaTanulas: View {
             .buttonStyle(.kvPress)
             .accessibilityElement(children: .combine)
             .accessibilityHint("Megnyitja a heti tanulást")
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { buttons }
-                VStack(spacing: 10) { buttons }
-            }
+            HStack(spacing: 12) { buttons; Spacer(minLength: 0) }
         }
         .padding(KV.s20)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -118,9 +119,9 @@ struct KVMaTanulas: View {
     }
 
     @ViewBuilder private var buttons: some View {
-        KVPillButton(title: "Megnézem", kind: .primary, symbol: "arrow.right", wide: true, action: onOpen)
-        KVPillButton(title: "Rendben", kind: .secondary, wide: true, action: onDismiss)
-            .accessibilityHint("Elrejti a kártyát")
+        KVRoundButton(symbol: "arrow.right", label: "Megnézem", hint: "Megnyitja a heti tanulást", size: 52,
+                      primary: true, action: onOpen)
+        KVRoundButton(symbol: "checkmark", label: "Rendben", hint: "Elrejti a kártyát", size: 52, action: onDismiss)
     }
 
     /// The week as seven bars, the usable days lit, with their letters.
@@ -152,7 +153,7 @@ struct KVMaRutinScene: View {
         KVCardButton(action: tap) {
             VStack(alignment: .leading, spacing: KV.s16) {
                 HStack {
-                    Text("Rutin · \(h.week). hét / \(h.weeks)").kvLabel(KVHue.sage.ink)
+                    Text("\(h.week). hét").kvLabel(KVHue.sage.ink)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(KV.ink3)
                 }
@@ -163,16 +164,28 @@ struct KVMaRutinScene: View {
                 KVHair()
                 (typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: KV.s12))
                     : AnyLayout(HStackLayout(alignment: .top, spacing: KV.s12))) {
-                    KVFact(label: "Kcal edzésnapon", value: p.food.trainDayKcal.map { maThousands($0) } ?? "–")
-                    KVFact(label: p.sleep.bedtime.map { "Alvás · \($0)" } ?? "Alvás",
-                           value: p.sleep.needMin.map { "\($0 / 60) ó \($0 % 60) p" } ?? "–")
-                    KVFact(label: "Edzés a héten", value: "\(p.block.gymDays.count)×")
+                    fact("flame", "Kcal edzésnapon", p.food.trainDayKcal.map { maThousands($0) } ?? "–")
+                    fact("bed.double", p.sleep.bedtime.map { "Alvás · \($0)" } ?? "Alvás",
+                         p.sleep.needMin.map { "\($0 / 60) ó \($0 % 60) p" } ?? "–", sub: p.sleep.bedtime)
+                    fact("dumbbell", "Edzés a héten", "\(p.block.gymDays.count)×")
                 }
             }
             .padding(KV.s20)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Megnyitja a Rutint")
+        .accessibilityHint("Megnyitja a Rutint. " + (overview.weight.targetKg.map { "Cél \(String(format: "%.1f", $0).replacingOccurrences(of: ".", with: ",")) kilogramm." } ?? ""))
+    }
+
+    /// An icon over a value instead of a label over a value; the label is for VoiceOver.
+    private func fact(_ symbol: String, _ label: String, _ value: String, sub: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Image(systemName: symbol).font(.system(size: 15, weight: .regular)).foregroundStyle(KVHue.sage.ink)
+            Text(value).font(KVType.numS).foregroundStyle(KV.ink).lineLimit(1).minimumScaleFactor(0.7)
+            if let sub { Text(sub).font(KVType.caption).foregroundStyle(KV.ink2) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label): \(value)")
     }
 
     @ViewBuilder private var weight: some View {
@@ -185,10 +198,6 @@ struct KVMaRutinScene: View {
                         .font(KVType.numL).foregroundStyle(KV.ink)
                     Text("kg").font(KVType.callout).foregroundStyle(KV.ink2)
                     Spacer(minLength: 8)
-                    if let t = wt.targetKg {
-                        Text("cél \(String(format: "%.1f", t).replacingOccurrences(of: ".", with: ",")) kg")
-                            .font(KVType.callout).foregroundStyle(KVHue.sage.ink)
-                    }
                 }
                 KVMaWeightLine(series: wt.series.map(\.kg), projection: wt.projection.map(\.kg), target: wt.targetKg)
                     .frame(height: 64)
@@ -259,19 +268,16 @@ struct KVMaRutinCard: View {
                     }
                 }
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(words.eyebrow).kvLabel(KVHue.sage.ink)
                     Text(words.title).font(KVType.headline).foregroundStyle(KV.ink)
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    if !words.line.isEmpty {
-                        Text(words.line).font(KVType.caption).foregroundStyle(KV.ink2)
-                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    }
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(KV.ink3)
             }
             .padding(KV.s20)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(words.eyebrow). \(words.title). \(words.line)")
+        .accessibilityAddTraits(.isButton)
     }
 }

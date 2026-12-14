@@ -89,14 +89,22 @@ struct KVRoundButton: View {
     let label: String
     var hint: String? = nil
     var size: CGFloat = 44
+    /// The page's main act as an icon (✓ Megvan, ▶ Indítás, ✓ Mentés): filled sage instead of the raised pebble.
+    var primary = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: size * 0.38, weight: .regular))
-                .foregroundStyle(KV.ink2)
+            Image(systemName: symbol).font(.system(size: size * 0.38, weight: primary ? .semibold : .regular))
+                .foregroundStyle(primary ? KV.onSage : KV.ink2)
                 .frame(width: size, height: size)
-                .background { KVRaisedShape(radius: size / 2, lift: 0.55) }
+                .background {
+                    if primary {
+                        Circle().fill(KVHue.sage.strong).shadow(color: KV.liftShade, radius: 8, x: 3, y: 5)
+                    } else {
+                        KVRaisedShape(radius: size / 2, lift: 0.55)
+                    }
+                }
                 .contentShape(.circle)
         }
         .buttonStyle(.kvPress)

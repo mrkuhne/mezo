@@ -101,11 +101,13 @@ struct KVNaploPage: View {
             // the keyboard's own bar covers the field's buttons while typing: the save lives here too
             ToolbarItemGroup(placement: .keyboard) {
                 if typing, let env {
-                    Button("Mentés") { Task { await saveJournal(env) } }
+                    Button { Task { await saveJournal(env) } } label: { Label("Mentés", systemImage: "checkmark") }
+                        .labelStyle(.iconOnly)
                         .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || saving)
                 }
                 Spacer()
-                Button("Kész") { typing = false }
+                Button { typing = false } label: { Label("Kész", systemImage: "keyboard.chevron.compact.down") }
+                    .labelStyle(.iconOnly)
             }
         }
     }

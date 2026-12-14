@@ -10,6 +10,9 @@ struct KVRing<Center: View>: View {
     var hue: KVHue = .sage
     var size: CGFloat = 96
     var line: CGFloat = 10
+    /// The good zone (0…1 of the ring), painted into the groove in the hue's soft colour: the scale is read from the
+    /// ring itself, so no „cél 20–40 %” line is needed under it.
+    var band: ClosedRange<Double>? = nil
     @ViewBuilder var center: () -> Center
     @State private var shown: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -18,6 +21,11 @@ struct KVRing<Center: View>: View {
         ZStack {
             Circle().stroke(KV.well, lineWidth: line)
             Circle().stroke(KV.wellShade.opacity(0.35), lineWidth: 1).padding(-line / 2 + 0.5)
+            if let band {
+                Circle().trim(from: max(0, band.lowerBound), to: min(1, band.upperBound))
+                    .stroke(hue.soft, style: StrokeStyle(lineWidth: line - 1, lineCap: .butt))
+                    .rotationEffect(.degrees(-90))
+            }
             Circle().trim(from: 0, to: max(0.001, min(1, shown)))
                 .stroke(hue.strong, style: StrokeStyle(lineWidth: line - 3, lineCap: .round))
                 .rotationEffect(.degrees(-90))
@@ -42,6 +50,8 @@ struct KVTrack: View {
     var height: CGFloat = 8
     /// An optional second value drawn in the hue's soft colour behind the first (a target, a second lane).
     var second: Double? = nil
+    /// A target (0…1) marked by a short notch across the groove: „cél 150 g” without the words.
+    var target: Double? = nil
     @State private var shown: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -55,6 +65,11 @@ struct KVTrack: View {
                 Capsule().fill(hue.strong)
                     .frame(width: max(height, geo.size.width * min(1, max(0, shown))))
                     .opacity(value == nil || (value ?? 0) <= 0 ? 0 : 1)
+                if let target, target > 0 {
+                    Capsule().fill(KV.ink2.opacity(0.75))
+                        .frame(width: 2, height: height + 6)
+                        .offset(x: min(geo.size.width - 2, max(0, geo.size.width * min(1, target) - 1)))
+                }
             }
         }
         .frame(height: height)
@@ -172,5 +187,21 @@ struct KVNumber: View {
             .contentTransition(.numericText())
             .animation(KVMotion.component, value: text)
             .lineLimit(1).minimumScaleFactor(0.6)
+    }
+}
+
+/// Which way a value went, as a small arrow coloured by whether that is good: the direction without a sentence.
+struct KVTrend: View {
+    enum Way { case up, down, flat }
+    let way: Way
+    /// true = this way is good (sage), false = bad (brick), nil = neutral (ink2).
+    var good: Bool? = nil
+    var size: CGFloat = 12
+
+    var body: some View {
+        Image(systemName: way == .up ? "arrow.up.right" : way == .down ? "arrow.down.right" : "arrow.right")
+            .font(.system(size: size, weight: .bold))
+            .foregroundStyle(good == true ? KVHue.sage.strong : good == false ? KVHue.brick.strong : KV.ink2)
+            .accessibilityHidden(true)
     }
 }

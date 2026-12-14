@@ -49,7 +49,6 @@ struct KVMaExperts: View {
                         ForEach(SzExpertKey.council) { SzExpertOrb(expert: $0, size: typeSize.isAccessibilitySize ? 24 : 30) }
                     }
                     Spacer(minLength: 8)
-                    Text("Összes").font(KVType.callout)
                     Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
                 }
                 .foregroundStyle(KVHue.sage.ink)
@@ -58,7 +57,7 @@ struct KVMaExperts: View {
             }
             .buttonStyle(.kvPress)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Szakértők" + (e == .boop ? "" : ", \(e.name)"))
+            .accessibilityLabel("Összes szakértő" + (e == .boop ? "" : ", \(e.name)"))
             .accessibilityHint("Megnyitja Atlas szakértőinek oldalát")
             .accessibilityAddTraits(.isButton)
 
@@ -85,7 +84,7 @@ struct KVMaExperts: View {
             if d.more > 0 {
                 Button { todayOpen = true } label: {
                     HStack(spacing: 6) {
-                        Text("+\(d.more) további ma").font(KVType.callout)
+                        Text("+\(d.more)").font(KVType.callout)
                         Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
                         Spacer(minLength: 0)
                     }
@@ -94,6 +93,7 @@ struct KVMaExperts: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.kvPress)
+                .accessibilityLabel("\(d.more) további kártya ma")
                 .accessibilityHint("Megnyitja a szakértők mai kártyáit")
             }
             if let line = store.errorLine { Text(line).font(KVType.caption).foregroundStyle(KV.ink2) }
@@ -108,8 +108,9 @@ struct KVMaExperts: View {
         if let c = d.experiment, let days = c.days, let n = c.dayIndex {
             VStack(alignment: .leading, spacing: 8) {
                 dayDots(days)
-                Text("\(c.title ?? "Kísérlet") · \(n). nap a \(szBol(c.totalDays ?? days.count))")
+                Text(c.title ?? "Kísérlet")
                     .font(KVType.caption).foregroundStyle(KV.ink2).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel("\(c.title ?? "Kísérlet"), \(n). nap a \(szBol(c.totalDays ?? days.count))")
             }
         } else if let r = d.record {
             HStack(spacing: 12) {
@@ -119,7 +120,6 @@ struct KVMaExperts: View {
                             .overlay(Circle().strokeBorder(KVHue.sage.strong, lineWidth: hit ? 0 : 1.5))
                     }
                 }
-                Text("Jóslatok: \(szRecordLine(r)) bejött").font(KVType.caption).foregroundStyle(KV.ink2)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Jóslatok: \(szRecordLabel(r))")
@@ -158,24 +158,22 @@ struct KVMaExperts: View {
     @ViewBuilder private func actions(_ c: SzCardData) -> some View {
         switch c.kind {
         case .tick where !c.answered:
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { yes; no }
-                VStack(spacing: 10) { yes; no }
-            }
-        case .tick: pill("Rögzítem a mérést", primary: true) { todayOpen = true }
-        case .experimentResult where !c.answered: pill("Döntök", primary: true) { todayOpen = true }
-        case .confirm where !c.answered: pill("Válaszolok", primary: true) { todayOpen = true }
-        case .experimentOffer where !c.answered: pill("Megnézem a próbát", primary: true) { todayOpen = true }
+            HStack(spacing: 12) { yes; no; Spacer(minLength: 0) }
+        case .tick: icon("plus", "Rögzítem a mérést", primary: true) { todayOpen = true }
+        case .experimentResult where !c.answered: icon("arrow.right", "Döntök", primary: true) { todayOpen = true }
+        case .confirm where !c.answered: icon("arrow.right", "Válaszolok", primary: true) { todayOpen = true }
+        case .experimentOffer where !c.answered: icon("arrow.right", "Megnézem a próbát", primary: true) { todayOpen = true }
         case .waiting where !c.ready:
-            if let r = router { pill("Reggeli kérdés kitöltése", primary: true) { r.open(.checkin) } }
+            if let r = router { icon("plus", "Reggeli kérdés kitöltése", primary: true) { r.open(.checkin) } }
         default: EmptyView()
         }
     }
 
-    private var yes: some View { pill("Igen", primary: true) { Task { await store.tick(did: true) } } }
-    private var no: some View { pill("Nem", primary: false) { Task { await store.tick(did: false) } } }
+    private var yes: some View { icon("checkmark", "Igen", primary: true) { Task { await store.tick(did: true) } } }
+    private var no: some View { icon("xmark", "Nem", primary: false) { Task { await store.tick(did: false) } } }
 
-    private func pill(_ title: String, primary: Bool, action: @escaping () -> Void) -> some View {
-        KVPillButton(title: title, kind: primary ? .primary : .secondary, wide: true, action: action)
+    private func icon(_ symbol: String, _ label: String, primary: Bool, action: @escaping () -> Void) -> some View {
+        KVRoundButton(symbol: symbol, label: label, hint: "A szakértő mai kártyájához tartozik", size: 52,
+                      primary: primary, action: action)
     }
 }

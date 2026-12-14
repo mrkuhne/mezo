@@ -59,8 +59,8 @@ struct KVMaHero: View {
     let onYesterday: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var label: String {
-        "Atlas" + (time.map { " · " + (today ? "ma " : "") + $0 } ?? "")
+    private var spoken: String {
+        "Atlas" + (time.map { ", " + (today ? "ma " : "") + $0 } ?? "")
     }
 
     var body: some View {
@@ -71,7 +71,7 @@ struct KVMaHero: View {
                         VStack(alignment: .leading, spacing: KV.s12) {
                             HStack(spacing: 8) {
                                 KVAtlasMark(size: 22)
-                                Text(label).kvLabel(KV.ink2).lineLimit(1).minimumScaleFactor(0.8)
+                                if let time { Text(time).kvLabel(KV.ink2).lineLimit(1) }
                             }
                             Text(title).font(KVType.title).foregroundStyle(KV.ink)
                                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
@@ -90,21 +90,24 @@ struct KVMaHero: View {
             }
             .buttonStyle(.kvPress)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Atlas üzenete: \(title). \(text)")
+            .accessibilityLabel("\(spoken). Atlas üzenete: \(title). \(text)")
             .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
             .accessibilityAddTraits(.isButton)
 
-            KVPillButton(title: "Beszéljük meg", kind: .primary, symbol: "arrow.right", action: onOpen)
+            HStack {
+                KVRoundButton(symbol: "bubble.left", label: "Beszéljük meg", hint: "Megnyitja a beszélgetést Atlasszal",
+                              size: 52, primary: true, action: onOpen)
+                Spacer(minLength: 0)
+            }
 
             if let yesterday {
                 KVHair()
                 Button(action: onYesterday) {
                     HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Atlas a tegnapodról").font(KVType.bodyStrong).foregroundStyle(KV.ink)
-                            Text(yesterday).font(KVType.caption).foregroundStyle(KV.ink2).lineLimit(2)
-                                .multilineTextAlignment(.leading)
-                        }
+                        Image(systemName: "moon.stars").font(.system(size: 16, weight: .regular))
+                            .foregroundStyle(KVHue.sage.ink).accessibilityHidden(true)
+                        Text(yesterday).font(KVType.callout).foregroundStyle(KV.ink2).lineLimit(2)
+                            .multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(KV.ink3)
                     }
@@ -112,7 +115,8 @@ struct KVMaHero: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.kvPress)
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Atlas a tegnapodról: \(yesterday)")
                 .accessibilityHint("Megnyitja Atlas rövid értékelését a tegnapi napról")
             }
         }
@@ -141,10 +145,17 @@ struct KVMaDials: View {
         .fixedSize(horizontal: false, vertical: !stacked)
     }
 
+    /// Brick when the load is outside its target band; the other rings keep their hue.
+    private func ringHue(_ ring: ScoreRing, _ hue: KVHue) -> KVHue {
+        guard let band = ring.band, let p = ring.percent else { return hue }
+        return band.contains(p) ? hue : .brick
+    }
+
     private func tile(_ ring: ScoreRing, stacked: Bool) -> some View {
         let hue = ring.kind.kvMaHue
         let inner = (stacked ? AnyLayout(HStackLayout(spacing: KV.s16)) : AnyLayout(VStackLayout(spacing: KV.s8))) {
-            KVRing(value: ring.fraction, hue: hue, size: 78, line: 9) {
+            KVRing(value: ring.fraction, hue: ringHue(ring, hue), size: 78, line: 9,
+                   band: ring.band.map { Double($0.lowerBound) / 100...Double($0.upperBound) / 100 }) {
                 Text(ring.percent.map { "\($0)" } ?? "–").font(KVType.numM).foregroundStyle(KV.ink)
                     .contentTransition(.numericText())
             }
@@ -152,7 +163,7 @@ struct KVMaDials: View {
                 Text(ring.kind.title).font(KVType.callout).foregroundStyle(KV.ink).lineLimit(1).minimumScaleFactor(0.7)
                 if waiting {
                     KVBone(width: 56, height: 10).padding(.top, 4)
-                } else {
+                } else if ring.kind == .alvas {
                     Text(ring.caption).font(KVType.caption).foregroundStyle(KV.ink2)
                         .multilineTextAlignment(stacked ? .leading : .center)
                         .lineLimit(stacked ? 4 : 3).fixedSize(horizontal: false, vertical: true)
@@ -236,7 +247,7 @@ private struct KVMaFoodTile: View {
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: KV.s16) {
                 HStack {
-                    Text("Étel").kvLabel(KVHue.honey.ink)
+                    KVIcon(glyph: .etel, size: 22).foregroundStyle(KVHue.honey.ink).accessibilityHidden(true)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(KV.ink3)
                 }
@@ -255,7 +266,6 @@ private struct KVMaFoodTile: View {
                         }
                         .lineLimit(1).minimumScaleFactor(0.7)
                         KVTrack(value: kcalFraction, hue: .honey)
-                        if let points { Text("\(points) pont").font(KVType.caption).foregroundStyle(KV.ink2) }
                     }
                 }
                 macros(d)
@@ -272,20 +282,22 @@ private struct KVMaFoodTile: View {
 
     private func macros(_ d: Brief.Day) -> some View {
         let items: [(String, Int, Double, KVHue)] = [
-            ("Fehérje", d.proteinG, Double(d.proteinG) / max(Double(d.proteinTarget), 1), .clay),
-            ("Szénhidrát", d.carbsG, Double(d.carbsG) / max(Double(d.kcalTarget) * 0.5 / 4, 1), .honey),
-            ("Zsír", d.fatG, Double(d.fatG) / max(Double(d.kcalTarget) * 0.3 / 9, 1), .mist),
+            ("F", d.proteinG, Double(d.proteinG) / max(Double(d.proteinTarget), 1), .clay),
+            ("Sz", d.carbsG, Double(d.carbsG) / max(Double(d.kcalTarget) * 0.5 / 4, 1), .honey),
+            ("Zs", d.fatG, Double(d.fatG) / max(Double(d.kcalTarget) * 0.3 / 9, 1), .mist),
         ]
         let stacked = typeSize.isAccessibilitySize
         return (stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: KV.s12)) : AnyLayout(HStackLayout(alignment: .top, spacing: KV.s16))) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, m in
                 VStack(alignment: .leading, spacing: 5) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(m.0).font(KVType.caption).foregroundStyle(KV.ink2).lineLimit(1).minimumScaleFactor(0.7)
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
+                        Text(m.0).font(KVType.label).foregroundStyle(m.3.ink)
+                        Text("\(m.1) g").font(KVType.numS).foregroundStyle(KV.ink).contentTransition(.numericText())
+                            .lineLimit(1).minimumScaleFactor(0.7)
                         if stacked { Spacer(minLength: 0) }
                     }
-                    Text("\(m.1) g").font(KVType.numS).foregroundStyle(KV.ink).contentTransition(.numericText())
-                    KVTrack(value: m.2, hue: m.3, height: 6)
+                    // the target sits at 80 % of the groove, so going past it is visible
+                    KVTrack(value: min(m.2, 1.25) * 0.8, hue: m.3, height: 6, target: 0.8)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -299,7 +311,11 @@ private struct KVMaSportTile: View {
     let today: Bool
     let onOpen: () -> Void
 
-    private struct Item { let title: String; let detail: String; let time: String?; let done: Bool; let gym: Bool }
+    private struct Item {
+        let title: String; let detail: String; let time: String?; let done: Bool; let gym: Bool
+        var count: Int? = nil
+        var minutes: Int? = nil
+    }
 
     private var item: Item? {
         let d = brief.day
@@ -307,12 +323,13 @@ private struct KVMaSportTile: View {
             let minutes = s.done ? s.doneMinutes ?? s.minutes : s.minutes
             let detail = [s.exercises.isEmpty ? nil : "\(s.exercises.count) gyakorlat", minutes.map { "kb. \($0) perc" }]
                 .compactMap { $0 }.joined(separator: " · ")
-            return Item(title: s.title, detail: detail, time: s.time ?? s.plannedTime, done: s.done, gym: true)
+            return Item(title: s.title, detail: detail, time: s.time ?? s.plannedTime, done: s.done, gym: true,
+                        count: s.exercises.isEmpty ? nil : s.exercises.count, minutes: minutes)
         }
         if let sp = d.sport.first {
             let minutes = sp.done ? sp.doneMinutes ?? sp.minutes : sp.minutes
             return Item(title: SportKind(wire: sp.sport).name, detail: minutes.map { "\($0) perc" } ?? "", time: sp.time,
-                        done: sp.done, gym: false)
+                        done: sp.done, gym: false, minutes: minutes)
         }
         return nil
     }
@@ -333,7 +350,7 @@ private struct KVMaSportTile: View {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 8) {
-                        Text("Mozgás").kvLabel(KVHue.clay.ink)
+                        KVIcon(glyph: .edzes, size: 22).foregroundStyle(KVHue.clay.ink).accessibilityHidden(true)
                         Spacer(minLength: 0)
                         if let t = it?.time { Text(t).font(KVType.numS).foregroundStyle(KV.ink2) }
                     }
@@ -341,12 +358,27 @@ private struct KVMaSportTile: View {
                         .multilineTextAlignment(.leading).lineLimit(3).minimumScaleFactor(0.85)
                         .padding(.top, 4)
                     if let it, !it.detail.isEmpty {
-                        Text(it.detail).font(KVType.caption).foregroundStyle(KV.ink2).multilineTextAlignment(.leading)
+                        HStack(spacing: 5) {
+                            if it.gym, let n = it.count {
+                                Image(systemName: "list.number").font(.system(size: 11, weight: .semibold))
+                                Text("\(n)").font(KVType.caption)
+                            }
+                            if let m = it.minutes {
+                                Image(systemName: "clock").font(.system(size: 11, weight: .semibold))
+                                Text("\(m) p").font(KVType.caption)
+                            }
+                        }
+                        .foregroundStyle(KV.ink2)
                     }
                     if let steps = d.steps {
                         VStack(alignment: .leading, spacing: 5) {
-                            Text("\(maThousands(steps)) lépés").font(KVType.caption).foregroundStyle(KV.ink2)
-                            KVTrack(value: Double(steps) / Double(max(d.stepsGoal, 1)), hue: .clay, height: 6)
+                            HStack(spacing: 5) {
+                                Image(systemName: "figure.walk").font(.system(size: 11, weight: .semibold))
+                                Text(maThousands(steps)).font(KVType.caption)
+                            }
+                            .foregroundStyle(KV.ink2)
+                            KVTrack(value: min(Double(steps) / Double(max(d.stepsGoal, 1)), 1.25) * 0.8, hue: .clay, height: 6,
+                                    target: 0.8)
                         }
                         .padding(.top, 6)
                     }
@@ -361,10 +393,14 @@ private struct KVMaSportTile: View {
             .accessibilityAddTraits(.isButton)
             Spacer(minLength: 0)
             if let it, it.done {
-                Label("Kész", systemImage: "checkmark").font(KVType.bodyStrong).foregroundStyle(KVHue.sage.ink)
-                    .frame(minHeight: 44)
+                Image(systemName: "checkmark.circle.fill").font(.system(size: 24)).foregroundStyle(KVHue.sage.strong)
+                    .frame(minHeight: 44).accessibilityLabel("Kész")
             } else if it != nil, today {
-                KVPillButton(title: "Indítás", kind: .primary, wide: true, action: onOpen)
+                HStack {
+                    Spacer(minLength: 0)
+                    KVRoundButton(symbol: "play.fill", label: "Indítás", hint: "Megnyitja az Edzés fület", size: 48,
+                                  primary: true, action: onOpen)
+                }
             }
         }
         .padding(KV.s16)
@@ -388,15 +424,12 @@ private struct KVMaHealthTile: View {
         let waiting = if summary == nil, case .loading = gap { true } else { false }
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: KV.s8) {
-                Text("Egészség").kvLabel(KVHue.lavender.ink)
+                KVIcon(glyph: .test, size: 22).foregroundStyle(KVHue.lavender.ink).accessibilityHidden(true)
                 if let summary {
-                    HStack(spacing: KV.s12) {
-                        KVRing(value: Double(summary.normal) / Double(max(summary.checked, 1)), hue: .lavender,
-                               size: 64, line: 8) {
-                            Text("\(summary.normal)/\(summary.checked)").font(KVType.numS).foregroundStyle(KV.ink)
-                                .lineLimit(1).minimumScaleFactor(0.6)
-                        }
-                        Text("normál").font(KVType.callout).foregroundStyle(KV.ink2)
+                    KVRing(value: Double(summary.normal) / Double(max(summary.checked, 1)),
+                           hue: summary.off.isEmpty ? .lavender : .brick, size: 64, line: 8) {
+                        Text("\(summary.normal)/\(summary.checked)").font(KVType.numS).foregroundStyle(KV.ink)
+                            .lineLimit(1).minimumScaleFactor(0.6)
                     }
                     .padding(.vertical, 4)
                 }
@@ -407,8 +440,10 @@ private struct KVMaHealthTile: View {
                     // half-width tile: the verdict reads as a line, not a headline (the Test page carries the big one)
                     Text(headline).font(KVType.bodyStrong).foregroundStyle(KV.ink)
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    Text(sub).font(KVType.caption).foregroundStyle(KV.ink2)
-                        .multilineTextAlignment(.leading).lineLimit(4)
+                    if summary == nil {
+                        Text(sub).font(KVType.caption).foregroundStyle(KV.ink2)
+                            .multilineTextAlignment(.leading).lineLimit(4)
+                    }
                 }
                 Spacer(minLength: 0)
             }

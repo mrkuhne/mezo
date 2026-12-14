@@ -103,18 +103,8 @@ struct KVEdzesPage: View {
     private var program: some View {
         VStack(alignment: .leading, spacing: 0) {
             KVSectionLabel(index: 1, title: "Program", hue: .clay) {
-                Button(action: actions.openSettings) {
-                    HStack(spacing: 4) {
-                        Text("Termem").font(KVType.callout)
-                        Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
-                    }
-                    .foregroundStyle(KVHue.clay.ink)
-                    .frame(minHeight: 44)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.kvPress)
-                .accessibilityLabel("Mi van a termemben")
-                .accessibilityHint("Megnyitja a terem eszközeinek beállítását.")
+                KVRoundButton(symbol: "dumbbell", label: "Mi van a termemben",
+                              hint: "Megnyitja a terem eszközeinek beállítását.", action: actions.openSettings)
             }
             Group {
                 if let mezo = model.mezo {
@@ -133,9 +123,9 @@ struct KVEdzesPage: View {
         VStack(alignment: .leading, spacing: 0) {
             KVSectionLabel(index: 2, title: "Szabadon", hue: .clay)
             let cards = Group {
-                KVEdzesFreeTile(title: "Egyedi edzés", line: "Egy saját edzésed, a blokkon kívül.", cta: "Választok",
+                KVEdzesFreeTile(title: "Egyedi edzés", line: "Egy saját edzésed, a blokkon kívül. Választok.",
                                 hue: .clay, action: actions.customWorkout) { KVIcon(glyph: .edzes, size: 24) }
-                KVEdzesFreeTile(title: "Egyedi sport", line: "Futás, röplabda, bármi, amit mozogtál.", cta: "Rögzítem",
+                KVEdzesFreeTile(title: "Egyedi sport", line: "Futás, röplabda, bármi, amit mozogtál. Rögzítem.",
                                 hue: .mist, action: actions.customSport) {
                     Image(systemName: "figure.run").font(.system(size: 21, weight: .regular))
                 }
@@ -176,8 +166,8 @@ struct KVEdzesPage: View {
         VStack(alignment: .leading, spacing: 0) {
             KVSectionLabel(index: 4, title: "Izmok terhelése", hue: .clay) {
                 HStack(spacing: 10) {
-                    legend("terem", .clay)
-                    legend("sport", .mist)
+                    legend("dumbbell", .clay)
+                    legend("figure.run", .mist)
                 }
                 .accessibilityHidden(true)
             }
@@ -186,11 +176,9 @@ struct KVEdzesPage: View {
         }
     }
 
-    private func legend(_ text: String, _ hue: KVHue) -> some View {
-        HStack(spacing: 4) {
-            Circle().fill(hue.strong).frame(width: 7, height: 7)
-            Text(text).font(KVType.caption).foregroundStyle(KV.ink3)
-        }
+    /// The two lanes of the muscle bars as glyphs in their hue (gym = dumbbell, sport = runner).
+    private func legend(_ symbol: String, _ hue: KVHue) -> some View {
+        Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(hue.strong)
     }
 }
 
@@ -209,7 +197,13 @@ private struct KVEdzesHero: View {
     private var running: Bool { today.progress != nil }
     private var showsArt: Bool { !running && !typeSize.isAccessibilitySize }
 
-    private var labelText: String { [today.label, today.badge].compactMap { $0 }.joined(separator: " · ") }
+    /// „MAI EDZÉS” above the workout name is obvious and goes; the mezociklus place („3. hét · 2. nap”) and the labels
+    /// of the other states (rest, done, sport …) stay. Spoken in full either way.
+    private var labelText: String {
+        let first = (today.kind == .workout || today.kind == .potlas) ? nil : today.label
+        return [first, today.badge].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+    private var spokenLabel: String { [today.label, today.badge].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ") }
 
     private var sub: String? { today.focus ?? today.line }
 
@@ -247,8 +241,9 @@ private struct KVEdzesHero: View {
                 if today.kind == .unreachable {
                     Image(systemName: "wifi.slash").font(.system(size: 11, weight: .semibold)).foregroundStyle(KVHue.brick.ink)
                 }
-                Text(labelText).kvLabel(KVHue.clay.ink).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                if running { KVChip(text: "Fut", hue: .clay) }
+                if !labelText.isEmpty {
+                    Text(labelText).kvLabel(KVHue.clay.ink).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                }
             }
             Text(today.title).font(KVType.title).foregroundStyle(KV.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -259,65 +254,71 @@ private struct KVEdzesHero: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+        .accessibilityLabel([spokenLabel, today.title, sub, running ? "fut" : nil]
+            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
     }
 
     private func progress(_ p: Double) -> some View {
         let text = "\(Int((p * 100).rounded())) %"
         return VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                KVNumber(text: text, font: KVType.numL)
-                Text("megvan").font(KVType.callout).foregroundStyle(KV.ink2)
-            }
+            KVNumber(text: text, font: KVType.numL)
             KVTrack(value: p, hue: .clay, height: 10)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(Int((p * 100).rounded())) százalék megvan")
     }
 
+    /// Start, length, exercise count: a glyph and the value each — the caps labels are spoken only.
     private var facts: some View {
-        Group {
+        let items = ForEach(today.facts) { f in
+            HStack(spacing: 6) {
+                Image(systemName: f.icon).font(.system(size: 13, weight: .regular)).foregroundStyle(KVHue.clay.ink)
+                    .accessibilityHidden(true)
+                Text(f.value).font(KVType.numS).foregroundStyle(KV.ink).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(f.label)
+            .accessibilityValue(f.value)
+        }
+        return Group {
             if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: KV.s12) { ForEach(today.facts) { KVFact(label: $0.label, value: $0.value) } }
+                VStack(alignment: .leading, spacing: KV.s12) { items }
             } else {
-                HStack(alignment: .top, spacing: KV.s12) { ForEach(today.facts) { KVFact(label: $0.label, value: $0.value) } }
+                HStack(alignment: .top, spacing: KV.s12) { items }
             }
         }
     }
 
+    /// Icon buttons only (the old words are the spoken labels): the main act filled, the rest quiet pebbles.
     @ViewBuilder private var actionsBlock: some View {
-        VStack(alignment: .leading, spacing: KV.s8) {
+        HStack(spacing: KV.s12) {
             switch today.primary {
             case .start:
-                KVPillButton(title: "Indítás", kind: .primary, symbol: "play.fill", wide: true, action: actions.start)
+                KVRoundButton(symbol: "play.fill", label: "Indítás", hint: "Elindítja a mai edzést.", size: 52,
+                              primary: true, action: actions.start)
             case .resume:
-                KVPillButton(title: "Folytatom", kind: .primary, symbol: "play.fill", wide: true, action: actions.start)
+                KVRoundButton(symbol: "play.fill", label: "Folytatom", hint: "Folytatja a futó edzést.", size: 52,
+                              primary: true, action: actions.start)
             case .result:
-                KVPillButton(title: "Megnézem a mai eredményt", kind: .secondary, symbol: "medal", wide: true,
-                             action: actions.result)
+                KVRoundButton(symbol: "medal", label: "Megnézem a mai eredményt",
+                              hint: "Megnyitja a mai edzés eredményét.", size: 52, primary: true, action: actions.result)
             case .none:
                 EmptyView()
             }
-            let quiet = today.primary != .none
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: KV.s8) { extras(quiet) }
-                VStack(alignment: .leading, spacing: KV.s4) { extras(quiet) }
+            if today.canPickOtherDay {
+                KVRoundButton(symbol: "calendar",
+                              label: today.primary == .none ? "Másik napot csinálok ma" : "Másik nap",
+                              hint: "Egy másik nap edzését csinálod meg ma.", action: actions.otherDay)
             }
-        }
-    }
-
-    /// „Másik nap”, „Aznapi mozgás”, „Mégis a mai napot csinálom” — quiet next to a primary action, raised without one.
-    @ViewBuilder private func extras(_ quiet: Bool) -> some View {
-        let kind: KVPillButton.Kind = quiet ? .quiet : .secondary
-        if today.canPickOtherDay {
-            KVPillButton(title: today.primary == .none ? "Másik napot csinálok ma" : "Másik nap", kind: kind,
-                         symbol: "arrow.left.arrow.right", hue: .clay, action: actions.otherDay)
-        }
-        if today.movement {
-            KVPillButton(title: "Aznapi mozgás", kind: kind, symbol: "figure.mixed.cardio", hue: .clay,
-                         action: actions.movement)
-        }
-        if today.canTakeToday {
-            KVPillButton(title: "Mégis a mai napot csinálom", kind: .quiet, hue: .clay, action: actions.takeToday)
+            if today.movement {
+                KVRoundButton(symbol: "figure.mixed.cardio", label: "Aznapi mozgás",
+                              hint: "Megnyitja a nap mozgását.", action: actions.movement)
+            }
+            if today.canTakeToday {
+                KVRoundButton(symbol: "arrow.uturn.backward", label: "Mégis a mai napot csinálom",
+                              hint: "Visszaveszi a mai edzést.", action: actions.takeToday)
+            }
         }
     }
 }
@@ -355,7 +356,7 @@ private struct KVEdzesMezoCard: View {
         KVCardButton(action: onOpen) {
             VStack(alignment: .leading, spacing: KV.s12) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text("Mezociklus · \(mezo.week). hét / \(mezo.weeks)").kvLabel(KVHue.clay.ink)
+                    Text("\(mezo.week). hét / \(mezo.weeks)").kvLabel(KVHue.clay.ink)
                     Spacer(minLength: 8)
                     Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(KV.ink3)
                 }
@@ -370,18 +371,13 @@ private struct KVEdzesMezoCard: View {
                     .frame(height: 64)
                     .padding(.top, 4)
                 if let now = phase(mezo.week - 1) {
-                    HStack(spacing: 6) {
-                        Text("Most: \(now)").font(KVType.caption).foregroundStyle(KV.ink2)
-                        if !deloads.isEmpty {
-                            Text("· szaggatott = pihenőhét").font(KVType.caption).foregroundStyle(KV.ink3)
-                        }
-                    }
+                    KVChip(text: now, hue: .clay)
                 }
             }
             .padding(KV.s20)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Mezociklus: \(mezo.title), \(mezo.week). hét a \(mezo.weeks)-ből. \(phase(mezo.week - 1) ?? "")")
+        .accessibilityLabel("Mezociklus: \(mezo.title), \(mezo.week). hét a \(mezo.weeks)-ből. \(phase(mezo.week - 1) ?? ""). A szaggatott oszlop pihenőhét.")
         .accessibilityHint("Megnyitja a mezociklus részleteit")
         .accessibilityAddTraits(.isButton)
     }
@@ -392,19 +388,15 @@ private struct KVEdzesBuildCard: View {
     let onOpen: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: KV.s12) {
+        HStack(alignment: .center, spacing: KV.s12) {
             KVIcon(glyph: .edzes, size: 26).foregroundStyle(KVHue.clay.ink)
-            Text("Mezociklus").kvLabel(KVHue.clay.ink)
             Text(RutinFeature.enabled ? "Építsd fel a Rutinod" : "Mezociklus építése / indítása")
                 .font(KVType.title).foregroundStyle(KV.ink).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
-            Text(RutinFeature.enabled
-                 ? "Most nincs futó mezociklusod. Az edzésblokk a Rutinnal indul: cél, edzés, étel és alvás egyben."
-                 : "Most nincs futó mezociklusod. Építs újat az évad edzésnapjaira, vagy indíts el egyet a sablonjaid közül.")
-                .font(KVType.body).foregroundStyle(KV.ink2).fixedSize(horizontal: false, vertical: true)
-            KVPillButton(title: RutinFeature.enabled ? "Rutin építése" : "Építés vagy indítás", kind: .primary,
-                         symbol: "plus", action: onOpen)
-                .padding(.top, KV.s4)
+            KVRoundButton(symbol: "plus", label: RutinFeature.enabled ? "Rutin építése" : "Építés vagy indítás",
+                          hint: "Most nincs futó mezociklusod. Az edzésblokk innen indul.", size: 52, primary: true,
+                          action: onOpen)
         }
         .padding(KV.s20)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -416,8 +408,8 @@ private struct KVEdzesBuildCard: View {
 
 private struct KVEdzesFreeTile<Icon: View>: View {
     let title: String
+    /// Spoken only (VoiceOver hint): what the tile is for.
     let line: String
-    let cta: String
     let hue: KVHue
     let action: () -> Void
     @ViewBuilder var icon: () -> Icon
@@ -427,13 +419,9 @@ private struct KVEdzesFreeTile<Icon: View>: View {
             VStack(alignment: .leading, spacing: 6) {
                 icon().foregroundStyle(hue.ink).frame(height: 28, alignment: .leading)
                 Text(title).font(KVType.bodyStrong).foregroundStyle(KV.ink).padding(.top, 4)
-                Text(line).font(KVType.caption).foregroundStyle(KV.ink2).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 6)
-                HStack(spacing: 4) {
-                    Text(cta).font(KVType.callout)
-                    Image(systemName: "arrow.right").font(.system(size: 11, weight: .semibold))
-                }
-                .foregroundStyle(hue.ink)
+                Image(systemName: "arrow.right").font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(hue.ink)
             }
             .padding(16)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -451,33 +439,31 @@ private struct KVEdzesFreeTile<Icon: View>: View {
 private struct KVEdzesLoadTile: View {
     let load: EdzesFulLoad
 
-    private var word: String {
-        switch load.status { case .calibrating: "Tanulom"; case .low: "Alacsony"; case .optimal: "Optimális"; case .high: "Magas" }
-    }
-    private var wordColor: Color {
-        switch load.status {
-        case .calibrating: KV.ink3
-        case .low: KV.ink2
-        case .optimal: KVHue.sage.ink
-        case .high: KVHue.brick.ink
-        }
-    }
-    private var footer: String {
-        load.status == .calibrating ? "Még tanulom, kell néhány hét adat" : "Optimális sáv: \(load.low)–\(load.high)"
+    /// Fine = the page hue, too much = brick; the optimal zone is painted into the groove, the direction is an arrow.
+    private var hue: KVHue { load.status == .high ? .brick : .clay }
+    private var bandRange: ClosedRange<Double>? {
+        guard load.status != .calibrating, load.top > 0 else { return nil }
+        let lo = Double(load.low) / Double(load.top), hi = Double(load.high) / Double(load.top)
+        return lo <= hi ? max(0, lo)...min(1, hi) : nil
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: KV.s12) {
-            Text("\(load.title) terhelés").kvLabel(KV.ink2).fixedSize(horizontal: false, vertical: true)
+            Text(load.title).kvLabel(KV.ink2).fixedSize(horizontal: false, vertical: true)
             KVRing(value: load.value > 0 ? Double(load.value) / Double(max(1, load.top)) : nil,
-                   hue: load.status == .high ? .brick : .clay, size: 84) {
+                   hue: hue, size: 84, band: bandRange) {
                 Text("\(load.value)").font(KVType.numM).foregroundStyle(KV.ink)
             }
             .frame(maxWidth: .infinity)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(word).font(KVType.bodyStrong).foregroundStyle(wordColor)
-                Text(footer).font(KVType.caption).foregroundStyle(KV.ink2).fixedSize(horizontal: false, vertical: true)
+            Group {
+                switch load.status {
+                case .calibrating: Text("Tanulom").font(KVType.caption).foregroundStyle(KV.ink3)
+                case .low: KVTrend(way: .up, good: nil, size: 14)
+                case .optimal: KVTrend(way: .flat, good: true, size: 14)
+                case .high: KVTrend(way: .down, good: false, size: 14)
+                }
             }
+            .frame(maxWidth: .infinity)
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -496,18 +482,28 @@ private struct KVEdzesSportCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: KV.s16) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Sport a héten").kvLabel(KVHue.mist.ink)
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    KVNumber(text: "\(sport.done)", font: KVType.numXL)
-                    Text(sport.planned > 0 ? "/ \(sport.planned) alkalom" : "alkalom")
-                        .font(KVType.callout).foregroundStyle(KV.ink2)
+            HStack(alignment: .center, spacing: 10) {
+                Image(systemName: "figure.run").font(.system(size: 20, weight: .regular)).foregroundStyle(KVHue.mist.ink)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        KVNumber(text: "\(sport.done)", font: KVType.numXL)
+                        if sport.planned > 0 {
+                            Text("/ \(sport.planned)").font(KVType.callout).foregroundStyle(KV.ink2)
+                        }
+                    }
+                    if sport.planned > 0 {
+                        KVPills(count: sport.planned, first: min(sport.done, sport.planned), hue: .mist)
+                    }
                 }
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Sport a héten")
+                .accessibilityValue(sport.planned > 0 ? "\(sport.done) a \(sport.planned) tervezett alkalomból" : "\(sport.done) alkalom")
+                Spacer(minLength: 8)
+                buttons
             }
             if sport.rows.isEmpty {
-                Text("Ezen a héten nincs tervezett sport.").font(KVType.body).foregroundStyle(KV.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
+                EmptyView()
             } else {
                 VStack(spacing: 0) {
                     ForEach(Array(sport.rows.prefix(3).enumerated()), id: \.element.id) { i, r in
@@ -526,19 +522,15 @@ private struct KVEdzesSportCard: View {
                     }
                 }
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: KV.s8) { buttons(wide: true) }
-                VStack(spacing: KV.s8) { buttons(wide: true) }
-            }
         }
         .padding(KV.s20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .kvRaised()
     }
 
-    @ViewBuilder private func buttons(wide: Bool) -> some View {
-        KVPillButton(title: "Részletek", kind: .secondary, symbol: "arrow.right", wide: wide, action: onDetails)
-        KVPillButton(title: "Rögzítés", kind: .secondary, symbol: "plus", wide: wide, action: onLog)
+    @ViewBuilder private var buttons: some View {
+        KVRoundButton(symbol: "arrow.right", label: "Részletek", hint: "Megnyitja a Sport szobát.", action: onDetails)
+        KVRoundButton(symbol: "plus", label: "Rögzítés", hint: "Új sport rögzítése.", action: onLog)
     }
 }
 
@@ -551,7 +543,7 @@ private struct KVEdzesMuscles: View {
     var body: some View {
         Group {
             if muscles.isEmpty {
-                Text("Ezen a héten még nincs terhelés. Az első edzés vagy sport után itt látod, melyik izmod mennyire terhelt.")
+                Text("Még nincs terhelés.")
                     .font(KVType.body).foregroundStyle(KV.ink2).fixedSize(horizontal: false, vertical: true)
             } else {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: KV.s16, alignment: .topLeading),

@@ -76,13 +76,16 @@ struct KVEtelJobRow: View {
             case .waiting:
                 if online { KVEtelProgress() }
             case .ready:
-                actions(KVPillButton(title: "Megnézem", kind: .primary) { onAction(.edit) },
-                        KVPillButton(title: "Elvetem", kind: .secondary) { onAction(.discard) })
+                actions(KVRoundButton(symbol: "arrow.right", label: "Megnézem", hint: "Megnyitja a kártyát jóváhagyásra.",
+                                      primary: true) { onAction(.edit) },
+                        KVRoundButton(symbol: "xmark", label: "Elvetem", hint: "Törli a kártyát és a fotót.") { onAction(.discard) })
             case .failed:
-                actions(KVPillButton(title: "Újra", kind: .primary) { onAction(.retry) },
-                        KVPillButton(title: "Elvetem", kind: .secondary) { onAction(.discard) })
+                actions(KVRoundButton(symbol: "arrow.clockwise", label: "Újra", hint: "Újrapróbálja az elemzést.",
+                                      primary: true) { onAction(.retry) },
+                        KVRoundButton(symbol: "xmark", label: "Elvetem", hint: "Törli a kártyát és a fotót.") { onAction(.discard) })
             case .photoWaiting:
-                KVPillButton(title: "Fotó feltöltése", kind: .primary) { onAction(.retryPhoto) }
+                KVRoundButton(symbol: "icloud.and.arrow.up", label: "Fotó feltöltése", hint: "Feltölti a telefonon várakozó fotót.",
+                              primary: true) { onAction(.retryPhoto) }
             }
         }
         .padding(KV.s16)
@@ -110,9 +113,9 @@ struct KVEtelJobRow: View {
     private var label: String {
         switch card.state {
         case .waiting: online ? "Atlas elemzi" : "A telefonon van"
-        case .ready: "Kész · jóváhagyásra vár"
+        case .ready: "Kész"
         case .failed: "Nem sikerült"
-        case .photoWaiting: "A fotó még a telefonon van"
+        case .photoWaiting: "A telefonon"
         }
     }
 }
@@ -121,6 +124,31 @@ private extension PendingDraft {
     /// Waiting and photo-waiting rows are quiet paper; ready and failed carry their hue.
     var stateIsPlain: Bool {
         switch state { case .waiting, .photoWaiting: true; default: false }
+    }
+}
+
+/// The three macros of a meal as one thin bar in the page's macro colours (protein clay, carbs honey, fat mist), each
+/// segment as wide as its share of the meal's energy (4 / 4 / 9 kcal per gram). The grams live in the row's
+/// VoiceOver label and in the meal's own page. A kit candidate (`KVMacroBar`).
+struct KVEtelMacroBar: View {
+    let p: Int, c: Int, f: Int
+
+    var body: some View {
+        let parts: [(Double, KVHue)] = [(Double(p) * 4, .clay), (Double(c) * 4, .honey), (Double(f) * 9, .mist)]
+        let total = parts.reduce(0) { $0 + $1.0 }
+        GeometryReader { geo in
+            HStack(spacing: 2) {
+                ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
+                    if part.0 > 0 {
+                        Capsule().fill(part.1.strong)
+                            .frame(width: max(4, (geo.size.width - 4) * CGFloat(part.0 / max(total, 1))))
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .frame(height: 6)
+        .accessibilityHidden(true)
     }
 }
 
