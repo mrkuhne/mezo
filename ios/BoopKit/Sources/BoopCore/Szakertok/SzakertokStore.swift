@@ -163,12 +163,13 @@ public final class SzakertokStore {
     }
 
     /// „Hasznos” / „Nem hasznos” on a closed weekly prediction (mezo-r36n9.457): the chip is marked at once on the Ma
-    /// card and the page; changing his mind overwrites it. Offline it waits in the outbox, where an older answer for
-    /// the same prediction that has not gone out yet is dropped, so only the last one is sent.
+    /// card and the page; changing his mind overwrites it. Offline it waits in the outbox; any older answer for the
+    /// same prediction still waiting (or refused) is dropped first, so only the last one is ever sent.
     public func rate(predictionID: String, _ answer: SzFeedback) async {
         let before = snapshot
         feedbacks[predictionID] = answer
         applyFeedback(predictionID, answer)
+        await dropQueuedFeedback(for: predictionID)
         await submit(SzakertokAnswerPayload(action: "feedback", ref: predictionID, value: answer.rawValue), rollbackTo: before) { (client) async throws(PlanFetchError) in
             try await client.rate(predictionID: predictionID, verdict: answer.rawValue)
         }
@@ -239,6 +240,18 @@ public final class SzakertokStore {
         return Self.dayString(date.addingTimeInterval(-86_400))
     }
 
+    /// A newer „Hasznos volt?” answer replaces any older one for the same prediction that is still waiting or was
+    /// refused — whether the new one then goes out online or waits itself, a stale answer never follows it.
+    private func dropQueuedFeedback(for ref: String) async {
+        guard let outbox else { return }
+        for old in await outbox.queue where old.kind == .szakertokAnswer {
+            if let p = RitmusPayload.decode(SzakertokAnswerPayload.self, from: old.payload),
+               p.action == "feedback", p.ref == ref {
+                await outbox.remove(old.id)
+            }
+        }
+    }
+
     private func queue(_ payload: SzakertokAnswerPayload, rollback: Snapshot) async {
         guard let outbox else {
             restore(rollback)
@@ -246,15 +259,6 @@ public final class SzakertokStore {
             return
         }
         let day = today?.day ?? Self.dayString(clock())
-        if payload.action == "feedback" {
-            // a later „Hasznos volt?” answer replaces one still waiting for the same prediction
-            for old in await outbox.pending where old.kind == .szakertokAnswer {
-                if let p = RitmusPayload.decode(SzakertokAnswerPayload.self, from: old.payload),
-                   p.action == "feedback", p.ref == payload.ref {
-                    await outbox.remove(old.id)
-                }
-            }
-        }
         let item = OutboxItem(kind: .szakertokAnswer, date: day, capturedAt: clock(), payload: RitmusPayload.encode(payload))
         do {
             try await outbox.enqueue(item)

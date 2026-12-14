@@ -237,5 +237,20 @@ struct SzakertokStoreTests {
         #expect(queued.first.flatMap { RitmusPayload.decode(SzakertokAnswerPayload.self, from: $0.payload) }
                 == SzakertokAnswerPayload(action: "feedback", ref: "w1", value: "down"))
     }
-}
 
+    /// Review finding (mezo-r36n9.457): an answer left in the outbox must not overwrite a newer one sent online.
+    @Test func testRate_offlineThenOnlineChange_dropsQueuedAnswer() async {
+        let stub = StubTransport()
+        stub.on("getSzakertokToday", .json(200, Self.weeklyTodayJSON))
+        stub.on("putFeedback", .fail(URLError(.notConnectedToInternet)))
+        let outbox = Outbox(directory: Self.tempDir("rate-online"), sender: NoSender())
+        let store = SzakertokStore(client: Self.client(stub), cache: nil, outbox: outbox, clock: { szNow })
+        await store.load()
+        await store.rate(predictionID: "w1", .up)
+        #expect(await outbox.queue.count == 1)
+        stub.on("putFeedback", .json(200, "{}"))
+        await store.rate(predictionID: "w1", .down)
+        #expect(await outbox.queue.isEmpty)
+        #expect(store.today?.cards.first?.result?.feedback == .down)
+    }
+}

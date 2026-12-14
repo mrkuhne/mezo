@@ -11,7 +11,6 @@ struct SzakertokPage: View {
     let store: SzakertokStore
     let onClose: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// „Hasznos volt?” answers given on this page (spike: local only).
 
     private var page: SzakertokPageData? { store.page }
 

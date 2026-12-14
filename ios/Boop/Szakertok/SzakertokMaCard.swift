@@ -45,7 +45,6 @@ struct SzakertokMaCard: View {
     let onTick: (Bool) -> Void
     var onCheckin: (() -> Void)? = nil
     var onFeedback: (String, SzFeedback) -> Void = { _, _ in }
-    /// Answers given on this card, ahead of the server's copy (the store updates it in the real build).
 
     var body: some View {
         let d = SzMaDigest(cards)
