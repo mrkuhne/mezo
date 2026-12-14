@@ -3,7 +3,7 @@ title: Boop — paid tiers (Free · Plus · Pro) and the Boop credit
 date: 2026-12-14
 issue: mezo-r36n9.458
 epic: mezo-r36n9
-status: draft — waiting for the owner's OK
+status: approved by the owner 2026-12-14 („Igen, jöhet”)
 economic model: docs/superpowers/research/fizetos-szintek/ (Artifact https://claude.ai/artifact/SgARxSVcmQB5YhLJbcUQei)
 ---
 
