@@ -5395,5 +5395,27 @@
     "szulo": "mezo-r36n9",
     "cim": "Kredit a megtervezett napért, nem a naplózásért",
     "mit_kapsz": "Kreditet az kap, aki megcsinálja, amit a napra tervezett: reggeli és esti lánc, mind a négy check-in, kalória és fehérje a célon, a tervezett edzés, plusz tökéletes nap és tökéletes hét. A Keretem oldalon látod, mi van már meg ma, mennyi jött tegnap, és hány tökéletes nap kell még a heti jutalomhoz. A kézi naplózás nem ér többet, mint az automatikus adat."
+  },
+  "mezo-r36n9.482": {
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Üzlet — fizetős szintek és kredit",
+    "szulo": "mezo-r36n9",
+    "cim": "Kredit: a láncok napi olvasása a Szokásokhoz költözik",
+    "mit_kapsz": "Belső rendrakás: a láncok napi állapotát (kész, kimaradt, szünetel) egyetlen helyen, a Szokásoknál számolja a rendszer, így a kredit és a Szokások mindig ugyanazt mondja. Neked nincs teendőd, semmi nem látszik másként."
+  },
+  "mezo-r36n9.483": {
+    "tipus": "Apróságok",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Üzlet — fizetős szintek és kredit",
+    "szulo": "mezo-r36n9",
+    "cim": "Keretem: hajnal előtt „éjjel dől el” a tegnapi kreditnél",
+    "mit_kapsz": "Éjfél és fél öt között a Keretem a tegnapi kreditnél nem +0,0-t mutat, hanem azt, hogy éjjel dől el."
   }
 }
