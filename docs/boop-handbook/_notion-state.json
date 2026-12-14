@@ -826,7 +826,7 @@
     },
     "kezikonyv:09-boop/boop-latja-es-kesz-kerdesek": {
       "page_id": "4168968e-752b-8173-b999-d70c4608d5b9",
-      "hash": "20ec3cf8411f"
+      "hash": "2e3ccbec9d27"
     },
     "kezikonyv:09-boop/boop-mindent-lat": {
       "page_id": "4168968e-752b-8188-b37f-ed235475ede7",
@@ -6114,7 +6114,7 @@
     },
     "jegyek:mezo-r36n9.468": {
       "page_id": "4368968e-752b-815d-b59e-c471ae2ab2ac",
-      "hash": "b8a38ab72cba"
+      "hash": "1122c44fd7e3"
     },
     "jegyek:mezo-r36n9.467": {
       "page_id": "4368968e-752b-819e-9160-c06b10525923",
@@ -6155,6 +6155,18 @@
     "kiadasok:acda2b057": {
       "page_id": "4368968e-752b-8109-ad69-ca1df213966e",
       "hash": "b6eb2c3be574"
+    },
+    "kiadasok:14364dd97": {
+      "page_id": "4368968e-752b-8120-a080-ecf11bad3f76",
+      "hash": "d565bd8f41ce"
+    },
+    "kiadasok:ab60842ad": {
+      "page_id": "4368968e-752b-812d-b5d7-de915ccf0709",
+      "hash": "3429e338f892"
+    },
+    "kiadasok:c273223b9": {
+      "page_id": "4368968e-752b-8159-a763-e58dca31b098",
+      "hash": "84cbb57334dc"
     }
   }
 }
