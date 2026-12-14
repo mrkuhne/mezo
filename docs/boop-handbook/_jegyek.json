@@ -5296,5 +5296,27 @@
     "szulo": "mezo-r36n9",
     "cim": "Régi, nem használt fiókmező eltávolítása",
     "mit_kapsz": "A szerver adatbázisából kikerül egy régi, már semmire nem használt jelző a fiókokról. A felhasználó ebből semmit nem lát."
+  },
+  "mezo-r36n9.474": {
+    "tipus": "Funkció",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Üzlet — fizetős szintek és kredit",
+    "szulo": "mezo-r36n9",
+    "cim": "A kredit képernyőinek angol szövege",
+    "mit_kapsz": "A Keretem, a szintválasztó, a kreditcsomag és a feloldó lap angol szövegének átnézése, amikor a nyelvváltás ezekhez a képernyőkhöz ér."
+  },
+  "mezo-r36n9.475": {
+    "tipus": "Funkció",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Üzlet — fizetős szintek és kredit",
+    "szulo": "mezo-r36n9",
+    "cim": "A szintek újraárazása egy hónap mérés után",
+    "mit_kapsz": "Egy hónap valódi használat után újra megmérjük, mennyibe kerül egy mély válasz, egy gyors válasz és a háttérmunka, és új kereteket, árakat javaslok — app-frissítés nélkül, csak a szerver beállításával."
   }
 }
