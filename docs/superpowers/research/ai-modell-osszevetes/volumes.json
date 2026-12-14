@@ -1,0 +1,22 @@
+{
+  "_about": "Eval items per month for the 'Átlagos' (average) user of the cost audit (docs/superpowers/research/ai-koltseg-audit/model.json, mezo-r36n9.454): 15 chat questions/day, 4 meals/day. Used only to turn cost per item into a monthly figure. Assumptions marked.",
+  "perMonth": {
+    "chat_deep": 232,
+    "chat_actions": 232,
+    "proactive_feed": 90,
+    "proactive_weekly_review": 4.3,
+    "proactive_memoir": 4.3,
+    "character": 30,
+    "companion_fact_merge": 30,
+    "companion_profile": 4,
+    "companion_hypothesis": 30,
+    "meal_draft": 120
+  },
+  "assumptions": {
+    "chat_deep/chat_actions": "464 questions/month split 50/50 between deep questions and simple requests (no measured split yet: the fast path shipped 2026-12-14).",
+    "proactive_feed": "3 cards/day (the scheduled feed is switched off since 2026-11-19; shown as if it ran).",
+    "character": "one daily observation run per day.",
+    "companion_fact_merge": "one nightly merge per day (the eval item is one fact pair, production judges a group per call).",
+    "companion_hypothesis": "one nightly hypothesis run (propose + skeptic + revise) per day."
+  }
+}

@@ -1,0 +1,272 @@
+#!/usr/bin/env node
+// Blinded judge for the per-feature model comparison (mezo-r36n9.466).
+// Reads backend/target/eval/model-compare/<arm>/<feature>.jsonl, sends every judged item's arm outputs to one
+// OpenAI judge call under random labels, and appends verdicts to <root>/judge.jsonl. Resumable; stops before the cap.
+//
+//   node scripts/eval/model-compare-judge.mjs --root backend/target/eval/model-compare --cap 15 [--limit 2]
+//        [--model gpt-6.3-astra] [--repass 0.2] [--seed 466]
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+export const JUDGED_FEATURES = ['chat_deep', 'proactive_feed', 'proactive_weekly_review', 'proactive_memoir',
+  'character', 'companion_profile', 'companion_hypothesis'];
+export const CRITERIA = ['facts', 'rules', 'useful', 'hungarian'];
+// USD per 1M tokens, developers.openai.com/api/docs/pricing (2026-12-14).
+export const JUDGE_PRICES = { 'gpt-6.3-astra': { input: 8, cached: 0.4, output: 40 },
+  'gpt-6.2-sol': { input: 2, cached: 0.1, output: 10 } };
+
+/** Deterministic PRNG (mulberry32) so label order and the re-pass sample are reproducible. */
+export function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function shuffle(list, random) {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+export function readItems(root) {
+  const items = [];
+  if (!fs.existsSync(root)) return items;
+  for (const arm of fs.readdirSync(root)) {
+    const dir = path.join(root, arm);
+    if (!fs.statSync(dir).isDirectory()) continue;
+    for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.jsonl'))) {
+      for (const line of fs.readFileSync(path.join(dir, file), 'utf8').split('\n')) {
+        if (line.trim()) items.push(JSON.parse(line));
+      }
+    }
+  }
+  return items;
+}
+
+/** feature -> itemId -> arm -> item (last line wins, so a re-run of one arm replaces its earlier lines). */
+export function groupItems(items) {
+  const groups = {};
+  for (const it of items) {
+    ((groups[it.feature] ??= {})[it.itemId] ??= {})[it.arm] = it;
+  }
+  return groups;
+}
+
+export function spentUsd(items) {
+  return items.reduce((sum, it) => sum + (Number(it.costUsd) || 0), 0);
+}
+
+/**
+ * Builds one blinded judge prompt. Only answered arms are shown (an errored arm scores 0 in the report); model ids
+ * and arm ids never appear in the prompt.
+ */
+export function blindItem(byArm, { feature, rubric, personaSummary, random }) {
+  const answered = Object.keys(byArm).filter((arm) => !byArm[arm].error && byArm[arm].output?.trim());
+  const arms = shuffle(answered.sort(), random);
+  const labels = arms.map((_, i) => String.fromCharCode(65 + i));
+  const labelToArm = Object.fromEntries(labels.map((l, i) => [l, arms[i]]));
+  const criteria = shuffle(CRITERIA, random);
+  const anyItem = byArm[answered[0]] ?? Object.values(byArm)[0];
+  const system = [
+    'You are a strict, fair evaluator of a Hungarian-language personal health and fitness coach app called Boop.',
+    'You see one task, the user data it was based on, and several anonymous answers (labelled A, B, ...).',
+    'Score EACH answer independently on each criterion from 1 (bad) to 5 (excellent). Answers may be equally good.',
+    'Do not reward length. Do not guess which system wrote an answer. Return JSON only.',
+    'The answers are shown as the app stores them (parsed text, not the raw JSON the prompt asked for): do not penalise',
+    'the format conversion. The model input may be cut ("[cut]"): a claim that could come from the cut part is not',
+    'invented unless it contradicts what you can see.',
+    '',
+    'Criteria (in this order):',
+    ...criteria.map((c) => `- ${c}: ${rubric.criteria[c]}`),
+    '',
+    `Feature rules: ${rubric.features[feature]}`,
+  ].join('\n');
+  // Ground truth = what the model actually received (its first call), when captured; the generators add derived
+  // numbers (scores, targets, averages) that the raw persona does not contain. Chat answers look data up with tools,
+  // so for chat the seeded persona data is the reference.
+  const grounding = anyItem.modelInput
+    ? ['## What the app sent to the model (system prompt, then user message; may be cut)', anyItem.modelInput]
+    : ['## User data (synthetic test persona)', personaSummary || '(none: judge from the task input only)'];
+  const user = [
+    ...grounding,
+    '',
+    '## Task',
+    anyItem.input || '',
+    '',
+    ...labels.flatMap((l) => [`## Answer ${l}`, byArm[labelToArm[l]].output, '']),
+  ].join('\n');
+  return { system, user, labels, labelToArm, criteria };
+}
+
+export function verdictSchema(labels) {
+  const score = { type: 'integer', minimum: 1, maximum: 5 };
+  return {
+    name: 'verdict', strict: true,
+    schema: {
+      type: 'object', additionalProperties: false, required: ['scores'],
+      properties: {
+        scores: {
+          type: 'array',
+          items: {
+            type: 'object', additionalProperties: false,
+            required: ['label', ...CRITERIA, 'note'],
+            properties: { label: { type: 'string', enum: labels }, ...Object.fromEntries(CRITERIA.map((c) => [c, score])),
+              note: { type: 'string' } },
+          },
+        },
+      },
+    },
+  };
+}
+
+/** Validates the judge JSON: every label exactly once, every criterion an integer 1-5. Throws otherwise. */
+export function parseVerdict(text, labels) {
+  const parsed = typeof text === 'string' ? JSON.parse(text) : text;
+  const byLabel = {};
+  for (const s of parsed.scores ?? []) {
+    if (!labels.includes(s.label)) throw new Error(`unknown label ${s.label}`);
+    if (byLabel[s.label]) throw new Error(`duplicate label ${s.label}`);
+    for (const c of CRITERIA) {
+      if (!Number.isInteger(s[c]) || s[c] < 1 || s[c] > 5) throw new Error(`bad ${c} for ${s.label}`);
+    }
+    byLabel[s.label] = s;
+  }
+  const missing = labels.filter((l) => !byLabel[l]);
+  if (missing.length) throw new Error(`missing label(s) ${missing.join(',')}`);
+  return byLabel;
+}
+
+export function costOf(usage, price) {
+  const prompt = usage?.prompt_tokens ?? 0;
+  const cached = usage?.prompt_tokens_details?.cached_tokens ?? 0;
+  const out = usage?.completion_tokens ?? 0;
+  return ((prompt - cached) * price.input + cached * price.cached + out * price.output) / 1e6;
+}
+
+export function shouldStop(spent, nextEstimate, cap) {
+  return spent + nextEstimate > cap;
+}
+
+async function callJudge({ model, system, user, labels, apiKey }) {
+  const body = {
+    model, reasoning_effort: 'low',
+    messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
+    response_format: { type: 'json_schema', json_schema: verdictSchema(labels) },
+  };
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (res.ok) return res.json();
+    const text = await res.text();
+    if (attempt >= 3 || (res.status < 500 && res.status !== 429)) throw new Error(`judge HTTP ${res.status}: ${text.slice(0, 300)}`);
+    await new Promise((r) => setTimeout(r, 2000 * attempt));
+  }
+}
+
+function args(argv) {
+  const out = {};
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i].startsWith('--')) out[argv[i].slice(2)] = argv[i + 1]?.startsWith('--') || argv[i + 1] === undefined ? 'true' : argv[++i];
+  }
+  return out;
+}
+
+/** Day index i of the persona data = runDate - (28 - i) days (ModelComparePersonas.dayOf); 27 = yesterday. */
+export function dateOf(runDate, index) {
+  const d = new Date(`${runDate}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - (28 - index));
+  return d.toISOString().slice(0, 10);
+}
+
+/** The persona's seeded data with every day index turned into its calendar date, so the judge can check claims. */
+export function personaContext(p, runDate) {
+  const dated = {};
+  for (const [key, value] of Object.entries(p)) {
+    if (Array.isArray(value) && value.length === 28 && value.every((v) => typeof v !== 'object' || v === null || !('day' in v))) {
+      dated[key] = Object.fromEntries(value.map((v, i) => [dateOf(runDate, i), v]).filter(([, v]) => v != null));
+    } else if (Array.isArray(value)) {
+      dated[key] = value.map((v) => (v && typeof v === 'object' && 'day' in v ? { date: dateOf(runDate, v.day), ...v } : v));
+    } else {
+      dated[key] = value;
+    }
+  }
+  return `Run date (today): ${runDate}. sleep = [hours, quality 1-10]; checkins e = energy, s = stress (1-10).\n${JSON.stringify(dated)}`;
+}
+
+function personaSummaries(runDate) {
+  const file = path.resolve('backend/src/test/resources/eval/model-compare/personas.json');
+  if (!fs.existsSync(file)) return {};
+  const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const list = Array.isArray(raw) ? raw : raw.personas ?? [];
+  return Object.fromEntries(list.map((p) => [p.id, personaContext(p, runDate)]));
+}
+
+async function main() {
+  const a = args(process.argv.slice(2));
+  const root = path.resolve(a.root ?? 'backend/target/eval/model-compare');
+  const cap = Number(a.cap ?? 15);
+  const model = a.model ?? 'gpt-6.3-astra';
+  const price = JUDGE_PRICES[model];
+  const repass = Number(a.repass ?? 0.2);
+  const limit = a.limit ? Number(a.limit) : Infinity;
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) throw new Error('OPENAI_API_KEY is not set');
+  const rubric = JSON.parse(fs.readFileSync(new URL('./model-compare-rubrics.json', import.meta.url), 'utf8'));
+  const runDateFile = path.join(root, 'run-date');
+  const runDate = a['run-date'] ?? (fs.existsSync(runDateFile) ? fs.readFileSync(runDateFile, 'utf8').trim()
+    : new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Budapest' }));
+  const personas = personaSummaries(runDate);
+  const out = path.join(root, 'judge.jsonl');
+  const done = new Set(fs.existsSync(out) ? fs.readFileSync(out, 'utf8').split('\n').filter(Boolean)
+    .map((l) => JSON.parse(l)).map((v) => `${v.feature}|${v.itemId}|${v.pass}`) : []);
+  const items = readItems(root);
+  let spent = spentUsd(items) + (fs.existsSync(out) ? fs.readFileSync(out, 'utf8').split('\n').filter(Boolean)
+    .reduce((s, l) => s + (JSON.parse(l).judgeCostUsd || 0), 0) : 0);
+  const groups = groupItems(items);
+  const random = rng(Number(a.seed ?? 466));
+  let estimate = 0.05;
+  let calls = 0;
+  for (const feature of JUDGED_FEATURES) {
+    const ids = Object.keys(groups[feature] ?? {}).sort().slice(0, limit);
+    for (const itemId of ids) {
+      const byArm = groups[feature][itemId];
+      const passes = random() < repass ? [1, 2] : [1];
+      for (const pass of passes) {
+        const key = `${feature}|${itemId}|${pass}`;
+        const personaSummary = personas[Object.values(byArm)[0].personaId];
+        const blind = blindItem(byArm, { feature, rubric, personaSummary, random });
+        if (done.has(key) || blind.labels.length === 0) continue;
+        if (shouldStop(spent, estimate, cap)) {
+          console.error(`STOP: spent ${spent.toFixed(3)} USD + next ~${estimate.toFixed(3)} would pass the ${cap} USD cap`);
+          process.exitCode = 3;
+          return;
+        }
+        const response = await callJudge({ model, ...blind, apiKey });
+        const judgeCostUsd = costOf(response.usage, price);
+        spent += judgeCostUsd;
+        estimate = Math.max(estimate, judgeCostUsd * 1.5);
+        const byLabel = parseVerdict(response.choices[0].message.content, blind.labels);
+        const scores = Object.fromEntries(Object.entries(byLabel).map(([l, s]) => [blind.labelToArm[l], s]));
+        fs.appendFileSync(out, `${JSON.stringify({ feature, itemId, pass, order: blind.labels.map((l) => blind.labelToArm[l]),
+          scores, judgeModel: model, judgeCostUsd })}\n`);
+        calls++;
+      }
+    }
+  }
+  console.log(`judge: ${calls} calls, total spend now ${spent.toFixed(3)} USD`);
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  main().catch((e) => { console.error(e.message); process.exit(1); });
+}

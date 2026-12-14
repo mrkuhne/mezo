@@ -329,7 +329,13 @@ The sections below describe its current behavior and the supporting components.
   95.2% / 8092 ms / $0.0047 (stays the smart tier) — see
   [the re-baseline comparison](../research/comparisons/companion-chat-model-rebaseline-2026-09.md)
   for the six gates and the decision.
-  Run: `./mvnw test -Dtest=ToolSelectionEvalIT -Dmezo.excludedTestGroups= [-Dmezo.eval.model=…]`. (5) **Tool-RAG is a prepared-but-INACTIVE escape
+  Run: `./mvnw test -Dtest=ToolSelectionEvalIT -Dmezo.excludedTestGroups= [-Dmezo.eval.model=…]`.
+  **Per-feature model comparison** (mezo-r36n9.466, 2026-12-14): `ModelCompareEvalIT` + `ChatActionEvalIT` run
+  ten AI features on four invented personas for one arm per JVM (`-Dmezo.eval.arm=L56|L6|T56|T61|L6-low|S62`;
+  `EvalArm` also overrides every production `feature-models` key), a blinded `gpt-6.3-astra` judge scores the text
+  features against the model's own captured input, and a report adds cost per call and latency. One command:
+  `scripts/eval/model-compare.sh [--dry] [--cap USD]`; results and method in
+  [ai-modell-osszevetes](../superpowers/research/ai-modell-osszevetes/README.md). (5) **Tool-RAG is a prepared-but-INACTIVE escape
   hatch** on the existing pgvector `EmbeddingPort` — deliberately not built (YAGNI): its trigger
   is selection-accuracy dropping below ~85% (this baseline is comfortably above) **or** the
   toolset growing past ~20–25 (e.g. when write-tools land). Re-run the eval whenever tools are

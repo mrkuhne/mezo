@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-modellek minőség és ár</title>
+<meta name="claude:search" content="Magyar nyelvű összehasonlító jelentés: funkciónként melyik AI-modell mennyire jó, mennyibe kerül egy hívás és mennyi ideig tart. Világoskék fejléc a fő megállapítással, oszlopok a minőségről, táblázatok funkciónként, ajánlással, a végén vak párok, amelyeket az olvasó maga pontoz. Modell-összevetés, benchmark, minőség–ár elemzés.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1fb);--soft:light-dark(#4d5d72,#a9bbd0);--line:light-dark(#dbe4ee,#20344d);--sky:#4fb3e8;--sky2:light-dark(#e9f5fc,#12243a);--hot:#ff7a1a;--ok:light-dark(#1f7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3.2vw,34px)}h3{font-size:20px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--sky);color:#10223a}
+.top p{max-width:68ch;font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:20px;margin-top:22px}
+.fig b{display:block;font:600 clamp(30px,4vw,42px)/1.05 Outfit,sans-serif}
+.fig span{font-size:14px}
+.scroll{overflow-x:auto}
+.nav{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;margin-top:18px}
+.nav a{color:#10223a;font-weight:600}
+.bars{display:grid;gap:10px;margin-top:8px}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:12px;align-items:center}
+.row .name{font-size:15px}
+.track{display:grid;gap:3px}
+.bar{height:16px;border-radius:3px;display:flex;align-items:center;font-size:12px;padding-left:6px;white-space:nowrap}
+.bar.now{background:var(--line);color:var(--ink)}
+.bar.rec{background:var(--hot);color:#1d0d00}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--soft);margin-top:10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.feat{border-top:1px solid var(--line);padding-top:26px;margin-top:26px}
+.rec{background:var(--sky2);padding:12px 14px;border-radius:6px;margin:10px 0 14px;max-width:80ch}
+.rec b{color:var(--hot)}
+.conf{font-size:13px;font-weight:600;padding:2px 8px;border-radius:10px;border:1px solid var(--line);margin-left:8px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.is-rec td{font-weight:600}
+tr.is-rec td:first-child::after{content:" — ajánlott";color:var(--hot)}
+tr.is-now td:first-child::before{content:"most · ";color:var(--soft);font-weight:400}
+.note{font-size:14px;color:var(--soft);max-width:80ch}
+.pair{border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:16px}
+.pair .q{font-size:14px;color:var(--soft);margin-bottom:8px}
+.ab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.ab div{background:var(--sky2);border-radius:6px;padding:10px 12px;white-space:pre-wrap;font-size:15px}
+.ab h4{margin:0 0 6px;font:600 16px Outfit,sans-serif}
+.pick{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pick label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;cursor:pointer}
+.pick input{width:18px;height:18px}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:0;background:var(--hot);color:#1d0d00;cursor:pointer}
+button:focus-visible,.pick label:focus-within{outline:3px solid var(--sky);outline-offset:2px}
+#out{font-weight:600;margin-left:10px}
+ul{padding-left:1.2em}li{margin:4px 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}.row{grid-template-columns:1fr}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="in">
+<h1>Az újabb OpenAI-modellek szinte mindenhol jobbak, és kevesebbe kerülnek</h1>
+<p>Négy kitalált felhasználón lemértük Boop tíz legfontosabb AI-funkcióját hat modell-beállítással. Ahol gép ellenőrizhet (akciókártya, tények összefésülése, étel kalóriája), ott a gép döntött, a szöveges funkcióknál egy vak bíró. Ha mindenhol átállunk az ajánlott modellre, ugyanaz a tíz funkció havonta kb. 40%-kal kevesebbe kerül, és a minőség funkciónként javul vagy azonos marad.</p>
+<div class="figs" id="figs"></div>
+<nav class="nav scroll"><a href="#osszkep">Összkép</a><a href="#funkciok">Funkciónként</a><a href="#vak">10 vak pár neked</a><a href="#modszer">Hogyan mértük</a></nav>
+</div></header>
+
+<section class="band" id="osszkep"><div class="in">
+<h2>Minőség most és az ajánlott modellel</h2>
+<p class="note">0–100 pont. A szürke sáv a mostani beállítás, a narancs az ajánlott. A sáv végén a hívásonkénti ár.</p>
+<div class="bars" id="bars"></div>
+<div class="legend"><span><i style="background:var(--line)"></i>most</span><span><i style="background:var(--hot)"></i>ajánlott</span></div>
+</div></section>
+
+<section class="band" id="funkciok"><div class="in">
+<h2>Funkciónként</h2>
+<p class="note">Ár: egy hívás (egy kérdés, egy kártya, egy futás) átlagos ára centben, a gyorsítótárazott részekkel együtt. Válaszidő: a hívások felénél gyorsabb. Havi összeg: egy átlagos felhasználó egy hónapja, kitalált adatokon mérve.</p>
+<div id="features"></div>
+</div></section>
+
+<section class="band" id="vak" style="background:var(--sky2)"><div class="in">
+<h2>10 vak pár neked</h2>
+<p>Minden párban ugyanarra a feladatra két modell válaszol: az egyik a mostani, a másik az ajánlott, véletlen sorrendben. Jelöld meg, melyik jobb szerinted, aztán a gombbal másold ki a válaszaidat, és illeszd be a beszélgetésbe.</p>
+<div id="pairs"></div>
+<p style="margin-top:20px"><button id="copy" type="button">Válaszaim másolása</button><span id="out" aria-live="polite"></span></p>
+</div></section>
+
+<section class="band" id="modszer"><div class="in">
+<h2>Hogyan mértük, és mire figyelj</h2>
+<ul id="method"></ul>
+</div></section>
+
+<script>
+{
+const D=/*DATA*/null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const c=x=>x==null?'–':(x*100<0.1?(x*100).toFixed(3):(x*100).toFixed(x*100<1?2:1)).replace('.',',')+' c';
+const s=ms=>ms==null?'–':(ms/1000).toFixed(ms<10000?1:0).replace('.',',')+' mp';
+const q=v=>v==null?'–':Math.round(v);
+const usd=v=>v.toFixed(2).replace('.',',')+' USD';
+document.getElementById('figs').innerHTML=D.figs.map(f=>`<div class="fig"><b>${esc(f.v)}</b><span>${esc(f.l)}</span></div>`).join('');
+const row=(f,a)=>f.rows.find(r=>r.arm===a);
+document.getElementById('bars').innerHTML=D.features.map(f=>{const n=row(f,f.current),r=row(f,f.rec);
+ return `<div class="row"><div class="name">${esc(f.name)}</div><div class="track">
+ <div class="bar now" style="width:${Math.max(8,n.quality)}%">${q(n.quality)} · ${c(n.meanCostUsd)}</div>
+ <div class="bar rec" style="width:${Math.max(8,r.quality)}%">${q(r.quality)} · ${c(r.meanCostUsd)}</div></div></div>`}).join('');
+document.getElementById('features').innerHTML=D.features.map(f=>`<article class="feat" id="${esc(f.feature)}">
+ <h3>${esc(f.name)}<span class="conf">${esc(f.conf)}</span></h3>
+ <div class="rec"><b>Ajánlás: ${esc(D.arms[f.rec])}.</b> ${esc(f.why)}</div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Modell</th><th>Minőség</th><th>Ár / hívás</th><th>Válaszidő</th><th>Havonta</th></tr></thead><tbody>
+ ${f.rows.slice().sort((a,b)=>(b.quality??-1)-(a.quality??-1)).map(r=>`<tr class="${r.arm===f.rec?'is-rec':''} ${r.arm===f.current?'is-now':''}"><td>${esc(D.arms[r.arm])}</td><td class="n">${q(r.quality)}${r.errors?` <small>(${r.errors} hiba)</small>`:''}</td><td class="n">${c(r.meanCostUsd)}</td><td class="n">${s(r.p50LatencyMs)}</td><td class="n">${r.monthlyUsd==null?'–':usd(r.monthlyUsd)}</td></tr>`).join('')}
+ </tbody></table></div>
+ <p class="note">${esc(f.basis)}</p></article>`).join('');
+let picks={};try{picks=JSON.parse(localStorage.getItem('vakpar')||'{}')}catch(e){}
+document.getElementById('pairs').innerHTML=D.pairs.map(p=>`<div class="pair"><div class="q"><b>${p.n}. ${esc(p.name)}</b> — feladat: ${esc(p.input)}</div>
+ <div class="ab"><div><h4>A</h4>${esc(p.A)}</div><div><h4>B</h4>${esc(p.B)}</div></div>
+ <div class="pick" role="radiogroup" aria-label="${p.n}. pár">${['A','B','egyforma'].map(v=>`<label><input type="radio" name="p${p.n}" id="p${p.n}${v}" value="${v}" ${picks[p.n]===v?'checked':''}>${v==='egyforma'?'Egyforma':v+' a jobb'}</label>`).join('')}</div></div>`).join('');
+document.getElementById('pairs').addEventListener('change',e=>{const m=e.target.name.slice(1);picks[m]=e.target.value;try{localStorage.setItem('vakpar',JSON.stringify(picks))}catch(x){}});
+document.getElementById('copy').addEventListener('click',async()=>{const t='Vak párok: '+D.pairs.map(p=>p.n+(picks[p.n]==='egyforma'?'=':(picks[p.n]||'?'))).join(' ');
+ const out=document.getElementById('out');try{await navigator.clipboard.writeText(t);out.textContent='Kimásolva: '+t}catch(e){out.textContent=t}});
+document.getElementById('method').innerHTML=D.method.map(m=>`<li>${esc(m)}</li>`).join('');
+}
+</script>
+</body>
+</html>

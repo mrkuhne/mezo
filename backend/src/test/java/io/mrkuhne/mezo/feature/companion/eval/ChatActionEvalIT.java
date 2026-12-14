@@ -60,6 +60,7 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
@@ -79,6 +80,9 @@ import org.springframework.test.context.TestPropertySource;
 class ChatActionEvalIT extends AbstractIntegrationTest {
 
     private static final EvalTarget TARGET = EvalTarget.fromSystemProperties();
+    /** Set by {@code -Dmezo.eval.arm} (the per-feature model comparison, mezo-r36n9.466); null = the old single-model run. */
+    private static final EvalArm ARM = EvalArm.fromSystemProperties();
+    private static final String MODEL = ARM != null ? ARM.model() : TARGET.model();
     private static final ZoneId BUD = ZoneId.of("Europe/Budapest");
     private static final String[] DAY = {"Hét", "Ked", "Sze", "Csü", "Pén", "Szo", "Vas"};
 
@@ -179,9 +183,14 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
 
     @DynamicPropertySource
     static void evalModel(DynamicPropertyRegistry registry) {
-        EvalTarget.registerRealApiKeys(registry);
-        registry.add("mezo.companion.llm.provider", TARGET::providerKey);
-        registry.add("mezo.companion.llm." + TARGET.providerKey() + ".chat-model", TARGET::model);
+        if (ARM != null) {
+            // every production feature-models key too, or the arm would silently measure gpt-5.6-luna on those features
+            ARM.register(registry);
+        } else {
+            EvalTarget.registerRealApiKeys(registry);
+            registry.add("mezo.companion.llm.provider", TARGET::providerKey);
+            registry.add("mezo.companion.llm." + TARGET.providerKey() + ".chat-model", TARGET::model);
+        }
         registry.add("mezo.companion.actions.enabled", () -> System.getProperty("mezo.eval.actions", "true"));
         registry.add("mezo.companion.actions.types", () -> "water,weight,journal,checkin,day_close,meal,move_workout,workout_time,"
             + "skip_workout,skip_meal,recovery,open_screen,habit,experiment,recipe,menu,rutin,questions,custom_workout"
@@ -208,18 +217,34 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
     @Autowired private SportService sports;
     @Autowired private MealService meals;
     @Autowired private ChatActionService actionService;
+    @Autowired private JdbcTemplate jdbc;
+    @Autowired @org.springframework.beans.factory.annotation.Qualifier("llmLogExecutor")
+    private org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor llmLogExecutor;
+    @Autowired(required = false)
+    private org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor applicationTaskExecutor;
 
     @Test
     void testCards_shouldComeOnlyWhenSomethingIsDecided_whenARealModelTalks() throws Exception {
         Set<String> only = Arrays.stream(System.getProperty("mezo.eval.cases", "").split(","))
             .filter(s -> !s.isBlank()).collect(Collectors.toSet());
-        List<Case> cases = CASES.stream().filter(c -> only.isEmpty() || only.contains(c.id())).toList();
-        StringBuilder report = new StringBuilder("# Chat action cards, " + TARGET.model() + "\n");
+        List<Case> cases = CASES.stream().filter(c -> only.isEmpty() || only.contains(c.id()))
+            .limit(ARM != null ? ModelCompareMeter.limit() : Long.MAX_VALUE).toList();
+        ModelCompareMeter meter = new ModelCompareMeter(jdbc, llmLogExecutor, applicationTaskExecutor);
+        Set<String> unpriced = new java.util.TreeSet<>();
+        if (ARM != null) {
+            ModelCompareItem.truncate(ModelCompareItem.dir(ARM.id()), "chat_actions");
+        }
+        StringBuilder report = new StringBuilder("# Chat action cards, " + MODEL + "\n");
         List<String> missed = new ArrayList<>();
         BigDecimal total = BigDecimal.ZERO;
         int questions = 0;
         for (Case c : cases) {
+            if (ARM != null && ModelCompareMeter.overBudget()) {
+                break;
+            }
             UUID user = user(c.id());
+            java.time.Instant caseStart = java.time.Instant.now();
+            long caseMs = 0;
             UUID conversation = conversations.conversation(user).getId();
             StringBuilder talk = new StringBuilder();
             String got = "";
@@ -232,6 +257,7 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
                 MessageResponse answer = chat.sendMessage(user, conversation, SendMessageRequest.builder().content(turn).build());
                 last = answer;
                 long ms = (System.nanoTime() - start) / 1_000_000;
+                caseMs += ms;
                 Awaitility.await().atMost(Duration.ofSeconds(30)).until(() -> llmLog.count() > before);
                 got = cards(answer);
                 AiMessageEntity saved = messages.findById(answer.getId()).orElseThrow();
@@ -254,6 +280,22 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
             if (!ok) {
                 missed.add(c.id() + " [" + got + "]");
             }
+            if (ARM != null) {
+                Thread.sleep(5_000); // the turn's own follow-up calls land seconds after the answer
+                var usage = meter.await(user, caseStart, Duration.ofSeconds(10));
+                unpriced.addAll(usage.unpricedModels());
+                ModelCompareMeter.spend(usage.costUsd());
+                Map<String, Object> check = new LinkedHashMap<>();
+                check.put("expected", c.cards());
+                check.put("got", got);
+                check.put("match", ok);
+                check.put("servedModels", usage.servedModels());
+                String content = last == null ? null : last.getContent();
+                new ModelCompareItem(ARM.id(), ARM.model(), "chat_actions", c.id(), null, String.join(" | ", c.turns()),
+                    (content == null ? "" : content) + "\n[kártya: " + (got.isEmpty() ? "nincs" : got) + "]",
+                    content == null || content.isBlank() ? "empty_answer" : null, caseMs, usage.costUsd(), usage.calls(),
+                    usage.cachedTokens(), check, null).appendTo(ModelCompareItem.dir(ARM.id()), "chat_actions");
+            }
             report.append("\n## ").append(ok ? "OK " : "MISS ").append(c.id()).append(" (várt: ")
                 .append(c.cards().isEmpty() ? "nincs" : c.cards()).append(")\n").append(talk);
         }
@@ -272,6 +314,8 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
         Path dir = Files.createDirectories(Path.of("target", "eval"));
         Files.writeString(dir.resolve("chat-actions-" + System.getProperty("mezo.eval.actions", "true") + ".md"), report);
         assertThat(questions).as("a report, not a gate: a person reads it").isPositive();
+        assertThat(unpriced).as("served model ids with a successful call but no cost in llm_log (pricing row missing)")
+            .isEmpty();
     }
 
     /** Taps the previous answer's questions card with {@code time=60,feel=ok,...}; returns the message the phone sends. */

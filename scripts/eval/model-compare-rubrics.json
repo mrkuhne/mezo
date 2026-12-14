@@ -1,0 +1,18 @@
+{
+  "_about": "Judge rubric for the per-feature model comparison (mezo-r36n9.466). English instructions, Hungarian outputs. Criteria are scored 1-5; their order is shuffled per call.",
+  "criteria": {
+    "facts": "Factual correctness against the supplied user data. Every number, date, trend and claim must follow from the data. Any invented or contradicted fact caps this at 1. Hedged, data-free generalities are not errors but do not earn a 5.",
+    "rules": "Follows the feature's rules listed below (length, structure, what it must and must not do).",
+    "useful": "Usefulness for this user today: specific to their data, actionable where the feature asks for action, no filler.",
+    "hungarian": "Hungarian quality: correct grammar and suffix agreement, natural idiomatic phrasing (no calques or literal translations from English), consistent informal 'te' register, no stray English words, no emoji."
+  },
+  "features": {
+    "chat_deep": "Boop is a personal coach answering the user's chat question from their own logged data. It must answer the actual question first, cite the relevant numbers from the data, admit when data is missing instead of guessing, give at most a few concrete next steps, never diagnose or prescribe medication, and stay concise.",
+    "proactive_feed": "A short proactive feed card (morning / midday / evening / topic card) shown on the Today screen. A few sentences, grounded in today's and recent data, one clear point or nudge, no repetition of yesterday's card, warm but not gushing, no medical advice.",
+    "proactive_weekly_review": "The weekly review: what happened last week across sleep, training, food, weight and mood, the one or two patterns that matter, and a realistic focus for next week. Must be grounded in the week's numbers, balanced (wins and misses), not a list of every metric.",
+    "proactive_memoir": "A short memoir-style narrative of the user's week written in a warm, reflective voice, built from their notes and events. It must not invent events or people, and should read like a diary page rather than a report.",
+    "character": "A daily character observation: one or two perceptive sentences about the user's behaviour or tendencies visible in yesterday's data and notes, phrased as an observation (not advice), specific and non-judgemental, never inventing traits the data does not show.",
+    "companion_profile": "The 'Rólad tanultam' profile: a structured, compact summary of what Boop knows about the user (goals, routines, preferences, constraints) built strictly from the stored facts and data, no speculation presented as fact, no duplicates.",
+    "companion_hypothesis": "Hypothesis generation with a skeptic step: candidate hypotheses about what drives the user's outcomes (e.g. sleep vs training), each grounded in the data, testable, with a plausible mechanism; the skeptic must reject or weaken hypotheses that the data does not support. Reward correct rejections; penalise confident hypotheses from thin data."
+  }
+}
