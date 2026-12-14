@@ -83,6 +83,41 @@ public struct RZCircleButton: View {
     }
 }
 
+/// **The icon action** — a round button that says what it does with a glyph instead of a word (owner 2026-12-14:
+/// „mentés helyett pipa"): checkmark = save / done, pencil = edit, plus = add, arrow = open, play = start.
+/// `.white` is the reference's solid white circle, `.copper` the one thing to do now, `.glass` a quiet one.
+/// The VoiceOver label carries the word the glyph replaced.
+public struct RZIconAction: View {
+    public enum Style: Sendable { case white, copper, glass }
+    let symbol: String
+    let label: String
+    var style: Style
+    var size: CGFloat
+    let action: () -> Void
+    public init(_ symbol: String, label: String, style: Style = .white, size: CGFloat = 44, action: @escaping () -> Void) {
+        self.symbol = symbol; self.label = label; self.style = style; self.size = size; self.action = action
+    }
+    public var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: size * 0.4, weight: .bold))
+                .foregroundStyle(style == .copper ? RZ.onMetal : style == .white ? RZ.cocoaSolid : RZ.ink)
+                .frame(width: size, height: size)
+                .background {
+                    switch style {
+                    case .copper: Circle().fill(RZ.metal).shadow(color: RZ.glassShadow, radius: 8, x: 0, y: 4)
+                    case .white: Circle().fill(.white).shadow(color: .black.opacity(0.16), radius: 8, x: 0, y: 4)
+                    case .glass:
+                        Circle().fill(LinearGradient(colors: [RZ.glassTop, RZ.glassLow], startPoint: .top, endPoint: .bottom))
+                            .overlay(Circle().strokeBorder(RZ.glassEdge, lineWidth: 0.8))
+                    }
+                }
+                .frame(minWidth: 44, minHeight: 44).contentShape(.rect)
+        }
+        .buttonStyle(RZPress())
+        .accessibilityLabel(label)
+    }
+}
+
 /// A choice chip: pearl when off, copper-rimmed and tinted when on.
 public struct RZChip: View {
     let title: String

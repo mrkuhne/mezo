@@ -228,11 +228,23 @@ public struct RZMeter: View {
     let value: Double
     var hue: Color
     var height: CGFloat
-    public init(value: Double, hue: Color = RZ.copper, height: CGFloat = 6) { self.value = value; self.hue = hue; self.height = height }
+    /// The target band (fractions of the track), drawn as a copper-rimmed segment under the fill: the measure
+    /// („mérce") the value is read against, so the page need not spell it out.
+    var band: ClosedRange<Double>?
+    public init(value: Double, hue: Color = RZ.copper, height: CGFloat = 6, band: ClosedRange<Double>? = nil) {
+        self.value = value; self.hue = hue; self.height = height; self.band = band
+    }
     public var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(RZ.well)
+                if let band {
+                    let lo = max(0, min(1, band.lowerBound)), hi = max(lo, min(1, band.upperBound))
+                    Capsule().fill(RZ.copper.opacity(0.22))
+                        .overlay(Capsule().strokeBorder(RZ.copper.opacity(0.55), lineWidth: 1))
+                        .frame(width: max(height, geo.size.width * (hi - lo)))
+                        .offset(x: geo.size.width * lo)
+                }
                 Capsule().fill(LinearGradient(colors: [hue.opacity(0.55), hue], startPoint: .leading, endPoint: .trailing))
                     .frame(width: max(height, geo.size.width * max(0, min(1, value))))
             }
