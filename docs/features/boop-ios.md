@@ -373,6 +373,8 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
 > Third step (2026-12-14, owner: „say less, show more"): a text diet on the five main pages — target bands on
 > gauges and `RZMeter(band:)`, direction arrows, glyph buttons `RZIconAction` instead of obvious words; every removed
 > word stays in the VoiceOver label.
+> Round two of the diet: Ma's Atlas card opens a story page (`MaAtlasStoryPage`, DEBUG `-maStory YES`), Étel's hero is
+> the jewel + kcal bar + drawn macro glyphs (`RZMacroIcon`, template SVGs `rz-makro-*`), capture tiles left to the „+" panel.
 
 - **The app icon (`mezo-r36n9.34`, 2026-11-13):** the Napkelte scene itself — Forma's painted sky, the four hazy
   ridges and the orb cresting them — with the iOS 18 dark and tinted variants. It is generated, not hand-drawn:
