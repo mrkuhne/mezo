@@ -25,6 +25,10 @@ public interface CreditAccountRepository extends JpaRepository<CreditAccountEnti
             nativeQuery = true)
     void createIfMissing(@Param("userId") UUID userId, @Param("tier") String tier, @Param("now") Instant now);
 
+    /** Whether a user with this id exists here (an App Store token may name a user of another database). */
+    @Query(value = "select exists(select 1 from app_user where id = :userId)", nativeQuery = true)
+    boolean userExists(@Param("userId") UUID userId);
+
     /** The account a subscription belongs to (a server notification without an app account token). */
     Optional<CreditAccountEntity> findFirstByAppleOriginalTransactionId(String appleOriginalTransactionId);
 }

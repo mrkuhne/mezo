@@ -156,6 +156,11 @@ spec:
               value: "true"
             - name: MEZO_LLM_BUDGET_DEGRADE_ENABLED
               value: "false"
+            # mezo-r36n9.458 review: App Store purchases are verified against Production first, then Sandbox (App
+            # Review buys with sandbox accounts). Until MEZO_CREDIT_APPLE_APP_ID is set (the owner's App Store Connect
+            # step) Production cannot be checked, so this verifies Sandbox only, as before.
+            - name: MEZO_CREDIT_APPLE_ENVIRONMENT
+              value: "Production"
             # mezo-lb2yb (B0, owner decision 2026-11-11): memory embeddings on OpenAI. The Gemini
             # prepay credits ran dry (HTTP 402 on every embed from 2026-10-21), so nothing new
             # reached the vector store for three weeks. text-embedding-3-small at 768 dims fits the

@@ -28,6 +28,10 @@ osszefoglalo: Minden AI-hívás naplózva van költséggel együtt, és egy felh
   háttérmunka napi 0,29–0,38 dollár volt. A 2026-12-14-i gyorsítás után a cél: mélyebb kérdés legfeljebb 4,5 cent,
   egyszerű kérés legfeljebb 1 cent, háttérmunka legfeljebb 0,20 dollár naponta.
 
+> **2026-12-14 később — a szintek bekapcsolásával:** a 30 dolláros keret és a 67%-os modellváltás helyett
+> szintenkénti vészfék él (Free 5, Plus 25, Pro 60 dollár / 30 nap), modellváltás nélkül; a mindennapi határt a
+> szintek kerete adja. Lásd: [Szintek és kredit](szintek-es-kredit.md).
+
 ## Miért így
 A keret egyszerre költségvetés és vészfék egy elszabaduló ciklus ellen. 2026-09-16-án 5-ről 30 dollárra emelték, mert az
 alacsony keret miatt a tulajdonos fiókja tartósan olcsó módban ragadt, és az okos háttérmunkák nem futottak.

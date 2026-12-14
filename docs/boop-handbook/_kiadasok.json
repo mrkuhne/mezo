@@ -3322,5 +3322,31 @@
       "mezo-r36n9.468"
     ],
     "mi_valtozott": "Boop eddig csak a mai napot látta magától: ha tegnap edzettél, vagy ma még nem írtál be ételt vagy alvást, arról nem tudott. Mostantól minden válasznál megkapja az előző 3 nap edzéseit és sportját, és amiből ma még nincs semmi, annak az utolsó beírt értékét a dátumával (alvás, étel, kitöltés; a legutóbbi súlymérést mindig). Egyedi edzés összerakása előtt megnézi az elmúlt hét edzéseit és a regenerációt, és a két napon belül edzett izmokat nem terheli újra nehézre. A kérdéskártya mellett már nem mondja tévesen, hogy nem tudja összerakni az edzést."
+  },
+  "150db9c66": {
+    "cim": "Élnek a szintek keretei, a 30 dolláros csendes plafon helyett",
+    "datum": "2026-12-14",
+    "tipus": "Új funkció",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.458"
+    ],
+    "mi_valtozott": "A szerver mostantól a szinted kereteit számolja: a Keretem oldalon a mély válaszok, a Ma-értékelések és a levelek osztályozása valóban fogynak. Mivel ajándék Pro szinten vagy, a mindennapi használatban semmi nem áll le; a régi 30 dolláros, szó nélkül fékező keret helyett csak egy szintenkénti vészfék maradt egy elszabadult költés ellen. A szerver már fogadja és ellenőrzi az App Store-vásárlásokat is, de az árusítás még nincs bekapcsolva."
+  },
+  "adfae3885": {
+    "cim": "Szintváltás és kreditcsomag az appban (még rejtve)",
+    "datum": "2026-12-14",
+    "tipus": "Új funkció",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.458"
+    ],
+    "mi_valtozott": "Elkészült a szintválasztó (Free, Plus, Pro kártyák az App Store-árakkal és a 7 napos Plus-próbával) és a 40 kredites csomag vásárlása. Amíg az App Store-beállítások el nem készülnek, ezek rejtve vannak, a Keretem alján továbbra is a „hamarosan” sor látszik. Free szinten a Boop-kérdés és az ételfelismerés kiírja az árát, és kreditből megy."
   }
 }

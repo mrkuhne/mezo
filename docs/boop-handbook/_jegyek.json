@@ -5252,5 +5252,82 @@
     "szulo": "mezo-r36n9",
     "cim": "Három automatikus ellenőrzés a teljes futásban tévesen hibát jelez",
     "mit_kapsz": "Megbízható automatikus ellenőrzések: ma három, időzítésre érzékeny ellenőrzés csak a teljes futásban bukik el, egyenként átmegy. Az appban nincs változás."
+  },
+  "mezo-r36n9.470": {
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Üzlet — fizetős szintek és kredit",
+    "szulo": "mezo-r36n9",
+    "cim": "Egy elavult szerverteszt javítása",
+    "mit_kapsz": "Egy szerverteszt a Boop eszközlistájának régi változatát várta, és ezért pirosat mutatott; a lista frissült, a teszt újra zöld. A felhasználó ebből semmit nem lát."
+  },
+  "mezo-r36n9.471": {
+    "tipus": "Funkció",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Üzlet — fizetős szintek és kredit",
+    "szulo": "mezo-r36n9",
+    "cim": "Kredit a reggeli és esti láncért",
+    "mit_kapsz": "Ha a reggeli vagy esti szokásláncot végigcsinálod, naponta legfeljebb kétszer 0,1 kredit jár érte — amint a Szokások lánca elkészül."
+  },
+  "mezo-r36n9.472": {
+    "tipus": "Funkció",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Üzlet — fizetős szintek és kredit",
+    "szulo": "mezo-r36n9",
+    "cim": "A törölt naplózás jutalma visszajár",
+    "mit_kapsz": "Ha egy naplózott tételt 24 órán belül törölsz, az érte kapott kredit visszavonódik, hogy a jutalom ne legyen kijátszható."
+  },
+  "mezo-r36n9.473": {
+    "tipus": "Funkció",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Üzlet — fizetős szintek és kredit",
+    "szulo": "mezo-r36n9",
+    "cim": "Régi, nem használt fiókmező eltávolítása",
+    "mit_kapsz": "A szerver adatbázisából kikerül egy régi, már semmire nem használt jelző a fiókokról. A felhasználó ebből semmit nem lát."
+  },
+  "mezo-r36n9.474": {
+    "tipus": "Funkció",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Üzlet — fizetős szintek és kredit",
+    "szulo": "mezo-r36n9",
+    "cim": "A kredit képernyőinek angol szövege",
+    "mit_kapsz": "A Keretem, a szintválasztó, a kreditcsomag és a feloldó lap angol szövegének átnézése, amikor a nyelvváltás ezekhez a képernyőkhöz ér."
+  },
+  "mezo-r36n9.475": {
+    "tipus": "Funkció",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Üzlet — fizetős szintek és kredit",
+    "szulo": "mezo-r36n9",
+    "cim": "A szintek újraárazása egy hónap mérés után",
+    "mit_kapsz": "Egy hónap valódi használat után újra megmérjük, mennyibe kerül egy mély válasz, egy gyors válasz és a háttérmunka, és új kereteket, árakat javaslok — app-frissítés nélkül, csak a szerver beállításával."
+  },
+  "mezo-r36n9.476": {
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Üzlet — fizetős szintek és kredit",
+    "szulo": "mezo-r36n9",
+    "cim": "Kredit: apró javítások az árusítás bekapcsolása előtt",
+    "mit_kapsz": "Néhány ritka helyzet javítása az árusítás indulása előtt: ne járjon kétszer feltöltés a vásárlás napján, egy visszavont visszatérítés adja vissza a kreditet, és a telefon mindig a valódi okot mondja, ha egy AI-funkcióhoz nem elég a keret vagy a kredit."
   }
 }

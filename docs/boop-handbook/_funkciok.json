@@ -4415,5 +4415,19 @@
       "02-ma/regeneracio-pontszam"
     ],
     "csomag": "boop"
+  },
+  "credit-szintek-kredit": {
+    "cim": "Szintek, kredit és App Store-vásárlás",
+    "terulet": "Boop és AI",
+    "app": "Részben kész",
+    "mit_tud": "Free, Plus és Pro szint havi AI-keretekkel, kreditegyenleg feltöltéssel, naplózási jutalommal és költéssel, extra Szakértők este / éjszakai felismerés kreditért, App Store-előfizetés és kreditcsomag ellenőrzése.",
+    "app_megjegyzes": "A fejléc kreditszáma, a Keretem oldal, a Mélyebben gomb és a Free árak élnek; a szintváltás és a kreditvásárlás kész, de az App Store-beállításokig rejtve van.",
+    "jegyek": [
+      "mezo-r36n9.458"
+    ],
+    "kezikonyv": [
+      "10-ai/szintek-es-kredit"
+    ],
+    "csomag": "credit"
   }
 }

@@ -18,6 +18,8 @@ related: [companion, boop-ios, proactive, character, mail, fuel, _platform-api-b
 
 # Credit — paid tiers and Boop's own credit — Feature Documentation
 
+> **Change 2026-12-14 (final review):** App Store events for an older period are ignored (never move the expiry back or end a newer period); a downgrade's new period applies at once; every balance write re-reads the account under its row lock (`CreditLedgerService.lockedAccount`); `environment=Production` verifies Production, then Sandbox (App Review); a purchase is credited to its token's owner, an unknown token is ignored with 200. Deferred minors: mezo-r36n9.476.
+
 > Spec `docs/superpowers/specs/2026-12-14-boop-fizetos-szintek-kredit-design.md`, plan
 > `docs/superpowers/plans/2026-12-14-boop-fizetos-szintek-kredit.md`, epic issue `mezo-r36n9.458`, owner decision #250.
 

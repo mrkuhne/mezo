@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.credit.entity.CreditKind;
 import io.mrkuhne.mezo.feature.credit.entity.CreditLedgerEntity;
 import io.mrkuhne.mezo.feature.credit.repository.CreditAccountRepository;
 import io.mrkuhne.mezo.feature.credit.repository.CreditLedgerRepository;
+import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -27,12 +28,26 @@ public class CreditLedgerService {
     private final CreditAccountRepository accountRepository;
     private final CreditLedgerRepository ledgerRepository;
     private final CreditProperties properties;
+    private final EntityManager entityManager;
 
     /** The account row, created with the default tier on first sight. */
     @Transactional
     public CreditAccountEntity account(UUID userId) {
         accountRepository.createIfMissing(userId, properties.defaultTier().name(), Instant.now());
         return accountRepository.findById(userId).orElseThrow();
+    }
+
+    /**
+     * The account under its row lock, re-read after the lock is held (review finding 3): an instance this transaction
+     * loaded earlier may be stale, and writing it back would undo another transaction's balance change.
+     */
+    @Transactional
+    public CreditAccountEntity lockedAccount(UUID userId) {
+        accountRepository.createIfMissing(userId, properties.defaultTier().name(), Instant.now());
+        entityManager.flush();
+        CreditAccountEntity account = accountRepository.lockFor(userId).orElseThrow();
+        entityManager.refresh(account);
+        return account;
     }
 
     @Transactional
@@ -49,8 +64,7 @@ public class CreditLedgerService {
     @Transactional
     public int post(UUID userId, CreditKind kind, int amountTenths, CreditFeature feature, String sourceKey) {
         amountTenths = Math.abs(amountTenths);
-        accountRepository.createIfMissing(userId, properties.defaultTier().name(), Instant.now());
-        CreditAccountEntity account = accountRepository.lockFor(userId).orElseThrow();
+        CreditAccountEntity account = lockedAccount(userId);
         if (ledgerRepository.existsByCreatedByAndSourceKey(userId, sourceKey)) {
             return account.getBalanceTenths();
         }
