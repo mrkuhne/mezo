@@ -125,6 +125,7 @@ final class AtlasScenarioRunner {
 
     private ChatService.PreparedTurn turn(UUID user, UUID conversation, String text, String assistant) {
         ChatService.PreparedTurn turn = d.chat().prepareTurn(user, conversation,
+                // gear-audited: the Atlas replay sends each scenario sentence as written and measures whatever gear production picks
                 SendMessageRequest.builder().content(text).build());
         d.chat().completeTurn(user, conversation, turn.userMessageId(), turn.userContent(), assistant,
                 d.tools().newTurnAudit(), null, null, false, turn.recalled());
@@ -177,6 +178,7 @@ final class AtlasScenarioRunner {
                 SendMessageRequest.builder().content(p.question()).build());
         String memoryText = String.join("\n", nz(turn.systemPrompt()), nz(turn.turnContext()), nz(turn.stableContext()));
         StringBuilder history = new StringBuilder();
+        // gear-audited: a getter on the observed turn / retrieved item, not a fixture message
         turn.history().forEach(t -> history.append(t.content()).append('\n'));
         dump(s, p, memoryText, history.toString());
         d.chat().completeTurn(user, conversation, turn.userMessageId(), turn.userContent(),
@@ -191,6 +193,7 @@ final class AtlasScenarioRunner {
         long retrieveMillis = (System.nanoTime() - t0) / 1_000_000;
         List<String> retrieved = new ArrayList<>();
         for (MemoryContextItem item : context.items()) {
+            // gear-audited: a getter on the observed turn / retrieved item, not a fixture message
             for (String key : keysIn(s, item.content())) {
                 if (!retrieved.contains(key)) {
                     retrieved.add(key);
