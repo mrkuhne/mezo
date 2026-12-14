@@ -2192,7 +2192,7 @@
   },
   "meal-celmotor-adat": {
     "cim": "Megevett étel a súlycél-motornak",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Részben kész",
     "mit_tud": "A ténylegesen megevett mennyiséget átadja a súlycél-motornak, hogy mérje a terv betartását és tanulja az energiaigényedet.",
     "app_megjegyzes": "A Rutin áttekintése már mutat betartást, és a kezdőlap Rutin gömbje a heti betartást mutatja; a teljes Rutin-összekötés épül.",
@@ -2206,7 +2206,7 @@
   },
   "goal-sulycel": {
     "cim": "Súlycél beállítása",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "Megadod, hogy fogyni, hízni vagy szinten maradni szeretnél, a kezdő- és célsúlyt, a tempót és az időablakot; egyszerre egy aktív cél él.",
     "app_megjegyzes": "A Test fül Testadatok oldalán és a vezetett beállításban: fogyás, tartás vagy tömegnövelés, célsúly és három tempó; a háttérben a Rutinhoz tartozik.",
@@ -2223,7 +2223,7 @@
   },
   "goal-napi-keret": {
     "cim": "Napi kalória- és makrócél hetekre bontva",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "A szerver a testadataidból, a heti edzés- és sportnapjaidból és a célból kiszámolja hétről hétre a napi kalória-, fehérje-, szénhidrát- és zsírcélt.",
     "app_megjegyzes": "A Rutin oldal, az Étel szoba és a reggeli összefoglaló is ezt a számot mutatja.",
@@ -2237,7 +2237,7 @@
   },
   "goal-realis-tempo": {
     "cim": "Reális-e a tempó",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "Megmondja, hogy a választott tempó reális, figyelmeztetésekkel elfogadható vagy túl gyors, és túl gyors tempónál reális céldátumot javasol.",
     "app_megjegyzes": "A Rutin tempó-ítéletet mutat a fejben és a módosítás előnézetében.",
@@ -2251,7 +2251,7 @@
   },
   "goal-vedokorlatok": {
     "cim": "Védőkorlátok (erő, izommunka, túl gyors fogyás)",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "Figyelmeztet, ha a terv mellett romlana az erőd, túl kevés lenne a heti izommunka, vagy túl gyorsan fogynál — csak figyelmeztet, nem tilt.",
     "app_megjegyzes": "A Rutin módosításánál piros figyelmeztetésként jelenik meg; külön védőkorlát-oldal szándékosan nincs.",
@@ -2266,7 +2266,7 @@
   },
   "goal-attekintes": {
     "cim": "Jó úton vagy-e a célod felé",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "Egy összefoglalóban megmondja, terv szerint halad-e a súlyod, mikor érsz célba, melyik szakaszban jársz és mi jön legközelebb.",
     "app_megjegyzes": "A Rutin oldal fejében és súlygörbéjén, és a Súly terület fejében látszik; a kezdőlap Súly gömbjének száma ugyanerre épül.",
@@ -2282,7 +2282,7 @@
   },
   "goal-tervkapcsolat": {
     "cim": "Edzésblokk és futóterv a célhoz kötve",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Részben kész",
     "mit_tud": "A célhoz edzésblokkot vagy futótervet lehet csatolni és leválasztani, így a számolás tudja, mikor változik a terv szakasza.",
     "app_megjegyzes": "A Rutin elfogadása magától csatolja a blokkot; kézi csatolás, leválasztás vagy futóterv-csatolás nincs az appban.",
@@ -2296,7 +2296,7 @@
   },
   "goal-ujraszamolas": {
     "cim": "Automatikus újraszámolás",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "Mérlegeléskor, testadat- vagy étrendi beállítás változásakor, terv csatolásakor és cél aktiválásakor a szerver magától újraszámolja a célt.",
     "app_megjegyzes": "A háttérben fut; az app mindig a friss számokat kapja.",
@@ -2310,7 +2310,7 @@
   },
   "goal-idovonal": {
     "cim": "A cél története",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Nincs még",
     "mit_tud": "Időrendben megmutatja, mi történt a céllal (létrehozás, módosítások, elfogadott javaslatok).",
     "app_megjegyzes": "Az appban nincs a cél történetét mutató nézet; a Rutin saját módosítás-naplója sem látszik még külön.",
@@ -2320,7 +2320,7 @@
   },
   "goal-heti-korrekcio": {
     "cim": "Heti korrekciós javaslat",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Tervben",
     "mit_tud": "Hétfő reggelente, ha a súlyod nem a terv szerint mozog, egy kis kalória-korrekciót javasol; előtte–utána előnézettel fogadod el vagy veted el.",
     "app_megjegyzes": "A Rutin 2. szakaszában érkezik elfogad/elvet kártyaként a Ma falára.",
@@ -2335,7 +2335,7 @@
   },
   "goal-megtanult-energiaigeny": {
     "cim": "Megtanult energiaigény",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "Az étkezéseidből és a mérlegelésből hétfőnként megtanulja a valódi napi energiaigényedet, és óvatos lépésekben ezt használja a képlet helyett.",
     "app_megjegyzes": "A Testadatok oldal Tanult alap kártyája mutatja a képlet és a tanult érték különbségét, a bizonytalanságot és az utolsó 12 hetet.",
@@ -2351,7 +2351,7 @@
   },
   "goal-tanulas-heti-kartya": {
     "cim": "Heti mondat a tanulásról",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "Ha a héten érdemben változott a tanult energiaigény, egy heti kártyán elmondja, mi változott; a kártya eltüntethető.",
     "app_megjegyzes": "Hétfőnként kártya a Ma oldalon, ami a Heti tanulás oldalra visz.",
@@ -2367,7 +2367,7 @@
   },
   "goal-hogy-tanultam": {
     "cim": "„Hogy tanultam?” részletes magyarázat",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "Hétről hétre megmutatja, milyen napokból és hogyan tanulta meg a rendszer az energiaigényedet.",
     "app_megjegyzes": "A Heti tanulás oldal: a hét napjai, miért, mennyi kell a tanuláshoz, korábbi hetek (a webes oldal helyett, 2026-12-08).",
@@ -2382,7 +2382,7 @@
   },
   "goal-nap-jelolese": {
     "cim": "Nap megjelölése teljesnek vagy hiányosnak",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "Egy napot megjelölhetsz úgy, hogy minden ételt beírtál vagy hiányos maradt, és a tanulás ehhez igazodva azonnal újraszámol.",
     "app_megjegyzes": "A Heti tanulás oldalon bármelyik felírt nap jelölhető az utolsó 56 napból.",
@@ -2396,7 +2396,7 @@
   },
   "lifegoal-celok": {
     "cim": "Életcélok",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Nem kell",
     "mit_tud": "Szabad szöveges életcélokat vehetsz fel a jóllét hat területe szerint, állapottal (vázlat, aktív, parkoló, kész, archivált).",
     "app_megjegyzes": "A Rutin kézikönyv szerint az életcélok termékként kimaradnak, és a webes app leállításáról szóló döntés (#52) is a kivezetendő részek közé sorolja; a végleges, területenkénti jóváhagyás még hátra van.",
@@ -2410,7 +2410,7 @@
   },
   "lifegoal-pillerek-jelek": {
     "cim": "Pillérek és figyelt jelek",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Nem kell",
     "mit_tud": "Minden célhoz egy–öt pillér tartozik, amely egy már rögzített adathoz kötődik (alvás, étel, edzés, súly, kitöltés), és látszik, melyik jel él.",
     "app_megjegyzes": "A Rutin kézikönyv szerint az életcélok termékként kimaradnak, és a webes app leállításáról szóló döntés (#52) is a kivezetendő részek közé sorolja; a végleges, területenkénti jóváhagyás még hátra van.",
@@ -2424,7 +2424,7 @@
   },
   "lifegoal-ai-javaslat": {
     "cim": "AI javaslat életcélhoz",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Nem kell",
     "mit_tud": "A célod szövegéből az AI pilléreket javasol (internet nélkül sablonból).",
     "app_megjegyzes": "A Rutin kézikönyv szerint az életcélok termékként kimaradnak, és a webes app leállításáról szóló döntés (#52) is a kivezetendő részek közé sorolja; a végleges, területenkénti jóváhagyás még hátra van.",
@@ -2438,7 +2438,7 @@
   },
   "lifegoal-haladas": {
     "cim": "Életcél-haladás",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Nem kell",
     "mit_tud": "Naponta pontozza a pilléreket, és a heti százalékot meg a 7 vs. 21 napos irányt mutatja, egy mai összesítővel.",
     "app_megjegyzes": "A Rutin kézikönyv szerint az életcélok termékként kimaradnak, és a webes app leállításáról szóló döntés (#52) is a kivezetendő részek közé sorolja; a végleges, területenkénti jóváhagyás még hátra van.",
@@ -2452,7 +2452,7 @@
   },
   "lifegoal-ejszakai-ertekeles": {
     "cim": "Éjszakai kiértékelés és értesítés",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Nem kell",
     "mit_tud": "Éjszakánként kiértékeli az aktív célokat, és egy kitöltés vagy sport után jelez, ha egy pillér terve elakad.",
     "app_megjegyzes": "A Rutin kézikönyv szerint az életcélok termékként kimaradnak, és a webes app leállításáról szóló döntés (#52) is a kivezetendő részek közé sorolja; a végleges, területenkénti jóváhagyás még hátra van.",
@@ -2466,7 +2466,7 @@
   },
   "lifegoal-boop-kontextus": {
     "cim": "Életcélok Boop tudásában",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Nem kell",
     "mit_tud": "Boop a beszélgetésben, a reggeli üzenetben és a heti áttekintésben ismeri az életcélokat, és emlékezetében is tárolja őket.",
     "app_megjegyzes": "A Rutin kézikönyv szerint az életcélok termékként kimaradnak, és a webes app leállításáról szóló döntés (#52) is a kivezetendő részek közé sorolja; a végleges, területenkénti jóváhagyás még hátra van. Kivezetéskor ez is kikerül Boop tudásából.",
@@ -2478,7 +2478,7 @@
   },
   "season-oldal": {
     "cim": "A Rutin oldal",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "Egy összefoglalóban adja az aktív Rutinot: hányadik hétnél tartasz, jó úton vagy-e, a súlygörbét, a Rutin tervét és a következő eseményeket.",
     "app_megjegyzes": "A Rutin kártya a Ma tetején és a Rutin oldal (hét, súlygörbe, blokk-, étel- és alvás-csempék, módosítás, lezárás) mutatja; internet nélkül az utolsó mentett állapotot.",
@@ -2493,7 +2493,7 @@
   },
   "season-uj-evad": {
     "cim": "Új Rutin indítása",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "A meglévő célodból, edzésblokkodból és heti napjaidból javaslatot állít össze az első Rutinra, előnézetet ad, majd elmenti és elindítja; egy új Rutin lezárja az előzőt.",
     "app_megjegyzes": "A 21 lépéses Rutin-varázsló váltja (egy jóváhagyással ment mindent); félbehagyható, a Ma kártyáról folytatható.",
@@ -2508,7 +2508,7 @@
   },
   "season-modositas": {
     "cim": "Rutin módosítása élő előnézettel",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "Átállíthatod az edzések számát, a sportnapokat és a tempót; a szerver előtte–utána kiszámol mindent, és csak elfogadásra ment, elavult előnézetet visszautasít.",
     "app_megjegyzes": "A „Rutin módosítása” ugyanazt a varázslót nyitja kitöltve az összegző lépésnél; a futó blokk és az indulás napja megmarad, hacsak nem választasz új programot.",
@@ -2523,7 +2523,7 @@
   },
   "season-szabalyok": {
     "cim": "Rutin szabályai",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "Kapcsolók a Rutinra: csak kevéssé feldolgozott ételek, könnyebb edzéshéten ne fogyj, megtanult égetés, kísérlet-ajánlás, menü időpontja.",
     "app_megjegyzes": "A Rutin szabályai oldalon állítható; Boop a beszélgetésben, a reggeli összefoglalóban és az étkezések értékelésénél is ezekhez igazodik.",
@@ -2537,7 +2537,7 @@
   },
   "season-alvasigeny": {
     "cim": "Alvásigény és lefekvés a Rutinból",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "A heti edzés- és sportnapokból kiszámolja az alvásigényt és a lefekvés idejét, és a Rutin végén visszaállítja az alapot.",
     "app_megjegyzes": "A Rutin előnézete és elfogadása mutatja és beállítja.",
@@ -2551,7 +2551,7 @@
   },
   "season-blokk-kapu": {
     "cim": "Edzésblokk csak Rutinnal indul",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "Új edzésblokkot csak aktív (vagy egy héten belül induló) Rutin mellett lehet indítani; a futó blokk zavartalanul fut tovább.",
     "app_megjegyzes": "Ha nincs Rutin, Boop a Rutin varázslóra küld; blokkot ezután csak a Rutinnal lehet indítani és lezárni.",
@@ -2565,7 +2565,7 @@
   },
   "season-korabbi-evadok": {
     "cim": "Rutin lezárása és korábbi Rutinok",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Részben kész",
     "mit_tud": "Egy Rutinot le lehet zárni, és a szerver visszaadja az összes korábbi Rutinot.",
     "app_megjegyzes": "A „Rutin lezárása” megerősítéssel lezárja a Rutint (az edzésblokk fut tovább); a Korábbi Rutinok oldal még nincs az appban.",
@@ -2579,7 +2579,7 @@
   },
   "season-heti-menu": {
     "cim": "Heti menü",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "A kiválasztott receptekből, a tervezett edzéssel is számoló napi keretekhez igazított adagokkal összeállítja a jövő heti menüt (vasárnap este magától is), egy-egy étel lecserélhető, jóváhagyás után ezek a napi terv javaslatai, és egy hét közbeni Rutin-módosításnál a hátralévő napok igazodnak.",
     "app_megjegyzes": "Az Étel szoba Hét fülén (2026-11-28 óta): hét napkártya, jóváhagyás, csere, másik menü; a receptválasztás a recepteknél a „Menübe jöhet” kapcsolóval; a vasárnapi heti átnézés (Rutin › Hét) menü-lépése ide visz; jóváhagyásra váró menünél kártya a Ma falon.",
@@ -2593,7 +2593,7 @@
   },
   "season-bevasarlolista": {
     "cim": "Bevásárlólista",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "A jóváhagyott heti menüből összeadja a hozzávalókat polcok szerint, minden tételnél mennyiséggel és azzal, melyik ételhez kell; pipálható, a szokásos tételek csak koppintásra kerülnek fel, a korábbi listák megmaradnak.",
     "app_megjegyzes": "Az Étel szoba Hét fülén (2026-11-28 óta): pipálás, „változott” rész, szokásos tételek, megosztás szövegként, korábbi listák.",
@@ -2607,7 +2607,7 @@
   },
   "companion-negyedeves-attekintes": {
     "cim": "Negyedéves mély áttekintés",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Nincs még",
     "mit_tud": "Minden negyedév után egy okos AI összeveti az elmúlt negyedévet az előzővel, javaslatot tesz a következő időszakra, és frissíti a rólad szóló képet.",
     "app_megjegyzes": "A javaslatai a webes jóváhagyó listába mentek; az appban nincs felülete.",
@@ -2617,7 +2617,7 @@
   },
   "companion-eletcel-javaslat": {
     "cim": "Életcél-javaslat AI-val",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Nincs még",
     "mit_tud": "Az életcélhoz AI javasol irányt, pilléreket, akadályokat és ha–akkor terveket a meglévő listából.",
     "app_megjegyzes": "Az appban nincs életcél-felület; az életcélok sorsáról a webes kivezetés egy későbbi lépésében kell dönteni.",
@@ -2629,7 +2629,7 @@
   },
   "proactive-n1-kiserletek": {
     "cim": "Saját kísérletek (régi)",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Nem kell",
     "mit_tud": "A mintáidra épülő egyszemélyes kísérleteket javasol, elfogadásra elindítja őket, és az ablak végén őszintén kiértékeli az eredményt.",
     "app_megjegyzes": "A Rutin Kísérlet füle kiváltotta (2026-11-21): a régi javaslatgyártás leállt, a régi adatok megmaradnak.",
@@ -4112,7 +4112,7 @@
   },
   "season-kiserletek": {
     "cim": "Rutin kísérletek (Hatás)",
-    "terulet": "Célok és évad",
+    "terulet": "Célok és Rutin",
     "app": "Kész",
     "mit_tud": "Egyszerre egy kísérlet: kipipálod a napokat, a végén összeveti az előtte lévő ugyanolyan hosszú időszakkal az alvást, a pulzust és a közérzetet; őszinte eredmény, egyetlen százalék nélkül. Boop is javasolhat (új kiegészítő, kétszer evett új étel, naplóban „elkezdtem”), a megtartott szokás bekerül a Rutin szabályai közé.",
     "app_megjegyzes": "A Rutin szoba Kísérlet fülén és az eredménylapon; a javaslat és a kész eredmény a Ma falon is megjelenik.",
