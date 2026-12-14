@@ -49,6 +49,23 @@ An independent read of `ebdd02570..HEAD -- ios/` found nine issues; all nine are
 | 8 | minor (a11y) | time column clipped at the largest text sizes | single line that scales down, minimum width instead of a fixed one | code read |
 | 9 | minor (a11y) | the custom bar had no large‑content preview (the system tab bar has one) | long‑press preview on every place, the folded place, ATLAS, mic and „+" | code read |
 
+## Owner round 2 (2026-12-14)
+
+Asked: (1) cut the needless text on the five main pages — gauges, tracks and colour say a value's direction and
+scale, obvious things are not written out, icon buttons (check, pencil, +); (2) strengthen the three‑gauge glass line
+and redraw Ma's lower cards (weekly learning, habits, the Rutin „Őszi fogyás" card, experts) in it; (3) a breath of
+rain and crumple (~5 %) on the cards, calming, not sad.
+
+| What | Result | Evidence |
+|---|---|---|
+| Ma lower cards | weekly learning, A heted, Rutin card and scene, habits, experts redrawn as glass gauge tiles (`ParaMaCards.swift`); same data and actions; the dashed projection, the weekday letters, the struck‑through old base and the experts' day dots are no longer drawn (their facts stay in gauges and VoiceOver) | `round2-ma-cards.jpg` |
+| Text diet | captions, obvious titles, repeated units and explanation sentences removed on Ma, Étel, Napló, Edzés, Test; directions shown by arcs, tracks, coloured arrows and dots; obvious buttons became icons; every removed word is in a VoiceOver label or hint | `round2-five-pages.jpg` |
+| Texture | static tileable rain streaks, droplets and soft folds (`PRTexture.swift`), soft‑light on glass, multiply on porcelain, off under Reduce Transparency, built off the main thread | visible only on a second look in the screenshots |
+| Build and tests (also covering the notification‑queue fix) | **BUILD SUCCEEDED**; app tests **1 094 / 1 094 passed** | test log |
+
+Left as is: the Napló journal card keeps its „Mentés" / „Másik napra" text buttons (a shared old component, not part
+of the Pára files).
+
 ## Not checked (honest)
 
 - Touch‑driven scrolling and gestures by hand: the simulator panel was not granted to this session (the owner was
