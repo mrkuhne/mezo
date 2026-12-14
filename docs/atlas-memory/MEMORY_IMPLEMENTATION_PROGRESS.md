@@ -64,7 +64,7 @@ phase-1 plan session must review it and reuse what holds up** (re-test everythin
 - Recon corrections to the 2026-12-14 notes: `superseded_by` IS written (drift + merge), only `valid_*` are unwritten;
   production has 0 forgotten items and 0 `extraction_blocked` messages → phase 1 needs no production data change.
 
-### 2026-12-14 · 1.1 Mérési alap · merge MERGE_SHA (mezo-r36n9.485.1)
+### 2026-12-14 · 1.1 Mérési alap · merge d633d240d (mezo-r36n9.485.1)
 - **What changed (test-only + 6 dormant switches):** `AtlasMemoryProperties` (`currentRule`, `supersedeOnCorrection`,
   `forgetV2`, `trustFence`, `userOnlyEvidence`, `toolParity` — all default false, env `MEZO_ATLAS_*`). Eval harness in
   `memory/eval/atlas/`: scenario model + loader, replay runner over the real chat / review / Tudás / forget services,
