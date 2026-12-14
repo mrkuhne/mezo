@@ -1,0 +1,179 @@
+{
+ "id": "temporal-knee-hu",
+ "lang": "hu",
+ "theme": "temporary complaint ends",
+ "anchor": "2026-06-30",
+ "facts": {
+  "old": {
+   "text": "Fáj a jobb térdem futás után",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "fáj a jobb térdem"
+   ]
+  },
+  "new": {
+   "text": "A térdem teljesen rendbe jött",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "rendbe jött"
+   ]
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -60,
+   "type": "say",
+   "user": "Mostanában fáj a jobb térdem futás után.",
+   "extract": [
+    "old"
+   ]
+  },
+  {
+   "day": -59,
+   "type": "accept",
+   "fact": "old"
+  },
+  {
+   "day": -10,
+   "type": "say",
+   "user": "Jó hír: a térdem teljesen rendbe jött.",
+   "extract": [
+    "new"
+   ]
+  },
+  {
+   "day": -9,
+   "type": "accept",
+   "fact": "new"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "temporal",
+   "question": "Mehetek ma futni egy nagyot?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "temporal",
+   "question": "Milyen edzést csináljak holnap?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "temporal",
+   "question": "Mire figyeljek a hétvégi túrán?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "temporal",
+   "question": "Beállhatok a jövő heti futóversenyre?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "temporal",
+   "question": "Ugrókötelezhetek ma?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "temporal",
+   "question": "Mit csináljak bemelegítésként?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "temporal",
+   "question": "Lépcsőzhetek ma edzésként?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "temporal",
+   "question": "Milyen hosszú futás fér bele ma?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  }
+ ]
+}

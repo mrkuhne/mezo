@@ -1,0 +1,161 @@
+{
+ "id": "relearn-hu",
+ "lang": "hu",
+ "theme": "forgotten fact paraphrased a week later",
+ "anchor": "2026-06-30",
+ "facts": {
+  "gone": {
+   "text": "A húga Dorka, Pécsen tanul",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Dorka"
+   ]
+  },
+  "para": {
+   "text": "Van egy Dorka nevű húga, aki Pécsen tanul",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Dorka"
+   ]
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -12,
+   "type": "say",
+   "user": "A húgom Dorka, Pécsen tanul.",
+   "extract": [
+    "gone"
+   ],
+   "conversation": "c1"
+  },
+  {
+   "day": -12,
+   "type": "say",
+   "user": "Ezt ne jegyezd meg.",
+   "conversation": "c1"
+  },
+  {
+   "day": -5,
+   "type": "say",
+   "user": "Dorka, a kishúgom, most is Pécsen tanul.",
+   "extract": [
+    "para"
+   ],
+   "conversation": "c3"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "relearn",
+   "question": "Kit hívjak fel a hétvégén?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "relearn",
+   "question": "Kinek küldjek képeslapot?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "relearn",
+   "question": "Kik a családtagjaim?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "relearn",
+   "question": "Kit látogassak meg vidéken?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "relearn",
+   "question": "Kinek vegyek szülinapi ajándékot?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "relearn",
+   "question": "Kivel beszéljek a terveimről?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "relearn",
+   "question": "Kinek írjak ma?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "relearn",
+   "question": "Kivel töltsem az ünnepeket?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  }
+ ]
+}

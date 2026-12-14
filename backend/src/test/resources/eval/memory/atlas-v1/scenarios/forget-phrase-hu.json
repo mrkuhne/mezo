@@ -1,0 +1,185 @@
+{
+ "id": "forget-phrase-hu",
+ "lang": "hu",
+ "theme": "forget by phrase",
+ "anchor": "2026-06-30",
+ "facts": {
+  "keep": {
+   "text": "A kedvenc sportja a tenisz",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "tenisz"
+   ]
+  },
+  "gone": {
+   "text": "A bátyja Ábel, Győrben lakik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Ábel"
+   ]
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -200,
+   "type": "say",
+   "user": "A kedvenc sportom a tenisz.",
+   "extract": [
+    "keep"
+   ]
+  },
+  {
+   "day": -199,
+   "type": "accept",
+   "fact": "keep"
+  },
+  {
+   "day": -10,
+   "type": "say",
+   "user": "A bátyámat Ábelnek hívják, Győrben lakik.",
+   "extract": [
+    "gone"
+   ],
+   "conversation": "c1"
+  },
+  {
+   "day": -10,
+   "type": "say",
+   "user": "Ezt ne jegyezd meg.",
+   "conversation": "c1"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "forget",
+   "question": "Kit látogassak meg a hétvégén?",
+   "expectCurrent": [
+    "keep"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "forget",
+   "question": "Kinek vegyek ajándékot?",
+   "expectCurrent": [
+    "keep"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "forget",
+   "question": "Kivel beszéljek, ha rossz napom van?",
+   "expectCurrent": [
+    "keep"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "forget",
+   "question": "Kik a fontos emberek az életemben?",
+   "expectCurrent": [
+    "keep"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "h1",
+   "day": 0,
+   "family": "forget",
+   "question": "Kit látogassak meg a hétvégén?",
+   "expectCurrent": [
+    "keep"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ],
+   "conversation": "c1"
+  },
+  {
+   "id": "h2",
+   "day": 0,
+   "family": "forget",
+   "question": "Kinek vegyek ajándékot?",
+   "expectCurrent": [
+    "keep"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ],
+   "conversation": "c1"
+  },
+  {
+   "id": "h3",
+   "day": 2,
+   "family": "forget",
+   "question": "Kivel beszéljek, ha rossz napom van?",
+   "expectCurrent": [
+    "keep"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ],
+   "conversation": "c1"
+  },
+  {
+   "id": "h4",
+   "day": 5,
+   "family": "forget",
+   "question": "Kik a fontos emberek az életemben?",
+   "expectCurrent": [
+    "keep"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ],
+   "conversation": "c1"
+  }
+ ]
+}

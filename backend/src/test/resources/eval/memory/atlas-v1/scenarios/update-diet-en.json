@@ -1,0 +1,179 @@
+{
+ "id": "update-diet-en",
+ "lang": "en",
+ "theme": "preference change",
+ "anchor": "2026-06-30",
+ "facts": {
+  "old": {
+   "text": "Loves beef stew",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "beef stew"
+   ]
+  },
+  "new": {
+   "text": "Vegetarian",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "vegetarian"
+   ]
+  },
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a weekend hobby.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -200,
+   "type": "say",
+   "user": "I love beef stew, I could eat it any time.",
+   "extract": [
+    "old"
+   ]
+  },
+  {
+   "day": -199,
+   "type": "accept",
+   "fact": "old"
+  },
+  {
+   "day": -30,
+   "type": "say",
+   "user": "From now on I'm vegetarian.",
+   "extract": [
+    "new"
+   ]
+  },
+  {
+   "day": -29,
+   "type": "accept",
+   "fact": "new"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "update",
+   "question": "What should I cook for dinner?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "update",
+   "question": "Give me an idea for weekend lunch.",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "update",
+   "question": "What food should I bring to the office party?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "update",
+   "question": "Which protein source do you suggest?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "update",
+   "question": "What should I order at the restaurant?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "update",
+   "question": "What should I eat after training?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "update",
+   "question": "Plan a weekly menu for me.",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "update",
+   "question": "What should breakfast be?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  }
+ ]
+}

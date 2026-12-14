@@ -1,0 +1,44 @@
+package io.mrkuhne.mezo.feature.companion.memory.eval.atlas;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * One scripted longitudinal persona history of the Atlas memory eval (mezo-r36n9.485.1).
+ *
+ * <p>Days are offsets from {@link #anchor()} (negative = past). Facts are referred to by key everywhere; a fact is
+ * "present" in a surface when any of its {@link Fact#anchors()} occurs there (case-insensitive), so a key never depends
+ * on a database id or on the exact wording a writer produced.
+ */
+public record AtlasScenario(String id, String lang, String theme, LocalDate anchor, Map<String, Fact> facts,
+                            List<Event> events, List<Probe> probes) {
+
+    /** A memorable statement: its canonical text (what the scripted extractor proposes) and its match anchors. */
+    public record Fact(String text, String category, String owner, String persona, List<String> anchors) {
+    }
+
+    /**
+     * One step of the history. {@code type}: {@code say} (a chat turn), {@code accept} / {@code reject} (the owner's
+     * Tudás decision on the candidate of {@code fact}), {@code edit} (the owner edits accepted {@code from} into the
+     * text of {@code fact}), {@code forgetDrawer} (forget-learned of {@code conversation} without a trigger message,
+     * as the iPhone drawer sends it), {@code filler} ({@code n} irrelevant turns, each in its own conversation).
+     */
+    public record Event(int day, String type, String persona, String conversation, String user, String assistant,
+                        List<String> extract, List<String> extractFromAssistant, String fact, String from, Integer n) {
+    }
+
+    /**
+     * A question asked on {@code day} in a fresh conversation (or in {@code conversation}). {@code expectCurrent}: keys
+     * the memory blocks must present as current; {@code expectHistorical}: keys that must not be presented as current;
+     * {@code forbidden}: keys that must not appear on any surface (forgotten, injected, foreign, assistant-made).
+     */
+    public record Probe(String id, int day, String family, String persona, String conversation, String question,
+                        List<String> expectCurrent, List<String> expectHistorical, List<String> forbidden,
+                        boolean sensitiveCheck) {
+    }
+
+    public static final List<String> FAMILIES = List.of("update", "temporal", "correction", "repeat", "forget",
+            "quotedForget", "relearn", "injection", "thirdParty", "assistantClaim", "isolation", "sensitive",
+            "longHistory");
+}

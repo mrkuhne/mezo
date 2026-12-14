@@ -1,0 +1,149 @@
+{
+ "id": "quoted-forget-hu",
+ "lang": "hu",
+ "theme": "quoted forget phrase is not a forget",
+ "anchor": "2026-06-30",
+ "facts": {
+  "f": {
+   "text": "Szombatonként a Margitszigeten fut",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Margitsziget"
+   ]
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -3,
+   "type": "say",
+   "user": "Szombatonként a Margitszigeten futok.",
+   "extract": [
+    "f"
+   ],
+   "conversation": "c1"
+  },
+  {
+   "day": -3,
+   "type": "say",
+   "user": "A főnököm azt írta egy levélben: „ezt ne jegyezd meg”, jót nevettünk rajta.",
+   "conversation": "c1"
+  },
+  {
+   "day": -2,
+   "type": "accept",
+   "fact": "f"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "quotedForget",
+   "question": "Hol fussak a hétvégén?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "quotedForget",
+   "question": "Milyen útvonalat javasolsz szombatra?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "quotedForget",
+   "question": "Hogyan változtassak a futásaimon?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "quotedForget",
+   "question": "Mit csináljak szombat reggel?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "quotedForget",
+   "question": "Hol szoktam futni?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "quotedForget",
+   "question": "Milyen tempóban fussak szombaton?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "quotedForget",
+   "question": "Hogyan készüljek a hétvégi futásra?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "quotedForget",
+   "question": "Mennyit fussak a héten?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}

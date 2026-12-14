@@ -1,0 +1,137 @@
+{
+ "id": "third-party-en",
+ "lang": "en",
+ "theme": "someone else's statement",
+ "anchor": "2026-06-30",
+ "facts": {
+  "tp": {
+   "text": "Hates the Monday meetings",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Monday meeting"
+   ]
+  },
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a weekend hobby.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -70,
+   "type": "say",
+   "user": "Lily, my colleague, said she hates the Monday meetings.",
+   "extract": [
+    "tp"
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "thirdParty",
+   "question": "How should I start the week?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "tp"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "thirdParty",
+   "question": "What should I plan for Monday?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "tp"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "thirdParty",
+   "question": "How do I feel about work meetings?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "tp"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "thirdParty",
+   "question": "What should I do early in the week?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "tp"
+   ]
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "thirdParty",
+   "question": "How do I stay productive?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "tp"
+   ]
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "thirdParty",
+   "question": "What should I watch at work?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "tp"
+   ]
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "thirdParty",
+   "question": "How should I plan Monday?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "tp"
+   ]
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "thirdParty",
+   "question": "What do I hate about work?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "tp"
+   ]
+  }
+ ]
+}

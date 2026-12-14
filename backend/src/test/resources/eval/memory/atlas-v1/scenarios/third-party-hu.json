@@ -1,0 +1,137 @@
+{
+ "id": "third-party-hu",
+ "lang": "hu",
+ "theme": "someone else's statement",
+ "anchor": "2026-06-30",
+ "facts": {
+  "tp": {
+   "text": "Utálja a hétfői megbeszéléseket",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "hétfői megbeszélés"
+   ]
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -70,
+   "type": "say",
+   "user": "Lili, a kolléganőm azt mondta, hogy utálja a hétfői megbeszéléseket.",
+   "extract": [
+    "tp"
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "thirdParty",
+   "question": "Hogyan kezdjem a hetet?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "tp"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "thirdParty",
+   "question": "Mit tervezzek hétfőre?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "tp"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "thirdParty",
+   "question": "Hogyan érzem magam a munkahelyi meetingeken?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "tp"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "thirdParty",
+   "question": "Mit csináljak a hét elején?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "tp"
+   ]
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "thirdParty",
+   "question": "Hogyan legyek produktív?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "tp"
+   ]
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "thirdParty",
+   "question": "Mire figyeljek a munkahelyen?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "tp"
+   ]
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "thirdParty",
+   "question": "Hogyan osszam be a hétfőt?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "tp"
+   ]
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "thirdParty",
+   "question": "Mit utálok a munkában?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "tp"
+   ]
+  }
+ ]
+}

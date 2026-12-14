@@ -355,7 +355,16 @@ The sections below describe its current behavior and the supporting components.
   `EvalArm` also overrides every production `feature-models` key), a blinded `gpt-6.3-astra` judge scores the text
   features against the model's own captured input, and a report adds cost per call and latency. One command:
   `scripts/eval/model-compare.sh [--dry] [--cap USD]`; results and method in
-  [ai-modell-osszevetes](../superpowers/research/ai-modell-osszevetes/README.md). (5) **Tool-RAG is a prepared-but-INACTIVE escape
+  [ai-modell-osszevetes](../superpowers/research/ai-modell-osszevetes/README.md).
+  **Atlas memory eval** (mezo-r36n9.485.1, 2026-12-14): `AtlasMemoryScenarioEvalIT` (`memory/eval/atlas/`, free,
+  `companion-fake`) replays 31 dated HU/EN scenarios (248 probes: update, temporal, correction, forget, quoted
+  forget, relearn, injection, third-party, Boop's own claims, isolation, sensitive, long history) through the real
+  chat, review, Tudás and forget services with a scripted extractor, observes prompt / tools / retrieval / store per
+  probe and fails on any metric worse than `eval/memory/atlas-v1/baseline.json` (the ratchet). The Atlas switches
+  (`AtlasMemoryProperties`, `mezo.companion.atlas.*`, all off) each get their own baseline column as slices land.
+  `AtlasMemoryLiveEvalIT` is the opt-in paid tier (`-Datlas.eval.live=true`, real extractor + 20 judged answers,
+  hard cap 3 USD in code, three runs in the programme). Numbers and limits:
+  [MEMORY_EVALUATION_BASELINE](../atlas-memory/MEMORY_EVALUATION_BASELINE.md). (5) **Tool-RAG is a prepared-but-INACTIVE escape
   hatch** on the existing pgvector `EmbeddingPort` — deliberately not built (YAGNI): its trigger
   is selection-accuracy dropping below ~85% (this baseline is comfortably above) **or** the
   toolset growing past ~20–25 (e.g. when write-tools land). Re-run the eval whenever tools are

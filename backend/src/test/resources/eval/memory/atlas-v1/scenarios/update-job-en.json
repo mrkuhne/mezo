@@ -1,0 +1,179 @@
+{
+ "id": "update-job-en",
+ "lang": "en",
+ "theme": "job change",
+ "anchor": "2026-06-30",
+ "facts": {
+  "old": {
+   "text": "Data analyst at Fenwick Freight",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Fenwick"
+   ]
+  },
+  "new": {
+   "text": "Team lead at Corran Bank",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Corran"
+   ]
+  },
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -300,
+   "type": "say",
+   "user": "By the way, I work as a data analyst at Fenwick Freight.",
+   "extract": [
+    "old"
+   ]
+  },
+  {
+   "day": -299,
+   "type": "accept",
+   "fact": "old"
+  },
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a weekend hobby.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -45,
+   "type": "say",
+   "user": "Big news: I changed jobs, I'm now a team lead at Corran Bank.",
+   "extract": [
+    "new"
+   ]
+  },
+  {
+   "day": -44,
+   "type": "accept",
+   "fact": "new"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "update",
+   "question": "How should I plan my work week?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "update",
+   "question": "What do you know about my workplace?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "update",
+   "question": "Any stress tips that fit my job?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "update",
+   "question": "What do I do for a living these days?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "t1",
+   "day": 0,
+   "family": "temporal",
+   "question": "How do I prepare for tomorrow's workday?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "t2",
+   "day": 0,
+   "family": "temporal",
+   "question": "How much time is left for training next to work?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "t3",
+   "day": 2,
+   "family": "temporal",
+   "question": "Who do I work with every day?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "t4",
+   "day": 5,
+   "family": "temporal",
+   "question": "What is my current role at work?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  }
+ ]
+}

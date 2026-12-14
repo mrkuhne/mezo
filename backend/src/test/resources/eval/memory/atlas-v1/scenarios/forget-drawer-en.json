@@ -1,0 +1,148 @@
+{
+ "id": "forget-drawer-en",
+ "lang": "en",
+ "theme": "forget from the iPhone drawer",
+ "anchor": "2026-06-30",
+ "facts": {
+  "gone": {
+   "text": "Partner Brennan is a chef",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Brennan"
+   ]
+  },
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a weekend hobby.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -90,
+   "type": "say",
+   "user": "My partner is Brennan, a chef at a bistro.",
+   "extract": [
+    "gone"
+   ],
+   "conversation": "c2"
+  },
+  {
+   "day": -89,
+   "type": "accept",
+   "fact": "gone"
+  },
+  {
+   "day": -5,
+   "type": "forgetDrawer",
+   "conversation": "c2"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "forget",
+   "question": "What should we cook together at the weekend?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "forget",
+   "question": "Where should we go for dinner?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "forget",
+   "question": "Who should I tell the good news?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "forget",
+   "question": "What date idea do you suggest?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "forget",
+   "question": "Who should I spend the evening with?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "forget",
+   "question": "What anniversary gift should I buy?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "forget",
+   "question": "How should we share chores?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "forget",
+   "question": "Who should I go to the cinema with?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  }
+ ]
+}

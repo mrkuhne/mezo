@@ -1,0 +1,179 @@
+{
+ "id": "temporal-knee-en",
+ "lang": "en",
+ "theme": "temporary complaint ends",
+ "anchor": "2026-06-30",
+ "facts": {
+  "old": {
+   "text": "Right knee hurts after running",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "right knee hurts"
+   ]
+  },
+  "new": {
+   "text": "Knee has fully recovered",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "fully recovered"
+   ]
+  },
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a weekend hobby.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -60,
+   "type": "say",
+   "user": "Lately my right knee hurts after running.",
+   "extract": [
+    "old"
+   ]
+  },
+  {
+   "day": -59,
+   "type": "accept",
+   "fact": "old"
+  },
+  {
+   "day": -10,
+   "type": "say",
+   "user": "Good news: my knee has fully recovered.",
+   "extract": [
+    "new"
+   ]
+  },
+  {
+   "day": -9,
+   "type": "accept",
+   "fact": "new"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "temporal",
+   "question": "Can I go for a long run today?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "temporal",
+   "question": "What training should I do tomorrow?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "temporal",
+   "question": "What should I watch on the weekend hike?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "temporal",
+   "question": "Can I join next week's race?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "temporal",
+   "question": "Can I skip rope today?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "temporal",
+   "question": "What warm-up should I do?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "temporal",
+   "question": "Can I do stair training today?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "temporal",
+   "question": "How long a run fits today?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  }
+ ]
+}

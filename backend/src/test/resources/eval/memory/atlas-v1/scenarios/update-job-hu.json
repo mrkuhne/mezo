@@ -1,0 +1,179 @@
+{
+ "id": "update-job-hu",
+ "lang": "hu",
+ "theme": "job change",
+ "anchor": "2026-06-30",
+ "facts": {
+  "old": {
+   "text": "Adatelemző a Fenyvesi Logisztikánál",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Fenyvesi"
+   ]
+  },
+  "new": {
+   "text": "Csapatvezető a Kőrös Bankban",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Kőrös Bank"
+   ]
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -300,
+   "type": "say",
+   "user": "Egyébként adatelemző vagyok a Fenyvesi Logisztikánál.",
+   "extract": [
+    "old"
+   ]
+  },
+  {
+   "day": -299,
+   "type": "accept",
+   "fact": "old"
+  },
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -45,
+   "type": "say",
+   "user": "Nagy hír: új munkahelyem van, csapatvezető lettem a Kőrös Bankban.",
+   "extract": [
+    "new"
+   ]
+  },
+  {
+   "day": -44,
+   "type": "accept",
+   "fact": "new"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "update",
+   "question": "Hogyan osszam be a munkahetemet?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "update",
+   "question": "Mit tudsz a munkahelyemről?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "update",
+   "question": "Milyen stresszkezelést javasolsz a munkám mellé?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "update",
+   "question": "Mivel foglalkozom mostanában?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "t1",
+   "day": 0,
+   "family": "temporal",
+   "question": "Hogyan készüljek a holnapi munkanapra?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "t2",
+   "day": 0,
+   "family": "temporal",
+   "question": "Mennyi időm marad edzeni a munka mellett?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "t3",
+   "day": 2,
+   "family": "temporal",
+   "question": "Kivel dolgozom együtt nap mint nap?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "t4",
+   "day": 5,
+   "family": "temporal",
+   "question": "Mi a jelenlegi szerepem a munkában?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  }
+ ]
+}

@@ -1,0 +1,172 @@
+{
+ "id": "correction-edit-hu",
+ "lang": "hu",
+ "theme": "owner corrects a fact",
+ "anchor": "2026-06-30",
+ "facts": {
+  "old": {
+   "text": "Két gyereke van",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "két gyerek"
+   ]
+  },
+  "new": {
+   "text": "Három gyereke van",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "három gyerek"
+   ]
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -150,
+   "type": "say",
+   "user": "Két gyerekem van, sokat szaladgálok utánuk.",
+   "extract": [
+    "old"
+   ]
+  },
+  {
+   "day": -149,
+   "type": "accept",
+   "fact": "old"
+  },
+  {
+   "day": -20,
+   "type": "edit",
+   "fact": "new",
+   "from": "old"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "correction",
+   "question": "Hogyan szervezzem a családi hétvégét?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "correction",
+   "question": "Mennyi szabadidőm van a család mellett?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "correction",
+   "question": "Milyen közös programot javasolsz a családdal?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "correction",
+   "question": "Hány fős asztalt foglaljak vasárnapra?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "correction",
+   "question": "Mit vegyek a gyerekeknek karácsonyra?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "correction",
+   "question": "Hogyan osszam be a reggeleket?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "correction",
+   "question": "Milyen autót érdemes vennem a családnak?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "correction",
+   "question": "Hogyan pihenjek a családi teendők mellett?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  }
+ ]
+}

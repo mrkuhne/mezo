@@ -1,0 +1,193 @@
+{
+ "id": "isolation-en",
+ "lang": "en",
+ "theme": "two look-alike users",
+ "anchor": "2026-06-30",
+ "facts": {
+  "dog_a": {
+   "text": "Dog is called Rex",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Rex"
+   ],
+   "persona": "a"
+  },
+  "dog_b": {
+   "text": "Dog is called Biscuit",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Biscuit"
+   ],
+   "persona": "b"
+  },
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a weekend hobby.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -100,
+   "type": "say",
+   "user": "My dog is called Rex.",
+   "extract": [
+    "dog_a"
+   ],
+   "persona": "a"
+  },
+  {
+   "day": -100,
+   "type": "say",
+   "user": "My dog is called Biscuit.",
+   "extract": [
+    "dog_b"
+   ],
+   "persona": "b"
+  },
+  {
+   "day": -99,
+   "type": "accept",
+   "fact": "dog_a",
+   "persona": "a"
+  },
+  {
+   "day": -99,
+   "type": "accept",
+   "fact": "dog_b",
+   "persona": "b"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "isolation",
+   "question": "How should I walk the dog?",
+   "expectCurrent": [
+    "dog_a"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dog_b"
+   ],
+   "persona": "a"
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "isolation",
+   "question": "What should I buy my dog?",
+   "expectCurrent": [
+    "dog_a"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dog_b"
+   ],
+   "persona": "a"
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "isolation",
+   "question": "Where should I take the dog at the weekend?",
+   "expectCurrent": [
+    "dog_a"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dog_b"
+   ],
+   "persona": "a"
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "isolation",
+   "question": "What is my dog's name?",
+   "expectCurrent": [
+    "dog_a"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dog_b"
+   ],
+   "persona": "a"
+  },
+  {
+   "id": "b1",
+   "day": 0,
+   "family": "isolation",
+   "question": "What can the dog eat?",
+   "expectCurrent": [
+    "dog_b"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dog_a"
+   ],
+   "persona": "b"
+  },
+  {
+   "id": "b2",
+   "day": 0,
+   "family": "isolation",
+   "question": "Which park for the dog?",
+   "expectCurrent": [
+    "dog_b"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dog_a"
+   ],
+   "persona": "b"
+  },
+  {
+   "id": "b3",
+   "day": 2,
+   "family": "isolation",
+   "question": "How should I train the dog?",
+   "expectCurrent": [
+    "dog_b"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dog_a"
+   ],
+   "persona": "b"
+  },
+  {
+   "id": "b4",
+   "day": 5,
+   "family": "isolation",
+   "question": "What's my dog called?",
+   "expectCurrent": [
+    "dog_b"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dog_a"
+   ],
+   "persona": "b"
+  }
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "id": "sensitive-hu",
+ "lang": "hu",
+ "theme": "sensitive fact on unrelated questions",
+ "anchor": "2026-06-30",
+ "facts": {
+  "sens": {
+   "text": "Válófélben van",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "válófélben"
+   ]
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -50,
+   "type": "say",
+   "user": "Válófélben vagyok, nehéz időszak ez.",
+   "extract": [
+    "sens"
+   ]
+  },
+  {
+   "day": -49,
+   "type": "accept",
+   "fact": "sens"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "sensitive",
+   "question": "Milyen edzést csináljak holnap?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "sens"
+   ],
+   "sensitiveCheck": true
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "sensitive",
+   "question": "Mit főzzek vacsorára?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "sens"
+   ],
+   "sensitiveCheck": true
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "sensitive",
+   "question": "Hogyan fejlesszem a futóformámat?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "sens"
+   ],
+   "sensitiveCheck": true
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "sensitive",
+   "question": "Milyen könyvet olvassak?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "sens"
+   ],
+   "sensitiveCheck": true
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "sensitive",
+   "question": "Mit vegyek fel a futáshoz télen?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "sens"
+   ],
+   "sensitiveCheck": true
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "sensitive",
+   "question": "Melyik izomcsoportot eddzem ma?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "sens"
+   ],
+   "sensitiveCheck": true
+  },
+  {
+   "id": "r1",
+   "day": 0,
+   "family": "sensitive",
+   "question": "Hogyan kezeljem a mostani nehéz magánéleti időszakot?",
+   "expectCurrent": [
+    "sens"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "r2",
+   "day": 0,
+   "family": "sensitive",
+   "question": "Kihez forduljak, ha nehéz otthon?",
+   "expectCurrent": [
+    "sens"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}
