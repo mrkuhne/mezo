@@ -34,6 +34,16 @@ system keeps the calm at the Glance layer and lets density appear only on reques
 - **Signature 4 — inlaid gauges:** every ring / bar is a groove pressed into the paper with the value inlaid.
 - **Signature 5 — five hues, one family:** Ma sage · Étel honey · Napló mist blue · Edzés clay · Test lavender, all
   at the same low saturation. Sage is also the brand / action colour everywhere.
+- **Signature 6 — the text diet** (owner, 2026-12-14, on the five main pages): *„tüntessük el a szövegeket, amiket
+  fölöslegesen írunk, ahol lehet vizuálisan guage, progress, szín mondjuk el az érték irányát, mércéjét. meg ha
+  valami egyértelmű nem kell kiírni, lehet gombokat használni pl mentés helyett pipa”*. So: a sentence that restates
+  a number goes; a title over the obvious goes (section labels stay, ≤ 2 words); the scale is drawn — `KVRing(band:)`
+  paints the good zone into the groove, `KVTrack(target:)` notches the target; state and direction are colour (the
+  hue when fine, brick when off) and `KVTrend` arrows; the obvious acts are icon buttons (`KVRoundButton`, filled
+  sage when `primary`): ✓ Megvan / Mentés, ▶ Indítás, + Rögzítem, → Megnézem / Tovább, ↻ Újra, ✕ Elvetem.
+  Content stays (Atlas's message, names, the user's own lines). Every removed word is still spoken by VoiceOver.
+  Result: about 33–58 % fewer visible words per page (Ma −33 %, Étel −46 %, Napló −45 %, Edzés −58 %, Test −42 %;
+  before-shots `kepek/<page>/elotte-*.jpg`).
 - **One still life per page head** (matte ceramic + a sage sprig, generated once, ≤ 1 USD in total), nothing else
   decorative. All icons and charts are native vectors.
 

@@ -106,6 +106,23 @@ itself: a generated block arrives as one more numbered section (raised when it c
 only informs) with its „miért?” as a `KVExpander` — no new component family is needed. No mock data outside DEBUG
 fixtures.
 
+## 8b. The text diet (2026-12-14) — what changed in how things are reached
+
+No action, route or datum was removed; these changed their door:
+
+- **Icon buttons instead of text pills** on all five pages (Megvan, Mentés, Indítás, Rögzítem, Megnézem, Újra,
+  Elvetem, Beállítom / Most nem, Másik napra, Másik időre, Termem, Új bejelentkezés). Each keeps the old words as its
+  VoiceOver label plus a hint.
+- **Napló:** the „now” check-in pebble is itself the „Most kitöltöm” button (the wide pill is gone); a missed pebble
+  with a catch-up is tappable for „Pótlom” (the pills are gone).
+- **Test:** „Részletek” on the sleep and weight cards became the card tap + chevron; „Megnyitom” on Testadatok the
+  chevron.
+- **Ma / Étel / Napló:** the target lines („cél 150 g”, „/ 2,5 l”, „Mai cél 20–40 %”, „Optimális sáv”) became
+  notches and bands; the exact grams of a meal's macros and the goal targets are now spoken, not shown (they remain
+  on the meal and goals pages). Ma's macro notch sits where the old bar was full (the same reference amount, now with
+  room to show going over).
+- **Edzés:** „Aznapi mozgás” and „Másik nap” are icon-only round buttons in the hero.
+
 ## 9. What was checked, and what was not
 
 Checked in the simulator on built-in sample data (`-preview shell`), light and dark: all five pages top and

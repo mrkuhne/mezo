@@ -19,7 +19,7 @@ One of six parallel, independent design experiments of the iPhone app. **Not mer
 | [03-kepek-es-koltseg.md](03-kepek-es-koltseg.md) | Artwork direction, asset manifest, pipeline, cost (0.425 USD of 1 USD) |
 | [04-funkcio-audit.md](04-funkcio-audit.md) | Function map before → after, detail pages, checked / not checked |
 | [05-onkritika.md](05-onkritika.md) | Self-critique, tests, weighted scoring, next steps |
-| [kepek/](kepek/) | Screenshots per page (light `vilagos-*`, dark `sotet-*`), bar states (`sav/`), design gallery (`rendszer/`), recordings (`felvetel/`) |
+| [kepek/](kepek/) | Screenshots per page (light `vilagos-*`, dark `sotet-*`; before the text diet `elotte-*`), bar states (`sav/`), design gallery (`rendszer/`), recordings (`felvetel/`) |
 
 ## Run it
 

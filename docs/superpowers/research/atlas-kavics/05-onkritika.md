@@ -39,6 +39,17 @@
 - **Machine load** (ten experiments building at once) meant one build could take over an hour, so the polish round
   was shorter than planned.
 
+### After the text diet (2026-12-14)
+
+- Fewer words make some blocks lean on icons alone: Étel's Minőség tiles (rosette / pulse), Napló's caffeine and
+  alcohol steppers (cup / glass), Edzés's low-load arrow (neutral grey). A hands-on check should decide whether one
+  word returns there.
+- Test's off-state arrow direction is derived from the status words the data already carries (Magasabb / Rövidebb
+  …); with no matching word a „!” shows. A direction field from the data would be cleaner.
+- Ma ended at −33 % (target ~40 %): Atlas's morning message is content and stayed whole.
+- VoiceOver output of the new labels, the largest Dynamic Type sizes and several states (offline, error, past day,
+  missed check-in, pending meal jobs) were not looked at after the diet.
+
 ## 3. Tests
 
 Run on the final code (2026-12-13, simulator iPhone 17 Pro Max, iOS 26):
