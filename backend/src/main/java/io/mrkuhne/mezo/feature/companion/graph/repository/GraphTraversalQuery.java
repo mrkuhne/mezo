@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.graph.repository;
 
+import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
+import io.mrkuhne.mezo.feature.companion.repository.FactVisibility;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.math.BigDecimal;
 import java.sql.SQLException;
@@ -78,7 +80,7 @@ public class GraphTraversalQuery {
             from walk w
             join knowledge_node n on n.id = w.frontier and n.created_by = :userId
                  and n.is_deleted = false and n.status = 'active'
-                 and (:applyAsOf = false or n.occurred_on is null or n.occurred_on <= :asOf)
+                 and {visible_n} and (:applyAsOf = false or n.occurred_on is null or n.occurred_on <= :asOf)
             join knowledge_edge e on e.created_by = :userId and e.is_deleted = false
                  and (e.from_node_id = w.frontier or e.to_node_id = w.frontier)
                  and not (case when e.from_node_id = w.frontier then e.to_node_id else e.from_node_id end = any(w.path))
@@ -94,13 +96,15 @@ public class GraphTraversalQuery {
         from best b
         join knowledge_node f on f.id = b.from_node_id and f.created_by = :userId
              and f.is_deleted = false and f.status = 'active'
-             and (:applyAsOf = false or f.occurred_on is null or f.occurred_on <= :asOf)
+             and {visible_f} and (:applyAsOf = false or f.occurred_on is null or f.occurred_on <= :asOf)
         join knowledge_node t on t.id = b.to_node_id and t.created_by = :userId
              and t.is_deleted = false and t.status = 'active'
-             and (:applyAsOf = false or t.occurred_on is null or t.occurred_on <= :asOf)
+             and {visible_t} and (:applyAsOf = false or t.occurred_on is null or t.occurred_on <= :asOf)
         order by b.weight desc, b.hops asc, b.edge_id
         limit :topK
-        """;
+        """.replace("{visible_n}", FactVisibility.node("n"))
+                .replace("{visible_f}", FactVisibility.node("f"))
+                .replace("{visible_t}", FactVisibility.node("t"));
 
     /** Newest-first so a truncated graph still seeds from the most recent knowledge (the same order
      *  {@code GraphNodeRepository.findByCreatedByAndStatusAndDeletedFalseOrderByCreatedAtDesc} gives).
@@ -112,9 +116,9 @@ public class GraphTraversalQuery {
         select id, title, summary
         from knowledge_node n
         where created_by = :userId and status = 'active' and is_deleted = false
-          and (:applyAsOf = false or occurred_on is null or occurred_on <= :asOf)
+          and {visible_n} and (:applyAsOf = false or occurred_on is null or occurred_on <= :asOf)
         order by created_at desc, id
-        """;
+        """.replace("{visible_n}", FactVisibility.node("n"));
 
     private static final RowMapper<NeighborEdge> ROW_MAPPER = (rs, rowNum) -> new NeighborEdge(
             rs.getObject("edge_id", UUID.class),
@@ -132,6 +136,7 @@ public class GraphTraversalQuery {
             rs.getString("summary"));
 
     private final NamedParameterJdbcTemplate jdbc;
+    private final OwnerToday ownerToday;
 
     /** Weight-ordered ≤maxHops neighborhood; a failure rolls back to the savepoint and rethrows. */
     public List<NeighborEdge> neighborhood(UUID userId, Collection<UUID> seedNodeIds, int maxHops, int topK) {
@@ -153,7 +158,8 @@ public class GraphTraversalQuery {
                 .addValue("maxHops", maxHops)
                 .addValue("topK", topK)
                 .addValue("asOf", asOf)
-                .addValue("applyAsOf", applyAsOf);
+                .addValue("applyAsOf", applyAsOf)
+                .addValue("factDay", applyAsOf ? asOf : ownerToday.today());
         return underSavepoint(template -> template.query(SQL, params, ROW_MAPPER));
     }
 
@@ -171,7 +177,8 @@ public class GraphTraversalQuery {
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("userId", userId)
                 .addValue("asOf", asOf)
-                .addValue("applyAsOf", applyAsOf);
+                .addValue("applyAsOf", applyAsOf)
+                .addValue("factDay", applyAsOf ? asOf : ownerToday.today());
         return underSavepoint(template -> template.query(ACTIVE_NODES_SQL, params, ACTIVE_NODE_ROW_MAPPER));
     }
 

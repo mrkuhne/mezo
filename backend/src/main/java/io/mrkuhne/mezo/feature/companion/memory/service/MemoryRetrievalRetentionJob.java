@@ -1,6 +1,5 @@
 package io.mrkuhne.mezo.feature.companion.memory.service;
 
-import io.mrkuhne.mezo.feature.auth.service.UserFanOut;
 import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.Instant;
@@ -23,16 +22,14 @@ import org.springframework.stereotype.Component;
         havingValue = "true")
 public class MemoryRetrievalRetentionJob {
 
-    private final UserFanOut userFanOut;
     private final MemoryRetrievalAuditWriter auditWriter;
     private final MemoryPlatformProperties properties;
 
     @Scheduled(cron = "${mezo.companion.memory-platform.audit.retention-cron}")
     public void run() {
         Instant cutoff = Instant.now().minus(properties.audit().retentionDays(), ChronoUnit.DAYS);
-        userFanOut.forEachActiveUser("Memory retrieval retention", user -> {
-            int deleted = auditWriter.hardDeleteExpired(user.getId(), cutoff);
-            log.info("Memory retrieval retention for user {}: {} run(s) deleted", user.getId(), deleted);
-        });
+        // Retention is a cutoff over all audit rows, independent of login and account state.
+        int deleted = auditWriter.expireAudits(cutoff);
+        log.info("Memory retrieval retention removed {} expired runs", deleted);
     }
 }

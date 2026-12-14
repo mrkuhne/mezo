@@ -74,11 +74,16 @@ public class ChatForgetService {
     @Transactional
     public List<ChatMemoryItem> forgetAll(UUID userId, UUID conversationId, UUID triggerMessageId) {
         conversationService.getOwned(userId, conversationId);
-        AiMessageEntity trigger = turnMemoryService.ownedUserMessage(userId, conversationId, triggerMessageId);
+        AiMessageEntity trigger = triggerMessageId == null ? null
+                : turnMemoryService.ownedUserMessage(userId, conversationId, triggerMessageId);
         List<UUID> rows = turnMemoryService.userMessageIds(userId, conversationId);
         rows.forEach(this::block);
         forgetMentions(userId, rows);
         List<ChatMemoryItem> forgotten = forgetItems(userId, turnMemoryService.liveItemsOf(userId, rows));
+        // The drawer has no trigger. Do not copy forgotten text onto an unrelated turn.
+        if (trigger == null) {
+            return forgotten;
+        }
         AiMessageEntity fresh = messageRepository.findById(trigger.getId()).orElseThrow();
         fresh.setForgottenMemories(ForgottenMemoriesEnvelope.append(fresh.getForgottenMemories(), forgotten));
         fresh.setExtractionBlocked(true);

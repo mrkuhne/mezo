@@ -27,6 +27,11 @@ public class MemoryQueryAnalyzer {
             "elotte", "utana", "akkor", "arrol", "azzal", "ehhez", "vele", "o", "az");
     static final Set<String> LEADING_CONTINUATIONS = Set.of("es", "de", "viszont");
 
+    private static final Set<String> ENGLISH_SMALL_TALK = Set.of(
+            "thanks", "thank you", "hi", "good morning", "good evening");
+    private static final Set<String> ENGLISH_REFERENCES = Set.of(
+            "that", "then", "those", "them", "her", "him", "it", "afterwards", "previously");
+
     private static final Pattern ISO_DATE = Pattern.compile("(?<!\\d)\\d{4}-\\d{2}-\\d{2}(?!\\d)");
     private static final Pattern TRAILING_PUNCTUATION = Pattern.compile("[\\p{Punct}\\s]+$");
     private static final Pattern WORD_SEPARATOR = Pattern.compile("[^\\p{L}\\p{N}]+", Pattern.UNICODE_CHARACTER_CLASS);
@@ -40,7 +45,7 @@ public class MemoryQueryAnalyzer {
                 .toList();
 
         QueryMode mode;
-        if (NO_MEMORY_PHRASES.contains(phrase)) {
+        if (NO_MEMORY_PHRASES.contains(phrase) || ENGLISH_SMALL_TALK.contains(phrase)) {
             mode = QueryMode.NO_MEMORY_NEEDED;
         } else if (hasUsableHistory(history)
                 && rawQuery.length() < CONTEXT_DEPENDENT_MAX_CHARS
@@ -62,11 +67,12 @@ public class MemoryQueryAnalyzer {
     }
 
     private static boolean containsReferentialMarker(List<String> words) {
-        return words.stream().anyMatch(REFERENTIAL_MARKERS::contains);
+        return words.stream().anyMatch(word -> REFERENTIAL_MARKERS.contains(word) || ENGLISH_REFERENCES.contains(word));
     }
 
     private static boolean startsWithContinuation(List<String> words) {
-        return !words.isEmpty() && LEADING_CONTINUATIONS.contains(words.getFirst());
+        return !words.isEmpty() && (LEADING_CONTINUATIONS.contains(words.getFirst())
+                || "and".equals(words.getFirst()) || "but".equals(words.getFirst()));
     }
 
     private static List<LocalDate> extractDates(String query) {

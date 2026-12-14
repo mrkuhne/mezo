@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.memory;
 
+import io.mrkuhne.mezo.feature.auth.entity.AppUserEntity;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryItemEntity;
@@ -59,5 +60,17 @@ class MemoryRetrievalRetentionIT extends AbstractIntegrationTest {
         assertThat(resultRepository.findById(result.getId())).isEmpty();
         assertThat(feedbackRepository.findById(feedback.getId())).isEmpty();
         assertThat(runRepository.findById(recent.getId())).isPresent();
+    }
+
+    @Test
+    void testRun_shouldExpireOldAudits_whenAccountIsDisabled() {
+        var user = userPopulator.createUser();
+        var old = memoryPopulator.run(user.getId(), UUID.randomUUID());
+        user.setStatus(AppUserEntity.UserStatus.DISABLED);
+        userPopulator.save(user);
+        jdbc.update("update memory_retrieval_run set created_at = ? where id = ?",
+                Timestamp.from(Instant.now().minus(31, ChronoUnit.DAYS)), old.getId());
+        job.run();
+        assertThat(runRepository.findById(old.getId())).isEmpty();
     }
 }

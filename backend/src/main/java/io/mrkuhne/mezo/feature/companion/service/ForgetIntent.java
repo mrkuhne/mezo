@@ -35,6 +35,16 @@ public final class ForgetIntent {
     private static final Pattern DONT_STORE = Pattern.compile(
             "\\b(?:ezt|azt|ezeket)\\s+(?:inkabb\\s+)?ne\\s+(?:mentsd|tarold)\\b|\\bne\\s+tarold\\b");
 
+    private static final Pattern ENGLISH = Pattern.compile(
+            "^(?:please,? )?(?:forget (?:that|this|it|what i (?:said|wrote))"
+            + "|(?:do not|don['’]t) (?:remember|save|store) (?:that|this|it))(?:,? please)?[.!]*$");
+    private static final Pattern ALL = Pattern.compile(
+            "^(?:kerlek[, ]+|please[, ]+)?(?:felejtsd el mindent|forget (?:everything|all))\\b.*$");
+
+    static boolean needsScope(String text) {
+        return text != null && ALL.matcher(TextFold.fold(text).strip().replaceAll("\\s+", " ")).matches();
+    }
+
     private ForgetIntent() {
     }
 
@@ -43,6 +53,12 @@ public final class ForgetIntent {
             return false;
         }
         String folded = TextFold.fold(text).strip().replaceAll("\\s+", " ");
+        if (ENGLISH.matcher(folded).matches()) return true;
+        if (folded.contains("\"") || folded.contains("'") || folded.contains(":")
+                || folded.contains("?") || folded.contains("„") || folded.contains("“")
+                || folded.contains("«") || folded.indexOf(96) >= 0) return false;
+        if (needsScope(text)) return true;
+        if (MemoryEvidence.untrusted(text) || folded.startsWith("ha ")) return false;
         return DONT_REMEMBER.matcher(folded).find()
                 || FORGET_THAT.matcher(folded).find()
                 || FORGET_ALONE.matcher(folded).matches()

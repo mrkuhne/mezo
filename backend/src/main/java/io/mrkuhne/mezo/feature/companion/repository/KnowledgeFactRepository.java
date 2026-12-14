@@ -19,6 +19,8 @@ public interface KnowledgeFactRepository extends JpaRepository<KnowledgeFactEnti
             UUID createdBy);
 
     /** The top-N prompt-injection window (idx_knowledge_fact_created_by_include_reinforcement). */
+    @Query("select f from KnowledgeFactEntity f where f.createdBy = :createdBy and " + FactVisibility.CURRENT
+            + "order by f.reinforcementCount desc, f.createdAt desc")
     List<KnowledgeFactEntity> findByCreatedByAndIncludeInPromptTrueAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(
             UUID createdBy, Pageable pageable);
 
@@ -33,6 +35,8 @@ public interface KnowledgeFactRepository extends JpaRepository<KnowledgeFactEnti
     List<KnowledgeFactEntity> findByCreatedByAndSupersededByAndDeletedFalse(UUID createdBy, UUID supersededBy);
 
     /** The V3.3 in-chat acknowledgment window — freshly promoted, still-prompt-enabled facts. */
+    @Query("select f from KnowledgeFactEntity f where f.createdBy = :createdBy and f.source = :source and f.createdAt >= :since and " + FactVisibility.CURRENT
+            + "order by f.createdAt desc")
     List<KnowledgeFactEntity> findByCreatedByAndSourceAndIncludeInPromptTrueAndCreatedAtGreaterThanEqualAndDeletedFalseOrderByCreatedAtDesc(
             UUID createdBy, String source, Instant since);
 
@@ -48,12 +52,15 @@ public interface KnowledgeFactRepository extends JpaRepository<KnowledgeFactEnti
 
     /** S7 (mezo-d6ivw.7): the csapatfal knowledge block — active, in-prompt, non-superseded facts
      *  owned by any of the given team characters, strongest first. */
+    @Query("select f from KnowledgeFactEntity f where f.createdBy = :createdBy and f.owner in :owners and " + FactVisibility.CURRENT
+            + "order by f.reinforcementCount desc, f.createdAt desc")
     List<KnowledgeFactEntity>
             findByCreatedByAndOwnerInAndIncludeInPromptTrueAndSupersededByIsNullAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(
                     UUID createdBy, Collection<String> owners, Pageable page);
 
     /** S7 (mezo-d6ivw.7): which of these facts still exist and still ride the prompt — the team
      *  chat exception follows its fact (a deleted or muted fact silences the exception). */
+    @Query("select f from KnowledgeFactEntity f where f.createdBy = :createdBy and f.id in :ids and " + FactVisibility.CURRENT)
     List<KnowledgeFactEntity> findByIdInAndCreatedByAndIncludeInPromptTrueAndDeletedFalse(
             Collection<UUID> ids, UUID createdBy);
 

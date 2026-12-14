@@ -318,8 +318,8 @@ public class ChatService {
         List<UUID> photoIds = chatPhotoService.validate(userId, request.getPhotoIds());
         UUID fileId = chatFileService.validate(userId, conversationId, request.getFileId());
         LocalDate today = today(conversation);
-        List<Turn> history = historyFor(userId, conversation);
         List<ChatMemoryItem> forgotten = forgetIfAsked(userId, conversationId, request.getContent());
+        List<Turn> history = historyFor(userId, conversation);
         // mezo-r36n9.313: routing and memory query rewriting never see the turn's photos
         RoutedContext routed = TurnImages.NONE.bind(
                 () -> routeAndAssemble(userId, conversation, request.getContent(), history, today, forgotten));
@@ -489,8 +489,8 @@ public class ChatService {
         // (mezo-q71s), not a transcript inside the system prompt.
         LocalDate today = today(conversation);
         // Window BEFORE persisting the new message — the current content travels as the user param.
-        List<Turn> history = historyFor(userId, conversation);
         List<ChatMemoryItem> forgotten = forgetIfAsked(userId, conversationId, request.getContent());
+        List<Turn> history = historyFor(userId, conversation);
         // mezo-r36n9.313: routing and memory query rewriting never see the turn's photos
         RoutedContext routed = TurnImages.NONE.bind(
                 () -> routeAndAssemble(userId, conversation, request.getContent(), history, today, forgotten));
@@ -733,7 +733,9 @@ public class ChatService {
     private RoutedContext routeAndAssemble(UUID userId, AiConversationEntity conversation,
             String userContent, List<Turn> history, LocalDate today, List<ChatMemoryItem> forgotten) {
         PeopleRecall.Result people = recallPeople(userId, userContent, today);
-        String blocks = memoryBlocks(userId, conversation, forgotten, people.block());
+        String blocks = ForgetIntent.needsScope(userContent)
+                ? "\n\nNem történt törlés. Kérdezz rá a felejtés hatókörére. Ne állítsd, hogy elfelejtetted."
+                : memoryBlocks(userId, conversation, forgotten, people.block());
         if (conversationProperties.enabled()) {
             // mezo-r36n9.18: Boop searches memory before every question again ("mindig keres, mint régen").
             // Only the [Emlékek] block and (mezo-r36n9.321) the question's [Összefüggések] graph slice join the
@@ -839,6 +841,9 @@ public class ChatService {
      *  forget request, the forgotten items (possibly empty) when it is. Runs BEFORE the user row
      *  is persisted, so "the latest turn" is always an earlier one. */
     private List<ChatMemoryItem> forgetIfAsked(UUID userId, UUID conversationId, String content) {
+        if (ForgetIntent.needsScope(content)) {
+            return List.of(); // block the command itself, never guess which earlier rows to change
+        }
         return ForgetIntent.matches(content) ? chatForgetService.forgetLatest(userId, conversationId) : null;
     }
 
@@ -1198,7 +1203,7 @@ public class ChatService {
 
     private List<AiMessageEntity> loadWindow(UUID userId, UUID conversationId) {
         return messageRepository
-                .findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtDesc(
+                .historyForModel(
                         conversationId, userId, PageRequest.of(0, conversationProperties.enabled()
                                 ? conversationProperties.historyMessages() : properties.chat().historyWindow()))
                 .reversed();

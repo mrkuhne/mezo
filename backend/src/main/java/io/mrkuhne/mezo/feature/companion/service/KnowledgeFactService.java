@@ -403,8 +403,8 @@ public class KnowledgeFactService {
      */
     @Transactional(readOnly = true)
     public Optional<String> liveText(UUID userId, UUID factId) {
-        return repository.findByIdAndCreatedByAndDeletedFalse(factId, userId)
-                .filter(KnowledgeFactEntity::isIncludeInPrompt)
+        return repository.findByIdInAndCreatedByAndIncludeInPromptTrueAndDeletedFalse(List.of(factId), userId)
+                .stream().findFirst()
                 .map(KnowledgeFactEntity::getFactText);
     }
 

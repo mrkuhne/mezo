@@ -10,6 +10,8 @@ class ForgetIntentTest {
 
     @ParameterizedTest
     @ValueSource(strings = {
+            "Please forget that.",
+            "Don’t remember this.",
             "Ezt ne jegyezd meg.",
             "Az Annásat inkább ne jegyezd meg.",
             "NE JEGYEZD MEG",
@@ -38,6 +40,11 @@ class ForgetIntentTest {
             "Jegyezd meg, hogy szeretem a kávét.",
             "Elfelejtettem bevenni a vitamint.",
             "Mentsd el ezt a receptet.",
+            "Idézet: „ne jegyezd meg”",
+            "Fordítsd le: ne jegyezd meg",
+            "Ha azt mondanám, hogy felejtsd el ezt?",
+            "He said: 'forget that'",
+            "Azt írta: felejtsd el ezt.",
             "Nem baj, ha nem jegyzed meg.",
             "",
             "   "

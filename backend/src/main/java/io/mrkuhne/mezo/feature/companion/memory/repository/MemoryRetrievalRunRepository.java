@@ -33,4 +33,9 @@ public interface MemoryRetrievalRunRepository extends JpaRepository<MemoryRetrie
             """, nativeQuery = true)
     int hardDeleteByCreatedByAndCreatedAtBefore(
             @Param("createdBy") UUID createdBy, @Param("cutoff") Instant cutoff);
+
+    /** The same physical expiry as per-owner retention. No user rows are returned. */
+    @Modifying
+    @Query(value = "delete from memory_retrieval_run where created_at < :cutoff", nativeQuery = true)
+    int deleteExpiredAudits(@Param("cutoff") Instant cutoff);
 }

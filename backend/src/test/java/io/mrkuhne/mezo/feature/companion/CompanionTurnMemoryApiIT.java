@@ -1,5 +1,12 @@
 package io.mrkuhne.mezo.feature.companion;
 
+import io.mrkuhne.mezo.feature.auth.repository.AppUserRepository;
+import io.mrkuhne.mezo.feature.auth.OwnerProperties;
+import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
+import io.mrkuhne.mezo.support.populator.AiMessagePopulator;
+import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.support.ApiIntegrationTest;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -32,5 +39,24 @@ class CompanionTurnMemoryApiIT extends ApiIntegrationTest {
     void previewForgetLearned_shouldReturn401_withoutToken() {
         getForBody("/api/companion/conversation/" + UUID.randomUUID() + "/forget-learned", null,
                 HttpStatus.UNAUTHORIZED, String.class);
+    }
+
+    @Autowired private AiConversationPopulator conversations;
+    @Autowired private AiMessagePopulator messages;
+    @Autowired private AiMessageRepository messageRepository;
+    @Autowired private AppUserRepository users;
+    @Autowired private OwnerProperties owner;
+
+    @Test
+    void testForgetLearned_shouldAcceptBodylessPost_whenDeletingFromDrawer() {
+        var user = users.findByEmail(owner.ownerEmail()).orElseThrow();
+        var conversation = conversations.conversation(user.getId());
+        var message = messages.message(conversation, "user", "Egy régi terv");
+        String url = "/api/companion/conversation/" + conversation.getId() + "/forget-learned";
+        postForBody(url, null, ownerAuthHeaders(), HttpStatus.OK, String.class);
+        assertThat(messageRepository.findById(message.getId()).orElseThrow().isExtractionBlocked()).isTrue();
+        postForBody(url, null, ownerAuthHeaders(), HttpStatus.OK, String.class);
+        postForBody("/api/companion/conversation/" + UUID.randomUUID() + "/forget-learned",
+                null, ownerAuthHeaders(), HttpStatus.NOT_FOUND, String.class);
     }
 }

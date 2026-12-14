@@ -111,7 +111,7 @@ public class ConversationContextTools {
         if (index > Integer.MAX_VALUE / pageSize) {
             return "Az oldalszám túl nagy.";
         }
-        var rows = messages.findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtDesc(
+        var rows = messages.historyForModel(
                 conversation, user, PageRequest.of(index, pageSize));
         StringBuilder result = new StringBuilder("Beszélgetési előzmény; page=" + index + "\n");
         // Leave room for timestamps, roles and continuation instructions inside the tool's

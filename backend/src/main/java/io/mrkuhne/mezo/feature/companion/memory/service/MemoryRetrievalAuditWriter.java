@@ -121,4 +121,9 @@ public class MemoryRetrievalAuditWriter {
 
     public record CandidateIdentity(String candidateKind, UUID stableId) {
     }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public int expireAudits(Instant cutoff) {
+        return runRepository.deleteExpiredAudits(cutoff);
+    }
 }

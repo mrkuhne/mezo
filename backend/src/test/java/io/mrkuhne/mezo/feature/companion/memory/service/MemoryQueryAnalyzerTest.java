@@ -34,6 +34,9 @@ class MemoryQueryAnalyzerTest {
     static Stream<Arguments> modes() {
         return Stream.of(
                 arguments("köszönöm", NO_MEMORY_NEEDED),
+                arguments("thanks!", NO_MEMORY_NEEDED),
+                arguments("And before that?", CONTEXT_DEPENDENT),
+                arguments("What about her?", CONTEXT_DEPENDENT),
                 arguments("szia", NO_MEMORY_NEEDED),
                 arguments("Mikor futottam utoljára 10 kilométert?", SELF_CONTAINED),
                 arguments("Miért volt gyenge a keddi futásom?", SELF_CONTAINED),

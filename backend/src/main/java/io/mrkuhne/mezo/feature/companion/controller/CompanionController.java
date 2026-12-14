@@ -285,7 +285,8 @@ public class CompanionController implements CompanionApi {
     @Override
     public ForgetLearnedResponse forgetLearned(UUID conversationId, ForgetLearnedRequest request) {
         return ForgetLearnedResponse.builder()
-                .forgotten(chatForgetService.forgetAll(currentUserId.get(), conversationId, request.getTriggerMessageId())
+                .forgotten(chatForgetService.forgetAll(currentUserId.get(), conversationId,
+                        request == null ? null : request.getTriggerMessageId())
                         .stream().map(mapper::toMemoryItemResponse).toList())
                 .build();
     }

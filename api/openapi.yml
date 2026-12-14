@@ -9227,8 +9227,10 @@ paths:
       operationId: forgetLearned
       summary: >-
         S8 — forget everything this conversation taught, permanently (veto,
-        never re-learned from the same text). The forgotten items are appended
-        to the triggering message forget list.
+        never re-learned from the same text). With a trigger, append the
+        forgotten items to that user message. The drawer may omit the body when
+        deleting the conversation. In that case no message receives a copy of
+        the forgotten text. Ownership is required in both cases.
       parameters:
         - name: conversationId
           in: path
@@ -9237,7 +9239,7 @@ paths:
             type: string
             format: uuid
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema:
@@ -33245,6 +33247,11 @@ components:
           maxLength: 4000
         useLearnedProfile:
           type: boolean
+        autoLearnOrdinary:
+          type: boolean
+          description: >-
+            Allow direct learning of supported low-risk declarations. Default
+            off. Absence preserves consent.
         personality:
           type: string
           enum:
@@ -33280,6 +33287,9 @@ components:
         useLearnedProfile:
           type: boolean
           default: true
+        autoLearnOrdinary:
+          type: boolean
+          default: false
         personality:
           type: string
           enum:

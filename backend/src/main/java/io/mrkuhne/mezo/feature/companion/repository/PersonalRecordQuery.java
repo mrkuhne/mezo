@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.repository;
 
+import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
+import io.mrkuhne.mezo.feature.companion.repository.FactVisibility;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseSql;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemorySourceVisibilitySql;
 import java.time.LocalDate;
@@ -17,11 +19,13 @@ import org.springframework.stereotype.Repository;
 public class PersonalRecordQuery {
     public record Row(UUID id, String content) {}
     private final NamedParameterJdbcTemplate jdbc;
+    private final OwnerToday ownerToday;
 
     public List<Row> read(UUID user, PersonalRecordSource source, UUID id, UUID parent,
             LocalDate from, LocalDate to, String query, int offset, int limit) {
         var parameters = new MapSqlParameterSource("user", user).addValue("offset", offset)
                 .addValue("limit", limit);
+        parameters.addValue("factDay", ownerToday.today());
         String where = visible(source, "t", 0);
         if (id != null) {
             where += " and t.id = :id";
@@ -84,6 +88,15 @@ public class PersonalRecordQuery {
             // own history window does not read through here and is unaffected.
             predicate += " and not " + alias + ".extraction_blocked and not (" + alias + ".role = 'assistant' and "
                     + MemorySourceVisibilitySql.forgottenTurn(alias, "user") + ")";
+        }
+        if ("knowledge_fact".equals(source.name())) {
+            predicate += " and " + FactVisibility.eligible(alias, ":factDay");
+        }
+        if ("learned_fact".equals(source.name())) {
+            // Candidate text, including the original wording before refinement, is not canonical evidence.
+            predicate += " and " + alias + ".user_decision = 'accept' and exists (select 1 from knowledge_fact k"
+                    + " where k.created_by = :user and k.id = " + alias + ".promoted_fact_id and "
+                    + FactVisibility.eligible("k", ":factDay") + " and k.fact_text = " + alias + ".candidate_text)";
         }
         if (PAUSE_HIDDEN.contains(source.name())) {
             // mezo-rrjxe ("Most ne tanulj"): text written inside a pause is paused material - no learning or

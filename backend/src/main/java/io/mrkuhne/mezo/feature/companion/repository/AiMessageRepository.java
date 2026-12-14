@@ -19,7 +19,22 @@ public interface AiMessageRepository extends JpaRepository<AiMessageEntity, UUID
     List<AiMessageEntity> findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtAsc(
             UUID conversationId, UUID createdBy);
 
-    /** Newest-first page for prompt windowing — ChatService reverses it. */
+    /** Model history (including paginated tool reads) omits forgotten messages and paired replies. */
+    @Query(value = """
+            select m.* from ai_message m
+            where m.conversation_id = :conversationId and m.created_by = :createdBy and not m.is_deleted
+              and not m.extraction_blocked and not (m.role = 'assistant' and
+                          coalesce((select u.extraction_blocked from ai_message u
+                        where u.created_by = :createdBy and u.conversation_id = m.conversation_id
+                          and not u.is_deleted and u.role = 'user' and u.created_at <= m.created_at
+                        order by u.created_at desc, u.id limit 1), false))
+            order by m.created_at desc, m.id desc
+            """,
+            nativeQuery = true)
+    List<AiMessageEntity> historyForModel(@Param("conversationId") UUID conversationId,
+            @Param("createdBy") UUID createdBy, Pageable pageable);
+
+    /** Newest-first transcript for non-model readers. */
     List<AiMessageEntity> findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtDesc(
             UUID conversationId, UUID createdBy, Pageable pageable);
 

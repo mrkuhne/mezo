@@ -26,6 +26,7 @@ public class DenseMemoryQuery {
 
     private static final String SAVEPOINT_NAME = "memory_dense_retrieval";
     private static final String SQL_HEAD = """
+        select ranked.* from (
         select i.id as item_id, i.source_id, i.source_kind,
                coalesce(i.title, i.source_kind) as label, i.content, i.occurred_on, i.salience,
                (v.embedding <=> cast(:queryVector as vector)) as distance,
@@ -43,7 +44,7 @@ public class DenseMemoryQuery {
           and (i.valid_from is null or i.valid_from <= :asOf)
           and (i.valid_to is null or i.valid_to >= :asOf)
           and i.occurred_on <= :asOf
-        """ + " and " + MemorySourceVisibilitySql.predicate("i", "userId") + "\n";
+        """;
     private static final String EXCLUDE_CONVERSATION = """
           and not (i.source_kind = 'chat_turn' and exists (
               select 1 from ai_message m
@@ -57,6 +58,11 @@ public class DenseMemoryQuery {
         """;
     private static final String SQL_TAIL = """
         order by v.embedding <=> cast(:queryVector as vector), i.occurred_on desc, i.id
+        offset 0
+        ) ranked
+        where
+        """ + MemorySourceVisibilitySql.predicate("ranked", "userId") + """
+        order by ranked.distance, ranked.occurred_on desc, ranked.item_id
         limit :candidateLimit
         """;
 
