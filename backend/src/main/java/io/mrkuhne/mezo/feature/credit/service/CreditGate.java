@@ -1,0 +1,95 @@
+package io.mrkuhne.mezo.feature.credit.service;
+
+import io.mrkuhne.mezo.feature.credit.config.CreditProperties;
+import io.mrkuhne.mezo.feature.credit.entity.CreditFeature;
+import io.mrkuhne.mezo.feature.credit.entity.CreditKind;
+import io.mrkuhne.mezo.feature.credit.entity.Tier;
+import java.time.LocalDate;
+import java.time.temporal.IsoFields;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+/**
+ * mezo-r36n9.458 — the one class other features call before an AI use (spec §4.2/§4.6). A user's action first uses
+ * the tier's allowance; when that is gone it costs credits, but only when the user tapped the priced action
+ * ({@code pay}); otherwise a {@link CreditRequiredException} carries the 402 body. Background jobs ask
+ * {@link #allowsBackground} and never spend. With {@code mezo.credit.gating-enabled=false} nothing is refused or spent,
+ * but usage is still counted.
+ */
+@Service
+@RequiredArgsConstructor
+public class CreditGate {
+
+    public enum Use { ALLOWANCE, CREDIT, FREE_PASS }
+
+    private final CreditProperties properties;
+    private final AllowanceService allowances;
+    private final CreditLedgerService ledger;
+    private final TierService tierService;
+
+    public Tier tierOf(UUID userId) {
+        return tierService.tierOf(userId);
+    }
+
+    public boolean gatingEnabled() {
+        return properties.gatingEnabled();
+    }
+
+    /**
+     * @param pay       the user tapped the priced action, so credits may be spent
+     * @param sourceKey makes a paid use idempotent (a double tap or a retry spends once)
+     */
+    public Use use(UUID userId, CreditFeature feature, boolean pay, String sourceKey, LocalDate today) {
+        if (!properties.gatingEnabled()) {
+            allowances.count(userId, feature, today);
+            return Use.FREE_PASS;
+        }
+        if (allowances.tryConsume(userId, feature, today)) {
+            return Use.ALLOWANCE;
+        }
+        int price = properties.priceOf(feature);
+        if (price == 0) {
+            throw new CreditRequiredException(
+                    new CreditDenial("TIER_REQUIRED", feature.name(), 0, ledger.balance(userId)));
+        }
+        if (!pay) {
+            throw new CreditRequiredException(
+                    new CreditDenial("ALLOWANCE_USED", feature.name(), price, ledger.balance(userId)));
+        }
+        ledger.post(userId, CreditKind.SPEND, price, feature, sourceKey);
+        return Use.CREDIT;
+    }
+
+    /** Whether a background job may run {@code feature} for the user on {@code day}; never spends. */
+    public boolean allowsBackground(UUID userId, CreditFeature feature, LocalDate day) {
+        if (!properties.gatingEnabled()) {
+            return true;
+        }
+        if (allowances.hasExtra(userId, feature, day)) {
+            return true;
+        }
+        CreditProperties.TierRule rule = properties.rule(tierService.tierOf(userId));
+        return switch (feature) {
+            case COUNCIL -> rule.councilDays().contains(day.getDayOfWeek());
+            case NIGHT_SEARCH -> rule.nightSearchDays().contains(day.getDayOfWeek());
+            case FACT_MERGE -> switch (rule.factMergeCadence()) {
+                case "WEEKLY" -> true;
+                case "BIWEEKLY" -> day.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR) % 2 == 0;
+                default -> day.getDayOfMonth() <= 7;
+            };
+            default -> rule.allowanceOf(feature) != 0;
+        };
+    }
+
+    /** Buys one extra background run (a council evening, a night search) for {@code day}. */
+    public void buyExtra(UUID userId, CreditFeature feature, LocalDate day) {
+        int price = properties.priceOf(feature);
+        if (price == 0) {
+            throw new CreditRequiredException(
+                    new CreditDenial("TIER_REQUIRED", feature.name(), 0, ledger.balance(userId)));
+        }
+        ledger.post(userId, CreditKind.SPEND, price, feature, "extra:" + feature.name() + ":" + day);
+        allowances.markExtra(userId, feature, day);
+    }
+}
