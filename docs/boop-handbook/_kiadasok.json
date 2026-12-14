@@ -3348,5 +3348,19 @@
       "mezo-r36n9.458"
     ],
     "mi_valtozott": "Elkészült a szintválasztó (Free, Plus, Pro kártyák az App Store-árakkal és a 7 napos Plus-próbával) és a 40 kredites csomag vásárlása. Amíg az App Store-beállítások el nem készülnek, ezek rejtve vannak, a Keretem alján továbbra is a „hamarosan” sor látszik. Free szinten a Boop-kérdés és az ételfelismerés kiírja az árát, és kreditből megy."
+  },
+  "6d8f27a4a": {
+    "cim": "Megjön a havi kredit, és a valódi ok, ha valami nem megy",
+    "datum": "2026-12-14",
+    "tipus": "Javítás",
+    "hova": [
+      "Szerver",
+      "iPhone app"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.476"
+    ],
+    "mi_valtozott": "A havi kreditfeltöltést a szerver most akkor is megadja, ha a fiók a hajnali feltöltés után lett fizetős vagy ajándék Pro: ezért mutatott eddig 0,0-t a fejléc. Egy hónapban csak egyszer jár, és a vásárlás napján sem jár kétszer. Egy visszavont App Store-visszatérítés visszaadja a csomag kreditjét. Ha egy AI-kérdés nem megy, a telefon a valódi okot mondja, és csak akkor ajánl csomagot, ha tényleg kevés a kredit. Az étel-felismerésnél is kiírja, ha a kredit kevés."
   }
 }
