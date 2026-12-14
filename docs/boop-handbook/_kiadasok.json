@@ -3283,9 +3283,9 @@
   "14364dd97": {
     "cim": "Apró jel a chatben, ha az okos modell válaszolt",
     "datum": "2026-12-14",
-    "tipus": "Funkció",
+    "tipus": "Új funkció",
     "hova": [
-      "iPhone",
+      "iPhone app",
       "Háttérrendszer"
     ],
     "szakasz": "B8 Az egy AI",
@@ -3298,7 +3298,7 @@
   "ab60842ad": {
     "cim": "A kredit és a szintek alapja (még kikapcsolva)",
     "datum": "2026-12-14",
-    "tipus": "Fejlesztés",
+    "tipus": "Alapozás",
     "hova": [
       "iPhone app",
       "Háttérrendszer"
