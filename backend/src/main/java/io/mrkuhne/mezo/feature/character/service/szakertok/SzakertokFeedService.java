@@ -165,7 +165,7 @@ public class SzakertokFeedService {
                 .toList();
         Map<UUID, String> answers = feedbackOf(owner, resolved.stream().filter(p -> p.getExpertKey() == null).toList());
         weeklyPending.forEach(p -> out.add(weeklyDto(p, SzakertokPrediction.StatusEnum.PENDING,
-                WeeklyPredictionView.PENDING_NOTE, null)));
+                WeeklyPredictionView.pendingNote(p.getValidTo(), today), null)));
         predictions.findByCreatedByAndExpertKeyIsNotNullAndStatusInOrderByResolvedAtAsc(owner,
                         List.of(PredictionEntity.STATUS_PENDING)).stream()
                 .filter(p -> SzakertokCatalog.shown(p.getExpertKey()) && p.getValidTo() != null)

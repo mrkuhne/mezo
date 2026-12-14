@@ -441,7 +441,7 @@ contract below for new rows:**
   are a count that may be 0; „nincs adat” otherwise) and a `VISSZAJELZÉS` block (the last 8 rated number-based weekly
   rows, newest first, from `message_feedback` `artifact_kind = prediction`, verdict up|down).
 - **Guard:** pure `WeeklyPredictionGuard.accept(metric, op, value, baseline)` — a last-week value must exist, plausible
-  band (sleep 3–11 h, workouts 0–14, weight baseline ± 5 kg) and an „open” distance from last week (sleep 1.5 h,
+  band (sleep 3–11 h, workouts 0–7 distinct days, weight baseline ± 5 kg; a threshold on the band edge that a strict comparison can never meet is rejected) and an „open” distance from last week (sleep 1.5 h,
   workouts 3, weight 2 kg); one row per metric. Stored: `target_op`, `target_value`, `baseline_value` (new column,
   `numeric(8,2)`), `expected_direction` derived (`gt`→`up`, `lt`→`down`); `expert_key` stays NULL.
 - **Idempotence + Tuesday catch-up:** the early exit is

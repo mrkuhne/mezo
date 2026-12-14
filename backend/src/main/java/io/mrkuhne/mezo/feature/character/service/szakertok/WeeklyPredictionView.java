@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.character.service.szakertok;
 import io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 
 /**
  * mezo-r36n9.457: how a number-based weekly prediction reads on the Szakértők screens — the threshold („> 7”), what it
@@ -13,7 +14,15 @@ public final class WeeklyPredictionView {
     /** A pending weekly prediction closes on the Monday after its week. */
     public static final String PENDING_NOTE = "hétfő reggel kiderül";
 
+    /** Its week is over but the data was too thin: the daily check keeps trying until the Monday after next. */
+    public static final String WAITING_NOTE = "kevés volt az adat, jövő hétfőn újra megnézem";
+
     private WeeklyPredictionView() {}
+
+    /** The pending line: „hétfő reggel kiderül” while its week runs, the waiting line once the week is over. */
+    public static String pendingNote(LocalDate validTo, LocalDate today) {
+        return validTo != null && validTo.isBefore(today) ? WAITING_NOTE : PENDING_NOTE;
+    }
 
     /** „> 7”, „< 6,5” — the comparison and the threshold without trailing zeros. */
     public static String value(String op, BigDecimal target) {

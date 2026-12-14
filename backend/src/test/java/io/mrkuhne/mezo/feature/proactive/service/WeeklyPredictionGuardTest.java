@@ -33,6 +33,16 @@ class WeeklyPredictionGuardTest {
         assertThat(ok("training_volume", "gt", "15", "13")).isFalse();
     }
 
+    /** Review finding: workouts count distinct days (max 7), and a threshold at the band's edge can never come true. */
+    @Test
+    void testReject_unreachableThreshold() {
+        assertThat(ok("training_volume", "gt", "7", "6")).isFalse();
+        assertThat(ok("training_volume", "gt", "8", "6")).isFalse();
+        assertThat(ok("training_volume", "lt", "0", "1")).isFalse();
+        assertThat(ok("training_volume", "gt", "6", "6")).isTrue();
+        assertThat(ok("training_volume", "lt", "1", "1")).isTrue();
+    }
+
     @Test
     void testReject_missingOrUnknown() {
         assertThat(ok("sleep_avg", null, "7", "6.9")).isFalse();

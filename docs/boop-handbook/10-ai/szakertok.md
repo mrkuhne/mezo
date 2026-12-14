@@ -43,7 +43,8 @@ tárgya van.
   jóslat mondata, Bejött / Nem jött be, és amit a hét ténylegesen hozott (például „7,1 óra lett”). Alatta egy külön
   sor: **„Hasznos volt ez a jóslat?”** — Hasznos / Nem hasznos. Alul az **ezen a héten** jóslat nagy számmal
   (például „> 7 óra alvás · heti átlag”), a mondattal, „múlt héten 6,9” és „hétfő reggel kiderül”. Ha a héten több
-  jóslat is van, „+1 heti jóslat a Szakértőknél”. Kedden már a szokásos napi kártya jön.
+  jóslat is van, „+1 heti jóslat a Szakértőknél”. Kedden már a szokásos napi kártya jön. Ha egy hét kevés adattal
+  zárult, a Szakértők oldalon „kevés volt az adat, jövő hétfőn újra megnézem” áll mellette, amíg pótolható.
 - **Mindig számot mond:** heti alvásátlag (óra), a heti edzések száma vagy a heti átlagsúly, egy határral (alatta
   marad / fölötte lesz). A határ a múlt heti érték közelében van, hogy valóban kétesélyes legyen; mérőszámonként
   legfeljebb egy jóslat, hetente legfeljebb 3.

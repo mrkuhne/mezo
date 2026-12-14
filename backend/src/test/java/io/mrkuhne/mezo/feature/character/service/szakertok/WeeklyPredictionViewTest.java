@@ -3,9 +3,19 @@ package io.mrkuhne.mezo.feature.character.service.szakertok;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 
 class WeeklyPredictionViewTest {
+
+    /** Review finding: a week that ended with too little data waits for a week, it does not „turn out tomorrow”. */
+    @Test
+    void testPendingNote_afterTheWeek() {
+        LocalDate sunday = LocalDate.of(2026, 12, 13);
+        assertThat(WeeklyPredictionView.pendingNote(sunday, sunday)).isEqualTo("hétfő reggel kiderül");
+        assertThat(WeeklyPredictionView.pendingNote(sunday, sunday.plusDays(2)))
+                .isEqualTo("kevés volt az adat, jövő hétfőn újra megnézem");
+    }
 
     @Test
     void testMetricLabel_perMetric() {
