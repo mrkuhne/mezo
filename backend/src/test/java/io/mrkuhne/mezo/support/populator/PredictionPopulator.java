@@ -83,4 +83,27 @@ public class PredictionPopulator {
         p.setResolvedAt(at);
         return predictionRepository.saveAndFlush(p);
     }
+
+    /** mezo-r36n9.457: a number-based weekly prediction (expert_key NULL) for the week of {@code weekStart}, pending. */
+    public PredictionEntity weekly(UUID createdBy, LocalDate weekStart, String metricKey, String op, String target,
+                                   String baseline) {
+        PredictionEntity entity = prediction(createdBy, weekStart, metricKey,
+                PredictionEntity.OP_GT.equals(op) ? PredictionEntity.DIRECTION_UP : PredictionEntity.DIRECTION_DOWN,
+                PredictionEntity.STATUS_PENDING);
+        entity.setTitle("A heti alvásátlagod 7 óra fölött lesz.");
+        entity.setBasis("Kevesebb késő esti edzés.");
+        entity.setTargetOp(op);
+        entity.setTargetValue(new BigDecimal(target));
+        entity.setBaselineValue(baseline == null ? null : new BigDecimal(baseline));
+        return predictionRepository.saveAndFlush(entity);
+    }
+
+    /** mezo-r36n9.457: a number-based weekly prediction already closed (validated when {@code hit}) at {@code at}. */
+    public PredictionEntity weeklyResolved(UUID createdBy, LocalDate weekStart, boolean hit, Instant at) {
+        PredictionEntity p = weekly(createdBy, weekStart, PredictionEntity.METRIC_SLEEP_AVG, "gt", "7.00", "6.90");
+        p.setStatus(hit ? PredictionEntity.STATUS_VALIDATED : PredictionEntity.STATUS_MISSED);
+        p.setActual(hit ? "7,1 óra lett" : "6,8 óra lett");
+        p.setResolvedAt(at);
+        return predictionRepository.saveAndFlush(p);
+    }
 }

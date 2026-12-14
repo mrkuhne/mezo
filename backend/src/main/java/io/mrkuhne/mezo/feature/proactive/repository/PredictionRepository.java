@@ -15,6 +15,17 @@ public interface PredictionRepository extends JpaRepository<PredictionEntity, UU
      */
     boolean existsByCreatedByAndWeekStartAndExpertKeyIsNull(UUID createdBy, LocalDate weekStart);
 
+    /** mezo-r36n9.457: the week already has a number-based weekly prediction (legacy direction rows do not count). */
+    boolean existsByCreatedByAndWeekStartAndExpertKeyIsNullAndTargetValueIsNotNull(UUID createdBy, LocalDate weekStart);
+
+    /** mezo-r36n9.457: one week's number-based weekly predictions, in the order they were made. */
+    List<PredictionEntity> findByCreatedByAndWeekStartAndExpertKeyIsNullAndTargetValueIsNotNullOrderByGeneratedAtAsc(
+            UUID createdBy, LocalDate weekStart);
+
+    /** mezo-r36n9.457: number-based weekly predictions in the given statuses, newest resolution first. */
+    List<PredictionEntity> findByCreatedByAndExpertKeyIsNullAndTargetValueIsNotNullAndStatusInOrderByResolvedAtDesc(
+            UUID createdBy, java.util.Collection<String> statuses);
+
     /** Every live prediction of the owner, weekly and expert alike (persistence tests; the GET uses the next one). */
     List<PredictionEntity> findByCreatedByOrderByValidFromDescGeneratedAtDesc(UUID createdBy);
 

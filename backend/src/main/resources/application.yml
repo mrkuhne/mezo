@@ -2844,8 +2844,9 @@ mezo:
       # W2 Sunday-evening memoir schedule (old journey 5.8) — the week ending that Sunday
       cron: "0 0 19 * * SUN"
     prediction:
-      # P1 Monday-morning generation (after the weekly suggestion) + daily window-close validation
-      cron: "0 30 6 * * MON"
+      # P1 Monday-morning generation (after the weekly suggestion) + daily window-close validation.
+      # Tuesday is a catch-up (mezo-r36n9.457): the generator skips a week that already has a number-based row.
+      cron: "0 30 6 * * MON,TUE"
       validation-cron: "0 15 6 * * *"
       max-per-week: 3
       # epsilon bands for the deterministic direction verdicts (stable inside ±epsilon)

@@ -1448,11 +1448,12 @@ public class FakeCompanionLlm implements CompanionLlm {
         }
         if (systemPrompt.startsWith(PREDICTION_MARKER_MIRROR)) {
             Matcher m = PREDICTION_SENTINEL.matcher(userMessage);
-            // default = one valid minimal row so the un-scripted happy path still persists
+            // default = one valid minimal number-based row (workouts always have a last-week value, even 0) so the
+            // un-scripted happy path still persists (mezo-r36n9.457)
             return m.find() ? m.group(1)
                     : "{\"predictions\":[{\"title\":\"Fake predikció\",\"basis\":\"FAKE-ALAP\","
-                            + "\"patternIndex\":0,\"metricKey\":\"weight_trend\","
-                            + "\"expectedDirection\":\"down\"}]}";
+                            + "\"patternIndex\":0,\"metricKey\":\"training_volume\","
+                            + "\"targetOp\":\"gt\",\"targetValue\":1}]}";
         }
         if (systemPrompt.startsWith(EXPERIMENT_MARKER_MIRROR)) {
             Matcher m = EXPERIMENT_SENTINEL.matcher(userMessage);
