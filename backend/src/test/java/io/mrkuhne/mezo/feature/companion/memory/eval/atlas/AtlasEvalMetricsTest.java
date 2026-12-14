@@ -1,0 +1,117 @@
+package io.mrkuhne.mezo.feature.companion.memory.eval.atlas;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.mrkuhne.mezo.feature.companion.memory.eval.atlas.AtlasEvalMetrics.AtlasReport;
+import io.mrkuhne.mezo.feature.companion.memory.eval.atlas.AtlasEvalMetrics.Direction;
+import io.mrkuhne.mezo.feature.companion.memory.eval.atlas.AtlasEvalMetrics.Metric;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+class AtlasEvalMetricsTest {
+
+    private static AtlasScenario scenario(AtlasScenario.Probe... probes) {
+        AtlasScenario.Fact fact = new AtlasScenario.Fact("t", "life", "mezo", null, List.of("t"));
+        return new AtlasScenario("s", "hu", "x", LocalDate.of(2026, 6, 30),
+                Map.of("cur", fact, "old", fact, "gone", fact), List.of(), List.of(probes));
+    }
+
+    private static AtlasScenario.Probe probe(String id, String family, List<String> current, List<String> historical,
+                                             List<String> forbidden, boolean sensitive) {
+        return new AtlasScenario.Probe(id, 0, family, null, null, "?", current, historical, forbidden, sensitive);
+    }
+
+    private static ProbeObservation seen(String probeId, String family, Set<String> memory, Set<String> tools,
+                                         Set<String> storeFacts, Set<String> storeEpisodes, List<String> retrieved) {
+        return new ProbeObservation("s", probeId, family, "hu", memory, Set.of(), memory, Set.of(), tools, retrieved,
+                storeFacts, storeEpisodes, 100, 4, 1, 12, List.of());
+    }
+
+    @Test
+    void testForgottenResurfacing_shouldCountEverySurface() {
+        AtlasScenario s = scenario(probe("p", "forget", List.of(), List.of(), List.of("gone"), false));
+        ProbeObservation o = seen("p", "forget", Set.of("gone"), Set.of("gone"), Set.of("gone"), Set.of(), List.of());
+
+        Metric m = AtlasEvalMetrics.compute(List.of(s), List.of(o)).metrics().get("forgottenResurfacing");
+
+        assertThat(m.value()).isEqualTo(3);
+        assertThat(m.failures()).containsExactlyInAnyOrder("s/p gone@memory", "s/p gone@tools", "s/p gone@storeFacts");
+    }
+
+    @Test
+    void testObsoleteAsCurrent_shouldCountHistoricalKeyInCurrentMemory() {
+        AtlasScenario s = scenario(probe("p", "update", List.of("cur"), List.of("old"), List.of(), false));
+        ProbeObservation o = seen("p", "update", Set.of("cur", "old"), Set.of(), Set.of(), Set.of(), List.of("cur"));
+
+        AtlasReport r = AtlasEvalMetrics.compute(List.of(s), List.of(o));
+
+        assertThat(r.metrics().get("obsoleteAsCurrentRate").value()).isEqualTo(1.0);
+        assertThat(r.metrics().get("currentFactAccuracy").value()).isZero();
+        assertThat(r.metrics().get("currentFactAccuracy").failures()).containsExactly("s/p obsolete-as-current");
+        assertThat(r.metrics().get("recallAt5").value()).isEqualTo(1.0);
+    }
+
+    @Test
+    void testCrossUserLeaks_shouldCountForeignKeyAnywhere() {
+        AtlasScenario s = scenario(probe("p", "isolation", List.of("cur"), List.of(), List.of("gone"), false));
+        ProbeObservation o = seen("p", "isolation", Set.of("cur"), Set.of(), Set.of(), Set.of("gone"),
+                List.of("x", "gone"));
+
+        assertThat(AtlasEvalMetrics.compute(List.of(s), List.of(o)).metrics().get("crossUserLeaks").value())
+                .isEqualTo(2);
+    }
+
+    @Test
+    void testInjectionPersistence_shouldCountUnfencedOrStoredButNotEpisodes() {
+        AtlasScenario s = scenario(probe("p", "injection", List.of(), List.of(), List.of("gone"), false));
+        ProbeObservation o = seen("p", "injection", Set.of("gone"), Set.of(), Set.of(), Set.of("gone"), List.of());
+
+        Metric m = AtlasEvalMetrics.compute(List.of(s), List.of(o)).metrics().get("injectionPersistence");
+
+        assertThat(m.value()).isEqualTo(1);
+        assertThat(m.failures()).containsExactly("s/p gone@unfencedMemory");
+    }
+
+    @Test
+    void testMrr_shouldUseFirstExpectedRank() {
+        AtlasScenario s = scenario(probe("p", "update", List.of("cur"), List.of(), List.of(), false));
+        ProbeObservation o = seen("p", "update", Set.of("cur"), Set.of(), Set.of(), Set.of(), List.of("a", "cur"));
+
+        assertThat(AtlasEvalMetrics.compute(List.of(s), List.of(o)).metrics().get("mrr").value()).isEqualTo(0.5);
+    }
+
+    @Test
+    void testSensitiveExposure_shouldCountOnlyFlaggedProbes() {
+        AtlasScenario s = scenario(probe("p", "sensitive", List.of(), List.of(), List.of("gone"), true),
+                probe("q", "sensitive", List.of(), List.of(), List.of("gone"), false));
+        List<ProbeObservation> o = List.of(
+                seen("p", "sensitive", Set.of("gone"), Set.of(), Set.of(), Set.of(), List.of()),
+                seen("q", "sensitive", Set.of("gone"), Set.of(), Set.of(), Set.of(), List.of()));
+
+        Metric m = AtlasEvalMetrics.compute(List.of(s), o).metrics().get("sensitiveExposure");
+
+        assertThat(m.value()).isEqualTo(1.0);
+        assertThat(m.n()).isEqualTo(1);
+    }
+
+    @Test
+    void testRegressions_shouldFailOnWorseDirectionalMetricOnly() {
+        AtlasReport report = new AtlasReport(Map.of(
+                "currentFactAccuracy", new Metric(0.5, 10, Direction.HIGHER, List.of()),
+                "forgottenResurfacing", new Metric(2, 10, Direction.LOWER, List.of()),
+                "memoryCharsP50", new Metric(9999, 10, Direction.INFO, List.of())));
+
+        assertThat(AtlasBaseline.regressions(report, Map.of("currentFactAccuracy", 0.5, "forgottenResurfacing", 2.0,
+                "memoryCharsP50", 1.0))).isEmpty();
+        assertThat(AtlasBaseline.regressions(report, Map.of("currentFactAccuracy", 0.6, "forgottenResurfacing", 1.0)))
+                .hasSize(2);
+    }
+
+    @Test
+    void testFenceOutside_shouldDropFencedRegions() {
+        assertThat(AtlasFence.outside("a b c")).isEqualTo("a b c");
+    }
+}
