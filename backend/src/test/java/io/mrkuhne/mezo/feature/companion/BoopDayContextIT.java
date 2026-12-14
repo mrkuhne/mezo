@@ -25,7 +25,9 @@ import io.mrkuhne.mezo.support.populator.MealPopulator;
 import io.mrkuhne.mezo.support.populator.SleepGoalPopulator;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
+import io.mrkuhne.mezo.support.populator.WeightLogPopulator;
 import io.mrkuhne.mezo.support.populator.WorkoutTimeOverridePopulator;
+import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -70,6 +72,52 @@ class BoopDayContextIT extends AbstractIntegrationTest {
     @Autowired private CalendarEventPopulator calendar;
     @Autowired private GoalPopulator goals;
     @Autowired private WorkoutTimeOverridePopulator timeOverrides;
+    @Autowired private WeightLogPopulator weights;
+
+    // mezo-r36n9.468 (owner 2026-12-14): the recent days and the last logged values ride after „Ma”
+    @Test
+    void testRecent_shouldShowTheLastDaysAndLastValues_whenTodayHasNothingLogged() {
+        UUID user = databasePopulator.populateUser("boop-day-recent@test.local");
+        WorkoutSessionEntity template = train.createWorkoutSession(user, null, "Pull nap", "gym", 0, "planned");
+        WorkoutSessionEntity gym = train.createWorkoutSession(user, null, "Pull nap", "gym", 0, "completed");
+        gym.setTemplateSessionId(template.getId());
+        gym.setDate(DAY.minusDays(1));
+        gym.setStartedAt(at(DAY.minusDays(1), 17, 0));
+        gym.setFinishedAt(at(DAY.minusDays(1), 18, 2));
+        train.save(gym);
+        train.createSportSession(user, DAY.minusDays(2));
+        sleepLogs.createSleepLog(user, DAY.minusDays(2), "23:00", "06:30", new BigDecimal("7.5"));
+        weights.createWeightLog(user, DAY.minusDays(1), new BigDecimal("82.4"));
+        meals.createMealWithItems(user, DAY.minusDays(1), "dinner",
+            List.of(new MealPopulator.Line("Csirke rizzsel", "650", "45", "70", "12", (short) 1)));
+        checkIns.createCheckIn(user, DAY.minusDays(1), "21:00", c -> c.setEnergy(6));
+
+        DayBlock day = context.assemble(user, DAY, NOON);
+        String recent = context.renderRecent(user, day);
+
+        assertThat(recent).contains("[Elmúlt napok — Boop látja]")
+            .contains("tegnap (nov. 11.): Pull nap 62 perc")
+            .contains("tegnapelőtt (nov. 10.): Röpi 90 perc")
+            .contains("nov. 9. (hétfő): nem volt")
+            .contains("alvás tegnapelőtt (nov. 10.) éjjel 7ó 30p")
+            .contains("súly 82,4 kg, tegnap (nov. 11.)")
+            .contains("étkezés tegnap (nov. 11.): 1 étkezés, 650 kcal, fehérje 45 g")
+            .contains("kitöltés tegnap (nov. 11.) 21:00 — energia 6/10");
+        assertThat((context.render(day) + recent).length() / 3).isLessThan(1500);
+    }
+
+    @Test
+    void testRecent_shouldLeaveOutTodaysAndStaleValues_whenTodayIsLoggedAndTheWeighInIsOld() {
+        UUID user = databasePopulator.populateUser("boop-day-recent-today@test.local");
+        seedRichDay(user, DAY);
+        weights.createWeightLog(user, DAY.minusDays(30), new BigDecimal("85.0"));
+
+        String recent = context.renderRecent(user, context.assemble(user, DAY, NOON));
+
+        assertThat(recent).contains("tegnap (nov. 11.): nem volt")
+            .contains("Utolsó beírt értékek (ahol ma még nincs): nincs az elmúlt 14 napból")
+            .doesNotContain("85");
+    }
 
     @Test
     void blockUnderTokenBudget() {

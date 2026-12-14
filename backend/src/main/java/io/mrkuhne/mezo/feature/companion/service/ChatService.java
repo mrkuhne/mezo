@@ -691,7 +691,12 @@ public class ChatService {
 
     /** Boop B3: the pushed "Ma" block — only on a Boop conversation, "" otherwise. */
     private String dayBlock(UUID userId, AiConversationEntity conversation, LocalDate today) {
-        return conversation.isBoop() ? boopDayContext.render(boopDayContext.assemble(userId, today)) : "";
+        if (!conversation.isBoop()) {
+            return "";
+        }
+        BoopDayContext.DayBlock day = boopDayContext.assemble(userId, today);
+        // mezo-r36n9.468: the recent days and the last logged values ride right after „Ma”
+        return boopDayContext.render(day) + boopDayContext.renderRecent(userId, day);
     }
 
     /**

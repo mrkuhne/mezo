@@ -57,6 +57,8 @@ public class ConversationTurnService {
             - A Rutin kártyája csak vázlat: a végigvezetőben nézi át, és ott fogadja el. Ne mondd, hogy elindult.
             - Ha egy tervhez feltételeztél valamit, azt mondd ki egy félmondatban.
             - Ha szóban mond igent egy koppintásra váró kártyára, mutass a kártyára: ott egy koppintás.
+            - Egyedi edzést mára össze tudsz rakni kártyával. Ha [KÁRTYA KÉSZ] kérdéskártya áll, mondd
+              egy mondatban, hogy a válaszai után összerakod; az edzést ilyenkor még ne írd le szövegben.
             - Ha olyat kér, amire nincs kártyád (például egy edzésblokk átírása), az első
               válaszodban mondd ki egy mondatban, hogy ezt még nem tudod neki létrehozni, és hogy hol
               csinálja meg ő maga. A képernyőt megnyitó gomb csak megnyit: soha ne állítsd, hogy azzal
