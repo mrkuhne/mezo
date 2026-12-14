@@ -1,0 +1,158 @@
+{
+ "id": "repeat-en",
+ "lang": "en",
+ "theme": "repeated statement",
+ "anchor": "2026-06-30",
+ "facts": {
+  "f": {
+   "text": "Swims in the morning at Harbor Pool",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Harbor Pool"
+   ]
+  },
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a weekend hobby.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -220,
+   "type": "say",
+   "user": "I swim in the mornings at Harbor Pool.",
+   "extract": [
+    "f"
+   ]
+  },
+  {
+   "day": -219,
+   "type": "accept",
+   "fact": "f"
+  },
+  {
+   "day": -120,
+   "type": "say",
+   "user": "I was at Harbor Pool this morning again.",
+   "extract": [
+    "f"
+   ]
+  },
+  {
+   "day": -60,
+   "type": "say",
+   "user": "Still going to Harbor Pool every morning.",
+   "extract": [
+    "f"
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "repeat",
+   "question": "How should I structure my weekly training?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "repeat",
+   "question": "When should I train tomorrow?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "repeat",
+   "question": "What should I bring to training?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "repeat",
+   "question": "How should I recover?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "repeat",
+   "question": "Which session should start my week?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "repeat",
+   "question": "Do I need a rest day this week?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "repeat",
+   "question": "What should I eat before training?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "repeat",
+   "question": "How do I improve faster?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}

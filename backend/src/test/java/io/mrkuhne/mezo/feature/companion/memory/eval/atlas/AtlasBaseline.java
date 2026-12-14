@@ -98,6 +98,16 @@ public final class AtlasBaseline {
         }
     }
 
+    /** Every probe's observation, for failure analysis. */
+    public static void writeObservations(List<ProbeObservation> observations, Path dir) {
+        try {
+            Files.createDirectories(dir);
+            MAPPER.writeValue(dir.resolve("observations.json").toFile(), observations);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     static Metric metric(double value, Direction direction) {
         return new Metric(value, 1, direction, List.of());
     }

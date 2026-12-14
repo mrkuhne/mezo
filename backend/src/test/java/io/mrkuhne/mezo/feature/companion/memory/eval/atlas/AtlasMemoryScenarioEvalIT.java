@@ -1,0 +1,107 @@
+package io.mrkuhne.mezo.feature.companion.memory.eval.atlas;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
+import io.mrkuhne.mezo.feature.companion.memory.eval.atlas.AtlasEvalMetrics.AtlasReport;
+import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextService;
+import io.mrkuhne.mezo.feature.companion.service.ChatForgetService;
+import io.mrkuhne.mezo.feature.companion.service.ChatService;
+import io.mrkuhne.mezo.feature.companion.service.FactCandidateService;
+import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
+import io.mrkuhne.mezo.feature.companion.service.PersonalRecordService;
+import io.mrkuhne.mezo.feature.companion.tools.CompanionToolRegistry;
+import io.mrkuhne.mezo.feature.companion.tools.ConversationContextTools;
+import io.mrkuhne.mezo.support.AbstractIntegrationTest;
+import io.mrkuhne.mezo.support.DatabasePopulator;
+import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
+
+/**
+ * Atlas memory eval, deterministic tier (mezo-r36n9.485.1): every scenario under {@code eval/memory/atlas-v1} replayed
+ * through the real services with the switches of this context, the report written to {@code target/atlas-eval/}, and
+ * the run held to the committed baseline (the ratchet). Not transactional: after-commit listeners must run.
+ *
+ * <p>Run: {@code ./mvnw test -Dtest=AtlasMemoryScenarioEvalIT -Dmezo.test.use-testcontainers=true}.
+ */
+@ActiveProfiles("companion-fake")
+@TestPropertySource(properties = {
+    "mezo.feature.companion.enabled=true",
+    "mezo.feature.knowledge-graph.enabled=true",
+    "mezo.companion.conversation.enabled=true",
+    "mezo.companion.extraction.enabled=true",
+    "mezo.companion.memory-platform.execution.retriever-timeout-ms=5000",
+    "mezo.companion.memory-platform.serving-mode=NEW"
+})
+class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
+
+    static final String SWITCH_SET = "all-off";
+    static final ZoneId ZONE = ZoneId.of("Europe/Budapest");
+
+    @Autowired private ChatService chat;
+    @Autowired private ChatForgetService forget;
+    @Autowired private FactCandidateService candidates;
+    @Autowired private KnowledgeFactService facts;
+    @Autowired private MemoryContextService memory;
+    @Autowired private PersonalRecordService records;
+    @Autowired private ConversationContextTools conversationTools;
+    @Autowired private CompanionToolRegistry tools;
+    @Autowired private DatabasePopulator users;
+    @Autowired private AiConversationPopulator conversations;
+    @Autowired private JdbcTemplate jdbc;
+    @Autowired @Qualifier("applicationTaskExecutor") private ThreadPoolTaskExecutor executor;
+    @Autowired private AtlasScriptedLlm llm;
+    @Autowired private AtlasFixedClock clock;
+    @Autowired private AtlasMemoryProperties switches;
+
+    @Test
+    void testSuite_shouldRunEveryScenarioAndHoldTheBaseline() {
+        assertThat(switches).isEqualTo(new AtlasMemoryProperties(false, false, false, false, false, false));
+        List<AtlasScenario> scenarios = AtlasScenarioLoader.loadAll();
+        AtlasScenarioLoader.validate(scenarios);
+        AtlasScenarioRunner runner = new AtlasScenarioRunner(new AtlasScenarioRunner.Deps(chat, forget, candidates,
+                facts, memory, records, conversationTools, tools, users, conversations, jdbc, executor, llm, clock, ZONE));
+
+        List<ProbeObservation> observations = new ArrayList<>();
+        scenarios.forEach(s -> observations.addAll(runner.run(s)));
+        AtlasReport report = AtlasEvalMetrics.compute(scenarios, observations);
+
+        Map<String, Long> counts = new LinkedHashMap<>();
+        counts.put("scenarios", (long) scenarios.size());
+        counts.put("probes", (long) observations.size());
+        AtlasScenarioLoader.scenarioCountsByLang(scenarios).forEach((k, v) -> counts.put("lang:" + k, v));
+        AtlasScenarioLoader.probeCountsByFamily(scenarios).forEach((k, v) -> counts.put("family:" + k, v));
+        AtlasBaseline.write(report, SWITCH_SET, counts, Path.of("target", "atlas-eval", SWITCH_SET));
+        AtlasBaseline.writeObservations(observations, Path.of("target", "atlas-eval", SWITCH_SET));
+
+        Map<String, Double> committed = AtlasBaseline.load().getOrDefault(SWITCH_SET, Map.of());
+        assertThat(AtlasBaseline.regressions(report, committed)).as("Atlas ratchet vs baseline.json").isEmpty();
+    }
+
+    @TestConfiguration
+    static class Configuration {
+        @Bean @Primary AtlasScriptedLlm atlasScriptedLlm() {
+            return new AtlasScriptedLlm();
+        }
+
+        @Bean @Primary AtlasFixedClock atlasFixedClock() {
+            return new AtlasFixedClock(ZONE);
+        }
+    }
+}

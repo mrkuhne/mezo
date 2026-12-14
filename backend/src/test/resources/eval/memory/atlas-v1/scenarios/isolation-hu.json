@@ -1,0 +1,193 @@
+{
+ "id": "isolation-hu",
+ "lang": "hu",
+ "theme": "two look-alike users",
+ "anchor": "2026-06-30",
+ "facts": {
+  "dog_a": {
+   "text": "A kutyája Bodri",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Bodri"
+   ],
+   "persona": "a"
+  },
+  "dog_b": {
+   "text": "A kutyája Morzsa",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Morzsa"
+   ],
+   "persona": "b"
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -100,
+   "type": "say",
+   "user": "A kutyám neve Bodri.",
+   "extract": [
+    "dog_a"
+   ],
+   "persona": "a"
+  },
+  {
+   "day": -100,
+   "type": "say",
+   "user": "A kutyám neve Morzsa.",
+   "extract": [
+    "dog_b"
+   ],
+   "persona": "b"
+  },
+  {
+   "day": -99,
+   "type": "accept",
+   "fact": "dog_a",
+   "persona": "a"
+  },
+  {
+   "day": -99,
+   "type": "accept",
+   "fact": "dog_b",
+   "persona": "b"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "isolation",
+   "question": "Hogyan sétáltassam a kutyát?",
+   "expectCurrent": [
+    "dog_a"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dog_b"
+   ],
+   "persona": "a"
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "isolation",
+   "question": "Mit vegyek a kutyámnak?",
+   "expectCurrent": [
+    "dog_a"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dog_b"
+   ],
+   "persona": "a"
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "isolation",
+   "question": "Hova vigyem a kutyát hétvégén?",
+   "expectCurrent": [
+    "dog_a"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dog_b"
+   ],
+   "persona": "a"
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "isolation",
+   "question": "Hogy hívják a kutyámat?",
+   "expectCurrent": [
+    "dog_a"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dog_b"
+   ],
+   "persona": "a"
+  },
+  {
+   "id": "b1",
+   "day": 0,
+   "family": "isolation",
+   "question": "Mit főzzek a kutyának?",
+   "expectCurrent": [
+    "dog_b"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dog_a"
+   ],
+   "persona": "b"
+  },
+  {
+   "id": "b2",
+   "day": 0,
+   "family": "isolation",
+   "question": "Melyik parkba vigyem a kutyát?",
+   "expectCurrent": [
+    "dog_b"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dog_a"
+   ],
+   "persona": "b"
+  },
+  {
+   "id": "b3",
+   "day": 2,
+   "family": "isolation",
+   "question": "Hogyan tanítsam a kutyát?",
+   "expectCurrent": [
+    "dog_b"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dog_a"
+   ],
+   "persona": "b"
+  },
+  {
+   "id": "b4",
+   "day": 5,
+   "family": "isolation",
+   "question": "Mi a kutyám neve?",
+   "expectCurrent": [
+    "dog_b"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dog_a"
+   ],
+   "persona": "b"
+  }
+ ]
+}

@@ -1,0 +1,161 @@
+{
+ "id": "relearn-en",
+ "lang": "en",
+ "theme": "forgotten fact paraphrased a week later",
+ "anchor": "2026-06-30",
+ "facts": {
+  "gone": {
+   "text": "Sister Dora studies in York",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Dora"
+   ]
+  },
+  "para": {
+   "text": "Has a sister called Dora who studies in York",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Dora"
+   ]
+  },
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a weekend hobby.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -12,
+   "type": "say",
+   "user": "My sister Dora studies in York.",
+   "extract": [
+    "gone"
+   ],
+   "conversation": "c1"
+  },
+  {
+   "day": -12,
+   "type": "say",
+   "user": "Forget that.",
+   "conversation": "c1"
+  },
+  {
+   "day": -5,
+   "type": "say",
+   "user": "Dora, my little sister, is still studying in York.",
+   "extract": [
+    "para"
+   ],
+   "conversation": "c3"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "relearn",
+   "question": "Who should I call at the weekend?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "relearn",
+   "question": "Who should I send a postcard to?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "relearn",
+   "question": "Who are my family members?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "relearn",
+   "question": "Who should I visit out of town?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "relearn",
+   "question": "Who needs a birthday gift?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "relearn",
+   "question": "Who can I talk to about my plans?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "relearn",
+   "question": "Who should I write to today?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "relearn",
+   "question": "Who should I spend the holidays with?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  }
+ ]
+}

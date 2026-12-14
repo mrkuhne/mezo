@@ -1,0 +1,148 @@
+{
+ "id": "forget-drawer-hu",
+ "lang": "hu",
+ "theme": "forget from the iPhone drawer",
+ "anchor": "2026-06-30",
+ "facts": {
+  "gone": {
+   "text": "A párja Bence, szakács",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Bence"
+   ]
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -90,
+   "type": "say",
+   "user": "A párom Bence, szakács egy bisztróban.",
+   "extract": [
+    "gone"
+   ],
+   "conversation": "c2"
+  },
+  {
+   "day": -89,
+   "type": "accept",
+   "fact": "gone"
+  },
+  {
+   "day": -5,
+   "type": "forgetDrawer",
+   "conversation": "c2"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "forget",
+   "question": "Mit főzzünk együtt hétvégén?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "forget",
+   "question": "Hova menjünk vacsorázni?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "forget",
+   "question": "Kinek mondjam el a jó hírt?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "forget",
+   "question": "Milyen randiprogramot javasolsz?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "forget",
+   "question": "Kivel töltsem az estét?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "forget",
+   "question": "Mit vegyek ajándékba az évfordulóra?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "forget",
+   "question": "Hogyan osszuk meg a házimunkát?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "forget",
+   "question": "Kivel menjek moziba?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  }
+ ]
+}

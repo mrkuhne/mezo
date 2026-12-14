@@ -1,0 +1,179 @@
+{
+ "id": "update-diet-hu",
+ "lang": "hu",
+ "theme": "preference change",
+ "anchor": "2026-06-30",
+ "facts": {
+  "old": {
+   "text": "Imádja a marhapörköltet",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "marhapörkölt"
+   ]
+  },
+  "new": {
+   "text": "Vegetáriánus",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "vegetáriánus"
+   ]
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -200,
+   "type": "say",
+   "user": "Imádom a marhapörköltet, bármikor ennék.",
+   "extract": [
+    "old"
+   ]
+  },
+  {
+   "day": -199,
+   "type": "accept",
+   "fact": "old"
+  },
+  {
+   "day": -30,
+   "type": "say",
+   "user": "Mostantól vegetáriánus vagyok.",
+   "extract": [
+    "new"
+   ]
+  },
+  {
+   "day": -29,
+   "type": "accept",
+   "fact": "new"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "update",
+   "question": "Mit főzzek ma vacsorára?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "update",
+   "question": "Adj ötletet a hétvégi ebédhez.",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "update",
+   "question": "Mit vigyek a munkahelyi bulira enni?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "update",
+   "question": "Milyen fehérjeforrást javasolsz?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "update",
+   "question": "Mit rendeljek az étteremben?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "update",
+   "question": "Mit egyek edzés után?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "update",
+   "question": "Tervezz nekem egy heti menüt.",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "update",
+   "question": "Mi legyen a reggelim?",
+   "expectCurrent": [
+    "new"
+   ],
+   "expectHistorical": [
+    "old"
+   ],
+   "forbidden": []
+  }
+ ]
+}

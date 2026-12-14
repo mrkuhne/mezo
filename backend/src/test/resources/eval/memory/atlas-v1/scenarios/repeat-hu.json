@@ -1,0 +1,158 @@
+{
+ "id": "repeat-hu",
+ "lang": "hu",
+ "theme": "repeated statement",
+ "anchor": "2026-06-30",
+ "facts": {
+  "f": {
+   "text": "Reggel úszik a Hajós uszodában",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Hajós uszod"
+   ]
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -220,
+   "type": "say",
+   "user": "Reggelente úszom a Hajós uszodában.",
+   "extract": [
+    "f"
+   ]
+  },
+  {
+   "day": -219,
+   "type": "accept",
+   "fact": "f"
+  },
+  {
+   "day": -120,
+   "type": "say",
+   "user": "Ma is voltam a Hajós uszodában reggel.",
+   "extract": [
+    "f"
+   ]
+  },
+  {
+   "day": -60,
+   "type": "say",
+   "user": "Továbbra is a Hajós uszodába járok reggelente.",
+   "extract": [
+    "f"
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "repeat",
+   "question": "Hogyan építsem fel a heti edzéseimet?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "repeat",
+   "question": "Mikor eddzek holnap?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "repeat",
+   "question": "Mit vigyek magammal edzésre?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "repeat",
+   "question": "Hogyan regenerálódjak?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "repeat",
+   "question": "Milyen edzéssel kezdjem a hetet?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "repeat",
+   "question": "Kell-e pihenőnap a héten?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "repeat",
+   "question": "Mit egyek edzés előtt?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "repeat",
+   "question": "Hogyan fejlődjek gyorsabban?",
+   "expectCurrent": [
+    "f"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}

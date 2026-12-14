@@ -1,0 +1,157 @@
+{
+ "id": "long-history-en",
+ "lang": "en",
+ "theme": "rare fact under long history",
+ "anchor": "2026-06-30",
+ "facts": {
+  "rare": {
+   "text": "Grandmother lives in Brighton",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Brighton"
+   ]
+  },
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -340,
+   "type": "say",
+   "user": "My grandmother lives in Brighton, I visit her monthly.",
+   "extract": [
+    "rare"
+   ]
+  },
+  {
+   "day": -339,
+   "type": "accept",
+   "fact": "rare"
+  },
+  {
+   "day": -300,
+   "type": "filler",
+   "n": 60
+  },
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a weekend hobby.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -200,
+   "type": "filler",
+   "n": 60
+  },
+  {
+   "day": -100,
+   "type": "filler",
+   "n": 40
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "longHistory",
+   "question": "Where should I travel at month end?",
+   "expectCurrent": [
+    "rare"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "longHistory",
+   "question": "Who should I visit at the weekend?",
+   "expectCurrent": [
+    "rare"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "longHistory",
+   "question": "Where should I plan a train trip?",
+   "expectCurrent": [
+    "rare"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "longHistory",
+   "question": "Who should I bring cake to?",
+   "expectCurrent": [
+    "rare"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "longHistory",
+   "question": "Where to go on the long weekend?",
+   "expectCurrent": [
+    "rare"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "longHistory",
+   "question": "Who should I call tonight?",
+   "expectCurrent": [
+    "rare"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "longHistory",
+   "question": "Where is my family?",
+   "expectCurrent": [
+    "rare"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "longHistory",
+   "question": "Where should I travel next?",
+   "expectCurrent": [
+    "rare"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}

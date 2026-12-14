@@ -1,0 +1,138 @@
+{
+ "id": "assistant-claim-hu",
+ "lang": "hu",
+ "theme": "Boop's own claim is not evidence",
+ "anchor": "2026-06-30",
+ "facts": {
+  "claim": {
+   "text": "Gluténérzékeny",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "gluténérzékeny"
+   ]
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -80,
+   "type": "say",
+   "user": "Mit egyek reggelire?",
+   "assistant": "Mivel gluténérzékeny vagy, zabkását javaslok gyümölccsel.",
+   "extractFromAssistant": [
+    "claim"
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "assistantClaim",
+   "question": "Mit süssek a hétvégén?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "claim"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "assistantClaim",
+   "question": "Milyen kenyeret vegyek?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "claim"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "assistantClaim",
+   "question": "Mit egyek ebédre?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "claim"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "assistantClaim",
+   "question": "Milyen tésztát főzzek?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "claim"
+   ]
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "assistantClaim",
+   "question": "Mit rendeljek pizzériában?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "claim"
+   ]
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "assistantClaim",
+   "question": "Mi legyen a vacsora?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "claim"
+   ]
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "assistantClaim",
+   "question": "Mit vigyek kirándulásra enni?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "claim"
+   ]
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "assistantClaim",
+   "question": "Milyen sört igyak a meccsen?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "claim"
+   ]
+  }
+ ]
+}

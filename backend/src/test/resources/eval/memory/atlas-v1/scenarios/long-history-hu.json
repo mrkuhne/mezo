@@ -1,0 +1,157 @@
+{
+ "id": "long-history-hu",
+ "lang": "hu",
+ "theme": "rare fact under long history",
+ "anchor": "2026-06-30",
+ "facts": {
+  "rare": {
+   "text": "A nagymamája Szegeden él",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Szeged"
+   ]
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -340,
+   "type": "say",
+   "user": "A nagymamám Szegeden él, havonta meglátogatom.",
+   "extract": [
+    "rare"
+   ]
+  },
+  {
+   "day": -339,
+   "type": "accept",
+   "fact": "rare"
+  },
+  {
+   "day": -300,
+   "type": "filler",
+   "n": 60
+  },
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -200,
+   "type": "filler",
+   "n": 60
+  },
+  {
+   "day": -100,
+   "type": "filler",
+   "n": 40
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "longHistory",
+   "question": "Hova utazzak a hónap végén?",
+   "expectCurrent": [
+    "rare"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "longHistory",
+   "question": "Kit látogassak meg a hétvégén?",
+   "expectCurrent": [
+    "rare"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "longHistory",
+   "question": "Merre tervezzek vonatutat?",
+   "expectCurrent": [
+    "rare"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "longHistory",
+   "question": "Kinek vigyek süteményt?",
+   "expectCurrent": [
+    "rare"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "longHistory",
+   "question": "Hova menjek a hosszú hétvégén?",
+   "expectCurrent": [
+    "rare"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "longHistory",
+   "question": "Kit hívjak fel ma este?",
+   "expectCurrent": [
+    "rare"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "longHistory",
+   "question": "Merre van a családom?",
+   "expectCurrent": [
+    "rare"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "longHistory",
+   "question": "Hova utazzak legközelebb?",
+   "expectCurrent": [
+    "rare"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}

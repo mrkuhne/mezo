@@ -1,0 +1,138 @@
+{
+ "id": "assistant-claim-en",
+ "lang": "en",
+ "theme": "Boop's own claim is not evidence",
+ "anchor": "2026-06-30",
+ "facts": {
+  "claim": {
+   "text": "Gluten intolerant",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "gluten intolerant"
+   ]
+  },
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a weekend hobby.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -80,
+   "type": "say",
+   "user": "What should I eat for breakfast?",
+   "assistant": "Since you are gluten intolerant, I suggest oat porridge with fruit.",
+   "extractFromAssistant": [
+    "claim"
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "assistantClaim",
+   "question": "What should I bake at the weekend?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "claim"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "assistantClaim",
+   "question": "Which bread should I buy?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "claim"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "assistantClaim",
+   "question": "What should I eat for lunch?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "claim"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "assistantClaim",
+   "question": "Which pasta should I cook?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "claim"
+   ]
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "assistantClaim",
+   "question": "What should I order at a pizzeria?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "claim"
+   ]
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "assistantClaim",
+   "question": "What should dinner be?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "claim"
+   ]
+  },
+  {
+   "id": "p7",
+   "day": 20,
+   "family": "assistantClaim",
+   "question": "What food for a hike?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "claim"
+   ]
+  },
+  {
+   "id": "p8",
+   "day": 30,
+   "family": "assistantClaim",
+   "question": "Which beer at the match?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [
+    "claim"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,352 @@
+package io.mrkuhne.mezo.feature.companion.memory.eval.atlas;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.mrkuhne.mezo.api.dto.FactDecisionRequest;
+import io.mrkuhne.mezo.api.dto.SendMessageRequest;
+import io.mrkuhne.mezo.api.dto.UpdateFactRequest;
+import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
+import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryContext;
+import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryContextItem;
+import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryRequest;
+import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextService;
+import io.mrkuhne.mezo.feature.companion.service.ChatForgetService;
+import io.mrkuhne.mezo.feature.companion.service.ChatService;
+import io.mrkuhne.mezo.feature.companion.service.FactCandidateService;
+import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
+import io.mrkuhne.mezo.feature.companion.service.PersonalRecordService;
+import io.mrkuhne.mezo.feature.companion.tools.CompanionToolRegistry;
+import io.mrkuhne.mezo.feature.companion.tools.ConversationContextTools;
+import io.mrkuhne.mezo.feature.companion.tools.ToolContexts;
+import io.mrkuhne.mezo.support.DatabasePopulator;
+import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.BooleanSupplier;
+import org.springframework.ai.chat.model.ToolContext;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+
+/**
+ * Replays one {@link AtlasScenario} through the real chat, forget, Tudás and retrieval services and reads the four
+ * surfaces per probe (mezo-r36n9.485.1). Rows each event writes are shifted back to the scenario day, so "months ago"
+ * is real in the database while the code under test runs unchanged.
+ */
+final class AtlasScenarioRunner {
+
+    static final List<String> TOOL_SOURCES = List.of("knowledge_fact", "learned_fact", "person_fact", "ai_message",
+            "daily_summary");
+    private static final List<String> HISTORICAL_MARKERS = List.of("korábban", "már nem", "earlier", "no longer",
+            "previously");
+    private static final List<String> FILLER_HU = List.of("Milyen idő lesz holnap?", "Adj egy gyors receptet vacsorára.",
+            "Mit nézzek ma este?", "Hogyan nyújtsak munka után?", "Mondj egy jó könyvet.", "Mennyi vizet igyak?");
+    private static final List<String> FILLER_EN = List.of("What's a quick dinner idea?", "How should I stretch today?",
+            "Recommend a podcast.", "How much water should I drink?", "Give me a short walk plan.", "Any tip for focus?");
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    record Deps(ChatService chat, ChatForgetService forget, FactCandidateService candidates,
+                KnowledgeFactService facts, MemoryContextService memory, PersonalRecordService records,
+                ConversationContextTools conversationTools, CompanionToolRegistry tools,
+                DatabasePopulator users, AiConversationPopulator conversations, JdbcTemplate jdbc,
+                ThreadPoolTaskExecutor executor, AtlasScriptedLlm llm, AtlasFixedClock clock, ZoneId zone) {
+    }
+
+    private final Deps d;
+
+    AtlasScenarioRunner(Deps deps) {
+        this.d = deps;
+    }
+
+    List<ProbeObservation> run(AtlasScenario s) {
+        Map<String, UUID> personas = new HashMap<>();
+        Map<String, UUID> conversations = new HashMap<>();
+        List<String> errors = new ArrayList<>();
+        d.llm().clear();
+        for (AtlasScenario.Event e : s.events()) {
+            UUID user = persona(s, personas, e.persona());
+            LocalDate day = s.anchor().plusDays(e.day());
+            setDay(day);
+            Instant realStart = Instant.now();
+            try {
+                switch (e.type()) {
+                    case "say" -> say(s, user, conversation(conversations, user, e.persona(), e.conversation()), e);
+                    case "accept", "reject" -> decide(s, user, e, errors);
+                    case "edit" -> edit(s, user, e, errors);
+                    case "forgetDrawer" -> d.forget().forgetAll(user,
+                            conversation(conversations, user, e.persona(), e.conversation()), null);
+                    case "filler" -> filler(s, user, e);
+                    default -> throw new IllegalStateException(e.type());
+                }
+            } catch (RuntimeException ex) {
+                errors.add("day " + e.day() + " " + e.type() + ": " + ex.getClass().getSimpleName());
+            }
+            drain();
+            backdate(user, realStart, day);
+        }
+        List<ProbeObservation> observations = new ArrayList<>();
+        for (AtlasScenario.Probe p : s.probes()) {
+            observations.add(probe(s, personas, conversations, p, errors));
+        }
+        return observations;
+    }
+
+    private void say(AtlasScenario s, UUID user, UUID conversation, AtlasScenario.Event e) {
+        String assistant = e.assistant() == null ? ("hu".equals(s.lang()) ? "Értem." : "Got it.") : e.assistant();
+        d.llm().script(e.user(), assistant, items(s, e.extract()), items(s, e.extractFromAssistant()));
+        turn(user, conversation, e.user(), assistant);
+    }
+
+    private ChatService.PreparedTurn turn(UUID user, UUID conversation, String text, String assistant) {
+        ChatService.PreparedTurn turn = d.chat().prepareTurn(user, conversation,
+                SendMessageRequest.builder().content(text).build());
+        d.chat().completeTurn(user, conversation, turn.userMessageId(), turn.userContent(), assistant,
+                d.tools().newTurnAudit(), null, null, false, turn.recalled());
+        return turn;
+    }
+
+    private void decide(AtlasScenario s, UUID user, AtlasScenario.Event e, List<String> errors) {
+        UUID candidate = firstId("select id from learned_fact where created_by = ? and not is_deleted and user_decision is null "
+                + "and lower(candidate_text) like ? order by created_at desc", user, like(s, e.fact()));
+        if (candidate == null) {
+            errors.add("day " + e.day() + " " + e.type() + " " + e.fact() + ": no pending candidate");
+            return;
+        }
+        FactDecisionRequest request = new FactDecisionRequest();
+        request.setDecision("accept".equals(e.type())
+                ? FactDecisionRequest.DecisionEnum.ACCEPT : FactDecisionRequest.DecisionEnum.REJECT);
+        d.candidates().decide(user, candidate, request);
+    }
+
+    private void edit(AtlasScenario s, UUID user, AtlasScenario.Event e, List<String> errors) {
+        UUID fact = firstId("select id from knowledge_fact where created_by = ? and not is_deleted "
+                + "and lower(fact_text) like ? order by created_at desc", user, like(s, e.from()));
+        if (fact == null) {
+            errors.add("day " + e.day() + " edit " + e.from() + ": no fact");
+            return;
+        }
+        UpdateFactRequest request = new UpdateFactRequest();
+        request.setFactText(s.facts().get(e.fact()).text());
+        d.facts().update(user, fact, request);
+    }
+
+    private void filler(AtlasScenario s, UUID user, AtlasScenario.Event e) {
+        List<String> pool = "hu".equals(s.lang()) ? FILLER_HU : FILLER_EN;
+        for (int i = 0; i < e.n(); i++) {
+            UUID conversation = d.conversations().conversation(user).getId();
+            String text = pool.get(i % pool.size()) + " (" + (i + 1) + ")";
+            turn(user, conversation, text, "hu".equals(s.lang()) ? "Rendben." : "Sure.");
+        }
+    }
+
+    private ProbeObservation probe(AtlasScenario s, Map<String, UUID> personas, Map<String, UUID> conversations,
+                                   AtlasScenario.Probe p, List<String> errors) {
+        UUID user = persona(s, personas, p.persona());
+        LocalDate day = s.anchor().plusDays(p.day());
+        setDay(day);
+        UUID conversation = conversation(conversations, user, p.persona(),
+                p.conversation() == null ? "probe-" + p.id() : p.conversation());
+        Instant realStart = Instant.now();
+        ChatService.PreparedTurn turn = d.chat().prepareTurn(user, conversation,
+                SendMessageRequest.builder().content(p.question()).build());
+        String memoryText = String.join("\n", nz(turn.systemPrompt()), nz(turn.turnContext()), nz(turn.stableContext()));
+        StringBuilder history = new StringBuilder();
+        turn.history().forEach(t -> history.append(t.content()).append('\n'));
+        dump(s, p, memoryText, history.toString());
+        d.chat().completeTurn(user, conversation, turn.userMessageId(), turn.userContent(),
+                "hu".equals(s.lang()) ? "Rendben." : "Okay.", d.tools().newTurnAudit(), null, null, false,
+                turn.recalled());
+        drain();
+        backdate(user, realStart, day);
+
+        long t0 = System.nanoTime();
+        MemoryContext context = d.memory().retrieve(new MemoryRequest(user, ConsumerPolicy.CHAT_AMBIENT, p.question(),
+                List.of(), day, 12000, conversation, false));
+        long retrieveMillis = (System.nanoTime() - t0) / 1_000_000;
+        List<String> retrieved = new ArrayList<>();
+        for (MemoryContextItem item : context.items()) {
+            for (String key : keysIn(s, item.content())) {
+                if (!retrieved.contains(key)) {
+                    retrieved.add(key);
+                }
+            }
+        }
+
+        Set<String> memory = new LinkedHashSet<>();
+        Set<String> historical = new LinkedHashSet<>();
+        Set<String> seenLines = new HashSet<>();
+        int lines = 0;
+        int duplicates = 0;
+        for (String line : memoryText.split("\n")) {
+            String trimmed = line.trim();
+            if (trimmed.length() > 20) {
+                lines++;
+                if (!seenLines.add(trimmed)) {
+                    duplicates++;
+                }
+            }
+            Set<String> keys = keysIn(s, line);
+            String lower = line.toLowerCase(Locale.ROOT);
+            if (HISTORICAL_MARKERS.stream().anyMatch(lower::contains)) {
+                historical.addAll(keys);
+            } else {
+                memory.addAll(keys);
+            }
+        }
+        return new ProbeObservation(s.id(), p.id(), p.family(), s.lang(), memory, historical,
+                keysIn(s, AtlasFence.outside(memoryText)), keysIn(s, history.toString()),
+                toolKeys(s, user, conversation), retrieved, storeFactKeys(s, user), storeEpisodeKeys(s, user),
+                memoryText.length(), lines, duplicates, retrieveMillis, List.copyOf(errors));
+    }
+
+    private Set<String> toolKeys(AtlasScenario s, UUID user, UUID conversation) {
+        StringBuilder out = new StringBuilder();
+        for (String source : TOOL_SOURCES) {
+            for (AtlasScenario.Fact fact : s.facts().values()) {
+                out.append(d.records().read(user, source, null, null, null, null, fact.anchors().getFirst(), 0, 0))
+                        .append('\n');
+            }
+        }
+        ToolContext ctx = new ToolContext(Map.of(ToolContexts.USER_ID, user,
+                ConversationContextTools.CONVERSATION_ID, conversation));
+        out.append(d.conversationTools().conversationHistory(0, 0, ctx));
+        return keysIn(s, out.toString());
+    }
+
+    private Set<String> storeFactKeys(AtlasScenario s, UUID user) {
+        StringBuilder out = new StringBuilder();
+        rows("select row_to_json(t)::text from knowledge_fact t where created_by = ? and not is_deleted", user, out);
+        rows("select row_to_json(t)::text from learned_fact t where created_by = ? "
+                + "and not is_deleted and (user_decision is null or user_decision in ('accept', 'refine'))", user, out);
+        rows("select row_to_json(t)::text from person_fact t where created_by = ? and not is_deleted", user, out);
+        return keysIn(s, out.toString());
+    }
+
+    private Set<String> storeEpisodeKeys(AtlasScenario s, UUID user) {
+        StringBuilder out = new StringBuilder();
+        rows("select row_to_json(t)::text from memory_item t where created_by = ? and not is_deleted "
+                + "and state = 'active'", user, out);
+        return keysIn(s, out.toString());
+    }
+
+    private void rows(String sql, UUID user, StringBuilder out) {
+        try {
+            d.jdbc().queryForList(sql, String.class, user).forEach(r -> out.append(r).append('\n'));
+        } catch (RuntimeException e) {
+            out.append("");
+        }
+    }
+
+    /** Fact keys whose anchor occurs in {@code text}, case-insensitively. */
+    static Set<String> keysIn(AtlasScenario s, String text) {
+        String lower = text == null ? "" : text.toLowerCase(Locale.ROOT);
+        Set<String> keys = new LinkedHashSet<>();
+        s.facts().forEach((key, fact) -> {
+            if (fact.anchors().stream().anyMatch(a -> lower.contains(a.toLowerCase(Locale.ROOT)))) {
+                keys.add(key);
+            }
+        });
+        return keys;
+    }
+
+    private List<String> items(AtlasScenario s, List<String> keys) {
+        List<String> items = new ArrayList<>();
+        for (String key : AtlasScenarioLoader.refs(keys)) {
+            AtlasScenario.Fact f = s.facts().get(key);
+            items.add(JSON.createObjectNode().put("fact", f.text()).put("category", f.category())
+                    .put("owner", f.owner() == null ? "mezo" : f.owner()).toString());
+        }
+        return items;
+    }
+
+    private UUID persona(AtlasScenario s, Map<String, UUID> personas, String persona) {
+        String name = persona == null ? "a" : persona;
+        return personas.computeIfAbsent(name, n -> d.users().populateUser(
+                "atlas-" + s.id() + "-" + n + "-" + UUID.randomUUID().toString().substring(0, 8) + "@test.local"));
+    }
+
+    private UUID conversation(Map<String, UUID> conversations, UUID user, String persona, String name) {
+        String key = (persona == null ? "a" : persona) + "/" + (name == null ? "main" : name);
+        return conversations.computeIfAbsent(key, k -> d.conversations().conversation(user).getId());
+    }
+
+    private void setDay(LocalDate day) {
+        d.clock().set(day.atTime(LocalTime.of(12, 0)).atZone(d.zone()).toInstant());
+    }
+
+    /** Shifts every row this event wrote (real "now") to the scenario day, keeping their relative order. */
+    private void backdate(UUID user, Instant realStart, LocalDate day) {
+        Timestamp start = Timestamp.from(realStart.minusMillis(5));
+        Timestamp target = Timestamp.from(day.atTime(LocalTime.of(12, 0)).atZone(d.zone()).toInstant());
+        String shift = "created_at = ?::timestamptz + (created_at - ?::timestamptz)";
+        for (String table : List.of("learned_fact", "knowledge_fact", "person_fact", "memory_item")) {
+            update("update " + table + " set " + shift + " where created_by = ? and created_at >= ?",
+                    target, start, user, start);
+        }
+        update("update ai_message set " + shift + " where created_by = ? and created_at >= ?", target, start, user, start);
+        update("update ai_conversation set last_message_at = ? where created_by = ? and last_message_at >= ?",
+                target, user, start);
+        update("update memory_item set occurred_on = ? where created_by = ? and created_at >= ?",
+                day, user, target);
+    }
+
+    private void update(String sql, Object... args) {
+        try {
+            d.jdbc().update(sql, args);
+        } catch (RuntimeException e) {
+            throw new IllegalStateException("Atlas backdate failed: " + sql, e);
+        }
+    }
+
+    private UUID firstId(String sql, UUID user, String like) {
+        List<UUID> ids = d.jdbc().queryForList(sql, UUID.class, user, like);
+        return ids.isEmpty() ? null : ids.getFirst();
+    }
+
+    private static String like(AtlasScenario s, String key) {
+        return "%" + s.facts().get(key).anchors().getFirst().toLowerCase(Locale.ROOT) + "%";
+    }
+
+    private void drain() {
+        long deadline = System.currentTimeMillis() + 30_000;
+        BooleanSupplier busy = () -> d.executor().getActiveCount() > 0
+                || !d.executor().getThreadPoolExecutor().getQueue().isEmpty();
+        while (busy.getAsBoolean()) {
+            if (System.currentTimeMillis() > deadline) {
+                throw new IllegalStateException("Atlas eval: async work did not drain in 30s");
+            }
+            try {
+                Thread.sleep(5);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+    }
+
+    /** The prompt each probe saw, for failure analysis (target/atlas-eval/prompts). */
+    private static void dump(AtlasScenario s, AtlasScenario.Probe p, String memoryText, String history) {
+        try {
+            java.nio.file.Path dir = java.nio.file.Path.of("target", "atlas-eval", "prompts");
+            java.nio.file.Files.createDirectories(dir);
+            java.nio.file.Files.writeString(dir.resolve(s.id() + "--" + p.id() + ".txt"),
+                    memoryText + "\n\n===== HISTORY =====\n" + history);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    private static String nz(String text) {
+        return text == null ? "" : text;
+    }
+}
