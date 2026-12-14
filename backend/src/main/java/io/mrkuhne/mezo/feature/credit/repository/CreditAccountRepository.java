@@ -24,4 +24,7 @@ public interface CreditAccountRepository extends JpaRepository<CreditAccountEnti
             + "values (:userId, :tier, false, current_date, :now, :now) on conflict (user_id) do nothing",
             nativeQuery = true)
     void createIfMissing(@Param("userId") UUID userId, @Param("tier") String tier, @Param("now") Instant now);
+
+    /** The account a subscription belongs to (a server notification without an app account token). */
+    Optional<CreditAccountEntity> findFirstByAppleOriginalTransactionId(String appleOriginalTransactionId);
 }

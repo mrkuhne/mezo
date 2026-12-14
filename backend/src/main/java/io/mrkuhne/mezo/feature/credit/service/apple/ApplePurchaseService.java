@@ -1,0 +1,144 @@
+package io.mrkuhne.mezo.feature.credit.service.apple;
+
+import io.mrkuhne.mezo.feature.credit.config.CreditProperties;
+import io.mrkuhne.mezo.feature.credit.entity.CreditAccountEntity;
+import io.mrkuhne.mezo.feature.credit.entity.CreditKind;
+import io.mrkuhne.mezo.feature.credit.entity.Tier;
+import io.mrkuhne.mezo.feature.credit.repository.CreditAccountRepository;
+import io.mrkuhne.mezo.feature.credit.service.CreditLedgerService;
+import io.mrkuhne.mezo.feature.credit.service.TierService;
+import io.mrkuhne.mezo.feature.credit.service.apple.AppleVerifier.AppleNotification;
+import io.mrkuhne.mezo.feature.credit.service.apple.AppleVerifier.AppleTransaction;
+import io.mrkuhne.mezo.techcore.credit.CreditDays;
+import java.time.Instant;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * mezo-r36n9.458 Task 10: App Store purchases applied to the credit account. The app posts each transaction it
+ * verified, Apple sends server notifications; both land here, idempotent per transaction (source keys), so the same
+ * purchase arriving twice changes the balance once.
+ *
+ * <ul>
+ *   <li>Subscription bought or renewed → its tier, expiry and original transaction id; an upgrade grants at once.</li>
+ *   <li>A lower tier chosen for the next period → stored as pending, applied on the renewal.</li>
+ *   <li>Expired or refunded subscription → Free unless the tier is comped; the balance stays.</li>
+ *   <li>Pack → BUY 400 tenths; a refunded pack → REFUND up to the balance, the rest becomes debt.</li>
+ * </ul>
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ApplePurchaseService {
+
+    public static final String PACK = "boop.credit.40";
+    static final Map<String, Tier> SUBSCRIPTIONS = Map.of("boop.plus.monthly", Tier.PLUS, "boop.pro.monthly", Tier.PRO);
+    private static final Set<String> ENDED = Set.of("EXPIRED", "GRACE_PERIOD_EXPIRED", "REFUND", "REVOKE");
+
+    private final AppleVerifier verifier;
+    private final CreditLedgerService ledger;
+    private final CreditAccountRepository accounts;
+    private final TierService tiers;
+    private final CreditProperties properties;
+
+    /** A transaction the app verified with StoreKit; it must belong to this user (app account token). */
+    @Transactional
+    public void fromApp(UUID userId, String signedTransaction) {
+        AppleTransaction tx = verifier.transaction(signedTransaction);
+        if (tx.appAccountToken() != null && !tx.appAccountToken().equals(userId)) {
+            log.warn("apple transaction {} carries another account's token; ignored", tx.transactionId());
+            return;
+        }
+        apply(userId, tx.revokedAt() != null ? "REFUND" : "APP", tx, null);
+    }
+
+    /** One App Store Server Notification V2. Unverifiable → {@link AppleVerifier.AppleVerificationException}. */
+    @Transactional
+    public void fromNotification(String signedPayload) {
+        AppleNotification n = verifier.notification(signedPayload);
+        AppleTransaction tx = n.transaction();
+        if (tx == null) {
+            return;
+        }
+        Optional<UUID> owner = Optional.ofNullable(tx.appAccountToken())
+                .or(() -> accounts.findFirstByAppleOriginalTransactionId(tx.originalTransactionId())
+                        .map(CreditAccountEntity::getUserId));
+        if (owner.isEmpty()) {
+            log.warn("apple notification {} for transaction {} has no known account; ignored", n.type(), tx.transactionId());
+            return;
+        }
+        apply(owner.get(), n.type(), tx, n.autoRenewProductId());
+    }
+
+    private void apply(UUID userId, String type, AppleTransaction tx, String nextProduct) {
+        if (PACK.equals(tx.productId())) {
+            if (tx.revokedAt() != null || "REFUND".equals(type)) {
+                ledger.post(userId, CreditKind.REFUND, properties.packTenths(), null, "refund:" + tx.transactionId());
+            } else {
+                ledger.post(userId, CreditKind.BUY, properties.packTenths(), null, "buy:" + tx.transactionId());
+            }
+            return;
+        }
+        Tier bought = SUBSCRIPTIONS.get(tx.productId());
+        if (bought == null) {
+            log.warn("apple product {} is not one of ours; ignored", tx.productId());
+            return;
+        }
+        CreditAccountEntity account = ledger.account(userId);
+        Instant now = Instant.now();
+        if ("DID_CHANGE_RENEWAL_PREF".equals(type)) {
+            account.setPendingTier(nextProduct == null ? null : SUBSCRIPTIONS.get(nextProduct));
+            accounts.save(account);
+            return;
+        }
+        if (ENDED.contains(type) || tx.revokedAt() != null
+                || (tx.expiresAt() != null && !tx.expiresAt().isAfter(now))) {
+            end(account);
+            return;
+        }
+        Tier before = tiers.tierOf(account, now);
+        boolean wasPaying = account.getSubscriptionExpiresAt() != null && account.getSubscriptionExpiresAt().isAfter(now);
+        Tier next = bought;
+        if (wasPaying && bought.ordinal() < account.getTier().ordinal() && !"DID_RENEW".equals(type)) {
+            // a downgrade takes effect at the renewal
+            account.setPendingTier(bought);
+            next = account.getTier();
+        } else {
+            account.setPendingTier(null);
+        }
+        account.setSubscriptionProduct(tx.productId());
+        account.setSubscriptionExpiresAt(tx.expiresAt());
+        account.setAppleOriginalTransactionId(tx.originalTransactionId());
+        // a comped tier is never lowered by a purchase (tier_comped itself stays as it is)
+        if (!account.isTierComped() || next.ordinal() > account.getTier().ordinal()) {
+            account.setTier(next);
+        }
+        if (account.getCycleAnchor() == null || !wasPaying) {
+            account.setCycleAnchor(CreditDays.today());
+        }
+        accounts.save(account);
+        Tier after = tiers.tierOf(account, now);
+        if (after.ordinal() > before.ordinal()) {
+            CreditProperties.TierRule rule = properties.rule(after);
+            int room = Math.max(0, rule.ceilingTenths() - account.getBalanceTenths());
+            int grant = Math.min(rule.grantTenths(), room);
+            if (grant > 0) {
+                ledger.post(userId, CreditKind.GRANT, grant, null, "grant:upgrade:" + tx.transactionId());
+            }
+        }
+    }
+
+    private void end(CreditAccountEntity account) {
+        account.setPendingTier(null);
+        if (!account.isTierComped()) {
+            account.setTier(Tier.FREE);
+        }
+        accounts.save(account);
+    }
+}

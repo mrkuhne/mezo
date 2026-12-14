@@ -1,0 +1,132 @@
+package io.mrkuhne.mezo.feature.credit.apple;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
+import io.mrkuhne.mezo.api.dto.AppleSignedNotification;
+import io.mrkuhne.mezo.api.dto.AppleSignedTransaction;
+import io.mrkuhne.mezo.api.dto.CreditOverview;
+import io.mrkuhne.mezo.feature.credit.entity.CreditKind;
+import io.mrkuhne.mezo.feature.credit.entity.Tier;
+import io.mrkuhne.mezo.feature.credit.repository.CreditAccountRepository;
+import io.mrkuhne.mezo.feature.credit.service.CreditLedgerService;
+import io.mrkuhne.mezo.feature.credit.service.apple.AppleVerifier;
+import io.mrkuhne.mezo.feature.credit.service.apple.AppleVerifier.AppleNotification;
+import io.mrkuhne.mezo.feature.credit.service.apple.AppleVerifier.AppleTransaction;
+import io.mrkuhne.mezo.feature.credit.service.apple.AppleVerifier.AppleVerificationException;
+import io.mrkuhne.mezo.support.ApiIntegrationTest;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+/** mezo-r36n9.458 Task 10: App Store purchases verified on the server and applied once. */
+@TestPropertySource(properties = "mezo.credit.default-tier=FREE")
+class ApplePurchaseServiceIT extends ApiIntegrationTest {
+
+    @MockitoBean private AppleVerifier verifier;
+    @Autowired private CreditLedgerService ledger;
+    @Autowired private CreditAccountRepository accounts;
+
+    private static final Instant FUTURE = Instant.now().plus(30, ChronoUnit.DAYS);
+
+    private static AppleTransaction tx(String id, String product, UUID token, Instant expires, Instant revoked) {
+        return new AppleTransaction(id, "orig-" + product + "-" + token, product, token, expires, revoked);
+    }
+
+    private CreditOverview postTx(RegisteredUser u, String jws) {
+        return postForBody("/api/credit/apple/transactions", new AppleSignedTransaction(jws), u.headers(),
+                HttpStatus.OK, CreditOverview.class);
+    }
+
+    private void notify(String jws, HttpStatus expected) {
+        postForBody("/api/credit/apple/notifications", new AppleSignedNotification(jws), null, expected, Void.class);
+    }
+
+    @Test
+    void packIsCreditedOnce() {
+        RegisteredUser u = registerUser("Apple Pack");
+        AppleTransaction pack = tx("t-pack-1", "boop.credit.40", u.id(), null, null);
+        when(verifier.transaction("jws-pack")).thenReturn(pack);
+        when(verifier.notification("n-pack")).thenReturn(new AppleNotification("ONE_TIME_CHARGE", null, pack, null));
+        postTx(u, "jws-pack");
+        notify("n-pack", HttpStatus.OK);
+        postTx(u, "jws-pack");
+        assertThat(ledger.balance(u.id())).isEqualTo(400);
+    }
+
+    @Test
+    void subscribeSetsTierAndGrants() {
+        RegisteredUser u = registerUser("Apple Plus");
+        when(verifier.transaction("jws-plus")).thenReturn(tx("t-plus-1", "boop.plus.monthly", u.id(), FUTURE, null));
+        CreditOverview me = postTx(u, "jws-plus");
+        assertThat(me.getTier()).isEqualTo(CreditOverview.TierEnum.PLUS);
+        assertThat(me.getBalanceTenths()).isEqualTo(150);
+        postTx(u, "jws-plus");
+        assertThat(ledger.balance(u.id())).isEqualTo(150);
+    }
+
+    @Test
+    void expiredFallsToFreeKeepsBalance() {
+        RegisteredUser u = registerUser("Apple Expire");
+        AppleTransaction plus = tx("t-exp-1", "boop.plus.monthly", u.id(), FUTURE, null);
+        when(verifier.transaction("jws-plus")).thenReturn(plus);
+        postTx(u, "jws-plus");
+        when(verifier.notification("n-expired")).thenReturn(new AppleNotification("EXPIRED", "VOLUNTARY", plus, null));
+        notify("n-expired", HttpStatus.OK);
+        var account = accounts.findById(u.id()).orElseThrow();
+        assertThat(account.getTier()).isEqualTo(Tier.FREE);
+        assertThat(account.getBalanceTenths()).isEqualTo(150);
+    }
+
+    @Test
+    void comppedSurvivesExpiry() {
+        RegisteredUser u = registerUser("Apple Comped");
+        var account = ledger.account(u.id());
+        account.setTier(Tier.PRO);
+        account.setTierComped(true);
+        accounts.save(account);
+        AppleTransaction plus = tx("t-comp-1", "boop.plus.monthly", u.id(), FUTURE, null);
+        when(verifier.transaction("jws-plus")).thenReturn(plus);
+        postTx(u, "jws-plus");
+        when(verifier.notification("n-expired")).thenReturn(new AppleNotification("EXPIRED", null, plus, null));
+        notify("n-expired", HttpStatus.OK);
+        var after = accounts.findById(u.id()).orElseThrow();
+        assertThat(after.getTier()).isEqualTo(Tier.PRO);
+        assertThat(after.isTierComped()).isTrue();
+    }
+
+    @Test
+    void refundBeyondBalanceBecomesDebt() {
+        RegisteredUser u = registerUser("Apple Refund");
+        AppleTransaction pack = tx("t-ref-1", "boop.credit.40", u.id(), null, null);
+        when(verifier.transaction("jws-pack")).thenReturn(pack);
+        postTx(u, "jws-pack");
+        ledger.post(u.id(), CreditKind.SPEND, 300, null, "test:spend");
+        AppleTransaction refunded = tx("t-ref-1", "boop.credit.40", u.id(), null, Instant.now());
+        when(verifier.notification("n-refund")).thenReturn(new AppleNotification("REFUND", null, refunded, null));
+        notify("n-refund", HttpStatus.OK);
+        var account = accounts.findById(u.id()).orElseThrow();
+        assertThat(account.getBalanceTenths()).isZero();
+        assertThat(account.getDebtTenths()).isEqualTo(300);
+    }
+
+    @Test
+    void foreignAccountTokenIgnored() {
+        RegisteredUser u = registerUser("Apple Foreign");
+        when(verifier.transaction("jws-other")).thenReturn(tx("t-for-1", "boop.credit.40", UUID.randomUUID(), null, null));
+        postTx(u, "jws-other");
+        assertThat(ledger.balance(u.id())).isZero();
+    }
+
+    @Test
+    void unverifiedNotificationRejected() {
+        when(verifier.notification(anyString())).thenThrow(new AppleVerificationException());
+        notify("forged", HttpStatus.BAD_REQUEST);
+    }
+}
