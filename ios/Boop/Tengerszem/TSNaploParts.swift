@@ -97,6 +97,12 @@ struct TSNaploGlance: View {
 
     private var head: some View {
         HStack(alignment: .center, spacing: 8) {
+            Label {
+                Text("Check-in").tsPanelTitle()
+            } icon: {
+                Image(systemName: "checklist").font(.footnote.weight(.semibold)).foregroundStyle(TS.sageText)
+            }
+            .accessibilityHidden(true)
             Spacer(minLength: 8)
             TSGauge(value: Double(done), range: 0...4, size: 44, figure: "\(done)", unit: "/4")
                 .accessibilityElement(children: .ignore)
@@ -158,12 +164,25 @@ struct TSNaploGlance: View {
                 .foregroundStyle(m.state == .now ? TS.ink : TS.ink2)
                 .lineLimit(1).minimumScaleFactor(0.8)
             energy(m)
+            stateMark(m)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken(m))
         .accessibilityAddTraits(tappable(m) ? .isButton : [])
         .accessibilityAction { if tappable(m) { tapped(m) } }
+    }
+
+    /// The open moment says „most" in a small sage pill, a missed one that can still be caught up says „pótold".
+    @ViewBuilder private func stateMark(_ m: DayFour.Moment) -> some View {
+        switch m.state {
+        case .now:
+            TSBadge("most", filled: true)
+        case .missed(catchUp: true):
+            Text("pótold").font(TSType.small.weight(.semibold)).foregroundStyle(TS.ochreText)
+        default:
+            EmptyView()
+        }
     }
 
     /// The energy a done moment answered: a bolt and the number (the old „Energia: …" line).
@@ -323,7 +342,7 @@ struct TSNaploJournal: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if shown.isEmpty {
-                    empty
+                    if !isToday { empty }
                 } else {
                     if !isToday {
                         HStack {
@@ -367,13 +386,17 @@ struct TSNaploJournal: View {
     }
 
     @ViewBuilder private var buttons: some View {
-        TSButton(saving ? "Mentés…" : "Mentés", kind: .secondary, icon: "checkmark",
-                 wide: false, action: onSave)
+        // round 5c (owner: „egységesítsük három ikonra egy sorban"): one family of round glass icons
+        TSIconButton(saving ? "hourglass" : "checkmark", label: saving ? "Mentés folyamatban" : "Mentés",
+                     onPlate: false, action: onSave)
             .disabled(words.isEmpty || saving)
+            .opacity(words.isEmpty ? 0.45 : 1)
             .accessibilityHint("Elmenti a sort a mai naplóba")
-        Spacer(minLength: 0)
+        TSIconButton("square.and.pencil", label: "Hosszabban írok", onPlate: false, action: onLonger)
+            .accessibilityHint("Megnyitja a teljes napló-írást")
         TSIconButton("calendar", label: "Másik napra", onPlate: false, action: onLonger)
             .accessibilityHint("Megnyitja a napló-írást, ahol a napot is választhatod")
+        Spacer(minLength: 0)
     }
 
     @ViewBuilder private func row(_ line: LedgerJournal) -> some View {

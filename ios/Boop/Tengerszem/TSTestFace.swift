@@ -332,7 +332,7 @@ struct TSTestFace: View {
     /// One strong card: the trend kg big, the goal drawn as a target on a track, and under it ONE row — the daily
     /// base kcal (the tap opens Testadatok és célok) and the weight pace, coloured by the user's own goal direction.
     private func weightCard(_ w: TestState.Weight, g: TSWeightGoal, goal: TDGoalSummary?) -> some View {
-        let kcal = testadatok?.energy?.baseKcal.map { tdKcal($0) }
+        let kcal = testadatok?.energy.map { tdKcal($0.baseKcal) }
         let verdict = g.pace(w.paceUp)
         let kcalSpoken: String = {
             guard let k = kcal else { return "Testadatok és célok" }
