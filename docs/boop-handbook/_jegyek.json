@@ -5120,5 +5120,16 @@
     "szulo": "mezo-r36n9",
     "cim": "AI rendrakás: régi kapuk bezárása",
     "mit_kapsz": "Bezárjuk azt a régi kaput, amelyen át egy nyitva felejtett webes lap drága napi üzeneteket generáltatott, és kikapcsoljuk azokat az AI-funkciókat, amelyekhez az iPhone-on nincs gomb. Ma nem kerül pénzbe, de így később sem fog."
+  },
+  "mezo-r36n9.459": {
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "session": "Boop AI-költség csökkentés",
+    "szulo": "mezo-r36n9",
+    "cim": "Három automatikus ellenőrzés éjfél után tévesen hibát jelez",
+    "mit_kapsz": "Az éjfél utáni órában is megbízható ellenőrzések, hogy egy valódi hiba ne vesszen el a téves jelzések között. Az appban nincs változás."
   }
 }
