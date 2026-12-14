@@ -3436,7 +3436,7 @@
   "d43e938": {
     "cim": "Egy étel, egy tipp; Szakértők vitakör nélkül",
     "datum": "2026-12-14",
-    "tipus": "Fejlesztés",
+    "tipus": "Funkció és javítás",
     "hova": [
       "Háttérrendszer"
     ],
@@ -3445,5 +3445,18 @@
       "mezo-r36n9.486"
     ],
     "mi_valtozott": "Egy ételhez egyetlen tipp készül: ha a tipp épp készül és közben megnyitod az ételt, a megnyitás megvárja, nem indít újat (eddig átlagosan 2,2 készült ételenként). Ha csak az étkezés időpontját vagy címét írod át, a tipp megmarad. A Szakértők esti tanácsa kihagyja a rejtett vitakört, amely sehol nem látszott az appban (éjszakánként kb. 17 AI-hívással kevesebb)."
+  },
+  "252fcc2": {
+    "cim": "Gyorsabb ételtipp, napzáró és Ma értékelések",
+    "datum": "2026-12-14",
+    "tipus": "Funkció és javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.486"
+    ],
+    "mi_valtozott": "Hét rövid AI-szöveg kevesebbet gondolkodik, így kb. háromszor hamarabb jelenik meg (próbamérés 20 valódi kéréseden): az ételtipp kb. 25 helyett 8, a napzáró 24 helyett 7, a Ma oldal értékelései 19 helyett 6 másodperc. Ugyanígy a Szakértők javaslatai és havi összegzése, valamint a chat továbbkérdezés-gombjai és tanácskozás-jelölése. A chat „ki mondta mit” jelölése marad a régi, mert gyorsítva forrásokat hagyott ki."
   }
 }

@@ -682,7 +682,7 @@
     },
     "kezikonyv:06-etel/03-etkezes-ertekelese": {
       "page_id": "4168968e-752b-81ee-b603-ce33a392a527",
-      "hash": "4d585be8515a"
+      "hash": "b987fcb9fdef"
     },
     "kezikonyv:06-etel/04-napi-keret": {
       "page_id": "4168968e-752b-8109-800f-e787a78acfe6",
@@ -874,7 +874,7 @@
     },
     "kezikonyv:10-ai/ejszakai-konzilium": {
       "page_id": "4168968e-752b-8153-a6f8-fded87d845ce",
-      "hash": "c44809c45af2"
+      "hash": "64b5189d317d"
     },
     "kezikonyv:10-ai/emlekezet": {
       "page_id": "4168968e-752b-81e2-93c5-c28f35524cc0",
@@ -890,7 +890,7 @@
     },
     "kezikonyv:10-ai/melyik-ai-mire": {
       "page_id": "4168968e-752b-817d-bec8-d89cac8ee5a1",
-      "hash": "c86e4848f2ee"
+      "hash": "a19ecc734ba0"
     },
     "kezikonyv:10-ai/mintak-es-hipotezisek": {
       "page_id": "4168968e-752b-814a-8a80-ecea9b41aeab",
@@ -6018,7 +6018,7 @@
     },
     "jegyek:mezo-r36n9.452": {
       "page_id": "4358968e-752b-818c-a6ff-c88a1dd7cc72",
-      "hash": "5526d91051ea"
+      "hash": "6e091c26e16d"
     },
     "jegyek:mezo-r36n9.451": {
       "page_id": "4358968e-752b-815a-be60-cf3ea2897695",
@@ -6275,6 +6275,110 @@
     "kiadasok:83585ccec": {
       "page_id": "4368968e-752b-8133-a8e3-c57b825c22f6",
       "hash": "dc2ba9c3a11e"
+    },
+    "jegyek:mezo-r36n9.486": {
+      "page_id": "4368968e-752b-8183-b5cc-f13d4f4d1124",
+      "hash": "f210e4f45bf1"
+    },
+    "jegyek:mezo-r36n9.485": {
+      "page_id": "4368968e-752b-81cf-83da-db6765b14430",
+      "hash": "6ed68a323d6e"
+    },
+    "jegyek:mezo-r36n9.485.1": {
+      "page_id": "4368968e-752b-818b-9278-febdcdfae1b0",
+      "hash": "f30cd2f0dfa9"
+    },
+    "jegyek:mezo-r36n9.485.2": {
+      "page_id": "4368968e-752b-81c3-b402-fcfab30bb893",
+      "hash": "9f9cd22633d0"
+    },
+    "jegyek:mezo-r36n9.485.3": {
+      "page_id": "4368968e-752b-81d6-9953-c40356cf438b",
+      "hash": "5b870d3b8d67"
+    },
+    "jegyek:mezo-r36n9.485.4": {
+      "page_id": "4368968e-752b-81c4-9a22-f134f414edf1",
+      "hash": "a837c1c05c0b"
+    },
+    "jegyek:mezo-r36n9.485.5": {
+      "page_id": "4368968e-752b-8118-9761-e5dc61d5be22",
+      "hash": "b07835f1a2cf"
+    },
+    "jegyek:mezo-r36n9.485.6": {
+      "page_id": "4368968e-752b-8117-8afd-fa6443c7b5c3",
+      "hash": "cb60cc31bdc3"
+    },
+    "jegyek:mezo-r36n9.485.7": {
+      "page_id": "4368968e-752b-8116-bc0d-d3458fe10d3c",
+      "hash": "cfdd4449aec8"
+    },
+    "jegyek:mezo-r36n9.485.8": {
+      "page_id": "4368968e-752b-8179-8272-d90b96e687b2",
+      "hash": "41e3bd6960b7"
+    },
+    "jegyek:mezo-r36n9.485.9": {
+      "page_id": "4368968e-752b-8163-8643-cf46be1f2724",
+      "hash": "764252888e79"
+    },
+    "jegyek:mezo-r36n9.485.10": {
+      "page_id": "4368968e-752b-817b-8a82-fc7d1f6f42ff",
+      "hash": "452d69215dd6"
+    },
+    "jegyek:mezo-r36n9.485.11": {
+      "page_id": "4368968e-752b-81e3-a637-eaeb7dd067a9",
+      "hash": "179400cd7811"
+    },
+    "jegyek:mezo-r36n9.485.12": {
+      "page_id": "4368968e-752b-81d1-90cc-db0b550baa6e",
+      "hash": "e9b05d49ff0f"
+    },
+    "jegyek:mezo-r36n9.485.13": {
+      "page_id": "4368968e-752b-81d7-a9c5-cde5d3cb2e97",
+      "hash": "b7e9ebefbd72"
+    },
+    "jegyek:mezo-r36n9.485.14": {
+      "page_id": "4368968e-752b-81d0-9d6b-d1e644b1f490",
+      "hash": "52442c4b2353"
+    },
+    "jegyek:mezo-r36n9.485.15": {
+      "page_id": "4368968e-752b-818d-b81d-d6c1b199ff1e",
+      "hash": "d868a364d346"
+    },
+    "jegyek:mezo-r36n9.485.16": {
+      "page_id": "4368968e-752b-8197-982b-e08d56d4d1f9",
+      "hash": "a6bd54e942ff"
+    },
+    "jegyek:mezo-r36n9.485.17": {
+      "page_id": "4368968e-752b-8185-a5cc-c82b4a0db1dc",
+      "hash": "e6ac3d327759"
+    },
+    "dontesek:d-2026-12-14-memoria-itt-epul": {
+      "page_id": "4368968e-752b-8140-8fa3-d53f736404e0",
+      "hash": "0335776d2055"
+    },
+    "dontesek:d-2026-12-14-automatikus-tanulas": {
+      "page_id": "4368968e-752b-8152-bf73-c07222fc7dfd",
+      "hash": "4a9a4e5a9e70"
+    },
+    "dontesek:d-2026-12-14-nincs-projekt-memoria": {
+      "page_id": "4368968e-752b-8125-8e9a-cbd38cb4e303",
+      "hash": "2ef37de262cf"
+    },
+    "dontesek:d-2026-12-14-memoria-szeletenkent": {
+      "page_id": "4368968e-752b-819a-9575-ec2d8a848c91",
+      "hash": "86e688480f2f"
+    },
+    "dontesek:d-2026-12-14-rovid-szovegek-gyorsabban": {
+      "page_id": "4368968e-752b-81cc-9e29-cd4c95802112",
+      "hash": "9e1e7fed3cf1"
+    },
+    "kiadasok:d43e938": {
+      "page_id": "4368968e-752b-8116-8d9a-ca3cfa4d82ce",
+      "hash": "7d88b4eef9d0"
+    },
+    "kiadasok:252fcc2": {
+      "page_id": "4368968e-752b-8102-b563-f8f49cf6309f",
+      "hash": "e2aa712a227e"
     }
   }
 }
