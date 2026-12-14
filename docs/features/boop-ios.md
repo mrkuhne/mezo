@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-12
+updated: 2026-12-14
 tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -17,6 +17,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 ---
 
 # Boop — native iOS app — Feature Documentation
+
+> **2026-12-14 — The smart model's mark in the chat (`mezo-r36n9.458`, D7).** `ChatMessage.smartModel` (stored as optional `servedSmart`, so saved conversations still load) from the server's `smartModel`; `ChatAnswerView.pills` leads the row with `VKSmartGlyph` (a drawn double spark, `VK.ink2`, 13 pt in a 22×30 frame, VoiceOver „Okos modell”) on smart answers only. `VKCreditGlyph` / `VKSmartGlyph` live in `BoopDesign/Vilagos/VKCreditGlyphs.swift` (ported from the approved spike). Test `ChatSmartModelTests`.
 
 > **2026-12-13 — Boop's chat opens the Saját edzés page (`mezo-r36n9.447`).** `VilagosShell.openScreen("sajat_edzes")` sets `RitmusRouter.ownWorkoutAsked` and opens the Edzés tab; `EdzesRoom` takes the flag once (`onChange(initial:)`) and sets `fulLayer = .custom` after the tab settles (a destination set in the same tick is dropped). DEBUG: `-previewOwnWorkout YES`. The open card uses the barbell art.
 
