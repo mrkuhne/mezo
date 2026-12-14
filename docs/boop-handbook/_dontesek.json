@@ -3733,5 +3733,43 @@
     "valasztas": "Nyolc új kártya: kipipálás, sport, sport a naptárba, kamra, kiegészítő, étrendi beállítás, javítás, törlés. A Pénz kimarad.",
     "miert": "A tulajdonos a „mindennapi dolgok” csomagot választotta: ezek jönnek elő naponta, és ezeket a leggyorsabb egy mondattal elmondani.",
     "kovetkezmeny": "Egy kártya egy bejegyzést töröl vagy javít, tömegesen nem. Ha több is illik a kérésre, Boop kérdez. Adagot nem talál ki, gyógyszert nem kezel, érzékenységet csak második megerősítéssel enyhít. A heti menü és a bevásárlólista újra megnyílik a Kaja oldalról."
+  },
+  "d-2026-12-14-boop-heti-joslat-szakertok": {
+    "cim": "Boop heti jóslatai a Szakértők közé kerülnek",
+    "datum": "2026-12-14",
+    "suly": "Közepes",
+    "terulet": [
+      "AI és memória",
+      "Boop"
+    ],
+    "levaltotta": "A szerver minden héten jóslatot készített a drága modellel, de az appban sehol sem látszott.",
+    "valasztas": "A heti jóslat Boop hangján a Szakértők rendszerébe kerül: hétfőn a Ma kártyán „A héted jóslata”, az oldalon a Jóslatok sor elején, Boop saját mérlegével.",
+    "miert": "A tulajdonos szava: „ezt nagyon meg kéne jeleníteni”, majd az első lehetőségre „mehet”. Így nem kell új képernyő, a meglévő, ismerős helyen jelenik meg.",
+    "kovetkezmeny": "A régi, csak irányt mondó heti jóslatok nem látszanak és nem számítanak a mérlegben."
+  },
+  "d-2026-12-14-boop-heti-joslat-szam": {
+    "cim": "A heti jóslat számot mond, nem csak irányt",
+    "datum": "2026-12-14",
+    "suly": "Közepes",
+    "terulet": [
+      "AI és memória"
+    ],
+    "levaltotta": "A heti jóslat csak irányt mondott („nő”, „csökken”), ami homályos és könnyen magától értetődő volt.",
+    "valasztas": "Számmal mondott határ (például „a heti alvásátlagod 7 óra fölött lesz”) a múlt heti érték közelében; mérőszámonként legfeljebb egy; kevés adatnál „nem volt elég adat”, ami nem számít.",
+    "miert": "A tulajdonos a számos változatra mondta: „mehet”. Egy számot egyértelműen ki lehet értékelni, és látszik, mennyire bátor a jóslat.",
+    "kovetkezmeny": "Ha hétfőn nem készül számos jóslat, kedden még egyszer próbálkozik (legfeljebb heti egy plusz AI-hívás)."
+  },
+  "d-2026-12-14-boop-heti-joslat-hasznos": {
+    "cim": "„Hasznos volt?” gomb a lezárt heti jóslaton, és Boop tanul belőle",
+    "datum": "2026-12-14",
+    "suly": "Kicsi",
+    "terulet": [
+      "AI és memória",
+      "Boop"
+    ],
+    "levaltotta": "A jóslatkészítő nem tudta, mely jóslatokat tartod hasznosnak.",
+    "valasztas": "A lezárt heti jóslat alatt külön sor: Hasznos / Nem hasznos. A következő heti jóslat készítésekor Boop látja az utolsó 8 megjelölt jóslatot.",
+    "miert": "A tulajdonos szava: „mehet a gomb”.",
+    "kovetkezmeny": "A válasz net nélkül is megmarad és meggondolható; indoklást nem kér."
   }
 }
