@@ -55,3 +55,21 @@ eyebrow was dropped (owner: no subtitles).
 
 - In the evening the hero reads „Jó estét, / Elég jó reggel": the forma headline is the morning's own copy. The old
   page shows the same headline; the new greeting makes the mismatch visible.
+
+## Text cut (2026-12-14, two rounds — owner: „Ma oldalon még mindig sok a rizsa”)
+
+| Words removed | What says it now | Where the words live |
+|---|---|---|
+| Score tile captions („Mai cél 20–40 %”, „jó formában”, „7 ó 12 p”) | the band on the tile's bar, its colour | tile VoiceOver label |
+| Past-day date line in the hero | the picked day in the week strip | — |
+| Atlas's message beyond two lines | tap the text to open it all; chat bubble button | full text read by VoiceOver |
+| „Beszéljük meg →” | chat bubble icon | its label |
+| Heti tanulás: headline sentence, date-range chip, day letters | new base as the price tag, old struck through, arrow + step; seven dots | price tag value, chip label |
+| „Megnézem” / „Rendben” | arrow / check icons | their labels |
+| „A mai napod” subtitle; rail card lines („fehérje 0/150 g”, „4 gyakorlat · kb. 60 perc”, „cél 10 000”) | title + value only | card labels |
+| Habit chains: „12 nap sorban · egy kihagyás elengedve”; next step's anchor line | flame + number | chip label, row value |
+| „N. hét sorban” | flame + number | chip label |
+| Rutin card line (repeats the three stat boxes) | the stat boxes | card value |
+| Szakértők: „A Táplálkozó szerint”; „Válaszolok” / „Döntök” / „Rögzítem a mérést” / „Megnézem a próbát” | the expert chip; arrow / plus / pencil icons | lead label, button labels |
+| „Igen / Nem”, habit „Rögzítem” | check / cross, plus | labels |
+| Timeline: „Még hátravan”, second facts („· ébredés 06:17”, „· 22 g fehérje”), „tervben” | clock mark; first fact only | row value |

@@ -309,7 +309,7 @@ private struct MentaMaContent: View {
         return VStack(spacing: MT.s3) {
             MTAtlasNote(eyebrow: isToday ? "Atlas · ma \(time)" : "Atlas · \(time)",
                         text: text.isEmpty ? "Még gyűjtöm a mai képet." : text,
-                        moreTitle: "Beszéljük meg", onMore: onChat)
+                        moreTitle: "Beszéljük meg", collapsedLines: 2, onMore: onChat)
             if let review = yesterdayReview {
                 MTRow(object: "notepad", title: "Atlas a tegnapodról", line: review.preview) { yesterdayOpen = review }
                     .padding(.horizontal, MT.s4).padding(.vertical, MT.s2)

@@ -68,8 +68,7 @@ struct MentaMaTanulas: View {
                 Button(action: onOpen) {
                     VStack(alignment: .leading, spacing: MT.s3) {
                         HStack(spacing: MT.s2) {
-                            MTChip(text: "Heti tanulás", ink: .sky)
-                            MTChip(text: tdWeekRange(card.weekStart), ink: .neutral)
+                            MTChip(text: "Heti tanulás", ink: .sky, a11y: "Heti tanulás, \(tdWeekRange(card.weekStart))")
                         }
                         // the new base, the old one struck through, the step as an arrow: the headline sentence
                         // („Az alapod 30 kcal-lal csökkent”) said the same, so it lives in VoiceOver only
@@ -107,11 +106,8 @@ struct MentaMaTanulas: View {
     private var weekDots: some View {
         HStack(spacing: MT.s2) {
             ForEach(Array(["H", "K", "Sze", "Cs", "P", "Szo", "V"].enumerated()), id: \.offset) { i, d in
-                VStack(spacing: 4) {
-                    Circle().fill(i < card.usableDays ? MT.leaf : MT.track).frame(width: 12, height: 12)
-                    Text(d).font(MT.text(10, .bold, relativeTo: .caption2)).foregroundStyle(MT.ink3)
-                }
-                .frame(maxWidth: .infinity)
+                Circle().fill(i < card.usableDays ? MT.leaf : MT.track).frame(width: 12, height: 12)
+                    .frame(maxWidth: .infinity)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -155,7 +151,7 @@ struct MentaMaDayRail: View {
     private var foodCard: some View {
         let d = brief.day
         let protein = d.proteinTarget > 0 ? "fehérje \(d.proteinG)/\(d.proteinTarget) g" : "fehérje \(d.proteinG) g"
-        return MTProductCard(object: "bowl", title: "Étel", line: protein,
+        return MTProductCard(object: "bowl", title: "Étel",
                              value: maThousands(d.kcalSoFar), unit: d.kcalTarget > 0 ? "/ \(maThousands(d.kcalTarget)) kcal" : "kcal",
                              chip: kajaPoints.map { MTChip(text: "\($0) pont", ink: .leaf) }, width: 172, action: onFood)
             .vkZoomSource(ShellPage.room(RoomEntry(.fuel)), radius: MT.rCard)
@@ -190,7 +186,7 @@ struct MentaMaDayRail: View {
         let spoken = it.map { "\($0.title)\($0.time.map { ", \($0)" } ?? "")\($0.detail.isEmpty ? "" : ", \($0.detail)")\($0.done ? ", kész" : "")" }
             ?? "ma pihenőnap"
         return MTProductCard(object: it?.gym == true ? "dumbbell" : (it == nil ? "mat" : "sneakers"),
-                             title: it?.title ?? "Ma pihenőnap", line: it?.detail.isEmpty == false ? it?.detail : "Edzés",
+                             title: it?.title ?? "Ma pihenőnap",
                              chip: chip, width: 172, action: onSport)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Edzés: \(spoken)")
@@ -201,7 +197,7 @@ struct MentaMaDayRail: View {
     private var stepsCard: some View {
         let d = brief.day
         let steps = d.steps ?? 0
-        return MTProductCard(object: "sneakers", title: "Lépések", line: "cél \(maThousands(d.stepsGoal))",
+        return MTProductCard(object: "sneakers", title: "Lépések",
                              value: maThousands(steps), unit: "lépés", width: 150, action: onSport)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(steps) lépés a \(d.stepsGoal)-ből")
@@ -336,7 +332,9 @@ struct MentaMaHabits: View {
             .frame(width: 50, height: 50)
             VStack(alignment: .leading, spacing: 2) {
                 Text(c.title).font(MT.bodyStrong).foregroundStyle(MT.ink).lineLimit(2).minimumScaleFactor(0.8)
-                Text(streakLine(c.streak)).font(MT.caption).foregroundStyle(MT.ink3)
+                if let s = c.streak, s.streakDays > 0 {
+                    MTChip(text: "\(s.streakDays)", ink: .sun, symbol: "flame", a11y: streakLine(c.streak))
+                }
             }
             Spacer(minLength: 0)
         }
@@ -355,10 +353,9 @@ struct MentaMaHabits: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Most jön").font(MT.over).tracking(1.2).foregroundStyle(MT.leafText)
                 Text(n.title).font(MT.sub).foregroundStyle(MT.ink).fixedSize(horizontal: false, vertical: true)
-                if let a = n.anchorCopy, !a.isEmpty { Text(a).font(MT.caption).foregroundStyle(MT.ink2) }
-                else if let s = n.sourceLine { Text(s).font(MT.caption).foregroundStyle(MT.ink2) }
             }
             .accessibilityElement(children: .combine)
+            .accessibilityValue(n.anchorCopy.flatMap { $0.isEmpty ? nil : $0 } ?? n.sourceLine ?? "")
             Spacer(minLength: MT.s2)
             if !n.derived {
                 MTCoin(symbol: "plus", done: false, size: 44, label: "\(n.title), \(n.accessibilityState), koppints a pipáláshoz") {
@@ -437,14 +434,12 @@ struct MentaMaRutin: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(copy.eyebrow).font(MT.over).tracking(1.2).foregroundStyle(MT.leafText)
                         Text(copy.title).font(MT.sub).foregroundStyle(MT.ink).multilineTextAlignment(.leading)
-                        if !copy.line.isEmpty {
-                            Text(copy.line).font(MT.caption).foregroundStyle(MT.ink2).multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
                     }
                     Spacer(minLength: 0)
                     MTChevron()
                 }
+                .accessibilityElement(children: .combine)
+                .accessibilityValue(copy.line)
                 if case .active = state, let overview { active(overview) }
             }
             .padding(MT.s5)
@@ -543,7 +538,6 @@ struct MentaMaExperts: View {
                 let t = SzakertokMaCard.copy(lead, allAnswered: d.allAnswered)
                 Button(action: onOpenToday) {
                     VStack(alignment: .leading, spacing: MT.s1) {
-                        Text(t.label).font(MT.label).foregroundStyle(MT.ink2)
                         Text(t.text).font(MT.display(22, .medium, relativeTo: .title3)).foregroundStyle(MT.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -552,6 +546,8 @@ struct MentaMaExperts: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .combine)
+                .accessibilityLabel(t.label)
+                .accessibilityValue(t.text)
                 .accessibilityHint("Megnyitja a szakértők mai kártyáit")
             }
             graphic(d, expert: e)
@@ -599,17 +595,22 @@ struct MentaMaExperts: View {
                 MTIconPill(symbol: "xmark", label: "Nem", kind: .quiet) { tick(false) }
                 Spacer(minLength: 0)
             }
-        case .tick: MTPill(title: "Rögzítem a mérést", kind: .soft, action: onOpenToday)
-        case .experimentResult where !c.answered: MTPill(title: "Döntök", kind: .soft, action: onOpenToday)
-        case .confirm where !c.answered: MTPill(title: "Válaszolok", kind: .soft, action: onOpenToday)
-        case .experimentOffer where !c.answered: MTPill(title: "Megnézem a próbát", kind: .soft, action: onOpenToday)
+        case .tick: go("plus", "Rögzítem a mérést", onOpenToday)
+        case .experimentResult where !c.answered: go("arrow.right", "Döntök", onOpenToday)
+        case .confirm where !c.answered: go("arrow.right", "Válaszolok", onOpenToday)
+        case .experimentOffer where !c.answered: go("arrow.right", "Megnézem a próbát", onOpenToday)
         case .waiting where !c.ready:
-            if let onCheckin { MTPill(title: "Reggeli kérdés kitöltése", kind: .soft, action: onCheckin) }
+            if let onCheckin { go("square.and.pencil", "Reggeli kérdés kitöltése", onCheckin) }
         default: EmptyView()
         }
     }
 
     private func tick(_ did: Bool) { Task { await store.tick(did: did) } }
+
+    /// An obvious action as an icon at the card's trailing edge; the words are its VoiceOver label.
+    private func go(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
+        HStack { Spacer(minLength: 0); MTIconPill(symbol: symbol, label: label, action: action) }
+    }
 }
 
 // MARK: - Idővonal
@@ -643,8 +644,9 @@ struct MentaMaTimeline: View {
                 .opacity(e.planned ? 0.55 : 1)
             VStack(alignment: .leading, spacing: 2) {
                 Text(e.title).font(MT.bodyStrong).foregroundStyle(e.planned ? MT.ink2 : MT.ink)
-                if !e.detail.isEmpty {
-                    Text(e.detail).font(MT.caption).foregroundStyle(MT.ink3).fixedSize(horizontal: false, vertical: true)
+                // a planned row needs no „Még hátravan" (the clock mark says it); a done row keeps its first fact only
+                if !e.planned, let first = e.detail.components(separatedBy: " · ").first, !first.isEmpty {
+                    Text(first).font(MT.caption).foregroundStyle(MT.ink3).lineLimit(1)
                 }
             }
             Spacer(minLength: MT.s2)
@@ -656,6 +658,7 @@ struct MentaMaTimeline: View {
         }
         .padding(.vertical, MT.s3)
         .accessibilityElement(children: .combine)
+        .accessibilityValue(e.detail)
     }
 
     private func object(_ k: TimelineEntry.Kind) -> String {

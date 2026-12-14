@@ -291,6 +291,9 @@ struct MTAtlasNote: View {
     var moreTitle: String? = nil
     /// The symbol of the more button: a chat bubble when it opens the chat, a chevron when it opens a page.
     var moreSymbol: String = "bubble.left.fill"
+    /// Show only this many lines until the text is tapped (nil = all). The screen reader always reads all of it.
+    var collapsedLines: Int? = nil
+    @State private var expanded = false
     var onMore: (() -> Void)? = nil
     /// `true` only in design previews of intelligence that the server does not send yet.
     var sample: Bool = false
@@ -318,6 +321,11 @@ struct MTAtlasNote: View {
             }
             Text(text).font(MT.display(18, .medium, relativeTo: .body)).foregroundStyle(MT.ink)
                 .lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+                .lineLimit(expanded ? nil : collapsedLines)
+                .contentShape(.rect)
+                .onTapGesture { if collapsedLines != nil { withAnimation(MTMotion.component) { expanded.toggle() } } }
+                .accessibilityAddTraits(collapsedLines == nil ? [] : .isButton)
+                .accessibilityHint(collapsedLines == nil || expanded ? "" : "Kinyitja az egész üzenetet")
             if let detail {
                 Text(detail).font(MT.body).foregroundStyle(MT.ink2).fixedSize(horizontal: false, vertical: true)
             }
