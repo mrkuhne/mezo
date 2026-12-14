@@ -5142,5 +5142,60 @@
     "szulo": "mezo-r36n9",
     "cim": "Heti jóslatok az iPhone-on",
     "mit_kapsz": "Boop minden hétfőn számmal jósol a hetedről (például: a heti alvásátlagod 7 óra fölött lesz), a Ma oldalon és a Szakértőknél látod, a hét végén kiderül, bejött-e, és megmondhatod, hasznos volt-e — ezt a következő heti jóslatnál figyelembe veszi."
+  },
+  "mezo-r36n9.461": {
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Heti jóslatok — iPhone",
+    "szulo": "mezo-r36n9",
+    "cim": "Heti jóslat: számítson-e a sport az edzésszámba",
+    "mit_kapsz": "Ma a heti jóslat edzésszáma csak a terem-edzéseket számolja, a futást és a többi sportot nem. Eldöntjük, mi legyen: beleszámítson, vagy a felirat mondja ki pontosan."
+  },
+  "mezo-r36n9.462": {
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "session": "Heti jóslatok — iPhone",
+    "szulo": "mezo-r36n9",
+    "cim": "Heti jóslat napján is legyen kéznél a kísérlet Igen/Nem gombja",
+    "mit_kapsz": "Hétfőn a Szakértők kártya a heti jóslatot mutatja, ilyenkor a futó kísérlet napi kérdése csak a „+N további ma” mögött érhető el. Visszatesszük közvetlenül a kártyára."
+  },
+  "mezo-r36n9.463": {
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "session": "Heti jóslatok — iPhone",
+    "szulo": "mezo-r36n9",
+    "cim": "Három automatikus app-ellenőrzés néha tévesen hibát jelez",
+    "mit_kapsz": "Három ellenőrzés a teljes futásban időnként elbukik, egyenként viszont átmegy. Megbízhatóvá tesszük őket, hogy egy valódi hiba ne vesszen el. Az appban nincs változás."
+  },
+  "mezo-r36n9.464": {
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "session": "Heti jóslatok — iPhone",
+    "szulo": "mezo-r36n9",
+    "cim": "Szakértők oldal: a vissza gomb rácsúszik a címre",
+    "mit_kapsz": "Görgetés közben a kerek vissza gomb néha eltakarja a „Jóslatok” és „Mérleg” cím első betűjét. Rendbe tesszük."
+  },
+  "mezo-r36n9.465": {
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "session": "Heti jóslatok — iPhone",
+    "szulo": "mezo-r36n9",
+    "cim": "Legnagyobb betűméretnél szétcsúszó gomb és kártya a Ma oldalon",
+    "mit_kapsz": "A legnagyobb betűméretnél a „Rögzítem” gomb szó közben törik, és az Egészség kártya átfed. Rendbe tesszük, hogy nagy betűvel is szép legyen."
   }
 }
