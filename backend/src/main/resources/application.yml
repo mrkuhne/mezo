@@ -812,6 +812,12 @@ mezo:
         checkin: 1
         journal-or-gratitude: 1
         chain: 2
+    # Task 10: App Store purchases. app-apple-id comes from App Store Connect (needed for Production verification).
+    apple:
+      bundle-id: ${MEZO_CREDIT_APPLE_BUNDLE_ID:io.mrkuhne.boop}
+      app-apple-id: ${MEZO_CREDIT_APPLE_APP_ID:}
+      environment: ${MEZO_CREDIT_APPLE_ENVIRONMENT:Sandbox}
+      accept-xcode: ${MEZO_CREDIT_APPLE_ACCEPT_XCODE:false}
     fuse-usd:
       FREE: 5
       PLUS: 25

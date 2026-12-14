@@ -53,6 +53,51 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CreditDenial' }
+  /api/credit/apple/transactions:
+    post:
+      tags: [Credit]
+      operationId: postAppleTransaction
+      summary: The app hands over one StoreKit-verified transaction; the server verifies it again and applies it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AppleSignedTransaction' }
+      responses:
+        '200':
+          description: Applied (idempotent per transaction); the fresh overview
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreditOverview' }
+        '400':
+          description: Not a verifiable App Store transaction
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/credit/apple/notifications:
+    post:
+      tags: [Credit]
+      operationId: postAppleNotification
+      summary: App Store Server Notifications V2 (unauthenticated; the signed payload is the proof)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AppleSignedNotification' }
+      responses:
+        '200':
+          description: Accepted (applied, or nothing to do)
+        '400':
+          description: Not a verifiable notification; nothing changed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
 components:
   schemas:
     CreditDenial:
@@ -121,3 +166,13 @@ components:
         tiers:
           type: array
           items: { $ref: '#/components/schemas/CreditTierRow' }
+    AppleSignedTransaction:
+      type: object
+      required: [signedTransaction]
+      properties:
+        signedTransaction: { type: string, description: The JWS of one StoreKit 2 transaction }
+    AppleSignedNotification:
+      type: object
+      required: [signedPayload]
+      properties:
+        signedPayload: { type: string, description: The JWS of one App Store Server Notification V2 }

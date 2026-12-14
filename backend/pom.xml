@@ -74,6 +74,12 @@
 		</dependencies>
 	</dependencyManagement>
 	<dependencies>
+		<!-- mezo-r36n9.458: App Store purchases verified on the server (JWS chain to Apple's root, ASSN V2). -->
+		<dependency>
+			<groupId>com.apple.itunes.storekit</groupId>
+			<artifactId>app-store-server-library</artifactId>
+			<version>3.5.0</version>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>

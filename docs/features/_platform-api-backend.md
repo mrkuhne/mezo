@@ -68,6 +68,8 @@ related: [_platform-data-layer, _platform-auth-security, _platform-notifications
 
 # Platform · API Contract & Backend Architecture — Feature Documentation
 
+> **Change 2026-12-14 (App Store purchases, `mezo-r36n9.458` Task 10):** dependency `com.apple.itunes.storekit:app-store-server-library` 3.5.0 and the bundled public `apple/AppleRootCA-G3.cer`; a second permit-all filter chain (`AppleNotificationSecurityConfig`) matches only `/api/credit/apple/notifications` — the signed payload is the proof. See [credit](credit.md).
+
 > **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** the `techcore/credit` port (`AiCreditGate`, `CreditFeature`, `CreditDenial`, `CreditRequiredException` → 402 with a typed `CreditDenial` body) and `credit.yml`; message key `COMPANION_MESSAGE_NOT_FOUND`. See [credit](credit.md).
 
 > **2026-12-09 — reviewed after Boop „Az egy AI” slice 1 (`mezo-r36n9.18`, additive contract, no platform change).** `companion.yml` and `companion-feedback.yml` gained optional fields (send mode, follow-ups, preferences, thread title, conversation channel/daily, neutral verdict); `openapi.yml` regenerated; one new error key in both `messages_hu` and `messages_en` (parity kept): `COMPANION_DAILY_CONVERSATION` (409). See [`companion.md`](companion.md).

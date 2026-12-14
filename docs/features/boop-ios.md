@@ -18,6 +18,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
+> **Change 2026-12-14 (App Store purchases, `mezo-r36n9.458` Task 10):** the synced contract carries `postAppleTransaction` / `postAppleNotification` (the app posts StoreKit transactions in Task 11). See [credit](credit.md).
+
 > **Change 2026-12-14 (credit for logging, `mezo-r36n9.458`):** every outbox delivery bumps `RitmusEnvironment.deliveredTick`; `CreditTriggers` re-reads the credit overview then (and on a finished meal or workout), so the header counter rolls up after a log earns; `-previewCreditEarn YES` simulates it.
 
 > **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** `CreditStore` + `CreditClient` (`BoopCore/Credit`), the header counter (`VKCreditCounter`) on Ma and Napló, the Keretem sheet, `CreditUnlockSheet`, „Mélyebben · 1” under a quick answer standing in for a deep one (`ChatStore2.deepen`), the 80 % note, the fuse note on a failed question; `-previewCredit pro|plus|plus80|free|offline`. Brief refresh and meal drafts handle 402. See [credit](credit.md).

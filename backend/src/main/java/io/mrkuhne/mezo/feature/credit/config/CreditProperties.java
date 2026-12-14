@@ -33,8 +33,17 @@ public record CreditProperties(
     @Min(1) int packTenths,
     @NotNull @Valid Earn earn,
     /** The per-tier USD fuse that replaces the silent 30 USD cap (spec §4.5). */
-    @NotNull Map<Tier, BigDecimal> fuseUsd
+    @NotNull Map<Tier, BigDecimal> fuseUsd,
+    /** The App Store side (Task 10); absent = nothing can be verified, every purchase post answers 400. */
+    @Valid Apple apple
 ) {
+
+    /**
+     * The app as App Store Connect knows it. {@code environment}: Sandbox | Production | Xcode; {@code acceptXcode}
+     * lets a local StoreKit-configuration purchase through (dev profile only).
+     */
+    public record Apple(String bundleId, Long appAppleId, String environment, boolean acceptXcode) {
+    }
 
     /** One tier's rules. */
     public record TierRule(
