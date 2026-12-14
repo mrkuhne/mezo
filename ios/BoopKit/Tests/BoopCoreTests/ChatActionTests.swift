@@ -176,3 +176,55 @@ struct ChatActionStoreTests {
         #expect(s.messages[0].actions[0].status(at: now) == .pending)
     }
 }
+
+// MARK: - Own workout and its questions (mezo-r36n9.449)
+
+private let workout: ChatActionPayload = [
+    "name": .string("Mell–váll"), "date": .string("2026-12-09"), "minutes": .number(55), "style": .string("balanced"),
+    "replacesPlanned": .bool(true), "planned": .object(["label": .string("Vállak és hát")]), "workoutId": .string("w1"),
+    "exercises": .list([
+        .object(["name": .string("Fekvenyomás"), "catalogId": .string("k1"), "muscle": .string("chest-mid"), "type": .string("compound"),
+                 "warmupSets": .number(1), "sets": .number(4), "repMin": .number(6), "repMax": .number(10), "rir": .number(2),
+                 "restSec": .number(150), "challenge": .bool(true), "weightKg": .number(60)]),
+        .object(["name": .string("Oldalemelés"), "catalogId": .string("k2"), "muscle": .string("shoulder-side"), "type": .string("isolation"),
+                 "sets": .number(3), "repMin": .number(12), "repMax": .number(12), "rir": .number(1), "technique": .string("myo")]),
+    ])]
+
+struct ChatActionWorkoutTests {
+    @Test func testWorkoutCard_readsItsRowsAndWhatItReplaces() {
+        let t = words("custom_workout", workout)
+        #expect(t.title == "Edzés · ma" && t.value == "Mell–váll" && t.line == "Edzés: Mell–váll" && t.confirm == "Elmentem")
+        #expect(t.workoutRows.map(\.sets) == ["4 × 6–10", "3 × 12"])
+        #expect(t.workoutRows[0].weight == "kb. 60 kg" && t.workoutRows[0].reserve == "2 tartalék" && t.workoutRows[0].challenge)
+        #expect(t.workoutRows[1].technique == "Myo set" && t.workoutRows[1].weight == nil)
+        #expect(t.replacedWorkout == "Vállak és hát" && t.workoutStyle == "Kiegyensúlyozott" && t.workoutId == "w1")
+    }
+
+    @Test func testWorkoutEditor_roundTripsTheRows() {
+        let rows = ChatActionText.workoutExercises(workout)
+        #expect(rows.count == 2 && rows[0].workingSets == 4 && rows[0].anchorWeightKg == 60 && rows[1].technique == "myo")
+        let input = WireExerciseInput(name: "Fekvenyomás", muscle: "chest-mid", warmupSets: 1, workingSets: 2, repMin: 8, repMax: 12,
+                                      targetRIR: 1, anchorWeightKg: 62.5, type: "compound", warning: nil, catalogId: "k1",
+                                      countsTowardVolume: true, trainingStyle: nil, restSec: nil, overrides: nil,
+                                      technique: nil, techniqueSource: nil, challenge: false)
+        let out = ChatActionText.workoutPayload(workout, name: "Mell", rows: [input])
+        let first = out["exercises"]?.list?.first?.object
+        #expect(out["name"] == .string("Mell") && out["replacesPlanned"] == .bool(true))
+        #expect(first?["sets"] == .number(2) && first?["weightKg"] == .number(62.5) && first?["technique"] == nil)
+    }
+
+    @Test func testQuestions_needEveryAnswerAndSayThem() {
+        let q: ChatActionPayload = ["questions": .list([
+            .object(["id": .string("time"), "text": .string("Mennyi időd van?"),
+                     "options": .list([.object(["id": .string("60"), "label": .string("1 óra")])])]),
+            .object(["id": .string("feel"), "text": .string("Hogy érzed magad?"),
+                     "options": .list([.object(["id": .string("ok"), "label": .string("Átlagos")])])]),
+        ])]
+        #expect(!words("questions", q).writable)
+        let one = ChatActionText.answering(q, question: "time", option: "60")
+        #expect(!words("questions", one).writable)
+        let both = ChatActionText.answering(one, question: "feel", option: "ok")
+        #expect(words("questions", both).writable && words("questions", both).line == "1 óra · Átlagos")
+        #expect(ChatActionText.answerMessage(both) == "A kérdéskártya válaszai: Mennyi időd van? 1 óra · Hogy érzed magad? Átlagos")
+    }
+}

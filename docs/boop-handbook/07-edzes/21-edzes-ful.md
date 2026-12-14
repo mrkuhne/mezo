@@ -63,6 +63,11 @@ lejátszóval, a ceruza a szerkesztőt nyitja, **Összeállítom** egy újat. A 
   építőben — a nem ajánlott technikák halványak, mellettük az ok; ha a gyakorlathoz van ajánlás, „Boop ajánlása”.
 - **Lent „Mentés”:** csak akkor aktív, ha van név, legalább egy gyakorlat, és változott valami. Mentetlen változással
   kilépve rákérdez.
+- **Az app ajánlása magától (2026-12-14):** amit újonnan teszel be, az a futó mezociklusod edzésmódja szerinti
+  ismétléssel, tartalékkal és pihenővel érkezik (ha nincs futó mezociklus: kiegyensúlyozott), a gyakorlathoz ajánlott
+  technikával (legfeljebb kettő egy edzésen), egy új edzés pedig egy kihívással is. Amit korábban már elmentettél, azt
+  nem írja át; a szerkesztő az ismétlésnél „ajánlott”, a technikánál „Boop ajánlása” jelöléssel mutatja, mit javasolna.
+  Ha a mezociklusodban ki vannak kapcsolva a technikák, technikát és kihívást sem tesz.
 - **Edzés közben** a lejátszó végrehajtja a beállított technikát, akkor is, ha nincs futó mezociklusod. Kímélő módban,
   a „Könnyítsük” napon és a mezociklus könnyítő hetén a technika kimarad, mint a mezociklusban (könnyítő héten az
   egyedi edzés sorozatai is eddig is könnyebbek voltak).

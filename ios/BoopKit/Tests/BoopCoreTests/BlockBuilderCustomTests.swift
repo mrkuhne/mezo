@@ -27,7 +27,9 @@ struct BlockBuilderCustomTests {
     }
 
     private func model(_ stub: StubTransport, _ id: String?) -> BlockBuilderModel {
-        BlockBuilderModel(client: PlanFixtures.planClient(stub), source: .custom(id: id), debounce: .milliseconds(20))
+        // the style new rows get (mezo-r36n9.449), on every load and reload: none running → balanced
+        for _ in 0..<4 { stub.on("listMesocycles", .json(200, "[]")) }
+        return BlockBuilderModel(client: PlanFixtures.planClient(stub), source: .custom(id: id), debounce: .milliseconds(20))
     }
 
     private func loaded(_ stub: StubTransport) async -> BlockBuilderModel {
@@ -176,5 +178,25 @@ struct BlockBuilderCustomTests {
         #expect((days[0]["type"] as? String)?.isEmpty == false, "MesoDayInput.type has minLength 1")
         #expect(b["weeks"] as? Int == 1)
         #expect(b["phaseCurve"] as? [String] == ["MAV"], "the enum is MEV · MAV · MRV · Deload")
+    }
+
+    @Test func chatDraftSavesThroughTheCard() async throws {
+        let stub = StubTransport()
+        stub.on("getExerciseCatalog", .json(200, PlanFixtures.catalogJSON))
+        stub.on("evaluateMesoPlan", .json(200, PlanFixtures.evaluationJSON))
+        let m = model(stub, nil)
+        m.customName = "Mell"
+        m.seed = [WireExercise(id: nil, name: "Preacher Curl", muscle: "biceps", warmupSets: 0, workingSets: 3, repMin: 10,
+                               repMax: 15, targetRIR: 1, anchorWeightKg: nil, type: "isolation", warning: nil, catalogId: nil,
+                               countsTowardVolume: nil, trainingStyle: nil, effectiveTrainingStyle: nil, restSec: nil,
+                               overrides: nil, technique: nil, techniqueSource: nil, challenge: nil)]
+        var got: (String, Int)?
+        m.saveDraft = { name, rows in got = (name, rows.count) }
+        await m.load()
+        #expect(m.draft?.days[0].exercises.count == 1)
+        #expect(m.canSaveCustom, "the card's draft saves as it is")
+        await m.save()
+        #expect(got?.0 == "Mell" && got?.1 == 1 && m.saveState == .saved)
+        #expect(!stub.ops.contains("createCustomWorkout"))
     }
 }

@@ -241,7 +241,11 @@ struct BoopTabView: View {
         .nkToast($toast)
         .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
         .fullScreenCover(item: $workoutEdit) { w in
-            NavigationStack { BlockBuilderPage(model: w.model) { workoutEdit = nil } }
+            NavigationStack {
+                BlockBuilderPage(model: w.model, initialMode: .napok,
+                                 custom: .init(back: { workoutEdit = nil }, onSaved: {}, onDeleted: { workoutEdit = nil }),
+                                 onClose: { workoutEdit = nil })
+            }
         }
         .confirmationDialog("Lecseréled a félbehagyott Rutinodat?",
                             isPresented: Binding { rutinWaiting != nil } set: { if !$0 { rutinWaiting = nil } },

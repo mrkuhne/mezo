@@ -65,7 +65,9 @@ struct ChatPlanCard: View {
             }
             #if DEBUG
             .onAppear {
-                if UserDefaults.standard.bool(forKey: "chatCardEdit") { if paged { page = true } else { editing = true } }
+                if UserDefaults.standard.bool(forKey: "chatCardEdit") {
+                    if t.kind == .customWorkout { onEdit(action) } else if paged { page = true } else { editing = true }
+                }
             }
             #endif
         }

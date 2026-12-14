@@ -31,7 +31,8 @@ Boop a válasza alá kártyát tesz arról, amit beírna. **Semmi nem íródik b
 | Kitöltés, esti zárás | Rögzíti az értékeléseidet, illetve lezárja a napot |
 | Edzés áthelyezése, időpontja, kihagyása | A hét egy szabad napjára teszi, átírja a kezdést, vagy kihagyja |
 | Étkezés kihagyása, kímélő mód | Átrendezi a napot, illetve be- vagy átállítja a kímélő módot |
-| Megnyitom | Amihez még nincs kártya, ahhoz a megfelelő képernyőt nyitja meg; saját edzéshez egyenesen az Egyedi edzés oldalt |
+| Edzés mára | Előbb egy kérdéskártya jön, utána Boop összerakja a mai egyedi edzést az app ajánlásával, és elmenti (lásd lent) |
+| Megnyitom | Amihez még nincs kártya, ahhoz a megfelelő képernyőt nyitja meg |
 
 - **Ha bizonytalan vagy,** Boop előbb megnézi az adataidat, és egyszerre egy dolgot kérdez. Kártya csak akkor jön, ha már
   eldőlt, mit szeretnél. Ha mást javasolna, egyszer elmondja.
@@ -39,9 +40,30 @@ Boop a válasza alá kártyát tesz arról, amit beírna. **Semmi nem íródik b
 - **Minden szám átírható a kártyán** a *Módosítom* gombbal. A becsült mennyiség előtt „kb.” áll. Szóban is javíthatsz:
   új kártya jön, a régit Boop lezárja.
 - **24 óráig visszavonható.** Ha közben máshol módosítottad a tételt, Boop nem írja felül, hanem szól.
-- **Ha valamire még nincs kártyája** (például saját edzés összeállítására), ezt az első válaszában egy mondatban
+- **Ha valamire még nincs kártyája** (például egy edzésblokk átírására), ezt az első válaszában egy mondatban
   kimondja, és megmondja, hol csinálhatod meg te. A megnyitó gombról sosem állítja, hogy többet tud.
 - A beírt „igen” nem elég: a kártyára kell koppintani. Net nélkül a kártya látszik, de nem koppintható.
+
+## Edzés mára, a beszélgetésből
+„Csinálj mára egy váll–mell edzést” — és Boop összerakja.
+
+1. **Mindig egy kérdéskártyával kezd.** Három kérdés koppintós válaszokkal: *Mennyi időd van?* (30 / 45 perc / 1 óra /
+   75 perc vagy több), *Hogy érzed magad?* (friss / átlagos / fáradt / fáj valami), *Mennyire nyomnád?* (könnyedén /
+   közepesen / keményen). Ha aznap van betervezett edzésed, negyedikként: *helyette vagy mellé?* A **Kész, rakd össze**
+   csak akkor aktív, ha mindegyikre válaszoltál; a válaszaid üzenetként mennek tovább, így a beszélgetésben is látszik.
+   A kérdéskártya nem ír be semmit.
+2. **Utána jön az edzéskártya:** név, hány gyakorlat, kb. hány perc, gyakorlatonként a sorozat × ismétlés, a tartalék,
+   a súly „kb.”-vel (az utolsó munkasúlyod; ha még sosem csináltad, üres), a technika („Utolsó: Myo set”) és egy
+   „Kihívás”. Ha helyette csinálod, egy sor jelzi, hogy a betervezett mára kimarad.
+   - A gyakorlatokat Boop a gyakorlatkatalógusból választja. Az időd szerint 3–8 gyakorlat; fáradtan kevesebb sorozat;
+     ha fáj valami, azt a részt kíméli.
+   - **Ismétlés, tartalék, pihenő, technika és kihívás az app saját ajánlása**, a futó mezociklusod edzésmódja szerint
+     (ha nincs, kiegyensúlyozott). Legfeljebb két technika és egy kihívás; „könnyedén” válasznál egyik sem.
+3. **Elmentem** · **Módosítom** · Mégse. A *Módosítom* a megszokott edzésszerkesztőt nyitja meg a kártya gyakorlataival;
+   ott minden átírható, és a *Mentés* a kártyát menti el, ahogy beállítottad.
+4. **Mentés után** a kártyán **Indítom**: az Edzés fülön azonnal indul. Ha már fut egy edzés, szól.
+5. **Visszavonás** 24 óráig, amíg el nem kezdted és nem írtad át: törli az edzést, és visszaadja a betervezettet. Az
+   edzés megmarad az Egyedi edzések között is, később újra indítható.
 
 ## Nagyobb tervek, végigbeszélve
 Akkor is kezdhetsz bele, ha még nem tudod pontosan, mit szeretnél. Boop előbb megnézi, amit rólad tud, legfeljebb három
@@ -113,7 +135,6 @@ magától. A B3 ezt pótolja. A naptárcímek magánszféra-ok miatt maradnak ki
 | `ai_message` | A válaszhoz használt adatlekérések nyoma (90 nap után a részletek törlődnek) |
 
 ## Mi jön még
-- **Saját edzés a beszélgetésből:** Boop összerakja a mai edzést a gyakorlataidból, és egy koppintással elmenti.
 - **Pénz:** a kiadások is kártyára kerülhetnek, ha a Pénz rész elkészül.
 - **B6:** a Terv szabályai (engedett receptek, edzésblokk) minden AI-szövegbe bekerülnek.
 - **B8:** a chat mindent lát, a Tervet is, és az emlékezetben strukturált napi adatok is lesznek.
