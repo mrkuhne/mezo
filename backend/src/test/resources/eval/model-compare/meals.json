@@ -1,0 +1,182 @@
+[
+ {
+  "id": "m01",
+  "text": "Két szelet teljes kiőrlésű kenyér vajjal és két szelet sonkával",
+  "kcal": 277,
+  "proteinG": 12.5,
+  "carbsG": 32.5,
+  "fatG": 11.2,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m02",
+  "text": "Egy tányér gulyásleves marhahússal és két szelet kenyér",
+  "kcal": 420,
+  "proteinG": 23,
+  "carbsG": 46,
+  "fatG": 15.5,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m03",
+  "text": "Három tojásból rántotta két szelet pirítóssal",
+  "kcal": 400,
+  "proteinG": 24.5,
+  "carbsG": 31.5,
+  "fatG": 19,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m04",
+  "text": "Egy nagy tál zabkása tejjel, egy banánnal és egy evőkanál mézzel",
+  "kcal": 489,
+  "proteinG": 14.8,
+  "carbsG": 85,
+  "fatG": 10.9,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m05",
+  "text": "Egy adag csirkepaprikás galuskával",
+  "kcal": 630,
+  "proteinG": 38,
+  "carbsG": 60,
+  "fatG": 26,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m06",
+  "text": "Egy szelet rántott csirkemell, egy adag burgonyapüré és uborkasaláta",
+  "kcal": 530,
+  "proteinG": 33,
+  "carbsG": 48,
+  "fatG": 22.2,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m07",
+  "text": "Egy doboz natúr görög joghurt (200 g) egy marék dióval",
+  "kcal": 310,
+  "proteinG": 20,
+  "carbsG": 9,
+  "fatG": 23,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m08",
+  "text": "Egy közepes pizza három szelete (margherita)",
+  "kcal": 840,
+  "proteinG": 36,
+  "carbsG": 102,
+  "fatG": 30,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m09",
+  "text": "Egy adag bolognai spagetti, kb. 80 g száraz tésztából",
+  "kcal": 510,
+  "proteinG": 24,
+  "carbsG": 65,
+  "fatG": 15.5,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m10",
+  "text": "Két szelet sonkás-sajtos szendvics fehér kenyéren",
+  "kcal": 360,
+  "proteinG": 25,
+  "carbsG": 37.5,
+  "fatG": 11.5,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m11",
+  "text": "Egy fej saláta csirkemellel, olívaolajjal és paradicsommal",
+  "kcal": 310,
+  "proteinG": 36,
+  "carbsG": 8,
+  "fatG": 14.5,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m12",
+  "text": "Egy adag lencsefőzelék két főtt tojással és egy szelet kenyér",
+  "kcal": 495,
+  "proteinG": 30.5,
+  "carbsG": 59,
+  "fatG": 14,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m13",
+  "text": "Egy túró rudi és egy alma",
+  "kcal": 265,
+  "proteinG": 6.4,
+  "carbsG": 43,
+  "fatG": 8.3,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m14",
+  "text": "Egy adag sült lazac (150 g) párolt brokkolival és barna rizzsel",
+  "kcal": 580,
+  "proteinG": 42,
+  "carbsG": 54,
+  "fatG": 22.4,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m15",
+  "text": "Két palacsinta lekvárral",
+  "kcal": 380,
+  "proteinG": 8,
+  "carbsG": 64,
+  "fatG": 10.1,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m16",
+  "text": "Egy nagy adag rizses hús (sertéskaraj, kb. 120 g hússal)",
+  "kcal": 590,
+  "proteinG": 37,
+  "carbsG": 70,
+  "fatG": 16,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m17",
+  "text": "Egy kifli vajjal és egy pohár kakaó",
+  "kcal": 372,
+  "proteinG": 12,
+  "carbsG": 49,
+  "fatG": 14.5,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m18",
+  "text": "Egy tányér halászlé két szelet kenyérrel",
+  "kcal": 460,
+  "proteinG": 36,
+  "carbsG": 42,
+  "fatG": 15.5,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m19",
+  "text": "Egy tojásos-avokádós pirítós (két szelet kenyér, fél avokádó, két tojás)",
+  "kcal": 485,
+  "proteinG": 20.6,
+  "carbsG": 42.1,
+  "fatG": 27.1,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ },
+ {
+  "id": "m20",
+  "text": "Egy gyros pitában (csirkehússal, zöldséggel, tzatzikivel)",
+  "kcal": 650,
+  "proteinG": 38,
+  "carbsG": 64,
+  "fatG": 23,
+  "note": "Közelítő referencia szabványos tápanyagtáblázatokból (nem mért érték)."
+ }
+]

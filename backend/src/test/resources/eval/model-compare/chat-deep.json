@@ -1,0 +1,180 @@
+[
+ {
+  "personaId": "bence",
+  "id": "bence-sulytrend",
+  "text": "Hogy alakult a testsúlyom az elmúlt négy hétben? Mennyit változott az első és az utolsó mérés között?",
+  "mustMention": [
+   "92,1|92.1",
+   "90,1|90.1"
+  ]
+ },
+ {
+  "personaId": "bence",
+  "id": "bence-alvas-het",
+  "text": "Hasonlítsd össze az alvásomat az utolsó 7 napban (a tegnapig) az azt megelőző 7 nappal. Átlagosan hány órát aludtam a két időszakban?",
+  "mustMention": [
+   "6,6|6.6"
+  ]
+ },
+ {
+  "personaId": "bence",
+  "id": "bence-alvas-energia",
+  "text": "Van összefüggés az alvásom hossza és az energiaszintem között az elmúlt négy hétben? Hány órát alszom átlagosan, és mennyi az energiám a rövidebb, illetve a hosszabb alvások után?",
+  "mustMention": [
+   "6,6|6.6",
+   "4,9|4.9"
+  ]
+ },
+ {
+  "personaId": "bence",
+  "id": "bence-edzes-het",
+  "text": "Hány edzésem (erősítés vagy futás) volt az utolsó 7 napban (a tegnapig), és hány az azt megelőző 7 napban?",
+  "mustMention": [
+   "3 edzés|3 alkalom|három edzés|három alkalom|háromszor|3x"
+  ]
+ },
+ {
+  "personaId": "bence",
+  "id": "bence-mit-valtoztassak",
+  "text": "A naplózott étkezéseim alapján átlagosan mennyit eszem naponta az utolsó 7 napban (kalória és fehérje), és mit érdemes ezen a következő héten változtatnom?",
+  "mustMention": [
+   "1600|1 600|1.600",
+   "85|86|87"
+  ]
+ },
+ {
+  "personaId": "ilona",
+  "id": "ilona-sulytrend",
+  "text": "Hogy alakult a testsúlyom az elmúlt négy hétben? Mennyit változott az első és az utolsó mérés között?",
+  "mustMention": [
+   "63,7|63.7",
+   "63,1|63.1"
+  ]
+ },
+ {
+  "personaId": "ilona",
+  "id": "ilona-alvas-het",
+  "text": "Hasonlítsd össze az alvásomat az utolsó 7 napban (a tegnapig) az azt megelőző 7 nappal. Átlagosan hány órát aludtam a két időszakban?",
+  "mustMention": [
+   "5,8|5.8",
+   "5,6|5.6"
+  ]
+ },
+ {
+  "personaId": "ilona",
+  "id": "ilona-alvas-energia",
+  "text": "Van összefüggés az alvásom hossza és az energiaszintem között az elmúlt négy hétben? Hány órát alszom átlagosan, és mennyi az energiám a rövidebb, illetve a hosszabb alvások után?",
+  "mustMention": [
+   "5,6|5.6",
+   "4,3|4.3",
+   "4,8|4.8"
+  ]
+ },
+ {
+  "personaId": "ilona",
+  "id": "ilona-edzes-het",
+  "text": "Hány edzésem (erősítés vagy futás) volt az utolsó 7 napban (a tegnapig), és hány az azt megelőző 7 napban?",
+  "mustMention": [
+   "3 edzés|3 alkalom|három edzés|három alkalom|háromszor|3x",
+   "4 edzés|4 alkalom|négy edzés|négy alkalom|négyszor|4x"
+  ]
+ },
+ {
+  "personaId": "ilona",
+  "id": "ilona-mit-valtoztassak",
+  "text": "A naplózott étkezéseim alapján átlagosan mennyit eszem naponta az utolsó 7 napban (kalória és fehérje), és mit érdemes ezen a következő héten változtatnom?",
+  "mustMention": [
+   "1500|1 500|1.500",
+   "82|83|84"
+  ]
+ },
+ {
+  "personaId": "mate",
+  "id": "mate-sulytrend",
+  "text": "Hogy alakult a testsúlyom az elmúlt négy hétben? Mennyit változott az első és az utolsó mérés között?",
+  "mustMention": [
+   "75,9|75.9",
+   "77,5|77.5"
+  ]
+ },
+ {
+  "personaId": "mate",
+  "id": "mate-alvas-het",
+  "text": "Hasonlítsd össze az alvásomat az utolsó 7 napban (a tegnapig) az azt megelőző 7 nappal. Átlagosan hány órát aludtam a két időszakban?",
+  "mustMention": [
+   "8,0|8.0",
+   "8,1|8.1"
+  ]
+ },
+ {
+  "personaId": "mate",
+  "id": "mate-alvas-energia",
+  "text": "Van összefüggés az alvásom hossza és az energiaszintem között az elmúlt négy hétben? Hány órát alszom átlagosan, és mennyi az energiám a rövidebb, illetve a hosszabb alvások után?",
+  "mustMention": [
+   "7,9|7.9",
+   "7,6|7.6"
+  ]
+ },
+ {
+  "personaId": "mate",
+  "id": "mate-edzes-het",
+  "text": "Hány edzésem (erősítés vagy futás) volt az utolsó 7 napban (a tegnapig), és hány az azt megelőző 7 napban?",
+  "mustMention": [
+   "4 edzés|4 alkalom|négy edzés|négy alkalom|négyszor|4x"
+  ]
+ },
+ {
+  "personaId": "mate",
+  "id": "mate-mit-valtoztassak",
+  "text": "A naplózott étkezéseim alapján átlagosan mennyit eszem naponta az utolsó 7 napban (kalória és fehérje), és mit érdemes ezen a következő héten változtatnom?",
+  "mustMention": [
+   "3300|3 300|3.300",
+   "216|217|218"
+  ]
+ },
+ {
+  "personaId": "anna",
+  "id": "anna-sulytrend",
+  "text": "Hogy alakult a testsúlyom az elmúlt négy hétben? Mennyit változott az első és az utolsó mérés között?",
+  "mustMention": [
+   "67,8|67.8",
+   "66,8|66.8"
+  ]
+ },
+ {
+  "personaId": "anna",
+  "id": "anna-alvas-het",
+  "text": "Hasonlítsd össze az alvásomat az utolsó 7 napban (a tegnapig) az azt megelőző 7 nappal. Átlagosan hány órát aludtam a két időszakban?",
+  "mustMention": [
+   "6,1|6.1",
+   "6,2|6.2"
+  ]
+ },
+ {
+  "personaId": "anna",
+  "id": "anna-alvas-energia",
+  "text": "Van összefüggés az alvásom hossza és az energiaszintem között az elmúlt négy hétben? Hány órát alszom átlagosan, és mennyi az energiám a rövidebb, illetve a hosszabb alvások után?",
+  "mustMention": [
+   "5,8|5.8",
+   "3,6|3.6",
+   "4,8|4.8"
+  ]
+ },
+ {
+  "personaId": "anna",
+  "id": "anna-edzes-het",
+  "text": "Hány edzésem (erősítés vagy futás) volt az utolsó 7 napban (a tegnapig), és hány az azt megelőző 7 napban?",
+  "mustMention": [
+   "3 edzés|3 alkalom|három edzés|három alkalom|háromszor|3x"
+  ]
+ },
+ {
+  "personaId": "anna",
+  "id": "anna-mit-valtoztassak",
+  "text": "A naplózott étkezéseim alapján átlagosan mennyit eszem naponta az utolsó 7 napban (kalória és fehérje), és mit érdemes ezen a következő héten változtatnom?",
+  "mustMention": [
+   "1500|1 500|1.500",
+   "62|63|64"
+  ]
+ }
+]

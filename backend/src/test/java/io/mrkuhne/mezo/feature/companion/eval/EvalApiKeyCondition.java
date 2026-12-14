@@ -22,7 +22,10 @@ public class EvalApiKeyCondition implements ExecutionCondition {
 
     @Override
     public ConditionEvaluationResult evaluateExecutionCondition(ExtensionContext context) {
-        return decide(EvalTarget.fromSystemProperties(), System.getenv());
+        // a model-compare arm names its own model: the key check follows it, no second -Dmezo.eval.model needed
+        EvalArm arm = EvalArm.fromSystemProperties();
+        EvalTarget target = arm == null ? EvalTarget.fromSystemProperties() : EvalTarget.of(arm.model(), true);
+        return decide(target, System.getenv());
     }
 
     static ConditionEvaluationResult decide(EvalTarget target, Map<String, String> env) {

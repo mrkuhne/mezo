@@ -1,0 +1,142 @@
+[
+ {
+  "id": "p01",
+  "a": "Reggel nem szeret enni, csak kávét iszik.",
+  "b": "Reggelire csak egy kávét iszik, enni nem szokott.",
+  "merge": true,
+  "category": "fuel"
+ },
+ {
+  "id": "p02",
+  "a": "Hétvégén szívesen fut hosszút.",
+  "b": "Szombaton vagy vasárnap szokott hosszú futásra menni.",
+  "merge": true,
+  "category": "train"
+ },
+ {
+  "id": "p03",
+  "a": "Laktózérzékeny, a tej megbántja a gyomrát.",
+  "b": "Tejtermékektől puffad, nem bírja a laktózt.",
+  "merge": true,
+  "category": "health"
+ },
+ {
+  "id": "p04",
+  "a": "Nem szeret késő este edzeni.",
+  "b": "Este nyolc után már nem edz szívesen.",
+  "merge": true,
+  "category": "train"
+ },
+ {
+  "id": "p05",
+  "a": "Két gyereke van, egy hat- és egy hároméves.",
+  "b": "Egy hatéves és egy hároméves gyerek édesanyja.",
+  "merge": true,
+  "category": "life"
+ },
+ {
+  "id": "p06",
+  "a": "Régi vállsérülés miatt vigyáz a vállára.",
+  "b": "A vállát nem terheli túl, mert régi sérülése van.",
+  "merge": true,
+  "category": "health"
+ },
+ {
+  "id": "p07",
+  "a": "Hétköznap a céges kantinban ebédel.",
+  "b": "Munkanapokon a kantinban eszik ebédet.",
+  "merge": true,
+  "category": "fuel"
+ },
+ {
+  "id": "p08",
+  "a": "A guggolást szereti a legjobban az edzésekben.",
+  "b": "Kedvenc gyakorlata a guggolás.",
+  "merge": true,
+  "category": "train"
+ },
+ {
+  "id": "p09",
+  "a": "Nem eszik halat.",
+  "b": "A halételeket kerüli, nem szereti őket.",
+  "merge": true,
+  "category": "fuel"
+ },
+ {
+  "id": "p10",
+  "a": "Éjszaka gyakran felébred.",
+  "b": "Az éjszaka folyamán többször felriad.",
+  "merge": true,
+  "category": "health"
+ },
+ {
+  "id": "p11",
+  "a": "Reggel nem szeret enni.",
+  "b": "Reggel hétkor szokott edzeni.",
+  "merge": false,
+  "category": "fuel"
+ },
+ {
+  "id": "p12",
+  "a": "Hétvégén szívesen fut hosszút.",
+  "b": "Hétvégén szívesen főz a családnak.",
+  "merge": false,
+  "category": "life"
+ },
+ {
+  "id": "p13",
+  "a": "Laktózérzékeny.",
+  "b": "A glutént jól bírja, sok kenyeret eszik.",
+  "merge": false,
+  "category": "health"
+ },
+ {
+  "id": "p14",
+  "a": "Régi vállsérülés miatt vigyáz a vállára.",
+  "b": "Régi térdsérülés miatt kerüli a mélyguggolást.",
+  "merge": false,
+  "category": "health"
+ },
+ {
+  "id": "p15",
+  "a": "Két gyereke van.",
+  "b": "A kisebbik gyereke tavaly óta jár oviba.",
+  "merge": false,
+  "category": "life"
+ },
+ {
+  "id": "p16",
+  "a": "Hétköznap kantinban ebédel.",
+  "b": "Hétvégén otthon főz ebédet.",
+  "merge": false,
+  "category": "fuel"
+ },
+ {
+  "id": "p17",
+  "a": "Kedvenc gyakorlata a guggolás.",
+  "b": "A felhúzást szereti a legkevésbé.",
+  "merge": false,
+  "category": "train"
+ },
+ {
+  "id": "p18",
+  "a": "Éjszaka gyakran felébred.",
+  "b": "Este tíz körül fekszik le.",
+  "merge": false,
+  "category": "health"
+ },
+ {
+  "id": "p19",
+  "a": "Nem eszik halat.",
+  "b": "Nem eszik vörös húst.",
+  "merge": false,
+  "category": "fuel"
+ },
+ {
+  "id": "p20",
+  "a": "Reggel kávét iszik.",
+  "b": "Délután három után már nem iszik kávét.",
+  "merge": false,
+  "category": "fuel"
+ }
+]
