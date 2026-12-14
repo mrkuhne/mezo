@@ -1034,6 +1034,17 @@ mezo:
             "[meal_draft]": none
             "[chat_fast_path]": low   # mezo-r36n9.453: a one-word SIMPLE/DEEP verdict needs no deep thinking
             "[companion_fact_merge]": low   # mezo-r36n9.479: eval — same 19/20 accuracy as high, half the cost
+            # mezo-r36n9.486 (owner pick 2026-12-14, "Az ajánlott 7"): short texts think less — replay of 20 real
+            # calls each on gpt-6-luna, median wait high -> low: Ma verdicts 18.7 -> 6.2 s, meal tip 24.5 -> 7.5 s,
+            # day review 24.0 -> 6.5 s, expert proposals 8.8 -> 3.9 s, monthly 15.6 -> 5.8 s. "feature/operation"
+            # keys hit one call only. companion_chat/answer_attribution stays on the tier: low dropped sources.
+            "[boop_brief/verdicts]": low
+            "[meal_coach/verdict]": low
+            "[day_review/narrate]": low
+            "[character/propose]": low
+            "[character/monthly]": low
+            "[companion_chat/follow_ups]": low
+            "[companion_chat/council_attribution]": low
         # How long ONE attempt may take, per feature (mezo-r36n9.231); others keep the client's 60 s.
         # The recipe prose took 20-91 s in our tests; the client drops and restarts an attempt
         # at 60 s, which fits the 104-243 s seen in production (single attempts are not logged).

@@ -15,7 +15,7 @@ osszefoglalo: Az app két szolgáltatót használ — az OpenAI ír és gondolko
 | Chat, mélyebb kérdés (miért, hogyan, tanács, több nap értelmezése): a „mit kell elővenni?” gondolkodás és a válasz | OpenAI, okos modell (6.1 Terra) | okos |
 | Chat, egyszerű kérés (rögzítés, egy dolog létrehozása, rövid kérdés a saját adatról, köszönés) | OpenAI, olcsó modell (6 Luna), kevés gondolkodással | olcsó |
 | A chat előszűrője: egyszerű vagy mélyebb a kérés? | OpenAI, olcsó modell | olcsó |
-| Reggeli összefoglaló szövege, egymondatos sorok, étkezés-értékelés, napi üzenetek | OpenAI, olcsó modell | olcsó |
+| Reggeli összefoglaló szövege, egymondatos sorok, étkezés-értékelés, napi üzenetek (a Ma oldal értékelései, az ételtipp és a napzáró 2026-12-14 óta kevés gondolkodással: kb. háromszor hamarabb kész) | OpenAI, olcsó modell | olcsó |
 | Háttérmunkák, írás-igényesek: napi kártyák, heti áttekintés, emlékkönyv, rólad szóló profil | OpenAI, okos modell (6.1 Terra) | okos |
 | Háttérmunkák, rövidek: előrejelzés, kihívás, Boop karakterének frissítése, tények összefésülése (ez kevés gondolkodással) | OpenAI, olcsó modell (6 Luna) | olcsó |
 | Hipotézisek és a Szkeptikus | OpenAI, erős modell (6.2 Sol) | erős |
@@ -62,6 +62,7 @@ működésre próbáltuk ki, minőségre nem.
 | `mezo.companion.llm.openai.chat-model` | Az olcsó OpenAI modell | gpt-6-luna |
 | `mezo.companion.llm.openai.smart-model` | Az okos OpenAI modell | gpt-6.1-terra |
 | `mezo.companion.llm.openai.reasoning-effort.smart` | Mennyit „gondolkodjon” az okos modell | magas |
+| `mezo.companion.llm.openai.reasoning-effort.features` | Funkciónként (vagy egy funkció egyetlen lépésére) kevesebb gondolkodás | kevés: étkezésfotó-felismerés (semmi), chat-előszűrő, tények összefésülése, Ma értékelések, ételtipp, napzáró, Szakértők javaslatai és havi összegzése, chat továbbkérdezés és tanácskozás-jelölés |
 | `mezo.companion.llm.gemini.chat-model` / `smart-model` | A Google modellek (tartalék, hang, kép) | gemini-2.5-flash / gemini-2.5-pro |
 | `mezo.companion.llm.per-call-kind.TRANSCRIBE` / `VISION` | Hang és kép kivétel: melyik szolgáltató | Google / Google |
 | `mezo.companion.llm.openai.feature-models` | Funkciónkénti modellcsere | 4 írás-igényes háttérmunka → 6.1 Terra, 6 rövid → 6 Luna, hipotézisek → 6.2 Sol |
