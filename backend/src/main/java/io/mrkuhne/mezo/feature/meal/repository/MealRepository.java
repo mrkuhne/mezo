@@ -53,6 +53,10 @@ public interface MealRepository extends OwnedRepository<MealEntity> {
     Optional<MealEntity> findFirstByCreatedByAndDeletedFalseAndMealDateBetweenOrderByCreatedAtDesc(
             UUID createdBy, LocalDate from, LocalDate to);
 
+    /** mezo-r36n9.468: the latest day with a meal inside a window (Boop's „last logged” food line). */
+    Optional<MealEntity> findFirstByCreatedByAndDeletedFalseAndMealDateBetweenOrderByMealDateDescCreatedAtDesc(
+            UUID createdBy, LocalDate from, LocalDate to);
+
     /** The user's most recent meal row by when it was LOGGED (not by the day it belongs to). */
     Optional<MealEntity> findFirstByCreatedByAndDeletedFalseOrderByLoggedAtDesc(UUID createdBy);
 

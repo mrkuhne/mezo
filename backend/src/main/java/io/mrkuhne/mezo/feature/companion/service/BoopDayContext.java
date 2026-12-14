@@ -13,6 +13,12 @@ import io.mrkuhne.mezo.feature.biometrics.checkin.service.CheckInText;
 import io.mrkuhne.mezo.feature.biometrics.sleep.entity.SleepLogEntity;
 import io.mrkuhne.mezo.feature.biometrics.sleep.repository.SleepLogRepository;
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepAnchorPort;
+import io.mrkuhne.mezo.feature.biometrics.weight.repository.WeightLogRepository;
+import io.mrkuhne.mezo.feature.meal.repository.MealRepository;
+import io.mrkuhne.mezo.feature.train.entity.SportSessionEntity;
+import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
+import io.mrkuhne.mezo.feature.train.repository.SportSessionRepository;
+import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.feature.companion.SessionTimeOverrideSource;
 import io.mrkuhne.mezo.feature.companion.tools.ToolText;
 import io.mrkuhne.mezo.feature.goal.repository.GoalRepository;
@@ -106,6 +112,115 @@ public class BoopDayContext {
     private final OwnerToday ownerToday;
     /** Boop's moved session time; absent bean = no override. */
     private final ObjectProvider<SessionTimeOverrideSource> sessionTimeOverrides;
+    // mezo-r36n9.468: the recent days and the last logged values (owner 2026-12-14: „nem vette bele, hogy tegnap
+    // voltam edzeni”) — read-only, like the rest of the block
+    private final WorkoutSessionRepository workoutSessions;
+    private final SportSessionRepository sportSessions;
+    private final WeightLogRepository weightLogs;
+    private final MealRepository meals;
+
+    static final String RECENT_HEADER = "[Elmúlt napok — Boop látja]";
+    /** Days looked back for workouts and sport, today excluded. */
+    static final int RECENT_DAYS = 3;
+    /** A last value older than this is left out: it says nothing about the days now. */
+    static final int LAST_VALUE_MAX_DAYS = 14;
+    private static final java.time.format.DateTimeFormatter HU_DAY =
+        java.time.format.DateTimeFormatter.ofPattern("MMM d.", HU);
+
+    /**
+     * mezo-r36n9.468 — the block after „Ma”: what he did on the last {@value #RECENT_DAYS} days (gym with its sets
+     * and length, sport) and, for whatever today has nothing yet, the last logged value with its date (sleep, food,
+     * check-in; the last weigh-in always, the „Ma” block has none). A value older than {@value #LAST_VALUE_MAX_DAYS}
+     * days is left out.
+     */
+    public String renderRecent(UUID owner, DayBlock d) {
+        LocalDate date = d.date();
+        LocalDate from = date.minusDays(RECENT_DAYS);
+        LocalDate oldest = date.minusDays(LAST_VALUE_MAX_DAYS);
+        StringBuilder b = new StringBuilder("\n").append(RECENT_HEADER)
+            .append(" Az előző napok és az utolsó beírt értékek; a mai nap a fenti blokkban.\n");
+
+        Map<LocalDate, List<String>> byDay = new java.util.TreeMap<>(Comparator.reverseOrder());
+        for (WorkoutSessionEntity w : workoutSessions.findDoneInstancesBetween(owner, from, date.minusDays(1))) {
+            byDay.computeIfAbsent(w.getDate(), k -> new ArrayList<>()).add(gymLine(w));
+        }
+        for (SportSessionEntity s : sportSessions.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(owner, from,
+                date.minusDays(1))) {
+            String line = sportLabel(s.getSport(), null) + (s.getDurationMin() == null ? "" : " " + s.getDurationMin() + " perc");
+            byDay.computeIfAbsent(s.getDate(), k -> new ArrayList<>()).add(line);
+        }
+        b.append("Edzés és sport az előző ").append(RECENT_DAYS).append(" napban: ");
+        List<String> days = new ArrayList<>();
+        for (int i = 1; i <= RECENT_DAYS; i++) {
+            LocalDate day = date.minusDays(i);
+            List<String> done = byDay.get(day);
+            days.add(dayName(day, date) + ": " + (done == null ? "nem volt" : String.join(", ", done)));
+        }
+        b.append(String.join("; ", days)).append(".\n");
+
+        List<String> last = new ArrayList<>();
+        if (d.lastNight() == null) {
+            sleepLogs.findFirstByCreatedByAndDeletedFalseOrderByDateDesc(owner)
+                .filter(n -> n.getDate().isBefore(date) && !n.getDate().isBefore(oldest))
+                .map(n -> "alvás " + dayName(n.getDate(), date) + " éjjel " + hm(night(n).minutes()))
+                .ifPresent(last::add);
+        }
+        weightLogs.findFirstByCreatedByAndDeletedFalseAndDateLessThanEqualOrderByDateDescCreatedAtDesc(owner, date)
+            .filter(w -> w.getWeightKg() != null && !w.getDate().isBefore(oldest))
+            .map(w -> "súly " + ToolText.huWeight(w.getWeightKg()) + " kg, " + dayName(w.getDate(), date))
+            .ifPresent(last::add);
+        if (d.mealCount() == 0) {
+            meals.findFirstByCreatedByAndDeletedFalseAndMealDateBetweenOrderByMealDateDescCreatedAtDesc(owner, oldest,
+                    date.minusDays(1))
+                .map(m -> mealDayLine(owner, m.getMealDate(), date))
+                .ifPresent(last::add);
+        }
+        if (d.checkIns().isEmpty()) {
+            checkIns.findFirstByCreatedByAndDeletedFalseOrderByDateDescSlotTimeDesc(owner)
+                .filter(c -> c.getDate().isBefore(date) && !c.getDate().isBefore(oldest))
+                .map(c -> "kitöltés " + dayName(c.getDate(), date) + " "
+                    + checkInLine(new CheckIn(c.getSlotTime(), c.getEnergy(), c.getMood(), c.getStress(), "")))
+                .ifPresent(last::add);
+        }
+        b.append("Utolsó beírt értékek (ahol ma még nincs): ")
+            .append(last.isEmpty() ? "nincs az elmúlt " + LAST_VALUE_MAX_DAYS + " napból" : String.join("; ", last))
+            .append(".\n");
+        return b.toString();
+    }
+
+    private String gymLine(WorkoutSessionEntity w) {
+        StringBuilder s = new StringBuilder(w.getDayLabel() == null || w.getDayLabel().isBlank() ? "konditermi edzés"
+            : w.getDayLabel());
+        if (w.getStartedAt() != null && w.getFinishedAt() != null) {
+            long min = Duration.between(w.getStartedAt(), w.getFinishedAt()).toMinutes();
+            if (min > 0 && min < 300) {
+                s.append(' ').append(min).append(" perc");
+            }
+        }
+        return s.toString();
+    }
+
+    private String mealDayLine(UUID owner, LocalDate day, LocalDate today) {
+        FuelDayResponse fuel = fuelDays.getDay(owner, day);
+        MacroSet c = fuel.getConsumed();
+        int count = fuel.getMeals() == null ? 0 : fuel.getMeals().size();
+        return "étkezés " + dayName(day, today) + ": " + count + " étkezés, "
+            + grouped(DayFigures.roundOrZero(c == null ? null : c.getKcal())) + " kcal, fehérje "
+            + DayFigures.roundOrZero(c == null ? null : c.getP()) + " g";
+    }
+
+    /** „tegnap (dec. 13.)”, „tegnapelőtt (dec. 12.)”, else „dec. 11. (csütörtök)”. */
+    static String dayName(LocalDate day, LocalDate today) {
+        String date = day.format(HU_DAY);
+        long back = java.time.temporal.ChronoUnit.DAYS.between(day, today);
+        if (back == 1) {
+            return "tegnap (" + date + ")";
+        }
+        if (back == 2) {
+            return "tegnapelőtt (" + date + ")";
+        }
+        return date + " (" + day.getDayOfWeek().getDisplayName(TextStyle.FULL, HU) + ")";
+    }
 
     // ------------------------------------------------------------------ the block
 

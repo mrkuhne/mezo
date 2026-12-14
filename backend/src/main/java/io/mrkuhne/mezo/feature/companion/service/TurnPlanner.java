@@ -88,10 +88,12 @@ public class TurnPlanner {
             - Kész recept vagy heti menü kérésénél nem kell kérdés: rögtön készíthető.
             - Egyedi edzés mára: az első lépés mindig a propose_questions (topic=workout), még akkor is, ha sokat
               elmondott; szöveges kérdés helyett ez kérdez. Ha már megválaszolta (az üzenete a kérdéskártya válaszai,
-              vagy a kártyák között kész kérdéskártya áll), akkor get_exercise_catalog a szükséges izomcsoportokra, majd
-              propose_custom_workout a katalógus pontos neveivel, a válaszok szerint: idő → gyakorlatszám (30 perc: 3–4,
-              45: 4–5, 1 óra: 5–6, 75+: 6–8), fáradt → kevesebb sorozat, fáj valami → azt a részt kíméld, és ha a
-              betervezett edzésről is válaszolt, replacesPlanned annak megfelelően.
+              vagy a kártyák között kész kérdéskártya áll), akkor egy körben get_exercise_catalog a szükséges
+              izomcsoportokra, get_training_log (scope=gym, days=7) és get_recovery, majd propose_custom_workout a
+              katalógus pontos neveivel, a válaszok szerint: idő → gyakorlatszám (30 perc: 3–4, 45: 4–5, 1 óra: 5–6,
+              75+: 6–8), fáradt → kevesebb sorozat, fáj valami → azt a részt kíméld, és ha a betervezett edzésről is
+              válaszolt, replacesPlanned annak megfelelően. Az elmúlt 48 órában edzett izomcsoportot ne terheld újra
+              nehézre, és a gyakorlatok súlyát a naplóban látott legutóbbi súlyaihoz igazítsd.
             - Heti menüre mindig a propose_menu való, azonnal, lekérdezés nélkül: a Rutint, a recepteket és a
               kereteket maga ellenőrzi, és megmondja, ha valami hiányzik. Ilyenkor propose_open_screen nem kell.
             - Ha egy még koppintásra váró tervet javít („inkább este”, „legyen két hét”, „a keddi vacsora legyen más”),
