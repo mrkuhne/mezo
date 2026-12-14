@@ -45,7 +45,7 @@ tárgya van.
   (például „> 7 óra alvás · heti átlag”), a mondattal, „múlt héten 6,9” és „hétfő reggel kiderül”. Ha a héten több
   jóslat is van, „+1 heti jóslat a Szakértőknél”. Kedden már a szokásos napi kártya jön. Ha egy hét kevés adattal
   zárult, a Szakértők oldalon „kevés volt az adat, jövő hétfőn újra megnézem” áll mellette, amíg pótolható.
-- **Mindig számot mond:** heti alvásátlag (óra), a heti edzések száma vagy a heti átlagsúly, egy határral (alatta
+- **Mindig számot mond:** heti alvásátlag (óra), a heti edzésnapok száma (terem-edzés vagy sport, egy nap egyszer számít) vagy a heti átlagsúly, egy határral (alatta
   marad / fölötte lesz). A határ a múlt heti érték közelében van, hogy valóban kétesélyes legyen; mérőszámonként
   legfeljebb egy jóslat, hetente legfeljebb 3.
 - **Kiértékelés:** a hét utáni hétfő reggel a kód méri meg, nem az AI. A határon pontosan rajta lenni nem

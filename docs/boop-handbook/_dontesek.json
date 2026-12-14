@@ -3861,5 +3861,18 @@
     "valasztas": "A telefon a már betöltött adatokból számol, és maga ütemezi a két értesítést.",
     "miert": "A távoli értesítés nincs beállítva, minden adat már a telefonon van; gyors, és nem kerül pénzbe.",
     "kovetkezmeny": "Nincs szerverváltozás; ha a telefon régóta nem nyitotta meg az appot, a jelzés a legutóbb ismert állapotból szól."
+  },
+  "d-2026-12-14-heti-joslat-sport": {
+    "cim": "A heti jóslat edzésszámába a sport is beleszámít",
+    "datum": "2026-12-14",
+    "suly": "Kicsi",
+    "terulet": [
+      "Boop",
+      "AI és memória"
+    ],
+    "levaltotta": "Eddig csak a terem-edzéseket számolta, a futás és a többi sport kimaradt.",
+    "valasztas": "Az edzésszám azoknak a napoknak a száma, amelyeken terem-edzés vagy sport volt; egy nap egyszer számít.",
+    "miert": "A „mennyit mozogtam a héten” a valódi kérdés; így egy futós héten sem téved a jóslat.",
+    "kovetkezmeny": "A heti szám 0 és 7 között marad; a múlt heti érték és a hét eredménye is így számolódik."
   }
 }

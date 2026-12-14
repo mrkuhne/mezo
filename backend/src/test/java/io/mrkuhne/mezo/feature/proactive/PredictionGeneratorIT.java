@@ -107,7 +107,7 @@ class PredictionGeneratorIT extends AbstractIntegrationTest {
                 .contains("MÚLT HÉT")
                 .contains("sleep_avg: 6.9 óra (heti átlag)")
                 .contains("weight_trend: nincs adat")
-                .contains("training_volume: 0 edzés")
+                .contains("training_volume: 0 edzésnap (terem vagy sport)")
                 .doesNotContain("VISSZAJELZÉS");
         assertThat(gather.candidates()).hasSize(1);
     }
