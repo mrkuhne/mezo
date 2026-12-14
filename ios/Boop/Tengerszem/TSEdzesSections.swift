@@ -20,12 +20,16 @@ struct TSEdzesHeted: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TS.gap) {
-            TSPanel("A heted") {
-                let layout = typeSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(spacing: 10))
-                    : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
-                layout {
-                    ForEach(loads) { l in tile(l) }
+            TSPanel {
+                VStack(alignment: .leading, spacing: 10) {
+                    // The week scope as a tiny chip, not a heading; each tile's VoiceOver label carries it too.
+                    TSBadge("hét", tint: TS.ink2).accessibilityHidden(true)
+                    let layout = typeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(spacing: 10))
+                        : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+                    layout {
+                        ForEach(loads) { l in tile(l) }
+                    }
                 }
             }
             sportPanel
@@ -58,13 +62,13 @@ struct TSEdzesHeted: View {
         .padding(.vertical, 12).padding(.horizontal, 8)
         .tsGlass(in: tsEdzesTile, .inner)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(l.accessibility)
+        .accessibilityLabel("A héten: \(l.accessibility)")
     }
 
     // MARK: sport
 
     private var sportPanel: some View {
-        TSPanel("Sport", actionTitle: "Részletek", action: actions.openSport) {
+        TSPanel(actionTitle: "Részletek", action: actions.openSport) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .center, spacing: 8) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -99,6 +103,15 @@ struct TSEdzesHeted: View {
             : "Sport a héten: \(sport.done) alkalom"
     }
 
+    /// The planned state is the empty circle already: only the real data (the minutes, the effort) stays as text.
+    private func detail(_ r: EdzesFulSport.Row) -> String? {
+        guard var d = r.detail else { return nil }
+        if !r.done, d.lowercased().hasPrefix("tervezett") {
+            d = String(d.dropFirst("tervezett".count)).trimmingCharacters(in: CharacterSet(charactersIn: ", "))
+        }
+        return d.isEmpty ? nil : d
+    }
+
     /// A picker row on inner glass; a done session sits on the sage wash.
     private func row(_ r: EdzesFulSport.Row) -> some View {
         let layout = typeSize.isAccessibilitySize
@@ -110,7 +123,7 @@ struct TSEdzesHeted: View {
                     .foregroundStyle(r.done ? TS.sageText : TS.ink3)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(r.name).font(TSType.bodyStrong).foregroundStyle(TS.ink)
-                    if let detail = r.detail { Text(detail).font(TSType.small).foregroundStyle(TS.ink2) }
+                    if let detail = detail(r) { Text(detail).font(TSType.small).foregroundStyle(TS.ink2) }
                 }
             }
             if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
@@ -168,7 +181,7 @@ struct TSEdzesIzmok: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        TSPanel("Izmok") {
+        TSPanel {
             if muscles.isEmpty {
                 TSEmpty("Még nincs terhelés")
             } else {
@@ -266,7 +279,7 @@ struct TSEdzesTovabb: View {
             } else if !model.tsBuildInGlance {
                 buildCard
             }
-            TSPanel("Tovább") {
+            TSPanel {
                 VStack(spacing: 8) {
                     nav(icon: "dumbbell", title: "Egyedi edzés",
                         hint: "Megnyitja a saját edzéseidet: indítás, szerkesztés, új", action: actions.customWorkout)
@@ -287,7 +300,7 @@ struct TSEdzesTovabb: View {
     }
 
     private var buildCard: some View {
-        TSPanel("Mezociklus") {
+        TSPanel {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .center, spacing: 14) {
                     TSIllustration(.leaf, radius: 18).frame(width: 72, height: 72)
@@ -310,14 +323,13 @@ struct TSEdzesMezoCard: View {
 
     var body: some View {
         Button(action: onOpen) {
-            TSPanel("Mezociklus") {
+            TSPanel {
                 VStack(alignment: .leading, spacing: 14) {
                     ViewThatFits(in: .horizontal) {
                         HStack(alignment: .top, spacing: 8) {
                             heading
                             Spacer(minLength: 8)
                             weekText
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3)
                         }
                         VStack(alignment: .leading, spacing: 4) {
                             heading

@@ -313,6 +313,7 @@ public struct TSDoor: View {
     private let mark: String?
     private let markTint: Color
     private let spoken: String?
+    private let below: AnyView?
     private let onOpen: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -320,7 +321,8 @@ public struct TSDoor: View {
                 badge: String? = nil, actionTitle: String? = nil, onAction: (() -> Void)? = nil,
                 secondTitle: String? = nil, onSecond: (() -> Void)? = nil,
                 trailing: AnyView? = nil, mark: String? = nil, markTint: Color = TS.sageText,
-                spoken: String? = nil, onOpen: @escaping () -> Void) {
+                spoken: String? = nil, below: AnyView? = nil, onOpen: @escaping () -> Void) {
+        self.below = below
         self.trailing = trailing; self.mark = mark; self.markTint = markTint; self.spoken = spoken
         self.picture = picture; self.eyebrow = eyebrow; self.title = title; self.line = line; self.badge = badge
         self.actionTitle = actionTitle; self.onAction = onAction
@@ -346,6 +348,7 @@ public struct TSDoor: View {
                             Text(line).font(TSType.small).foregroundStyle(TS.ink2)
                                 .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                         }
+                        if let below { below.padding(.top, 6) }
                     }
                     Spacer(minLength: 4)
                     if let trailing { trailing }

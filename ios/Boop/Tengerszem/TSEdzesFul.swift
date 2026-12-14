@@ -197,7 +197,7 @@ struct TSEdzesGlance: View {
         Group {
             switch today.kind {
             case .loading:
-                TSPanel("Mai edzés") { skeleton }
+                TSPanel { skeleton }
                     .transition(.opacity)
             case .unreachable:
                 TSProblem(today.title, line: today.line)
@@ -235,7 +235,7 @@ struct TSEdzesGlance: View {
     private var session: some View {
         VStack(alignment: .leading, spacing: TS.gap) {
             TSPhotoCard(image: nil, eyebrow: eyebrow, title: today.title, subtitle: nil,
-                        symbol: today.primary == .result ? "arrow.right" : "play.fill", height: 230,
+                        symbol: today.primary == .result ? nil : "play.fill", height: 230,
                         fallback: .edzes, action: cardTap)
                 .accessibilityHint(primaryHint)
                 .confirmationDialog(askTitle, isPresented: $asking, titleVisibility: .visible) {
@@ -305,7 +305,7 @@ struct TSEdzesGlance: View {
     // MARK: a day with nothing to start (rest, done, sport, past, future, no plan)
 
     private var calm: some View {
-        TSPanel(today.label) {
+        TSPanel {
             VStack(alignment: .leading, spacing: 14) {
                 let layout = typeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
@@ -372,7 +372,7 @@ struct TSEdzesGlance: View {
     // MARK: no mezociklus, nothing today
 
     private var build: some View {
-        TSPanel("Mezociklus") {
+        TSPanel {
             VStack(alignment: .leading, spacing: 14) {
                 let layout = typeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))

@@ -97,11 +97,11 @@ struct TSNaploGlance: View {
 
     private var head: some View {
         HStack(alignment: .center, spacing: 8) {
-            Text("Bejelentkezések").tsPanelTitle().accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
             TSGauge(value: Double(done), range: 0...4, size: 44, figure: "\(done)", unit: "/4")
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Négyből \(done) kész")
+                .accessibilityLabel("Bejelentkezések: négyből \(done) kész")
+                .accessibilityAddTraits(.isHeader)
         }
     }
 
@@ -256,7 +256,7 @@ struct TSNaploReview: View {
     }
 
     var body: some View {
-        TSPanel("Atlas") {
+        TSPanel {
             VStack(alignment: .leading, spacing: 14) {
                 if !review.chips.isEmpty {
                     NapErtekelesFlow(spacing: 8) {
@@ -284,6 +284,8 @@ struct TSNaploReview: View {
                 }
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Atlas a napról")
     }
 }
 
@@ -312,7 +314,7 @@ struct TSNaploJournal: View {
     private var innerShape: RoundedRectangle { RoundedRectangle(cornerRadius: TS.rInner, style: .continuous) }
 
     var body: some View {
-        TSPanel("Bejegyzések") {
+        TSPanel {
             VStack(alignment: .leading, spacing: 12) {
                 if isToday { writer }
                 if let problem {
@@ -333,6 +335,8 @@ struct TSNaploJournal: View {
                 }
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Bejegyzések")
     }
 
     /// The reference's quiet modal moment: a painted picture and one line.

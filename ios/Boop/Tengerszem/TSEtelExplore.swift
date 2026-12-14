@@ -34,7 +34,7 @@ struct TSEtelMacros: View {
     var body: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                                                   : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
-        TSPanel("Makrók") {
+        TSPanel {
             VStack(alignment: .leading, spacing: 14) {
                 TSSegment([(true, "Gramm"), (false, "Százalék")], selected: grams) { grams = $0 }
                 if total > 0 {
@@ -73,7 +73,7 @@ struct TSEtelGoals: View {
 
     var body: some View {
         let (met, of) = model.goalsMet
-        TSPanel("Célok") {
+        TSPanel {
             VStack(alignment: .leading, spacing: 14) {
                 TSIconValue("checkmark.circle", "\(met) / \(of)", tint: TS.sageText, label: "Teljesült célok")
                 group("Energia", model.goalsEnergy)
@@ -146,7 +146,7 @@ struct TSEtelQuality: View {
     var body: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                                                   : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
-        TSPanel("Minőség") {
+        TSPanel {
             VStack(alignment: .leading, spacing: 12) {
                 layout {
                     stat("leaf", "Minőség", value: model.locked ? nil : model.qualityWord.map(kajaSentence),
@@ -206,9 +206,7 @@ struct TSEtelGlucoseRidge: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Text("Vércukor").font(TSType.labelStrong)
-                    .foregroundStyle(TS.ink)
-                TSBadge("becsült", tint: TS.skyText)
+                TSBadge("Vércukor · becsült", tint: TS.skyText)
                 Spacer(minLength: 0)
             }
             ZStack(alignment: .topLeading) {
@@ -255,8 +253,8 @@ struct TSEtelGlucoseRidge: View {
                                                   : AnyLayout(HStackLayout(spacing: 14))
         return layout {
             key(.low, "minus", "szépen simít")
-            key(.mid, "arrow.up.right", "szelídebb domb")
-            key(.high, "arrow.up", "megdobja")
+            key(.mid, "waveform.path", "szelídebb domb")
+            key(.high, "bolt", "megdobja")
         }
     }
 
@@ -288,8 +286,7 @@ struct TSEtelFactors: View {
                     HStack(spacing: 8) {
                         Text("Minőségi tényezők").tsPanelTitle()
                         Spacer(minLength: 8)
-                        Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3)
-                            .rotationEffect(.degrees(open ? 180 : 0))
+                        Image(systemName: open ? "minus" : "plus").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3)
                             .accessibilityHidden(true)
                     }
                     .frame(minHeight: TS.touch)
@@ -344,7 +341,7 @@ struct TSEtelDoors: View {
     let onWeek: (KajaRoot.Week) -> Void
 
     var body: some View {
-        TSPanel("Tovább") {
+        TSPanel {
             VStack(spacing: 8) {
                 door(TSRow(icon: "magnifyingglass", title: "Receptek · Ételek · Kamra", action: onSearch))
                     .accessibilityHint("Megnyitja a kereső oldalt")

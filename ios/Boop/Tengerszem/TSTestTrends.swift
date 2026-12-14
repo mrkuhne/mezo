@@ -39,9 +39,7 @@ struct TSTestTrends: View {
                 HStack(spacing: 8) {
                     Text(g.title).tsPanelTitle().multilineTextAlignment(.leading)
                     Spacer(minLength: 8)
-                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3)
-                        .rotationEffect(.degrees(open.wrappedValue ? 180 : 0))
-                        .accessibilityHidden(true)
+                    Image(systemName: open.wrappedValue ? "minus" : "plus").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3).accessibilityHidden(true)
                 }
                 .frame(minHeight: TS.touch)
                 .contentShape(Rectangle())

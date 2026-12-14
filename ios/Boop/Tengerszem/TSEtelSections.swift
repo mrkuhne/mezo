@@ -16,7 +16,7 @@ struct TSEtelJobs: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        TSPanel("Függőben") {
+        TSPanel {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(cards) { card in
                     row(card).tsEtelInner()
@@ -142,7 +142,7 @@ struct TSEtelMeals: View {
     static let gridID = "etel.grid"
 
     var body: some View {
-        TSPanel(model.isToday ? "Mai étkezések" : "A nap étkezései") {
+        TSPanel {
             VStack(alignment: .leading, spacing: 14) {
                 TSSegment([(false, "Étkezések"), (true, "Óránként")], selected: gridOpen) { gridOpen = $0 }
                 if gridOpen {
@@ -168,6 +168,8 @@ struct TSEtelMeals: View {
             }
         }
         .id(TSEtelMeals.gridID)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(model.isToday ? "Mai étkezések" : "A nap étkezései")
     }
 }
 

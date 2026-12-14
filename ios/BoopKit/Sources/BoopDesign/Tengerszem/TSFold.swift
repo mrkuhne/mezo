@@ -26,9 +26,8 @@ public struct TSFold<Content: View>: View {
                         Text(note).font(TSType.small).foregroundStyle(TS.ink3).lineLimit(1)
                     }
                     Spacer(minLength: 8)
-                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3)
-                        .rotationEffect(.degrees(open ? 180 : 0))
-                        .accessibilityHidden(true)
+                    // round 5: no arrows — a quiet plus / minus says open or closed (the same cue on every page)
+                    Image(systemName: open ? "minus" : "plus").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3).accessibilityHidden(true)
                 }
                 .frame(minHeight: TS.touch)
                 .contentShape(Rectangle())

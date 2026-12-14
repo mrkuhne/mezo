@@ -166,7 +166,7 @@ struct TSMaGlance: View {
     private var others: [ScoreRing] { rings.filter { $0.kind != .regeneracio } }
 
     var body: some View {
-        TSPanel("Mai állapot") {
+        TSPanel {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 16) {
                     if let lead { gauge(lead, size: 120) }
@@ -244,30 +244,40 @@ struct TSMaMessage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: TS.gap) {
-            TSPanel("Atlas üzenete") {
-                Button { open = true } label: {
-                    HStack(spacing: 14) {
-                        TSIllustration(.sun, radius: 14).frame(width: 64, height: 64)
-                        HStack(spacing: 10) {
-                            ForEach(topics, id: \.rawValue) { t in TSMark(symbol(t), tint: tint(t), size: 30) }
+            Button { open = true } label: {
+                HStack(spacing: 14) {
+                    TSIllustration(.sun, radius: 14).frame(width: 76, height: 76)
+                        // the message bubble sticks half out of the picture's top edge
+                        .overlay(alignment: .top) {
+                            Image(systemName: "ellipsis.bubble.fill")
+                                .symbolRenderingMode(.palette)
+                                .foregroundStyle(.white.opacity(0.92), TS.sage)
+                                .font(.system(size: 26, weight: .semibold))
+                                .padding(7)
+                                .background { Color.clear.tsGlass(in: Circle(), .inner) }
+                                .shadow(color: TS.sage.opacity(0.35), radius: 6, y: 3)
+                                .offset(y: -20)
+                                .accessibilityHidden(true)
                         }
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3)
+                    HStack(spacing: 10) {
+                        ForEach(topics, id: \.rawValue) { t in TSMark(symbol(t), tint: tint(t), size: 30) }
                     }
-                    .padding(10)
-                    .frame(maxWidth: .infinity, minHeight: TS.touch, alignment: .leading)
-                    .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
-                    .contentShape(Rectangle())
+                    Spacer(minLength: 0)
                 }
-                .buttonStyle(TSPressStyle())
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(([ "Atlas üzenete" ] + topics.map(word)).joined(separator: ", "))
-                .accessibilityHint("Megnyitja")
-                .accessibilityAddTraits(.isButton)
+                .padding(10)
+                .padding(.top, 12)
+                .frame(maxWidth: .infinity, minHeight: TS.touch, alignment: .leading)
+                .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(TSPressStyle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(([ "Atlas üzenete" ] + topics.map(word)).joined(separator: ", "))
+            .accessibilityHint("Megnyitja")
+            .accessibilityAddTraits(.isButton)
             if hasYesterday {
-                TSPhotoCard(image: nil, eyebrow: "Tegnap", title: "Atlas a tegnapról", subtitle: nil,
-                            symbol: "arrow.right", height: 150, fallback: .naplo, action: onYesterday)
+                TSPhotoCard(image: nil, title: "Tegnap", height: 150, fallback: .naplo, action: onYesterday)
+                    .accessibilityLabel("Tegnap, Atlas a tegnapról")
                     .accessibilityHint("Megnyitja Atlas rövid értékelését a tegnapi napról")
             }
         }
@@ -375,20 +385,22 @@ private struct TSSzokasokDoor: View {
     @ViewBuilder private func door(_ store: HabitStore) -> some View {
         let chains = store.chains.filter(\.isActive)
         if chains.allSatisfy({ $0.habits.isEmpty }) {
-            TSDoor(.path, eyebrow: "Szokások", title: "Építsd fel a reggeli láncod",
+            TSDoor(.path, title: "Építsd fel a reggeli láncod",
                    line: "3 pici lépés, egymásra fűzve. Kb. 3 perc.", onOpen: { wizard = SzWizardLaunch.new(store) })
         } else {
             let lead = HabitChains.active(chains, now: Date(), eveningFrom: store.eveningLead)
             let gauges = chainGauges(chains)
             let next = lead.flatMap { HabitChains.next(in: $0, after: store.lastTicked) }
-            let line: String? = {
-                if let next { return "Most jön: \(next.title)" }
-                guard let lead else { return nil }
-                return lead.isComplete ? lead.hue.perfect : "Minden megvan, amit most tehetsz"
+            // the habit itself is the focus: its name is the title; with none left, the perfect-day line
+            let title: String = {
+                if let next { return next.title }
+                guard let lead else { return "Minden megvan" }
+                return lead.isComplete ? lead.hue.perfect : "Minden megvan"
             }()
+            let spoken = "Szokások: \(title)"
             let pending = store.lancaidPending
             if let pending, !store.lancaidRunning {
-                TSDoor(.path, title: "Szokások", line: line,
+                TSDoor(.path, title: title,
                        badge: store.phase == .offline ? "nincs net" : nil,
                        actionTitle: "Befejezem a láncaid", onAction: { Task { _ = await store.applyLancaid(pending) } },
                        // the next habit's quick action stays on the door too (it was on the card under the banner)
@@ -398,20 +410,21 @@ private struct TSSzokasokDoor: View {
                                ? { if let t = SzLogTarget.of(metric: n.metric) { onRoom(t.room) } }
                                : { Task { await store.tick(n.key) } }
                        },
-                       trailing: gauges, onOpen: { room = true })
+                       trailing: gauges, spoken: spoken, onOpen: { room = true })
             } else if let next, !next.derived {
-                TSDoor(.path, title: "Szokások", line: line,
+                TSDoor(.path, title: title,
                        badge: store.phase == .offline ? "nincs net" : nil,
                        actionTitle: "Megvan", onAction: { Task { await store.tick(next.key) } },
-                       trailing: gauges, onOpen: { room = true })
+                       trailing: gauges, spoken: spoken, onOpen: { room = true })
             } else if let next, next.derived, let target = SzLogTarget.of(metric: next.metric) {
-                TSDoor(.path, title: "Szokások", line: line,
+                TSDoor(.path, title: title,
                        badge: store.phase == .offline ? "nincs net" : nil,
                        actionTitle: "Rögzítem", onAction: { onRoom(target.room) },
-                       trailing: gauges, onOpen: { room = true })
+                       trailing: gauges, spoken: spoken, onOpen: { room = true })
             } else {
-                TSDoor(.path, title: "Szokások", line: line,
-                       badge: store.phase == .offline ? "nincs net" : nil, trailing: gauges, onOpen: { room = true })
+                TSDoor(.path, title: title,
+                       badge: store.phase == .offline ? "nincs net" : nil, trailing: gauges, spoken: spoken,
+                       onOpen: { room = true })
             }
         }
     }
@@ -420,9 +433,14 @@ private struct TSSzokasokDoor: View {
     private func chainGauges(_ chains: [SzChainView]) -> AnyView {
         AnyView(HStack(spacing: 6) {
             ForEach(Array(chains.prefix(2))) { c in
-                TSGauge(value: Double(c.done), range: 0...Double(max(c.total, 1)),
-                        tint: c.daypart == "MORNING" ? TS.ochre : TS.dusk, size: 36,
-                        figure: "\(c.done)")
+                let morning = c.daypart == "MORNING"
+                // a tiny sun / moon above each ring says which chain it is
+                VStack(spacing: 2) {
+                    Image(systemName: morning ? "sun.max.fill" : "moon.fill").font(.system(size: 11))
+                        .foregroundStyle(morning ? TS.ochre : TS.dusk)
+                    TSGauge(value: Double(c.done), range: 0...Double(max(c.total, 1)),
+                            tint: morning ? TS.ochre : TS.dusk, size: 36, figure: "\(c.done)")
+                }
             }
         }
         .accessibilityHidden(true))
@@ -436,6 +454,7 @@ private struct TSRutinDoor: View {
     @Environment(EvadStore.self) private var evadStore: EvadStore?
     @State private var launch: RutinLaunch?
     @State private var page = false
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Group {
@@ -456,12 +475,14 @@ private struct TSRutinDoor: View {
                     default: nil
                     }
                 }()
-                let weekGauge: AnyView? = active.map { a in
-                    AnyView(TSGauge(value: Double(a.week), range: 0...Double(max(a.weeks, 1)), tint: TS.sage, size: 46,
-                                    figure: "\(a.week)", unit: "/\(a.weeks)").accessibilityHidden(true))
-                }
-                TSDoor(.trail, title: words.title, line: active == nil && !words.line.isEmpty ? words.line : nil,
-                       badge: badge, trailing: weekGauge) {
+                let spoken: String = {
+                    if let active { return "Rutin, \(words.title), \(active.week). hét a \(active.weeks)-ból" }
+                    return ["Rutin", words.title, badge].compactMap { $0 }.joined(separator: ", ")
+                }()
+                // the running Rutin says its week as one segment per week under the title (no gauge, no season name)
+                TSDoor(.trail, title: "Rutin", line: active == nil ? words.title : nil,
+                       badge: badge, spoken: spoken,
+                       below: active.map { AnyView(TSSegments(total: $0.weeks, done: $0.week)) }) {
                     switch state {
                     case .planned, .active: page = true
                     default: launch = rutin.startLaunch()
@@ -518,16 +539,44 @@ private struct TSSzakertokDoor: View {
         }
     }
 
+    /// ✓ / ✕ on the door, the same answers the sheet's card gives: a tick card -> `store.tick(did:)`; an opinion ->
+    /// „Így van" (`.talal`) / „Már nem igaz" (`.nemIgaz`) through `store.answer(claimID:kind:)`.
+    private func yesNoButtons(_ c: SzCardData, _ store: SzakertokStore) -> some View {
+        HStack(spacing: 4) {
+            TSRoundButton("checkmark", label: "Igen", kind: .primary, size: 40) { respond(c, store, yes: true) }
+            TSRoundButton("xmark", label: "Nem", kind: .glass, size: 40) { respond(c, store, yes: false) }
+        }
+        .padding(.trailing, 10)
+    }
+
+    private func respond(_ c: SzCardData, _ store: SzakertokStore, yes: Bool) {
+        switch c.kind {
+        case .tick: Task { await store.tick(did: yes) }
+        case .confirm:
+            if let id = c.claimId { Task { await store.answer(claimID: id, kind: yes ? .talal : .nemIgaz) } }
+        default: break
+        }
+    }
+
     @ViewBuilder private func door(_ store: SzakertokStore) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if let today = store.today {
                 let d = SzMaDigest(today.cards)
-                if d.lead != nil {
-                    let e = (d.lead ?? d.experiment)?.expert ?? .boop
-                    // the expert's name on the card; the sentence is in the VoiceOver label's source (`t`) and in the sheet
-                    TSDoor(.pebbles, title: e == .boop ? "Szakértők" : e.name,
+                if let lead = d.lead {
+                    let e = lead.expert
+                    // the card says WHAT IT ASKS (the lead card's own sentence), not who; yes/no kinds carry two round buttons
+                    let ask = SzakertokMaCard.copy(lead, allAnswered: d.allAnswered).text
+                        .replacingOccurrences(of: "„", with: "").replacingOccurrences(of: "”", with: "")
+                    let yesNo = !lead.answered && (lead.kind == .confirm || lead.kind == .tick)
+                    TSDoor(.pebbles, title: ask,
                            badge: d.more > 0 ? "+\(d.more)" : nil,
-                           mark: topicSymbol(e), markTint: TS.sageText, onOpen: { todayOpen = true })
+                           trailing: yesNo ? AnyView(Color.clear.frame(width: 96, height: 44)) : nil,
+                           mark: topicSymbol(e), markTint: TS.sageText,
+                           spoken: "Szakértők: \(ask)\(d.more > 0 ? ", plusz \(d.more) további" : "")",
+                           onOpen: { todayOpen = true })
+                        .overlay(alignment: .trailing) {
+                            if yesNo { yesNoButtons(lead, store) }
+                        }
                         .vkZoomSource("szakertok-card", radius: TS.rCard)
                 } else {
                     TSDoor(.pebbles, eyebrow: "Szakértők", title: "Hét szakértő figyel rád", onOpen: { pageOpen = true })

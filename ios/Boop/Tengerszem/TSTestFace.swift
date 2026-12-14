@@ -107,7 +107,7 @@ struct TSTestFace: View {
 
     private var glance: some View {
         let h = state.hero
-        return TSPanel("Egészség") {
+        return TSPanel {
             VStack(alignment: .center, spacing: 14) {
                 if h.loading {
                     TSSkeleton("Egészség") {
@@ -183,7 +183,7 @@ struct TSTestFace: View {
         let s = state.sleep
         let measured = s.nights.contains { $0 != nil }
         let waiting = state.hero.loading && s.lastNight == nil && !measured
-        return TSPanel("Alvás") {
+        return TSPanel {
             VStack(alignment: .leading, spacing: 14) {
                 if waiting {
                     TSSkeleton("Alvás") {
@@ -202,8 +202,8 @@ struct TSTestFace: View {
                         .accessibilityHint("Megnyitja az éjszaka részleteit")
                         .transition(.opacity)
                 }
-                actions(log: "Alvás rögzítése", logHint: "Megnyitja az alvás rögzítését", onLog: onSleepLog,
-                        detailsLabel: "Alvás részletei", detailsHint: "Megnyitja az éjszaka részleteit", onDetails: onSleep)
+                TSButton("Alvás rögzítése", kind: .secondary, icon: "plus", wide: false, action: onSleepLog)
+                    .accessibilityHint("Megnyitja az alvás rögzítését")
             }
             .animation(still ? nil : TSMotion.fog, value: waiting)
         }
@@ -229,7 +229,6 @@ struct TSTestFace: View {
                     TSGauge(value: Double(sc), tint: sleepWorse(s) ? TS.blushText : TS.dusk, size: 48,
                             figure: "\(sc)")
                 }
-                chevron.padding(.top, 4)
             }
             if measured { softNights(s) }
         }
@@ -241,14 +240,13 @@ struct TSTestFace: View {
 
     private func sleepWorse(_ s: TestState.Sleep) -> Bool { s.status?.icon == "exclamationmark.circle.fill" }
 
-    /// „23:10 – 06:22" as a tiny moon → sun pair with the two clock times (the host's string is split on its dash).
+    /// „23:10 – 06:22" as a tiny moon and sun pair with the two clock times (the host's string is split on its dash).
     @ViewBuilder private func sleepTimes(_ t: String) -> some View {
         let parts = t.components(separatedBy: "–").map { $0.trimmingCharacters(in: .whitespaces) }
         if parts.count == 2 {
             HStack(spacing: 6) {
                 Image(systemName: "moon.fill").font(TSType.small).foregroundStyle(TS.dusk).accessibilityHidden(true)
                 Text(parts[0]).font(TSType.label).monospacedDigit().foregroundStyle(TS.ink2)
-                Image(systemName: "arrow.right").font(.caption2).foregroundStyle(TS.ink3).accessibilityHidden(true)
                 Image(systemName: "sun.max.fill").font(TSType.small).foregroundStyle(TS.ochre).accessibilityHidden(true)
                 Text(parts[1]).font(TSType.label).monospacedDigit().foregroundStyle(TS.ink2)
             }
@@ -300,7 +298,7 @@ struct TSTestFace: View {
 
     private var weightSection: some View {
         let w = state.weight
-        return TSPanel("Súly") {
+        return TSPanel {
             VStack(alignment: .leading, spacing: 14) {
                 if sulyWaiting {
                     TSSkeleton("Súly") {
@@ -326,8 +324,8 @@ struct TSTestFace: View {
                         Text(n).font(TSType.small).foregroundStyle(TS.ink2).fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                actions(log: "Mérés rögzítése", logHint: "Megnyitja a súlymérés rögzítését", onLog: onWeightLog,
-                        detailsLabel: "Súly részletei", detailsHint: "Megnyitja a Súly részleteit", onDetails: onWeight)
+                TSButton("Mérés rögzítése", kind: .secondary, icon: "plus", wide: false, action: onWeightLog)
+                    .accessibilityHint("Megnyitja a súlymérés rögzítését")
             }
             .animation(still ? nil : TSMotion.fog, value: sulyWaiting)
         }
@@ -342,7 +340,6 @@ struct TSTestFace: View {
                     .animation(still ? nil : TSMotion.component, value: w.kg)
                 if w.kg != nil { Text("kg").font(TSType.label).foregroundStyle(TS.ink2) }
                 Spacer(minLength: 8)
-                chevron
             }
             // icon + number rows on one grid (the goal text, the weigh-in day and its delta are in the spoken label)
             if let p = w.pace {
@@ -428,7 +425,7 @@ struct TSTestFace: View {
                               needMin: store?.sleep?.targetMinutes ?? store?.season?.season.sleepNeedMin, ageText: store?.ageText)
         let waiting = !hasData && (store?.loading ?? false)
         let problem = !hasData && !waiting && store?.problem != nil
-        return TSPanel("Testadatok") {
+        return TSPanel {
             VStack(alignment: .leading, spacing: 14) {
                 if waiting {
                     TSSkeleton("Testadatok") {
@@ -449,9 +446,12 @@ struct TSTestFace: View {
                         .accessibilityHint("Megnyitja a testadatokat és a célokat")
                         .transition(.opacity)
                 }
-                TSButton(m.primaryLabel, kind: m.wizard ? .primary : .secondary, icon: "arrow.right",
-                         action: m.wizard ? onWizard : onTestadatok)
-                    .accessibilityHint(m.wizard ? "Elindítja a vezetett beállítást" : "Megnyitja a testadatokat és a célokat")
+                // the card itself opens the page; the button stays for the guided setup, or when the card is not there
+                if m.wizard || waiting || problem {
+                    TSButton(m.primaryLabel, kind: m.wizard ? .primary : .secondary,
+                             action: m.wizard ? onWizard : onTestadatok)
+                        .accessibilityHint(m.wizard ? "Elindítja a vezetett beállítást" : "Megnyitja a testadatokat és a célokat")
+                }
             }
             .animation(still ? nil : TSMotion.fog, value: waiting)
         }
@@ -467,15 +467,10 @@ struct TSTestFace: View {
                         .contentTransition(.numericText())
                         .animation(still ? nil : TSMotion.component, value: m.base)
                     Text("kcal").font(TSType.label).foregroundStyle(TS.ink2)
-                    Spacer(minLength: 8)
-                    chevron
                 }
                 if let goal { goalPill(goal) }
             } else {
-                HStack(alignment: .top, spacing: 8) {
-                    TSAtlasNote("Itt adod meg a testadataidat, a célodat és az alvásod időpontját. Ebből számolom a napi keretedet.")
-                    chevron.padding(.top, 4)
-                }
+                TSAtlasNote("Itt adod meg a testadataidat, a célodat és az alvásod időpontját. Ebből számolom a napi keretedet.")
             }
             if series.count > 1 {
                 // the learned base week by week; read-only here (a tap opens the page)
@@ -516,38 +511,6 @@ struct TSTestFace: View {
         return parts.joined(separator: ". ")
     }
 
-    // MARK: - Shared pieces
-
-    /// The log button (one tap, the shell's quick sheet) and the way into the room.
-    private func actions(log: String, logHint: String, onLog: @escaping () -> Void,
-                         detailsLabel: String, detailsHint: String, onDetails: @escaping () -> Void) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) {
-                actionButtons(log: log, logHint: logHint, onLog: onLog, detailsLabel: detailsLabel,
-                              detailsHint: detailsHint, onDetails: onDetails)
-                Spacer(minLength: 0)
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                actionButtons(log: log, logHint: logHint, onLog: onLog, detailsLabel: detailsLabel,
-                              detailsHint: detailsHint, onDetails: onDetails)
-            }
-        }
-    }
-
-    @ViewBuilder private func actionButtons(log: String, logHint: String, onLog: @escaping () -> Void,
-                                            detailsLabel: String, detailsHint: String,
-                                            onDetails: @escaping () -> Void) -> some View {
-        TSButton(log, kind: .secondary, icon: "plus", wide: false, action: onLog)
-            .accessibilityHint(logHint)
-        TSButton("Részletek", kind: .ghost, wide: false, action: onDetails)
-            .accessibilityLabel(detailsLabel)
-            .accessibilityHint(detailsHint)
-    }
-
-    private var chevron: some View {
-        Image(systemName: "chevron.right").font(TSType.small.weight(.semibold)).foregroundStyle(TS.ink2)
-            .accessibilityHidden(true)
-    }
 }
 
 /// A reading's status line in the look: the old status (text, colour, glyph) with an outline glyph; the quiet

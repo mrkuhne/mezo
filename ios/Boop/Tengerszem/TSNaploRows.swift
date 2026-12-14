@@ -15,14 +15,16 @@ struct TSNaploAverages: View {
     private static let moments = ["Reggel", "Délben", "Délután", "Este"]
 
     var body: some View {
-        TSPanel("Átlag") {
+        TSPanel {
             VStack(alignment: .leading, spacing: 12) {
-                ForEach(items) { a in block(a) }
+                ForEach(Array(items.enumerated()), id: \.element.id) { i, a in block(a, labelled: i == 0) }
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("A napod átlaga")
     }
 
-    private func block(_ a: NaploDayAverage) -> some View {
+    private func block(_ a: NaploDayAverage, labelled: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 4) { title(a); figure(a) }
@@ -38,7 +40,7 @@ struct TSNaploAverages: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             stones(a)
-            momentValues(a)
+            momentValues(a, labelled: labelled)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -83,7 +85,7 @@ struct TSNaploAverages: View {
         .accessibilityHidden(true)
     }
 
-    @ViewBuilder private func momentValues(_ a: NaploDayAverage) -> some View {
+    @ViewBuilder private func momentValues(_ a: NaploDayAverage, labelled: Bool) -> some View {
         let pairs = Array(zip(Self.moments, a.moments))
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 4) {
@@ -101,8 +103,10 @@ struct TSNaploAverages: View {
                     VStack(spacing: 1) {
                         Text(p.1.map { "\($0)" } ?? "–").font(TSType.labelStrong).monospacedDigit()
                             .foregroundStyle(p.1 == nil ? TS.ink2 : TS.ink)
-                        Text(p.0).font(TSType.small).foregroundStyle(TS.ink2)
-                            .lineLimit(1).minimumScaleFactor(0.7)
+                        if labelled {
+                            Text(p.0).font(TSType.small).foregroundStyle(TS.ink2)
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                        }
                     }
                     .frame(maxWidth: .infinity)
                 }
@@ -142,9 +146,7 @@ struct TSNaploFold<Content: View>: View {
                 HStack(spacing: 8) {
                     Text(title).tsPanelTitle().multilineTextAlignment(.leading)
                     Spacer(minLength: 8)
-                    Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3)
-                        .rotationEffect(.degrees(open ? 180 : 0))
-                        .accessibilityHidden(true)
+                    Image(systemName: open ? "minus" : "plus").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3).accessibilityHidden(true)
                 }
                 .frame(minHeight: TS.touch)
                 .contentShape(Rectangle())
@@ -230,9 +232,6 @@ struct TSNaploLine<Trailing: View>: View {
             }
             Spacer(minLength: 8)
             if !typeSize.isAccessibilitySize { trailing }
-            if onTap != nil {
-                Image(systemName: "chevron.right").font(TSType.small.weight(.semibold)).foregroundStyle(TS.ink2)
-            }
         }
         .padding(.horizontal, 12).padding(.vertical, 4)
         .frame(minHeight: 52)

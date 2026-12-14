@@ -19,7 +19,7 @@ struct TSMaDayRows: View {
     let onHealth: () -> Void
 
     var body: some View {
-        TSPanel("A mai napod") {
+        TSPanel {
             VStack(spacing: 10) {
                 TSMaFoodRow(day: brief.day, points: kajaPoints, onOpen: onKaja)
                 TSMaMoveRow(day: brief.day, today: today, onOpen: onSport)
@@ -34,7 +34,7 @@ struct TSMaDayRows: View {
 // MARK: - The row frame
 
 /// One row of the day: a round glass pebble with the area's line icon (its ring = how far the day got; a topic mark on
-/// it when something needs attention) — the pebble IS the name — then the row's own graphics, then the chevron. The
+/// it when something needs attention) — the pebble IS the name — then the row's own graphics. The
 /// whole row is one button; its VoiceOver label carries everything the graphics say.
 private struct TSMaDayRow<Content: View>: View {
     let icon: String
@@ -66,8 +66,6 @@ private struct TSMaDayRow<Content: View>: View {
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 content()
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(TS.ink3)
-                    .accessibilityHidden(true)
             }
             .padding(12)
             .frame(minHeight: TS.touch)
@@ -139,7 +137,6 @@ private struct TSMaMoveRow: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(it?.title ?? "Ma pihenőnap").font(TSType.bodyStrong).foregroundStyle(TS.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    if let time = it?.time { TSBadge(time, tint: TS.stoneText) }
                     if let it, it.done {
                         Label("Kész", systemImage: "checkmark").font(TSType.small.weight(.semibold)).foregroundStyle(TS.sageText)
                     }
@@ -236,7 +233,7 @@ struct TSMaTimeline: View {
     private let timeWidth: CGFloat = 46
 
     var body: some View {
-        TSPanel("Idővonal") {
+        TSPanel {
             if entries.isEmpty {
                 Text("Ma még nem történt semmi.").font(TSType.label).foregroundStyle(TS.ink2)
             } else {

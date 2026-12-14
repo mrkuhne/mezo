@@ -196,7 +196,6 @@ struct TSEtelFace: View {
         return TSPanel {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .center, spacing: 8) {
-                    Text(title).tsPanelTitle().accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
                     logButton(m, proxy: proxy)
                 }
@@ -293,7 +292,7 @@ struct TSEtelFace: View {
                     TSBone(110, height: 34, radius: 17)
                 }
                 .padding(.horizontal, 4)
-                TSPanel("Nettó energia") {
+                TSPanel {
                     VStack(alignment: .leading, spacing: 14) {
                         HStack(spacing: 14) {
                             TSBone(160, height: 48)
@@ -307,7 +306,7 @@ struct TSEtelFace: View {
                         }
                     }
                 }
-                TSPanel("Mai étkezések") {
+                TSPanel {
                     HStack(spacing: 12) {
                         TSBone(height: 170, radius: 20)
                         TSBone(height: 170, radius: 20)
