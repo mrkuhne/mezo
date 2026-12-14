@@ -23,7 +23,7 @@ osszefoglalo: A Test fülön elöl az alvás és a súly, alattuk a testzsír, a
   - **Alvás:** a tegnap éjszaka hossza nagy számmal, lefekvés–ébredés, hogy a szokásos sávban van-e, 14 éjszaka
     oszlopokban; **Részletek** és **Rögzítés**.
   - **Súly:** felül a célod („Cél: 78 kg · fogyás”, például), alatta nagyban a **trend** a heti tempóval és nyíllal
-    (zöld, ha a célod felé haladsz, piros, ha távolodsz, szürke súlytartásnál vagy évad nélkül), mellette a
+    (zöld, ha a célod felé haladsz, piros, ha távolodsz, szürke súlytartásnál vagy Rutin nélkül), mellette a
     legutóbbi mérés („Ma mérve”, „Tegnap mérve”, „3 napja mérve”) és mennyivel van a trend fölött vagy alatt;
     alatta „Még 2,1 kg a célig” (vagy „Elérted a célt”). Grafikon nincs. **Részletek** és **Mérés**.
   - **Testadatok és célok:** a napi alap kalória, a célod iránya, tanult alap vagy képlet és a mai keret, egy kis
@@ -39,7 +39,7 @@ osszefoglalo: A Test fülön elöl az alvás és a súly, alattuk a testzsír, a
 
 ## Hogyan működik
 - Minden adat a telefonon számolódik, internet nélkül is: az órás értékek és az éjszakák az Egészség appból jönnek,
-  a testzsír és az izomtömeg a mérleg Egészség-adataiból, a súlytrend és az évad célja a szerverről (net nélkül a
+  a testzsír és az izomtömeg a mérleg Egészség-adataiból, a súlytrend és a Rutin célja a szerverről (net nélkül a
   legutóbb elmentett kép, az idejével).
 - **A szokásos sáv** az utolsó 30 nap értékeinek középső 60 %-a; 7 nap mérés kell hozzá. A ritkán mért értékeknél
   (testzsír, izomtömeg, VO₂max) az utolsó 90 nap méréseiből, öt mérés után.

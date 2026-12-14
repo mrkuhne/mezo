@@ -6,23 +6,23 @@ allapot: Élesben
 hol: [iPhone app, Háttérrendszer, Apple Health]
 szulo: 00-attekintes
 szakasz: [Kezdőlap]
-osszefoglalo: A kezdőlap arany Súly gömbje egy élő oldalt nyit — a Ma oldal megmondja, tartod-e az évad ütemét, a Test oldal a mérleg testzsírját és izomtömegét mutatja, a Napló minden mérésedet hetenként.
+osszefoglalo: A kezdőlap arany Súly gömbje egy élő oldalt nyit — a Ma oldal megmondja, tartod-e a Rutin ütemét, a Test oldal a mérleg testzsírját és izomtömegét mutatja, a Napló minden mérésedet hetenként.
 ---
 
 ## Mit csinál
 A kör **Súly** gömbje (az Energia és a Forma között) egy saját oldalt nyit, saját alsó sávval: **Ma · Test · Napló ·
-Boop**. A fej gömbjében ugyanaz a szám áll, mint a kezdőlapon: **mennyire tartod az évad tervezett ütemét**.
+Boop**. A fej gömbjében ugyanaz a szám áll, mint a kezdőlapon: **mennyire tartod a Rutin tervezett ütemét**.
 
 - **Ma — „jól megy-e?”** Fent egy mondat: *„Pályán vagy a súlycélhoz”*, *„Lassabb a tervnél”*, *„Gyorsabb a
-  tervnél”* (tartó évadnál *„A sávban vagy”* / *„Kint a sávból”*), alatta a számok mondatban (például „A trended
+  tervnél”* (tartó Rutinnál *„A sávban vagy”* / *„Kint a sávból”*), alatta a számok mondatban (például „A trended
   heti 0,4 kg-ot megy lefelé, a terv 0,5. Így február 14. körül éred el a 82 kg-ot.”). Aztán:
   - **Ami ma számít:** a mai mérés és a trend („Ma 84,3 kg — a trend 84,6.”), vagy hogy ma még nem mértél; a
     *Súly rögzítése* gombbal.
   - Három szám: **most (trend)** · **a cél** a dátumával · **heti fogyás** (vagy hízás) a terv ütemével.
-  - **A súlyod:** az évad görbéje a kezdéstől máig, utána a terv szaggatott vonala a célig, a cél vonalával; alatta
-    mennyi ment le eddig, mennyi van hátra, és hány hét kell még ezen az ütemen. Évad nélkül a trend utolsó nyolc hete.
+  - **A súlyod:** a Rutin görbéje a kezdéstől máig, utána a terv szaggatott vonala a célig, a cél vonalával; alatta
+    mennyi ment le eddig, mennyi van hátra, és hány hét kell még ezen az ütemen. Rutin nélkül a trend utolsó nyolc hete.
   - **A hét mérései:** a heti mérések napja, forrása és száma.
-  - **A cél:** egy sor az Évadba (ott módosítod).
+  - **A cél:** egy sor a Rutinba (ott módosítod).
   - *„Honnan tudom, hogy pályán vagy?”* — a szám szabálya emberi nyelven.
 - **Test — a mérleg szerint.** **Testzsír %**, **izomtömeg** és **BMI** (a trend súlyából és a profilod
   magasságából); alattuk a 90 napos vonalak. Egy harminc napnál régebbi mérés már nem „mostani”: akkor „–” áll. A
@@ -31,11 +31,11 @@ Boop**. A fej gömbjében ugyanaz a szám áll, mint a kezdőlapon: **mennyire t
   forrása (mérés vagy kézzel) és a kilók. Tizenkét hétre visszamenőleg; a régebbiek a trendben élnek tovább.
 
 **A szám szabálya** (0–100):
-- fogyó vagy hízó évadnál a trended elmúlt négy hetének heti változását mérem a terv heti üteméhez: pont a terven
+- fogyó vagy hízó Rutinnál a trended elmúlt négy hetének heti változását mérem a terv heti üteméhez: pont a terven
   **100**, fele ütemnél **50**, ha áll a súlyod vagy rossz irányba megy **0**; a gyorsabb fogyás feleannyit von le,
-  mint a lassabb (hogy ne legyen túl gyors, azt az évad erő-őre figyeli);
-- tartó évadnál a sáv közepétől mért távolság: a sávban 80–100, kívül egyre kevesebb, egy sávszélességgel kijjebb 0;
-- **évad nélkül, trend nélkül vagy kevés mérésnél „–”** — kitalált szám sosem áll a gömbön.
+  mint a lassabb (hogy ne legyen túl gyors, azt a Rutin erő-őre figyeli);
+- tartó Rutinnál a sáv közepétől mért távolság: a sávban 80–100, kívül egyre kevesebb, egy sávszélességgel kijjebb 0;
+- **Rutin nélkül, trend nélkül vagy kevés mérésnél „–”** — kitalált szám sosem áll a gömbön.
 
 ### Az új sötét kinézet (2026-12-07)
 Az oldal ma a Test fül súly-kártyájáról nyílik, és az új sötét kinézetet viseli: felül arany, világító fejléc, benne
@@ -48,7 +48,7 @@ nyilak a számok mellett csak az irányt mutatják (fel vagy le), nem jót vagy 
 „Kérdezd meg Boopot” sor áll.
 
 ## Hogyan működik
-1. A terület egyszerre olvassa az évad áttekintését (a cél, a tervezett ütem, a görbe), a szerver súlytrendjét
+1. A terület egyszerre olvassa a Rutin áttekintését (a cél, a tervezett ütem, a görbe), a szerver súlytrendjét
    (a kisimított vonal és a heti ütemek), a súlynaplót és — a telefonon — az Apple Egészség testzsír- és
    izomtömeg-méréseit az elmúlt 90 napból, és a profilod magasságát a BMI-hez.
    **A trend** a mérések kisimított vonala, és a naptárat követi, nem a mérések számát: egy mérés hatása egy hét
@@ -66,17 +66,17 @@ mérve kb. három hét késést jelentett; most naptár szerint, egyhetes tempó
 célig megtett út, ami hónapokig alig mozdulna), és a Test oldal a régi „Testösszetétel” terv helyett.
 
 ## Beállítások
-Nincs saját beállítása. A célt és az ütemet az Évadban állítod; a magasságot a profilodban.
+Nincs saját beállítása. A célt és az ütemet a Rutinban állítod; a magasságot a profilodban.
 
 ## Adattáblák
 | Tábla | Mit tárol |
 |---|---|
 | `weight_log` | A mérlegeléseid (kézi és az Egészségből átvett), napra |
-| `season` | Az aktív évad a súlycéllal és a tervezett ütemmel |
+| `season` | Az aktív Rutin a súlycéllal és a tervezett ütemmel |
 | `biometric_profile` | A magasságod a BMI-hez |
 
 ## Mi jön még
 - A testzsír a cél energiaszámításába (szerver, külön lépés).
 
 ## Mi marad ki
-- Heti súly-ajánlás itt: az évad heti korrekciója az Évad dolga.
+- Heti súly-ajánlás itt: a Rutin heti korrekciója a Rutin dolga.

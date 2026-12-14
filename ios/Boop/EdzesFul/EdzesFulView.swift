@@ -481,7 +481,7 @@ private struct EdzesFulBuildCard: View {
                     }
                 }
                 Text(RutinFeature.enabled ? "Most nincs futó mezociklusod. Az edzésblokk a Rutinnal indul: cél, edzés, étel és alvás egyben."
-                     : "Most nincs futó mezociklusod. Építs újat az évad edzésnapjaira, vagy indíts el egyet a sablonjaid közül.")
+                     : "Most nincs futó mezociklusod. Építs újat a Rutin edzésnapjaira, vagy indíts el egyet a sablonjaid közül.")
                     .font(.body).foregroundStyle(VK.ink2).lineSpacing(3).fixedSize(horizontal: false, vertical: true)
                 VKButton(RutinFeature.enabled ? "Rutin építése" : "Építés vagy indítás", style: .hue(EdzesFulHue.gym), icon: "plus", height: 46, action: onOpen)
             }

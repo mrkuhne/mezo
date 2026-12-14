@@ -105,7 +105,7 @@ struct EvadEffectTab: View {
                          value: v.value, valueSub: v.sub,
                          hot: verdict == "clear" && v.value != "–",
                          state: verdict == "insufficient" ? .skipped : .normal,
-                         chips: e.kept ? ["Bekerült az évadba"] : [],
+                         chips: e.kept ? ["Bekerült a Rutinba"] : [],
                          action: { openResult(e.id) })
     }
 }

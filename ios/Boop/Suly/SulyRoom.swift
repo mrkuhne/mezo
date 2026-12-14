@@ -84,7 +84,7 @@ struct SulyRoom: View {
                        state: score == nil ? .nodata : .normal, size: 170, accessibilityName: "Ütem")
             .frame(height: 176)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(score.map { "Ütem: \($0) a százból — mennyire tartod az évad tervét" } ?? "Ütem: nincs évad vagy kevés a mérés")
+            .accessibilityLabel(score.map { "Ütem: \($0) a százból — mennyire tartod a Rutin tervét" } ?? "Ütem: nincs Rutin vagy kevés a mérés")
             VStack(spacing: 4) {
                 Text(h.headline).font(.title3.weight(.bold)).foregroundStyle(VK.ink).multilineTextAlignment(.center)
                 if !h.sentence.isEmpty {

@@ -10,7 +10,7 @@ osszefoglalo: A jóváhagyott heti menüből Boop összeadja, mit kell megvenned
 ---
 
 ## Mit csinál
-Az **Étel szoba Hét fülén** (2026-11-28 óta; régen az Évad Lista füle volt, döntés #133) a jóváhagyott heti menü bevásárlólistája látszik.
+Az **Étel szoba Hét fülén** (2026-11-28 óta; régen a Rutin Lista füle volt, döntés #133) a jóváhagyott heti menü bevásárlólistája látszik.
 - **Polcok szerint:** Zöldség, gyümölcs · Hús, hal · Tejtermék · Kamra · Egyéb.
 - **Minden tételnél** a mennyiség (például „1,4 kg”, „600 g”) és alatta, melyik ételhez kell („Csirkés rizstál ×3”).
 - **Pipálás:** koppintásra kipipálod, ami a kosárba került; a pipa a szerveren marad (újratelepítés után is megvan). Ha
@@ -18,7 +18,7 @@ Az **Étel szoba Hét fülén** (2026-11-28 óta; régen az Évad Lista füle vo
 - **Szokásos tételek:** a mindig otthon tartott dolgaid (alapból olívaolaj, kávé, tojás, só, fűszerpaprika, citrom)
   gombként jelennek meg, és csak akkor kerülnek a listára, ha rájuk koppintasz. A listájukat a „Szokásos tételek”
   gombbal szerkesztheted.
-- **Változott:** ha a hét közben módosítasz az évadon (vagy lecserélsz egy ételt a jóváhagyott menüben), a lista tetején
+- **Változott:** ha a hét közben módosítasz a Rutinon (vagy lecserélsz egy ételt a jóváhagyott menüben), a lista tetején
   egy rövid rész mutatja, mi változott — ami több lett, ami új, és ami már nem kell.
 - **Megosztás:** a még meg nem vett tételek egyszerű szövegként mennek a megosztás menüből (például üzenetben):
   „Bevásárlólista · nov. 23–29.”, alatta polconként a tételek.

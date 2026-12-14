@@ -380,6 +380,9 @@ calendar ingestion), **S2.5 Napkelte** (the look) and **S3 Reggel** (the morning
 energy curve, paths) are this doc's base state; **B2 Gerinc** (2026-11-11) then replaced the five-domain shell with the
 spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (2026-11-12) then added the offline-first daily loop (check-in, goal, evening close, journal, Boop chat, reminders); **B4 Étel** (2026-11-13) then added the food room (Ma · Receptek · Kamra · Hét, offline-first meal capture, barcode, photos, sensitivities); and the **home screen + area-page kit** (2026-11-16) put a ring of eight area orbs in front of Ma and gave every area one frame to be built from, with **Ma itself becoming a living wall** of at most three cards; **B6 Évad S1** (2026-11-20) turned Terv into **Évad** — the season page with its live consequence preview; B5's remaining parts, B6 S2–S4, B7 and B8 follow. The web PWA keeps running until Boop covers it.
 
+
+> **2026-12-14 (`mezo-r36n9.481`):** every user-visible „Évad/évad” string in the app (incl. the hidden Évad room, the Súly tab, the new-block flow, the menu sheet and the weekly review) now reads „Rutin”, with the Hungarian article fixed („a Rutin”); type, file and asset names (`Evad*`, `evad-ink`) are unchanged.
+
 ## 2. User-facing behavior
 
 - **The app icon (`mezo-r36n9.34`, 2026-11-13):** the Napkelte scene itself — Forma's painted sky, the four hazy

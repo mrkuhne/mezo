@@ -25,7 +25,7 @@ osszefoglalo: A Boop fül tetején tény-csíkok mutatják, mit lát most Boop, 
   napnál régebbi, azt nem kapja meg. Egyedi edzés összerakása előtt ráadásul megnézi az elmúlt hét edzésnaplóját és a
   regenerációt, és az elmúlt két napban edzett izmokat nem terheli újra nehézre.
 - **Háttér (2026-12-14):** minden válasznál a hosszabb távú állapotodat is látja: testadatok, legutóbbi mérés és
-  súlytrend, a célod, az évad, a kapacitásod, az életcéljaid, a mezociklus állása, a **kímélő mód** (beteg, sérült,
+  súlytrend, a célod, a Rutin, a kapacitásod, az életcéljaid, a mezociklus állása, a **kímélő mód** (beteg, sérült,
   úton, és hányadik nap) vagy a visszatérés utána, a napi szokásaid és a gyógyszered ciklusa. Eddig ezeket csak
   akkor látta, ha külön rákeresett.
 - A kész kérdéseket **egyszerű szabályok** választják, nem AI. Például: ha a HRV a szokásos alatt van vagy rövidebb volt

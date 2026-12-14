@@ -20,13 +20,13 @@ struct EvadNewSeason: View {
     @State private var busy = false
 
     var body: some View {
-        NKAreaSubPage(hue: evadHue, crumb: "Évad", eyebrow: "Új évad", title: "Jöhet a következő évad",
+        NKAreaSubPage(hue: evadHue, crumb: "Rutin", eyebrow: "Új Rutin", title: "Jöhet a következő Rutin",
                       sentence: "A mostani súlycélodból és mezociklusodból *már összeállítottam* egy javaslatot, csak nézd át.",
                       onBack: close) {
             if let d = draft {
                 steps(d)
                 if let problem { EvadLine(text: problem) }
-                NKActions([NKAction(glyph: "check-deep", title: busy ? "Indul…" : "Indulhat az évad", primary: true, action: start),
+                NKActions([NKAction(glyph: "check-deep", title: busy ? "Indul…" : "Indulhat a Rutin", primary: true, action: start),
                            NKAction(title: "Később", action: close)], hue: evadHue)
             } else if let loadProblem {
                 NKBare("A javaslat", hue: evadHue, glyph: "star-ink",
@@ -116,7 +116,7 @@ struct EvadNewSeason: View {
             let sport = evadSportSummary(d.sport)
             Text([blockPhrase(d.block), "heti \(d.gymDays.count) edzés", sport.isEmpty ? nil : sport].compactMap { $0 }.joined(separator: " · "))
                 .nkFont(14).foregroundStyle(VK.fg.opacity(0.75)).fixedSize(horizontal: false, vertical: true)
-            Text("Mezociklust csak évadhoz lehet indítani, így a hossza is az évadhoz igazodik.")
+            Text("Mezociklust csak Rutinhoz lehet indítani, így a hossza is a Rutinhoz igazodik.")
                 .nkFont(12.5).foregroundStyle(VK.fg.opacity(0.5)).fixedSize(horizontal: false, vertical: true)
             if !hints.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {

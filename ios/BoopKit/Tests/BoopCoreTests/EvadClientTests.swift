@@ -62,7 +62,7 @@ enum EvadFixtures {
     }
 }
 
-@Suite("Évad — the client")
+@Suite("Rutin — the client")
 struct EvadClientTests {
     static func raw(_ stub: StubTransport) -> RawJSONClient {
         RawJSONClient(transport: stub, baseURL: URL(string: "https://example.test")!, token: { "tok" })

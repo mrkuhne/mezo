@@ -24,7 +24,7 @@ struct EvadDaysPage: View {
         let monday = kapacitasMonday(for: BoopClock.now())
         let days = store?.week?.days ?? []
         let dots = evadDayDots(monday: monday, days: days, today: evadYMD(BoopClock.now()))
-        NKAreaSubPage(hue: evadHue, crumb: "Évad › Most", eyebrow: "A hét napról napra", title: "Melyik nap hogy ment",
+        NKAreaSubPage(hue: evadHue, crumb: "Rutin › Most", eyebrow: "A hét napról napra", title: "Melyik nap hogy ment",
                       sentence: "Hétfőtől tegnapig: az étel a kereten belül, az edzés, és az alvás.", onBack: close) {
             EvadCard("A hét napjai", glyph: "het-ink") {
                 VStack(spacing: 14) {

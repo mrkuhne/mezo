@@ -36,7 +36,7 @@ enum EvadMenuFixtures {
     static var list: EvadShoppingList { try! JSONDecoder().decode(EvadShoppingList.self, from: Data(listJSON.utf8)) }
 }
 
-@Suite("Évad — menu and list")
+@Suite("Rutin — menu and list")
 struct EvadMenuTests {
     private static var cal: Calendar {
         var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "Europe/Budapest")!; return c

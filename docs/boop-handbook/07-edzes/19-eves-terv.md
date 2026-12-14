@@ -33,14 +33,14 @@ Az **Edzés** szobából elérhető az **Éves terv**. Ha még nincs, azt látod
 1. **Az elosztás szabályai.** Az év blokkjai felváltva felső- és alsótest-blokkok, **az első felső**. Minden izom legalább egyszer fókuszba kerül az évben, a kiemeltek kétszer. Egy blokkban legfeljebb két fókusz van, és ugyanaz az izom nem lehet két egymás utáni blokkban. A két fókusz összetartozó pár (például hát és bicepsz, mell és tricepsz, comb és far). Ha mindez nem fér el, Boop először a kiemelések számát csökkenti, aztán izmokat hagy fókusz nélkül — és ezt **ki is mondja**.
 2. **Átütemezés a valóság szerint.** Ha egy blokk 3 napnál többet késik, a kihagyott vagy korán befejezett blokk is eltolja a többit. Sorrendben: **előbb a tartalék fogy el**, aztán a **lezárás rövidül 1 hétre**, végül az **év vége kitolódik** az 52. hét után — és ezt a térkép kiírja.
 3. **A blokk állapota magától követi a valóságot.** Futó blokk → „fut”; legalább egy rögzített edzéssel lezárt blokk → „kész”; egy edzés nélkül lezárt → „kihagyva”; az eldobott blokk visszaáll „tervezett”-re. Ha ma elindítasz egy blokkot, a korábban egy későbbi napra betervezett (még el nem kezdett) blokk elmarad, hogy a napján ne vegye át a helyét. Ha egy blokk nincs az éves tervhez kötve, a térkép kiírja: a futónál „fut”, a későbbre tervezettnél „…-tól indul”.
-4. **A tervezett blokk a saját napján elindul.** Ha az új blokkot „Jövő hétfőn” kezdéssel hoztad létre, az a napon tényleg elindul (akkor is, ha csak megnyitod az appot) — de csak ha az évad megengedi, és csak akkor, ha a futó blokknál későbbi. A régi, elfelejtett tervezett blokkot Boop nem indítja el.
-5. **Az évad a futó blokkot követi.** Amikor egy új blokk ténylegesen elindul, az lesz az évad blokkja: az évad oldalon az új blokk áll, a könnyítő hetei is; a cél és az étkezési célok nem változnak. A még meg nem kezdett tervezett blokk addig nem látszik az évadban.
+4. **A tervezett blokk a saját napján elindul.** Ha az új blokkot „Jövő hétfőn” kezdéssel hoztad létre, az a napon tényleg elindul (akkor is, ha csak megnyitod az appot) — de csak ha a Rutin megengedi, és csak akkor, ha a futó blokknál későbbi. A régi, elfelejtett tervezett blokkot Boop nem indítja el.
+5. **A Rutin a futó blokkot követi.** Amikor egy új blokk ténylegesen elindul, az lesz a Rutin blokkja: a Rutin oldalon az új blokk áll, a könnyítő hetei is; a cél és az étkezési célok nem változnak. A még meg nem kezdett tervezett blokk addig nem látszik a Rutinban.
 6. **Elindításkor a blokk az éves tervhez kötődik** (az Indítás gombról pontosan, máskülönben a közeli időpontú blokkhoz). Ha egy futó blokkod nincs az éves tervben, a térkép szól, és egy koppintással hozzákötheted a következő blokkhoz.
 7. **Ha a következő blokk ideje már elérkezett**, az előre kitöltött új blokk a **mai** kezdést ajánlja, nem a jövő hétfőt — így az év nem csúszik el egy hétre.
 
 ## Miért így
-- A tulajdonos döntései (2026-11-20/21): **Boop készít éves tervet**, az ATLAS csak minta; **az éves térkép előre**, a gyakorlatok és sorozatok a blokk indulásakor készülnek el az akkori állapotodból; **saját éves térkép a háttérrendszerben**; **az év 2 hetes könnyű lezárással ér véget**; **az új blokk az aktív évadhoz csatlakozik**, nem új évad.
-- Építés közben hozott döntések (Boop döntése, a tulajdonos látta): a tervezett blokk a saját napján indul; az évad csak a ténylegesen elindult blokkot követi; egy még el nem kezdett, tervhez kötött blokk kihagyása törli a hozzá készült tervezett blokkot; az első blokk felső; az izompárok táblázata; a lezárás minden izomra Tartás.
+- A tulajdonos döntései (2026-11-20/21): **Boop készít éves tervet**, az ATLAS csak minta; **az éves térkép előre**, a gyakorlatok és sorozatok a blokk indulásakor készülnek el az akkori állapotodból; **saját éves térkép a háttérrendszerben**; **az év 2 hetes könnyű lezárással ér véget**; **az új blokk az aktív Rutinhoz csatlakozik**, nem új Rutin.
+- Építés közben hozott döntések (Boop döntése, a tulajdonos látta): a tervezett blokk a saját napján indul; a Rutin csak a ténylegesen elindult blokkot követi; egy még el nem kezdett, tervhez kötött blokk kihagyása törli a hozzá készült tervezett blokkot; az első blokk felső; az izompárok táblázata; a lezárás minden izomra Tartás.
 
 ## Beállítások
 | Beállítás | Mit állít | Alapérték |
@@ -63,7 +63,7 @@ Az éves terv (készítés, térkép, a blokk lapja, lezárás, kötetlen idősz
 
 ## Mi jön még
 - A lezárás utáni szabályos következő lépés (a Jövő évi terv kész gombja már él; finomítások a további jegyekben).
-- Ritka eset: ha a legújabb, még futó blokkot eldobod, az évad blokkja nem áll vissza automatikusan az előzőre — külön jegy.
+- Ritka eset: ha a legújabb, még futó blokkot eldobod, a Rutin blokkja nem áll vissza automatikusan az előzőre — külön jegy.
 
 ## Mi marad ki
 - Mesterséges intelligencia az éves terv elosztásában: a szabályokból készül, nem AI-ból.

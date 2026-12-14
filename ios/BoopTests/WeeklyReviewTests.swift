@@ -65,7 +65,7 @@ struct WeeklyReviewTests {
 
     @Test func pagesHaveTheSpecTitles() {
         #expect(weeklyReviewTitles == ["Hogy ment a hét?", "Mit tanult Boop?", "Milyen lesz a jövő hét?", "Mit eszel jövő héten?", "Kész"])
-        #expect(weeklyReviewMenuLine(nil) == "Ebben az évadban nincs heti menü.")
+        #expect(weeklyReviewMenuLine(nil) == "Ebben a Rutinban nincs heti menü.")
     }
 
     @Test func reminderSchedulesThroughTheCenter() async throws {

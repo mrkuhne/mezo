@@ -40,7 +40,7 @@ osszefoglalo: A Test fülön egy helyen adod meg és javítod a testadataidat, a
    javítása sosem törli a többit.
 2. Az alapadatokat (nem, születési dátum, magasság) és a legutóbbi testzsírt az Apple Healthből előtölti, ha ott
    megvan; mindig átírhatod.
-3. A súlycél a háttérben az évadhoz tartozik. Az app az évad előnézetével számolja ki a három tempó napi kalóriáját
+3. A súlycél a háttérben a Rutinhoz tartozik. Az app a Rutin előnézetével számolja ki a három tempó napi kalóriáját
    és céldátumát, és a „Mentés” csak a célt és az alvás időpontját változtatja; az edzésterv nem változik. Ha
    közben valami megváltozott, újraszámol és megmutatja az új számokat.
 4. A vezetett beállításban a testadatok lépésenként mentődnek; a cél, a tempó és az alvás együtt, a végén.
@@ -77,7 +77,7 @@ osszefoglalo: A Test fülön egy helyen adod meg és javítod a testadataidat, a
 |---|---|
 | `biometric_profile` | Nem, magasság, születési dátum, testzsír, életmód |
 | `weight_log` | A mérések |
-| `season`, `goal` | Az évad és a súlycél (célsúly, tempó, céldátum) |
+| `season`, `goal` | A Rutin és a súlycél (célsúly, tempó, céldátum) |
 | `sleep_goal` | Alvásigény és a kelési / fekvési idő |
 | `expenditure_estimate` | Hetente egy sor: a tanult alap, a bizonytalanság, a jó napok és a kihagyott napok |
 | `intake_day_mark` | A „Teljes volt” / „Hiányos volt” jelölések |

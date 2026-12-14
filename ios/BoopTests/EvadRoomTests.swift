@@ -69,7 +69,7 @@ struct EvadRoomTests {
     }
 
     @Test func yearStripSpeaksInWords() {
-        #expect(evadYearStripSpoken(total: 52, bracket: 31...42, now: 37) == "Az év 52 hete, az évad a 31–42. hét, most a 37.")
+        #expect(evadYearStripSpoken(total: 52, bracket: 31...42, now: 37) == "Az év 52 hete, a Rutin a 31–42. hét, most a 37.")
         #expect(evadYearStripSpoken(total: 52, bracket: nil, now: nil) == "Az év 52 hete")
     }
 }

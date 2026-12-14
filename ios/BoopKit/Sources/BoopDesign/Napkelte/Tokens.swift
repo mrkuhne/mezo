@@ -86,7 +86,7 @@ public enum Hue: Int, CaseIterable, Sendable {
     /// The five metric worlds; `Hue.allCases` includes Pénz and Levél, which have no metric.
     public static let metrics: [Hue] = [.forma, .alvas, .mozgas, .fuel, .pulzus]
 
-    public var name: String { ["Forma", "Alvás", "Mozgás", "Fuel", "Pulzus", "Pénz", "Levél", "Súly", "Évad", "Sport"][rawValue] }
+    public var name: String { ["Forma", "Alvás", "Mozgás", "Fuel", "Pulzus", "Pénz", "Levél", "Súly", "Rutin", "Sport"][rawValue] }
 
     /// Sky gradient: top, middle, horizon.
     public var sky: [Color] {

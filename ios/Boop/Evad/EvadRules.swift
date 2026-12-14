@@ -11,7 +11,7 @@ struct EvadRulesPage: View {
     @State private var problem: String?
 
     var body: some View {
-        NKAreaSubPage(hue: evadHue, crumb: "Évad", eyebrow: "Az évad szabályai", title: "Szabályok",
+        NKAreaSubPage(hue: evadHue, crumb: "Rutin", eyebrow: "A Rutin szabályai", title: "Szabályok",
                       sentence: "Boop *mindenhol* ezekhez igazodik: beszélgetés közben, a reggeli összefoglalóban és az étkezések értékelésénél.",
                       onBack: close) {
             if let o = store?.overview, let r = rules {
@@ -46,7 +46,7 @@ struct EvadRulesPage: View {
                     }
                 }
             } else {
-                NKBare("Szabályok", hue: evadHue, state: .failed("Az évadod most nem érhető el.", close)) { EmptyView() }
+                NKBare("Szabályok", hue: evadHue, state: .failed("A Rutinod most nem érhető el.", close)) { EmptyView() }
             }
         }
         .evadReviewAnchor()
@@ -85,7 +85,7 @@ struct EvadRulesPage: View {
         var rows: [NKAreaRow] = []
         if let title = b.title {
             let length = b.blockWeeks.map { "\($0) hetes" }
-            let when: String? = if let from = b.fromWeek, let to = b.toWeek { "az évad \(from)–\(to). hetében" } else { nil }
+            let when: String? = if let from = b.fromWeek, let to = b.toWeek { "a Rutin \(from)–\(to). hetében" } else { nil }
             rows.append(NKAreaRow(id: "block", glyph: "clock-ink", title: "Mezociklus · \(title)",
                                   sub: [length, when].compactMap { $0 }.joined(separator: ", ")))
         }

@@ -61,7 +61,7 @@ func evadRoomHead(_ o: EvadOverview, tab: EvadRoomTab, week: EvadAdherence?) -> 
     switch tab {
     case .most: return (eyebrow, evadMostSentence(week), "Egy pillantás a hetedre: mennyire tartod, és mi jön.")
     case .het: return (eyebrow, "Hogy ment, és mi jön?", "Itt nézed át vasárnap a hetet: a terhelést, a jövő hetet és amit Boop tanult.")
-    case .terv: return (eyebrow, "Mi a nagy terv?", "Az évad egészben: hol tartasz az évben, mi a cél, és mi mire hat.")
+    case .terv: return (eyebrow, "Mi a nagy terv?", "A Rutin egészben: hol tartasz az évben, mi a cél, és mi mire hat.")
     case .kiserlet: return (eyebrow, "Kipróbálok valamit", "Egyszerre egy kísérlet fut; Boop őszintén megmondja, hatott-e.")
     }
 }
@@ -105,11 +105,11 @@ struct EvadRoom: View {
             } else if let store, store.empty {
                 EvadNoSeason(start: { open = .newSeason }, onBack: back)
             } else if let problem = store?.problem {
-                waiting(headline: "Most nem érem el az évadodat", state: .failed(evadErrorText(problem), {
+                waiting(headline: "Most nem érem el a Rutinodat", state: .failed(evadErrorText(problem), {
                     Task { await store?.load(force: true) }
                 }))
             } else {
-                waiting(headline: "Töltöm az évadodat", state: .loading)
+                waiting(headline: "Töltöm a Rutinodat", state: .loading)
             }
         }
         .toolbar(.hidden, for: .navigationBar)
@@ -129,7 +129,7 @@ struct EvadRoom: View {
                 case .whatIf: EvadWhatIf(close: { open = nil })
                 case .newSeason: EvadNewSeason(close: { open = nil })
                 case .atrendezes:
-                    AtrendezesPage(monday: kapacitasNextMonday(after: kapacitasMonday(for: Date())), crumb: "Évad",
+                    AtrendezesPage(monday: kapacitasNextMonday(after: kapacitasMonday(for: Date())), crumb: "Rutin",
                                    close: { open = nil }, ask: { open = nil; openDestination(.chat) })
                         .vkZoomPage(sub)
                 case .experiment(let id): EvadExperimentPage(id: id, close: { open = nil })
@@ -169,7 +169,7 @@ struct EvadRoom: View {
     private func season(_ o: EvadOverview, store: EvadStore) -> some View {
         let head = evadRoomHead(o, tab: current, week: store.week?.summary)
         let score = store.weekScore
-        return NKAreaPage(hue: evadHue, name: "Évad", eyebrow: head.eyebrow, level: score.map { Double($0) / 100 },
+        return NKAreaPage(hue: evadHue, name: "Rutin", eyebrow: head.eyebrow, level: score.map { Double($0) / 100 },
                           display: score.map { "\($0)" } ?? "–",
                           headline: head.headline, sentence: head.sentence, glyph: "evad-ink",
                           tabs: EvadRoomTab.allCases.map { NKAreaTab($0.rawValue, glyph: $0.glyph) }, selectedTab: $tab,
@@ -199,9 +199,9 @@ struct EvadRoom: View {
 
     /// Loading or failed before any overview: the head with one block saying which.
     private func waiting(headline: String, state: NKBlockState) -> some View {
-        NKAreaPage(hue: evadHue, name: "Évad", eyebrow: "Évad", level: nil, display: "–", headline: headline, sentence: "",
+        NKAreaPage(hue: evadHue, name: "Rutin", eyebrow: "Rutin", level: nil, display: "–", headline: headline, sentence: "",
                    glyph: "evad-ink", onBack: back) {
-            NKBare("Az évadod", hue: evadHue, glyph: "evad-ink", state: state) { EmptyView() }
+            NKBare("A Rutinod", hue: evadHue, glyph: "evad-ink", state: state) { EmptyView() }
         }
     }
 }
@@ -212,9 +212,9 @@ struct EvadNoSeason: View {
     let start: @MainActor @Sendable () -> Void
     var onBack: (@MainActor @Sendable () -> Void)? = nil
     var body: some View {
-        NKAreaPage(hue: evadHue, name: "Évad", eyebrow: "Évad · még nincs", level: nil, display: "–",
-                   headline: "Indítsunk egy évadot",
-                   sentence: "Egy évad néhány hét egy céllal: mennyit eszel, mennyit edzel, mennyit alszol — és miért.",
+        NKAreaPage(hue: evadHue, name: "Rutin", eyebrow: "Rutin · még nincs", level: nil, display: "–",
+                   headline: "Indítsunk egy Rutint",
+                   sentence: "Egy Rutin néhány hét egy céllal: mennyit eszel, mennyit edzel, mennyit alszol — és miért.",
                    glyph: "evad-ink", onBack: onBack) {
             VStack(spacing: 18) {
                 EvadEmptyIllustration().frame(height: 170)

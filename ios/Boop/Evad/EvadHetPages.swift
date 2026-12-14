@@ -9,7 +9,7 @@ struct EvadLoadPage: View {
     @Environment(KapacitasStore.self) private var store: KapacitasStore?
 
     var body: some View {
-        NKAreaSubPage(hue: evadHue, crumb: "Évad › Hét", eyebrow: "Teher és pihenés", title: "Hogyan bírod az évadot",
+        NKAreaSubPage(hue: evadHue, crumb: "Rutin › Hét", eyebrow: "Teher és pihenés", title: "Hogyan bírod a Rutint",
                       sentence: "Hétről hétre a teher (edzés és naptár) és a pihenés (alvás és pulzus).", onBack: close) {
             if let s = store?.season, !s.weeks.isEmpty {
                 EvadCard("Hetente", glyph: "bolt-ink", trailing: "\(s.weeks.count) hét") {
@@ -39,7 +39,7 @@ struct EvadLearnedPage: View {
     var body: some View {
         let insights = Array((store?.overview?.insights ?? []).prefix(3))
         let n = evadLearnedCount(season: kapacitas?.season, insights: store?.overview?.insights ?? [])
-        NKAreaSubPage(hue: evadHue, crumb: "Évad › Hét", eyebrow: "Amit Boop tanult",
+        NKAreaSubPage(hue: evadHue, crumb: "Rutin › Hét", eyebrow: "Amit Boop tanult",
                       title: n > 0 ? "\(n) dolog, amit már tudok rólad" : "Még tanulom, milyen vagy",
                       sentence: "Számok a hétköznapjaidról, minták a heteidből, és amit Boop észrevett.", onBack: close) {
             if let s = kapacitas?.season, !s.weeks.isEmpty {

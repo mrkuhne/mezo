@@ -113,7 +113,7 @@ struct WeeklyReviewNextWeekPage: View {
                     KapProposalList(week: week, monday: window.nextMonday, store: kapacitas, more: more)
                 }
             } else if kapacitas?.weekProblem[window.nextMonday] != nil {
-                EvadText("Most nem érem el a jövő hetedet. A javaslatokat később az Évad › Hét lapon is megtalálod.")
+                EvadText("Most nem érem el a jövő hetedet. A javaslatokat később a Rutin › Hét lapon is megtalálod.")
             } else {
                 ProgressView().tint(VK.fg).frame(maxWidth: .infinity, minHeight: 120)
                     .accessibilityLabel("Töltöm a jövő hetedet")

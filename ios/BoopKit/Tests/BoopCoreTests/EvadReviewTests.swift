@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import BoopCore
 
-@Suite("Évad — the Sunday review's rules")
+@Suite("Rutin — the Sunday review's rules")
 struct EvadReviewTests {
     private static var bud: Calendar {
         var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "Europe/Budapest")!; return c

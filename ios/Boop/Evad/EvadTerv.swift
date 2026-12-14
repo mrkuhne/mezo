@@ -13,7 +13,7 @@ func evadPlanRowTarget(_ key: String) -> BoopDestination {
 }
 
 /// The system in one sentence (Terv › Mi mire hat).
-let evadOneSentenceModel = "Az Évad mondja meg, mennyit és miért; az Étel, az Edzés és az Alvás szoba azt, mit csinálsz ma; a Súly szoba mutatja, mi lett belőle."
+let evadOneSentenceModel = "A Rutin mondja meg, mennyit és miért; az Étel, az Edzés és az Alvás szoba azt, mit csinálsz ma; a Súly szoba mutatja, mi lett belőle."
 
 /// Évad › **Terv**: the year strip (tap → Edzés › Éves terv), the season's weeks, the goal, what drives what, the
 /// season's plan per room, the rules, and Módosítás · Új évad.
@@ -34,7 +34,7 @@ struct EvadTerv: View {
         yearCard
         let cells = evadSeasonWeeks(o)
         if !cells.isEmpty {
-            EvadCard("Az évad hetei", glyph: "evad-ink", trailing: "\(o.head.week) / \(o.head.weeks)") {
+            EvadCard("A Rutin hetei", glyph: "evad-ink", trailing: "\(o.head.week) / \(o.head.weeks)") {
                 EvadSeasonWeeksView(cells: cells, endDate: o.season.endDate)
             }
         }
@@ -42,13 +42,13 @@ struct EvadTerv: View {
         EvadCard("Mi mire hat", glyph: "cycle-ink", action: { open(.map) }) {
             HStack(spacing: 14) {
                 EvadMapMark().frame(width: 96, height: 96)
-                Text("Az Évad mondja meg, mennyit és miért; a szobák azt, mit csinálsz ma; a Súly, mi lett belőle.")
+                Text("A Rutin mondja meg, mennyit és miért; a szobák azt, mit csinálsz ma; a Súly, mi lett belőle.")
                     .nkFont(14.5, design: .serif).foregroundStyle(VK.fg.opacity(0.88))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .vkZoomSource(EvadRoomSub.map)
-        EvadCard("Az évad terve", glyph: "terv-ink") {
+        EvadCard("A Rutin terve", glyph: "terv-ink") {
             VStack(spacing: 14) {
                 ForEach(planRows, id: \.key) { r in
                     EvadRow(glyph: r.glyph, title: r.title, sub: r.sub, value: r.value,
@@ -60,7 +60,7 @@ struct EvadTerv: View {
         NKActions([store.offline
                    ? NKAction(glyph: "repeat-deep", title: "Ehhez internet kell.", primary: true, action: {})
                    : NKAction(glyph: "repeat-deep", title: "Módosítás", primary: true, action: { open(.whatIf) }),
-                   NKAction(glyph: "plus-ink", title: "Új évad", action: { open(.newSeason) })], hue: evadHue)
+                   NKAction(glyph: "plus-ink", title: "Új Rutin", action: { open(.newSeason) })], hue: evadHue)
     }
 
     // MARK: Az éved
@@ -69,7 +69,7 @@ struct EvadTerv: View {
         Button { openDestination(.room(RoomEntry(.mozgas, sub: "evesterv"))) } label: {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    NKMono(plan == nil ? "AZ ÉVAD" : "AZ ÉVED")
+                    NKMono(plan == nil ? "A RUTIN" : "AZ ÉVED")
                     Spacer()
                     Text("Edzés › Éves terv").nkFont(12).foregroundStyle(VK.fg.opacity(0.55))
                     Image(systemName: "chevron.right").nkFont(11, .semibold).foregroundStyle(VK.fg.opacity(0.4))
@@ -89,9 +89,9 @@ struct EvadTerv: View {
     private var yearSentence: String {
         if let plan, let b = evadSeasonBracket(plan: plan, seasonStart: o.season.startDate, seasonEnd: o.season.endDate) {
             let now = evesWeek(of: evadYMD(BoopClock.now()), start: plan.startDate).map { "; most a \($0). hétnél jársz" } ?? ""
-            return "Az évad az éved \(b.lowerBound). hetétől a \(b.upperBound).-ig tart\(now)."
+            return "A Rutin az éved \(b.lowerBound). hetétől a \(b.upperBound).-ig tart\(now)."
         }
-        return "Még nincs éves terved — az évad \(o.head.weeks) hetét látod. Éves tervet az Edzés szobában készíthetsz."
+        return "Még nincs éves terved — a Rutin \(o.head.weeks) hetét látod. Éves tervet az Edzés szobában készíthetsz."
     }
 
     // MARK: A cél
@@ -219,7 +219,7 @@ struct EvadSeasonWeeksView: View {
             }
             HStack(spacing: 8) {
                 NKGlyph("terv-ink", VK.fg.opacity(0.7), size: 12)
-                Text("Az évad vége: \(evadShortDate(endDate))").nkFont(12.5).foregroundStyle(VK.fg.opacity(0.7))
+                Text("A Rutin vége: \(evadShortDate(endDate))").nkFont(12.5).foregroundStyle(VK.fg.opacity(0.7))
             }
         }
         .accessibilityElement(children: .ignore)
@@ -227,7 +227,7 @@ struct EvadSeasonWeeksView: View {
     }
 
     private func spoken(_ current: Int) -> String {
-        var s = "Az évad \(cells.count) hete: \(max(0, current - 1)) kész, most a \(current). hét"
+        var s = "A Rutin \(cells.count) hete: \(max(0, current - 1)) kész, most a \(current). hét"
         for c in cells where c.lighter { s += ", a \(c.week). hét könnyebb" }
         return s + ", vége \(evadShortDate(endDate))"
     }
@@ -255,8 +255,8 @@ struct EvadMapPage: View {
     @Environment(EvadStore.self) private var store: EvadStore?
 
     var body: some View {
-        NKAreaSubPage(hue: evadHue, crumb: "Évad › Terv", eyebrow: "Mi mire hat", title: "Hogyan függ össze minden",
-                      sentence: "Egy kép arról, hogy az évad hogyan jut el a tányérodig, az edzésedig és az ágyadig.", onBack: close) {
+        NKAreaSubPage(hue: evadHue, crumb: "Rutin › Terv", eyebrow: "Mi mire hat", title: "Hogyan függ össze minden",
+                      sentence: "Egy kép arról, hogy a Rutin hogyan jut el a tányérodig, az edzésedig és az ágyadig.", onBack: close) {
             if let o = store?.overview {
                 NKBare("A rendszer", hue: evadHue, glyph: "cycle-ink", trailing: "koppints rá") { EvadSystemMap(o: o) }
             }
@@ -268,7 +268,7 @@ struct EvadMapPage: View {
             EvadCard("A rétegek", glyph: "terv-ink") {
                 VStack(spacing: 14) {
                     EvadRow(glyph: "terv-ink", title: "Év", sub: "52 hét blokkokban — az Edzés › Éves tervben szerkeszted")
-                    EvadRow(glyph: "evad-ink", title: "Évad", sub: "néhány hét: a cél, a futó blokk, étel, alvás")
+                    EvadRow(glyph: "evad-ink", title: "Rutin", sub: "néhány hét: a cél, a futó blokk, étel, alvás")
                     EvadRow(glyph: "het-ink", title: "Hét", sub: "vasárnap este a heti átnézés")
                     EvadRow(glyph: "sun-ink", title: "Nap", sub: "a szobák: mit csinálsz ma")
                 }

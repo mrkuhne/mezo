@@ -90,7 +90,7 @@ public func sulyHead(status: String?, course: SulyCourse, trendKg: Double?, targ
     case "on_course": return SulyHead(headline: "Pályán vagy a súlycélhoz", sentence: pace + target)
     case "slower": return SulyHead(headline: "Lassabb a tervnél", sentence: pace + "Nem baj: a trend számít, nem egy nap. " + target)
     case "faster":
-        let guardLine = course == .bulk ? "Az évad őrei figyelik, hogy izom legyen belőle, ne zsír. " : "Az évad őrei figyelik, hogy az izom megmaradjon. "
+        let guardLine = course == .bulk ? "A Rutin őrei figyelik, hogy izom legyen belőle, ne zsír. " : "A Rutin őrei figyelik, hogy az izom megmaradjon. "
         return SulyHead(headline: "Gyorsabb a tervnél", sentence: pace + guardLine + target)
     case "in_band":
         return SulyHead(headline: "A sávban vagy", sentence: trendKg.map { "A trended \(sulyKg($0)) kg, a tartó sávon belül." } ?? "A trended a tartó sávon belül van.")

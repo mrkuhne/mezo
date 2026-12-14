@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import BoopCore
 
-@Suite("Évad — the wall source")
+@Suite("Rutin — the wall source")
 struct EvadWallTests {
     private static var cal: Calendar {
         var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "Europe/Budapest")!; return c
@@ -37,7 +37,7 @@ struct EvadWallTests {
         #expect(c.happenedAt == Self.cal.startOfDay(for: Self.at(2026, 12, 22)),
                 "it happened today, so a meal logged later today still wins the slot")
         #expect(!c.notifiable, "no new notification policy: only .expires may ring")
-        #expect(evadWallTarget(c.id) == .evad(tab: "Terv", sub: nil), "it opens Évad › Terv")
+        #expect(evadWallTarget(c.id) == .evad(tab: "Terv", sub: nil), "it opens Rutin › Terv")
         // the last day says „ma"; a week before still counts, eight days before does not
         #expect(evadCandidates(Self.overview(), now: Self.at(2026, 12, 27, 20), calendar: Self.cal).first?.text.contains("Ma") == true)
         #expect(evadCandidates(Self.overview(), now: Self.at(2026, 12, 20), calendar: Self.cal).count == 1)
@@ -47,7 +47,7 @@ struct EvadWallTests {
 
     @Test func learnedInsightIsImproves() throws {
         let all = evadCandidates(Self.overview(insights: Self.learned), now: Self.at(2026, 11, 20), calendar: Self.cal)
-        #expect(all.count == 1, "only the learned expenditure is a proposal; the guard line stays on the Évad tab")
+        #expect(all.count == 1, "only the learned expenditure is a proposal; the guard line stays on the Rutin tab")
         let c = try #require(all.first)
         #expect(c.role == .improves && c.kind == .teendo && c.area == WallSources.evad)
         #expect(c.primary == "Átnézem")
@@ -55,7 +55,7 @@ struct EvadWallTests {
         #expect(c.text.contains("Kevesebbet égetsz, mint gondoltuk"))
         #expect(c.why == "A terv napi 2650 kcal-lal számolt, de inkább 2580 körül égetsz.", "the why is the overview's own body")
         #expect(c.expiresAt == nil && !c.notifiable)
-        #expect(evadWallTarget(c.id) == .evad(tab: "Terv", sub: "modositas"), "Átnézem opens Évad › Terv › Módosítás")
+        #expect(evadWallTarget(c.id) == .evad(tab: "Terv", sub: "modositas"), "Átnézem opens Rutin › Terv › Módosítás")
         #expect(!c.why.isEmpty)
         // both at once near the end of the season: one per role
         let both = evadCandidates(Self.overview(insights: Self.learned), now: Self.at(2026, 12, 24), calendar: Self.cal)
@@ -74,7 +74,7 @@ struct EvadWallTests {
 
     @Test func seasonEndWhyHasNoRepeatedEndLine() throws {
         let c = try #require(evadCandidates(Self.overview(), now: Self.at(2026, 12, 22), calendar: Self.cal).first)
-        #expect(c.why == "Az évad utolsó napja: dec. 27.")
+        #expect(c.why == "A Rutin utolsó napja: dec. 27.")
     }
 
     // MARK: - S4: experiments
@@ -109,7 +109,7 @@ struct EvadWallTests {
         #expect(c.sub.hasPrefix("14 nap · "))
         #expect(c.happenedAt == Self.cal.date(from: DateComponents(year: 2026, month: 11, day: 19)))
         #expect(!c.notifiable && evadWallProposalID(c.id) == nil)
-        #expect(evadWallTarget(c.id) == .evad(tab: "Kísérlet", sub: "kiserlet:d1"), "a tap opens Évad › Kísérlet › that result")
+        #expect(evadWallTarget(c.id) == .evad(tab: "Kísérlet", sub: "kiserlet:d1"), "a tap opens Rutin › Kísérlet › that result")
         // within three days (the day it finished and the next two); later it is not news
         #expect(evadCandidates(Self.overview(), experiments: x, now: Self.at(2026, 11, 21), calendar: Self.cal)
             .contains { $0.role == .happened })

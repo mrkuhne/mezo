@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import BoopCore
 
-@Suite("Évad room — the pure builders")
+@Suite("Rutin room — the pure builders")
 struct EvadRoomLogicTests {
     private static func day(_ date: String, judged: Bool = true, excused: Bool = false, food: Bool? = true,
                             planned: Bool = false, done: Bool? = nil, sleep: Bool? = true) -> EvadAdherenceDay {

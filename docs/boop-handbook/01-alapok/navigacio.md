@@ -43,7 +43,7 @@ megjegyzi.
 ## Miért így
 A tulajdonos a Bevel-irányú újrahúzást választotta (2026-12-07): kevesebb, de mélyebb lap, mindig ugyanott a
 navigáció. Az összecsukódó sávot is a Bevelből kérte (2026-12-08): görgetés közben több hely jut a tartalomnak, a
-fontos gombok mégis kéznél maradnak. A gömbök köre (2026-11-16 – 12-07) és előtte a Ma · Évad · Napló · Boop sáv ezzel lecserélődött.
+fontos gombok mégis kéznél maradnak. A gömbök köre (2026-11-16 – 12-07) és előtte a Ma · Rutin · Napló · Boop sáv ezzel lecserélődött.
 
 ## Beállítások
 Nincs.

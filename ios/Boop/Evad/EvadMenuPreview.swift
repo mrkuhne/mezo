@@ -113,7 +113,7 @@ final class EvadMenuPreviewModel: @unchecked Sendable {
             for cat in ["breakfast", "lunch", "dinner", "snack"] {
                 for name in names[cat] ?? [] {
                     n += 1
-                    let blocked = name == "Virsli mustárral" ? "feldolgozottabb, mint az évad szabálya engedi"
+                    let blocked = name == "Virsli mustárral" ? "feldolgozottabb, mint a Rutin szabálya engedi"
                         : name == "Tejbegríz" ? "ütközik az érzékenységeiddel" : nil
                     out.append(["id": "r\(n)", "name": name, "category": cat, "kcal": 400 + n * 20,
                                 "allowed": blocked == nil && allowed.contains("r\(n)"), "usable": blocked == nil,

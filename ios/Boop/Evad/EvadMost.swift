@@ -60,7 +60,7 @@ struct EvadMost: View {
     private var upcomingRows: [(glyph: String, title: String, sub: String)] {
         o.upcoming.prefix(3).map { u in
             (u.kind == "deload" ? "evad-ink" : "terv-ink",
-             u.kind == "deload" ? "A \(u.week). hét könnyebb lesz" : "A \(u.week). héten vége az évadnak",
+             u.kind == "deload" ? "A \(u.week). hét könnyebb lesz" : "A \(u.week). héten vége a Rutinnak",
              u.text)
         }
     }

@@ -34,13 +34,13 @@ struct UjBlokkFlow: View {
 
     /// „Az Évad oldalra" — none while Évad is hidden (`mezo-r36n9.288.3`).
     private var seasonAction: (String, () -> Void)? {
-        HiddenAreas.isHidden(HiddenArea.evad) ? nil : ("Az Évad oldalra", { onOpenSeason(nil) })
+        HiddenAreas.isHidden(HiddenArea.evad) ? nil : ("A Rutin oldalra", { onOpenSeason(nil) })
     }
 
     var body: some View {
         Group {
             if model.phase == .needsSeason {
-                PlanStateView(title: "Előbb egy évad kell", text: planErrorText(.conflict("SEASON_REQUIRED")), mark: .calendar,
+                PlanStateView(title: "Előbb egy Rutin kell", text: planErrorText(.conflict("SEASON_REQUIRED")), mark: .calendar,
                               action: seasonAction, onClose: onClose)
             } else if case .seasonDaysOutOfRange(let n) = model.phase {
                 PlanStateView(title: "Ennyi napra nem tudok tervet adni",

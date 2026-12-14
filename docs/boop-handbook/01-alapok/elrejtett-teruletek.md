@@ -6,7 +6,7 @@ allapot: Élesben
 hol: [iPhone app]
 szulo: 00-attekintes
 szakasz: [Világos S1]
-osszefoglalo: A Pénz, a Levél, az Évad, az Energia, a Forma szobája, a napi kapacitás, az emlékeztetők és a receptek rejtve vannak — a kódjuk és az adataik megmaradnak, csak nem nyílnak meg.
+osszefoglalo: A Pénz, a Levél, a Rutin, az Energia, a Forma szobája, a napi kapacitás, az emlékeztetők és a receptek rejtve vannak — a kódjuk és az adataik megmaradnak, csak nem nyílnak meg.
 ---
 
 ## Mit csinál
@@ -17,7 +17,7 @@ nem nyílnak: se fülről, se a „+” lapról, se értesítésből, se widgetb
 |---|---|
 | Pénz | A szoba és a „+” lap „Kiadás” ajtaja |
 | Levél | A szoba |
-| Évad | A szoba, a vasárnapi heti átnézés és az emlékeztetője |
+| Rutin | A szoba, a vasárnapi heti átnézés és az emlékeztetője |
 | Energia (Pulzus) | A szoba és az Edzés menüjének Pulzus pontja |
 | Forma | A szoba |
 | Napi kapacitás | A nap lapjának kapacitás-blokkjai |
