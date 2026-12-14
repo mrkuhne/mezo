@@ -59,9 +59,6 @@ class CreditPropertiesTest {
         assertThat(p.priceOf(CreditFeature.QUICK_ANSWER)).isEqualTo(2);
         assertThat(p.priceOf(CreditFeature.COUNCIL)).isEqualTo(5);
         assertThat(p.priceOf(CreditFeature.WEEKLY_REVIEW)).isEqualTo(15);
-        assertThat(p.earn().dailyCeilingTenths()).isEqualTo(10);
-        assertThat(p.earn().tenths()).containsEntry("meal", 2).containsEntry("workout-or-sport", 3);
-        assertThat(p.earn().maxPerDay()).containsEntry("meal", 4);
         assertThat(p.packTenths()).isEqualTo(400);
         assertThat(p.gatingEnabled()).isFalse();
         assertThat(p.storeEnabled()).isFalse();

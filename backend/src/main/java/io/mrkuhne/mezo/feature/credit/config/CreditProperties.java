@@ -31,7 +31,6 @@ public record CreditProperties(
     @NotNull Map<CreditFeature, Integer> priceTenths,
     /** One credit pack (`boop.credit.40`), in tenths. */
     @Min(1) int packTenths,
-    @NotNull @Valid Earn earn,
     /** The per-tier USD fuse that replaces the silent 30 USD cap (spec §4.5). */
     @NotNull Map<Tier, BigDecimal> fuseUsd,
     /** The App Store side (Task 10); absent = nothing can be verified, every purchase post answers 400. */
@@ -77,14 +76,6 @@ public record CreditProperties(
         public Set<DayOfWeek> nightSearchDays() {
             return nightSearchDays == null ? Set.of() : nightSearchDays;
         }
-    }
-
-    /** Earning for manual logs (spec §4.4): per kind the reward and the daily count cap, plus the daily ceiling. */
-    public record Earn(
-        @NotNull Map<String, Integer> tenths,
-        @NotNull Map<String, Integer> maxPerDay,
-        @Min(0) int dailyCeilingTenths
-    ) {
     }
 
     public TierRule rule(Tier tier) {
