@@ -482,7 +482,7 @@
     },
     "kezikonyv:01-alapok/kezdolap": {
       "page_id": "41a8968e-752b-812f-87dd-e3a938084198",
-      "hash": "8c29b092a123"
+      "hash": "fb7e96697f70"
     },
     "kezikonyv:01-alapok/napkelte-kinezet": {
       "page_id": "4168968e-752b-812a-9b5f-fd8f477ccda4",
@@ -518,7 +518,7 @@
     },
     "kezikonyv:02-ma/elo-fal": {
       "page_id": "41a8968e-752b-8171-9ec2-f9a141185bf9",
-      "hash": "383289c3404e"
+      "hash": "41e81307ddcf"
     },
     "kezikonyv:02-ma/este-keret": {
       "page_id": "4168968e-752b-812a-b752-e42df8ffcbfd",
@@ -602,15 +602,15 @@
     },
     "kezikonyv:04-terv/00-attekintes": {
       "page_id": "4168968e-752b-81c6-a15f-d115f1a8c6e1",
-      "hash": "1eebb5869797"
+      "hash": "91a1eb9e75ed"
     },
     "kezikonyv:04-terv/01-terv-keret": {
       "page_id": "4168968e-752b-8197-a22b-c72ced5647ab",
-      "hash": "c70b6ae09758"
+      "hash": "a632dd3e882b"
     },
     "kezikonyv:04-terv/02-sulycel-celmotor": {
       "page_id": "4168968e-752b-817c-a592-ecb076252fc5",
-      "hash": "7b417093e5dd"
+      "hash": "f2c3ea513274"
     },
     "kezikonyv:04-terv/03-testsuly-trend": {
       "page_id": "4168968e-752b-819c-8bdf-c007ba2c2ce2",
@@ -626,7 +626,7 @@
     },
     "kezikonyv:04-terv/06-terv-csomag": {
       "page_id": "4168968e-752b-81c2-b09d-e11a0ba276cf",
-      "hash": "bde50def91ae"
+      "hash": "28ff8109bf0d"
     },
     "kezikonyv:04-terv/07-bevasarlolista": {
       "page_id": "4168968e-752b-81c4-ab54-c295e5a48d60",
@@ -634,7 +634,7 @@
     },
     "kezikonyv:04-terv/08-hataskovetes": {
       "page_id": "4168968e-752b-81f1-938c-eb8dd448db7c",
-      "hash": "fa931e7f43c5"
+      "hash": "f6001b16887a"
     },
     "kezikonyv:05-alvas/00-attekintes": {
       "page_id": "4168968e-752b-81a9-98ef-c41118a98d20",
@@ -686,11 +686,11 @@
     },
     "kezikonyv:06-etel/04-napi-keret": {
       "page_id": "4168968e-752b-8109-800f-e787a78acfe6",
-      "hash": "bf75917bb6e4"
+      "hash": "f32df4b727cd"
     },
     "kezikonyv:06-etel/05-receptek": {
       "page_id": "4168968e-752b-816b-af92-d893e20f59e2",
-      "hash": "b93beb6131b8"
+      "hash": "7849a9fc8913"
     },
     "kezikonyv:06-etel/06-kamra": {
       "page_id": "4168968e-752b-81cc-96d5-c3f0fa42540c",
@@ -890,7 +890,7 @@
     },
     "kezikonyv:10-ai/melyik-ai-mire": {
       "page_id": "4168968e-752b-817d-bec8-d89cac8ee5a1",
-      "hash": "4fb2d64d8a32"
+      "hash": "c86e4848f2ee"
     },
     "kezikonyv:10-ai/mintak-es-hipotezisek": {
       "page_id": "4168968e-752b-814a-8a80-ecea9b41aeab",
@@ -1230,7 +1230,7 @@
     },
     "kezikonyv:07-edzes/16-blokk-epito": {
       "page_id": "41d8968e-752b-81cc-818e-dc11d0726e8f",
-      "hash": "f53c9911b33d"
+      "hash": "c4eff4697388"
     },
     "kiadasok:78e52679e": {
       "page_id": "41d8968e-752b-8127-9b15-d0288d125bd0",
@@ -1410,7 +1410,7 @@
     },
     "kezikonyv:11-penz/02-terulet": {
       "page_id": "41e8968e-752b-8171-a852-d37806bbe84f",
-      "hash": "7d416f9e65ac"
+      "hash": "6da0e34eb056"
     },
     "jegyek:mezo-r36n9.113": {
       "page_id": "41e8968e-752b-8145-b144-e62b83f8070b",
@@ -2126,123 +2126,123 @@
     },
     "funkciok:meal-celmotor-adat": {
       "page_id": "41e8968e-752b-816b-9677-e0e6bdc10cb8",
-      "hash": "0869b3622cc9"
+      "hash": "a11975de8e5b"
     },
     "funkciok:goal-sulycel": {
       "page_id": "41e8968e-752b-81a9-b154-e3890bc0e42c",
-      "hash": "3e51bae4f7ed"
+      "hash": "b3e2285bcd95"
     },
     "funkciok:goal-napi-keret": {
       "page_id": "41e8968e-752b-817a-92a3-c656b1f01945",
-      "hash": "f1cd70a9b721"
+      "hash": "9fb8f46f0169"
     },
     "funkciok:goal-realis-tempo": {
       "page_id": "41e8968e-752b-8116-bd73-e9f89e5823db",
-      "hash": "b9c5cc32c44a"
+      "hash": "da31020f08c5"
     },
     "funkciok:goal-vedokorlatok": {
       "page_id": "41e8968e-752b-81d5-b3d8-c3a66d56cce0",
-      "hash": "200e33ebb64b"
+      "hash": "e3b196e6b622"
     },
     "funkciok:goal-attekintes": {
       "page_id": "41e8968e-752b-8185-b50b-c06096bbff18",
-      "hash": "b9f5e07b773c"
+      "hash": "8cff2bf33de7"
     },
     "funkciok:goal-tervkapcsolat": {
       "page_id": "41e8968e-752b-8188-8213-f30899ea41ad",
-      "hash": "f35a0564e9f5"
+      "hash": "3ed7a027e3a8"
     },
     "funkciok:goal-ujraszamolas": {
       "page_id": "41e8968e-752b-8141-9fc9-f1671244a7ad",
-      "hash": "d014033b4c45"
+      "hash": "2727a6fa22c2"
     },
     "funkciok:goal-idovonal": {
       "page_id": "41e8968e-752b-81f2-9b7e-ff4a33e7ffa5",
-      "hash": "84fc5068f415"
+      "hash": "7e62e78eff18"
     },
     "funkciok:goal-heti-korrekcio": {
       "page_id": "41e8968e-752b-8174-b625-d46ed1558799",
-      "hash": "23165b68463f"
+      "hash": "e825dbd5ef18"
     },
     "funkciok:goal-megtanult-energiaigeny": {
       "page_id": "41e8968e-752b-8113-9618-ea6096d03c12",
-      "hash": "3681bdb7b854"
+      "hash": "8c26d4c29515"
     },
     "funkciok:goal-tanulas-heti-kartya": {
       "page_id": "41e8968e-752b-8129-97a2-ce1b7786ebdc",
-      "hash": "e6f2afa1b3c8"
+      "hash": "159d5b4a11a0"
     },
     "funkciok:goal-hogy-tanultam": {
       "page_id": "41e8968e-752b-819c-a0f2-df20035b32f7",
-      "hash": "eacc48140a97"
+      "hash": "0329cce3a780"
     },
     "funkciok:goal-nap-jelolese": {
       "page_id": "41e8968e-752b-8167-b701-e555bb55fdf5",
-      "hash": "a3164fee0c5f"
+      "hash": "5818ca736368"
     },
     "funkciok:lifegoal-celok": {
       "page_id": "41e8968e-752b-8156-b73f-e231398ed9ad",
-      "hash": "90def3e4c286"
+      "hash": "31474c7e32c8"
     },
     "funkciok:lifegoal-pillerek-jelek": {
       "page_id": "41e8968e-752b-81cc-9540-cb8188929b13",
-      "hash": "40622b1fbcc7"
+      "hash": "fb0b743c07b6"
     },
     "funkciok:lifegoal-ai-javaslat": {
       "page_id": "41e8968e-752b-8124-a792-d0bfdcb6cc4d",
-      "hash": "cde1a3c27869"
+      "hash": "c47c53a539fe"
     },
     "funkciok:lifegoal-haladas": {
       "page_id": "41e8968e-752b-819a-b097-e99c230c6782",
-      "hash": "0ffcb7997c3f"
+      "hash": "125369a9db56"
     },
     "funkciok:lifegoal-ejszakai-ertekeles": {
       "page_id": "41e8968e-752b-81a8-a420-e9bb079995a9",
-      "hash": "f185df890101"
+      "hash": "8920ac1caa1e"
     },
     "funkciok:lifegoal-boop-kontextus": {
       "page_id": "41e8968e-752b-8104-b04a-f1f217b28f94",
-      "hash": "c126f4a62488"
+      "hash": "a0e107b50b87"
     },
     "funkciok:season-oldal": {
       "page_id": "41e8968e-752b-8166-a1ba-c40db8998f5d",
-      "hash": "345870c3750b"
+      "hash": "16ff18676fae"
     },
     "funkciok:season-uj-evad": {
       "page_id": "41e8968e-752b-8101-8c12-dc1e587ab600",
-      "hash": "00accb6c1d3f"
+      "hash": "a07f77c3e86e"
     },
     "funkciok:season-modositas": {
       "page_id": "41e8968e-752b-8175-a2c4-d66824bd8ed8",
-      "hash": "aefbd0c4ed37"
+      "hash": "d453ce8300c2"
     },
     "funkciok:season-szabalyok": {
       "page_id": "41e8968e-752b-81fc-b6fa-f225dddf0d96",
-      "hash": "b01b8672cb8d"
+      "hash": "2d265e0c13b7"
     },
     "funkciok:season-alvasigeny": {
       "page_id": "41e8968e-752b-8149-bd2d-d5f02c04ca87",
-      "hash": "59f2cb922e07"
+      "hash": "1eaefd81efa5"
     },
     "funkciok:season-blokk-kapu": {
       "page_id": "41e8968e-752b-81ac-9715-c13bf6170e9a",
-      "hash": "14c4cef9d8ba"
+      "hash": "6e60941168b9"
     },
     "funkciok:season-korabbi-evadok": {
       "page_id": "41e8968e-752b-81d5-9c79-cb6edadf37ac",
-      "hash": "bb39d06a2efe"
+      "hash": "ed5eec0e5154"
     },
     "funkciok:companion-negyedeves-attekintes": {
       "page_id": "41e8968e-752b-81af-9238-f19c8f0ed757",
-      "hash": "0ae857f57b97"
+      "hash": "337cfb50d6b0"
     },
     "funkciok:companion-eletcel-javaslat": {
       "page_id": "41e8968e-752b-8129-b619-d292ddc88524",
-      "hash": "7a48235027a9"
+      "hash": "4e2e7c2a0e38"
     },
     "funkciok:proactive-n1-kiserletek": {
       "page_id": "41e8968e-752b-81f5-8749-ed04fe92d9c0",
-      "hash": "072f9825df25"
+      "hash": "c140d007a299"
     },
     "funkciok:companion-beszelgetes": {
       "page_id": "41e8968e-752b-81ce-8f0b-caa8e6a5ccfc",
@@ -2686,7 +2686,7 @@
     },
     "kezikonyv:02-ma/napi-kapacitas-atrendezes": {
       "page_id": "41f8968e-752b-81a6-957a-dabdf4fea4e9",
-      "hash": "56893cba5795"
+      "hash": "13a405c86f2a"
     },
     "jegyek:mezo-r36n9.128": {
       "page_id": "41f8968e-752b-81dd-a076-c52a06dfc4c1",
@@ -2742,15 +2742,15 @@
     },
     "kezikonyv:04-terv/09-heti-menu": {
       "page_id": "41f8968e-752b-81ab-9fad-e4404d499e3a",
-      "hash": "37bb861d85d4"
+      "hash": "1454dd790cfc"
     },
     "funkciok:season-heti-menu": {
       "page_id": "41f8968e-752b-8118-aa9a-d8e0bc97f53c",
-      "hash": "387dc2208cb4"
+      "hash": "564c7a2a03d2"
     },
     "funkciok:season-bevasarlolista": {
       "page_id": "41f8968e-752b-81b1-ac90-c676bf1fb4bf",
-      "hash": "8a88bc2bc18d"
+      "hash": "cc026c419cf1"
     },
     "jegyek:mezo-r36n9.134": {
       "page_id": "41f8968e-752b-8130-b1ec-ed2cf338cde5",
@@ -2806,7 +2806,7 @@
     },
     "kezikonyv:07-edzes/18-uj-blokk-tervjeloltek": {
       "page_id": "41f8968e-752b-81d6-a72c-c6ba650c00ef",
-      "hash": "bdd35bbe46d2"
+      "hash": "205a855798e4"
     },
     "jegyek:mezo-r36n9.133": {
       "page_id": "41f8968e-752b-81dc-b519-d11a0e55afb6",
@@ -2826,7 +2826,7 @@
     },
     "funkciok:season-kiserletek": {
       "page_id": "41f8968e-752b-8145-ae7b-ce1a186e6775",
-      "hash": "30a4abda5c80"
+      "hash": "0b860b77bb8d"
     },
     "jegyek:mezo-r36n9.136": {
       "page_id": "41f8968e-752b-81c6-9c06-cfd184736883",
@@ -3034,7 +3034,7 @@
     },
     "jegyek:mezo-r36n9.146": {
       "page_id": "4238968e-752b-81fa-9e2f-f07c0f4a5eeb",
-      "hash": "7906257be51b"
+      "hash": "77a51568db0f"
     },
     "dontesek:d-2026-11-23-futo-edzes-sorrend": {
       "page_id": "4238968e-752b-81ce-afe8-fee14d161f3f",
@@ -3126,7 +3126,7 @@
     },
     "kezikonyv:13-suly/01-terulet": {
       "page_id": "4238968e-752b-81d6-8a52-e97ad5502a0a",
-      "hash": "2100eba23cd5"
+      "hash": "8c3916d1807b"
     },
     "funkciok:train-edzes-potlas": {
       "page_id": "4238968e-752b-819f-bab8-f96899472c87",
@@ -3186,7 +3186,7 @@
     },
     "kezikonyv:07-edzes/19-eves-terv": {
       "page_id": "4238968e-752b-813b-a01b-f5263571cc0c",
-      "hash": "99bcdb9826e7"
+      "hash": "cd585b414b49"
     },
     "funkciok:train-eves-terv": {
       "page_id": "4238968e-752b-819a-8797-d3a8583033cb",
@@ -3362,11 +3362,11 @@
     },
     "jegyek:mezo-r36n9.189": {
       "page_id": "4258968e-752b-815a-adbf-e447d186aaac",
-      "hash": "a8b9b3143417"
+      "hash": "951b03177d5b"
     },
     "jegyek:mezo-r36n9.187": {
       "page_id": "4258968e-752b-816b-9ad2-c1091fde1665",
-      "hash": "47a4e6789ac1"
+      "hash": "5fd0c72d13b7"
     },
     "dontesek:d-2026-11-27-konnyebb-het-csak-szol": {
       "page_id": "4258968e-752b-8119-afec-e53dea03519e",
@@ -3582,7 +3582,7 @@
     },
     "jegyek:mezo-r36n9.196": {
       "page_id": "4268968e-752b-81fc-83dd-f7d6abedf12f",
-      "hash": "97bb7927d397"
+      "hash": "60bb4d2e72a8"
     },
     "jegyek:mezo-r36n9.211": {
       "page_id": "4268968e-752b-8132-9691-c33ce7e2f262",
@@ -3646,7 +3646,7 @@
     },
     "jegyek:mezo-r36n9.213": {
       "page_id": "4268968e-752b-8175-889d-fc104211bacf",
-      "hash": "c837ee350f9a"
+      "hash": "11889fd35ee8"
     },
     "kiadasok:e31474dea": {
       "page_id": "4268968e-752b-81d2-824e-fe2ed212377d",
@@ -3814,7 +3814,7 @@
     },
     "jegyek:mezo-kpe9s": {
       "page_id": "4278968e-752b-81d8-b806-f552202d5ec8",
-      "hash": "a3b26526c437"
+      "hash": "5144e7cdeeef"
     },
     "kiadasok:8f6b22659": {
       "page_id": "4278968e-752b-8141-a9ca-e31714828b61",
@@ -4570,7 +4570,7 @@
     },
     "kezikonyv:08-adatok/12-test-ful": {
       "page_id": "42f8968e-752b-8138-96fe-cfa0c50d39a4",
-      "hash": "0ee490a06333"
+      "hash": "cacf82a5fd71"
     },
     "jegyek:mezo-r36n9.288.9": {
       "page_id": "42f8968e-752b-81ec-8595-f781d22574eb",
@@ -4878,7 +4878,7 @@
     },
     "kezikonyv:08-adatok/13-testadatok-celok": {
       "page_id": "4308968e-752b-8199-a48c-dab6c2db42c5",
-      "hash": "f6e77b2614b2"
+      "hash": "236653806dcf"
     },
     "funkciok:train-mezociklus-eletut": {
       "page_id": "4308968e-752b-81fd-9904-fa911f4c61a1",
@@ -6194,7 +6194,7 @@
     },
     "jegyek:mezo-r36n9.471": {
       "page_id": "4368968e-752b-81c8-a02c-c109d357bd1d",
-      "hash": "a2ae43b20931"
+      "hash": "1f4fab05294d"
     },
     "kiadasok:150db9c66": {
       "page_id": "4368968e-752b-81b3-b219-f722c351d078",
@@ -6255,6 +6255,10 @@
     "kiadasok:088233957": {
       "page_id": "4368968e-752b-816d-800b-fd1b9dd38bed",
       "hash": "d25725ba9c6a"
+    },
+    "kiadasok:d0599e3cb": {
+      "page_id": "4368968e-752b-81ca-937a-e363d3244931",
+      "hash": "2a18dfaabac0"
     }
   }
 }
