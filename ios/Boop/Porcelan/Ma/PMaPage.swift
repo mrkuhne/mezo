@@ -300,10 +300,18 @@ struct PMaPage: View {
         let head = maiCopy(brief, .forma).headline
         let full = brief.brief.map(\.text).joined(separator: " ")
         // text diet: the headline plus the first sentence; the whole text is spoken and waits behind the chat door
-        var first = full
-        full.enumerateSubstrings(in: full.startIndex..., options: [.bySentences, .substringNotRequiringEnclosingRange]) { s, _, _, stop in
-            if let s, !s.isEmpty { first = s.trimmingCharacters(in: .whitespacesAndNewlines); stop = true }
-        }
+        // the first sentence that says something (a bare greeting such as "Jó reggelt!" is skipped)
+        let first: String = {
+            var sentences: [String] = []
+            var cur = ""
+            for ch in full {
+                cur.append(ch)
+                if ".!?".contains(ch) { sentences.append(cur.trimmingCharacters(in: .whitespacesAndNewlines)); cur = "" }
+            }
+            let tail = cur.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !tail.isEmpty { sentences.append(tail) }
+            return sentences.first(where: { $0.count >= 25 }) ?? sentences.first ?? full
+        }()
         let clock = maClock(brief.generatedAt)
         return VStack(spacing: PC.gap) {
             PCAtlasNote(title: head.isEmpty ? "Atlas üzenete" : head,

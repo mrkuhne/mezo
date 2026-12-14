@@ -64,3 +64,23 @@ Testadatok paragraph → one line.
 
 Kept on purpose: Atlas's own texts, group heads where a page has three or more groups, data values and units, the one
 labelled primary action per page, error / offline / empty lines (shortened). Detail pages are unchanged.
+
+## Round 2 (owner, 2026-12-14)
+
+> „heti tanulás, atlas üzenet reggel, még mindig sok a szöveg. szokások, őszifogyás rutin, szakértk ezeket is
+> cináljuk meg appnak megfelelő stílusban. test adatok kártyákon így is sok a szöveg a súly és testadatok oldalon.”
+
+| Where | What changed |
+|---|---|
+| Ma · Heti tanulás | Eyebrow → lightbulb seat; week dots without letters; the suspicious-day sentence → a chip with a question glyph + the day name |
+| Ma · A heted | Eyebrow and sentences → clock / question-bubble + minutes, flame + streak, round arrow / play disc |
+| Ma · Atlas note | Headline + the first sentence that says something (a bare greeting is skipped), two lines at most; the whole brief is spoken and waits behind the chat door |
+| Ma · Szokások | New porcelain face (`PMaLegacyCards.swift`): dial per chain, flame + streak, 7 beads, the next step in a well with a check / plus button |
+| Ma · Rutin (Őszi fogyás) | Porcelain face: week pill + road, weight well with spark + flag target, three icon + number figures |
+| Ma · Szakértők | Porcelain face: kind glyph + the quote, record as beads + n/N, answers as round icon buttons (words in the labels) |
+| Test · cards | Alvás dial; Súly hero + arrow + rate + one flag line; Testadatok flame + base + learned/formula seal |
+| Súly page | Hero number, arrow rate, flag target + kilos left on a bar; last weigh-in, body composition as icon + number; 5 recent weigh-ins |
+| Testadatok page | New porcelain face (`PTestadatokPage.swift`, only the page; wizard and week view keep the old face): base build bar, goal bar, learned base spark, icon rows |
+
+Removed text stays in the VoiceOver labels. Dropped on the way: the Szakértők council orbs (fallback graphic) and the
+dashed projection on the Rutin weight line; the Testadatok page ignores the `-tdScroll` / `-tdSheet` DEBUG hooks.
