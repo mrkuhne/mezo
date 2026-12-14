@@ -192,7 +192,7 @@ struct KeretemPage: View {
     private func actions(_ o: CreditOverview) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             NKPill("Szint váltása") { soon = true }
-            NKPill("Kredit vásárlása · \(creditText(o.packTenths)) kredit 1 990 Ft", primary: false) { soon = true }
+            NKPill("Kredit vásárlása · \(o.packTenths % 10 == 0 ? "\(o.packTenths / 10)" : creditText(o.packTenths)) kredit 1 990 Ft", primary: false) { soon = true }
             if soon && !o.storeEnabled {
                 Text("Szintet váltani és kreditet venni hamarosan itt lehet.").nkFont(14).foregroundStyle(VK.ink2)
                     .transition(.opacity)
