@@ -9,6 +9,8 @@ struct SzintValaszto: View {
     let overview: CreditOverview
     let purchaser: StorePurchaser
     @Environment(\.openURL) private var openURL
+    /// the cards grow with the text size, so the largest Dynamic Type never clips a line
+    @ScaledMetric(relativeTo: .body) private var cardHeight: CGFloat = 500
 
     private let hue: Hue = .forma
 
@@ -19,7 +21,7 @@ struct SzintValaszto: View {
             VStack(alignment: .leading, spacing: 22) {
                 Text("A naplózás, a tervek és a grafikonok minden szinten teljesek. A szintek abban különböznek, mennyit gondolkodik veled Boop.")
                     .nkFont(15).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-                NKCarousel(overview.tiers.map(Card.init), hue: hue, height: 500, widthFraction: 0.84, initial: "PLUS") { c in
+                NKCarousel(overview.tiers.map(Card.init), hue: hue, height: min(cardHeight, 1400), widthFraction: 0.84, initial: "PLUS") { c in
                     card(c.row)
                 }
                 VStack(alignment: .leading, spacing: 12) {
@@ -73,8 +75,10 @@ struct SzintValaszto: View {
                 if mine { NKTag("A tiéd") } else if trial { NKTag("7 nap ingyen") }
             }
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(price(row)).font(.nkNumber(26)).foregroundStyle(VK.fg)
-                if row.priceHuf > 0 { Text("/ hó").nkFont(14).foregroundStyle(VK.ink3) }
+                // the price is always whole on screen (App Store 3.1.2), shrinking before it would cut
+                Text(price(row)).font(.nkNumber(26)).foregroundStyle(VK.fg).lineLimit(1).minimumScaleFactor(0.4)
+                    .layoutPriority(1)
+                if row.priceHuf > 0 { Text("/ hó").nkFont(14).foregroundStyle(VK.ink3).lineLimit(1).fixedSize() }
             }
             VStack(alignment: .leading, spacing: 6) {
                 NKLevelBar(level: Double(max(0, deep)) / 250, hue: hue)

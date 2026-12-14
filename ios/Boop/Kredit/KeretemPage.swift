@@ -13,6 +13,7 @@ struct KeretemPage: View {
     @State private var choosing = false
     @State private var buyingPack = false
     @Environment(StorePurchaser.self) private var purchaser: StorePurchaser?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private let hue: Hue = .forma
 
@@ -195,7 +196,8 @@ struct KeretemPage: View {
     private func actions(_ o: CreditOverview) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             NKPill("Szint váltása") { if o.storeEnabled && purchaser != nil { choosing = true } else { soon = true } }
-            NKPill("Kredit vásárlása · \(o.packTenths % 10 == 0 ? "\(o.packTenths / 10)" : creditText(o.packTenths)) kredit \(purchaser?.product(StorePurchaser.pack)?.displayPrice ?? "1 990 Ft")",
+            // at the accessibility text sizes the short form keeps the price on screen
+            NKPill("\(typeSize.isAccessibilitySize ? "" : "Kredit vásárlása · ")\(o.packTenths % 10 == 0 ? "\(o.packTenths / 10)" : creditText(o.packTenths)) kredit · \(purchaser?.product(StorePurchaser.pack)?.displayPrice ?? "1 990 Ft")",
                    primary: false) { if o.storeEnabled && purchaser != nil { buyingPack = true } else { soon = true } }
             if soon && !o.storeEnabled {
                 Text("Szintet váltani és kreditet venni hamarosan itt lehet.").nkFont(14).foregroundStyle(VK.ink2)
