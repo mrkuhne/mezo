@@ -92,10 +92,11 @@ struct HarmatTestPage: View {
         return layout {
             if !stacked {
                 ZStack(alignment: .bottom) {
-                    HMArch().fill(LinearGradient(colors: [calm ? HM.mintSoft : HM.peachSoft, HM.tile], startPoint: .top, endPoint: .bottom))
-                        .frame(width: 128, height: 214)
+                    Circle().fill(LinearGradient(colors: [calm ? HM.mintSoft : HM.peachSoft, (calm ? HM.mintSoft : HM.peachSoft).opacity(0.15)],
+                                                 startPoint: .top, endPoint: .bottom))
+                        .frame(width: 150, height: 150).offset(y: -50)
                     if let art {
-                        art.resizable().scaledToFit().frame(width: 150, height: 230)
+                        art.resizable().scaledToFit().frame(width: 150, height: 240)
                     } else {
                         Image(systemName: "figure.stand").font(.system(size: 92, weight: .light)).foregroundStyle(calm ? HM.emerald : HM.coral)
                             .padding(.bottom, 26)

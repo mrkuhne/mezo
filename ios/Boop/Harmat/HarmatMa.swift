@@ -421,11 +421,15 @@ extension MaPage {
                         Text(e.time).font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(HM.ink3)
                             .frame(width: 42, alignment: .leading).padding(.top, 9)
                         VStack(spacing: 0) {
+                            if e.kind == .meal, !e.planned, let photo = HarmatArt.food(e.title) {
+                                HMPhoto(photo, size: 30)
+                            } else {
                             Image(systemName: e.kind.symbol).font(.caption2.weight(.bold))
                                 .foregroundStyle(e.planned ? HM.ink3 : e.kind.hmTone == .plain ? HM.ink2 : e.kind.hmTone.text)
                                 .frame(width: 30, height: 30)
                                 .background(Circle().fill(e.planned ? HM.tile : e.kind.hmTone.soft))
                                 .overlay(Circle().strokeBorder(e.planned ? HM.hairline : .clear, style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
+                            }
                             if i < entries.count - 1 { Rectangle().fill(HM.hairline).frame(width: 1.5).frame(minHeight: 18) }
                         }
                         VStack(alignment: .leading, spacing: 2) {

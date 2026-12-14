@@ -83,8 +83,10 @@ public struct HMDock: View {
                         Image(systemName: tab.symbol)
                             .font(.system(size: 19, weight: .semibold, design: .rounded))
                             .symbolEffect(.bounce, options: .nonRepeating, value: reduce ? false : active)
-                        if active && !folded {
-                            Text(tab.title).font(.system(size: 10, weight: .bold, design: .rounded)).lineLimit(1)
+                        // the reference: every tab carries its name; folded, only the active icon remains
+                        if !folded {
+                            Text(tab.title).font(.system(size: 10, weight: active ? .bold : .medium, design: .rounded))
+                                .lineLimit(1).minimumScaleFactor(0.8)
                                 .transition(.opacity.combined(with: .scale(scale: 0.8)))
                         }
                     }

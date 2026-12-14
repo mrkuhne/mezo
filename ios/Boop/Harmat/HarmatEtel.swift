@@ -100,14 +100,14 @@ struct HarmatEtelPage: View {
             VStack(spacing: 18) {
                 HStack(alignment: .center, spacing: 16) {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Mai energia").font(.hmLabel).foregroundStyle(HM.ink2)
+                        Text("Kalóriacél").font(.hmHeadline).foregroundStyle(HM.ink)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text(HarmatFmt.int(model.eaten)).font(.hmNumberXL).monospacedDigit().foregroundStyle(HM.ink)
+                            Text(HarmatFmt.int(model.eaten)).font(.hmNumberL).monospacedDigit().foregroundStyle(HM.ink)
                                 .contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.6)
                             Text(model.kcalGoal > 0 ? "/ \(HarmatFmt.int(model.kcalGoal)) kcal" : "kcal")
                                 .font(.hmLabel).foregroundStyle(HM.ink3).lineLimit(1)
                         }
-                        HMMeter(model.kcalGoal > 0 ? Double(model.eaten) / Double(model.kcalGoal) : 0, tone: .warm, height: 12)
+                        HMMeter(model.kcalGoal > 0 ? Double(model.eaten) / Double(model.kcalGoal) : 0, tone: .warm, height: 8)
                         Text(left).font(.hmCaption).foregroundStyle(HM.ink3)
                     }
                     .accessibilityElement(children: .combine)
@@ -116,12 +116,16 @@ struct HarmatEtelPage: View {
                         .buttonStyle(HMPress())
                         .accessibilityHint("Megnyitja, miből áll a pontszám")
                 }
-                HMDivider(inset: 0)
-                HStack(alignment: .top, spacing: 10) {
-                    macro("Fehérje", model.protein, model.proteinGoal, HM.rose, kcalPer: 4)
-                    macro("Szénhidrát", model.carbs, model.carbsGoal, HM.amber, kcalPer: 4)
-                    macro("Zsír", model.fat, model.fatGoal, HM.sky, kcalPer: 9)
+                HStack {
+                    Text("Makrók").font(.hmLabel).foregroundStyle(HM.ink2)
+                    Spacer()
                     unitSwitch
+                }
+                .padding(.bottom, -8)
+                HStack(alignment: .top, spacing: 10) {
+                    macro("Szénhidrát", model.carbs, model.carbsGoal, .caution, kcalPer: 4)
+                    macro("Fehérje", model.protein, model.proteinGoal, .warm, kcalPer: 4)
+                    macro("Zsír", model.fat, model.fatGoal, .water, kcalPer: 9)
                 }
             }
             .hmPanel()
@@ -157,22 +161,18 @@ struct HarmatEtelPage: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    private func macro(_ name: String, _ v: Double, _ goal: Double, _ color: Color, kcalPer: Double) -> some View {
+    private func macro(_ name: String, _ v: Double, _ goal: Double, _ tone: HMTone, kcalPer: Double) -> some View {
         let total = model.fat * 9 + model.carbs * 4 + model.protein * 4
         let text = grams ? "\(Int(v)) g" : "\(Int((v * kcalPer / max(total, 1) * 100).rounded())) %"
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(spacing: 5) {
+            Text(name).font(.caption2.weight(.medium)).foregroundStyle(HM.ink3).lineLimit(1).minimumScaleFactor(0.8)
             Text(text).font(.hmNumberS).monospacedDigit().foregroundStyle(HM.ink).contentTransition(.numericText())
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(HM.track)
-                    Capsule().fill(color).frame(width: max(6, geo.size.width * (goal > 0 ? min(1, v / goal) : 0)))
-                }
-            }
-            .frame(height: 6)
-            Text(name).font(.caption.weight(.medium)).foregroundStyle(HM.ink2).lineLimit(1).minimumScaleFactor(0.8)
+            HMMiniRing(goal > 0 ? v / goal : 0, tone: tone, size: 40)
             Text("cél \(Int(goal)) g").font(.caption2).foregroundStyle(HM.ink3).lineLimit(1)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .hmTileBackground()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name): \(Int(v)) gramm, cél \(Int(goal)) gramm")
     }
@@ -181,8 +181,15 @@ struct HarmatEtelPage: View {
         Button {
             withAnimation(still ? nil : HMMotion.component) { grams.toggle() }
         } label: {
-            Text(grams ? "g" : "%").font(.hmNumberS).foregroundStyle(HM.ink2)
-                .frame(width: 44, height: 44).background(Circle().fill(HM.tile))
+            HStack(spacing: 4) {
+                Text("g").foregroundStyle(grams ? HM.onFill : HM.ink2)
+                    .frame(width: 30, height: 26).background(Capsule().fill(grams ? HM.emeraldFill : .clear))
+                Text("%").foregroundStyle(grams ? HM.ink2 : HM.onFill)
+                    .frame(width: 30, height: 26).background(Capsule().fill(grams ? .clear : HM.emeraldFill))
+            }
+            .font(.caption.weight(.semibold))
+            .padding(3).background(Capsule().fill(HM.tile).overlay(Capsule().strokeBorder(HM.panelEdge, lineWidth: 1)))
+            .frame(minHeight: 44).contentShape(.rect)
         }
         .buttonStyle(HMPress())
         .accessibilityLabel("Makrók mértékegysége")
@@ -202,48 +209,40 @@ struct HarmatEtelPage: View {
                     .font(.subheadline).foregroundStyle(HM.ink2).frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, HM.margin)
             } else {
-                VStack(spacing: 0) {
-                    ForEach(Array(model.meals.enumerated()), id: \.element.id) { i, m in
-                        if i > 0 { HMDivider(inset: 62) }
+                VStack(spacing: 8) {
+                    ForEach(model.meals, id: \.id) { m in
                         Button { onMeal(m.id) } label: { mealRow(m) }.buttonStyle(HMPress(tick: false))
                     }
                 }
-                .hmPanel(padding: 6)
                 .padding(.horizontal, HM.margin)
             }
             HarmatHourRail(nowHour: model.nowHour, taken: Set(model.meals.map { Int($0.hour) }), onAdd: onAdd)
+            if model.isToday {
+                HMPillButton("Étel rögzítése", symbol: "plus", kind: .warm, wide: true) { onAdd(Int(model.nowHour ?? 12)) }
+                    .padding(.horizontal, HM.margin)
+                    .accessibilityHint("Új étkezés rögzítése mostanra")
+            }
         }
     }
 
     private func mealRow(_ m: KVMeal) -> some View {
-        HStack(spacing: 12) {
-            VStack(spacing: 4) {
-                HMIcon(m.icon, tone: .warm, size: 38)
-                Text(KVModel.time(m.hour)).font(.caption2.weight(.semibold)).monospacedDigit().foregroundStyle(HM.ink3)
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(m.name).font(.hmHeadline).foregroundStyle(HM.ink).lineLimit(2).multilineTextAlignment(.leading)
-                HStack(spacing: 10) {
-                    chip("\(m.kcal) kcal", HM.coralText)
-                    chip("F \(m.p)", HM.ink2)
-                    chip("Sz \(m.c)", HM.ink2)
-                    chip("Zs \(m.f)", HM.ink2)
+        HMCardRow(title: m.name, line: "\(KVModel.time(m.hour)) · \(m.kcal) kcal · F \(m.p) · Sz \(m.c) · Zs \(m.f)") {
+            HMPhoto(HarmatArt.food(m.name), symbol: m.icon, tone: .warm, size: 50)
+        } trailing: {
+            HStack(spacing: 8) {
+                if let band = m.glucose {
+                    Circle().fill(band == .low ? HM.emerald : (band == .mid ? HM.amber : HM.coral)).frame(width: 8, height: 8)
+                        .accessibilityHidden(true)
                 }
-            }
-            Spacer(minLength: 4)
-            if let band = m.glucose {
-                Circle().fill(band == .low ? HM.emerald : (band == .mid ? HM.amber : HM.coral)).frame(width: 8, height: 8)
-                    .accessibilityHidden(true)
-            }
-            if let s = m.score {
-                HMRing(Double(s) / 100, tone: .good, width: 4) {
-                    Text("\(s)").font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(HM.ink)
+                if let s = m.score {
+                    HMRing(Double(s) / 100, tone: .good, width: 4) {
+                        Text("\(s)").font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(HM.ink)
+                    }
+                    .frame(width: 38, height: 38)
                 }
-                .frame(width: 38, height: 38)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(HM.ink3)
             }
-            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(HM.ink3)
         }
-        .padding(.horizontal, 10).padding(.vertical, 10)
         .contentShape(.rect)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(KVModel.time(m.hour)), \(m.name), \(m.kcal) kilokalória" + (m.score.map { ", pontszám \($0)" } ?? ""))

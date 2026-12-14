@@ -23,7 +23,27 @@ off-white backdrop (cut away). Mood only — **never a muscle-load map**: load i
 Rejected: `harmat-edzes-m`, `harmat-edzes-f` (round 1) — refused by the provider's content filter before running,
 0 USD charged (the runner books them anyway, conservatively). `test-f2` generated, not used.
 
-**Totals:** booked 0.105 USD, account deduction measured 0.075 USD (6 images). Remaining budget ≥ 0.895 USD.
+**Totals (round 1):** booked 0.105 USD, account deduction measured 0.075 USD (6 images).
+
+### Round 2 (2026-12-14) — lifelike athletes and food photos
+
+Owner decision after the demo: lifelike athletes instead of the sculpted figures, and round food photos by the meals
+(«ez közel sem úgy néz ki mint a referencia képen»). Same model and price; prompts in `prompts/harmat-4.batch.json`
+(athletes, 2:3) and `prompts/harmat-5.batch.json` (food, 1:1). Family HARMAT-ATHLETE: photoreal adult athletes in
+sage-green sportswear and white trainers on a seamless light mint-to-peach studio ground; HARMAT-FOOD: top-down plate on
+warm linen, soft daylight.
+
+| Asset | Where | Catalog name | Chosen | Fallback |
+|---|---|---|---|---|
+| Edzés athlete | Ma photo card, Edzés card | `harmat-foto-edzes-m` / `-f` | `foto-edzes-m1` / `foto-edzes-f2`, local cut-out, 760 px tall | the sculpted figure, then a drawn dumbbell (no person) |
+| Test athlete | Test figure | `harmat-foto-test-m` / `-f` | `foto-test-m2` / `foto-test-f2` | same chain, then the standing symbol |
+| Rest day | Ma and Edzés on a rest day | `harmat-foto-pihen-m` / `-f` | `foto-pihen-m1` / `foto-pihen-f1` | drawn sign |
+| Food (13) | Étel meal cards, Ma timeline | `harmat-etel-<zabkasa, salata, teszta, hal, csirke, joghurt, tojas, leves, szendvics, gyumolcs, turmix, bulgur, hus>` | all 13, 320 px | the meal's icon |
+
+The food photo is chosen from words in the meal's name (`HarmatArt.food`); it is mood, never a claim about the plate.
+The meal row's model carries no own photo yet, so the own-photo step of the chain is not wired in this experiment.
+
+**Totals (both rounds):** booked 0.450 USD (round 2: 0.345 USD, 23 images, none rejected). Remaining budget ≥ 0.55 USD.
 
 ## Choosing the figure
 

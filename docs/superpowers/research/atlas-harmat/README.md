@@ -4,6 +4,27 @@ Kísérleti arculat a menta–barack referenciakép alapján. **Nem kerül a mai
 `spike/atlas-harmat`, kiinduló commit `ebdd02570` (origin/main, 2026-12-13). Részletes irány: `01-irany.md`; a
 meglévő funkciók leltára oldalanként: `audit/`; képek: `assets/README.md`.
 
+## 0. Második kör (2026-12-14) — közelebb a referenciához
+
+A tulajdonos a bemutató után: „hát ez közel sem úgy néz ki mint a referencia képen.” Az eltérések listája:
+[`02-elteresek-a-referenciatol.md`](02-elteresek-a-referenciatol.md). Döntései: élethű sportolók a szobor-alakok helyett,
+kerek ételfotók, a 90%-os fék feloldva. Ami változott:
+
+- **Paletta és betűk:** világosabb mentás smaragd, csendesebb címek (22 / 17 / 15 pt), a főcímekben csak zöld kiemelés.
+- **Tejüveg:** áttetszőbb panelek fénylő tetővel és fehér peremmel, fehér csempék a panelek belsejében.
+- **Új elemek** (`HMBlocks.swift`): kapszula-választó, 2×2 gyorsgomb, fotós edzéskártya, kártyasor kerek bélyegképpel,
+  egymásba ágyazott gyűrűk, nagy gyűrű listával, makró mini-gyűrű.
+- **Ma:** „Mai állapot” (Regeneráció nagy gyűrűként, mellette Terhelés, Alvás, Edzés, Energia — mind ajtó),
+  gyorsműveletek, fotós edzéskártya, Kalória kártya mini-gyűrűkkel, új Heti tanulás blokk, ételfotók az idővonalon.
+- **Étel:** Kalóriacél kártya, makró-csempék gyűrűvel, étkezések kis kártyákon kerek ételfotóval, korall „Étel
+  rögzítése” gomb.
+- **Edzés:** a referencia edzéskártyája (cím, tények, sportoló a kártya alján, széles indítógomb).
+- **Test:** sportolófotó lágy körön. **Alsó sáv:** minden fül alatt felirat.
+- **Képek:** 23 új kép 0,345 USD-ért (összesen 0,45 USD az 1 USD-ból) — `assets/README.md`.
+- **Bizonyíték:** `kepek/r2-*.jpg` (öt oldal világosban, Edzés sötétben).
+- **Étel-betöltési hiba (`mezo-r36n9.433.1`):** valódi érintéssel görgetve nem jön elő, csak a fejlesztői
+  görgetés-kapcsolóval — lezárva.
+
 ## 1. Megnézés (szimulátor)
 
 Az app fordítása után két indítás, ugyanabból az appból:

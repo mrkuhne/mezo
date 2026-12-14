@@ -51,6 +51,7 @@ struct HarmatShell: View {
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(\.openCapture) private var openCapture
     @Environment(\.openAccount) private var openAccount
+    @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
     @Environment(\.accessibilityReduceMotion) private var reduce
 
     private var tab: HarmatTab { HarmatTab(rawValue: tabRaw) ?? .ma }
@@ -91,6 +92,13 @@ struct HarmatShell: View {
         .environment(day)
         .environment(\.hmSettings, openAccount)
         .background { if let morning { MorningTriggers(store: morning) } }
+        // The athlete pictures follow the profile's stored sex, so the profile is read once, after launch has settled
+        // (cache first, the existing store's own load; nothing new is computed).
+        .task(id: testadatok != nil) {
+            try? await Task.sleep(for: .seconds(1.2))
+            guard !Task.isCancelled, testadatok?.profile == nil else { return }
+            await testadatok?.load()
+        }
         .onAppear {
             visited.insert(tab)
             if let d = router?.takeDestination() { route(d) }

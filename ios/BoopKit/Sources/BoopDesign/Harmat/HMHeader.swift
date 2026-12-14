@@ -213,6 +213,8 @@ public struct HMPage<Head: View, Content: View>: View {
             .padding(.bottom, HM.dockRoom)
         }
         .scrollIndicators(.hidden)
+        // the condensed head is the top edge; the system's edge shade under the status bar read as a dark smudge
+        .scrollEdgeEffectHidden(true, for: .top)
         .scrollPosition($position)
         #if DEBUG
         // Review aid for simulator recordings without touch input: `-hm.demoScroll 700` scrolls the page down after

@@ -175,6 +175,12 @@ public struct HMPhotoCard<Body: View>: View {
                     .frame(height: imageHeight)
                     .padding(.top, 8).padding(.trailing, 6)
                     .accessibilityHidden(true)
+            } else {
+                // the neutral fallback: no person when the profile says nothing about who is training
+                Image(systemName: "dumbbell.fill").font(.system(size: imageHeight * 0.26, weight: .semibold))
+                    .foregroundStyle(tone.mark.opacity(0.55))
+                    .frame(width: imageHeight * 0.6, height: imageHeight * 0.7)
+                    .accessibilityHidden(true)
             }
         }
         .frame(minHeight: imageHeight + 8)

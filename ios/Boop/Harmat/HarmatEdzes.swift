@@ -50,7 +50,7 @@ struct HarmatEdzesView: View {
                     HMSkeleton("Töltöm a mai edzésedet", heights: [260, 150]).hmAppear(0)
                 } else {
                     HarmatEdzesToday(today: model.today, ageText: model.ageText, hasMezo: model.mezo != nil, actions: actions,
-                                     art: HarmatArt.image(.edzes, sex: testadatok?.profile?.sex))
+                                     art: HarmatArt.image(model.today.kind == .rest ? .pihen : .edzes, sex: testadatok?.profile?.sex))
                         .hmAppear(0)
                 }
                 mezo.hmAppear(1)
@@ -307,52 +307,61 @@ struct HarmatEdzesToday: View {
         }
     }
 
+    /// Round 2: the reference's workout card — label, name and focus inside the card, the facts as a short list on
+    /// the left, the athlete standing on the card's floor on the right, the wide action under it.
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    Text(today.label).font(.hmCaption).foregroundStyle(HM.ink3)
-                    if today.progress != nil { HMChip("fut", symbol: "play.fill", selected: true, tone: .warm) }
-                    if let badge = today.badge { HMChip(badge, tone: .quiet) }
-                    else if let ageText { Text(ageText).font(.hmCaption).foregroundStyle(HM.ink3) }
-                }
-                HMVerdict([HMWord(today.title, tone)])
-                if let focus = today.focus ?? today.line {
-                    Text(focus).font(.subheadline).foregroundStyle(HM.ink2).fixedSize(horizontal: false, vertical: true)
-                }
+        if hasMezo || today.kind != .none {
+            panel.padding(.horizontal, HM.margin)
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(today.label).font(.hmCaption).foregroundStyle(HM.ink3)
+                HMVerdict([HMWord(today.title)])
             }
             .padding(.horizontal, HM.margin)
-            if hasMezo || today.kind != .none { panel.padding(.horizontal, HM.margin) }
         }
     }
 
     private var panel: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .bottom, spacing: 12) {
-                VStack(alignment: .leading, spacing: 14) {
-                    if today.facts.isEmpty {
-                        HMIcon(symbol, tone: tone, size: 52)
-                    } else {
-                        ForEach(today.facts) { f in
-                            HStack(spacing: 10) {
-                                Image(systemName: f.icon).font(.footnote.weight(.semibold)).foregroundStyle(tone.mark)
-                                    .frame(width: 22).accessibilityHidden(true)
-                                VStack(alignment: .leading, spacing: 0) {
-                                    Text(f.value).font(.hmNumberM).monospacedDigit().foregroundStyle(HM.ink)
-                                        .lineLimit(1).minimumScaleFactor(0.8)
-                                    Text(f.label).font(.caption).foregroundStyle(HM.ink3)
+        let shape = RoundedRectangle(cornerRadius: HM.rPanel, style: .continuous)
+        return VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .bottom, spacing: 0) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 6) {
+                        Text(today.label).font(.hmCaption).foregroundStyle(HM.ink3).lineLimit(1)
+                        if today.progress != nil { HMChip("fut", symbol: "play.fill", selected: true, tone: .warm) }
+                        if let badge = today.badge { HMChip(badge, tone: .quiet) }
+                    }
+                    Text(today.title).font(.hmVerdict).foregroundStyle(HM.ink).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                    if let focus = today.focus ?? today.line {
+                        Text(focus).font(.caption).foregroundStyle(HM.ink3).fixedSize(horizontal: false, vertical: true)
+                    }
+                    if today.badge == nil, let ageText { Text(ageText).font(.caption2).foregroundStyle(HM.ink3) }
+                    if !today.facts.isEmpty {
+                        VStack(alignment: .leading, spacing: 10) {
+                            ForEach(today.facts) { f in
+                                HStack(spacing: 8) {
+                                    Image(systemName: f.icon).font(.caption.weight(.bold)).foregroundStyle(HM.emeraldText)
+                                        .frame(width: 26, height: 26).background(Circle().fill(HM.mintSoft))
+                                        .accessibilityHidden(true)
+                                    VStack(alignment: .leading, spacing: 0) {
+                                        Text(f.value).font(.hmNumberS).monospacedDigit().foregroundStyle(HM.ink)
+                                            .lineLimit(1).minimumScaleFactor(0.8)
+                                        Text(f.label).font(.caption2).foregroundStyle(HM.ink3)
+                                    }
                                 }
+                                .accessibilityElement(children: .combine)
                             }
-                            .accessibilityElement(children: .combine)
                         }
+                        .padding(.top, 4)
                     }
                 }
-                Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 figure
             }
             if let p = today.progress {
                 VStack(alignment: .leading, spacing: 6) {
-                    HMMeter(p, tone: .warm, height: 10)
+                    HMMeter(p, tone: .warm, height: 8)
                     Text("\(Int((p * 100).rounded())) % megvan").font(.hmCaption).foregroundStyle(HM.ink3)
                 }
                 .accessibilityElement(children: .ignore)
@@ -360,22 +369,27 @@ struct HarmatEdzesToday: View {
             }
             acts
         }
-        .hmPanel()
+        .padding(18)
+        .background(shape.fill(LinearGradient(colors: [HM.panelSheen, .clear], startPoint: .top, endPoint: .bottom)))
+        .background(alignment: .topTrailing) {
+            Circle().fill(LinearGradient(colors: [tone.soft, tone.soft.opacity(0.1)], startPoint: .top, endPoint: .bottom))
+                .frame(width: 210, height: 210).offset(x: 40, y: 10)
+        }
+        .background(shape.fill(HM.panel))
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(HM.panelEdge, lineWidth: 1))
+        .compositingGroup()
+        .shadow(color: HM.shadow(1), radius: 22, y: 10)
     }
 
     @ViewBuilder private var figure: some View {
         if let art {
-            art.resizable().scaledToFit().frame(width: 150, height: 170)
-                .background(alignment: .bottom) {
-                    HMArch().fill(LinearGradient(colors: [tone.soft, tone.soft.opacity(0.2)], startPoint: .top, endPoint: .bottom))
-                        .frame(width: 132, height: 150)
-                }
+            art.resizable().scaledToFit().frame(width: 150, height: 236, alignment: .bottom)
                 .accessibilityHidden(true)
         } else {
-            // the neutral fallback: the look's arch with the session's sign
-            HMArch().fill(LinearGradient(colors: [tone.soft, tone.soft.opacity(0.25)], startPoint: .top, endPoint: .bottom))
-                .frame(width: 112, height: 132)
-                .overlay { Image(systemName: symbol).font(.system(size: 34, weight: .semibold)).foregroundStyle(tone.mark) }
+            // the neutral fallback: no person, the session's sign
+            Image(systemName: symbol).font(.system(size: 46, weight: .semibold)).foregroundStyle(tone.mark.opacity(0.7))
+                .frame(width: 120, height: 150)
                 .accessibilityHidden(true)
         }
     }
