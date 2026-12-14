@@ -79,6 +79,9 @@ public final class BlockBuilderModel {
     public var isDetached: Bool { isTemplate || isCustom }
     /// The rows a new custom workout opens with (the chat card's draft, mezo-r36n9.449); empty for a blank one.
     public var seed: [WireExercise] = []
+    /// Where *Mentés* of a new custom workout goes instead of the server's list: Boop's card, confirmed with what he
+    /// set here (one write path, the card's). A throw keeps the editor open with the failure line.
+    public var saveDraft: ((_ name: String, _ rows: [WireExerciseInput]) async throws(PlanFetchError) -> Void)?
     /// The custom workout's name as he types it (`.custom` only).
     public var customName: String = ""
     /// The name as last loaded or saved.
@@ -87,7 +90,7 @@ public final class BlockBuilderModel {
     public var canSaveCustom: Bool {
         guard isCustom else { return false }
         let named = !customName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        return named && !(draft?.days.first?.exercises.isEmpty ?? true) && hasChanges
+        return named && !(draft?.days.first?.exercises.isEmpty ?? true) && (hasChanges || saveDraft != nil)
     }
     /// The template as the server last sent it — the save base (fields the builder does not edit ride along).
     private var templateBase: WireTemplate?
@@ -657,7 +660,7 @@ public final class BlockBuilderModel {
     /// says what was saved, and keeps every edit that was not saved on screen so he can try again.
     public func save() async {
         guard let draft, let original else { return }
-        guard hasChanges else { saveState = .saved; return }
+        guard hasChanges || saveDraft != nil else { saveState = .saved; return }
         saveState = .saving
         // The re-read after the save evaluates; a pending debounced evaluation of the pre-save draft is moot.
         evaluationTask?.cancel()
@@ -665,6 +668,15 @@ public final class BlockBuilderModel {
             let name = customName.trimmingCharacters(in: .whitespacesAndNewlines)
             let rows = draft.days.first.map { draft.dayInput($0, forSave: true).exercises } ?? []
             let body = WireCustomWorkoutUpsert(name: name, exercises: rows)
+            if id == nil, let saveDraft {
+                do {
+                    try await saveDraft(name, rows)
+                    saveState = .saved
+                } catch {
+                    saveState = .failed(saved: [], error: error)
+                }
+                return
+            }
             do {
                 let saved = if let id { try await client.updateCustomWorkout(id: id, body) }
                             else { try await client.createCustomWorkout(body) }

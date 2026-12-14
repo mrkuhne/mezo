@@ -362,6 +362,50 @@ public struct ChatActionText {
         guard payload["replacesPlanned"] == .bool(true) else { return nil }
         return payload["planned"]?.object?["label"]?.text ?? "A betervezett edzés"
     }
+    /// The card's rows as the workout editor's (Módosítom): one new custom workout, nothing stored yet.
+    public static func workoutExercises(_ payload: ChatActionPayload) -> [WireExercise] {
+        (payload["exercises"]?.list ?? []).compactMap { v -> WireExercise? in
+            guard let o = v.object, let name = o["name"]?.text else { return nil }
+            func int(_ k: String) -> Int? { o[k]?.number.map { Int($0) } }
+            return WireExercise(id: nil, name: name, muscle: o["muscle"]?.text ?? "", warmupSets: int("warmupSets"),
+                                workingSets: int("sets") ?? 3, repMin: int("repMin"), repMax: int("repMax"),
+                                targetRIR: int("rir"), anchorWeightKg: o["weightKg"]?.number, type: o["type"]?.text,
+                                warning: nil, catalogId: o["catalogId"]?.text, countsTowardVolume: nil, trainingStyle: nil,
+                                effectiveTrainingStyle: nil, restSec: int("restSec"), overrides: nil,
+                                technique: o["technique"]?.text, techniqueSource: o["technique"] == nil ? nil : "planner",
+                                challenge: o["challenge"] == .bool(true))
+        }
+    }
+
+    /// The card's payload with what he set in the editor: its name and rows (the server checks every number again).
+    public static func workoutPayload(_ payload: ChatActionPayload, name: String, rows: [WireExerciseInput]) -> ChatActionPayload {
+        var out = payload
+        out["name"] = .string(name)
+        out["exercises"] = .list(rows.map { r in
+            var o: [String: ChatActionValue] = [
+                "name": .string(r.name), "muscle": .string(r.muscle), "type": .string(r.type),
+                "warmupSets": .number(Double(r.warmupSets)), "sets": .number(Double(r.workingSets)),
+                "repMin": .number(Double(r.repMin)), "repMax": .number(Double(r.repMax)), "rir": .number(Double(r.targetRIR)),
+                "challenge": .bool(r.challenge ?? false)]
+            if let id = r.catalogId { o["catalogId"] = .string(id) }
+            if let kg = r.anchorWeightKg { o["weightKg"] = .number(kg) }
+            if let rest = r.restSec { o["restSec"] = .number(Double(rest)) }
+            if let t = r.technique, t != "none" { o["technique"] = .string(t) }
+            return .object(o)
+        })
+        return out
+    }
+
+    /// His answers on the questions card as the message the phone sends for him.
+    public static func answerMessage(_ payload: ChatActionPayload) -> String {
+        let qs = (payload["questions"]?.list ?? []).compactMap { v -> String? in
+            guard let o = v.object, let text = o["text"]?.text, let answer = o["answer"]?.text else { return nil }
+            let label = (o["options"]?.list ?? []).compactMap(\.object).first { $0["id"]?.text == answer }?["label"]?.text ?? answer
+            return text + " " + label
+        }
+        return "A kérdéskártya válaszai: " + qs.joined(separator: " · ")
+    }
+
     /// The saved workout's id (after the tap): *Indítom* starts it.
     public var workoutId: String? { text("workoutId") }
 

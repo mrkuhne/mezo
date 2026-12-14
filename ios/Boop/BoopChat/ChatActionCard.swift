@@ -17,6 +17,8 @@ struct ChatActionCards: View {
     let onOpen: (String) -> Void
     /// Sends a message in his name („Kérek másikat").
     var onSay: (String) -> Void = { _ in }
+    /// *Módosítom* on an own workout card: the workout editor opens with its rows (mezo-r36n9.449).
+    var onEdit: (ChatAction) -> Void = { _ in }
     /// His changes by card id. Kept here, above the single and the shared card, so a change survives when one of
     /// several cards closes and the rest is drawn on its own (and a retry writes his number, not the first one).
     @State private var edited: [String: ChatActionPayload] = [:]
@@ -41,7 +43,8 @@ struct ChatActionCards: View {
                     } else if a.status(at: now) == .pending {
                         if a.isPlan {
                             ChatPlanCard(action: a, now: now, busy: busy.contains(a.id), problem: problems[a.id], online: online,
-                                         edited: $edited[a.id], onConfirm: onConfirm, onDismiss: onDismiss, onSay: onSay)
+                                         edited: $edited[a.id], onConfirm: onConfirm, onDismiss: onDismiss, onSay: onSay,
+                                         onEdit: onEdit)
                         } else if a.standsAlone {
                             ChatDailyCard(action: a, now: now, busy: busy.contains(a.id), problem: problems[a.id], online: online,
                                           edited: $edited[a.id], onConfirm: onConfirm, onDismiss: onDismiss)

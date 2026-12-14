@@ -195,6 +195,11 @@ struct EdzesRoom: View {
             router.ownWorkoutAsked = false
             Task { try? await Task.sleep(for: .milliseconds(350)); fulLayer = .custom }
         }
+        .onChange(of: router?.ownWorkoutStart, initial: true) { _, id in
+            guard let id, let router else { return }
+            router.ownWorkoutStart = nil
+            Task { try? await Task.sleep(for: .milliseconds(350)); startOwnWorkout(id) }
+        }
         .onChange(of: covered) { _, now in if !now { resumeAsked() } }
         // The ceremony is gone, and its workout with it: an ask that waited behind its note sheet is spent (as on edzesTick).
         .onChange(of: closingNotes == nil) { _, gone in if gone, store?.session == nil { _ = router?.takeWorkout() } }
@@ -696,19 +701,23 @@ struct EdzesRoom: View {
                            onPick: { day in withAnimation(VKMotion.change) { fulMovementDay = day } })
                 .id(fulMovementDay)
         case .custom:
-            EdzesFulCustomLayer(onBack: { fulLayer = nil }, onStart: { id in
-                Task {
-                    guard let store, let uuid = UUID(uuidString: id) else { return }
-                    // The server answers today's read with a running workout before any picked day.
-                    if store.session != nil { toast = "Már fut egy edzés — előbb fejezd be, utána indíthatod ezt."; return }
-                    if let message = await store.pick(uuid) { toast = message; return }
-                    fulLayer = nil
-                    try? await Task.sleep(for: .milliseconds(450))   // the cover opens after the page has gone back
-                    // An own workout is extra: today's mezociklus day being done does not stop it (no `doneToday`).
-                    Task { await store.load(force: true) }
-                    phase = .briefing
-                }
-            })
+            EdzesFulCustomLayer(onBack: { fulLayer = nil }, onStart: { id in startOwnWorkout(id) })
+        }
+    }
+
+    /// Starts a saved own workout: from the Egyedi edzés page or from Boop's card (*Indítom*).
+    private func startOwnWorkout(_ id: String) {
+        Task {
+            guard let store, let uuid = UUID(uuidString: id) else { return }
+            // The server answers today's read with a running workout before any picked day.
+            if store.session != nil { toast = "Már fut egy edzés — előbb fejezd be, utána indíthatod ezt."; return }
+            if let message = await store.pick(uuid) { toast = message; return }
+            let fromLayer = fulLayer != nil
+            fulLayer = nil
+            if fromLayer { try? await Task.sleep(for: .milliseconds(450)) }   // the cover opens after the page has gone back
+            // An own workout is extra: today's mezociklus day being done does not stop it (no `doneToday`).
+            Task { await store.load(force: true) }
+            phase = .briefing
         }
     }
 
