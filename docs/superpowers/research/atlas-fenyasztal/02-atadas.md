@@ -9,6 +9,9 @@
 > körről szól (színpad gyűrűvel, sín, pontszám-cellák, fényképes csempék), az **felülírva**; a második kör leírása:
 > [`03-masodik-kor.md`](03-masodik-kor.md), az eredménye és az új önértékelés: [13. fejezet](#13-második-kör--eredmény).
 
+> **Harmadik kör (2026-12-14):** szövegdiéta az öt főoldalon és könnyű, hologramos üvegdobozok — lásd
+> [14. fejezet](#14-harmadik-kör--szövegdiéta-és-hologram-üveg).
+
 ## 1. Hogyan nézd meg
 
 1. Szimulátor: **„Atlas · Fényasztal”** (iPhone 17 Pro Max). Az app ott van telepítve; ha nem fut, a kezdőképernyőn
@@ -342,3 +345,48 @@ A tulajdonos visszajelzése: „nem az igazi … a bal menü felesleges … a de
 | Értékközvetítés | 15 % | 7 | 8 | egy pillantásra látszik, hol tart a nap, az étel, az edzés és a test |
 | Technikai minőség | 10 % | 7 | 7,5 | egy közös készlet, nincs adat- vagy logikamásolás, a tesztek zöldek; egy készlethibát menet közben kellett javítani |
 | **Összesen** | | **6,95** | **7,70** | |
+
+## 14. Harmadik kör — szövegdiéta és hologram-üveg
+
+A tulajdonos kérése (2026-12-14): a filozófiát hozzuk át az öt főoldalra — tűnjenek el a fölöslegesen kiírt
+szövegek; ahol lehet, mérőóra, sáv és szín mondja el az érték irányát és mércéjét; ami egyértelmű, azt ne írjuk ki;
+gombnál ikon (mentés helyett pipa). Mellé: „holografikus irány, hologram feeling + nagyon light glass box”.
+
+**A szabályok, amelyek szerint mind az öt oldal átment:**
+
+| Ami eddig szöveg volt | Ami most mondja el |
+|---|---|
+| ítélet („jó formában”, „Optimális”, „Alacsony”, „normál”, „jó nap”, „a keret fölött”) | az érték és a sáv színe (zöld / narancs / piros) |
+| cél („Mai cél 20–40 %”, „/ 150 g”, „cél 10 000”) | célzóna a sávon két jellel, vagy kis „/150 g” közvetlenül a szám után |
+| ismétlés („9 esemény”, „pont kész” a 0/8 alatt, „N / 4 kész”, ajtó-alcím, ami egy felirat másolata) | törölve |
+| magyarázó mondat („Koppints egy kész bejelentkezésre…”, „Ezen a héten még nincs terhelés. Az első…”) | törölve, vagy 1–3 szó |
+| egyértelmű szöveges gomb (Mentés, Hozzáírás, Másik nap, Részletek, Rögzítés, Beszéljük meg, Most nem) | kerek üveg ikongomb (pipa, ceruza, nyilak, nyíl, plusz, buborék, x) |
+| kezdés / hossz / gyakorlatszám feliratai | óra, stopper, lista ikon a szám előtt |
+
+Minden kivett szót a képernyőolvasó továbbra is felolvas, és egyetlen szám, időpont, név, gomb vagy lap sem tűnt el.
+Szándékosan megmaradt: Atlas üzenetének szövege (ez maga a tartalom; három sorra csukva, koppintásra kinyílik), a
+„becsült” és a „Becslés” szó (őszinteség), az alvás hossza (mért adat), és az étkezés-sorokon a „fehérje” szó (a
+„22 g” magában nem mondaná meg, melyik makró).
+
+**Hologram-üveg (a közös készletben, így minden oldalon):** a doboz most egy vékony, áttetsző üveglap, amelyen
+átlátszik a háttér három halvány fénye (cián fent, ibolya jobbra, menta lent). A sarkában fénybeesés, rajta egy
+vékony átlós tükröződés, nagyon halvány pásztázó vonalak, a peremén fent fényes él, körben pedig lassan színt váltó
+szivárványos hologram-csík. Elmosás továbbra sincs, ezért a görgetés olcsó marad. Ha a telefonon be van kapcsolva az
+„Átlátszóság csökkentése”, a régi tömör lap jön vissza. A kerek ikongombok, az alsó sáv fülei és a „Kérdezd Atlastól”
+mező ugyanezt a peremet kapták.
+
+Képek: [`kepek/harmadik-kor-sotet.jpg`](kepek/harmadik-kor-sotet.jpg) ·
+[`kepek/harmadik-kor-vilagos.jpg`](kepek/harmadik-kor-vilagos.jpg) ·
+[`kepek/harmadik-kor-uveg-kozel.jpg`](kepek/harmadik-kor-uveg-kozel.jpg) (az üveg közelről, sötét és világos) ·
+[`kepek/harmadik-kor-gorgetve.jpg`](kepek/harmadik-kor-gorgetve.jpg) (görgetve és a legnagyobb betűméreten).
+
+**Amit én döntöttem el (kis eltérések):**
+- Az Étel pontszáma, a minőség és a vércukor sávja színt kapott. A sávhatárok ugyanazok, mint az eddigi szöveges
+  ítéleté („jó nap” 65-től), új ítélet nem született.
+- Az Edzés terhelésénél az „alacsony” is narancs lett (eddig semleges volt), mert a sávon kívül esik. A sáv maga
+  az optimális tartomány.
+- Az „A heted” ajtón a „vár rád” helyett az „új” szó jelenik meg, ha a heti összegzés nyitva van.
+
+**Amit nem néztem meg:** a legkisebb iPhone-szélességet, egy teljes képernyőolvasós végigjárást, a múltbeli napok
+nézetét és az élő szervert.
+

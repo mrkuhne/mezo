@@ -401,7 +401,7 @@ extension MaPage {
         case .bedtime: return ""
         case .checkin: return e.planned ? "" : e.detail
         case .sleep: return e.detail.replacingOccurrences(of: "ébredés ", with: "")
-        case .meal: return e.detail.replacingOccurrences(of: " g fehérje", with: " g")
+        case .meal: return e.detail  // "22 g" alone would not say which macro; the track takes no colour
         default: return e.detail.replacingOccurrences(of: " · megvolt", with: "").replacingOccurrences(of: "megvolt", with: "")
         }
     }
