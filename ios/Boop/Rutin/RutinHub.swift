@@ -150,23 +150,73 @@ struct RutinMaCard: View {
                     default: RTOrb(size: 22, sparks: state == .none)
                     }
                 }.frame(width: 52, height: 52)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(eyebrow).font(.caption.weight(.semibold)).foregroundStyle(VK.regen2)
-                    Text(title).font(.headline).foregroundStyle(VK.ink).multilineTextAlignment(.leading)
-                    if !line.isEmpty {
-                        Text(line).font(.footnote).foregroundStyle(VK.ink2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                if GLLook.on { glText } else {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(eyebrow).font(.caption.weight(.semibold)).foregroundStyle(VK.regen2)
+                        Text(title).font(.headline).foregroundStyle(VK.ink).multilineTextAlignment(.leading)
+                        if !line.isEmpty {
+                            Text(line).font(.footnote).foregroundStyle(VK.ink2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
                 Spacer()
-                Image(systemName: "chevron.right").font(.subheadline).foregroundStyle(VK.ink3)
+                if GLLook.on { glMove } else {
+                    Image(systemName: "chevron.right").font(.subheadline).foregroundStyle(VK.ink3)
+                }
             }
             .padding(16).background { VKGlass() }.vkTint(VK.regen, strength: 0.16)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: GLLook.on ? .ignore : .combine)
+        .accessibilityLabel(GLLook.on ? [eyebrow, title, line].filter { !$0.isEmpty }.joined(separator: ", ") : "")
         .onAppear { withAnimation(.spring(duration: 1.1).delay(0.3)) { ring = target } }
         .onChange(of: target) { _, t in ring = t }
+    }
+}
+
+// MARK: - The Gleccser look: the ring carries the week or the step, icons carry the rest
+
+extension RutinMaCard {
+    /// The short words the new look prints; the full eyebrow, title and line stay in the VoiceOver label.
+    @ViewBuilder var glText: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            switch state {
+            case .planned: Text(eyebrow).font(.caption.weight(.semibold)).foregroundStyle(VK.regen2)
+            default: Text("Rutin").font(.caption.weight(.semibold)).foregroundStyle(VK.regen2)
+            }
+            switch state {
+            case .halfDone: Text("Folytasd").font(.headline).foregroundStyle(VK.ink)
+            default: Text(title).font(.headline).foregroundStyle(VK.ink).multilineTextAlignment(.leading)
+            }
+            switch state {
+            case .none:
+                GLIconValue("clock", "10", unit: "perc", label: "Kb. idő")
+            case .planned:
+                if !line.isEmpty { Text(line).font(.footnote).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true) }
+            case .active:
+                HStack(spacing: 14) {
+                    if let k = overview?.pillars.food.trainDayKcal { GLIconValue("dumbbell.fill", "\(k)", unit: "kcal", label: "Edzésnapon") }
+                    if let k = overview?.pillars.food.restDayKcal { GLIconValue("moon.fill", "\(k)", unit: "kcal", label: "Pihenőnapon") }
+                }
+            case .halfDone, .ended: EmptyView()
+            }
+        }
+    }
+
+    /// What a tap does, drawn instead of the chevron: plus = build a new one, play = go on with the half-done one.
+    @ViewBuilder var glMove: some View {
+        let symbol: String? = switch state {
+        case .none, .ended: "plus"
+        case .halfDone: "play.fill"
+        case .planned, .active: nil
+        }
+        if let symbol {
+            Image(systemName: symbol).font(.system(size: 16, weight: .bold)).foregroundStyle(GL.onFill)
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(LinearGradient(colors: [GL.fillA, GL.fillB], startPoint: .topLeading, endPoint: .bottomTrailing)))
+                .accessibilityHidden(true)
+        }
     }
 }
 

@@ -110,8 +110,10 @@ struct MaRutinScene: View {
             }) {
                 HStack(spacing: 8) {
                     MaChip(text: "Rutin")
-                    MaChip(text: "\(h.week). hét / \(h.weeks)", tint: VK.regen2)
-                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
+                    if !GLLook.on {
+                        MaChip(text: "\(h.week). hét / \(h.weeks)", tint: VK.regen2)
+                        Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink2)
+                    }
                     Spacer(minLength: 0)
                 }
                 Text(h.title).font(.system(size: 34, weight: .semibold, design: .serif)).foregroundStyle(VK.ink)
@@ -119,9 +121,10 @@ struct MaRutinScene: View {
                 weeks(h.week, h.weeks)
                 weightCurve
                 HStack(alignment: .top, spacing: 0) {
-                    figure(p.food.trainDayKcal.map { maThousands($0) } ?? "–", "kcal edzésnapon", art: "kaja-macro-kcal")
-                    figure(p.sleep.needMin.map { "\($0 / 60) ó \($0 % 60) p" } ?? "–", p.sleep.bedtime.map { "alvás · \($0)" } ?? "alvás", art: "kaja-ikon-bed")
-                    figure("\(p.block.gymDays.count)×", "edzés a héten", art: "kaja-edzes-dumbbell")
+                    figure(p.food.trainDayKcal.map { maThousands($0) } ?? "–", "kcal edzésnapon", short: "kcal", art: "kaja-macro-kcal")
+                    figure(p.sleep.needMin.map { "\($0 / 60) ó \($0 % 60) p" } ?? "–", p.sleep.bedtime.map { "alvás · \($0)" } ?? "alvás",
+                           short: p.sleep.bedtime ?? "", art: "kaja-ikon-bed")
+                    figure("\(p.block.gymDays.count)×", "edzés a héten", short: "hetente", art: "kaja-edzes-dumbbell")
                 }
             }
             .contentShape(Rectangle())
@@ -154,8 +157,14 @@ struct MaRutinScene: View {
                     Text("kg").font(.title3).foregroundStyle(VK.ink2)
                     Spacer()
                     if let t = wt.targetKg {
-                        Text("cél \(String(format: "%.1f", t).replacingOccurrences(of: ".", with: ",")) kg")
-                            .font(.subheadline.weight(.semibold)).foregroundStyle(VK.regen2)
+                        let kg = String(format: "%.1f", t).replacingOccurrences(of: ".", with: ",")
+                        if GLLook.on {
+                            HStack(spacing: 4) { Image(systemName: "target"); Text("\(kg) kg") }
+                                .font(.subheadline.weight(.semibold)).foregroundStyle(VK.regen2)
+                                .accessibilityElement(children: .ignore).accessibilityLabel("Cél: \(kg) kg")
+                        } else {
+                            Text("cél \(kg) kg").font(.subheadline.weight(.semibold)).foregroundStyle(VK.regen2)
+                        }
                     }
                 }
                 MaWeightSpark(series: wt.series.map(\.kg), projection: wt.projection.map(\.kg), target: wt.targetKg)
@@ -164,14 +173,17 @@ struct MaRutinScene: View {
         }
     }
 
-    private func figure(_ value: String, _ label: String, art: String) -> some View {
+    /// `short` is what the Gleccser look prints under the drawn icon; the full label stays for VoiceOver.
+    private func figure(_ value: String, _ label: String, short: String, art: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Image(art).resizable().scaledToFit().frame(width: 36, height: 36).accessibilityHidden(true)
             Text(value).font(.system(.title2, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).font(.caption).foregroundStyle(VK.ink2).lineLimit(2)
+            let shown = GLLook.on ? short : label
+            if !shown.isEmpty { Text(shown).font(.caption).foregroundStyle(VK.ink2).lineLimit(2) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore).accessibilityLabel("\(value) \(label)")
     }
 }
 
@@ -224,7 +236,7 @@ struct MaTanulasScene: View {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 8) {
                         slideLabel("HETI TANULÁS")
-                        slidePill(tdWeekRange(card.weekStart))
+                        if !GLLook.on { slidePill(tdWeekRange(card.weekStart)) }
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(tdSigned(card.stepKcal)).font(.system(size: 54, weight: .bold, design: .rounded)).monospacedDigit()
@@ -253,10 +265,16 @@ struct MaTanulasScene: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
+            .accessibilityValue(tdWeekRange(card.weekStart))
             .accessibilityHint("Megnyitja a heti tanulást")
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { tanulasButtons }
-                VStack(spacing: 10) { tanulasButtons }
+            if GLLook.on {
+                // The tap opens it; the only other move is "Rendben" (hide), drawn as the tick.
+                HStack { Spacer(); GLIconButton("checkmark", label: "Rendben, elrejtem", action: onDismiss) }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { tanulasButtons }
+                    VStack(spacing: 10) { tanulasButtons }
+                }
             }
         }
         .padding(20)

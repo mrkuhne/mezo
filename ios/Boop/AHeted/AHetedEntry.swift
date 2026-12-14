@@ -22,10 +22,12 @@ import BoopDesign
     var parts: [String] = []
     if !week.patterns.isEmpty { parts.append("\(week.patterns.count) minta") }
     if !week.candidates.isEmpty { parts.append("\(week.candidates.count) dolog rólad") }
-    let minutes = max(1, Int((Double(week.asks.count) * 15 / 60).rounded(.up)))
-    parts.append("kb. \(minutes) perc")
+    parts.append("kb. \(ahMinutes(week)) perc")
     return parts.joined(separator: " · ")
 }
+
+/// About how long the open questions take: 15 seconds each, at least a minute.
+func ahMinutes(_ week: AHetedWeek) -> Int { max(1, Int((Double(week.asks.count) * 15 / 60).rounded(.up))) }
 
 // MARK: - The Monday scene on Ma (in the Heti tanulás slot until „Kész a hetem”)
 
@@ -44,8 +46,10 @@ struct AHetedMaScene: View {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 8) {
                     VKEyebrow("A heted", VK.alvas2)
-                    Text(store.range).font(.caption.weight(.bold)).foregroundStyle(VK.ink)
-                        .padding(.horizontal, 8).padding(.vertical, 3).background(Capsule().fill(.black.opacity(0.25)))
+                    if !GLLook.on {
+                        Text(store.range).font(.caption.weight(.bold)).foregroundStyle(VK.ink)
+                            .padding(.horizontal, 8).padding(.vertical, 3).background(Capsule().fill(.black.opacity(0.25)))
+                    }
                     Spacer()
                 }
                 Text(week.memoir?.title ?? "Átnézzük a hetedet").font(.system(size: 30, weight: .bold)).foregroundStyle(VK.ink)
@@ -55,20 +59,39 @@ struct AHetedMaScene: View {
                         VKDialRing(value: Double(done), max: Double(steps), word: nil, hue: .alvas, size: 72, endLabels: false,
                                    valueText: "\(done)/\(steps)", accessibilityName: "A heted")
                     }
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(week.asks.isEmpty ? "Elolvasod két perc alatt" : "\(week.asks.count) gyors kérdés vár")
-                            .font(.headline).foregroundStyle(VK.ink)
-                        if !week.asks.isEmpty {
-                            Text(ahWaitingLine(week)).font(.subheadline).foregroundStyle(VK.ink2)
+                    if GLLook.on {
+                        // What waits, as counted icons; the play disc is what a tap does.
+                        VStack(alignment: .leading, spacing: 6) {
+                            if !week.asks.isEmpty { GLIconValue("questionmark.bubble.fill", "\(week.asks.count)", label: "Gyors kérdés") }
+                            if !week.patterns.isEmpty { GLIconValue("sparkles", "\(week.patterns.count)", label: "Minta") }
+                            if !week.candidates.isEmpty { GLIconValue("person.fill", "\(week.candidates.count)", label: "Dolog rólad") }
+                            GLIconValue("clock", week.asks.isEmpty ? "2" : "\(ahMinutes(week))", unit: "perc", label: "Kb. idő")
+                            if store.streak > 0 { AHetedStreakChip(weeks: store.streak) }
                         }
-                        if store.streak > 0 { AHetedStreakChip(weeks: store.streak) }
+                        Spacer(minLength: 0)
+                        Image(systemName: "play.fill").font(.system(size: 20, weight: .bold)).foregroundStyle(GL.onFill)
+                            .frame(width: 56, height: 56)
+                            .background(Circle().fill(LinearGradient(colors: [GL.fillA, GL.fillB], startPoint: .topLeading, endPoint: .bottomTrailing)))
+                            .shadow(color: GL.fillA.opacity(0.35), radius: 10, y: 4)
+                            .accessibilityHidden(true)
+                    } else {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(week.asks.isEmpty ? "Elolvasod két perc alatt" : "\(week.asks.count) gyors kérdés vár")
+                                .font(.headline).foregroundStyle(VK.ink)
+                            if !week.asks.isEmpty {
+                                Text(ahWaitingLine(week)).font(.subheadline).foregroundStyle(VK.ink2)
+                            }
+                            if store.streak > 0 { AHetedStreakChip(weeks: store.streak) }
+                        }
                     }
                 }
-                HStack(spacing: 8) {
-                    Text(done > 0 ? "Folytatom" : "Kezdjük").font(.headline)
-                    Image(systemName: "arrow.right").font(.subheadline.weight(.bold))
+                if !GLLook.on {
+                    HStack(spacing: 8) {
+                        Text(done > 0 ? "Folytatom" : "Kezdjük").font(.headline)
+                        Image(systemName: "arrow.right").font(.subheadline.weight(.bold))
+                    }
+                    .foregroundStyle(VK.ground).frame(maxWidth: .infinity, minHeight: 50).background(Capsule().fill(VK.fg))
                 }
-                .foregroundStyle(VK.ground).frame(maxWidth: .infinity, minHeight: 50).background(Capsule().fill(VK.fg))
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -84,7 +107,8 @@ struct AHetedMaScene: View {
             .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityHint("Megnyitja a heted")
+        .accessibilityValue(GLLook.on ? "\(store.range), \(week.asks.isEmpty ? "Elolvasod két perc alatt" : ahWaitingLine(week))" : "")
+        .accessibilityHint(GLLook.on ? (done > 0 ? "Folytatod a heted" : "Elkezded a heted") : "Megnyitja a heted")
         .onAppear { if !reduceMotion { withAnimation(.easeInOut(duration: 2.4).repeatForever()) { glow = true } } }
         .task { if ahHetiCard(store, testadatok) == nil { await testadatok?.loadExplanation() } }
     }

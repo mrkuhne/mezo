@@ -29,6 +29,17 @@
 | **Edzés** | tények feliratai; „% megvan”; „Indítás”, „Másik nap”, „Mégis a mai…”, „Aznapi mozgás” szöveges gomb; „Mezociklus” felirat, „x. hét / y”, nyíl, felosztás-sor, „Most: …”; „Szabadon” cím, csempe-alsorok, „Választok →”; „A heted”; terhelés szava és „Optimális sáv: …”; „Sport a héten”, „/ N alkalom”, „Részletek”, „Rögzítés”; izom %; jelmagyarázat szavai | óra / időzítő / lista ikon + érték; nagy kerek lejátszás + egy sor kerek ikon-gomb (érem, naptár, visszanyíl, mozgás); hetek szeletelt sávja; terhelés mérő a jó sáv halvány ívével; sport: szeletelt sáv + kerek +; jelmagyarázat ikonnal (súlyzó = terem, futó = sport) |
 | **Test** | „Minden a megszokott tartományban” és „Egészségfigyelő” címke; „normál”; „Alvás · tegnap éjjel”, időpontok, állapot-szöveg, „N pont”; „Súly”, „Trend ·”, cél-szöveg, legutóbbi mérés sora; „Részletek →”; „Testadatok és célok” cím, lábjegyzet, a nem-varázsló gomb; állapot-szövegek a sorokban | rendben/mért mérő a test-figura mellett; hold + éjszaka hossza + állapot-ikon + kis pontszám-mérő; mérleg + kg + iránynyíl (színe a cél irányát követi); kártya-koppintás = részletek, kerek + = rögzítés; sorokban állapot = színes ikon |
 
+### Második kör: a Ma két régi kártyája (tulajdonos: „Igen, azokat is”)
+
+| Kártya | Ami lement | Ami grafika / ikon lett |
+|---|---|---|
+| **Rutin** (nagy kártya) | „x. hét / y” címke és nyíl; „cél N kg”; „kcal edzésnapon”, „alvás · …”, „edzés a héten” | a hetek útja egyedül mondja a hetet; cél-ikon + kg; a rajzolt ikonok alatt csak „kcal”, a lefekvés ideje, „hetente” |
+| **Rutin** (kis kártya, építés közben) | „Rutin · x. hét / y”, „(5 / 20)”; a magyarázó alsorok („Kb. 10 perc…”, „Ott folytatod…”, „Az előzőből kitöltöm…”); nyíl | a gyűrű mutatja a hetet / lépést; óra + 10 perc; súlyzó + edzésnapi kcal, hold + pihenőnapi kcal; kerek + (új Rutin) vagy lejátszás (folytatás) a nyíl helyén |
+| **Heti tanulás** | dátum-címke; „Megnézem →” (a kártya koppintása ugyanaz); „Rendben” szöveges gomb | pipa = rendben, elrejtem |
+| **A heted** (hétfői kártya) | dátum-címke; „N gyors kérdés vár” és a „minta · dolog rólad · kb. N perc” sor; „Kezdjük →” / „Folytatom →” sáv | kérdés, minta, ember és óra ikon számmal; kerek lejátszás a koppintás jeleként |
+
+A kivett szövegek a képernyőolvasóban maradtak. Kép: `media/15-szovegdieta-rutin-tanulas.jpg`.
+
 ## Funkció-paritás
 
 Egy funkció sem tűnt el: minden szöveges gomb ikon-gomb lett vagy a kártya koppintásába költözött (Részletek →
@@ -37,6 +48,6 @@ a megosztott kártyákon (szokások, napló-mező) a változás csak az új kin�
 
 ## Ami maradt (következő kör)
 
-- A régi, megosztott Ma-kártyák közül a **Rutin** (nyíl, „7. hét / 12”) és a **Heti tanulás** még a régi szövegben.
+- A Ma **Szakértők** kártyáján a „A Táplálkozód szerint” sor ugyanazt mondja, mint a „Táplálkozó” címke (nem volt a kérésben).
 - A mélyebb oldalak (pontszám-oldal, aloldalak) nem voltak ennek a körnek a részei.
 - Képek: `media/15-szovegdieta-*.jpg` (az első kör), `media/15-szovegdieta-javitasok.jpg` (a javított Ma, napló-mező, Test).
