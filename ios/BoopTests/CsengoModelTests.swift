@@ -4,6 +4,20 @@ import BoopCore
 @testable import Boop
 
 /// The bell's model (mezo-r36n9.460): live state in, cards and the count out.
+/// Its first answer is slow, so two syncs overlap unless the model runs them one at a time.
+private final class SlowCsengoRinger: CsengoRinger, @unchecked Sendable {
+    var calls = 0
+    var pending: [String] = []
+    func status() async -> ReminderPermission {
+        calls += 1
+        if calls == 1 { try? await Task.sleep(for: .milliseconds(150)) }
+        return .allowed
+    }
+    func schedule(_ ring: CsengoRing) async throws { pending.append(ring.id) }
+    func pendingIds(withPrefix prefix: String) async -> [String] { pending.filter { $0.hasPrefix(prefix) } }
+    func cancel(ids: [String]) { pending.removeAll { ids.contains($0) } }
+}
+
 @MainActor
 struct CsengoModelTests {
     static let cal: Calendar = {
@@ -59,5 +73,17 @@ struct CsengoModelTests {
         #expect(m.cards.first?.new == true)
         m.markAllSeen()
         #expect(m.cards.first?.new == false && m.count == 1)
+    }
+
+    @Test func overlappingSyncsLeaveNoStaleRing() async {
+        let ringer = SlowCsengoRinger()
+        let early = Self.cal.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 10))!
+        let m = CsengoModel(state: CsengoState(url: nil, clock: { early }, calendar: Self.cal),
+                            notifier: CsengoNotifier(ringer: ringer), clock: { early }, calendar: Self.cal)
+        let first = Task { await m.update(Self.inputs(menu: Self.menu("proposed"))) }
+        try? await Task.sleep(for: .milliseconds(20))
+        await m.update(Self.inputs(menu: Self.menu("approved")))
+        await first.value
+        #expect(ringer.pending.isEmpty, "approved: no menu ring may stay armed")
     }
 }

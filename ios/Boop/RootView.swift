@@ -172,7 +172,7 @@ struct RootView: View {
             session.storePhotos(in: nil)
             Task { await WorkoutLiveActions.activities.endAll() }     // a workout card never outlives the account
             ritmus?.retire(); link = nil; morning = nil; ritmus = nil; food = nil; train = nil; cache = nil; workoutFolder = nil
-            penz = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; tudas?.clear(); tudas = nil; learningPause = nil; szakertok?.clear(); szakertok = nil; szokasok?.clear(); szokasok = nil; aHeted = nil; csengo = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
+            penz = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; tudas?.clear(); tudas = nil; learningPause = nil; szakertok?.clear(); szakertok = nil; szokasok?.clear(); szokasok = nil; aHeted = nil; if let c = csengo { Task { await c.signOut() } }; csengo = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
             BackgroundSyncHost.ritmus = nil; return
         }
         if link?.userId != me.id {

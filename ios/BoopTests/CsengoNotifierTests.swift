@@ -50,4 +50,42 @@ struct CsengoNotifierTests {
         await CsengoNotifier(ringer: fake).sync([Self.ring("menu-2026-12-21")])
         #expect(fake.scheduled.isEmpty)
     }
+
+    // Review fixes (final review 2026-12-14)
+
+    static func meres(in seconds: TimeInterval) -> CsengoRing {
+        CsengoRing(id: "csengo-meres-2026-12-16", at: Date().addingTimeInterval(seconds), title: "t", body: "b", route: CsengoRoute.suly)
+    }
+
+    @Test func catchUpRingsOnceEvenAfterRelaunch() async {
+        let fake = FakeCsengoRinger()
+        let book = CsengoState(url: nil)
+        await CsengoNotifier(ringer: fake).sync([Self.meres(in: 60)], book: book)
+        fake.pending.removeAll()   // it rang
+        await CsengoNotifier(ringer: fake).sync([Self.meres(in: 60)], book: book)
+        #expect(fake.scheduled.count == 1, "a ring that already went off is not armed again")
+    }
+
+    @Test func pendingCatchUpIsNotPushedLater() async {
+        let fake = FakeCsengoRinger()
+        let book = CsengoState(url: nil)
+        let n = CsengoNotifier(ringer: fake)
+        await n.sync([Self.meres(in: 60)], book: book)
+        await n.sync([Self.meres(in: 110)], book: book)
+        #expect(fake.scheduled.count == 1)
+    }
+
+    @Test func unknownKindKeepsItsPendingRing() async {
+        let fake = FakeCsengoRinger()
+        fake.pending = ["csengo-menu-2026-12-21"]
+        await CsengoNotifier(ringer: fake).sync([], unknown: [.menu], book: nil)
+        #expect(fake.cancelled.isEmpty)
+    }
+
+    @Test func clearAllCancelsOnlyOwn() async {
+        let fake = FakeCsengoRinger()
+        fake.pending = ["csengo-menu-2026-12-21", "wall-x"]
+        await CsengoNotifier(ringer: fake).clearAll()
+        #expect(fake.cancelled == ["csengo-menu-2026-12-21"])
+    }
 }

@@ -40,20 +40,38 @@ struct SystemCsengoRinger: CsengoRinger {
 @MainActor
 final class CsengoNotifier {
     private let ringer: CsengoRinger
-    /// The last set handed to the centre: an unchanged set is not rescheduled.
-    private var last: [CsengoRing]?
 
     init(ringer: CsengoRinger = SystemCsengoRinger()) { self.ringer = ringer }
 
-    /// Makes the waiting `csengo-` requests exactly `rings`. Without permission it does nothing.
-    func sync(_ rings: [CsengoRing]) async {
-        guard rings != last else { return }
+    /// Makes the waiting `csengo-` requests follow `rings`. Without permission it does nothing.
+    /// - `unknown`: kinds whose store has not answered yet — their waiting requests are left alone.
+    /// - `book`: what was handed to the system before; a ring that already went off is never armed again, and a
+    ///   waiting one is re-armed only when its time really moved (not for the „in a minute" catch-up).
+    func sync(_ rings: [CsengoRing], unknown: Set<CsengoKind> = [], book: CsengoState? = nil) async {
         guard await ringer.status() == .allowed else { return }
+        let now = Date()
         let wanted = Set(rings.map(\.id))
-        let pending = await ringer.pendingIds(withPrefix: CsengoRoute.idPrefix)
-        let stale = pending.filter { !wanted.contains($0) }
-        if !stale.isEmpty { ringer.cancel(ids: stale) }
-        for r in rings { try? await ringer.schedule(r) }
-        last = rings
+        let pending = Set(await ringer.pendingIds(withPrefix: CsengoRoute.idPrefix))
+        let stale = pending.filter { id in
+            guard !wanted.contains(id) else { return false }
+            let kind = CsengoState.kind(of: String(id.dropFirst(CsengoRoute.idPrefix.count)))
+            return kind.map { !unknown.contains($0) } ?? true
+        }.sorted()
+        if !stale.isEmpty { ringer.cancel(ids: stale); book?.forgetRung(stale) }
+        for r in rings {
+            let before = book?.rung(r.id)
+            if pending.contains(r.id) {
+                guard let before, abs(before.timeIntervalSince(r.at)) > 120, r.at > now.addingTimeInterval(120) else { continue }
+            } else if before != nil {
+                continue   // it went off already
+            }
+            do { try await ringer.schedule(r); book?.markRung(r.id, at: r.at) } catch {}
+        }
+    }
+
+    /// Sign-out: none of this account's rings may go off.
+    func clearAll() async {
+        let ids = await ringer.pendingIds(withPrefix: CsengoRoute.idPrefix)
+        if !ids.isEmpty { ringer.cancel(ids: ids) }
     }
 }

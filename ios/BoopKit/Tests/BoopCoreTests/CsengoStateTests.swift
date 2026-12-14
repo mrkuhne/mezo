@@ -91,4 +91,41 @@ struct CsengoStateTests {
         let b = Self.state(clock, url: url)
         #expect(b.waiting([Self.menu]).isEmpty && !b.isNew(Self.heted.id) && b.earlier(extra: []).count == 1)
     }
+
+    // Review fixes (final review 2026-12-14)
+
+    @Test func unknownKindStaysOpen() {
+        let s = Self.state(Clock(Self.at(2026, 12, 19, 19)))
+        s.reconcile([Self.menu, Self.heted])
+        s.reconcile([Self.heted], known: [.heted, .este, .meres, .lista])   // the menu's store has not answered yet
+        #expect(s.earlier(extra: []).isEmpty, "not loaded yet is not done")
+        s.reconcile([Self.menu, Self.heted])
+        #expect(s.count([Self.menu, Self.heted]) == 2)
+    }
+
+    @Test func expiredPeriodDroppedSilently() {
+        let clock = Clock(Self.at(2026, 12, 17, 19))
+        let s = Self.state(clock)
+        s.reconcile([CsengoTodo(id: "este-2026-12-17", kind: .este), CsengoTodo(id: "meres-2026-12-17", kind: .meres)])
+        clock.now = Self.at(2026, 12, 18, 8)
+        s.reconcile([])
+        #expect(s.earlier(extra: []).isEmpty, "a day that simply passed is not „Korábban\"")
+    }
+
+    @Test func menuGoneAfterItsWeekStartedIsDropped() {
+        let clock = Clock(Self.at(2026, 12, 20, 19))
+        let s = Self.state(clock)
+        s.reconcile([Self.menu])
+        clock.now = Self.at(2026, 12, 21, 9)
+        s.reconcile([])
+        #expect(s.earlier(extra: []).isEmpty)
+    }
+
+    @Test func rungRoundTripsThroughJSON() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("csengo-\(UUID()).json")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let clock = Clock(Self.at(2026, 12, 16, 20))
+        Self.state(clock, url: url).markRung("csengo-meres-2026-12-16", at: Self.at(2026, 12, 16, 20))
+        #expect(Self.state(clock, url: url).rung("csengo-meres-2026-12-16") == Self.at(2026, 12, 16, 20))
+    }
 }

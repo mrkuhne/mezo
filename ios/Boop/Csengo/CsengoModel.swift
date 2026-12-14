@@ -101,6 +101,8 @@ final class CsengoModel {
     private let calendar: Calendar
     private(set) var open: [CsengoTodo] = []
     private(set) var listReady: CsengoTodo?
+    /// Phone syncs run one at a time, in order: an older one can never finish after a newer one.
+    private var syncing: Task<Void, Never>?
 
     init(state: CsengoState, notifier: CsengoNotifier? = CsengoNotifier(), clock: @escaping () -> Date = { BoopClock.now() },
          calendar: Calendar = .current) {
@@ -129,6 +131,11 @@ final class CsengoModel {
     /// Reads the stores (nil = not there: that to-do stays quiet) and brings the bell and the phone up to date.
     func refresh(evad: EvadStore?, aHeted: AHetedStore?, ritmus: RitmusEnvironment?, suly: SulyStore?,
                  testadatok: TestadatokStore?) async {
+        var known: Set<CsengoKind> = [.lista]
+        if evad?.overview != nil { known.insert(.menu) }
+        if aHeted?.current != nil { known.insert(.heted) }
+        if ritmus != nil { known.insert(.este) }
+        if suly?.snapshot != nil { known.insert(.meres) }
         var inputs = CsengoInputs(menu: evad?.overview?.menu, hetedOpen: aHeted?.cardOpen ?? false, hetedMonday: aHeted?.reviewed,
                                   eveningDone: ritmus.map { Self.eveningDone($0, now: clock()) },
                                   weighInDates: suly?.snapshot?.logs.map(\.date) ?? [],
@@ -136,24 +143,37 @@ final class CsengoModel {
         // weigh-ins not known yet: no „mérj" card and no ring on a guess
         if suly?.snapshot == nil { inputs.minWeighInDays = 0 }
         #if DEBUG
-        if let sample = Self.previewInputs() { inputs = sample }
+        if let sample = Self.previewInputs() { inputs = sample; known = Set(CsengoKind.allCases) }
         #endif
-        await update(inputs)
+        await update(inputs, known: known)
     }
 
     /// The rules' answer for `inputs`, the memory reconciled, the phone's two notifications synced.
-    func update(_ inputs: CsengoInputs) async {
+    func update(_ inputs: CsengoInputs, known: Set<CsengoKind> = Set(CsengoKind.allCases)) async {
         let now = clock()
         open = csengoOpen(inputs, now: now, calendar: calendar)
         listReady = csengoListReady(inputs.menu, now: now, calendar: calendar)
-        state.reconcile(open)
+        state.reconcile(open, known: known)
         let wall = inputs.menu.flatMap { m -> Date? in
             guard let start = evadWeekStartDate(m.weekStart, calendar: calendar) else { return nil }
             return WallRingTime.fire(expiresAt: start, now: csengoMenuMoment(m, calendar: calendar) ?? now, calendar: calendar)
         }
-        await notifier?.sync(csengoRings(menu: inputs.menu, weighInDates: inputs.weighInDates,
-                                         minWeighInDays: inputs.minWeighInDays, wallMenuRing: wall, now: now, calendar: calendar))
+        guard let notifier else { return }
+        let rings = csengoRings(menu: inputs.menu, weighInDates: inputs.weighInDates,
+                                minWeighInDays: inputs.minWeighInDays, wallMenuRing: wall, now: now, calendar: calendar)
+        let unknown = Set(CsengoKind.allCases).subtracting(known)
+        let previous = syncing
+        let state = state
+        let task = Task { @MainActor in
+            await previous?.value
+            await notifier.sync(rings, unknown: unknown, book: state)
+        }
+        syncing = task
+        await task.value
     }
+
+    /// Sign-out: this account's rings are cancelled.
+    func signOut() async { await notifier?.clearAll() }
 
     /// Today's evening moment („20:00") is done — checked in, or the day closed.
     static func eveningDone(_ env: RitmusEnvironment, now: Date) -> Bool {
