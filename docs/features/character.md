@@ -2,7 +2,7 @@
 title: Karakter (user character dossier)
 type: feature-domain
 status: shipped
-updated: 2026-12-11
+updated: 2026-12-14
 tags: [character, karakter, ai, llm, backend, frontend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/character
@@ -14,6 +14,8 @@ key_files:
   - backend/src/main/resources/db/changelog/1.1.0/script/202609262200_mezo-a9bo7.11_character_maturity_week.sql
 related: [companion, proactive, insights, me, _platform-api-backend]
 ---
+
+> **2026-12-14 — `get_exercise_catalog` counts as training (`mezo-r36n9.449`).** `ChatToolDomains` maps the new catalogue read tool to `edzes`.
 
 > **2026-12-11 — Szakértők „adatra vár” signal (`mezo-r36n9.362`).** `SzakertokProposer.dataStatus(owner, today)` is the single coverage count (covered days per metric in the last 14, paused days excluded; `coverage()` now derives from it); `waiting` = no metric reaches `min-covered-days`. `GET /szakertok/today` appends one extra card `WAITING` (never stored, not part of the pick, always last) when waiting AND no experiment runs / is offered / awaits a decision AND no expert prediction is pending: title „Boop · a kísérlet és a jóslat adatra vár”, `value` „2/4”, body, `dataStatus`. `GET /szakertok` carries `dataStatus {needed, waiting, metrics[{key,label,covered}]}`. Tests: `SzakertokFeedIT` (+3).
 
