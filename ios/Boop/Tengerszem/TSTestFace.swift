@@ -108,7 +108,7 @@ struct TSTestFace: View {
     private var glance: some View {
         let h = state.hero
         return TSPanel {
-            VStack(alignment: .center, spacing: 14) {
+            VStack(alignment: .center, spacing: TS.stack) {
                 if h.loading {
                     TSSkeleton("Egészség") {
                         VStack(alignment: .leading, spacing: 10) {
@@ -137,43 +137,57 @@ struct TSTestFace: View {
     }
 
     private func verdict(_ h: TestState.Hero, normal: Int, checked: Int) -> some View {
-        let flagged = flaggedMetrics(h.off)
-        return VStack(spacing: 12) {
+        let strip = metricStrip(h.off)
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: TS.stack))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: TS.stack))
+        return layout {
             // the ring says it: n/n in sage when all is in band; the count of what is off, in blush, otherwise
             TSGauge(value: Double(normal), range: 0...Double(max(checked, 1)),
-                    tint: h.off.isEmpty ? TS.sage : TS.blushText, size: 104) {
+                    tint: h.off.isEmpty ? TS.sage : TS.blushText, size: 64) {
                 if h.off.isEmpty {
-                    Text("\(normal)/\(checked)").font(.system(size: 26, weight: .semibold, design: .rounded))
+                    Text("\(normal)/\(checked)").font(.system(size: 17, weight: .semibold, design: .rounded))
                         .foregroundStyle(TS.ink).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
                         .contentTransition(.numericText())
                 } else {
-                    Text("\(h.off.count)").font(.system(size: 30, weight: .semibold, design: .rounded))
+                    Text("\(h.off.count)").font(.system(size: 22, weight: .semibold, design: .rounded))
                         .foregroundStyle(TS.blushText).monospacedDigit()
                         .contentTransition(.numericText())
                 }
             }
-            if !h.off.isEmpty {
-                // what is off: one mark per topic (the metric's own symbol), no sentence
-                HStack(spacing: 10) {
-                    ForEach(flagged, id: \.self) { TSMark($0, tint: TS.blushText, size: 36) }
+            // one small symbol per measured metric (its own icon): the flagged ones in rose, the rest quiet
+            if !strip.isEmpty {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 28), spacing: 6, alignment: .center)],
+                          alignment: .leading, spacing: 8) {
+                    ForEach(Array(strip.enumerated()), id: \.offset) { _, m in
+                        Image(systemName: m.symbol).font(.system(size: 17, weight: .regular))
+                            .foregroundStyle(m.flagged ? TS.rose : TS.ink3)
+                            .frame(width: 28, height: 28)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                Spacer(minLength: 0)
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Egészség. " + h.headline + ". " + h.sentence
                             + " \(normal) a \(checked) értékből normál.")
     }
 
-    /// The symbols of the flagged kinds: each name in `Hero.off` is a metric title, so its own icon is the topic mark
-    /// (a name without a metric falls back to one exclamation mark); duplicates are dropped.
-    private func flaggedMetrics(_ names: [String]) -> [String] {
+    /// The measured metrics' own symbols (flagged ones by their title in `Hero.off`); a flagged name without a metric
+    /// falls back to one exclamation mark. Duplicates are dropped, a flagged one wins.
+    private func metricStrip(_ off: [String]) -> [(symbol: String, flagged: Bool)] {
         let all = state.groups.flatMap(\.metrics)
-        var out: [String] = []
-        for n in names {
-            let sym = all.first { $0.title == n }?.icon ?? "exclamationmark"
-            if !out.contains(sym) { out.append(sym) }
+        var out: [(symbol: String, flagged: Bool)] = []
+        func add(_ sym: String, _ flagged: Bool) {
+            if let i = out.firstIndex(where: { $0.symbol == sym }) {
+                if flagged { out[i].flagged = true }
+            } else { out.append((sym, flagged)) }
         }
+        for m in all where m.measured { add(m.icon, off.contains(m.title)) }
+        for n in off where !all.contains(where: { $0.title == n }) { add("exclamationmark", true) }
         return out
     }
 
@@ -184,7 +198,7 @@ struct TSTestFace: View {
         let measured = s.nights.contains { $0 != nil }
         let waiting = state.hero.loading && s.lastNight == nil && !measured
         return TSPanel {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: TS.stack) {
                 if waiting {
                     TSSkeleton("Alvás") {
                         VStack(alignment: .leading, spacing: 12) {
@@ -195,47 +209,62 @@ struct TSTestFace: View {
                     }
                     .transition(.opacity)
                 } else {
-                    Button(action: onSleep) { sleepFacts(s, measured: measured) }
-                        .buttonStyle(TSPressStyle())
-                        .vkZoomSource(ShellPage.room(RoomEntry(.alvas)), radius: TS.rInner)
-                        .accessibilityLabel(sleepSpoken(s, measured: measured))
-                        .accessibilityHint("Megnyitja az éjszaka részleteit")
+                    sleepFacts(s, measured: measured)
                         .transition(.opacity)
                 }
-                TSButton("Alvás rögzítése", kind: .secondary, icon: "plus", wide: false, action: onSleepLog)
-                    .accessibilityHint("Megnyitja az alvás rögzítését")
             }
             .animation(still ? nil : TSMotion.fog, value: waiting)
         }
     }
 
+    /// The card: head (duration leading, score gauge trailing), the times row with the record „+" as its trailing
+    /// anchor, then the bars. Head, times and bars open the night; the „+" opens the logger.
     private func sleepFacts(_ s: TestState.Sleep, measured: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: TS.stack) {
+            Button(action: onSleep) {
+                HStack(alignment: .center, spacing: TS.stack) {
                     Text(s.lastNight ?? "Nincs éjszaka").font(TSType.hero)
                         .foregroundStyle(s.lastNight == nil ? TS.ink2 : TS.ink)
                         .lineLimit(1).minimumScaleFactor(0.5)
                         .contentTransition(.numericText())
                         .animation(still ? nil : TSMotion.component, value: s.lastNight)
-                    if let t = s.times { sleepTimes(t) }
+                    Spacer(minLength: 8)
+                    if let sc = s.score {
+                        TSGauge(value: Double(sc), tint: TSDirection(good: TSDirection.isGood(s.status)).tint(neutral: TS.dusk), size: 64,
+                                figure: "\(sc)")
+                            .tsMark(sleepWorse(s) ? "moon.zzz.fill" : nil, tint: TS.rose, size: 22)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(TSPressStyle())
+            .vkZoomSource(ShellPage.room(RoomEntry(.alvas)), radius: TS.rInner)
+            .accessibilityLabel(sleepSpoken(s, measured: measured))
+            .accessibilityHint("Megnyitja az éjszaka részleteit")
+
+            HStack(alignment: .center, spacing: TS.stack) {
+                if let t = s.times {
+                    Button(action: onSleep) {
+                        sleepTimes(t).frame(minHeight: TS.touch, alignment: .leading).contentShape(Rectangle())
+                    }
+                    .buttonStyle(TSPressStyle())
+                    .accessibilityHidden(true)
                 }
                 Spacer(minLength: 8)
-                if !typeSize.isAccessibilitySize {
-                    TSIllustration(.moon, radius: 14).frame(width: 56, height: 56)
-                        .tsMark(sleepWorse(s) ? "moon.zzz.fill" : nil, tint: TS.rose, size: 22)
-                }
-                if let sc = s.score {
-                    TSGauge(value: Double(sc), tint: TSDirection(good: TSDirection.isGood(s.status)).tint(neutral: TS.dusk), size: 48,
-                            figure: "\(sc)")
-                }
+                TSRoundButton("plus", label: "Alvás rögzítése", size: 44, action: onSleepLog)
+                    .accessibilityHint("Megnyitja az alvás rögzítését")
             }
-            if measured { softNights(s) }
+
+            if measured {
+                Button(action: onSleep) { softNights(s).contentShape(Rectangle()) }
+                    .buttonStyle(TSPressStyle())
+                    .accessibilityHidden(true)
+            }
         }
-        .padding(14)
+        .padding(TS.pad)
         .frame(maxWidth: .infinity, alignment: .leading)
         .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
-        .contentShape(Rectangle())
     }
 
     private func sleepWorse(_ s: TestState.Sleep) -> Bool { s.status?.icon == "exclamationmark.circle.fill" }
@@ -301,7 +330,7 @@ struct TSTestFace: View {
         let goal = TDGoalSummary(season: testadatok?.season)
         let g = TSWeightGoal(w, goal: goal)
         return TSPanel {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: TS.stack) {
                 if sulyWaiting {
                     TSSkeleton("Súly") {
                         VStack(alignment: .leading, spacing: 12) {
@@ -311,9 +340,11 @@ struct TSTestFace: View {
                         }
                     }
                     .transition(.opacity)
+                    weightLogRow
                 } else if sulyProblem, w.kg == nil, let n = w.note {
                     TSProblem(n, retry: retrySuly)
                         .transition(.opacity)
+                    weightLogRow
                 } else {
                     weightCard(w, g: g, goal: goal)
                         .transition(.opacity)
@@ -322,11 +353,22 @@ struct TSTestFace: View {
                         Text(n).font(TSType.small).foregroundStyle(TS.ink2).fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                TSButton("Mérés rögzítése", kind: .secondary, icon: "plus", wide: false, action: onWeightLog)
-                    .accessibilityHint("Megnyitja a súlymérés rögzítését")
             }
             .animation(still ? nil : TSMotion.fog, value: sulyWaiting)
         }
+    }
+
+    /// Only where the weight card (which carries the „+" in its last row) is not there: loading or a problem.
+    private var weightLogRow: some View {
+        HStack {
+            Spacer(minLength: 0)
+            weightLogButton
+        }
+    }
+
+    private var weightLogButton: some View {
+        TSRoundButton("plus", label: "Mérés rögzítése", size: 44, action: onWeightLog)
+            .accessibilityHint("Megnyitja a súlymérés rögzítését")
     }
 
     /// One strong card: the trend kg big, the goal drawn as a target on a track, and under it ONE row — the daily
@@ -338,9 +380,9 @@ struct TSTestFace: View {
             guard let k = kcal else { return "Testadatok és célok" }
             return "Napi alap \(k) kcal" + (goal.map { ". " + $0.pill } ?? "")
         }()
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: TS.stack) {
             Button(action: onWeight) {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: TS.stack) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(w.kg ?? "–").font(TSType.hero).foregroundStyle(TS.ink)
                             .minimumScaleFactor(0.6).lineLimit(1)
@@ -395,9 +437,10 @@ struct TSTestFace: View {
                     .accessibilityLabel("Súlytrend tempó, \(p)" + verdict.spoken)
                     .accessibilityHint("Megnyitja a Súly részleteit")
                 }
+                weightLogButton
             }
         }
-        .padding(14)
+        .padding(TS.pad)
         .frame(maxWidth: .infinity, alignment: .leading)
         .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
     }
@@ -545,7 +588,7 @@ struct TSTestFace: View {
             TSRidge(series.map { Optional($0) }, tint: TS.mossLight, highlight: series.count - 1, height: 56)
                 .allowsHitTesting(false)
         }
-        .padding(14)
+        .padding(TS.pad)
         .frame(maxWidth: .infinity, alignment: .leading)
         .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
         .contentShape(Rectangle())

@@ -21,15 +21,12 @@ struct TSEdzesHeted: View {
     var body: some View {
         VStack(alignment: .leading, spacing: TS.gap) {
             TSPanel {
-                VStack(alignment: .leading, spacing: 10) {
-                    // The week scope as a tiny chip, not a heading; each tile's VoiceOver label carries it too.
-                    TSBadge("hét", tint: TS.ink2).accessibilityHidden(true)
-                    let layout = typeSize.isAccessibilitySize
-                        ? AnyLayout(VStackLayout(spacing: 10))
-                        : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
-                    layout {
-                        ForEach(loads) { l in tile(l) }
-                    }
+                // The week scope is the gauges' unit („/hét"); each tile's VoiceOver label carries it too.
+                let layout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(spacing: TS.stack))
+                    : AnyLayout(HStackLayout(alignment: .top, spacing: TS.stack))
+                layout {
+                    ForEach(loads) { l in tile(l) }
                 }
             }
             sportPanel
@@ -53,13 +50,13 @@ struct TSEdzesHeted: View {
         return VStack(spacing: 8) {
             TSGauge(value: Double(l.value), range: 0...Double(max(1, l.top)),
                     band: l.status == .calibrating ? nil : Double(l.low)...Double(max(l.low, l.high)),
-                    tint: v.tint, size: 92, figure: "\(l.value)")
+                    tint: v.tint, size: 92, figure: "\(l.value)", unit: "/hét")
                 .tsMark(v.mark, tint: v.markTint)
             Text(l.title).font(TSType.labelStrong).foregroundStyle(TS.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 12).padding(.horizontal, 8)
+        .padding(.vertical, TS.stack).padding(.horizontal, 8)
         .tsGlass(in: tsEdzesTile, .inner)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("A héten: \(l.accessibility)")
@@ -68,8 +65,8 @@ struct TSEdzesHeted: View {
     // MARK: sport
 
     private var sportPanel: some View {
-        TSPanel(actionTitle: "Részletek", action: actions.openSport) {
-            VStack(alignment: .leading, spacing: 10) {
+        TSPanel {
+            VStack(alignment: .leading, spacing: TS.stack) {
                 HStack(alignment: .center, spacing: 8) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text("\(sport.done)").font(TSType.number).foregroundStyle(TS.ink)
@@ -81,13 +78,14 @@ struct TSEdzesHeted: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(sportCount)
                     Spacer(minLength: 8)
-                    TSRoundButton("plus", label: "Rögzítés", action: actions.logSport)
+                    TSRoundButton("list.bullet", label: "Részletek", kind: .glass, size: 44, action: actions.openSport)
+                    TSRoundButton("plus", label: "Rögzítés", size: 44, action: actions.logSport)
                         .accessibilityHint("Egy sportalkalom rögzítése")
                 }
                 if sport.rows.isEmpty {
                     Text("Nincs tervezett sport").font(TSType.label).foregroundStyle(TS.ink2)
                 } else {
-                    VStack(spacing: 8) { ForEach(sport.rows.prefix(3)) { row($0) } }
+                    VStack(spacing: TS.stack) { ForEach(sport.rows.prefix(3)) { row($0) } }
                     if sport.rows.count > 3 {
                         Text("+\(sport.rows.count - 3)").font(TSType.small).foregroundStyle(TS.ink2)
                             .accessibilityLabel("További \(sport.rows.count - 3) alkalom a Részletekben")
@@ -185,7 +183,7 @@ struct TSEdzesIzmok: View {
             if muscles.isEmpty {
                 TSEmpty("Még nincs terhelés")
             } else {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: TS.stack) {
                     legend
                     VStack(spacing: 8) {
                         ForEach(Array(muscles.enumerated()), id: \.element.id) { i, m in row(m, seed: i) }
@@ -301,7 +299,7 @@ struct TSEdzesTovabb: View {
 
     private var buildCard: some View {
         TSPanel {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: TS.stack) {
                 HStack(alignment: .center, spacing: 14) {
                     TSIllustration(.leaf, radius: 18).frame(width: 72, height: 72)
                     Text(TSEdzesCopy.buildTitle).font(.title3.bold()).foregroundStyle(TS.ink)
@@ -324,7 +322,7 @@ struct TSEdzesMezoCard: View {
     var body: some View {
         Button(action: onOpen) {
             TSPanel {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: TS.stack) {
                     ViewThatFits(in: .horizontal) {
                         HStack(alignment: .top, spacing: 8) {
                             heading

@@ -249,10 +249,9 @@ struct TSEdzesGlance: View {
                 }
             if today.progress != nil || !today.facts.isEmpty || !quietActs.isEmpty {
                 TSPanel {
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: TS.stack) {
                         if let p = today.progress { progress(p) }
-                        if !today.facts.isEmpty { tiles }
-                        TSEdzesChips(acts: quietActs)
+                        factsRow
                     }
                 }
             }
@@ -355,11 +354,41 @@ struct TSEdzesGlance: View {
     private var tiles: some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 8))
         return layout {
             ForEach(today.facts) { f in
                 TSIconValue(f.icon, f.value, label: f.label)
+                    .frame(maxWidth: typeSize.isAccessibilitySize ? nil : .infinity)
             }
+        }
+    }
+
+    /// One row: the facts spread evenly, the quiet acts (Másik nap…) as round glass icons at the trailing end.
+    @ViewBuilder private var factsRow: some View {
+        if !today.facts.isEmpty || !quietActs.isEmpty {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: TS.stack) {
+                    tiles
+                    HStack(spacing: 8) { actButtons }
+                }
+            } else {
+                HStack(alignment: .center, spacing: 8) {
+                    if !today.facts.isEmpty {
+                        tiles
+                    } else {
+                        Spacer(minLength: 0)
+                    }
+                    HStack(spacing: 8) { actButtons }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var actButtons: some View {
+        ForEach(quietActs) { a in
+            TSRoundButton(a.id == "Másik nap" || a.id == "Másik napot csinálok ma" ? "calendar" : a.icon,
+                          label: a.id, kind: .glass, size: 44, action: a.action)
+                .accessibilityHint(a.hint)
         }
     }
 
@@ -381,7 +410,7 @@ struct TSEdzesGlance: View {
 
     private var calm: some View {
         TSPanel {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: TS.stack) {
                 let layout = typeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
                     : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
@@ -448,7 +477,7 @@ struct TSEdzesGlance: View {
 
     private var build: some View {
         TSPanel {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: TS.stack) {
                 let layout = typeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
                     : AnyLayout(HStackLayout(alignment: .center, spacing: 14))

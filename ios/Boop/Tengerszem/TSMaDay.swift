@@ -20,7 +20,7 @@ struct TSMaDayRows: View {
 
     var body: some View {
         TSPanel {
-            VStack(spacing: 10) {
+            VStack(spacing: TS.stack) {
                 TSMaFoodRow(day: brief.day, points: kajaPoints, onOpen: onKaja)
                 TSMaMoveRow(day: brief.day, today: today, onOpen: onSport)
                 if today {
@@ -45,11 +45,16 @@ private struct TSMaDayRow<Content: View>: View {
     let spoken: String
     let hint: String
     let action: () -> Void
+    /// The row's trailing anchor: a 52 pt gauge (all rows the same).
+    var trailing: AnyView? = nil
     @ViewBuilder let content: () -> Content
+
+    /// One gauge size for every row of the day.
+    static var gaugeSize: CGFloat { 52 }
 
     var body: some View {
         Button(action: action) {
-            HStack(alignment: .center, spacing: 14) {
+            HStack(alignment: .center, spacing: TS.stack) {
                 // round 3: the reference's thin line icon on a round glass pebble, with a thin ring for how far the day got
                 ZStack {
                     Color.clear.tsGlass(in: Circle(), .inner)
@@ -65,9 +70,10 @@ private struct TSMaDayRow<Content: View>: View {
                 .accessibilityHidden(true)
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 content()
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity, minHeight: TSMaDayRow.gaugeSize, alignment: .leading)
+                if let trailing { trailing.frame(width: TSMaDayRow.gaugeSize, height: TSMaDayRow.gaugeSize) }
             }
-            .padding(12)
+            .padding(TS.stack)
             .frame(minHeight: TS.touch)
             .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
             .contentShape(Rectangle())
@@ -95,16 +101,13 @@ private struct TSMaFoodRow: View {
         TSMaDayRow(icon: "fork.knife", tint: TS.ochre,
                    level: Double(day.kcalSoFar) / Double(max(day.kcalTarget, 1)),
                    spoken: "Étel: \(day.kcalSoFar) a \(day.kcalTarget) kilokalóriából. Fehérje \(day.proteinG) gramm, szénhidrát \(day.carbsG) gramm, zsír \(day.fatG) gramm\(points.map { ". \($0) pont" } ?? "")",
-                   hint: "Megnyitja az Étel oldalt", action: onOpen) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
-                    if let points { TSBadge("\(points) pont", tint: TS.ochreText) }
-                    Spacer(minLength: 8)
-                    TSGauge(value: Double(day.kcalSoFar), range: 0...Double(max(day.kcalTarget, 1)), tint: TS.ochre,
-                            size: 58, figure: maThousands(day.kcalSoFar), unit: "kcal")
-                }
+                   hint: "Megnyitja az Étel oldalt", action: onOpen,
+                   trailing: AnyView(TSGauge(value: Double(day.kcalSoFar), range: 0...Double(max(day.kcalTarget, 1)), tint: TS.ochre,
+                                             size: TSMaDayRow.gaugeSize, figure: maThousands(day.kcalSoFar), unit: "kcal"))) {
+            VStack(alignment: .leading, spacing: 6) {
+                if let points { TSBadge("\(points) pont", tint: TS.ochreText) }
                 let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                                                          : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+                                                          : AnyLayout(HStackLayout(alignment: .top, spacing: 6))
                 layout {
                     ForEach(Array(grams.enumerated()), id: \.offset) { _, item in
                         TSIconValue(item.0.symbol, "\(item.1)", unit: "g", tint: item.0.tint, progress: item.2,
@@ -129,22 +132,19 @@ private struct TSMaMoveRow: View {
     var body: some View {
         let it = MaSportItem(day)
         let ask = it != nil && today && it?.done == false && it?.gym == true
+        let steps = day.steps
         TSMaDayRow(icon: it?.gym == true ? "dumbbell" : "figure.walk", tint: TS.stone,
-                   level: day.steps.map { Double($0) / Double(max(day.stepsGoal, 1)) },
+                   level: steps.map { Double($0) / Double(max(day.stepsGoal, 1)) },
                    spoken: spoken(it), hint: ask ? "Megkérdezi, elindítod-e az edzést" : "Megnyitja az Edzés fület",
-                   action: { if ask { asking = true } else { onOpen() } }) {
-            HStack(spacing: 8) {
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(it?.title ?? "Ma pihenőnap").font(TSType.bodyStrong).foregroundStyle(TS.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let it, it.done {
-                        Label("Kész", systemImage: "checkmark").font(TSType.small.weight(.semibold)).foregroundStyle(TS.sageText)
-                    }
-                }
-                Spacer(minLength: 8)
-                if let steps = day.steps {
-                    TSGauge(value: Double(steps), range: 0...Double(max(day.stepsGoal, 1)), tint: TS.stone, size: 58,
-                            figure: maThousands(steps), symbol: "shoeprints.fill")
+                   action: { if ask { asking = true } else { onOpen() } },
+                   trailing: steps.map { AnyView(TSGauge(value: Double($0), range: 0...Double(max(day.stepsGoal, 1)), tint: TS.stone,
+                                                         size: TSMaDayRow.gaugeSize, figure: maThousands($0), symbol: "shoeprints.fill")) }) {
+            // main line: the workout's name (a finished one carries a small check, read out by the row's label)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(it?.title ?? "Ma pihenőnap").font(TSType.bodyStrong).foregroundStyle(TS.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let it, it.done {
+                    Image(systemName: "checkmark").font(TSType.small.weight(.semibold)).foregroundStyle(TS.sageText)
                 }
             }
         }
@@ -191,15 +191,23 @@ private struct TSMaHealthRow: View {
         TSMaDayRow(icon: "heart", tint: TS.rose,
                    level: summary.map { Double($0.normal) / Double(max($0.checked, 1)) },
                    mark: off ? "waveform.path.ecg" : nil, markTint: TS.rose,
-                   spoken: "Egészségfigyelő: \(headline). \(sub)", hint: "Megnyitja a Test fület", action: onOpen) {
-            HStack(spacing: 8) {
-                if summary == nil, !waiting {
-                    Text(headline).font(TSType.small).foregroundStyle(TS.ink2).lineLimit(2)
+                   spoken: "Egészségfigyelő: \(headline). \(sub)", hint: "Megnyitja a Test fület", action: onOpen,
+                   trailing: AnyView(TSGauge(value: summary.map { Double($0.normal) }, range: 0...Double(max(summary?.checked ?? 1, 1)),
+                                             tint: TS.rose, size: TSMaDayRow.gaugeSize,
+                                             figure: summary.map { "\($0.normal)/\($0.checked)" } ?? "–")
+                       .tsFogIf(waiting))) {
+            // middle: the metrics that are off today as small marks (the summary exposes only those, no invented data);
+            // before there is a summary, the one short reason stays
+            if let summary, !summary.off.isEmpty {
+                HStack(spacing: TS.stack) {
+                    ForEach(Array(summary.off.enumerated()), id: \.offset) { _, f in
+                        Image(systemName: Self.symbol(f.item)).font(.system(size: 17, weight: .regular))
+                            .foregroundStyle(TS.blushText)
+                    }
                 }
-                Spacer(minLength: 8)
-                TSGauge(value: summary.map { Double($0.normal) }, range: 0...Double(max(summary?.checked ?? 1, 1)),
-                        tint: TS.rose, size: 46, figure: summary.map { "\($0.normal)/\($0.checked)" } ?? "–")
-                    .tsFogIf(waiting)
+                .accessibilityHidden(true)
+            } else if summary == nil, !waiting {
+                Text(headline).font(TSType.small).foregroundStyle(TS.ink2).lineLimit(2)
             }
         }
         // the scale's values count too: read the Súly snapshot once the page has settled (never at launch itself)
@@ -207,6 +215,31 @@ private struct TSMaHealthRow: View {
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled else { return }
             await suly?.load()
+        }
+    }
+}
+
+extension TSMaHealthRow {
+    /// A line icon per measured item.
+    fileprivate static func symbol(_ item: BodyItem) -> String {
+        switch item {
+        case .vital(let k):
+            switch k {
+            case .restingHr: "heart"
+            case .hrv: "waveform.path.ecg"
+            case .respRate: "lungs"
+            case .spo2: "drop"
+            case .wristTemp: "thermometer.medium"
+            case .steps: "shoeprints.fill"
+            case .activeKcal: "flame"
+            }
+        case .sleep: "moon"
+        case .sparse(let k):
+            switch k {
+            case .bodyFat: "percent"
+            case .leanMass: "figure.strengthtraining.traditional"
+            case .vo2max: "lungs.fill"
+            }
         }
     }
 }

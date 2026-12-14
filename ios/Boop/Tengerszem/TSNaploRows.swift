@@ -16,7 +16,7 @@ struct TSNaploAverages: View {
 
     var body: some View {
         TSPanel {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: TS.stack) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { i, a in block(a, labelled: i == 0) }
             }
         }
@@ -25,7 +25,7 @@ struct TSNaploAverages: View {
     }
 
     private func block(_ a: NaploDayAverage, labelled: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: TS.stack) {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 4) { title(a); figure(a) }
             } else {
@@ -42,7 +42,7 @@ struct TSNaploAverages: View {
             stones(a)
             momentValues(a, labelled: labelled)
         }
-        .padding(14)
+        .padding(TS.pad)
         .frame(maxWidth: .infinity, alignment: .leading)
         .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
         .accessibilityElement(children: .ignore)
@@ -139,7 +139,7 @@ struct TSNaploFold<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: TS.stack) {
             Button {
                 withAnimation(still ? nil : TSMotion.component) { open.toggle() }
             } label: {
@@ -159,8 +159,8 @@ struct TSNaploFold<Content: View>: View {
                 content.transition(still ? .opacity : .opacity.combined(with: .offset(y: -6)))
             }
         }
-        .padding(.horizontal, 16).padding(.vertical, 6)
-        .padding(.bottom, open ? 10 : 0)
+        .padding(.horizontal, TS.pad).padding(.vertical, 6)
+        .padding(.bottom, open ? TS.stack : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
         .tsGlass(in: RoundedRectangle(cornerRadius: TS.rCard, style: .continuous), .pane)
     }

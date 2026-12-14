@@ -103,11 +103,11 @@ extension NaploPage {
         // Deep dive — the long tails fold, A heted last
         VStack(alignment: .leading, spacing: TS.gap) {
             TSNaploFold("Kézi rögzítés", startOpen: Self.tsStartsOpen("manual")) {
-                VStack(alignment: .leading, spacing: 8) { tsManualRows(env, day: d, isToday: isToday) }
+                VStack(alignment: .leading, spacing: TS.stack) { tsManualRows(env, day: d, isToday: isToday) }
             }
             .id("manual")
             TSNaploFold("Automatikus", startOpen: Self.tsStartsOpen("auto")) {
-                VStack(alignment: .leading, spacing: 8) { tsAutoRows(env, day: d, brief: brief?.date == d ? brief : nil) }
+                VStack(alignment: .leading, spacing: TS.stack) { tsAutoRows(env, day: d, brief: brief?.date == d ? brief : nil) }
             }
             .id("auto")
             hetedRow

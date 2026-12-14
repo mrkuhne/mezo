@@ -35,7 +35,7 @@ struct TSEtelMacros: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                                                   : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
         TSPanel {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: TS.stack) {
                 TSSegment([(true, "Gramm"), (false, "Százalék")], selected: grams) { grams = $0 }
                 if total > 0 {
                     TSSplit(macros.map { TSSplit.Part(id: $0.id, value: $0.value * $0.kcalPer, color: $0.color) })
@@ -74,13 +74,16 @@ struct TSEtelGoals: View {
     var body: some View {
         let (met, of) = model.goalsMet
         TSPanel {
-            VStack(alignment: .leading, spacing: 14) {
-                TSIconValue("checkmark.circle", "\(met) / \(of)", tint: TS.sageText, label: "Teljesült célok")
+            VStack(alignment: .leading, spacing: TS.stack) {
+                HStack(alignment: .center, spacing: 12) {
+                    TSIconValue("checkmark.circle", "\(met) / \(of)", tint: TS.sageText, label: "Teljesült célok")
+                    Spacer(minLength: 8)
+                    TSRoundButton("chevron.right", label: "Minden cél", kind: .glass, size: 44, action: onOpen)
+                        .accessibilityHint("Megnyitja az összes célt")
+                }
                 group(model.goalsEnergy, lead: "Energia")
                 group(Array(model.goalsTarget.prefix(3)), lead: "Érd el", more: model.goalsTarget.count - 3)
                 group(model.goalsLimit, lead: "Ne lépd túl")
-                TSButton("Minden cél", kind: .secondary, action: onOpen)
-                    .accessibilityHint("Megnyitja az összes célt")
             }
         }
     }
@@ -89,17 +92,16 @@ struct TSEtelGoals: View {
     /// `lead` is only spoken by VoiceOver.
     @ViewBuilder private func group(_ goals: [KVGoal], lead: String, more: Int = 0) -> some View {
         if !goals.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(goals) { row($0, lead: lead) }
-                }
-                .tsEtelInner()
+            VStack(alignment: .leading, spacing: TS.stack) {
+                ForEach(goals) { row($0, lead: lead) }
                 if more > 0 {
+                    // The overflow count sits at the group's trailing inset, inside the card (never on a row of its own outside it).
                     Text(verbatim: "+\(more)").font(TSType.small).foregroundStyle(TS.ink2)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .accessibilityLabel("további \(more) cél")
                 }
             }
+            .tsEtelInner()
         }
     }
 
@@ -112,11 +114,17 @@ struct TSEtelGoals: View {
         return VStack(alignment: .leading, spacing: 6) {
             layout {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(verbatim: g.name).font(TSType.label).foregroundStyle(TS.ink)
-                    if g.own {
-                        Image(systemName: "person.crop.circle").font(.footnote).foregroundStyle(TS.sageText)
-                            .accessibilityLabel("saját cél")
+                    // One icon column on every row: the „own goal" mark or an empty slot, so names align across rows.
+                    Group {
+                        if g.own {
+                            Image(systemName: "person.crop.circle").font(.footnote).foregroundStyle(TS.sageText)
+                        } else {
+                            Color.clear
+                        }
                     }
+                    .frame(width: 18, height: 14)
+                    .accessibilityHidden(true)
+                    Text(verbatim: g.name).font(TSType.label).foregroundStyle(TS.ink)
                 }
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
                 if let v = g.value {
@@ -155,7 +163,7 @@ struct TSEtelQuality: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                                                   : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
         TSPanel {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: TS.stack) {
                 layout {
                     stat("leaf", "Minőség", value: model.locked ? nil : model.qualityWord.map(kajaSentence),
                          note: "\(model.factors.filter { $0.points > 0 }.count) pozitív tényező",
@@ -212,11 +220,8 @@ struct TSEtelGlucoseRidge: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                TSBadge("Vércukor · becsült", tint: TS.skyText)
-                Spacer(minLength: 0)
-            }
+        VStack(alignment: .leading, spacing: TS.stack) {
+            headRow
             ZStack(alignment: .topLeading) {
                 TSRidge(values, tint: TS.dusk, range: 0...1.1, height: 120)
                     .accessibilityHidden(true)
@@ -250,19 +255,31 @@ struct TSEtelGlucoseRidge: View {
             }
             .frame(height: 16)
             .accessibilityHidden(true)
-            legend
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Becsült vércukorhatás a nap során, étkezésenként")
     }
 
-    private var legend: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                                                  : AnyLayout(HStackLayout(spacing: 14))
-        return layout {
+    /// The badge leads, the three-key legend is the row's trailing anchor — one row, nothing alone.
+    private var headRow: some View {
+        let keys = Group {
             key(.low, "minus", "szépen simít")
             key(.mid, "waveform.path", "szelídebb domb")
             key(.high, "bolt", "megdobja")
+        }
+        return Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 6) {
+                    TSBadge("Vércukor · becsült", tint: TS.skyText)
+                    keys
+                }
+            } else {
+                HStack(spacing: 14) {
+                    TSBadge("Vércukor · becsült", tint: TS.skyText)
+                    Spacer(minLength: 8)
+                    keys
+                }
+            }
         }
     }
 
@@ -287,7 +304,7 @@ struct TSEtelFactors: View {
     var body: some View {
         let all = KVFactor.all(model.factors)
         TSPanel {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: TS.stack) {
                 Button {
                     withAnimation(still ? nil : TSMotion.component) { open.toggle() }
                 } label: {
@@ -305,7 +322,7 @@ struct TSEtelFactors: View {
                 .accessibilityValue(open ? "nyitva" : "csukva")
                 .accessibilityHint(open ? "Becsukja a részt" : "Kinyitja a részt")
                 if open {
-                    VStack(spacing: 8) {
+                    VStack(spacing: TS.stack) {
                         ForEach(all) { f in row(f) }
                     }
                     .transition(still ? .opacity : .opacity.combined(with: .offset(y: -8)))
@@ -350,7 +367,7 @@ struct TSEtelDoors: View {
 
     var body: some View {
         TSPanel {
-            VStack(spacing: 8) {
+            VStack(spacing: TS.stack) {
                 door(TSRow(icon: "magnifyingglass", title: "Receptek · Ételek · Kamra", action: onSearch))
                     .accessibilityHint("Megnyitja a kereső oldalt")
                 if let menu {

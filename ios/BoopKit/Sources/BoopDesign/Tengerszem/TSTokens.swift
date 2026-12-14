@@ -94,6 +94,11 @@ public enum TS {
     public static let margin: CGFloat = 20
     public static let gap: CGFloat = 16
     public static let gapL: CGFloat = 28
+    /// Round 6 (spatial order): the one inner inset of every card, and the one vertical rhythm inside a card.
+    public static let pad: CGFloat = 16
+    public static let stack: CGFloat = 12
+    /// The door picture and the small gauge: one size everywhere so stacked doors read as a list.
+    public static let picture: CGFloat = 56
     public static let rChip: CGFloat = 12
     public static let rInner: CGFloat = 14
     public static let rCard: CGFloat = 22

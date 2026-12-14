@@ -17,7 +17,7 @@ struct TSEtelJobs: View {
 
     var body: some View {
         TSPanel {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: TS.stack) {
                 ForEach(cards) { card in
                     row(card).tsEtelInner()
                 }
@@ -143,7 +143,7 @@ struct TSEtelMeals: View {
 
     var body: some View {
         TSPanel {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: TS.stack) {
                 TSSegment([(false, "Étkezések"), (true, "Óránként")], selected: gridOpen) { gridOpen = $0 }
                 if gridOpen {
                     TSEtelHourGrid(model: model, onMeal: onMeal, onAdd: onAdd)
@@ -213,7 +213,7 @@ struct TSEtelMealCard: View {
                 }
                 .foregroundStyle(.white.opacity(0.92))
             }
-            .padding(12)
+            .padding(TS.pad)
             .frame(maxWidth: .infinity, minHeight: 170, alignment: .leading)
             .background {
                 Color.clear
@@ -265,7 +265,7 @@ struct TSEtelHourGrid: View {
                 row(h, meals: byHour[h] ?? [], now: now == h)
             }
         }
-        .padding(.horizontal, 12).padding(.vertical, 4)
+        .padding(.horizontal, TS.pad).padding(.vertical, 4)
         .frame(maxWidth: .infinity, alignment: .leading)
         .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
     }

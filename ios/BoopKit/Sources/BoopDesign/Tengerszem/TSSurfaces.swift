@@ -76,7 +76,7 @@ private struct TSGlassModifier<S: InsettableShape>: ViewModifier {
 public struct TSCard<Content: View>: View {
     private let padding: CGFloat
     private let content: Content
-    public init(padding: CGFloat = 18, @ViewBuilder content: () -> Content) {
+    public init(padding: CGFloat = TS.pad, @ViewBuilder content: () -> Content) {
         self.padding = padding; self.content = content()
     }
     public var body: some View {
@@ -89,7 +89,7 @@ public struct TSMistPane<Content: View>: View {
     private let padding: CGFloat
     private let radius: CGFloat
     private let content: Content
-    public init(padding: CGFloat = 18, radius: CGFloat = TS.rCard, @ViewBuilder content: () -> Content) {
+    public init(padding: CGFloat = TS.pad, radius: CGFloat = TS.rCard, @ViewBuilder content: () -> Content) {
         self.padding = padding; self.radius = radius; self.content = content()
     }
     public var body: some View {

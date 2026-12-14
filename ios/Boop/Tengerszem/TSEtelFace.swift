@@ -189,41 +189,62 @@ struct TSEtelFace: View {
         let scaled = m.burned != nil || m.eaten > 0
         let burnedSpoken: String = m.burned.map { "\(huInt($0)) kilokalória" } ?? "nincs adat"
         let spoken = "\(title): \(signed) kilokalória. Égetett: \(burnedSpoken), evett: \(huInt(m.eaten)) kilokalória."
-        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
-                             : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
         let tiles = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                             : AnyLayout(HStackLayout(spacing: 10))
         return TSPanel {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .center, spacing: 8) {
-                    Spacer(minLength: 8)
-                    logButton(m, proxy: proxy)
-                }
-                layout {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(verbatim: signed).font(TSType.hero).foregroundStyle(TS.ink)
-                            .lineLimit(1).minimumScaleFactor(0.55)
-                            .contentTransition(.numericText())
-                        Text("kcal").font(TSType.small).foregroundStyle(TS.ink2)
+            VStack(alignment: .leading, spacing: TS.stack) {
+                // Leading anchor: the figure; trailing anchor: the day score (one row, centred).
+                if stacked {
+                    VStack(alignment: .leading, spacing: TS.stack) {
+                        netFigure(signed, spoken: spoken)
+                        scoreBadge(m)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(spoken)
-                    scoreBadge(m)
+                } else {
+                    HStack(alignment: .center, spacing: 12) {
+                        netFigure(signed, spoken: spoken)
+                        scoreBadge(m)
+                    }
                 }
                 if scaled {
                     TSEtelBalance(fraction: (Double(min(max(net, -1500), 1500)) + 1500) / 3000)
                         .accessibilityHidden(true)
                 }
-                tiles {
-                    TSIconValue("flame", m.burned.map(huInt) ?? "–", unit: "kcal", tint: TS.sageText, label: "Égetett")
-                        .tsEtelInner()
-                    TSIconValue("fork.knife", huInt(m.eaten), unit: "kcal", tint: TS.sageText, label: "Evett")
-                        .tsEtelInner()
+                // The two kcal cells share the width; the „+" is the row's trailing anchor.
+                if stacked {
+                    VStack(alignment: .leading, spacing: 10) {
+                        tilesPair(m, tiles)
+                        logButton(m, proxy: proxy)
+                    }
+                } else {
+                    HStack(alignment: .center, spacing: 10) {
+                        tilesPair(m, tiles)
+                        logButton(m, proxy: proxy)
+                    }
                 }
-                .accessibilityHidden(true)
             }
         }
+    }
+
+    private func netFigure(_ signed: String, spoken: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(verbatim: signed).font(TSType.hero).foregroundStyle(TS.ink)
+                .lineLimit(1).minimumScaleFactor(0.55)
+                .contentTransition(.numericText())
+            Text("kcal").font(TSType.small).foregroundStyle(TS.ink2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+    }
+
+    private func tilesPair(_ m: KVModel, _ layout: AnyLayout) -> some View {
+        layout {
+            TSIconValue("flame", m.burned.map(huInt) ?? "–", unit: "kcal", tint: TS.sageText, label: "Égetett")
+                .tsEtelInner()
+            TSIconValue("fork.knife", huInt(m.eaten), unit: "kcal", tint: TS.sageText, label: "Evett")
+                .tsEtelInner()
+        }
+        .accessibilityHidden(true)
     }
 
     /// The day's food score as a small soft round badge with a thin ring; a tap opens the score page, as the old dial.
@@ -264,10 +285,10 @@ struct TSEtelFace: View {
     /// since an hour's „+" is how that day takes a meal (the old page's backdating rule).
     @ViewBuilder private func logButton(_ m: KVModel, proxy: ScrollViewProxy) -> some View {
         if m.isToday {
-            TSRoundButton("plus", label: "Étkezés rögzítése", kind: .primary, size: 38, action: input.onLog)
+            TSRoundButton("plus", label: "Étkezés rögzítése", kind: .primary, size: 44, action: input.onLog)
                 .accessibilityHint("Megnyitja a rögzítést: fotó, leírás, recept, kamra vagy vonalkód")
         } else {
-            TSRoundButton("clock", label: "Étkezés rögzítése erre a napra", kind: .primary, size: 38) {
+            TSRoundButton("clock", label: "Étkezés rögzítése erre a napra", kind: .primary, size: 44) {
                 withAnimation(still ? nil : TSMotion.component) { gridOpen = true }
                 withAnimation(still ? nil : TSMotion.nav) { proxy.scrollTo(TSEtelMeals.gridID, anchor: .top) }
             }
@@ -293,7 +314,7 @@ struct TSEtelFace: View {
                 }
                 .padding(.horizontal, 4)
                 TSPanel {
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: TS.stack) {
                         HStack(spacing: 14) {
                             TSBone(160, height: 48)
                             Spacer(minLength: 0)

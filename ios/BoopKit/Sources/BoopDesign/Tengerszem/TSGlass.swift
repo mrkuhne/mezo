@@ -57,7 +57,7 @@ public struct TSPanel<Content: View>: View {
     private let content: Content
 
     public init(_ title: String? = nil, actionTitle: String? = nil, action: (() -> Void)? = nil,
-                padding: CGFloat = 16, @ViewBuilder content: () -> Content) {
+                padding: CGFloat = TS.pad, @ViewBuilder content: () -> Content) {
         self.title = title; self.actionTitle = actionTitle; self.action = action
         self.padding = padding; self.content = content()
     }
@@ -152,7 +152,7 @@ public struct TSPhotoCard: View {
                         }
                     }
                 }
-                .padding(14)
+                .padding(TS.pad)
             }
             .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
             .clipShape(shape)
@@ -309,6 +309,8 @@ public struct TSDoor: View {
     private let onAction: (() -> Void)?
     private let secondTitle: String?
     private let onSecond: (() -> Void)?
+    private let actionSymbol: String?
+    private let secondSymbol: String?
     private let trailing: AnyView?
     private let mark: String?
     private let markTint: Color
@@ -320,9 +322,11 @@ public struct TSDoor: View {
     public init(_ picture: TSIllustration.Name, eyebrow: String? = nil, title: String, line: String? = nil,
                 badge: String? = nil, actionTitle: String? = nil, onAction: (() -> Void)? = nil,
                 secondTitle: String? = nil, onSecond: (() -> Void)? = nil,
+                actionSymbol: String? = nil, secondSymbol: String? = nil,
                 trailing: AnyView? = nil, mark: String? = nil, markTint: Color = TS.sageText,
                 spoken: String? = nil, below: AnyView? = nil, onOpen: @escaping () -> Void) {
         self.below = below
+        self.actionSymbol = actionSymbol; self.secondSymbol = secondSymbol
         self.trailing = trailing; self.mark = mark; self.markTint = markTint; self.spoken = spoken
         self.picture = picture; self.eyebrow = eyebrow; self.title = title; self.line = line; self.badge = badge
         self.actionTitle = actionTitle; self.onAction = onAction
@@ -330,12 +334,13 @@ public struct TSDoor: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: TS.stack) {
+          HStack(alignment: .center, spacing: 10) {
             Button(action: onOpen) {
                 HStack(alignment: .center, spacing: 14) {
                     if !typeSize.isAccessibilitySize {
-                        TSIllustration(picture, radius: 14).frame(width: 64, height: 64)
-                            .tsMark(mark, tint: markTint, size: 22)
+                        TSIllustration(picture, radius: 14).frame(width: TS.picture, height: TS.picture)
+                            .tsMark(mark, tint: markTint, size: 20)
                     }
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
@@ -353,20 +358,29 @@ public struct TSDoor: View {
                     Spacer(minLength: 4)
                     if let trailing { trailing }
                 }
+                .frame(minHeight: TS.picture)
                 .contentShape(Rectangle())
             }
             .buttonStyle(TSPressStyle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken ?? [eyebrow, title, line, badge].compactMap { $0 }.joined(separator: ", "))
             .accessibilityAddTraits(.isButton)
-            if let actionTitle, let onAction {
+            // round 6 (R4): the door's own actions are round icons at the trailing end of its one row
+            if let actionSymbol, let actionTitle, let onAction {
+                TSRoundButton(actionSymbol, label: actionTitle, kind: .primary, size: 44, action: onAction)
+            }
+            if let secondSymbol, let secondTitle, let onSecond {
+                TSRoundButton(secondSymbol, label: secondTitle, kind: .glass, size: 44, action: onSecond)
+            }
+          }
+            if actionSymbol == nil, let actionTitle, let onAction {
                 HStack(spacing: 10) {
                     TSButton(actionTitle, kind: .secondary, action: onAction)
                     if let secondTitle, let onSecond { TSButton(secondTitle, kind: .ghost, wide: false, action: onSecond) }
                 }
             }
         }
-        .padding(14)
+        .padding(TS.pad)
         .frame(maxWidth: .infinity, alignment: .leading)
         .tsGlass(in: RoundedRectangle(cornerRadius: TS.rCard, style: .continuous), .clear)
     }

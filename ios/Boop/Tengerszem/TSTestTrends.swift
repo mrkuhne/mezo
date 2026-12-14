@@ -32,7 +32,7 @@ struct TSTestTrends: View {
 
     /// One metric group as a glass panel whose small caps title is the fold's button.
     private func group(_ g: TestState.Group, open: Binding<Bool>) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: TS.stack) {
             Button {
                 withAnimation(still ? nil : TSMotion.component) { open.wrappedValue.toggle() }
             } label: {
@@ -51,7 +51,7 @@ struct TSTestTrends: View {
             .accessibilityAddTraits(.isHeader)
             if open.wrappedValue { groupBody(g) }
         }
-        .padding(16)
+        .padding(TS.pad)
         .frame(maxWidth: .infinity, alignment: .leading)
         .tsGlass(in: RoundedRectangle(cornerRadius: TS.rCard, style: .continuous), .pane)
     }
@@ -71,7 +71,7 @@ struct TSTestTrends: View {
                 }
             }
         } else if g.metrics.contains(where: \.measured) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: TS.stack) {
                 ForEach(g.metrics) { m in metric(m) }
             }
         } else {
@@ -86,7 +86,7 @@ struct TSTestTrends: View {
         let values = m.series
         let enough = values.compactMap { $0 }.count > 1
         let last = values.lastIndex(where: { $0 != nil })
-        return VStack(alignment: .leading, spacing: 10) {
+        return VStack(alignment: .leading, spacing: TS.stack) {
             figures(m)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spoken(m, enough: enough))
@@ -100,7 +100,7 @@ struct TSTestTrends: View {
                     .frame(maxWidth: .infinity, minHeight: TS.touch / 2).accessibilityHidden(true)
             }
         }
-        .padding(14)
+        .padding(TS.pad)
         .frame(maxWidth: .infinity, alignment: .leading)
         .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
     }
@@ -110,9 +110,9 @@ struct TSTestTrends: View {
         let worse = m.status?.icon == "exclamationmark.circle.fill"
         let dir = TSDirection(good: TSDirection.isGood(m.status))
         let layout = ax ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                        : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+                        : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
         return layout {
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
                 Image(systemName: m.icon.replacingOccurrences(of: ".fill", with: ""))
                     .font(TSType.body).foregroundStyle(dir == .neutral ? TS.ink2 : dir.text)
                     .frame(width: 38, height: 38)

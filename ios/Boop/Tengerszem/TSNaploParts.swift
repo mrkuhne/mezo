@@ -70,7 +70,7 @@ struct TSNaploGlance: View {
     var body: some View {
         VStack(alignment: .leading, spacing: TS.gap) {
             TSPanel {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: TS.stack) {
                     head
                     HStack(alignment: .top, spacing: 0) {
                         ForEach(Array(moments.enumerated()), id: \.element.slot) { i, m in
@@ -163,8 +163,13 @@ struct TSNaploGlance: View {
             Text(m.title).font(TSType.small.weight(m.state == .now ? .semibold : .regular))
                 .foregroundStyle(m.state == .now ? TS.ink : TS.ink2)
                 .lineLimit(1).minimumScaleFactor(0.8)
-            energy(m)
-            stateMark(m)
+            // The energy line and the „most" / „pótold" mark share one reserved block, so every column's title sits on
+            // the same baseline whichever of them a step carries.
+            VStack(spacing: 4) {
+                energy(m)
+                stateMark(m)
+            }
+            .frame(minHeight: 26, alignment: .top)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
@@ -276,7 +281,7 @@ struct TSNaploReview: View {
 
     var body: some View {
         TSPanel {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: TS.stack) {
                 if !review.chips.isEmpty {
                     NapErtekelesFlow(spacing: 8) {
                         ForEach(review.chips, id: \.self) { chip in
@@ -334,7 +339,7 @@ struct TSNaploJournal: View {
 
     var body: some View {
         TSPanel {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: TS.stack) {
                 if isToday { writer }
                 if let problem {
                     Label(problem, systemImage: "exclamationmark.circle")
@@ -378,14 +383,16 @@ struct TSNaploJournal: View {
             .font(TSType.body)
             .foregroundStyle(TS.ink)
             .focused(typing)
-            .padding(14)
+            .padding(TS.pad)
             .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
             .tsGlass(in: innerShape, .inner)
             .accessibilityLabel("Napló sor")
-        HStack(spacing: 10) { buttons }
+        HStack(spacing: 16) { buttons }
     }
 
     @ViewBuilder private var buttons: some View {
+        // round 6: the three icons are one centred row (Spacer on both sides)
+        Spacer(minLength: 0)
         // round 5c (owner: „egységesítsük három ikonra egy sorban"): one family of round glass icons
         TSIconButton(saving ? "hourglass" : "checkmark", label: saving ? "Mentés folyamatban" : "Mentés",
                      onPlate: false, action: onSave)
