@@ -850,7 +850,7 @@
     },
     "kezikonyv:09-boop/mit-tud-a-beszelgetes": {
       "page_id": "4168968e-752b-8125-a67c-d714e31135b0",
-      "hash": "47b70af37968"
+      "hash": "d28749ad7cae"
     },
     "kezikonyv:10-ai/00-attekintes": {
       "page_id": "4168968e-752b-81bd-be6e-f5cc9ab9e4cd",
@@ -4594,7 +4594,7 @@
     },
     "kezikonyv:07-edzes/21-edzes-ful": {
       "page_id": "42f8968e-752b-81ec-b4e8-c379c77e6d0e",
-      "hash": "2e1c09066eaf"
+      "hash": "21b8ceb6215e"
     },
     "funkciok:sport-izom-faradtsag": {
       "page_id": "42f8968e-752b-8161-bdfb-efc91ce4228b",
@@ -6111,6 +6111,18 @@
     "kiadasok:e3c68a603": {
       "page_id": "4368968e-752b-8119-9fa2-cb0594f02448",
       "hash": "96938a1b970e"
+    },
+    "jegyek:mezo-r36n9.468": {
+      "page_id": "4368968e-752b-815d-b59e-c471ae2ab2ac",
+      "hash": "8b7b38191bc8"
+    },
+    "jegyek:mezo-r36n9.467": {
+      "page_id": "4368968e-752b-819e-9160-c06b10525923",
+      "hash": "2ced07d87409"
+    },
+    "kiadasok:a78111af7": {
+      "page_id": "4368968e-752b-8108-a1ff-dd4c3ab6aa8f",
+      "hash": "7c029e2b0f9b"
     }
   }
 }
