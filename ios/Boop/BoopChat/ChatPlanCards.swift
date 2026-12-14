@@ -42,7 +42,7 @@ struct ChatPlanCard: View {
             let paged = t.kind == .recipe || t.kind == .menu
             let workout = t.kind == .customWorkout
             ChatCardFrame(art: ChatActionLook.art(t), title: t.title, hue: ChatActionLook.hue(t.kind), confirm: t.confirm,
-                          busy: busy, problem: problem, online: online, editing: paged || t.kind == .rutin || t.kind == .questions ? nil : $editing,
+                          busy: busy, problem: problem, online: online, editing: paged || workout || t.kind == .rutin || t.kind == .questions ? nil : $editing,
                           writable: t.writable,
                           second: paged ? ("Megnézem", { page = true }) : workout ? ("Módosítom", { onEdit(action) }) : nil,
                           wide: t.kind == .rutin || t.kind == .questions,

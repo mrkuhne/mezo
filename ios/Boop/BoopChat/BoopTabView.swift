@@ -404,7 +404,10 @@ struct BoopTabView: View {
                     let words = ChatActionText.answerMessage(edited[card.id] ?? card.payload)
                     Task {
                         await chat.confirm(list, edited: edited, online: ritmus?.online ?? true)
-                        if chat.actionProblems[card.id] == nil, !chat.answering { _ = await chat.ask(words, online: ritmus?.online ?? true) }
+                        // only a card the server took: an expired one would send answers Boop cannot use
+                        if chat.actionProblems[card.id] == nil, chat.status(of: card.id) == .done, !chat.answering {
+                            _ = await chat.ask(words, online: ritmus?.online ?? true)
+                        }
                     }
                 } else if let card = list.first, card.kind == .rutin { handOver(card) } else {
                     Task { await chat.confirm(list, edited: edited, online: ritmus?.online ?? true) }
@@ -427,7 +430,8 @@ struct BoopTabView: View {
         model.saveDraft = { name, rows throws(PlanFetchError) in
             let edited = ChatActionText.workoutPayload(card.payload, name: name, rows: rows)
             await chat.confirm([card], edited: [card.id: edited], online: ritmus?.online ?? true)
-            if chat.actionProblems[card.id] != nil { throw PlanFetchError.rejected(nil) }
+            // a refusal, or a card the server put away (expired): the editor stays open with the failure line
+            if chat.actionProblems[card.id] != nil || chat.status(of: card.id) != .done { throw PlanFetchError.rejected(nil) }
             workoutEdit = nil
         }
         workoutEdit = WorkoutEdit(model: model)

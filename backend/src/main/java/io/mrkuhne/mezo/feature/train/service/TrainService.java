@@ -702,7 +702,8 @@ public class TrainService {
             .filter(t -> createdBy.equals(t.getCreatedBy()) && "custom".equals(t.getOrigin()))
             .map(t -> t.getType() + "\n" + exerciseRepository
                 .findByCreatedByAndWorkoutSessionIdInOrderByOrderIndexAsc(createdBy, List.of(id)).stream()
-                .map(x -> x.getName() + " " + x.getWorkingSets() + "x" + x.getRepMin() + "-" + x.getRepMax())
+                // the row id changes on every save (replaceCustomExercises re-inserts), so any edit shows
+                .map(x -> x.getId() + " " + x.getName() + " " + x.getWorkingSets() + "x" + x.getRepMin() + "-" + x.getRepMax())
                 .collect(java.util.stream.Collectors.joining("\n")));
     }
 

@@ -378,19 +378,29 @@ public struct ChatActionText {
     }
 
     /// The card's payload with what he set in the editor: its name and rows (the server checks every number again).
+    /// The editor sends an untouched row without its technique trio and rest (nil = carried over): those come back
+    /// from the card's own row, so Boop's technique, challenge and rest survive a save that changed only the name.
     public static func workoutPayload(_ payload: ChatActionPayload, name: String, rows: [WireExerciseInput]) -> ChatActionPayload {
         var out = payload
         out["name"] = .string(name)
+        let before = (payload["exercises"]?.list ?? []).compactMap(\.object)
+        func card(_ r: WireExerciseInput) -> [String: ChatActionValue]? {
+            if let id = r.catalogId?.lowercased(), let o = before.first(where: { $0["catalogId"]?.text?.lowercased() == id }) { return o }
+            return before.first { $0["name"]?.text == r.name }
+        }
         out["exercises"] = .list(rows.map { r in
+            let old = card(r)
             var o: [String: ChatActionValue] = [
                 "name": .string(r.name), "muscle": .string(r.muscle), "type": .string(r.type),
                 "warmupSets": .number(Double(r.warmupSets)), "sets": .number(Double(r.workingSets)),
                 "repMin": .number(Double(r.repMin)), "repMax": .number(Double(r.repMax)), "rir": .number(Double(r.targetRIR)),
-                "challenge": .bool(r.challenge ?? false)]
+                "challenge": .bool(r.challenge ?? (old?["challenge"] == .bool(true)))]
             if let id = r.catalogId { o["catalogId"] = .string(id) }
             if let kg = r.anchorWeightKg { o["weightKg"] = .number(kg) }
-            if let rest = r.restSec { o["restSec"] = .number(Double(rest)) }
-            if let t = r.technique, t != "none" { o["technique"] = .string(t) }
+            if let rest = r.restSec { o["restSec"] = .number(Double(rest)) } else if let rest = old?["restSec"] { o["restSec"] = rest }
+            if r.challenge == nil {
+                if let t = old?["technique"] { o["technique"] = t }   // pick untouched: the card's
+            } else if let t = r.technique, t != "none" { o["technique"] = .string(t) }
             return .object(o)
         })
         return out

@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.chataction.tools;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.mrkuhne.mezo.feature.chataction.config.ChatActionsEnabled;
 import io.mrkuhne.mezo.feature.chataction.service.ActionPayload;
 import java.util.List;
@@ -224,10 +226,25 @@ public class ProposeTools {
         return drafter.draft(context, "questions", ActionPayload.of("topic", topic), false);
     }
 
-    /** One exercise of a custom workout as Boop asks for it. */
+    /**
+     * One exercise of a custom workout as Boop asks for it. A bare name is accepted too: the real model sends
+     * {@code ["Incline DB Press", ...]} as often as objects (eval 2026-12-14).
+     */
     public record WorkoutExercise(
             @ToolParam(description = "A gyakorlat neve PONTOSAN úgy, ahogy a get_exercise_catalog adja.") String name,
-            @ToolParam(required = false, description = "Munkasorozatok száma, 1–10; alapértelmezés: 3.") Integer sets) {}
+            @ToolParam(required = false, description = "Munkasorozatok száma, 1–10; alapértelmezés: 3.") Integer sets) {
+
+        @JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
+        public WorkoutExercise(@JsonProperty("name") String name, @JsonProperty("sets") Integer sets) {
+            this.name = name;
+            this.sets = sets;
+        }
+
+        @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
+        public static WorkoutExercise named(String name) {
+            return new WorkoutExercise(name, null);
+        }
+    }
 
     @Tool(name = "propose_custom_workout", description = "Kártyát készít egy mára összeállított egyedi konditermi edzéshez. "
             + "Csak a kérdéskártya megválaszolása után, a válaszokhoz igazítva (idő → gyakorlatszám és sorozatok, fáradt "

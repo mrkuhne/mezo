@@ -211,6 +211,12 @@ struct ChatActionWorkoutTests {
         let first = out["exercises"]?.list?.first?.object
         #expect(out["name"] == .string("Mell") && out["replacesPlanned"] == .bool(true))
         #expect(first?["sets"] == .number(2) && first?["weightKg"] == .number(62.5) && first?["technique"] == nil)
+        #expect(first?["challenge"] == .bool(false), "his explicit no-challenge stays")
+        var untouched = input
+        untouched.challenge = nil
+        untouched.technique = nil
+        let kept = ChatActionText.workoutPayload(workout, name: "Mell", rows: [untouched])["exercises"]?.list?.first?.object
+        #expect(kept?["challenge"] == .bool(true) && kept?["restSec"] == .number(150), "an untouched row keeps the card's pick and rest")
     }
 
     @Test func testQuestions_needEveryAnswerAndSayThem() {

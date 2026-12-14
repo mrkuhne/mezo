@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /** The questions card and the custom workout card (mezo-r36n9.449): questions first, then a saved, undoable workout. */
+@org.springframework.context.annotation.Import(ChatActionPlanIT.ClockConfig.class)
 class ChatActionCustomWorkoutIT extends AbstractChatActionIT {
 
     private static final String[] DAY = {"Hét", "Ked", "Sze", "Csü", "Pén", "Szo", "Vas"};
@@ -91,6 +92,48 @@ class ChatActionCustomWorkoutIT extends AbstractChatActionIT {
         List<Map<String, Object>> qs = (List<Map<String, Object>>) card.getPayload().get("questions");
         assertThat(qs).extracting(q -> q.get("id")).containsExactly("time", "feel", "effort", "planned");
         assertThat((String) qs.get(3).get("text")).contains("17:30");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void testCustomWorkout_shouldTakeBareNames_whenTheModelSendsStrings() {
+        answerQuestions("medium");
+        ChatAction card = propose(user, "propose_custom_workout",
+            "{\"name\":\"Mell\",\"exercises\":[\"" + press + "\",\"" + fly + "\"],\"replacesPlanned\":false}");
+        List<Map<String, Object>> rows = (List<Map<String, Object>>) card.getPayload().get("exercises");
+        assertThat(rows).extracting(r -> r.get("sets")).containsExactly(3, 3);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired private ChatActionPlanIT.SettableClock clock;
+
+    @org.junit.jupiter.api.AfterEach
+    void resetClock() {
+        clock.delegate = java.time.Clock.systemUTC();
+    }
+
+    private void at(int day, int hour, int minute) {
+        java.time.ZoneId bud = java.time.ZoneId.of("Europe/Budapest");
+        clock.delegate = java.time.Clock.fixed(LocalDate.now(bud).plusDays(day).atTime(hour, minute).atZone(bud).toInstant(), bud);
+    }
+
+    @Test
+    void testCustomWorkout_shouldStillSave_whenTappedLateTheSameDay() {
+        at(0, 8, 0);
+        answerQuestions("medium");
+        ChatAction card = workout(",\"replacesPlanned\":false");
+        at(0, 21, 30);
+        assertThat(actions.confirm(user, card.getId(), null).getStatus()).isEqualTo("done");
+    }
+
+    @Test
+    void testCustomWorkout_shouldNotSkipTomorrowsWorkout_whenTappedAfterMidnight() {
+        at(0, 22, 30);
+        answerQuestions("medium");
+        ChatAction card = workout(",\"replacesPlanned\":true");
+        at(1, 0, 30);
+        ChatAction late = actions.confirm(user, card.getId(), null);
+        assertThat(late.getStatus()).isEqualTo("expired");
+        assertThat(trainService.listCustomWorkouts(user)).isEmpty();
     }
 
     @Test

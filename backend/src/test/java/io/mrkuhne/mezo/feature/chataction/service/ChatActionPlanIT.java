@@ -44,7 +44,7 @@ class ChatActionPlanIT extends AbstractChatActionIT {
 
     /** The real clock, except that a test may set the week it needs. */
     static final class SettableClock extends Clock {
-        private volatile Clock delegate = Clock.systemUTC();
+        volatile Clock delegate = Clock.systemUTC();
 
         @Override public ZoneId getZone() { return delegate.getZone(); }
         @Override public Clock withZone(ZoneId zone) { return delegate.withZone(zone); }

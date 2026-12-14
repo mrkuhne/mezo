@@ -65,11 +65,13 @@ public class CustomWorkoutActionHandler implements ChatActionHandler {
 
     @Override
     public Map<String, Object> prepare(UUID owner, Map<String, Object> input) {
-        if (!cards.existsByCreatedByAndTypeAndStatusAndExecutedAtAfterAndDeletedFalse(owner, QuestionsActionHandler.TYPE,
-                ChatActionStatus.DONE.wire(), today.now().minus(QUESTIONS_FRESH))) {
+        ActionPayload in = new ActionPayload(input);
+        // The gate is for Boop's draft only: a stored or edited card carries the server-set date (the tool cannot send
+        // one), and a card drafted at 8:05 must still save at 20:30.
+        if (!in.has("date") && !cards.existsByCreatedByAndTypeAndStatusAndExecutedAtAfterAndDeletedFalse(owner,
+                QuestionsActionHandler.TYPE, ChatActionStatus.DONE.wire(), today.now().minus(QUESTIONS_FRESH))) {
             throw ChatActionErrors.stale(QUESTIONS_FIRST);
         }
-        ActionPayload in = new ActionPayload(input);
         String name = in.requireText("name").trim();
         if (name.length() > 60) {
             throw ChatActionErrors.field("name");
@@ -79,6 +81,10 @@ public class CustomWorkoutActionHandler implements ChatActionHandler {
             throw ChatActionErrors.field("exercises");
         }
         LocalDate date = today.today();
+        // „helyette" was answered for the card's day: past midnight it must not skip the new day's workout
+        if (in.has("date") && !date.toString().equals(in.text("date"))) {
+            throw ChatActionErrors.stale(ChatActionErrors.DAY_PASSED);
+        }
         Optional<PlannedWorkouts.Gym> planned = workouts.gym(owner, date);
         if (planned.isPresent() && !in.has("replacesPlanned")) {
             throw ChatActionErrors.field("replacesPlanned"); // helyette vagy mellé?
@@ -221,7 +227,7 @@ public class CustomWorkoutActionHandler implements ChatActionHandler {
     /** The catalogue exercise by id, else by name; none or several → which one? */
     private static Entry resolve(String catalogId, String name, List<Entry> all) {
         if (catalogId != null) {
-            Optional<Entry> byId = all.stream().filter(e -> e.id().toString().equals(catalogId)).findFirst();
+            Optional<Entry> byId = all.stream().filter(e -> e.id().toString().equalsIgnoreCase(catalogId)).findFirst();
             if (byId.isPresent()) {
                 return byId.get();
             }
