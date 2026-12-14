@@ -518,39 +518,39 @@
     },
     "kezikonyv:02-ma/elo-fal": {
       "page_id": "41a8968e-752b-8171-9ec2-f9a141185bf9",
-      "hash": "0904b003a363"
+      "hash": "383289c3404e"
     },
     "kezikonyv:02-ma/este-keret": {
       "page_id": "4168968e-752b-812a-b752-e42df8ffcbfd",
-      "hash": "8ace11119806"
+      "hash": "f5e1b266da41"
     },
     "kezikonyv:02-ma/javaslatkartyak": {
       "page_id": "4168968e-752b-81df-b838-dc16bc60bb7c",
-      "hash": "c38e56b0eb77"
+      "hash": "4d66316573f0"
     },
     "kezikonyv:02-ma/kimelo-mod": {
       "page_id": "4168968e-752b-812e-a5ee-d402fb66b38e",
-      "hash": "41984ab03ba4"
+      "hash": "2ffaa956c112"
     },
     "kezikonyv:02-ma/napkozben-idovonal": {
       "page_id": "4168968e-752b-81e1-b499-df1b77032226",
-      "hash": "4c5e40d1cc86"
+      "hash": "e1323c781f4f"
     },
     "kezikonyv:02-ma/reggeli-itelet": {
       "page_id": "4168968e-752b-8167-8daf-d7efe8c867b5",
-      "hash": "893b71f5f55e"
+      "hash": "95868430d6fe"
     },
     "kezikonyv:02-ma/reggeli-terv": {
       "page_id": "4168968e-752b-81aa-89c9-db4df6156dba",
-      "hash": "21db56fe86e7"
+      "hash": "f62b6d6d9c96"
     },
     "kezikonyv:02-ma/reszletes-lapok": {
       "page_id": "4168968e-752b-81c5-a750-e28777cbca77",
-      "hash": "e77067a77c21"
+      "hash": "a9b94039b399"
     },
     "kezikonyv:02-ma/szobak": {
       "page_id": "4168968e-752b-816f-96ea-fccbf8410c7c",
-      "hash": "9c99dd8981ea"
+      "hash": "174e996618f2"
     },
     "kezikonyv:03-naplo/00-attekintes": {
       "page_id": "4168968e-752b-816a-a192-d4caddbb782e",
@@ -2686,7 +2686,7 @@
     },
     "kezikonyv:02-ma/napi-kapacitas-atrendezes": {
       "page_id": "41f8968e-752b-81a6-957a-dabdf4fea4e9",
-      "hash": "26ac527952f7"
+      "hash": "56893cba5795"
     },
     "jegyek:mezo-r36n9.128": {
       "page_id": "41f8968e-752b-81dd-a076-c52a06dfc4c1",
@@ -3410,7 +3410,7 @@
     },
     "kezikonyv:02-ma/widgetek": {
       "page_id": "4258968e-752b-81b0-a626-d2f5b937dfc9",
-      "hash": "5e01880b1d9d"
+      "hash": "603219590330"
     },
     "jegyek:mezo-r36n9.194": {
       "page_id": "4258968e-752b-811b-a3f1-fb9748757c9e",
@@ -4338,7 +4338,7 @@
     },
     "kezikonyv:02-ma/terheles-pontszam": {
       "page_id": "42f8968e-752b-81a0-ae75-c15ce7c34367",
-      "hash": "1a1d4300ffbe"
+      "hash": "42d53976fe67"
     },
     "funkciok:boop-terheles-pontszam": {
       "page_id": "42f8968e-752b-810e-80e7-d324323fa996",
@@ -4514,7 +4514,7 @@
     },
     "kezikonyv:02-ma/uj-ma-oldal": {
       "page_id": "42f8968e-752b-81f7-9987-e9b784fdf72d",
-      "hash": "b3a866686a78"
+      "hash": "df3bddd241ce"
     },
     "jegyek:mezo-r36n9.290": {
       "page_id": "42f8968e-752b-81fb-919a-c216e5ffc49b",
@@ -5782,7 +5782,7 @@
     },
     "kezikonyv:02-ma/szokasok": {
       "page_id": "4338968e-752b-8116-9b74-ff3aa70dbbb0",
-      "hash": "fa6615fd32e4"
+      "hash": "8ccfd66b68bf"
     },
     "kiadasok:fc6604dbc": {
       "page_id": "4338968e-752b-81a4-b5f7-c30ea716c8b0",
@@ -5926,7 +5926,7 @@
     },
     "kezikonyv:02-ma/regeneracio-pontszam": {
       "page_id": "4348968e-752b-8168-8cdd-d1458bfb1baf",
-      "hash": "f884fdfb7f09"
+      "hash": "a98daaf72054"
     },
     "funkciok:boop-regeneracio-pontszam": {
       "page_id": "4348968e-752b-8161-be99-f55683e69dbf",
@@ -6114,7 +6114,7 @@
     },
     "jegyek:mezo-r36n9.468": {
       "page_id": "4368968e-752b-815d-b59e-c471ae2ab2ac",
-      "hash": "8b7b38191bc8"
+      "hash": "b8a38ab72cba"
     },
     "jegyek:mezo-r36n9.467": {
       "page_id": "4368968e-752b-819e-9160-c06b10525923",
@@ -6123,6 +6123,38 @@
     "kiadasok:a78111af7": {
       "page_id": "4368968e-752b-8108-a1ff-dd4c3ab6aa8f",
       "hash": "7c029e2b0f9b"
+    },
+    "jegyek:mezo-r36n9.460": {
+      "page_id": "4368968e-752b-81f8-b0b7-f32a8bd72a20",
+      "hash": "8509c010b568"
+    },
+    "jegyek:mezo-r36n9.469": {
+      "page_id": "4368968e-752b-81fb-8a94-f4c2eb08d7e2",
+      "hash": "d274d90bbd14"
+    },
+    "dontesek:d-2026-12-14-csengo-hova": {
+      "page_id": "4368968e-752b-8189-b51f-c47b4927454a",
+      "hash": "d26bf1a06f10"
+    },
+    "dontesek:d-2026-12-14-csengo-meres": {
+      "page_id": "4368968e-752b-81f5-930e-d6a8eafbbf8c",
+      "hash": "09441bf84845"
+    },
+    "dontesek:d-2026-12-14-csengo-telefon": {
+      "page_id": "4368968e-752b-8183-9c29-e7d289e4cbe1",
+      "hash": "610e06423dcf"
+    },
+    "dontesek:d-2026-12-14-csengo-telefon-szamol": {
+      "page_id": "4368968e-752b-813d-bd51-d3c65dd5a680",
+      "hash": "abbd3f2d83fd"
+    },
+    "kezikonyv:02-ma/csengo-ertesitesek": {
+      "page_id": "4368968e-752b-81fb-8c2b-cbf53a5b5b16",
+      "hash": "608f8f95d471"
+    },
+    "kiadasok:acda2b057": {
+      "page_id": "4368968e-752b-8109-ad69-ca1df213966e",
+      "hash": "b6eb2c3be574"
     }
   }
 }
