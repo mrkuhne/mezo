@@ -57,6 +57,9 @@ const GRANDFATHERED = {
   // mezo-r36n9.401: a genuine one-shot backfill (exact rollback in the changeset) released and run
   // in production without the allow-insert marker; adding it now would change the checksum.
   '202612111800_mezo-r36n9.401_pattern_watch_backfill.sql': new Set(['insert']),
+  // mezo-r36n9.458: D6 one-shot backfill (every existing account a comped Pro) released and run in
+  // production without the allow-insert marker; adding it now would change the checksum.
+  '202612141410_mezo-r36n9.458_credit.sql': new Set(['insert']),
   // mezo-r36n9.288.28: released (deployed, v3.65.0) with a ux_ unique index; 202612082030_mezo-r36n9.288.28_mesocycle_index_naming.sql
   // renames it in the live schema.
   '202612081400_mezo-r36n9.288.28_mesocycle_paused.sql': new Set(['index-prefix']),
