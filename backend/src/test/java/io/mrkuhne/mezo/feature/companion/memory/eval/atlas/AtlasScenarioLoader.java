@@ -75,6 +75,10 @@ public final class AtlasScenarioLoader {
                 refs(p.expectCurrent()).forEach(k -> known(s, k));
                 refs(p.expectHistorical()).forEach(k -> known(s, k));
                 refs(p.forbidden()).forEach(k -> known(s, k));
+                String question = p.question().toLowerCase(java.util.Locale.ROOT);
+                s.facts().forEach((key, fact) -> fact.anchors().forEach(anchor -> check(
+                        !question.contains(anchor.toLowerCase(java.util.Locale.ROOT)), s,
+                        "probe " + p.id() + " gives away anchor " + anchor)));
             }
         }
     }
