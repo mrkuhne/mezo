@@ -50,6 +50,10 @@ görbe feliratai, „Fotó törlése”) világosabbak. Az értékelés grafiká
 4. **Utána az AI szöveget ír.** Mentés után, a háttérben, egy olcsó modell megkapja a pontszámot és a hátteret (tested,
    aktív célod, alvás, aznapi check-inek, a nap állása az étkezés időpontjában), és megírja a magyar, tegeződő értékelést.
    A számokon nem változtathat. Ha az AI hibázik, nem mentődik semmi, és a következő megnyitáskor újrapróbálja.
+5. **Egy étel, egy tipp (2026-12-14).** Ha a tipp épp készül, és közben megnyitod az ételt, a megnyitás megvárja a már
+   futó kérést, nem indít egy másodikat (korábban egy ételhez átlagosan 2,2 tipp készült, egymás után pár másodperccel).
+   Ha csak az étkezés **időpontját vagy címét** írod át, a tipp megmarad; ha az ételek, a mennyiségek, a napszak (reggeli,
+   ebéd…) vagy a nap változik, új tipp készül.
 
 ## Miért így
 - A szám legyen mindig ugyanaz és ellenőrizhető; az AI csak magyaráz (ez a Mezo egyik alapszabálya).

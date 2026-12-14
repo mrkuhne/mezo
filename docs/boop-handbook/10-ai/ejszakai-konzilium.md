@@ -17,8 +17,10 @@ Boopban **ma semmi nem jelenik meg belőle közvetlenül** — a csapatfal és a
 ## Hogyan működik
 1. **Éjjeli megfigyelés (02:50):** 47 szabály alapú érzékelő kiszámolja a jeleket, minden szakértő egy rövid AI-hívással
    megfigyelést ír a saját területéről.
-2. **Napi tanács (21:00-tól, 15 percenként újrapróbálva):** a szakértők javaslatot tesznek, mások támogatják vagy vitatják
-   (legfeljebb 3 kör), a Szkeptikus csak bizonyíték alapján megtartja, gyengíti vagy elveti, az elnök dönt.
+2. **Napi tanács (21:00-tól, 15 percenként újrapróbálva):** a szakértők javaslatot tesznek, a Szkeptikus csak bizonyíték
+   alapján megtartja, gyengíti vagy elveti, az elnök dönt. **2026-12-14 óta nincs külön vitakör**, amelyben a szakértők
+   egymás javaslatára reagáltak: ennek az eredménye sehol nem jelent meg az appban, és éjszakánként kb. 17 AI-hívás volt.
+   Visszakapcsolható egy beállítással.
 3. **Heti konzílium (vasárnap 19:30)** ugyanígy, a lezárt hétre.
 4. Egy körben korlátozott számú AI-hívás és adatlekérés engedélyezett, naponta is van plafon.
 

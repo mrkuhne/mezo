@@ -101,6 +101,26 @@ class LlmModelRouterTest {
         assertThat(router.reasoningEffortFor(LlmProvider.OPENAI, ModelTier.CHEAP)).isEqualTo("high");
     }
 
+    @Test
+    void testReasoningEffortFor_shouldPreferTheOperationKey_overTheBareFeature() {
+        LlmModelRouter router = router(new Tier("luna", "terra", null, Map.of(), Map.of(),
+            new Tier.ReasoningEffort("high", "high",
+                Map.of("companion_chat/follow_ups", "low", "character", "medium", "character/propose", "none",
+                    "day_review/narrate", " ")), null));
+
+        assertThat(effortFor(router, "companion_chat", "follow_ups")).isEqualTo("low");
+        assertThat(effortFor(router, "companion_chat", "stream")).isEqualTo("high");
+        assertThat(effortFor(router, "companion_chat", null)).isEqualTo("high");
+        assertThat(effortFor(router, "character", "propose")).isEqualTo("none");
+        assertThat(effortFor(router, "character", "skeptic")).isEqualTo("medium");
+        assertThat(effortFor(router, "day_review", "narrate")).isEqualTo("high");
+    }
+
+    private String effortFor(LlmModelRouter router, String feature, String operation) {
+        return contextHolder.runWith(new LlmCallContext(feature, operation, null, null),
+            () -> router.reasoningEffortFor(LlmProvider.OPENAI, ModelTier.CHEAP));
+    }
+
     private String effortFor(LlmModelRouter router, String feature) {
         return contextHolder.runWith(new LlmCallContext(feature, null, null, null),
             () -> router.reasoningEffortFor(LlmProvider.OPENAI, ModelTier.CHEAP));

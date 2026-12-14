@@ -2809,6 +2809,9 @@ mezo:
       max-tool-calls: 8
       max-comparison-days: 90
       max-refs: 24
+      # mezo-r36n9.486 (owner, 2026-12-14): the invisible cross-talk round is off — ~17 calls a night whose
+      # reactions the app never shows; the verdict round rules on the proposals alone. true = back on.
+      cross-talk: false
     reply:
       recovery-delay-ms: 60000
       lease-seconds: 300

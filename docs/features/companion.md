@@ -14,6 +14,12 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 ---
 
 
+> **2026-12-14 — Per-operation reasoning effort (`mezo-r36n9.486`).** `LlmModelRouter.reasoningEffortFor` reads a
+> `feature/operation` key of `reasoning-effort.features` first (e.g. `"[companion_chat/follow_ups]": low`), then the bare
+> feature, then the tier — so one short call of a mixed feature (the chat's follow-ups, a character proposal) can think less
+> without touching its heavy siblings (the chat answer, `character/integrate-complex`). Test:
+> `LlmModelRouterTest.testReasoningEffortFor_shouldPreferTheOperationKey_*`.
+
 > **2026-12-14 — the smart model's mark (`mezo-r36n9.458`, decision #250 D7).** `MessageResponse.smartModel` (required boolean): `ai_message.served_smart` is stamped in `ChatService.finishAnswer` = mode ≠ `FAST` and `LlmCallContextHolder.levelFor("companion_chat")` below `DEGRADED` (a budget-degraded turn ran on the cheap model). Rows from before the column fall back to `answer_mode != 'fast'` (`CompanionMapper.smartModel`); user rows are always false. Changeset `202612141400_mezo-r36n9.458_ai_message_served_smart` (one nullable column, no backfill). Test `ChatSmartModelIT`. First slice of paid tiers + Boop credit (spec `docs/superpowers/specs/2026-12-14-boop-fizetos-szintek-kredit-design.md`).
 
 > **2026-12-14 — newer, cheaper OpenAI generation (`mezo-r36n9.479`, eval `mezo-r36n9.466`).** Tiers `gpt-6-luna` /
@@ -7000,7 +7006,8 @@ The Ref column describes UI/audit references, whose limits do not limit source-r
   serve it, and the `gemini` block still answers audio calls the OpenAI adapter
   delegates to it, so one flat table could hand the Gemini client a GPT id.
 - `mezo.companion.llm.<provider>.reasoning-effort.features` = unset (`Map<String, String>`, mezo-r36n9.225) —
-  `LlmCallContext.feature()` → effort; wins over the tier value, blank/unmatched falls back to it, tool calls still
+  `LlmCallContext.feature()` → effort, or `feature/operation` → effort, which wins over the bare feature
+  (mezo-r36n9.486); wins over the tier value, blank/unmatched falls back to it, tool calls still
   send `none`. OpenAI only. No override ships: `recipe_breakdown` was measured on `low`/`medium` and stayed `high`.
 - `mezo.companion.llm.<provider>.request-timeouts` = OpenAI ships `recipe_breakdown: 150s` (`Map<String, Duration>`,
   mezo-r36n9.231) — `LlmCallContext.feature()` → how long ONE attempt may take. Every other feature keeps the client

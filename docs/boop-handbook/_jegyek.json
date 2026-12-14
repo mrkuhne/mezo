@@ -5615,5 +5615,16 @@
     "munkamenet": "Atlas memória",
     "szulo": "mezo-r36n9.485",
     "mit_kapsz": "Egy tároló és egy vektortér marad; kevesebb hibalehetőség."
+  },
+  "mezo-r36n9.486": {
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "AI — gyorsítás rövid szövegeken",
+    "szulo": "mezo-r36n9",
+    "cim": "Gyorsabb AI-szövegek: rövid válaszok kevesebb gondolkodással",
+    "mit_kapsz": "A Ma oldal értékelései, az ételtipp és a napzáró hamarabb jelennek meg; egy ételhez egyszer készül tipp, nem kétszer-háromszor; a Szakértők esti tanácskozása kihagyja a rejtett vitakört. A minőséget előtte valódi példákon összevetjük, te választasz funkciónként."
   }
 }
