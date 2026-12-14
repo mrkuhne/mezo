@@ -31,10 +31,8 @@ struct ZMEdzesFace: View {
                     .zmReveal(0)
                 ZMEdzesSeason(mezo: m.mezo, actions: actions).zmReveal(1)
                 ZMEdzesFree(actions: actions).zmReveal(2)
-                ZMSectionHead("A heted")
-                ZMEdzesLoads(loads: m.loads).zmReveal(3)
+                ZMEdzesLoads(loads: m.loads).zmSilentTitle("A heted").zmReveal(3)
                 ZMEdzesSport(sport: m.sport, actions: actions).zmReveal(4)
-                ZMSectionHead("Izmok terhelése")
                 ZMEdzesMuscles(muscles: m.muscles).zmReveal(5)
                 ZMEdzesGymTile(onOpen: actions.openSettings).zmReveal(6)
             }

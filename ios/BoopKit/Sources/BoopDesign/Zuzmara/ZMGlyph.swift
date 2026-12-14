@@ -7,6 +7,7 @@ public enum ZMGlyph: String, CaseIterable, Sendable {
     case atlas, plus, calendar, person, mic, chevron, back, close, check, settings
     case sleep, water, weight, heart, pulse, steps, flame, leaf, spark, clock, book, coffee, glass, pill, run, search, list, target, wave
     case camera, pen, barcode, wallet, bell
+    case play
 }
 
 public struct ZMGlyphView: View {
@@ -97,6 +98,7 @@ public struct ZMGlyphShape: Shape {
         case .back: path.addPath(line([(15, 5), (8, 12), (15, 19)]))
         case .close: path.addPath(line([(6, 6), (18, 18)])); path.addPath(line([(18, 6), (6, 18)]))
         case .check: path.addPath(line([(5, 12.5), (10, 17.5), (19.5, 7)]))
+        case .play: path.addPath(line([(8, 5), (19, 12), (8, 19), (8, 5)]))
         case .settings:
             path.addPath(line([(4, 7), (20, 7)])); path.addPath(line([(4, 17), (20, 17)]))
             path.addPath(circle(9, 7, 2.2)); path.addPath(circle(15, 17, 2.2))

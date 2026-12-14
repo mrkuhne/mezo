@@ -31,15 +31,14 @@ struct ZMEtelQualityPair: View {
                     Text(value).font(.system(.title2, design: .serif).weight(.medium)).foregroundStyle(ZM.ink)
                         .lineLimit(2).minimumScaleFactor(0.7)
                     ZMTicks(fraction, count: 20)
-                    Text(sub).font(.footnote).foregroundStyle(ZM.ink2).fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text("–").font(.system(.title2, design: .serif)).foregroundStyle(ZM.ink3)
-                    Text(model.locked ? "zárva" : "nincs adat").font(.footnote).foregroundStyle(ZM.ink3)
                 }
                 Spacer(minLength: 0)
             }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title): " + (value.map { "\($0). \(sub)" } ?? (model.locked ? "zárva" : "nincs adat")))
     }
 }
 
@@ -49,7 +48,7 @@ struct ZMEtelSearchWindow: View {
     let onOpen: () -> Void
     var body: some View {
         Button(action: onOpen) {
-            ZMWindow(.etel, height: 196) { Color.clear.frame(height: 1) }
+            ZMWindow(.etel, height: 150) { Color.clear.frame(height: 1) }
             // the kit's scrim darkens only the lower half; the caption and title sit higher, on a pale winter sky
             .overlay {
                 LinearGradient(colors: [.black.opacity(0.38), .black.opacity(0.12), .clear],
@@ -59,16 +58,10 @@ struct ZMEtelSearchWindow: View {
             }
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("RECEPTEK · ÉTELEK · KAMRA").font(.caption2.weight(.semibold)).tracking(1.4)
-                        .foregroundStyle(.white.opacity(0.92))
-                    Text("Keress, és egy érintéssel rögzítsd").font(.system(.title3, design: .serif).weight(.medium))
-                        .foregroundStyle(.white).fixedSize(horizontal: false, vertical: true)
-                        .shadow(color: .black.opacity(0.35), radius: 4, y: 1)
                     HStack(spacing: 8) {
                         ZMGlyphView(.search, size: 16, weight: 1.8)
                         Text("Keresés").font(.subheadline.weight(.medium))
                         Spacer(minLength: 0)
-                        ZMGlyphView(.chevron, size: 12, weight: 1.8)
                     }
                     .foregroundStyle(.white)
                     .padding(.horizontal, 14).frame(minHeight: 40)
@@ -115,7 +108,6 @@ struct ZMEtelWeekTiles: View {
                     Text(menuLine).font(.footnote).foregroundStyle(ZM.ink2).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 4)
-                ZMGlyphView(.chevron, size: 13).foregroundStyle(ZM.ink3)
             }
         }
     }
@@ -137,7 +129,6 @@ struct ZMEtelWeekTiles: View {
                 HStack {
                     ZMGlyphView(.calendar, size: 18).foregroundStyle(ZM.glacier)
                     Spacer(minLength: 4)
-                    ZMGlyphView(.chevron, size: 13).foregroundStyle(ZM.ink3)
                 }
                 Text("Heti menü").font(.headline).foregroundStyle(ZM.ink)
                 Text(menuLine).font(.footnote).foregroundStyle(ZM.ink2).fixedSize(horizontal: false, vertical: true)
@@ -157,12 +148,11 @@ struct ZMEtelWeekTiles: View {
                     Spacer(minLength: 4)
                     if !live.isEmpty {
                         ZMCoin("\(checked)/\(live.count)", progress: Double(checked) / Double(live.count), size: 44)
-                    } else {
-                        ZMGlyphView(.chevron, size: 13).foregroundStyle(ZM.ink3)
                     }
                 }
                 Text("Bevásárlólista").font(.headline).foregroundStyle(ZM.ink).lineLimit(2).minimumScaleFactor(0.85)
-                Text(line).font(.footnote).foregroundStyle(ZM.ink2).fixedSize(horizontal: false, vertical: true)
+                // the coin counts the basket; the words only say it is still empty
+                if live.isEmpty { Text(line).font(.footnote).foregroundStyle(ZM.ink2).fixedSize(horizontal: false, vertical: true) }
                 Spacer(minLength: 0)
             }
         }
@@ -182,9 +172,10 @@ struct ZMEtelGoalsTile: View {
                     ZMGlyphView(.target, size: 18).foregroundStyle(ZM.glacier)
                     ZMLabel("Étel-célok")
                     Spacer(minLength: 4)
-                    Text("\(met) / \(of) teljesült").font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(ZM.ink2)
-                    ZMGlyphView(.chevron, size: 13).foregroundStyle(ZM.ink3)
+                    Text("\(met)/\(of)").font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(ZM.ink2)
+                        .accessibilityLabel("\(met) a \(of) célból teljesült")
                 }
+                // the group titles went: a goal to reach fills green once met, a limit carries its line and turns red over it
                 group("Energia és makrók", model.goalsEnergy)
                 group("Érd el", Array(model.goalsTarget.prefix(3)), more: model.goalsTarget.count - 3)
                 group("Ne lépd túl", model.goalsLimit)
@@ -195,13 +186,14 @@ struct ZMEtelGoalsTile: View {
     @ViewBuilder private func group(_ title: String, _ goals: [KVGoal], more: Int = 0) -> some View {
         if !goals.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    ZMLabel(title)
-                    Spacer()
-                    if more > 0 { Text("+\(more) további cél").font(.caption2).foregroundStyle(ZM.ink3) }
-                }
                 ForEach(goals) { g in ZMEtelGoalRow(goal: g) }
+                if more > 0 {
+                    Text("+\(more)").font(.caption2).foregroundStyle(ZM.ink3).frame(maxWidth: .infinity, alignment: .trailing)
+                        .accessibilityLabel("+\(more) további cél")
+                }
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(title)
         }
     }
 }
@@ -213,19 +205,19 @@ struct ZMEtelGoalRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(goal.name).font(.subheadline.weight(.medium)).foregroundStyle(ZM.ink)
-                if goal.own { ZMChip("saját cél") }
                 Spacer(minLength: 6)
                 if let v = goal.value {
                     Text("\(fmt(v)) / \(fmt(goal.goal)) \(goal.unit)").font(.footnote).monospacedDigit()
                         .foregroundStyle(over ? ZM.watch : ZM.ink2)
                 } else {
-                    Text("nincs adat").font(.footnote).foregroundStyle(ZM.ink3)
+                    Text("–").font(.footnote).foregroundStyle(ZM.ink3)
                 }
             }
             if goal.value != nil { meter(over: over) } else { ZMMeter(0).opacity(0.5) }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityValue(over ? "a határ fölött" : "")
+        .accessibilityValue((goal.own ? "saját cél, " : "") + (goal.kind == .limit ? "határ" : "elérendő")
+                            + (over ? ", a határ fölött" : ""))
     }
 
     /// Reach: fills to the goal. Do not exceed: the limit sits at four fifths, so going over still shows how far.
@@ -274,7 +266,6 @@ struct ZMEtelMacroTile: View {
     var body: some View {
         ZMTile(.slate, padding: 16) {
             VStack(alignment: .leading, spacing: 14) {
-                ZMLabel("Makrók")
                 if weekMacros != nil {
                     ZMSegment(["Ma", "Hét"], selection: $segment)
                         .accessibilityLabel("Időszak: \(segment == 0 ? "ma" : "a hét átlaga")")
@@ -282,8 +273,6 @@ struct ZMEtelMacroTile: View {
                 ZMInsetCard(padding: 14) {
                     VStack(alignment: .leading, spacing: 14) {
                         HStack {
-                            Text(showsWeek ? "Napi átlag a héten" : (model.isToday ? "Ma" : "Aznap")).font(.footnote.weight(.medium))
-                                .foregroundStyle(ZM.ink2)
                             Spacer(minLength: 8)
                             ZMPillToggle(["g", "%"], selection: $unit)
                                 .accessibilityLabel("Mértékegység: \(unit == 0 ? "gramm" : "százalék")")
@@ -297,6 +286,7 @@ struct ZMEtelMacroTile: View {
                 }
             }
         }
+        .zmSilentTitle("Makrók")
         .task(id: model.date) { await loadWeek() }
         .onChange(of: weekMacros == nil) { _, none in if none { segment = 0 } }
     }
@@ -366,14 +356,11 @@ struct ZMEtelNetTile: View {
                 } else {
                     HStack(alignment: .bottom, spacing: 12) { number(net); Spacer(minLength: 4); sides }
                 }
-                if model.burned == nil {
-                    Text("Nincs mozgásadat, ezért ez csak az evett energia.").font(.footnote).foregroundStyle(ZM.ink2)
-                }
                 // the scale shows as soon as either side has a number (owner 2026-12-08)
                 if model.burned != nil || model.eaten > 0 { ZMEtelNetScale(net: Double(net)) }
             }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 
     private func number(_ net: Int) -> some View {
@@ -389,14 +376,14 @@ struct ZMEtelNetTile: View {
         }
     }
 
+    /// The icon says which side it is (bolt = burned, flame = eaten); the word stays for VoiceOver.
     private func side(_ icon: some View, _ v: String, _ t: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 5) {
-                icon.foregroundStyle(ZM.glacier).accessibilityHidden(true)
-                Text(v).font(.headline).monospacedDigit().foregroundStyle(ZM.ink)
-            }
-            Text(t).font(.caption).foregroundStyle(ZM.ink3)
+        HStack(spacing: 5) {
+            icon.foregroundStyle(ZM.glacier).accessibilityHidden(true)
+            Text(v).font(.headline).monospacedDigit().foregroundStyle(ZM.ink)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(t) \(v) kilokalória")
     }
 }
 
@@ -419,12 +406,6 @@ struct ZMEtelNetScale: View {
                 .frame(height: 16)
             }
             .frame(height: 16)
-            HStack {
-                ForEach(["−1500", "−750", "0", "+750", "+1500"], id: \.self) { t in
-                    Text(t).font(.caption2).monospacedDigit().foregroundStyle(ZM.ink3)
-                    if t != "+1500" { Spacer(minLength: 0) }
-                }
-            }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityHidden(true)
@@ -464,9 +445,8 @@ struct ZMEtelGlucoseTile: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
                     ZMGlyphView(.wave, size: 16).foregroundStyle(ZM.glacier)
-                    ZMLabel(model.isToday ? "Vércukorhatás ma" : "Vércukorhatás aznap")
+                    ZMLabel("Vércukorhatás")
                     Spacer(minLength: 4)
-                    ZMChip("becsült")
                 }
                 chart.frame(height: 112)
                 hours
@@ -543,7 +523,6 @@ struct ZMEtelFactors: View {
         let known = factors.filter(\.hasData)
         let missing = factors.filter { !$0.hasData }
         VStack(alignment: .leading, spacing: ZM.gap) {
-            ZMSectionHead("Minőségi tényezők")
             if !known.isEmpty {
                 ZMTile(.milk, padding: 0) {
                     VStack(spacing: 0) {
@@ -559,13 +538,8 @@ struct ZMEtelFactors: View {
             if !missing.isEmpty {
                 ZMTile(.milk, padding: 14) {
                     VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            ZMLabel(today ? "Ma még nincs adat" : "Aznap nem volt adat")
-                            Spacer()
-                            Text("\(missing.count) tényező").font(.caption).foregroundStyle(ZM.ink3)
-                        }
-                        Text("Nem vonnak le: amihez nincs adat, kimarad, a többi súlya nő.")
-                            .font(.footnote).foregroundStyle(ZM.ink2).fixedSize(horizontal: false, vertical: true)
+                        ZMLabel(today ? "Ma még nincs adat" : "Aznap nem volt adat")
+                            .accessibilityLabel("\(today ? "Ma még nincs adat" : "Aznap nem volt adat"): \(missing.count) tényező. Nem vonnak le: amihez nincs adat, kimarad, a többi súlya nő.")
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8, alignment: .leading)],
                                   alignment: .leading, spacing: 0) {
                             ForEach(missing) { f in
@@ -587,6 +561,7 @@ struct ZMEtelFactors: View {
                 }
             }
         }
+        .zmSilentTitle("Minőségi tényezők")
     }
 }
 
@@ -608,7 +583,6 @@ struct ZMEtelFactorRow: View {
             }
             Spacer(minLength: 6)
             if factor.isLimit { ZMChip("határ") }
-            ZMGlyphView(.chevron, size: 13).foregroundStyle(ZM.ink3)
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
         .frame(minHeight: 60)
@@ -766,8 +740,11 @@ private struct ZMEtelJobCard: View {
                 }
                 Text(kajaJobTitle(card)).font(.system(.title3, design: .serif).weight(.medium)).foregroundStyle(ZM.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(kajaJobLine(card, online: online)).font(.subheadline).foregroundStyle(ZM.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
+                // while Atlas works, the label above says it; a finished or failed card keeps its one explaining line
+                if card.state != .waiting {
+                    Text(kajaJobLine(card, online: online)).font(.subheadline).foregroundStyle(ZM.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 switch card.state {
                 case .waiting:
                     if online {
@@ -777,12 +754,12 @@ private struct ZMEtelJobCard: View {
                 case .ready:
                     HStack(spacing: 10) {
                         ZMButton("Megnézem") { onAction(.edit) }
-                        ZMButton("Elvetem", kind: .quiet) { onAction(.discard) }
+                        ZMRoundButton(.close, label: "Elvetem", hint: "Törli a kártyát és a fotót") { onAction(.discard) }
                     }
                 case .failed:
                     HStack(spacing: 10) {
                         ZMButton("Újra") { onAction(.retry) }
-                        ZMButton("Elvetem", kind: .quiet) { onAction(.discard) }
+                        ZMRoundButton(.close, label: "Elvetem", hint: "Törli a kártyát és a fotót") { onAction(.discard) }
                     }
                 case .photoWaiting:
                     ZMButton("Fotó feltöltése") { onAction(.retryPhoto) }
@@ -866,7 +843,6 @@ struct ZMEtelPantryRow: View {
     }
 
     private var scan: some View {
-        ZMButton("Vonalkód", glyph: .barcode, kind: .quiet) { openMeal(MealStart(entrance: .barcode)) }
-            .accessibilityHint("Megnyitja a vonalkód-beolvasót")
+        ZMRoundButton(.barcode, label: "Vonalkód", hint: "Megnyitja a vonalkód-beolvasót") { openMeal(MealStart(entrance: .barcode)) }
     }
 }

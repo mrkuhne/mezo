@@ -185,11 +185,6 @@ struct ZMMaPage: View {
     private var focus: some View {
         ZMTile(.slate, padding: 18) {
             VStack(alignment: .leading, spacing: 16) {
-                HStack {
-                    ZMLabel(isToday ? "A mai állapotod" : "Aznapi állapotod")
-                    Spacer()
-                    if let brief, isToday { ZMLabel("frissítve \(maClock(brief.generatedAt))") }
-                }
                 HStack(alignment: .top, spacing: 6) {
                     ForEach(dailyScores(brief)) { ring in
                         Button { onScore(ring.kind) } label: { ZMMaScore(ring: ring, waiting: waiting) }
@@ -202,6 +197,9 @@ struct ZMMaPage: View {
                 }
             }
         }
+        // the title and the „frissítve" time live for VoiceOver only; the three dials say what they are
+        .zmSilentTitle((isToday ? "A mai állapotod" : "Aznapi állapotod")
+                       + (isToday ? brief.map { ", frissítve \(maClock($0.generatedAt))" } ?? "" : ""))
     }
 
     private var waitingTiles: some View {
@@ -294,7 +292,7 @@ struct ZMMaPage: View {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(spacing: 8) {
                             ZMGlyphView(.atlas, size: 16).foregroundStyle(.white)
-                            Text(isToday ? "Atlas · \(maClock(brief.generatedAt))" : "Atlas aznap")
+                            Text(isToday ? "Atlas" : "Atlas · aznap")
                                 .font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
                         }
                         Text(head.isEmpty ? "Atlas üzenete" : head)
@@ -314,12 +312,8 @@ struct ZMMaPage: View {
                           hint: "Megnyitja Atlas rövid értékelését a tegnapi napról", action: { yesterdayOpen = review }) {
                     HStack(spacing: 12) {
                         ZMGlyphView(.book, size: 18).foregroundStyle(ZM.glacier)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Atlas a tegnapodról").font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink)
-                            Text(review.preview).font(.footnote).foregroundStyle(ZM.ink2).lineLimit(2)
-                        }
+                        Text("Tegnap").font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink)
                         Spacer(minLength: 0)
-                        ZMGlyphView(.chevron, size: 13).foregroundStyle(ZM.ink3)
                     }
                 }
                 .padding(.top, 6)
@@ -357,19 +351,30 @@ struct ZMMaPage: View {
 struct ZMMaScore: View {
     let ring: ScoreRing
     var waiting = false
+
+    /// What still earns a line under the dial: the night's length, and „Becslés" (an estimate is not a measurement).
+    /// The Terhelés goal is the band on the dial, the Regeneráció sentence and „Nincs mai adat" the dial's own „–";
+    /// VoiceOver keeps all of them (`ring.accessibility`).
+    private var caption: String? {
+        guard ring.percent != nil else { return nil }
+        switch ring.kind {
+        case .alvas: return ring.caption.isEmpty ? nil : ring.caption
+        case .regeneracio: return ring.caption == "Becslés" ? ring.caption : nil
+        case .terheles: return nil
+        }
+    }
+
     var body: some View {
         VStack(spacing: 8) {
             ZMDial(value: ring.percent.map { Double(min($0, 100)) }, max: 100, band: ring.dialBand,
                    text: ring.dialText, word: ring.over ? "felett" : nil, size: 92)
             Text(ring.kind.title).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.onSlate)
                 .lineLimit(1).minimumScaleFactor(0.7)
-            if waiting { ZMBone(56, height: 9).zmShimmer() } else {
-                // one line if it fits, then one smaller line, then two lines (the narrowest phones)
+            if waiting { ZMBone(56, height: 9).zmShimmer() } else if let caption {
+                // one line if it fits, then one smaller line
                 ViewThatFits(in: .horizontal) {
-                    Text(ring.caption).font(.caption).lineLimit(1)
-                    Text(ring.caption).font(.caption2).lineLimit(1)
-                    Text(ring.caption).font(.caption2).lineLimit(2).multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
+                    Text(caption).font(.caption).lineLimit(1)
+                    Text(caption).font(.caption2).lineLimit(1)
                 }
                 .foregroundStyle(ZM.onSlate2)
             }

@@ -143,15 +143,15 @@ struct ZMEtelPage: View {
         ZMEtelNetTile(model: m).zmReveal(5)
         if !m.meals.isEmpty { ZMEtelGlucoseTile(model: m, onMeal: onMeal).zmReveal(6) }
         ZMEtelFactors(factors: KVFactor.all(m.factors), today: m.isToday, onTap: onFactor)
-        ZMSectionHead("Idővonal")
         if m.meals.isEmpty {
+            // the hour grid below carries its own „+" on every hour: the empty tile only names the state
             ZMEmptyTile(glyph: .etel,
                         title: m.isToday ? "Még nem rögzítettél ma" : (m.date > ZMDay.today() ? "Ez a nap még előtted van"
                                                                                                : "Erre a napra nincs rögzített étkezés"),
-                        text: "Az órák melletti + jellel bármikorra beírhatod.",
+                        text: "",
                         action: m.isToday ? (title: "Rögzítés", run: { openCapture() }) : nil)
         }
-        ZMEtelDayGrid(model: m, onMeal: onMeal, onAdd: onAdd)
+        ZMEtelDayGrid(model: m, onMeal: onMeal, onAdd: onAdd).zmSilentTitle("Idővonal")
     }
 
     /// A day shown from the phone's copy because the fresh read failed.
@@ -198,29 +198,12 @@ struct ZMEtelFocus: View {
         ZMTapTile(.slate, padding: 18, label: a11y, hint: "Megnyitja, miből áll a pontszám", action: onOpen) {
             VStack(alignment: .leading, spacing: 16) {
                 if type.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 8) {
-                        ZMLabel(model.isToday ? "A mai étkezésed" : "Aznapi étkezésed")
-                        if let w = model.dayWord { ZMChip(w) }
-                    }
-                } else {
-                    HStack(spacing: 8) {
-                        ZMLabel(model.isToday ? "A mai étkezésed" : "Aznapi étkezésed")
-                        Spacer(minLength: 4)
-                        if let w = model.dayWord { ZMChip(w) }
-                    }
-                }
-                if type.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: 14) { dial; energy }
                 } else {
                     HStack(alignment: .center, spacing: 18) { dial; energy }
                 }
-                ZMVoice(sentence)
-                HStack(spacing: 4) {
-                    Spacer(minLength: 0)
-                    Text("Miből áll?").font(.footnote.weight(.semibold))
-                    ZMGlyphView(.chevron, size: 11, weight: 1.8)
-                }
-                .zmInk(.secondary)
+                // the dial and the bar say it; a sentence only where the dial has no number (closed, nothing logged)
+                if model.locked || model.score == nil { ZMVoice(sentence) }
             }
         }
     }
@@ -234,11 +217,10 @@ struct ZMEtelFocus: View {
 
     private var energy: some View {
         VStack(alignment: .leading, spacing: 8) {
-            ZMLabel("Evett energia")
             ZMNumeral(maThousands(model.eaten), unit: model.kcalGoal > 0 ? "/ \(maThousands(model.kcalGoal)) kcal" : "kcal", size: 38)
             if model.kcalGoal > 0 {
-                ZMTicks(Double(model.eaten) / Double(model.kcalGoal), count: 22)
-                Text(remaining).font(.caption).zmInk(.secondary).fixedSize(horizontal: false, vertical: true)
+                ZMTicks(Double(model.eaten) / Double(model.kcalGoal), count: 22,
+                        tint: model.eaten > model.kcalGoal ? ZM.watch : nil)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -265,6 +247,7 @@ struct ZMEtelFocus: View {
         else if let s = model.score { parts.append("\(s)\(model.dayWord.map { ", \($0)" } ?? "")") }
         else { parts.append("nincs pontszám") }
         parts.append("Evett energia \(model.eaten)" + (model.kcalGoal > 0 ? " a \(model.kcalGoal) kilokalóriából" : " kilokalória"))
+        if model.kcalGoal > 0 { parts.append(remaining) }
         parts.append(sentence)
         return parts.joined(separator: ". ")
     }

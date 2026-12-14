@@ -22,11 +22,13 @@ func zmNaploAdjective(_ title: String) -> String {
 struct ZMNaploHead: View {
     let glyph: ZMGlyph
     let title: String
-    init(_ glyph: ZMGlyph, _ title: String) { self.glyph = glyph; self.title = title }
+    /// False: the glyph and the unit say what the tile is — the name stays for VoiceOver (the tiles' own labels).
+    let named: Bool
+    init(_ glyph: ZMGlyph, _ title: String, named: Bool = true) { self.glyph = glyph; self.title = title; self.named = named }
     var body: some View {
         HStack(spacing: 6) {
             ZMGlyphView(glyph, size: 15, weight: 1.6).zmInk(.accent)
-            ZMLabel(title)
+            if named { ZMLabel(title) }
         }
     }
 }
@@ -52,27 +54,14 @@ struct ZMNaploFocus: View {
     var body: some View {
         ZMTile(.slate, padding: 18) {
             VStack(alignment: .leading, spacing: 16) {
-                // the spaced eyebrow is one line: at the largest sizes the long one would be cut
-                ZMLabel(type.isAccessibilitySize ? "Bejelentkezések" : "A nap négy bejelentkezése")
-                    .accessibilityLabel("A nap négy bejelentkezése").accessibilityAddTraits(.isHeader)
-                VStack(alignment: .leading, spacing: 6) {
-                    ZMNumeral("\(done)", unit: "/ 4 kész", size: 56)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(done) a négyből kész")
-                    if let open {
-                        Text("A \(zmNaploAdjective(open.title)) bejelentkezés most nyitva")
-                            .font(.system(.title3, design: .serif).weight(.medium)).zmInk(.primary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
+                ZMNumeral("\(done)", unit: "/ 4", size: 56)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("A nap négy bejelentkezéséből \(done) kész")
+                    .accessibilityValue(open.map { "A \(zmNaploAdjective($0.title)) bejelentkezés most nyitva" } ?? "")
                 let columns = Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .top),
                                     count: type.isAccessibilitySize ? 2 : 4)
                 LazyVGrid(columns: columns, alignment: .center, spacing: 14) {
                     ForEach(moments) { coin($0) }
-                }
-                if done > 0, selected == nil {
-                    Text("Koppints egy kész bejelentkezésre a válaszaidért.").font(.footnote).zmInk(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
                 action
             }
@@ -82,17 +71,16 @@ struct ZMNaploFocus: View {
     @ViewBuilder private var action: some View {
         if let open {
             // the lantern: the action as a glowing, slowly breathing round button on the slate (its label is the action's text)
-            VStack(spacing: 0) {
-                ZMLantern("Most kitöltöm · \(open.title)") { onNow(open.slot) }
-                    .accessibilityHint("Elindítja a \(zmNaploAdjective(open.title)) bejelentkezést")
-                Text("Most kitöltöm · \(open.title)").font(.subheadline.weight(.semibold)).zmInk(.primary)
-                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityHidden(true)
-            }
-            .frame(maxWidth: .infinity)
+            ZMLantern("Most kitöltöm · \(open.title)") { onNow(open.slot) }
+                .accessibilityHint("Elindítja a \(zmNaploAdjective(open.title)) bejelentkezést")
+                .frame(maxWidth: .infinity)
         } else if let onNew {
-            ZMButton("Új bejelentkezés", glyph: .plus, kind: .quiet, action: onNew)
-                .accessibilityHint("Új bejelentkezést indít; a mostani pillanat korábbi válaszait felülírhatod")
+            HStack {
+                Spacer(minLength: 0)
+                ZMRoundButton(.plus, label: "Új bejelentkezés",
+                              hint: "Új bejelentkezést indít; a mostani pillanat korábbi válaszait felülírhatod",
+                              kind: .onSlate, action: onNew)
+            }
         }
     }
 
@@ -139,8 +127,6 @@ struct ZMNaploFocus: View {
             }
             .frame(width: 70, height: 70)
             Text(m.title).font(.subheadline.weight(.semibold)).zmInk(.primary).lineLimit(1).minimumScaleFactor(0.8)
-            Text(caption(m)).font(.caption).zmInk(.secondary).multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
         .contentShape(.rect)
@@ -149,10 +135,10 @@ struct ZMNaploFocus: View {
 
     private func pill(_ m: DayFour.Moment) -> some View {
         Button { onCatchUp(m.slot) } label: {
-            Text("Pótlom").font(.caption.weight(.bold)).foregroundStyle(ZM.slateA)
-                .padding(.horizontal, 12).frame(minHeight: 30)
-                .background(Capsule().fill(ZM.onSlate))
-                .frame(minHeight: 44).contentShape(.rect)
+            ZMGlyphView(.plus, size: 15, weight: 2).foregroundStyle(ZM.slateA)
+                .frame(width: 30, height: 30)
+                .background(Circle().fill(ZM.onSlate))
+                .frame(width: 44, height: 44).contentShape(Circle())
         }
         .buttonStyle(ZMPressStyle())
         .accessibilityLabel("\(m.title) pótlása")
@@ -165,15 +151,6 @@ struct ZMNaploFocus: View {
         case .now: "most"
         case .missed: "–"
         case .upcoming: ""
-        }
-    }
-
-    private func caption(_ m: DayFour.Moment) -> String {
-        switch m.state {
-        case .done(_, let energy): energy.map { "energia \($0)" } ?? "kész"
-        case .now: "nyitva"
-        case .missed: "kimaradt"
-        case .upcoming(let when): when.isEmpty ? "később" : when
         }
     }
 
@@ -245,11 +222,10 @@ struct ZMNaploCheckInDetail: View {
                     Text("„\(note)”").font(.body).foregroundStyle(ZM.ink).fixedSize(horizontal: false, vertical: true)
                 }
                 Rectangle().fill(ZM.hairline).frame(height: 1)
-                ZMLabel("Az órád ekkor")
                 let cells = Array(repeating: GridItem(.flexible(), alignment: .top), count: type.isAccessibilitySize ? 2 : 4)
                 LazyVGrid(columns: cells, spacing: 12) {
                     cell(.heart, snapshot.hr.map(String.init) ?? "—", "pulzus")
-                    cell(.pulse, snapshot.hrv.map { String(Int($0.rounded())) } ?? "—", hrvLabel)
+                    cell(.pulse, snapshot.hrv.map { String(Int($0.rounded())) } ?? "—", hrvLabel, lower: hrvLower)
                     cell(.steps, snapshot.steps ?? "—", "lépés")
                     cell(.sleep, sleep, "alvás")
                 }
@@ -258,21 +234,25 @@ struct ZMNaploCheckInDetail: View {
     }
 
     /// „HRV · lejjebb" under the owner's usual (as the kit's detail).
-    private var hrvLabel: String {
-        if let hrv = snapshot.hrv, let usual = snapshot.hrvUsual, hrv < usual { return "HRV · lejjebb" }
-        return "HRV"
+    private var hrvLower: Bool {
+        if let hrv = snapshot.hrv, let usual = snapshot.hrvUsual, hrv < usual { return true }
+        return false
     }
+    private var hrvLabel: String { hrvLower ? "HRV · lejjebb" : "HRV" }
 
     private var sleep: String {
         guard let m = snapshot.sleepMinutes else { return "—" }
         return "\(m / 60)ó \(m % 60)p"
     }
 
-    private func cell(_ g: ZMGlyph, _ value: String, _ label: String) -> some View {
+    /// The glyph names the figure; the word stays for VoiceOver. The HRV under your usual carries a small down arrow.
+    private func cell(_ g: ZMGlyph, _ value: String, _ label: String, lower: Bool = false) -> some View {
         VStack(spacing: 4) {
             ZMGlyphView(g, size: 15).foregroundStyle(ZM.glacier)
-            Text(value).font(.body.weight(.medium)).monospacedDigit().foregroundStyle(ZM.ink).lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).font(.caption).foregroundStyle(ZM.ink2).lineLimit(1).minimumScaleFactor(0.8)
+            HStack(spacing: 3) {
+                Text(value).font(.body.weight(.medium)).monospacedDigit().foregroundStyle(ZM.ink).lineLimit(1).minimumScaleFactor(0.7)
+                if lower { ZMTestArrow(up: false, size: 11).foregroundStyle(ZM.watch) }
+            }
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
@@ -293,19 +273,16 @@ struct ZMNaploAverages: View {
     var body: some View {
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: ZM.gap) {
-                ZMSectionHead("A napod átlaga")
                 if type.isAccessibilitySize {
                     ForEach(items) { tile($0, toggle: false) }   // no switching at the largest sizes: all of them, stacked
                 } else {
                     tile(current, toggle: items.count > 1)
                 }
             }
+            .zmSilentTitle("A napod átlaga")
         } else if today {
-            VStack(alignment: .leading, spacing: ZM.gap) {
-                ZMSectionHead("A napod átlaga")
-                ZMEmptyTile(glyph: .wave, title: "Még nincs átlag",
-                            text: "Az első bejelentkezés után itt látod, hogyan alakul a napod.")
-            }
+            ZMEmptyTile(glyph: .wave, title: "Még nincs átlag", text: "")
+                .zmSilentTitle("A napod átlaga")
         }
     }
 
@@ -329,7 +306,7 @@ struct ZMNaploAverages: View {
                 }
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 6) {
-                        ZMNumeral(a.day.map(naploOneDecimal) ?? "–", unit: "/ 10 · napi átlag", size: 48)
+                        ZMNumeral(a.day.map(naploOneDecimal) ?? "–", unit: "/ 10", size: 48)
                         if let v = a.versusWeek {
                             HStack(spacing: 7) {
                                 Circle().fill(v.good ? ZM.good : ZM.watch).frame(width: 7, height: 7)
@@ -395,7 +372,6 @@ struct ZMNaploHeted: View {
                     Text(sub).font(.headline).foregroundStyle(ZM.ink).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
-                ZMGlyphView(.chevron, size: 14).foregroundStyle(ZM.ink3)
             }
         }
         .vkZoomSource(ShellPage.aHeted)
@@ -450,13 +426,13 @@ struct ZMNaploWater: View {
         ZMTile(.milk, padding: 16) {
             layout {
                 VStack(alignment: .leading, spacing: 8) {
-                    ZMNaploHead(.water, "Víz")
+                    ZMNaploHead(.water, "Víz", named: false)
                     if let ml {
                         ZMNumeral(naploWater(ml), unit: (target ?? 0) > 0 ? "/ \(naploWater(target ?? 0))" : nil, size: 34)
                         if let target, target > 0 { ZMMeter(Double(ml) / Double(target)) }
                     } else {
                         ZMNumeral("–", size: 34).opacity(0.55)
-                        if unavailable { Text("most nem elérhető").font(.footnote).foregroundStyle(ZM.ink2) }
+                        if unavailable { ZMGlyphView(.wave, size: 14).foregroundStyle(ZM.ink3).accessibilityLabel("most nem elérhető") }
                     }
                 }
                 .accessibilityElement(children: .ignore)
@@ -496,8 +472,8 @@ struct ZMNaploMark: View {
         ZMTile(.milk, padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
                 VStack(alignment: .leading, spacing: 8) {
-                    ZMNaploHead(info.glyph, info.title)
-                    ZMNumeral(count.map(String.init) ?? "–", unit: info.unit, size: 34)
+                    ZMNaploHead(info.glyph, info.title, named: false)
+                    ZMNumeral(count.map(String.init) ?? "–", unit: nil, size: 34)
                         .opacity(count == nil ? 0.55 : 1)
                 }
                 .accessibilityElement(children: .ignore)
@@ -536,20 +512,18 @@ struct ZMNaploMark: View {
 struct ZMNaploDoor: View {
     let glyph: ZMGlyph
     let title: String
-    let sub: String?
     let hint: String
     /// Half-width (in a pair): the coin sits above the title, so the words never break mid-word.
     var stacked = false
     let action: () -> Void
 
     var body: some View {
-        ZMTapTile(.milk, padding: 14, label: [title, sub].compactMap { $0 }.joined(separator: ", "), hint: hint, action: action) {
+        ZMTapTile(.milk, padding: 14, label: title, hint: hint, action: action) {
             if stacked {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         coin
                         Spacer(minLength: 0)
-                        ZMGlyphView(.chevron, size: 13).foregroundStyle(ZM.ink3)
                     }
                     words
                 }
@@ -559,7 +533,6 @@ struct ZMNaploDoor: View {
                     coin
                     words
                     Spacer(minLength: 0)
-                    ZMGlyphView(.chevron, size: 13).foregroundStyle(ZM.ink3)
                 }
                 .frame(minHeight: 44)
             }
@@ -575,11 +548,8 @@ struct ZMNaploDoor: View {
     }
 
     private var words: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            if let sub { Text(sub).font(.footnote).foregroundStyle(ZM.ink2) }
-        }
+        Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -624,8 +594,8 @@ struct ZMNaploJournal: View {
                             VStack(alignment: .leading, spacing: 10) { actions }
                         }
                     } else {
-                        ZMButton("Hozzáírás", glyph: .naplo, kind: .quiet, action: onLonger)
-                            .accessibilityHint("Megnyitja a napló írását; ott választod a napot is")
+                        ZMRoundButton(.pen, label: "Hozzáírás", hint: "Megnyitja a napló írását; ott választod a napot is",
+                                      kind: .prominent, action: onLonger)
                     }
                     if let problem { Text(problem).font(.footnote).foregroundStyle(ZM.watch) }
                     // the empty day is said once, in the window above
@@ -645,6 +615,7 @@ struct ZMNaploJournal: View {
     /// The page's one window: the Napló's winter evening, Atlas's question and the day's count of lines.
     private var window: some View {
         let pending = shown.filter(\.pending).count
+        // the lines are listed right below: the count and the last time are for VoiceOver; only „still on the phone" shows
         var meta: [String] = []
         if let last = shown.first {
             meta.append("\(shown.count) sor · utolsó \(naploTime(last.capturedAt, calendar: calendar))")
@@ -657,10 +628,16 @@ struct ZMNaploJournal: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 7) {
                     ZMGlyphView(.atlas, size: 14, weight: 1.4)
-                    Text("Atlas · \(ZMDay.short(day))").font(.caption.weight(.semibold)).opacity(0.85)
+                    Text("Atlas").font(.caption.weight(.semibold)).opacity(0.85)
                 }
                 Text(voice).font(.zmVoiceLarge).fixedSize(horizontal: false, vertical: true)
-                Text(meta.joined(separator: " · ")).font(.footnote.weight(.medium)).opacity(0.85)
+                if pending > 0 {
+                    HStack(spacing: 5) {
+                        ZMGlyphView(.wave, size: 13)
+                        Text("\(pending)").font(.footnote.weight(.semibold)).monospacedDigit()
+                    }
+                    .opacity(0.9)
+                }
             }
             .foregroundStyle(.white)
             .shadow(color: .black.opacity(0.25), radius: 6, y: 1)
@@ -670,11 +647,12 @@ struct ZMNaploJournal: View {
     }
 
     @ViewBuilder private var actions: some View {
-        ZMButton(saving ? "Mentés…" : "Mentés", glyph: .check, kind: words.isEmpty ? .quiet : .primary, action: onSave)
+        ZMRoundButton(.check, label: "Mentés", hint: "Elmenti a napló-sort",
+                      kind: words.isEmpty ? .quiet : .prominent, busy: saving, action: onSave)
             .disabled(words.isEmpty || saving)
             .opacity(words.isEmpty ? 0.6 : 1)
-        ZMButton("Másik napra", glyph: .calendar, kind: .quiet, action: onLonger)
-            .accessibilityHint("Megnyitja a napló írását; ott választod a napot is")
+        ZMRoundButton(.calendar, label: "Másik napra", hint: "Megnyitja a napló írását; ott választod a napot is",
+                      kind: .quiet, action: onLonger)
     }
 
     private func row(_ line: LedgerJournal) -> some View {
@@ -702,13 +680,11 @@ struct ZMNaploSteps: View {
     var body: some View {
         ZMTile(.milk, padding: 14) {
             VStack(alignment: .leading, spacing: 8) {
-                ZMNaploHead(.steps, "Lépés")
+                ZMNaploHead(.steps, "Lépés", named: false)
                 ZMNumeral(steps.map(naploGrouped) ?? "–", unit: steps == nil ? nil : "/ \(naploGrouped(goal))", size: 30)
                     .opacity(steps == nil ? 0.55 : 1)
                 if let steps {
                     ZMTicks(Double(steps) / Double(max(goal, 1)), count: 16)
-                } else if !loading {
-                    Text("nincs adat").font(.footnote).foregroundStyle(ZM.ink2)
                 }
             }
         }
@@ -726,11 +702,7 @@ struct ZMNaploWorkout: View {
         ZMTapTile(.milk, padding: 14, label: "Edzés: " + (minutes.map { "\($0) perc" } ?? "nincs kész edzés"),
                   hint: "Megnyitja az Edzés oldalt", action: onOpen) {
             VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    ZMNaploHead(.edzes, "Edzés")
-                    Spacer(minLength: 4)
-                    ZMGlyphView(.chevron, size: 13).foregroundStyle(ZM.ink3)
-                }
+                ZMNaploHead(.edzes, "Edzés", named: false)
                 if let minutes {
                     ZMNumeral("\(minutes)", unit: "perc", size: 30)
                 } else {
@@ -780,15 +752,15 @@ struct ZMNaploStress: View {
                 ZMNaploHead(.pulse, "Stressz")
                 if let s = stress {
                     ZMNumeral("\(s.value)", unit: "/ 10", size: 30)
-                    if let word {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Circle().fill(dot(s.tone)).frame(width: 7, height: 7).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
-                            Text(word).font(.footnote).foregroundStyle(ZM.ink2).fixedSize(horizontal: false, vertical: true)
+                    // against your usual: the dot's colour and the arrow's direction say it (the words are for VoiceOver)
+                    if s.tone != .neutral {
+                        HStack(spacing: 6) {
+                            Circle().fill(dot(s.tone)).frame(width: 7, height: 7)
+                            ZMTestArrow(up: s.tone == .worse, size: 11).foregroundStyle(ZM.ink2)
                         }
                     }
                 } else {
-                    Text("nincs bejelentkezés").font(.subheadline).foregroundStyle(ZM.ink3)
-                        .fixedSize(horizontal: false, vertical: true)
+                    ZMNumeral("–", size: 30).opacity(0.55)
                 }
             }
         }
@@ -812,11 +784,11 @@ struct ZMNaploKaja: View {
                 ZMDial(value: score.map(Double.init), max: 100, text: score.map(String.init) ?? "–", size: 84)
                 VStack(alignment: .leading, spacing: 4) {
                     ZMNaploHead(.etel, "Kaja-pontszám")
-                    // the dial carries the number; the words only say what it counts
-                    Text(score != nil ? "pont a 100-ból" : state ?? "–")
-                        .font(score != nil ? .subheadline : .system(.title3, weight: .light))
-                        .foregroundStyle(score == nil ? ZM.ink3 : ZM.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
+                    // the dial carries the number; the words only say why there is none
+                    if score == nil {
+                        Text(state ?? "–").font(.system(.title3, weight: .light)).foregroundStyle(ZM.ink3)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Spacer(minLength: 0)
             }

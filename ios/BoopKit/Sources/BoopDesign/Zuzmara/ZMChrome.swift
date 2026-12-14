@@ -183,6 +183,48 @@ public struct ZMCoinButton: View {
     }
 }
 
+/// A round icon action (44 pt) for a text button whose meaning the glyph says: save = check, write = pen, start = play,
+/// add = plus, other day = calendar. `prominent` is the filled glacier one, `onSlate` the milk one on a slate tile.
+public struct ZMRoundButton: View {
+    public enum Kind: Sendable { case prominent, quiet, onSlate }
+    let glyph: ZMGlyph
+    let label: String
+    let hint: String?
+    let kind: Kind
+    let busy: Bool
+    let action: () -> Void
+    public init(_ glyph: ZMGlyph, label: String, hint: String? = nil, kind: Kind = .quiet, busy: Bool = false,
+                action: @escaping () -> Void) {
+        self.glyph = glyph; self.label = label; self.hint = hint; self.kind = kind; self.busy = busy; self.action = action
+    }
+    public var body: some View {
+        Button(action: action) {
+            Group {
+                if busy { ProgressView().controlSize(.small).tint(fg) }
+                else { ZMGlyphView(glyph, size: 20, weight: 1.9) }
+            }
+            .foregroundStyle(fg)
+            .frame(width: 44, height: 44)
+            .background { bg }
+            .contentShape(Circle())
+        }
+        .buttonStyle(ZMPressStyle())
+        .accessibilityLabel(label)
+        .accessibilityHint(hint ?? "")
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+    private var fg: Color {
+        switch kind { case .prominent: ZM.onSlate; case .quiet: ZM.ink; case .onSlate: ZM.slateA }
+    }
+    @ViewBuilder private var bg: some View {
+        switch kind {
+        case .prominent: Circle().fill(ZM.glacier)
+        case .quiet: Circle().fill(ZM.milk.opacity(0.6)).overlay(Circle().strokeBorder(ZM.frost, lineWidth: 1))
+        case .onSlate: Circle().fill(ZM.onSlate)
+        }
+    }
+}
+
 // MARK: - week strip
 
 /// What a day carries on the strip; each page gives its own meaning.

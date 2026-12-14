@@ -45,10 +45,12 @@ struct ZMEdzesToday: View {
                         .accessibilityAddTraits(.isHeader)
                     if let focus = today.focus {
                         Text(focus).font(.subheadline).zmInk(.secondary).fixedSize(horizontal: false, vertical: true)
-                    } else if let line = today.line {
+                    } else if let line = today.line, !quietLine {
                         Text(line).font(.subheadline).zmInk(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                .accessibilityElement(children: .combine)
+                .accessibilityValue(quietLine ? today.line ?? "" : "")
                 .padding(.top, 12)
                 if !today.facts.isEmpty { facts.padding(.top, 18) }
                 if let p = today.progress { progress(p).padding(.top, 16) }
@@ -89,10 +91,11 @@ struct ZMEdzesToday: View {
     @ViewBuilder private var trailing: some View {
         if let badge = today.badge {
             ZMChip(badge)
-        } else if let ageText {
-            Text(ageText).font(.footnote).zmInk(.tertiary)
         }
     }
+
+    /// A rest or finished day: the title (and the check) already say it; the sentence stays for VoiceOver.
+    private var quietLine: Bool { today.kind == .rest || today.kind == .done }
 
     private var glyph: ZMGlyph {
         switch today.kind {
@@ -132,7 +135,6 @@ struct ZMEdzesToday: View {
         let pct = Int((p * 100).rounded())
         return VStack(alignment: .leading, spacing: 6) {
             ZMTicks(p, count: 36)
-            Text("\(pct)% megvan").font(.footnote).zmInk(.secondary)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(pct) százalék megvan")
@@ -145,65 +147,39 @@ struct ZMEdzesToday: View {
     }
 
     private var acts: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            if today.primary != .none {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { primary; if otherBeside { other }; Spacer(minLength: 0) }
-                    VStack(alignment: .leading, spacing: 8) { primary; if otherBeside { other } }
-                }
+        // every act is a round icon (44 pt, the word in its label): play · check · run · calendar · today
+        HStack(spacing: 12) {
+            primary
+            if today.movement {
+                ZMRoundButton(.run, label: "Aznapi mozgás", hint: "Megnyitja a nap mozgását",
+                              kind: today.primary == .none ? .onSlate : .quiet, action: actions.movement)
             }
-            if today.movement && today.primary == .none {
-                ZMButton("Aznapi mozgás", glyph: .run, kind: .onSlate, action: actions.movement)
-                    .accessibilityHint("Megnyitja a nap mozgását")
-            }
-            if today.movement && today.primary != .none {
-                link("Aznapi mozgás", hint: "Megnyitja a nap mozgását", action: actions.movement)
-            }
-            if today.canPickOtherDay && today.primary == .none {
-                link("Másik napot csinálok ma", hint: "A hét egy másik edzésnapját választhatod mára", action: actions.otherDay)
+            if today.canPickOtherDay {
+                ZMRoundButton(.calendar, label: today.primary == .none ? "Másik napot csinálok ma" : "Másik nap",
+                              hint: "A hét egy másik edzésnapját választhatod mára", kind: .quiet, action: actions.otherDay)
             }
             if today.canTakeToday {
-                link("Mégis a mai napot csinálom", hint: "Visszaáll a mai nap saját tervére", action: actions.takeToday)
+                ZMRoundButton(.ma, label: "Mégis a mai napot csinálom", hint: "Visszaáll a mai nap saját tervére",
+                              kind: .quiet, action: actions.takeToday)
             }
+            Spacer(minLength: 0)
         }
     }
-
-    private var otherBeside: Bool { today.canPickOtherDay && today.primary != .none }
 
     @ViewBuilder private var primary: some View {
         switch today.primary {
         case .start:
-            ZMButton("Indítás", glyph: .edzes, kind: .onSlate, action: actions.start)
-                .accessibilityHint("Megnyitja a mai edzés eligazítását")
+            ZMRoundButton(.play, label: "Indítás", hint: "Megnyitja a mai edzés eligazítását", kind: .onSlate, action: actions.start)
         case .resume:
-            ZMButton("Folytatom", glyph: .edzes, kind: .onSlate, action: actions.start)
-                .accessibilityHint("Visszavisz a futó edzéshez")
+            ZMRoundButton(.play, label: "Folytatom", hint: "Visszavisz a futó edzéshez", kind: .onSlate, action: actions.start)
         case .result:
-            ZMButton("Megnézem a mai eredményt", glyph: .check, kind: .onSlate, action: actions.result)
-                .accessibilityHint("Megmutatja a mai edzés eredményét")
+            ZMRoundButton(.check, label: "Megnézem a mai eredményt", hint: "Megmutatja a mai edzés eredményét",
+                          kind: .onSlate, action: actions.result)
         case .none:
             EmptyView()
         }
     }
 
-    private var other: some View {
-        ZMButton("Másik nap", kind: .quiet, action: actions.otherDay)
-            .accessibilityHint("A hét egy másik edzésnapját választhatod mára")
-    }
-
-    private func link(_ text: String, hint: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                Text(text).font(.subheadline.weight(.semibold)).zmInk(.primary)
-                ZMGlyphView(.chevron, size: 12, weight: 1.8).zmInk(.secondary)
-                Spacer(minLength: 0)
-            }
-            .frame(minHeight: 44)
-            .contentShape(.rect)
-        }
-        .buttonStyle(ZMPressStyle(tick: false))
-        .accessibilityHint(hint)
-    }
 }
 
 // MARK: - the season: the mezociklus as the page's window
@@ -219,22 +195,15 @@ struct ZMEdzesSeason: View {
     }
 
     private func running(_ m: EdzesFulMezo) -> some View {
-        let sub = [m.split, m.dateText].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+        let sub = [m.split, m.dateText].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")   // VoiceOver only
+        let shownSub = m.split ?? ""   // the dates are for VoiceOver; the week is the lit bar
         let phase = m.phases[safe: m.week - 1]
         return Button(action: actions.openMezo) {
             ZMWindow(.edzes, height: 244) {
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 8) {
-                        eyebrow("Mezociklus")
-                        Text("\(m.week). hét / \(m.weeks)").font(.caption.weight(.semibold)).monospacedDigit()
-                            .padding(.horizontal, 9).padding(.vertical, 3)
-                            .background(Capsule().fill(.white.opacity(0.22)))
-                        Spacer(minLength: 0)
-                        ZMGlyphView(.chevron, size: 13, weight: 1.8).opacity(0.85)
-                    }
                     Text(m.title).font(.system(.title2, design: .serif).weight(.medium))
                         .fixedSize(horizontal: false, vertical: true)
-                    if !sub.isEmpty { Text(sub).font(.footnote).opacity(0.88) }
+                    if !shownSub.isEmpty { Text(shownSub).font(.footnote).opacity(0.88) }
                     ZMEdzesWindowBars(mezo: m).frame(height: 56).padding(.top, 2)
                 }
                 .shadow(color: .black.opacity(0.28), radius: 6, y: 1)
@@ -255,20 +224,15 @@ struct ZMEdzesSeason: View {
             : "Most nincs futó mezociklusod. Építs újat az évad edzésnapjaira, vagy indíts el egyet a sablonjaid közül."
         let cta = rutin ? "Rutin építése" : "Építés vagy indítás"
         return Button(action: actions.buildOrStart) {
-            ZMWindow(.edzes, height: 262) {
-                VStack(alignment: .leading, spacing: 8) {
-                    eyebrow("Mezociklus")
+            ZMWindow(.edzes, height: 200) {
+                VStack(alignment: .leading, spacing: 10) {
                     Text(title).font(.system(.title2, design: .serif).weight(.medium))
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(text).font(.footnote).opacity(0.92).lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 6) {
-                        ZMGlyphView(.plus, size: 14, weight: 2)
-                        Text(cta).font(.subheadline.weight(.semibold))
-                    }
-                    .padding(.horizontal, 16).frame(minHeight: 40)
-                    .background(Capsule().fill(.white.opacity(0.24)))
-                    .overlay(Capsule().strokeBorder(.white.opacity(0.5), lineWidth: 1))
-                    .padding(.top, 4)
+                    ZMGlyphView(.plus, size: 20, weight: 2)
+                        .frame(width: 44, height: 44)
+                        .background(Circle().fill(.white.opacity(0.24)))
+                        .overlay(Circle().strokeBorder(.white.opacity(0.5), lineWidth: 1))
+                        .accessibilityHidden(true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .shadow(color: .black.opacity(0.28), radius: 6, y: 1)
@@ -277,14 +241,11 @@ struct ZMEdzesSeason: View {
         }
         .buttonStyle(ZMPressStyle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title). \(text)")
+        .accessibilityLabel("\(title). \(text) \(cta)")
         .accessibilityHint(rutin ? "Elindítja a Rutin építését" : "Megnyitja a mezociklusaidat")
         .accessibilityAddTraits(.isButton)
     }
 
-    private func eyebrow(_ t: String) -> some View {
-        Text(t.uppercased(with: Locale(identifier: "hu_HU"))).font(.caption2.weight(.bold)).tracking(1.6).opacity(0.9)
-    }
 }
 
 /// A second, deeper shade behind the window's text block, reaching the tile's edges (the kit's scrim starts at the
@@ -355,31 +316,26 @@ struct ZMEdzesFree: View {
 
     var body: some View {
         ZMPair {
-            card(.edzes, "Egyedi edzés", "Egy saját edzésed, a blokkon kívül.", "Választok",
+            card(.edzes, "Egyedi edzés", "Egy saját edzésed, a blokkon kívül.", mark: .play,
                  hint: "Megnyitja a saját edzéseidet", action: actions.customWorkout)
         } b: {
-            card(.run, "Egyedi sport", "Futás, röplabda, bármi, amit mozogtál.", "Rögzítem",
+            card(.run, "Egyedi sport", "Futás, röplabda, bármi, amit mozogtál.", mark: .plus,
                  hint: "Megnyitja a sport rögzítését", action: actions.customSport)
         }
     }
 
-    private func card(_ glyph: ZMGlyph, _ title: String, _ line: String, _ cta: String, hint: String,
+    /// The whole card is the button; the round mark only says what it does (play = start one, plus = log one).
+    private func card(_ glyph: ZMGlyph, _ title: String, _ line: String, mark: ZMGlyph, hint: String,
                       action: @escaping () -> Void) -> some View {
         ZMTapTile(.milk, padding: 16, label: "\(title). \(line)", hint: hint, action: action) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    ZMGlyphView(glyph, size: 20).foregroundStyle(ZM.glacier)
-                    Spacer(minLength: 4)
-                    ZMLabel("Szabadon")
-                }
+            VStack(alignment: .leading, spacing: 12) {
+                ZMGlyphView(glyph, size: 20).foregroundStyle(ZM.glacier)
                 Text(title).font(.headline).foregroundStyle(ZM.ink).fixedSize(horizontal: false, vertical: true)
-                Text(line).font(.footnote).foregroundStyle(ZM.ink2).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 4)
-                HStack(spacing: 4) {
-                    Text(cta).font(.subheadline.weight(.semibold))
-                    ZMGlyphView(.chevron, size: 12, weight: 1.8)
+                HStack {
+                    Spacer(minLength: 0)
+                    ZMGlyphView(mark, size: 18, weight: 1.9).foregroundStyle(ZM.glacier)
+                        .frame(width: 40, height: 40).background(Circle().fill(ZM.glacierSoft))
                 }
-                .foregroundStyle(ZM.glacier)
             }
         }
     }
@@ -408,20 +364,20 @@ struct ZMEdzesLoads: View {
     }
 
     private func tile(_ l: EdzesFulLoad) -> some View {
-        let (word, dot) = status(l)
+        let (_, dot) = status(l)
         let band: ClosedRange<Double>? = l.status == .calibrating || l.low > l.high ? nil : Double(l.low)...Double(l.high)
         return ZMTile(.milk, padding: 14) {
             VStack(alignment: .leading, spacing: 8) {
-                ZMLabel("\(l.title) terhelés")
                 HStack(spacing: 6) {
-                    Circle().fill(dot).frame(width: 7, height: 7)
-                    Text(word).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink)
+                    ZMLabel("\(l.title) terhelés")
+                    Spacer(minLength: 2)
+                    // the state is the dot (the band on the dial is the optimum); the word is for VoiceOver
+                    Circle().fill(dot).frame(width: 8, height: 8)
                 }
-                ZMDial(value: Double(l.value), max: Double(max(1, l.top)), band: band, text: "\(l.value)", size: 112)
+                ZMDial(value: Double(l.value), max: Double(max(1, l.top)), band: band, text: "\(l.value)",
+                       word: l.status == .calibrating ? "tanulom" : nil, size: 112)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 4)
-                Text(l.status == .calibrating ? "Még tanulom, kell néhány hét adat" : "Optimális sáv: \(l.low)–\(l.high)")
-                    .font(.caption).foregroundStyle(ZM.ink2).fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -446,17 +402,13 @@ struct ZMEdzesSport: View {
                            progress: sport.planned > 0 ? Double(sport.done) / Double(sport.planned) : nil, size: 62)
                     VStack(alignment: .leading, spacing: 3) {
                         ZMLabel("Sport a héten")
-                        Text(sport.planned > 0 ? "\(sport.done) / \(sport.planned) alkalom" : "\(sport.done) alkalom")
-                            .font(.headline).foregroundStyle(ZM.ink)
                     }
                     Spacer(minLength: 0)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(sport.planned > 0 ? "Sport a héten: \(sport.done) a \(sport.planned) alkalomból megvolt"
                                                       : "Sport a héten: \(sport.done) alkalom")
-                if sport.rows.isEmpty {
-                    Text("Ezen a héten nincs tervezett sport.").font(.subheadline).foregroundStyle(ZM.ink2)
-                } else {
+                if !sport.rows.isEmpty {
                     VStack(spacing: 0) {
                         ForEach(Array(sport.rows.prefix(shownRows).enumerated()), id: \.element.id) { i, r in
                             if i > 0 { Rectangle().fill(ZM.hairline).frame(height: 1) }
@@ -464,25 +416,21 @@ struct ZMEdzesSport: View {
                         }
                     }
                     if sport.rows.count > shownRows {
-                        Text("És még \(sport.rows.count - shownRows) a Részletekben.").font(.footnote).foregroundStyle(ZM.ink3)
+                        Text("+\(sport.rows.count - shownRows)").font(.footnote).foregroundStyle(ZM.ink3)
+                            .accessibilityLabel("És még \(sport.rows.count - shownRows) a Részletekben")
                     }
                 }
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { log; details; Spacer(minLength: 0) }
-                    VStack(alignment: .leading, spacing: 8) { log; details }
-                }
+                HStack(spacing: 12) { log; details; Spacer(minLength: 0) }
             }
         }
     }
 
     private var log: some View {
-        ZMButton("Rögzítés", glyph: .plus, action: actions.logSport)
-            .accessibilityHint("Megnyitja a sport rögzítését")
+        ZMRoundButton(.plus, label: "Rögzítés", hint: "Megnyitja a sport rögzítését", kind: .prominent, action: actions.logSport)
     }
 
     private var details: some View {
-        ZMButton("Részletek", kind: .quiet, action: actions.openSport)
-            .accessibilityHint("Megnyitja a sport oldalt")
+        ZMRoundButton(.list, label: "Részletek", hint: "Megnyitja a sport oldalt", kind: .quiet, action: actions.openSport)
     }
 
     @Environment(\.dynamicTypeSize) private var type
@@ -531,8 +479,8 @@ struct ZMEdzesMuscles: View {
 
     var body: some View {
         if muscles.isEmpty {
-            ZMEmptyTile(glyph: .edzes, title: "Még nincs terhelés",
-                        text: "Ezen a héten még nincs terhelés. Az első edzés vagy sport után itt látod, melyik izmod mennyire terhelt.")
+            ZMEmptyTile(glyph: .edzes, title: "Még nincs terhelés", text: "")
+                .zmSilentTitle("Izmok terhelése")
         } else {
             ZMTile(.milk, padding: 16) {
                 VStack(alignment: .leading, spacing: 16) {
@@ -550,6 +498,7 @@ struct ZMEdzesMuscles: View {
                     }
                 }
             }
+            .zmSilentTitle("Izmok terhelése")
         }
     }
 
@@ -670,7 +619,6 @@ struct ZMEdzesGymTile: View {
                     ZMGlyphView(.edzes, size: 18).foregroundStyle(ZM.glacier)
                     ZMLabel("Mi van a termemben")
                     Spacer(minLength: 4)
-                    ZMGlyphView(.chevron, size: 13).foregroundStyle(ZM.ink3)
                 }
                 ZMRoundWindow(rows: Array(rows))
                 Text(summary).font(.footnote).foregroundStyle(ZM.ink2).fixedSize(horizontal: false, vertical: true)
@@ -685,13 +633,8 @@ struct ZMEdzesGymTile: View {
             HStack(spacing: 14) {
                 ZMGlyphView(.edzes, size: 20).foregroundStyle(ZM.glacier)
                     .frame(width: 44, height: 44).background(Circle().fill(ZM.glacierSoft))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Mi van a termemben").font(.headline).foregroundStyle(ZM.ink)
-                    Text("Állítsd be, milyen eszközök vannak a termedben.").font(.footnote).foregroundStyle(ZM.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                Text("Mi van a termemben").font(.headline).foregroundStyle(ZM.ink)
                 Spacer(minLength: 4)
-                ZMGlyphView(.chevron, size: 13).foregroundStyle(ZM.ink3)
             }
         }
     }

@@ -49,11 +49,7 @@ struct ZMEdzesBriefing: View {
         HStack(spacing: 12) {
             ZMCoinButton(.close, label: "Vissza", hint: running ? "Vissza a futó edzéshez" : "Bezárja az eligazítást",
                          action: onClose)
-            VStack(alignment: .leading, spacing: 1) {
-                Text("ATLAS").font(.caption.weight(.bold)).tracking(4).foregroundStyle(ZM.glacier)
-                    .accessibilityHidden(true)
-                Text("Eligazítás").font(.headline).foregroundStyle(ZM.ink).accessibilityAddTraits(.isHeader)
-            }
+            Text("Eligazítás").font(.headline).foregroundStyle(ZM.ink).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             if let dayLine { ZMChip(dayLine) }
         }
@@ -67,13 +63,13 @@ struct ZMEdzesBriefing: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 8) {
                     ZMGlyphView(.edzes, size: 18).zmInk(.accent)
-                    ZMLabel(running ? "Fut az edzés" : "A mai edzés", ink: .secondary)
+                    if running { ZMChip("FUT", on: true).accessibilityLabel("Fut az edzés") }
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     Text(workout.title ?? "A mai edzés").font(.system(.largeTitle, weight: .semibold)).zmInk(.primary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
-                    Text(lede).font(.subheadline).zmInk(.secondary).fixedSize(horizontal: false, vertical: true)
+                    if !lede.isEmpty { Text(lede).font(.subheadline).zmInk(.secondary).fixedSize(horizontal: false, vertical: true) }
                 }
                 if let minutes = workout.durationEst { time(minutes) }
                 HStack(alignment: .top, spacing: 0) {
@@ -96,22 +92,15 @@ struct ZMEdzesBriefing: View {
     /// „54–66 perc, a saját tempód alapján" — the plan's estimate ±10 %, as `VKTimeRange` says it.
     private func time(_ minutes: Int) -> some View {
         let low = max(1, Int((Double(minutes) * 0.9).rounded())), high = Int((Double(minutes) * 1.1).rounded())
-        return HStack(alignment: .firstTextBaseline, spacing: 10) {
-            ZMNumeral("\(low)–\(high)", unit: "perc", size: 40)
-            Text("a saját tempód alapján").font(.footnote).zmInk(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        return ZMNumeral("\(low)–\(high)", unit: "perc", size: 40)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Várható idő \(low)–\(high) perc, a saját tempód alapján")
     }
 
     /// „5 gyakorlat, 16 éles sorozat. Hát, bicepsz." — counted from the plan, never rounded up.
+    /// Only the muscles: the counts are the three coins right under it.
     private var lede: String {
-        let sets = workingSets
-        var line = "\(workout.exercises.count) gyakorlat\(sets > 0 ? ", \(sets) éles sorozat" : "")."
-        let muscles = orderedMuscles.prefix(3).map { $0.capitalizedFirst }
-        if !muscles.isEmpty { line += " " + muscles.joined(separator: ", ") + "." }
-        return line
+        orderedMuscles.prefix(3).map { $0.capitalizedFirst }.joined(separator: ", ")
     }
 
     private var workingSets: Int {
@@ -168,8 +157,8 @@ struct ZMEdzesBriefing: View {
 
     private func atlasTile(_ text: String) -> some View {
         ZMTile(.milk, padding: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                ZMLabel("Atlas")
+            HStack(alignment: .top, spacing: 10) {
+                ZMGlyphView(.atlas, size: 16).foregroundStyle(ZM.glacier).padding(.top, 3)
                 ZMVoice(text)
             }
         }
@@ -181,17 +170,11 @@ struct ZMEdzesBriefing: View {
 
     private var missionSection: some View {
         VStack(alignment: .leading, spacing: ZM.gap) {
-            HStack(alignment: .firstTextBaseline) {
-                ZMSectionHead("Mit vállalsz ma?")
-                Spacer()
-                Text("passzolni ér").font(.footnote).foregroundStyle(ZM.ink3).padding(.top, 8)
-            }
             ForEach(missions) { missionTile($0) }
-            Text(running ? "Az edzés már fut, ezek a döntések megvannak — a súlyokat a lejátszóban írod át."
-                         : "Amit elengedsz, a legutóbbi számaival megy — a gyakorlat marad.")
-                .font(.footnote).foregroundStyle(ZM.ink3).fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 4)
         }
+        .zmSilentTitle("Mit vállalsz ma?")
+        .accessibilityHint(running ? "Az edzés már fut, ezek a döntések megvannak — a súlyokat a lejátszóban írod át."
+                                   : "Amit elengedsz, a legutóbbi számaival megy — a gyakorlat marad.")
     }
 
     private func missionTile(_ m: TrainMission) -> some View {
@@ -213,16 +196,23 @@ struct ZMEdzesBriefing: View {
                     .accessibilityElement(children: .combine)
                     Spacer(minLength: 0)
                 }
-                HStack(spacing: 10) {
-                    ZMButton(isTaken ? "Elengedem" : "Vállalom", glyph: isTaken ? nil : .check,
-                             kind: isTaken ? .quiet : .primary) {
+                HStack(spacing: 12) {
+                    // taken = the lit check (a tap lets it go); let go = the quiet plus (a tap takes it again)
+                    ZMRoundButton(isTaken ? .check : .plus, label: isTaken ? "Elengedem: \(m.exerciseName) \(target)" : "Vállalom: \(m.exerciseName) \(target)",
+                                  hint: isTaken ? "Most vállalva van; koppintásra elengeded" : "Most el van engedve; koppintásra vállalod",
+                                  kind: isTaken ? .prominent : .quiet) {
                         guard !running else { return }
                         if released.contains(m.exerciseId) { released.remove(m.exerciseId) } else { released.insert(m.exerciseId) }
                     }
                     .disabled(running)
-                    .accessibilityLabel(isTaken ? "Elengedem: \(m.exerciseName) \(target)" : "Vállalom: \(m.exerciseName) \(target)")
-                    ZMButton("Miért ez?", kind: .quiet) { why = m }
-                        .accessibilityHint("Megmutatja, miért ezt kéri ma az edzésmotor")
+                    Button { why = m } label: {
+                        Text("?").font(.headline).foregroundStyle(ZM.ink).frame(width: 44, height: 44)
+                            .background(Circle().fill(ZM.milk.opacity(0.6)).overlay(Circle().strokeBorder(ZM.frost, lineWidth: 1)))
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(ZMPressStyle())
+                    .accessibilityLabel("Miért ez?")
+                    .accessibilityHint("Megmutatja, miért ezt kéri ma az edzésmotor")
                     Spacer(minLength: 0)
                 }
             }
@@ -249,11 +239,6 @@ struct ZMEdzesBriefing: View {
 
     private var lineUp: some View {
         VStack(alignment: .leading, spacing: ZM.gap) {
-            HStack(alignment: .firstTextBaseline) {
-                ZMSectionHead("A mai sor")
-                Spacer()
-                if workingSets > 0 { Text("\(workingSets) sorozat").font(.footnote).foregroundStyle(ZM.ink3).padding(.top, 8) }
-            }
             ZMTile(.milk, padding: 8) {
                 VStack(spacing: 0) {
                     ForEach(Array(workout.exercises.enumerated()), id: \.element.id) { i, e in
@@ -263,6 +248,7 @@ struct ZMEdzesBriefing: View {
                 }
             }
         }
+        .zmSilentTitle("A mai sor")
     }
 
     private func lineUpRow(_ number: Int, _ e: PlannedExercise) -> some View {
@@ -288,17 +274,16 @@ struct ZMEdzesBriefing: View {
 
     private var startBar: some View {
         Button(action: onStart) {
-            HStack(spacing: 8) {
-                ZMGlyphView(.edzes, size: 18, weight: 1.8)
-                Text(startLabel).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
-            }
-            .foregroundStyle(ZM.onSlate)
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .background(Capsule().fill(ZM.glacier))
-            .contentShape(Capsule())
+            ZMGlyphView(.play, size: 26, weight: 2)
+                .foregroundStyle(ZM.onSlate)
+                .frame(width: 64, height: 64)
+                .background(Circle().fill(ZM.glacier))
+                .contentShape(Circle())
         }
         .buttonStyle(ZMPressStyle())
+        .accessibilityLabel(startLabel)
         .accessibilityHint(running ? "Vissza a lejátszóba" : "Elindítja az edzést")
+        .frame(maxWidth: .infinity)
         .padding(.horizontal, ZM.margin)
         .padding(.top, 10)
         .padding(.bottom, 6)
@@ -330,12 +315,8 @@ struct ZMEdzesBriefing: View {
                     ZMCoinButton(.close, label: "Bezárás") { why = nil }
                 }
                 ZMTile(.milk, padding: 16) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text(m.why).font(.subheadline).foregroundStyle(ZM.ink).lineSpacing(3)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text("Ezt a mondatot az edzésmotor írta, nem Atlas fogalmazta újra.")
-                            .font(.footnote).foregroundStyle(ZM.ink3).fixedSize(horizontal: false, vertical: true)
-                    }
+                    Text(m.why).font(.subheadline).foregroundStyle(ZM.ink).lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(20)

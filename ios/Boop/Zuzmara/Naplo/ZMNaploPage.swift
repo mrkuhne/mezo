@@ -117,11 +117,17 @@ struct ZMNaploPage: View {
             // the keyboard's own bar covers the tile's buttons while typing: the save lives here too
             ToolbarItemGroup(placement: .keyboard) {
                 if typing, let env {
-                    Button("Mentés") { Task { await saveJournal(env) } }
-                        .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || saving)
+                    Button { Task { await saveJournal(env) } } label: {
+                        ZMGlyphView(.check, size: 20, weight: 1.9).foregroundStyle(ZM.glacier).frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Mentés")
+                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || saving)
                 }
                 Spacer()
-                Button("Kész") { typing = false }
+                Button { typing = false } label: {
+                    ZMGlyphView(.close, size: 18, weight: 1.9).foregroundStyle(ZM.ink2).frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Billentyűzet elrejtése")
             }
         }
     }
@@ -259,17 +265,16 @@ struct ZMNaploPage: View {
         ZMNaploAverages(items: averages, chosen: $average, today: today).zmReveal(2)
         hetedTile.zmReveal(3)   // „A heted" right under the day's check-ins (owner, 2026-12-10)
 
-        ZMSectionHead(today ? "Kézi rögzítés" : "Kézi rögzítés · ezen a napon").id("manual")
-        manual(env, day: d, today: today).zmReveal(4)
+        manual(env, day: d, today: today).zmSilentTitle(today ? "Kézi rögzítés" : "Kézi rögzítés ezen a napon")
+            .id("manual").zmReveal(4)
 
-        ZMSectionHead(today ? "Mai bejegyzések" : "Bejegyzések")
         ZMNaploJournal(lines: ledger.journal, calendar: env.calendar, day: d, draft: $draft, typing: $typing,
                        saving: saving, problem: journalProblem, isToday: today,
                        onSave: { Task { await saveJournal(env) } }, onLonger: { openPick(.quick(.journal)) })
+            .zmSilentTitle(today ? "Mai bejegyzések" : "Bejegyzések")
             .zmReveal(5)
 
-        ZMSectionHead("Automatikus").id("auto")
-        auto(env, day: d, brief: brief?.date == d ? brief : nil).zmReveal(6)
+        auto(env, day: d, brief: brief?.date == d ? brief : nil).zmSilentTitle("Automatikus").id("auto").zmReveal(6)
     }
 
     /// The food side (víz, kaja-pontszám) could not be read: said once, with a retry.
@@ -301,7 +306,7 @@ struct ZMNaploPage: View {
             }
             if today {
                 ZMPair {
-                    ZMNaploDoor(glyph: .pill, title: "Kiegészítők", sub: "mai adagok", hint: "Megnyitja a mai adagokat", stacked: true) {
+                    ZMNaploDoor(glyph: .pill, title: "Kiegészítők", hint: "Megnyitja a mai adagokat", stacked: true) {
                         openPick(.quick(.supplements))
                     }
                 } b: {
@@ -319,7 +324,7 @@ struct ZMNaploPage: View {
     }
 
     private func sportDoor(stacked: Bool) -> some View {
-        ZMNaploDoor(glyph: .run, title: "Sport rögzítése", sub: nil, hint: "Megnyitja a sport rögzítését", stacked: stacked) {
+        ZMNaploDoor(glyph: .run, title: "Sport", hint: "Megnyitja a sport rögzítését", stacked: stacked) {
             openPick(.quick(.sport))
         }
     }
