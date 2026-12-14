@@ -1,0 +1,790 @@
+{
+  "generatedAt": "2026-12-14T07:40:56.490Z",
+  "features": [
+    {
+      "feature": "chat_deep",
+      "current": "T56",
+      "recommended": "L6",
+      "volumePerMonth": 232,
+      "rows": [
+        {
+          "arm": "L56",
+          "model": "gpt-5.6-luna",
+          "items": 20,
+          "errors": 0,
+          "quality": 61.9,
+          "detail": {
+            "judged": 20
+          },
+          "meanCostUsd": 0.0048275,
+          "p50LatencyMs": 10711.5,
+          "monthlyUsd": 1.11998,
+          "spentUsd": 0.09655
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 20,
+          "errors": 0,
+          "quality": 64.2,
+          "detail": {
+            "judged": 20
+          },
+          "meanCostUsd": 0.0028449,
+          "p50LatencyMs": 13190.5,
+          "monthlyUsd": 0.6600168,
+          "spentUsd": 0.056898000000000004
+        },
+        {
+          "arm": "T56",
+          "model": "gpt-5.6-terra",
+          "items": 20,
+          "errors": 0,
+          "quality": 54.8,
+          "detail": {
+            "judged": 20
+          },
+          "meanCostUsd": 0.04051225000000001,
+          "p50LatencyMs": 12812.5,
+          "monthlyUsd": 9.398842000000002,
+          "spentUsd": 0.8102450000000001
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 20,
+          "errors": 0,
+          "quality": 69.1,
+          "detail": {
+            "judged": 20
+          },
+          "meanCostUsd": 0.01582685,
+          "p50LatencyMs": 14330.5,
+          "monthlyUsd": 3.6718292,
+          "spentUsd": 0.316537
+        }
+      ]
+    },
+    {
+      "feature": "chat_actions",
+      "current": "L56",
+      "recommended": "L6",
+      "volumePerMonth": 232,
+      "rows": [
+        {
+          "arm": "L56",
+          "model": "gpt-5.6-luna",
+          "items": 79,
+          "errors": 0,
+          "quality": 92.4,
+          "detail": {
+            "passed": 73,
+            "of": 79
+          },
+          "meanCostUsd": 0.00027763291139240505,
+          "p50LatencyMs": 7116,
+          "monthlyUsd": 0.06441083544303797,
+          "spentUsd": 0.021933
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 79,
+          "errors": 0,
+          "quality": 94.9,
+          "detail": {
+            "passed": 75,
+            "of": 79
+          },
+          "meanCostUsd": 0.00012692405063291143,
+          "p50LatencyMs": 6879,
+          "monthlyUsd": 0.029446379746835453,
+          "spentUsd": 0.010027000000000003
+        },
+        {
+          "arm": "T56",
+          "model": "gpt-5.6-terra",
+          "items": 79,
+          "errors": 0,
+          "quality": 97.5,
+          "detail": {
+            "passed": 77,
+            "of": 79
+          },
+          "meanCostUsd": 0.0019994177215189863,
+          "p50LatencyMs": 6265,
+          "monthlyUsd": 0.4638649113924048,
+          "spentUsd": 0.15795399999999993
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 79,
+          "errors": 0,
+          "quality": 94.9,
+          "detail": {
+            "passed": 75,
+            "of": 79
+          },
+          "meanCostUsd": 0.0011315696202531648,
+          "p50LatencyMs": 9621,
+          "monthlyUsd": 0.26252415189873424,
+          "spentUsd": 0.08939400000000002
+        }
+      ]
+    },
+    {
+      "feature": "proactive_feed",
+      "current": "L56",
+      "recommended": "T61",
+      "volumePerMonth": 90,
+      "rows": [
+        {
+          "arm": "L56",
+          "model": "gpt-5.6-luna",
+          "items": 12,
+          "errors": 0,
+          "quality": 55.2,
+          "detail": {
+            "judged": 12
+          },
+          "meanCostUsd": 0.0025061666666666665,
+          "p50LatencyMs": 8082,
+          "monthlyUsd": 0.22555499999999998,
+          "spentUsd": 0.030074
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 12,
+          "errors": 0,
+          "quality": 69.3,
+          "detail": {
+            "judged": 12
+          },
+          "meanCostUsd": 0.0013305833333333331,
+          "p50LatencyMs": 6615,
+          "monthlyUsd": 0.11975249999999998,
+          "spentUsd": 0.015967
+        },
+        {
+          "arm": "L6-low",
+          "model": "gpt-6-luna",
+          "items": 12,
+          "errors": 0,
+          "quality": 74.5,
+          "detail": {
+            "judged": 12
+          },
+          "meanCostUsd": 0.0009744999999999998,
+          "p50LatencyMs": 2097.5,
+          "monthlyUsd": 0.08770499999999998,
+          "spentUsd": 0.011693999999999998
+        },
+        {
+          "arm": "T56",
+          "model": "gpt-5.6-terra",
+          "items": 12,
+          "errors": 0,
+          "quality": 59.4,
+          "detail": {
+            "judged": 12
+          },
+          "meanCostUsd": 0.020315333333333335,
+          "p50LatencyMs": 4178,
+          "monthlyUsd": 1.8283800000000001,
+          "spentUsd": 0.243784
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 12,
+          "errors": 1,
+          "quality": 90.1,
+          "detail": {
+            "judged": 12
+          },
+          "meanCostUsd": 0.011948333333333333,
+          "p50LatencyMs": 13844.5,
+          "monthlyUsd": 1.07535,
+          "spentUsd": 0.14338
+        }
+      ]
+    },
+    {
+      "feature": "proactive_weekly_review",
+      "current": "L56",
+      "recommended": "T61",
+      "volumePerMonth": 4.3,
+      "rows": [
+        {
+          "arm": "L56",
+          "model": "gpt-5.6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 34.4,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00600575,
+          "p50LatencyMs": 136218.5,
+          "monthlyUsd": 0.025824725,
+          "spentUsd": 0.024023
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 71.1,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00247,
+          "p50LatencyMs": 27222.5,
+          "monthlyUsd": 0.010621,
+          "spentUsd": 0.00988
+        },
+        {
+          "arm": "L6-low",
+          "model": "gpt-6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 34.4,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00069525,
+          "p50LatencyMs": 8072.5,
+          "monthlyUsd": 0.002989575,
+          "spentUsd": 0.002781
+        },
+        {
+          "arm": "S62",
+          "model": "gpt-6.2-sol",
+          "items": 4,
+          "errors": 0,
+          "quality": 75.8,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.018926,
+          "p50LatencyMs": 27103.5,
+          "monthlyUsd": 0.08138179999999999,
+          "spentUsd": 0.075704
+        },
+        {
+          "arm": "T56",
+          "model": "gpt-5.6-terra",
+          "items": 4,
+          "errors": 0,
+          "quality": 56.3,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.0331765,
+          "p50LatencyMs": 31949,
+          "monthlyUsd": 0.14265894999999998,
+          "spentUsd": 0.132706
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 4,
+          "errors": 0,
+          "quality": 83.6,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.013715499999999999,
+          "p50LatencyMs": 45294,
+          "monthlyUsd": 0.05897664999999999,
+          "spentUsd": 0.054861999999999994
+        }
+      ]
+    },
+    {
+      "feature": "proactive_memoir",
+      "current": "L56",
+      "recommended": "T61",
+      "volumePerMonth": 4.3,
+      "rows": [
+        {
+          "arm": "L56",
+          "model": "gpt-5.6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 40.6,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00166025,
+          "p50LatencyMs": 10828.5,
+          "monthlyUsd": 0.007139075,
+          "spentUsd": 0.006641
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 46.9,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.0009245,
+          "p50LatencyMs": 8483.5,
+          "monthlyUsd": 0.00397535,
+          "spentUsd": 0.003698
+        },
+        {
+          "arm": "L6-low",
+          "model": "gpt-6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 56.3,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00046675000000000004,
+          "p50LatencyMs": 4877.5,
+          "monthlyUsd": 0.002007025,
+          "spentUsd": 0.0018670000000000002
+        },
+        {
+          "arm": "T56",
+          "model": "gpt-5.6-terra",
+          "items": 4,
+          "errors": 0,
+          "quality": 39.8,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.011178,
+          "p50LatencyMs": 8687,
+          "monthlyUsd": 0.0480654,
+          "spentUsd": 0.044712
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 4,
+          "errors": 0,
+          "quality": 69.5,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00729925,
+          "p50LatencyMs": 20714,
+          "monthlyUsd": 0.031386775,
+          "spentUsd": 0.029197
+        }
+      ]
+    },
+    {
+      "feature": "character",
+      "current": "L56",
+      "recommended": "L6",
+      "volumePerMonth": 30,
+      "rows": [
+        {
+          "arm": "L56",
+          "model": "gpt-5.6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 59.4,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00032725,
+          "p50LatencyMs": 3556.5,
+          "monthlyUsd": 0.0098175,
+          "spentUsd": 0.001309
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 89.1,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00012475,
+          "p50LatencyMs": 2435.5,
+          "monthlyUsd": 0.0037424999999999997,
+          "spentUsd": 0.000499
+        },
+        {
+          "arm": "L6-low",
+          "model": "gpt-6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 78.1,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00010674999999999999,
+          "p50LatencyMs": 2153,
+          "monthlyUsd": 0.0032024999999999996,
+          "spentUsd": 0.00042699999999999997
+        },
+        {
+          "arm": "T56",
+          "model": "gpt-5.6-terra",
+          "items": 4,
+          "errors": 0,
+          "quality": 62.5,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.0018545,
+          "p50LatencyMs": 2609.5,
+          "monthlyUsd": 0.055635000000000004,
+          "spentUsd": 0.007418
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 4,
+          "errors": 0,
+          "quality": 92.2,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.0018037500000000002,
+          "p50LatencyMs": 6678,
+          "monthlyUsd": 0.05411250000000001,
+          "spentUsd": 0.007215000000000001
+        }
+      ]
+    },
+    {
+      "feature": "companion_fact_merge",
+      "current": "L56",
+      "recommended": "L6-low",
+      "volumePerMonth": 30,
+      "rows": [
+        {
+          "arm": "L56",
+          "model": "gpt-5.6-luna",
+          "items": 20,
+          "errors": 0,
+          "quality": 95,
+          "detail": {
+            "passed": 19,
+            "of": 20
+          },
+          "meanCostUsd": 0.00013215,
+          "p50LatencyMs": 1368.5,
+          "monthlyUsd": 0.003964499999999999,
+          "spentUsd": 0.0026429999999999995
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 20,
+          "errors": 0,
+          "quality": 90,
+          "detail": {
+            "passed": 18,
+            "of": 20
+          },
+          "meanCostUsd": 0.0000723,
+          "p50LatencyMs": 1021,
+          "monthlyUsd": 0.002169,
+          "spentUsd": 0.0014459999999999998
+        },
+        {
+          "arm": "L6-low",
+          "model": "gpt-6-luna",
+          "items": 20,
+          "errors": 0,
+          "quality": 95,
+          "detail": {
+            "passed": 19,
+            "of": 20
+          },
+          "meanCostUsd": 0.00005915,
+          "p50LatencyMs": 944.5,
+          "monthlyUsd": 0.0017745,
+          "spentUsd": 0.001183
+        },
+        {
+          "arm": "T56",
+          "model": "gpt-5.6-terra",
+          "items": 20,
+          "errors": 0,
+          "quality": 80,
+          "detail": {
+            "passed": 16,
+            "of": 20
+          },
+          "meanCostUsd": 0.0010252,
+          "p50LatencyMs": 1134,
+          "monthlyUsd": 0.030756,
+          "spentUsd": 0.020503999999999998
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 20,
+          "errors": 0,
+          "quality": 95,
+          "detail": {
+            "passed": 19,
+            "of": 20
+          },
+          "meanCostUsd": 0.0012036500000000001,
+          "p50LatencyMs": 2946,
+          "monthlyUsd": 0.0361095,
+          "spentUsd": 0.024073
+        }
+      ]
+    },
+    {
+      "feature": "companion_profile",
+      "current": "L56",
+      "recommended": "T61",
+      "volumePerMonth": 4,
+      "rows": [
+        {
+          "arm": "L56",
+          "model": "gpt-5.6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 29.7,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00086275,
+          "p50LatencyMs": 6515,
+          "monthlyUsd": 0.003451,
+          "spentUsd": 0.003451
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 62.5,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00035099999999999997,
+          "p50LatencyMs": 4548.5,
+          "monthlyUsd": 0.0014039999999999999,
+          "spentUsd": 0.0014039999999999999
+        },
+        {
+          "arm": "L6-low",
+          "model": "gpt-6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 57,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.0001855,
+          "p50LatencyMs": 2679.5,
+          "monthlyUsd": 0.000742,
+          "spentUsd": 0.000742
+        },
+        {
+          "arm": "T56",
+          "model": "gpt-5.6-terra",
+          "items": 4,
+          "errors": 0,
+          "quality": 44.5,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.0046665,
+          "p50LatencyMs": 4779,
+          "monthlyUsd": 0.018666,
+          "spentUsd": 0.018666
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 4,
+          "errors": 0,
+          "quality": 87.5,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00355925,
+          "p50LatencyMs": 12409.5,
+          "monthlyUsd": 0.014237,
+          "spentUsd": 0.014237
+        }
+      ]
+    },
+    {
+      "feature": "companion_hypothesis",
+      "current": "T56",
+      "recommended": "S62",
+      "volumePerMonth": 30,
+      "rows": [
+        {
+          "arm": "L56",
+          "model": "gpt-5.6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 73.4,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.016322,
+          "p50LatencyMs": 80376,
+          "monthlyUsd": 0.48966,
+          "spentUsd": 0.065288
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 73.4,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.0057885,
+          "p50LatencyMs": 35379.5,
+          "monthlyUsd": 0.173655,
+          "spentUsd": 0.023154
+        },
+        {
+          "arm": "L6-low",
+          "model": "gpt-6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 52.3,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.003953,
+          "p50LatencyMs": 9717.5,
+          "monthlyUsd": 0.11859,
+          "spentUsd": 0.015812
+        },
+        {
+          "arm": "S62",
+          "model": "gpt-6.2-sol",
+          "items": 4,
+          "errors": 0,
+          "quality": 100,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.1036945,
+          "p50LatencyMs": 67187,
+          "monthlyUsd": 3.110835,
+          "spentUsd": 0.414778
+        },
+        {
+          "arm": "T56",
+          "model": "gpt-5.6-terra",
+          "items": 4,
+          "errors": 0,
+          "quality": 68.8,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.127334,
+          "p50LatencyMs": 61987,
+          "monthlyUsd": 3.82002,
+          "spentUsd": 0.509336
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 4,
+          "errors": 0,
+          "quality": 81.3,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.0564595,
+          "p50LatencyMs": 75950,
+          "monthlyUsd": 1.693785,
+          "spentUsd": 0.225838
+        }
+      ]
+    },
+    {
+      "feature": "meal_draft",
+      "current": "L56",
+      "recommended": "L6",
+      "volumePerMonth": 120,
+      "rows": [
+        {
+          "arm": "L56",
+          "model": "gpt-5.6-luna",
+          "items": 20,
+          "errors": 0,
+          "quality": 86.4,
+          "detail": {
+            "medianKcalErrPct": 13.600000000000001,
+            "failed": 0
+          },
+          "meanCostUsd": 0.0005147999999999999,
+          "p50LatencyMs": 3093.5,
+          "monthlyUsd": 0.06177599999999999,
+          "spentUsd": 0.010295999999999998
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 20,
+          "errors": 0,
+          "quality": 89.2,
+          "detail": {
+            "medianKcalErrPct": 10.850000000000001,
+            "failed": 0
+          },
+          "meanCostUsd": 0.00021884999999999998,
+          "p50LatencyMs": 2043,
+          "monthlyUsd": 0.026261999999999997,
+          "spentUsd": 0.004377
+        },
+        {
+          "arm": "T56",
+          "model": "gpt-5.6-terra",
+          "items": 20,
+          "errors": 0,
+          "quality": 83.8,
+          "detail": {
+            "medianKcalErrPct": 16.2,
+            "failed": 0
+          },
+          "meanCostUsd": 0.004991999999999999,
+          "p50LatencyMs": 2871,
+          "monthlyUsd": 0.5990399999999999,
+          "spentUsd": 0.09983999999999998
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 20,
+          "errors": 0,
+          "quality": 89,
+          "detail": {
+            "medianKcalErrPct": 11,
+            "failed": 0
+          },
+          "meanCostUsd": 0.00227855,
+          "p50LatencyMs": 4739,
+          "monthlyUsd": 0.273426,
+          "spentUsd": 0.045571
+        }
+      ]
+    }
+  ],
+  "positionConsistency": 0.6666666666666666,
+  "spend": {
+    "generationUsd": 3.9100149999999996,
+    "judgeUsd": 3.602032,
+    "totalUsd": 7.512046999999999
+  }
+}
