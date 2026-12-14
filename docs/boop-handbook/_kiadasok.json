@@ -3432,5 +3432,18 @@
       "mezo-r36n9.480"
     ],
     "mi_valtozott": "Nem a naplózás hoz kreditet, hanem az, ha megcsinálod, amit a napra terveztél: a reggeli és az esti lánc (0,1–0,1), mind a négy check-in (0,2), a kalória és a fehérje a célon (0,2), a tervezett edzés (0,2), és ha minden megvan, a tökéletes nap (+0,2). Ha a hét napjainak legalább 80 %-a tökéletes, még +1,0 jár. A szerver hajnalban írja jóvá az előző napot; a kímélő nap semleges. A Keretem oldalon látod, mi van már meg ma, mennyi jött tegnap, és hány tökéletes nap kell még a hétből. Az első így jóváírt nap december 15."
+  },
+  "d43e938": {
+    "cim": "Egy étel, egy tipp; Szakértők vitakör nélkül",
+    "datum": "2026-12-14",
+    "tipus": "Fejlesztés",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.486"
+    ],
+    "mi_valtozott": "Egy ételhez egyetlen tipp készül: ha a tipp épp készül és közben megnyitod az ételt, a megnyitás megvárja, nem indít újat (eddig átlagosan 2,2 készült ételenként). Ha csak az étkezés időpontját vagy címét írod át, a tipp megmarad. A Szakértők esti tanácsa kihagyja a rejtett vitakört, amely sehol nem látszott az appban (éjszakánként kb. 17 AI-hívással kevesebb)."
   }
 }
