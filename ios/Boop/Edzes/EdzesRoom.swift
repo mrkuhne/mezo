@@ -625,6 +625,18 @@ struct EdzesRoom: View {
 
     /// Today's card from the room's own decision (`maKind`), in the Világos shape.
     private var fulTodayCard: EdzesFulToday {
+        if let boop = boopToday {
+            // Boop's workout for today, saved in the chat and not started (mezo-r36n9.449): it leads the tab
+            let t = ChatActionText(boop, now: Date())
+            let rows = boop.payload["exercises"]?.list?.compactMap(\.object) ?? []
+            return EdzesFulToday(
+                kind: .workout, label: "boop · mára", title: boop.payload["name"]?.text ?? "Egyedi edzés",
+                line: t?.workoutPlanLine, primary: .start, canPickOtherDay: false,
+                canTakeToday: t?.besideWorkout != nil,
+                focus: EdzesFulBuild.focus(rows.compactMap { $0["muscle"]?.text }),
+                facts: EdzesFulBuild.facts(time: nil, minutes: t?.workoutMinutes, exercises: rows.count),
+                takeTodayLabel: "Inkább a tervezettet csinálom")
+        }
         let kind = maKind
         let primaryKind = MaHeroPrimary.resolve(kind, running: running, hasResult: store?.finishedToday != nil)
         let primary: EdzesFulToday.Primary = switch primaryKind {
@@ -681,10 +693,15 @@ struct EdzesRoom: View {
 
     private var fulActions: EdzesFulActions {
         EdzesFulActions(
-            start: { startOrResume() },
+            start: {
+                if let b = boopToday, let id = ChatActionText(b, now: Date())?.workoutId { startOwnWorkout(id) } else { startOrResume() }
+            },
             result: { phase = .result },
             otherDay: { showOtherDays = true },
-            takeToday: { released = []; Task { _ = await store?.pick(nil) } },
+            takeToday: {
+                if let b = boopToday { withAnimation(VKMotion.change) { boopSetAside = b.id }; return }
+                released = []; Task { _ = await store?.pick(nil) }
+            },
             openMezo: { mezoFlow.cover = .list },
             buildOrStart: { openBuild() },
             openSport: { openDestination(.room(RoomEntry(.sport))) },
@@ -804,7 +821,8 @@ struct EdzesRoom: View {
             boopWorkout = ChatAction(id: "p-boop", type: "custom_workout", status: "done", payload: [
                 "name": .string("Superhero V-build Pull"), "minutes": .number(60), "workoutId": .string("p-custom-1"),
                 "replacesPlanned": .bool(false), "planned": .object(["label": .string("Vállak és hát")]),
-                "exercises": .list((0..<8).map { _ in .object(["name": .string("Gyakorlat"), "sets": .number(3)]) })])
+                "exercises": .list(["lats", "lats", "upper-back", "rear-delts", "biceps"].map {
+                    .object(["name": .string("Gyakorlat"), "sets": .number(3), "muscle": .string($0)]) })])
             return
         }
         #endif
