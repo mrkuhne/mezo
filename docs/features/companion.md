@@ -16,6 +16,13 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 
 > **2026-12-14 — the smart model's mark (`mezo-r36n9.458`, decision #250 D7).** `MessageResponse.smartModel` (required boolean): `ai_message.served_smart` is stamped in `ChatService.finishAnswer` = mode ≠ `FAST` and `LlmCallContextHolder.levelFor("companion_chat")` below `DEGRADED` (a budget-degraded turn ran on the cheap model). Rows from before the column fall back to `answer_mode != 'fast'` (`CompanionMapper.smartModel`); user rows are always false. Changeset `202612141400_mezo-r36n9.458_ai_message_served_smart` (one nullable column, no backfill). Test `ChatSmartModelIT`. First slice of paid tiers + Boop credit (spec `docs/superpowers/specs/2026-12-14-boop-fizetos-szintek-kredit-design.md`).
 
+> **2026-12-14 — newer, cheaper OpenAI generation (`mezo-r36n9.479`, eval `mezo-r36n9.466`).** Tiers `gpt-6-luna` /
+> `gpt-6.1-terra`; `feature-models`: feed, weekly review, memoir, profile → `gpt-6.1-terra`; prediction, challenge,
+> proactive_weekly, character, character_edition, fact merge → `gpt-6-luna`; `companion_hypothesis` → `gpt-6.2-sol`
+> (rejects effort `none`, so it must never carry tools — 0 tool rounds in production); `reasoning-effort.features`
+> `companion_fact_merge: low`. Vision on `gpt-6-luna` probed live. ~40 % less per month on the eval's synthetic user.
+> Tests `LlmModelBackgroundRoutingIT`, `CompanionPropertiesIT`, `LlmModelRoutingIT`. Supersedes the model ids below.
+>
 > **2026-12-14 — AI cost per user cut (`mezo-r36n9.453`, measurement `mezo-r36n9.451`).** Measured: 13.39 USD / 30 days
 > for one user, 9.24 of it background on the smart tier; a chat question 6.5 c whatever it asked. Three changes, all
 > server-side. (1) `openai.feature-models` puts `proactive_feed`, `proactive_weekly_review`, `proactive_memoir`,
@@ -6971,8 +6978,9 @@ The Ref column describes UI/audit references, whose limits do not limit source-r
   ([`deployment-k3s-argocd.md`](../infrastructure/deployment-k3s-argocd.md)).
 - `mezo.companion.llm.gemini.chat-model` = `gemini-2.5-flash` (every turn) / `.smart-model` =
   `gemini-2.5-pro` (heavy pipelines) — model tiers are config, not code (ADR 0008).
-- `mezo.companion.llm.openai.chat-model` = `gpt-5.6-luna` / `.smart-model` = `gpt-5.6-terra`
-  (mezo-ozri.2). Tiers are per provider because **both** providers stay live: the Gemini pair is
+- `mezo.companion.llm.openai.chat-model` = `gpt-6-luna` / `.smart-model` = `gpt-6.1-terra` since
+  2026-12-14 (`mezo-r36n9.479`, per the per-feature eval `mezo-r36n9.466`; before: `gpt-5.6-luna` / `gpt-5.6-terra`,
+  mezo-ozri.2). Tiers are per provider because **both** providers stay live: the Gemini pair is
   load-bearing for audio and the fallback, while OpenAI's cheap tier serves vision. Which model
   becomes the default is decided by the `mezo-ozri.3` eval re-baseline, not by the config default —
   it picked `gpt-5.6-luna` (exact match 90.5% vs the incumbent's 88.1%, at 7.2× lower cost per
