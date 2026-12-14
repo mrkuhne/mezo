@@ -343,7 +343,7 @@ public struct TSDoor: View {
                             if let badge { TSBadge(badge) }
                         }
                         Text(title).font(TSType.bodyStrong).foregroundStyle(TS.ink)
-                            .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                            .lineLimit(3).fixedSize(horizontal: false, vertical: true)
                         if let line {
                             Text(line).font(TSType.small).foregroundStyle(TS.ink2)
                                 .lineLimit(2).fixedSize(horizontal: false, vertical: true)

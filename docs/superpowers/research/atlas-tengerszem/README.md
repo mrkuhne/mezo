@@ -67,3 +67,4 @@ in the new look when `TSLook.on`, so the ~100 deeper pages follow without being 
 data model was changed.
 
 - **Negyedik kör (2026-12-14):** kevesebb szöveg, a grafika mondja — mérőórák célsávval, témajelzések, ikonok szavak helyett, a gombok a koppintásba költöztek. [09-kevesebb-szoveg.md](09-kevesebb-szoveg.md), képek: [showcase-r4/](showcase-r4/).
+- **Ötödik kör (2026-12-14):** nincsenek magától értetődő címek és nyilak, célok színnel (zöld felé / piros felé), irányfüggő súlykártya, edzés + sport lapozható kártyák, egységes ikonok. [09-kevesebb-szoveg.md](09-kevesebb-szoveg.md) §Round 5, képek: [showcase-r5/](showcase-r5/). Más munkamenetekbe: [10-prompt-kevesebb-szoveg.md](10-prompt-kevesebb-szoveg.md).
