@@ -190,27 +190,14 @@ struct TestSceneCarousel: View {
                         }
                         .font(.footnote.weight(.semibold)).foregroundStyle(w.paceColor)
                     }
-                    if let when = w.latestWhen, let kg = w.latestKg {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("\(when): \(kg) kg").font(RZType.rowTitle).foregroundStyle(RZ.ink)
-                            if let d = w.latestDelta { Text(d).font(.footnote).foregroundStyle(RZ.ink2) }
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if let t = w.toGoal, progress == nil {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Image(systemName: "flag.checkered").font(.footnote).foregroundStyle(RZ.copperText).accessibilityHidden(true)
-                            Text(t).font(.footnote.weight(.semibold)).foregroundStyle(RZ.ink)
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if let n = w.note { Text(n).font(.footnote).foregroundStyle(RZ.ink3).fixedSize(horizontal: false, vertical: true) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain).accessibilityElement(children: .combine)
-            .accessibilityHint(["Megnyitja a Súly részleteit", w.pace.map { "Trend: \($0)" }, w.goal, w.toGoal].compactMap { $0 }.joined(separator: ". "))
+            .accessibilityValue([w.goal, w.toGoal, w.latestWhen.flatMap { when in w.latestKg.map { "\(when): \($0) kg" } }, w.latestDelta, w.note]
+                .compactMap { $0 }.joined(separator: ". "))
+            .accessibilityHint("Megnyitja a Súly részleteit")
             Spacer(minLength: 0)
             HStack(spacing: 8) {
                 RZIconAction("arrow.right", label: "Részletek", style: .glass, action: onWeight)
@@ -252,10 +239,7 @@ struct TestSceneCarousel: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Testadatok").rzLabel(RZ.copperText, tracking: 1.6)
                     if hasData {
-                        Text("Napi alap").font(.footnote).foregroundStyle(RZ.ink2)
                         big(m.base, "kcal")
-                        if let goal { TDPill(text: goal.pill, color: VK.terheles, icon: goal.trajectory.symbol) }
-                        if let line = m.sourceLine { Text(line).font(.footnote).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true) }
                     } else if store?.loading ?? false {
                         RoundedRectangle(cornerRadius: 8).fill(RZ.well).frame(height: 40).accessibilityLabel("Betöltés")
                     } else {
@@ -263,12 +247,12 @@ struct TestSceneCarousel: View {
                             .font(.footnote).foregroundStyle(RZ.ink).fixedSize(horizontal: false, vertical: true)
                     }
                     if series.count > 1 { TDSpark(values: series, hue: VK.regen).frame(height: 56) }
-                    if hasData, let f = m.footnote { Text(f).font(.footnote).foregroundStyle(RZ.ink3).fixedSize(horizontal: false, vertical: true) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain).accessibilityElement(children: .combine)
+            .accessibilityValue(hasData ? ["Napi alap", goal?.pill, m.sourceLine, m.footnote].compactMap { $0 }.joined(separator: ". ") : "")
             .accessibilityHint("Megnyitja a testadatokat és a célokat")
             Spacer(minLength: 0)
             Group {

@@ -108,61 +108,35 @@ struct RutinMaCard: View {
         case .ended: 1
         }
     }
-    var eyebrow: String {
-        switch state {
-        case .none: "Rutin"
-        case .halfDone: "Rutin"   // the coin carries the step
-        case .planned(let start): "Rutin · indul: \(RutinHub.day(start))"
-        case .active: "Rutin"   // the coin carries the week
-        case .ended: "Rutin"
-        }
-    }
     var title: String {
         switch state {
         case .none: "Építsük fel a Rutinod"
         case .halfDone: "Folytasd"
-        case .planned: "Hamarosan indul a Rutinod"
+        case .planned: overview?.season.title ?? "Hamarosan indul"
         case .active: overview?.head.title ?? "A Rutinod"
-        case .ended: "Jöhet a következő Rutin"
+        case .ended: "Jöhet a következő"
         }
     }
-    var line: String {
-        switch state {
-        case .none: "Kb. 10 perc."
-        case .halfDone: ""
-        case .planned: [overview?.season.title, overview?.pillars.block.title].compactMap { $0 }.joined(separator: " · ")
-        case .active:
-            [overview?.pillars.food.trainDayKcal.map { "\($0)" }, overview?.pillars.food.restDayKcal.map { "\($0)" }]
-                .compactMap { $0 }.joined(separator: " / ") + (overview?.pillars.food.trainDayKcal == nil && overview?.pillars.food.restDayKcal == nil ? "" : " kcal")
-        case .ended: "Az előzőből kitöltöm az újat."
-        }
-    }
-    /// What the dropped eyebrow words said, for VoiceOver.
+    /// What the dropped words said (text diet round 2), for VoiceOver.
     private var spokenState: String {
         switch state {
+        case .none: "Körülbelül 10 perc"
         case .halfDone(let step): "Félbehagyva, \(step) / \(RutinStep.count). lépés"
-        case .active(let w, let n): "\(w). hét a \(n)-ből; edzésnapon és pihenőnapon kcal"
-        case .ended: "Véget ért"
-        default: ""
+        case .planned(let start): "Indul: \(RutinHub.day(start))"
+        case .active(let w, let n): "\(w). hét a \(n)-ből"
+        case .ended: "Véget ért. Az előzőből kitöltöm az újat."
         }
     }
     var body: some View {
         Button(action: tap) {
             HStack(spacing: 14) {
-                coin
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(eyebrow).rzLabel(RZ.copperText, tracking: 1.6)
+                    Text("Rutin").rzLabel(RZ.copperText, tracking: 1.6)
                     Text(title).font(RZType.title).foregroundStyle(RZ.ink).multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
-                    if !line.isEmpty {
-                        Text(line).font(.footnote).foregroundStyle(RZ.ink2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    }
                 }
-                Spacer(minLength: 4)
-                Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(RZ.copperText)
-                    .frame(width: 36, height: 36)
-                    .background(Circle().fill(Color.vk(.white.opacity(0.05), light: .white.opacity(0.35))))
-                    .overlay(Circle().strokeBorder(RZ.copper.opacity(0.35), lineWidth: 1))
+                Spacer(minLength: 8)
+                coin
             }
             .rzPane(padding: 16, radius: RZ.Radius.hero)
             .contentShape(Rectangle())

@@ -176,3 +176,15 @@ A tulajdonos kérése: ki a fölösleges szövegekkel. Ahol lehet, mérőóra, s
 
 **Ismert kompromisszum:** a Test oldalon a súlycél felé haladás sávját a cél szövegéből számoljuk, mert az adatok
 között nincs külön célszám. Éles bevezetéshez az adatoknak kell számként adniuk a célt és a kiinduló súlyt.
+
+## 11. Szövegdiéta, második kör (2026-12-14)
+
+| Hol | Mi lett | Hová került a funkció |
+|---|---|---|
+| Ma, Atlas reggeli kártyája | csak a kép, a „Ma” felirat és a nyíl nélküli „Beszéljük meg” gomb | A kártyára koppintva új oldal nyílik: Atlas a mai napról. Itt a teljes üzenet, és „A tegnapod” sor, amely a tegnapi értékelést nyitja. |
+| Ma, Heti tanulás | csak „Nézzük meg a hetet” és a hét napjai | A gyanús nap kérdése a heti oldalon van. A „Rendben” (elrejtés) hosszú nyomásra érhető el, és a képernyőolvasóval. |
+| Ma, Rutin | csak „Rutin”, a cím (pl. „Őszi fogyás”) és egy érme az aktuális héttel | Súly, cél és oszlopok a Rutin oldalon. |
+| Étel, fő blokk | csak a 74-es ékszer, a zöld kalóriasáv és a három makró saját rajzolt ikonnal (comb, kalász, avokádó) | A minősítés és a „legtöbbet ad / von le” a pontszám-aloldalon és a képernyőolvasóban. |
+| Étel, rögzítés | a hat rögzítőkocka eltűnt | Ugyanaz a hat lehetőség a „+” gomb alatt. |
+| Étel, étkezések | a lap legaljára került | — |
+| Test, Súly és Testadatok | szám, célsáv, trend, ikongombok | A többi adat a képernyőolvasóban és a részletoldalakon. |

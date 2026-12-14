@@ -3,8 +3,8 @@ import BoopCore
 import BoopDesign
 
 // ATLAS Rosé (mezo-r36n9.429): the Étel page (in the code still "Kaja") re-composed on `RZPage`. Same model, same
-// closures, same sub-pages as before; only the bodies changed. Order: hero (day score, kcal, macros) · Rögzítés ·
-// job cards · Étkezések · A nap minősége · Energia és makrók · Célok · Tervezés és keresés.
+// closures, same sub-pages as before; only the bodies changed. Order: hero (score jewel, kcal bar, macros) ·
+// job cards · A nap minősége · Energia és makrók · Célok · Tervezés és keresés · Étkezések (last).
 
 /// Side by side, or stacked at the accessibility text sizes.
 private struct EtelRow<Content: View>: View {
@@ -118,19 +118,17 @@ struct KajaPage: View {
     @Environment(\.atlasTabRoot) private var tabRoot
     @Environment(\.openAccount) private var openAccount
     @Environment(\.openMeal) private var openComposer
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         RZPage(tone: .etel, header: headerSpec, week: weekStrip, refresh: onRefresh) {
             if stale { staleLine }
             hero
-            doors
             if !pending.isEmpty { KajaJobCards(cards: pending, online: online, onAction: onCard) }
-            timeline
             quality
             energy
             goals
             planning
+            timeline
         }
         .vkPageBar(onBack: tabRoot ? nil : onClose)
     }
@@ -182,126 +180,69 @@ struct KajaPage: View {
         return model.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzítés."
     }
 
-    /// The tab and the day strip already say „Étel · ma"; another day keeps only its short date.
-    private var eyebrow: String? { model.isToday ? nil : AtlasWeek.long(selectedDate) }
-
-    /// What lifted the day most and what pulled it down — the two chips under the verdict.
+    /// What lifted the day most and what pulled it down — spoken only (owner 2026-12-14: the chips are gone).
     private var topPlus: KVFactor? { model.factors.filter { $0.points > 0 }.max { $0.points < $1.points } }
     private var topMinus: KVFactor? { model.factors.filter { $0.points < 0 }.min { $0.points < $1.points } }
-    private var showsChips: Bool { !model.locked && model.score != nil && (topPlus != nil || topMinus != nil) }
-
-    private func factorChip(_ arrow: String, _ name: String, _ color: Color, spoken: String) -> some View {
-        HStack(spacing: 5) {
-            Image(systemName: arrow).font(.caption2.weight(.bold)).accessibilityHidden(true)
-            Text(kajaSentence(name)).font(.caption.weight(.semibold)).lineLimit(1)
-        }
-        .foregroundStyle(color)
-        .padding(.horizontal, 10).padding(.vertical, 5)
-        .background(color.opacity(0.14), in: Capsule())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(spoken): \(name)")
-    }
-
-    private var factorChips: some View {
-        EtelRow(spacing: 8, alignment: .center) {
-            if let p = topPlus { factorChip("arrow.up", p.name, RZ.good, spoken: "Legtöbbet ad") }
-            if let m = topMinus { factorChip("arrow.down", m.name, RZ.alert, spoken: "Legtöbbet von le") }
-        }
-        .frame(maxWidth: .infinity)
-    }
 
     private var scoreSpoken: String {
         let head = model.locked ? "zárva" : (model.score.map { "\($0) pont, \(wordText)" } ?? "nincs pontszám")
-        return "\(head). \(captionPlain) Evett: \(model.eaten) kilokalória" + (model.kcalGoal > 0 ? ", cél \(model.kcalGoal)." : ".")
+        var out = "\(head). \(captionPlain) Evett: \(model.eaten) kilokalória" + (model.kcalGoal > 0 ? ", cél \(model.kcalGoal)." : ".")
+        if !model.locked, model.score != nil {
+            if let p = topPlus { out += " Legtöbbet ad: \(p.name)." }
+            if let m = topMinus { out += " Legtöbbet von le: \(m.name)." }
+        }
+        return out
     }
 
-    /// The crest: the rose-gold score jewel, the verdict in serif, the one line under it, then the kcal and the three
-    /// macros as coins — no pane, it floats on the glass slab.
+    /// The score jewel alone (no unit, no verdict, no chips, no eyebrow — all of it spoken), the kcal as one green bar,
+    /// the three macros as coins with their drawn glyph under them.
     private var hero: some View {
         VStack(spacing: 22) {
             Button { onOpen(.score) } label: {
-                RZCrest(eyebrow: eyebrow, title: wordText, tagline: showsChips ? nil : captionPlain) {
-                    RZGaugeMedal(value: scoreValue, text: model.locked ? "–" : (model.score.map(String.init) ?? "–"),
-                                 unit: model.locked ? "zárva" : "pont", hue: VKHue.kaja.strong, hue2: VKHue.kaja.light, size: 180)
-                }
-                .contentShape(Rectangle())
+                RZGaugeMedal(value: scoreValue, text: model.locked ? "–" : (model.score.map(String.init) ?? "–"),
+                             unit: nil, hue: VKHue.kaja.strong, hue2: VKHue.kaja.light, size: 180)
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(RZPress(scale: 0.985))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Étel-pontszám")
             .accessibilityValue(scoreSpoken)
             .accessibilityHint("Megnyitja, miből áll a pontszám")
-            if showsChips { factorChips }
-            RZOrnament()
-            kcalBlock
+            kcalBar
             EtelRow(spacing: 10, alignment: .top) {
-                macroCoin("Fehérje", model.protein, model.proteinGoal, VK.protein)
-                macroCoin("Szénhidrát", model.carbs, model.carbsGoal, VK.carbs)
-                macroCoin("Zsír", model.fat, model.fatGoal, VK.fat)
+                macroCoin(.feherje, model.protein, model.proteinGoal, VK.protein)
+                macroCoin(.szenhidrat, model.carbs, model.carbsGoal, VK.carbs)
+                macroCoin(.zsir, model.fat, model.fatGoal, VK.fat)
             }
         }
         .padding(.top, 4)
     }
 
-    /// The eaten kcal as the number, a thin meter under it, the goal as a tiny figure at the meter's end.
-    private var kcalBlock: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 8) {
-                Image(DayMacro.kcal.art).resizable().scaledToFit().frame(width: 28, height: 28).accessibilityHidden(true)
-                Text("\(model.eaten)").font(RZType.number(54)).foregroundStyle(RZ.ink).monospacedDigit()
-                    .lineLimit(1).minimumScaleFactor(0.6)
-            }
-            if model.kcalGoal > 0 {
-                HStack(spacing: 8) {
-                    RZMeter(value: Double(model.eaten) / Double(model.kcalGoal), hue: VKHue.kaja.strong, height: 6)
-                    Text("\(model.kcalGoal)").font(.caption2).monospacedDigit().foregroundStyle(RZ.ink3)
-                }
-                .padding(.horizontal, 24)
-            } else {
-                Text("kcal").rzLabel(RZ.copperText, tracking: 1.6)
-            }
+    /// The eaten kcal as one full-width green bar — no number, no goal figure.
+    @ViewBuilder private var kcalBar: some View {
+        if model.kcalGoal > 0 {
+            RZMeter(value: Double(model.eaten) / Double(model.kcalGoal), hue: VKHue.kaja.strong, height: 10)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Evett energia")
+                .accessibilityValue("\(model.eaten) / \(model.kcalGoal) kcal")
+        } else {
+            RZMeter(value: 0, hue: VKHue.kaja.strong, height: 10)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Evett energia")
+                .accessibilityValue("\(model.eaten) kcal")
         }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Evett energia")
-        .accessibilityValue("\(model.eaten) kilokalória" + (model.kcalGoal > 0 ? ", cél \(model.kcalGoal)" : ""))
     }
 
-    private func macroCoin(_ name: String, _ value: Double, _ goal: Double, _ hue: Color) -> some View {
-        VStack(spacing: 6) {
+    private func macroCoin(_ macro: RZMacro, _ value: Double, _ goal: Double, _ hue: Color) -> some View {
+        VStack(spacing: 8) {
             RZGaugeMedal(value: goal > 0 ? min(1, value / goal) : 0, text: "\(Int(value))", unit: "g", hue: hue, size: 88)
-            Text(name).rzLabel(RZ.copperText, tracking: 1.2).lineLimit(1).minimumScaleFactor(0.7)
+            RZMacroIcon(macro, size: 24, color: hue)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(name)
+        .accessibilityLabel(macro.title)
         .accessibilityValue("\(Int(value)) gramm, cél \(Int(goal)) gramm")
-    }
-
-    // MARK: Rögzítés — the global „+" panel's meal doors, here too
-
-    private func stone(_ title: String) -> RZJewelTile.Stone {
-        switch title {
-        case "Fotó": .cocoa
-        case "Recept": .peach
-        case "Kamra": .teal
-        case "Ital": .copper
-        default: .glass
-        }
-    }
-
-    private var doors: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            RZSectionHead("Rögzítés")
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: typeSize.isAccessibilitySize ? 1 : 3), spacing: 12) {
-                ForEach(CaptureSheet.foodChips, id: \.title) { chip in
-                    RZJewelTile(CaptureSheet.icon(chip.pick), title: chip.title, stone: stone(chip.title)) {
-                        if let start = chip.pick.mealStart { openComposer(start) }
-                    }
-                    .accessibilityHint("Étkezés rögzítése")
-                }
-            }
-        }
     }
 
     // MARK: Étkezések — the day's timeline

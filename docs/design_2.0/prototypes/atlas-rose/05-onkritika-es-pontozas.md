@@ -111,3 +111,8 @@ kevés szó, több tárgy.
 
 **Változás a pontokban:** Hierarchia 13 → 14, Használhatóság 15 → 16 (kevesebb olvasnivaló, ugyanannyi funkció),
 Értékközvetítés 13 → 14. **Összesen 80 → 83.**
+
+**Szövegdiéta, második kör (2026-12-14).** A tulajdonos kérésére a Ma, az Étel és a Test főoldal tovább fogyott. A
+Ma reggeli kártyája csak kép és egy gomb, a mese saját oldalra került. A heti tanulás és a Rutin egy-egy sor. Az Étel
+fő blokkja ékszer, sáv és három ikon. Ami még szöveges: a Ma „A mai napod” Étel tábláján még ott a „pont” és a
+„/ 2400 kcal” felirat. Egységesítésnél ezt is az Étel oldal mintájára kellene átírni.

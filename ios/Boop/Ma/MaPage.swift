@@ -53,6 +53,8 @@ struct MaPage: View {
     @Environment(AtlasDay.self) private var atlasDay: AtlasDay?
     /// „Boop a tegnapodról” sheet (`mezo-r36n9.327`).
     @State private var yesterdayOpen: DayReview?
+    /// Atlas's story page, opened from the morning card (text diet round 2).
+    @State private var storyOpen = false
 
     private var waiting: Bool { brief == nil && (ReviewSwitch.holdLoading || morning?.loading ?? false || (pastDay != nil && !pastFailed)) }
     private var brief: Brief? { ReviewSwitch.holdLoading ? nil : pastDay == nil ? morning?.brief : pastBrief }
@@ -103,11 +105,8 @@ struct MaPage: View {
             if let dayReviews { await dayReviews.load(dayReviews.yesterday, force: true) } } } }
         .connectCover(link, isPresented: $connecting)
         .onChange(of: ritmus?.mealDraftsTick) { Task { await loadFood() } }
-        .sheet(item: $yesterdayOpen) { review in
-            NapErtekelesSheet(review: review,
-                              eyebrow: NaploDate.label(review.date, today: evadToday(BoopClock.now()), calendar: .current),
-                              onAsk: { yesterdayOpen = nil; onChat() })
-                .vkSheetStyle([.large])
+        .navigationDestination(isPresented: $storyOpen) {
+            if let brief { MaAtlasStoryPage(story: story(brief), review: yesterdayReview, onChat: onChat).vkPage() }
         }
         .task(id: dayReviews?.yesterday) { if let dayReviews { await dayReviews.load(dayReviews.yesterday) } }
         .sheet(isPresented: $calendarOpen) {
@@ -120,6 +119,12 @@ struct MaPage: View {
         #if DEBUG
         // Simulator review: `-maCalendar YES` opens the calendar.
         .task { if UserDefaults.standard.bool(forKey: "maCalendar") { calendarOpen = true } }
+        // Simulator review: `-maStory YES` opens Atlas's story page.
+        .task {
+            guard UserDefaults.standard.bool(forKey: "maStory") else { return }
+            try? await Task.sleep(for: .milliseconds(900))
+            storyOpen = true
+        }
         #endif
     }
 
@@ -275,21 +280,20 @@ struct MaPage: View {
         }
     }
 
-    /// Boop's message as the page's first full-width scene, with the „Boop a tegnapodról" row under it.
+    /// Atlas's morning card: a plain photo card with „Ma” and the chat pill; the card opens his story page.
     private func boopScene(_ brief: Brief) -> some View {
-        let head = maiCopy(brief, .forma).headline
-        let text = brief.brief.map(\.text).joined(separator: " ")
-        let row = yesterdayReview.map {
-            VKBoopCardRow(title: "Atlas a tegnapodról", subtitle: $0.preview,
-                          hint: "Megnyitja Atlas rövid értékelését a tegnapi napról")
-        }
-        return MaBoopScene(title: head.isEmpty ? "Atlas üzenete" : head,
-                           text: text.isEmpty ? "Még gyűjtöm a mai képet." : text,
-                           time: maClock(brief.generatedAt), today: pastDay == nil, row: row,
-                           onRow: { yesterdayOpen = yesterdayReview }, onOpen: onChat)
+        let st = story(brief)
+        return MaBoopScene(message: st.text, onOpen: onChat, onStory: { storyOpen = true })
             .id("scene")
     }
 
+    private func story(_ brief: Brief) -> MaAtlasStory {
+        let head = maiCopy(brief, .forma).headline
+        let text = brief.brief.map(\.text).joined(separator: " ")
+        return MaAtlasStory(title: head.isEmpty ? "Atlas üzenete" : head,
+                            text: text.isEmpty ? "Még gyűjtöm a mai képet." : text,
+                            time: maClock(brief.generatedAt), today: pastDay == nil)
+    }
 
     private var yesterdayReview: DayReview? {
         guard pastDay == nil, let dayReviews else { return nil }

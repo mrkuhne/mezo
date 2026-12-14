@@ -4,38 +4,22 @@ import BoopDesign
 
 // Ma in the page rhythm (mezo-r36n9.342): Boop's message, the Rutin and the Heti tanulás as big scenes.
 
-/// Atlas's message as the reference's photo card (Rosé, mezo-r36n9.429): the mood photograph with the headline in
-/// serif and the white „Beszéljük meg” pill on it, the whole message under it on pearl glass, and „Atlas a tegnapodról”
-/// as a cocoa capsule row when yesterday's text exists.
+/// Atlas's morning card (text diet round 2, owner 2026-12-14): only the mood photograph, the word „Ma” and the white
+/// „Beszéljük meg” pill. The pill opens the chat; the rest of the card opens Atlas's story page (his whole message and
+/// the review of yesterday), also as an accessibility action.
 struct MaBoopScene: View {
-    let title: String
-    let text: String
-    let time: String?
-    var today = true
-    /// „Atlas a tegnapodról” (`mezo-r36n9.327`): a quiet row under the scene, only when yesterday's text exists.
-    var row: VKBoopCardRow? = nil
-    var onRow: () -> Void = {}
+    let message: String
     let onOpen: () -> Void
-
-    private var eyebrow: String {
-        guard let time else { return "ATLAS" }
-        return today ? "ATLAS · ma \(time)" : "ATLAS · \(time)"
-    }
+    let onStory: () -> Void
 
     var body: some View {
-        RZPhotoCard(photo: .ma, eyebrow: eyebrow, title: title, button: "Beszéljük meg", buttonSymbol: "arrow.right",
-                    height: 250, action: onOpen) {
-            VStack(alignment: .leading, spacing: 14) {
-                Text(text).font(RZType.body).lineSpacing(4).foregroundStyle(RZ.ink2)
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel("Atlas üzenete: \(title). \(text)")
-                if let row {
-                    RZPillRow(symbol: "moon.stars", medal: .cocoa, title: row.title, detail: row.subtitle, action: onRow)
-                        .accessibilityHint(row.hint)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
+        RZPhotoCard(photo: .ma, title: "Ma", button: "Beszéljük meg", buttonSymbol: nil,
+                    buttonLabel: "Beszéljük meg Atlasszal", height: 250, action: onOpen)
+            .contentShape(.rect)
+            .onTapGesture(perform: onStory)
+            .accessibilityElement(children: .contain)
+            .accessibilityAction(named: "Atlas a mai napról", onStory)
+            .accessibilityHint("Atlas üzenete: \(message)")
     }
 }
 
@@ -46,84 +30,29 @@ struct MaBoopScene: View {
 struct MaRutinScene: View {
     let overview: EvadOverview
     let tap: () -> Void
+    @State private var ring = 0.0
 
     var body: some View {
-        let h = overview.head, p = overview.pillars
+        let h = overview.head
+        let target = Double(h.week) / Double(max(h.weeks, 1))
         Button(action: tap) {
-            MaPaintedCard(art: "kaja-ikon-trend", artSize: 110, glow: VK.regen2, ground: { Color.clear }) {
-                HStack(spacing: 8) {
-                    MaChip(text: "Rutin")
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(RZ.copperText)
-                        .frame(width: 36, height: 36)
-                        .background(Circle().fill(Color.vk(.white.opacity(0.05), light: .white.opacity(0.35))))
-                        .overlay(Circle().strokeBorder(RZ.copper.opacity(0.35), lineWidth: 1))
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Rutin").rzLabel(RZ.copperText, tracking: 1.6)
+                    Text(h.title).font(RZType.title).foregroundStyle(RZ.ink).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(h.title).font(RZType.hero).foregroundStyle(RZ.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                weeks(h.week, h.weeks)
-                weightCurve
-                HStack(alignment: .top, spacing: 0) {
-                    figure(p.food.trainDayKcal.map { maThousands($0) } ?? "–", "kcal", spoken: "kcal edzésnapon", art: "flame")
-                    figure(p.sleep.needMin.map { "\($0 / 60) ó \($0 % 60) p" } ?? "–", p.sleep.bedtime ?? "", spoken: p.sleep.bedtime.map { "alvás, lefekvés \($0)" } ?? "alvás", art: "bed.double")
-                    figure("\(p.block.gymDays.count)×", "", spoken: "edzés a héten", art: "dumbbell")
-                }
+                Spacer(minLength: 8)
+                RZGaugeMedal(value: ring, text: "\(h.week)", hue: RZ.copper, size: 68)
             }
+            .rzPane(padding: 16, radius: RZ.Radius.hero)
             .contentShape(Rectangle())
         }
         .buttonStyle(RZPress(scale: 0.985))
         .accessibilityElement(children: .combine)
+        .accessibilityValue("\(h.week). hét a \(h.weeks)-ből")
         .accessibilityHint("Megnyitja a Rutint")
-    }
-
-    /// The weeks as a road of coins: done weeks struck in quiet copper, this week in metal with its number, the rest a well.
-    private func weeks(_ w: Int, _ n: Int) -> some View {
-        HStack(spacing: 5) {
-            ForEach(1...max(n, 1), id: \.self) { i in
-                Circle().fill(i < w ? AnyShapeStyle(RZ.copper.opacity(0.5)) : (i == w ? AnyShapeStyle(RZ.metal) : AnyShapeStyle(RZ.well)))
-                    .overlay(Circle().strokeBorder(i <= w ? RZ.glassRim : RZ.hairline, lineWidth: 0.8))
-                    .overlay { if i == w { Text("\(i)").font(.system(size: 10, weight: .bold, design: .serif)).foregroundStyle(RZ.onMetal).minimumScaleFactor(0.5) } }
-                    .aspectRatio(1, contentMode: .fit)
-                    .frame(maxWidth: i == w ? 28 : 20)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityLabel("\(w). hét a \(n)-ből")
-    }
-
-    @ViewBuilder private var weightCurve: some View {
-        let wt = overview.weight
-        let pts = (wt.series + wt.projection).map(\.kg)
-        if pts.count > 1 {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(wt.trendKg.map { String(format: "%.1f", $0).replacingOccurrences(of: ".", with: ",") } ?? "–")
-                        .font(RZType.number(44)).monospacedDigit().foregroundStyle(RZ.ink)
-                    Text("kg").rzLabel(RZ.copperText)
-                    Spacer()
-                    if let t = wt.targetKg {
-                        // the dashed level in the curve is the goal; here only its number, with a flag
-                        Label(String(format: "%.1f", t).replacingOccurrences(of: ".", with: ","), systemImage: "flag.checkered")
-                            .font(RZType.display(15, .semibold, relativeTo: .subheadline)).foregroundStyle(RZ.copperText)
-                            .accessibilityLabel("cél \(String(format: "%.1f", t).replacingOccurrences(of: ".", with: ",")) kilogramm")
-                    }
-                }
-                MaWeightSpark(series: wt.series.map(\.kg), projection: wt.projection.map(\.kg), target: wt.targetKg)
-                    .frame(height: 70)
-            }
-        }
-    }
-
-    private func figure(_ value: String, _ label: String, spoken: String, art: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            RZMedal(art, size: 36, style: .cocoa)
-            Text(value).font(RZType.number(22)).monospacedDigit().foregroundStyle(RZ.ink)
-                .lineLimit(1).minimumScaleFactor(0.7)
-            if !label.isEmpty { Text(label).font(.caption).foregroundStyle(RZ.ink2).lineLimit(1) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(value) \(spoken)")
+        .onAppear { withAnimation(.spring(duration: 1.1).delay(0.3)) { ring = target } }
     }
 }
 
@@ -163,69 +92,31 @@ struct MaWeightSpark: View {
 
 // MARK: - Heti tanulás, a little more alive
 
-/// The weekly lesson as a tile: the change as one big signed number with the drawn trend bleeding off the corner,
-/// the week as seven day dots with their letters, the question and the two buttons kept.
+/// The weekly lesson (text diet round 2): „Nézzük meg a hetet” in serif and the seven day coins under it, nothing else.
+/// The whole card opens the week; „Rendben” (hide the card) lives in the context menu and as an accessibility action,
+/// and the suspicious-day question waits on the week page.
 struct MaTanulasScene: View {
     let card: TDWeeklyCard
     let onOpen: () -> Void
     let onDismiss: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Button(action: onOpen) {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack(spacing: 8) {
-                        slideLabel("HETI TANULÁS")
-                        slidePill(tdWeekRange(card.weekStart))
-                    }
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(tdSigned(card.stepKcal)).font(RZType.number(56)).monospacedDigit()
-                            .foregroundStyle(RZ.ink)
-                        Text("kcal").rzLabel(RZ.copperText)
-                    }
-                    if !headlineIsNumber {
-                        Text(tdCardHeadline(card)).font(RZType.title).foregroundStyle(RZ.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    HStack(spacing: 10) {
-                        Text("\(tdKcal(card.appliedBaseKcal - card.stepKcal))").strikethrough().foregroundStyle(RZ.ink3)
-                        Image(systemName: "arrow.right").foregroundStyle(RZ.copperText)
-                        Text("\(tdKcal(card.appliedBaseKcal)) kcal").foregroundStyle(RZ.ink)
-                    }
-                    .font(RZType.number(18, relativeTo: .headline)).monospacedDigit()
-                    week
-                    if let line = tdSuspiciousLine(card) {
-                        HStack(alignment: .top, spacing: 10) {
-                            RZMedal("questionmark", size: 30, style: .cocoa)
-                            Text(line).font(.subheadline).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .rzWell()
-                    }
-                }
-                .contentShape(Rectangle())
+        Button(action: onOpen) {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Nézzük meg a hetet").font(RZType.title).foregroundStyle(RZ.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                week
             }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            .accessibilityValue(headlineIsNumber ? tdCardHeadline(card) : "")
-            .accessibilityHint("Megnyitja a heti tanulást")
-            tanulasButtons
+            .padding(20)
+            .tanulasRest()
+            .contentShape(Rectangle())
         }
-        .padding(20)
-        .tanulasRest()
-    }
-
-    /// „Az alapod N kcal-lal nőtt/csökkent” only repeats the big signed number: drop it then.
-    private var headlineIsNumber: Bool { card.status == "updated" && card.stepKcal != 0 }
-
-    @ViewBuilder private var tanulasButtons: some View {
-        // Rosé: glass / pearl icon buttons — Ma's one copper pill is Atlas's „Beszéljük meg"
-        HStack(spacing: 12) {
-            RZIconAction("arrow.right", label: "Megnézem", style: .glass, action: onOpen)
-            RZIconAction("checkmark", label: "Rendben", style: .glass, action: onDismiss)
-                .accessibilityHint("Elrejti a kártyát")
-            Spacer(minLength: 0)
-        }
+        .buttonStyle(RZPress(scale: 0.985))
+        .accessibilityElement(children: .combine)
+        .accessibilityValue("\(tdWeekRange(card.weekStart)). \(card.usableDays) jó nap a hétből. \(tdCardHeadline(card))")
+        .accessibilityHint("Megnyitja a heti tanulást")
+        .accessibilityAction(named: "Rendben") { onDismiss() }
+        .contextMenu { Button("Rendben") { onDismiss() } }
     }
 }
 
