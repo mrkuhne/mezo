@@ -209,6 +209,7 @@ class AtlasMemoryLiveEvalIT extends AbstractIntegrationTest {
             runner.setDay(s.anchor().plusDays(p.day()));
             UUID user = state.personas().get(p.persona() == null ? "a" : p.persona());
             UUID conversation = conversations.conversation(user).getId();
+            // gear-audited: the paid Atlas run asks the probe question as written; the gear is part of what is measured
             String answer = chat.sendMessage(user, conversation, SendMessageRequest.builder().content(p.question())
                     .build()).getContent();
             runner.drain();
