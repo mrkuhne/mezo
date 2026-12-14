@@ -177,12 +177,18 @@ switch until `.453` is live and the iOS screens exist; then it is switched on. E
 StoreKit (slice 4) is live; from then the three existing accounts stay comped Pro and new sign-ups start on Free with
 the 7-day Plus trial. Production writes: the tier of the three accounts (named in the plan).
 
-## 5. What the user sees (to be designed in the Simulator spike)
+## 5. What the user sees (approved Simulator spike, owner 2026-12-14: „Jó, jöhet a terv”)
 
-1. **Header credit counter** — an icon and the number, no text. On the home ring's top area, and wherever a room
-   shows a top bar (exact placement: spike). When credits arrive, the number rolls up slowly, tenth by tenth, to the
-   new value (the motion itself is the spike's main subject; reduced motion → a plain cross-fade). VoiceOver reads
-   „Kredit: 12,4”. Tapping it opens **Keretem**.
+Spike: branch `spike/fizetos-szintek` (6c203c270, throwaway), screenshots and the roll-up video
+`docs/design_2.0/prototypes/boop-ios-spike/fizetos-1…9` on that branch. Since the spec was written the app moved from
+the barless ring to the Világos shell (tabs Ma · Napló · Edzés · Test, a common page head with the calendar button on
+the left and Fiók on the right); the spike placed the counter there.
+
+1. **Header credit counter** — a coin glyph (a ring with a four-pointed spark) and the number, no text, in a glass
+   capsule **in the Ma and Napló page heads, immediately left of the Fiók button** (not in the chat or rooms: credit
+   prices show on their buttons there). When credits arrive, the number climbs tenth by tenth (~0,2 s a tenth, the
+   whole climb ≤ 3 s, numeric-text roll per step) while the coin glows softly, then settles; a drop is one quiet step.
+   Reduced motion → a plain cross-fade. VoiceOver reads „Kredit: 12,4”. Tapping it opens **Keretem**.
 2. **Keretem (my allowance)** — tier name and renewal date; per feature „maradt / összes” as calm meters (deep
    answers 42 / 60, council evenings 1 / 2 …); the credit balance with its next grant and ceiling; the price list of
    §4.3; „Kredit vásárlása” and „Szint váltása”. Warning only at 80 % used, once, inside this page and in the chat —
