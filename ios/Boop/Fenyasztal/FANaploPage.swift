@@ -77,7 +77,7 @@ extension NaploPage {
         .padding(.horizontal, FA.margin)
         VStack(spacing: FA.gap) {
             VStack(spacing: FA.gap) {
-                FASkeletonPanel("A nap négy bejelentkezése", icon: "checkmark.circle", lines: 4)
+                FASkeletonPanel("Bejelentkezések", icon: "checkmark.circle", lines: 4)
                 FASkeletonPanel("Kézi rögzítés", icon: "slider.horizontal.3", lines: 4)
                 FASkeletonPanel("Bejegyzések", icon: "square.and.pencil", lines: 3)
             }
@@ -122,27 +122,30 @@ extension NaploPage {
             let anchor = FADayArc.anchor(pos)
             switch m.state {
             case .done(let time, _):
-                return FACallout(m.slot, title: m.title, value: "kész", caption: naploTime(time, calendar: env.calendar) + "-kor",
-                                 tone: .ok, anchor: anchor, hint: "Lejjebb görget a válaszaidhoz") {
+                let clock = naploTime(time, calendar: env.calendar)
+                return FACallout(m.slot, title: m.title, value: clock, glyph: "checkmark",
+                                 tone: .ok, anchor: anchor, hint: "Lejjebb görget a válaszaidhoz",
+                                 voice: "\(m.title): kész, \(clock)-kor") {
                     FAHaptics.tap()
                     withAnimation(reduceMotion ? nil : FAMotion.nav) { proxy.scrollTo("checkin", anchor: .top) }
                 }
             case .now:
-                return FACallout(m.slot, title: m.title, value: "most", caption: "megnyitom", anchor: anchor,
-                                 hint: "Elindítja a \(m.title.lowercased())i bejelentkezést") {
+                return FACallout(m.slot, title: m.title, value: "most", glyph: "pencil", anchor: anchor,
+                                 hint: "Elindítja a \(m.title.lowercased())i bejelentkezést",
+                                 voice: "\(m.title): most nyitva, megnyitom") {
                     FAHaptics.tap(); openPick(.cover(m.slot == "20:00" ? .este : .checkin))
                 }
             case .missed(let catchUp):
-                return FACallout(m.slot, title: m.title, value: "kimaradt", caption: catchUp ? "pótlom" : nil, tone: .warm,
+                return FACallout(m.slot, title: m.title, value: "–", glyph: catchUp ? "arrow.uturn.backward" : nil, tone: .warm,
                                  anchor: anchor, hint: catchUp ? "Pótló bejelentkezést indít" : nil,
+                                 voice: "\(m.title): kimaradt" + (catchUp ? ", pótolható" : ""),
                                  action: catchUp ? { FAHaptics.tap(); catchUpCover = NaploFourCover(date: d, slot: m.slot) } : nil)
             case .upcoming(let when):
                 return FACallout(m.slot, title: m.title, value: when, anchor: anchor)
             }
         }
         return FAHoloStage(left: moments.prefix(2).map(callout), right: moments.suffix(2).map(callout)) {
-            FADayArc(stations: stations, now: now, value: "\(done)/4",
-                     caption: open.map { "\($0.title) nyitva" } ?? (done == 4 ? "kész" : nil), paused: scenePhase != .active)
+            FADayArc(stations: stations, now: now, value: "\(done)/4", paused: scenePhase != .active)
         }
         .padding(.horizontal, FA.margin)
     }
@@ -167,19 +170,19 @@ extension NaploPage {
             let open = moments.first { $0.state == .now }
             let done = moments.filter { if case .done = $0.state { true } else { false } }.count
             out.append(FADoor(id: "checkin", title: "Bejelentkezés", icon: "checkmark.circle", value: "\(done)/4",
-                              note: open.map { "\($0.title) nyitva" } ?? "nincs nyitott", image: "fa-tile-checkin",
+                              image: "fa-tile-checkin",
                               hint: "Elindítja a bejelentkezést") {
                 openPick(.cover(open?.slot == "20:00" ? .este : .checkin))
             })
-            out.append(FADoor(id: "este", title: "Esti zárás", icon: "moon.stars", note: ledger.close != nil ? "lezárva" : nil,
+            out.append(FADoor(id: "este", title: "Esti zárás", icon: "moon.stars", value: ledger.close != nil ? "kész" : nil,
                               image: "fa-tile-este", hint: "Megnyitja az esti zárást") { openPick(.cover(.este)) })
         }
         if let aHeted {
             out.append(FADoor(id: "heted", title: "A heted", icon: "calendar.day.timeline.left",
-                              note: aHeted.cardOpen ? "vár rád" : "heti összegzés", image: "fa-tile-heted",
+                              value: aHeted.cardOpen ? "új" : nil, image: "fa-tile-heted",
                               hint: "Megnyitja a heti összegzést", action: onHeted))
         }
-        out.append(FADoor(id: "iras", title: "Naplóírás", icon: "square.and.pencil", note: "hosszabb bejegyzés", image: "fa-tile-iras",
+        out.append(FADoor(id: "iras", title: "Naplóírás", icon: "square.and.pencil", image: "fa-tile-iras",
                           hint: "Megnyitja a naplóíró lapot") { openPick(.quick(.journal)) })
         return out
     }
@@ -218,11 +221,11 @@ extension NaploPage {
         let counts = env.dayMarks.counts(day: d)
         let water = etel.day.map { (ml: Int($0.consumed.water.rounded()), target: Int($0.targets.water.rounded())) }
         let canWrite = Self.markWritable(d, today: env.today)
-        return FAPanel(isToday ? "Kézi rögzítés" : "Kézi rögzítés · ezen a napon", icon: "slider.horizontal.3") {
+        return FAPanel("Kézi rögzítés", icon: "slider.horizontal.3") {
             VStack(spacing: 0) {
                 FANaploRow(icon: "drop", title: "Víz",
-                           value: water.map { w in w.target > 0 ? "\(naploWater(w.ml)) / \(naploWater(w.target))" : naploWater(w.ml) }
-                               ?? (etel.dayProblem != nil ? "most nem elérhető" : "–"),
+                           value: water.map { naploWater($0.ml) } ?? "–",
+                           bar: water.flatMap { $0.target > 0 ? min(Double($0.ml) / Double($0.target), 1) : nil },
                            a11y: water.map { "Víz: \(naploWater($0.ml))" + ($0.target > 0 ? ", a cél \(naploWater($0.target))" : "") }
                                ?? "Víz: nincs adat") {
                     if water != nil {
@@ -235,13 +238,13 @@ extension NaploPage {
                 faMarkRow(env, .alcohol, day: d, count: counts[.alcohol], canWrite: canWrite)
                 if isToday {
                     Button { FAHaptics.tap(); openPick(.quick(.supplements)) } label: {
-                        FANaploRow(icon: "pills", title: "Kiegészítők", value: "mai adagok", a11y: "Kiegészítők") { FANaploChevron() }
+                        FANaploRow(icon: "pills", title: "Kiegészítők", value: nil, a11y: "Kiegészítők") { FANaploChevron() }
                     }
                     .buttonStyle(FAPressStyle())
                     .accessibilityHint("Megnyitja a mai adagokat")
                 }
                 Button { FAHaptics.tap(); openPick(.quick(.sport)) } label: {
-                    FANaploRow(icon: "figure.run", title: "Sport rögzítése", value: nil, a11y: "Sport rögzítése", last: true) { FANaploChevron() }
+                    FANaploRow(icon: "figure.run", title: "Sport", value: nil, a11y: "Sport rögzítése", last: true) { FANaploChevron() }
                 }
                 .buttonStyle(FAPressStyle())
                 .accessibilityHint("Megnyitja a sportrögzítőt")
@@ -260,7 +263,7 @@ extension NaploPage {
         case .alcohol: ("wineglass", "Alkohol", "ital", "Egy ital")
         }
         let c = count ?? 0
-        return FANaploRow(icon: icon, title: title, value: count.map { "\($0) \(unit)" } ?? "– \(unit)",
+        return FANaploRow(icon: icon, title: title, value: count.map(String.init) ?? "–",
                           valueDim: count == nil, a11y: "\(title): \(c) \(unit)") {
             if canWrite {
                 FAStepper(value: count.map(String.init) ?? "–", canDecrease: c > 0,
@@ -277,8 +280,7 @@ extension NaploPage {
         let shown = ledger.journal.filter { !($0.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
             .sorted { $0.capturedAt > $1.capturedAt }
         let words = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        return FAPanel(isToday ? "Mai bejegyzések" : "Bejegyzések", icon: "square.and.pencil",
-                       trailing: shown.isEmpty ? nil : "\(shown.count) sor") {
+        return FAPanel(isToday ? "Mai bejegyzések" : "Bejegyzések", icon: "square.and.pencil") {
             VStack(alignment: .leading, spacing: 12) {
                 if isToday {
                     TextField("", text: $draft, prompt: Text("Mi történt ma?").foregroundStyle(FA.ink3), axis: .vertical)
@@ -291,18 +293,17 @@ extension NaploPage {
                             shape.fill(FA.cell).overlay { shape.strokeBorder(typing ? FA.lineStrong : FA.line, lineWidth: 1) }
                         }
                         .accessibilityLabel("Napló sor")
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 8) { faJournalActions(env, words: words) }
-                        VStack(spacing: 8) { faJournalActions(env, words: words) }
-                    }
+                    HStack(spacing: 10) { Spacer(minLength: 0); faJournalActions(env, words: words) }
                 } else {
-                    Button { FAHaptics.tap(); openPick(.quick(.journal)) } label: { Label("Hozzáírás", systemImage: "square.and.pencil") }
-                        .buttonStyle(.faSecondary)
-                        .accessibilityHint("Megnyitja a naplóíró lapot")
+                    HStack {
+                        Spacer(minLength: 0)
+                        FAIconButton("pencil", label: "Hozzáírás") { openPick(.quick(.journal)) }
+                            .accessibilityHint("Megnyitja a naplóíró lapot")
+                    }
                 }
                 if let journalProblem { Text(journalProblem).font(FAFont.caption).foregroundStyle(FA.alert) }
                 if shown.isEmpty {
-                    Text(isToday ? "Ma még nincs napló-sor." : "Erre a napra nincs napló-sor.")
+                    Text(isToday ? "Még nincs sor" : "Nincs sor")
                         .font(FAFont.caption).foregroundStyle(FA.ink3)
                 } else {
                     VStack(alignment: .leading, spacing: 10) {
@@ -327,35 +328,33 @@ extension NaploPage {
     }
 
     @ViewBuilder private func faJournalActions(_ env: RitmusEnvironment, words: String) -> some View {
-        Button { FAHaptics.tap(); Task { await saveJournal(env) } } label: {
-            Label(saving ? "Mentés…" : "Mentés", systemImage: "checkmark")
-        }
-        .buttonStyle(.fa(words.isEmpty ? .secondary : .primary))
-        .disabled(words.isEmpty || saving)
-        Button { FAHaptics.tap(); openPick(.quick(.journal)) } label: { Label("Másik napra", systemImage: "calendar") }
-            .buttonStyle(.faSecondary)
+        FAIconButton("calendar", label: "Másik napra") { openPick(.quick(.journal)) }
             .accessibilityHint("Megnyitja a hosszabb naplóíró lapot")
+        FAIconButton("checkmark", label: saving ? "Mentés folyamatban" : "Mentés", lit: !words.isEmpty) {
+            Task { await saveJournal(env) }
+        }
+        .disabled(words.isEmpty || saving)
+        .opacity(words.isEmpty ? 0.5 : 1)
     }
 
     // MARK: - Automatikus
 
     private func faAuto(_ env: RitmusEnvironment, day d: String, brief: Brief?) -> some View {
         let n = numbers(env, day: d, brief: brief)
-        let loading = brief == nil
-        let stressWord: String? = n.stress.flatMap { s in
+                let stressWord: String? = n.stress.flatMap { s in
             switch s.tone {
             case .worse: "magasabb a szokottnál"
             case .better: "alacsonyabb a szokottnál"
             case .neutral: s.baseline == nil ? nil : "a szokott szinten"
             }
-        }
+        }   // spoken only; the screen shows the tone
         let stressTone: FATone = switch n.stress?.tone { case .worse: .warm; case .better: .ok; default: .normal }
-        let kajaValue = n.kaja.map { "\($0) / 100" }
-            ?? (kaja?.locked == true ? "még zárva" : (etel.day != nil || etel.dayProblem != nil ? "nincs pontszám" : "–"))
-        return FAPanel("Automatikus", icon: "waveform.path.ecg", trailing: "Egészség") {
+        let kajaValue = n.kaja.map(String.init)
+            ?? "–"
+        return FAPanel("Automatikus", icon: "waveform.path.ecg") {
             VStack(spacing: 0) {
                 FANaploRow(icon: "figure.walk", title: "Lépés",
-                           value: n.steps.map { "\(naploGrouped($0)) / \(naploGrouped(n.stepsGoal))" } ?? (loading ? "–" : "nincs adat"),
+                           value: n.steps.map { naploGrouped($0) } ?? "–",
                            valueDim: n.steps == nil,
                            a11y: n.steps.map { "Lépés: \($0), a cél \(n.stepsGoal)" } ?? "Lépés: nincs adat") {
                     if let steps = n.steps { FANaploRing(Double(steps) / Double(max(n.stepsGoal, 1))) }
@@ -371,8 +370,7 @@ extension NaploPage {
                 FANaploRow(icon: "heart", title: "Kardió", value: n.kardio.map { "\($0) perc" } ?? "0 perc",
                            valueDim: n.kardio == nil, a11y: "Kardió: \(n.kardio ?? 0) perc") {}
                 FANaploRow(icon: "waveform.path.ecg", title: "Stressz",
-                           value: n.stress.map { s in ["\(s.value) / 10", stressWord].compactMap { $0 }.joined(separator: " · ") }
-                               ?? "nincs bejelentkezés",
+                           value: n.stress.map { "\($0.value) / 10" } ?? "–",
                            valueTone: stressTone, valueDim: n.stress == nil,
                            a11y: "Stressz: " + (n.stress.map { "\($0.value) a tízből" + (stressWord.map { ", \($0)" } ?? "") }
                                                 ?? "nincs bejelentkezés")) {}
@@ -395,11 +393,13 @@ private struct FANaploRow<Accessory: View>: View {
     var valueTone: FATone = .normal
     var valueDim = false
     let a11y: String
+    var bar: Double?
     var last = false
     var accessory: Accessory
 
-    init(icon: String, title: String, value: String?, valueTone: FATone = .normal, valueDim: Bool = false, a11y: String,
-         last: Bool = false, @ViewBuilder accessory: () -> Accessory) {
+    init(icon: String, title: String, value: String?, valueTone: FATone = .normal, valueDim: Bool = false, bar: Double? = nil,
+         a11y: String, last: Bool = false, @ViewBuilder accessory: () -> Accessory) {
+        self.bar = bar
         self.icon = icon; self.title = title; self.value = value; self.valueTone = valueTone; self.valueDim = valueDim
         self.a11y = a11y; self.last = last; self.accessory = accessory()
     }
@@ -415,6 +415,7 @@ private struct FANaploRow<Accessory: View>: View {
                         .foregroundStyle(valueDim ? FA.ink3 : (valueTone == .normal ? FA.ink2 : valueTone.color))
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                if let bar { FAProgress(bar, height: 3).padding(.top, 3).accessibilityHidden(true) }
             }
             Spacer(minLength: 6)
             accessory
@@ -462,7 +463,7 @@ private struct FANaploFourPanel: View {
     private var open: DayFour.Moment? { moments.first { $0.state == .now } }
 
     var body: some View {
-        FAPanel("A nap négy bejelentkezése", icon: "checkmark.circle", trailing: "\(done) / 4 kész",
+        FAPanel("Bejelentkezések", icon: "checkmark.circle",
                 style: open == nil ? .standard : .active) {
             VStack(alignment: .leading, spacing: 12) {
                 let columns = type.isAccessibilitySize
@@ -471,19 +472,20 @@ private struct FANaploFourPanel: View {
                 LazyVGrid(columns: columns, spacing: 10) { ForEach(moments) { cell($0) } }
                 if let slot = selected, let c = checkIns.filter({ $0.slot == slot }).max(by: { $0.capturedAt < $1.capturedAt }) {
                     detail(c).transition(.opacity)
-                } else if done > 0 {
-                    Text("Koppints egy kész bejelentkezésre a válaszaidért.").font(FAFont.caption).foregroundStyle(FA.ink3)
                 }
                 if let open {
                     Button { FAHaptics.tap(); onNow(open.slot) } label: {
-                        Label("Most kitöltöm · \(open.title)", systemImage: "arrow.right")
+                        Label(open.title, systemImage: "pencil")
                     }
                     .buttonStyle(.fa(.primary, wide: true))
+                    .accessibilityLabel("Most kitöltöm: \(open.title)")
                     .accessibilityHint("Elindítja a \(open.title.lowercased())i bejelentkezést")
                 } else if let onNew {
-                    Button { FAHaptics.tap(); onNew() } label: { Label("Új bejelentkezés", systemImage: "plus") }
-                        .buttonStyle(.fa(.secondary, wide: true))
-                        .accessibilityHint("Új bejelentkezést indít")
+                    HStack {
+                        Spacer(minLength: 0)
+                        FAIconButton("plus", label: "Új bejelentkezés", action: onNew)
+                            .accessibilityHint("Új bejelentkezést indít")
+                    }
                 }
             }
         }
@@ -496,17 +498,12 @@ private struct FANaploFourPanel: View {
             Button { FAHaptics.select(); selected = selected == m.slot ? nil : m.slot } label: { face(m) }
                 .buttonStyle(FAPressStyle())
                 .accessibilityLabel(a11y(m))
-                .accessibilityHint(selected == m.slot ? "Elrejti a válaszokat" : "Megmutatja a válaszaidat")
+                .accessibilityHint(selected == m.slot ? "Elrejti a válaszokat" : "Megmutatja a válaszaidat, a bejelentkezés után")
         } else if case .missed(true) = m.state {
             VStack(spacing: 4) {
                 face(m).accessibilityElement(children: .ignore).accessibilityLabel(a11y(m))
-                Button { FAHaptics.tap(); onCatchUp(m.slot) } label: {
-                    Text("Pótlom").font(FAFont.micro).tracking(0.6).textCase(.uppercase)
-                        .padding(.horizontal, 6).frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(FAButtonStyle(.ghost))
-                .accessibilityLabel("Pótlom: \(m.title)")
-                .accessibilityHint("Pótló bejelentkezést indít")
+                FAIconButton("arrow.uturn.backward", label: "Pótlom: \(m.title)") { onCatchUp(m.slot) }
+                    .accessibilityHint("Pótló bejelentkezést indít")
             }
         } else {
             face(m).accessibilityElement(children: .ignore).accessibilityLabel(a11y(m))
@@ -544,10 +541,8 @@ private struct FANaploFourPanel: View {
             case .done(let time, let energy):
                 Text(naploTime(time, calendar: calendar) + (energy.map { "\nenergia \($0)" } ?? ""))
                     .font(FAFont.caption).foregroundStyle(FA.ink2).multilineTextAlignment(.center)
-            case .missed:
-                Text("kimaradt").font(FAFont.caption).foregroundStyle(FA.ink3)
-            case .now:
-                Text("most").font(FAFont.caption).foregroundStyle(FA.light)
+            case .missed, .now:
+                EmptyView()
             case .upcoming(let when):
                 Text(when).font(FAFont.caption).foregroundStyle(FA.ink3).multilineTextAlignment(.center)
             }
@@ -575,20 +570,21 @@ private struct FANaploAveragePanel: View {
 
     var body: some View {
         let a = items.first { $0.id == pick } ?? items[0]
-        FAPanel("A napod átlaga", icon: "chart.xyaxis.line") {
+        FAPanel("Átlag", icon: "chart.xyaxis.line") {
             VStack(alignment: .leading, spacing: 12) {
                 if items.count > 1 {
                     FASegmented(items.map { FASegmented<String>.Option($0.id, $0.title) },
                                 selection: Binding(get: { a.id }, set: { pick = $0 }))
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    FAReadout(a.day.map(naploOneDecimal) ?? "–", unit: "/ 10 · napi átlag", size: 40)
+                    FAReadout(a.day.map(naploOneDecimal) ?? "–", unit: "/ 10", size: 40)
                     Spacer(minLength: 0)
                 }
                 .accessibilityElement(children: .combine)
-                if let v = a.versusWeek {
-                    Text(v.text).font(FAFont.bodyStrong).foregroundStyle(v.good ? FA.ok : FA.warm)
-                        .fixedSize(horizontal: false, vertical: true)
+                if let day = a.day {
+                    FAProgress(day / 10, marker: a.week.map { $0 / 10 }, tone: a.versusWeek.map { $0.good ? FATone.ok : FATone.warm } ?? .normal)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(a.versusWeek?.text ?? "Napi átlag")
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 8, alignment: .top)], spacing: 10) {
                     ForEach(Array(zip(NaploAverageCarousel.moments, a.moments).enumerated()), id: \.offset) { _, p in

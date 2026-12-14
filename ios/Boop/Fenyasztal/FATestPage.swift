@@ -41,23 +41,29 @@ extension TestTab {
     private func faStage(_ s: TestState, _ proxy: ScrollViewProxy) -> some View {
         let h = s.hero
         let (_, _, bm, hasBody) = testBodyParts(testadatok)
-        let sleep = FACallout("alvas", title: "Alvás", value: s.sleep.score.map { "\($0)" }, caption: s.sleep.lastNight ?? "Nincs éjszaka",
+        let sleep = FACallout("alvas", title: "Alvás", value: s.sleep.score.map { "\($0)" } ?? (s.sleep.lastNight == nil ? "–" : nil), caption: s.sleep.lastNight,
                               tone: s.sleep.status.map { faStatus($0).tone } ?? .normal,
                               fraction: s.sleep.score.map { min(Double($0), 100) / 100 },
                               anchor: FAFigurePoint.head.unit, hint: "Megnyitja az éjszaka részleteit",
+                              voice: s.sleep.lastNight == nil ? "Nincs éjszaka" : s.sleep.status?.text,
                               zoom: ShellPage.room(RoomEntry(.alvas)), action: onSleep)
         let health = FACallout("egeszseg", title: "Egészség", value: h.dial.map { "\($0.normal)/\($0.checked)" },
-                               caption: h.dial != nil ? "normál" : (h.connect ? "Nem látom" : (h.headline.hasPrefix("Még tanulom") ? "Még tanulom" : "Nincs friss mérés")),
+                               caption: h.dial != nil ? nil : (h.connect ? "nincs kapcsolat" : (h.headline.hasPrefix("Még tanulom") ? "tanulom" : "nincs mérés")),
+                               glyph: h.dial != nil ? nil : (h.connect ? "link" : (h.headline.hasPrefix("Még tanulom") ? "hourglass" : nil)),
                                tone: h.dial == nil ? .nodata : (h.off.isEmpty ? .ok : .warm),
                                fraction: h.dial.map { Double($0.normal) / Double(max($0.checked, 1)) },
                                anchor: FAFigurePoint.heart.unit, hint: "Az Egészségfigyelőhöz görget",
+                               voice: h.dial.map { "\($0.normal) a \($0.checked) értékből normál" },
                                action: { withAnimation(reduceMotion ? nil : FAMotion.nav) { proxy.scrollTo("summary", anchor: .top) } })
         let weight = FACallout("suly", title: "Súly", value: s.weight.kg, unit: s.weight.kg == nil ? nil : "kg",
-                               caption: s.weight.kg == nil ? "Nincs adat" : (s.weight.pace ?? "trend"),
+                               caption: s.weight.kg == nil ? nil : s.weight.pace.map { $0.replacingOccurrences(of: " kg / hét", with: " kg/hét") },
+                               glyph: s.weight.kg == nil || s.weight.pace == nil ? nil : (s.weight.paceUp.map { $0 ? "arrow.up.right" : "arrow.down.right" } ?? "arrow.right"),
+                               tone: s.weight.pace == nil ? .normal : faPaceTone(s.weight),
                                anchor: FAFigurePoint.waist.unit, hint: "Megnyitja a Súly részleteit",
+                               voice: s.weight.kg == nil ? "Nincs adat" : s.weight.pace.map { "Trend " + $0 },
                                zoom: ShellPage.room(RoomEntry(.suly)), action: onWeight)
-        let body = FACallout("testadatok", title: "Testadatok", value: hasBody ? bm.base : nil, unit: hasBody ? "kcal" : nil,
-                             caption: hasBody ? "napi alap" : "és célok",
+        let body = FACallout("testadatok", title: hasBody ? "Napi alap" : "Testadatok", value: hasBody ? bm.base : nil, unit: hasBody ? "kcal" : nil,
+                             glyph: hasBody ? nil : "plus",
                              anchor: FAFigurePoint.thigh.unit, hint: "Megnyitja a testadatokat és a célokat", action: onTestadatok)
         return FAHoloStage(left: [sleep, health], right: [weight, body], waiting: h.loading) {
             FAHolo(Image(faFigureAsset(sex: testadatok?.profile?.sex))).faScan(paused: scenePhase != .active)
@@ -68,11 +74,9 @@ extension TestTab {
     // MARK: - Doors
 
     private func faDoors(_ s: TestState) -> [FADoor] {
-        [FADoor(id: "alvas", title: "Alvás", icon: "moon.zzz", value: s.sleep.lastNight, note: "tegnap éjjel",
-                image: "fa-tile-alvas", hint: "Megnyitja az Alvás oldalt", action: onSleep),
-         FADoor(id: "suly", title: "Súly", icon: "scalemass", value: s.weight.kg.map { "\($0) kg" }, note: "trend",
-                image: "fa-tile-suly", hint: "Megnyitja a Súly szobát", action: onWeight),
-         FADoor(id: "testadatok", title: "Testadatok", icon: "target", note: "és célok", image: "fa-tile-testadatok",
+        [FADoor(id: "alvas", title: "Alvás", icon: "moon.zzz", image: "fa-tile-alvas", hint: "Megnyitja az Alvás oldalt", action: onSleep),
+         FADoor(id: "suly", title: "Súly", icon: "scalemass", image: "fa-tile-suly", hint: "Megnyitja a Súly szobát", action: onWeight),
+         FADoor(id: "testadatok", title: "Testadatok", icon: "target", image: "fa-tile-testadatok",
                 hint: "Megnyitja a Testadatok és célok oldalt", action: onTestadatok)]
     }
 
@@ -116,7 +120,6 @@ extension TestTab {
                 VStack(spacing: -2) {
                     Text("\(d.normal)/\(d.checked)").font(FAFont.num(21, .regular, relativeTo: .title3))
                         .monospacedDigit().foregroundStyle(FA.ink).lineLimit(1).minimumScaleFactor(0.6)
-                    Text("normál").faMicro(FA.ink2)
                 }
             } else {
                 Image(systemName: "shield").font(.system(size: 24, weight: .ultraLight)).foregroundStyle(FA.ink3)
@@ -125,23 +128,24 @@ extension TestTab {
         .frame(width: 84, height: 84)
     }
 
-    private func faSummaryText(_ h: TestState.Hero) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+    /// Everything normal: the ring and segments speak (VoiceOver keeps the sentences). Something off: the names of the
+    /// off values follow below; connect / learning states keep their one headline.
+    @ViewBuilder private func faSummaryText(_ h: TestState.Hero) -> some View {
+        if h.dial == nil {
             Text(h.headline).font(FAFont.headline).foregroundStyle(FA.ink).fixedSize(horizontal: false, vertical: true)
-            Text(h.sentence).font(FAFont.body).foregroundStyle(FA.ink2).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - Alvás
 
     private func faSleep(_ s: TestState.Sleep) -> some View {
-        FAPanel("Alvás · tegnap éjjel", icon: "moon.zzz", trailing: s.score.map { "\($0) pont" }) {
+        FAPanel("Alvás", icon: "moon.zzz", trailing: s.score.map { "\($0)" }) {
             VStack(alignment: .leading, spacing: 12) {
                 Button { FAHaptics.tap(); onSleep() } label: {
                     VStack(alignment: .leading, spacing: 8) {
                         if let n = s.lastNight { FAReadout(n, size: 36) } else {
-                            Text("Nincs éjszaka").font(FAFont.headline).foregroundStyle(FA.ink2)
+                            FAReadout("–", size: 36, tone: .nodata).accessibilityLabel("Nincs éjszaka")
                         }
                         if let t = s.times { Text(t).font(FAFont.body).foregroundStyle(FA.ink2) }
                         if let st = s.status { faStatusLine(st) }
@@ -163,7 +167,7 @@ extension TestTab {
     // MARK: - Súly
 
     private func faWeight(_ w: TestState.Weight) -> some View {
-        FAPanel("Súly", icon: "scalemass", trailing: w.lastWeighIn.map { "mérve: \($0)" }) {
+        FAPanel("Súly", icon: "scalemass", trailing: w.lastWeighIn) {
             VStack(alignment: .leading, spacing: 12) {
                 Button { FAHaptics.tap(); onWeight() } label: {
                     VStack(alignment: .leading, spacing: 8) {
@@ -175,7 +179,8 @@ extension TestTab {
                                     Image(systemName: up ? "arrow.up.right" : "arrow.down.right")
                                         .font(.system(size: 13, weight: .semibold)).accessibilityHidden(true)
                                 }
-                                Text("Trend · \(p)").font(FAFont.bodyStrong).fixedSize(horizontal: false, vertical: true)
+                                Text(p).font(FAFont.bodyStrong).fixedSize(horizontal: false, vertical: true)
+                                    .accessibilityLabel("Trend " + p)
                             }
                             .foregroundStyle(faPaceTone(w).color)
                         }
@@ -216,7 +221,7 @@ extension TestTab {
 
     private func faBodyData() -> some View {
         let (goal, series, m, hasData) = testBodyParts(testadatok)
-        return FAPanel("Testadatok és célok", icon: "target") {
+        return FAPanel("Testadatok", icon: "target") {
             VStack(alignment: .leading, spacing: 12) {
                 Button { FAHaptics.tap(); onTestadatok() } label: {
                     VStack(alignment: .leading, spacing: 8) {
@@ -234,8 +239,8 @@ extension TestTab {
                         } else if testadatok?.loading ?? false {
                             FABone(140, height: 30).faShimmer().accessibilityLabel("Betöltés")
                         } else {
-                            Text("Itt adod meg a testadataidat, a célodat és az alvásod időpontját. Ebből számolom a napi keretedet.")
-                                .font(FAFont.body).foregroundStyle(FA.ink).fixedSize(horizontal: false, vertical: true)
+                            Label("Add meg az adataidat", systemImage: "plus")
+                                .font(FAFont.body).foregroundStyle(FA.ink)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -254,9 +259,9 @@ extension TestTab {
     }
 
     private func faNudge() -> some View {
-        FAPanel("Pontosabb napi keret pár perc alatt", icon: "sparkle", style: .active) {
+        FAPanel("Pontosabb keret", icon: "sparkle", style: .active) {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Hiányzik a célod vagy az életmódod. Ha végigmegyünk rajta együtt, pontosan tudom, mennyit egyél.")
+                Text("Hiányzik a célod vagy az életmódod.")
                     .font(FAFont.body).foregroundStyle(FA.ink2).fixedSize(horizontal: false, vertical: true)
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 10) { nudgeButtons }
@@ -270,8 +275,7 @@ extension TestTab {
         Button { FAHaptics.tap(); answerNudge(); wizard = true } label: { Text("Beállítom") }
             .buttonStyle(.fa(.primary, wide: true))
             .accessibilityHint("Elindítja a vezetett beállítást")
-        Button { FAHaptics.tap(); answerNudge() } label: { Text("Most nem") }
-            .buttonStyle(.fa(.secondary, wide: true))
+        FAIconButton("xmark", label: "Most nem") { FAHaptics.tap(); answerNudge() }
             .accessibilityHint("Elrejti ezt a kártyát. A Testadatok oldalon később is beállíthatod.")
     }
 
@@ -311,17 +315,11 @@ extension TestTab {
     }
 
     private func faActions(primary: String, onPrimary: @escaping () -> Void, secondary: String, onSecondary: @escaping () -> Void) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) { faActionButtons(primary, onPrimary, secondary, onSecondary) }
-            VStack(spacing: 10) { faActionButtons(primary, onPrimary, secondary, onSecondary) }
+        HStack(spacing: 12) {
+            Spacer(minLength: 0)
+            FAIconButton("plus", label: secondary) { FAHaptics.tap(); onSecondary() }
+            FAIconButton("chevron.right", label: primary, lit: true) { FAHaptics.tap(); onPrimary() }
         }
-    }
-
-    @ViewBuilder private func faActionButtons(_ p: String, _ onP: @escaping () -> Void, _ s: String, _ onS: @escaping () -> Void) -> some View {
-        Button { FAHaptics.tap(); onP() } label: { Label(p, systemImage: "arrow.right") }
-            .buttonStyle(.fa(.primary, wide: true))
-        Button { FAHaptics.tap(); onS() } label: { Label(s, systemImage: "plus") }
-            .buttonStyle(.fa(.secondary, wide: true))
     }
 }
 
