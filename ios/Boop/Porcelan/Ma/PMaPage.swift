@@ -205,8 +205,11 @@ struct PMaPage: View {
         }
     }
 
+    /// Text diet: the verdict („jó formában") and the target („Mai cél 20–40 %") are drawn by the dial's colour and band,
+    /// so only Alvás keeps its line — the night's length is data. Every caption stays in the spoken label.
     @ViewBuilder private func caption(_ ring: ScoreRing) -> some View {
-        if waiting { PCBone(width: 62, height: 10).padding(.top, 4) } else {
+        if ring.kind != .alvas { EmptyView() }
+        else if waiting { PCBone(width: 62, height: 10).padding(.top, 4) } else {
             Text(ring.caption.replacingOccurrences(of: " %", with: "\u{00A0}%")).font(.caption).foregroundStyle(PC.ink2).lineLimit(2).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -300,8 +303,8 @@ struct PMaPage: View {
         return VStack(spacing: PC.gap) {
             PCAtlasNote(title: head.isEmpty ? "Atlas üzenete" : head,
                         text: text.isEmpty ? "Még gyűjtöm a mai képet." : text,
-                        stamp: pastDay == nil ? "ma \(clock)" : clock,
-                        door: "Beszéljük meg", onOpen: onChat)
+                        stamp: clock,
+                        door: "Beszéljük meg", doorSymbol: "bubble.left.and.text.bubble.right.fill", onOpen: onChat)
                 .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
             if let review = yesterdayReview {
                 Button { yesterdayOpen = review } label: {
@@ -325,7 +328,6 @@ struct PMaPage: View {
     private func dayDoors(_ brief: Brief) -> some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(alignment: .top, spacing: PC.gap))
         return VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead(pastDay == nil ? "A mai napod" : "A nap képe")
             PMaEtelDoor(day: brief.day, points: pastDay == nil ? kaja?.score : nil, onOpen: onEtel)
             layout {
                 PMaMozgasDoor(brief: brief, today: pastDay == nil, onOpen: { onTab(.edzes) })

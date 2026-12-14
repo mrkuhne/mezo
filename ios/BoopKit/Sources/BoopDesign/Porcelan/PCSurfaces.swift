@@ -346,9 +346,12 @@ public struct PCAtlasNote: View {
     /// A quiet stamp beside the name („ma 07:42").
     var stamp: String?
     var door: String?
+    /// When set, the door is drawn as this icon (the door text becomes its spoken label) — the text-diet pages.
+    var doorSymbol: String?
     var onOpen: (() -> Void)?
-    public init(title: String? = nil, text: String, stamp: String? = nil, door: String? = nil, onOpen: (() -> Void)? = nil) {
-        self.title = title; self.text = text; self.stamp = stamp; self.door = door; self.onOpen = onOpen
+    public init(title: String? = nil, text: String, stamp: String? = nil, door: String? = nil, doorSymbol: String? = nil,
+                onOpen: (() -> Void)? = nil) {
+        self.title = title; self.text = text; self.stamp = stamp; self.door = door; self.doorSymbol = doorSymbol; self.onOpen = onOpen
     }
     public var body: some View {
         let body = HStack(alignment: .top, spacing: 12) {
@@ -363,7 +366,12 @@ public struct PCAtlasNote: View {
                 }
                 Text(text).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     .lineSpacing(2)
-                if let door, onOpen != nil {
+                if let door, onOpen != nil, let doorSymbol {
+                    Image(systemName: doorSymbol).font(.subheadline.weight(.semibold)).foregroundStyle(PC.actionText)
+                        .frame(width: 38, height: 38).background(Circle().fill(PC.actionSoft))
+                        .padding(.top, 4)
+                        .accessibilityLabel(door)
+                } else if let door, onOpen != nil {
                     HStack(spacing: 3) {
                         Text(door).font(.system(.subheadline, design: .rounded).weight(.semibold))
                         Image(systemName: "chevron.right").font(.caption.weight(.bold)).accessibilityHidden(true)

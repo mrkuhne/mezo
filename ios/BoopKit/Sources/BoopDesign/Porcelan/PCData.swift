@@ -74,7 +74,8 @@ public struct PCDial: View {
                         .foregroundStyle(PC.ink3)
                 }
             }
-            .padding(line + 4)
+            // small dials (a tile's corner) keep room for two digits
+            .padding(Swift.min(line + 4, size * 0.16))
         }
         .padding(line / 2 + (band == nil ? 0 : 7))
         .frame(width: size, height: size)

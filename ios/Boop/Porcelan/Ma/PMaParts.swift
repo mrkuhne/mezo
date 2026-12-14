@@ -17,13 +17,16 @@ struct PMaEtelDoor: View {
             PCTile {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 10) {
-                        PCGlyphSeat("fork.knife", hue: .food, size: 36)
-                        Text("Étel").font(PCFont.tile).foregroundStyle(PC.ink)
-                        if let points { PCStatusPill("\(points) pont", hue: .food) }
+                        PCObject("pc-obj-etel", fallback: "fork.knife", hue: .food, size: 44, plinth: false)
+                        if let points {
+                            PCDial(value: Double(points), hue: .food, size: 40, valueText: "\(points)", accessibilityName: "Étel pont")
+                        }
                         Spacer(minLength: 4)
                         Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3)
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        PCObject("pc-ico-flame", fallback: "flame.fill", hue: .food, size: 24, plinth: false)
+                            .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 4 }
                         Text(maThousands(day.kcalSoFar)).font(PCFont.number(40, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
                             .contentTransition(.numericText())
                         Text("/ \(maThousands(day.kcalTarget)) kcal").font(.system(.subheadline, design: .rounded).weight(.medium))
@@ -65,7 +68,10 @@ struct PMaMozgasDoor: View {
     let today: Bool
     let onOpen: () -> Void
 
-    private struct Item { let title: String; let detail: String; let time: String?; let done: Bool; let gym: Bool }
+    private struct Item {
+        let title: String; let detail: String; let time: String?; let done: Bool; let gym: Bool
+        var count: Int? = nil; var minutes: Int? = nil
+    }
 
     private var item: Item? {
         let d = brief.day
@@ -73,12 +79,13 @@ struct PMaMozgasDoor: View {
             let minutes = s.done ? s.doneMinutes ?? s.minutes : s.minutes
             let detail = [s.exercises.isEmpty ? nil : "\(s.exercises.count) gyakorlat", minutes.map { "kb. \($0) perc" }]
                 .compactMap { $0 }.joined(separator: " · ")
-            return Item(title: s.title, detail: detail, time: s.time ?? s.plannedTime, done: s.done, gym: true)
+            return Item(title: s.title, detail: detail, time: s.time ?? s.plannedTime, done: s.done, gym: true,
+                        count: s.exercises.isEmpty ? nil : s.exercises.count, minutes: minutes)
         }
         if let sp = d.sport.first {
             let minutes = sp.done ? sp.doneMinutes ?? sp.minutes : sp.minutes
             return Item(title: SportKind(wire: sp.sport).name, detail: minutes.map { "\($0) perc" } ?? "", time: sp.time,
-                        done: sp.done, gym: false)
+                        done: sp.done, gym: false, minutes: minutes)
         }
         return nil
     }
@@ -90,8 +97,8 @@ struct PMaMozgasDoor: View {
             PCTile(padding: 14) {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 8) {
-                        PCGlyphSeat(it?.gym == false ? "figure.run" : "dumbbell.fill", hue: .load, size: 34)
-                        Text("Mozgás").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
+                        if it?.gym == false { PCGlyphSeat("figure.run", hue: .load, size: 34) }
+                        else { PCObject("pc-obj-edzes", fallback: "dumbbell.fill", hue: .load, size: 38, plinth: false) }
                         Spacer(minLength: 0)
                         if let t = it?.time {
                             Text(t).font(PCFont.number(13, .semibold, relativeTo: .caption)).foregroundStyle(PC.ink3)
@@ -99,22 +106,25 @@ struct PMaMozgasDoor: View {
                     }
                     Text(it?.title ?? "Ma pihenőnap").font(PCFont.tile).foregroundStyle(PC.ink)
                         .lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
-                    if let it, !it.detail.isEmpty {
-                        Text(it.detail).font(.caption).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    if let it, it.count != nil || it.minutes != nil {
+                        HStack(spacing: 10) {
+                            if let n = it.count { fact("list.bullet", "\(n)") }
+                            if let m = it.minutes { fact("timer", "\(m)′") }
+                        }
                     }
                     if let it, it.done {
-                        PCStatusPill("Kész", hue: .recovery)
+                        Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(PC.better)
                     } else if it != nil, today {
-                        HStack(spacing: 4) {
-                            Text("Indítás").font(.system(.subheadline, design: .rounded).weight(.semibold))
-                            Image(systemName: "arrow.right").font(.caption.weight(.bold))
-                        }
-                        .foregroundStyle(PC.actionText)
+                        Image(systemName: "play.fill").font(.footnote.weight(.bold)).foregroundStyle(PC.onAction)
+                            .frame(width: 34, height: 34).background(Circle().fill(PC.action))
                     }
                     Spacer(minLength: 0)
                     if let steps = d.steps {
                         VStack(alignment: .leading, spacing: 5) {
-                            Text("\(maThousands(steps)) lépés").font(.caption.weight(.semibold)).foregroundStyle(PC.ink2)
+                            HStack(spacing: 4) {
+                                Image(systemName: "figure.walk").font(.caption.weight(.bold)).foregroundStyle(PC.ink3)
+                                Text(maThousands(steps)).font(.caption.weight(.semibold)).foregroundStyle(PC.ink2)
+                            }
                             PCBar(fraction: Double(steps) / Double(max(d.stepsGoal, 1)), hue: .load, height: 6)
                         }
                     }
@@ -127,6 +137,13 @@ struct PMaMozgasDoor: View {
         .accessibilityLabel(accessibility)
         .accessibilityHint("Megnyitja az Edzés oldalt")
         .accessibilityAddTraits(.isButton)
+    }
+
+    private func fact(_ symbol: String, _ value: String) -> some View {
+        HStack(spacing: 3) {
+            Image(systemName: symbol).font(.caption2.weight(.bold)).foregroundStyle(PC.ink3)
+            Text(value).font(PCFont.number(13, .semibold, relativeTo: .caption)).foregroundStyle(PC.ink2)
+        }
     }
 
     private var accessibility: String {
@@ -157,20 +174,18 @@ struct PMaEgeszsegDoor: View {
             PCTile(padding: 14) {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 8) {
-                        PCGlyphSeat("heart.fill", hue: .recovery, size: 34)
-                        Text("Egészség").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
+                        PCObject("pc-ico-heart", fallback: "heart.fill", hue: .recovery, size: 38, plinth: false)
                         Spacer(minLength: 0)
                     }
                     if let summary {
-                        PCDial(value: Double(summary.normal), max: Double(max(summary.checked, 1)), hue: .recovery, size: 76,
-                               valueText: "\(summary.normal)/\(summary.checked)", accessibilityName: "Egészségfigyelő")
+                        let allIn = summary.normal >= summary.checked
+                        PCDial(value: Double(summary.normal), max: Double(max(summary.checked, 1)), hue: allIn ? .recovery : .load,
+                               size: 84, valueText: "\(summary.normal)/\(summary.checked)", accessibilityName: "Egészségfigyelő")
                             .frame(maxWidth: .infinity)
-                    }
-                    if loading {
+                    } else if loading {
                         VStack(alignment: .leading, spacing: 8) { PCBone(height: 14); PCBone(width: 90, height: 10) }
                     } else {
                         Text(headline).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                        Text(sub).font(.caption).foregroundStyle(PC.ink2).lineLimit(4).fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 0)
                 }

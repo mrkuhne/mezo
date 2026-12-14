@@ -28,4 +28,39 @@ Napló journal sheet. Detail pages keep their text for now.
 
 ## What changed
 
-(filled in per page below)
+New artwork for it (round s4, 0.036 USD of the 1 USD allowance): `pc-ico-heart` (health) and `pc-ico-flame` (energy),
+in a more grown-up glaze than the reference (`assets/MANIFEST.md`). Existing objects double as icons: the bowl (Étel),
+the kettlebell (Edzés), the moon (sleep), the scale (weight).
+
+**Ma**
+- Score tiles: „jó formában" and „Mai cél 20–40 %" gone — the dial's colour and its drawn band carry them; Alvás keeps
+  the night's length (data). The spoken label keeps every caption.
+- Atlas note: „Beszéljük meg ›" → a round chat icon (spoken: „Beszéljük meg"); the stamp is the clock only.
+- „A mai napod" head gone. Étel tile: the bowl instead of glyph + „Étel", the score as a mini dial instead of
+  „74 pont", a flame before the kcal. Mozgás tile: the kettlebell instead of „Mozgás", „4 gyakorlat · kb. 60 perc" →
+  list / timer icons with the numbers, „Indítás →" → a play disc, „Kész" → a green check, „3 240 lépés" → walker icon +
+  number. Egészség tile: the heart instead of the title, both sentences gone — the 9/9 ring says it and turns warm when
+  something is off; the gap states keep one line.
+- Heti tanulás: the headline that restated the number is gone; „Megnézem / Rendben" → arrow and checkmark buttons.
+
+**Étel** — verdict word under the dial gone; „Legtöbbet ad / von le" → two chips (green ↑ / warm ↓ + factor);
+„Még hátra mára" → „hátra" + two bars with the remaining amount (flame for energy); Minőség / Vércukorhatás keep label +
+ticks only; sublines of the search door and the group heads gone; „Részletek" → arrow button; „Elvetem" → xmark.
+
+**Napló** — eyebrow and „most nyitva" line gone (the highlighted ring says it); „0 / 4 kész" → „0 / 4"; „kimaradt" /
+„most" gone (dashed / highlighted ring); „Pótlom" → ↺ button under each ring; primary = pencil + the moment's name;
+„Új bejelentkezés" → plus; empty Atlas notes hidden; the past-day hint moved to VoiceOver; „Mentés" → filled
+checkmark, „Kész" → keyboard-down icon, „+2 dl" → plus (also in the journal sheet: „Mentem" → checkmark).
+
+**Edzés** — date eyebrow, „Mai edzés" and „Fut" pills gone; the muscle line only names muscles not in the title;
+stats → clock / timer / list icons; „Másik nap", „Aznapi mozgás", „Mégis a mai napot" → round icons; „3. hét / 8" pill
+gone (the lit bar says it); „Optimális" pill and band caption gone on the load tiles (the dial band says it); week-plan
+rows keep only the sport text; „Részletek / Rögzítés" → arrow / plus.
+
+**Test** — readings labelled with one word + an icon (moon, scale, heart, %, waveform), in / out of band by colour
+and a dot, the trend by an arrow; Egészségfigyelő: heart + nine dots + the ring, sentences gone; Alvás / Súly:
+„Részletek / Rögzítés / Mérés" → arrow / plus; status pills → tinted glyphs; „Most nem" → xmark; the empty
+Testadatok paragraph → one line.
+
+Kept on purpose: Atlas's own texts, group heads where a page has three or more groups, data values and units, the one
+labelled primary action per page, error / offline / empty lines (shortened). Detail pages are unchanged.

@@ -32,7 +32,6 @@ struct PEdzesBlock: View {
                             if !sub.isEmpty { Text(sub).font(PCFont.footnote).foregroundStyle(PC.ink3) }
                         }
                         Spacer(minLength: 8)
-                        PCStatusPill("\(m.week). hét / \(m.weeks)", hue: PEdzes.gym)
                         Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3)
                             .padding(.top, 6).accessibilityHidden(true)
                     }
@@ -55,17 +54,15 @@ struct PEdzesBlock: View {
                 HStack(alignment: .top, spacing: 14) {
                     PCGlyphSeat("calendar.badge.plus", hue: PEdzes.gym, size: 46)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Mezociklus").pcLabel()
                         Text(rutin ? "Építsd fel a Rutinod" : "Mezociklus építése / indítása")
                             .font(PCFont.display(22, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                Text(rutin ? "Most nincs futó mezociklusod. Az edzésblokk a Rutinnal indul: cél, edzés, étel és alvás egyben."
-                     : "Most nincs futó mezociklusod. Építs újat az évad edzésnapjaira, vagy indíts el egyet a sablonjaid közül.")
+                Text("Most nincs futó mezociklusod.")
                     .font(PCFont.body).foregroundStyle(PC.ink2).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
                 if hasPrimary {
-                    PCSecondaryButton(rutin ? "Rutin építése" : "Építés vagy indítás", symbol: "plus", action: onBuild)
+                    PCRoundButton("plus", label: rutin ? "Rutin építése" : "Építés vagy indítás", action: onBuild)
                 } else {
                     PCPrimaryButton(rutin ? "Rutin építése" : "Építés vagy indítás", symbol: "plus", action: onBuild)
                 }
@@ -139,7 +136,7 @@ struct PEdzesFree: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Szabadon", line: "A blokkon kívül")
+            PCGroupHead("Szabadon")
             PCCarousel(items: cards, pageWidthFraction: 0.8) { c in
                 Button(action: c.action) {
                     PCTile {
@@ -149,18 +146,15 @@ struct PEdzesFree: View {
                                 .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
                             Text(c.line).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 6)
-                            HStack(spacing: 5) {
-                                Text(c.cta).font(.system(.subheadline, design: .rounded).weight(.semibold))
-                                Image(systemName: "arrow.right").font(.footnote.weight(.bold)).accessibilityHidden(true)
-                            }
-                            .foregroundStyle(PC.actionText)
+                            Image(systemName: "arrow.right").font(.body.weight(.bold)).accessibilityHidden(true)
+                                .foregroundStyle(PC.actionText)
                         }
                         .frame(maxWidth: .infinity, minHeight: 170, alignment: .topLeading)
                     }
                 }
                 .buttonStyle(PCPress())
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(c.title)
+                .accessibilityLabel("\(c.title), \(c.cta)")
                 .accessibilityHint(c.line)
                 .accessibilityAddTraits(.isButton)
             }
@@ -182,7 +176,7 @@ struct PEdzesHeted: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("A heted", line: "Terhelés és sport")
+            PCGroupHead("A heted")
             PCCarousel(items: loads.map(Slide.load) + [.sport], pageWidthFraction: 0.86) { s in
                 switch s {
                 case .load(let l): loadSlide(l)
@@ -210,15 +204,13 @@ struct PEdzesHeted: View {
                 HStack {
                     Text("\(l.title) terhelés").pcLabel()
                     Spacer(minLength: 6)
-                    PCStatusPill(st.text, hue: st.hue)
+                    if l.status != .optimal { PCStatusPill(st.text, hue: st.hue) }
                 }
                 PCDial(value: Double(l.value), max: Double(max(1, l.top)), hue: cardio ? PEdzes.cardio : PEdzes.gym,
                        band: calibrating ? nil : Double(l.low)...Double(l.high), size: 168, valueText: "\(l.value)",
                        accessibilityName: l.title)
-                Text(calibrating ? "Még tanulom, kell néhány hét adat" : "Optimális sáv: \(l.low)–\(l.high)")
-                    .font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink2).multilineTextAlignment(.center)
             }
-            .frame(maxWidth: .infinity, minHeight: 300, alignment: .top)
+            .frame(maxWidth: .infinity, minHeight: 250, alignment: .top)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(l.accessibility)
@@ -230,9 +222,10 @@ struct PEdzesHeted: View {
                 Text("Sport a héten").pcLabel()
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text("\(sport.done)").font(PCFont.number(52, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
-                    Text(sport.planned > 0 ? "/ \(sport.planned) alkalom" : "alkalom").font(PCFont.body).foregroundStyle(PC.ink2)
+                    if sport.planned > 0 { Text("/ \(sport.planned)").font(PCFont.body).foregroundStyle(PC.ink2) }
                 }
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(sport.planned > 0 ? "\(sport.done) a \(sport.planned) tervezett sport alkalomból" : "\(sport.done) sport alkalom")
                 if sport.rows.isEmpty {
                     Text("Ezen a héten nincs tervezett sport.").font(PCFont.body).foregroundStyle(PC.ink2)
                 } else {
@@ -256,8 +249,8 @@ struct PEdzesHeted: View {
                 }
                 Spacer(minLength: 4)
                 HStack(spacing: 10) {
-                    PCSecondaryButton("Részletek", action: actions.openSport)
-                    PCSecondaryButton("Rögzítés", symbol: "plus", action: actions.logSport)
+                    PCRoundButton("arrow.right", label: "Sport részletei", action: actions.openSport)
+                    PCRoundButton("plus", label: "Sport rögzítése", action: actions.logSport)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 300, alignment: .topLeading)
@@ -275,7 +268,7 @@ struct PEdzesWeekPlan: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("A heti terv", line: "Napról napra, edzés és sport",
+            PCGroupHead("A heti terv",
                         door: open ? "Összecsukom" : "Megnyitom", onDoor: {
                 withAnimation(reduceMotion ? PCMotion.fade : PCMotion.component) { open.toggle() }
             })
@@ -309,9 +302,9 @@ struct PEdzesWeekPlan: View {
         }
     }
 
-    private func line(_ d: EdzesFulDay) -> String {
-        let parts = [word(d.gym).map { "Edzés: \($0)" }, word(d.sport).map { "Sport: \($0)" }].compactMap { $0 }
-        return parts.isEmpty ? "Pihenőnap" : parts.joined(separator: " · ")
+    /// The gym state is the row's icon and a rest day is the dash: only the sport lane keeps a words line.
+    private func line(_ d: EdzesFulDay) -> String? {
+        word(d.sport).map { "Sport: \($0)" }
     }
 
     private func row(_ d: EdzesFulDay) -> some View {
@@ -324,10 +317,9 @@ struct PEdzesWeekPlan: View {
         return HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(name(d)).font(PCFont.bodyStrong).foregroundStyle(d.isSelected ? PC.actionText : PC.ink)
-                Text(line(d)).font(PCFont.footnote).foregroundStyle(PC.ink3)
+                if let sportLine = line(d) { Text(sportLine).font(PCFont.footnote).foregroundStyle(PC.ink3) }
             }
             Spacer(minLength: 8)
-            if d.isToday { PCStatusPill("Ma", hue: .recovery) }
             Image(systemName: symbol).font(.system(size: 20, weight: .semibold)).foregroundStyle(color).accessibilityHidden(true)
             Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
         }
@@ -357,7 +349,7 @@ struct PEdzesMuscles: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Izmok terhelése", line: "Edzés és sport együtt, ezen a héten")
+            PCGroupHead("Izmok terhelése")
             HStack(spacing: 14) {
                 if !typeSize.isAccessibilitySize { PCObject(bodyArt.name, fallback: bodyArt.symbol, hue: PEdzes.gym, size: 84) }
                 VStack(alignment: .leading, spacing: 8) {
@@ -365,14 +357,12 @@ struct PEdzesMuscles: View {
                         dot("terem", PEdzes.gym.strong)
                         dot("sport", PEdzes.sport.strong)
                     }
-                    Text("Minél hosszabb a sáv, annál kevésbé pihent az izom.").font(PCFont.footnote).foregroundStyle(PC.ink3)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
             if muscles.isEmpty {
                 PCWell(padding: PC.tilePadding, radius: PC.tileRadius) {
-                    Text("Ezen a héten még nincs terhelés. Az első edzés vagy sport után itt látod, melyik izmod mennyire terhelt.")
+                    Text("Ezen a héten még nincs terhelés.")
                         .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                 }
             } else {
@@ -407,7 +397,6 @@ struct PEdzesMuscles: View {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text("\(Int((min(m.level, 1) * 100).rounded())) %").font(PCFont.number(15, .semibold, relativeTo: .subheadline))
                         .foregroundStyle(PC.ink2)
-                    Text("terhelés").font(PCFont.footnote).foregroundStyle(PC.ink3)
                 }
                 .lineLimit(1).minimumScaleFactor(0.8)
                 PEdzesSegments(used: m.level, gymPart: gymPart)

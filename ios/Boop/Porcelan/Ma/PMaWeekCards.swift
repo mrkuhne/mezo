@@ -30,8 +30,6 @@ struct PMaTanulasCard: View {
                                     Text("kcal").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
                                 }
                                 .lineLimit(1).minimumScaleFactor(0.7)
-                                Text(tdCardHeadline(card)).font(PCFont.tile).foregroundStyle(PC.ink)
-                                    .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: 0)
                             if !typeSize.isAccessibilitySize {
@@ -60,18 +58,15 @@ struct PMaTanulasCard: View {
                 }
                 .buttonStyle(PCPress())
                 .accessibilityElement(children: .combine)
+                .accessibilityLabel("Heti tanulás, \(tdWeekRange(card.weekStart)). \(tdCardHeadline(card)). \(tdKcal(card.appliedBaseKcal)) kilokalória")
                 .accessibilityHint("Megnyitja a heti tanulást")
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { buttons }
-                    VStack(spacing: 10) { buttons }
+                HStack(spacing: 12) {
+                    Spacer(minLength: 0)
+                    PCRoundButton("checkmark", label: "Rendben, elrejtem", size: 48, action: onDismiss)
+                    PCRoundButton("arrow.right", label: "Megnézem", filled: true, size: 48, action: onOpen)
                 }
             }
         }
-    }
-
-    @ViewBuilder private var buttons: some View {
-        PCPrimaryButton("Megnézem", symbol: "arrow.right", action: onOpen)
-        PCSecondaryButton("Rendben", action: onDismiss).accessibilityHint("Elrejti a kártyát")
     }
 
     /// The usable days of the week as seven pressed-in beads, the good ones raised in green.

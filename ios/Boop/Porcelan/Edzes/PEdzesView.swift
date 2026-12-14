@@ -150,22 +150,52 @@ private struct PEdzesHero: View {
 
     private var pillText: String { today.label.prefix(1).uppercased() + today.label.dropFirst() }
 
+    /// „mai edzés", „ma", „megvolt" are obvious from the title, the object and the buttons: only the odd ones
+    /// (pótlás, past, future …) keep their pill; the rest moves to the title's VoiceOver label.
+    private var showsLabelPill: Bool {
+        switch today.kind {
+        case .workout, .rest, .sport, .done: false
+        default: true
+        }
+    }
+
+    /// Muscles the subline adds beyond the title's own words (the subline is dropped when it only restates it).
+    private var extraFocus: String? {
+        guard let focus = today.focus else { return nil }
+        let title = today.title.lowercased()
+        let extra = focus.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { w in
+            let stem = String(w.lowercased().prefix(3))
+            return !stem.isEmpty && !title.contains(stem)
+        }
+        guard !extra.isEmpty else { return nil }
+        // read as an addition to the title: „+ kar"
+        return "+ " + extra.joined(separator: ", ").lowercased()
+    }
+
+    private var titleLabel: String {
+        var parts = [dayLine, today.title]
+        if !showsLabelPill { parts.insert(pillText, at: 1) }
+        if today.progress != nil { parts.append("fut") }
+        return parts.joined(separator: ", ")
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             let wide = !typeSize.isAccessibilitySize
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(dayLine).pcLabel()
-                    HStack(spacing: 6) {
-                        PCStatusPill(pillText, hue: tone)
-                        if today.progress != nil { PCStatusPill("Fut", hue: PEdzes.gym) }
-                        if let badge = today.badge { PCStatusPill(badge, hue: .neutral) }
+                    if showsLabelPill || today.badge != nil {
+                        HStack(spacing: 6) {
+                            if showsLabelPill { PCStatusPill(pillText, hue: tone) }
+                            if let badge = today.badge { PCStatusPill(badge, hue: .neutral) }
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
                     }
-                    .fixedSize(horizontal: false, vertical: true)
                     Text(today.title).font(PCFont.display(30, .semibold, relativeTo: .title))
                         .foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityLabel(titleLabel)
                         .accessibilityAddTraits(.isHeader)
-                    if let sub = today.focus ?? today.line {
+                    if let sub = extraFocus ?? today.line {
                         Text(sub).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -188,14 +218,22 @@ private struct PEdzesHero: View {
         }
     }
 
-    /// Start time, length, exercise count — each a reading with its small label, pressed into a well.
+    /// Start time, length, exercise count — each a value with a small symbol (the label goes to VoiceOver), in a well.
     private var facts: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
             : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
         return PCWell {
             layout {
                 ForEach(today.facts) { f in
-                    PCStat(f.label, value: f.value, size: 20).frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: 6) {
+                        Image(systemName: f.icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(PC.ink3)
+                            .accessibilityHidden(true)
+                        Text(f.value).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+                            .lineLimit(1).minimumScaleFactor(0.6)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(f.label): \(f.value)")
                 }
             }
         }
@@ -204,44 +242,44 @@ private struct PEdzesHero: View {
     private func progress(_ p: Double) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             PCBar(fraction: p, hue: PEdzes.gym, height: 10)
-            Text("\(Int((p * 100).rounded())) % megvan").font(PCFont.footnote).foregroundStyle(PC.ink3)
+            Text("\(Int((p * 100).rounded())) %").font(PCFont.footnote).foregroundStyle(PC.ink3)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(Int((p * 100).rounded())) százalék megvan")
     }
 
-    @ViewBuilder private var acts: some View {
-        VStack(spacing: 6) {
-            switch today.primary {
-            case .start: PCPrimaryButton("Indítás", symbol: "play.fill", action: actions.start)
-            case .resume: PCPrimaryButton("Folytatom", symbol: "play.fill", action: actions.start)
-            case .result: PCPrimaryButton("Megnézem a mai eredményt", symbol: "medal.fill", action: actions.result)
-            case .none: EmptyView()
-            }
-            if today.canPickOtherDay && today.primary != .none {
-                PCSecondaryButton("Másik nap", symbol: "arrow.left.arrow.right", action: actions.otherDay)
-            }
-            if today.movement && today.primary == .none {
-                PCSecondaryButton("Aznapi mozgás", symbol: "figure.mixed.cardio", action: actions.movement)
-            }
-            if today.movement && today.primary != .none { link("Aznapi mozgás", action: actions.movement) }
-            if today.canPickOtherDay && today.primary == .none { link("Másik napot csinálok ma", action: actions.otherDay) }
-            if today.canTakeToday { link("Mégis a mai napot csinálom", action: actions.takeToday) }
-        }
-        .frame(maxWidth: .infinity)
+    /// The page's one primary action keeps its short word; every other action is a round icon button.
+    private var hasRound: Bool {
+        (today.canPickOtherDay) || today.movement || today.canTakeToday
     }
 
-    private func link(_ text: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 4) {
-                Text(text).font(.system(.subheadline, design: .rounded).weight(.semibold))
-                Image(systemName: "chevron.right").font(.caption.weight(.bold)).accessibilityHidden(true)
-            }
-            .foregroundStyle(PC.actionText)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .contentShape(Rectangle())
+    @ViewBuilder private var roundActs: some View {
+        if today.canPickOtherDay {
+            PCRoundButton("arrow.left.arrow.right", label: today.primary == .none ? "Másik napot csinálok ma" : "Másik nap",
+                          action: actions.otherDay)
         }
-        .buttonStyle(PCPress(tick: false))
+        if today.movement { PCRoundButton("figure.mixed.cardio", label: "Aznapi mozgás", action: actions.movement) }
+        if today.canTakeToday { PCRoundButton("arrow.uturn.backward", label: "Mégis a mai napot csinálom", action: actions.takeToday) }
+    }
+
+    @ViewBuilder private var primaryButton: some View {
+        switch today.primary {
+        case .start: PCPrimaryButton("Indítás", symbol: "play.fill", action: actions.start)
+        case .resume: PCPrimaryButton("Folytatom", symbol: "play.fill", action: actions.start)
+        case .result: PCPrimaryButton("Megnézem a mai eredményt", symbol: "medal.fill", action: actions.result)
+        case .none: EmptyView()
+        }
+    }
+
+    @ViewBuilder private var acts: some View {
+        if today.primary != .none {
+            HStack(spacing: 10) {
+                primaryButton.frame(maxWidth: .infinity)
+                roundActs
+            }
+        } else if hasRound {
+            HStack(spacing: 12) { roundActs; Spacer(minLength: 0) }
+        }
     }
 }
 
