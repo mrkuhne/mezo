@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.chataction.controller;
 import io.mrkuhne.mezo.api.controller.ChatActionApi;
 import io.mrkuhne.mezo.api.dto.ChatAction;
 import io.mrkuhne.mezo.api.dto.ChatActionConfirmRequest;
+import io.mrkuhne.mezo.api.dto.ChatTodayWorkout;
 import io.mrkuhne.mezo.feature.chataction.config.ChatActionsEnabled;
 import io.mrkuhne.mezo.feature.chataction.service.ChatActionService;
 import io.mrkuhne.mezo.techcore.security.CurrentUserId;
@@ -27,6 +28,11 @@ public class ChatActionController implements ChatActionApi {
     @Override
     public ChatAction undoChatAction(UUID actionId) {
         return service.undo(currentUserId.get(), actionId);
+    }
+
+    @Override
+    public ChatTodayWorkout getTodayChatWorkout() {
+        return new ChatTodayWorkout().action(service.todayWorkout(currentUserId.get()));
     }
 
     @Override

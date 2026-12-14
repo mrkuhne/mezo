@@ -164,9 +164,25 @@ class ChatActionCustomWorkoutIT extends AbstractChatActionIT {
         LocalDate day = today.today();
         assertThat(skips.verdictsBetween(user, day, day)).hasSize(1);
 
+        assertThat(actions.todayWorkout(user)).as("the Edzés page shows it on top").isNotNull()
+            .satisfies(t -> assertThat(t.getId()).isEqualTo(card.getId()));
         actions.undo(user, card.getId());
         assertThat(trainService.listCustomWorkouts(user)).isEmpty();
         assertThat(skips.verdictsBetween(user, day, day)).isEmpty();
+        assertThat(actions.todayWorkout(user)).as("undone: nothing waits").isNull();
+    }
+
+    @Test
+    void testTodayWorkout_shouldBeGone_whenTheWorkoutIsDeletedOrAnotherDay() {
+        answerQuestions("medium");
+        ChatAction card = workout(",\"replacesPlanned\":false");
+        ChatAction done = actions.confirm(user, card.getId(), null);
+        assertThat(actions.todayWorkout(user)).isNotNull();
+        at(1, 9, 0);
+        assertThat(actions.todayWorkout(user)).as("tomorrow it is not today's").isNull();
+        resetClock();
+        trainService.deleteCustomWorkout(user, java.util.UUID.fromString((String) done.getPayload().get("workoutId")));
+        assertThat(actions.todayWorkout(user)).as("deleted on the Egyedi edzés page").isNull();
     }
 
     @Test

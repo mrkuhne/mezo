@@ -27,6 +27,10 @@ public interface ChatActionRepository extends JpaRepository<ChatActionEntity, UU
     Optional<ChatActionEntity> findFirstByCreatedByAndConversationIdAndTypeAndStatusAndDeletedFalseOrderByCreatedAtDescPositionDesc(
         UUID owner, UUID conversationId, String type, String status);
 
+    /** His latest executed cards of one type, newest first (Boop's workout for today on the Edzés page). */
+    List<ChatActionEntity> findTop10ByCreatedByAndTypeAndStatusAndDeletedFalseOrderByExecutedAtDesc(UUID owner, String type,
+        String status);
+
     /** Did he tap a card of this type since then (the workout card wants its questions answered first)? */
     boolean existsByCreatedByAndTypeAndStatusAndExecutedAtAfterAndDeletedFalse(UUID owner, String type, String status,
         Instant after);

@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.api.dto.PlannedSkipRequest;
 import io.mrkuhne.mezo.api.dto.Technique;
 import io.mrkuhne.mezo.api.dto.TechniqueSource;
 import io.mrkuhne.mezo.feature.chataction.config.ChatActionsEnabled;
+import io.mrkuhne.mezo.feature.chataction.entity.ChatActionEntity;
 import io.mrkuhne.mezo.feature.chataction.entity.ChatActionStatus;
 import io.mrkuhne.mezo.feature.chataction.repository.ChatActionRepository;
 import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
@@ -45,6 +46,7 @@ import org.springframework.stereotype.Component;
 @ChatActionsEnabled
 public class CustomWorkoutActionHandler implements ChatActionHandler {
 
+    static final String TYPE = "custom_workout";
     static final String QUESTIONS_FIRST = "CHAT_ACTION_WORKOUT_QUESTIONS_FIRST";
     static final int MAX_EXERCISES = 12;
     /** The questions card answered this recently counts for the workout. */
@@ -60,7 +62,32 @@ public class CustomWorkoutActionHandler implements ChatActionHandler {
 
     @Override
     public String type() {
-        return "custom_workout";
+        return TYPE;
+    }
+
+    /**
+     * Boop's workout for today that waits to be started (the Edzés page shows it on top, mezo-r36n9.449): a card
+     * tapped for today whose workout is still saved and was never started. Undone, deleted or started → none.
+     */
+    public Optional<ChatActionEntity> waitingToday(UUID owner) {
+        String day = today.today().toString();
+        return cards.findTop10ByCreatedByAndTypeAndStatusAndDeletedFalseOrderByExecutedAtDesc(owner, TYPE,
+                ChatActionStatus.DONE.wire()).stream()
+            .filter(c -> c.getPayload() != null && day.equals(c.getPayload().get("date")))
+            .filter(c -> {
+                Object id = c.getPayload().get("workoutId");
+                if (id == null) {
+                    return false;
+                }
+                UUID workout;
+                try {
+                    workout = UUID.fromString(id.toString());
+                } catch (IllegalArgumentException e) {
+                    return false;
+                }
+                return train.customWorkoutFingerprint(owner, workout).isPresent() && !train.customWorkoutStarted(owner, workout);
+            })
+            .findFirst();
     }
 
     @Override
