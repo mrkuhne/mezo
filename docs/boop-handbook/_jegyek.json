@@ -5131,5 +5131,16 @@
     "szulo": "mezo-r36n9",
     "cim": "Három automatikus ellenőrzés éjfél után tévesen hibát jelez",
     "mit_kapsz": "Az éjfél utáni órában is megbízható ellenőrzések, hogy egy valódi hiba ne vesszen el a téves jelzések között. Az appban nincs változás."
+  },
+  "mezo-r36n9.457": {
+    "tipus": "Funkció",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Előrejelzések — iPhone",
+    "szulo": "mezo-r36n9",
+    "cim": "Heti előrejelzések az iPhone-on",
+    "mit_kapsz": "A szerver minden hétfőn elkészít néhány előrejelzést rólad (például hogy a jövő héten hogyan alakul az alvásod vagy az edzésed), de eddig nem volt hol látni őket. Most megjelennek a telefonon, és a hét végén kiderül, bejöttek-e."
   }
 }
