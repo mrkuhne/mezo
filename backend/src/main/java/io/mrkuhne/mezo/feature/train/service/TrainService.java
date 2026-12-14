@@ -96,6 +96,7 @@ public class TrainService {
     private final TrainMapper mapper;
     private final ExerciseStyler styler;
     private final TechniqueGuard techniqueGuard;
+    private final CustomWorkoutRecommender customRecommender;
     private final TrainProperties trainProperties;
     // The volume log is derived from the plan (volume engine v2): recomputed after plan writes.
     private final VolumeLedger volumeLedger;
@@ -644,6 +645,15 @@ public class TrainService {
 
     @Transactional
     public CustomWorkoutResponse createCustomWorkout(UUID createdBy, CustomWorkoutUpsertRequest req) {
+        return createCustomWorkout(createdBy, req, true);
+    }
+
+    /**
+     * As {@link #createCustomWorkout(UUID, CustomWorkoutUpsertRequest)}; {@code recommend = false} stores the rows
+     * exactly as sent: the chat card (mezo-r36n9.449) already carries the recommendation he saw, edited or not.
+     */
+    @Transactional
+    public CustomWorkoutResponse createCustomWorkout(UUID createdBy, CustomWorkoutUpsertRequest req, boolean recommend) {
         WorkoutSessionEntity template = new WorkoutSessionEntity();
         template.setCreatedBy(createdBy); // server-side ownership — never from the client
         template.setOrigin("custom");
@@ -651,14 +661,59 @@ public class TrainService {
         template.setType(req.getName());
         template.setStatus("planned");
         WorkoutSessionEntity saved = workoutSessionRepository.save(template);
-        return replaceCustomExercises(createdBy, saved, req.getExercises());
+        return replaceCustomExercises(createdBy, saved, req.getExercises(), recommend, true);
+    }
+
+    /**
+     * What a new custom workout of these rows would be stored as (mezo-r36n9.449), nothing written: the rows
+     * stamped with the style a custom workout gets and, when {@code techniques}, the recommended techniques and one
+     * challenge. Returned as inputs that store exactly so ({@code createCustomWorkout(.., false)}).
+     */
+    @Transactional(readOnly = true)
+    public List<GymExerciseInput> previewCustomWorkout(UUID createdBy, List<GymExerciseInput> inputs, boolean techniques) {
+        List<ExerciseEntity> fresh = new ArrayList<>(inputs.size());
+        for (int i = 0; i < inputs.size(); i++) {
+            fresh.add(toExerciseEntity(createdBy, null, inputs.get(i), i));
+        }
+        CustomStyle style = customStyle(createdBy);
+        styler.styleRows(fresh, List.of(), i -> style.style(), inputs);
+        boolean[] all = new boolean[fresh.size()];
+        java.util.Arrays.fill(all, true);
+        if (techniques && style.techniques()) {
+            customRecommender.recommend(fresh, all, inputs, style.style(), true);
+        }
+        return fresh.stream().map(TrainService::asInput).toList();
+    }
+
+    /** The style a custom workout's new rows get: the current run's, else balanced; techniques as the run allows. */
+    private record CustomStyle(TrainingStyle style, boolean techniques) {}
+
+    private CustomStyle customStyle(UUID createdBy) {
+        return mesocycleRepository.findCurrent(createdBy)
+            .map(m -> new CustomStyle(m.getTrainingStyle() == null ? TrainingStyle.BALANCED
+                : TrainingStyle.fromWire(m.getTrainingStyle()), m.isTechniquesEnabled()))
+            .orElse(new CustomStyle(TrainingStyle.BALANCED, true));
+    }
+
+    private static GymExerciseInput asInput(ExerciseEntity e) {
+        GymExerciseInput in = new GymExerciseInput()
+            .name(e.getName()).muscle(e.getMuscle()).warmupSets(e.getWarmupSets()).workingSets(e.getWorkingSets())
+            .repMin(e.getRepMin()).repMax(e.getRepMax()).targetRIR(e.getTargetRir()).anchorWeightKg(e.getAnchorWeightKg())
+            .type(GymExerciseInput.TypeEnum.fromValue(e.getType())).catalogId(e.getCatalogId())
+            .countsTowardVolume(e.isCountsTowardVolume()).restSec(e.getRestSec()).challenge(e.isChallenge());
+        if (e.getTechnique() != null) {
+            in.technique(io.mrkuhne.mezo.api.dto.Technique.fromValue(e.getTechnique()))
+                .techniqueSource(io.mrkuhne.mezo.api.dto.TechniqueSource.fromValue(
+                    e.getTechniqueSource() == null ? TechniquePlanner.SOURCE_PLANNER : e.getTechniqueSource()));
+        }
+        return in;
     }
 
     @Transactional
     public CustomWorkoutResponse updateCustomWorkout(UUID createdBy, UUID id, CustomWorkoutUpsertRequest req) {
         WorkoutSessionEntity template = ownedCustomTemplateOrThrow(createdBy, id);
         template.setType(req.getName());
-        return replaceCustomExercises(createdBy, template, req.getExercises());
+        return replaceCustomExercises(createdBy, template, req.getExercises(), true, false);
     }
 
     @Transactional
@@ -739,16 +794,22 @@ public class TrainService {
     }
 
     /** Full-list replace, soft-delete + re-insert (the re-insert branch of {@link #replaceDayExercises}). */
-    private CustomWorkoutResponse replaceCustomExercises(
-            UUID createdBy, WorkoutSessionEntity template, List<GymExerciseInput> inputs) {
+    private CustomWorkoutResponse replaceCustomExercises(UUID createdBy, WorkoutSessionEntity template,
+            List<GymExerciseInput> inputs, boolean recommend, boolean created) {
         List<ExerciseEntity> old = exerciseRepository
             .findByCreatedByAndWorkoutSessionIdInOrderByOrderIndexAsc(createdBy, List.of(template.getId()));
         List<ExerciseEntity> fresh = new ArrayList<>(inputs.size());
         for (int i = 0; i < inputs.size(); i++) {
             fresh.add(toExerciseEntity(createdBy, template.getId(), inputs.get(i), i));
         }
-        // a custom workout has no block style: nothing is stamped, an exercise's own fields persist as sent
-        CatalogAttributes.Lookup stability = styler.styleRows(fresh, old, null, inputs);
+        // mezo-r36n9.449: the rows the workout has not stored before get the style a custom workout gets and the
+        // recommended technique (a new workout also one challenge); stored rows persist as sent, as before
+        CustomStyle style = recommend ? customStyle(createdBy) : new CustomStyle(null, false);
+        boolean[] isNew = CustomWorkoutRecommender.newRows(fresh, old);
+        CatalogAttributes.Lookup stability = styler.styleRows(fresh, old, i -> isNew[i] ? style.style() : null, inputs);
+        if (style.techniques()) {
+            customRecommender.recommend(fresh, isNew, inputs, style.style(), created);
+        }
         techniqueGuard.validateRows(fresh);
         exerciseRepository.deleteAll(old);
         List<ExerciseEntity> saved = exerciseRepository.saveAll(fresh);

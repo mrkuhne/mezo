@@ -13,6 +13,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.IntFunction;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -69,6 +70,16 @@ public class ExerciseStyler {
      */
     public CatalogAttributes.Lookup styleRows(List<ExerciseEntity> fresh, List<ExerciseEntity> replaced,
                                               TrainingStyle block, List<GymExerciseInput> inputs) {
+        return styleRows(fresh, replaced, i -> block, inputs);
+    }
+
+    /**
+     * As {@link #styleRows(List, List, TrainingStyle, List)} with a block style per row (mezo-r36n9.449): a custom
+     * workout stamps only the rows it has not stored before, so a row he set by hand before styling existed keeps
+     * its prescription. A null style leaves that row as sent.
+     */
+    public CatalogAttributes.Lookup styleRows(List<ExerciseEntity> fresh, List<ExerciseEntity> replaced,
+                                              IntFunction<TrainingStyle> blockOf, List<GymExerciseInput> inputs) {
         List<GymExerciseJson> incoming = new ArrayList<>(fresh.size());
         for (int i = 0; i < fresh.size(); i++) {
             GymExerciseJson row = mapper.toExerciseJson(fresh.get(i));
@@ -78,8 +89,11 @@ public class ExerciseStyler {
         }
         List<GymExerciseJson> carried = clearInvalidCarried(
             carry(replaced.stream().map(mapper::toExerciseJson).toList(), incoming), incoming);
-        CatalogAttributes.Lookup stability = lookup(carried, block);
+        boolean anyStyled = false;
+        for (int i = 0; i < fresh.size() && !anyStyled; i++) anyStyled = blockOf.apply(i) != null;
+        CatalogAttributes.Lookup stability = lookup(carried, anyStyled ? TrainingStyle.BALANCED : null);
         for (int i = 0; i < fresh.size(); i++) {
+            TrainingStyle block = blockOf.apply(i);
             GymExerciseJson e = carried.get(i);
             applyTechniqueTo(fresh.get(i), e);
             if (!fresh.get(i).isCountsTowardVolume()) {
