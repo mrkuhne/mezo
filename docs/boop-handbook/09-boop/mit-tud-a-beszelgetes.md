@@ -61,7 +61,9 @@ Boop a válasza alá kártyát tesz arról, amit beírna. **Semmi nem íródik b
      (ha nincs, kiegyensúlyozott). Legfeljebb két technika és egy kihívás; „könnyedén” válasznál egyik sem.
 3. **Elmentem** · **Módosítom** · Mégse. A *Módosítom* a megszokott edzésszerkesztőt nyitja meg a kártya gyakorlataival;
    ott minden átírható, és a *Mentés* a kártyát menti el, ahogy beállítottad.
-4. **Mentés után** a kártyán **Indítom**: az Edzés fülön azonnal indul. Ha már fut egy edzés, szól.
+4. **Mentés után** a kártyán **Indítom**: az Edzés fülön azonnal indul. Ha már fut egy edzés, szól. Ha nem indítod el
+   rögtön, az **Edzés fül tetején** is ott van („Boop · mára”, Indítás), amíg el nem kezded. Ha a tervezett mellé
+   kérted, alatta **Inkább a tervezettet csinálom**: akkor a tervezett kerül vissza a tetejére (az edzés megmarad).
 5. **Visszavonás** 24 óráig, amíg el nem kezdted és nem írtad át: törli az edzést, és visszaadja a betervezettet. Az
    edzés megmarad az Egyedi edzések között is, később újra indítható.
 

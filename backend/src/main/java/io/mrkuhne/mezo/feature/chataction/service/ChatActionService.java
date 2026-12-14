@@ -39,6 +39,13 @@ public class ChatActionService {
     private final ChatActionProperties properties;
     private final OwnerToday today;
     private final PlatformTransactionManager transactionManager;
+    private final CustomWorkoutActionHandler customWorkouts;
+
+    /** Boop's workout for today, saved and not started yet; null when there is none (mezo-r36n9.449). */
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public ChatAction todayWorkout(UUID owner) {
+        return customWorkouts.waitingToday(owner).map(c -> mapper.toDto(c, today.now())).orElse(null);
+    }
 
     /**
      * Executes an untapped (or put away) card. One already executed, replaced, undone or expired comes back as it is:

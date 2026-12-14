@@ -13,6 +13,13 @@ public struct PlanClient: Sendable {
         return blocks.first { $0.status == "active" } ?? blocks.first { $0.status == "planned" }
     }
 
+    /// Boop's workout for today, saved from the chat and not started yet (mezo-r36n9.449); nil when there is none.
+    public func boopWorkoutToday() async throws(PlanFetchError) -> ChatAction? {
+        struct Wire: Decodable { let action: ChatWireAction? }
+        let data = try await raw.sendRaw(.get, "/api/companion/actions/today-workout", operationID: "getTodayChatWorkout")
+        return (try? ChatJSON.decoder.decode(Wire.self, from: data))?.action?.action
+    }
+
     public func catalog() async throws(PlanFetchError) -> [WireCatalogItem] {
         try await raw.get("/api/train/exercises", operationID: "getExerciseCatalog")
     }

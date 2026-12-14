@@ -276,7 +276,7 @@ private struct EdzesFulTodayCard: View {
             }
             if today.movement && today.primary != .none { link("Aznapi mozgás", action: actions.movement) }
             if today.canPickOtherDay && today.primary == .none { link("Másik napot csinálok ma", action: actions.otherDay) }
-            if today.canTakeToday { link("Mégis a mai napot csinálom", action: actions.takeToday) }
+            if today.canTakeToday { link(today.takeTodayLabel ?? "Mégis a mai napot csinálom", action: actions.takeToday) }
         }
     }
 

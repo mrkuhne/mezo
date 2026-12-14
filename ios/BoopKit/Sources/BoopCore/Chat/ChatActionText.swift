@@ -357,6 +357,25 @@ public struct ChatActionText {
     }
     /// The estimated length in minutes.
     public var workoutMinutes: Int? { whole("minutes") }
+    /// The planned workout this one comes on top of, nil when it replaces it or nothing was planned.
+    public var besideWorkout: String? {
+        guard payload["replacesPlanned"] != .bool(true) else { return nil }
+        return payload["planned"]?.object?["label"]?.text
+    }
+    /// The Edzés page's line under the title: what it does to today's plan.
+    public var workoutPlanLine: String {
+        if let r = replacedWorkout { return "Boop rakta össze, a(z) \(r) helyett" }
+        if let b = besideWorkout { return "Boop rakta össze, a(z) \(b) mellé" }
+        return "Boop rakta össze mára"
+    }
+    /// „6 gyakorlat · 20 sorozat · kb. 60 perc"
+    public var workoutStatsLine: String {
+        let rows = payload["exercises"]?.list?.compactMap(\.object) ?? []
+        let sets = rows.reduce(0) { $0 + Int($1["sets"]?.number ?? 0) }
+        var parts = ["\(rows.count) gyakorlat", "\(sets) sorozat"]
+        if let m = workoutMinutes { parts.append("kb. \(m) perc") }
+        return parts.joined(separator: " · ")
+    }
     /// The planned workout this one takes the place of (it is skipped by the same tap), nil when it comes on top.
     public var replacedWorkout: String? {
         guard payload["replacesPlanned"] == .bool(true) else { return nil }

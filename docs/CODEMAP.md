@@ -351,7 +351,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **mappers:** `ChatActionMapper`
   - **config:** `ChatActionProperties`, `ChatActionsEnabled`
   - **other:** `ActionDrafter`, `ChatActionStatus`, `ProposeTools`
-- **Contract** `api/feature/companion/companion.yml` — 55 operations
+- **Contract** `api/feature/companion/companion.yml` — 56 operations
   - **endpoints:** GET /api/companion/preferences · PUT /api/companion/preferences ·
     GET /api/companion/personal-context · GET /api/companion/flags/trace · GET /api/companion/day-context ·
     GET /api/companion/conversation · POST /api/companion/conversation ·
@@ -379,7 +379,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/companion/memory/overview · GET /api/companion/memory/summary · GET /api/companion/memory/period-summary ·
     GET /api/companion/memory/similar-days · GET /api/companion/memory/llm-usage ·
     POST /api/companion/actions/{actionId}/confirm · POST /api/companion/actions/{actionId}/undo ·
-    POST /api/companion/actions/{actionId}/dismiss
+    GET /api/companion/actions/today-workout · POST /api/companion/actions/{actionId}/dismiss
 - **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/chataction` — 8 IT + 1 unit
   - **ITs:** `AbstractChatActionIT`, `ChatActionApiIT`, `ChatActionBigPlansIT`, `ChatActionCustomWorkoutIT`,
     `ChatActionDailyIT`, `ChatActionLogsIT`, `ChatActionPlanIT`, `ChatActionWaterIT`
@@ -532,7 +532,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/companion-feedback/companion-feedback.yml` — 3 operations
   - **endpoints:** GET /api/companion/feedback · PUT /api/companion/feedback ·
     DELETE /api/companion/feedback/{artifactKind}/{artifactId}
-- **Contract** `api/feature/companion/companion.yml` — 55 operations
+- **Contract** `api/feature/companion/companion.yml` — 56 operations
   - **endpoints:** GET /api/companion/preferences · PUT /api/companion/preferences ·
     GET /api/companion/personal-context · GET /api/companion/flags/trace · GET /api/companion/day-context ·
     GET /api/companion/conversation · POST /api/companion/conversation ·
@@ -560,7 +560,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/companion/memory/overview · GET /api/companion/memory/summary · GET /api/companion/memory/period-summary ·
     GET /api/companion/memory/similar-days · GET /api/companion/memory/llm-usage ·
     POST /api/companion/actions/{actionId}/confirm · POST /api/companion/actions/{actionId}/undo ·
-    POST /api/companion/actions/{actionId}/dismiss
+    GET /api/companion/actions/today-workout · POST /api/companion/actions/{actionId}/dismiss
 - **Contract** `api/feature/knowledge-graph/knowledge-graph.yml` — 7 operations
   - **endpoints:** GET /api/companion/graph/node · POST /api/companion/graph/node/{id}/archive ·
     POST /api/companion/graph/node/{id}/restore · GET /api/companion/graph/node/archived ·

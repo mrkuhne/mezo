@@ -48,6 +48,10 @@ kapta. A működés nem változott.
   egy kemény alkalom friss terhelése (például egy edzés után közvetlenül), két nappal később kb. a fele. Ha a szerver
   épp nem érhető el, a kártya a hét összesített terhelését mutatja.
 
+**Boop mai edzése (2026-12-14):** ha a beszélgetésben Boop összerakott és elmentett neked egy edzést mára, az Edzés
+fül tetején az áll („Boop · mára”, a neve, a gyakorlatok és a hossz, **Indítás**), amíg el nem kezded. Ha a tervezett
+mellé kérted, alatta **Inkább a tervezettet csinálom**. Ha visszavonod vagy törlöd, eltűnik.
+
 ### Egyedi edzés
 
 A saját, mezociklustól független edzéseid listája: **Indítás** azonnal elindítja ugyanazzal az eligazítással és

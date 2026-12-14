@@ -64,7 +64,7 @@ struct EdzesPosterScene: View {
                 VKButton("Másik nap", primary: false, icon: "arrow.left.arrow.right", height: 46, action: actions.otherDay)
             }
             if today.movement { posterLink("Aznapi mozgás", action: actions.movement) }
-            if today.canTakeToday { posterLink("Mégis a mai napot csinálom", action: actions.takeToday) }
+            if today.canTakeToday { posterLink(today.takeTodayLabel ?? "Mégis a mai napot csinálom", action: actions.takeToday) }
             if let ageText { Text(ageText).font(.footnote).foregroundStyle(VK.ink3) }
         }
         .padding(.horizontal, 24).padding(.vertical, 30)

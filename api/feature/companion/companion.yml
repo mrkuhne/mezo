@@ -1611,6 +1611,17 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/companion/actions/today-workout:
+    get:
+      tags: [ChatAction]
+      operationId: getTodayChatWorkout
+      summary: Boop's workout for today that is saved and not started yet (the Edzés page shows it on top)
+      responses:
+        '200':
+          description: The tapped own-workout card, or no action
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChatTodayWorkout' }
   /api/companion/actions/{actionId}/dismiss:
     post:
       tags: [ChatAction]
@@ -1839,6 +1850,11 @@ components:
             S8 (mezo-d6ivw.12) — only on the answer a send returns (sync response and the stream
             done event): the id of the USER row of the same turn, so the client anchors the
             turn-memory chips without a refetch. Absent on listed history rows.
+    ChatTodayWorkout:
+      type: object
+      description: Boop's workout for today (mezo-r36n9.449); action is absent when there is none
+      properties:
+        action: { $ref: '#/components/schemas/ChatAction' }
     ChatAction:
       type: object
       required: [id, type, status, payload, expiresAt]

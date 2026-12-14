@@ -57,6 +57,10 @@ struct EdzesRoom: View {
     @Environment(\.openDestination) private var openDestination
     @Environment(\.trainClient) private var train
     @Environment(\.planClient) private var plan
+    /// Boop's workout for today from the chat, saved and not started (mezo-r36n9.449).
+    @State private var boopWorkout: ChatAction?
+    /// The one he set aside for the planned workout („Inkább a tervezettet csinálom"), this visit only.
+    @State private var boopSetAside: String?
     @Environment(\.serverCache) private var cache
     @Environment(\.workoutFolder) private var workoutFolder
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
@@ -334,7 +338,7 @@ struct EdzesRoom: View {
                 if phase != .ceremony { store?.endIfFinishedOnServer() }
             // Nothing is running any more: the ask is spent, so it can't open a later workout by itself.
             if store?.session == nil { _ = router?.takeWorkout() }
-                await loadWeek(); await morning?.load(date: Date())
+                await loadWeek(); await morning?.load(date: Date()); await loadBoopWorkout()
             }
         }
         .sheet(isPresented: $showOtherDays) {
@@ -354,6 +358,7 @@ struct EdzesRoom: View {
             resumeAsked()
             spendAskWithoutWorkout()
             await store?.load()
+            await loadBoopWorkout()
             // The app closed while the ceremony was open: the finish had gone out, so the server's word ends it here.
             if phase != .ceremony { store?.endIfFinishedOnServer() }
             await loadWeek()
@@ -620,6 +625,18 @@ struct EdzesRoom: View {
 
     /// Today's card from the room's own decision (`maKind`), in the Világos shape.
     private var fulTodayCard: EdzesFulToday {
+        if let boop = boopToday {
+            // Boop's workout for today, saved in the chat and not started (mezo-r36n9.449): it leads the tab
+            let t = ChatActionText(boop, now: Date())
+            let rows = boop.payload["exercises"]?.list?.compactMap(\.object) ?? []
+            return EdzesFulToday(
+                kind: .workout, label: "boop · mára", title: boop.payload["name"]?.text ?? "Egyedi edzés",
+                line: t?.workoutPlanLine, primary: .start, canPickOtherDay: false,
+                canTakeToday: t?.besideWorkout != nil,
+                focus: EdzesFulBuild.focus(rows.compactMap { $0["muscle"]?.text }),
+                facts: EdzesFulBuild.facts(time: nil, minutes: t?.workoutMinutes, exercises: rows.count),
+                takeTodayLabel: "Inkább a tervezettet csinálom")
+        }
         let kind = maKind
         let primaryKind = MaHeroPrimary.resolve(kind, running: running, hasResult: store?.finishedToday != nil)
         let primary: EdzesFulToday.Primary = switch primaryKind {
@@ -676,10 +693,15 @@ struct EdzesRoom: View {
 
     private var fulActions: EdzesFulActions {
         EdzesFulActions(
-            start: { startOrResume() },
+            start: {
+                if let b = boopToday, let id = ChatActionText(b, now: Date())?.workoutId { startOwnWorkout(id) } else { startOrResume() }
+            },
             result: { phase = .result },
             otherDay: { showOtherDays = true },
-            takeToday: { released = []; Task { _ = await store?.pick(nil) } },
+            takeToday: {
+                if let b = boopToday { withAnimation(VKMotion.change) { boopSetAside = b.id }; return }
+                released = []; Task { _ = await store?.pick(nil) }
+            },
             openMezo: { mezoFlow.cover = .list },
             buildOrStart: { openBuild() },
             openSport: { openDestination(.room(RoomEntry(.sport))) },
@@ -753,11 +775,59 @@ struct EdzesRoom: View {
     /// page 2 the day's load on the body. Rest and „no plan" days have one page.
     private var maHero: some View {
         let kind = maKind
+        if let boop = boopToday {
+            // Boop's workout for today, saved in the chat and not started yet (mezo-r36n9.449): it leads the page
+            return AnyView(NKPagedHero(pages: [AnyView(boopFront(boop))], height: maFrontHeight))
+        }
         let load = maLoadPage
         let pages = [AnyView(maFront(kind))] + (kind.pages(hasLoad: load != nil) > 1 ? [load!] : [])
         // Page 1 is measured, so a day without a running workout has no empty band under its links (spike glitch).
         let height = pages.count > 1 ? max(maFrontHeight, maLoadMinHeight) : maFrontHeight
-        return NKPagedHero(pages: pages, height: height)
+        return AnyView(NKPagedHero(pages: pages, height: height))
+    }
+
+    /// The chat-made workout to show on top: none while a workout runs, or once he chose the planned one.
+    private var boopToday: ChatAction? {
+        guard let b = boopWorkout, store?.session == nil, b.id != boopSetAside else { return nil }
+        return b
+    }
+
+    private func boopFront(_ card: ChatAction) -> some View {
+        let t = ChatActionText(card, now: Date())
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("MA · BOOP").nkFont(10, .medium, design: .monospaced).tracking(1.4).foregroundStyle(hue.glowText)
+            maTitle(card.payload["name"]?.text ?? "Egyedi edzés")
+            maLine(t?.workoutPlanLine ?? "Boop rakta össze mára")
+            maLine(t?.workoutStatsLine ?? "")
+            NKCardActions(primary: NKCardAction("Indítás", glyph: "bolt.fill") {
+                if let id = t?.workoutId { startOwnWorkout(id) }
+            }, primaryStyle: .hue(hue))
+            if t?.besideWorkout != nil {
+                maLink("Inkább a tervezettet csinálom") { withAnimation(VKMotion.change) { boopSetAside = card.id } }
+            }
+        }
+        .padding(.horizontal, 18)
+        .fixedSize(horizontal: false, vertical: true)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { maFrontHeight = $0 }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .accessibilityElement(children: .contain)
+    }
+
+    /// Reads Boop's workout for today (a quiet miss keeps the last answer: never a wrong „nincs").
+    private func loadBoopWorkout() async {
+        #if DEBUG
+        // `-previewBoopWorkout YES`: Boop's workout for today on top, beside the planned one
+        if UserDefaults.standard.bool(forKey: "previewBoopWorkout") {
+            boopWorkout = ChatAction(id: "p-boop", type: "custom_workout", status: "done", payload: [
+                "name": .string("Superhero V-build Pull"), "minutes": .number(60), "workoutId": .string("p-custom-1"),
+                "replacesPlanned": .bool(false), "planned": .object(["label": .string("Vállak és hát")]),
+                "exercises": .list(["lats", "lats", "upper-back", "rear-delts", "biceps"].map {
+                    .object(["name": .string("Gyakorlat"), "sets": .number(3), "muscle": .string($0)]) })])
+            return
+        }
+        #endif
+        guard let plan else { return }
+        do { boopWorkout = try await plan.boopWorkoutToday() } catch { /* offline: the last answer stays */ }
     }
 
     private func maFront(_ kind: MaHeroKind) -> some View {
