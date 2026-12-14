@@ -5574,7 +5574,7 @@
     },
     "kezikonyv:10-ai/szakertok": {
       "page_id": "4328968e-752b-8102-8780-f566712f9bf0",
-      "hash": "050103aa1b9d"
+      "hash": "b2b03e7bec97"
     },
     "kiadasok:0b77e50ff": {
       "page_id": "4328968e-752b-81bf-ae75-dc8c95bded27",
@@ -6078,7 +6078,7 @@
     },
     "jegyek:mezo-r36n9.461": {
       "page_id": "4368968e-752b-81d3-9c35-feabf634dfa2",
-      "hash": "072c621aa21e"
+      "hash": "77c569965475"
     },
     "dontesek:d-2026-12-14-boop-fizetos-szintek": {
       "page_id": "4368968e-752b-816e-babf-feedf96be749",
@@ -6231,6 +6231,14 @@
     "jegyek:mezo-r36n9.478": {
       "page_id": "4368968e-752b-816b-8aed-d2e81bcfbe66",
       "hash": "ed512d923b9d"
+    },
+    "dontesek:d-2026-12-14-heti-joslat-sport": {
+      "page_id": "4368968e-752b-8151-a58e-de2f14e3a061",
+      "hash": "145accb027bb"
+    },
+    "kiadasok:4d13b341f": {
+      "page_id": "4368968e-752b-81a3-bdeb-dac7f1a369d0",
+      "hash": "db57d8b0372e"
     }
   }
 }
