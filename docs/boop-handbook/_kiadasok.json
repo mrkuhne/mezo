@@ -3389,5 +3389,19 @@
     ],
     "mi_valtozott": "A heti jóslat edzésszáma eddig csak a terem-edzéseket számolta. Mostantól azoknak a napoknak a száma, amelyeken terem-edzés vagy sport (például futás) volt; egy nap egyszer számít. A múlt heti érték és a hét eredménye is így számolódik, így egy futós héten sem téved a jóslat. A telefonon nincs teendő.",
     "verzio": "3.120.0"
+  },
+  "088233957": {
+    "cim": "Évad helyett mindenhol Rutin",
+    "datum": "2026-12-14",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app",
+      "Telefonra telepítve"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.481"
+    ],
+    "mi_valtozott": "Az appban még több helyen „évad” állt (például a Súly fülön „Nincs évad”, az új edzésblokk varázslóban „az évadodból”, a heti menüben „Az évad receptjeiből”). Mostantól mindenhol „Rutin” áll, és a kézikönyv is így írja."
   }
 }
