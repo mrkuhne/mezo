@@ -216,6 +216,47 @@ public class ContextSnapshotAssembler {
                 + recoveryBlock(userId, today, false);
     }
 
+    /**
+     * mezo-r36n9.477 (owner 2026-12-14: „pótold”) — the snapshot parts the Boop chat's „Ma” and „Elmúlt napok”
+     * blocks do not carry, sent with every Boop turn: profile + weigh-in + weight trend, the goal, season, capacity,
+     * life goals, the mesocycle with kímélő mód / comeback, the daily practice and the medication. Today's plan,
+     * food, sleep and check-ins stay in {@code BoopDayContext} (no second, differently worded copy).
+     */
+    public String renderBoopBackground(UUID userId, LocalDate today) {
+        StringBuilder meso = new StringBuilder();
+        mesoLine(meso, userId, today);
+        kimeloModLine(meso, userId, today);
+        return "\n[Háttér — Boop látja] Hosszabb távú állapot; a mai nap és az előző napok a fenti blokkokban.\n"
+                + profileBlock(userId, today, true) + '\n'
+                + goalBlock(userId, today) + '\n'
+                + seasonLines(userId, today)
+                + capacityLines(userId, today)
+                + lifeGoalLine(userId, today)
+                + meso + '\n'
+                + practiceBlock(userId, today) + '\n'
+                + medicationBlock(userId, today) + '\n';
+    }
+
+    /** „[Edzés] mezociklus: X — 3/8. hét (split)” — shared by {@link #trainBlock} and the Boop background. */
+    private void mesoLine(StringBuilder b, UUID userId, LocalDate today) {
+        b.append("[Edzés] mezociklus: ");
+        MesocycleEntity meso = mesocycleRepository.findByCreatedByAndStatusAndDeletedFalse(userId, "active")
+                .stream().findFirst().orElse(null);
+        if (meso == null) {
+            b.append(NO_DATA);
+            return;
+        }
+        b.append(meso.getTitle());
+        if (meso.getStartDate() != null && meso.getWeeks() != null && meso.getWeeks() > 0) {
+            // week derived from startDate (TrainService.clampWeek idiom) — the stored currentWeek can lag
+            long week = Math.clamp(ChronoUnit.DAYS.between(meso.getStartDate(), today) / 7 + 1, 1, meso.getWeeks());
+            b.append(" — ").append(week).append('/').append(meso.getWeeks()).append(". hét");
+        }
+        if (meso.getSplit() != null) {
+            b.append(" (").append(meso.getSplit()).append(')');
+        }
+    }
+
     private String profileBlock(UUID userId, LocalDate today, boolean withWeight) {
         BiometricProfileEntity profile =
                 biometricProfileRepository.findByCreatedByAndDeletedFalse(userId).orElse(null);
@@ -305,23 +346,8 @@ public class ContextSnapshotAssembler {
     }
 
     private String trainBlock(UUID userId, LocalDate today) {
-        StringBuilder b = new StringBuilder("[Edzés] mezociklus: ");
-        MesocycleEntity meso = mesocycleRepository.findByCreatedByAndStatusAndDeletedFalse(userId, "active")
-                .stream().findFirst().orElse(null);
-        if (meso == null) {
-            b.append(NO_DATA);
-        } else {
-            b.append(meso.getTitle());
-            if (meso.getStartDate() != null && meso.getWeeks() != null && meso.getWeeks() > 0) {
-                // week derived from startDate (TrainService.clampWeek idiom) — the stored currentWeek can lag
-                long week = Math.clamp(
-                        ChronoUnit.DAYS.between(meso.getStartDate(), today) / 7 + 1, 1, meso.getWeeks());
-                b.append(" — ").append(week).append('/').append(meso.getWeeks()).append(". hét");
-            }
-            if (meso.getSplit() != null) {
-                b.append(" (").append(meso.getSplit()).append(')');
-            }
-        }
+        StringBuilder b = new StringBuilder();
+        mesoLine(b, userId, today);
         kimeloModLine(b, userId, today);
         // Dated resolution (mezo-xixu, the flagship fix): what's ACTUALLY on today/tomorrow,
         // not just the recurring weekly pattern below — the chat's #1 hallucination source.

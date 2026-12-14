@@ -696,7 +696,9 @@ public class ChatService {
         }
         BoopDayContext.DayBlock day = boopDayContext.assemble(userId, today);
         // mezo-r36n9.468: the recent days and the last logged values ride right after „Ma”
-        return boopDayContext.render(day) + boopDayContext.renderRecent(userId, day);
+        // mezo-r36n9.477: and the longer-term snapshot parts (profile, goal, kímélő mód, practice, medication)
+        return boopDayContext.render(day) + boopDayContext.renderRecent(userId, day)
+            + contextSnapshotAssembler.renderBoopBackground(userId, today);
     }
 
     /**
