@@ -252,6 +252,16 @@ struct SzakertokPage: View {
     @ViewBuilder private func prediction(_ p: SzPredictionData) -> some View {
         let x = p.expert
         switch p.status {
+        case .pending where p.weekly:
+            SzHeader(labels: ["Boop · heti jóslat"])
+            SzBig(value: p.value ?? "", unit: p.metricLabel)
+            if let s = p.sentence { SzSubtitle(text: "„\(s)”") }
+            Spacer(minLength: 0)
+            let line = [p.baseline, p.note].compactMap { $0 }.joined(separator: " · ")
+            if !line.isEmpty {
+                Label(line, systemImage: "clock").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         case .pending:
             SzHeader(labels: ["Boop · \(x.yours) jósol"])
             SzBig(value: p.value ?? "", unit: p.metricLabel)
@@ -263,7 +273,7 @@ struct SzakertokPage: View {
             }
         case .hit, .miss:
             let hit = p.status == .hit
-            SzHeader(labels: ["Boop · \(x.yours) jóslata"])
+            SzHeader(labels: [p.weekly ? "Boop · heti jóslat" : "Boop · \(x.yours) jóslata"])
             SzBig(value: hit ? "Bejött" : "Nem jött be")
             if let s = p.sentence { SzSubtitle(text: "„\(s)”") }
             Spacer(minLength: 0)
@@ -271,6 +281,9 @@ struct SzakertokPage: View {
                 Label(note, systemImage: hit ? "checkmark.circle.fill" : "xmark.circle")
                     .font(.subheadline.weight(.medium)).foregroundStyle(hit ? x.light : VK.ink2)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            if p.weekly {
+                SzFeedbackRow(answer: p.feedback) { answer in Task { await store.rate(predictionID: p.id, answer) } }
             }
         }
     }

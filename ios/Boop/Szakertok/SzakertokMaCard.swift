@@ -22,7 +22,8 @@ struct SzMaDigest {
         func isOpen(_ c: SzCardData) -> Bool { !c.answered || (c.kind == .tick && c.ask != nil) }
         let open = Self.actionable.lazy.compactMap { k in cards.first { $0.kind == k && isOpen($0) } }.first
         let news = Self.news.lazy.compactMap { k in cards.first { $0.kind == k } }.first
-        lead = open ?? news
+        // Monday (mezo-r36n9.457): Boop's weekly card leads the day, ahead of every expert card.
+        lead = cards.first { $0.kind == .weekly } ?? open ?? news
         experiment = cards.first { $0.kind == .tick }
         record = cards.lazy.compactMap(\.recent).first { !$0.isEmpty }
         let leadID = lead?.id
@@ -43,6 +44,7 @@ struct SzakertokMaCard: View {
     let onOpenToday: () -> Void
     let onTick: (Bool) -> Void
     var onCheckin: (() -> Void)? = nil
+    var onFeedback: (String, SzFeedback) -> Void = { _, _ in }
 
     var body: some View {
         let d = SzMaDigest(cards)
@@ -60,7 +62,23 @@ struct SzakertokMaCard: View {
             .buttonStyle(.plain)
             .accessibilityLabel("Szakértők" + (e == .boop ? "" : ", \(e.name)"))
             .accessibilityHint("Megnyitja Boop szakértőinek oldalát")
-            if let lead = d.lead {
+            if let lead = d.lead, lead.kind == .weekly {
+                Text("A héted jóslata").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+                    .accessibilityAddTraits(.isHeader)
+                SzWeeklyBlock(card: lead, onFeedback: onFeedback, compact: true)
+                if let more = lead.more, more > 0 {
+                    Button(action: onOpenPage) {
+                        HStack(spacing: 6) {
+                            Text("+\(more) heti jóslat a Szakértőknél").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                            Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(VK.ink3)
+                            Spacer(minLength: 0)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Megnyitja Boop szakértőinek oldalát")
+                }
+            } else if let lead = d.lead {
                 let t = Self.copy(lead, allAnswered: d.allAnswered)
                 Button(action: onOpenToday) {
                     VStack(alignment: .leading, spacing: 8) {
@@ -77,8 +95,10 @@ struct SzakertokMaCard: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityHint("Megnyitja a szakértők mai kártyáit")
             }
-            graphic(d, expert: e)
-            if let lead = d.lead { actions(lead) }
+            if d.lead?.kind != .weekly {
+                graphic(d, expert: e)
+                if let lead = d.lead { actions(lead) }
+            }
             if d.more > 0 {
                 Button(action: onOpenToday) {
                     HStack(spacing: 6) {
@@ -175,6 +195,8 @@ struct SzakertokMaCard: View {
             return (c.title ?? "\(yours) jósol", c.body.map { "„\($0)”" } ?? (c.value ?? ""))
         case .predictionResult:
             return (c.title ?? "\(yours) jóslata", [c.value, c.body].compactMap { $0 }.joined(separator: " · "))
+        case .weekly:
+            return ("A héted jóslata", c.prediction?.sentence ?? c.result?.sentence ?? "Boop heti jóslata")
         case .waiting:
             return (c.ready ? "Holnap reggel érkezik" : "Adatra vár",
                     c.ready ? (c.value ?? "Az első kísérlet és jóslat úton van") : (c.body ?? "Kell még pár nap adat"))

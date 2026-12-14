@@ -39,6 +39,19 @@ extension SzakertokClient {
                                   operationID: "tickSzakertokExperiment", body: body)
     }
 
+    private struct PredictionFeedback: Encodable {
+        let artifactKind = "prediction"
+        let artifactId: String
+        let verdict: String
+    }
+
+    /// „Hasznos” / „Nem hasznos” on a closed weekly prediction (mezo-r36n9.457): `PUT /api/companion/feedback`. An
+    /// upsert — the last answer for a prediction wins; the next weekly generation reads it.
+    public func rate(predictionID: String, verdict: String) async throws(PlanFetchError) {
+        let body = (try? PlanJSON.encoder.encode(PredictionFeedback(artifactId: predictionID, verdict: verdict))) ?? Data()
+        _ = try await raw.sendRaw(.put, "/api/companion/feedback", operationID: "putFeedback", body: body)
+    }
+
     /// His decision about an experiment: `POST /api/character/szakertok/experiment/{id}/decision`.
     public func decide(experimentID: String, decision: SzDecision) async throws(PlanFetchError) {
         let body = (try? PlanJSON.encoder.encode(Decision(decision: decision.rawValue))) ?? Data()
@@ -74,6 +87,9 @@ public struct SzakertokSender: OutboxSender {
             case "decide":
                 guard let decision = SzDecision(rawValue: p.value) else { return .failed("unreadable decide payload") }
                 try await client.decide(experimentID: p.ref, decision: decision)
+            case "feedback":
+                guard SzFeedback(rawValue: p.value) != nil else { return .failed("unreadable feedback payload") }
+                try await client.rate(predictionID: p.ref, verdict: p.value)
             default:
                 return .failed("unreadable szakertokAnswer payload")
             }

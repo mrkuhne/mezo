@@ -39,8 +39,34 @@ public class SzakertokRecordService {
         }
     }
 
-    /** The experts that have at least one resolved prediction, in the council's order. */
+    /** Boop's own key: the weekly stream (expert_key NULL in the database) is shown under it (mezo-r36n9.457). */
+    public static final String BOOP = "boop";
+
+    /** Boop first (from its resolved number-based weekly predictions), then the experts with a resolved one, in the council's order. */
     public List<ExpertRecord> records(UUID owner) {
+        List<ExpertRecord> out = new ArrayList<>();
+        List<Boolean> weekly = weeklyResolved(owner).stream()
+                .map(p -> PredictionEntity.STATUS_VALIDATED.equals(p.getStatus())).toList();
+        if (!weekly.isEmpty()) {
+            out.add(build(BOOP, weekly));
+        }
+        out.addAll(expertRecords(owner));
+        return out;
+    }
+
+    /**
+     * Boop's resolved (validated | missed) number-based weekly predictions, oldest resolution first — the legacy
+     * direction-only rows and the expired ones never count (mezo-r36n9.457).
+     */
+    public List<PredictionEntity> weeklyResolved(UUID owner) {
+        List<PredictionEntity> newestFirst = new ArrayList<>(predictions
+                .findByCreatedByAndExpertKeyIsNullAndTargetValueIsNotNullAndStatusInOrderByResolvedAtDesc(owner,
+                        List.of(PredictionEntity.STATUS_VALIDATED, PredictionEntity.STATUS_MISSED)));
+        java.util.Collections.reverse(newestFirst);
+        return newestFirst;
+    }
+
+    private List<ExpertRecord> expertRecords(UUID owner) {
         Map<String, List<Boolean>> outcomes = new LinkedHashMap<>();
         for (PredictionEntity p : resolved(owner)) {
             outcomes.computeIfAbsent(p.getExpertKey(), k -> new ArrayList<>())
@@ -58,6 +84,10 @@ public class SzakertokRecordService {
 
     /** One expert's record, empty-shaped (0/0) when nothing resolved yet. */
     public ExpertRecord recordOf(UUID owner, String expertKey) {
+        if (BOOP.equals(expertKey)) {
+            return build(BOOP, weeklyResolved(owner).stream()
+                    .map(p -> PredictionEntity.STATUS_VALIDATED.equals(p.getStatus())).toList());
+        }
         return build(expertKey, resolved(owner).stream().filter(p -> expertKey.equals(p.getExpertKey()))
                 .map(p -> PredictionEntity.STATUS_VALIDATED.equals(p.getStatus())).toList());
     }

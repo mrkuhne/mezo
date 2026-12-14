@@ -115,6 +115,10 @@ public class PredictionEntity extends OwnedEntity {
     @Column(name = "target_value", precision = 8, scale = 2)
     private BigDecimal targetValue;
 
+    /** mezo-r36n9.457: a number-based weekly prediction's last-week value („múlt héten 6,9”); null elsewhere. */
+    @Column(name = "baseline_value", precision = 8, scale = 2)
+    private BigDecimal baselineValue;
+
     /** Optional condition: counts only when {@code conditionMetric} on {@code conditionDay} is {@code lt|gt} the value. */
     @Column(name = "condition_metric", length = 40)
     private String conditionMetric;

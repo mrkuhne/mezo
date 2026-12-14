@@ -431,6 +431,29 @@ companion-feed block above), and the Today surface is the MezoChip thread, not a
 Nothing below this heading exists in the codebase any more; kept only so the H1 bd-issue history
 resolves to something.
 
+**Number-based weekly predictions on the phone (`mezo-r36n9.457`, 2026-12-14) — supersedes the direction-only
+contract below for new rows:**
+
+- **Contract:** the model answers `{predictions:[{title, basis, patternIndex, metricKey, targetOp: lt|gt,
+  targetValue}]}`; `targetValue` may be a number or a string with a decimal comma („7,0”), parsed in code, anything
+  else drops the row. The gather adds `MŰVELETEK: lt | gt`, a `MÚLT HÉT` block (the week before `weekStart` per
+  metric, from `MetricWindowEvaluator.windowValue`: sleep mean needs ≥ 4 nights, weight mean ≥ 2 weigh-ins, workouts
+  are a count that may be 0; „nincs adat” otherwise) and a `VISSZAJELZÉS` block (the last 8 rated number-based weekly
+  rows, newest first, from `message_feedback` `artifact_kind = prediction`, verdict up|down).
+- **Guard:** pure `WeeklyPredictionGuard.accept(metric, op, value, baseline)` — a last-week value must exist, plausible
+  band (sleep 3–11 h, workouts 0–7 distinct days, weight baseline ± 5 kg; a threshold on the band edge that a strict comparison can never meet is rejected) and an „open” distance from last week (sleep 1.5 h,
+  workouts 3, weight 2 kg); one row per metric. Stored: `target_op`, `target_value`, `baseline_value` (new column,
+  `numeric(8,2)`), `expected_direction` derived (`gt`→`up`, `lt`→`down`); `expert_key` stays NULL.
+- **Idempotence + Tuesday catch-up:** the early exit is
+  `existsByCreatedByAndWeekStartAndExpertKeyIsNullAndTargetValueIsNotNull` (a legacy direction row this week does not
+  block), and the cron is `0 30 6 * * MON,TUE`, so a Monday that made no number-based row is retried once on Tuesday.
+- **Closing:** `PredictionValidationService` judges a number-based row by the week's own value against the threshold
+  (strict `lt`/`gt`; equal is a miss), `actual` = `WeekOutcomeText` („7,1 óra lett”, „5 edzés lett”, „82,1 kg lett”).
+  Rows of both kinds still undecidable `GRACE_DAYS` = 7 days after `valid_to` expire (`actual` „nem volt elég adat”,
+  no notification, never counted). Every close now sets `resolved_at`.
+- **Read model:** the Szakértők feed (`docs/features/character.md`) shows the number-based rows under Boop's voice.
+- The fake LLM's un-scripted default answer is a number-based `training_volume gt 1` row (always has a baseline).
+
 **P1 (`mezo-h4wp.7`) — predictions + validation (the P stage opens):**
 
 - **A fifth owned table** — `prediction` (UUID PK, `created_by`, soft-delete; `week_start date` =

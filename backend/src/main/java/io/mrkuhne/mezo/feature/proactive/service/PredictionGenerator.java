@@ -8,6 +8,8 @@ import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
+import io.mrkuhne.mezo.feature.companion.feedback.entity.MessageFeedbackEntity;
+import io.mrkuhne.mezo.feature.companion.feedback.repository.MessageFeedbackRepository;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
 import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
@@ -59,20 +61,23 @@ public class PredictionGenerator {
             PredictionEntity.METRIC_SLEEP_AVG,
             PredictionEntity.METRIC_TRAINING_VOLUME);
 
-    private static final Set<String> VALID_DIRECTIONS = Set.of(
-            PredictionEntity.DIRECTION_UP,
-            PredictionEntity.DIRECTION_DOWN,
-            PredictionEntity.DIRECTION_STABLE);
+    /** mezo-r36n9.457: how many rated weekly predictions the VISSZAJELZÉS block lists. */
+    static final int FEEDBACK_LINES = 8;
 
     private static final String PROMPT = PREDICTION_MARKER + "\n"
-            + "Készíts a most kezdődő hétre 1-3 magyar előrejelzést {{NÉV}} számára, KIZÁRÓLAG a megadott "
-            + "megerősített mintákból és a jelen kontextusból. Minden előrejelzés egy MINTA-JELÖLThöz "
-            + "kötődik (patternIndex), egy METRIKA-KATALÓGUS elemhez (metricKey) és egy IRÁNY-hoz "
-            + "(expectedDirection). Számot vagy adatot kitalálni tilos; gyógyszer adagolására "
-            + "vonatkozó változtatást SOHA ne javasolj. Válaszolj KIZÁRÓLAG szigorú JSON-nal: "
-            + "{\"predictions\": [{\"title\": \"rövid állítás\", \"basis\": \"indoklás\", "
+            + "Készíts a most kezdődő hétre 1-3 magyar heti jóslatot {{NÉV}} számára, KIZÁRÓLAG a megadott "
+            + "megerősített mintákból és a jelen kontextusból. Minden jóslat egy MINTA-JELÖLThöz kötődik "
+            + "(patternIndex), egy METRIKA-KATALÓGUS elemhez (metricKey), és egy SZÁMOT állít a hét értékéről: "
+            + "targetOp (lt = alatta marad, gt = fölötte lesz) és targetValue (a határ). Metrikánként legfeljebb "
+            + "egy jóslat; csak olyan metrikára, amelynek van MÚLT HÉT értéke. A határ a MÚLT HÉT értékéhez "
+            + "közel legyen, hogy a kimenet valóban kétesélyes; magától értetődő állítás tilos. A cím egy rövid "
+            + "mondat, amely kimondja a számot (például „A heti alvásátlagod 7 óra fölött lesz”). Ha van "
+            + "VISSZAJELZÉS: hajolj a hasznosnak jelölt témák felé, a nem hasznosnak jelölteket ne ismételd. "
+            + "Adatot kitalálni tilos; gyógyszer adagolására vonatkozó változtatást SOHA ne javasolj. "
+            + "Válaszolj KIZÁRÓLAG szigorú JSON-nal: "
+            + "{\"predictions\": [{\"title\": \"rövid állítás a számmal\", \"basis\": \"indoklás\", "
             + "\"patternIndex\": a MINTA-JELÖLT sorszáma, \"metricKey\": a katalógusból, "
-            + "\"expectedDirection\": \"up|down|stable\"}]}";
+            + "\"targetOp\": \"lt|gt\", \"targetValue\": szám}]}";
 
     private final PredictionRepository predictionRepository;
     private final PatternRepository patternRepository;
@@ -83,6 +88,8 @@ public class PredictionGenerator {
     private final ObjectMapper objectMapper;
     private final ProactiveProperties properties;
     private final AppNotificationEmitter appNotificationEmitter;
+    private final MetricWindowEvaluator metricWindowEvaluator;
+    private final MessageFeedbackRepository messageFeedbackRepository;
     /** mezo-1gim.8 — the [Karakter] dossier block; absent (null) unless CHARACTER_SWITCH + COMPANION_SWITCH are both on. */
     private final ObjectProvider<CharacterPromptSource> characterPromptSource;
     private final PromptPersona promptPersona;
@@ -101,8 +108,9 @@ public class PredictionGenerator {
     public record PredictionGather(String payload, List<PatternEntity> candidates) {
     }
 
+    /** {@code targetValue} is whatever the model sent (a number, or a string such as „7,0”) — parsed in code. */
     record ParsedPrediction(String title, String basis, Integer patternIndex,
-                            String metricKey, String expectedDirection) {
+                            String metricKey, String targetOp, Object targetValue) {
     }
 
     record ParsedPredictions(List<ParsedPrediction> predictions) {
@@ -110,7 +118,7 @@ public class PredictionGenerator {
 
     @Transactional
     public List<PredictionEntity> generate(UUID userId, LocalDate weekStart) {
-        if (predictionRepository.existsByCreatedByAndWeekStartAndExpertKeyIsNull(userId, weekStart)) {
+        if (predictionRepository.existsByCreatedByAndWeekStartAndExpertKeyIsNullAndTargetValueIsNotNull(userId, weekStart)) {
             return List.of();
         }
         PredictionGather gather = gather(userId, weekStart);
@@ -126,6 +134,7 @@ public class PredictionGenerator {
             return List.of();
         }
         List<PredictionEntity> saved = new ArrayList<>();
+        Set<String> usedMetrics = new java.util.HashSet<>();
         for (ParsedPrediction p : parsed.predictions()) {
             if (saved.size() >= properties.prediction().maxPerWeek()) {
                 break;
@@ -133,9 +142,15 @@ public class PredictionGenerator {
             if (p == null || isBlank(p.title()) || isBlank(p.basis())) {
                 continue;
             }
-            if (!VALID_METRICS.contains(p.metricKey()) || !VALID_DIRECTIONS.contains(p.expectedDirection())) {
-                continue;   // unvalidatable = fiction — drop the row (§9 decision v)
+            if (!VALID_METRICS.contains(p.metricKey()) || usedMetrics.contains(p.metricKey())) {
+                continue;   // unvalidatable = fiction — drop the row (§9 decision v); one per metric (mezo-r36n9.457)
             }
+            BigDecimal target = parseNumber(p.targetValue());
+            BigDecimal baseline = lastWeek(userId, p.metricKey(), weekStart);
+            if (!WeeklyPredictionGuard.accept(p.metricKey(), p.targetOp(), target, baseline)) {
+                continue;   // not a real, open number-based claim — dropped (mezo-r36n9.457)
+            }
+            usedMetrics.add(p.metricKey());
             PredictionEntity e = new PredictionEntity();
             e.setCreatedBy(userId);
             e.setWeekStart(weekStart);
@@ -144,7 +159,11 @@ public class PredictionGenerator {
             e.setConfidence(resolveConfidence(p.patternIndex(), gather.candidates()));
             e.setSourcePatternId(resolveSourcePatternId(p.patternIndex(), gather.candidates()));
             e.setMetricKey(p.metricKey());
-            e.setExpectedDirection(p.expectedDirection());
+            e.setTargetOp(p.targetOp());
+            e.setTargetValue(target.setScale(2, java.math.RoundingMode.HALF_UP));
+            e.setBaselineValue(baseline.setScale(2, java.math.RoundingMode.HALF_UP));
+            e.setExpectedDirection(PredictionEntity.OP_GT.equals(p.targetOp())
+                    ? PredictionEntity.DIRECTION_UP : PredictionEntity.DIRECTION_DOWN);
             e.setValidFrom(weekStart);
             e.setValidTo(weekStart.plusDays(6));
             e.setStatus(PredictionEntity.STATUS_PENDING);
@@ -190,11 +209,84 @@ public class PredictionGenerator {
                 .append(PredictionEntity.METRIC_WEIGHT_TREND).append(" | ")
                 .append(PredictionEntity.METRIC_SLEEP_AVG).append(" | ")
                 .append(PredictionEntity.METRIC_TRAINING_VOLUME);
-        payload.append("\nIRÁNYOK: ")
-                .append(PredictionEntity.DIRECTION_UP).append(" | ")
-                .append(PredictionEntity.DIRECTION_DOWN).append(" | ")
-                .append(PredictionEntity.DIRECTION_STABLE);
+        payload.append("\nMŰVELETEK: lt | gt");
+        payload.append("\n\nMÚLT HÉT (a hét előtti hétfő–vasárnap):\n");
+        for (String metric : List.of(PredictionEntity.METRIC_SLEEP_AVG, PredictionEntity.METRIC_TRAINING_VOLUME,
+                PredictionEntity.METRIC_WEIGHT_TREND)) {
+            BigDecimal v = lastWeek(userId, metric, weekStart);
+            payload.append(metric).append(": ")
+                    .append(v == null ? "nincs adat" : plainValue(metric, v) + " " + unit(metric))
+                    .append("\n");
+        }
+        payload.append(feedbackBlock(userId));
         return new PredictionGather(payload.toString(), confirmed);
+    }
+
+    /** mezo-r36n9.457: the metric's value over the week before {@code weekStart}; null = too thin to predict on. */
+    private BigDecimal lastWeek(UUID userId, String metric, LocalDate weekStart) {
+        return metricWindowEvaluator.windowValue(userId, metric, weekStart.minusDays(7), weekStart.minusDays(1));
+    }
+
+    /** Workouts as a whole number, averages with one decimal. */
+    private static String plainValue(String metric, BigDecimal v) {
+        return PredictionEntity.METRIC_TRAINING_VOLUME.equals(metric)
+                ? v.setScale(0, java.math.RoundingMode.HALF_UP).toPlainString()
+                : v.setScale(1, java.math.RoundingMode.HALF_UP).toPlainString();
+    }
+
+    private static String unit(String metric) {
+        return switch (metric) {
+            case PredictionEntity.METRIC_SLEEP_AVG -> "óra (heti átlag)";
+            case PredictionEntity.METRIC_TRAINING_VOLUME -> "edzés";
+            default -> "kg (heti átlag)";
+        };
+    }
+
+    /**
+     * mezo-r36n9.457: the VISSZAJELZÉS block — his „Hasznos volt?” answers on the last {@value #FEEDBACK_LINES} rated
+     * number-based weekly predictions, newest first; "" when he rated none.
+     */
+    private String feedbackBlock(UUID userId) {
+        List<PredictionEntity> resolved = predictionRepository
+                .findByCreatedByAndExpertKeyIsNullAndTargetValueIsNotNullAndStatusInOrderByResolvedAtDesc(userId,
+                        List.of(PredictionEntity.STATUS_VALIDATED, PredictionEntity.STATUS_MISSED));
+        if (resolved.isEmpty()) {
+            return "";
+        }
+        java.util.Map<UUID, String> verdicts = messageFeedbackRepository
+                .findByCreatedByAndArtifactKindAndArtifactIdInAndDeletedFalse(userId, MessageFeedbackEntity.KIND_PREDICTION,
+                        resolved.stream().map(PredictionEntity::getId).toList())
+                .stream().collect(Collectors.toMap(MessageFeedbackEntity::getArtifactId, MessageFeedbackEntity::getVerdict, (a, b) -> a));
+        StringBuilder out = new StringBuilder();
+        int n = 0;
+        for (PredictionEntity p : resolved) {
+            String v = verdicts.get(p.getId());
+            if (v == null || !(v.equals("up") || v.equals("down"))) {
+                continue;
+            }
+            out.append("- ").append(p.getTitle()).append(" (").append(p.getMetricKey()).append("; ")
+                    .append(PredictionEntity.STATUS_VALIDATED.equals(p.getStatus()) ? "bejött" : "nem jött be").append("; ")
+                    .append(v.equals("up") ? "hasznos" : "nem hasznos").append(")\n");
+            if (++n >= FEEDBACK_LINES) {
+                break;
+            }
+        }
+        return n == 0 ? "" : "\nVISSZAJELZÉS (a „Hasznos volt?” válaszai):\n" + out;
+    }
+
+    /** A model number: a JSON number, or a string with a decimal point or comma; anything else → null. */
+    static BigDecimal parseNumber(Object raw) {
+        if (raw instanceof Number n) {
+            return new BigDecimal(n.toString());
+        }
+        if (raw instanceof String s) {
+            try {
+                return new BigDecimal(s.strip().replace(',', '.'));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+        return null;
     }
 
     /** COPY the grounding pattern's confidence; out-of-range index ⇒ null (never invented). */

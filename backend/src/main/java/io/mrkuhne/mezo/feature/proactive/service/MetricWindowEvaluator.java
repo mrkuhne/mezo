@@ -54,6 +54,34 @@ public class MetricWindowEvaluator {
         };
     }
 
+    /** A week's sleep average counts only with at least this many logged nights (mezo-r36n9.457). */
+    public static final int MIN_SLEEP_NIGHTS = 4;
+    /** A week's weight average counts only with at least this many weigh-ins (mezo-r36n9.457). */
+    public static final int MIN_WEIGHINS = 2;
+
+    /**
+     * mezo-r36n9.457: the window's own value for a number-based weekly prediction — the mean sleep hours (null under
+     * {@value #MIN_SLEEP_NIGHTS} nights), the mean weight (null under {@value #MIN_WEIGHINS} weigh-ins), or the number
+     * of done workout days (0 is a real week, never null). Unknown metric → null. {@link #evaluate} is unchanged.
+     */
+    public BigDecimal windowValue(UUID userId, String metricKey, LocalDate from, LocalDate to) {
+        return switch (metricKey) {
+            case PredictionEntity.METRIC_SLEEP_AVG -> atLeast(sleepLogRepository
+                    .findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, from).stream()
+                    .filter(s -> inRange(s.getDate(), from, to)).map(SleepLogEntity::getDurationH).toList(), MIN_SLEEP_NIGHTS);
+            case PredictionEntity.METRIC_WEIGHT_TREND -> atLeast(weightLogRepository
+                    .findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, from).stream()
+                    .filter(w -> inRange(w.getDate(), from, to)).map(WeightLogEntity::getWeightKg).toList(), MIN_WEIGHINS);
+            case PredictionEntity.METRIC_TRAINING_VOLUME ->
+                    BigDecimal.valueOf(workoutSessionRepository.findDoneInstanceDates(userId, from, to).size());
+            default -> null;
+        };
+    }
+
+    private static BigDecimal atLeast(List<BigDecimal> values, int min) {
+        return values.stream().filter(v -> v != null).count() < min ? null : avg(values);
+    }
+
     private Verdict weight(UUID userId, LocalDate winFrom, LocalDate winTo, LocalDate baseFrom, LocalDate baseTo) {
         List<WeightLogEntity> all = weightLogRepository
                 .findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, baseFrom);
