@@ -325,6 +325,9 @@ struct SzCardView: View {
         case .predictionNew: predictionNew
         case .predictionResult: predictionResult
         case .waiting: waiting
+        case .weekly:
+            SzHeader(labels: ["Boop · a héted jóslata"])
+            SzWeeklyBlock(card: card)
         }
     }
 

@@ -79,6 +79,9 @@ enum SzakertokPreview {
                 if state.hasPrefix("prediction") || state == "scoreboard" {
                     return json(["available": true, "day": today, "cards": predictionCards()])
                 }
+                if state.hasPrefix("weekly") {
+                    return json(["available": true, "day": today, "cards": weeklyCards()])
+                }
                 let first = opinions[0]
                 return json(["available": true, "day": today, "cards": [[
                     "kind": "CONFIRM", "expertKey": first.expert, "claimId": first.id,
@@ -133,8 +136,24 @@ enum SzakertokPreview {
 
     /// The page's predictions: pending first (soonest deadline), then the resolved ones (newest first).
     private static var pagePredictions: [[String: Any]] {
-        guard state.hasPrefix("prediction") || state == "scoreboard" || state == "rich" else { return [] }
-        return [
+        guard state.hasPrefix("prediction") || state.hasPrefix("weekly") || state == "scoreboard" || state == "rich" else { return [] }
+        let weekly: [[String: Any]] = state.hasPrefix("weekly") || state == "rich" ? [
+            ["id": "w-2", "expertKey": "boop", "status": "pending", "weekly": true,
+             "sentence": "A heti alvásátlagod 7 óra fölé megy, mert idén kevesebb késő esti edzésed van.",
+             "value": "> 7", "metricLabel": "óra alvás · heti átlag", "baseline": "múlt héten 6,9",
+             "note": "hétfő reggel kiderül"],
+            ["id": "w-3", "expertKey": "boop", "status": "pending", "weekly": true,
+             "sentence": "Legalább 5 edzést megcsinálsz, ahogy a tervben áll.",
+             "value": "> 4", "metricLabel": "edzés a héten", "baseline": "múlt héten 4",
+             "note": "hétfő reggel kiderül"],
+        ] : []
+        let weeklyDone: [[String: Any]] = state.hasPrefix("weekly") || state == "rich" ? [
+            ["id": "w-1", "expertKey": "boop", "status": state == "weeklymiss" ? "miss" : "hit", "weekly": true,
+             "sentence": "A heti alvásátlagod 7 óra alatt marad a sok esti röplabda miatt.",
+             "value": "< 7", "metricLabel": "óra alvás · heti átlag", "note": "6,8 óra lett"],
+        ] : []
+        if state == "weeklydone" { return weeklyDone }
+        return weekly + [
             ["id": "p-1", "expertKey": "edzo", "status": "pending",
              "sentence": "Ha ma 6 óránál kevesebbet alszol, holnap gyengébb lesz az edzésed.",
              "value": "< 6", "metricLabel": "óra alvás", "note": "Holnapután reggel kiderül."],
@@ -147,7 +166,25 @@ enum SzakertokPreview {
             ["id": "p-4", "expertKey": "pszichologus", "status": "miss",
              "sentence": "A barátokkal töltött este után jobb lesz a kedved.", "value": "> 7", "metricLabel": "energia",
              "note": "mért: 6,2"],
-        ]
+        ] + weeklyDone
+    }
+
+    /// Monday (mezo-r36n9.457): Boop's weekly card — last week closed, this week's new one — then an expert's card.
+    private static func weeklyCards() -> [[String: Any]] {
+        var weekly: [String: Any] = ["kind": "WEEKLY", "expertKey": "boop", "answered": false, "more": 1,
+            "prediction": ["predictionId": "w-2", "value": "> 7", "metricLabel": "óra alvás · heti átlag",
+                           "sentence": "A heti alvásátlagod 7 óra fölé megy, mert kevesebb késő esti edzésed van.",
+                           "baseline": "múlt héten 6,9", "note": "hétfő reggel kiderül"] as [String: Any]]
+        if state != "weeklynew" {
+            let hit = state != "weeklymiss"
+            weekly["result"] = ["predictionId": "w-1", "hit": hit,
+                                "sentence": "A heti alvásátlagod 7 óra alatt marad a sok esti röplabda miatt.",
+                                "note": hit ? "6,8 óra lett" : "7,3 óra lett"] as [String: Any]
+        }
+        let first = opinions[0]
+        return [weekly, ["kind": "CONFIRM", "expertKey": first.expert, "claimId": first.id,
+                         "answered": answered.contains(first.id), "title": "Boop · a Táplálkozód szerint",
+                         "body": first.text] as [String: Any]]
     }
 
     private static var waitingStatus: [String: Any] { [
@@ -171,8 +208,10 @@ enum SzakertokPreview {
 
     /// Each expert's record on the page: one with ten or more (percentage), one with five, one with two.
     private static var pageRecords: [[String: Any]] {
-        guard state.hasPrefix("prediction") || state == "scoreboard" || state == "rich" else { return [] }
-        return [
+        guard state.hasPrefix("prediction") || state.hasPrefix("weekly") || state == "scoreboard" || state == "rich" else { return [] }
+        let boop: [[String: Any]] = state.hasPrefix("weekly") || state == "rich"
+            ? [["expertKey": "boop", "total": 8, "hits": 5, "recent": [true, false, true, true, false, true, false, true]]] : []
+        return boop + [
             ["expertKey": "edzo", "total": 12, "hits": 9, "percent": 75,
              "recent": [true, true, false, true, true, true, false, true, true, true]],
             ["expertKey": "szomnologus", "total": 5, "hits": 3, "recent": [true, false, true, true, false]],
