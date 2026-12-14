@@ -83,6 +83,15 @@ Tables `credit_account` (tier, tier_comped, balance_tenths, cycle anchor, subscr
 ceiling, next grant, renewal, allowances, prices, tiers, pack, storeEnabled), `POST /api/credit/extras`,
 `POST /api/companion/conversation/{cid}/messages/{mid}/deepen`, `?pay` on brief refresh and meal drafts.
 
+## 4b. The app's purchase flow (Task 11)
+
+`StorePurchaser` buys `boop.plus.monthly`, `boop.pro.monthly` and `boop.credit.40` with StoreKit 2, the user id as
+`appAccountToken`; each verified transaction goes to `POST /api/credit/apple/transactions` and is finished only after
+the server applied it (an unfinished one is redelivered, so nothing paid is lost). Renewals and Ask to Buy arrive
+through `Transaction.updates`. The tier chooser and the pack sheet appear only when the overview says
+`storeEnabled` (off until Task 12). Free's AI doors (asking Boop, meal recognition) carry the price on the button and
+send `payWithCredit` / `pay=true`; Plus and Pro never pay silently.
+
 ## 5. Integrations
 
 LLM cost ledger (fuse), Micrometer/vmalert, and the **App Store** (Task 10, server side): the app posts each StoreKit

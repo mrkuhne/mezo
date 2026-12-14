@@ -53,7 +53,7 @@ enum CreditPreview {
         return #"""
         {"tier":"\#(tier)","comped":\#(tier == "PRO"),"renewsOn":\#(tier == "FREE" ? "null" : "\"2027-01-14\""),
          "balanceTenths":\#(balance),"debtTenths":0,"nextGrantTenths":\#(next),"ceilingTenths":\#(ceiling),
-         "gatingEnabled":true,"storeEnabled":false,"packTenths":400,
+         "gatingEnabled":true,"storeEnabled":\#(UserDefaults.standard.bool(forKey: "previewCreditStore")),"packTenths":400,
          "allowances":[\#(allowances)],
          "prices":[{"feature":"DEEP_ANSWER","priceTenths":10},{"feature":"QUICK_ANSWER","priceTenths":2},
                    {"feature":"BASE_AI","priceTenths":2},{"feature":"MA_REFRESH","priceTenths":2},
@@ -95,5 +95,21 @@ struct CreditPreviewTransport: ClientTransport {
         }
         return (HTTPResponse(status: .ok, headerFields: h), HTTPBody(CreditPreview.overview()))
     }
+}
+
+/// `-preview shell`: a pretend App Store (no StoreKit configuration needed): every purchase succeeds.
+struct CreditPreviewStore: StoreBackend {
+    func products(_ ids: [String]) async throws -> [StoreProduct] {
+        ids.map { StoreProduct(id: $0, displayPrice: $0.contains("pro") ? "16 990 Ft" : $0.contains("plus") ? "6 990 Ft" : "1 990 Ft",
+                               introOffer: $0.contains("plus")) }
+    }
+    func purchase(_ id: String, accountToken: UUID) async throws -> StorePurchase? {
+        StorePurchase(jws: "preview-\(id)") {}
+    }
+    func restore() async throws -> [StorePurchase] { [] }
+}
+
+extension CreditPreview {
+    static var store: StoreBackend { CreditPreviewStore() }
 }
 #endif

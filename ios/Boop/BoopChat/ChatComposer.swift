@@ -43,6 +43,7 @@ struct ChatComposer: View {
     var file: ChatFileShown? = nil
     var onRemoveFile: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(CreditStore.self) private var credit: CreditStore?
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 8) {
@@ -124,7 +125,10 @@ struct ChatComposer: View {
     }
 
     private var prompt: String {
-        recording ? "Hallgatlak…" : transcribing ? "Leírom…" : file != nil ? "Kérdezz a fájlról…" : photos.isEmpty ? "Kérdezd Boopot…" : "Kérdezz a képről…"
+        let base = recording ? "Hallgatlak…" : transcribing ? "Leírom…" : file != nil ? "Kérdezz a fájlról…" : photos.isEmpty ? "Kérdezd Boopot…" : "Kérdezz a képről…"
+        // mezo-r36n9.458: on Free a question costs credit, said before the tap
+        guard !recording, !transcribing, let price = credit?.overview?.doorPrice("QUICK_ANSWER") else { return base }
+        return "\(base.dropLast()) · \(creditText(price)) kredit"
     }
 }
 

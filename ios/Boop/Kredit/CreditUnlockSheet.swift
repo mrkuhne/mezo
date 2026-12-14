@@ -11,6 +11,9 @@ struct CreditUnlockSheet: View {
     let why: String
     let onUnlock: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(StorePurchaser.self) private var purchaser: StorePurchaser?
+    @Environment(CreditStore.self) private var credit: CreditStore?
+    @State private var buyingPack = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -40,11 +43,19 @@ struct CreditUnlockSheet: View {
                 Text("Kreditet venni hamarosan itt lehet. Addig minden naplózás hoz egy keveset.")
                     .nkFont(15).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             } else {
-                NKPill(denial.needsCredit ? "Kredit vásárlása" : what) { onUnlock(); dismiss() }
+                NKPill(denial.needsCredit ? "Kredit vásárlása" : what) {
+                    if denial.needsCredit, purchaser != nil, credit?.overview != nil { buyingPack = true }
+                    else { onUnlock(); dismiss() }
+                }
             }
         }
         .padding(22)
         .background(NKGround(hue: .forma).ignoresSafeArea())
         .vkScheme()
+        .sheet(isPresented: $buyingPack, onDismiss: { dismiss() }) {
+            if let purchaser, let o = credit?.overview {
+                CreditPackSheet(overview: o, purchaser: purchaser).presentationDetents([.height(340)])
+            }
+        }
     }
 }

@@ -10,6 +10,9 @@ struct KeretemPage: View {
     @AppStorage("keretem.warned") private var warnedCycle = ""
     @State private var showWarning = false
     @State private var soon = false
+    @State private var choosing = false
+    @State private var buyingPack = false
+    @Environment(StorePurchaser.self) private var purchaser: StorePurchaser?
 
     private let hue: Hue = .forma
 
@@ -191,8 +194,9 @@ struct KeretemPage: View {
 
     private func actions(_ o: CreditOverview) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            NKPill("Szint váltása") { soon = true }
-            NKPill("Kredit vásárlása · \(o.packTenths % 10 == 0 ? "\(o.packTenths / 10)" : creditText(o.packTenths)) kredit 1 990 Ft", primary: false) { soon = true }
+            NKPill("Szint váltása") { if o.storeEnabled && purchaser != nil { choosing = true } else { soon = true } }
+            NKPill("Kredit vásárlása · \(o.packTenths % 10 == 0 ? "\(o.packTenths / 10)" : creditText(o.packTenths)) kredit \(purchaser?.product(StorePurchaser.pack)?.displayPrice ?? "1 990 Ft")",
+                   primary: false) { if o.storeEnabled && purchaser != nil { buyingPack = true } else { soon = true } }
             if soon && !o.storeEnabled {
                 Text("Szintet váltani és kreditet venni hamarosan itt lehet.").nkFont(14).foregroundStyle(VK.ink2)
                     .transition(.opacity)
@@ -200,6 +204,12 @@ struct KeretemPage: View {
         }
         .padding(.top, 4)
         .animation(.easeInOut(duration: 0.3), value: soon)
+        .sheet(isPresented: $choosing) {
+            if let purchaser { SzintValaszto(overview: o, purchaser: purchaser).vkSheetStyle([.large]) }
+        }
+        .sheet(isPresented: $buyingPack) {
+            if let purchaser { CreditPackSheet(overview: o, purchaser: purchaser).presentationDetents([.height(340)]) }
+        }
     }
 
     private var skeleton: some View {

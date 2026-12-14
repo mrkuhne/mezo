@@ -39,7 +39,7 @@ extension FoodClient: DraftJobClient {
         if let text, !text.isEmpty { parts.append(.text(.init(payload: .init(body: HTTPBody(text))))) }
         if let photo { parts.append(Self.jpegPart(photo, name: "photo")) }
         return try await call {
-            switch try await client.submitMealDraftJob(body: .multipartForm(MultipartBody(parts))) {
+            switch try await client.submitMealDraftJob(query: .init(pay: CreditPay.flag), body: .multipartForm(MultipartBody(parts))) {
             case .accepted(let ok): return Self.map(try ok.body.json)
             case .unauthorized: throw FoodFetchError.unauthorized
             case .badRequest: throw FoodFetchError.rejected

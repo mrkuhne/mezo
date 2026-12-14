@@ -120,7 +120,7 @@ public struct FoodClient: Sendable {
             if let words, !words.isEmpty { parts.append(.text(.init(payload: .init(body: HTTPBody(words))))) }
             if let photo { parts.append(Self.jpegPart(photo, name: "photo")) }
             let ai: Components.Schemas.MealAiDraftResponse = try await call {
-                switch try await client.draftMealFromAi(body: .multipartForm(MultipartBody(parts))) {
+                switch try await client.draftMealFromAi(query: .init(pay: CreditPay.flag), body: .multipartForm(MultipartBody(parts))) {
                 case .ok(let ok): return try ok.body.json
                 case .unauthorized: throw FoodFetchError.unauthorized
                 case .badRequest: throw FoodFetchError.rejected

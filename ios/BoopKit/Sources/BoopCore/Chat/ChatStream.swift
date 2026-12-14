@@ -84,8 +84,7 @@ public struct ChatStreamClient: Sendable {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
         if let t = token() { request.setValue("Bearer \(t)", forHTTPHeaderField: "Authorization") }
-        struct Body: Encodable { let content: String; let mode: String; let photoIds: [String]?; let fileId: String? }
-        request.httpBody = try? JSONEncoder().encode(Body(content: text, mode: mode.rawValue,
+        request.httpBody = try? JSONEncoder().encode(ChatSendBody(content: text, mode: mode.rawValue,
                                                           photoIds: photoIds.isEmpty ? nil : photoIds, fileId: fileId))
         let bytes = source(request)
         return AsyncThrowingStream { continuation in
