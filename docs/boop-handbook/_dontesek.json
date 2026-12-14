@@ -3809,5 +3809,57 @@
     "valasztas": "A lezárt heti jóslat alatt külön sor: Hasznos / Nem hasznos. A következő heti jóslat készítésekor Boop látja az utolsó 8 megjelölt jóslatot.",
     "miert": "A tulajdonos szava: „mehet a gomb”.",
     "kovetkezmeny": "A válasz net nélkül is megmarad és meggondolható; indoklást nem kér."
+  },
+  "d-2026-12-14-csengo-hova": {
+    "cim": "A csengő a mostani appba kerül, nem várja meg az új külsőt",
+    "datum": "2026-12-14",
+    "suly": "Közepes",
+    "terulet": [
+      "Boop",
+      "Ma"
+    ],
+    "levaltotta": "A csengő csak az Atlas-külső (Grafit) próbaváltozatában létezett, mintaadatokkal.",
+    "valasztas": "A csengő és a lapja most, a jelenlegi appba épül, élő adatokból.",
+    "miert": "Hasznos már most, és az új külső később ugyanezt kapja meg.",
+    "kovetkezmeny": "A négy fül fejlécében megjelent a csengő; az Atlas-külső átvételekor csak a kinézet változik."
+  },
+  "d-2026-12-14-csengo-meres": {
+    "cim": "A mérés-kártya csak akkor jön, ha kevés a heti mérés",
+    "datum": "2026-12-14",
+    "suly": "Kicsi",
+    "terulet": [
+      "Boop",
+      "Ma"
+    ],
+    "levaltotta": "A próbaváltozat fix napon („holnap reggel heti mérés”) szólt volna.",
+    "valasztas": "Szerdától szombatig este 18 órától, ha ezen a héten kevesebb napon mértél, mint amennyi a heti tanuláshoz kell (alapból 2).",
+    "miert": "Ha megvan a heti mérés, nincs mit szólni; így nem lesz zaj.",
+    "kovetkezmeny": "A „Holnap reggel mérj” kártya és a 20 órás telefonos jelzés csak hiány esetén jön."
+  },
+  "d-2026-12-14-csengo-telefon": {
+    "cim": "A menü és a mérés a telefonon is szól",
+    "datum": "2026-12-14",
+    "suly": "Közepes",
+    "terulet": [
+      "Boop",
+      "Ma"
+    ],
+    "levaltotta": "Csak a csengő mutatta volna a teendőket.",
+    "valasztas": "A kész menü (a menü napján, a menü ideje után fél órával) és a hiányzó mérés (este 20:00) telefonos értesítést is küld; a többi teendő csak a csengőn látszik.",
+    "miert": "Ez a kettő időhöz kötött; a többinek megvan a saját emlékeztetője.",
+    "kovetkezmeny": "Legfeljebb ez a két plusz értesítés jön, és ha közben elintézted, nem szól."
+  },
+  "d-2026-12-14-csengo-telefon-szamol": {
+    "cim": "A csengő listáját a telefon rakja össze, szerver nélkül",
+    "datum": "2026-12-14",
+    "suly": "Közepes",
+    "terulet": [
+      "Boop",
+      "Ma"
+    ],
+    "levaltotta": "Lehetett volna szerveroldali lista és távoli értesítés.",
+    "valasztas": "A telefon a már betöltött adatokból számol, és maga ütemezi a két értesítést.",
+    "miert": "A távoli értesítés nincs beállítva, minden adat már a telefonon van; gyors, és nem kerül pénzbe.",
+    "kovetkezmeny": "Nincs szerverváltozás; ha a telefon régóta nem nyitotta meg az appot, a jelzés a legutóbb ismert állapotból szól."
   }
 }
