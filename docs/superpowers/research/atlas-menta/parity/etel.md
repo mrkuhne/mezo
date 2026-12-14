@@ -48,3 +48,26 @@ dark ledger (shot taken, not reviewed), factor fold content.
 Per-hour timeline "+"; per-meal glucose dots and legend; net-energy dial (`KVNetScale`); `weekAvg` still not shown; orphans not resurfaced:
 Hét week view, day-plan windows with Megeszem/Kihagyom, day curve vs plan, recipe import / workshop / „Ezt főztem", drinks list, water chips.
 Pushed existing pages keep the old (Vilagos/Étel) look by design. Not built: a Menta meal page.
+
+## Text cut (2026-12-14)
+
+| Words removed | What says it now | Where the words live (VoiceOver) |
+|---|---|---|
+| Hero sentence „Legtöbbet ad: X. Legtöbbet von le: Y." | two chips: up arrow (leaf) + factor, down arrow (berry) + factor | chip labels „Legtöbbet ad / von le: …" |
+| „még 580" under the kcal price tag | `MTGauge` eaten vs goal (leaf, berry when over); over-goal chip = arrow + bare number | gauge: „Még 580 kcal a napi célig" / „N kcal a cél fölött" |
+| Hero sub-lines „Még nem rögzítettél ma." / „Erre a napra nincs rögzítés." / „Kevés rögzítés…" | dropped (lead + title say it) | – |
+| Pill „…erre a napra" | same pill, `calendar` symbol on a past day | – |
+| Tile captions „jó nap", „zárva", „nincs adat" | Pontszám: gauge 0–100; lock mark when locked; nothing when no data | gauge / lock label |
+| „9 pozitív tényező" | Minőség: gauge of the server's quality fraction | gauge label |
+| „1 várható kiugrás" / „nem volt nagy kiugrás" | Vércukor: peach arrow chip with the number / green check mark | chip / mark label |
+| „Erre a napra kerül" (capture head) | calendar symbol next to „Rögzítés" on a past day | symbol label |
+| „3 rögzítve" | „3 · 1 200 kcal" | – |
+| Empty-meals hint „Fotóval, szöveggel…" | dropped (capture tiles are right above) | – |
+| „nincs mozgásadat", „evett / égetett" | fork.knife and flame icons with the numbers | „N kcal evett / égetett" |
+| Macro row legend „cél 140 g" | the bar itself | row value „… , cél N g" |
+| Fold lines „teljesült", „tényező ma", „becsült · jó", „Étrend, ritmus…" | bare „N / M", bare count, none | – |
+| Door and settings row sublines | removed (titles name them); menu/list status lines kept (only carrier) | – |
+| Atlas link „Az étkezés oldala" | „Részletek" | – |
+| „becsült görbe, nem mérés" | „becsült" | – |
+
+Buttons turned into icons: job card Megnézem (`chevron.right`), Elvetem (`xmark`), Újra (`arrow.clockwise`), Fotó feltöltése (`arrow.up`); „Célok megnyitása" (`chevron.right`). Primary hero pill and capture-tile labels kept (they name the mode). Ledger detail has no save buttons.

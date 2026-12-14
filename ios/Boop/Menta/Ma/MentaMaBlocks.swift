@@ -39,10 +39,10 @@ struct MentaMaHeted: View {
                             if !week.asks.isEmpty {
                                 Text(ahWaitingLine(week)).font(MT.caption).foregroundStyle(MT.ink2)
                             }
-                            if store.streak > 0 { MTChip(text: "\(store.streak). hét sorban", ink: .sun, symbol: "flame") }
+                            if store.streak > 0 { MTChip(text: "\(store.streak)", ink: .sun, symbol: "flame", a11y: "\(store.streak). hét sorban") }
                         }
                     }
-                    MTPill(title: done > 0 ? "Folytatom" : "Kezdjük", kind: .soft) { onOpen() }
+                    HStack { Spacer(); MTIconPill(symbol: "arrow.right", label: done > 0 ? "Folytatom" : "Kezdjük") { onOpen() } }
                         .allowsHitTesting(false)
                 }
             }
@@ -71,11 +71,13 @@ struct MentaMaTanulas: View {
                             MTChip(text: "Heti tanulás", ink: .sky)
                             MTChip(text: tdWeekRange(card.weekStart), ink: .neutral)
                         }
-                        MTPriceTag(value: tdSigned(card.stepKcal), unit: "kcal",
+                        // the new base, the old one struck through, the step as an arrow: the headline sentence
+                        // („Az alapod 30 kcal-lal csökkent”) said the same, so it lives in VoiceOver only
+                        MTPriceTag(value: "\(tdKcal(card.appliedBaseKcal))", unit: "kcal",
                                    was: "\(tdKcal(card.appliedBaseKcal - card.stepKcal))",
-                                   delta: MTDelta(text: "új alap: \(tdKcal(card.appliedBaseKcal)) kcal", way: .flat, ink: .sky))
-                        Text(tdCardHeadline(card)).font(MT.sub).foregroundStyle(MT.ink)
-                            .fixedSize(horizontal: false, vertical: true).padding(.trailing, 40)
+                                   delta: card.stepKcal == 0 ? nil
+                                       : MTDelta(text: tdSigned(card.stepKcal), way: card.stepKcal < 0 ? .down : .up, ink: .sky))
+                            .accessibilityValue(tdCardHeadline(card))
                         weekDots
                         if let line = tdSuspiciousLine(card) {
                             HStack(alignment: .top, spacing: MT.s3) {
@@ -91,18 +93,15 @@ struct MentaMaTanulas: View {
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .combine)
                 .accessibilityHint("Megnyitja a heti tanulást")
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: MT.s3) { buttons }
-                    VStack(spacing: MT.s3) { buttons }
-                }
+                HStack(spacing: MT.s3) { Spacer(minLength: 0); buttons }
             }
         }
     }
 
     @ViewBuilder private var buttons: some View {
-        MTPill(title: "Megnézem", kind: .soft, action: onOpen)
-        MTPill(title: "Rendben", kind: .quiet, symbol: nil, action: onDismiss)
+        MTIconPill(symbol: "checkmark", label: "Rendben", kind: .quiet, action: onDismiss)
             .accessibilityHint("Elrejti a kártyát")
+        MTIconPill(symbol: "arrow.right", label: "Megnézem", kind: .soft, action: onOpen)
     }
 
     private var weekDots: some View {
@@ -136,7 +135,7 @@ struct MentaMaDayRail: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: MT.s3) {
-            MTSectionHead(title: "A mai napod", line: today ? "Étel, mozgás, egészség egy helyen" : nil).mtMargin()
+            MTSectionHead(title: "A mai napod").mtMargin()
             MTRail {
                 foodCard
                 sportCard
@@ -366,7 +365,7 @@ struct MentaMaHabits: View {
                     Task { await store.tick(n.key) }
                 }
             } else if let target {
-                MTPill(title: "Rögzítem", kind: .soft, symbol: nil, wide: false) { onOpenLog(target) }
+                MTIconPill(symbol: "plus", label: "Rögzítem") { onOpenLog(target) }
                     .accessibilityLabel("\(n.title), \(n.accessibilityState), koppints a rögzítéshez")
             }
         }
@@ -596,8 +595,9 @@ struct MentaMaExperts: View {
         switch c.kind {
         case .tick where !c.answered:
             HStack(spacing: MT.s3) {
-                MTPill(title: "Igen", kind: .soft, symbol: "checkmark") { tick(true) }
-                MTPill(title: "Nem", kind: .quiet, symbol: "xmark") { tick(false) }
+                MTIconPill(symbol: "checkmark", label: "Igen") { tick(true) }
+                MTIconPill(symbol: "xmark", label: "Nem", kind: .quiet) { tick(false) }
+                Spacer(minLength: 0)
             }
         case .tick: MTPill(title: "Rögzítem a mérést", kind: .soft, action: onOpenToday)
         case .experimentResult where !c.answered: MTPill(title: "Döntök", kind: .soft, action: onOpenToday)
@@ -651,7 +651,7 @@ struct MentaMaTimeline: View {
             VStack(alignment: .trailing, spacing: 4) {
                 Text(e.time).font(MT.display(14, .semibold, relativeTo: .footnote)).foregroundStyle(MT.ink2).monospacedDigit()
                 if e.kind == .sleep, let s = brief.metric(.alvas).score { MTChip(text: "\(s)", ink: .sky) }
-                if e.planned { MTChip(text: "tervben", ink: .neutral) }
+                if e.planned { MTStateMark(state: .waiting, label: "tervben", size: 24) }
             }
         }
         .padding(.vertical, MT.s3)

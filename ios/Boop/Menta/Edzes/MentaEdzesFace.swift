@@ -75,7 +75,7 @@ struct MentaEdzesFace: View {
         case .unreachable:
             MTProblem(kind: .offline, text: t.line ?? "Most nem érem el az edzéstervedet. Amit rögzítettél, megvár.")
         default:
-            MTHero(eyebrow: eyebrow(t), lead: lead(t), title: t.title, text: t.focus ?? t.line,
+            MTHero(eyebrow: eyebrow(t).isEmpty ? nil : eyebrow(t), lead: lead(t), title: t.title, text: t.focus ?? t.line,
                    object: object(t, m), objectSize: 150) {
                 heroFoot(t, m)
             }
@@ -83,7 +83,8 @@ struct MentaEdzesFace: View {
     }
 
     private func eyebrow(_ t: EdzesFulToday) -> String {
-        [t.label, t.badge].compactMap { $0 }.joined(separator: " · ")
+        // the lead („Mai edzés,”) already says what today is, so the lifting day's eyebrow keeps only the week/day badge
+        (t.kind == .workout ? [t.badge] : [t.label, t.badge]).compactMap { $0 }.joined(separator: " · ")
     }
 
     private func lead(_ t: EdzesFulToday) -> String {
@@ -120,19 +121,21 @@ struct MentaEdzesFace: View {
             if !t.facts.isEmpty {
                 // one row when it fits; stacked when the text is large (the chips truncated to „17:30 kez…")
                 let chips = ForEach(t.facts) { f in
-                    MTChip(text: "\(f.value) \(f.label)", ink: .peach, symbol: f.icon)
+                    // icon + value only; the word („kezdés”, „gyakorlat”) lives in VoiceOver
+                    MTChip(text: f.label.hasPrefix("perc") ? "\(f.value) perc" : f.value, ink: .peach, symbol: f.icon)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(f.value) \(f.label)")
                 }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: MT.s2) { chips }
                     VStack(alignment: .leading, spacing: MT.s2) { chips }
                 }
-                .accessibilityElement(children: .combine)
             }
             if let p = t.progress {
                 MTBar(label: "Edzés közben", value: "\(Int((p * 100).rounded())) % megvan", fraction: p, ink: .peach)
             }
             switch t.primary {
-            case .start: MTPill(title: "Indítom", action: actions.start)
+            case .start: MTPill(title: "Indítom", symbol: "play.fill", action: actions.start)
             case .resume: MTPill(title: "Folytatom", symbol: "play.fill", action: actions.start)
             case .result: MTPill(title: "Megnézem az eredményt", symbol: "chart.bar.fill", action: actions.result)
             case .none:
@@ -142,7 +145,7 @@ struct MentaEdzesFace: View {
             }
             HStack(spacing: MT.s2) {
                 if t.canPickOtherDay {
-                    MTPill(title: "Másik nap", kind: .soft, symbol: nil, action: actions.otherDay)
+                    MTIconPill(symbol: "calendar", label: "Másik nap", kind: .soft, action: actions.otherDay)
                 }
                 if t.movement {
                     MTPill(title: "Aznapi mozgás", kind: .soft, symbol: nil, action: actions.movement)
@@ -161,15 +164,36 @@ struct MentaEdzesFace: View {
             ForEach(m.loads) { l in
                 MTMetricTile(label: l.title, value: l.status == .calibrating ? nil : "\(l.value)",
                              object: l.title == "Kardió" ? "rope" : "kettlebell", ink: loadInk(l)) {
-                    MTChip(text: loadWord(l), ink: loadInk(l))
+                    if l.status == .calibrating {
+                        MTChip(text: loadWord(l), ink: .neutral)
+                    } else {
+                        MTGauge(value: Double(l.value), scale: 0...Double(max(1, l.top)),
+                                band: Double(l.low)...Double(max(l.low, l.high)), ink: loadInk(l),
+                                a11y: l.accessibility, height: 6)
+                    }
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(l.accessibility)
             }
             MTMetricTile(label: "Sport", value: m.sport.planned == 0 && m.sport.done == 0 ? nil : "\(m.sport.done)/\(m.sport.planned)",
                          object: "sneakers", ink: .sky, action: actions.openSport) {
-                MTChip(text: "a héten", ink: .sky)
+                sportSegments(m.sport)
             }
+        }
+    }
+
+    /// Done / planned sessions as small segments: filled sky = done, track = still to come.
+    @ViewBuilder private func sportSegments(_ s: EdzesFulSport) -> some View {
+        let total = min(max(s.planned, s.done), 7)
+        if total > 0 {
+            HStack(spacing: 3) {
+                ForEach(0..<total, id: \.self) { i in
+                    Capsule().fill(i < s.done ? MTInk.sky.fill : MT.track).frame(height: 6)
+                }
+            }
+            .frame(height: 14)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("A héten \(s.done) a(z) \(s.planned) sportból megvolt")
         }
     }
 
@@ -195,7 +219,7 @@ struct MentaEdzesFace: View {
 
     private func weekBlock(_ m: EdzesFulModel) -> some View {
         VStack(alignment: .leading, spacing: MT.s4) {
-            MTSectionHead(title: "A heted", line: "koppints egy napra a részletekért")
+            MTSectionHead(title: "A heted")
             MTColumns(columns: m.week.map { d in
                 let mark = d.gym != .rest ? d.gym : d.sport
                 return MTColumns.Column(id: d.date, label: d.letter, fraction: fraction(mark), on: d.isSelected,
@@ -256,15 +280,24 @@ struct MentaEdzesFace: View {
 
     @ViewBuilder private func loadBlock(_ m: EdzesFulModel) -> some View {
         if !m.loads.isEmpty {
-            MTFold(title: "Terhelés a héten", line: "Kardió és izom a korábbi hetek sávjához mérve") {
+            MTFold(title: "Terhelés a héten") {
                 VStack(alignment: .leading, spacing: MT.s4) {
                     ForEach(m.loads) { l in
-                        MTBar(label: l.title, value: l.status == .calibrating ? "–" : "\(l.value)",
-                              fraction: l.status == .calibrating ? nil : Double(l.value) / Double(max(1, l.top)),
-                              ink: loadInk(l),
-                              line: l.status == .calibrating
-                                ? "Még tanulom, kell néhány hét adat."
-                                : "\(loadWord(l)) · optimális sáv: \(l.low)–\(l.high)")
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(l.title).font(MT.label).foregroundStyle(MT.ink2)
+                                Spacer(minLength: MT.s2)
+                                Text(l.status == .calibrating ? "Tanulom" : "\(l.value)")
+                                    .font(MT.display(15, .semibold, relativeTo: .subheadline))
+                                    .foregroundStyle(l.status == .calibrating ? MT.ink3 : MT.ink).monospacedDigit()
+                            }
+                            MTGauge(value: l.status == .calibrating ? nil : Double(l.value), scale: 0...Double(max(1, l.top)),
+                                    band: l.status == .calibrating ? nil : Double(l.low)...Double(max(l.low, l.high)),
+                                    ink: loadInk(l),
+                                    a11y: l.status == .calibrating
+                                        ? "\(l.title): még tanulom, kell néhány hét adat"
+                                        : "\(l.title) \(l.value), \(loadWord(l)), optimális sáv \(l.low) és \(l.high) között")
+                        }
                     }
                 }
             }
@@ -275,16 +308,34 @@ struct MentaEdzesFace: View {
 
     @ViewBuilder private func musclesBlock(_ m: EdzesFulModel) -> some View {
         VStack(alignment: .leading, spacing: MT.s4) {
-            MTSectionHead(title: "Izmok terhelése", line: "terem és sport együtt, ezen a héten")
+            MTSectionHead(title: "Izmok terhelése")
+            if !m.muscles.isEmpty {
+                // the legend, said once for every bar below
+                HStack(spacing: MT.s2) {
+                    MTChip(text: "terem", ink: .leaf)
+                    MTChip(text: "sport", ink: .sky)
+                }
+            }
             if m.muscles.isEmpty {
                 Text("Ezen a héten még nincs terhelés. Az első edzés vagy sport után itt látod, melyik izmod mennyire terhelt.")
                     .font(MT.body).foregroundStyle(MT.ink2).fixedSize(horizontal: false, vertical: true)
             } else {
                 ForEach(m.muscles) { u in
-                    MTBar(label: u.name, value: "\(Int((u.level * 100).rounded())) %", fraction: u.level,
-                          ink: u.level > 0.75 ? .berry : (u.level > 0.45 ? .peach : .leaf),
-                          line: "terem \(u.gymShare) % · sport \(u.sportShare) %")
-                        .accessibilityLabel(u.accessibility)
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(u.name).font(MT.label).foregroundStyle(MT.ink2)
+                            Spacer(minLength: MT.s2)
+                            Text("\(Int((u.level * 100).rounded())) %")
+                                .font(MT.display(15, .semibold, relativeTo: .subheadline)).foregroundStyle(MT.ink).monospacedDigit()
+                        }
+                        // the bar's length = the load; inside it, gym (leaf) and sport (sky) share it
+                        MTSplitBar(parts: [
+                            .init(fraction: u.level * Double(u.gymShare) / 100, ink: .leaf),
+                            .init(fraction: u.level * Double(u.sportShare) / 100, ink: .sky)
+                        ], a11y: u.accessibility)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(u.accessibility)
                 }
             }
         }
@@ -295,8 +346,7 @@ struct MentaEdzesFace: View {
 
     private func sportBlock(_ m: EdzesFulModel) -> some View {
         VStack(alignment: .leading, spacing: MT.s3) {
-            MTSectionHead(title: "Sport a héten", line: "\(m.sport.done) / \(m.sport.planned) alkalom",
-                          more: "Részletek", onMore: actions.openSport)
+            MTSectionHead(title: "Sport a héten", more: "Részletek", onMore: actions.openSport)
             if m.sport.rows.isEmpty {
                 Text("Ezen a héten nincs tervezett sport.").font(MT.body).foregroundStyle(MT.ink2)
             } else {
@@ -304,12 +354,11 @@ struct MentaEdzesFace: View {
                     if i > 0 { MTRule() }
                     MTRow(object: "sneakers", title: r.name,
                           line: [r.when, r.detail].compactMap { $0 }.joined(separator: " · ")) {
-                        MTChip(text: r.done ? "Megvolt" : "Tervezett", ink: r.done ? .leaf : .sky,
-                               symbol: r.done ? "checkmark" : nil)
+                        MTStateMark(state: r.done ? .done : .waiting, label: r.done ? "Megvolt" : "Tervezett")
                     }
                 }
             }
-            MTPill(title: "Sport rögzítése", kind: .soft, symbol: "plus", action: actions.logSport)
+            HStack { Spacer(); MTIconPill(symbol: "plus", label: "Sport rögzítése", kind: .soft, action: actions.logSport) }
         }
         .padding(MT.s5).mtMilk()
     }
@@ -320,22 +369,22 @@ struct MentaEdzesFace: View {
         VStack(alignment: .leading, spacing: MT.s1) {
             Text("Máshogy edzenél?").font(MT.head).foregroundStyle(MT.ink).accessibilityAddTraits(.isHeader)
                 .padding(.bottom, MT.s2)
-            MTRow(object: "stopwatch", title: "Egyedi edzés", line: "Válassz a saját edzéseid közül", action: actions.customWorkout)
+            MTRow(object: "stopwatch", title: "Egyedi edzés", action: actions.customWorkout)
             MTRule()
-            MTRow(object: "sneakers", title: "Egyedi sport", line: "Rögzíts egy sportot", action: actions.customSport)
+            MTRow(object: "sneakers", title: "Egyedi sport", action: actions.customSport)
             if m.today.canPickOtherDay {
                 MTRule()
-                MTRow(object: "calendar", title: "Másik nap edzése", line: "A hét egy másik napjának edzését csinálod ma",
+                MTRow(object: "calendar", title: "Másik nap edzése",
                       action: actions.otherDay)
             }
             if m.today.movement {
                 MTRule()
-                MTRow(object: "watch", title: "Aznapi mozgás", line: "Lépések, edzés, minden mozgás a napról", action: actions.movement)
+                MTRow(object: "watch", title: "Aznapi mozgás", action: actions.movement)
             }
             MTRule()
-            MTRow(object: "kettlebell", title: "Mezociklusok", line: "A futó és a korábbi blokkjaid", action: actions.openMezo)
+            MTRow(object: "kettlebell", title: "Mezociklusok", action: actions.openMezo)
             MTRule()
-            MTRow(object: "dumbbell", title: "Mi van a termemben", line: "A terem felszereltsége", action: actions.openSettings)
+            MTRow(object: "dumbbell", title: "Mi van a termemben", action: actions.openSettings)
         }
         .padding(MT.s5).mtMilk()
     }

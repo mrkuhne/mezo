@@ -127,12 +127,16 @@ struct MTChip: View {
     var ink: MTInk = .leaf
     var symbol: String? = nil
     var filled: Bool = false
+    /// What a symbol-only or number-only chip means („3 hét sorban”); nil = the visible text.
+    var a11y: String? = nil
 
     var body: some View {
         HStack(spacing: 4) {
             if let symbol { Image(systemName: symbol).font(.system(size: 10, weight: .bold)) }
-            Text(text).font(MT.text(12, .bold, relativeTo: .caption)).lineLimit(1)
+            if !text.isEmpty { Text(text).font(MT.text(12, .bold, relativeTo: .caption)).lineLimit(1) }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(a11y ?? text)
         .foregroundStyle(filled ? MT.onLeaf : ink.text)
         .padding(.horizontal, 9).padding(.vertical, 5)
         .background(filled ? AnyShapeStyle(ink.fill) : AnyShapeStyle(ink.soft), in: .capsule)

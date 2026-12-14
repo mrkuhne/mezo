@@ -289,6 +289,8 @@ struct MTAtlasNote: View {
     let text: String
     var detail: String? = nil
     var moreTitle: String? = nil
+    /// The symbol of the more button: a chat bubble when it opens the chat, a chevron when it opens a page.
+    var moreSymbol: String = "bubble.left.fill"
     var onMore: (() -> Void)? = nil
     /// `true` only in design previews of intelligence that the server does not send yet.
     var sample: Bool = false
@@ -300,23 +302,24 @@ struct MTAtlasNote: View {
                 Text(eyebrow).font(MT.over).tracking(1.6).foregroundStyle(MT.leafText)
                 if sample { MTChip(text: "például", ink: .sun) }
                 Spacer(minLength: 0)
+                // „Beszéljük meg” is a chat bubble, not a sentence (owner 2026-12-14: show, don't write)
+                if let moreTitle, let onMore {
+                    Button { MTHaptic.tick(); onMore() } label: {
+                        Image(systemName: moreSymbol).font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(MT.leafText)
+                            .frame(width: 38, height: 38)
+                            .background(MT.leafSoft, in: .circle)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(.circle)
+                    }
+                    .mtPressable()
+                    .accessibilityLabel(moreTitle)
+                }
             }
             Text(text).font(MT.display(18, .medium, relativeTo: .body)).foregroundStyle(MT.ink)
                 .lineSpacing(3).fixedSize(horizontal: false, vertical: true)
             if let detail {
                 Text(detail).font(MT.body).foregroundStyle(MT.ink2).fixedSize(horizontal: false, vertical: true)
-            }
-            if let moreTitle, let onMore {
-                Button { MTHaptic.tick(); onMore() } label: {
-                    HStack(spacing: 4) {
-                        Text(moreTitle).font(MT.label)
-                        Image(systemName: "arrow.right").font(.system(size: 11, weight: .bold))
-                    }
-                    .foregroundStyle(MT.leafText)
-                    .frame(minHeight: 44, alignment: .leading)
-                    .contentShape(.rect)
-                }
-                .mtPressable()
             }
         }
         .padding(MT.s5)

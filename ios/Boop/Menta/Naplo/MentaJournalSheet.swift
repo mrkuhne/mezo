@@ -102,7 +102,7 @@ struct MentaJournalSheet: View {
         } foot: {
             VStack(spacing: MT.s3) {
                 if let problem { MTProblem(kind: .error, text: problem) }
-                MTPill(title: "Mentem", symbol: "checkmark", busy: busy) { Task { await save() } }
+                MTIconPill(symbol: "checkmark", label: "Mentem", kind: .primary, busy: busy) { Task { await save() } }
                     .disabled(words.isEmpty || busy)
                     .opacity(words.isEmpty ? 0.5 : 1)
             }

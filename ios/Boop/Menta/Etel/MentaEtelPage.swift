@@ -113,9 +113,17 @@ struct MentaEtelPage: View {
         let hasData = !kv.meals.isEmpty || kv.eaten > 0
         return MTHero(lead: said.lead, title: said.title, text: said.text, object: kv.meals.isEmpty ? "basket" : "bowl") {
             VStack(alignment: .leading, spacing: MT.s4) {
-                MTPriceTag(value: hasData ? huInt(kv.eaten) : nil, unit: "kcal",
-                           was: kv.kcalGoal > 0 ? huInt(kv.kcalGoal) : nil, delta: hasData ? delta(kv) : nil)
-                MTPill(title: day.isToday ? "Étkezés rögzítése" : "Étkezés rögzítése erre a napra", symbol: "plus") {
+                factorChips(kv)
+                VStack(alignment: .leading, spacing: MT.s2) {
+                    MTPriceTag(value: hasData ? huInt(kv.eaten) : nil, unit: "kcal",
+                               was: kv.kcalGoal > 0 ? huInt(kv.kcalGoal) : nil, delta: hasData ? delta(kv) : nil)
+                    if hasData, kv.kcalGoal > 0 {
+                        MTGauge(value: Double(kv.eaten), scale: 0...Double(kv.kcalGoal), ink: kv.eaten > kv.kcalGoal ? .berry : .leaf,
+                                a11y: kv.eaten > kv.kcalGoal ? "\(huInt(kv.eaten - kv.kcalGoal)) kcal a cél fölött"
+                                                              : "Még \(huInt(kv.kcalGoal - kv.eaten)) kcal a napi célig")
+                    }
+                }
+                MTPill(title: "Étkezés rögzítése", symbol: day.isToday ? "plus" : "calendar") {
                     composeMeal(start(.pick))
                 }
             }
@@ -123,20 +131,38 @@ struct MentaEtelPage: View {
     }
 
     /// The server's day word and its own sentence — the app never computes the score.
-    private func verdict(_ kv: KVModel) -> (lead: String, title: String, text: String) {
+    private func verdict(_ kv: KVModel) -> (lead: String, title: String, text: String?) {
         if kv.locked {
             return ("Még zárva,", "nincs pontszám.",
-                    kv.isToday ? "Rögzíts még \(huInt(kv.kcalToUnlock)) kcal-t a mai pontszámhoz." : "Kevés rögzítés ezen a napon.")
+                    kv.isToday ? "Rögzíts még \(huInt(kv.kcalToUnlock)) kcal-t a mai pontszámhoz." : nil)
         }
-        if let score = kv.score, let word = kv.dayWord { return (kajaSentence(word) + ",", "\(score) pont.", kv.summary) }
-        return ("Még nincs pontszám,", "nincs rögzítés.", kv.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzítés.")
+        if let score = kv.score, let word = kv.dayWord { return (kajaSentence(word) + ",", "\(score) pont.", nil) }
+        return ("Még nincs pontszám,", "nincs rögzítés.", nil)
     }
 
     private func delta(_ kv: KVModel) -> MTDelta? {
         guard kv.kcalGoal > 0 else { return nil }
         let left = kv.kcalGoal - kv.eaten
-        return left >= 0 ? MTDelta(text: "még \(huInt(left))", way: .flat, ink: .leaf)
-                         : MTDelta(text: "\(huInt(-left)) fölött", way: .up, ink: .berry)
+        return left >= 0 ? nil : MTDelta(text: huInt(-left), way: .up, ink: .berry)   // under the goal the gauge says it
+    }
+
+    /// What lifted the day most and what pulled it down — two chips with an arrow and the factor's name
+    /// (replaces the „Legtöbbet ad / von le” sentence).
+    @ViewBuilder private func factorChips(_ kv: KVModel) -> some View {
+        let plus = kv.factors.filter { $0.points > 0 }.max { $0.points < $1.points }
+        let minus = kv.factors.filter { $0.points < 0 }.min { $0.points < $1.points }
+        if plus != nil || minus != nil {
+            HStack(spacing: MT.s2) {
+                if let plus {
+                    MTChip(text: plus.name, ink: .leaf, symbol: "arrow.up")
+                        .accessibilityLabel("Legtöbbet ad: \(plus.name.lowercased())")
+                }
+                if let minus {
+                    MTChip(text: minus.name, ink: .berry, symbol: "arrow.down")
+                        .accessibilityLabel("Legtöbbet von le: \(minus.name.lowercased())")
+                }
+            }
+        }
     }
 
     /// A meal started from this page: a past day logs at noon of that day, not "now".
@@ -161,25 +187,46 @@ struct MentaEtelPage: View {
         MTTileRow {
             MTMetricTile(label: "Pontszám", value: kv.locked ? nil : kv.score.map(String.init), unit: kv.score == nil || kv.locked ? nil : "/100",
                          object: "medal", ink: .leaf, action: { shell.push(EtelRoute.score) }) {
-                Text(kv.locked ? "zárva" : kv.dayWord ?? "nincs adat").font(MT.caption).foregroundStyle(MT.ink3).lineLimit(1)
+                if kv.locked { lockMark }
+                else if let score = kv.score {
+                    MTGauge(value: Double(score), scale: 0...100, a11y: kv.dayWord ?? "")
+                }
             }
             .vkZoomSource(EtelRoute.score, radius: 24)
             MTMetricTile(label: "Minőség", value: kv.locked ? nil : kv.qualityWord.map(kajaSentence), object: "sprout", ink: .leaf) {
-                Text(kv.locked ? "zárva" : kv.qualityWord == nil ? "nincs adat" : "\(kv.factors.filter { $0.points > 0 }.count) pozitív tényező")
-                    .font(MT.caption).foregroundStyle(MT.ink3).lineLimit(2)
+                if kv.locked { lockMark }
+                else if kv.qualityWord != nil {
+                    MTGauge(value: kv.qualityFraction, scale: 0...1,
+                            a11y: "\(kv.factors.filter { $0.points > 0 }.count) pozitív tényező")
+                }
             }
             MTMetricTile(label: "Vércukor", value: kv.locked ? nil : kv.glucoseWord.map(kajaSentence), object: "peach", ink: .sun) {
-                Text(kv.locked ? "zárva" : kv.glucoseWord == nil ? "nincs adat" : (kv.spikes == 0 ? "nem volt nagy kiugrás" : "\(kv.spikes) várható kiugrás"))
-                    .font(MT.caption).foregroundStyle(MT.ink3).lineLimit(2)
+                if kv.locked { lockMark }
+                else if kv.glucoseWord != nil {
+                    if kv.spikes == 0 { MTStateMark(state: .done, label: "nem volt nagy kiugrás") }
+                    else { MTChip(text: "\(kv.spikes)", ink: .peach, symbol: "arrow.up.right")
+                        .accessibilityLabel("\(kv.spikes) várható kiugrás") }
+                }
             }
         }
+    }
+
+    private var lockMark: some View {
+        Image(systemName: "lock.fill").font(.system(size: 13, weight: .bold)).foregroundStyle(MT.ink3)
+            .frame(height: 26).accessibilityLabel("zárva")
     }
 
     // MARK: capture
 
     private var capture: some View {
         VStack(alignment: .leading, spacing: MT.s3) {
-            MTSectionHead(title: "Rögzítés", line: day.isToday ? nil : "Erre a napra kerül")
+            HStack(spacing: MT.s2) {
+                MTSectionHead(title: "Rögzítés")
+                if !day.isToday {
+                    Image(systemName: "calendar").font(.system(size: 14, weight: .semibold)).foregroundStyle(MT.leafText)
+                        .accessibilityLabel("Erre a napra kerül")
+                }
+            }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: MT.s3), count: 4), spacing: MT.s3) {
                 MTTile(object: "camera", title: "Fotó") { composeMeal(start(.photo)) }
                 MTTile(object: "notepad", title: "Szöveg") { composeMeal(start(.text)) }
@@ -200,12 +247,11 @@ struct MentaEtelPage: View {
         let times = Dictionary(uniqueKeysWithValues: kv.meals.map { ($0.id, KVModel.time($0.hour)) })
         return VStack(alignment: .leading, spacing: MT.s2) {
             MTSectionHead(title: day.isToday ? "Mai étkezések" : "Étkezések",
-                          line: meals.isEmpty ? nil : "\(meals.count) rögzítve · \(huInt(meals.reduce(0) { $0 + $1.kcal })) kcal")
+                          line: meals.isEmpty ? nil : "\(meals.count) · \(huInt(meals.reduce(0) { $0 + $1.kcal })) kcal")
                 .mtMargin()
             if meals.isEmpty {
                 MTEmpty(object: "basket-empty",
                         title: day.isToday ? "Még nem rögzítettél ma" : "Erre a napra nincs rögzített étkezés",
-                        text: "Fotóval, szöveggel vagy vonalkóddal rögzítheted.",
                         actionTitle: "Étkezés rögzítése") { composeMeal(start(.pick)) }
                     .mtMargin()
             } else {
@@ -226,7 +272,7 @@ struct MentaEtelPage: View {
     @ViewBuilder private func atlasNote(_ kv: KVModel) -> some View {
         if let meal = m.meals.last(where: { (m.etel.coach[$0.id]?.summary ?? m.etel.coach[$0.id]?.tagline) != nil }),
            let c = m.etel.coach[meal.id], let text = c.summary ?? c.tagline {
-            MTAtlasNote(eyebrow: "ATLAS · \(meal.name.uppercased())", text: text, moreTitle: "Az étkezés oldala") {
+            MTAtlasNote(eyebrow: "ATLAS · \(meal.name.uppercased())", text: text, moreTitle: "Részletek", moreSymbol: "chevron.right") {
                 shell.push(EtelRoute.meal(meal.id))
             }
             .mtMargin().mtAppear(3)
@@ -246,10 +292,12 @@ struct MentaEtelPage: View {
                         Text(kv.net != nil ? "Nettó energia" : (kv.burned == nil ? "Evett energia" : "Energia"))
                             .font(MT.label).foregroundStyle(MT.ink2)
                         MTPriceTag(value: hasData ? huInt(kv.net ?? kv.eaten) : nil, unit: "kcal", small: true)
-                        if kv.burned == nil, hasData {
-                            Text("nincs mozgásadat").font(MT.caption).foregroundStyle(MT.ink3)
-                        } else if let b = kv.burned {
-                            Text("\(huInt(kv.eaten)) evett · \(huInt(b)) égetett").font(MT.caption).foregroundStyle(MT.ink3)
+                        if let b = kv.burned {
+                            HStack(spacing: MT.s3) {
+                                Label(huInt(kv.eaten), systemImage: "fork.knife").accessibilityLabel("\(huInt(kv.eaten)) kcal evett")
+                                Label(huInt(b), systemImage: "flame.fill").accessibilityLabel("\(huInt(b)) kcal égetett")
+                            }
+                            .font(MT.caption).foregroundStyle(MT.ink3).labelStyle(.titleAndIcon)
                         }
                     }
                     Spacer(minLength: 0)
@@ -280,8 +328,11 @@ struct MentaEtelPage: View {
         MTBar(label: name,
               value: grams ? "\(Int(v.rounded())) g" : (share.map { "\(Int(($0 * 100).rounded())) %" } ?? "–"),
               fraction: grams ? (goal > 0 ? min(v / goal, 1) : nil) : share,
-              ink: ink,
-              line: goal > 0 ? "cél \(Int(goal.rounded())) g" : nil)
+              ink: ink)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(name)
+            .accessibilityValue((grams ? "\(Int(v.rounded())) g" : (share.map { "\(Int(($0 * 100).rounded())) %" } ?? "nincs adat"))
+                                + (goal > 0 ? ", cél \(Int(goal.rounded())) g" : ""))
     }
 
     // MARK: folds
@@ -291,20 +342,20 @@ struct MentaEtelPage: View {
         let all = KVFactor.all(kv.factors)
         let (met, known) = kv.goalsMet
         return VStack(spacing: MT.s4) {
-            MTFold(title: "Kaja-célok", line: known == 0 ? "nincs adat" : "\(met) / \(known) teljesült", startsOpen: open) {
+            MTFold(title: "Kaja-célok", line: known == 0 ? nil : "\(met) / \(known)", startsOpen: open) {
                 VStack(alignment: .leading, spacing: MT.s4) {
                     goalGroup("Energia és makrók", kv.goalsEnergy)
                     goalGroup("Érd el", kv.goalsTarget)
                     goalGroup("Ne lépd túl", kv.goalsLimit)
-                    MTPill(title: "Célok megnyitása", kind: .soft, symbol: "arrow.right") { shell.push(EtelRoute.goals) }
+                    HStack { Spacer(); MTIconPill(symbol: "chevron.right", label: "Célok megnyitása") { shell.push(EtelRoute.goals) } }
                 }
             }
             if !kv.meals.isEmpty {
-                MTFold(title: "Vércukorhatás ma", line: "becsült" + (kv.glucoseWord.map { " · \($0)" } ?? ""), startsOpen: open) {
+                MTFold(title: "Vércukorhatás ma", startsOpen: open) {
                     glucose(kv)
                 }
             }
-            MTFold(title: "Minőségi tényezők", line: "\(all.filter(\.hasData).count) tényező ma", startsOpen: open) {
+            MTFold(title: "Minőségi tényezők", line: "\(all.filter(\.hasData).count)", startsOpen: open) {
                 VStack(spacing: 0) {
                     ForEach(Array(all.enumerated()), id: \.element.key) { i, f in
                         if i > 0 { MTRule() }
@@ -331,7 +382,7 @@ struct MentaEtelPage: View {
             HStack {
                 Text("06:00").font(MT.caption).foregroundStyle(MT.ink3)
                 Spacer()
-                Text("becsült görbe, nem mérés").font(MT.caption).foregroundStyle(MT.ink3)
+                Text("becsült").font(MT.caption).foregroundStyle(MT.ink3)
                 Spacer()
                 Text("23:00").font(MT.caption).foregroundStyle(MT.ink3)
             }
@@ -348,25 +399,25 @@ struct MentaEtelPage: View {
         VStack(alignment: .leading, spacing: MT.s2) {
             MTSectionHead(title: "Még az ételről")
             VStack(spacing: 0) {
-                MTRow(symbol: "magnifyingglass", title: "Keresés", line: "Receptek, ételek, kamra — egy érintéssel rögzítheted") {
+                MTRow(symbol: "magnifyingglass", title: "Keresés") {
                     shell.push(EtelRoute.search)
                 }
                 MTRule()
-                MTRow(object: "cookbook", title: "Receptek", line: "Keress receptet, nézd meg, rögzítsd") { shell.push(EtelRoute.search) }
+                MTRow(object: "cookbook", title: "Receptek") { shell.push(EtelRoute.search) }
                 MTRule()
-                MTRow(object: "jars", title: "Kamra", line: "Az itthoni ételeid és a pontos adataik") { shell.push(EtelRoute.search) }
+                MTRow(object: "jars", title: "Kamra") { shell.push(EtelRoute.search) }
                 if menuVisible {
                     MTRule()
-                    MTRow(object: "calendar", title: "Heti menü", line: menuLine) {
+                    MTRow(object: "calendar", title: "Heti menü", line: menuLine.isEmpty ? nil : menuLine) {
                         shell.push(ShellPage.room(RoomEntry(.fuel, sub: "menu")))
                     }
                     MTRule()
-                    MTRow(object: "basket", title: "Bevásárlólista", line: listLine) {
+                    MTRow(object: "basket", title: "Bevásárlólista", line: listLine.isEmpty ? nil : listLine) {
                         shell.push(ShellPage.room(RoomEntry(.fuel, sub: "list")))
                     }
                 }
                 MTRule()
-                MTRow(symbol: "sparkles", title: "Kérdezd Atlast az ételről", line: "Mit egyek, mi hiányzik a mai napból?") {
+                MTRow(symbol: "sparkles", title: "Kérdezd Atlast az ételről") {
                     shell.chat(false)
                 }
             }
@@ -388,7 +439,7 @@ struct MentaEtelPage: View {
     }
 
     private var listLine: String {
-        guard let l = evad?.menu.list else { return "Mit vegyél a héten" }
+        guard let l = evad?.menu.list else { return "" }
         let live = l.items.filter { !$0.removed }
         return live.isEmpty ? "Még üres" : "\(live.count(where: \.checked)) / \(live.count) a kosárban"
     }
@@ -396,17 +447,17 @@ struct MentaEtelPage: View {
     // MARK: settings
 
     private var settings: some View {
-        MTFold(title: "Beállítások", line: "Étrend, ritmus, érzékenységek, kamra", startsOpen: Self.foldsOpen) {
+        MTFold(title: "Beállítások", startsOpen: Self.foldsOpen) {
             VStack(spacing: 0) {
-                MTRow(symbol: "slider.horizontal.3", title: "Étrend", line: "Étkezések felosztása, előbeállítás") { sheet = .diet }
+                MTRow(symbol: "slider.horizontal.3", title: "Étrend") { sheet = .diet }
                 MTRule()
-                MTRow(symbol: "clock", title: "Napi ritmus", line: "Mikor eszel általában") { sheet = .rhythm }
+                MTRow(symbol: "clock", title: "Napi ritmus") { sheet = .rhythm }
                 MTRule()
-                MTRow(symbol: "exclamationmark.shield", ink: .peach, title: "Érzékenységek", line: "Allergének, amiket figyelek") { sheet = .sensitivity }
+                MTRow(symbol: "exclamationmark.shield", ink: .peach, title: "Érzékenységek") { sheet = .sensitivity }
                 MTRule()
-                MTRow(symbol: "leaf", ink: .sky, title: "Kímélő mód", line: "Betegség, utazás, sérülés idejére") { sheet = .kimelo }
+                MTRow(symbol: "leaf", ink: .sky, title: "Kímélő mód") { sheet = .kimelo }
                 MTRule()
-                MTRow(symbol: "pills", ink: .plum, title: "Étrend-kiegészítők", line: "A lista szerkesztése") { sheet = .supplements }
+                MTRow(symbol: "pills", ink: .plum, title: "Étrend-kiegészítők") { sheet = .supplements }
                 MTRule()
                 MTRow(symbol: "barcode.viewfinder", title: "Étel a kamrába — vonalkóddal") { sheet = .add(.barcode) }
                 MTRule()

@@ -195,13 +195,12 @@ struct MentaNaploPage: View {
         let next = moments.first { if case .upcoming = $0.state { true } else { false } }
         if let open {
             MTHero(lead: "\(done) / 4 kész,", title: "\(adjective(open.slot)) most nyitva.",
-                   text: open.slot == "20:00" ? "Az esti lezárás után a nap egy helyen zárul." : nil,
                    object: open.slot == "20:00" ? "candle" : "notebook") {
-                VStack(spacing: MT.s2) {
+                HStack(spacing: MT.s3) {
                     MTPill(title: open.slot == "20:00" ? "Lezárom a napot" : "Most kitöltöm · \(open.title)") {
                         openPick(.cover(open.slot == "20:00" ? .este : .checkin))
                     }
-                    MTPill(title: "Írok egy sort", kind: .quiet, symbol: "square.and.pencil") { journalOpen = true }
+                    MTIconPill(symbol: "square.and.pencil", label: "Írok egy sort", kind: .quiet) { journalOpen = true }
                 }
             }
         } else if isToday {
@@ -209,14 +208,14 @@ struct MentaNaploPage: View {
                    title: done == 4 ? "szépen vitted a napot."
                        : next.map { "a következő: \($0.title), \(opensText($0))." } ?? "a nap további része szabad.",
                    object: "notebook") {
-                VStack(spacing: MT.s2) {
-                    MTPill(title: "Írok egy sort", symbol: "square.and.pencil") { journalOpen = true }
-                    MTPill(title: "Új bejelentkezés", kind: .quiet, symbol: "plus") { openPick(.cover(.checkin)) }
+                HStack(spacing: MT.s3) {
+                    MTPill(title: "Új bejelentkezés", symbol: "plus") { openPick(.cover(.checkin)) }
+                    MTIconPill(symbol: "square.and.pencil", label: "Írok egy sort", kind: .quiet) { journalOpen = true }
                 }
             }
         } else {
             MTHero(lead: "\(done) / 4 bejelentkezés", title: "volt ezen a napon.", object: "notebook") {
-                MTPill(title: "Hozzáírok egy sort", symbol: "square.and.pencil") { journalOpen = true }
+                MTIconPill(symbol: "square.and.pencil", label: "Hozzáírok egy sort", kind: .primary) { journalOpen = true }
             }
         }
     }
@@ -231,7 +230,7 @@ struct MentaNaploPage: View {
         let stress = averages.first { $0.id == "stress" }
         return MTTileRow(alignment: .center) {
             MTMetricTile(label: "Bejelentkezés", value: "\(done)", unit: "/ 4", object: "clock", ink: .leaf) {
-                MTChip(text: done == 4 ? "mind kész" : "\(4 - done) hátra", ink: done == 4 ? .leaf : .neutral)
+                fourDots(done: done)
             }
             MTMetricTile(label: "Energia", value: energy?.day.map(naploOneDecimal), unit: "/ 10", object: "heart", ink: .peach) {
                 deltaChip(energy)
@@ -243,8 +242,23 @@ struct MentaNaploPage: View {
     }
 
     @ViewBuilder private func deltaChip(_ a: NaploDayAverage?) -> some View {
-        if let a, let d = delta(a) { MTChip(text: d.text, ink: d.ink, symbol: d.symbol) }
-        else { MTChip(text: "nincs adat", ink: .neutral) }
+        if let a, let d = delta(a) {
+            MTChip(text: d.way == .flat ? "0" : d.text, ink: d.ink, symbol: d.way == .flat ? "equal" : d.symbol)
+                .accessibilityLabel(d.way == .flat ? "a szokott" : d.text)
+        }
+        else { MTGauge(value: nil, a11y: "nincs adat") }
+    }
+
+    /// The four check-ins as four segments (filled = done); „4 hátra” / „mind kész” live in the VoiceOver value.
+    private func fourDots(done: Int) -> some View {
+        HStack(spacing: 3) {
+            ForEach(0..<4, id: \.self) { i in
+                Capsule().fill(i < done ? MT.leaf : MT.track).frame(height: 8)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Bejelentkezések")
+        .accessibilityValue(done >= 4 ? "mind a négy kész" : "\(done) a négyből kész, \(4 - done) hátra")
     }
 
     /// The day against the week before it; nil when either side is missing (never a made-up zero).
@@ -283,9 +297,6 @@ struct MentaNaploPage: View {
                 if i > 0 { MTRule() }
                 momentRow(env, d: d, m: m, ledger: ledger)
             }
-            if moments.contains(where: { if case .done = $0.state { true } else { false } }) {
-                Text("Koppints egy kész bejelentkezésre a válaszaidért.").font(MT.caption).foregroundStyle(MT.ink3)
-            }
         }
         .padding(MT.s5)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -301,7 +312,7 @@ struct MentaNaploPage: View {
                     .compactMap { $0 }.joined(separator: " · "),
                   action: { withAnimation(MTMotion.component) { openSlot = isOpen ? nil : m.slot } }) {
                 HStack(spacing: MT.s2) {
-                    MTChip(text: "kész", ink: .leaf, symbol: "checkmark")
+                    MTStateMark(state: .done, label: "kész")
                     Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold)).foregroundStyle(MT.ink3)
                         .rotationEffect(.degrees(isOpen ? 180 : 0))
                 }
@@ -311,24 +322,26 @@ struct MentaNaploPage: View {
                 checkInDetail(env, d: d, c: c)
             }
         case .now:
-            MTRow(object: slotObject(m.slot), title: m.title, line: "most nyitva") {
-                MTPill(title: m.slot == "20:00" ? "Lezárom" : "Kitöltöm", kind: .soft, symbol: nil, wide: false) {
+            MTRow(object: slotObject(m.slot), title: m.title) {
+                MTCoin(symbol: m.slot == "20:00" ? "moon.stars.fill" : "play.fill",
+                       label: (m.slot == "20:00" ? "Lezárom" : "Kitöltöm") + " · most nyitva") {
                     openPick(.cover(m.slot == "20:00" ? .este : .checkin))
                 }
             }
         case .missed(let catchUp):
-            MTRow(object: slotObject(m.slot), title: m.title, line: "kimaradt") {
-                if catchUp {
-                    MTPill(title: "Pótlom", kind: .soft, symbol: nil, wide: false) {
-                        catchUpCover = NaploFourCover(date: d, slot: m.slot)
+            MTRow(object: slotObject(m.slot), title: m.title) {
+                HStack(spacing: MT.s2) {
+                    MTStateMark(state: .missed, label: "kimaradt")
+                    if catchUp {
+                        MTCoin(symbol: "arrow.uturn.backward", label: "Pótlom") {
+                            catchUpCover = NaploFourCover(date: d, slot: m.slot)
+                        }
                     }
-                } else {
-                    MTChip(text: "kimaradt", ink: .neutral)
                 }
             }
         case .upcoming(let at):
             MTRow(object: slotObject(m.slot), title: m.title, line: at.isEmpty ? "ébredés után" : at) {
-                MTChip(text: "később", ink: .neutral)
+                MTStateMark(state: .waiting, label: "később")
             }
             .opacity(0.8)
         }
@@ -373,10 +386,8 @@ struct MentaNaploPage: View {
 
     private func averagesSlab(_ items: [NaploDayAverage]) -> some View {
         VStack(alignment: .leading, spacing: MT.s4) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("A napod átlaga").font(MT.head).foregroundStyle(MT.ink)
-                Text("áthúzva: a megelőző hét átlaga").font(MT.caption).foregroundStyle(MT.ink3)
-            }
+            Text("A napod átlaga").font(MT.head).foregroundStyle(MT.ink)
+                .accessibilityHint("Az áthúzott szám a megelőző hét átlaga")
             LazyVGrid(columns: [GridItem(.flexible(), spacing: MT.s4), GridItem(.flexible(), spacing: MT.s4)],
                       alignment: .leading, spacing: MT.s4) {
                 ForEach(items) { a in
@@ -388,7 +399,7 @@ struct MentaNaploPage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            MTFold(title: "Napszakonként", line: "reggel · dél · délután · este") {
+            MTFold(title: "Napszakonként") {
                 VStack(alignment: .leading, spacing: MT.s4) {
                     ForEach(items) { a in
                         VStack(alignment: .leading, spacing: MT.s2) {
@@ -459,7 +470,7 @@ struct MentaNaploPage: View {
         let waterLine = water.map { w in w.target > 0 ? "\(naploWater(w.ml)) / \(naploWater(w.target))" : naploWater(w.ml) }
             ?? (etel.dayProblem != nil ? "most nem elérhető" : "–")
         return VStack(alignment: .leading, spacing: MT.s2) {
-            Text(isToday ? "Jelölők és víz" : "Jelölők és víz · ezen a napon").font(MT.head).foregroundStyle(MT.ink)
+            Text("Jelölők és víz").font(MT.head).foregroundStyle(MT.ink)
             MTRow(object: "glass", title: "Víz", line: waterLine) {
                 if water != nil {
                     MTCoin(symbol: "plus", label: "Két deci víz hozzáadása") { Task { markNote = await etel.addWater(200) } }
@@ -480,7 +491,7 @@ struct MentaNaploPage: View {
             }
             if isToday {
                 MTRule()
-                MTRow(object: "pills", title: "Kiegészítők", line: "mai adagok") { openPick(.quick(.supplements)) }
+                MTRow(object: "pills", title: "Kiegészítők") { openPick(.quick(.supplements)) }
             }
             MTRule()
             MTRow(object: "sneakers", title: "Sport rögzítése") { openPick(.quick(.sport)) }
@@ -527,7 +538,6 @@ struct MentaNaploPage: View {
 
     private func autoSlab(_ env: RitmusEnvironment, d: String, brief: Brief?) -> some View {
         let n = numbers(env, d: d, brief: brief)
-        let loading = brief == nil
         let stressWord: String? = n.stress.flatMap { s in
             switch s.tone {
             case .worse: "magasabb a szokottnál"
@@ -541,7 +551,7 @@ struct MentaNaploPage: View {
         return VStack(alignment: .leading, spacing: MT.s4) {
             Text("A telefon és az óra szerint").font(MT.head).foregroundStyle(MT.ink)
             MTBar(label: "Lépés",
-                  value: n.steps.map { "\(naploGrouped($0)) / \(naploGrouped(n.stepsGoal))" } ?? (loading ? "–" : "nincs adat"),
+                  value: n.steps.map { "\(naploGrouped($0)) / \(naploGrouped(n.stepsGoal))" } ?? "–",
                   fraction: n.steps.map { Double($0) / Double(max(n.stepsGoal, 1)) }, ink: .leaf)
             MTBar(label: "Kaja-pontszám", value: kajaValue, fraction: n.kaja.map { Double($0) / 100 }, ink: .peach)
             MTRule()
@@ -550,8 +560,9 @@ struct MentaNaploPage: View {
             MTRule()
             MTRow(object: "stopwatch", title: "Kardió", line: "\(n.kardio ?? 0) perc") { Color.clear.frame(width: 1, height: 1) }
             MTRule()
-            MTRow(object: "thermometer", title: "Stressz", line: stressWord ?? (n.stress == nil ? "nincs bejelentkezés" : nil)) {
+            MTRow(object: "thermometer", title: "Stressz") {
                 Text(n.stress.map { "\($0.value) / 10" } ?? "–").font(MT.num).foregroundStyle(stressInk).monospacedDigit()
+                    .accessibilityLabel(n.stress.map { "\($0.value) a tízből" + (stressWord.map { ", " + $0 } ?? "") } ?? "nincs bejelentkezés")
             }
         }
         .padding(MT.s5)
@@ -573,10 +584,8 @@ struct MentaNaploPage: View {
                 spoken: "\(letters[min(i, 6)]): " + (future ? "még nem jött el" : (count == 0 ? "nincs bejelentkezés" : "\(count) bejelentkezés")))
         }
         return VStack(alignment: .leading, spacing: MT.s3) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("A hét").font(MT.head).foregroundStyle(MT.ink)
-                Text("hány bejelentkezés volt naponta").font(MT.caption).foregroundStyle(MT.ink3)
-            }
+            Text("A hét").font(MT.head).foregroundStyle(MT.ink)
+                .accessibilityHint("Hány bejelentkezés volt naponta")
             MTColumns(columns: cols, height: 72) { key in
                 withAnimation(MTMotion.component) { day.pick(key: key) }
             }
@@ -594,7 +603,7 @@ struct MentaNaploPage: View {
         let doneSteps = store.done(hasHeti: has)
         return VStack(alignment: .leading, spacing: 0) {
             MTRow(object: "calendar", title: "A heted · " + store.range,
-                  line: store.current?.memoir?.title ?? (store.isDone ? "Lezártad a hetet" : "A múlt heted egy helyen"),
+                  line: store.current?.memoir?.title,
                   action: onHeted) {
                 HStack(spacing: MT.s2) {
                     if steps > 0 {

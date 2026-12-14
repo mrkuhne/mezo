@@ -110,6 +110,28 @@ Ring (one share of a whole, drawn once), bar with an optional target band (`MTBa
 with gaps kept as gaps), columns (a week; the selected column is leaf), ledger (adding up to one bold total). Colour by
 meaning only; the value is always also in text; charts are hidden from VoiceOver behind a spoken sentence.
 
+## 9a. Show, don't write (owner, 2026-12-14)
+
+> „tüntessük el a szövegeket, amiket fölöslegesen írunk, ahol lehet vizuálisan gauge, progress, szín mondjuk el az
+> érték irányát, mércéjét. meg ha valami egyértelmű nem kell kiírni, lehet gombokat használni pl mentés helyett pipa"
+
+On the five main pages (and the save buttons of their sheets):
+
+| Instead of | Menta shows | Kit |
+|---|---|---|
+| a word that judges a value („jó formában”, „Normál”, „Sávban”, „Magas”) | the value on its scale with the usual / target zone marked; the fill's colour says below (sky) · inside (leaf) · over (peach) | `MTGauge`, the Ma score band |
+| „még 580”, „Még 2,1 kg a célig”, „4 hátra” | progress toward the goal | `MTGauge`, segments, `MTRing` |
+| a state word („kimaradt”, „tervben”, „Kész”) | a small mark in the state's tone | `MTStateMark` |
+| „terem 100 % · sport 0 %” under every bar | one split bar per row, the legend once per card | `MTSplitBar` |
+| a delta in words („−0,3/hét”, „új alap: 2183 kcal”) | an arrow and a bare number; the new value in the price tag | `MTChip(symbol:)`, `MTPriceTag` |
+| „Mentés”, „Írok egy sort”, „Másik nap”, „Beszéljük meg”, „Igen / Nem” | check, pencil, calendar, chat bubble, check / cross | `MTIconPill`, `MTRoundButton`, `MTCoin` |
+| subtitles that explain a block („koppints egy napra…”), a date line the strip already shows | nothing | — |
+
+What stays written: section and tile names, numbers and units, what the person must read or answer (a question, a
+meal, an exercise, a time), the hero's two-tone sentence, and the empty / error / offline words. Every removed word
+moves into the replacing view's VoiceOver label, so nothing is lost for the screen reader. A gauge only uses a band the
+model already has; the kit never invents a target.
+
 ## 10. Light and dark
 
 Both come from the same tokens (`MT.dyn(light, dark)`), checked on every page. Dark is not inverted: the milk becomes

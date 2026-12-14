@@ -31,3 +31,19 @@ See shots/edzes (launch args below). Unchecked items are listed at the end of th
 ## States checked (launch args, all `-mtab edzes`)
 - `-edzesFul active` light/dark top + scrolled (`-mtScrollY 900|1500`), `-edzesFul running`, `-edzesFul rest`, `-edzesFul none` (dark), and the real preview model (no `-edzesFul`, `light-live.png`).
 - Not checked: other kinds (done/past/future/potlas/sport/unreachable/loading) — code paths only; calendar sheet; taps (cannot tap). The last two string edits (section line, `.none` lead) were made after the final build and not re-run.
+
+## Text cut (2026-12-14)
+
+| Words removed | What says it now (visual) | Where the words live (VoiceOver) |
+|---|---|---|
+| „MAI EDZÉS” in the eyebrow (workout day) | the lead „Mai edzés,” alone; eyebrow keeps „3. HÉT · 2. NAP” | the lead |
+| chip words „kezdés”, „gyakorlat”, „kb. hossz” | icon + value chips („17:30”, „62 perc”, „6”) | each chip: „17:30 kezdés” etc. |
+| „Sávban / Magas / Alacsony” under Kardió, Izom | `MTGauge` against the model's own band (low–high, scale 0–top), colour sky/leaf/peach | the model's `accessibility` text; calibrating keeps the short „Tanulom” chip |
+| „a héten” under Sport | done/planned segments (sky = done) | „A héten N a(z) M sportból megvolt” |
+| „koppints egy napra a részletekért”, „terem és sport együtt, ezen a héten”, „Kardió és izom a korábbi hetek sávjához mérve”, „N / M alkalom” | dropped (the blocks explain themselves) | — |
+| „Sávban · optimális sáv: 300–400” in the load fold | `MTGauge` with the band marked | „Kardió 342, Sávban, optimális sáv … között” |
+| per-muscle „terem 100 % · sport 0 %” | `MTSplitBar` (leaf gym / sky sport) inside the load bar, one legend (terem · sport) at the top | the muscle's `accessibility` text |
+| „Megvolt / Tervezett” chip on sport rows | `MTStateMark` (check / clock) | mark label |
+| door sub-lines (6 rows) | dropped; titles stay | — |
+
+Buttons that became icons: „Másik nap” → `calendar` icon pill (label „Másik nap”); „Sport rögzítése” → `plus` icon pill (label kept for VoiceOver); „Indítom” gained `play.fill` but keeps its one word (primary pill). Kept on purpose: week legend words (colours are not self-evident), „Most: <phase>”, „Aznapi mozgás” and „Mégis a mai napot csinálom” pills, „Részletek” link (kit section head only offers text), all empty/offline texts.

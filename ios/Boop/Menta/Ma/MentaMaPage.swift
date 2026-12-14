@@ -218,9 +218,8 @@ private struct MentaMaContent: View {
                 if waiting {
                     MTBone(width: 60, height: 10)
                 } else {
+                    // the band on the bar says „Mai cél 20–40 %” / „jó formában”; the words live in VoiceOver
                     MentaMaBand(fraction: r.fraction, band: r.band, over: r.over, ink: ink)
-                    Text(r.caption).font(MT.caption).foregroundStyle(MT.ink3).lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -364,7 +363,8 @@ struct MentaMaHero: View {
     let onChat: () -> Void
 
     var body: some View {
-        MTHero(eyebrow: past.map { MentaDay.format("MMMM d., EEEE", $0) }, lead: lead, title: title,
+        // a past day needs no date line: the week strip shows the picked day
+        MTHero(lead: lead, title: title,
                object: object, objectSize: 150) {
             if let next {
                 MTPill(title: next.title, kind: next.soft ? .soft : .primary, symbol: next.symbol, action: next.action)

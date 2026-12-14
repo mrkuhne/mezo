@@ -38,3 +38,20 @@ Real save of a weight (preview has no outbox: the failure line path only by read
 - Usual-range bands are text only ("Szokásos: a-b"), not drawn on the spark; the night bars have no band strip.
 - The metric-tile object overflows the tile's top right (kit behaviour).
 - Kit gap worked around with page-local views: trend card with spark, nudge slab, chip row.
+
+## Text cut (2026-12-14)
+
+| Words removed | What says it now | VoiceOver |
+|---|---|---|
+| Hero sub-sentence („9 mért érték, mind a saját szokásos sávodban.") when the ring exists (kept for empty / no-data states) | the Egészségfigyelő ring 9/9 below | hero title + ring label |
+| Hero chips naming the off values (off state, 5–6 lines → 4) when the headline already names them | the headline | headline |
+| Alvás tile chip „Normál" / „Rövidebb a szokásosnál" | `MTGauge`: last night on the 14-night scale with the usual band, colour = under / in / over | gauge label = the status text |
+| Súly tile chip „−0,3 kg / hét" | arrow chip (direction) + bare „0,3/hét" | „Trend: −0,3 kg / hét" |
+| Testadatok tile „Kész" / „N hiány" | `MTStateMark(.done)` / warn chip with the bare number | „Kész" / „N adat hiányzik" |
+| Alvás fold subtitle „Tegnap éjjel: 7 ó 12 p" (the tile shows it) | nothing (kept only for „Nincs éjszaka") | fold title + open content |
+| Egészségfigyelő caption „9 mért érték · a saját szokásodhoz mérve" | the ring | ring label (now „a saját szokásos sávodban") |
+| Trend cards „Szokásos: a–b" + status chip | `MTGauge` over the last value, usual band marked, colour = under / in / over (chip kept only without a band) | card label + „szokásos: a–b" |
+
+Buttons that became icons: Alvás „Rögzítés" → plus, „Részletek" → chevron.right (both folds), Súly „Mérés" → plus, weight sheet „Rögzítem" → primary checkmark (busy spinner and saved pill unchanged; `startFromLast` untouched).
+
+Kept on purpose: Súly fold „Cél: 78 kg · fogyás", „Még N kg a célig" (the model has no start/goal numbers, so no progress gauge), Testadatok footnote, the weight sheet's hint line (outside the allowed edit).

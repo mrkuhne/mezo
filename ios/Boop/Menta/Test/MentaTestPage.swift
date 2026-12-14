@@ -83,10 +83,11 @@ struct MentaTestPage: View {
         if s.hero.loading {
             MTSkeletonSlab(lines: 2, tall: true)
         } else {
-            MTHero(lead: day.isToday ? "A tested ma:" : "A tested aznap:", title: s.hero.headline, text: s.hero.sentence,
+            MTHero(lead: day.isToday ? "A tested ma:" : "A tested aznap:", title: s.hero.headline, text: s.hero.dial == nil ? s.hero.sentence : nil,
                    object: MTArt.figure(sex: testadatok?.profile?.sex), objectSize: 170) {
                 VStack(alignment: .leading, spacing: MT.s3) {
-                    if !s.hero.off.isEmpty { MentaTestChips(items: s.hero.off) }
+                    let unsaid = s.hero.off.filter { !s.hero.headline.localizedCaseInsensitiveContains($0) }
+                    if !unsaid.isEmpty { MentaTestChips(items: unsaid) }
                     pill(s)
                 }
             }
@@ -124,14 +125,18 @@ struct MentaTestPage: View {
         return MTTileRow {
             MTMetricTile(label: "Alvás", value: sleep?.value, unit: sleep?.unit, object: "pillow", ink: .sky,
                          action: onSleep) {
-                if let t = MentaTestStatus.short(s.sleep.status) { MTChip(text: t, ink: MentaTestStatus.ink(s.sleep.status)) }
+                sleepGauge(s)
             }
             .vkZoomSource(ShellPage.room(RoomEntry(.alvas)))
             .accessibilityLabel("Alvás" + (s.sleep.lastNight.map { ", \($0)" } ?? ", nincs éjszaka"))
             .accessibilityHint("Megnyitja az Alvás oldalt")
 
             MTMetricTile(label: "Súly", value: s.weight.kg, unit: "kg", object: "scale", ink: .leaf, action: onWeight) {
-                if let p = s.weight.pace { MTChip(text: p.replacingOccurrences(of: " kg / hét", with: "/hét"), ink: paceInk(s)) }
+                if let p = s.weight.pace {
+                    MTChip(text: Self.paceNumber(p) + "/hét", ink: paceInk(s),
+                           symbol: s.weight.paceUp == nil ? nil : (s.weight.paceUp == true ? "arrow.up.right" : "arrow.down.right"))
+                        .accessibilityLabel("Trend: " + p)
+                }
             }
             .vkZoomSource(ShellPage.room(RoomEntry(.suly)))
             .accessibilityLabel("Súly" + (s.weight.kg.map { ", \($0) kilogramm" } ?? ", nincs adat"))
@@ -139,11 +144,36 @@ struct MentaTestPage: View {
 
             MTMetricTile(label: "Testadatok", value: body.hasData && body.scene.base != "–" ? body.scene.base : nil,
                          unit: "kcal", object: "clipboard", ink: .peach, action: onTestadatok) {
-                if body.hasData { MTChip(text: body.missing > 0 ? "\(body.missing) hiány" : "Kész", ink: body.missing > 0 ? .sun : .leaf) }
+                if body.hasData {
+                    if body.missing > 0 {
+                        MTChip(text: "\(body.missing)", ink: .sun, symbol: "exclamationmark").accessibilityLabel("\(body.missing) adat hiányzik")
+                    } else {
+                        MTStateMark(state: .done, label: "Kész")
+                    }
+                }
             }
             .vkZoomSource(ShellPage.testadatok(.page))
             .accessibilityLabel("Testadatok és célok" + (body.hasData ? ", napi alap \(body.scene.base) kalória" : ""))
             .accessibilityHint("Megnyitja a testadatokat és a célokat")
+        }
+    }
+
+    /// „−0,3 kg / hét" → „0,3": the arrow says the direction, the sign is not repeated.
+    private static func paceNumber(_ pace: String) -> String {
+        var t = pace.replacingOccurrences(of: " kg / hét", with: "")
+        if let f = t.first, "−-+".contains(f) { t.removeFirst() }
+        return t
+    }
+
+    /// Last night against your own usual length: the colour says short / usual / long.
+    @ViewBuilder private func sleepGauge(_ s: TestState) -> some View {
+        if let last = s.sleep.nights.last ?? nil {
+            let lo = min(s.sleep.nights.compactMap { $0 }.min() ?? last, s.sleep.band?.lowerBound ?? last)
+            let hi = max(s.sleep.nights.compactMap { $0 }.max() ?? last, s.sleep.band?.upperBound ?? last)
+            MTGauge(value: last, scale: max(0, lo - 30)...(hi + 30), band: s.sleep.band,
+                    a11y: s.sleep.status?.text ?? "Tegnap éjjel: \(mentaTestMinutes(last))")
+        } else if let t = MentaTestStatus.short(s.sleep.status) {
+            MTChip(text: t, ink: MentaTestStatus.ink(s.sleep.status))
         }
     }
 
@@ -155,7 +185,7 @@ struct MentaTestPage: View {
 
     private func folds(_ s: TestState) -> some View {
         VStack(spacing: MT.s3) {
-            MTFold(title: "Alvás", line: s.sleep.lastNight.map { "Tegnap éjjel: \($0)" } ?? "Nincs éjszaka") { sleepDetail(s) }
+            MTFold(title: "Alvás", line: s.sleep.lastNight == nil ? "Nincs éjszaka" : nil) { sleepDetail(s) }
             MTFold(title: "Súly", line: s.weight.goal ?? s.weight.latestWhen) { weightDetail(s) }
             MTFold(title: "Testadatok és célok", line: bodyScene.scene.footnote) { bodyDetail }
         }
@@ -182,8 +212,8 @@ struct MentaTestPage: View {
                 }
             }
             HStack(spacing: MT.s2) {
-                MTPill(title: "Rögzítés", kind: .soft, symbol: nil, wide: false) { openPick(.quick(.sleep)) }
-                MTPill(title: "Részletek", kind: .quiet, symbol: nil, wide: false, action: onSleep)
+                MTIconPill(symbol: "plus", label: "Alvás rögzítése", kind: .soft) { openPick(.quick(.sleep)) }
+                MTIconPill(symbol: "chevron.right", label: "Alvás részletei", kind: .quiet, action: onSleep)
             }
         }
     }
@@ -208,8 +238,8 @@ struct MentaTestPage: View {
             if w.series.count > 1 { MTSpark(values: w.series.map { Optional($0) }, ink: .leaf, height: 60) }
             if let note = w.note { MTProblem(kind: .offline, text: note) }
             HStack(spacing: MT.s2) {
-                MTPill(title: "Mérés", kind: .soft, symbol: nil, wide: false) { weightSheet = true }
-                MTPill(title: "Részletek", kind: .quiet, symbol: nil, wide: false, action: onWeight)
+                MTIconPill(symbol: "plus", label: "Súly mérése", kind: .soft) { weightSheet = true }
+                MTIconPill(symbol: "chevron.right", label: "Súly részletei", kind: .quiet, action: onWeight)
             }
         }
     }
@@ -248,13 +278,12 @@ struct MentaTestPage: View {
                     Text("EGÉSZSÉGFIGYELŐ").font(MT.over).tracking(1.6).foregroundStyle(MT.ink3)
                     Text(s.hero.off.isEmpty ? "Minden a szokásos sávodban" : "\(dial.normal) a szokásos sávodban")
                         .font(MT.sub).foregroundStyle(MT.ink).fixedSize(horizontal: false, vertical: true)
-                    Text("\(dial.checked) mért érték · a saját szokásodhoz mérve").font(MT.caption).foregroundStyle(MT.ink3)
                 }
                 Spacer(minLength: 0)
             }
             .padding(MT.s5).frame(maxWidth: .infinity, alignment: .leading).mtMilk()
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("Egészségfigyelő: \(dial.normal) a \(dial.checked) mért értékből a szokásos sávodban")
+            .accessibilityLabel("Egészségfigyelő: \(dial.normal) a \(dial.checked) mért értékből a saját szokásos sávodban")
         } else if s.hero.connect {
             MTProblem(kind: .notice, text: "Nem látom az Egészség adataidat.", actionTitle: "Kapcsold össze") { connecting = true }
         }

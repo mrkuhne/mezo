@@ -61,7 +61,7 @@ struct MentaWeightSheet: View {
                 MTPill(title: saved, symbol: "checkmark") {}
                     .accessibilityLabel(saved)
             } else {
-                MTPill(title: "Rögzítem", busy: busy) { Task { await save() } }
+                MTIconPill(symbol: "checkmark", label: "Rögzítem", kind: .primary, busy: busy) { Task { await save() } }
             }
         }
         .mtSheet([.large])

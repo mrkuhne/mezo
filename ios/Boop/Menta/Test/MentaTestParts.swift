@@ -77,14 +77,20 @@ struct MentaTestTrendCard: View {
             } else {
                 Color.clear.frame(height: 44)
             }
-            if let usual { Text(usual).font(MT.caption).foregroundStyle(MT.ink3).lineLimit(1).minimumScaleFactor(0.8) }
-            if let text = MentaTestStatus.short(metric.status) { MTChip(text: text, ink: ink) }
+            if let last = metric.series.compactMap({ $0 }).last, let band = metric.band {
+                let all = metric.series.compactMap { $0 } + [band.lowerBound, band.upperBound]
+                let lo = all.min() ?? 0, hi = all.max() ?? 1, pad = max((hi - lo) * 0.15, 0.01)
+                MTGauge(value: last, scale: (lo - pad)...(hi + pad), band: band,
+                        a11y: [usual, MentaTestStatus.short(metric.status)].compactMap { $0 }.joined(separator: ", "))
+            } else if let text = MentaTestStatus.short(metric.status) {
+                MTChip(text: text, ink: ink)
+            }
         }
         .padding(MT.s4)
         .frame(width: 184, alignment: .leading)
         .mtMilk(radius: 24)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(metric.accessibility)
+        .accessibilityLabel(metric.accessibility + (usual.map { ", " + $0.lowercased() } ?? ""))
     }
 }
 

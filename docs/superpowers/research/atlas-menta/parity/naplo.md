@@ -36,3 +36,27 @@ Tapping anything (no taps): journal save, offline pending look, steppers, catch-
 - Gym/close catch-up and meal photos (only in legacy `NaploDayDetail`) not brought back, as before; check-in catch-ups kept.
 - Journal list is ledger-only (audit trap 7), unchanged.
 - The "+" sheet's Napló tile still opens the old `JournalSheet`.
+
+## Text cut (2026-12-14)
+
+| Words removed | What says it now | Where the words live (VoiceOver) |
+|---|---|---|
+| Hero „Az esti lezárás után a nap egy helyen zárul." | nothing (restated the title) | – |
+| Tile „4 hátra" / „mind kész" | four segments, filled = done | „Bejelentkezések", value „1 a négyből kész, 3 hátra" |
+| Tile „nincs adat" (Energia, Feszültség) | the dash + an empty `MTGauge` track | gauge label „nincs adat" |
+| Tile delta „a szokott" | `equal` symbol + 0 in a neutral chip | chip label „a szokott" |
+| Row „kész" chip | `MTStateMark(.done)` | „kész" |
+| Row line „kimaradt" / chip | `MTStateMark(.missed)` | „kimaradt" |
+| Row chip „később" | `MTStateMark(.waiting)` | „később" |
+| Row line „most nyitva" | the coin (play / moon) | „Kitöltöm · most nyitva", „Lezárom · most nyitva" |
+| „Koppints egy kész bejelentkezésre…" | nothing (the row's chevron opens it) | row value „nyitva / zárva" |
+| „áthúzva: a megelőző hét átlaga" | the struck-through number | hint on the title |
+| Fold line „reggel · dél · délután · este" | the R/D/Du/E column labels | – |
+| „· ezen a napon" in the marks title | the page's selected-day header | – |
+| Line „mai adagok" (Kiegészítők) | – | – |
+| Stress row „magasabb a szokottnál" etc. | number colour (berry / leaf) | number label „6 a tízből, magasabb a szokottnál" |
+| Steps „nincs adat" | the dash | – |
+| „hány bejelentkezés volt naponta" (A hét) | the column heights | hint on the title |
+| A heted line „Lezártad a hetet" / „A múlt heted egy helyen" | the ring (shows „kész") | – |
+
+Buttons that became icons: hero „Írok egy sort" → `square.and.pencil` icon pill beside the primary pill (past day: icon pill alone, „Hozzáírok egy sort"); „Kitöltöm" / „Lezárom" → coin `play.fill` / `moon.stars.fill`; „Pótlom" → coin `arrow.uturn.backward`; journal sheet „Mentem" → `checkmark` icon pill (busy and disabled kept). Kept as words on purpose: the primary hero pill, the journal slab's „Írok egy sort" pill, „A jelölőket csak az elmúlt 7 napra…" (explains missing steppers).

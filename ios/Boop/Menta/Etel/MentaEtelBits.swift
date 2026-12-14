@@ -110,20 +110,20 @@ struct MentaEtelJobCard: View {
     @ViewBuilder private var actions: some View {
         switch card.state {
         case .waiting:
-            small("Elvetem", .quiet) { onAction(.discard, card) }
+            icon("xmark", "Elvetem", .quiet) { onAction(.discard, card) }
         case .ready:
-            small("Megnézem", .soft) { onAction(.edit, card) }
-            small("Elvetem", .quiet) { onAction(.discard, card) }
+            icon("chevron.right", "Megnézem", .soft) { onAction(.edit, card) }
+            icon("xmark", "Elvetem", .quiet) { onAction(.discard, card) }
         case .failed:
-            small("Újra", .soft) { onAction(.retry, card) }
-            small("Elvetem", .quiet) { onAction(.discard, card) }
+            icon("arrow.clockwise", "Újra", .soft) { onAction(.retry, card) }
+            icon("xmark", "Elvetem", .quiet) { onAction(.discard, card) }
         case .photoWaiting:
-            small("Fotó feltöltése", .soft) { onAction(.retryPhoto, card) }
+            icon("arrow.up", "Fotó feltöltése", .soft) { onAction(.retryPhoto, card) }
         }
     }
 
-    private func small(_ title: String, _ kind: MTPill.Kind, _ action: @escaping () -> Void) -> some View {
-        MTPill(title: title, kind: kind, symbol: nil, wide: false, action: action)
+    private func icon(_ symbol: String, _ label: String, _ kind: MTIconPill.Kind, _ action: @escaping () -> Void) -> some View {
+        MTIconPill(symbol: symbol, label: label, kind: kind, action: action)
     }
 }
 
