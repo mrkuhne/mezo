@@ -35,6 +35,9 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSessionEn
     /** Is a workout of this template day running (an {@code active} instance)? Guards structural day saves. */
     boolean existsByCreatedByAndTemplateSessionIdAndStatus(UUID createdBy, UUID templateSessionId, String status);
 
+    /** Has any workout of this template been started (an instance of any status)? */
+    boolean existsByCreatedByAndTemplateSessionId(UUID createdBy, UUID templateSessionId);
+
     /** A workout instance of the run in the given status (e.g. a running one: {@code active}) — mezo-r36n9.288.28. */
     boolean existsByCreatedByAndMesocycleIdAndStatusAndTemplateSessionIdIsNotNull(UUID createdBy, UUID mesocycleId,
         String status);

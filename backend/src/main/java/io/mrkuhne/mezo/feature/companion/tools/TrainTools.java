@@ -86,6 +86,7 @@ public class TrainTools {
     // dayContentLine's effective planned session: the per-date lighten overlay (mezo-d58h.5 — the AI must not
     // contradict the "lighten tomorrow" card) and, since Boop B7 K3 (mezo-r36n9.17), the ledger's move + lighten.
     private final EffectivePlanService effectivePlan;
+    private final io.mrkuhne.mezo.feature.train.service.ExerciseCatalogLookup exerciseCatalog;
 
     @Tool(name = "get_training_log", description = "Múltbeli edzésnapló megadott ablakra scope szerint: "
             + "scope=latest — a legutóbbi sorozatokkal rögzített gym-edzés, az újabb üres lezárások jelzésével; "
@@ -481,6 +482,34 @@ public class TrainTools {
                 .flatMap(w -> w.getSessions().stream()
                         .filter(sess -> sess.getDayOfWeek() != null && sess.getDayOfWeek() == dow)
                         .findFirst());
+    }
+
+    @Tool(name = "get_exercise_catalog", description = "A gyakorlatkatalógus izomcsoportonként: a gyakorlatok pontos neve, "
+            + "fajtája (összetett / izolációs) és eszköze. Egyedi edzés összeállításához ebből válassz, a nevet pontosan "
+            + "így add tovább.")
+    public String getExerciseCatalog(
+            @ToolParam(required = false, description = "Izomcsoportok vesszővel: chest, shoulder, back, biceps, triceps, "
+                    + "quad, ham, glute, calf, core, traps. Üresen mind.") String muscles,
+            ToolContext toolContext) {
+        java.util.List<String> wanted = muscles == null || muscles.isBlank() ? java.util.List.of()
+            : java.util.Arrays.stream(muscles.toLowerCase(java.util.Locale.ROOT).split("[,\\s]+"))
+                .filter(s -> !s.isBlank()).toList();
+        StringBuilder out = new StringBuilder("Gyakorlatkatalógus (név · izom · fajta · eszköz):\n");
+        String group = null;
+        for (io.mrkuhne.mezo.feature.train.service.ExerciseCatalogLookup.Entry e : exerciseCatalog.all()) {
+            String muscle = e.muscle() == null ? "" : e.muscle();
+            if (!wanted.isEmpty() && wanted.stream().noneMatch(muscle::startsWith)) {
+                continue;
+            }
+            if (!muscle.equals(group)) {
+                out.append("[").append(muscle).append("]\n");
+                group = muscle;
+            }
+            out.append("- ").append(e.name()).append(" · ")
+                .append("compound".equals(e.type()) ? "összetett" : "plyo".equals(e.type()) ? "plyo" : "izolációs")
+                .append(" · ").append(e.equipment()).append("\n");
+        }
+        return group == null ? "Gyakorlatkatalógus: " + ToolText.NO_DATA : out.toString();
     }
 
     @Tool(name = "get_exercise_records", description = "Egyéni csúcsok (PR) és becsült 1RM (e1RM, Epley) "

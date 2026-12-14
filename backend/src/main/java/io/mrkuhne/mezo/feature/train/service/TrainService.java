@@ -51,6 +51,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -683,6 +684,32 @@ public class TrainService {
             customRecommender.recommend(fresh, all, inputs, style.style(), true);
         }
         return fresh.stream().map(TrainService::asInput).toList();
+    }
+
+    /** The wire name of the style a new custom workout is stamped with (the card says so). */
+    @Transactional(readOnly = true)
+    public String customStyleWire(UUID createdBy) {
+        return customStyle(createdBy).style().wire();
+    }
+
+    /**
+     * A custom workout's identity for the chat card's undo (mezo-r36n9.449): empty when it is gone, else its rows as
+     * {@code name sets×min–max} lines, so a changed one can be told apart from the one the card saved.
+     */
+    @Transactional(readOnly = true)
+    public Optional<String> customWorkoutFingerprint(UUID createdBy, UUID id) {
+        return workoutSessionRepository.findById(id)
+            .filter(t -> createdBy.equals(t.getCreatedBy()) && "custom".equals(t.getOrigin()))
+            .map(t -> t.getType() + "\n" + exerciseRepository
+                .findByCreatedByAndWorkoutSessionIdInOrderByOrderIndexAsc(createdBy, List.of(id)).stream()
+                .map(x -> x.getName() + " " + x.getWorkingSets() + "x" + x.getRepMin() + "-" + x.getRepMax())
+                .collect(java.util.stream.Collectors.joining("\n")));
+    }
+
+    /** Has he started this custom workout at least once (any instance)? */
+    @Transactional(readOnly = true)
+    public boolean customWorkoutStarted(UUID createdBy, UUID id) {
+        return workoutSessionRepository.existsByCreatedByAndTemplateSessionId(createdBy, id);
     }
 
     /** The style a custom workout's new rows get: the current run's, else balanced; techniques as the run allows. */

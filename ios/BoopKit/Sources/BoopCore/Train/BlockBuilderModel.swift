@@ -77,6 +77,8 @@ public final class BlockBuilderModel {
     public var isCustom: Bool { if case .custom = source { true } else { false } }
     /// Edited apart from any run (a template or a custom workout): no proposals, coverage, lock or discard.
     public var isDetached: Bool { isTemplate || isCustom }
+    /// The rows a new custom workout opens with (the chat card's draft, mezo-r36n9.449); empty for a blank one.
+    public var seed: [WireExercise] = []
     /// The custom workout's name as he types it (`.custom` only).
     public var customName: String = ""
     /// The name as last loaded or saved.
@@ -168,22 +170,25 @@ public final class BlockBuilderModel {
             templateBase = t
             return try Self.block(of: t)
         case .custom(let id):
-            guard let id else { return Self.block(of: WireCustomWorkout(id: "new", name: customName, exercises: [])) }
+            // The style new rows get on the server (mezo-r36n9.449): the running block's, else balanced. With it the
+            // evaluator returns the recommendations and the rep range shows „ajánlott".
+            let style = (try? await client.runningBlock())?.trainingStyle ?? "balanced"
+            guard let id else { return Self.block(of: WireCustomWorkout(id: "new", name: customName, exercises: seed), style: style) }
             guard let w = try await client.customWorkouts().first(where: { $0.id == id }) else { throw .notFound }
             customName = w.name
             savedCustomName = w.name
-            return Self.block(of: w)
+            return Self.block(of: w, style: style)
         }
     }
 
     /// One custom workout as a one-day block: day `c0`, rows `c0-<i>`, techniques on (mezo-r36n9.352). The evaluator
     /// requires a weekday and a non-empty day type (`MesoDayInput` minLength 1): a custom workout has no weekday, so it
     /// stands on Monday (its sport-same-day hint is never shown) and an unnamed one is „Egyedi edzés".
-    static func block(of w: WireCustomWorkout) -> WireBlock {
+    static func block(of w: WireCustomWorkout, style: String? = "balanced") -> WireBlock {
         let type = w.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Egyedi edzés" : w.name
         let rows = w.exercises.enumerated().map { i, e -> WireExercise in var e = e; e.id = "c0-\(i)"; return e }
         return WireBlock(id: w.id, title: w.name, shortTitle: nil, status: "custom", weeks: 1, currentWeek: 0,
-                         phaseCurve: ["MAV"], musclePriorities: nil, sportGroups: nil, trainingStyle: "balanced",
+                         phaseCurve: ["MAV"], musclePriorities: nil, sportGroups: nil, trainingStyle: style,
                          techniquesEnabled: true, weeklyReviewMode: nil, startDate: nil,
                          days: [WireDay(id: "c0", day: "Hét", type: type, muscle: nil, muscleAccent: nil, note: nil, exercises: rows)])
     }

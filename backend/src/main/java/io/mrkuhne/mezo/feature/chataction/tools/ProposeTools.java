@@ -215,6 +215,39 @@ public class ProposeTools {
                 ActionPayload.of("title", title, "lengthDays", lengthDays, "watch", watch), correction);
     }
 
+    @Tool(name = "propose_questions", description = "Kérdéskártyát küld koppintós válaszokkal (mennyi ideje van, hogy érzi "
+            + "magát, mennyire nyomná, és ha van betervezett edzése, helyette vagy mellé). Egyedi edzés összeállítása előtt "
+            + "MINDIG ez az első lépés; a kérdéseket az app adja, te ne kérdezd őket szövegben.")
+    public String questions(
+            @ToolParam(required = false, description = "Miről: workout (egyedi edzés mára). Alapértelmezés: workout.") String topic,
+            ToolContext context) {
+        return drafter.draft(context, "questions", ActionPayload.of("topic", topic), false);
+    }
+
+    /** One exercise of a custom workout as Boop asks for it. */
+    public record WorkoutExercise(
+            @ToolParam(description = "A gyakorlat neve PONTOSAN úgy, ahogy a get_exercise_catalog adja.") String name,
+            @ToolParam(required = false, description = "Munkasorozatok száma, 1–10; alapértelmezés: 3.") Integer sets) {}
+
+    @Tool(name = "propose_custom_workout", description = "Kártyát készít egy mára összeállított egyedi konditermi edzéshez. "
+            + "Csak a kérdéskártya megválaszolása után, a válaszokhoz igazítva (idő → gyakorlatszám és sorozatok, fáradt "
+            + "vagy fáj valami → kevesebb, kímélt izom). A gyakorlatokat a get_exercise_catalog nevei közül válaszd; az "
+            + "ismétlést, a tartalékot, a technikát, a kihívást és a súlyt az app állítja be.")
+    public String customWorkout(
+            @ToolParam(description = "Rövid név a fókuszról, pl. Mell–váll.") String name,
+            @ToolParam(description = "A gyakorlatok sorrendben, 1–12.") List<WorkoutExercise> exercises,
+            @ToolParam(required = false, description = "Ha ma van betervezett edzése: true = helyette, false = mellé "
+                    + "(a kérdéskártya válasza szerint).") Boolean replacesPlanned,
+            @ToolParam(required = false, description = "A kérdéskártya válasza: easy, medium vagy hard; easy esetén nincs "
+                    + "technika és kihívás.") String effort,
+            @ToolParam(required = false, description = PLAN_CORRECTION) Boolean correction,
+            ToolContext context) {
+        List<java.util.Map<String, Object>> rows = exercises == null ? List.of() : exercises.stream()
+            .map(x -> ActionPayload.of("name", x.name(), "sets", x.sets())).toList();
+        return drafter.draft(context, "custom_workout", ActionPayload.of("name", name, "exercises", rows,
+                "replacesPlanned", replacesPlanned, "effort", effort), correction);
+    }
+
     @Tool(name = "propose_recipe", description = "Kártyát készít egy új recepthez; a hozzávalókat, a lépéseket és a "
             + "tápanyagokat az app írja meg a kamrájából. Egy meglévő receptet nem módosít.")
     public String recipe(
@@ -400,8 +433,8 @@ public class ProposeTools {
 
     @Tool(name = "propose_open_screen", description = "Gombot készít, amely megnyitja azt a képernyőt, ahol a user maga "
             + "elvégezheti, amire itt nincs kártya. Használd, ha olyat kér, amihez nincs másik propose_ eszköz (például meglévő "
-            + "recept vagy szokás átírása, edzésblokk, egyedi edzés összeállítása), vagy fotóról kér étkezést. Gyógyszeradaghoz soha. Képernyők: ma (a nap), naplo (naplóbejegyzések), "
-            + "edzes (edzésterv, gyakorlatok, előzmények), sajat_edzes (Egyedi edzés: saját edzés összeállítása, mentése és indítása), etel (étkezések, receptek, kamra), alvas, suly "
+            + "recept vagy szokás átírása, edzésblokk), vagy fotóról kér étkezést. Gyógyszeradaghoz soha. Képernyők: ma (a nap), naplo (naplóbejegyzések), "
+            + "edzes (edzésterv, gyakorlatok, előzmények), sajat_edzes (Egyedi edzés: ha ő maga akarja összerakni, vagy a mentett egyedi edzéseit nézné), etel (étkezések, receptek, kamra), alvas, suly "
             + "(testsúly, súlycél), test (alvás és súly összefoglaló), testadatok (pulzus, mért adatok), a_heted (heti összegzés).")
     public String openScreen(
             @ToolParam(description = "A képernyő neve a felsoroltak közül.") String screen,

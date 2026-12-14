@@ -78,7 +78,7 @@ public class TurnPlanner {
 
     /** Only when a plan card is on offer (mezo-r36n9.414). */
     static final String PLAN_RULES = """
-            NAGYOBB TERVEK (szokás, recept, heti menü, kísérlet, Rutin): a vázlat a beszélgetés vége, nem az eleje.
+            NAGYOBB TERVEK (szokás, recept, heti menü, kísérlet, Rutin, egyedi edzés): a vázlat a beszélgetés vége, nem az eleje.
             - Előbb kérd le, amit az app már tud róla (súly, cél, edzések, alvás, étkezések, kamra, szokások); amit a
               lekérdezés megválaszol, azt soha ne kelljen megkérdezni.
             - Akkor készítsd el, ha megvan a lényeg: mit szeretne és miért. Ha ez még hiányzik, ne készíts kártyát, a
@@ -86,6 +86,12 @@ public class TurnPlanner {
               azzal, amit tudsz.
             - „Csináld meg, ahogy gondolod”, „mehet”, „válassz te” = azonnal készítsd el, a hiányzókat feltételezd.
             - Kész recept vagy heti menü kérésénél nem kell kérdés: rögtön készíthető.
+            - Egyedi edzés mára: az első lépés mindig a propose_questions (topic=workout), még akkor is, ha sokat
+              elmondott; szöveges kérdés helyett ez kérdez. Ha már megválaszolta (az üzenete a kérdéskártya válaszai,
+              vagy a kártyák között kész kérdéskártya áll), akkor get_exercise_catalog a szükséges izomcsoportokra, majd
+              propose_custom_workout a katalógus pontos neveivel, a válaszok szerint: idő → gyakorlatszám (30 perc: 3–4,
+              45: 4–5, 1 óra: 5–6, 75+: 6–8), fáradt → kevesebb sorozat, fáj valami → azt a részt kíméld, és ha a
+              betervezett edzésről is válaszolt, replacesPlanned annak megfelelően.
             - Heti menüre mindig a propose_menu való, azonnal, lekérdezés nélkül: a Rutint, a recepteket és a
               kereteket maga ellenőrzi, és megmondja, ha valami hiányzik. Ilyenkor propose_open_screen nem kell.
             - Ha egy még koppintásra váró tervet javít („inkább este”, „legyen két hét”, „a keddi vacsora legyen más”),
@@ -156,7 +162,7 @@ public class TurnPlanner {
     }
 
     private static final java.util.Set<String> PLAN_TOOLS = java.util.Set.of("propose_habit", "propose_recipe",
-        "propose_menu", "propose_experiment", "propose_rutin");
+        "propose_menu", "propose_experiment", "propose_rutin", "propose_custom_workout");
 
     private Optional<ValidatedPlan> plan(String system, String turnContext,
             List<CompanionLlm.Turn> history, String userMessage, List<ToolCallback> callbacks) {
