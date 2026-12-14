@@ -18,6 +18,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
+> **Change 2026-12-14 (tier chooser, purchases, Free doors, `mezo-r36n9.458` Task 11):** `BoopCore/Credit/StorePurchaser.swift` (StoreKit 2 behind `StoreBackend`: purchase with `appAccountToken` = user id → `POST /api/credit/apple/transactions` → `finish()` only after the server applied it → counter refresh; `Transaction.updates` started off the launch path in `RootView`; restore = `AppStore.sync` + current entitlements), `Kredit/SzintValaszto.swift` (spike `FSzintek`; lines from the server's tier rows via `KeretemLabels.tierLines`, App Store prices, the trial tag while eligible) and `Kredit/CreditPackSheet.swift`, opened from Keretem and from the unlock sheet only when `storeEnabled`. `CreditPay` (Free with the gates on) adds `payWithCredit` to every chat question and `pay=true` to meal recognition, and the chat prompt / photo line show the price; a Free question refused for credit (stream 402) raises the unlock sheet. Preview: `-previewCreditStore YES`. See [credit](credit.md).
+
 > **Change 2026-12-14 (App Store purchases, `mezo-r36n9.458` Task 10):** the synced contract carries `postAppleTransaction` / `postAppleNotification` (the app posts StoreKit transactions in Task 11). See [credit](credit.md).
 
 > **Change 2026-12-14 (credit for logging, `mezo-r36n9.458`):** every outbox delivery bumps `RitmusEnvironment.deliveredTick`; `CreditTriggers` re-reads the credit overview then (and on a finished meal or workout), so the header counter rolls up after a log earns; `-previewCreditEarn YES` simulates it.
