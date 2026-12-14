@@ -33,3 +33,22 @@ The measured eval baseline comes from slice 1.1.
   phase 5 trimmed to observability + legacy retirement; quick wins (iOS deletion, quoted/English forget, lexical
   timeout) placed inside phases 1 and 4; baseline first.
 - `mezo-zj22n` / `feat/atlas-memory` (another tool's, 0 commits) left untouched; superseded note added.
+
+### 2026-12-14 · abandoned Codex attempt — harvest in phase 1 (mezo-zj22n)
+Found uncommitted in the main checkout (branch `feat/atlas-memory`, base 5bafc1827, last edit 11:11); the owner
+deleted that Codex session. Archived unreviewed as branch **`archive/codex-atlas-2026-12-14`** (27 files changed,
++341/−40, plus 2 new classes and `docs/memory-intelligence/` 4 short docs). Not merged, no switches. Its own baseline
+doc claims 137 focused tests green and v1 holdout Recall@5 .60 (legacy) → .96 (NEW). What it covers — **the
+phase-1 plan session must review it and reuse what holds up** (re-test everything; it changes behaviour unswitched):
+- 1.3: nullable `triggerMessageId` (iOS drawer forget, F04/F05); English forget regex; quoted text never a forget;
+  "felejtsd el mindent / forget everything" asks for scope instead of acting; forgotten messages and their paired
+  replies dropped from model history and paged tool reads (`AiMessageRepository.historyForModel`).
+- 1.2/1.4: `FactVisibility` — one "current fact" rule (not deleted, in prompt, not superseded, valid_from/valid_to
+  vs the owner's today) used by `KnowledgeFactRepository`, `PersonalRecordQuery`, `GraphTraversalQuery` (graph nodes
+  re-check their source fact); learned_fact readable by tools only when accepted and promoted unchanged.
+- 1.4: extraction no longer sees the assistant reply as evidence; `MemoryEvidence.untrusted` drops quoted /
+  translated / hypothetical / instruction-like text; 500-char cap; "only direct user claims" prompt line.
+- Privacy: retrieval-audit retention by cutoff over all rows (inactive accounts too), not per active user.
+- Retrieval: dense query ranks first, then applies the source-visibility filter (`offset 0` subquery); English
+  small-talk / reference words in `MemoryQueryAnalyzer`; `MemoryRetrievalDeterministicEvalIT` gains an optional
+  `-Datlas.scale=true` 100–5000-thread scale run.
