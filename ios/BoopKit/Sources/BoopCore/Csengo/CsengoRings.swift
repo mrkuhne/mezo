@@ -11,6 +11,9 @@ public struct CsengoRing: Equatable, Sendable {
     public let body: String
     /// What a tap opens: `csengo:menu` or `csengo:suly`.
     public let route: String
+    public init(id: String, at: Date, title: String, body: String, route: String) {
+        self.id = id; self.at = at; self.title = title; self.body = body; self.route = route
+    }
 }
 
 public enum CsengoRoute {
