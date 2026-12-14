@@ -78,7 +78,10 @@ struct KeretemPage: View {
     // MARK: hero
 
     private func hero(_ o: CreditOverview) -> some View {
-        HStack(alignment: .center, spacing: 18) {
+        // at the accessibility sizes the ring goes above the words, so a sentence never breaks inside a word
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 18)) : AnyLayout(HStackLayout(alignment: .center, spacing: 18))
+        return layout {
             KeretemRing(balance: o.balanceTenths, ceiling: max(o.ceilingTenths, 100), next: o.nextGrantTenths, hue: hue)
                 .frame(width: 128, height: 128)
             VStack(alignment: .leading, spacing: 8) {
