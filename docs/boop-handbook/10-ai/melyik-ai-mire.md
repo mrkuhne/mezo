@@ -12,14 +12,15 @@ osszefoglalo: Az app két szolgáltatót használ — az OpenAI ír és gondolko
 ## Mit csinál
 | Feladat | Ki csinálja (élesben) | Szint |
 |---|---|---|
-| Chat, mélyebb kérdés (miért, hogyan, tanács, több nap értelmezése): a „mit kell elővenni?” gondolkodás és a válasz | OpenAI, okos modell | okos |
-| Chat, egyszerű kérés (rögzítés, egy dolog létrehozása, rövid kérdés a saját adatról, köszönés) | OpenAI, olcsó modell, kevés gondolkodással | olcsó |
+| Chat, mélyebb kérdés (miért, hogyan, tanács, több nap értelmezése): a „mit kell elővenni?” gondolkodás és a válasz | OpenAI, okos modell (6.1 Terra) | okos |
+| Chat, egyszerű kérés (rögzítés, egy dolog létrehozása, rövid kérdés a saját adatról, köszönés) | OpenAI, olcsó modell (6 Luna), kevés gondolkodással | olcsó |
 | A chat előszűrője: egyszerű vagy mélyebb a kérés? | OpenAI, olcsó modell | olcsó |
 | Reggeli összefoglaló szövege, egymondatos sorok, étkezés-értékelés, napi üzenetek | OpenAI, olcsó modell | olcsó |
-| Háttérmunkák a felhasználónak: napi kártyák, heti áttekintés, emlékkönyv, előrejelzés, kihívás, Boop karakterének frissítése, tények összefésülése, rólad szóló profil | OpenAI, olcsó modell (2026-12-14 óta) | olcsó |
-| Hipotézisek és a Szkeptikus | OpenAI, okos modell | okos |
+| Háttérmunkák, írás-igényesek: napi kártyák, heti áttekintés, emlékkönyv, rólad szóló profil | OpenAI, okos modell (6.1 Terra) | okos |
+| Háttérmunkák, rövidek: előrejelzés, kihívás, Boop karakterének frissítése, tények összefésülése (ez kevés gondolkodással) | OpenAI, olcsó modell (6 Luna) | olcsó |
+| Hipotézisek és a Szkeptikus | OpenAI, erős modell (6.2 Sol) | erős |
 | Hang leírása szöveggé (hangnapló, chat-mikrofon szerver oldali tartaléka) | Google Gemini | hang |
-| Fotók (étkezésfotó, címkefotó, alvás-képernyőkép) | Google Gemini | kép |
+| Fotók (étkezésfotó, címkefotó, alvás-képernyőkép) | OpenAI, olcsó modell (6 Luna) | kép |
 | Emlékek beágyazása (keresési lenyomat) | OpenAI kis beágyazó modell (B0 óta) | beágyazás |
 
 ## Hogyan működik
@@ -47,16 +48,23 @@ modellen, egy chatkérdés pedig átlagosan 6,5 cent, akkor is, ha csak egy toj�
 felhasználónként havi 20 dollár körül; ezért a háttérmunkák (a hipotéziseken kívül) az olcsó modellre kerültek, az
 egyszerű chatkérések gyors utat kapnak. Az élő próbán 20-ból 20 egyszerű kérés ment gyors úton, 10-ből 0 mélyebb.
 
+2026-12-14 később: egy funkciónkénti mérés (mezo-r36n9.466) négy kitalált felhasználón megmutatta, hogy az OpenAI újabb
+generációja (6 Luna, 6.1 Terra, 6.2 Sol) szinte mindenhol legalább olyan jó, és olcsóbb. A tulajdonos vak párokban
+mindegyik választ jónak látta, ezért minden funkció átállt (mezo-r36n9.479); a havi AI-költség kb. 40%-kal kisebb.
+A napi kártyák, a heti áttekintés, az emlékkönyv és a profil az olcsó modellen gyengék voltak, ezért ezek a 6.1 Terrát
+kapják; a hipotézisek a 6.2 Solt, amely futásonként még olcsóbb is, mint a régi okos modell. Az ételfotót csak
+működésre próbáltuk ki, minőségre nem.
+
 ## Beállítások
 | Beállítás | Mit állít | Alapérték |
 |---|---|---|
 | `mezo.companion.llm.provider` | Ki válaszol alapból: Google vagy OpenAI | Google (élesben: OpenAI) |
-| `mezo.companion.llm.openai.chat-model` | Az olcsó OpenAI modell | gpt-5.6-luna |
-| `mezo.companion.llm.openai.smart-model` | Az okos OpenAI modell | gpt-5.6-terra |
+| `mezo.companion.llm.openai.chat-model` | Az olcsó OpenAI modell | gpt-6-luna |
+| `mezo.companion.llm.openai.smart-model` | Az okos OpenAI modell | gpt-6.1-terra |
 | `mezo.companion.llm.openai.reasoning-effort.smart` | Mennyit „gondolkodjon” az okos modell | magas |
 | `mezo.companion.llm.gemini.chat-model` / `smart-model` | A Google modellek (tartalék, hang, kép) | gemini-2.5-flash / gemini-2.5-pro |
 | `mezo.companion.llm.per-call-kind.TRANSCRIBE` / `VISION` | Hang és kép kivétel: melyik szolgáltató | Google / Google |
-| `mezo.companion.llm.openai.feature-models` | Funkciónkénti modellcsere | a 10 háttérmunka → olcsó modell |
+| `mezo.companion.llm.openai.feature-models` | Funkciónkénti modellcsere | 4 írás-igényes háttérmunka → 6.1 Terra, 6 rövid → 6 Luna, hipotézisek → 6.2 Sol |
 | `mezo.companion.conversation.fast-path.enabled` | Egyszerű chatkérés gyors úton | be |
 | `mezo.companion.llm.openai.prompt-cache.enabled` | Az állandó kérés-eleje gyorsítótárba jelölve | be |
 | `mezo.companion.embedding.provider` | A beágyazás szolgáltatója | Google (élesben: OpenAI) |

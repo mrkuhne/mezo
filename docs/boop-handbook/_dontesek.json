@@ -3874,5 +3874,18 @@
     "valasztas": "Az edzésszám azoknak a napoknak a száma, amelyeken terem-edzés vagy sport volt; egy nap egyszer számít.",
     "miert": "A „mennyit mozogtam a héten” a valódi kérdés; így egy futós héten sem téved a jóslat.",
     "kovetkezmeny": "A heti szám 0 és 7 között marad; a múlt heti érték és a hét eredménye is így számolódik."
+  },
+  "d-2026-12-14-ai-modellek-ujabb-olcsobb": {
+    "cim": "Minden AI-funkció az újabb, olcsóbb OpenAI-modellekre vált",
+    "datum": "2026-12-14",
+    "suly": "Nagy",
+    "terulet": [
+      "Boop",
+      "AI és memória"
+    ],
+    "levaltotta": "Lehetett volna csak a mért funkciókat cserélni, vagy maradni a mostani modelleknél, ahol a vak párban a mostanit választotta.",
+    "valasztas": "Az olcsó szint a 6 Luna, az okos a 6.1 Terra, a hipotézisek a 6.2 Sol; a háttérmunkák a mérés szerinti modellt kapják.",
+    "miert": "A vak párokban mindegyik válasz jó volt, a különbség csak a tagolásban volt; így a havi AI-költség kb. 40%-kal csökken.",
+    "kovetkezmeny": "Beállítás-csere élesítéssel; az ételfotó-felismerés minőségét nem mértük, csak hogy működik."
   }
 }
