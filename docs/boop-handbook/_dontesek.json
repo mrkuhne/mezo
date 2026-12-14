@@ -3887,5 +3887,31 @@
     "valasztas": "Az olcsó szint a 6 Luna, az okos a 6.1 Terra, a hipotézisek a 6.2 Sol; a háttérmunkák a mérés szerinti modellt kapják.",
     "miert": "A vak párokban mindegyik válasz jó volt, a különbség csak a tagolásban volt; így a havi AI-költség kb. 40%-kal csökken.",
     "kovetkezmeny": "Beállítás-csere élesítéssel; az ételfotó-felismerés minőségét nem mértük, csak hogy működik."
+  },
+  "d-2026-12-14-memoria-itt-epul": {
+    "cim": "Az Atlas memória-fejlesztést itt, Claude-dal együtt építjük",
+    "datum": "2026-12-14",
+    "suly": "Nagy",
+    "terulet": [
+      "Boop",
+      "AI és memória"
+    ],
+    "levaltotta": "Nyitott kérdés volt, hogy a ChatGPT által tervezett memória-fejlesztést Codex vagy Claude valósítja meg; reggel már nyílt rá egy ág és egy feladat.",
+    "valasztas": "Egy építő van: a Claude-munkamenet, öt szakaszban, kb. 17 önálló darabban, szakaszonként a tulajdonos jóváhagyásával.",
+    "miert": "A tulajdonos: „mi fogjuk építeni itt együtt”. Két építő ugyanazokon a fájlokon ütközne.",
+    "kovetkezmeny": "Az első lépés az 1. szakasz (megbízható alap) terve, a mérési alappal kezdve. Élesítés csak külön engedéllyel."
+  },
+  "d-2026-12-14-automatikus-tanulas": {
+    "cim": "Boop jóváhagyás nélkül is megjegyezhet tényeket, ha látod és visszavonhatod",
+    "datum": "2026-12-14",
+    "suly": "Nagy",
+    "terulet": [
+      "Boop",
+      "AI és memória"
+    ],
+    "levaltotta": "Minden saját tényt a Tudás oldalon kézzel kellett jóváhagyni, mielőtt Boop használta volna (2026-12-14-én 21 javaslat várt).",
+    "valasztas": "A kifejezetten kimondott, nem érzékeny, biztos tények automatikusan mentődnek. A tulajdonos látja őket, és bármikor visszavonhatja. Az egészségi, kapcsolati és bizonytalan dolgok továbbra is jóváhagyásra várnak.",
+    "miert": "A tulajdonos: „mentődhet igen, ha látom és visszavonhatom őket”.",
+    "kovetkezmeny": "Kevesebb kattintás, frissebb tudás. Téves tény is bekerülhet, ezért a 2. szakasz csak mérési alap mellett indul (cél: az automatikusan mentett tények legalább 95%-a pontos), és a visszavonás minden automatikus mentésnél elérhető."
   }
 }
