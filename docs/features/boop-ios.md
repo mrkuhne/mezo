@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-13
+updated: 2026-12-14
 tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -358,7 +358,10 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 > folding dock (`ios/Boop/Fenyasztal/`, kit `BoopDesign/Fenyasztal/`). Since its second round each page's top is
 > `FAHoloStage` (`FAHoloKit.swift`): the page's own function drawn on a plinth — `FADayDial`, `FAOrbitPlate`,
 > `FADayArc`, `FAMuscleHolo` (the app's body shapes, never a picture), a scanned figure — with leader-line callouts
-> that keep the old score cells' actions and zoom sources; doors are hologram `FAModule`s. It is
+> that keep the old score cells' actions and zoom sources; doors are hologram `FAModule`s. Its third round
+> (2026-12-14) is a text diet — verdicts as tone, goals as a `band:` zone on `FAProgress` / `FACallout`, obvious
+> buttons as `FAIconButton`, the words kept for VoiceOver (`FACallout.voice`) — and a very light holographic glass
+> `FAPanelBackground` (thin pane, glint, scan lines, `FAGlassRim` film; solid under Reduce Transparency). It is
 > switched by `FALook.enabled` (UserDefaults `look`, `-look eredeti` restores this doc's look) and re-skins the `VK*`
 > kit when on; the pages keep their logic behind a `faBody` / `vkBody` seam. Its shell keeps visited tabs mounted except
 > Étel (its room polls meal jobs and offers sheets, so it runs only in front), and a food sub-page asked for from
