@@ -458,7 +458,8 @@ class ModelCompareEvalIT extends AbstractIntegrationTest {
         Map<String, Object> check = new LinkedHashMap<>(out.check());
         check.put("servedModels", usage.servedModels());
         new ModelCompareItem(ARM.id(), ARM.model(), feature, itemId, personaId, input, out.output(), out.error(),
-            latencyMs, usage.costUsd(), usage.calls(), usage.cachedTokens(), check).appendTo(dir, feature);
+            latencyMs, usage.costUsd(), usage.calls(), usage.cachedTokens(), check,
+            "chat_deep".equals(feature) ? null : usage.modelInput()).appendTo(dir, feature);
         written++;
     }
 

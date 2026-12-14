@@ -28,7 +28,11 @@ public final class ModelCompareMeter {
 
     /** Summed over the user's rows since the item started; {@code costUsd} null when no row carried a cost. */
     public record Usage(BigDecimal costUsd, int calls, Integer cachedTokens, Set<String> servedModels,
-                        Set<String> unpricedModels) { }
+                        Set<String> unpricedModels, String modelInput) { }
+
+    /** Caps for the judge's copy of what the first call received (system prompt, then user message). */
+    static final int SYSTEM_CHARS = 6000;
+    static final int USER_CHARS = 10000;
 
     private static BigDecimal spent = BigDecimal.ZERO;
 
@@ -94,13 +98,32 @@ public final class ModelCompareMeter {
                 anyCached = true;
             }
         }
-        return new Usage(cost, last.size(), anyCached ? cached : null, served, unpriced);
+        return new Usage(cost, last.size(), anyCached ? cached : null, served, unpriced, modelInput(last));
+    }
+
+    /**
+     * What the item's FIRST model call received, so the judge checks facts against the model's real input rather than
+     * the raw persona (the generators add derived numbers: scores, targets, averages). Capped to keep judging cheap.
+     */
+    static String modelInput(List<Map<String, Object>> rows) {
+        if (rows.isEmpty()) {
+            return null;
+        }
+        Map<String, Object> first = rows.getFirst();
+        return "SYSTEM:\n" + cap(first.get("system_prompt"), SYSTEM_CHARS)
+            + "\n\nUSER:\n" + cap(first.get("user_message"), USER_CHARS);
+    }
+
+    private static String cap(Object text, int max) {
+        String s = text == null ? "" : text.toString();
+        return s.length() <= max ? s : s.substring(0, max) + " …[cut]";
     }
 
     private List<Map<String, Object>> rows(UUID user, Instant since) {
         return jdbc.queryForList("""
-            select cost_usd, cached_tokens, served_model, requested_model, status
+            select cost_usd, cached_tokens, served_model, requested_model, status, system_prompt, user_message
             from llm_log_history where created_by = ? and created_at >= ? and call_kind not like 'EMBED%'
+            order by created_at
             """, user, Timestamp.from(since));
     }
 

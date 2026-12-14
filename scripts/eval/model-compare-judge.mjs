@@ -87,11 +87,16 @@ export function blindItem(byArm, { feature, rubric, personaSummary, random }) {
     '',
     `Feature rules: ${rubric.features[feature]}`,
   ].join('\n');
+  // Ground truth = what the model actually received (its first call), when captured; the generators add derived
+  // numbers (scores, targets, averages) that the raw persona does not contain. Chat answers look data up with tools,
+  // so for chat the seeded persona data is the reference.
+  const grounding = anyItem.modelInput
+    ? ['## What the app sent to the model (system prompt, then user message; may be cut)', anyItem.modelInput]
+    : ['## User data (synthetic test persona)', personaSummary || '(none: judge from the task input only)'];
   const user = [
-    '## User data (synthetic test persona)',
-    personaSummary || '(see the task input)',
+    ...grounding,
     '',
-    '## Task input',
+    '## Task',
     anyItem.input || '',
     '',
     ...labels.flatMap((l) => [`## Answer ${l}`, byArm[labelToArm[l]].output, '']),
@@ -150,7 +155,7 @@ export function shouldStop(spent, nextEstimate, cap) {
 
 async function callJudge({ model, system, user, labels, apiKey }) {
   const body = {
-    model, reasoning_effort: 'medium',
+    model, reasoning_effort: 'low',
     messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
     response_format: { type: 'json_schema', json_schema: verdictSchema(labels) },
   };

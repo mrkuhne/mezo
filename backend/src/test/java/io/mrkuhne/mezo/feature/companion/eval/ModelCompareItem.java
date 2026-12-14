@@ -17,7 +17,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 public record ModelCompareItem(String arm, String model, String feature, String itemId, String personaId,
                                String input, String output, String error, long latencyMs, BigDecimal costUsd,
-                               int calls, Integer cachedTokens, Map<String, Object> check) {
+                               int calls, Integer cachedTokens, Map<String, Object> check, String modelInput) {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 

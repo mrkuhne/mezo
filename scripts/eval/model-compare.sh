@@ -13,7 +13,7 @@ REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 ROOT="$REPO/backend/target/eval/model-compare"
 PUBLISH="$REPO/docs/superpowers/research/ai-modell-osszevetes"
 CAP=15
-JUDGE_RESERVE=6.5
+JUDGE_RESERVE=7.5
 MODE=full
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -60,7 +60,7 @@ if [[ "$MODE" == dry ]]; then
   rm -rf "$ROOT"
   mkdir -p "$ROOT" && TZ=Europe/Budapest date +%F > "$ROOT/run-date"
   run_arm L6 2 0.5
-  node "$REPO/scripts/eval/model-compare-judge.mjs" --root "$ROOT" --cap 0.5 --limit 2 --repass 0
+  node "$REPO/scripts/eval/model-compare-judge.mjs" --root "$ROOT" --cap 0.5 --limit 1 --repass 0 || echo "!! judge stopped"
   node "$REPO/scripts/eval/model-compare-report.mjs" --root "$ROOT" --volumes "$PUBLISH/volumes.json"
   echo "dry run spend: $(spent) USD"
   rm -rf "$ROOT-dry" && mv "$ROOT" "$ROOT-dry"

@@ -62,3 +62,10 @@ test('personaContextDatesEveryDayIndex', async () => {
   assert.ok(ctx.includes('"2026-12-13":[7,27]'));
   assert.ok(ctx.includes('"date":"2026-12-13"'));
 });
+
+test('groundsOnTheModelInputWhenCaptured', () => {
+  const withInput = { L56: { ...item('L56', 'gpt-5.6-luna', 'Szöveg.'), modelInput: 'SYSTEM:\nszabály\n\nUSER:\nheti pontszám 71' } };
+  const b = blindItem(withInput, { feature: 'proactive_weekly_review', rubric, personaSummary: 'NYERS PERSONA', random: rng(2) });
+  assert.ok(b.user.includes('heti pontszám 71'));
+  assert.ok(!b.user.includes('NYERS PERSONA'));
+});
