@@ -748,7 +748,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 *BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
   [docs/features/me.md](features/me.md) (updated 2026-12-12, mixed) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-12, in-progress)
+  [docs/features/season.md](features/season.md) (updated 2026-12-14, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/goal`
   - **sub-features:** `engine`
@@ -1405,7 +1405,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### season
 
-*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-12, in-progress)
+*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-14, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/season`
   - **sub-features:** `port`
@@ -1457,7 +1457,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 *BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-12, done) ·
   [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-12, in-progress) ·
+  [docs/features/season.md](features/season.md) (updated 2026-12-14, in-progress) ·
   [docs/features/train.md](features/train.md) (updated 2026-12-14, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/train`
