@@ -5362,5 +5362,16 @@
     "szulo": "mezo-r36n9",
     "cim": "Kredit: a Mélyebben ne lassítson más mentést",
     "mit_kapsz": "Ha a Mélyebben gombbal kérsz okos választ, és közben elmentesz egy étkezést, a mentés ne várjon a válaszra."
+  },
+  "mezo-r36n9.481": {
+    "tipus": "Apróságok",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "session": "Boop — teendők a beszélgetésből",
+    "szulo": "mezo-r36n9",
+    "cim": "Évad helyett mindenhol Rutin",
+    "mit_kapsz": "Az appban és a kézikönyvben sehol nem áll már „évad”: a feliratok, a gombok és a leírások mind „Rutin”-t mondanak."
   }
 }
