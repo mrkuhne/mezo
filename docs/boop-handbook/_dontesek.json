@@ -3926,5 +3926,18 @@
     "valasztas": "Külön terek nem lesznek. Az érzékeny témák (egészség, kapcsolatok, pénz) csak akkor kerülnek elő, ha a kérdés róluk szól (4. szakasz), és minden emlék témajelölést kap a jobb válogatáshoz (2. szakasz). A célhoz kötött emlékek később jöhetnek, ha igény lesz rá.",
     "miert": "Boop egy ember egy életéről szól, ahol az összefüggés (alvás → edzés) az érték; a mappákba zárás ezt vágná el. A tulajdonos: „mehet igen”.",
     "kovetkezmeny": "Kb. 1 hét munka marad el. Az átszivárgás elleni védelmet az érzékenységi szabály adja."
+  },
+  "d-2026-12-14-memoria-szeletenkent": {
+    "cim": "A memória-fejlesztés szeletenként friss munkamenetben fut, egy vezérlő skill-lel",
+    "datum": "2026-12-14",
+    "suly": "Közepes",
+    "terulet": [
+      "Boop",
+      "AI és memória"
+    ],
+    "levaltotta": "Egy munka egy munkamenet szabály (2026-12-01): az egész program egyetlen, többször tömörített munkamenetben futott volna.",
+    "valasztas": "A tulajdonos minden szeletnél friss munkamenetet nyit, és a vezérlő skill megkeresi a következő szeletet, végigviszi, majd frissíti a jegyeket és a haladási naplót az eltérésekkel. Szakaszonként egy jóváhagyás kell. Minden változás kikapcsolva kerül élesbe, és a bekapcsoláshoz külön engedély kell.",
+    "miert": "A tulajdonos szerint a program túl nagy egy munkamenethez: „csináljunk most egy skillt amiben minden benne van és mindig friss sessiont fogok hívni”.",
+    "kovetkezmeny": "17 helyett 5 döntési pont. Az eltérések a haladási naplóban és a jegyekben követhetők. A szeletek nem futhatnak párhuzamosan."
   }
 }
