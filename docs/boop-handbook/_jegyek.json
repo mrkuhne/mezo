@@ -5121,6 +5121,28 @@
     "cim": "AI rendrakás: régi kapuk bezárása",
     "mit_kapsz": "Bezárjuk azt a régi kaput, amelyen át egy nyitva felejtett webes lap drága napi üzeneteket generáltatott, és kikapcsoljuk azokat az AI-funkciókat, amelyekhez az iPhone-on nincs gomb. Ma nem kerül pénzbe, de így később sem fog."
   },
+  "mezo-r36n9.459": {
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Boop"
+    ],
+    "session": "Boop AI-költség csökkentés",
+    "szulo": "mezo-r36n9",
+    "cim": "Három automatikus ellenőrzés éjfél után tévesen hibát jelez",
+    "mit_kapsz": "Az éjfél utáni órában is megbízható ellenőrzések, hogy egy valódi hiba ne vesszen el a téves jelzések között. Az appban nincs változás."
+  },
+  "mezo-r36n9.457": {
+    "tipus": "Funkció",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Heti jóslatok — iPhone",
+    "szulo": "mezo-r36n9",
+    "cim": "Heti jóslatok az iPhone-on",
+    "mit_kapsz": "Boop minden hétfőn számmal jósol a hetedről (például: a heti alvásátlagod 7 óra fölött lesz), a Ma oldalon és a Szakértőknél látod, a hét végén kiderül, bejött-e, és megmondhatod, hasznos volt-e — ezt a következő heti jóslatnál figyelembe veszi."
+  },
   "mezo-r36n9.458": {
     "tipus": "Funkció",
     "szakasz": "B8 Az egy AI",

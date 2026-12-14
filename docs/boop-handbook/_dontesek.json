@@ -1,5 +1,31 @@
 {
   "_leiras": "Tulajdonosi döntések magyarul (forrás: docs/superpowers/research/boop-standalone/14-decisions.md + a Boop specek). Új döntés = új sor, a kulcs soha nem változik.",
+  "d-2026-12-14-boop-fizetos-szintek": {
+    "cim": "Fizetős szintek és saját kredit a láthatatlan dollárplafon helyett",
+    "datum": "2026-12-14",
+    "suly": "Nagy",
+    "terulet": [
+      "Alapok",
+      "Boop"
+    ],
+    "levaltotta": "A havi 30 dolláros, láthatatlan AI-plafon, amely a hónap közepén szó nélkül olcsó modellre tette vagy leállította Boopot.",
+    "valasztas": "Három szint: Free, Plus (6 990 Ft/hó, havi 60 mély válasz) és Pro (16 990 Ft/hó, havi 250 mély válasz). A mély válaszok után a chat korlátlanul megy tovább a gyors modellen, egy kredit egy újabb mély választ ér. A fejlécben egy ikon és egy szám mutatja a kreditet; naplózáskor lassan, tizedenként pörög fel, magyarázó szöveg nélkül. Semmi nem jár le, a havi feltöltés csak egy plafonig tölt. A Free-ben minden AI nélküli funkció korlátlan, AI a naplózásért gyűjtött kreditből jár, és egy hét ingyenes Plus-próba is van.",
+    "miert": "Látható és motiváló legyen, ne láthatatlan levonás: mindig tudod, mennyi maradt. A számítás szerint ez az árszint a futó költségcsökkentés után fedezi a költséget.",
+    "kovetkezmeny": "Pontok és szintek továbbra sincsenek (a Szokások döntése marad). Az árak és a keretek a szerveren állíthatók. A pénzért vett kredit soha nem jár le. Az animációt a szimulátorban tervezzük meg. Egyelőre minden fiók ajándékba Pro-t kap. A chatben egy apró ikon jelzi, ha az okos modell válaszolt; ez önállóan, elsőként készül el."
+  },
+  "d-2026-12-14-ai-koltseg": {
+    "cim": "Egy felhasználó AI-költsége havi 20 dollár körül, utána olcsó modell",
+    "datum": "2026-12-14",
+    "suly": "Nagy",
+    "terulet": [
+      "Boop",
+      "AI és memória"
+    ],
+    "levaltotta": "Minden háttérmunka és minden chatkérdés az okos modellen futott; olcsó modellre csak 21 dollárnál (a 30 dolláros keret 70%-ánál) váltott. A mért havi költség egy átlagos használatnál 42 dollár lett volna.",
+    "valasztas": "Három lépés: a háttérmunkák (a hipotéziseken és a Szkeptikuson kívül) az olcsó modellre kerülnek; a kérés állandó eleje gyorsítótárba jelölve megy; az egyszerű chatkérések (rögzítés, egy dolog létrehozása, rövid kérdés) gyors, olcsó úton futnak. Az olcsó modellre váltás 20 dollárnál (67%) jön.",
+    "miert": "A tulajdonos szerint egy átlagos felhasználó napi 4 étkezést rögzít, 10–20 chatkérdést tesz fel és havonta 10 receptet kér; ezt „20$ körül tartani / user és utána váltani olcsó modellekre”. A számítás szerint a három lépés után ez kb. 16 dollár.",
+    "kovetkezmeny": "Ha az előszűrő téved, egy mélyebb kérdés rövidebb választ kaphat; ezért minden kétes eset a megszokott úton marad, és a kézzel választott mód mindig nyer. Egy egyszerű kérés válasza alá nem kerülnek javasolt kérdések és szakértői nézőpontok. Háromnapos élő mérés ellenőrzi a célokat (mélyebb kérdés legfeljebb 4,5 cent, egyszerű legfeljebb 1 cent, háttérmunka legfeljebb 0,20 dollár naponta)."
+  },
   "d-2026-12-12-boop-kartyak": {
     "cim": "Boop a beszélgetésből el is intézi a dolgokat, de mindig te koppintasz",
     "datum": "2026-12-12",
@@ -3721,17 +3747,42 @@
     "miert": "A tulajdonos a „mindennapi dolgok” csomagot választotta: ezek jönnek elő naponta, és ezeket a leggyorsabb egy mondattal elmondani.",
     "kovetkezmeny": "Egy kártya egy bejegyzést töröl vagy javít, tömegesen nem. Ha több is illik a kérésre, Boop kérdez. Adagot nem talál ki, gyógyszert nem kezel, érzékenységet csak második megerősítéssel enyhít. A heti menü és a bevásárlólista újra megnyílik a Kaja oldalról."
   },
-  "d-2026-12-14-boop-fizetos-szintek": {
-    "cim": "Fizetős szintek és saját kredit a láthatatlan dollárplafon helyett",
+  "d-2026-12-14-boop-heti-joslat-szakertok": {
+    "cim": "Boop heti jóslatai a Szakértők közé kerülnek",
     "datum": "2026-12-14",
-    "suly": "Nagy",
+    "suly": "Közepes",
     "terulet": [
-      "Alapok",
+      "AI és memória",
       "Boop"
     ],
-    "levaltotta": "A havi 30 dolláros, láthatatlan AI-plafon, amely a hónap közepén szó nélkül olcsó modellre tette vagy leállította Boopot.",
-    "valasztas": "Három szint: Free, Plus (6 990 Ft/hó, havi 60 mély válasz) és Pro (16 990 Ft/hó, havi 250 mély válasz). A mély válaszok után a chat korlátlanul megy tovább a gyors modellen, egy kredit egy újabb mély választ ér. A fejlécben egy ikon és egy szám mutatja a kreditet; naplózáskor lassan, tizedenként pörög fel, magyarázó szöveg nélkül. Semmi nem jár le, a havi feltöltés csak egy plafonig tölt. A Free-ben minden AI nélküli funkció korlátlan, AI a naplózásért gyűjtött kreditből jár, és egy hét ingyenes Plus-próba is van.",
-    "miert": "Látható és motiváló legyen, ne láthatatlan levonás: mindig tudod, mennyi maradt. A számítás szerint ez az árszint a futó költségcsökkentés után fedezi a költséget.",
-    "kovetkezmeny": "Pontok és szintek továbbra sincsenek (a Szokások döntése marad). Az árak és a keretek a szerveren állíthatók. A pénzért vett kredit soha nem jár le. Az animációt a szimulátorban tervezzük meg. Egyelőre minden fiók ajándékba Pro-t kap. A chatben egy apró ikon jelzi, ha az okos modell válaszolt; ez önállóan, elsőként készül el."
+    "levaltotta": "A szerver minden héten jóslatot készített a drága modellel, de az appban sehol sem látszott.",
+    "valasztas": "A heti jóslat Boop hangján a Szakértők rendszerébe kerül: hétfőn a Ma kártyán „A héted jóslata”, az oldalon a Jóslatok sor elején, Boop saját mérlegével.",
+    "miert": "A tulajdonos szava: „ezt nagyon meg kéne jeleníteni”, majd az első lehetőségre „mehet”. Így nem kell új képernyő, a meglévő, ismerős helyen jelenik meg.",
+    "kovetkezmeny": "A régi, csak irányt mondó heti jóslatok nem látszanak és nem számítanak a mérlegben."
+  },
+  "d-2026-12-14-boop-heti-joslat-szam": {
+    "cim": "A heti jóslat számot mond, nem csak irányt",
+    "datum": "2026-12-14",
+    "suly": "Közepes",
+    "terulet": [
+      "AI és memória"
+    ],
+    "levaltotta": "A heti jóslat csak irányt mondott („nő”, „csökken”), ami homályos és könnyen magától értetődő volt.",
+    "valasztas": "Számmal mondott határ (például „a heti alvásátlagod 7 óra fölött lesz”) a múlt heti érték közelében; mérőszámonként legfeljebb egy; kevés adatnál „nem volt elég adat”, ami nem számít.",
+    "miert": "A tulajdonos a számos változatra mondta: „mehet”. Egy számot egyértelműen ki lehet értékelni, és látszik, mennyire bátor a jóslat.",
+    "kovetkezmeny": "Ha hétfőn nem készül számos jóslat, kedden még egyszer próbálkozik (legfeljebb heti egy plusz AI-hívás)."
+  },
+  "d-2026-12-14-boop-heti-joslat-hasznos": {
+    "cim": "„Hasznos volt?” gomb a lezárt heti jóslaton, és Boop tanul belőle",
+    "datum": "2026-12-14",
+    "suly": "Kicsi",
+    "terulet": [
+      "AI és memória",
+      "Boop"
+    ],
+    "levaltotta": "A jóslatkészítő nem tudta, mely jóslatokat tartod hasznosnak.",
+    "valasztas": "A lezárt heti jóslat alatt külön sor: Hasznos / Nem hasznos. A következő heti jóslat készítésekor Boop látja az utolsó 8 megjelölt jóslatot.",
+    "miert": "A tulajdonos szava: „mehet a gomb”.",
+    "kovetkezmeny": "A válasz net nélkül is megmarad és meggondolható; indoklást nem kér."
   }
 }

@@ -16,6 +16,18 @@ struct SzakertokMaCardTests {
         #expect(d.more == 3)
     }
 
+    @Test func weeklyLeads() {   // mezo-r36n9.457: Boop's weekly block opens the card on the weekly day
+        let d = SzMaDigest([card(.confirm), card(.tick, day: 4), card(.weekly)])
+        #expect(d.lead?.kind == .weekly)
+        #expect(d.experiment?.dayIndex == 4)
+    }
+
+    @Test func spokenThreshold() {   // mezo-r36n9.457: VoiceOver reads the big number as words
+        #expect(szSpokenThreshold("> 7", "óra alvás · heti átlag") == "több mint 7 óra alvás, heti átlag")
+        #expect(szSpokenThreshold("< 6,5", "kg · heti átlag") == "kevesebb mint 6,5 kg, heti átlag")
+        #expect(szSpokenThreshold(nil, nil) == "")
+    }
+
     @Test func resultBeforeQuestionBeforeOffer() {
         #expect(SzMaDigest([card(.experimentOffer), card(.confirm), card(.experimentResult)]).lead?.kind == .experimentResult)
         #expect(SzMaDigest([card(.experimentOffer), card(.confirm)]).lead?.kind == .confirm)

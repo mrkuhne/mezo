@@ -97,7 +97,9 @@ public class ChatStreamService {
     public Flux<ServerSentEvent<Object>> streamMessage(
             UUID userId, UUID conversationId, SendMessageRequest request) {
         // Eager (pre-Flux) so 404/validation problems are normal HTTP errors, not SSE frames.
-        ChatService.PreparedTurn turn = chatService.prepareTurn(userId, conversationId, request);
+        // mezo-r36n9.453: the fast-path verdict is a provider call — resolved before prepareTurn's transaction opens
+        ChatService.PreparedTurn turn = chatService.prepareTurn(userId, conversationId, request,
+                chatService.modeFor(request));
         // V0.5: per-turn audit — tool calls executed during the stream land in the done row
         ToolCallAudit audit = toolRegistry.newTurnAudit();
 

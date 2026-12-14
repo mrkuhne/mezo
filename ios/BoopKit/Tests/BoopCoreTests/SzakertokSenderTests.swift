@@ -70,4 +70,30 @@ struct SzakertokSenderTests {
         let item = Self.item(SzakertokAnswerPayload(action: "tick", ref: "e1", value: "yes"))
         if case .failed = await Self.sender(StubTransport()).send(item) {} else { Issue.record("expected a refusal") }
     }
+
+    // MARK: „Hasznos volt?” (mezo-r36n9.457)
+
+    @Test func testSend_feedback_putsCompanionFeedback() async {
+        let stub = StubTransport(); stub.on("putFeedback", .json(200, #"{"artifactKind":"prediction"}"#))
+        let item = Self.item(SzakertokAnswerPayload(action: "feedback", ref: "p1", value: "up"))
+        #expect(await Self.sender(stub).send(item) == .sent(nil))
+        #expect(stub.sent.first?.op == "putFeedback")
+        #expect(stub.sent.first?.path == "/api/companion/feedback")
+        let body = stub.sent.first?.body ?? ""
+        #expect(body.contains(#""artifactKind":"prediction""#))
+        #expect(body.contains(#""artifactId":"p1""#))
+        #expect(body.contains(#""verdict":"up""#))
+    }
+
+    @Test func testSend_feedback_404_isSent() async {
+        let stub = StubTransport(); stub.on("putFeedback", .status(404))
+        let item = Self.item(SzakertokAnswerPayload(action: "feedback", ref: "gone", value: "down"))
+        #expect(await Self.sender(stub).send(item) == .sent(nil))
+    }
+
+    @Test func testSend_feedback_unknownVerdict_isFailed() async {
+        let item = Self.item(SzakertokAnswerPayload(action: "feedback", ref: "p1", value: "neutral"))
+        if case .failed = await Self.sender(StubTransport()).send(item) {} else { Issue.record("expected a refusal") }
+    }
 }
+

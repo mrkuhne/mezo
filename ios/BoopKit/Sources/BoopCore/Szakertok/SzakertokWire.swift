@@ -26,6 +26,43 @@ public enum SzKind: String, Codable, Sendable {
     case experimentOffer = "EXPERIMENT_OFFER", predictionNew = "PREDICTION_NEW", confirm = "CONFIRM", record = "RECORD"
     /// „A kísérlet és a jóslat adatra vár” — no measured value has enough days yet (always the last card).
     case waiting = "WAITING"
+    /// Monday only (mezo-r36n9.457): last week's weekly prediction closed and this week's new one, on one card.
+    case weekly = "WEEKLY"
+}
+
+/// His answer to „Hasznos volt?” on a resolved weekly prediction.
+public enum SzFeedback: String, Codable, Sendable { case up, down }
+
+/// One half of the Monday `WEEKLY` card (`SzakertokWeeklyHalf`): last week's result or this week's prediction.
+public struct SzWeeklyHalf: Codable, Equatable, Sendable {
+    public var predictionId: String
+    public var sentence: String?
+    /// The threshold, „> 7”.
+    public var value: String?
+    /// „óra alvás · heti átlag”.
+    public var metricLabel: String?
+    /// Pending: „hétfő reggel kiderül”; resolved: „7,1 óra lett”.
+    public var note: String?
+    /// „múlt héten 6,9”.
+    public var baseline: String?
+    /// Resolved only: true = Bejött.
+    public var hit: Bool?
+    public var feedback: SzFeedback?
+    public init(predictionId: String, sentence: String? = nil, value: String? = nil, metricLabel: String? = nil,
+                note: String? = nil, baseline: String? = nil, hit: Bool? = nil, feedback: SzFeedback? = nil) {
+        self.predictionId = predictionId; self.sentence = sentence; self.value = value; self.metricLabel = metricLabel
+        self.note = note; self.baseline = baseline; self.hit = hit; self.feedback = feedback
+    }
+    enum Keys: String, CodingKey { case predictionId, sentence, value, metricLabel, note, baseline, hit, feedback }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        guard let id = c.str(.predictionId) else {
+            throw DecodingError.dataCorruptedError(forKey: .predictionId, in: c, debugDescription: "half without id")
+        }
+        self.init(predictionId: id, sentence: c.str(.sentence), value: c.str(.value), metricLabel: c.str(.metricLabel),
+                  note: c.str(.note), baseline: c.str(.baseline), hit: c.bool(.hit),
+                  feedback: c.str(.feedback).flatMap(SzFeedback.init(rawValue:)))
+    }
 }
 
 /// One measured value and on how many of the last 14 days it has data (`SzakertokDataMetric`).
@@ -137,13 +174,18 @@ public struct SzCardData: Codable, Equatable, Sendable, Identifiable {
     /// WAITING only: enough data — the first experiment and prediction arrive with the next morning job (`value` is the
     /// headline then). An older server leaves it out (false).
     public var ready: Bool
+    /// WEEKLY only: last week's closed weekly prediction and this week's new one; `more` = other weekly ones this week.
+    public var result: SzWeeklyHalf?
+    public var prediction: SzWeeklyHalf?
+    public var more: Int?
 
     public init(kind: SzKind, expertKey: String, answered: Bool = false, claimId: String? = nil, experimentId: String? = nil,
                 predictionId: String? = nil, title: String? = nil, body: String? = nil, value: String? = nil,
                 metricLabel: String? = nil, days: [SzDayState]? = nil, dayIndex: Int? = nil, totalDays: Int? = nil,
                 recent: [Bool]? = nil, total: Int? = nil, hits: Int? = nil, verdict: String? = nil, canExtend: Bool? = nil,
-                ask: SzAskData? = nil, note: String? = nil, dataStatus: SzDataStatus? = nil, ready: Bool = false) {
-        self.ready = ready
+                ask: SzAskData? = nil, note: String? = nil, dataStatus: SzDataStatus? = nil, ready: Bool = false,
+                result: SzWeeklyHalf? = nil, prediction: SzWeeklyHalf? = nil, more: Int? = nil) {
+        self.ready = ready; self.result = result; self.prediction = prediction; self.more = more
         self.kind = kind; self.expertKey = expertKey; self.answered = answered; self.claimId = claimId
         self.experimentId = experimentId; self.predictionId = predictionId; self.title = title; self.body = body
         self.value = value; self.metricLabel = metricLabel; self.days = days; self.dayIndex = dayIndex
@@ -157,6 +199,7 @@ public struct SzCardData: Codable, Equatable, Sendable, Identifiable {
     enum Keys: String, CodingKey {
         case kind, expertKey, answered, claimId, experimentId, predictionId, title, body, value, metricLabel, days
         case dayIndex, totalDays, recent, total, hits, verdict, canExtend, ask, note, dataStatus, ready
+        case result, prediction, more
     }
 
     /// Throws for a kind this build does not know, so the list reader drops the card.
@@ -173,7 +216,10 @@ public struct SzCardData: Codable, Equatable, Sendable, Identifiable {
                   verdict: c.str(.verdict), canExtend: c.bool(.canExtend),
                   ask: (try? c.decodeIfPresent(SzAskData.self, forKey: .ask)) ?? nil, note: c.str(.note),
                   dataStatus: (try? c.decodeIfPresent(SzDataStatus.self, forKey: .dataStatus)) ?? nil,
-                  ready: c.bool(.ready) ?? false)
+                  ready: c.bool(.ready) ?? false,
+                  result: (try? c.decodeIfPresent(SzWeeklyHalf.self, forKey: .result)) ?? nil,
+                  prediction: (try? c.decodeIfPresent(SzWeeklyHalf.self, forKey: .prediction)) ?? nil,
+                  more: c.int(.more))
     }
 }
 
@@ -297,13 +343,21 @@ public struct SzPredictionData: Codable, Equatable, Sendable, Identifiable {
     public var metricLabel: String?
     /// Pending: when it turns out; resolved: what was measured.
     public var note: String?
+    /// Boop's weekly prediction (mezo-r36n9.457) rather than an expert's daily one.
+    public var weekly: Bool
+    /// Weekly only: last week's value, „múlt héten 6,9”.
+    public var baseline: String?
+    /// Weekly, resolved only: his „Hasznos volt?” answer.
+    public var feedback: SzFeedback?
     public var expert: SzExpertKey { SzExpertKey(wire: expertKey) }
     public init(id: String, expertKey: String, status: Status, sentence: String? = nil, value: String? = nil,
-                metricLabel: String? = nil, note: String? = nil) {
+                metricLabel: String? = nil, note: String? = nil, weekly: Bool = false, baseline: String? = nil,
+                feedback: SzFeedback? = nil) {
         self.id = id; self.expertKey = expertKey; self.status = status; self.sentence = sentence; self.value = value
-        self.metricLabel = metricLabel; self.note = note
+        self.metricLabel = metricLabel; self.note = note; self.weekly = weekly; self.baseline = baseline
+        self.feedback = feedback
     }
-    enum Keys: String, CodingKey { case id, expertKey, status, sentence, value, metricLabel, note }
+    enum Keys: String, CodingKey { case id, expertKey, status, sentence, value, metricLabel, note, weekly, baseline, feedback }
     /// Throws for a missing id or an unknown status, so the list reader drops the item.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
@@ -311,7 +365,9 @@ public struct SzPredictionData: Codable, Equatable, Sendable, Identifiable {
             throw DecodingError.dataCorruptedError(forKey: .id, in: c, debugDescription: "prediction without id or status")
         }
         self.init(id: id, expertKey: c.str(.expertKey) ?? "boop", status: status, sentence: c.str(.sentence),
-                  value: c.str(.value), metricLabel: c.str(.metricLabel), note: c.str(.note))
+                  value: c.str(.value), metricLabel: c.str(.metricLabel), note: c.str(.note),
+                  weekly: c.bool(.weekly) ?? false, baseline: c.str(.baseline),
+                  feedback: c.str(.feedback).flatMap(SzFeedback.init(rawValue:)))
     }
 }
 

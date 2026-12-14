@@ -55,6 +55,7 @@ public class OpenAiCompanionLlm extends SpringAiCompanionLlm {
     /** Read again HERE (the base class keeps its own copy private) for the prompt-cache key. */
     private final LlmCallContextHolder llmCallContextHolder;
     private final LlmActorResolver llmActorResolver;
+    private final PromptCacheProperties promptCacheProperties;
 
     /**
      * @param chatModel the OPENAI ChatModel, qualified by bean name (mezo-ozri.1): google-genai
@@ -75,13 +76,15 @@ public class OpenAiCompanionLlm extends SpringAiCompanionLlm {
                               @Qualifier("openAiUsageExtractor") LlmUsageExtractor llmUsageExtractor,
                               GeminiCompanionLlm geminiCompanionLlm,
                               LlmActorResolver llmActorResolver,
-                              UserLanguage userLanguage) {
+                              UserLanguage userLanguage,
+                              PromptCacheProperties promptCacheProperties) {
         super(chatModel, llmUsageExtractor, llmModelRouter, LlmProvider.OPENAI,
             llmCallRecorder, llmCallContextHolder, userLanguage);
         this.geminiCompanionLlm = geminiCompanionLlm;
         this.perCallKind = companionProperties.llm().perCallKind();
         this.llmCallContextHolder = llmCallContextHolder;
         this.llmActorResolver = llmActorResolver;
+        this.promptCacheProperties = promptCacheProperties;
     }
 
     /**
@@ -111,6 +114,11 @@ public class OpenAiCompanionLlm extends SpringAiCompanionLlm {
             builder.promptCacheKey(cacheKey);
         }
         LlmCallContext context = llmCallContextHolder.get();
+        if (promptCacheProperties.enabled()) {
+            // mezo-r36n9.453: PromptCacheInterceptor marks this many leading system messages, then drops the header
+            int marked = promptCacheProperties.countFor(context == null ? null : context.feature());
+            builder.customHeaders(Map.of(PromptCacheInterceptor.HEADER, String.valueOf(marked)));
+        }
         String schema = carriesTools || context == null ? null : LlmResponseSchemas.forFeature(context.feature());
         if (schema != null) {
             builder.responseFormat(OpenAiChatModel.ResponseFormat.builder()

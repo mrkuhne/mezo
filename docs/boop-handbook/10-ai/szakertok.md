@@ -6,7 +6,7 @@ allapot: Élesben
 hol: [iPhone app, Háttérrendszer, AI]
 szulo: 00-attekintes
 szakasz: [B8]
-osszefoglalo: A Ma oldalon egy festett Szakértők kártya kérdez a rólad szóló véleményekről és kéthetes kísérletet javasol napi pipával — a jóslat még hátravan.
+osszefoglalo: A Ma oldalon egy festett Szakértők kártya kérdez a rólad szóló véleményekről, kéthetes kísérletet javasol napi pipával, és hétfőnként Boop heti jóslatát mutatja egy „Hasznos volt?” kérdéssel.
 ---
 
 ## Mit csinál
@@ -38,6 +38,27 @@ tárgya van.
 - **Eredmény:** másnap a kód méri meg, nem az AI: **Bejött** vagy **Nem jött be**, a mért értékkel („mért: 5,7 óra”) és a szakértő utolsó 5 jóslatának pöttyeivel. Ha egy feltételes jóslat feltétele nem következett be, vagy 3 napig nem lett mérés, **nem számít** (se találatnak, se tévedésnek).
 - **Mérleg:** csak kiértékelt jóslatok számítanak. Százalék csak 10 kiértékelt jóslat után látszik, addig „5-ből 3”. Ha épp tanulási szünetet kértél, nem születik új jóslat és nem értékel ki egyet sem; a szünet után folytatja.
 
+### Boop heti jóslata (2026-12-14)
+- **Mit látsz hétfőn:** a Ma oldalon a Szakértők kártya „A héted jóslata” blokkal indul. Felül a **múlt hét**: a
+  jóslat mondata, Bejött / Nem jött be, és amit a hét ténylegesen hozott (például „7,1 óra lett”). Alatta egy külön
+  sor: **„Hasznos volt ez a jóslat?”** — Hasznos / Nem hasznos. Alul az **ezen a héten** jóslat nagy számmal
+  (például „> 7 óra alvás · heti átlag”), a mondattal, „múlt héten 6,9” és „hétfő reggel kiderül”. Ha a héten több
+  jóslat is van, „+1 heti jóslat a Szakértőknél”. Kedden már a szokásos napi kártya jön. Ha egy hét kevés adattal
+  zárult, a Szakértők oldalon „kevés volt az adat, jövő hétfőn újra megnézem” áll mellette, amíg pótolható.
+- **Mindig számot mond:** heti alvásátlag (óra), a heti edzések száma vagy a heti átlagsúly, egy határral (alatta
+  marad / fölötte lesz). A határ a múlt heti érték közelében van, hogy valóban kétesélyes legyen; mérőszámonként
+  legfeljebb egy jóslat, hetente legfeljebb 3.
+- **Kiértékelés:** a hét utáni hétfő reggel a kód méri meg, nem az AI. A határon pontosan rajta lenni nem
+  találat. Kevés adatnál (alvás 4 éjszakánál, súly 2 mérésnél kevesebb) várakozik; ha a hét vége után 7 nappal sincs
+  elég adat, „nem volt elég adat” lesz belőle, és **nem számít**.
+- **„Hasznos volt?”:** a válaszod azonnal látszik, net nélkül is megmarad, és meggondolhatod (az utolsó számít). A
+  következő heti jóslat készítésekor Boop látja az utolsó 8 megjelölt jóslatot: a hasznosnak jelölt témák felé
+  hajlik, a nem hasznosakat nem ismétli.
+- **A Szakértők oldalon:** a Jóslatok sor Boop heti jóslataival kezdődik („Boop · heti jóslat”), a lezártakon ott a
+  „Hasznos volt?” sor; a Mérlegben Boop saját sora áll elöl. A régi, csak irányt mondó heti jóslatok nem látszanak és
+  nem számítanak.
+- **Pótlás kedden:** ha hétfőn nem készült számmal mondott jóslat, kedd reggel még egyszer próbálkozik.
+
 ## Hogyan működik
 1. A szerver naponta egyszer kiválasztja a „legrégebben megnézett” véleményt, és megjegyzi, hogy ma ez a mai kérdés.
    Ezért ha válaszoltál, frissítés után sem jön helyette másik.
@@ -61,12 +82,15 @@ Nincs külön beállítás.
 | `experiment` (`source = council`) | a kéthetes kísérlet: szakértő, mérőszám, várt irány, eredmény, döntésed |
 | `experiment_day` | naponta egy Igen / Nem |
 | `prediction` (`expert_key` kitöltve) | a szakértő jóslata: mérőszám, küszöb, feltétel, kiértékelés ideje, állapot (a „lejárt” sosem számít) |
+| `prediction` (`expert_key` üres) | Boop heti jóslata: mérőszám, küszöb, múlt heti érték (`baseline_value`), kiértékelés ideje, állapot |
+| `message_feedback` (`artifact_kind = prediction`) | a „Hasznos volt?” válaszod egy heti jóslatra (az utolsó számít) |
 
 ## Mi jön még
 Egyelőre nincs tervezve több.
 
 ## Mi marad ki
-Értesítés semmiről, ami itt születik; egyszerre több kísérlet; a Szkeptikus külön megjelenése.
+Értesítés semmiről, ami itt születik (a telefon még nem kap szerverről értesítést); egyszerre több kísérlet; a Szkeptikus
+külön megjelenése; a „Nem hasznos” mögé indoklás kérése.
 
 ## Amikor még kevés az adat
 Kísérlet és jóslat csak akkor indul, ha az alvás, az alvásminőség vagy az energia két hétből legalább 4 napra megvan. Amíg ez nincs meg, a Szakértők sor utolsó kártyája megmondja: „a kísérlet és a jóslat adatra vár”, mutatja a legtöbb napot (például 2/4), és a reggeli kérdés kitöltésére visz. Amint megvan, ugyanez a kártya átvált: „Boop · holnap reggel érkezik — Az első kísérlet és jóslat úton van”, és megmondja, hogy reggel 6 óra körül egy szakértő javasol egy kéthetes kísérletet és tesz egy jóslatot (hajnali 5:40 előtt „ma reggel”). Így sosem marad üresen a sor, amíg nem fut kísérlet és nincs függő jóslat. Az oldal Kísérlet sorában ugyanez a kártya áll.

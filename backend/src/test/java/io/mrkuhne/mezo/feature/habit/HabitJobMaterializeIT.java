@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.habit.entity.HabitDayEntity;
 import io.mrkuhne.mezo.feature.habit.entity.HabitDefEntity;
 import io.mrkuhne.mezo.feature.habit.repository.HabitDayRepository;
 import io.mrkuhne.mezo.feature.habit.service.HabitCatalogService;
+import io.mrkuhne.mezo.feature.habit.service.HabitEvaluator;
 import io.mrkuhne.mezo.feature.habit.service.HabitService;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
@@ -40,7 +41,11 @@ class HabitJobMaterializeIT extends AbstractIntegrationTest {
 
         List<HabitDayEntity> yesterday = days.findByCreatedByAndHabitDate(u, today.minusDays(1));
         assertThat(yesterday).hasSize(defs.size());
-        assertThat(yesterday).noneMatch(r -> HabitDayEntity.STATUS_PENDING.equals(r.getStatus()));
+        // mezo-r36n9.459: a bed-next-day habit stays open until noon of the next day on purpose
+        // (HabitService.closeStaleRows), so before noon its row is legitimately still pending
+        assertThat(yesterday).filteredOn(r -> defs.stream().noneMatch(d -> d.getHabitKey().equals(r.getHabitKey())
+                && HabitEvaluator.METRIC_BED_NEXT_DAY.equals(d.getMetric())))
+            .noneMatch(r -> HabitDayEntity.STATUS_PENDING.equals(r.getStatus()));
         assertThat(yesterday).filteredOn(r -> defs.stream().anyMatch(d -> d.getHabitKey().equals(r.getHabitKey())
                 && HabitDefEntity.MODE_MANUAL.equals(d.getMode())))
             .allMatch(r -> HabitDayEntity.STATUS_MISSED.equals(r.getStatus()));

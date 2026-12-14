@@ -8,6 +8,7 @@ import io.mrkuhne.mezo.api.dto.SzakertokPage;
 import io.mrkuhne.mezo.api.dto.SzakertokPrediction;
 import io.mrkuhne.mezo.api.dto.SzakertokRecord;
 import io.mrkuhne.mezo.api.dto.SzakertokToday;
+import io.mrkuhne.mezo.api.dto.SzakertokWeeklyHalf;
 import io.mrkuhne.mezo.feature.auth.repository.AppUserRepository;
 import io.mrkuhne.mezo.feature.character.entity.CharacterClaimEntity;
 import io.mrkuhne.mezo.feature.character.entity.CharacterSzakertokDayEntity;
@@ -17,6 +18,8 @@ import io.mrkuhne.mezo.feature.character.service.szakertok.SzakertokCardPicker.C
 import io.mrkuhne.mezo.feature.character.service.szakertok.SzakertokCardPicker.Pick;
 import io.mrkuhne.mezo.feature.character.service.CharacterExpertCatalog;
 import io.mrkuhne.mezo.feature.character.service.szakertok.SzakertokRecordService.ExpertRecord;
+import io.mrkuhne.mezo.feature.companion.feedback.entity.MessageFeedbackEntity;
+import io.mrkuhne.mezo.feature.companion.feedback.repository.MessageFeedbackRepository;
 import io.mrkuhne.mezo.feature.proactive.entity.ExperimentEntity;
 import io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity;
 import io.mrkuhne.mezo.feature.proactive.repository.PredictionRepository;
@@ -29,7 +32,9 @@ import java.time.temporal.ChronoUnit;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -70,6 +75,8 @@ public class SzakertokFeedService {
     private final CharacterSzakertokDayRepository days;
     private final SzakertokRecordService records;
     private final PredictionRepository predictions;
+    /** His „Hasznos volt?” answers on Boop's weekly predictions (companion feedback, read directly; mezo-r36n9.457). */
+    private final MessageFeedbackRepository feedback;
     private final io.mrkuhne.mezo.feature.auth.service.LearningPauseService learningPause;
     private final io.mrkuhne.mezo.feature.character.config.SzakertokProperties properties;
     /** Absent when the companion or proactive switch is off — then there are no experiments, only opinions. */
@@ -90,6 +97,16 @@ public class SzakertokFeedService {
         List<CharacterClaimEntity> active = shownOpinions(owner);
         if (!available(owner)) {
             return SzakertokToday.builder().available(false).day(day).cards(List.of()).build();
+        }
+        Optional<SzakertokCard> weekly = weeklyCard(owner, day);
+        if (weekly.isPresent()) {
+            // the weekly day (mezo-r36n9.457): Boop's weekly result + new prediction come ahead of the day's pick. Read
+            // time only — nothing is stored, so the day's normal pick is neither used up nor re-picked.
+            List<SzakertokCard> cards = new ArrayList<>();
+            experiments().flatMap(c -> tickCard(owner, c, day)).ifPresent(cards::add);
+            cards.add(weekly.get());
+            statusCard(owner, day, now).ifPresent(cards::add);
+            return SzakertokToday.builder().available(true).day(day).cards(cards).build();
         }
         Optional<CharacterSzakertokDayEntity> row = days.findByCreatedByAndDay(owner, day);
         if (row.isPresent() && predatesJob(row.get(), day, now)) {
@@ -128,20 +145,38 @@ public class SzakertokFeedService {
                 .build();
     }
 
-    /** The experts' pending predictions (soonest deadline first), then the last resolved ones (newest first). */
+    /**
+     * Boop's pending weekly predictions, then the experts' pending ones (soonest deadline first), then the last resolved
+     * ones of both streams, newest first (mezo-r36n9.457). Legacy direction rows and expired ones are never listed.
+     */
     private List<SzakertokPrediction> pagePredictions(UUID owner, LocalDate today) {
         List<SzakertokPrediction> out = new ArrayList<>();
+        List<PredictionEntity> weeklyPending = predictions
+                .findByCreatedByAndExpertKeyIsNullAndTargetValueIsNotNullAndStatusInOrderByResolvedAtDesc(owner,
+                        List.of(PredictionEntity.STATUS_PENDING)).stream()
+                .sorted(Comparator.comparing(PredictionEntity::getValidTo).thenComparing(PredictionEntity::getGeneratedAt))
+                .toList();
+        List<PredictionEntity> resolved = java.util.stream.Stream.concat(
+                        records.resolved(owner).stream().filter(p -> SzakertokCatalog.shown(p.getExpertKey())),
+                        records.weeklyResolved(owner).stream())
+                .filter(p -> p.getResolvedAt() != null)
+                .sorted(Comparator.comparing(PredictionEntity::getResolvedAt).reversed())
+                .limit(PAGE_RESOLVED)
+                .toList();
+        Map<UUID, String> answers = feedbackOf(owner, resolved.stream().filter(p -> p.getExpertKey() == null).toList());
+        weeklyPending.forEach(p -> out.add(weeklyDto(p, SzakertokPrediction.StatusEnum.PENDING,
+                WeeklyPredictionView.pendingNote(p.getValidTo(), today), null)));
         predictions.findByCreatedByAndExpertKeyIsNotNullAndStatusInOrderByResolvedAtAsc(owner,
                         List.of(PredictionEntity.STATUS_PENDING)).stream()
                 .filter(p -> SzakertokCatalog.shown(p.getExpertKey()) && p.getValidTo() != null)
                 .sorted(Comparator.comparing(PredictionEntity::getValidTo))
                 .forEach(p -> out.add(predictionDto(p, SzakertokPrediction.StatusEnum.PENDING, deadline(p.getValidTo(), today))));
-        List<PredictionEntity> resolved = records.resolved(owner).stream()
-                .filter(p -> SzakertokCatalog.shown(p.getExpertKey())).toList();
-        for (int i = resolved.size() - 1; i >= Math.max(0, resolved.size() - PAGE_RESOLVED); i--) {
-            PredictionEntity p = resolved.get(i);
+        for (PredictionEntity p : resolved) {
             boolean hit = PredictionEntity.STATUS_VALIDATED.equals(p.getStatus());
-            out.add(predictionDto(p, hit ? SzakertokPrediction.StatusEnum.HIT : SzakertokPrediction.StatusEnum.MISS, p.getActual()));
+            SzakertokPrediction.StatusEnum status = hit ? SzakertokPrediction.StatusEnum.HIT : SzakertokPrediction.StatusEnum.MISS;
+            out.add(p.getExpertKey() == null
+                    ? weeklyDto(p, status, p.getActual(), answers.get(p.getId()))
+                    : predictionDto(p, status, p.getActual()));
         }
         return out;
     }
@@ -155,7 +190,92 @@ public class SzakertokFeedService {
                 .value(p.getTargetValue() == null ? null : threshold(p))
                 .metricLabel(p.getMetricKey() == null ? null : unitLabel(p.getMetricKey()))
                 .note(note)
+                .weekly(false)
                 .build();
+    }
+
+    /** A number-based weekly prediction under Boop's voice: the title is its sentence, the basis stays the reasoning. */
+    private static SzakertokPrediction weeklyDto(PredictionEntity p, SzakertokPrediction.StatusEnum status, String note,
+                                                 String answer) {
+        return SzakertokPrediction.builder()
+                .id(p.getId())
+                .expertKey(BOOP)
+                .status(status)
+                .sentence(p.getTitle())
+                .value(WeeklyPredictionView.value(p.getTargetOp(), p.getTargetValue()))
+                .metricLabel(WeeklyPredictionView.metricLabel(p.getMetricKey()))
+                .note(note)
+                .weekly(true)
+                .baseline(WeeklyPredictionView.baseline(p.getMetricKey(), p.getBaselineValue()))
+                .feedback(answer == null ? null : SzakertokPrediction.FeedbackEnum.fromValue(answer))
+                .build();
+    }
+
+    /** His current „Hasznos volt?” answer (up | down) per weekly prediction id; neutral or none is absent. */
+    private Map<UUID, String> feedbackOf(UUID owner, List<PredictionEntity> weekly) {
+        if (weekly.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, String> out = new HashMap<>();
+        feedback.findByCreatedByAndArtifactKindAndArtifactIdInAndDeletedFalse(owner, MessageFeedbackEntity.KIND_PREDICTION,
+                        weekly.stream().map(PredictionEntity::getId).toList())
+                .stream()
+                .filter(f -> "up".equals(f.getVerdict()) || "down".equals(f.getVerdict()))
+                .forEach(f -> out.put(f.getArtifactId(), f.getVerdict()));
+        return out;
+    }
+
+    /**
+     * The WEEKLY card (mezo-r36n9.457), on the weekly day only: the local day this week's first number-based weekly
+     * prediction was made (normally Monday, Tuesday after a catch-up), or Monday when only last week's result exists.
+     * {@code result} = last week's first resolved one, {@code prediction} = this week's first pending one; empty when
+     * neither exists.
+     */
+    private Optional<SzakertokCard> weeklyCard(UUID owner, LocalDate day) {
+        LocalDate week = day.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
+        List<PredictionEntity> thisWeek = predictions
+                .findByCreatedByAndWeekStartAndExpertKeyIsNullAndTargetValueIsNotNullOrderByGeneratedAtAsc(owner, week);
+        Optional<PredictionEntity> result = predictions
+                .findByCreatedByAndWeekStartAndExpertKeyIsNullAndTargetValueIsNotNullOrderByGeneratedAtAsc(owner, week.minusDays(7))
+                .stream()
+                .filter(p -> PredictionEntity.STATUS_VALIDATED.equals(p.getStatus())
+                        || PredictionEntity.STATUS_MISSED.equals(p.getStatus()))
+                .findFirst();
+        LocalDate weeklyDay = !thisWeek.isEmpty() ? thisWeek.getFirst().getGeneratedAt().atZone(ZONE).toLocalDate()
+                : result.isPresent() ? week : null;
+        List<PredictionEntity> pending = thisWeek.stream()
+                .filter(p -> PredictionEntity.STATUS_PENDING.equals(p.getStatus())).toList();
+        if (!day.equals(weeklyDay) || (result.isEmpty() && pending.isEmpty())) {
+            return Optional.empty();
+        }
+        Map<UUID, String> answers = feedbackOf(owner, result.map(List::of).orElse(List.of()));
+        return Optional.of(SzakertokCard.builder()
+                .kind(SzakertokCard.KindEnum.WEEKLY)
+                .expertKey(BOOP)
+                .answered(false)
+                .title("Boop · a héted jóslata")
+                .result(result.map(p -> SzakertokWeeklyHalf.builder()
+                        .predictionId(p.getId())
+                        .sentence(p.getTitle())
+                        .value(WeeklyPredictionView.value(p.getTargetOp(), p.getTargetValue()))
+                        .metricLabel(WeeklyPredictionView.metricLabel(p.getMetricKey()))
+                        .note(p.getActual())
+                        .baseline(WeeklyPredictionView.baseline(p.getMetricKey(), p.getBaselineValue()))
+                        .hit(PredictionEntity.STATUS_VALIDATED.equals(p.getStatus()))
+                        .feedback(answers.containsKey(p.getId())
+                                ? SzakertokWeeklyHalf.FeedbackEnum.fromValue(answers.get(p.getId())) : null)
+                        .build()).orElse(null))
+                .prediction(pending.isEmpty() ? null : SzakertokWeeklyHalf.builder()
+                        .predictionId(pending.getFirst().getId())
+                        .sentence(pending.getFirst().getTitle())
+                        .value(WeeklyPredictionView.value(pending.getFirst().getTargetOp(), pending.getFirst().getTargetValue()))
+                        .metricLabel(WeeklyPredictionView.metricLabel(pending.getFirst().getMetricKey()))
+                        .note(WeeklyPredictionView.PENDING_NOTE)
+                        .baseline(WeeklyPredictionView.baseline(pending.getFirst().getMetricKey(),
+                                pending.getFirst().getBaselineValue()))
+                        .build())
+                .more(pending.size() > 1 ? pending.size() - 1 : null)
+                .build());
     }
 
     /** „< 6,5” — the comparison and the threshold. */
@@ -503,7 +623,8 @@ public class SzakertokFeedService {
             ExpertRecord r = best.get();
             List<Boolean> last = r.lastFive();
             long hits = last.stream().filter(b -> b).count();
-            String name = CharacterExpertCatalog.EXPERTS.stream().filter(e -> e.key().equals(r.expertKey()))
+            String name = BOOP.equals(r.expertKey()) ? "Boop" : CharacterExpertCatalog.EXPERTS.stream()
+                    .filter(e -> e.key().equals(r.expertKey()))
                     .map(CharacterExpertCatalog.Expert::displayName).findFirst().orElse(r.expertKey());
             return SzakertokCard.builder()
                     .kind(SzakertokCard.KindEnum.RECORD)

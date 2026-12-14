@@ -737,4 +737,180 @@ class SzakertokFeedIT extends ApiIntegrationTest {
         assertThat(list.get(1).getNote()).isEqualTo("mért: 6,1 óra");
         assertThat(list.get(2).getStatus()).isEqualTo(io.mrkuhne.mezo.api.dto.SzakertokPrediction.StatusEnum.HIT);
     }
+
+    // ---------------------------------------------------------------- Boop's weekly predictions (mezo-r36n9.457)
+
+    @Autowired private io.mrkuhne.mezo.feature.proactive.repository.PredictionRepository predictionRepository;
+    @Autowired private io.mrkuhne.mezo.support.populator.FeedbackPopulator feedbackPopulator;
+
+    private static final java.time.ZoneId BUDAPEST = java.time.ZoneId.of("Europe/Budapest");
+    /** A fixed Monday, so the weekly day does not depend on the day the suite runs. */
+    private static final java.time.LocalDate WMON = java.time.LocalDate.of(2026, 12, 7);
+    private static final java.time.LocalDate THIS_MONDAY =
+            NOW.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
+
+    private static Instant at(java.time.LocalDate day, int hour, int minute) {
+        return day.atTime(hour, minute).atZone(BUDAPEST).toInstant();
+    }
+
+    private io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity weeklyAt(UUID owner, java.time.LocalDate week,
+            String metric, String op, String target, String baseline, Instant generated) {
+        var p = predictionPopulator.weekly(owner, week, metric, op, target, baseline);
+        p.setGeneratedAt(generated);
+        return predictionRepository.saveAndFlush(p);
+    }
+
+    private io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity legacyResolved(UUID owner, java.time.LocalDate week,
+            Instant at) {
+        var p = predictionPopulator.prediction(owner, week, "sleep_avg", "up",
+                io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity.STATUS_VALIDATED);
+        p.setActual("átlag 7.0 h vs 6.0 h (+1.0)");
+        p.setResolvedAt(at);
+        return predictionRepository.saveAndFlush(p);
+    }
+
+    @Test
+    void testPage_weeklyFirstAsBoop() {
+        UUID owner = ownerWithQuietCouncil();
+        var expert = predictionPopulator.expert(owner, "szomnologus", "sleep_avg", "lt", "6.5", NOW.plusDays(1));
+        var weekly = predictionPopulator.weekly(owner, THIS_MONDAY, "sleep_avg", "gt", "7.00", "6.90");
+
+        var list = getForBody(PAGE, ownerAuthHeaders(), HttpStatus.OK, SzakertokPage.class).getPredictions();
+
+        assertThat(list).extracting("id").containsExactly(weekly.getId(), expert.getId());
+        assertThat(list.get(0)).satisfies(p -> {
+            assertThat(p.getExpertKey()).isEqualTo("boop");
+            assertThat(p.getWeekly()).isTrue();
+            assertThat(p.getStatus()).isEqualTo(io.mrkuhne.mezo.api.dto.SzakertokPrediction.StatusEnum.PENDING);
+            assertThat(p.getSentence()).isEqualTo("A heti alvásátlagod 7 óra fölött lesz.");
+            assertThat(p.getValue()).isEqualTo("> 7");
+            assertThat(p.getMetricLabel()).isEqualTo("óra alvás · heti átlag");
+            assertThat(p.getBaseline()).isEqualTo("múlt héten 6,9");
+            assertThat(p.getNote()).isEqualTo("hétfő reggel kiderül");
+            assertThat(p.getFeedback()).isNull();
+        });
+        assertThat(list.get(1).getWeekly()).isFalse();
+    }
+
+    @Test
+    void testPage_hidesLegacyAndExpired() {
+        UUID owner = ownerWithQuietCouncil();
+        predictionPopulator.prediction(owner, THIS_MONDAY, "sleep_avg", "up",
+                io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity.STATUS_PENDING);
+        legacyResolved(owner, THIS_MONDAY.minusDays(7), daysAgo(1));
+        var expired = predictionPopulator.weekly(owner, THIS_MONDAY.minusDays(14), "sleep_avg", "gt", "7.00", "6.90");
+        expired.setStatus(io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity.STATUS_EXPIRED);
+        expired.setResolvedAt(daysAgo(2));
+        predictionRepository.saveAndFlush(expired);
+
+        assertThat(getForBody(PAGE, ownerAuthHeaders(), HttpStatus.OK, SzakertokPage.class).getPredictions()).isEmpty();
+    }
+
+    @Test
+    void testPage_feedbackEchoed() {
+        UUID owner = ownerWithQuietCouncil();
+        var rated = predictionPopulator.weeklyResolved(owner, THIS_MONDAY.minusDays(7), true, daysAgo(1));
+        var expertOld = predictionPopulator.resolved(owner, "edzo", false, daysAgo(3));
+        feedbackPopulator.createVerdict(owner, "prediction", rated.getId(), "up", null);
+
+        var list = getForBody(PAGE, ownerAuthHeaders(), HttpStatus.OK, SzakertokPage.class).getPredictions();
+
+        assertThat(list).extracting("id").containsExactly(rated.getId(), expertOld.getId());
+        assertThat(list.get(0)).satisfies(p -> {
+            assertThat(p.getStatus()).isEqualTo(io.mrkuhne.mezo.api.dto.SzakertokPrediction.StatusEnum.HIT);
+            assertThat(p.getNote()).isEqualTo("7,1 óra lett");
+            assertThat(p.getFeedback()).isEqualTo(io.mrkuhne.mezo.api.dto.SzakertokPrediction.FeedbackEnum.UP);
+        });
+        assertThat(list.get(1).getFeedback()).isNull();
+    }
+
+    @Test
+    void testRecords_boopFromNumberBasedOnly() {
+        UUID owner = ownerWithQuietCouncil();
+        predictionPopulator.weeklyResolved(owner, THIS_MONDAY.minusDays(7), true, daysAgo(1));
+        predictionPopulator.weeklyResolved(owner, THIS_MONDAY.minusDays(14), false, daysAgo(8));
+        for (int i = 0; i < 3; i++) {
+            legacyResolved(owner, THIS_MONDAY.minusDays(21 + 7 * i), daysAgo(15 + 7 * i));
+        }
+        predictionPopulator.resolved(owner, "edzo", true, daysAgo(2));
+
+        var records = getForBody(PAGE, ownerAuthHeaders(), HttpStatus.OK, SzakertokPage.class).getRecords();
+
+        assertThat(records).extracting("expertKey").containsExactly("boop", "edzo");
+        assertThat(records.get(0)).satisfies(r -> {
+            assertThat(r.getTotal()).isEqualTo(2);
+            assertThat(r.getHits()).isEqualTo(1);
+            assertThat(r.getRecent()).containsExactly(false, true);
+        });
+    }
+
+    @Test
+    void testToday_weeklyCardOnWeeklyDay() {
+        UUID owner = ownerWithQuietCouncil();
+        var result = predictionPopulator.weeklyResolved(owner, WMON.minusDays(7), true, at(WMON, 6, 15));
+        feedbackPopulator.createVerdict(owner, "prediction", result.getId(), "down", null);
+        var first = weeklyAt(owner, WMON, "sleep_avg", "gt", "7.00", "6.90", at(WMON, 6, 30));
+        weeklyAt(owner, WMON, "training_volume", "gt", "3", "3", at(WMON, 6, 31));
+        experimentPopulator.council(owner, "edzo", "energy", "up", null);   // an offer: WEEKLY still comes first
+
+        assertThat(picked(feed.today(owner, WMON, at(WMON, 7, 0)).getCards())).singleElement().satisfies(card -> {
+            assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.WEEKLY);
+            assertThat(card.getExpertKey()).isEqualTo("boop");
+            assertThat(card.getAnswered()).isFalse();
+            assertThat(card.getResult()).satisfies(r -> {
+                assertThat(r.getPredictionId()).isEqualTo(result.getId());
+                assertThat(r.getHit()).isTrue();
+                assertThat(r.getNote()).isEqualTo("7,1 óra lett");
+                assertThat(r.getSentence()).isEqualTo("A heti alvásátlagod 7 óra fölött lesz.");
+                assertThat(r.getFeedback()).isEqualTo(io.mrkuhne.mezo.api.dto.SzakertokWeeklyHalf.FeedbackEnum.DOWN);
+            });
+            assertThat(card.getPrediction()).satisfies(p -> {
+                assertThat(p.getPredictionId()).isEqualTo(first.getId());
+                assertThat(p.getValue()).isEqualTo("> 7");
+                assertThat(p.getMetricLabel()).isEqualTo("óra alvás · heti átlag");
+                assertThat(p.getBaseline()).isEqualTo("múlt héten 6,9");
+                assertThat(p.getNote()).isEqualTo("hétfő reggel kiderül");
+                assertThat(p.getHit()).isNull();
+            });
+            assertThat(card.getMore()).isEqualTo(1);
+        });
+    }
+
+    @Test
+    void testToday_noResultHalf_whenLastWeekLegacyOnly() {
+        UUID owner = ownerWithQuietCouncil();
+        legacyResolved(owner, WMON.minusDays(7), at(WMON, 6, 15));
+        weeklyAt(owner, WMON, "sleep_avg", "gt", "7.00", "6.90", at(WMON, 6, 30));
+
+        assertThat(picked(feed.today(owner, WMON, at(WMON, 7, 0)).getCards())).singleElement().satisfies(card -> {
+            assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.WEEKLY);
+            assertThat(card.getResult()).isNull();
+            assertThat(card.getPrediction()).isNotNull();
+            assertThat(card.getMore()).isNull();
+        });
+    }
+
+    @Test
+    void testToday_noWeeklyCard_dayAfter() {
+        UUID owner = ownerWithQuietCouncil();
+        predictionPopulator.weeklyResolved(owner, WMON.minusDays(7), true, at(WMON, 6, 15));
+        weeklyAt(owner, WMON, "sleep_avg", "gt", "7.00", "6.90", at(WMON, 6, 30));
+
+        assertThat(feed.today(owner, WMON.plusDays(1), at(WMON.plusDays(1), 7, 0)).getCards())
+                .noneMatch(c -> c.getKind() == SzakertokCard.KindEnum.WEEKLY);
+    }
+
+    @Test
+    void testToday_repicksAfterGeneration() {
+        UUID owner = owner(true);
+        claim(owner, dimension(owner), "edzo", "Reggel erősebb.", daysAgo(20));
+
+        // 06:00: no weekly prediction yet — the opinion question is the day's pick
+        assertThat(picked(feed.today(owner, WMON, at(WMON, 6, 0)).getCards())).singleElement()
+                .satisfies(card -> assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.CONFIRM));
+        weeklyAt(owner, WMON, "sleep_avg", "gt", "7.00", "6.90", at(WMON, 6, 30));
+        // the next read after the 06:30 generation shows the weekly card instead
+        assertThat(picked(feed.today(owner, WMON, at(WMON, 6, 45)).getCards())).singleElement()
+                .satisfies(card -> assertThat(card.getKind()).isEqualTo(SzakertokCard.KindEnum.WEEKLY));
+    }
 }

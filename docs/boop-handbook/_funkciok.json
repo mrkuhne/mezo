@@ -3359,15 +3359,18 @@
     "csomag": "proactive"
   },
   "proactive-elorejelzesek": {
-    "cim": "Heti előrejelzések",
+    "cim": "Heti jóslatok",
     "terulet": "Boop és AI",
-    "app": "Nincs még",
-    "mit_tud": "A megerősített mintáidból hétfőnként előrejelzést készít (például „a héten csökken a súlyod”), és naponta ellenőrzi, bejött-e.",
-    "app_megjegyzes": "Képernyő nincs; a háttérben fut, a heti áttekintés és a beszélgetés közvetve használja.",
+    "app": "Kész",
+    "mit_tud": "A megerősített mintáidból hétfőnként 1–3 számmal mondott heti jóslatot készít (például „a heti alvásátlagod 7 óra fölött lesz”, a múlt heti érték közelében), a hét után a kód kiértékeli, és a „Hasznos volt?” válaszaidból tanul.",
+    "app_megjegyzes": "Hétfőn a Ma oldal Szakértők kártyáján „A héted jóslata” (múlt heti eredmény + Hasznos volt? + az új jóslat), a Szakértők oldalon a Jóslatok sor elején és Boop saját mérlegével.",
     "jegyek": [
-      "mezo-r36n9.97"
+      "mezo-r36n9.97",
+      "mezo-r36n9.457"
     ],
-    "kezikonyv": [],
+    "kezikonyv": [
+      "10-ai/szakertok"
+    ],
     "csomag": "proactive"
   },
   "proactive-minta-hatasa": {

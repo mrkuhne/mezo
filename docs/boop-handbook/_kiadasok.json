@@ -3207,5 +3207,34 @@
       "mezo-r36n9.447"
     ],
     "mi_valtozott": "Ha valamire még nincs kártyája, például saját edzés összeállítására, Boop ezt az első válaszában kimondja, és a gombja egyenesen az Egyedi edzés oldalra visz. Nem állítja többé, hogy egy megnyitó gomb létre is hoz valamit."
+  },
+  "f5eaaae8c": {
+    "cim": "Olcsóbb AI: háttérmunka olcsó modellen, egyszerű chatkérés gyors úton",
+    "datum": "2026-12-14",
+    "tipus": "Funkció és javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.453",
+      "mezo-r36n9.451"
+    ],
+    "mi_valtozott": "A napi kártyák, a heti áttekintés, az emlékkönyv, az előrejelzés, a kihívás, Boop karakterének frissítése, a tények összefésülése és a rólad szóló profil mostantól az olcsó modellen készül; a hipotézisek és a Szkeptikus maradnak az okoson. Ha nem választasz módot, egy gyors előszűrő eldönti, egyszerű-e a kérés (rögzítés, egy dolog létrehozása, rövid kérdés a saját adatodról): ilyenkor a válasz olcsón és gyorsan jön, javasolt kérdések és szakértői nézőpont nélkül. A mélyebb kérdés, a fotós vagy fájlos kérdés és a kézzel választott mód a megszokott úton marad. Boop állandó utasításai gyorsítótárba jelölve mennek, így a második kérdéstől olcsóbbak. Az olcsó modellre váltás 21 helyett 20 dollárnál jön. Az élő hatást három nap múlva mérjük; a telefonon nincs teendő.",
+    "verzio": "3.107.0"
+  },
+  "e3c68a603": {
+    "cim": "Heti jóslatok a telefonon: Boop számmal jósol, és megkérdezi, hasznos volt-e",
+    "datum": "2026-12-14",
+    "tipus": "Funkció",
+    "hova": [
+      "iPhone",
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.457"
+    ],
+    "mi_valtozott": "Boop heti jóslatai eddig csak a szerveren készültek. Mostantól hétfőn a Ma oldal Szakértők kártyája „A héted jóslata”: felül a múlt heti jóslat eredménye (Bejött / Nem jött be, mennyi lett) és a „Hasznos volt ez a jóslat?” kérdés, alatta az e heti jóslat egy nagy számmal (például „> 7 óra alvás · heti átlag”) és azzal, mennyi volt a múlt héten. A Szakértők oldalon a jóslatok között Boop heti jóslatai állnak elöl, a mérlegben Boop sora az első. A jóslat mindig egy számhoz köt (heti alvásátlag, edzések száma, átlagsúly), a múlt heti érték közelében, és Boop a válaszaidat a következő heti jóslatnál figyelembe veszi. Ha hétfőn valamiért nem készül jóslat, kedd reggel újra próbálja; ha egy héten kevés volt az adat, egy hétig pótolhatod, utána a jóslat csendben lezárul, és nem számít bele a mérlegbe. A régi, irány szerinti jóslatok nem jelennek meg a telefonon."
   }
 }

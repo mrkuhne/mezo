@@ -184,6 +184,32 @@ class OpenAiCompanionLlmOptionsTest {
                 .getResponseFormat());
     }
 
+    // mezo-r36n9.453 Task 2: the call opts into the cache marker; PromptCacheInterceptor does the rewrite.
+    @Test
+    void testOptionsFor_shouldAskForOneMarkedSystemMessage_onAChatCall() {
+        assertThat(cacheHeader(new PromptCacheProperties(true, Map.of("companion_hypothesis", 2)), "companion_chat"))
+            .isEqualTo("1");
+    }
+
+    @Test
+    void testOptionsFor_shouldAskForTwoMarkedSystemMessages_onTheHypothesisCritique() {
+        assertThat(cacheHeader(new PromptCacheProperties(true, Map.of("companion_hypothesis", 2)), "companion_hypothesis"))
+            .isEqualTo("2");
+    }
+
+    @Test
+    void testOptionsFor_shouldSendNoMarkerHeader_whenThePromptCacheIsOff() {
+        assertThat(cacheHeader(new PromptCacheProperties(false, Map.of()), "companion_chat")).isNull();
+    }
+
+    private String cacheHeader(PromptCacheProperties promptCache, String feature) {
+        OpenAiCompanionLlm llm = adapter(tier(new Tier.ReasoningEffort("low", "medium", null)), null, null, promptCache);
+        OpenAiChatOptions options = contextHolder.runWith(new LlmCallContext(feature, null, null, null),
+            () -> (OpenAiChatOptions) llm.optionsFor("gpt-5.6-terra", ModelTier.SMART, false).build());
+        Map<String, String> headers = options.getCustomHeaders();
+        return headers == null ? null : headers.get(PromptCacheInterceptor.HEADER);
+    }
+
     private OpenAiChatOptions optionsFor(String model, ModelTier tier, boolean carriesTools) {
         OpenAiCompanionLlm llm = adapter(tier(new Tier.ReasoningEffort("low", "medium", null)));
         return (OpenAiChatOptions) llm.optionsFor(model, tier, carriesTools).build();
@@ -198,6 +224,10 @@ class OpenAiCompanionLlmOptionsTest {
     }
 
     private OpenAiCompanionLlm adapter(Tier openai, UUID actor, ChatModel override) {
+        return adapter(openai, actor, override, new PromptCacheProperties(false, Map.of()));
+    }
+
+    private OpenAiCompanionLlm adapter(Tier openai, UUID actor, ChatModel override, PromptCacheProperties promptCache) {
         Tier gemini = new Tier("gemini-2.5-flash", "gemini-2.5-pro", null, Map.of(), Map.of(),
             new Tier.ReasoningEffort(null, null, null), null);
         LlmModelRouter router = new LlmModelRouter(gemini, openai, contextHolder) {
@@ -234,7 +264,7 @@ class OpenAiCompanionLlmOptionsTest {
             }
         };
         return new OpenAiCompanionLlm(chatModel, properties, router, record -> { }, contextHolder,
-            new OpenAiUsageExtractor(), null, actorResolver, new UserLanguage(null));
+            new OpenAiUsageExtractor(), null, actorResolver, new UserLanguage(null), promptCache);
     }
 
     private static Tier tier(Tier.ReasoningEffort reasoningEffort) {
