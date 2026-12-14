@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-13
+updated: 2026-12-14
 tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -370,6 +370,9 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
 > medallions, a rose-gold jewel crest (`RZCrest`, `RZGaugeMedal` ≥ 150 pt), photo cards (`RZPhotoCard`, six generated
 > mood photos `rz-*` in `BoopDesign/Resources/Photos.xcassets`, ~0.12 USD), jewel tiles (`RZJewelTile`) and the
 > glass-slab ground with reflections; every page keeps its stores, actions and DEBUG flags.
+> Third step (2026-12-14, owner: „say less, show more"): a text diet on the five main pages — target bands on
+> gauges and `RZMeter(band:)`, direction arrows, glyph buttons `RZIconAction` instead of obvious words; every removed
+> word stays in the VoiceOver label.
 
 - **The app icon (`mezo-r36n9.34`, 2026-11-13):** the Napkelte scene itself — Forma's painted sky, the four hazy
   ridges and the orb cresting them — with the iOS 18 dark and tinted variants. It is generated, not hand-drawn:
