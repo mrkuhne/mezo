@@ -22,6 +22,7 @@ struct AtriumMa: View {
     @Environment(VitalsStore.self) private var vitals: VitalsStore?
     @Environment(\.foodClient) private var food
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openPick) private var openPick
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     @Environment(HealthLink.self) private var link: HealthLink?
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
@@ -142,7 +143,9 @@ struct AtriumMa: View {
             .frame(height: 152)
             HStack(alignment: .top, spacing: gap) {
                 ATMonthTile().frame(width: (w * 0.68).rounded())
-                ATRoomIconsTile(onSelect: onSelect)
+                ATQuickTile(onCheckin: { openPick(.cover(.checkin)) }, onWeek: onHeted,
+                            onFood: { openPick(.meal(.pick, text: "")) },
+                            onHabits: { if szokasok != nil { szokasokRoom = true } })
             }
             .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .top, spacing: gap) {

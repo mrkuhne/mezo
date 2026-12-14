@@ -692,7 +692,7 @@ struct KVWeekCard: View {
     private func door(_ art: String, _ title: String, _ line: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Image(art).resizable().scaledToFit().frame(width: 34, height: 34).accessibilityHidden(true)
+                ATArt(art).frame(width: 34, height: 34).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.headline).foregroundStyle(VK.ink)
                     Text(line).font(.footnote).foregroundStyle(VK.ink2)
@@ -856,7 +856,7 @@ struct KVNetEnergyCard: View {
     private func label(_ art: String, _ v: String, _ t: String) -> some View {
         VStack(alignment: .trailing, spacing: 2) {
             HStack(spacing: 4) {
-                Image(art).resizable().scaledToFit().frame(width: 18, height: 18).accessibilityHidden(true)
+                ATArt(art).frame(width: 18, height: 18).accessibilityHidden(true)
                 Text(v).font(.headline).monospacedDigit().foregroundStyle(VK.ink)
             }
             Text(t).font(.caption).foregroundStyle(VK.ink3)

@@ -6,7 +6,7 @@ import BoopDesign
 // approved spike (`spike/boop-a-heted`, round 6).
 
 func ahIcon(_ name: String, _ size: CGFloat) -> some View {
-    Image(name).resizable().scaledToFit().frame(width: size, height: size).accessibilityHidden(true)
+    ATArt(name).frame(width: size, height: size).accessibilityHidden(true)
 }
 
 extension AHetedAsk {

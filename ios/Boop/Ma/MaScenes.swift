@@ -166,7 +166,7 @@ struct MaRutinScene: View {
 
     private func figure(_ value: String, _ label: String, art: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Image(art).resizable().scaledToFit().frame(width: 36, height: 36).accessibilityHidden(true)
+            ATArt(art).frame(width: 36, height: 36).accessibilityHidden(true)
             Text(value).font(.system(.title2, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
             Text(label).font(.caption).foregroundStyle(VK.ink2).lineLimit(2)
@@ -242,7 +242,7 @@ struct MaTanulasScene: View {
                     week
                     if let line = tdSuspiciousLine(card) {
                         HStack(alignment: .top, spacing: 10) {
-                            Image("kaja-ikon-question").resizable().scaledToFit().frame(width: 28, height: 28).accessibilityHidden(true)
+                            ATArt("kaja-ikon-question").frame(width: 28, height: 28).accessibilityHidden(true)
                             Text(line).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                         }
                         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
@@ -285,7 +285,7 @@ private extension View {
             ZStack(alignment: .topTrailing) {
                 LinearGradient(colors: [VK.alvas.opacity(0.55), VK.regen.opacity(0.25), VK.ground.opacity(0.9)],
                                startPoint: .topTrailing, endPoint: .bottomLeading)
-                Image("kaja-ikon-target").resizable().scaledToFit().frame(width: 130, height: 130)
+                ATArt("kaja-ikon-target").frame(width: 130, height: 130)
                     .rotationEffect(.degrees(-8)).shadow(color: VK.alvas.opacity(0.5), radius: 30)
                     .offset(x: 30, y: 26).accessibilityHidden(true)
             }

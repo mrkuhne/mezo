@@ -143,7 +143,7 @@ private struct MaSportSlide: View {
         let it = item
         Button(action: onOpen) {
             MaSlideShell(hue: VK.terheles, hue2: VK.terheles2) {
-                Image(it?.gym == true ? "kaja-edzes-dumbbell" : "kaja-ikon-steps").resizable().scaledToFit()
+                ATArt(it?.gym == true ? "kaja-edzes-dumbbell" : "kaja-ikon-steps")
                     .frame(width: 190, height: 190)
                     .rotationEffect(.degrees(-14))
                     .shadow(color: VK.terheles.opacity(0.5), radius: 30)

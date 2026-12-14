@@ -72,7 +72,7 @@ struct EdzesPosterScene: View {
         .background {
             VKSceneBand(hue.strong, hue.light)
                 .overlay(alignment: .topTrailing) {
-                    Image(art).resizable().scaledToFit().frame(width: 200, height: 200)
+                    ATArt(art).frame(width: 200, height: 200)
                         .rotationEffect(.degrees(isRest ? 8 : -16)).shadow(color: hue.strong.opacity(0.5), radius: 30)
                         .offset(x: 50, y: 10).accessibilityHidden(true)
                 }
@@ -162,7 +162,7 @@ struct EdzesWeekCarousel: View {
     private var sportSlide: some View {
             tile(EdzesFulHue.sport.strong, VK.regen) {
                 ZStack(alignment: .topTrailing) {
-                    Image("kaja-ikon-steps").resizable().scaledToFit().frame(width: 130, height: 130)
+                    ATArt("kaja-ikon-steps").frame(width: 130, height: 130)
                         .rotationEffect(.degrees(12)).offset(x: 40, y: -30).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 10) {
                         VKEyebrow("Sport a héten", VK.ink)

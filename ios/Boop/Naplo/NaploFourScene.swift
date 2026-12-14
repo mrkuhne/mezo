@@ -77,7 +77,7 @@ struct NaploFourScene: View {
                 LinearGradient(colors: [VK.terheles.opacity(0.42), VK.alvas.opacity(0.22), VK.terheles.opacity(0.08)],
                                startPoint: .topTrailing, endPoint: .bottomLeading)
                 Circle().fill(VK.terheles.opacity(0.28)).frame(width: 320).blur(radius: 80).offset(x: 90, y: 30)
-                Image("kaja-ikon-checkin").resizable().scaledToFit().frame(width: 150, height: 150)
+                ATArt("kaja-ikon-checkin").frame(width: 150, height: 150)
                     .rotationEffect(.degrees(-10)).offset(x: 14, y: 40).accessibilityHidden(true)
             }
             .vkSceneFade()

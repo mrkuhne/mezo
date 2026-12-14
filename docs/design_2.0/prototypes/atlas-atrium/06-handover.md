@@ -21,6 +21,18 @@ kept; (2) the reference's glass is glossy and see-through, ours was solid — �
   baseline cards under the heroes (for example Heti tanulás with its red target picture) keep their own look; dark
   mode is the dimmed day photo; no new recording; `xcodebuild test` not rerun on round-3 code.
 
+### Round 3/b (2026-12-14, owner: too little contrast between photo and cards; lame custom icons; the four icons beside the calendar say little)
+
+- **Contrast slider** (demo control, shown while the `atriumContrastSlider` default is on; value `atriumContrast`, 0–1,
+  default 0.5, `-atriumContrast N` for one launch): every glass block grows frost, milky film, glint, reflection, edge
+  glow, bevel, shadow and thickness with it; the room photo gets a warm multiply shade and loses its white veil.
+- **Icons in the reference's style:** `ATIconTile` (raised rounded square, sage with a white line glyph or ivory with a
+  sage glyph, gloss, lit rim, thickness). `ATArt` replaces the painted 3D pictures on the Atrium pages (Heti tanulás,
+  check-in, Edzés, Test, Étel doors, Napló) by subject; baseline keeps the pictures.
+- **The four doors beside the calendar** now act: check-in (opens today's check-in), heti tanulás (the week's learning
+  page), étel rögzítése (the meal composer), szokások (the habits room) — they no longer repeat the bottom bar.
+- Not rerun: `xcodebuild test`; dark mode and the other pages only glanced at.
+
 ## A. Working implementation
 
 - **Concept:** *Atrium — a sunlit room for your data* (`01-creative-direction.md`).

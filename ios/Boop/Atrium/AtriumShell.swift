@@ -22,6 +22,7 @@ struct AtriumShell: View {
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(\.openCapture) private var openCapture
+    @AppStorage("atriumContrastSlider") private var contrastSlider = false
     @Environment(\.openAccount) private var openAccount
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -72,6 +73,11 @@ struct AtriumShell: View {
                         AtriumBar(onSelect: { select($0) }, onAsk: { open(.chat) }, onPlus: { openCapture() })
                     }
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 24)))
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if contrastSlider && chromeShown {
+                    ATContrastSlider().padding(.horizontal, 20).padding(.bottom, AT.barRoom + 6)
                 }
             }
             .animation(reduceMotion ? .easeInOut(duration: 0.18) : ATMotion.nav, value: chromeShown)
@@ -297,6 +303,7 @@ struct AtriumShell: View {
 struct AtriumRoomBackdrop: View {
     let room: ATRoom
     @Environment(\.colorScheme) private var scheme
+    @AppStorage("atriumContrast") private var contrast: Double = 0.5
 
     /// Round 2 (owner: „1-1ben olyasmi kéne"): the reference's sunlit atrium as a real photograph behind every page,
     /// one view of the same place per page; the crystal tiles float in front of it. Night: the same room, dimmed.
@@ -311,9 +318,13 @@ struct AtriumRoomBackdrop: View {
                         LinearGradient(colors: [Color(hex: 0x0B100E).opacity(0.62), Color(hex: 0x0B100E).opacity(0.82)],
                                        startPoint: .top, endPoint: .bottom)
                     } else {
-                        LinearGradient(stops: [.init(color: .white.opacity(0.30), location: 0), .init(color: .white.opacity(0), location: 0.3),
-                                               .init(color: .white.opacity(0.08), location: 1)],
-                                       startPoint: .top, endPoint: .bottom)
+                        ZStack {
+                            LinearGradient(stops: [.init(color: .white.opacity(0.30 * (1 - 0.7 * contrast)), location: 0), .init(color: .white.opacity(0), location: 0.3),
+                                                   .init(color: .white.opacity(0.08 * (1 - contrast)), location: 1)],
+                                           startPoint: .top, endPoint: .bottom)
+                            // round 3/b: a warm shade over the photo, so the light glass stands out (the contrast slider)
+                            Color(hex: 0x6E5A3C).opacity(0.36 * contrast).blendMode(.multiply)
+                        }
                     }
                 }
         }

@@ -46,7 +46,7 @@ private struct TestSceneTile<Content: View>: View {
                     LinearGradient(colors: [a.opacity(0.50), b.opacity(0.22), a.opacity(0.10)],
                                    startPoint: .topTrailing, endPoint: .bottomLeading)
                     Circle().fill(a.opacity(0.25)).frame(width: 300).blur(radius: 80).offset(x: 90, y: 40)
-                    Image(art).resizable().scaledToFit().frame(width: 140, height: 140)
+                    ATArt(art).frame(width: 140, height: 140)
                         .rotationEffect(.degrees(-10)).offset(x: 10, y: 50).accessibilityHidden(true)
                 }
                 .vkSceneFade()

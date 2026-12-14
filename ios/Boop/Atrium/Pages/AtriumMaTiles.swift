@@ -254,33 +254,38 @@ struct ATMonthTile: View {
     }
 }
 
-// MARK: - The other pages (the reference's app icons)
+// MARK: - Quick doors (the reference's app icons)
 
-struct ATRoomIconsTile: View {
-    let onSelect: (ATRoom) -> Void
+/// Round 3/b (owner: „egymás alatt az a négy nem mond sokat a naptár mellett” — the page icons repeated the bottom
+/// bar): four doors that do something today — check-in, the week's learning, log food, habits — as the reference's
+/// alternating sage / ivory icon tiles. Each word stays the button's VoiceOver label.
+struct ATQuickTile: View {
+    let onCheckin: () -> Void
+    let onWeek: () -> Void
+    let onFood: () -> Void
+    let onHabits: () -> Void
+
     var body: some View {
         VStack(spacing: 10) {
-            ForEach([ATRoom.etel, .naplo, .edzes, .test]) { r in
-                Button { onSelect(r) } label: {
-                    ATGlyphView(glyph: r.glyph, size: 22, weight: 1.8, color: AT.onSage)
-                        .frame(width: 52, height: 52)
-                        .background {
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(LinearGradient(colors: [AT.sage.mix(with: .white, by: 0.14), AT.sage], startPoint: .top, endPoint: .bottom))
-                                .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(0.5), lineWidth: 0.8) }
-                                .shadow(color: AT.shade.opacity(0.22), radius: 5, y: 3)
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(ATPressStyle(scale: 0.92))
-                .accessibilityLabel(r.title)
-                .accessibilityHint("Megnyitja a(z) \(r.title) oldalt")
-            }
+            door("face.smiling", sage: true, label: "Check-in", hint: "Megnyitja a mai check-int", action: onCheckin)
+            door("chart.line.uptrend.xyaxis", sage: false, label: "Heti tanulás", hint: "Megnyitja a heti tanulást", action: onWeek)
+            door("fork.knife", sage: true, label: "Étel rögzítése", hint: "Megnyitja az étel rögzítését", action: onFood)
+            door("checklist", sage: false, label: "Szokások", hint: "Megnyitja a szokásokat", action: onHabits)
         }
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .atSlab(radius: 24)
+    }
+
+    private func door(_ symbol: String, sage: Bool, label: String, hint: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            ATIconTile(symbol: symbol, sage: sage, size: 50)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(ATPressStyle(scale: 0.92))
+        .accessibilityLabel(label)
+        .accessibilityHint(hint)
     }
 }
 
