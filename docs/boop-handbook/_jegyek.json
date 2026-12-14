@@ -5351,5 +5351,16 @@
     "szulo": "mezo-r36n9",
     "cim": "Boop minden üzenetnél látja a hátteredet",
     "mit_kapsz": "Boop minden válasznál látja a testadataidat és a súlytrendet, a célodat, az évadot, a mezociklus állását, a kímélő módot (ha beteg vagy sérült vagy), a napi szokásaidat és a gyógyszered ciklusát, nem csak akkor, ha rákeres."
+  },
+  "mezo-r36n9.478": {
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Üzlet — fizetős szintek és kredit",
+    "szulo": "mezo-r36n9",
+    "cim": "Kredit: a Mélyebben ne lassítson más mentést",
+    "mit_kapsz": "Ha a Mélyebben gombbal kérsz okos választ, és közben elmentesz egy étkezést, a mentés ne várjon a válaszra."
   }
 }
