@@ -5208,5 +5208,27 @@
     "szulo": "mezo-r36n9",
     "cim": "Fizetős szintek és saját kredit",
     "mit_kapsz": "Free, Plus és Pro szint: az alapfunkciók mindenkinek járnak, a drága AI-funkciókból szintenként havi keret van. Az előfizetéshez havi kredit jár, a naplózásért bónuszkredit, és kreditből extra funkciók oldhatók fel — a láthatatlan dollárplafon helyett, amely a hónap közepén lekapcsolja az AI-t."
+  },
+  "mezo-r36n9.467": {
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "session": "Boop — teendők a beszélgetésből",
+    "szulo": "mezo-r36n9",
+    "cim": "Boop mai edzése az Edzés fül tetején",
+    "mit_kapsz": "Ha Boop a beszélgetésben összerakott és elmentett neked egy edzést mára, az Edzés fül tetején az áll, Indítás gombbal, amíg el nem kezded. Ha a tervezett mellé kérted, alatta „Inkább a tervezettet csinálom”."
+  },
+  "mezo-r36n9.468": {
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "Boop"
+    ],
+    "session": "Boop — teendők a beszélgetésből",
+    "szulo": "mezo-r36n9",
+    "cim": "Boop lássa a tegnapot és az utolsó beírt értékeidet",
+    "mit_kapsz": "Boop minden válasznál látja az elmúlt napok edzéseit, és ha ma még nem írtál be valamit (étel, alvás, súly), az utolsó beírt értéket a dátumával. Így nem tervez úgy, mintha tegnap nem edzettél volna."
   }
 }

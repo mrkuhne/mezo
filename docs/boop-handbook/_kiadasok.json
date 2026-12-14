@@ -3252,5 +3252,19 @@
     ],
     "mi_valtozott": "Boop heti jóslatai eddig csak a szerveren készültek. Mostantól hétfőn a Ma oldal Szakértők kártyája „A héted jóslata”: felül a múlt heti jóslat eredménye (Bejött / Nem jött be, mennyi lett) és a „Hasznos volt ez a jóslat?” kérdés, alatta az e heti jóslat egy nagy számmal (például „> 7 óra alvás · heti átlag”) és azzal, mennyi volt a múlt héten. A Szakértők oldalon a jóslatok között Boop heti jóslatai állnak elöl, a mérlegben Boop sora az első. A jóslat mindig egy számhoz köt (heti alvásátlag, edzések száma, átlagsúly), a múlt heti érték közelében, és Boop a válaszaidat a következő heti jóslatnál figyelembe veszi. Ha hétfőn valamiért nem készül jóslat, kedd reggel újra próbálja; ha egy héten kevés volt az adat, egy hétig pótolhatod, utána a jóslat csendben lezárul, és nem számít bele a mérlegbe. A régi, irány szerinti jóslatok nem jelennek meg a telefonon.",
     "verzio": "3.108.0"
+  },
+  "a78111af7": {
+    "cim": "Boop mai edzése az Edzés fül tetején",
+    "datum": "2026-12-14",
+    "tipus": "Javítás",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer"
+    ],
+    "szakasz": "Újratervezés",
+    "jegyek": [
+      "mezo-r36n9.467"
+    ],
+    "mi_valtozott": "Ha Boop a beszélgetésben összerakott és elmentett egy edzést mára, eddig csak a beszélgetésből lehetett elindítani. Mostantól az Edzés fül tetején is ott van („Boop · mára”, a neve, a hossza, a gyakorlatok száma, Indítás), amíg el nem kezded. Ha a tervezett edzés mellé kérted, alatta „Inkább a tervezettet csinálom”: akkor a tervezett kerül vissza a tetejére, Boop edzése megmarad."
   }
 }
