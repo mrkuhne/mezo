@@ -32,9 +32,10 @@ public struct HMPanelGround: View {
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         shape.fill(HM.panel)
+            .overlay(shape.fill(LinearGradient(colors: [HM.panelSheen, .clear], startPoint: .top, endPoint: .bottom)))
             .overlay(shape.strokeBorder(HM.panelEdge, lineWidth: 1))
             .compositingGroup()
-            .shadow(color: HM.shadow(1), radius: 18, y: 8)
+            .shadow(color: HM.shadow(1), radius: 22, y: 10)
             .accessibilityHidden(true)
     }
 }
@@ -48,10 +49,11 @@ private struct HMPanelModifier: ViewModifier {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         content
             .padding(padding)
+            .background(shape.fill(LinearGradient(colors: [HM.panelSheen, .clear], startPoint: .top, endPoint: .bottom)))
             .background(shape.fill(HM.panel))
             .overlay(shape.strokeBorder(HM.panelEdge, lineWidth: 1))
             .compositingGroup()
-            .shadow(color: HM.shadow(lift), radius: 18, y: 8)
+            .shadow(color: HM.shadow(lift), radius: 22, y: 10)
             .contentShape(shape)
     }
 }
@@ -64,8 +66,10 @@ extension View {
 
     /// A quiet tile inside a panel (or straight on the ground): a tint, no edge, no shadow.
     public func hmTile(padding: CGFloat = 14, radius: CGFloat = HM.rTile, tone: HMTone = .plain) -> some View {
-        self.padding(padding)
-            .background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(tone.soft))
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        return self.padding(padding)
+            .background(shape.fill(tone.soft))
+            .overlay(shape.strokeBorder(tone == .plain ? HM.panelEdge : .clear, lineWidth: 1))
             .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
     }
 
@@ -106,7 +110,8 @@ public struct HMVerdict: View {
         var out = AttributedString()
         for w in words {
             var piece = AttributedString(w.text)
-            piece.foregroundColor = w.tone.text
+            // Quiet type (the reference): one meaning word may carry emerald; every other word is ink.
+            piece.foregroundColor = (w.tone == .good || w.tone == .quiet) ? w.tone.text : HM.ink
             out += piece
         }
         return out

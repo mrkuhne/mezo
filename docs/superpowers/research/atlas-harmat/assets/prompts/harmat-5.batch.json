@@ -1,0 +1,331 @@
+{
+  "round": "harmat-5",
+  "round_cap_usd": 0.2,
+  "jobs": [
+    {
+      "id": "harmat-etel-zabkasa",
+      "kind": "image",
+      "family": "HARMAT-FOOD",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Étel",
+        "Ma",
+        "Napló"
+      ],
+      "purpose": "Food photo: zabkasa",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "oatmeal porridge topped with fresh blueberries and a few almond slices. Top-down overhead food photograph, the dish on a round matte off-white ceramic plate or bowl, centred, filling most of the frame. Soft natural daylight, fresh and appetising, light warm neutral linen background. Photorealistic, premium recipe app style. No text, no hands, no cutlery covering the food, no logo.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "output_format": "jpeg",
+        "seed": 8000
+      },
+      "out": "raw/etel-zabkasa.jpg"
+    },
+    {
+      "id": "harmat-etel-salata",
+      "kind": "image",
+      "family": "HARMAT-FOOD",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Étel",
+        "Ma",
+        "Napló"
+      ],
+      "purpose": "Food photo: salata",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "a fresh green salad bowl with grilled chicken slices, cherry tomatoes and cucumber. Top-down overhead food photograph, the dish on a round matte off-white ceramic plate or bowl, centred, filling most of the frame. Soft natural daylight, fresh and appetising, light warm neutral linen background. Photorealistic, premium recipe app style. No text, no hands, no cutlery covering the food, no logo.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "output_format": "jpeg",
+        "seed": 8001
+      },
+      "out": "raw/etel-salata.jpg"
+    },
+    {
+      "id": "harmat-etel-teszta",
+      "kind": "image",
+      "family": "HARMAT-FOOD",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Étel",
+        "Ma",
+        "Napló"
+      ],
+      "purpose": "Food photo: teszta",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "a plate of pasta with tuna, tomato sauce and fresh basil. Top-down overhead food photograph, the dish on a round matte off-white ceramic plate or bowl, centred, filling most of the frame. Soft natural daylight, fresh and appetising, light warm neutral linen background. Photorealistic, premium recipe app style. No text, no hands, no cutlery covering the food, no logo.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "output_format": "jpeg",
+        "seed": 8002
+      },
+      "out": "raw/etel-teszta.jpg"
+    },
+    {
+      "id": "harmat-etel-hal",
+      "kind": "image",
+      "family": "HARMAT-FOOD",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Étel",
+        "Ma",
+        "Napló"
+      ],
+      "purpose": "Food photo: hal",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "a pan-seared salmon fillet with steamed green vegetables and a lemon wedge. Top-down overhead food photograph, the dish on a round matte off-white ceramic plate or bowl, centred, filling most of the frame. Soft natural daylight, fresh and appetising, light warm neutral linen background. Photorealistic, premium recipe app style. No text, no hands, no cutlery covering the food, no logo.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "output_format": "jpeg",
+        "seed": 8003
+      },
+      "out": "raw/etel-hal.jpg"
+    },
+    {
+      "id": "harmat-etel-csirke",
+      "kind": "image",
+      "family": "HARMAT-FOOD",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Étel",
+        "Ma",
+        "Napló"
+      ],
+      "purpose": "Food photo: csirke",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "a grilled chicken breast with white rice and roasted vegetables. Top-down overhead food photograph, the dish on a round matte off-white ceramic plate or bowl, centred, filling most of the frame. Soft natural daylight, fresh and appetising, light warm neutral linen background. Photorealistic, premium recipe app style. No text, no hands, no cutlery covering the food, no logo.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "output_format": "jpeg",
+        "seed": 8004
+      },
+      "out": "raw/etel-csirke.jpg"
+    },
+    {
+      "id": "harmat-etel-joghurt",
+      "kind": "image",
+      "family": "HARMAT-FOOD",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Étel",
+        "Ma",
+        "Napló"
+      ],
+      "purpose": "Food photo: joghurt",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "a bowl of thick Greek yogurt with mixed berries and granola. Top-down overhead food photograph, the dish on a round matte off-white ceramic plate or bowl, centred, filling most of the frame. Soft natural daylight, fresh and appetising, light warm neutral linen background. Photorealistic, premium recipe app style. No text, no hands, no cutlery covering the food, no logo.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "output_format": "jpeg",
+        "seed": 8005
+      },
+      "out": "raw/etel-joghurt.jpg"
+    },
+    {
+      "id": "harmat-etel-tojas",
+      "kind": "image",
+      "family": "HARMAT-FOOD",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Étel",
+        "Ma",
+        "Napló"
+      ],
+      "purpose": "Food photo: tojas",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "scrambled eggs with a slice of wholegrain toast and avocado. Top-down overhead food photograph, the dish on a round matte off-white ceramic plate or bowl, centred, filling most of the frame. Soft natural daylight, fresh and appetising, light warm neutral linen background. Photorealistic, premium recipe app style. No text, no hands, no cutlery covering the food, no logo.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "output_format": "jpeg",
+        "seed": 8006
+      },
+      "out": "raw/etel-tojas.jpg"
+    },
+    {
+      "id": "harmat-etel-leves",
+      "kind": "image",
+      "family": "HARMAT-FOOD",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Étel",
+        "Ma",
+        "Napló"
+      ],
+      "purpose": "Food photo: leves",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "a bowl of clear vegetable soup with carrots and parsley. Top-down overhead food photograph, the dish on a round matte off-white ceramic plate or bowl, centred, filling most of the frame. Soft natural daylight, fresh and appetising, light warm neutral linen background. Photorealistic, premium recipe app style. No text, no hands, no cutlery covering the food, no logo.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "output_format": "jpeg",
+        "seed": 8007
+      },
+      "out": "raw/etel-leves.jpg"
+    },
+    {
+      "id": "harmat-etel-szendvics",
+      "kind": "image",
+      "family": "HARMAT-FOOD",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Étel",
+        "Ma",
+        "Napló"
+      ],
+      "purpose": "Food photo: szendvics",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "a wholegrain sandwich with cheese, ham and lettuce, cut in half. Top-down overhead food photograph, the dish on a round matte off-white ceramic plate or bowl, centred, filling most of the frame. Soft natural daylight, fresh and appetising, light warm neutral linen background. Photorealistic, premium recipe app style. No text, no hands, no cutlery covering the food, no logo.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "output_format": "jpeg",
+        "seed": 8008
+      },
+      "out": "raw/etel-szendvics.jpg"
+    },
+    {
+      "id": "harmat-etel-gyumolcs",
+      "kind": "image",
+      "family": "HARMAT-FOOD",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Étel",
+        "Ma",
+        "Napló"
+      ],
+      "purpose": "Food photo: gyumolcs",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "a bowl of fresh cut fruit: apple slices, orange segments, grapes and banana. Top-down overhead food photograph, the dish on a round matte off-white ceramic plate or bowl, centred, filling most of the frame. Soft natural daylight, fresh and appetising, light warm neutral linen background. Photorealistic, premium recipe app style. No text, no hands, no cutlery covering the food, no logo.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "output_format": "jpeg",
+        "seed": 8009
+      },
+      "out": "raw/etel-gyumolcs.jpg"
+    },
+    {
+      "id": "harmat-etel-turmix",
+      "kind": "image",
+      "family": "HARMAT-FOOD",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Étel",
+        "Ma",
+        "Napló"
+      ],
+      "purpose": "Food photo: turmix",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "a glass of pink berry smoothie seen from above, with a few berries beside it. Top-down overhead food photograph, the dish on a round matte off-white ceramic plate or bowl, centred, filling most of the frame. Soft natural daylight, fresh and appetising, light warm neutral linen background. Photorealistic, premium recipe app style. No text, no hands, no cutlery covering the food, no logo.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "output_format": "jpeg",
+        "seed": 8010
+      },
+      "out": "raw/etel-turmix.jpg"
+    },
+    {
+      "id": "harmat-etel-bulgur",
+      "kind": "image",
+      "family": "HARMAT-FOOD",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Étel",
+        "Ma",
+        "Napló"
+      ],
+      "purpose": "Food photo: bulgur",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "a grain bowl of bulgur with chickpeas, roasted peppers and herbs. Top-down overhead food photograph, the dish on a round matte off-white ceramic plate or bowl, centred, filling most of the frame. Soft natural daylight, fresh and appetising, light warm neutral linen background. Photorealistic, premium recipe app style. No text, no hands, no cutlery covering the food, no logo.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "output_format": "jpeg",
+        "seed": 8011
+      },
+      "out": "raw/etel-bulgur.jpg"
+    },
+    {
+      "id": "harmat-etel-hus",
+      "kind": "image",
+      "family": "HARMAT-FOOD",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Étel",
+        "Ma",
+        "Napló"
+      ],
+      "purpose": "Food photo: hus",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "a lean beef steak with boiled potatoes and green beans. Top-down overhead food photograph, the dish on a round matte off-white ceramic plate or bowl, centred, filling most of the frame. Soft natural daylight, fresh and appetising, light warm neutral linen background. Photorealistic, premium recipe app style. No text, no hands, no cutlery covering the food, no logo.",
+        "resolution": "1k",
+        "aspect_ratio": "1:1",
+        "output_format": "jpeg",
+        "seed": 8012
+      },
+      "out": "raw/etel-hus.jpg"
+    }
+  ]
+}

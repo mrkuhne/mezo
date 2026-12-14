@@ -1,0 +1,256 @@
+{
+  "round": "harmat-4",
+  "round_cap_usd": 0.16,
+  "jobs": [
+    {
+      "id": "harmat-foto-edzes-f1",
+      "kind": "image",
+      "family": "HARMAT-ATHLETE",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Edzés",
+        "Test",
+        "Ma"
+      ],
+      "purpose": "Edzés hero, female",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "A photo of an adult woman athlete with a fit, healthy build, hair in a high ponytail, wearing a sage-green sports top, matching sage-green high-waisted leggings and clean white trainers, doing a forward lunge while holding a light dumbbell in each hand, focused calm expression, three-quarter view. Photorealistic premium fitness app photography. Soft diffused natural studio light, gentle shadow on the floor. Plain seamless very light mint-to-peach studio background filling the whole frame, nothing else in the picture. Shown whole from head to shoes, centred, with some space around. No text, no logo, no brand marks.",
+        "resolution": "1k",
+        "aspect_ratio": "2:3",
+        "output_format": "jpeg",
+        "seed": 7101
+      },
+      "out": "raw/foto-edzes-f1.jpg"
+    },
+    {
+      "id": "harmat-foto-edzes-f2",
+      "kind": "image",
+      "family": "HARMAT-ATHLETE",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Edzés",
+        "Test",
+        "Ma"
+      ],
+      "purpose": "Edzés hero, female",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "A photo of an adult woman athlete with a fit, healthy build, hair in a high ponytail, wearing a sage-green sports top, matching sage-green high-waisted leggings and clean white trainers, doing a forward lunge while holding a light dumbbell in each hand, focused calm expression, three-quarter view. Photorealistic premium fitness app photography. Soft diffused natural studio light, gentle shadow on the floor. Plain seamless very light mint-to-peach studio background filling the whole frame, nothing else in the picture. Shown whole from head to shoes, centred, with some space around. No text, no logo, no brand marks.",
+        "resolution": "1k",
+        "aspect_ratio": "2:3",
+        "output_format": "jpeg",
+        "seed": 7102
+      },
+      "out": "raw/foto-edzes-f2.jpg"
+    },
+    {
+      "id": "harmat-foto-edzes-m1",
+      "kind": "image",
+      "family": "HARMAT-ATHLETE",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Edzés",
+        "Test",
+        "Ma"
+      ],
+      "purpose": "Edzés hero, male",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "A photo of an adult man athlete with a fit, healthy build, short hair, wearing a sage-green athletic tank top, dark charcoal training shorts and clean white trainers, standing and doing a biceps curl with a dumbbell, focused calm expression, three-quarter view. Photorealistic premium fitness app photography. Soft diffused natural studio light, gentle shadow on the floor. Plain seamless very light mint-to-peach studio background filling the whole frame, nothing else in the picture. Shown whole from head to shoes, centred, with some space around. No text, no logo, no brand marks.",
+        "resolution": "1k",
+        "aspect_ratio": "2:3",
+        "output_format": "jpeg",
+        "seed": 7201
+      },
+      "out": "raw/foto-edzes-m1.jpg"
+    },
+    {
+      "id": "harmat-foto-edzes-m2",
+      "kind": "image",
+      "family": "HARMAT-ATHLETE",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Edzés",
+        "Test",
+        "Ma"
+      ],
+      "purpose": "Edzés hero, male",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "A photo of an adult man athlete with a fit, healthy build, short hair, wearing a sage-green athletic tank top, dark charcoal training shorts and clean white trainers, standing and doing a biceps curl with a dumbbell, focused calm expression, three-quarter view. Photorealistic premium fitness app photography. Soft diffused natural studio light, gentle shadow on the floor. Plain seamless very light mint-to-peach studio background filling the whole frame, nothing else in the picture. Shown whole from head to shoes, centred, with some space around. No text, no logo, no brand marks.",
+        "resolution": "1k",
+        "aspect_ratio": "2:3",
+        "output_format": "jpeg",
+        "seed": 7202
+      },
+      "out": "raw/foto-edzes-m2.jpg"
+    },
+    {
+      "id": "harmat-foto-test-f1",
+      "kind": "image",
+      "family": "HARMAT-ATHLETE",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Edzés",
+        "Test",
+        "Ma"
+      ],
+      "purpose": "Test hero, female",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "A photo of an adult woman athlete with a fit, healthy build, hair in a high ponytail, wearing a sage-green sports top, matching sage-green high-waisted leggings and clean white trainers, standing upright and relaxed, facing the camera, arms loosely at her sides, gentle confident smile. Photorealistic premium fitness app photography. Soft diffused natural studio light, gentle shadow on the floor. Plain seamless very light mint-to-peach studio background filling the whole frame, nothing else in the picture. Shown whole from head to shoes, centred, with some space around. No text, no logo, no brand marks.",
+        "resolution": "1k",
+        "aspect_ratio": "2:3",
+        "output_format": "jpeg",
+        "seed": 7301
+      },
+      "out": "raw/foto-test-f1.jpg"
+    },
+    {
+      "id": "harmat-foto-test-f2",
+      "kind": "image",
+      "family": "HARMAT-ATHLETE",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Edzés",
+        "Test",
+        "Ma"
+      ],
+      "purpose": "Test hero, female",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "A photo of an adult woman athlete with a fit, healthy build, hair in a high ponytail, wearing a sage-green sports top, matching sage-green high-waisted leggings and clean white trainers, standing upright and relaxed, facing the camera, arms loosely at her sides, gentle confident smile. Photorealistic premium fitness app photography. Soft diffused natural studio light, gentle shadow on the floor. Plain seamless very light mint-to-peach studio background filling the whole frame, nothing else in the picture. Shown whole from head to shoes, centred, with some space around. No text, no logo, no brand marks.",
+        "resolution": "1k",
+        "aspect_ratio": "2:3",
+        "output_format": "jpeg",
+        "seed": 7302
+      },
+      "out": "raw/foto-test-f2.jpg"
+    },
+    {
+      "id": "harmat-foto-test-m1",
+      "kind": "image",
+      "family": "HARMAT-ATHLETE",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Edzés",
+        "Test",
+        "Ma"
+      ],
+      "purpose": "Test hero, male",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "A photo of an adult man athlete with a fit, healthy build, short hair, wearing a sage-green athletic tank top, dark charcoal training shorts and clean white trainers, standing upright and relaxed, facing the camera, arms loosely at his sides, gentle confident smile. Photorealistic premium fitness app photography. Soft diffused natural studio light, gentle shadow on the floor. Plain seamless very light mint-to-peach studio background filling the whole frame, nothing else in the picture. Shown whole from head to shoes, centred, with some space around. No text, no logo, no brand marks.",
+        "resolution": "1k",
+        "aspect_ratio": "2:3",
+        "output_format": "jpeg",
+        "seed": 7401
+      },
+      "out": "raw/foto-test-m1.jpg"
+    },
+    {
+      "id": "harmat-foto-test-m2",
+      "kind": "image",
+      "family": "HARMAT-ATHLETE",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Edzés",
+        "Test",
+        "Ma"
+      ],
+      "purpose": "Test hero, male",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "A photo of an adult man athlete with a fit, healthy build, short hair, wearing a sage-green athletic tank top, dark charcoal training shorts and clean white trainers, standing upright and relaxed, facing the camera, arms loosely at his sides, gentle confident smile. Photorealistic premium fitness app photography. Soft diffused natural studio light, gentle shadow on the floor. Plain seamless very light mint-to-peach studio background filling the whole frame, nothing else in the picture. Shown whole from head to shoes, centred, with some space around. No text, no logo, no brand marks.",
+        "resolution": "1k",
+        "aspect_ratio": "2:3",
+        "output_format": "jpeg",
+        "seed": 7402
+      },
+      "out": "raw/foto-test-m2.jpg"
+    },
+    {
+      "id": "harmat-foto-pihen-f1",
+      "kind": "image",
+      "family": "HARMAT-ATHLETE",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Edzés",
+        "Test",
+        "Ma"
+      ],
+      "purpose": "Rest day / mobility, female",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "A photo of an adult woman athlete with a fit, healthy build, hair in a high ponytail, wearing a sage-green sports top, matching sage-green high-waisted leggings and clean white trainers, sitting on the floor in a calm seated hamstring stretch, relaxed expression, side view. Photorealistic premium fitness app photography. Soft diffused natural studio light, gentle shadow on the floor. Plain seamless very light mint-to-peach studio background filling the whole frame, nothing else in the picture. Shown whole from head to shoes, centred, with some space around. No text, no logo, no brand marks.",
+        "resolution": "1k",
+        "aspect_ratio": "2:3",
+        "output_format": "jpeg",
+        "seed": 7501
+      },
+      "out": "raw/foto-pihen-f1.jpg"
+    },
+    {
+      "id": "harmat-foto-pihen-m1",
+      "kind": "image",
+      "family": "HARMAT-ATHLETE",
+      "concepts": [
+        "Harmat"
+      ],
+      "screens": [
+        "Edzés",
+        "Test",
+        "Ma"
+      ],
+      "purpose": "Rest day / mobility, male",
+      "endpoint": "blackforestlabs/flux-3.1/fast/text-to-image",
+      "price_usd": 0.015,
+      "price_source": "model page: $0.015 per image at 1K, any aspect ratio",
+      "input": {
+        "prompt": "A photo of an adult man athlete with a fit, healthy build, short hair, wearing a sage-green athletic tank top, dark charcoal training shorts and clean white trainers, sitting on the floor in a calm seated hamstring stretch, relaxed expression, side view. Photorealistic premium fitness app photography. Soft diffused natural studio light, gentle shadow on the floor. Plain seamless very light mint-to-peach studio background filling the whole frame, nothing else in the picture. Shown whole from head to shoes, centred, with some space around. No text, no logo, no brand marks.",
+        "resolution": "1k",
+        "aspect_ratio": "2:3",
+        "output_format": "jpeg",
+        "seed": 7601
+      },
+      "out": "raw/foto-pihen-m1.jpg"
+    }
+  ]
+}

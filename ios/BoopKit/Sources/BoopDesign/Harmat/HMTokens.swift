@@ -10,27 +10,27 @@ public enum HM {
     public static let on: Bool = UserDefaults.standard.string(forKey: "atlas.look") == "harmat"
 
     // ink
-    public static let ink = Color.vk(Color(hm: 0xF1F7F4), light: Color(hm: 0x12312A))
-    public static let ink2 = Color.vk(Color(hm: 0xF1F7F4).opacity(0.72), light: Color(hm: 0x41584F))
+    public static let ink = Color.vk(Color(hm: 0xF1F7F4), light: Color(hm: 0x1F2B29))
+    public static let ink2 = Color.vk(Color(hm: 0xF1F7F4).opacity(0.72), light: Color(hm: 0x4E5B57))
     /// Small quiet text; AA on the light ground and on a panel.
-    public static let ink3 = Color.vk(Color(hm: 0xF1F7F4).opacity(0.50), light: Color(hm: 0x5F746D))
+    public static let ink3 = Color.vk(Color(hm: 0xF1F7F4).opacity(0.50), light: Color(hm: 0x67736F))
     /// Text and icons on a saturated fill (buttons, the picked day).
     public static let onFill = Color.white
 
     // emerald — go, done, recovery, the primary action
-    public static let emerald = Color.vk(Color(hm: 0x5FD6A9), light: Color(hm: 0x1FA57A))
-    public static let emeraldFill = Color.vk(Color(hm: 0x25A97D), light: Color(hm: 0x17936C))
+    public static let emerald = Color.vk(Color(hm: 0x5FD6A9), light: Color(hm: 0x2DB089))
+    public static let emeraldFill = Color.vk(Color(hm: 0x25A97D), light: Color(hm: 0x229C79))
     public static let emeraldText = Color.vk(Color(hm: 0x7BE3BC), light: Color(hm: 0x0F7D5B))
-    public static let mintSoft = Color.vk(Color(hm: 0x1E3D33), light: Color(hm: 0xC7ECDD))
+    public static let mintSoft = Color.vk(Color(hm: 0x1E3D33), light: Color(hm: 0xD3F1E4))
 
     // coral — energy, load, kcal, attention
-    public static let coral = Color.vk(Color(hm: 0xFF9A7B), light: Color(hm: 0xF0785A))
+    public static let coral = Color.vk(Color(hm: 0xFF9A7B), light: Color(hm: 0xF2876A))
     public static let coralFill = Color.vk(Color(hm: 0xE06A4C), light: Color(hm: 0xE9694A))
     public static let coralText = Color.vk(Color(hm: 0xFFB199), light: Color(hm: 0xBF4A2B))
     /// The light ends of the two accents (the old kit's gradient partners under this look).
-    public static let peachHi = Color.vk(Color(hm: 0xFFC2AD), light: Color(hm: 0xF7A58C))
-    public static let mintHi = Color.vk(Color(hm: 0x9BE7C8), light: Color(hm: 0x5CCBA0))
-    public static let peachSoft = Color.vk(Color(hm: 0x472A21), light: Color(hm: 0xFBD9C8))
+    public static let peachHi = Color.vk(Color(hm: 0xFFC2AD), light: Color(hm: 0xF8B39C))
+    public static let mintHi = Color.vk(Color(hm: 0x9BE7C8), light: Color(hm: 0x6FD3AE))
+    public static let peachSoft = Color.vk(Color(hm: 0x472A21), light: Color(hm: 0xFDE3D6))
 
     // the quiet extras: only where the meaning already exists in the app
     public static let indigo = Color.vk(Color(hm: 0xA29EFF), light: Color(hm: 0x6E6AD8))        // sleep
@@ -42,28 +42,32 @@ public enum HM {
     public static let rose = Color.vk(Color(hm: 0xF58FA8), light: Color(hm: 0xE2607F))          // protein
 
     // milk glass
-    public static let panel = Color.vk(.white.opacity(0.07), light: .white.opacity(0.74))
+    public static let panel = Color.vk(.white.opacity(0.07), light: .white.opacity(0.60))
+    /// The light that falls on the top of a panel (milk glass catching the light).
+    public static let panelSheen = Color.vk(.white.opacity(0.03), light: .white.opacity(0.30))
     public static let panelEdge = Color.vk(.white.opacity(0.11), light: .white.opacity(0.95))
     /// A tile inside a panel: a breath darker than the milk, never a second card.
-    public static let tile = Color.vk(.white.opacity(0.06), light: Color(hm: 0x12312A).opacity(0.045))
+    public static let tile = Color.vk(.white.opacity(0.06), light: .white.opacity(0.62))
     public static let track = Color.vk(.white.opacity(0.11), light: Color(hm: 0x12312A).opacity(0.08))
+    /// A resting bar (the week bars that are not today).
+    public static let barRest = Color.vk(.white.opacity(0.16), light: Color(hm: 0x1F2B29).opacity(0.10))
     public static let hairline = Color.vk(.white.opacity(0.09), light: Color(hm: 0x12312A).opacity(0.08))
     /// The tint over the blurred chrome (dock, condensed head).
     public static let chrome = Color.vk(Color(hm: 0x14231F).opacity(0.55), light: .white.opacity(0.58))
     public static func shadow(_ k: Double = 1) -> Color {
-        Color.vk(.black.opacity(0.34 * k), light: Color(hm: 0x1D4A3C).opacity(0.11 * k))
+        Color.vk(.black.opacity(0.34 * k), light: Color(hm: 0x5A6E66).opacity(0.10 * k))
     }
 
     // the thermal ground: cool end, middle, warm end
-    public static let groundCool = Color.vk(Color(hm: 0x0C1A17), light: Color(hm: 0xD9F1E6))
-    public static let groundMid = Color.vk(Color(hm: 0x12201C), light: Color(hm: 0xF4F6EE))
-    public static let groundWarm = Color.vk(Color(hm: 0x2B1B17), light: Color(hm: 0xFCE0CF))
+    public static let groundCool = Color.vk(Color(hm: 0x0C1A17), light: Color(hm: 0xD5F0E4))
+    public static let groundMid = Color.vk(Color(hm: 0x12201C), light: Color(hm: 0xF6F1E9))
+    public static let groundWarm = Color.vk(Color(hm: 0x2B1B17), light: Color(hm: 0xF9D2BE))
     /// One flat value for places that cannot carry the gradient (the old kit's pages under this look).
     public static let groundFlat = Color.vk(Color(hm: 0x111E1B), light: Color(hm: 0xEEF5F0))
 
     // shape and space (4-pt grid)
-    public static let rPanel: CGFloat = 28
-    public static let rTile: CGFloat = 20
+    public static let rPanel: CGFloat = 24
+    public static let rTile: CGFloat = 18
     public static let rChip: CGFloat = 14
     public static let margin: CGFloat = 20
     public static let gap: CGFloat = 14
@@ -118,13 +122,13 @@ extension Font {
         .custom(Lagy.outfitFamily, size: size, relativeTo: style).weight(weight)
     }
     /// The verdict line: the page's one sentence.
-    public static let hmVerdict = Font.hm(30, .semibold, relativeTo: .largeTitle)
-    public static let hmPageName = Font.hm(30, .semibold, relativeTo: .largeTitle)
-    public static let hmTitle = Font.hm(21, .semibold, relativeTo: .title2)
-    public static let hmHeadline = Font.hm(17, .semibold, relativeTo: .headline)
-    public static let hmNumberXL = Font.hm(46, .medium, relativeTo: .largeTitle)
-    public static let hmNumberL = Font.hm(30, .medium, relativeTo: .title)
-    public static let hmNumberM = Font.hm(21, .medium, relativeTo: .title3)
+    public static let hmVerdict = Font.hm(22, .semibold, relativeTo: .title)
+    public static let hmPageName = Font.hm(22, .semibold, relativeTo: .largeTitle)
+    public static let hmTitle = Font.hm(17, .semibold, relativeTo: .headline)
+    public static let hmHeadline = Font.hm(15, .semibold, relativeTo: .subheadline)
+    public static let hmNumberXL = Font.hm(34, .semibold, relativeTo: .largeTitle)
+    public static let hmNumberL = Font.hm(26, .semibold, relativeTo: .title)
+    public static let hmNumberM = Font.hm(19, .semibold, relativeTo: .title3)
     public static let hmNumberS = Font.hm(16, .semibold, relativeTo: .callout)
     public static let hmWordmark = Font.hm(12, .semibold, relativeTo: .caption)
     public static let hmLabel = Font.footnote.weight(.medium)

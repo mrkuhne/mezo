@@ -74,15 +74,7 @@ extension MaPage {
                 }
                 .buttonStyle(HMPress())
             }
-            HStack(alignment: .top, spacing: 6) {
-                ForEach(dailyScores(brief)) { ring in
-                    Button { onScore(ring.kind) } label: { HarmatScoreDial(ring: ring, waiting: waiting) }
-                        .buttonStyle(HMPress())
-                        .vkZoomSource(ShellPage.score(ring.kind), radius: HM.rTile)
-                        .accessibilityHint("Megnyitja a \(ring.kind.title) részleteit")
-                        .disabled(pastDay != nil)
-                }
-            }
+            hmStatus
             if brief != nil, pastDay != nil {
                 Button { pick(nil) } label: {
                     Label("Vissza a mai napra", systemImage: "arrow.uturn.left").font(.hmLabel).foregroundStyle(HM.emeraldText)
@@ -94,6 +86,167 @@ extension MaPage {
         .padding(.horizontal, HM.margin)
     }
 
+    /// Round 2 (the reference's "Today's progress"): Regeneráció as the one big ring, the other two scores, the
+    /// day's training and food as a list of doors beside it. Every score still opens its own details.
+    private var hmStatus: some View {
+        let rings = dailyScores(brief)
+        let big = rings.first { $0.kind == .regeneracio } ?? rings.first
+        let rest = rings.filter { $0.kind != big?.kind }
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text(pastDay == nil ? "Mai állapot" : "A nap állapota").font(.hmHeadline).foregroundStyle(HM.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                if waiting { HMBone(60, height: 10) }
+            }
+            HStack(alignment: .center, spacing: 16) {
+                if let big {
+                    Button { onScore(big.kind) } label: {
+                        HMRing(big.fraction ?? 0, tone: big.kind.hmTone, width: 11) {
+                            VStack(spacing: 0) {
+                                HStack(alignment: .firstTextBaseline, spacing: 1) {
+                                    Text(big.percent.map(String.init) ?? "–").font(.hmNumberL).foregroundStyle(HM.ink)
+                                        .contentTransition(.numericText())
+                                    Text("%").font(.hmCaption).foregroundStyle(HM.ink3)
+                                }
+                                Text(big.kind.title).font(.caption2.weight(.medium)).foregroundStyle(HM.ink3)
+                                    .lineLimit(1).minimumScaleFactor(0.7)
+                            }
+                            .padding(8)
+                        }
+                        .frame(width: 116, height: 116)
+                    }
+                    .buttonStyle(HMPress())
+                    .vkZoomSource(ShellPage.score(big.kind), radius: 58)
+                    .disabled(pastDay != nil)
+                    .accessibilityLabel(big.accessibility)
+                    .accessibilityHint("Megnyitja a \(big.kind.title) részleteit")
+                }
+                VStack(spacing: 0) {
+                    ForEach(Array(rest.enumerated()), id: \.element.id) { i, ring in
+                        if i > 0 { Rectangle().fill(HM.hairline).frame(height: 1) }
+                        Button { onScore(ring.kind) } label: {
+                            hmStatusRow(symbol: ring.kind == .alvas ? "moon.fill" : "bolt.fill", tone: ring.kind.hmTone,
+                                        label: ring.kind.title, value: ring.percent.map { "\($0) %" } ?? "–", note: ring.caption)
+                        }
+                        .buttonStyle(HMPress())
+                        .vkZoomSource(ShellPage.score(ring.kind), radius: HM.rTile)
+                        .disabled(pastDay != nil)
+                        .accessibilityLabel(ring.accessibility)
+                        .accessibilityHint("Megnyitja a \(ring.kind.title) részleteit")
+                    }
+                    if let brief {
+                        Rectangle().fill(HM.hairline).frame(height: 1)
+                        Button { onTab(.edzes) } label: {
+                            hmStatusRow(symbol: "dumbbell.fill", tone: .good, label: "Edzés", value: hmMoveValue(brief), note: nil)
+                        }
+                        .buttonStyle(HMPress())
+                        .accessibilityHint("Megnyitja az Edzés oldalt")
+                        Rectangle().fill(HM.hairline).frame(height: 1)
+                        Button { onRoom(RoomEntry(.fuel)) } label: {
+                            hmStatusRow(symbol: "flame.fill", tone: .warm, label: "Energia",
+                                        value: "\(maThousands(brief.day.kcalSoFar)) kcal", note: nil)
+                        }
+                        .buttonStyle(HMPress())
+                        .accessibilityHint("Megnyitja az Étel oldalt")
+                    }
+                }
+            }
+        }
+        .hmPanel()
+    }
+
+    private func hmStatusRow(symbol: String, tone: HMTone, label: String, value: String, note: String?) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: symbol).font(.caption.weight(.bold)).foregroundStyle(tone.text).frame(width: 18)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(label).font(.footnote.weight(.medium)).foregroundStyle(HM.ink2).lineLimit(1)
+                if let note, !note.isEmpty { Text(note).font(.caption2).foregroundStyle(HM.ink3).lineLimit(1) }
+            }
+            Spacer(minLength: 4)
+            Text(value).font(.footnote.weight(.semibold)).foregroundStyle(HM.ink).lineLimit(1).minimumScaleFactor(0.75)
+                .monospacedDigit()
+        }
+        .frame(minHeight: 44)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func hmMoveValue(_ brief: Brief) -> String {
+        if let s = brief.day.session { return s.done ? "Kész" : (s.time ?? s.plannedTime ?? "Ma") }
+        if let sp = brief.day.sport.first { return sp.done ? "Kész" : (sp.time ?? "Ma") }
+        return "Pihenőnap"
+    }
+
+    /// The reference's quick actions: four doors that already exist in the app, as a 2×2 grid. Today only.
+    private func hmQuick(_ brief: Brief) -> some View {
+        let d = brief.day
+        let left = d.kcalTarget - d.kcalSoFar
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("Gyors műveletek").font(.hmHeadline).foregroundStyle(HM.ink).accessibilityAddTraits(.isHeader)
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                HMQuickTile("dumbbell.fill", tone: .good, title: "Edzés", line: hmMoveValue(brief)) { onTab(.edzes) }
+                HMQuickTile("fork.knife", tone: .warm, title: "Étel",
+                            line: left >= 0 ? "még \(maThousands(left)) kcal" : "\(maThousands(-left)) kcal fölötte") {
+                    onRoom(RoomEntry(.fuel))
+                }
+                HMQuickTile("heart.fill", tone: .sleep, title: "Test", line: "Egészségfigyelő") { onTab(.test) }
+                HMQuickTile("bubble.left.fill", tone: .water, title: "Atlas", line: "Beszéljük meg", action: onChat)
+            }
+        }
+        .hmPanel()
+    }
+
+    /// The weekly lesson in the look's own words: the signed change, the headline, the old → new budget, the week's
+    /// usable days as capsule bars, and the two buttons (open / dismiss) the shipped scene keeps.
+    private func hmTanulas(_ card: TDWeeklyCard) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Button(action: onHeti) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 8) {
+                        HMIcon("chart.line.uptrend.xyaxis", tone: .sleep, size: 34)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text("Heti tanulás").font(.hmHeadline).foregroundStyle(HM.ink)
+                            Text(tdWeekRange(card.weekStart)).font(.caption).foregroundStyle(HM.ink3)
+                        }
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(HM.ink3)
+                    }
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(tdSigned(card.stepKcal)).font(.hmNumberXL).foregroundStyle(HM.ink).monospacedDigit()
+                        Text("kcal").font(.subheadline.weight(.medium)).foregroundStyle(HM.ink3)
+                        Spacer(minLength: 6)
+                        HStack(spacing: 6) {
+                            Text(tdKcal(card.appliedBaseKcal - card.stepKcal)).strikethrough().foregroundStyle(HM.ink3)
+                            Image(systemName: "arrow.right").foregroundStyle(HM.emeraldText)
+                            Text("\(tdKcal(card.appliedBaseKcal)) kcal").foregroundStyle(HM.ink)
+                        }
+                        .font(.footnote.weight(.semibold).monospacedDigit())
+                    }
+                    Text(tdCardHeadline(card)).font(.subheadline).foregroundStyle(HM.ink2).fixedSize(horizontal: false, vertical: true)
+                    HMBars(["H", "K", "Sz", "Cs", "P", "Sz", "V"].enumerated().map { i, d in
+                        HMBars.Bar(id: i, value: i < card.usableDays ? 1 : 0.18, label: d, highlighted: i < card.usableDays)
+                    }, tone: .good, height: 34)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(card.usableDays) jó nap a hétből")
+                    if let line = tdSuspiciousLine(card) {
+                        Text(line).font(.footnote).foregroundStyle(HM.ink2).fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading).hmTile(padding: 12, tone: .caution)
+                    }
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(HMPress(tick: false))
+            .accessibilityHint("Megnyitja a heti tanulást")
+            HStack(spacing: 10) {
+                HMPillButton("Megnézem", symbol: "arrow.right", kind: .go, wide: true, action: onHeti)
+                HMPillButton("Rendben", kind: .quiet, wide: true) { Task { await testadatok?.dismissCard() } }
+                    .accessibilityHint("Elrejti a kártyát")
+            }
+        }
+        .hmPanel()
+    }
+
     // MARK: Sections, in the order `maSections` gives
 
     @ViewBuilder private func hmSection(_ s: MaSection) -> some View {
@@ -101,11 +254,22 @@ extension MaPage {
         case .problem:
             if let note = problemNote { hmProblem(note).padding(.horizontal, HM.margin) }
         case .boop:
-            if let brief { hmAtlas(brief).padding(.horizontal, HM.margin) }
+            if let brief {
+                VStack(spacing: 24) {
+                    hmAtlas(brief)
+                    if pastDay == nil { hmQuick(brief) }
+                }
+                .padding(.horizontal, HM.margin)
+            }
         case .napCarousel:
             if let brief { hmAreas(brief) }
         case .timeline:
             if let brief { hmTimeline(brief) }
+        case .tanulas where aHeted?.cardOpen != true && testadatok?.card != nil:
+            if let card = testadatok?.card {
+                hmTanulas(card).padding(.horizontal, HM.margin)
+                    .vkZoomSource(ShellPage.testadatok(.het), radius: HM.rPanel)
+            }
         case .tanulas, .szokasok, .rutinScene, .rutinCard, .szakertok:
             // these blocks keep their own working implementation for now; the look's ground and ink reach them
             // through the re-tinted tokens
@@ -118,7 +282,7 @@ extension MaPage {
         let text = brief.brief.map(\.text).joined(separator: " ")
         return VStack(alignment: .leading, spacing: 14) {
             Text(text.isEmpty ? "Még gyűjtöm a mai képet." : text)
-                .font(.body).foregroundStyle(HM.ink2).lineSpacing(3)
+                .font(.subheadline).foregroundStyle(HM.ink2).lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
                 HMPillButton("Beszéljük meg", symbol: "arrow.right", kind: .go, action: onChat)
@@ -145,16 +309,16 @@ extension MaPage {
         VStack(spacing: 12) {
             HMSectionHead(pastDay == nil ? "A mai napod" : "A nap")
             VStack(spacing: 12) {
+                hmMove(brief)
                 hmFood(brief)
-                HStack(alignment: .top, spacing: 12) {
-                    hmMove(brief)
-                    if pastDay == nil { HarmatMaHealthTile(vitals: vitals) { onTab(.test) } }
-                }
+                if pastDay == nil { HarmatMaHealthTile(vitals: vitals) { onTab(.test) } }
             }
             .padding(.horizontal, HM.margin)
         }
     }
 
+    /// The reference's nutrition card: the day's kcal against its goal on a coral capsule, and the three macros as
+    /// small rings with their grams.
     private func hmFood(_ brief: Brief) -> some View {
         let d = brief.day
         let left = d.kcalTarget - d.kcalSoFar
@@ -163,24 +327,25 @@ extension MaPage {
         return Button { onRoom(RoomEntry(.fuel)) } label: {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .center, spacing: 10) {
-                    HMIcon("fork.knife", tone: .warm)
-                    Text("Étel").font(.hmHeadline).foregroundStyle(HM.ink)
+                    Text("Kalória").font(.hmHeadline).foregroundStyle(HM.ink)
                     Spacer(minLength: 8)
                     if let points { HMChip("\(points) pont", symbol: "sparkles", tone: .good) }
                     Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(HM.ink3)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(maThousands(d.kcalSoFar)).font(.hmNumberXL).foregroundStyle(HM.ink).contentTransition(.numericText())
-                    Text("/ \(maThousands(d.kcalTarget)) kcal").font(.subheadline.weight(.medium)).foregroundStyle(HM.ink3)
+                    Text(maThousands(d.kcalSoFar)).font(.hmNumberL).foregroundStyle(HM.ink).contentTransition(.numericText())
+                    Text("kcal").font(.subheadline.weight(.medium)).foregroundStyle(HM.ink3)
                     Spacer(minLength: 4)
-                    Text(left >= 0 ? "még \(maThousands(left))" : "\(maThousands(-left)) fölötte")
-                        .font(.hmLabel).foregroundStyle(left >= 0 ? HM.emeraldText : HM.coralText)
+                    Text("\(maThousands(d.kcalSoFar)) / \(maThousands(d.kcalTarget))").font(.caption.weight(.medium))
+                        .foregroundStyle(HM.ink3).monospacedDigit()
                 }
-                HMMeter(share, tone: .warm)
-                HStack(spacing: 14) {
-                    hmMacro("Fehérje", d.proteinG, target: d.proteinTarget, tone: HM.rose)
-                    hmMacro("Szénhidrát", d.carbsG, target: Int(Double(d.kcalTarget) * 0.5 / 4), tone: HM.amber)
-                    hmMacro("Zsír", d.fatG, target: Int(Double(d.kcalTarget) * 0.3 / 9), tone: HM.sky)
+                HMMeter(share, tone: .warm, height: 8)
+                Text(left >= 0 ? "Még \(maThousands(left)) kcal fér bele" : "\(maThousands(-left)) kcal a cél fölött")
+                    .font(.caption.weight(.medium)).foregroundStyle(left >= 0 ? HM.emeraldText : HM.coralText)
+                HStack(spacing: 10) {
+                    hmMacro("Szénhidrát", d.carbsG, target: Int(Double(d.kcalTarget) * 0.5 / 4), tone: .caution)
+                    hmMacro("Fehérje", d.proteinG, target: d.proteinTarget, tone: .warm)
+                    hmMacro("Zsír", d.fatG, target: Int(Double(d.kcalTarget) * 0.3 / 9), tone: .water)
                 }
             }
             .hmPanel()
@@ -193,28 +358,22 @@ extension MaPage {
         .accessibilityAddTraits(.isButton)
     }
 
-    private func hmMacro(_ name: String, _ grams: Int, target: Int, tone: Color) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text("\(grams)").font(.hmNumberS).foregroundStyle(HM.ink)
-                Text("/ \(target) g").font(.caption2.weight(.medium)).foregroundStyle(HM.ink3)
-            }
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(HM.track)
-                    Capsule().fill(tone).frame(width: max(5, geo.size.width * min(1, target > 0 ? Double(grams) / Double(target) : 0)))
-                }
-            }
-            .frame(height: 5)
-            Text(name).font(.caption2.weight(.medium)).foregroundStyle(HM.ink3).lineLimit(1)
+    private func hmMacro(_ name: String, _ grams: Int, target: Int, tone: HMTone) -> some View {
+        VStack(spacing: 6) {
+            Text(name).font(.caption2.weight(.medium)).foregroundStyle(HM.ink3).lineLimit(1).minimumScaleFactor(0.8)
+            Text("\(grams) g").font(.hmNumberS).foregroundStyle(HM.ink)
+            HMMiniRing(target > 0 ? Double(grams) / Double(target) : 0, tone: tone, size: 38)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .hmTileBackground()
     }
 
-    /// Gym first, then the day's sport, else a rest day — the same choice the shipped slide makes.
+    /// The day's training as the reference's photo card: what, when and how long on the left, the athlete (the
+    /// profile's sex; the neutral arch when it holds none) on the right. Gym first, then sport, else a rest day.
     private func hmMove(_ brief: Brief) -> some View {
         let d = brief.day
-        var title = "Ma pihenőnap", detail = "", time: String?, done = false, gym = true, has = false
+        var title = "Ma pihenőnap", detail = "Mozgás helyett regeneráció", time: String?, done = false, gym = true, has = false
         if let s = d.session {
             let minutes = s.done ? s.doneMinutes ?? s.minutes : s.minutes
             title = s.title
@@ -226,36 +385,25 @@ extension MaPage {
             title = SportKind(wire: sp.sport).name; detail = minutes.map { "\($0) perc" } ?? ""
             time = sp.time; done = sp.done; gym = false; has = true
         }
-        return Button { onTab(.edzes) } label: {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    HMIcon(gym ? "dumbbell.fill" : "figure.run", tone: .good, size: 36)
-                    Spacer(minLength: 0)
-                    if let time { Text(time).font(.hmCaption).monospacedDigit().foregroundStyle(HM.ink3) }
-                }
-                Text(title).font(.hmHeadline).foregroundStyle(HM.ink).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                if !detail.isEmpty { Text(detail).font(.caption).foregroundStyle(HM.ink3).lineLimit(2) }
+        let sex = testadatok?.profile?.sex
+        let art = HarmatArt.image(has ? .edzes : .pihen, sex: sex)
+        let kicker = [gym ? (has ? "Mai edzés" : "Pihenőnap") : "Mai sport", time].compactMap { $0 }.joined(separator: " · ")
+        return HMPhotoCard(kicker: kicker, title: title, line: detail.isEmpty ? nil : detail, image: art, imageHeight: 190,
+                           tone: .good, goLabel: has ? "Megnyitom az edzést" : "Megnyitom az Edzés oldalt",
+                           action: { onTab(.edzes) }) {
+            VStack(alignment: .leading, spacing: 8) {
                 if let steps = d.steps {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(maThousands(steps)) lépés").font(.caption.weight(.semibold)).foregroundStyle(HM.ink2)
                         HMMeter(d.stepsGoal > 0 ? Double(steps) / Double(d.stepsGoal) : 0, tone: .good, height: 6)
+                            .frame(maxWidth: 150)
                     }
                 }
-                Spacer(minLength: 0)
-                if done {
-                    HMChip("Kész", symbol: "checkmark", selected: true)
-                } else if has, pastDay == nil {
-                    HMChip("Indítás", symbol: "play.fill", tone: .good)
-                }
+                if done { HMChip("Kész", symbol: "checkmark", selected: true) }
             }
-            .frame(maxWidth: .infinity, minHeight: 168, alignment: .topLeading)
-            .hmPanel(padding: 16)
         }
-        .buttonStyle(HMPress())
-        .accessibilityElement(children: .ignore)
+        .accessibilityElement(children: .contain)
         .accessibilityLabel("Mozgás: \(title)\(detail.isEmpty ? "" : ", \(detail)")\(done ? ", kész" : "")")
-        .accessibilityHint("Megnyitja az Edzés oldalt")
-        .accessibilityAddTraits(.isButton)
     }
 
     private func hmTimeline(_ brief: Brief) -> some View {
@@ -363,7 +511,7 @@ struct HarmatMaHealthTile: View {
                 Text(sub).font(.caption).foregroundStyle(HM.ink3).lineLimit(3)
                 Spacer(minLength: 0)
             }
-            .frame(maxWidth: .infinity, minHeight: 168, alignment: .topLeading)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
             .hmPanel(padding: 16)
         }
         .buttonStyle(HMPress())

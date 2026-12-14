@@ -92,10 +92,11 @@ public struct HMBars: View {
             ForEach(bars) { bar in
                 VStack(spacing: 6) {
                     ZStack(alignment: .bottom) {
-                        Capsule().fill(HM.track).frame(width: 10, height: height)
-                        Capsule().fill(bar.highlighted ? tone.mark : tone.mark.opacity(0.28))
-                            .frame(width: 10, height: max(10, height * (grown ? bar.value : 0)))
-                            .opacity(bar.value > 0 ? 1 : 0)
+                        Color.clear.frame(width: 16, height: height)
+                        Capsule().fill(bar.highlighted
+                                       ? AnyShapeStyle(LinearGradient(colors: [tone.mark.opacity(0.75), tone.mark], startPoint: .top, endPoint: .bottom))
+                                       : AnyShapeStyle(HM.barRest))
+                            .frame(width: 16, height: max(16, height * (grown ? max(bar.value, 0.06) : 0)))
                     }
                     Text(bar.label).font(.caption2.weight(bar.highlighted ? .bold : .medium))
                         .foregroundStyle(bar.highlighted ? tone.text : HM.ink3)

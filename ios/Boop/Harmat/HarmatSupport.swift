@@ -157,16 +157,46 @@ enum HarmatFmt {
 /// stored sex ("M" / "F") — never from a name or a photo — and anything else gets the neutral fallback (nil here: the
 /// caller draws the arch). The pictures are mood, never data: a muscle's load is drawn by the body map.
 enum HarmatArt {
-    enum Slot: String { case edzes, test, etel, naplo, ma }
+    enum Slot: String { case edzes, test, etel, naplo, ma, pihen }
 
+    /// Round 2 (2026-12-14, owner: lifelike athletes like the reference): the photo cut first, the sculpted figure
+    /// as the older fallback, nil (the neutral arch) when the profile holds no sex.
     static func image(_ slot: Slot, sex: String?) -> Image? {
-        let base = "harmat-\(slot.rawValue)"
-        let names: [String] = switch sex {
-        case "M": [base + "-m", base]
-        case "F": [base + "-f", base]
-        default: [base]
+        let names: [String] = ["harmat-foto-\(slot.rawValue)", "harmat-\(slot.rawValue)"].flatMap { base -> [String] in
+            switch sex {
+            case "M": [base + "-m", base]
+            case "F": [base + "-f", base]
+            default: [base]
+            }
         }
         for n in names where UIImage(named: n) != nil { return Image(n) }
+        return nil
+    }
+
+    /// A food photo for a meal. The meal's own photo wins (the caller passes it first); this is the generic picture
+    /// chosen from words in the meal's name, nil when nothing fits (the caller then draws the icon). Mood, not a
+    /// claim: it never stands in for what is on the plate.
+    static func food(_ name: String) -> Image? {
+        let n = name.lowercased()
+        let table: [(String, [String])] = [
+            ("zabkasa", ["zab", "kása", "porridge", "müzli"]),
+            ("joghurt", ["joghurt", "skyr", "túró", "kefir"]),
+            ("turmix", ["turmix", "smoothie", "shake", "fehérjeital"]),
+            ("tojas", ["tojás", "rántotta", "omlett"]),
+            ("szendvics", ["szendvics", "pirítós", "kenyér", "wrap", "bagel", "toast"]),
+            ("leves", ["leves", "krémleves"]),
+            ("salata", ["saláta"]),
+            ("teszta", ["tészta", "spagetti", "penne", "lasagne", "makaróni"]),
+            ("hal", ["lazac", "tonhal", "hal", "pisztráng", "tőkehal"]),
+            ("bulgur", ["bulgur", "quinoa", "kuszkusz", "csicseri", "bowl"]),
+            ("hus", ["marha", "steak", "sertés", "pörkölt", "hús"]),
+            ("csirke", ["csirke", "pulyka", "rizs"]),
+            ("gyumolcs", ["gyümölcs", "alma", "banán", "narancs", "szőlő", "eper", "áfonya"]),
+        ]
+        for (slot, words) in table where words.contains(where: { n.contains($0) }) {
+            let asset = "harmat-etel-\(slot)"
+            if UIImage(named: asset) != nil { return Image(asset) }
+        }
         return nil
     }
 }
