@@ -29,6 +29,7 @@ struct KeretemPage: View {
                     if showWarning {
                         NKNote("A havi mély válaszaid 80 %-át elhasználtad. Ha elfogynak, egy kredit egy újabbat ad.", hue: hue)
                     }
+                    KeretemNap(hue: hue)
                     NKBare("Ami még maradt", hue: hue) {
                         VStack(spacing: 10) { ForEach(meters(o), id: \.feature) { meter($0, o) } }
                     }
@@ -81,7 +82,7 @@ struct KeretemPage: View {
                 }
                 .accessibilityElement(children: .ignore).accessibilityLabel("Kredit: \(creditText(o.balanceTenths))")
                 if o.tier == "FREE" {
-                    Text("Minden naplózás hoz egy keveset.").nkFont(14).foregroundStyle(VK.ink2)
+                    Text("A megtervezett napod hozza a kreditet.").nkFont(14).foregroundStyle(VK.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if let renews = o.renewsOn.flatMap(creditDay) {
                     Text("\(renews) +\(creditText(o.nextGrantTenths)) · plafon \(creditText(o.ceilingTenths))")
