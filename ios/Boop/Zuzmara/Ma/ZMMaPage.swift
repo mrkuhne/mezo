@@ -286,6 +286,8 @@ struct ZMMaPage: View {
     private func voice(_ brief: Brief) -> some View {
         let head = maiCopy(brief, .forma).headline
         let text = brief.brief.map(\.text).joined(separator: " ")
+        // the card carries one short line; the whole message is read aloud and opens on tap
+        let short = Self.firstSentence(text)
         return VStack(spacing: 0) {
             Button(action: onChat) {
                 ZMWindow(.ma, height: 230) {
@@ -298,14 +300,15 @@ struct ZMMaPage: View {
                         Text(head.isEmpty ? "Atlas üzenete" : head)
                             .font(.system(.title2, design: .serif).weight(.medium)).foregroundStyle(.white)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(text.isEmpty ? "Még gyűjtöm a mai képet." : text)
+                        Text(short.isEmpty ? "Még gyűjtöm a mai képet." : short)
                             .font(.system(.callout, design: .serif)).italic().foregroundStyle(.white.opacity(0.9))
-                            .lineLimit(4).fixedSize(horizontal: false, vertical: true)
+                            .lineLimit(2).truncationMode(.tail)
                     }
                 }
             }
             .buttonStyle(ZMPressStyle())
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(head.isEmpty ? "Atlas üzenete" : head). \(text)")
             .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
             if let review = yesterdayReview {
                 ZMTapTile(.milk, padding: 14, label: "Atlas a tegnapodról. \(review.preview)",
@@ -319,6 +322,20 @@ struct ZMMaPage: View {
                 .padding(.top, 6)
             }
         }
+    }
+
+    /// Atlas's message in one short line: its first real sentence (a bare greeting such as „Jó reggelt!" is skipped).
+    static func firstSentence(_ text: String) -> String {
+        var rest = Substring(text.trimmingCharacters(in: .whitespacesAndNewlines))
+        var first = ""
+        while !rest.isEmpty {
+            let end = rest.range(of: #"[.!?](\s|$)"#, options: .regularExpression)?.upperBound ?? rest.endIndex
+            let sentence = rest[..<end].trimmingCharacters(in: .whitespaces)
+            if first.isEmpty { first = sentence }
+            if sentence.count >= 20 { return sentence }
+            rest = rest[end...]
+        }
+        return first
     }
 
     private var yesterdayReview: DayReview? {
