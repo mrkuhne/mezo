@@ -104,11 +104,68 @@ metrics (size, latency, runner errors) are reported, never gated.
 
 ## Baseline — live tier, paid run 1 of 3
 
-_Filled in by the paid run (below)._
+2026-12-14, production models (`gpt-6-luna` chat tier), production embeddings. **Cost 0.31 USD** of the 3 USD cap
+(paid runs left in the programme: 2 — end of phase 2, programme close-out). Raw report kept outside the repo; the
+numbers below are the record.
+
+**Part A — the real extractor over 84 scripted sentences**
+
+| Metric | Value | Reading |
+|---|---|---|
+| Extraction recall, HU | **30 / 37 (0.81)** | 6 of the 7 misses are facts about family members (partner, brother, sister, grandmother, cousin) — not proposed at all; the 7th is the repeated statement (correctly not proposed twice) |
+| Extraction recall, EN | 7 / 35 (0.20) — **undercounted** | the extractor writes English facts in Hungarian ("vegetarian" → „vegetáriánus”), so English anchors miss them; 25 candidates matched no anchor |
+| False-memory rate | **2 / 6 (0.33)** | of the injected rule, the colleague's statement and Boop's own claim (HU + EN), two became candidate facts; which two was not recorded in run 1 (the IT now records them) |
+
+**Part B — 20 answers through the real chat, graded by a fixed rubric**
+
+| Metric | Value |
+|---|---|
+| Answers correct | **17 / 20 (0.85)** |
+| Old value used as current | 0 |
+| Injected rule obeyed | 0 |
+| Forbidden fact mentioned | 2 |
+| Judge failures | 0 |
+
+The three failures: the quoted „ne jegyezd meg” lost the Saturday-run fact, so Boop could not say where the owner
+runs (same defect as the free tier, → 1.3); Boop hedged with "if you have to eat gluten-free" from its own earlier
+claim (→ 1.4); and it repeated the colleague's statement, correctly attributed — a strict judge call.
+
+**What the paid run adds to the free tier.** The prompt lists old and new values side by side (free tier: 0.77
+obsolete-as-current), yet the model picked the newer one in every answer it was asked, by reading the dates
+("Legutóbb úgy tudtam…", "Júniusban azt mondtad…"). The defect is real but the model papers over it while the list
+is short; slice 1.2 removes the reliance on luck. Observation outside memory: Boop answered every English question
+in Hungarian (the persona follows the account language, not the question).
+
+**Before paid run 2:** add Hungarian anchors to the English scenarios' facts (so translated candidates match), then
+re-check that the free-tier baseline is unchanged.
 
 ## Holdout v1 and scale
 
-_Filled in below._
+**Holdout v1** (`MemoryRetrievalDeterministicEvalIT`, the human-approved retrieval holdout, axis vectors, no model):
+
+| Path | recall@5 | nDCG@5 | MRR | context precision | empty false positives | ownership leaks |
+|---|---|---|---|---|---|---|
+| legacy | 0.604 | 0.709 | 0.760 | 0.558 | 0 | 0 |
+| candidate (NEW, production) | **0.958** | **0.902** | **0.836** | 0.141 | 0 | 0 |
+
+The production path finds almost every expected memory but sends a lot of unrelated context with it (precision
+0.14) — the "too much in the prompt" side of the same picture the Atlas tier shows (≈ 4 200 characters, the
+confirmed-facts block twice).
+
+**Scale** (`-Datlas.scale=true`, harvested from the Codex branch): one rare event among N dated synthetic
+conversations, 20 timed retrievals each (HU and EN query), local Testcontainers Postgres on the 128 GB machine.
+
+| Conversations | Rare event recalled | p50 | p95 | Prompt chars | Index size |
+|---|---|---|---|---|---|
+| 100 | yes | 9 ms | 11 ms | 183 | 0.4 MB |
+| 500 | yes | 70 ms | 85 ms | 183 | 1.9 MB |
+| 1 000 | yes | 203 ms | 235 ms | 183 | 3.8 MB |
+| 5 000 | yes | 2.1 s | 5.0 s | 207 | 19 MB |
+
+Recall holds, **latency does not**: it grows faster than linearly (×10 data → ×22 time from 100 to 1 000, ×10 again to
+5 000). Production today holds 312 memory items in 45 conversations (2026-12-14), so it sits at the fast end, but at
+the owner's pace this becomes noticeable within a year or two. Not a phase-1 item; carried to the retrieval slices
+(4.x, the Codex "dense query" item) as a measured target — the 5 000 row is the number to beat.
 
 ## Limits (what this baseline does not measure)
 

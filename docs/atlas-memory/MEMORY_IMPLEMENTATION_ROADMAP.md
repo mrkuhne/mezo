@@ -57,5 +57,5 @@ close-out. Narrowed set, ≤ 3 USD hard cap per run. Every other slice and phase
 
 | Phase | Plan | Status |
 |---|---|---|
-| 1 Megbízható alap | `docs/superpowers/plans/2026-12-14-atlas-phase-1.md` | **approved 2026-12-14** (with the narrowed paid measurement) — building 1.1 |
+| 1 Megbízható alap | `docs/superpowers/plans/2026-12-14-atlas-phase-1.md` | **approved 2026-12-14** (with the narrowed paid measurement) — 1.1 done 2026-12-14, next 1.2 |
 | 2–5 | written at the start of each phase from what the previous one taught | — |

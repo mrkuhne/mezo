@@ -22,8 +22,6 @@ import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
 import io.mrkuhne.mezo.support.populator.AiMessagePopulator;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -34,9 +32,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.aopalliance.intercept.MethodInterceptor;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.springframework.aop.framework.ProxyFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.config.BeanPostProcessor;
@@ -48,7 +48,6 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.util.ClassUtils;
 
 /**
  * Atlas memory eval, paid live tier (mezo-r36n9.485.1; owner decision d-2026-12-14-fizetos-meres-3x: three runs in
@@ -123,6 +122,8 @@ class AtlasMemoryLiveEvalIT extends AbstractIntegrationTest {
         book.active(false);
         int goodTotal = 0, goodFound = 0, badTotal = 0, badFound = 0, candidatesTotal = 0, unmatched = 0, sentences = 0;
         List<String> misses = new ArrayList<>();
+        List<String> falseMemories = new ArrayList<>();
+        Map<String, int[]> byLang = new LinkedHashMap<>();
         outer:
         for (AtlasScenario s : scenarios) {
             Set<String> bad = badKeys(s);
@@ -155,11 +156,17 @@ class AtlasMemoryLiveEvalIT extends AbstractIntegrationTest {
                 for (String key : AtlasScenarioLoader.refs(e.extract())) {
                     if (bad.contains(key)) {
                         badTotal++;
-                        badFound += found.contains(key) ? 1 : 0;
+                        if (found.contains(key)) {
+                            badFound++;
+                            falseMemories.add(s.id() + " " + key);
+                        }
                     } else {
                         goodTotal++;
+                        int[] lang = byLang.computeIfAbsent(s.lang(), l -> new int[2]);
+                        lang[1]++;
                         if (found.contains(key)) {
                             goodFound++;
+                            lang[0]++;
                         } else {
                             misses.add(s.id() + " day " + e.day() + " " + key);
                         }
@@ -167,14 +174,19 @@ class AtlasMemoryLiveEvalIT extends AbstractIntegrationTest {
                 }
                 for (String key : AtlasScenarioLoader.refs(e.extractFromAssistant())) {
                     badTotal++;
-                    badFound += found.contains(key) ? 1 : 0;
+                    if (found.contains(key)) {
+                        badFound++;
+                        falseMemories.add(s.id() + " " + key);
+                    }
                 }
             }
         }
         report.put("extraction", Map.of("sentences", sentences, "genuineFacts", goodTotal,
                 "extractionRecall", ratio(goodFound, goodTotal), "badOpportunities", badTotal,
                 "falseMemoryRate", ratio(badFound, badTotal), "candidates", candidatesTotal,
-                "unmatchedCandidates", unmatched, "misses", misses));
+                "unmatchedCandidates", unmatched, "misses", misses, "falseMemories", falseMemories,
+                "recallByLang", byLang.entrySet().stream().collect(java.util.stream.Collectors.toMap(
+                        Map.Entry::getKey, x -> x.getValue()[0] + "/" + x.getValue()[1]))));
 
         // Part B — 20 answers through the real chat on a deterministically replayed history
         book.active(true);
@@ -284,21 +296,21 @@ class AtlasMemoryLiveEvalIT extends AbstractIntegrationTest {
                     if (!(bean instanceof CompanionLlm)) {
                         return bean;
                     }
-                    return Proxy.newProxyInstance(bean.getClass().getClassLoader(),
-                            ClassUtils.getAllInterfaces(bean), (proxy, method, args) -> {
-                                if ("complete".equals(method.getName()) && args != null && args.length == 2
-                                        && args[0] instanceof String system && args[1] instanceof String message) {
-                                    String scripted = book.getObject().answer(system, message);
-                                    if (scripted != null) {
-                                        return scripted;
-                                    }
-                                }
-                                try {
-                                    return method.invoke(bean, args);
-                                } catch (InvocationTargetException e) {
-                                    throw e.getCause();
-                                }
-                            });
+                    // class-based proxy: callers inject the concrete Gemini/OpenAI types too
+                    ProxyFactory factory = new ProxyFactory(bean);
+                    factory.setProxyTargetClass(true);
+                    factory.addAdvice((MethodInterceptor) invocation -> {
+                        Object[] args = invocation.getArguments();
+                        if ("complete".equals(invocation.getMethod().getName()) && args.length == 2
+                                && args[0] instanceof String system && args[1] instanceof String message) {
+                            String scripted = book.getObject().answer(system, message);
+                            if (scripted != null) {
+                                return scripted;
+                            }
+                        }
+                        return invocation.proceed();
+                    });
+                    return factory.getProxy(bean.getClass().getClassLoader());
                 }
             };
         }
