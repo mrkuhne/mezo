@@ -1,5 +1,26 @@
 # ATLAS · Atrium — handover
 
+## Round 3 (2026-12-14) — clear glass, generated objects, text diet
+
+Owner, after round 2's Ma: the direction is right, but (1) take over the text philosophy — drop words that say nothing,
+let gauges, bars and colour tell a value's direction, icons instead of worded buttons, function and VoiceOver names
+kept; (2) the reference's glass is glossy and see-through, ours was solid — „használjunk fal.ai creditet”.
+
+- **Glass:** `VKCrystal` now stands on Apple's own clear glass (`glassEffect(.clear)`), which bends the photo behind
+  it, over a thin frost (material at 0.40) that softens it — `.regular` alone turned the tiles white and solid — plus a faint milky film, a top-left glint, one diagonal reflection streak, an inner edge glow, a bright
+  bevel and a light thickness edge that is masked so it never shows through the clear face.
+- **Generated objects:** 3D weather icons on the Ma form tile (sun ≥ 70, sun behind cloud ≥ 45, cloud below, moon while
+  there is no value — the band of the existing regeneration score, no new number) and a crystal orb for Atlas.
+- **Text diet (five main pages):** Ma — the form tile's score names became glyphs (flame, leaf, moon), the sleep and
+  habit tiles are named by glyphs, „+N további” → „+N”, the player shows the headline only (full text behind an icon),
+  „Beszéljük meg” and „Atlas a tegnapodról” are round icon buttons. Étel — the day's sentence left the page (read by
+  VoiceOver on the score ring), the unlock hint is a lock chip „+N kcal”, the energy line is glyph + number, the score
+  ring got its own block (it overlapped the macros). Edzés — start / continue / result are a round play or medal button.
+  Napló — „pillanat kész” removed. Test — „Súly” removed (the kg unit says it), „minden normál” is a seal.
+- **Not done in round 3:** Napló / Edzés / Test heroes still use round-1 compositions (now on the new glass); the
+  baseline cards under the heroes (for example Heti tanulás with its red target picture) keep their own look; dark
+  mode is the dimmed day photo; no new recording; `xcodebuild test` not rerun on round-3 code.
+
 ## A. Working implementation
 
 - **Concept:** *Atrium — a sunlit room for your data* (`01-creative-direction.md`).

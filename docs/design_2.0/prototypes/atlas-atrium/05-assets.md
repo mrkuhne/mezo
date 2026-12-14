@@ -15,7 +15,26 @@ All artwork of this round is **native vector**, drawn in SwiftUI `Canvas` at run
 | Place glyphs ×5, „+", spark | vector, 24-pt grid | ink | bar, empty states |
 | Arch dial, arcade, ring, level, spark | vector instruments | both | heroes |
 
-## Why no fal.ai images in this round
+## Rounds 2 and 3 — generated art (owner chose "Generált fotó", 2026-12-13)
+
+Round 1 was rejected („nekem 1-1ben olyasmi kéne”); the owner chose generated photos and approved reading the fal key
+from his other project's settings file for this (loaded into the environment per command, never printed or stored).
+
+| Round | What | Model | Cost |
+|---|---|---|---|
+| atrium-r2 | five sunlit atrium page backgrounds (`at-bg-{ma,etel,naplo,edzes,test}`, 9:16) + the player's lake picture (`at-thumb-lake`) | flux-pro v1.1 ultra | 0.36 USD |
+| atrium-r3 | one sheet of four 3D weather icons (sun, sun behind cloud, cloud, moon → `at-icon-*`, the Ma form tile tells the value's band as weather) + one crystal orb (`at-orb`, Atlas's mark in the dock and the player) | flux-pro v1.1 ultra | 0.12 USD |
+
+- **Spend for the experiment: 0.48 USD of the owner's 1.00 USD cap** (ledger `creative-lab/manifest/ledger.json`,
+  rounds `atrium-r2`, `atrium-r3`). Batches in `creative-lab/batches/atrium-r2-a.json`, `atrium-r3-a.json`.
+- The round-3 objects were cut out **locally and free** with Apple's Vision subject lifting
+  (`VNGenerateForegroundInstanceMaskRequest`), no paid background-removal call. Originals and cut-outs:
+  `creative-lab/art/atrium-r3-*.png`.
+- Prompts carry no product, person or project name and no personal or health data.
+- The glass itself is **not** a picture: it is drawn in code on Apple's own glass (`glassEffect`, iOS 26), so it bends
+  the real photo behind every tile at any size; pictures are used only for objects (icons, orb, photos).
+
+## Round 1 (superseded below): why no fal.ai images then
 
 - The owner set a budget of **1.00 USD** for new images. The fal key lives in another project's private settings
   file; reading it from there was refused by the session's permission check, and the key is not in this session's

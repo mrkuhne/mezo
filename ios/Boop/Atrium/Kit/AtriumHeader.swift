@@ -36,7 +36,7 @@ struct AtriumHeader: View {
                 let total = chrome.topInset + ATSceneMetrics.headerRow + 30
                 let solid = (chrome.topInset + ATSceneMetrics.headerRow - 2) / total
                 Rectangle().fill(.ultraThinMaterial)
-                    .overlay(AT.floor.opacity(0.35))
+                    .overlay(AT.floor.opacity(0.62))
                     .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: solid),
                                                  .init(color: .clear, location: 1)],
                                          startPoint: .top, endPoint: .bottom))

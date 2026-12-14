@@ -65,7 +65,6 @@ struct AtriumTestHero: View {
             } else {
                 Rectangle().fill(AT.track).frame(width: min(col - 16, 80), height: 1).padding(.vertical, 12)
             }
-            Text("Súly").atLabel(ATHue.stone.text)
             Text(w.pace ?? w.lastWeighIn ?? "nincs mérés").font(.caption2).foregroundStyle(AT.ink3)
                 .lineLimit(1).minimumScaleFactor(0.8)
         }
@@ -84,8 +83,13 @@ struct AtriumTestHero: View {
                 ATArchDial(fraction: h.dial.map { Double($0.normal) / Double(max($0.checked, 1)) },
                            value: h.dial.map { "\($0.normal)/\($0.checked)" } ?? "–", label: "Egészség",
                            hue: h.off.isEmpty ? .sage : .clay, width: min(col - 6, 92))
-                Text(h.off.isEmpty ? (h.dial == nil ? "nincs adat" : "minden normál") : "\(h.off.count) eltér")
-                    .font(.caption.weight(.medium)).foregroundStyle(h.off.isEmpty ? AT.ink2 : ATHue.clay.text)
+                if h.off.isEmpty && h.dial != nil {
+                    Image(systemName: "checkmark.seal.fill").font(.system(size: 15)).foregroundStyle(AT.sage)
+                        .accessibilityLabel("minden normál")
+                } else {
+                    Text(h.off.isEmpty ? "–" : "\(h.off.count) eltér")
+                        .font(.caption.weight(.medium)).foregroundStyle(h.off.isEmpty ? AT.ink2 : ATHue.clay.text)
+                }
             }
         }
         .frame(maxWidth: .infinity)

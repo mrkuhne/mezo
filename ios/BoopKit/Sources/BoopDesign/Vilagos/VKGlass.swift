@@ -61,35 +61,59 @@ public struct VKCrystal<S: InsettableShape>: View {
     public var body: some View {
         ZStack {
             // the shadow, cut out under the block
-            shape.fill(Color(hex: 0x4A3E28)).blur(radius: 14).offset(y: 10 + depth).opacity(dark ? 0.55 : 0.17)
-                .mask {
-                    Rectangle().padding(-80)
-                        .overlay { shape.blendMode(.destinationOut) }
-                        .compositingGroup()
-                }
-            // the block's edge: its lower face catching the light
-            shape.fill(LinearGradient(colors: [.white.opacity(dark ? 0.12 : 0.75), .white.opacity(dark ? 0.05 : 0.40)],
+            shape.fill(Color(hex: 0x4A3E28)).blur(radius: 16).offset(y: 10 + depth).opacity(dark ? 0.55 : 0.15)
+                .mask { outside }
+            // the block's thickness: its lower face catching the light, seen only outside the clear face
+            shape.fill(LinearGradient(colors: [.white.opacity(dark ? 0.14 : 0.80), .white.opacity(dark ? 0.05 : 0.45)],
                                       startPoint: .top, endPoint: .bottom))
-                .overlay(shape.strokeBorder(.white.opacity(dark ? 0.22 : 0.95), lineWidth: 1))
+                .overlay(shape.strokeBorder(.white.opacity(dark ? 0.24 : 1), lineWidth: 1))
                 .offset(x: depth * 0.35, y: depth)
-            // the face: frosted and a little milky, the scene blurred through it
-            shape.fill(.ultraThinMaterial).opacity(dark ? 1 : 0.78)
-            shape.fill(LinearGradient(colors: dark ? [.black.opacity(0.16), .black.opacity(0.30)]
-                                                   : [.white.opacity(0.34), .white.opacity(0.12)],
+                .mask { outside }
+            // the face: real glass that blurs and bends the scene behind it (round 3, owner: „clean transparent glass”)
+            face
+            // a faint milky film so type stays readable
+            shape.fill(LinearGradient(colors: dark ? [.black.opacity(0.10), .black.opacity(0.22)]
+                                                   : [.white.opacity(0.16), .white.opacity(0.05)],
                                       startPoint: .topLeading, endPoint: .bottomTrailing))
-            // the glint from the top-left
-            shape.fill(LinearGradient(stops: [.init(color: .white.opacity(dark ? 0.10 : 0.55), location: 0),
-                                              .init(color: .white.opacity(0), location: 0.4)],
+            // the reflections: a glint from the top-left and one diagonal streak across the slab
+            shape.fill(LinearGradient(stops: [.init(color: .white.opacity(dark ? 0.12 : 0.50), location: 0),
+                                              .init(color: .white.opacity(0), location: 0.32),
+                                              .init(color: .white.opacity(0), location: 0.52),
+                                              .init(color: .white.opacity(dark ? 0.06 : 0.20), location: 0.58),
+                                              .init(color: .white.opacity(0), location: 0.68)],
                                       startPoint: .topLeading, endPoint: .bottomTrailing))
+            // the thick edge glowing from inside, as polished glass does
+            shape.inset(by: 1.5).strokeBorder(.white.opacity(dark ? 0.16 : 0.60), lineWidth: 5).blur(radius: 3.5)
+                .clipShape(shape)
             // the bevel: bright at the top-left edge, catching light again at the bottom-right
-            shape.strokeBorder(LinearGradient(stops: [.init(color: .white.opacity(dark ? 0.55 : 1), location: 0),
-                                                      .init(color: .white.opacity(dark ? 0.08 : 0.35), location: 0.5),
-                                                      .init(color: .white.opacity(dark ? 0.30 : 0.85), location: 1)],
-                                              startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.7)
-            shape.inset(by: 2.6).strokeBorder(.white.opacity(dark ? 0.08 : 0.34), lineWidth: 0.6)
+            shape.strokeBorder(LinearGradient(stops: [.init(color: .white.opacity(dark ? 0.60 : 1), location: 0),
+                                                      .init(color: .white.opacity(dark ? 0.10 : 0.45), location: 0.5),
+                                                      .init(color: .white.opacity(dark ? 0.34 : 0.95), location: 1)],
+                                              startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.6)
+            shape.inset(by: 2.4).strokeBorder(.white.opacity(dark ? 0.10 : 0.45), lineWidth: 0.6)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var face: some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            // clear glass (it bends the photo) over a thin veil of frost (it softens it), so the tile reads as the
+            // reference's see-through slab: neither a sharp window nor a white card
+            ZStack {
+                shape.fill(.ultraThinMaterial).opacity(dark ? 0.75 : 0.40)
+                Color.clear.glassEffect(.clear.tint(dark ? .black.opacity(0.20) : .white.opacity(0.06)), in: shape)
+            }
+        } else {
+            shape.fill(.ultraThinMaterial).opacity(dark ? 1 : 0.6)
+        }
+    }
+
+    /// Everything but the face, so what sits behind the clear glass never shows through it.
+    private var outside: some View {
+        Rectangle().padding(-80)
+            .overlay { shape.blendMode(.destinationOut) }
+            .compositingGroup()
     }
 }
 

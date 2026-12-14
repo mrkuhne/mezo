@@ -83,6 +83,34 @@
       "request_id": "01a27132-0b97-7111-8140-349088eb6f8f",
       "completed_at": "2026-12-13T20:57:24.128Z",
       "billable_units": "1"
+    },
+    {
+      "id": "atrium-r3-weather-sheet",
+      "round": "atrium-r3",
+      "endpoint": "fal-ai/flux-pro/v1.1-ultra",
+      "kind": "image",
+      "cost_usd": 0.06,
+      "price_source": "https://fal.ai/models/fal-ai/flux-pro/v1.1-ultra (list price per image)",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-14T00:43:36.137Z",
+      "request_id": "01a27201-4c9d-70d1-a6d3-9307f1423543",
+      "completed_at": "2026-12-14T00:43:48.344Z",
+      "billable_units": "1"
+    },
+    {
+      "id": "atrium-r3-orb",
+      "round": "atrium-r3",
+      "endpoint": "fal-ai/flux-pro/v1.1-ultra",
+      "kind": "image",
+      "cost_usd": 0.06,
+      "price_source": "https://fal.ai/models/fal-ai/flux-pro/v1.1-ultra (list price per image)",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-14T00:43:36.138Z",
+      "request_id": "01a27201-4ca3-7fe0-a005-bbb549b57aab",
+      "completed_at": "2026-12-14T00:43:49.720Z",
+      "billable_units": "1"
     }
   ],
   "balance_checks": [
@@ -102,6 +130,19 @@
       "balance_after": 13.8790003,
       "deducted_usd": 0.36,
       "booked_usd": 0.36
+    },
+    {
+      "at": "2026-12-14T00:44:11.005Z",
+      "batch": "atrium-r3-a.json",
+      "round": "atrium-r3",
+      "jobs": [
+        "atrium-r3-weather-sheet",
+        "atrium-r3-orb"
+      ],
+      "balance_before": 13.2940003,
+      "balance_after": 13.1740003,
+      "deducted_usd": 0.12,
+      "booked_usd": 0.12
     }
   ]
 }

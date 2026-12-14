@@ -27,14 +27,11 @@ struct ATTodayTile: View {
         VStack(alignment: .leading, spacing: 0) {
             Button { if let main { onScore(main.kind) } } label: {
                 HStack(alignment: .center, spacing: 8) {
-                    ATSunCloud(size: 50)
+                    ATSunCloud(size: 58, percent: waiting ? nil : main?.percent)
                     Spacer(minLength: 2)
-                    VStack(alignment: .trailing, spacing: 0) {
-                        Text(waiting ? "–" : (main?.dialText ?? "–"))
-                            .font(.atNumber(46)).foregroundStyle(AT.ink).monospacedDigit()
-                            .contentTransition(.numericText())
-                        Text(main?.kind.title ?? "").font(.caption).foregroundStyle(AT.ink2)
-                    }
+                    Text(waiting ? "–" : (main?.dialText ?? "–"))
+                        .font(.atNumber(48)).foregroundStyle(AT.ink).monospacedDigit()
+                        .contentTransition(.numericText())
                 }
                 .contentShape(Rectangle())
             }
@@ -46,11 +43,10 @@ struct ATTodayTile: View {
                 ForEach(rings) { ring in
                     Button { onScore(ring.kind) } label: {
                         VStack(spacing: 4) {
-                            Text(ring.kind == .regeneracio ? "Regen." : ring.kind.title)
-                                .font(.system(size: 10, weight: .medium)).foregroundStyle(AT.ink3)
-                                .lineLimit(1).minimumScaleFactor(0.8)
                             ATMiniArc(fraction: ring.percent.map { min(Double($0), 100) / 100 }, hue: Self.hue(ring.kind))
-                                .frame(width: 22, height: 22)
+                                .frame(width: 24, height: 24)
+                                .overlay { Image(systemName: Self.glyph(ring.kind)).font(.system(size: 9, weight: .semibold))
+                                    .foregroundStyle(Self.hue(ring.kind)) }
                             Text(waiting ? " " : (ring.dialText ?? "–"))
                                 .font(.system(size: 12, weight: .medium)).foregroundStyle(AT.ink).monospacedDigit()
                         }
@@ -67,6 +63,15 @@ struct ATTodayTile: View {
         .padding(14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .atSlab(radius: 24)
+    }
+
+    /// The score told by a glyph instead of its name (the text stays for VoiceOver).
+    static func glyph(_ kind: ScoreKind) -> String {
+        switch kind {
+        case .terheles: "flame.fill"
+        case .regeneracio: "leaf.fill"
+        case .alvas: "moon.fill"
+        }
     }
 
     static func hue(_ kind: ScoreKind) -> Color {
@@ -92,27 +97,20 @@ struct ATMiniArc: View {
     }
 }
 
-/// The reference's weather picture, drawn: a warm sun behind a soft cloud.
+/// The reference's weather picture (generated 3D art, round 3): the value's band told as weather — sun when the form
+/// is high, sun behind a cloud in the middle, a cloud when it is low, the moon while there is no value yet.
 struct ATSunCloud: View {
     var size: CGFloat = 48
+    var percent: Int? = nil
     var body: some View {
-        ZStack {
-            Circle()
-                .fill(RadialGradient(colors: [Color(hex: 0xFFEAB0), Color(hex: 0xF3BC52)], center: UnitPoint(x: 0.38, y: 0.34),
-                                     startRadius: 0, endRadius: size * 0.34))
-                .frame(width: size * 0.56, height: size * 0.56)
-                .shadow(color: Color(hex: 0xF3BC52).opacity(0.55), radius: size * 0.14)
-                .offset(x: -size * 0.11, y: -size * 0.13)
-            ZStack {
-                Circle().frame(width: size * 0.40, height: size * 0.40).offset(x: -size * 0.13, y: size * 0.10)
-                Circle().frame(width: size * 0.50, height: size * 0.50).offset(x: size * 0.07, y: size * 0.03)
-                Capsule().frame(width: size * 0.78, height: size * 0.30).offset(y: size * 0.19)
-            }
-            .foregroundStyle(LinearGradient(colors: [.white, Color(hex: 0xE6E9EC)], startPoint: .top, endPoint: .bottom))
-            .shadow(color: .black.opacity(0.10), radius: 3, y: 2)
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
+        Image(name).resizable().scaledToFit()
+            .frame(width: size, height: size)
+            .shadow(color: AT.shade.opacity(0.18), radius: 4, y: 3)
+            .accessibilityHidden(true)
+    }
+    private var name: String {
+        guard let percent else { return "at-icon-moon" }
+        return percent >= 70 ? "at-icon-sun" : percent >= 45 ? "at-icon-suncloud" : "at-icon-cloud"
     }
 }
 
@@ -298,7 +296,7 @@ struct ATSleepTile: View {
         let recent = Array(nights.suffix(14))
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Alvás").atLabel()
+                ATGlyphLabel("moon.zzz.fill")
                 ATAreaCurve(values: recent.map { Double($0.minutes) })
                     .frame(height: 44)
                 HStack(alignment: .bottom, spacing: 10) {
@@ -399,7 +397,7 @@ struct ATHabitTile: View {
         VStack(alignment: .leading, spacing: 11) {
             Button(action: onOpen) {
                 HStack(spacing: 4) {
-                    Text("Szokások").atLabel()
+                    ATGlyphLabel("checklist")
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(AT.ink3)
                 }
@@ -420,7 +418,7 @@ struct ATHabitTile: View {
             } else {
                 ForEach(list.prefix(3)) { h in row(h) }
                 if list.count > 3 {
-                    Text("+\(list.count - 3) további").font(.caption2).foregroundStyle(AT.ink3)
+                    Text("+\(list.count - 3)").font(.caption2).foregroundStyle(AT.ink3)
                 }
             }
         }
@@ -517,6 +515,7 @@ struct ATBriefPlayer: View {
     let onReview: (DayReview) -> Void
     @State private var speaker = ATSpeaker()
 
+    @State private var showText = false
     private var spoken: String { [head, text].filter { !$0.isEmpty }.joined(separator: ". ") }
 
     var body: some View {
@@ -529,8 +528,7 @@ struct ATBriefPlayer: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
-                        ATOrb(size: 18, alive: alive)
-                        Text("ATLAS").atLabel(AT.goldDeep)
+                        ATOrb(size: 20, alive: alive)
                         Text(time).font(.caption).foregroundStyle(AT.ink3)
                     }
                     .accessibilityElement(children: .combine)
@@ -574,15 +572,22 @@ struct ATBriefPlayer: View {
                     Spacer()
                 }
             }
-            Text(text.isEmpty ? "Még gyűjtöm a mai képet." : text)
-                .font(.subheadline).foregroundStyle(AT.ink2).lineSpacing(2)
-                .fixedSize(horizontal: false, vertical: true)
-            ATButton("Beszéljük meg", symbol: "arrow.right", kind: .primary, action: onChat)
-            if let review {
-                ATRows {
-                    ATRow(title: "Atlas a tegnapodról", detail: review.preview) { onReview(review) }
+            if showText {
+                Text(text.isEmpty ? "Még gyűjtöm a mai képet." : text)
+                    .font(.subheadline).foregroundStyle(AT.ink2).lineSpacing(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .transition(.opacity)
+            }
+            // the actions as icons (round 3 text diet): read, talk it over, yesterday's review — names stay for VoiceOver
+            HStack(spacing: 12) {
+                ATIconButton(showText ? "text.alignleft" : "text.alignleft", label: showText ? "Szöveg elrejtése" : "Teljes szöveg",
+                             on: showText) { withAnimation(.snappy) { showText.toggle() } }
+                if let review {
+                    ATIconButton("clock.arrow.circlepath", label: "Atlas a tegnapodról") { onReview(review) }
+                        .accessibilityHint(review.preview)
                 }
-                .accessibilityHint("Megnyitja Atlas rövid értékelését a tegnapi napról")
+                Spacer(minLength: 0)
+                ATIconButton("bubble.left.and.text.bubble.right.fill", label: "Beszéljük meg", on: true, action: onChat)
             }
         }
         .padding(16)
@@ -594,6 +599,52 @@ struct ATBriefPlayer: View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: size, weight: .semibold)).foregroundStyle(AT.ink2)
                 .frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(ATPressStyle(scale: 0.9))
+        .accessibilityLabel(label)
+    }
+}
+
+/// A section named by a glyph instead of a word (round 3 text diet); the name is given to VoiceOver by the control.
+struct ATGlyphLabel: View {
+    let symbol: String
+    init(_ symbol: String) { self.symbol = symbol }
+    var body: some View {
+        Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(AT.sageDeep)
+            .frame(width: 28, height: 28)
+            .background(AT.sageSoft.opacity(0.85), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
+/// A round glass icon button in place of a worded one (✓ for save, a bubble for "talk it over"): 44 pt target,
+/// the word kept as its VoiceOver label. `on` paints it sage, as the primary action.
+struct ATIconButton: View {
+    let symbol: String
+    let label: String
+    var on = false
+    var size: CGFloat = 44
+    let action: () -> Void
+    init(_ symbol: String, label: String, on: Bool = false, size: CGFloat = 44, action: @escaping () -> Void) {
+        self.symbol = symbol; self.label = label; self.on = on; self.size = size; self.action = action
+    }
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: size * 0.36, weight: .semibold))
+                .foregroundStyle(on ? .white : AT.ink2)
+                .frame(width: size, height: size)
+                .background {
+                    if on {
+                        Circle().fill(LinearGradient(colors: [AT.sage, AT.sageDeep], startPoint: .top, endPoint: .bottom))
+                            .overlay(Circle().fill(LinearGradient(colors: [.white.opacity(0.45), .white.opacity(0)],
+                                                                  startPoint: .top, endPoint: .center)).padding(2))
+                            .overlay(Circle().strokeBorder(.white.opacity(0.6), lineWidth: 1))
+                            .shadow(color: AT.sageDeep.opacity(0.35), radius: 6, y: 3)
+                    } else {
+                        Color.clear.atSlab(Circle(), lift: 0.3)
+                    }
+                }
+                .contentShape(Circle())
         }
         .buttonStyle(ATPressStyle(scale: 0.9))
         .accessibilityLabel(label)

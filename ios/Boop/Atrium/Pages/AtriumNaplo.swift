@@ -23,7 +23,6 @@ struct AtriumNaploHero: View {
                     Text("\(doneCount)").font(.atNumber(34, relativeTo: .largeTitle)).foregroundStyle(AT.ink)
                         .contentTransition(.numericText())
                     Text("/ 4").font(.atNumber(18, relativeTo: .title3)).foregroundStyle(AT.ink3)
-                    Text("pillanat kész").atLabel().padding(.leading, 4)
                     Spacer(minLength: 0)
                 }
                 .accessibilityElement(children: .ignore)

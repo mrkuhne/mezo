@@ -78,7 +78,7 @@ extension View {
     }
 }
 
-/// Atlas's mark: a small pearl with a champagne orbit — the companion's presence wherever it speaks or can be asked.
+/// Atlas's mark: a small crystal orb (generated art, round 3; was a pearl with a champagne orbit) — the companion's presence wherever it speaks or can be asked.
 struct ATOrb: View {
     var size: CGFloat = 30
     /// The orbit ring breathes very slowly when true (never while the page scrolls; never with Reduce Motion).
@@ -88,22 +88,11 @@ struct ATOrb: View {
     @State private var turn = false
 
     var body: some View {
-        ZStack {
-            Circle()
-                .fill(RadialGradient(colors: pearl, center: UnitPoint(x: 0.34, y: 0.28), startRadius: 0, endRadius: size * 0.72))
-                .overlay {
-                    Circle().fill(RadialGradient(colors: [.white.opacity(0.9), .white.opacity(0)],
-                                                 center: UnitPoint(x: 0.32, y: 0.26), startRadius: 0, endRadius: size * 0.2))
-                }
-                .overlay { Circle().strokeBorder(.white.opacity(scheme == .dark ? 0.25 : 0.7), lineWidth: 0.8) }
-                .shadow(color: AT.shade.opacity(scheme == .dark ? 0.5 : 0.22), radius: size * 0.12, y: size * 0.07)
-                .frame(width: size * 0.74, height: size * 0.74)
-            Ellipse()
-                .trim(from: 0.06, to: 0.62)
-                .stroke(AT.gold, style: StrokeStyle(lineWidth: max(1, size * 0.045), lineCap: .round))
-                .frame(width: size, height: size * 0.44)
-                .rotationEffect(.degrees(turn ? -14 : -24))
-        }
+        // round 3: the generated crystal orb (sage and champagne light inside clear glass)
+        Image("at-orb").resizable().scaledToFit()
+            .shadow(color: AT.shade.opacity(scheme == .dark ? 0.5 : 0.22), radius: size * 0.10, y: size * 0.06)
+            .scaleEffect(turn ? 1.04 : 0.97)
+            .rotationEffect(.degrees(turn ? 8 : -8))
         .frame(width: size, height: size)
         .onAppear {
             guard alive, !reduceMotion else { return }

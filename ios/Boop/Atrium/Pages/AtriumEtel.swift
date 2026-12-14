@@ -66,15 +66,22 @@ struct AtriumEtelPage: View {
     private func hero(_ m: ATSceneMetrics) -> some View {
         let fraction: Double? = model.kcalGoal > 0 ? Double(model.eaten) / Double(model.kcalGoal) : nil
         let dial = min(150, m.width * 0.36)
-        return ZStack(alignment: .topTrailing) {
+        // round 3: the score sits on its own block above the energy block (it used to hang over the macros)
+        return VStack(alignment: .trailing, spacing: 10) {
+            Spacer(minLength: 0)
+            scoreRing.padding(.trailing, AT.margin)
             VStack(spacing: 0) {
-                Spacer(minLength: 0)
                 HStack(alignment: .center, spacing: 14) {
                     VStack(spacing: 4) {
                         ATArchDial(fraction: fraction, value: "\(model.eaten)", unit: "kcal", label: "Megevett",
                                    hue: .sand, width: dial)
-                        Text(energyLine).font(.caption).foregroundStyle(AT.ink2).multilineTextAlignment(.center)
-                            .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
+                        // round 3 text diet: the frame and the burn as glyphs; the words go to VoiceOver
+                        HStack(spacing: 10) {
+                            Label("\(model.kcalGoal)", systemImage: "scope")
+                            if let b = model.burned { Label("\(b)", systemImage: "flame.fill") }
+                        }
+                        .font(.caption.weight(.medium)).foregroundStyle(AT.ink2).labelStyle(ATTightLabel())
+                        .accessibilityElement(children: .ignore).accessibilityLabel(energyLine)
                     }
                     .frame(maxWidth: .infinity)
                     .accessibilityElement(children: .combine)
@@ -92,9 +99,6 @@ struct AtriumEtelPage: View {
                 .padding(.horizontal, AT.margin)
                 .padding(.bottom, 6)
             }
-            scoreRing
-                .padding(.top, 26)
-                .padding(.trailing, max(AT.margin, (m.width - m.archWidth) / 2 - 40))
         }
     }
 
@@ -129,7 +133,6 @@ struct AtriumEtelPage: View {
                         Text(model.score.map(String.init) ?? "–").font(.atNumber(21, relativeTo: .title3)).foregroundStyle(AT.ink)
                     }
                 }
-                Text("Pontszám").atLabel()
             }
             .padding(.horizontal, 12).padding(.vertical, 12)
             .atSlab(RoundedRectangle(cornerRadius: 24, style: .continuous), interactive: true)
@@ -137,7 +140,8 @@ struct AtriumEtelPage: View {
         }
         .buttonStyle(ATPressStyle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(model.locked ? "Étel-pontszám, még zárva" : "Étel-pontszám: \(model.score.map(String.init) ?? "nincs")")
+        .accessibilityLabel(model.locked ? "Étel-pontszám, még zárva, rögzíts még \(model.kcalToUnlock) kcal-t"
+                            : "Étel-pontszám: \(model.score.map(String.init) ?? "nincs")" + (model.score != nil && !model.summary.isEmpty ? ". \(model.summary)" : ""))
         .accessibilityHint("Megnyitja, miből áll a pontszám")
         .accessibilityAddTraits(.isButton)
     }
@@ -149,21 +153,12 @@ struct AtriumEtelPage: View {
             if stale {
                 ATChip(text: "Nincs net — a legutóbb mentett állapot", symbol: "wifi.slash")
             }
-            Group {
-                if model.locked {
-                    if model.isToday {
-                        Text("Rögzíts még ") + Text("\(model.kcalToUnlock) kcal").bold().foregroundStyle(AT.ink)
-                            + Text("-t a mai pontszámhoz.")
-                    } else {
-                        Text("Kevés rögzítés ezen a napon.")
-                    }
-                } else if model.score != nil {
-                    Text(model.summary)
-                } else {
-                    Text(model.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzítés.")
-                }
+            // round 3 text diet: the day's sentence is gone (the ring and the bars say it; VoiceOver reads it on the ring);
+            // only what is missing for the score stays, as a lock and a number
+            if model.locked && model.isToday {
+                ATChip(text: "+\(model.kcalToUnlock) kcal", symbol: "lock")
+                    .accessibilityLabel("Rögzíts még \(model.kcalToUnlock) kcal-t a mai pontszámhoz")
             }
-            .font(.atVoice(.title3)).foregroundStyle(AT.ink).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, AT.margin)
         .atArrive(0)
@@ -187,7 +182,7 @@ struct AtriumEtelPage: View {
         ATSection(title: "Idővonal", inset: false) {
             VStack(alignment: .leading, spacing: 12) {
                 if model.meals.isEmpty {
-                    Text(model.isToday ? "Még nem rögzítettél ma. Az órák melletti + jellel bármikorra beírhatod." : "Erre a napra nincs rögzített étkezés.")
+                    Text(model.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzített étkezés.")
                         .font(.subheadline).foregroundStyle(AT.ink3).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 KVDayGrid(model: model, onMeal: onMeal, onAdd: onAdd)
@@ -235,5 +230,12 @@ struct AtriumEtelEmpty: View {
                     .padding(.horizontal, AT.margin)
             }
         }
+    }
+}
+
+/// Icon and value close together (the text diet's glyph + number pairs).
+struct ATTightLabel: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 3) { configuration.icon.foregroundStyle(AT.ink3); configuration.title }
     }
 }

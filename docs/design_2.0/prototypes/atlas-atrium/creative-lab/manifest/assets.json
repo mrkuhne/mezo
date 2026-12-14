@@ -220,5 +220,79 @@
     "reference_fields": {},
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "atrium-r3-weather-sheet",
+    "round": "atrium-r3",
+    "family": "atrium-r3",
+    "concepts": [
+      "atrium"
+    ],
+    "screens": [
+      "ma"
+    ],
+    "purpose": "3D day-form icons (sun / sun-cloud / cloud / moon) for the Ma form tile, cut out locally",
+    "kind": "image",
+    "endpoint": "fal-ai/flux-pro/v1.1-ultra",
+    "prompt": "Four 3D rendered weather icons arranged in a neat 2 by 2 grid, evenly spaced with wide empty margins between them, on a pure seamless white background. Top left: a glossy warm golden sun. Top right: a golden sun partly hidden behind a soft white puffy cloud. Bottom left: a single soft white puffy cloud. Bottom right: a pale champagne crescent moon resting on a small white cloud. Soft matte clay and frosted glass material, gentle inner glow, soft studio light from the upper left, a faint soft contact shadow under each icon, premium minimal widget icon style, consistent scale, high detail, no text, no letters, no logos.",
+    "input": {
+      "prompt": "Four 3D rendered weather icons arranged in a neat 2 by 2 grid, evenly spaced with wide empty margins between them, on a pure seamless white background. Top left: a glossy warm golden sun. Top right: a golden sun partly hidden behind a soft white puffy cloud. Bottom left: a single soft white puffy cloud. Bottom right: a pale champagne crescent moon resting on a small white cloud. Soft matte clay and frosted glass material, gentle inner glow, soft studio light from the upper left, a faint soft contact shadow under each icon, premium minimal widget icon style, consistent scale, high detail, no text, no letters, no logos.",
+      "aspect_ratio": "1:1",
+      "output_format": "png",
+      "num_images": 1,
+      "seed": 5121,
+      "enable_safety_checker": true,
+      "raw": false
+    },
+    "seed": 5121,
+    "request_id": "01a27201-4c9d-70d1-a6d3-9307f1423543",
+    "generated_at": "2026-12-14T00:43:48.345Z",
+    "cost_usd": 0.06,
+    "billable_units": "1",
+    "width": 2048,
+    "height": 2048,
+    "file": "art/atrium-r3-weather-sheet.jpg",
+    "bytes": 3104515,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "atrium-r3-orb",
+    "round": "atrium-r3",
+    "family": "atrium-r3",
+    "concepts": [
+      "atrium"
+    ],
+    "screens": [
+      "shell"
+    ],
+    "purpose": "3D clear glass orb for the assistant entry in the bottom dock and the player, cut out locally",
+    "kind": "image",
+    "endpoint": "fal-ai/flux-pro/v1.1-ultra",
+    "prompt": "A single 3D rendered clear crystal glass sphere centered on a pure seamless white background, thick polished glass with soft refraction, a gentle swirl of pale sage green and warm champagne gold light glowing inside, bright crisp specular highlights on the upper left, soft caustic light, a faint soft contact shadow below, premium minimal product render, high detail, no text, no logos.",
+    "input": {
+      "prompt": "A single 3D rendered clear crystal glass sphere centered on a pure seamless white background, thick polished glass with soft refraction, a gentle swirl of pale sage green and warm champagne gold light glowing inside, bright crisp specular highlights on the upper left, soft caustic light, a faint soft contact shadow below, premium minimal product render, high detail, no text, no logos.",
+      "aspect_ratio": "1:1",
+      "output_format": "png",
+      "num_images": 1,
+      "seed": 5122,
+      "enable_safety_checker": true,
+      "raw": false
+    },
+    "seed": 5122,
+    "request_id": "01a27201-4ca3-7fe0-a005-bbb549b57aab",
+    "generated_at": "2026-12-14T00:43:49.728Z",
+    "cost_usd": 0.06,
+    "billable_units": "1",
+    "width": 2048,
+    "height": 2048,
+    "file": "art/atrium-r3-orb.jpg",
+    "bytes": 3132364,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]

@@ -88,9 +88,10 @@ struct AtriumEdzesHero: View {
 
     @ViewBuilder private var primary: some View {
         switch today.primary {
-        case .start: ATButton("Indítás", symbol: "play.fill", kind: .primary, wide: true, action: actions.start)
-        case .resume: ATButton("Folytatom", symbol: "play.fill", kind: .primary, wide: true, action: actions.start)
-        case .result: ATButton("Megnézem a mai eredményt", symbol: "medal", kind: .secondary, wide: true, action: actions.result)
+        // round 3 text diet: the action is its icon — play to start or go on, a medal for the result; words for VoiceOver
+        case .start: HStack { Spacer(); ATIconButton("play.fill", label: "Indítás", on: true, size: 60, action: actions.start) }
+        case .resume: HStack { Spacer(); ATIconButton("play.fill", label: "Folytatom", on: true, size: 60, action: actions.start) }
+        case .result: HStack { Spacer(); ATIconButton("medal.fill", label: "Megnézem a mai eredményt", size: 60, action: actions.result) }
         case .none: EmptyView()
         }
     }
