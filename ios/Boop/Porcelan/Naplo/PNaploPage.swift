@@ -106,11 +106,13 @@ struct PNaploPage: View {
             // the keyboard's own bar covers the well's buttons while typing: the save lives here too
             ToolbarItemGroup(placement: .keyboard) {
                 if typing, let env {
-                    Button("Mentés") { Task { await saveJournal(env) } }
+                    Button { Task { await saveJournal(env) } } label: { Image(systemName: "checkmark") }
+                        .accessibilityLabel("Mentés")
                         .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || saving)
                 }
                 Spacer()
-                Button("Kész") { typing = false }
+                Button { typing = false } label: { Image(systemName: "keyboard.chevron.compact.down") }
+                    .accessibilityLabel("Billentyűzet elrejtése")
             }
         }
     }
@@ -276,17 +278,16 @@ struct PNaploPage: View {
                     .scrollIndicators(.hidden)
                 }
             }
-        } else {
-            PCAtlasNote(title: title, text: plainLine(moments: moments, averages: averages, ledger: ledger, isToday: isToday))
+        } else if let line = plainLine(moments: moments, averages: averages, ledger: ledger, isToday: isToday) {
+            PCAtlasNote(title: title, text: line)
         }
     }
 
-    private func plainLine(moments: [DayFour.Moment], averages: [NaploDayAverage], ledger: DayLedger, isToday: Bool) -> String {
+    private func plainLine(moments: [DayFour.Moment], averages: [NaploDayAverage], ledger: DayLedger, isToday: Bool) -> String? {
         let done = moments.filter { if case .done = $0.state { true } else { false } }.count
         let lines = ledger.journal.filter { !($0.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.count
         guard done > 0 || lines > 0 else {
-            return isToday ? "Ma még nincs bejegyzésed. Amikor ráérsz, a nyitott bejelentkezésnél kezdheted."
-                           : "Erre a napra nincs bejegyzés."
+            return nil   // the empty-state sentence is hidden: the primary button already says what to do
         }
         var parts = ["a négy bejelentkezésből \(done) kész"]
         if let e = averages.first(where: { $0.id == "energy" })?.day { parts.append("az energiád átlaga \(naploOneDecimal(e))") }
@@ -308,7 +309,7 @@ struct PNaploPage: View {
                       value: water.map { w in w.target > 0 ? "\(naploWater(w.ml)) / \(naploWater(w.target))" : naploWater(w.ml) }
                         ?? (etel.dayProblem != nil ? "most nem elérhető" : "–")) {
                 if water != nil {
-                    PCSecondaryButton("+2 dl") { Task { markNote = await etel.addWater(200) } }.accessibilityHidden(true)
+                    PCRoundButton("plus", label: "Két deci víz") { Task { markNote = await etel.addWater(200) } }.accessibilityHidden(true)
                 }
             }
             .accessibilityElement(children: .ignore)
@@ -326,7 +327,7 @@ struct PNaploPage: View {
             if isToday {
                 PCRule(inset: 66)
                 Button { openPick(.quick(.supplements)) } label: {
-                    PNaploRow(symbol: "pills.fill", hue: .recovery, title: "Kiegészítők", value: "mai adagok", opens: true)
+                    PNaploRow(symbol: "pills.fill", hue: .recovery, title: "Kiegészítők", value: nil, opens: true)
                 }
                 .buttonStyle(PCPress())
                 .accessibilityLabel("Kiegészítők. Megnyitja a mai adagokat.")

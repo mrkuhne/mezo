@@ -73,16 +73,33 @@ struct PTestPage: View {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14, alignment: .topLeading),
                                          count: typeSize.isAccessibilitySize ? 1 : 2),
                           alignment: .leading, spacing: 16) {
-                    PCStat("Éjszaka", value: s.sleep.lastNight ?? "–", hue: .sleep)
-                    PCStat("Súly · trend", value: w.kg ?? "–", unit: w.kg == nil ? nil : "kg", hue: .recovery)
-                    PCStat(w.latestWhen ?? "Utolsó mérés", value: w.latestKg ?? "–", unit: w.latestKg == nil ? nil : "kg")
-                    PCStat("Testzsír", value: metric("bodyFat")?.value ?? "–", unit: metric("bodyFat")?.value == nil ? nil : "%")
-                    PCStat("Nyugalmi pulzus", value: metric("restingHr")?.value ?? "–",
-                           unit: metric("restingHr")?.value == nil ? nil : "/perc", hue: .load)
-                    PCStat("HRV", value: metric("hrv")?.value ?? "–", unit: metric("hrv")?.value == nil ? nil : "ms")
+                    PTReading(label: "Alvás", value: s.sleep.lastNight ?? "–", status: s.sleep.status,
+                              fullLabel: "Éjszaka") {
+                        PCObject("pc-obj-sleep", fallback: "moon.fill", hue: .sleep, size: 18, plinth: false)
+                    }
+                    PTReading(label: "Súly", value: w.kg ?? "–", unit: w.kg == nil ? nil : "kg",
+                              arrow: w.paceUp.map { (up: $0, color: paceColor(w)) }, fullLabel: "Súly, trend") {
+                        PCObject("pc-obj-test", fallback: "scalemass.fill", hue: .recovery, size: 18, plinth: false)
+                    }
+                    PTReading(label: "Ma", value: w.latestKg ?? "–", unit: w.latestKg == nil ? nil : "kg",
+                              fullLabel: w.latestWhen ?? "Utolsó mérés") {
+                        PCObject("pc-obj-test", fallback: "scalemass", hue: .neutral, size: 18, plinth: false)
+                    }
+                    PTReading(label: "Testzsír", value: metric("bodyFat")?.value ?? "–",
+                              unit: metric("bodyFat")?.value == nil ? nil : "%", status: metric("bodyFat")?.status) {
+                        PCObject("pc-obj-test", fallback: "percent", hue: .recovery, size: 18, plinth: false)
+                    }
+                    PTReading(label: "Pulzus", value: metric("restingHr")?.value ?? "–",
+                              unit: metric("restingHr")?.value == nil ? nil : "/perc", status: metric("restingHr")?.status,
+                              fullLabel: "Nyugalmi pulzus") {
+                        PCObject("pc-ico-heart", fallback: "heart.fill", hue: .load, size: 18, plinth: false)
+                    }
+                    PTReading(label: "HRV", value: metric("hrv")?.value ?? "–",
+                              unit: metric("hrv")?.value == nil ? nil : "ms", status: metric("hrv")?.status) {
+                        PCObject("pc-ico-heart", fallback: "waveform.path.ecg", hue: .recovery, size: 18, plinth: false)
+                    }
                 }
             }
-            .accessibilityElement(children: .combine)
         }
     }
 
@@ -101,9 +118,19 @@ struct PTestPage: View {
                     }
                     .transition(.opacity)
                 } else {
-                    let texts = VStack(alignment: .leading, spacing: 8) {
-                        Text(h.headline).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                        Text(h.sentence).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    let allIn = h.dial.map { $0.normal >= $0.checked } ?? true
+                    let center = VStack(alignment: .leading, spacing: 8) {
+                        if let d = h.dial {
+                            HStack(spacing: 5) {
+                                ForEach(0..<max(d.checked, 0), id: \.self) { i in
+                                    Circle().fill((i < d.normal ? PCHue.recovery : PCHue.load).strong).frame(width: 9, height: 9)
+                                }
+                            }
+                            .accessibilityHidden(true)
+                        } else {
+                            Text(h.headline).font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         if !h.off.isEmpty {
                             ViewThatFits(in: .horizontal) {
                                 HStack(spacing: 8) { ForEach(h.off, id: \.self) { PCStatusPill($0, hue: .load) } }
@@ -111,14 +138,16 @@ struct PTestPage: View {
                             }
                         }
                     }
+                    let heart = PCObject("pc-ico-heart", fallback: "heart.fill", hue: allIn ? .recovery : .load, size: 40, plinth: false)
                     if typeSize.isAccessibilitySize {
-                        VStack(alignment: .leading, spacing: 14) { texts; dial(h) }
+                        VStack(alignment: .leading, spacing: 14) { heart; center; dial(h) }
                     } else {
-                        HStack(alignment: .center, spacing: 16) { texts; Spacer(minLength: 0); dial(h) }
+                        HStack(alignment: .center, spacing: 14) { heart; center; Spacer(minLength: 0); dial(h) }
                     }
                 }
             }
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(h.loading ? "Egészségfigyelő, betöltés" : "Egészségfigyelő: \(h.headline). \(h.sentence)" + (h.off.isEmpty ? "" : " Eltér: \(h.off.joined(separator: ", "))."))
             if h.connect {
                 PCPrimaryButton("Kapcsold össze", symbol: "heart.text.square", action: onConnect)
                     .accessibilityHint("Megnyitja az Egészség app összekapcsolását")
@@ -128,7 +157,7 @@ struct PTestPage: View {
 
     @ViewBuilder private func dial(_ h: TestState.Hero) -> some View {
         if let d = h.dial {
-            PCDial(value: Double(d.normal), max: Double(max(d.checked, 1)), hue: .recovery, size: 88,
+            PCDial(value: Double(d.normal), max: Double(max(d.checked, 1)), hue: (d.normal >= d.checked ? .recovery : .load), size: 88,
                    valueText: "\(d.normal)/\(d.checked)", accessibilityName: "Egészségfigyelő")
         }
     }
@@ -138,12 +167,17 @@ struct PTestPage: View {
     private var sleepGroup: some View {
         let s = state.sleep
         return VStack(alignment: .leading, spacing: PC.gap) {
-            PCGroupHead("Alvás · tegnap éjjel", door: "Részletek", onDoor: onSleep)
+            HStack(spacing: 8) {
+                PCGroupHead("Alvás")
+                Spacer(minLength: 0)
+                PCRoundButton("plus", label: "Alvás rögzítése", action: onSleepLog)
+                PCRoundButton("arrow.right", label: "Alvás részletei", action: onSleep)
+            }
             Button(action: onSleep) {
                 PCTile {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            Text(s.lastNight ?? "Nincs éjszaka").font(PCFont.number(36, .semibold, relativeTo: .largeTitle))
+                            Text(s.lastNight ?? "–").font(PCFont.number(36, .semibold, relativeTo: .largeTitle))
                                 .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
                             Spacer(minLength: 0)
                             if let t = s.times { Text(t).font(PCFont.body).foregroundStyle(PC.ink3).lineLimit(1) }
@@ -163,12 +197,11 @@ struct PTestPage: View {
             .buttonStyle(PCPress())
             .accessibilityElement(children: .combine)
             .accessibilityHint("Megnyitja az éjszaka részleteit")
-            HStack { PCSecondaryButton("Rögzítés", symbol: "plus", action: onSleepLog); Spacer(minLength: 0) }
         }
     }
 
     @ViewBuilder private func sleepPills(_ s: TestState.Sleep) -> some View {
-        if let st = s.status { PTStatusPill(status: st) }
+        if let st = s.status { PTStatusIcon(status: st) }
         if let sc = s.score { PCStatusPill("\(sc) pont", hue: .sleep) }
     }
 
@@ -177,7 +210,12 @@ struct PTestPage: View {
     private var weightGroup: some View {
         let w = state.weight
         return VStack(alignment: .leading, spacing: PC.gap) {
-            PCGroupHead("Súly", line: w.goal, door: "Részletek", onDoor: onWeight)
+            HStack(alignment: .top, spacing: 8) {
+                PCGroupHead("Súly", line: w.goal)
+                Spacer(minLength: 0)
+                PCRoundButton("plus", label: "Mérés rögzítése", action: onWeightLog)
+                PCRoundButton("arrow.right", label: "Súly részletei", action: onWeight)
+            }
             Button(action: onWeight) {
                 PCTile {
                     VStack(alignment: .leading, spacing: 12) {
@@ -192,7 +230,7 @@ struct PTestPage: View {
                             }
                         }
                         if let pace = w.pace {
-                            Text("Trend · \(pace)").font(PCFont.bodyStrong).foregroundStyle(paceColor(w))
+                            Text(pace).font(PCFont.bodyStrong).foregroundStyle(paceColor(w))
                         }
                         if w.series.count > 1 {
                             PCSpark(values: w.series.map { Optional($0) }, hue: .recovery).frame(height: 84)
@@ -213,7 +251,6 @@ struct PTestPage: View {
             .buttonStyle(PCPress())
             .accessibilityElement(children: .combine)
             .accessibilityHint("Megnyitja a Súly részleteit")
-            HStack { PCSecondaryButton("Mérés", symbol: "plus", action: onWeightLog); Spacer(minLength: 0) }
         }
     }
 
@@ -236,7 +273,11 @@ struct PTestPage: View {
                               learned: store?.energy?.baseSource == "learned", hasGoal: goal != nil, missing: missing.count,
                               needMin: store?.sleep?.targetMinutes ?? store?.season?.season.sleepNeedMin, ageText: store?.ageText)
         return VStack(alignment: .leading, spacing: PC.gap) {
-            PCGroupHead("Testadatok és célok", door: "Megnyitom", onDoor: onTestadatok)
+            HStack(spacing: 8) {
+                PCGroupHead("Testadatok és célok")
+                Spacer(minLength: 0)
+                PCRoundButton("arrow.right", label: "Testadatok megnyitása", action: onTestadatok)
+            }
             Button(action: onTestadatok) {
                 PCTile {
                     VStack(alignment: .leading, spacing: 12) {
@@ -252,7 +293,7 @@ struct PTestPage: View {
                         } else if store?.loading ?? false {
                             PCBone(height: 44, radius: 10).accessibilityLabel("Betöltés")
                         } else {
-                            Text("Itt adod meg a testadataidat, a célodat és az alvásod időpontját. Ebből számolom a napi keretedet.")
+                            Text("Add meg a testadataidat és a célod.")
                                 .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                         }
                         if series.count > 1 { PCSpark(values: series.map { Optional($0) }, hue: .recovery).frame(height: 72) }
@@ -277,7 +318,7 @@ struct PTestPage: View {
             PCAtlasNote(title: "Pontosabb napi keret pár perc alatt",
                         text: "Hiányzik a célod vagy az életmódod. Ha végigmegyünk rajta együtt, pontosan tudom, mennyit egyél.",
                         door: "Beállítom", onOpen: onNudgeStart)
-            HStack { PCSecondaryButton("Most nem", action: onNudgeLater); Spacer(minLength: 0) }
+            HStack { PCRoundButton("xmark", label: "Most nem", action: onNudgeLater); Spacer(minLength: 0) }
         }
     }
 }

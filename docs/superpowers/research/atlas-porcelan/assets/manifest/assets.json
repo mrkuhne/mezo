@@ -636,5 +636,165 @@
     "reference_fields": {},
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-flame-v2",
+    "round": "s4",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Ma",
+      "Étel"
+    ],
+    "purpose": "Energy icon: kcal remaining on Étel and Ma",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A small sculpted porcelain flame, a calm stylised teardrop flame with two softly curling tongues, glazed in warm peach at the core fading to milky white at the tips, standing upright on a tiny round porcelain foot. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app icon, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A small sculpted porcelain flame, a calm stylised teardrop flame with two softly curling tongues, glazed in warm peach at the core fading to milky white at the tips, standing upright on a tiny round porcelain foot. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app icon, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 4402,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4402,
+    "request_id": "01a27209-c7c9-7403-9b62-3bb00c75ab2d",
+    "generated_at": "2026-12-14T00:52:57.234Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s4/pc-ico-flame-v2.jpg",
+    "bytes": 1063687,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-heart-v1",
+    "round": "s4",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Ma",
+      "Test"
+    ],
+    "purpose": "Health icon: Ma health tile, Test health watch, pulse readings",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A small sculpted porcelain heart, gently rounded but slightly asymmetric like a hand-thrown ceramic piece, glazed in soft peach fading to milky white, with one fine thin pulse line engraved across its front in mint green, standing upright. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app icon, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A small sculpted porcelain heart, gently rounded but slightly asymmetric like a hand-thrown ceramic piece, glazed in soft peach fading to milky white, with one fine thin pulse line engraved across its front in mint green, standing upright. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app icon, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 4401,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4401,
+    "request_id": "01a27209-c7c7-71f0-861c-ba071786e599",
+    "generated_at": "2026-12-14T00:52:57.416Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s4/pc-ico-heart-v1.jpg",
+    "bytes": 1096281,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-heart-v2",
+    "round": "s4",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Ma",
+      "Test"
+    ],
+    "purpose": "Health icon: Ma health tile, Test health watch, pulse readings",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A small sculpted porcelain heart, gently rounded but slightly asymmetric like a hand-thrown ceramic piece, glazed in soft peach fading to milky white, with one fine thin pulse line engraved across its front in mint green, standing upright. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app icon, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A small sculpted porcelain heart, gently rounded but slightly asymmetric like a hand-thrown ceramic piece, glazed in soft peach fading to milky white, with one fine thin pulse line engraved across its front in mint green, standing upright. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app icon, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 4402,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4402,
+    "request_id": "01a27209-c7b2-7860-92e4-250052a1fc59",
+    "generated_at": "2026-12-14T00:52:57.486Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s4/pc-ico-heart-v2.jpg",
+    "bytes": 1092266,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-flame-v1",
+    "round": "s4",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Ma",
+      "Étel"
+    ],
+    "purpose": "Energy icon: kcal remaining on Étel and Ma",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A small sculpted porcelain flame, a calm stylised teardrop flame with two softly curling tongues, glazed in warm peach at the core fading to milky white at the tips, standing upright on a tiny round porcelain foot. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app icon, clean silhouette edges, high detail.",
+    "input": {
+      "prompt": "A small sculpted porcelain flame, a calm stylised teardrop flame with two softly curling tongues, glazed in warm peach at the core fading to milky white at the tips, standing upright on a tiny round porcelain foot. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app icon, clean silhouette edges, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 4401,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 4401,
+    "request_id": "01a27209-c7da-78f3-8f01-b7ea946f2a30",
+    "generated_at": "2026-12-14T00:52:57.730Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s4/pc-ico-flame-v1.jpg",
+    "bytes": 1080604,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]

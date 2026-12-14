@@ -92,6 +92,29 @@ struct PEtelPage: View {
         return model.dayWord.map(kajaSentence) ?? "Nincs pontszám"
     }
 
+    private var plusFactor: KVFactor? { model.factors.filter { $0.points > 0 }.max { $0.points < $1.points } }
+    private var minusFactor: KVFactor? { model.factors.filter { $0.points < 0 }.min { $0.points < $1.points } }
+    private var showsDrivers: Bool { !model.locked && model.score != nil && (plusFactor != nil || minusFactor != nil) }
+
+    /// What lifted the day most (green up) and what pulled it down (warm down): two chips, the sentence moves to VoiceOver.
+    private var drivers: some View {
+        HStack(spacing: 8) {
+            if let p = plusFactor { driverChip(p.name.lowercased(), symbol: "arrow.up", color: PC.better) }
+            if let m = minusFactor { driverChip(m.name.lowercased(), symbol: "arrow.down", color: PC.worse) }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func driverChip(_ text: String, symbol: String, color: Color) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: symbol).font(.system(.footnote, design: .rounded).weight(.bold)).foregroundStyle(color)
+                .accessibilityHidden(true)
+            Text(text).font(PCFont.footnote).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .padding(.horizontal, 12).padding(.vertical, 7)
+        .background(Capsule().fill(color.opacity(0.12)))
+    }
+
     private var heroSentence: Text {
         if model.locked {
             return model.isToday
@@ -118,19 +141,20 @@ struct PEtelPage: View {
                             dial
                         }
                         .frame(maxWidth: .infinity)
-                        VStack(spacing: 4) {
-                            Text(heroWord).font(PCFont.group).foregroundStyle(PC.ink)
+                        if showsDrivers {
+                            drivers
+                        } else {
                             heroSentence.font(PCFont.body).foregroundStyle(PC.ink2)
                                 .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity)
                         }
-                        .frame(maxWidth: .infinity)
                         remaining
                     }
                 }
             }
             .buttonStyle(PCPress())
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("Étel-pontszám, \(model.locked ? "zárva" : (model.score.map { "\($0) pont" } ?? "nincs pontszám")). \(heroWord)")
+            .accessibilityLabel("Étel-pontszám, \(model.locked ? "zárva" : (model.score.map { "\($0) pont" } ?? "nincs pontszám")). \(heroWord). \(showsDrivers ? model.summary : "")")
             .accessibilityHint("Megnyitja, miből áll a pontszám")
         }
     }
@@ -141,20 +165,39 @@ struct PEtelPage: View {
             let leftKcal = model.kcalGoal - model.eaten
             let leftProtein = Int((model.proteinGoal - model.protein).rounded())
             PCWell(padding: 12) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Még hátra mára").pcLabel()
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("hátra").pcLabel()
                     if leftKcal > 0 {
-                        HStack(spacing: 24) {
-                            PCStat("Energia", value: huInt(leftKcal), unit: "kcal", hue: .food, size: 22)
-                            if leftProtein > 0 { PCStat("Fehérje", value: "\(leftProtein)", unit: "g", hue: .protein, size: 22) }
-                            Spacer(minLength: 0)
+                        remainingRow(PCObject("pc-ico-flame", fallback: "flame.fill", hue: .food, size: 22, plinth: false),
+                                     eaten: Double(model.eaten), goal: Double(model.kcalGoal), hue: .food,
+                                     left: huInt(leftKcal), unit: "kcal")
+                        if leftProtein > 0 {
+                            remainingRow(PCGlyphSeat("bolt.fill", hue: .protein, size: 22),
+                                         eaten: model.protein, goal: model.proteinGoal, hue: .protein,
+                                         left: "\(leftProtein)", unit: "g")
                         }
                     } else {
                         Text("A mai energiacélt elérted.").font(PCFont.body).foregroundStyle(PC.ink2)
                     }
                 }
             }
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Még hátra mára: " + (leftKcal > 0
+                ? "\(huInt(leftKcal)) kcal energia" + (leftProtein > 0 ? ", \(leftProtein) g fehérje" : "")
+                : "a mai energiacélt elérted"))
+        }
+    }
+
+    private func remainingRow<Icon: View>(_ icon: Icon, eaten: Double, goal: Double, hue: PCHue, left: String, unit: String) -> some View {
+        HStack(spacing: 10) {
+            icon.frame(width: 26, height: 26)
+            PCBar(fraction: goal > 0 ? eaten / goal : 0, hue: hue, height: 8)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(left).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(hue.text)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                Text(unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
+            }
+            .frame(minWidth: 84, alignment: .trailing)
         }
     }
 
@@ -175,11 +218,8 @@ struct PEtelPage: View {
         PCWell(padding: 14, radius: PC.tileRadius) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(title).pcLabel()
-                if let value {
-                    Text(value).font(PCFont.display(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
-                        .lineLimit(2).minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
+                if value != nil {
                     PEtelTicks(fraction: fraction)
-                    Text(sub).font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text("–").font(PCFont.display(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink3)
                     Text(model.locked ? "zárva" : "nincs adat").font(PCFont.footnote).foregroundStyle(PC.ink3)
@@ -187,7 +227,8 @@ struct PEtelPage: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(value.map { "\(title): \($0), \(sub)" } ?? "\(title): \(model.locked ? "zárva" : "nincs adat")")
     }
 
     // MARK: - Search door
@@ -197,11 +238,8 @@ struct PEtelPage: View {
             PCTile(padding: 14) {
                 HStack(spacing: 12) {
                     PCGlyphSeat("magnifyingglass", hue: .action, size: 40)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Receptek, ételek, kamra").font(PCFont.tile).foregroundStyle(PC.ink)
-                        Text("Keress, és egy érintéssel rögzítsd").font(PCFont.footnote).foregroundStyle(PC.ink3)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
+                    Text("Receptek, ételek, kamra").font(PCFont.tile).foregroundStyle(PC.ink)
+                        .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
                 }
@@ -209,7 +247,7 @@ struct PEtelPage: View {
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Megnyitja a kereső oldalt")
+        .accessibilityHint("Keress, és egy érintéssel rögzítsd. Megnyitja a kereső oldalt")
     }
 
     // MARK: - Energy
@@ -218,7 +256,7 @@ struct PEtelPage: View {
         let net = model.net ?? model.eaten - (model.burned ?? 0)
         let goal = model.kcalGoal
         return VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Energia", line: model.burned == nil ? "Evett energia, mozgásadat nélkül" : "Evett és égetett energia")
+            PCGroupHead("Energia")
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline) {
                     PCStat("Evett", value: huInt(model.eaten), unit: "kcal", hue: .food, size: 34)
@@ -244,7 +282,7 @@ struct PEtelPage: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 18)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 8) {
-                PCGroupHead("Makrók", line: grams ? "grammban, a céltól számolva" : "az energia százalékában")
+                PCGroupHead("Makrók")
                 Spacer(minLength: 0)
                 HStack(spacing: 4) {
                     PCChip("g", selected: grams) { withAnimation(PCMotion.micro) { grams = true } }
@@ -277,7 +315,7 @@ struct PEtelPage: View {
     private var glucose: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top) {
-                PCGroupHead("Vércukorhatás ma", line: "étkezésenként, becsülve")
+                PCGroupHead("Vércukorhatás ma")
                 Spacer(minLength: 8)
                 PCStatusPill("becsült", hue: .neutral).padding(.top, 4)
             }
@@ -308,7 +346,11 @@ struct PEtelPage: View {
     private var goals: some View {
         let (met, of) = model.goalsMet
         return VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Étel-célok", line: of == 0 ? nil : "\(met) / \(of) teljesült", door: "Részletek") { onOpen(.goals) }
+            HStack(alignment: .center, spacing: 8) {
+                PCGroupHead("Étel-célok", line: of == 0 ? nil : "\(met) / \(of)")
+                Spacer(minLength: 0)
+                PCRoundButton("arrow.right", label: "Részletek", size: 40) { onOpen(.goals) }
+            }
             Button { onOpen(.goals) } label: {
                 PCTile {
                     VStack(alignment: .leading, spacing: 16) {
@@ -340,7 +382,7 @@ struct PEtelPage: View {
 
     private var factors: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Minőségi tényezők", line: "Mindegyik megmutatja, mennyit ad vagy von le a napból")
+            PCGroupHead("Minőségi tényezők")
             PCTray {
                 let all = KVFactor.all(model.factors)
                 ForEach(Array(all.enumerated()), id: \.element.id) { i, f in
@@ -357,8 +399,8 @@ struct PEtelPage: View {
     private var timeline: some View {
         VStack(alignment: .leading, spacing: 14) {
             PCGroupHead("Idővonal", line: model.meals.isEmpty
-                        ? (model.isToday ? "Még nem rögzítettél ma. Az órák melletti + jellel bármikorra beírhatod." : "Erre a napra nincs rögzített étkezés.")
-                        : "A + jellel bármelyik órára rögzíthetsz")
+                        ? (model.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzített étkezés.")
+                        : nil)
             PEtelDayGrid(model: model, onMeal: onMeal, onAdd: onAdd)
         }
     }

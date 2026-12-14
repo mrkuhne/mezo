@@ -6,7 +6,7 @@ trimmed, longest side 720 px (objects) / 900 px (figures), shipped as 3x PNG in 
 Prompts carry no personal data, no product or person name. Artwork is illustration only — never a measured muscle map
 or a medical source; the figure is picked only from the profile's sex field (F / M / anything else → neutral).
 
-**Spent:** 0.144 USD of 2.000 (16 images generated, 9 chosen; fal balance deduction matched the booked amount).
+**Spent:** 0.180 USD of 2.000 (20 images generated, 11 chosen; fal balance deduction matched the booked amount).
 
 | Asset (catalog name) | Used on | Source generation | Model · params | Aspect · size | Colour | Version | Cost | Fallback |
 |---|---|---|---|---|---|---|---|---|
@@ -19,6 +19,8 @@ or a medical source; the figure is picked only from the profile's sex field (F /
 | `pc-body-female` | Test hero, Edzés muscles — profile sex F | `pc-body-female-v2` (round s1, seed 4381) | flux-3/klein · 768×1152, no prompt expansion | 295×900 transparent PNG, 269 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `figure.stand` in a glyph seat |
 | `pc-body-male` | Test hero, Edzés muscles — profile sex M | `pc-body-male-v2` (round s1, seed 4381) | flux-3/klein · 768×1152, no prompt expansion | 299×900 transparent PNG, 289 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `figure.stand` in a glyph seat |
 | `pc-body-neutral` | Test hero, Edzés muscles — sex unknown/other | `pc-body-neutral-v3d` (round s3, seed 4393) | flux-3/klein · 768×1152, no prompt expansion | 285×900 transparent PNG, 241 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `figure.stand` in a glyph seat |
+| `pc-ico-heart` | Health icon — Ma health tile, Test health watch, pulse | `pc-ico-heart-v2` (round s4, seed 4402) | flux-3/klein · 1024², no prompt expansion | 240×223 transparent PNG, 66 kB | light + dark | v1 | 0.009 | SF Symbol `heart.fill` in a glyph seat |
+| `pc-ico-flame` | Energy icon — kcal on Étel and Ma | `pc-ico-flame-v1` (round s4, seed 4401) | flux-3/klein · 1024², no prompt expansion | 159×240 transparent PNG, 45 kB | light + dark | v1 | 0.009 | SF Symbol `flame.fill` in a glyph seat |
 
 ## Rejected candidates (kept in `raw/`, not shipped)
 
@@ -34,3 +36,8 @@ Soft 3D render, a single object only, made of smooth matte glazed porcelain with
 
 Each subject line is in `prompts/s0|s1|s2.batch.json`; every generation with its request id, seed, size and cost is in
 `manifest/assets.json`, the money in `manifest/ledger.json`.
+
+### Round s4 — icons (owner 2026-12-14: „1 dollár értékben max egy-két ikon … attól 30%-ban kevésbé gyerekes”)
+Prompt style shifted from „rounded friendly simplified forms” to „refined and elegant, realistic proportions, restrained
+and grown-up rather than cute, not cartoonish, not toy-like”. Two candidates each: `flame-v2` read as a flower bud and
+`heart-v1` leaned forward; `flame-v1` and `heart-v2` chosen. Round cost 0.036 USD of the 1 USD allowance.

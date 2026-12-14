@@ -416,12 +416,12 @@ private struct PEtelJobCard: View {
                 case .ready:
                     HStack(spacing: 10) {
                         PCPrimaryButton("Megnézem", compact: true) { onAction(.edit) }
-                        PCSecondaryButton("Elvetem") { onAction(.discard) }
+                        PCRoundButton("xmark", label: "Elvetem", size: 40) { onAction(.discard) }
                     }
                 case .failed:
                     HStack(spacing: 10) {
                         PCPrimaryButton("Újra", compact: true) { onAction(.retry) }
-                        PCSecondaryButton("Elvetem") { onAction(.discard) }
+                        PCRoundButton("xmark", label: "Elvetem", size: 40) { onAction(.discard) }
                     }
                 case .photoWaiting:
                     PCPrimaryButton("Fotó feltöltése", compact: true) { onAction(.retryPhoto) }

@@ -42,17 +42,15 @@ struct PNaploHero: View {
             head {
                 PCObject("pc-obj-naplo", fallback: "book.closed.fill", hue: .neutral, size: 116)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("A nap négy bejelentkezése").pcLabel().accessibilityAddTraits(.isHeader)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text("\(done)").font(PCFont.number(64, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
                             .contentTransition(.numericText())
-                        Text("/ 4 kész").font(PCFont.display(20, .medium, relativeTo: .title3)).foregroundStyle(PC.ink2)
+                        Text("/ 4").font(PCFont.display(20, .medium, relativeTo: .title3)).foregroundStyle(PC.ink2)
                     }
-                    .accessibilityElement(children: .combine)
-                    if let open {
-                        Text("A \(open.title.lowercased())i bejelentkezés most nyitva")
-                            .font(PCFont.bodyStrong).foregroundStyle(PC.actionText).fixedSize(horizontal: false, vertical: true)
-                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("A nap négy bejelentkezéséből \(done) kész"
+                                        + (open.map { ". A \($0.title.lowercased())i bejelentkezés most nyitva" } ?? ""))
+                    .accessibilityAddTraits(.isHeader)
                 }
                 Spacer(minLength: 0)
             }
@@ -68,15 +66,12 @@ struct PNaploHero: View {
                     }
                     if let slot = selected, let c = checkIns.filter({ $0.slot == slot }).max(by: { $0.capturedAt < $1.capturedAt }) {
                         detail(c).transition(.opacity)
-                    } else if done > 0 {
-                        Text("Koppints egy kész bejelentkezésre a válaszaidért.").font(PCFont.footnote).foregroundStyle(PC.ink3)
-                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     if let open {
-                        PCPrimaryButton("Most kitöltöm · \(open.title)", symbol: "arrow.right") { onNow(open.slot) }
+                        PCPrimaryButton(open.title, symbol: "pencil") { onNow(open.slot) }
                             .accessibilityHint("Elindítja a \(open.title.lowercased())i bejelentkezést")
                     } else if let onNew {
-                        PCSecondaryButton("Új bejelentkezés", symbol: "plus", action: onNew)
+                        PCRoundButton("plus", label: "Új bejelentkezés", action: onNew)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
@@ -100,20 +95,13 @@ struct PNaploHero: View {
                     .buttonStyle(PCPress(tick: false))
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(a11y(m))
+                    .accessibilityHint("Koppints a válaszaidért")
                     .accessibilityAddTraits(selected == m.slot ? [.isButton, .isSelected] : .isButton)
             } else {
                 face.accessibilityElement(children: .ignore).accessibilityLabel(a11y(m))
             }
             if case .missed(let catchUp) = m.state, catchUp {
-                Button { onCatchUp(m.slot) } label: {
-                    Text("Pótlom").font(.system(.caption, design: .rounded).weight(.bold)).foregroundStyle(PC.actionText)
-                        .padding(.horizontal, 12).frame(minHeight: 32)
-                        .background(Capsule().fill(PC.actionSoft))
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(PCPress())
-                .accessibilityLabel("Pótlom, \(m.title.lowercased())i bejelentkezés")
+                PCRoundButton("arrow.uturn.backward", label: "Pótlom: \(m.title)") { onCatchUp(m.slot) }
             }
         }
     }
@@ -152,10 +140,8 @@ struct PNaploHero: View {
                 Text(naploTime(time, calendar: calendar)).font(PCFont.number(13, .medium, relativeTo: .footnote)).foregroundStyle(PC.ink2)
                 if let energy { Text("energia \(energy)").font(.caption2).foregroundStyle(PC.ink3) }
             }
-        case .missed:
-            Text("kimaradt").font(.caption).foregroundStyle(PC.ink3)
-        case .now:
-            Text("most").font(.caption.weight(.semibold)).foregroundStyle(PC.actionText)
+        case .missed, .now:
+            EmptyView()   // the dashed / highlighted ring says it
         case .upcoming(let when):
             Text(when).font(.caption).foregroundStyle(PC.ink3).multilineTextAlignment(.center)
         }
@@ -434,7 +420,8 @@ struct PNaploJournalWell: View {
                     VStack(alignment: .leading, spacing: 10) { actions }
                 }
             } else {
-                PCSecondaryButton("Hozzáírás", symbol: "square.and.pencil", action: onLonger)
+                PCRoundButton("pencil", label: "Hozzáírás", action: onLonger)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             if let problem { Text(problem).font(PCFont.footnote).foregroundStyle(PC.worse) }
             if !isToday || !shown.isEmpty { PCRule(inset: 0) }
@@ -452,9 +439,9 @@ struct PNaploJournalWell: View {
     }
 
     @ViewBuilder private var actions: some View {
-        PCPrimaryButton(saving ? "Mentés…" : "Mentés", symbol: "checkmark", compact: true, action: onSave)
+        PCRoundButton("checkmark", label: saving ? "Mentés folyamatban" : "Mentés", filled: true, action: onSave)
             .disabled(cannotSave).opacity(cannotSave ? 0.45 : 1)
-        PCSecondaryButton("Másik napra", symbol: "calendar", action: onLonger)
+        PCRoundButton("calendar", label: "Másik napra", action: onLonger)
     }
 
     private func row(_ line: LedgerJournal) -> some View {
@@ -546,8 +533,9 @@ struct PNaploJournalSheet: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 8) {
                 if let problem { Text(problem).font(PCFont.footnote).foregroundStyle(PC.worse) }
-                PCPrimaryButton(busy ? "Mentem…" : "Mentem") { Task { await save() } }
+                PCRoundButton("checkmark", label: busy ? "Mentés folyamatban" : "Mentés", filled: true, size: 56) { Task { await save() } }
                     .disabled(words.isEmpty || busy).opacity(words.isEmpty || busy ? 0.45 : 1)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .padding(.horizontal, PC.margin).padding(.top, 10).padding(.bottom, 12)
             .background(PC.ground.opacity(0.92))
@@ -555,7 +543,8 @@ struct PNaploJournalSheet: View {
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
-                Button("Kész") { focused = false }
+                Button { focused = false } label: { Image(systemName: "checkmark") }
+                    .accessibilityLabel("Kész")
             }
         }
         .onAppear { focused = true }

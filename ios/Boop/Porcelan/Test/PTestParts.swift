@@ -29,6 +29,51 @@ struct PTStatusPill: View {
     var body: some View { PCStatusPill(status.text, hue: ptHue(status)) }
 }
 
+/// A status as a small tinted glyph — the colour and the shape carry it, the words go to VoiceOver.
+struct PTStatusIcon: View {
+    let status: TestStatus
+    var body: some View {
+        Image(systemName: status.icon).font(.system(size: 16, weight: .semibold)).foregroundStyle(ptHue(status).text)
+            .accessibilityLabel(status.text)
+    }
+}
+
+/// One key reading under the figure: a small icon, a one-word label, the value, a state dot. The full label and the
+/// status words live in the accessibility label.
+struct PTReading<Icon: View>: View {
+    let label: String
+    let value: String
+    var unit: String? = nil
+    var status: TestStatus? = nil
+    var arrow: (up: Bool, color: Color)? = nil
+    var fullLabel: String? = nil
+    @ViewBuilder var icon: () -> Icon
+
+    var body: some View {
+        let hue = status.map(ptHue)
+        HStack(alignment: .center, spacing: 10) {
+            icon().frame(width: 26, height: 26)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(label).pcLabel().lineLimit(1).minimumScaleFactor(0.8)
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(value).font(PCFont.number(24, .semibold, relativeTo: .title3)).foregroundStyle(hue?.text ?? PC.ink)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    if let unit { Text(unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3).lineLimit(1) }
+                    if let hue, status?.icon == "exclamationmark.circle.fill" || status?.icon == "checkmark.circle.fill" {
+                        Circle().fill(hue.strong).frame(width: 7, height: 7).accessibilityHidden(true)
+                    }
+                    if let arrow {
+                        Image(systemName: arrow.up ? "arrow.up.right" : "arrow.down.right").font(.footnote.weight(.bold))
+                            .foregroundStyle(arrow.color).accessibilityHidden(true)
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(fullLabel ?? label): \(value)" + (unit.map { " \($0)" } ?? "") + (status.map { ", \($0.text)" } ?? ""))
+    }
+}
+
 /// Fourteen nights as soft bars in the sleep hue, the usual length as a faint strip, the last night lit. A missing
 /// night is a dotted stub, never a zero bar.
 struct PTNightBars: View {
@@ -85,7 +130,7 @@ struct PTMetricTile: View {
                         Text(metric.unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
                     }
                 }
-                if let s = metric.status { PTStatusPill(status: s) }
+                if let s = metric.status { PTStatusIcon(status: s) }
                 if metric.series.compactMap({ $0 }).count > 1 {
                     PCSpark(values: metric.series, hue: hue).frame(height: 56)
                 }
