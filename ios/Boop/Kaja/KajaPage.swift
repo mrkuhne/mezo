@@ -208,7 +208,17 @@ struct KajaRoot: View {
             moment.onRefresh = { Task { await reload() } }
             let s = KajaStore(cache: cache) { try await food.kajaDay($0) }
             store = s
+            // Watchdog (mezo-r36n9.433.1): the first read was seen hanging now and then when Étel is reached by a tab
+            // switch, leaving the page on its loading skeleton for good. If nothing has arrived after 8 s, ask again;
+            // whichever answer lands first fills the page.
+            let day = today
+            let retry = Task { @MainActor in
+                try? await Task.sleep(for: .seconds(8))
+                guard !Task.isCancelled, s.day == nil, s.problem == nil else { return }
+                await s.load(date: day)
+            }
             await s.load(date: today)
+            if s.day != nil { retry.cancel() }
             await etel.loadDay(food: food, now: Date())
             await etel.loadWords(food: food)   // Boop's written verdicts on the meal pages
         }
