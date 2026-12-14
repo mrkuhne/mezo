@@ -101,7 +101,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### biometrics
 
-*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-12, mixed)
+*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-14, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/biometrics`
   - **sub-features:** `checkin`, `profile`, `sleep`, `weight`
@@ -398,7 +398,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   [docs/features/journal.md](features/journal.md) (updated 2026-11-24, done) ·
   [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-11-19, in-progress) ·
   [docs/features/mail.md](features/mail.md) (updated 2026-12-14, done) ·
-  [docs/features/me.md](features/me.md) (updated 2026-12-12, mixed) ·
+  [docs/features/me.md](features/me.md) (updated 2026-12-14, mixed) ·
   [docs/features/penz.md](features/penz.md) (updated 2026-11-21, done) ·
   [docs/features/today.md](features/today.md) (updated 2026-11-19, mixed) ·
   [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-14, mixed)
@@ -693,16 +693,16 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **entities→tables:** `CreditAccountEntity`→`credit_account`, `CreditLedgerEntity`→`credit_ledger`,
     `FeatureUsageEntity`→`feature_usage`
   - **repositories:** `CreditAccountRepository`, `CreditLedgerRepository`, `FeatureUsageRepository`
-  - **services:** `AllowanceService`, `CreditGate`, `CreditLedgerService`, `CreditOverviewService`, `CreditPeriods`,
-    `CreditTierLookup`, `MonthlyGrantJob`, `TierService`
+  - **services:** `AllowanceService`, `CreditEarnListener`, `CreditGate`, `CreditLedgerService`,
+    `CreditOverviewService`, `CreditPeriods`, `CreditTierLookup`, `MonthlyGrantJob`, `TierService`
   - **controllers→contract:** `CreditController`→`CreditApi`, `CreditExceptionHandler`
   - **config:** `CreditProperties`
   - **other:** `CreditKind`, `Tier`
 - **Contract** `api/feature/credit/credit.yml` — 2 operations
   - **endpoints:** GET /api/credit/me · POST /api/credit/extras
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/credit` — 9 IT + 2 unit
-  - **ITs:** `BackgroundTierIT`, `ChatAllowanceIT`, `ChatAllowanceOffIT`, `CreditApiIT`, `CreditGateIT`,
-    `CreditGateOffIT`, `CreditLedgerServiceIT`, `LazyGateIT`, `MonthlyGrantJobIT`
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/credit` — 10 IT + 2 unit
+  - **ITs:** `BackgroundTierIT`, `ChatAllowanceIT`, `ChatAllowanceOffIT`, `CreditApiIT`, `CreditEarnIT`,
+    `CreditGateIT`, `CreditGateOffIT`, `CreditLedgerServiceIT`, `LazyGateIT`, `MonthlyGrantJobIT`
   - **populators:** `AiConversationPopulator`, `DatabasePopulator`
 
 ### dayclose
@@ -771,7 +771,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### goal
 
 *BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
-  [docs/features/me.md](features/me.md) (updated 2026-12-12, mixed) ·
+  [docs/features/me.md](features/me.md) (updated 2026-12-14, mixed) ·
   [docs/features/season.md](features/season.md) (updated 2026-12-14, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/goal`
@@ -1257,7 +1257,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### people
 
-*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-12, mixed)
+*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-14, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/people`
   - **entities→tables:** `MentionEntity`→`mention`, `PersonEntity`→`person`, `PersonFactEntity`→`person_fact`

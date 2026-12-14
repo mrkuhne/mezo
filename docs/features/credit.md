@@ -62,6 +62,11 @@ comped Pro forever (`tier_comped`).
   (`POST /api/credit/extras`) opens one more day. The weekly review runs a short cheap variant without
   WEEKLY_REVIEW; day-review prose is skipped without BASE_AI; mail classification counts MAIL_ITEM (over it: rules
   only, reason `cap`).
+- **Earning** (`CreditEarnListener`, AFTER_COMMIT + REQUIRES_NEW, whatever the gating switch): meal 0,2 (4 a day),
+  workout or sport 0,3 (1), a hand-typed night 0,1 (wearable imports carry `manual=false`), check-in 0,1, journal or
+  gratitude 0,1; daily ceiling 1,0 across kinds (a partial amount up to it). The source key is the thing logged, so an
+  edit never re-earns. Deferred: the morning/evening chain reward (after `mezo-r36n9.380`) and withholding a log
+  deleted within 24 h (no delete events yet).
 - **On demand with `?pay`**: brief refresh (MA_REFRESH), meal AI drafts (BASE_AI) answer 402 `CreditDenial`.
 - **Monthly grant** (`MonthlyGrantJob`, 04:10 Budapest): paid tiers on their cycle day get
   `min(grant, ceiling − balance)`, `grant:<day>`.
@@ -94,7 +99,7 @@ a Keretem label in `KeretemLabels`.
 
 ## 8. Testing
 
-`CreditApiIT`, `MonthlyGrantJobIT`, `ChatAllowanceIT`, `ChatAllowanceOffIT`, `BackgroundTierIT`, `LazyGateIT`,
+`CreditApiIT`, `MonthlyGrantJobIT`, `ChatAllowanceIT`, `ChatAllowanceOffIT`, `CreditEarnIT`, `BackgroundTierIT`, `LazyGateIT`,
 `LlmBudgetServiceTest` (fuse), iOS `CreditStoreTests`, `CreditFormatTests`, `ChatDeepenTests`, `KeretemLabelsTests`.
 
 ## 9. Decisions, gotchas & deferred

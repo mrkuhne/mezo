@@ -18,6 +18,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
+> **Change 2026-12-14 (credit for logging, `mezo-r36n9.458`):** every outbox delivery bumps `RitmusEnvironment.deliveredTick`; `CreditTriggers` re-reads the credit overview then (and on a finished meal or workout), so the header counter rolls up after a log earns; `-previewCreditEarn YES` simulates it.
+
 > **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** `CreditStore` + `CreditClient` (`BoopCore/Credit`), the header counter (`VKCreditCounter`) on Ma and Napló, the Keretem sheet, `CreditUnlockSheet`, „Mélyebben · 1” under a quick answer standing in for a deep one (`ChatStore2.deepen`), the 80 % note, the fuse note on a failed question; `-previewCredit pro|plus|plus80|free|offline`. Brief refresh and meal drafts handle 402. See [credit](credit.md).
 
 > **2026-12-14 — The smart model's mark in the chat (`mezo-r36n9.458`, D7).** `ChatMessage.smartModel` (stored as optional `servedSmart`, so saved conversations still load) from the server's `smartModel`; `ChatAnswerView.pills` leads the row with `VKSmartGlyph` (a drawn double spark, `VK.ink2`, 13 pt in a 22×30 frame, VoiceOver „Okos modell”) on smart answers only. `VKCreditGlyph` / `VKSmartGlyph` live in `BoopDesign/Vilagos/VKCreditGlyphs.swift` (ported from the approved spike). Test `ChatSmartModelTests`.

@@ -28,6 +28,8 @@ related: [boop-ios, companion, _platform-language, train]
 
 # Capacity — how much the day demands vs. how much he can carry
 
+> **Change 2026-12-14 (credit for logging, `mezo-r36n9.458`):** `SleepLogSavedEvent` carries `manual` — a wearable import publishes `false` and earns no credit, a hand-typed night `true`. See [credit](credit.md).
+
 > **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** the brief refresh (`regenerateBoopBrief`) takes `?pay` and answers 402 `CreditDenial` past the tier's MA_REFRESH allowance. See [credit](credit.md).
 
 > **2026-11-27 — K4 „Előrejelzés” shipped (`mezo-r36n9.17`, merge `df974dcad`, backend v3.46.0): outcomes, learned patterns, the Sunday preview, the season's advisory lighter-week card (decision #121) and new-season hints — see §4 *Outcomes and patterns (K4)*. B7 is complete with K4.**
