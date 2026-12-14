@@ -55,7 +55,7 @@ class LlmModelRoutingIT extends AbstractIntegrationTest {
         String model = llmCallContextHolder.runWith(new LlmCallContext("companion_chat", null, null, null),
             () -> llmModelRouter.modelFor(LlmProvider.OPENAI, ModelTier.CHEAP, CallKind.CHAT));
 
-        assertThat(model).isEqualTo("gpt-5.6-luna");
+        assertThat(model).isEqualTo("gpt-6-luna");
     }
 
     /** Spec §A1: the Gemini adapter still answers the delegated audio/vision calls — with GEMINI ids. */

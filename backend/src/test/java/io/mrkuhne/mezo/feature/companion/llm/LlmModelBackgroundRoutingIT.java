@@ -28,17 +28,28 @@ class LlmModelBackgroundRoutingIT extends AbstractIntegrationTest {
     @Autowired private LlmLogProperties llmLogProperties;
 
     @ParameterizedTest
-    @ValueSource(strings = {"proactive_feed", "proactive_weekly_review", "proactive_memoir", "proactive_prediction",
-        "proactive_challenge", "proactive_weekly", "character", "character_edition", "companion_fact_merge",
-        "companion_profile"})
+    @ValueSource(strings = {"proactive_prediction", "proactive_challenge", "proactive_weekly", "character",
+        "character_edition", "companion_fact_merge"})
     void testRouting_shouldServeBackgroundFeaturesFromTheCheapModel(String feature) {
-        assertThat(smartModelFor(feature)).isEqualTo("gpt-5.6-luna");
+        assertThat(smartModelFor(feature)).isEqualTo("gpt-6-luna");
+    }
+
+    // mezo-r36n9.479: the eval (mezo-r36n9.466) found these clearly better on 6.1 Terra than on any Luna
+    @ParameterizedTest
+    @ValueSource(strings = {"proactive_feed", "proactive_weekly_review", "proactive_memoir", "companion_profile"})
+    void testRouting_shouldServeWritingHeavyBackgroundFeaturesFromTerra(String feature) {
+        assertThat(smartModelFor(feature)).isEqualTo("gpt-6.1-terra");
+    }
+
+    @Test
+    void testRouting_shouldServeHypothesesFromSol() {
+        assertThat(smartModelFor("companion_hypothesis")).isEqualTo("gpt-6.2-sol");
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"companion_hypothesis", "companion_chat"})
-    void testRouting_shouldKeepHypothesesAndChatOnTheSmartModel(String feature) {
-        assertThat(smartModelFor(feature)).isEqualTo("gpt-5.6-terra");
+    @ValueSource(strings = {"companion_chat"})
+    void testRouting_shouldKeepChatOnTheSmartModel(String feature) {
+        assertThat(smartModelFor(feature)).isEqualTo("gpt-6.1-terra");
     }
 
     @Test

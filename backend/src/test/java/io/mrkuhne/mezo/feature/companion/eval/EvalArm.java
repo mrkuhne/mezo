@@ -31,7 +31,8 @@ public record EvalArm(String id, String model, String effort, Set<String> featur
 
     static final Set<String> PRODUCTION_FEATURE_MODEL_KEYS = Set.of(
         "proactive_feed", "proactive_weekly_review", "proactive_memoir", "proactive_prediction", "proactive_challenge",
-        "proactive_weekly", "character", "character_edition", "companion_fact_merge", "companion_profile");
+        "proactive_weekly", "character", "character_edition", "companion_fact_merge", "companion_profile",
+        "companion_hypothesis");
 
     private static final Map<String, EvalArm> ARMS = Map.of(
         "L56", new EvalArm("L56", "gpt-5.6-luna", null, Set.copyOf(ALL_FEATURES)),
