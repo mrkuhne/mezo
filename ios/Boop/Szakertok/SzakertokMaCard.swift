@@ -86,7 +86,7 @@ struct SzakertokMaCard: View {
             if d.more > 0 {
                 Button(action: onOpenToday) {
                     HStack(spacing: 6) {
-                        Text("+\(d.more) további ma").font(RZType.display(15, .semibold, relativeTo: .subheadline)).foregroundStyle(RZ.copperText)
+                        Text("+\(d.more)").font(RZType.display(15, .semibold, relativeTo: .subheadline)).foregroundStyle(RZ.copperText)
                         Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(RZ.copperText)
                         Spacer(minLength: 0)
                     }
@@ -94,6 +94,7 @@ struct SzakertokMaCard: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("\(d.more) további ma")
                 .accessibilityHint("Megnyitja a szakértők mai kártyáit")
             }
             if let errorLine { Text(errorLine).font(.footnote).foregroundStyle(RZ.ink2) }
@@ -105,13 +106,20 @@ struct SzakertokMaCard: View {
         if let c = d.experiment, let days = c.days, let n = c.dayIndex {
             VStack(alignment: .leading, spacing: 8) {
                 SzDayDots(days: days, expert: c.expert, size: 13)
-                Text("\(c.title ?? "Kísérlet") · \(n). nap a \(szBol(c.totalDays ?? days.count))")
-                    .font(.footnote.weight(.medium)).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 6) {
+                    Text(c.title ?? "Kísérlet").lineLimit(1)
+                    Spacer(minLength: 4)
+                    Text("\(n)/\(c.totalDays ?? days.count)").monospacedDigit()
+                }
+                .font(.footnote.weight(.medium)).foregroundStyle(RZ.ink2)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(c.title ?? "Kísérlet") · \(n). nap a \(szBol(c.totalDays ?? days.count))")
         } else if let r = d.record {
             HStack(spacing: 12) {
                 SzHitDots(recent: r, expert: expert, size: 13)
-                Text("Jóslatok: \(szRecordLine(r)) bejött").font(.footnote.weight(.medium)).foregroundStyle(RZ.ink2)
+                Label("\(r.filter { $0 }.count)/\(r.count)", systemImage: "sparkles").monospacedDigit()
+                    .font(.footnote.weight(.semibold)).foregroundStyle(RZ.ink2)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Jóslatok: \(szRecordLabel(r))")
@@ -131,19 +139,19 @@ struct SzakertokMaCard: View {
                 HStack(spacing: 10) { wide("Igen", primary: true) { onTick(true) }; wide("Nem", primary: false) { onTick(false) } }
                 VStack(spacing: 10) { wide("Igen", primary: true) { onTick(true) }; wide("Nem", primary: false) { onTick(false) } }
             }
-        case .tick: wide("Rögzítem a mérést", primary: true, action: onOpenToday)
+        case .tick: wide("Rögzítem", spoken: "Rögzítem a mérést", primary: true, action: onOpenToday)
         case .experimentResult where !c.answered: wide("Döntök", primary: true, action: onOpenToday)
         case .confirm where !c.answered: wide("Válaszolok", primary: true, action: onOpenToday)
-        case .experimentOffer where !c.answered: wide("Megnézem a próbát", primary: true, action: onOpenToday)
-        case .waiting where !c.ready: if let onCheckin { wide("Reggeli kérdés kitöltése", primary: true, action: onCheckin) }
+        case .experimentOffer where !c.answered: wide("Megnézem", spoken: "Megnézem a próbát", primary: true, action: onOpenToday)
+        case .waiting where !c.ready: if let onCheckin { wide("Kitöltöm", spoken: "Reggeli kérdés kitöltése", primary: true, action: onCheckin) }
         default: EmptyView()
         }
     }
 
     /// Rosé: Ma's one copper pill is Atlas's „Beszéljük meg", so the experts answer with pearl pills.
-    private func wide(_ title: String, primary: Bool, action: @escaping () -> Void) -> some View {
+    private func wide(_ title: String, spoken: String? = nil, primary: Bool, action: @escaping () -> Void) -> some View {
         RZPillButton(title, style: primary ? .secondary : .quiet, action: action)
-            .accessibilityLabel(title)
+            .accessibilityLabel(spoken ?? title)
     }
 
     /// The small label and the one sentence of the „Most jön” row, per card kind.
@@ -152,9 +160,9 @@ struct SzakertokMaCard: View {
         let yours = e.yours.prefix(1).uppercased() + e.yours.dropFirst()
         switch c.kind {
         case .tick where c.answered:
-            return ("Kísérlet · egy mérés hiányzik", c.ask?.label ?? "Még egy mérés hiányzik")
+            return ("Kísérlet", c.ask?.label ?? "Még egy mérés hiányzik")
         case .tick:
-            return ("Most jön · kísérlet", c.body ?? c.title ?? "Megcsináltad tegnap este?")
+            return ("Kísérlet", c.body ?? c.title ?? "Megcsináltad tegnap este?")
         case .experimentResult:
             return ("Kísérlet kész", c.answered ? "Rögzítve" : (c.title ?? c.body ?? "Megvan az eredmény"))
         case .confirm:

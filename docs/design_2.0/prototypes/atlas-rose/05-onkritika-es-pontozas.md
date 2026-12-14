@@ -95,3 +95,19 @@ rakja össze az oldalakat:
 | Értékközvetítés | 15 | 13 | Prémium, nyugodt, a referencia hangulata mindenhol |
 | Technikai minőség | 10 | 8 | Ugyanazok az adatforrások és műveletek; fordul, tesztek a 04-es dokumentumban |
 | **Összesen** | **100** | **80** | |
+
+## Harmadik lépés: szövegdiéta (2026-12-14)
+
+Az öt főoldalon nagyjából a felére csökkent a kiírt szöveg. A célokat és sávokat a mérőórák és a mércék mutatják, az
+irányt egy színes nyíl, a magától értetődő gombok pedig ikonok lettek. A képek a referenciához még közelebb kerültek:
+kevés szó, több tárgy.
+
+**Ami még gyenge:**
+- Az ikonokat meg kell tanulni. A nyíl („részletek”) és a pipa („mentés”) egyértelmű, a naptár („másik nap”) és a
+  visszanyíl („pótlom”) kevésbé.
+- Néhány helyen a szám mellől eltűnt a mértékegység vagy a magyarázat. A „4×” a Rutin jelenetben szöveg nélkül
+  áll, és csak az ikon mondja meg, mire vonatkozik.
+- A súlycél sávja a cél szövegéből számol (03-as dokumentum, 10. szakasz).
+
+**Változás a pontokban:** Hierarchia 13 → 14, Használhatóság 15 → 16 (kevesebb olvasnivaló, ugyanannyi funkció),
+Értékközvetítés 13 → 14. **Összesen 80 → 83.**

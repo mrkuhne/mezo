@@ -65,3 +65,15 @@ token tests that pin the ground and the light ink now expect the Rosé values).
 - **Felvétel:** `felvetelek/05-bator-kor-fulek.mp4`. A Ma oldal görgetése (a sáv összecsukódik, majd visszajön),
   aztán Étel, Napló, Edzés, Test, végül görgetés a Test oldalon.
 - **A bemutató fejlesztői kapcsolói** változatlanok (03-as dokumentum, 8. szakasz).
+
+## Szövegdiéta (2026-12-14)
+
+- **Tesztek:**
+  - az app tesztjei: `✔ Test run with 1094 tests in 135 suites passed`;
+  - a készlet tesztjei: `✔ Test run with 112 tests in 9 suites passed`.
+- **Képek:** a `kepek/` mappában az új 20 kép és két áttekintő lap. A második kör képei a `kepek/2-kor/`, az elsőé a
+  `kepek/1-kor/` mappában maradtak.
+- **Felvétel:** új nem készült, mert a mozgás nem változott. A `felvetelek/05-bator-kor-fulek.mp4` mozgása most is
+  érvényes, csak a feliratok fogytak.
+- **Mit kell kézzel kipróbálni:** a képernyőolvasóval az ikongombok felolvasott szavát (pipa = „Mentés”,
+  nyíl = „Részletek”, ceruza = „Most kitöltöm · …”).

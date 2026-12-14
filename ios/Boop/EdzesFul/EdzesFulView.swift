@@ -143,12 +143,9 @@ private struct EdzesFulMezoCard: View {
                         if !line.isEmpty { Text(line).font(.footnote).foregroundStyle(RZ.ink2) }
                     }
                     Spacer(minLength: 6)
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text("\(mezo.week). hét / \(mezo.weeks)").font(RZType.number(22, relativeTo: .title2)).monospacedDigit()
-                            .foregroundStyle(RZ.ink).lineLimit(1).minimumScaleFactor(0.7)
-                        Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(RZ.copperText)
-                            .frame(width: 30, height: 30).background(RZ.well, in: Circle()).accessibilityHidden(true)
-                    }
+                    // „3. hét / 8" is the coins below; it stays in the VoiceOver label
+                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(RZ.copperText)
+                        .frame(width: 30, height: 30).background(RZ.well, in: Circle()).accessibilityHidden(true)
                 }
                 EdzesFulWeekCoins(mezo: mezo)
                 if let phase = mezo.phases[safe: mezo.week - 1], !phase.isEmpty {
@@ -257,13 +254,13 @@ struct EdzesFulFreeCards: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: RZ.Space.m) {
-            RZSectionHead("Szabad edzések", eyebrow: "Szabadon")
+            RZSectionHead("Szabad edzések")
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: typeSize.isAccessibilitySize ? 1 : 2),
                       spacing: 12) {
-                RZJewelTile("dumbbell.fill", title: "Egyedi edzés", detail: "Saját, blokkon kívül", stone: .copper,
+                RZJewelTile("dumbbell.fill", title: "Egyedi edzés", stone: .copper,
                             height: 124, action: actions.customWorkout)
                     .accessibilityHint("Egy saját edzésed, a blokkon kívül. Választok.")
-                RZJewelTile("figure.run", title: "Egyedi sport", detail: "Bármi, amit mozogtál", stone: .teal,
+                RZJewelTile("figure.run", title: "Egyedi sport", stone: .teal,
                             height: 124, action: actions.customSport)
                     .accessibilityHint("Futás, röplabda, bármi, amit mozogtál. Rögzítem.")
             }
@@ -282,7 +279,7 @@ private struct EdzesFulMuscles: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: RZ.Space.m) {
-            RZSectionHead("Izmok terhelése", eyebrow: "Test") {
+            RZSectionHead("Izmok terhelése") {
                 HStack(spacing: 10) {
                     dot("terem", EdzesFulHue.gym.strong)
                     dot("sport", EdzesFulHue.sport.strong)
@@ -290,7 +287,7 @@ private struct EdzesFulMuscles: View {
                 .accessibilityElement(children: .combine)
             }
             if muscles.isEmpty {
-                Text("Ezen a héten még nincs terhelés. Az első edzés vagy sport után itt látod, melyik izmod mennyire terhelt.")
+                Text("Ezen a héten még nincs terhelés.")
                     .font(.subheadline).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
                     .rzPane()
             } else {
@@ -319,7 +316,7 @@ private struct EdzesFulMuscles: View {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text("\(Int((min(m.level, 1) * 100).rounded()))").font(RZType.number(28, relativeTo: .title2))
                     .monospacedDigit().foregroundStyle(RZ.ink)
-                Text("% terhelés").rzLabel(RZ.copperText)
+                Text("%").rzLabel(RZ.copperText)
             }
             .lineLimit(1).minimumScaleFactor(0.7)
             EdzesFulSegmentBar(used: m.level, gymPart: Double(m.gymShare) / Double(total))

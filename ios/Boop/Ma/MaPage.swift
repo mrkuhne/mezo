@@ -405,7 +405,9 @@ struct MaSatelliteScore: View {
                 }
             VStack(alignment: .leading, spacing: 2) {
                 Text(ring.kind.title).font(RZType.rowTitle).foregroundStyle(RZ.ink).lineLimit(1).minimumScaleFactor(0.7)
-                if waiting { VKBone(48, height: 10).vkShimmer().padding(.top, 3) } else {
+                if waiting { VKBone(48, height: 10).vkShimmer().padding(.top, 3) }
+                else if !(ring.kind == .terheles && ring.dialBand != nil) {
+                    // text diet (owner 2026-12-14): the target band on the coin says „Mai cél 20–40 %"; VoiceOver keeps it
                     Text(ring.caption).font(.caption).foregroundStyle(RZ.ink2).multilineTextAlignment(.leading)
                         .lineLimit(2).minimumScaleFactor(0.85)
                 }

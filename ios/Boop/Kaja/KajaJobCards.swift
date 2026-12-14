@@ -43,17 +43,19 @@ private struct KajaJobCard: View {
             }
             Text(kajaJobTitle(card)).font(RZType.title).foregroundStyle(RZ.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(kajaJobLine(card, online: online)).font(.subheadline).foregroundStyle(RZ.ink2)
-                .fixedSize(horizontal: false, vertical: true)
+            if let line = kajaJobLine(card, online: online) {
+                Text(line).font(.subheadline).foregroundStyle(RZ.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             switch card.state {
             case .waiting:
                 if online { KajaJobProgress() }
             case .ready:
-                buttons("Megnézem", .edit)
+                buttons("arrow.right", "Megnézem", .edit)
             case .failed:
-                buttons("Újra", .retry)
+                buttons("arrow.clockwise", "Újra", .retry)
             case .photoWaiting:
-                RZPillButton("Fotó feltöltése", style: .secondary, fill: false) { onAction(.retryPhoto) }
+                RZPillButton("Feltöltés", style: .secondary, fill: false) { onAction(.retryPhoto) }
             }
         }
         .rzPane()
@@ -61,16 +63,10 @@ private struct KajaJobCard: View {
     }
 
     /// The card's main action beside „Elvetem"; they stack when the text is large.
-    private func buttons(_ title: String, _ main: PendingCardAction) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) {
-                RZPillButton(title, style: .secondary, fill: false) { onAction(main) }
-                RZPillButton("Elvetem", style: .quiet, fill: false) { onAction(.discard) }
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                RZPillButton(title, style: .secondary, fill: false) { onAction(main) }
-                RZPillButton("Elvetem", style: .quiet, fill: false) { onAction(.discard) }
-            }
+    private func buttons(_ symbol: String, _ title: String, _ main: PendingCardAction) -> some View {
+        HStack(spacing: 12) {
+            RZIconAction(symbol, label: title, style: .copper) { onAction(main) }
+            RZIconAction("xmark", label: "Elvetem", style: .glass) { onAction(.discard) }
         }
     }
 
@@ -88,9 +84,9 @@ private struct KajaJobCard: View {
     private var label: String {
         switch card.state {
         case .waiting: online ? "Atlas elemzi" : "A telefonon van"
-        case .ready: "Kész · jóváhagyásra vár"
+        case .ready: "Kész"
         case .failed: "Nem sikerült"
-        case .photoWaiting: "A fotó még a telefonon van"
+        case .photoWaiting: "A fotó a telefonon van"
         }
     }
 }
@@ -103,12 +99,13 @@ func kajaJobTitle(_ card: PendingDraft) -> String {
 }
 
 /// The line under the headline, per state.
-func kajaJobLine(_ card: PendingDraft, online: Bool) -> String {
+/// nil where the progress line / the card's label already says it.
+func kajaJobLine(_ card: PendingDraft, online: Bool) -> String? {
     switch card.state {
-    case .waiting: online ? "Szólok, ha kész — addig mehetsz tovább." : "Nincs net — a telefonon van, elküldöm, amint lesz."
+    case .waiting: online ? nil : "Nincs net — elküldöm, amint lesz."
     case .ready(let d): kajaReadySummary(d)
     case .failed(let why): why
-    case .photoWaiting: "Az étkezés elmentve, a fotó feltöltése még hátravan."
+    case .photoWaiting: "Az étkezés elmentve."
     }
 }
 
@@ -150,10 +147,6 @@ struct KajaReadyDrawer: View {
     let onLater: () -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 8) {
-                Image(systemName: "checkmark.circle.fill").foregroundStyle(VKHue.kaja.light).accessibilityHidden(true)
-                Text("Atlas · kész").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-            }
             Text("Kész a naplózás — megnézed?").font(.title2.weight(.bold)).foregroundStyle(VK.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if case .ready(let d) = card.state {

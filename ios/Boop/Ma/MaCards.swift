@@ -74,8 +74,8 @@ struct MaTimeline: View {
                         HStack(spacing: 7) { chips(macros) }
                         VStack(alignment: .leading, spacing: 2) { chips(macros) }
                     }
-                } else if !e.detail.isEmpty {
-                    Text(e.detail).font(.caption2.weight(.medium)).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
+                } else if let detail = shownDetail(e) {
+                    Text(detail).font(.caption2.weight(.medium)).foregroundStyle(RZ.ink2).fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: 4)
@@ -96,6 +96,14 @@ struct MaTimeline: View {
         ForEach(macros.indices, id: \.self) { i in
             VKMacroChip(macro: macros[i].0, amount: macros[i].1, iconSize: 12, font: .caption2.weight(.semibold), capsule: false)
         }
+    }
+
+    /// What the row's own look already says is not written again: the dashed capsule is „még hátravan” / „ma este
+    /// ekkorra ágyban”, the solid one is „kész” / „megvolt” (VoiceOver keeps the whole detail).
+    private func shownDetail(_ e: TimelineEntry) -> String? {
+        let said: Set<String> = ["Még hátravan", "Ma este ekkorra ágyban", "megvolt", "Kész"]
+        let kept = e.detail.components(separatedBy: " · ").filter { !said.contains($0) }.joined(separator: " · ")
+        return kept.isEmpty ? nil : kept
     }
 
     private func accessibility(_ e: TimelineEntry, macros: [(VKMacro, Double)], score: Int?) -> String {

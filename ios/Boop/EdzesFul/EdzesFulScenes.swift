@@ -34,7 +34,9 @@ struct EdzesPosterScene: View {
     // MARK: the photo card
 
     private var eyebrow: String {
-        [today.label.uppercased(), today.badge].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+        // „Ma · 3. hét · 1. nap" → „3. hét · 1. nap": that the card is today's is obvious (the date line says it too)
+        let head: String? = (today.label == "ma" && (today.badge ?? "").isEmpty == false) ? nil : today.label.uppercased()
+        return [head, today.badge].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private var primaryTitle: (String, String, () -> Void)? {
@@ -76,22 +78,25 @@ struct EdzesPosterScene: View {
         return layout {
             ForEach(Array(today.facts.enumerated()), id: \.element.id) { i, f in
                 if i > 0 && !stacked { Rectangle().fill(RZ.hairline).frame(width: 1, height: 40) }
-                VStack(spacing: 3) {
+                // a tiny glyph (clock / timer / list) replaces the small-caps word under the number
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: f.icon).font(.footnote.weight(.semibold)).foregroundStyle(RZ.copperText)
+                        .accessibilityHidden(true)
                     Text(f.value).font(RZType.number(30, relativeTo: .title)).monospacedDigit()
                         .foregroundStyle(RZ.ink).lineLimit(1).minimumScaleFactor(0.6)
-                    Text(f.label).rzLabel(RZ.copperText).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(f.label): \(f.value)")
             }
         }
     }
 
     private func progress(_ p: Double) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                RZTag("FUT", color: RZ.copperText)
-                Text("\(Int((p * 100).rounded())) % megvan").font(.footnote.weight(.semibold)).foregroundStyle(RZ.ink2)
+            HStack(spacing: 6) {
+                Image(systemName: "play.fill").font(.caption2).foregroundStyle(RZ.copperText).accessibilityHidden(true)
+                Text("\(Int((p * 100).rounded())) %").font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(RZ.ink2)
             }
             RZMeter(value: p, hue: EdzesFulHue.gym.strong)
         }
@@ -113,8 +118,8 @@ struct EdzesPosterScene: View {
     @ViewBuilder private var secondary: some View {
         let hasPrimary = today.primary != .none
         if today.canPickOtherDay {
-            RZPillButton(hasPrimary ? "Másik nap" : "Másik napot csinálok ma", symbol: "arrow.left.arrow.right",
-                         style: .secondary, action: actions.otherDay)
+            RZIconAction("calendar", label: hasPrimary ? "Másik nap" : "Másik napot csinálok ma", style: .glass,
+                         action: actions.otherDay)
         }
         if today.movement {
             RZPillButton("Aznapi mozgás", symbol: "figure.mixed.cardio", style: .secondary, action: actions.movement)
@@ -136,7 +141,7 @@ struct EdzesWeekCarousel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: RZ.Space.xl) {
             VStack(alignment: .leading, spacing: RZ.Space.m) {
-                RZSectionHead("Heti terhelés", eyebrow: "Ezen a héten")
+                RZSectionHead("Heti terhelés")
                 if !loads.isEmpty { loadPane }
             }
             sportSection
@@ -151,17 +156,18 @@ struct EdzesWeekCarousel: View {
         return layout { ForEach(loads) { gauge($0) } }.rzPane()
     }
 
-    private func status(_ l: EdzesFulLoad) -> (String, Color) {
+    /// The status as a coloured tag with a glyph (never colour alone): below the band, in it, above it.
+    private func status(_ l: EdzesFulLoad) -> (String, String, Color) {
         switch l.status {
-        case .calibrating: ("Tanulom", RZ.ink3)
-        case .low: ("Alacsony", RZ.watch)
-        case .optimal: ("Optimális", RZ.good)
-        case .high: ("Magas", RZ.alert)
+        case .calibrating: ("Tanulom", "hourglass", RZ.ink3)
+        case .low: ("Alacsony", "arrow.down", RZ.watch)
+        case .optimal: ("Optimális", "checkmark", RZ.good)
+        case .high: ("Magas", "arrow.up", RZ.alert)
         }
     }
 
     private func gauge(_ l: EdzesFulLoad) -> some View {
-        let (text, color) = status(l)
+        let (text, glyph, color) = status(l)
         let top = Double(max(1, l.top))
         let lo = min(max(Double(l.low) / top, 0), 1), hi = min(max(Double(l.high) / top, 0), 1)
         return VStack(spacing: 10) {
@@ -171,10 +177,13 @@ struct EdzesWeekCarousel: View {
             VStack(spacing: 5) {
                 Text(l.title + " terhelés").font(RZType.rowTitle).foregroundStyle(RZ.ink)
                     .lineLimit(2).multilineTextAlignment(.center)
-                RZTag(text, color: color)
-                Text(l.status == .calibrating ? "Még tanulom, kell néhány hét adat" : "Optimális sáv: \(l.low)–\(l.high)")
-                    .font(.caption).foregroundStyle(RZ.ink2).multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 4) {
+                    Image(systemName: glyph).font(.caption2.weight(.bold)).accessibilityHidden(true)
+                    Text(text).font(.caption2.weight(.bold))
+                }
+                .foregroundStyle(color)
+                .padding(.horizontal, 9).padding(.vertical, 4)
+                .background(color.opacity(0.14), in: Capsule())
             }
         }
         .frame(maxWidth: .infinity)
@@ -186,9 +195,10 @@ struct EdzesWeekCarousel: View {
 
     private var sportSection: some View {
         VStack(alignment: .leading, spacing: RZ.Space.m) {
-            RZSectionHead("Sport a héten", eyebrow: "Mozgás") {
-                RZValue("\(sport.done)", unit: sport.planned > 0 ? "/ \(sport.planned) alkalom" : "alkalom")
-                    .accessibilityElement(children: .combine)
+            RZSectionHead("Sport a héten") {
+                RZValue("\(sport.done)", unit: sport.planned > 0 ? "/ \(sport.planned)" : nil)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(sport.planned > 0 ? "\(sport.done) alkalom a \(sport.planned)-ból" : "\(sport.done) alkalom")
             }
             if sport.rows.isEmpty {
                 Text("Ezen a héten nincs tervezett sport.").font(.subheadline).foregroundStyle(RZ.ink2)
@@ -196,20 +206,24 @@ struct EdzesWeekCarousel: View {
             } else {
                 VStack(spacing: RZ.Space.m) { ForEach(sport.rows) { row($0) } }
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { sportActs }
-                VStack(spacing: 10) { sportActs }
-            }
+            HStack(spacing: 12) { Spacer(minLength: 0); sportActs }
         }
     }
 
     @ViewBuilder private var sportActs: some View {
-        RZPillButton("Részletek", symbol: "chevron.right", style: .secondary, action: actions.openSport)
-        RZPillButton("Rögzítés", symbol: "plus", style: .secondary, action: actions.logSport)
+        RZIconAction("arrow.right", label: "Részletek", style: .glass, action: actions.openSport)
+        RZIconAction("plus", label: "Rögzítés", style: .copper, action: actions.logSport)
+    }
+
+    /// „tervezett, 30 perc" → „30 perc": the empty circle already says it is planned.
+    private func sportDetail(_ r: EdzesFulSport.Row) -> String? {
+        guard var d = r.detail else { return nil }
+        if d.hasPrefix("tervezett, ") { d.removeFirst("tervezett, ".count) }
+        return d.isEmpty ? nil : d
     }
 
     private func row(_ r: EdzesFulSport.Row) -> some View {
-        RZPillRow(symbol: "figure.run", medal: .hue(EdzesFulHue.sport.strong), title: r.name, detail: r.detail) {
+        RZPillRow(symbol: "figure.run", medal: .hue(EdzesFulHue.sport.strong), title: r.name, detail: sportDetail(r)) {
             HStack(spacing: 8) {
                 Text(r.when).font(.footnote).foregroundStyle(RZ.ink2).multilineTextAlignment(.trailing).lineLimit(2)
                 Image(systemName: r.done ? "checkmark.circle.fill" : "circle")

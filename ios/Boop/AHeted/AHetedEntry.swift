@@ -55,11 +55,10 @@ struct AHetedMaScene: View {
                         RZGaugeMedal(value: Double(done) / Double(max(steps, 1)), text: "\(done)/\(steps)", hue: VK.alvas, size: 76)
                     }
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(week.asks.isEmpty ? "Elolvasod két perc alatt" : "\(week.asks.count) gyors kérdés vár")
-                            .font(RZType.rowTitle).foregroundStyle(RZ.ink)
-                        if !week.asks.isEmpty {
-                            Text(ahWaitingLine(week)).font(.subheadline).foregroundStyle(RZ.ink2)
-                        }
+                        // a glyph and a number say „N kérdés” / „két perc”; the longer line is VoiceOver's
+                        (week.asks.isEmpty ? Label("2 perc", systemImage: "timer") : Label("\(week.asks.count)", systemImage: "questionmark.bubble"))
+                            .font(RZType.rowTitle).monospacedDigit().foregroundStyle(RZ.ink)
+                            .accessibilityLabel(week.asks.isEmpty ? "Elolvasod két perc alatt" : "\(week.asks.count) gyors kérdés vár. \(ahWaitingLine(week))")
                         if store.streak > 0 { AHetedStreakChip(weeks: store.streak) }
                     }
                 }

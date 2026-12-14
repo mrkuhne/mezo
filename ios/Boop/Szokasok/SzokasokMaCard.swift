@@ -31,9 +31,9 @@ struct SzokasokMaCard: View {
     /// The Rutin's chains could not all be created: one quiet capsule and a retry.
     private func unfinished(_ plan: LancaidPlan) -> some View {
         RZPillRow(symbol: "link", medal: .cocoa, title: "Fejezd be a láncaid",
-                  detail: store.lancaidRemaining > 0 ? "A Rutinodból \(store.lancaidRemaining) szokás még nem került be."
-                                                     : "Minden szokás bent van, egy koppintás, és kész.") {
-            RZPillButton(finishing ? "…" : "Befejezem", style: .secondary, fill: false) {
+                  detail: store.lancaidRemaining > 0 ? "\(store.lancaidRemaining) szokás még nincs bent."
+                                                     : "Egy koppintás, és kész.") {
+            RZIconAction(finishing ? "ellipsis" : "checkmark", label: "Befejezem", style: .white, size: 44) {
                 finishing = true
                 Task { _ = await store.applyLancaid(plan); finishing = false }
             }
@@ -51,7 +51,10 @@ struct SzokasokMaCard: View {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 8) {
                         Text("SZOKÁSOK").rzLabel(RZ.copperText, tracking: 2)
-                        if store.phase == .offline { RZTag("nincs net", color: RZ.ink3) }
+                        if store.phase == .offline {
+                            Image(systemName: "wifi.slash").font(.caption.weight(.semibold)).foregroundStyle(RZ.ink3)
+                                .accessibilityLabel("Nincs net")
+                        }
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(RZ.copperText)
                             .frame(width: 36, height: 36)
@@ -111,12 +114,12 @@ struct SzokasokMaCard: View {
         let target = n.derived ? SzLogTarget.of(metric: n.metric) : nil
         let sub = (n.anchorCopy.flatMap { $0.isEmpty ? nil : $0 }) ?? n.sourceLine
         return RZPillRow(symbol: "circle.dotted", medal: .cocoa, title: n.title,
-                         detail: sub.map { "Most jön · \($0)" } ?? "Most jön") {
+                         detail: sub) {
             if !n.derived {
-                RZPillButton("Megvan", style: .secondary, fill: false) { Task { await store.tick(n.key) } }
+                RZIconAction("checkmark", label: "Megvan", style: .white, size: 44) { Task { await store.tick(n.key) } }
                     .accessibilityLabel("\(n.title), \(n.accessibilityState), koppints a pipáláshoz")
             } else if let target {
-                RZPillButton("Rögzítem", style: .secondary, fill: false) { onOpenLog(target) }
+                RZIconAction("plus", label: "Rögzítem", style: .white, size: 44) { onOpenLog(target) }
                     .accessibilityLabel("\(n.title), \(n.accessibilityState), koppints a rögzítéshez")
             }
         }
@@ -124,7 +127,7 @@ struct SzokasokMaCard: View {
 
     private func perfect(_ c: SzChainView) -> some View {
         let cheer = c.habits.compactMap(\.celebration).first { !$0.isEmpty } ?? "„Igen!”"
-        return RZPillRow(symbol: "checkmark", medal: .copper, title: c.hue.perfect, detail: "Ünneplésül: \(cheer)")
+        return RZPillRow(symbol: "checkmark", medal: .copper, title: c.hue.perfect, detail: cheer)
             .scaleEffect(celebrate || reduceMotion ? 1 : 0.96).opacity(celebrate || reduceMotion ? 1 : 0.6)
             .onAppear { withAnimation(.spring(duration: 0.6, bounce: 0.4)) { celebrate = true } }
     }
@@ -132,7 +135,7 @@ struct SzokasokMaCard: View {
     /// Only habits that decide themselves later are left (the evening): nothing to tap now.
     private func waiting(_ c: SzChainView) -> some View {
         RZPillRow(symbol: "clock", medal: .cocoa, title: "Minden megvan, amit most tehetsz",
-                  detail: "A többi este dől el, vagy holnap reggel az alvásodból.")
+                  detail: "A többi este vagy holnap dől el.")
     }
 
     // MARK: Empty
@@ -141,7 +144,7 @@ struct SzokasokMaCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("SZOKÁSOK").rzLabel(RZ.copperText, tracking: 2).padding(.horizontal, 4)
             RZPillRow(symbol: "sunrise", medal: .cocoa, title: "Építsd fel a reggeli láncod",
-                      detail: "3 pici lépés, egymásra fűzve. Kb. 3 perc.", action: onOpenWizard)
+                      detail: "3 pici lépés · kb. 3 perc", action: onOpenWizard)
         }
     }
 }

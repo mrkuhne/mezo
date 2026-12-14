@@ -42,7 +42,7 @@ private struct MaTileHead: View {
             RZMedal(symbol, size: 34, style: .cocoa)
                 .overlay(Circle().strokeBorder(hue, lineWidth: 1.6).padding(-2))
                 .padding(2)
-            Text(label).rzLabel(RZ.copperText, tracking: 1.6).lineLimit(1).minimumScaleFactor(0.7).layoutPriority(1)
+            if !label.isEmpty { Text(label).rzLabel(RZ.copperText, tracking: 1.6).lineLimit(1).minimumScaleFactor(0.7).layoutPriority(1) }
             Spacer(minLength: 2)
             if let tag { RZTag(tag, color: RZ.copperText).fixedSize() }
         }
@@ -60,7 +60,7 @@ private struct MaKajaSlide: View {
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .center, spacing: 10) {
-                    MaTileHead(symbol: "fork.knife", hue: RZTone.etel.accent, label: "ÉTEL", tag: nil)
+                    MaTileHead(symbol: "fork.knife", hue: RZTone.etel.accent, label: "", tag: nil)   // the fork-and-knife medal and the page's own „A mai napod” say it
                     if let points {
                         RZGaugeMedal(value: Double(points) / 100, text: "\(points)", unit: "pont", hue: RZTone.etel.accent, size: 64)
                     }
@@ -94,8 +94,12 @@ private struct MaKajaSlide: View {
 
     private func bar(_ name: String, _ hue: Color, _ g: Int, _ f: Double) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(name).font(.caption).foregroundStyle(RZ.ink2).lineLimit(1).minimumScaleFactor(0.8)
-            Text("\(g) g").font(RZType.number(19, relativeTo: .body)).foregroundStyle(RZ.ink)
+            // the macro's name is its colour dot (the same hue as its meter); VoiceOver has the whole sentence above
+            HStack(spacing: 6) {
+                Circle().fill(hue).frame(width: 8, height: 8)
+                Text("\(g) g").font(RZType.number(19, relativeTo: .body)).foregroundStyle(RZ.ink)
+            }
+            .accessibilityLabel("\(name) \(g) gramm")
             RZMeter(value: f, hue: hue)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -109,7 +113,7 @@ private struct MaSportSlide: View {
     let today: Bool
     let onOpen: () -> Void
 
-    private struct Item { let title: String; let detail: String; let time: String?; let done: Bool; let gym: Bool }
+    private struct Item { let title: String; let detail: String; let count: Int?; let minutes: Int?; let time: String?; let done: Bool; let gym: Bool }
 
     private var item: Item? {
         let d = brief.day
@@ -117,12 +121,13 @@ private struct MaSportSlide: View {
             let minutes = s.done ? s.doneMinutes ?? s.minutes : s.minutes
             let detail = [s.exercises.isEmpty ? nil : "\(s.exercises.count) gyakorlat", minutes.map { "kb. \($0) perc" }]
                 .compactMap { $0 }.joined(separator: " · ")
-            return Item(title: s.title, detail: detail, time: s.time ?? s.plannedTime, done: s.done, gym: true)
+            return Item(title: s.title, detail: detail, count: s.exercises.isEmpty ? nil : s.exercises.count, minutes: minutes,
+                        time: s.time ?? s.plannedTime, done: s.done, gym: true)
         }
         if let sp = d.sport.first {
             let minutes = sp.done ? sp.doneMinutes ?? sp.minutes : sp.minutes
-            return Item(title: SportKind(wire: sp.sport).name, detail: minutes.map { "\($0) perc" } ?? "", time: sp.time,
-                        done: sp.done, gym: false)
+            return Item(title: SportKind(wire: sp.sport).name, detail: minutes.map { "\($0) perc" } ?? "", count: nil, minutes: minutes,
+                        time: sp.time, done: sp.done, gym: false)
         }
         return nil
     }
@@ -135,16 +140,21 @@ private struct MaSportSlide: View {
                 MaTileHead(symbol: it?.gym == false ? "figure.run" : "dumbbell", hue: RZTone.edzes.accent, label: "MOZGÁS", tag: it?.time)
                 Text(it?.title ?? "Ma pihenőnap").font(RZType.title).foregroundStyle(RZ.ink)
                     .lineLimit(2).minimumScaleFactor(0.85).multilineTextAlignment(.leading)
-                if let it, !it.detail.isEmpty {
-                    Text(it.detail).font(.footnote).foregroundStyle(RZ.ink2).multilineTextAlignment(.leading)
+                if let it, it.count != nil || it.minutes != nil {
+                    // a list glyph with the exercise count, a timer glyph with the minutes (the words are VoiceOver's)
+                    HStack(spacing: 10) {
+                        if let n = it.count { Label("\(n)", systemImage: "list.bullet") }
+                        if let m = it.minutes { Label("\(m)", systemImage: "timer") }
+                    }
+                    .font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(RZ.ink2)
+                    .labelStyle(.titleAndIcon)
                 }
                 if let it, it.done {
-                    Label("Kész", systemImage: "checkmark").font(.footnote.weight(.semibold)).foregroundStyle(RZ.good)
+                    Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(RZ.good)
+                        .accessibilityLabel("Kész")
                 } else if it != nil, today {
-                    // the whole tile is the button: „Indítás” is its copper pill
-                    Text("Indítás").font(RZType.display(15, .semibold, relativeTo: .subheadline)).foregroundStyle(RZ.onMetal)
-                        .padding(.horizontal, 18).frame(minHeight: 40).background(RZ.metal, in: Capsule())
-                        .overlay(Capsule().strokeBorder(.white.opacity(0.28), lineWidth: 0.8))
+                    // the whole tile is the button: the play glyph is its copper coin
+                    RZIconAction("play.fill", label: "Indítás", style: .copper, size: 44, action: onOpen)
                 }
                 Spacer(minLength: 0)
                 if let steps = d.steps {
@@ -202,9 +212,12 @@ private struct MaHealthSlide: View {
                         VStack(alignment: .leading, spacing: 10) { VKBone(120, height: 18); VKBone(140, height: 11) }.vkShimmer()
                     }
                 } else {
-                    Text(headline).font(RZType.title).foregroundStyle(RZ.ink)
-                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    Text(sub).font(.footnote).foregroundStyle(RZ.ink2).multilineTextAlignment(.leading).lineLimit(4)
+                    // with a summary the gauge („9/9 normál”) is the whole message: both sentences stay for VoiceOver only
+                    if summary == nil {
+                        Text(headline).font(RZType.title).foregroundStyle(RZ.ink)
+                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        Text(sub).font(.footnote).foregroundStyle(RZ.ink2).multilineTextAlignment(.leading).lineLimit(4)
+                    }
                 }
                 Spacer(minLength: 0)
             }

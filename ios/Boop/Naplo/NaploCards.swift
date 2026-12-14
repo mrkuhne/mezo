@@ -58,16 +58,13 @@ struct NaploJournalCard: View {
                     .focused(typing)
                     .rzWell(padding: 14)
                     .accessibilityLabel("Napló sor")
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { actions }
-                    VStack(alignment: .leading, spacing: 10) { actions }
-                }
+                HStack(spacing: 10) { actions }
             } else {
-                RZPillButton("Hozzáírás", symbol: "square.and.pencil", style: .secondary, fill: false, action: onLonger)
+                HStack { RZIconAction("pencil", label: "Hozzáírás", style: .glass, action: onLonger); Spacer(minLength: 0) }
             }
             if let problem { Text(problem).font(.footnote).foregroundStyle(RZ.alert) }
             if shown.isEmpty {
-                Text(isToday ? "Ma még nincs napló-sor." : "Erre a napra nincs napló-sor.").font(.footnote).foregroundStyle(RZ.ink3)
+                if !isToday { Text("Nincs napló-sor.").font(.footnote).foregroundStyle(RZ.ink3) }
             } else {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(Array(shown.enumerated()), id: \.element.id) { i, line in
@@ -81,9 +78,10 @@ struct NaploJournalCard: View {
     }
 
     @ViewBuilder private var actions: some View {
-        RZPillButton(saving ? "Mentés…" : "Mentés", symbol: "checkmark", style: .secondary, fill: false, action: onSave)
-            .disabled(words.isEmpty || saving)
-        RZPillButton("Másik napra", symbol: "calendar", style: .quiet, fill: false, action: onLonger)
+        RZIconAction("checkmark", label: saving ? "Mentés folyamatban" : "Mentés", style: .white, action: onSave)
+            .disabled(words.isEmpty || saving).opacity(words.isEmpty || saving ? 0.45 : 1)
+        RZIconAction("calendar", label: "Másik napra", style: .glass, action: onLonger)
+        Spacer(minLength: 0)
     }
 
     private func row(_ line: LedgerJournal) -> some View {

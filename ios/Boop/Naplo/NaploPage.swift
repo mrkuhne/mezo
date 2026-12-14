@@ -100,11 +100,13 @@ struct NaploPage: View {
             // the keyboard's own bar covers the card's buttons while typing: the save lives here too
             ToolbarItemGroup(placement: .keyboard) {
                 if typing, let env {
-                    Button("Mentés") { Task { await saveJournal(env) } }
+                    Button { Task { await saveJournal(env) } } label: { Image(systemName: "checkmark") }
+                        .accessibilityLabel("Mentés")
                         .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || saving)
                 }
                 Spacer()
-                Button("Kész") { typing = false }
+                Button { typing = false } label: { Image(systemName: "keyboard.chevron.compact.down") }
+                    .accessibilityLabel("Kész")
             }
         }
     }
@@ -235,7 +237,7 @@ struct NaploPage: View {
         hetedRow   // „A heted” right under the day's check-ins (owner, 2026-12-10)
 
         VStack(alignment: .leading, spacing: 12) {
-            RZSectionHead(isToday ? "Kézi rögzítés" : "Kézi rögzítés · ezen a napon").id("manual")
+            RZSectionHead("Kézi rögzítés").id("manual")
             manualRows(env, day: d, isToday: isToday)
         }
 
@@ -262,13 +264,14 @@ struct NaploPage: View {
 
         let stones = Group {
             NaploStone(icon: "drop.fill", stone: .teal, title: "Víz",
-                       value: water.map { w in w.target > 0 ? "\(naploWater(w.ml)) / \(naploWater(w.target))" : naploWater(w.ml) }
+                       value: water.map { naploWater($0.ml) }
                           ?? (etel.dayProblem != nil ? "most nem elérhető" : "–"),
                        accessory: water == nil ? .none : .add("+2 dl", a11y: "Két deci víz hozzáadása") {
                            Task { markNote = await etel.addWater(200) }
                        },
                        a11y: water.map { "Víz: \(naploWater($0.ml))" + ($0.target > 0 ? ", a cél \(naploWater($0.target))" : "") }
-                          ?? "Víz: nincs adat")
+                          ?? "Víz: nincs adat",
+                       level: water.flatMap { $0.target > 0 ? Double($0.ml) / Double($0.target) : nil })
             markStone(env, .caffeine, day: d, count: counts[.caffeine], canWrite: canWrite)
             markStone(env, .alcohol, day: d, count: counts[.alcohol], canWrite: canWrite)
         }
@@ -278,7 +281,7 @@ struct NaploPage: View {
             HStack(alignment: .top, spacing: 10) { stones }
         }
         if isToday {
-            NaploRow(icon: "pills.fill", hue: VK.regen2, title: "Kiegészítők", value: "mai adagok", accessory: .arrow,
+            NaploRow(icon: "pills.fill", hue: VK.regen2, title: "Kiegészítők", value: nil, accessory: .arrow,
                      a11y: "Kiegészítők. Megnyitja a mai adagokat.") { openPick(.quick(.supplements)) }
         }
         NaploRow(icon: "figure.run", hue: VK.regen, title: "Sport rögzítése", value: nil, accessory: .arrow,
@@ -296,7 +299,7 @@ struct NaploPage: View {
         case .alcohol: ("wineglass.fill", .peach, "Alkohol", "ital", "Egy ital")
         }
         let c = count ?? 0
-        return NaploStone(icon: icon, stone: stone, title: title, value: count.map { "\($0) \(unit)" } ?? "– \(unit)",
+        return NaploStone(icon: icon, stone: stone, title: title, value: "\(c)",
                           accessory: canWrite ? .stepper(minus: c > 0 ? { Task { await mark(env, kind, delta: -1, day: d) } } : nil,
                                                          plus: { Task { await mark(env, kind, delta: 1, day: d) } },
                                                          plusLabel: "\(one) hozzáadása", minusLabel: "\(one) levonása")
@@ -313,7 +316,7 @@ struct NaploPage: View {
         let n = numbers(env, day: d, brief: brief)
         let loading = brief == nil
         NaploRow(icon: "figure.walk", hue: VK.terheles, title: "Lépés",
-                 value: n.steps.map { "\(naploGrouped($0)) / \(naploGrouped(n.stepsGoal))" } ?? (loading ? "–" : "nincs adat"),
+                 value: n.steps.map { naploGrouped($0) } ?? (loading ? "–" : "nincs adat"),
                  accessory: n.steps.map { .ring(Double($0) / Double(max(n.stepsGoal, 1))) } ?? .none,
                  a11y: n.steps.map { "Lépés: \($0), a cél \(n.stepsGoal)" } ?? "Lépés: nincs adat")
         NaploRow(icon: "dumbbell.fill", hue: VK.terheles2, title: "Edzés",
@@ -328,7 +331,7 @@ struct NaploPage: View {
                  figure: n.kardio.map { "\($0)" }, figureUnit: "perc")
         stressRow(n.stress)
         NaploRow(icon: "fork.knife", hue: VK.carbs, title: "Étel-pontszám",
-                 value: n.kaja.map { "\($0) / 100" } ?? (kaja?.locked == true ? "még zárva" : (etel.day != nil || etel.dayProblem != nil ? "nincs pontszám" : "–")),
+                 value: n.kaja.map { "\($0)" } ?? (kaja?.locked == true ? "még zárva" : (etel.day != nil || etel.dayProblem != nil ? "nincs pontszám" : "–")),
                  valueColor: n.kaja == nil ? RZ.ink3 : RZ.ink2,
                  accessory: n.kaja.map { .ring(Double($0) / 100) } ?? .none,
                  a11y: n.kaja.map { "Étel-pontszám: \($0) a százból" } ?? "Étel-pontszám: nincs még")
@@ -342,10 +345,17 @@ struct NaploPage: View {
             case .neutral: s.baseline == nil ? nil : "a szokott szinten"
             }
         }
+        let arrow: String? = s.flatMap { s in
+            switch s.tone {
+            case .worse: "arrow.up.right"
+            case .better: "arrow.down.right"
+            case .neutral: s.baseline == nil ? nil : "arrow.right"
+            }
+        }
         let color: Color = switch s?.tone { case .worse: RZ.alert; case .better: RZ.good; default: RZ.ink2 }
         return NaploRow(icon: "waveform.path.ecg", hue: VK.worse, title: "Stressz",
-                        value: s == nil ? "nincs bejelentkezés" : word,
-                        valueColor: s == nil ? RZ.ink3 : color,
+                        value: s == nil ? "nincs bejelentkezés" : nil,
+                        valueColor: s == nil ? RZ.ink3 : color, valueSymbol: arrow,
                         a11y: "Stressz: " + (s.map { "\($0.value) a tízből" + (word.map { ", \($0)" } ?? "") } ?? "nincs bejelentkezés"),
                         figure: s.map { "\($0.value)" }, figureUnit: "/ 10")
     }

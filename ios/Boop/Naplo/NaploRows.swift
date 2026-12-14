@@ -162,6 +162,8 @@ struct NaploRow: View {
     let title: String
     let value: String?
     var valueColor: Color = RZ.ink2
+    /// A direction glyph (arrow) beside the figure — colour never carries it alone.
+    var valueSymbol: String? = nil
     var accessory: NaploRowAccessory = .none
     var a11y: String? = nil
     var onTap: (() -> Void)? = nil
@@ -197,6 +199,9 @@ struct NaploRow: View {
         RZPillRow(symbol: icon, medal: .pearl, title: title, detail: value, action: onTap) {
             HStack(spacing: 8) {
                 if let figure { RZValue(figure, unit: figureUnit, color: valueColor) }
+                if let valueSymbol {
+                    Image(systemName: valueSymbol).font(.footnote.weight(.bold)).foregroundStyle(valueColor).accessibilityHidden(true)
+                }
                 if trailing { accessoryView }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -257,6 +262,8 @@ struct NaploStone: View {
     var valueColor: Color? = nil
     var accessory: NaploRowAccessory = .none
     var a11y: String
+    /// A fill level 0…1 (water against its goal): the stone fills from the bottom like a glass.
+    var level: Double? = nil
     private let shape = RoundedRectangle(cornerRadius: RZ.Radius.tile, style: .continuous)
 
     private var onLight: Bool { stone == .peach }
@@ -327,10 +334,22 @@ struct NaploStone: View {
 
     private var face: some View {
         shape.fill(fill)
+            .overlay(levelFill)
             .overlay(Ellipse().fill(LinearGradient(colors: [.white.opacity(0.26), .white.opacity(0)], startPoint: .top, endPoint: .bottom))
                 .frame(height: 80).padding(.horizontal, 6).frame(maxHeight: .infinity, alignment: .top).clipShape(shape))
             .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.55), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom), lineWidth: 1.2))
             .shadow(color: RZ.glassShadow.opacity(1.2), radius: 14, x: 0, y: 8)
+    }
+
+    @ViewBuilder private var levelFill: some View {
+        if let level {
+            GeometryReader { geo in
+                Rectangle().fill(LinearGradient(colors: [.white.opacity(0.30), .white.opacity(0.14)], startPoint: .top, endPoint: .bottom))
+                    .frame(height: geo.size.height * max(0.04, min(1, level)))
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+            }
+            .clipShape(shape).allowsHitTesting(false)
+        }
     }
 
     private var fill: AnyShapeStyle {

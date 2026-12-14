@@ -20,15 +20,18 @@ public struct RZPhotoCard<Footer: View>: View {
     var detail: String?
     var button: String?
     var buttonSymbol: String?
+    /// What VoiceOver reads for the pill when its visible word is short (the text diet: „Este" → „Most kitöltöm · Este").
+    var buttonLabel: String?
     var height: CGFloat
     var action: (() -> Void)?
     let footer: Footer
     @Environment(\.colorScheme) private var scheme
 
     public init(photo: RZPhoto, eyebrow: String? = nil, title: String, detail: String? = nil, button: String? = nil,
-                buttonSymbol: String? = nil, height: CGFloat = 230, action: (() -> Void)? = nil, @ViewBuilder footer: () -> Footer) {
+                buttonSymbol: String? = nil, buttonLabel: String? = nil, height: CGFloat = 230, action: (() -> Void)? = nil,
+                @ViewBuilder footer: () -> Footer) {
         self.photo = photo; self.eyebrow = eyebrow; self.title = title; self.detail = detail; self.button = button
-        self.buttonSymbol = buttonSymbol; self.height = height; self.action = action; self.footer = footer()
+        self.buttonSymbol = buttonSymbol; self.buttonLabel = buttonLabel; self.height = height; self.action = action; self.footer = footer()
     }
 
     public var body: some View {
@@ -57,6 +60,7 @@ public struct RZPhotoCard<Footer: View>: View {
                             .contentShape(Capsule())
                         }
                         .buttonStyle(RZPress())
+                        .accessibilityLabel(buttonLabel ?? button)
                         .padding(.top, 6)
                     }
                 }
@@ -76,9 +80,9 @@ public struct RZPhotoCard<Footer: View>: View {
 
 public extension RZPhotoCard where Footer == EmptyView {
     init(photo: RZPhoto, eyebrow: String? = nil, title: String, detail: String? = nil, button: String? = nil,
-         buttonSymbol: String? = nil, height: CGFloat = 230, action: (() -> Void)? = nil) {
+         buttonSymbol: String? = nil, buttonLabel: String? = nil, height: CGFloat = 230, action: (() -> Void)? = nil) {
         self.init(photo: photo, eyebrow: eyebrow, title: title, detail: detail, button: button, buttonSymbol: buttonSymbol,
-                  height: height, action: action) { EmptyView() }
+                  buttonLabel: buttonLabel, height: height, action: action) { EmptyView() }
     }
 }
 

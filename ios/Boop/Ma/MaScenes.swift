@@ -53,7 +53,6 @@ struct MaRutinScene: View {
             MaPaintedCard(art: "kaja-ikon-trend", artSize: 110, glow: VK.regen2, ground: { Color.clear }) {
                 HStack(spacing: 8) {
                     MaChip(text: "Rutin")
-                    MaChip(text: "\(h.week). hét / \(h.weeks)", tint: VK.regen2)
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(RZ.copperText)
                         .frame(width: 36, height: 36)
@@ -65,9 +64,9 @@ struct MaRutinScene: View {
                 weeks(h.week, h.weeks)
                 weightCurve
                 HStack(alignment: .top, spacing: 0) {
-                    figure(p.food.trainDayKcal.map { maThousands($0) } ?? "–", "kcal edzésnapon", art: "flame")
-                    figure(p.sleep.needMin.map { "\($0 / 60) ó \($0 % 60) p" } ?? "–", p.sleep.bedtime.map { "alvás · \($0)" } ?? "alvás", art: "bed.double")
-                    figure("\(p.block.gymDays.count)×", "edzés a héten", art: "dumbbell")
+                    figure(p.food.trainDayKcal.map { maThousands($0) } ?? "–", "kcal", spoken: "kcal edzésnapon", art: "flame")
+                    figure(p.sleep.needMin.map { "\($0 / 60) ó \($0 % 60) p" } ?? "–", p.sleep.bedtime ?? "", spoken: p.sleep.bedtime.map { "alvás, lefekvés \($0)" } ?? "alvás", art: "bed.double")
+                    figure("\(p.block.gymDays.count)×", "", spoken: "edzés a héten", art: "dumbbell")
                 }
             }
             .contentShape(Rectangle())
@@ -103,8 +102,10 @@ struct MaRutinScene: View {
                     Text("kg").rzLabel(RZ.copperText)
                     Spacer()
                     if let t = wt.targetKg {
-                        Text("cél \(String(format: "%.1f", t).replacingOccurrences(of: ".", with: ",")) kg")
+                        // the dashed level in the curve is the goal; here only its number, with a flag
+                        Label(String(format: "%.1f", t).replacingOccurrences(of: ".", with: ","), systemImage: "flag.checkered")
                             .font(RZType.display(15, .semibold, relativeTo: .subheadline)).foregroundStyle(RZ.copperText)
+                            .accessibilityLabel("cél \(String(format: "%.1f", t).replacingOccurrences(of: ".", with: ",")) kilogramm")
                     }
                 }
                 MaWeightSpark(series: wt.series.map(\.kg), projection: wt.projection.map(\.kg), target: wt.targetKg)
@@ -113,14 +114,16 @@ struct MaRutinScene: View {
         }
     }
 
-    private func figure(_ value: String, _ label: String, art: String) -> some View {
+    private func figure(_ value: String, _ label: String, spoken: String, art: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             RZMedal(art, size: 36, style: .cocoa)
             Text(value).font(RZType.number(22)).monospacedDigit().foregroundStyle(RZ.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).font(.caption).foregroundStyle(RZ.ink2).lineLimit(2)
+            if !label.isEmpty { Text(label).font(.caption).foregroundStyle(RZ.ink2).lineLimit(1) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(value) \(spoken)")
     }
 }
 
@@ -180,8 +183,10 @@ struct MaTanulasScene: View {
                             .foregroundStyle(RZ.ink)
                         Text("kcal").rzLabel(RZ.copperText)
                     }
-                    Text(tdCardHeadline(card)).font(RZType.title).foregroundStyle(RZ.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if !headlineIsNumber {
+                        Text(tdCardHeadline(card)).font(RZType.title).foregroundStyle(RZ.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     HStack(spacing: 10) {
                         Text("\(tdKcal(card.appliedBaseKcal - card.stepKcal))").strikethrough().foregroundStyle(RZ.ink3)
                         Image(systemName: "arrow.right").foregroundStyle(RZ.copperText)
@@ -202,21 +207,25 @@ struct MaTanulasScene: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
+            .accessibilityValue(headlineIsNumber ? tdCardHeadline(card) : "")
             .accessibilityHint("Megnyitja a heti tanulást")
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { tanulasButtons }
-                VStack(spacing: 10) { tanulasButtons }
-            }
+            tanulasButtons
         }
         .padding(20)
         .tanulasRest()
     }
 
+    /// „Az alapod N kcal-lal nőtt/csökkent” only repeats the big signed number: drop it then.
+    private var headlineIsNumber: Bool { card.status == "updated" && card.stepKcal != 0 }
+
     @ViewBuilder private var tanulasButtons: some View {
-                // Rosé: pearl pills — Ma's one copper pill is Atlas's „Beszéljük meg"
-                RZPillButton("Megnézem", symbol: "arrow.right", style: .secondary, action: onOpen)
-                RZPillButton("Rendben", style: .quiet, action: onDismiss)
-                    .accessibilityHint("Elrejti a kártyát")
+        // Rosé: glass / pearl icon buttons — Ma's one copper pill is Atlas's „Beszéljük meg"
+        HStack(spacing: 12) {
+            RZIconAction("arrow.right", label: "Megnézem", style: .glass, action: onOpen)
+            RZIconAction("checkmark", label: "Rendben", style: .glass, action: onDismiss)
+                .accessibilityHint("Elrejti a kártyát")
+            Spacer(minLength: 0)
+        }
     }
 }
 

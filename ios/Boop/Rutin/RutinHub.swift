@@ -111,16 +111,16 @@ struct RutinMaCard: View {
     var eyebrow: String {
         switch state {
         case .none: "Rutin"
-        case .halfDone: "Rutin · félbehagyva"
+        case .halfDone: "Rutin"   // the coin carries the step
         case .planned(let start): "Rutin · indul: \(RutinHub.day(start))"
-        case .active(let w, let n): "Rutin · \(w). hét / \(n)"
-        case .ended: "Rutin · véget ért"
+        case .active: "Rutin"   // the coin carries the week
+        case .ended: "Rutin"
         }
     }
     var title: String {
         switch state {
         case .none: "Építsük fel a Rutinod"
-        case .halfDone(let step): "Folytasd (\(step) / \(RutinStep.count))"
+        case .halfDone: "Folytasd"
         case .planned: "Hamarosan indul a Rutinod"
         case .active: overview?.head.title ?? "A Rutinod"
         case .ended: "Jöhet a következő Rutin"
@@ -128,13 +128,22 @@ struct RutinMaCard: View {
     }
     var line: String {
         switch state {
-        case .none: "Kb. 10 perc, és mindent beállítok: kalóriát, edzést, menüt, alvást."
-        case .halfDone: "Ott folytatod, ahol abbahagytad."
+        case .none: "Kb. 10 perc."
+        case .halfDone: ""
         case .planned: [overview?.season.title, overview?.pillars.block.title].compactMap { $0 }.joined(separator: " · ")
         case .active:
-            [overview?.pillars.food.trainDayKcal.map { "edzésnapon \($0) kcal" }, overview?.pillars.food.restDayKcal.map { "pihenőnapon \($0) kcal" }]
-                .compactMap { $0 }.joined(separator: " · ")
-        case .ended: "Az előzőből kitöltöm az újat, csak át kell nézned."
+            [overview?.pillars.food.trainDayKcal.map { "\($0)" }, overview?.pillars.food.restDayKcal.map { "\($0)" }]
+                .compactMap { $0 }.joined(separator: " / ") + (overview?.pillars.food.trainDayKcal == nil && overview?.pillars.food.restDayKcal == nil ? "" : " kcal")
+        case .ended: "Az előzőből kitöltöm az újat."
+        }
+    }
+    /// What the dropped eyebrow words said, for VoiceOver.
+    private var spokenState: String {
+        switch state {
+        case .halfDone(let step): "Félbehagyva, \(step) / \(RutinStep.count). lépés"
+        case .active(let w, let n): "\(w). hét a \(n)-ből; edzésnapon és pihenőnapon kcal"
+        case .ended: "Véget ért"
+        default: ""
         }
     }
     var body: some View {
@@ -160,6 +169,7 @@ struct RutinMaCard: View {
         }
         .buttonStyle(RZPress(scale: 0.985))
         .accessibilityElement(children: .combine)
+        .accessibilityValue(spokenState)
         .onAppear { withAnimation(.spring(duration: 1.1).delay(0.3)) { ring = target } }
         .onChange(of: target) { _, t in ring = t }
     }

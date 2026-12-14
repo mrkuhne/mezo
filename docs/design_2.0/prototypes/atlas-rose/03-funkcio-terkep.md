@@ -136,3 +136,43 @@ funkció máshová került:
   - A Súly és a Testadatok két tábla nagy számokkal.
 
 Egyetlen funkció sem maradt ki.
+
+## 10. Szövegdiéta az öt főoldalon (2026-12-14)
+
+A tulajdonos kérése: ki a fölösleges szövegekkel. Ahol lehet, mérőóra, sáv és szín mondja el az értéket, az irányát
+és a mércéjét; ami magától értetődő, azt ne írjuk ki; a szöveges gombok helyére ikon kerül. Funkció nem veszett el.
+**Minden kivett szót a képernyőolvasó továbbra is felolvas.**
+
+**Új közös elemek:**
+- kerek ikongomb (pipa = mentés vagy kész, ceruza, +, nyíl = megnyitás, lejátszás = indítás, naptár = másik nap,
+  visszanyíl = pótlás);
+- mérce a célsávval: a sávon egy rézkeretes szakasz mutatja a célt.
+
+| Oldal | Kivett szöveg | Mi mondja el most |
+|---|---|---|
+| Ma | „Mai cél 20–40 %” a Terhelésnél | a célsáv a kis mérőórán |
+| Ma | az Egészség csempe két mondata | a 9/9 mérőóra és a „normál” szó |
+| Ma | „Indítás”, „Megnézem”, „Rendben”, „Megvan”, „Rögzítem” | lejátszás, nyíl, pipa és + ikon |
+| Ma | „Még hátravan” és társai az idővonalon | a szaggatott és a teli kapszula |
+| Ma | makrónevek, gyakorlatszám és perc szövege | színes pötty, illetve lista- és órajel ikon |
+| Étel | „ÉTEL · MA”, „MIT ETTÉL?”, „cél 150 g” | a fül és a naptársáv; a mérőóra íve |
+| Étel | „Legtöbbet ad… Legtöbbet von le…” | két címke fel- és lefelé mutató nyíllal, zöld és piros színnel |
+| Étel | „/ 2400 kcal” | mérce a kalóriaszám alatt, a végén a cél apró számmal |
+| Napló | „A nap négy bejelentkezése”, „A esti bejelentkezés most nyitva” | a „0/4” felirat és a négy érme |
+| Napló | „kimaradt”, „most”, „Pótlom”, „Mentés”, „Másik napra” | az érme stílusa; visszanyíl, pipa és naptár ikon |
+| Napló | „500 ml / 2,5 l”, „– csésze” | a víz csempéje vízszintként telik; puszta darabszám |
+| Edzés | „kezdés / kb. hossz / gyakorlat” | óra, stopper és lista ikon a számok mellett |
+| Edzés | „3. hét / 8”, „Optimális sáv: …” | a hetek érmesora; a sáv a mérőórán és egy ikonos címke |
+| Edzés | „Részletek”, „+ Rögzítés”, „Másik nap” | nyíl, + és naptár ikon |
+| Test | „Minden a megszokott tartományban” és alcíme | a 9/9 ékszer és a „Rendben” szó |
+| Test | „Normál tartomány”, „Cél: 82 kg”, „Még 2,1 kg a célig”, „Trend · …” | színes jel; mérce a cél felé zászlóval; irány-nyíl és szám |
+| Test | „a szokásos sávban” a mért értékeknél | mérce a szokásos sávval |
+
+**Szövegként maradt:**
+- Atlas üzenete és a szakértő idézete;
+- a „Beszéljük meg”, a „Válaszolok”, az „Indítás” és a „Keresés” gomb, rövid szóval és ikonnal;
+- a hiányt magyarázó hiba- és üres állapotok, rövidítve;
+- a valódi adatok: számok, időpontok, nevek.
+
+**Ismert kompromisszum:** a Test oldalon a súlycél felé haladás sávját a cél szövegéből számoljuk, mert az adatok
+között nincs külön célszám. Éles bevezetéshez az adatoknak kell számként adniuk a célt és a kiinduló súlyt.

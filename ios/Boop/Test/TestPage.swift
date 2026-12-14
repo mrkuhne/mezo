@@ -212,6 +212,8 @@ struct TestPage: View {
         let a11y = "Egészségfigyelő. " + h.headline + ". " + h.sentence
             + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? "")
             + (h.off.isEmpty ? "" : " Eltér: " + h.off.joined(separator: ", ") + ".")
+        // All nine in range: the jewel says it; one short word instead of the sentence and the tagline.
+        let allNormal = !h.loading && h.off.isEmpty && !h.connect && (h.dial.map { $0.checked > 0 && $0.normal == $0.checked } ?? false)
         return VStack(spacing: 18) {
             if h.loading {
                 RZCrest(eyebrow: "Egészségfigyelő", title: h.headline.isEmpty ? " " : h.headline, tagline: nil) {
@@ -220,7 +222,7 @@ struct TestPage: View {
                 .redacted(reason: .placeholder)
                 .accessibilityLabel("Egészségfigyelő betöltése")
             } else {
-                RZCrest(eyebrow: "Egészségfigyelő", title: h.headline, tagline: h.sentence) {
+                RZCrest(eyebrow: "Egészségfigyelő", title: allNormal ? "Rendben" : h.headline, tagline: allNormal ? nil : h.sentence) {
                     if let d = h.dial {
                         RZGaugeMedal(value: Double(d.normal) / Double(max(d.checked, 1)), text: "\(d.normal)/\(d.checked)", unit: "NORMÁL",
                                      hue: VK.regen, hue2: VK.regen2, size: typeSize.isAccessibilitySize ? 170 : 190)

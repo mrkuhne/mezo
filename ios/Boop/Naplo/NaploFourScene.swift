@@ -39,10 +39,10 @@ struct NaploFourScene: View {
     }
 
     private var hero: some View {
-        let buttonTitle: String? = open.map { "Most kitöltöm · \($0.title)" } ?? (onNew != nil ? "Új bejelentkezés" : nil)
-        return RZPhotoCard(photo: .naplo, eyebrow: "A NAP NÉGY BEJELENTKEZÉSE", title: "\(done) / 4 kész",
-                    detail: open.map { "A \($0.title.lowercased())i bejelentkezés most nyitva" },
-                    button: buttonTitle, buttonSymbol: open == nil ? "plus" : "arrow.right", height: 250,
+        let buttonTitle: String? = open?.title ?? (onNew != nil ? "Új" : nil)
+        return RZPhotoCard(photo: .naplo, title: "\(done)/4",
+                    button: buttonTitle, buttonSymbol: open == nil ? "plus" : "pencil",
+                    buttonLabel: open == nil ? "Új bejelentkezés" : "Most kitöltöm · \(buttonTitle ?? "")", height: 250,
                     action: { if let open { onNow(open.slot) } else { onNew?() } }) {
             VStack(spacing: 12) {
                 let columns = typeSize.isAccessibilitySize
@@ -50,10 +50,6 @@ struct NaploFourScene: View {
                     : Array(repeating: GridItem(.flexible(), spacing: 4, alignment: .top), count: 4)
                 LazyVGrid(columns: columns, alignment: .center, spacing: 14) {
                     ForEach(moments) { moment($0) }
-                }
-                if selectedCheckIn == nil, done > 0 {
-                    Text("Koppints egy kész bejelentkezésre a válaszaidért.").font(.footnote).foregroundStyle(RZ.ink3)
-                        .multilineTextAlignment(.center)
                 }
             }
         }
@@ -68,21 +64,14 @@ struct NaploFourScene: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(a11y(m))
                     .accessibilityAddTraits(.isButton)
+                    .accessibilityHint("Megmutatja a válaszaidat")
             } else {
                 column(m)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(a11y(m))
             }
             if case .missed(let catchUp) = m.state, catchUp {
-                Button { onCatchUp(m.slot) } label: {
-                    Text("Pótlom").font(.caption.weight(.bold)).foregroundStyle(RZ.ink)
-                        .padding(.horizontal, 12).padding(.vertical, 5)
-                        .background(Capsule().fill(Color.vk(.white.opacity(0.16), light: .white))
-                            .shadow(color: RZ.glassShadow.opacity(0.7), radius: 6, y: 3))
-                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-                }
-                .buttonStyle(RZPress())
-                .accessibilityLabel("Pótlom, \(m.title)")
+                RZIconAction("arrow.uturn.backward", label: "Pótlom, \(m.title)", style: .glass, size: 32) { onCatchUp(m.slot) }
             }
         }
         .frame(maxWidth: .infinity)
@@ -97,15 +86,10 @@ struct NaploFourScene: View {
             Text(m.title).font(RZType.display(14, .semibold, relativeTo: .subheadline)).foregroundStyle(RZ.ink)
                 .lineLimit(1).minimumScaleFactor(0.8)
             switch m.state {
-            case .done(let time, let energy):
-                VStack(spacing: 0) {
-                    Text(naploTime(time, calendar: calendar)).font(.caption).monospacedDigit().foregroundStyle(RZ.ink2)
-                    if energy != nil { Text("energia").font(.caption2).foregroundStyle(RZ.ink3) }
-                }
-            case .missed:
-                Text("kimaradt").font(.caption).foregroundStyle(RZ.ink2)
-            case .now:
-                Text("most").font(.caption.weight(.semibold)).foregroundStyle(RZ.copperText)
+            case .done(let time, _):
+                Text(naploTime(time, calendar: calendar)).font(.caption).monospacedDigit().foregroundStyle(RZ.ink2)
+            case .missed, .now:
+                EmptyView()
             case .upcoming(let when):
                 Text(when).font(.caption).foregroundStyle(RZ.ink2).multilineTextAlignment(.center)
             }
@@ -185,19 +169,20 @@ struct NaploAverageCarousel: View {
             Text(a.title).rzLabel(RZTone.naplo.accent)
             RZGaugeMedal(value: a.day.map { $0 / 10 }, text: a.day.map(naploOneDecimal) ?? "–",
                          hue: RZ.copper, hue2: RZ.copperLight, size: 84)
-            Text("napi átlag · a 10-ből").font(.caption).foregroundStyle(RZ.ink2)
-            if let v = a.versusWeek {
+            if let v = a.versusWeek, let day = a.day, let week = a.week {
+                let diff = day - week
+                let flat = abs(diff) < 0.3
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
-                    Image(systemName: Self.arrow(a)).font(.caption.weight(.bold)).accessibilityHidden(true)
-                    Text(v.text).font(.footnote.weight(.semibold)).multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Image(systemName: Self.arrow(a)).font(.caption.weight(.bold))
+                    if !flat { Text(naploOneDecimal(abs(diff))).font(.footnote.weight(.semibold)).monospacedDigit() }
                 }
-                .foregroundStyle(v.good ? RZ.good : RZ.alert)
+                .foregroundStyle(flat ? RZ.ink2 : (v.good ? RZ.good : RZ.alert))
+                .accessibilityHidden(true)
             }
             Spacer(minLength: 0)
             steps(a)
         }
-        .frame(maxWidth: .infinity, minHeight: 230, alignment: .top)
+        .frame(maxWidth: .infinity, minHeight: 200, alignment: .top)
         .rzPane(padding: 14, radius: RZ.Radius.pane, lift: .raised)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(a11y(a))
@@ -205,10 +190,10 @@ struct NaploAverageCarousel: View {
 
     /// The comparison's direction as a glyph, so the meaning is never colour alone.
     private static func arrow(_ a: NaploDayAverage) -> String {
-        guard let day = a.day, let week = a.week else { return "equal" }
+        guard let day = a.day, let week = a.week else { return "arrow.right" }
         let diff = day - week
-        if abs(diff) < 0.3 { return "equal" }
-        return diff > 0 ? "arrow.up" : "arrow.down"
+        if abs(diff) < 0.3 { return "arrow.right" }
+        return diff > 0 ? "arrow.up.right" : "arrow.down.right"
     }
 
     /// Reggel · Délben · Délután · Este: four small bars on a 0…10 scale, the number above, a dash when not given.
