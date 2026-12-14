@@ -5362,5 +5362,16 @@
     "szulo": "mezo-r36n9",
     "cim": "Kredit: a Mélyebben ne lassítson más mentést",
     "mit_kapsz": "Ha a Mélyebben gombbal kérsz okos választ, és közben elmentesz egy étkezést, a mentés ne várjon a válaszra."
+  },
+  "mezo-r36n9.479": {
+    "tipus": "Feladat",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "AI — modellek minőség és ár",
+    "szulo": "mezo-r36n9",
+    "cim": "Váltás az újabb, olcsóbb AI-modellekre",
+    "mit_kapsz": "Boop minden AI-funkciója az újabb OpenAI-modelleken fut: a chat, a kártyák, a háttérmunkák és a hipotézisek. A havi AI-költség kb. 40%-kal kisebb, a válaszok legalább olyan jók."
   }
 }
