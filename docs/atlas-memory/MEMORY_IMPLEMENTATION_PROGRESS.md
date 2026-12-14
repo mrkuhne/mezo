@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| Current phase | **1 — Megbízható alap** (no plan yet) |
-| Next slice | **1.1 Mérési alap** (`mezo-r36n9.485.1`) — first slice of phase 1 → the session writes the phase-1 plan first |
-| Phase plan | — (to be written: `docs/superpowers/plans/YYYY-MM-DD-atlas-phase-1.md`) |
-| Waits on the owner | nothing yet; the phase-1 plan will ask for one OK |
+| Current phase | **1 — Megbízható alap** (plan written 2026-12-14, waits for the owner's OK) |
+| Next slice | **1.1 Mérési alap** (`mezo-r36n9.485.1`, in progress, branch `feat/atlas-1-1`) — built right after the plan OK |
+| Phase plan | [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md) |
+| Waits on the owner | **phase-1 plan OK** (one message, permission list in the plan's last section) |
 | Switches in production | none added yet |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
