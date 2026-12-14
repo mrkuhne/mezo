@@ -3403,5 +3403,20 @@
       "mezo-r36n9.481"
     ],
     "mi_valtozott": "Az appban még több helyen „évad” állt (például a Súly fülön „Nincs évad”, az új edzésblokk varázslóban „az évadodból”, a heti menüben „Az évad receptjeiből”). Mostantól mindenhol „Rutin” áll, és a kézikönyv is így írja."
+  },
+  "d0599e3cb": {
+    "cim": "Újabb, olcsóbb AI-modellek minden funkcióban",
+    "datum": "2026-12-14",
+    "tipus": "Fejlesztés",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.466",
+      "mezo-r36n9.479"
+    ],
+    "mi_valtozott": "Boop minden AI-funkciója az OpenAI újabb generációján fut. Az egyszerű kérések, a kártyák, az ételfelismerés és a rövid háttérmunkák a 6 Lunán, a mély chatkérdések, a napi kártyák, a heti áttekintés, az emlékkönyv és a profil a 6.1 Terrán, a hipotézisek a 6.2 Solon. Egy funkciónkénti mérés szerint a válaszok legalább olyan jók, a havi AI-költség kb. 40%-kal kisebb. A telefonon nincs teendő.",
+    "verzio": "3.121.0"
   }
 }
