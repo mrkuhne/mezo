@@ -190,6 +190,10 @@ struct TSEdzesGlance: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var asking = false
+    @State private var slide: Slide?
+
+    /// The carousel's two cards (owner round 5b): the workout and the sport log.
+    enum Slide: Hashable { case workout, sport }
 
     private var today: EdzesFulToday { model.today }
 
@@ -208,8 +212,12 @@ struct TSEdzesGlance: View {
                     session
                         .transition(.opacity)
                 } else {
-                    calm
-                        .transition(.opacity)
+                    VStack(alignment: .leading, spacing: TS.gap) {
+                        // A rest day with a sport: the sport card leads, alone (nothing to page to, no dots).
+                        if today.kind == .rest, sportRow != nil { sportCard }
+                        calm
+                    }
+                    .transition(.opacity)
                 }
             }
         }
@@ -234,10 +242,7 @@ struct TSEdzesGlance: View {
 
     private var session: some View {
         VStack(alignment: .leading, spacing: TS.gap) {
-            TSPhotoCard(image: nil, eyebrow: eyebrow, title: today.title, subtitle: nil,
-                        symbol: today.primary == .result ? nil : "play.fill", height: 230,
-                        fallback: .edzes, action: cardTap)
-                .accessibilityHint(primaryHint)
+            carousel
                 .confirmationDialog(askTitle, isPresented: $asking, titleVisibility: .visible) {
                     Button(today.primary == .resume ? "Folytatom" : "Indítom", action: actions.start)
                     Button("Mégse", role: .cancel) {}
@@ -250,6 +255,76 @@ struct TSEdzesGlance: View {
                         TSEdzesChips(acts: quietActs)
                     }
                 }
+            }
+        }
+    }
+
+    // MARK: the carousel — workout card + sport card
+
+    /// The sport the card stands for: the next planned session, else (all done) the last done one.
+    private var sportRow: EdzesFulSport.Row? {
+        model.sport.rows.first(where: { !$0.done }) ?? model.sport.rows.last
+    }
+
+    private var workoutCard: some View {
+        TSPhotoCard(image: nil, eyebrow: eyebrow, title: today.title, subtitle: nil,
+                    symbol: today.primary == .result ? nil : "play.fill", height: 230,
+                    fallback: .edzes, action: cardTap)
+            .accessibilityHint(primaryHint)
+    }
+
+    /// The sport as the same kind of photo card: its name, when it is, and the round button that starts logging it
+    /// (the sport panel's „+": `logSport`). A done one carries a check and opens like the sport row did (`openSport`).
+    @ViewBuilder private var sportCard: some View {
+        if let r = sportRow {
+            TSPhotoCard(image: nil, eyebrow: r.when.isEmpty ? nil : r.when, title: r.name, subtitle: nil,
+                        symbol: r.done ? "checkmark" : "plus", height: 230,
+                        fallback: .test, action: r.done ? actions.openSport : actions.logSport)
+                .accessibilityHint(r.done ? "Megnyitja a sportot" : "Egy sportalkalom rögzítése")
+        }
+    }
+
+    private var slides: [Slide] {
+        sportRow == nil ? [.workout] : [.workout, .sport]
+    }
+
+    @ViewBuilder private func card(_ s: Slide) -> some View {
+        switch s {
+        case .workout: workoutCard
+        case .sport: sportCard
+        }
+    }
+
+    /// Bare on the page, never in a panel: cards a page wide minus a peek of the next, snapping, with page dots under
+    /// it. Accessibility type sizes stack the cards instead; one card alone has no dots.
+    @ViewBuilder private var carousel: some View {
+        if slides.count == 1 {
+            workoutCard
+        } else if typeSize.isAccessibilitySize {
+            VStack(spacing: TS.gap) { ForEach(slides, id: \.self) { card($0) } }
+        } else {
+            VStack(spacing: 10) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 12) {
+                        ForEach(slides, id: \.self) { s in
+                            card(s)
+                                .containerRelativeFrame(.horizontal) { w, _ in w - 28 }
+                                .accessibilityValue("\((slides.firstIndex(of: s) ?? 0) + 1) / \(slides.count)")
+                                .id(s)
+                        }
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollTargetBehavior(.viewAligned)
+                .scrollPosition(id: $slide)
+                .scrollClipDisabled()
+                HStack(spacing: 7) {
+                    ForEach(slides, id: \.self) { s in
+                        Circle().fill((slide ?? .workout) == s ? TS.ink : TS.ink.opacity(0.22))
+                            .frame(width: 7, height: 7)
+                    }
+                }
+                .accessibilityHidden(true)
             }
         }
     }

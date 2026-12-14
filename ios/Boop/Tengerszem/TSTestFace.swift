@@ -80,7 +80,7 @@ struct TSTestFace: View {
                     glance.id("summary").tsRise(0, shown: shown)
                     sleepSection.id("sleep").tsRise(1, shown: shown)
                     weightSection.id("weight").tsRise(2, shown: shown)
-                    bodySection.id("body").tsRise(3, shown: shown)
+                    if bodyVisible { bodySection.id("body").tsRise(3, shown: shown) }
                     if showNudge {
                         // embedded unchanged (it follows the look through the old kit)
                         TDNudgeCard(onStart: onNudgeStart, onLater: onNudgeLater)
@@ -223,10 +223,10 @@ struct TSTestFace: View {
                 Spacer(minLength: 8)
                 if !typeSize.isAccessibilitySize {
                     TSIllustration(.moon, radius: 14).frame(width: 56, height: 56)
-                        .tsMark(sleepWorse(s) ? "moon.zzz.fill" : nil, tint: TS.blushText, size: 22)
+                        .tsMark(sleepWorse(s) ? "moon.zzz.fill" : nil, tint: TS.rose, size: 22)
                 }
                 if let sc = s.score {
-                    TSGauge(value: Double(sc), tint: sleepWorse(s) ? TS.blushText : TS.dusk, size: 48,
+                    TSGauge(value: Double(sc), tint: TSDirection(good: TSDirection.isGood(s.status)).tint(neutral: TS.dusk), size: 48,
                             figure: "\(sc)")
                 }
             }
@@ -265,7 +265,7 @@ struct TSTestFace: View {
                 let lo = CGFloat(min(max(band.lowerBound / top, 0), 1))
                 let hi = CGFloat(min(max(band.upperBound / top, 0), 1))
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(TS.dusk.opacity(0.16))
+                    .fill(TS.sage.opacity(0.18))
                     .frame(height: max((hi - lo) * h, 6))
                     .offset(y: -lo * h)
                     .accessibilityHidden(true)
@@ -298,6 +298,8 @@ struct TSTestFace: View {
 
     private var weightSection: some View {
         let w = state.weight
+        let goal = TDGoalSummary(season: testadatok?.season)
+        let g = TSWeightGoal(w, goal: goal)
         return TSPanel {
             VStack(alignment: .leading, spacing: 14) {
                 if sulyWaiting {
@@ -313,13 +315,9 @@ struct TSTestFace: View {
                     TSProblem(n, retry: retrySuly)
                         .transition(.opacity)
                 } else {
-                    Button(action: onWeight) { weightFacts(w) }
-                        .buttonStyle(TSPressStyle())
-                        .vkZoomSource(ShellPage.room(RoomEntry(.suly)), radius: TS.rInner)
-                        .accessibilityLabel(weightSpoken(w))
-                        .accessibilityHint("Megnyitja a Súly részleteit")
+                    weightCard(w, g: g, goal: goal)
                         .transition(.opacity)
-                    if w.series.count > 1 { weightRidge(w.series) }
+                    if w.series.count > 1 { weightRidge(w.series, g: g) }
                     if let n = w.note {
                         Text(n).font(TSType.small).foregroundStyle(TS.ink2).fixedSize(horizontal: false, vertical: true)
                     }
@@ -331,57 +329,127 @@ struct TSTestFace: View {
         }
     }
 
-    private func weightFacts(_ w: TestState.Weight) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(w.kg ?? "–").font(TSType.hero).foregroundStyle(TS.ink)
-                    .minimumScaleFactor(0.6).lineLimit(1)
-                    .contentTransition(.numericText())
-                    .animation(still ? nil : TSMotion.component, value: w.kg)
-                if w.kg != nil { Text("kg").font(TSType.label).foregroundStyle(TS.ink2) }
-                Spacer(minLength: 8)
-            }
-            // icon + number rows on one grid (the goal text, the weigh-in day and its delta are in the spoken label)
-            if let p = w.pace {
-                HStack(spacing: 6) {
-                    Image(systemName: w.paceUp.map { $0 ? "arrow.up.right" : "arrow.down.right" } ?? "arrow.right")
-                        .font(TSType.small.weight(.semibold)).frame(width: 20).accessibilityHidden(true)
-                    Text(p).monospacedDigit()
+    /// One strong card: the trend kg big, the goal drawn as a target on a track, and under it ONE row — the daily
+    /// base kcal (the tap opens Testadatok és célok) and the weight pace, coloured by the user's own goal direction.
+    private func weightCard(_ w: TestState.Weight, g: TSWeightGoal, goal: TDGoalSummary?) -> some View {
+        let kcal = testadatok?.energy?.baseKcal.map { tdKcal($0) }
+        let verdict = g.pace(w.paceUp)
+        let kcalSpoken: String = {
+            guard let k = kcal else { return "Testadatok és célok" }
+            return "Napi alap \(k) kcal" + (goal.map { ". " + $0.pill } ?? "")
+        }()
+        return VStack(alignment: .leading, spacing: 10) {
+            Button(action: onWeight) {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(w.kg ?? "–").font(TSType.hero).foregroundStyle(TS.ink)
+                            .minimumScaleFactor(0.6).lineLimit(1)
+                            .contentTransition(.numericText())
+                            .animation(still ? nil : TSMotion.component, value: w.kg)
+                        if w.kg != nil { Text("kg").font(TSType.label).foregroundStyle(TS.ink2) }
+                        Spacer(minLength: 8)
+                    }
+                    if g.goal != nil, g.current != nil { goalTrack(g) }
                 }
-                .font(TSType.labelStrong)
-                .foregroundStyle(w.paceColor)   // the course's verdict, answered in the look (sage / blush / ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            if let kg = w.latestKg {
-                HStack(spacing: 6) {
-                    Image(systemName: "scalemass").font(TSType.small).foregroundStyle(TS.ink2)
-                        .frame(width: 20).accessibilityHidden(true)
-                    Text("\(kg) kg").font(TSType.bodyStrong).monospacedDigit().foregroundStyle(TS.ink)
+            .buttonStyle(TSPressStyle())
+            .vkZoomSource(ShellPage.room(RoomEntry(.suly)), radius: TS.rInner)
+            .accessibilityLabel(weightSpoken(w, g: g))
+            .accessibilityHint("Megnyitja a Súly részleteit")
+
+            // one row, one grid: flame + base kcal | pace arrow + figure
+            HStack(spacing: 12) {
+                Button(action: onTestadatok) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Image(systemName: "flame").font(TSType.label).foregroundStyle(TS.ink2)
+                            .frame(width: 20).accessibilityHidden(true)
+                        Text(kcal ?? "–").font(TSType.numberS).foregroundStyle(TS.ink).monospacedDigit()
+                            .contentTransition(.numericText())
+                        Text("kcal").font(TSType.small).foregroundStyle(TS.ink2)
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, minHeight: TS.touch, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
-            }
-            if let t = w.toGoal {
-                HStack(spacing: 6) {
-                    Image(systemName: "flag.checkered").font(TSType.small).foregroundStyle(TS.ink2)
-                        .frame(width: 20).accessibilityHidden(true)
-                    Text(t).font(TSType.bodyStrong).foregroundStyle(TS.ink)
+                .buttonStyle(TSPressStyle())
+                .vkZoomSource(ShellPage.testadatok(.page), radius: TS.rInner)
+                .accessibilityLabel(kcalSpoken)
+                .accessibilityHint("Megnyitja a testadatokat és a célokat")
+
+                if let p = w.pace {
+                    Button(action: onWeight) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Image(systemName: w.paceUp.map { $0 ? "arrow.up.right" : "arrow.down.right" } ?? "arrow.right")
+                                .font(TSType.label.weight(.semibold)).foregroundStyle(verdict.fill)
+                                .frame(width: 20).accessibilityHidden(true)
+                            Text(p.replacingOccurrences(of: " / ", with: "/"))
+                                .font(TSType.numberS).monospacedDigit().foregroundStyle(verdict.text)
+                        }
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity, minHeight: TS.touch, alignment: .leading)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(TSPressStyle())
+                    .accessibilityLabel("Súlytrend tempó, \(p)" + verdict.spoken)
+                    .accessibilityHint("Megnyitja a Súly részleteit")
                 }
             }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
-        .contentShape(Rectangle())
+    }
+
+    /// The goal as a target on a track between where the course started and the goal: a knob where the trend is now,
+    /// the stretch walked in sage when it went toward the goal (rose when away), a sage flag + figure at the goal.
+    private func goalTrack(_ g: TSWeightGoal) -> some View {
+        let cur = g.current ?? 0, goal = g.goal ?? 0
+        let start = g.start ?? cur
+        let lo = min(start, cur, goal), hi = max(start, cur, goal)
+        let span = max(hi - lo, 0.1)
+        let walked = g.progress
+        return GeometryReader { geo in
+            let w = geo.size.width
+            let pad: CGFloat = 14
+            let usable = max(w - 2 * pad, 1)
+            let px: (Double) -> CGFloat = { pad + CGFloat(($0 - lo) / span) * usable }
+            let y: CGFloat = 38
+            let flagX = min(max(px(goal), 30), max(w - 30, 30))
+            ZStack(alignment: .topLeading) {
+                Capsule().fill(TS.track).frame(width: w, height: 6).position(x: w / 2, y: y)
+                Capsule().fill(walked.fill)
+                    .frame(width: max(abs(px(cur) - px(start)), 6), height: 6)
+                    .position(x: (px(cur) + px(start)) / 2, y: y)
+                Circle().fill(TS.ink3).frame(width: 8, height: 8).position(x: px(start), y: y)
+                Capsule().fill(TS.sage).frame(width: 3, height: 18).position(x: px(goal), y: y)
+                HStack(spacing: 4) {
+                    Image(systemName: "flag.checkered").font(TSType.small.weight(.semibold)).foregroundStyle(TS.sageText)
+                    Text(testNum(goal)).font(TSType.labelStrong).monospacedDigit().foregroundStyle(TS.sageText)
+                }
+                .fixedSize()
+                .position(x: flagX, y: 10)
+                Circle().fill(.white).frame(width: 20, height: 20)
+                    .shadow(color: .black.opacity(0.18), radius: 3, y: 1)
+                    .position(x: px(cur), y: y)
+            }
+        }
+        .frame(height: 52)
+        .accessibilityHidden(true)
     }
 
     /// The 30-day trend the host already builds (`Weight.series`) as a ridge, and where today's value sits in its
     /// 30-day range as a thin soft track with a white knob; tap or hold the ridge to read a day.
-    private func weightRidge(_ series: [Double]) -> some View {
+    private func weightRidge(_ series: [Double], g: TSWeightGoal) -> some View {
         let lo = series.min() ?? 0, hi = series.max() ?? 1
         let at = hi > lo ? (series.last ?? lo) - lo : 0
         let frac = hi > lo ? at / (hi - lo) : 0.5
         return VStack(alignment: .leading, spacing: 8) {
-            TSRidge(series.map { Optional($0) }, tint: TS.rose, highlight: series.count - 1, height: 84,
+            TSRidge(series.map { Optional($0) }, tint: g.progress == .neutral ? TS.dusk : g.progress.fill,
+                    highlight: series.count - 1, height: 84,
                     valueText: { i in "\(testNum(series[i])) kg" })
-            VStack(spacing: 4) {
+            if g.goal == nil { VStack(spacing: 4) {
                 GeometryReader { g in
                     let x = g.size.width * CGFloat(frac)
                     ZStack(alignment: .leading) {
@@ -394,17 +462,17 @@ struct TSTestFace: View {
                 }
                 .frame(height: 22)
             }
-            .accessibilityHidden(true)
+            .accessibilityHidden(true) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Súlytrend, 30 nap: \(testNum(series.first ?? 0)) kilogrammról \(testNum(series.last ?? 0)) kilogrammra; a mai érték a 30 napos sávod \(testNum(lo)) és \(testNum(hi)) kg közötti tartományában")
     }
 
-    private func weightSpoken(_ w: TestState.Weight) -> String {
+    private func weightSpoken(_ w: TestState.Weight, g: TSWeightGoal) -> String {
         var parts = ["Súly"]
-        if let g = w.goal { parts.append(g) }
+        if let goal = w.goal { parts.append(goal) }
         parts.append(w.kg.map { "Trend \($0) kg" } ?? "Nincs trendsúly")
-        if let p = w.pace { parts.append("Trend, \(p)") }
+        if let p = w.pace { parts.append("Trend, \(p)" + g.pace(w.paceUp).spoken) }
         if let when = w.latestWhen, let kg = w.latestKg { parts.append("\(when): \(kg) kg") }
         if let d = w.latestDelta { parts.append(d) }
         if let t = w.toGoal { parts.append(t) }
@@ -412,6 +480,16 @@ struct TSTestFace: View {
     }
 
     // MARK: - Testadatok és célok
+
+    /// The base kcal and the goal moved into the weight card; this panel stays for its week-by-week curve, the missing-data
+    /// setup button, and while loading / unreachable / empty.
+    private var bodyVisible: Bool {
+        guard let store = testadatok else { return true }
+        let hasData = store.profile != nil || store.energy != nil
+        let weeks = store.history?.weeks.count ?? 0
+        let missing = store.profile.map { tdMissing(profile: $0, hasGoal: store.hasGoal, sleep: store.sleep) } ?? []
+        return !hasData || store.loading || store.problem != nil || weeks > 1 || !missing.isEmpty
+    }
 
     private var bodySection: some View {
         let store = testadatok
@@ -438,13 +516,15 @@ struct TSTestFace: View {
                 } else if problem {
                     TSProblem("A testadataidat most nem érem el.", retry: retryTestadatok)
                         .transition(.opacity)
-                } else {
+                } else if hasData {
+                    // the base kcal and the goal live in the weight card; here only its week-by-week curve remains
                     Button(action: onTestadatok) { bodyFacts(m, goal: goal, series: series, hasData: hasData) }
                         .buttonStyle(TSPressStyle())
-                        .vkZoomSource(ShellPage.testadatok(.page), radius: TS.rInner)
                         .accessibilityLabel(bodySpoken(m, goal: goal, series: series, hasData: hasData))
                         .accessibilityHint("Megnyitja a testadatokat és a célokat")
                         .transition(.opacity)
+                } else {
+                    TSAtlasNote("Itt adod meg a testadataidat, a célodat és az alvásod időpontját. Ebből számolom a napi keretedet.")
                 }
                 // the card itself opens the page; the button stays for the guided setup, or when the card is not there
                 if m.wizard || waiting || problem {
@@ -458,41 +538,17 @@ struct TSTestFace: View {
     }
 
     private func bodyFacts(_ m: TestBodyScene, goal: TDGoalSummary?, series: [Double], hasData: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if hasData {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Image(systemName: "flame").font(TSType.label).foregroundStyle(TS.ink2)
-                        .frame(width: 20).accessibilityHidden(true)
-                    Text(m.base).font(TSType.number).foregroundStyle(TS.ink)
-                        .contentTransition(.numericText())
-                        .animation(still ? nil : TSMotion.component, value: m.base)
-                    Text("kcal").font(TSType.label).foregroundStyle(TS.ink2)
-                }
-                if let goal { goalPill(goal) }
-            } else {
-                TSAtlasNote("Itt adod meg a testadataidat, a célodat és az alvásod időpontját. Ebből számolom a napi keretedet.")
-            }
-            if series.count > 1 {
-                // the learned base week by week; read-only here (a tap opens the page)
-                TSRidge(series.map { Optional($0) }, tint: TS.mossLight, highlight: series.count - 1, height: 56)
-                    .allowsHitTesting(false)
-                    .padding(.top, 4)
-            }
+        HStack(spacing: 10) {
+            Image(systemName: "flame").font(TSType.label).foregroundStyle(TS.ink2)
+                .frame(width: 20).accessibilityHidden(true)
+            // the learned base week by week; read-only here (a tap opens the page)
+            TSRidge(series.map { Optional($0) }, tint: TS.mossLight, highlight: series.count - 1, height: 56)
+                .allowsHitTesting(false)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
         .contentShape(Rectangle())
-    }
-
-    private func goalPill(_ goal: TDGoalSummary) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: goal.trajectory.symbol).font(TSType.small.weight(.semibold)).accessibilityHidden(true)
-            Text(goal.pill).font(TSType.labelStrong).monospacedDigit()
-        }
-        .foregroundStyle(TS.ink)
-        .padding(.horizontal, 12).padding(.vertical, 6)
-        .background { Capsule().fill(TS.sky.opacity(0.28)) }
     }
 
     private func bodySpoken(_ m: TestBodyScene, goal: TDGoalSummary?, series: [Double], hasData: Bool) -> String {
@@ -529,4 +585,68 @@ struct TSTestStatus: View {
 
     /// The glyphs of the grey statuses (`TestStatus.learning`, `.stale`, `.none` and "Ma nincs mérés").
     static let quiet: Set<String> = ["clock", "clock.arrow.circlepath", "minus.circle"]
+}
+
+/// Which way a value moved against what the user wants: toward the goal / the good side is sage, away is rose, and
+/// without a known direction nothing is judged (owner round 5b: green toward the reach, red toward the limit).
+enum TSDirection {
+    case toward, away, neutral
+
+    /// `true` = the good way, `false` = the bad way, `nil` = no judgement.
+    init(good: Bool?) { self = good.map { $0 ? .toward : .away } ?? .neutral }
+
+    var fill: Color { tint(neutral: TS.ink3) }
+    func tint(neutral n: Color) -> Color {
+        switch self { case .toward: TS.sage; case .away: TS.rose; case .neutral: n }
+    }
+    /// For numbers and text on the glass (the AA-safe tints).
+    var text: Color { switch self { case .toward: TS.sageText; case .away: TS.blushText; case .neutral: TS.ink } }
+    /// Spoken, so the colour is never the only carrier.
+    var spoken: String {
+        switch self { case .toward: ", a cél felé"; case .away: ", a céltól távolodva"; case .neutral: "" }
+    }
+
+    /// The host's existing status as a judgement: normal / better = good, the "worse" glyph = bad, the rest none.
+    static func isGood(_ st: TestStatus?) -> Bool? {
+        guard let st else { return nil }
+        if st.icon == "exclamationmark.circle.fill" { return false }
+        if st.icon == "checkmark.circle.fill" || st.text == TestStatus.better.text { return true }
+        return nil
+    }
+}
+
+/// The weight goal read from the data: the trend now, the target kg and the start of the course. Direction is
+/// sign(goal − current); no goal (or a maintain course) means no direction and no colour judgement.
+struct TSWeightGoal {
+    let current: Double?
+    let goal: Double?
+    let start: Double?
+
+    init(_ w: TestState.Weight, goal g: TDGoalSummary?) {
+        current = w.kg.flatMap { Double($0.replacingOccurrences(of: ",", with: ".")) } ?? w.series.last
+        goal = g?.targetKg
+        start = g?.startKg ?? w.series.first
+    }
+
+    /// +1 the goal is above (bulking), −1 below (cutting), 0 reached / none.
+    var sign: Int? {
+        guard let c = current, let t = goal else { return nil }
+        let d = t - c
+        return abs(d) < 0.05 ? 0 : (d > 0 ? 1 : -1)
+    }
+
+    /// Is the pace (up = gaining) moving toward the goal?
+    func pace(_ up: Bool?) -> TSDirection {
+        guard let s = sign, s != 0, let up else { return .neutral }
+        return (up ? 1 : -1) == s ? .toward : .away
+    }
+
+    /// The stretch walked since the start, toward or away from the goal.
+    var progress: TSDirection {
+        guard let c = current, let t = goal, let st = start else { return .neutral }
+        if sign == 0 { return .toward }
+        let d = c - st
+        if abs(d) < 0.05 { return .neutral }
+        return d * (t - st) > 0 ? .toward : .away
+    }
 }

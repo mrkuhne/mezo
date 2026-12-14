@@ -76,36 +76,37 @@ struct TSEtelGoals: View {
         TSPanel {
             VStack(alignment: .leading, spacing: 14) {
                 TSIconValue("checkmark.circle", "\(met) / \(of)", tint: TS.sageText, label: "Teljesült célok")
-                group("Energia", model.goalsEnergy)
-                group("Érd el", Array(model.goalsTarget.prefix(3)), more: model.goalsTarget.count - 3)
-                group("Ne lépd túl", model.goalsLimit)
+                group(model.goalsEnergy, lead: "Energia")
+                group(Array(model.goalsTarget.prefix(3)), lead: "Érd el", more: model.goalsTarget.count - 3)
+                group(model.goalsLimit, lead: "Ne lépd túl")
                 TSButton("Minden cél", kind: .secondary, action: onOpen)
                     .accessibilityHint("Megnyitja az összes célt")
             }
         }
     }
 
-    @ViewBuilder private func group(_ title: String, _ goals: [KVGoal], more: Int = 0) -> some View {
+    /// A group of goal rows, no visible label: the bars carry the meaning (reach fills toward green, limit toward red).
+    /// `lead` is only spoken by VoiceOver.
+    @ViewBuilder private func group(_ goals: [KVGoal], lead: String, more: Int = 0) -> some View {
         if !goals.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(title).tsEyebrow(TS.ink2)
-                    Spacer(minLength: 8)
-                    if more > 0 { Text(verbatim: "+\(more)").font(TSType.small).foregroundStyle(TS.ink2)
-                        .accessibilityLabel("további \(more) cél") }
-                }
                 VStack(alignment: .leading, spacing: 12) {
-                    ForEach(goals) { row($0) }
+                    ForEach(goals) { row($0, lead: lead) }
                 }
                 .tsEtelInner()
+                if more > 0 {
+                    Text(verbatim: "+\(more)").font(TSType.small).foregroundStyle(TS.ink2)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .accessibilityLabel("további \(more) cél")
+                }
             }
         }
     }
 
-    private func row(_ g: KVGoal) -> some View {
-        let over = g.kind == .limit && (g.value ?? 0) > g.goal
-        let fraction = g.goal > 0 ? min((g.value ?? 0) / g.goal, 1) : 0
-        let tint: Color = g.kind == .limit ? (over ? TS.blush : TS.stoneLight) : TS.sage
+    private func row(_ g: KVGoal, lead: String) -> some View {
+        let kind: TSGoalBar.Kind = g.kind == .limit ? .limit : .reach
+        let progress: Double? = g.value.map { g.goal > 0 ? $0 / g.goal : 0 }
+        let valueTint = TSGoalBar.tint(progress, kind)
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                                                   : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
         return VStack(alignment: .leading, spacing: 6) {
@@ -120,14 +121,21 @@ struct TSEtelGoals: View {
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
                 if let v = g.value {
                     Text(verbatim: "\(Self.number(v)) / \(Self.number(g.goal)) \(g.unit)").font(TSType.small).monospacedDigit()
-                        .foregroundStyle(over ? TS.blushText : TS.ink2)
+                        .foregroundStyle(g.value == nil ? TS.ink2 : valueTint)
                 } else {
                     Text("nincs adat").font(TSType.small).foregroundStyle(TS.ink2)
                 }
             }
-            TSLevel(g.value == nil ? 0 : fraction, tint: tint, mark: g.kind == .limit ? 1 : nil, height: 6)
+            TSGoalBar(progress: progress, kind: kind)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Self.spoken(g, lead: lead))
+    }
+
+    private static func spoken(_ g: KVGoal, lead: String) -> String {
+        let l = lead == "Energia" ? "" : "\(lead): "
+        guard let v = g.value else { return "\(l)\(g.name), nincs adat" }
+        return "\(l)\(g.name) \(number(v)) a \(number(g.goal)) \(g.unit)" + (g.own ? ", saját cél" : "")
     }
 
     /// The old goal bar's numbers: one decimal (comma) below 10, else whole.

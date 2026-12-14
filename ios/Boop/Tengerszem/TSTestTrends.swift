@@ -91,7 +91,7 @@ struct TSTestTrends: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spoken(m, enough: enough))
             if enough {
-                TSRidge(values, tint: TS.rose, band: m.band, highlight: last, height: 76,
+                TSRidge(values, tint: TSDirection(good: TSDirection.isGood(m.status)).tint(neutral: TS.dusk), band: m.band, highlight: last, height: 76,
                         valueText: { i in values[i].map { "\(Self.fmt($0, m)) \(m.unit)" } ?? "" })
                     .accessibilityHidden(true)
             } else {
@@ -108,15 +108,16 @@ struct TSTestTrends: View {
     private func figures(_ m: TestState.Metric) -> some View {
         let ax = typeSize.isAccessibilitySize
         let worse = m.status?.icon == "exclamationmark.circle.fill"
+        let dir = TSDirection(good: TSDirection.isGood(m.status))
         let layout = ax ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
                         : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
         return layout {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: m.icon.replacingOccurrences(of: ".fill", with: ""))
-                    .font(TSType.body).foregroundStyle(TS.blushText)
+                    .font(TSType.body).foregroundStyle(dir == .neutral ? TS.ink2 : dir.text)
                     .frame(width: 38, height: 38)
-                    .background { TSPebble(seed: m.id.count).fill(TS.blush.opacity(worse ? 0.55 : 0.22)) }
-                    .overlay { if worse { TSPebble(seed: m.id.count).stroke(TS.blushText, lineWidth: 1.5) } }
+                    .background { TSPebble(seed: m.id.count).fill(dir == .neutral ? TS.track : dir.fill.opacity(worse ? 0.4 : 0.22)) }
+                    .overlay { if worse { TSPebble(seed: m.id.count).stroke(TS.rose, lineWidth: 1.5) } }
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(m.title).font(TSType.labelStrong).foregroundStyle(TS.ink)
@@ -126,7 +127,7 @@ struct TSTestTrends: View {
             if !ax { Spacer(minLength: 8) }
             if let v = m.value {
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(v).font(TSType.numberS).foregroundStyle(TS.ink).contentTransition(.numericText())
+                    Text(v).font(TSType.numberS).foregroundStyle(dir.text).contentTransition(.numericText())
                     Text(m.unit).font(TSType.small).foregroundStyle(TS.ink2)
                 }
             } else {
