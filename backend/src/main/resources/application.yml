@@ -786,7 +786,9 @@ mezo:
       # ROLLING window ending now, in days — deliberately not a calendar month.
       cycle-days: 30
       # The three graded steps as a percentage of hard-cap-usd. Must ascend (validated at boot).
-      degrade-at-percent: 70          # every call routes onto the provider's cheap tier
+      # 70 -> 67 on 2026-12-14 (mezo-r36n9.453, owner: keep a user around 20 USD, then the cheap models):
+      # 67 % of 30 USD = 20.10 USD.
+      degrade-at-percent: 67          # every call routes onto the provider's cheap tier
       throttle-cron-at-percent: 90    # the expensive background generators below are suspended too
       stop-at-percent: 100            # every capped call is refused until the window rolls
       # Suspended from the throttle step up: the expensive generators nobody is sitting and waiting
@@ -883,8 +885,31 @@ mezo:
         # mezo-ozri.6: where a budget-degraded call lands (mezo.llm-log.budget.degrade-at-percent).
         # Empty = this provider's own chat-model, which is already the cheap tier.
         degrade-model:
-        feature-models: {}             # LlmCallContext.feature() -> model id (bracket-quote the key)
+        # LlmCallContext.feature() -> model id (bracket-quote the key).
+        # mezo-r36n9.453 (cost per user, measured in mezo-r36n9.451): the background generators nobody waits
+        # for run on the cheap tier — 10x cheaper per token. 14 steady days (11-29..12-12): feed 4 c/run x3/day,
+        # character (terra part) 2 c/day, weekly/memoir/prediction 1.5 c/day, fact merge + profile ~1 c/day.
+        # companion_hypothesis (14 c/day) and companion_chat deliberately stay on the smart tier: observation
+        # quality and deep answers come first (owner, 2026-12-13).
+        feature-models:
+          "[proactive_feed]": gpt-5.6-luna
+          "[proactive_weekly_review]": gpt-5.6-luna
+          "[proactive_memoir]": gpt-5.6-luna
+          "[proactive_prediction]": gpt-5.6-luna
+          "[proactive_challenge]": gpt-5.6-luna
+          "[proactive_weekly]": gpt-5.6-luna
+          "[character]": gpt-5.6-luna
+          "[character_edition]": gpt-5.6-luna
+          "[companion_fact_merge]": gpt-5.6-luna
+          "[companion_profile]": gpt-5.6-luna
         call-kind-models: {}           # CallKind -> model id; wins over feature-models
+        # mezo-r36n9.453: explicit prompt-cache breakpoint on the stable leading system prefix
+        # (PromptCacheInterceptor). GPT-5.6 implicit caching only hits a byte-identical prompt; measured in
+        # llm_log the first two chat questions of a burst read 0 cached tokens. Off = today's requests byte for byte.
+        prompt-cache:
+          enabled: true
+          leading-system-messages:
+            "[companion_hypothesis]": 2   # critique/revise: the night's shared context is the 2nd system message
         # The quality lever of spec §Q1 — same token price, more thinking. MEASURED (mezo-641c);
         # a tool-carrying request still pins `none` regardless, because /v1/chat/completions
         # rejects function tools + reasoning effort outright (measured, mezo-ozri.3).
@@ -921,6 +946,7 @@ mezo:
           # so it needs far less thinking than the tier default; the level is the replay-measured one.
           features:
             "[meal_draft]": none
+            "[chat_fast_path]": low   # mezo-r36n9.453: a one-word SIMPLE/DEEP verdict needs no deep thinking
         # How long ONE attempt may take, per feature (mezo-r36n9.231); others keep the client's 60 s.
         # The recipe prose took 20-91 s in our tests; the client drops and restarts an attempt
         # at 60 s, which fits the 104-243 s seen in production (single attempts are not logged).
@@ -955,6 +981,12 @@ mezo:
     conversation:
       # Conversation-first smart retrieval; false restores the previous gear pipeline.
       enabled: true
+      # mezo-r36n9.453: a simple request with no chosen mode (logging, creating, a short own-data question)
+      # runs as AnswerMode.FAST — cheap model, low reasoning, one round. FastPathClassifier; every doubt stays adaptive.
+      fast-path:
+        enabled: true
+        # Hard deadline of the one-word verdict; past it the turn stays adaptive (measured verdicts: well under 1 s).
+        timeout: 3s
       # Bounded dependent retrieval batches, sharing tools.max-calls-per-turn.
       max-read-rounds: 5
       # Recent history plus on-demand older pages; all sizes have explicit truncation markers.

@@ -2,7 +2,7 @@
 title: Companion (AI chat brain)
 type: feature-domain
 status: mixed
-updated: 2026-12-12
+updated: 2026-12-14
 tags: [companion, ai, chat, llm, backend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion
@@ -14,6 +14,32 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 ---
 
 
+> **2026-12-14 — AI cost per user cut (`mezo-r36n9.453`, measurement `mezo-r36n9.451`).** Measured: 13.39 USD / 30 days
+> for one user, 9.24 of it background on the smart tier; a chat question 6.5 c whatever it asked. Three changes, all
+> server-side. (1) `openai.feature-models` puts `proactive_feed`, `proactive_weekly_review`, `proactive_memoir`,
+> `proactive_prediction`, `proactive_challenge`, `proactive_weekly`, `character`, `character_edition`,
+> `companion_fact_merge`, `companion_profile` on `gpt-5.6-luna` (hypotheses and the Skeptic stay smart);
+> `llm-log.budget.degrade-at-percent` 70 → 67 (owner: about 20 USD/user/month, then the cheap model). Test
+> `LlmModelBackgroundRoutingIT`. (2) Explicit prompt-cache breakpoint: `OpenAiCompanionLlm.optionsFor` adds the header
+> `X-Mezo-Prompt-Cache: <n>` when `openai.prompt-cache.enabled`; `PromptCacheInterceptor` (an OkHttp interceptor
+> registered through `OpenAiHttpClientBuilderCustomizer` in `PromptCacheConfiguration`) strips it on
+> `/chat/completions` and lets `PromptCacheMarker` set `prompt_cache_options.mode = implicit` and a
+> `prompt_cache_breakpoint {mode: explicit}` on the last text part of each of the first n (≤ 3) leading system/developer
+> messages, converting string content to the array form. n per feature in `prompt-cache.leading-system-messages`
+> (default 1; `companion_hypothesis` 2). A header, not a ThreadLocal, because Spring AI may send from another thread.
+> Rollback: `prompt-cache.enabled=false`. Tests `PromptCacheMarkerTest`, `PromptCacheInterceptorTest`,
+> `PromptCacheWireIT` (real Spring AI client → WireMock). (3) Fast path: `FastPathClassifier.effectiveMode` (one cheap
+> call `chat_fast_path/classify`, effort `low`, answer SIMPLE/DEEP) turns an ADAPTIVE request into FAST when it is
+> simple; an explicit mode, a disabled switch (`conversation.fast-path.enabled`, false in tests), a blank message, any
+> other answer, an error or the 3 s hard deadline (`conversation.fast-path.timeout`; the verdict runs on its own
+> virtual thread, `LlmActorContext.runAsCaptured` carries the account) keeps the requested mode, and a request with
+> photos or a file never classifies. The streamed path resolves the mode before `prepareTurn`'s transaction
+> (`prepareTurn(..., AnswerMode)`); a FAST answer gets no follow-ups, council or attribution, as before. `ChatService.modeFor` is called by both `sendMessage` and
+> `prepareTurn`; the assistant row stores the **effective** mode (the app never renders a message's mode). FAST may now
+> look things up twice (`ConversationTurnService.readRoundsFor`): with one round "move today's workout to 6 pm" read the
+> plan and never proposed the card. Tests `FastPathClassifierTest`, `ChatServiceFastPathTest`,
+> `ConversationTurnReadRoundsTest`; eval `FastPathClassifierEvalIT` (real luna: 20/20 simple fast, 0/10 deep fast) and
+> `ChatActionEvalIT` with `-Dmezo.companion.conversation.fast-path.enabled=true` (8/8 after the round fix).
 > **2026-12-11 — Statistical patterns speak in plain sentences (`mezo-r36n9.403`, decision #237).** The pair catalog's `A ↔ B` titles reached the phone (A heted deck, Figyelem shelf) and, via `FactTextComposer` (statistical keeps the title), 18 live knowledge facts. New pure `PatternWording`: `title(pair, r)` = the pair's `when-positive-hu`/`when-negative-hu` with `{erősség}` filled (`kicsit` < 0.3 ≤ `érezhetően` < 0.6 ≤ `jóval`), capitalised, full stop; `mechanism(pair, r, n, lookback)` = the catalog why-line (or „Ez fordítva jött ki…” when r runs against `expected-direction`) + „N nap adatából, az elmúlt 60 napból.”. `PatternDetectionService` writes both (the inbox notification quotes the new title); catalog `title` = the pair's `question` (no arrow left), jargon why-lines plainified. Old rows: `PatternWordingBackfillService` (plan = dry-run / apply; rewords statistical title + mechanism from the stored r/n, and a promoted fact only while its text still equals the old title; publishes `KnowledgeFactChangedEvent`), run by `FactTextBackfillRunner` under the same `MEZO_COMPANION_FACTTEXTBACKFILL_MODE` switch. Guard: `PatternWordingTest.shippedCatalog_*` renders every shipped pair both ways and forbids `↔`, `<>`, braces, `együttjárás`, `a(z)`. Tests: `PatternWordingTest`, `PatternWordingBackfillServiceIT`, `PatternDetectionServiceIT`, `CompanionToolsRenderIT`.
 > **2026-12-12 — Everyday cards: tick, sport, event, pantry, supplement, food settings, fix, remove (`mezo-r36n9.417`).**
 > The last round of cards: what he logs, corrects and takes away in a day; see
@@ -4978,8 +5004,8 @@ instead of cutting it off:
 
 | Spent | Level | What actually happens | What the person notices |
 |---|---|---|---|
-| < 70% | `OK` | nothing | — |
-| ≥ 70% | `DEGRADED` | `LlmModelRouter` returns the provider's cheap tier (or `<provider>.degrade-model`) for EVERY call, smart-tier ones included | shorter, plainer answers |
+| < 67% | `OK` | nothing | — |
+| ≥ 67% (`mezo-r36n9.453`, was 70%) | `DEGRADED` | `LlmModelRouter` returns the provider's cheap tier (or `<provider>.degrade-model`) for EVERY call, smart-tier ones included | shorter, plainer answers |
 | ≥ 90% | `THROTTLED` | the `throttled-features` slugs are refused outright | the weekly memoir, the diagnoses and the deep reviews stop arriving |
 | ≥ 100% | `STOPPED` | every capped call is refused until the window rolls | the assistant declines with a 429 |
 

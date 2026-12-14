@@ -138,9 +138,8 @@ public class ConversationTurnService {
         Set<ReadKey> seen = new HashSet<>();
         String notice = "";
         phase.accept(TurnPhase.PLANNING);
-        // mezo-r36n9.18: fast mode looks things up at most once
-        int maxRounds = io.mrkuhne.mezo.feature.companion.llm.AnswerMode.current()
-                == io.mrkuhne.mezo.feature.companion.llm.AnswerMode.FAST ? 1 : conversationProperties.maxReadRounds();
+        int maxRounds = readRoundsFor(io.mrkuhne.mezo.feature.companion.llm.AnswerMode.current(),
+                conversationProperties.maxReadRounds());
         for (int round = 0; round <= maxRounds; round++) {
             // mezo-r36n9.391: the planner decides WHETHER to look things up — each memory's first lines are enough
             String current = PlannerContext.trimMemories(context, PlannerContext.MEMORY_CHARS) + "\n\n" + digest(outcomes);
@@ -202,5 +201,13 @@ public class ConversationTurnService {
         // Follow-up reads must remain visible even when earlier batches filled the budget.
         return ToolOutcomeDigest.render(outcomes.reversed(), properties.turn().answerer().outcomeMaxCharsPerResult(),
                 properties.turn().answerer().outcomeMaxCharsTotal());
+    }
+
+    /**
+     * mezo-r36n9.18: fast mode looks things up sparingly. mezo-r36n9.453: twice, not once — since simple requests
+     * take the fast path, "move today's workout to 6 pm" must read the plan before it can propose the change.
+     */
+    static int readRoundsFor(io.mrkuhne.mezo.feature.companion.llm.AnswerMode mode, int configured) {
+        return mode == io.mrkuhne.mezo.feature.companion.llm.AnswerMode.FAST ? Math.min(2, configured) : configured;
     }
 }
