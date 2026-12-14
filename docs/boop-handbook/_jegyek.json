@@ -5120,5 +5120,16 @@
     "szulo": "mezo-r36n9",
     "cim": "AI rendrakás: régi kapuk bezárása",
     "mit_kapsz": "Bezárjuk azt a régi kaput, amelyen át egy nyitva felejtett webes lap drága napi üzeneteket generáltatott, és kikapcsoljuk azokat az AI-funkciókat, amelyekhez az iPhone-on nincs gomb. Ma nem kerül pénzbe, de így később sem fog."
+  },
+  "mezo-r36n9.458": {
+    "tipus": "Funkció",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "Üzlet — fizetős szintek és kredit",
+    "szulo": "mezo-r36n9",
+    "cim": "Fizetős szintek és saját kredit",
+    "mit_kapsz": "Free, Plus és Pro szint: az alapfunkciók mindenkinek járnak, a drága AI-funkciókból szintenként havi keret van. Az előfizetéshez havi kredit jár, a naplózásért bónuszkredit, és kreditből extra funkciók oldhatók fel — a láthatatlan dollárplafon helyett, amely a hónap közepén lekapcsolja az AI-t."
   }
 }
