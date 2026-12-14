@@ -84,6 +84,8 @@ public final class CreditStore {
 
     private func apply(_ value: CreditOverview, fresh: Bool) {
         overview = value
+        CreditPay.update(tier: value.tier, gatingEnabled: value.gatingEnabled, balanceTenths: value.balanceTenths,
+                         quickPriceTenths: value.prices.first { $0.feature == "QUICK_ANSWER" }?.priceTenths ?? 2)
         balanceTenths = value.balanceTenths
         failed = false
         if fresh {

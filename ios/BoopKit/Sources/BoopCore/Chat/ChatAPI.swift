@@ -169,9 +169,8 @@ extension ChatAPI {
                 return list.map(ChatMapping.message)
             },
             send: { id, text, mode in
-                struct Send: Encodable { let content: String; let mode: String }
                 let wire: ChatWireMessage = try ChatWireIO.decode(try await raw.sendRaw(.post, "\(base)/conversation/\(id)/message",
-                    operationID: "sendMessage", body: try ChatWireIO.body(Send(content: text, mode: mode.rawValue))))
+                    operationID: "sendMessage", body: try ChatWireIO.body(ChatSendBody(content: text, mode: mode.rawValue))))
                 return ChatMapping.message(wire)
             },
             rename: { id, title in
@@ -274,9 +273,8 @@ extension ChatAPI {
             return photoId
         }
         api.sendWith = { id, text, mode, photoIds, fileId in
-            struct Send: Encodable { let content: String; let mode: String; let photoIds: [String]?; let fileId: String? }
             let wire: ChatWireMessage = try ChatWireIO.decode(try await raw.sendRaw(.post, "\(base)/conversation/\(id)/message",
-                operationID: "sendMessage", body: try ChatWireIO.body(Send(content: text, mode: mode.rawValue,
+                operationID: "sendMessage", body: try ChatWireIO.body(ChatSendBody(content: text, mode: mode.rawValue,
                     photoIds: photoIds.isEmpty ? nil : photoIds, fileId: fileId))))
             return ChatMapping.message(wire)
         }

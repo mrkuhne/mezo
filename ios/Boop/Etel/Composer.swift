@@ -601,6 +601,7 @@ private struct MealComposerHost: View {
     private let food: FoodClient
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.nkRoomLook) private var look
+    @Environment(CreditStore.self) private var credit: CreditStore?
     /// The lit colour: the Kaja lime when opened in the Kaja look, else Étel's teal.
     private var tint: Color { look.card?.shine == true ? VKHue.kaja.light : Hue.fuel.glow }
 
@@ -832,7 +833,9 @@ private struct MealComposerHost: View {
                 }
                 VStack(spacing: 4) {
                     Text(model.kind == .drink ? "Fotózd le a poharat" : "Fotózd le a tányért").nkFont(17, design: .serif).foregroundStyle(VK.fg)
-                    Text(model.kind == .drink ? "Boop felismeri, mi van benne és mennyi" : "Boop felismeri, mi van rajta és mennyi").nkFont(13).foregroundStyle(.etelSoft)
+                    Text((model.kind == .drink ? "Boop felismeri, mi van benne és mennyi" : "Boop felismeri, mi van rajta és mennyi")
+                         + (credit?.overview?.doorPrice("BASE_AI").map { " · \(creditText($0)) kredit" } ?? ""))
+                        .nkFont(13).foregroundStyle(.etelSoft)
                 }
                 HStack(spacing: 8) {
                     Button { choosePhoto() } label: {

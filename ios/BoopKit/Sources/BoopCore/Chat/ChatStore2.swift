@@ -353,6 +353,13 @@ public final class ChatStore2 {
             note(question.id, ChatFailure.note(status: 429, code: nil))
             saveCache()
             return
+        } catch ChatStreamError.http(402) where !started {
+            // mezo-r36n9.458: Free's question needs credit it does not have — the unlock sheet says so
+            mark(question.id, .failed)
+            note(question.id, "Ehhez a kérdéshez most kevés a kredited.")
+            creditDenial = CreditPay.quickDenial
+            saveCache()
+            return
         } catch ChatStreamError.http(400) where !started && !heard && withPhotos && !reuploaded {
             // the uploads belong to another conversation (the thread changed since): upload them into this one, once
             if await reupload(question.id, to: threadId) {
