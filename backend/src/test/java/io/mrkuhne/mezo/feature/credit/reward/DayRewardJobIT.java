@@ -33,20 +33,30 @@ class DayRewardJobIT extends AbstractIntegrationTest {
     }
 
     private void everyDayFull(UUID u) {
-        when(reader.facts(eq(u), any(), any())).thenAnswer(i -> full(i.getArgument(1)));
+        answer(u, false);
+    }
+
+    private void answer(UUID u, boolean kimelo) {
+        when(reader.facts(eq(u), any(LocalDate.class), any(LocalDate.class), any(LocalDate.class))).thenAnswer(i -> {
+            java.util.List<DayFacts> out = new java.util.ArrayList<>();
+            for (LocalDate d = i.getArgument(1); !d.isAfter(i.getArgument(2)); d = d.plusDays(1)) {
+                out.add(full(d).withExcused(kimelo));
+            }
+            return out;
+        });
     }
 
     @Test
     void yesterdayAndTheDayBeforeArePaidOnce() {
         UUID u = databasePopulator.populateUser("reward-once@test.local");
         everyDayFull(u);
-        job.reward(u, LocalDate.of(2026, 12, 16)); // a Wednesday
+        job.reward(u, LocalDate.of(2026, 12, 23)); // a Wednesday
         assertThat(ledger.balance(u)).isEqualTo(20);
-        job.reward(u, LocalDate.of(2026, 12, 16));
-        job.reward(u, LocalDate.of(2026, 12, 17));
+        job.reward(u, LocalDate.of(2026, 12, 23));
+        job.reward(u, LocalDate.of(2026, 12, 24));
         assertThat(ledger.balance(u)).isEqualTo(30);
-        assertThat(ledger.posted(u, "earn:perfect-day:2026-12-15")).isTrue();
-        assertThat(ledger.posted(u, "earn:checkins:2026-12-16")).isTrue();
+        assertThat(ledger.posted(u, "earn:perfect-day:2026-12-22")).isTrue();
+        assertThat(ledger.posted(u, "earn:checkins:2026-12-23")).isTrue();
     }
 
     @Test
@@ -60,10 +70,42 @@ class DayRewardJobIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void daysBeforeTheStartArePaidNothing() {
+        UUID u = databasePopulator.populateUser("reward-start@test.local");
+        everyDayFull(u);
+        job.reward(u, LocalDate.of(2026, 12, 16)); // judges 12-14 (before the start) and 12-15
+        assertThat(ledger.balance(u)).isEqualTo(10);
+        assertThat(ledger.posted(u, "earn:checkins:2026-12-14")).isFalse();
+    }
+
+    /** Review I1: Sunday's late entries land after Monday's run — Tuesday judges the week again. */
+    @Test
+    void tuesdayJudgesTheWeekAgain() {
+        UUID u = databasePopulator.populateUser("reward-tuesday@test.local");
+        when(reader.facts(eq(u), any(LocalDate.class), any(LocalDate.class), any(LocalDate.class))).thenAnswer(i -> {
+            LocalDate from = i.getArgument(1);
+            LocalDate to = i.getArgument(2);
+            LocalDate today = i.getArgument(3);
+            java.util.List<DayFacts> out = new java.util.ArrayList<>();
+            for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
+                boolean lateSunday = d.getDayOfWeek() == java.time.DayOfWeek.SATURDAY
+                        || d.getDayOfWeek() == java.time.DayOfWeek.FRIDAY;
+                out.add(lateSunday && today.getDayOfWeek() == java.time.DayOfWeek.MONDAY
+                        ? full(d).withCheckins(3) : full(d));
+            }
+            return out;
+        });
+        job.reward(u, LocalDate.of(2026, 12, 28)); // Monday: two short days, no bonus yet
+        assertThat(ledger.posted(u, "earn:perfect-week:2026-12-21")).isFalse();
+        job.reward(u, LocalDate.of(2026, 12, 29)); // Tuesday: the late entries landed
+        assertThat(ledger.posted(u, "earn:perfect-week:2026-12-21")).isTrue();
+    }
+
+    @Test
     void aKimeloDayPaysNothing() {
         UUID u = databasePopulator.populateUser("reward-kimelo@test.local");
-        when(reader.facts(eq(u), any(), any())).thenAnswer(i -> full(i.getArgument(1)).withExcused(true));
-        job.reward(u, LocalDate.of(2026, 12, 16));
+        answer(u, true);
+        job.reward(u, LocalDate.of(2026, 12, 23));
         assertThat(ledger.balance(u)).isZero();
     }
 }

@@ -45,7 +45,7 @@ struct KeretemNap: View {
         VStack(alignment: .leading, spacing: 4) {
             NKMono("MA")
             (Text(creditText(day.todayTenths)).font(.nkNumber(30)) +
-             Text(" / \(creditText(day.maxTenths)) kredit").font(.system(size: 15)))
+             Text(" / \(creditText(day.maxTenths)) kredit").font(.system(.subheadline)))
                 .foregroundStyle(VK.fg).monospacedDigit()
         }
         .accessibilityElement(children: .ignore)
@@ -92,7 +92,7 @@ struct KeretemNap: View {
 
     // MARK: week
 
-    private static let dayNames = ["H", "K", "Sz", "Cs", "P", "Sz", "V"]
+    private static let dayNames = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
     private static let spokenDays = ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"]
 
     private var weekStrip: some View {
@@ -109,7 +109,7 @@ struct KeretemNap: View {
                     .accessibilityLabel("\(Self.spokenDays[i]): \(Self.spokenState(d.state))")
                 }
             }
-            (Text(line.bold).font(.system(size: 15, weight: .semibold)) + Text(line.rest).font(.system(size: 15)))
+            (Text(line.bold).font(.system(.subheadline, weight: .semibold)) + Text(line.rest).font(.system(.subheadline)))
                 .foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
             if let note = KeretemNapLabels.neutralNote(day) {
                 Text(note).nkFont(13).foregroundStyle(VK.ink3)

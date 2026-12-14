@@ -57,7 +57,7 @@ public final class CreditStore {
             let value = try await client.day()
             day = value
             dayFailed = false
-            try? await cache?.put(value, endpoint: Self.dayEndpoint, date: today)
+            try? await cache?.put(value, endpoint: Self.dayEndpoint, date: value.date)
         } catch {
             dayFailed = day == nil
         }

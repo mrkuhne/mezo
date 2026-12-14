@@ -35,14 +35,19 @@ class CreditDayApiIT extends ApiIntegrationTest {
         RegisteredUser u = registerUser("Kredit Nap");
         LocalDate today = CreditDays.today();
         LocalDate yesterday = today.minusDays(1);
-        when(reader.facts(eq(u.id()), any(), any())).thenAnswer(i -> {
-            LocalDate d = i.getArgument(1);
-            boolean isToday = d.equals(today);
-            return new DayFacts(d, false, DONE, isToday ? OPEN : DONE, isToday ? 2 : 4, !isToday, 2000, 2000, 150, 140,
-                    List.of(new Session("gym", false, true)));
-        });
+        when(reader.facts(eq(u.id()), any(LocalDate.class), any(LocalDate.class), any(LocalDate.class)))
+                .thenAnswer(i -> {
+                    java.util.List<DayFacts> out = new java.util.ArrayList<>();
+                    for (LocalDate d = i.getArgument(1); !d.isAfter(i.getArgument(2)); d = d.plusDays(1)) {
+                        boolean isToday = d.equals(today);
+                        out.add(new DayFacts(d, false, DONE, isToday ? OPEN : DONE, isToday ? 2 : 4, !isToday, 2000,
+                                2000, 150, 140, List.of(new Session("gym", false, true))));
+                    }
+                    return out;
+                });
         ledger.post(u.id(), CreditKind.EARN, 2, null, "earn:checkins:" + yesterday);
         ledger.post(u.id(), CreditKind.EARN, 1, null, "earn:chain-morning:" + yesterday);
+        ledger.post(u.id(), CreditKind.EARN, 1, null, "earn:sleep:" + yesterday); // an old per-log key: not counted
 
         CreditDay day = getForBody("/api/credit/day", u.headers(), HttpStatus.OK, CreditDay.class);
 

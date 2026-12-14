@@ -75,11 +75,14 @@ comped Pro forever (`tier_comped`).
   0,2, food 0,2 (kcal within ±10 % of target AND protein ≥ target; nothing logged = open), every non-excused planned
   session done 0,2 (none planned = not part of the day), perfect day +0,2 when every planned item is done; a kímélő
   day is neutral. Perfect week +1,0 when perfect days ≥ ⌈0.8 × counted days⌉ with ≥ 3 counted. `DayRewardReader`
-  reads the facts read-only: Szokások chains via `HabitStreakService.streaks(user, day)` (done → done; missed/forgiven
-  → open; skipped/ahead/none → not part), check-in slots, `AdherenceService.range` (food, sessions, kímélő), and
-  `SeasonTrainPort.doneSessions` for today's live preview. `DayRewardJob` (04:20 Budapest, `mezo.credit.reward-cron`)
-  pays D-1 and D-2 per item (`earn:<item>:<date>`, `earn:perfect-day:<date>`) and on Mondays last week
-  (`earn:perfect-week:<monday>`); idempotent, never taken back, whatever the gating switch.
+  reads a date range read-only, one query per source: the Szokások rows by the Szokások outcome rule (a chain is part of
+  D once it has a row on or before D and is not paused; done when every active habit's row on D is done, else open —
+  the streak view could not be used, it shows "today" as ahead whether missed or paused), check-in slots,
+  `AdherenceService.range` (food, sessions, kímélő), and `SeasonTrainPort.doneSessions` for today's live preview.
+  `DayRewardJob` (04:20 Budapest, `mezo.credit.reward-cron`) pays D-1 and D-2 per item (`earn:<item>:<date>`,
+  `earn:perfect-day:<date>`) from `mezo.credit.reward-from` (2026-12-15) on, and on Monday and again on Tuesday last
+  week (`earn:perfect-week:<monday>`, so Sunday's late entries count); idempotent, never taken back, whatever the
+  gating switch.
 - **On demand with `?pay`**: brief refresh (MA_REFRESH), meal AI drafts (BASE_AI) answer 402 `CreditDenial`.
 - **Monthly grant** (`MonthlyGrantJob`, 04:10 Budapest): paid tiers on their cycle day get
   `min(grant, ceiling − balance)`, `grant:<day>`.

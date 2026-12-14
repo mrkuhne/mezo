@@ -27,12 +27,14 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class CreditDayService {
 
-    private final DayRewardJob judge;
+    private final DayRewardReader reader;
     private final CreditLedgerRepository rows;
 
     @Transactional(readOnly = true)
     public CreditDay day(UUID userId, LocalDate today) {
-        DayVerdict v = judge.verdict(userId, today, today);
+        LocalDate monday = today.with(DayOfWeek.MONDAY);
+        List<DayVerdict> soFar = reader.facts(userId, monday, today, today).stream().map(DayRewardRules::judge).toList();
+        DayVerdict v = soFar.get(soFar.size() - 1);
         List<CreditDayItem> items = new ArrayList<>();
         for (Item i : v.items()) {
             String detail = "food".equals(i.key()) && i.status() == Part.OPEN
@@ -42,7 +44,6 @@ public class CreditDayService {
         items.add(item("perfect-day", DayRewardRules.PERFECT_DAY, v.perfect(),
                 "ha minden megvan, ami mára tervezve volt"));
 
-        LocalDate monday = today.with(DayOfWeek.MONDAY);
         List<CreditWeekDay> week = new ArrayList<>();
         int perfect = 0;
         int counted = 0;
@@ -55,7 +56,7 @@ public class CreditDayService {
             } else if (d.equals(today)) {
                 state = CreditWeekDay.StateEnum.TODAY;
             } else {
-                DayVerdict past = judge.verdict(userId, d, today);
+                DayVerdict past = soFar.get(i);
                 if (!past.counts()) {
                     state = CreditWeekDay.StateEnum.NEUTRAL;
                     neutral++;
@@ -70,7 +71,8 @@ public class CreditDayService {
             }
             week.add(new CreditWeekDay().date(d).state(state));
         }
-        int stillAhead = 7 - today.getDayOfWeek().getValue() + 1;
+        // today counts as a real day unless it is a kímélő day
+        int stillAhead = 7 - today.getDayOfWeek().getValue() + (v.neutral() ? 0 : 1);
         int needed = Math.max(3, (int) Math.ceil((counted + stillAhead) * 0.8));
 
         return new CreditDay()
@@ -92,9 +94,14 @@ public class CreditDayService {
     private int paidFor(UUID userId, LocalDate day) {
         String suffix = ":" + day;
         return rows.since(userId, CreditKind.EARN, day.atStartOfDay(CreditDays.ZONE).toInstant(), "earn:").stream()
-                .filter(r -> r.getSourceKey().endsWith(suffix) && !r.getSourceKey().startsWith("earn:perfect-week:"))
+                .filter(r -> r.getSourceKey().endsWith(suffix) && DAY_KEYS.stream()
+                        .anyMatch(k -> r.getSourceKey().equals("earn:" + k + suffix)))
                 .mapToInt(CreditLedgerEntity::getAmountTenths).sum();
     }
+
+    /** The night judge's per-day keys (the old per-log `earn:*` keys and the week bonus are not a day's earning). */
+    private static final List<String> DAY_KEYS =
+            List.of("chain-morning", "chain-evening", "checkins", "food", "training", "perfect-day");
 
     private static CreditDayItem item(String key, int tenths, Part status, String detail) {
         return new CreditDayItem().key(key).tenths(tenths)
