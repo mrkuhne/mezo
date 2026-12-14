@@ -18,6 +18,8 @@ related: [companion, boop-ios, proactive, character, mail, fuel, _platform-api-b
 
 # Credit — paid tiers and Boop's own credit — Feature Documentation
 
+> **Change 2026-12-14 (mezo-r36n9.476):** `MonthlyGrantJob` grants each paying account its current cycle once, keyed `grant:<cycle start>`, on every run and at startup (`ApplicationReadyEvent`) — accounts made paid after the 04:10 run no longer wait a month; a first subscription's upgrade grant uses the same key (no double grant); a pack's `REFUND_REVERSED` credits it back once (`refund-reversed:<tx>`); `CreditEarnListener` counts its caps under the account row lock. iOS: a bare stream 402 is judged after `CreditPay.refresh()` (`refusal()`), a meal 402 is `FoodFetchError.needsCredit`.
+
 > **Change 2026-12-14 (final review):** App Store events for an older period are ignored (never move the expiry back or end a newer period); a downgrade's new period applies at once; every balance write re-reads the account under its row lock (`CreditLedgerService.lockedAccount`); `environment=Production` verifies Production, then Sandbox (App Review); a purchase is credited to its token's owner, an unknown token is ignored with 200. Deferred minors: mezo-r36n9.476.
 
 > Spec `docs/superpowers/specs/2026-12-14-boop-fizetos-szintek-kredit-design.md`, plan

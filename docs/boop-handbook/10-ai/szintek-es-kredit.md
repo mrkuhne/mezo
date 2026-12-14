@@ -23,11 +23,31 @@ osszefoglalo: Free, Plus és Pro szint saját kredittel — a láthatatlan doll�
   modellel, ugyanazon a helyen.
 - **Kis ikon a chatben** jelzi, ha egy választ az okos modell adott.
 - **Kredit a naplózásért.** Például egy étkezés 0,2, egy edzés 0,3, egy alvás vagy check-in 0,1 kredit; naponta legfeljebb
-  1,0 kredit gyűlik így.
+  1,0 kredit gyűlik így. A teljes lista lent, a „Miért kapsz kreditet” részben.
 - **Szintváltás és kreditcsomag** (40 kredit, 1 990 Ft) az App Store-on keresztül. Ez a rész kész, de rejtve van, amíg az
   App Store-beállítások el nem készülnek.
 - **Free-ben** az AI-funkciók kreditből mennek: a gombon ott az ár (például „Kérdezd Boopot · 0,2 kredit”), és egy hét
   ingyenes Plus-próba is jár.
+
+## Miért kapsz kreditet
+
+| Mire | Mennyi | Naponta legfeljebb |
+|---|---|---|
+| Havi feltöltés Plusban | 15 kredit | havonta egyszer, a megújulás napján; legfeljebb 30-ig tölt |
+| Havi feltöltés Próban | 50 kredit | havonta egyszer; legfeljebb 100-ig tölt |
+| Rögzített étkezés | 0,2 | 4 étkezés (0,8) |
+| Befejezett edzés vagy rögzített sport | 0,3 | 1 |
+| Kézzel beírt alvás | 0,1 | 1 |
+| Napi check-in | 0,1 | 1 |
+| Naplóbejegyzés vagy hála-bejegyzés | 0,1 | 1 |
+| Kreditcsomag vásárlása | 40 kredit | — |
+
+Összesen naponta legfeljebb 1,0 kredit jár a naplózásért. Egy dolog csak egyszer ér kreditet: ha utólag javítod, nem jár
+újra. Az órától magától érkező alvás nem ér kreditet, csak a kézzel beírt. A sorozatért járó jutalom (például 7 nap egymás
+után) még nincs bekapcsolva. A Free szint nem kap havi feltöltést.
+
+Ha egy fiók a hajnali feltöltés után lesz fizetős (vagy ajándék Pro), a havi feltöltést a szerver a következő
+indulásakor vagy a következő hajnalon pótolja, és egy hónapban csak egyszer adja.
 
 ## Hogyan működik
 1. A szerver minden fiókhoz tárol egy szintet és egy kreditegyenleget (tizedkreditben). Minden mozgás — havi feltöltés,

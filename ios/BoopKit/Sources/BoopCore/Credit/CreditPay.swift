@@ -20,6 +20,26 @@ public enum CreditPay {
         state.withLock { CreditDenial(reason: "NOT_ENOUGH_CREDIT", feature: "QUICK_ANSWER", priceTenths: $0.quickPrice, balanceTenths: $0.balance) }
     }
 
+    private static let refresher = OSAllocatedUnfairLock<(@Sendable () async -> Void)?>(initialState: nil)
+
+    /// The app hands in how to reload the credit overview (`CreditStore.refresh`); nil clears it.
+    public static func setRefresher(_ hook: (@Sendable () async -> Void)?) { refresher.withLock { $0 = hook } }
+
+    /// Reloads the overview, so a refusal is judged on fresh state.
+    public static func refresh() async {
+        guard let hook = refresher.withLock({ $0 }) else { return }
+        await hook()
+    }
+
+    /// mezo-r36n9.476 — what a bare stream 402 means once the overview is fresh: the unlock sheet only when Free really
+    /// lacks the credit. A stale tier (the app did not offer to pay) answers nil: asking again now works.
+    static func refusal() -> CreditDenial? {
+        state.withLock { s in
+            guard s.onTap, s.balance < s.quickPrice else { return nil }
+            return CreditDenial(reason: "NOT_ENOUGH_CREDIT", feature: "QUICK_ANSWER", priceTenths: s.quickPrice, balanceTenths: s.balance)
+        }
+    }
+
     /// `true` or nil — a request field that is left out unless it pays.
     public static var flag: Bool? { onTap ? true : nil }
 }

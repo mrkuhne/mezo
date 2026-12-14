@@ -180,7 +180,7 @@ struct RootView: View {
             session.storePhotos(in: nil)
             Task { await WorkoutLiveActions.activities.endAll() }     // a workout card never outlives the account
             ritmus?.retire(); link = nil; morning = nil; ritmus = nil; food = nil; train = nil; cache = nil; workoutFolder = nil
-            penz = nil; credit = nil; purchaser = nil; storeUpdates?.cancel(); storeUpdates = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; tudas?.clear(); tudas = nil; learningPause = nil; szakertok?.clear(); szakertok = nil; szokasok?.clear(); szokasok = nil; aHeted = nil; if let c = csengo { Task { await c.signOut() } }; csengo = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
+            penz = nil; credit = nil; CreditPay.setRefresher(nil); purchaser = nil; storeUpdates?.cancel(); storeUpdates = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; tudas?.clear(); tudas = nil; learningPause = nil; szakertok?.clear(); szakertok = nil; szokasok?.clear(); szokasok = nil; aHeted = nil; if let c = csengo { Task { await c.signOut() } }; csengo = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
             BackgroundSyncHost.ritmus = nil; return
         }
         if link?.userId != me.id {
@@ -206,6 +206,7 @@ struct RootView: View {
                 penz = previewPenz
                 let previewCredit = CreditStore(client: CreditPreview.client, cache: cache)
                 credit = previewCredit
+                CreditPay.setRefresher { await previewCredit.refresh() }
                 purchaser = StorePurchaser(backend: CreditPreview.store, userId: me.id,
                                            post: { _ in CreditPreview.balance += 400 },
                                            refresh: { await previewCredit.refresh() })
@@ -267,6 +268,7 @@ struct RootView: View {
             let creditClient = CreditClient(raw: session.raw)
             let liveCredit = CreditStore(client: creditClient, cache: cache)
             credit = liveCredit
+            CreditPay.setRefresher { await liveCredit.refresh() }
             let livePurchaser = StorePurchaser(backend: StoreKitBackend(), userId: me.id,
                                                post: { jws in _ = try await creditClient.postAppleTransaction(jws) },
                                                refresh: { await liveCredit.refresh() })

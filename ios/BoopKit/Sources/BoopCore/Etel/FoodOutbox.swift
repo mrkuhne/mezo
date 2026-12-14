@@ -64,6 +64,7 @@ public struct MealDraftSender: OutboxSender {
             switch e {
             case .offline: return .offline
             case .unauthorized, .unavailable, .server, .slow: return .retryLater
+            case .needsCredit: return .failed("Ehhez a felismeréshez kevés a kredited.")
             case .rejected, .notFound, .conflict: return .failed("A szerver nem fogadta el a rögzítést.")
             }
         } catch {

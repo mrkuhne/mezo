@@ -958,5 +958,7 @@ public enum FoodFetchError: Error, Equatable, Sendable {
     case rejected
     /// The thing already belongs to something else (a quick-add name, a barcode, a food name): 409.
     case conflict
+    /// mezo-r36n9.476: 402 — Free's AI recognition needs credit it does not have.
+    case needsCredit
     case server
 }
