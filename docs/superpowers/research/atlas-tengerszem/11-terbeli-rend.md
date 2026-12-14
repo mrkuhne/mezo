@@ -45,3 +45,22 @@ re-places what is left on one grid.
 | Test health | One 9/9 gauge alone in a big card | Row: gauge leading + the nine metric icons (flagged tinted) as a strip (R7) |
 | Test sleep | Duration + photo thumbnail + 78 gauge in one head; „+ Alvás rögzítése” text button alone at the bottom | Head: duration leading, 78 gauge trailing (no thumbnail); bottom row: times leading, round „+” trailing (R2, R3, R4) |
 | Test weight | kg + flag + track — ok; kcal/pace row ok | Keep, check inset |
+
+## What round 6 changed (screens in [`showcase-r6/`](showcase-r6/))
+
+- **Kit**: `TS.pad` 16 / `TS.stack` 12 / `TS.picture` 56; panel, glass card, door and photo card share the inset;
+  `TSDoor(actionSymbol:secondSymbol:)` draws the door's actions as round icons at the trailing end of its one row.
+- **Ma**: gauge trio centred with the hero in the middle (Terhelés · Regeneráció · Alvás), labels on one line; the
+  message card has the door height; Tanulás „Rendben” and Szokások „Megvan/Rögzítem” + „Befejezem a láncaid” are
+  round icons (check / link) and the chain counts moved under the habit name; Szakértők ✓ / ✕ via the kit; the three
+  day rows share one anatomy (48 pebble | middle | 52 gauge) and stay full width when the middle is empty.
+- **Étel**: the lone „+” joined the kcal cells' row; „Minden cél” is a round icon in the goals head; the glucose
+  badge shares the legend row; one goal-row grid.
+- **Napló**: the writer's three icons are one centred row; the step titles keep one baseline under „most/pótold”.
+- **Edzés**: facts spread evenly with „Másik nap” as a round calendar icon; the „hét” chip became the gauges'
+  „/hét” unit; the sport panel head is 0/3 + list + plus.
+- **Test**: health = 9/9 gauge + a strip of the measured metrics' icons (flagged ones rose); sleep head = duration +
+  score gauge, the record „+” on the times row; weight's record „+” on the kcal/pace row.
+
+Left as is (session decision): the past-day „Hozzáírás” icon above the journal lines (no row to join), the Étel job
+cards' text buttons, the Testadatok wizard's call-to-action button.

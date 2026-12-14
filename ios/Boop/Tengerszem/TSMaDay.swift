@@ -50,7 +50,7 @@ private struct TSMaDayRow<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     /// One gauge size for every row of the day.
-    static var gaugeSize: CGFloat { 52 }
+    // gauge size lives at file scope (tsMaDayGauge): a static on the generic row cannot be named without Content
 
     var body: some View {
         Button(action: action) {
@@ -69,11 +69,13 @@ private struct TSMaDayRow<Content: View>: View {
                 .tsMark(mark, tint: markTint, size: 20)
                 .accessibilityHidden(true)
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                content()
-                    .frame(maxWidth: .infinity, minHeight: TSMaDayRow.gaugeSize, alignment: .leading)
-                if let trailing { trailing.frame(width: TSMaDayRow.gaugeSize, height: TSMaDayRow.gaugeSize) }
+                // an empty middle (no flags on Egészség) must still hold the row open, or the row shrinks and centres
+                HStack(spacing: 0) { content(); Spacer(minLength: 0) }
+                    .frame(maxWidth: .infinity, minHeight: tsMaDayGauge, alignment: .leading)
+                if let trailing { trailing.frame(width: tsMaDayGauge, height: tsMaDayGauge) }
             }
             .padding(TS.stack)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .frame(minHeight: TS.touch)
             .tsGlass(in: RoundedRectangle(cornerRadius: TS.rInner, style: .continuous), .inner)
             .contentShape(Rectangle())
@@ -103,7 +105,7 @@ private struct TSMaFoodRow: View {
                    spoken: "Étel: \(day.kcalSoFar) a \(day.kcalTarget) kilokalóriából. Fehérje \(day.proteinG) gramm, szénhidrát \(day.carbsG) gramm, zsír \(day.fatG) gramm\(points.map { ". \($0) pont" } ?? "")",
                    hint: "Megnyitja az Étel oldalt", action: onOpen,
                    trailing: AnyView(TSGauge(value: Double(day.kcalSoFar), range: 0...Double(max(day.kcalTarget, 1)), tint: TS.ochre,
-                                             size: TSMaDayRow.gaugeSize, figure: maThousands(day.kcalSoFar), unit: "kcal"))) {
+                                             size: tsMaDayGauge, figure: maThousands(day.kcalSoFar), unit: "kcal"))) {
             VStack(alignment: .leading, spacing: 6) {
                 if let points { TSBadge("\(points) pont", tint: TS.ochreText) }
                 let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
@@ -138,7 +140,7 @@ private struct TSMaMoveRow: View {
                    spoken: spoken(it), hint: ask ? "Megkérdezi, elindítod-e az edzést" : "Megnyitja az Edzés fület",
                    action: { if ask { asking = true } else { onOpen() } },
                    trailing: steps.map { AnyView(TSGauge(value: Double($0), range: 0...Double(max(day.stepsGoal, 1)), tint: TS.stone,
-                                                         size: TSMaDayRow.gaugeSize, figure: maThousands($0), symbol: "shoeprints.fill")) }) {
+                                                         size: tsMaDayGauge, figure: maThousands($0), symbol: "shoeprints.fill")) }) {
             // main line: the workout's name (a finished one carries a small check, read out by the row's label)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(it?.title ?? "Ma pihenőnap").font(TSType.bodyStrong).foregroundStyle(TS.ink)
@@ -193,7 +195,7 @@ private struct TSMaHealthRow: View {
                    mark: off ? "waveform.path.ecg" : nil, markTint: TS.rose,
                    spoken: "Egészségfigyelő: \(headline). \(sub)", hint: "Megnyitja a Test fület", action: onOpen,
                    trailing: AnyView(TSGauge(value: summary.map { Double($0.normal) }, range: 0...Double(max(summary?.checked ?? 1, 1)),
-                                             tint: TS.rose, size: TSMaDayRow.gaugeSize,
+                                             tint: TS.rose, size: tsMaDayGauge,
                                              figure: summary.map { "\($0.normal)/\($0.checked)" } ?? "–")
                        .tsFogIf(waiting))) {
             // middle: the metrics that are off today as small marks (the summary exposes only those, no invented data);
@@ -353,3 +355,6 @@ private struct TSMaMark {
         }
     }
 }
+
+/// One gauge size for every Ma day row (round 6, R6).
+private let tsMaDayGauge: CGFloat = 52
