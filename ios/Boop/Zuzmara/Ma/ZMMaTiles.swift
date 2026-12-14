@@ -580,37 +580,52 @@ struct ZMMaTanulas: View {
     let card: TDWeeklyCard
     let onOpen: () -> Void
     let onDismiss: () -> Void
+
+    /// What the card says aloud: the old headline, the range, the base before → after and the suspicious-day question.
+    private var spoken: String {
+        var parts = ["Heti tanulás, \(tdWeekRange(card.weekStart))", tdCardHeadline(card),
+                     "\(tdKcal(card.appliedBaseKcal - card.stepKcal)) kcalról \(tdKcal(card.appliedBaseKcal)) kcalra"]
+        if let line = tdSuspiciousLine(card) { parts.append(line) }
+        return parts.joined(separator: ". ")
+    }
+
     var body: some View {
         ZMTile(.slate, padding: 18) {
-            VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
                 Button(action: onOpen) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack(spacing: 8) { ZMLabel("Heti tanulás"); ZMChip(tdWeekRange(card.weekStart)); Spacer() }
-                        ZMNumeral(tdSigned(card.stepKcal), unit: "kcal", size: 46)
-                        Text(tdCardHeadline(card)).font(.headline).foregroundStyle(ZM.onSlate).fixedSize(horizontal: false, vertical: true)
-                        HStack(spacing: 8) {
-                            Text("\(tdKcal(card.appliedBaseKcal - card.stepKcal))").strikethrough().foregroundStyle(ZM.onSlate2)
-                            Text("→").foregroundStyle(ZM.onSlate2)
-                            Text("\(tdKcal(card.appliedBaseKcal)) kcal").foregroundStyle(ZM.onSlate)
+                    HStack(alignment: .center, spacing: 14) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            ZMGlyphView(.calendar, size: 16).foregroundStyle(ZM.onSlate2)
+                            weekBar
                         }
-                        .font(.subheadline.monospacedDigit())
-                        if let line = tdSuspiciousLine(card) {
-                            Text(line).font(.footnote).foregroundStyle(ZM.onSlate2).fixedSize(horizontal: false, vertical: true)
+                        // the base moved by this many kcal; no good or bad is known for a base, so the arrow stays plain
+                        HStack(alignment: .center, spacing: 8) {
+                            ZMNumeral(tdSigned(card.stepKcal), size: 46)
+                            if card.stepKcal != 0 { ZMTestArrow(up: card.stepKcal > 0, size: 22).foregroundStyle(ZM.onSlate) }
                         }
+                        Spacer(minLength: 0)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spoken)
                 .accessibilityHint("Megnyitja a heti tanulás részleteit")
-                HStack {
-                    Spacer(minLength: 0)
-                    ZMRoundButton(.check, label: "Rendben, elrejtem", hint: "Elrejti a heti tanulás kártyáját",
-                                  kind: .onSlate, action: onDismiss)
-                }
+                ZMRoundButton(.check, label: "Rendben, elrejtem", hint: "Elrejti a heti tanulás kártyáját",
+                              kind: .onSlate, action: onDismiss)
             }
         }
+    }
+
+    /// The week as seven slices: the days the learning could use are filled.
+    private var weekBar: some View {
+        HStack(spacing: 3) {
+            ForEach(0..<7, id: \.self) { i in
+                Capsule().fill(i < card.usableDays ? ZM.onSlate : ZM.onSlate.opacity(0.22)).frame(width: 7, height: 16)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

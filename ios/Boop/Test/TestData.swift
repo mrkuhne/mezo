@@ -185,9 +185,21 @@ private func testWeight(_ w: WeightReading, problem: Bool, age: String?) -> Test
         return r < 0.1 ? "Elérted a célt" : "Még \(testNum(r)) kg a célig"
     }()
     let up: Bool? = w.kgPerWeek.flatMap { abs($0) < 0.05 ? nil : $0 > 0 }
+    // the goal as a bar: the share of the way from the 30-day-ago trend to the target, signed by the course
+    let goalProgress: (fraction: Double, toward: Bool)? = {
+        guard w.hasSeason, w.course != .maintain, let target = w.targetKg, let now = w.trendKg, let start = w.series.first
+        else { return nil }
+        let reached = w.course == .cut ? now <= target : now >= target
+        if reached { return (1, true) }
+        let total = abs(start - target)
+        guard total >= 0.1 else { return nil }
+        let moved = w.course == .cut ? start - now : now - start
+        return (min(max(moved / total, 0), 1), moved >= 0)
+    }()
     return .init(kg: w.trendKg.map { testNum($0) }, pace: pace, paceColor: color, goal: goal, series: w.series,
                  lastWeighIn: w.lastWeighInDaysAgo.map(testAge), paceUp: up, latestKg: w.latestKg.map { testNum($0) },
-                 latestWhen: when, latestDelta: delta, toGoal: toGoal, note: note)
+                 latestWhen: when, latestDelta: delta, toGoal: toGoal, note: note,
+                 goalFraction: goalProgress?.fraction, goalToward: goalProgress?.toward)
 }
 
 private func testGroups(_ i: BodyInputs, load: TestLoad) -> [TestState.Group] {

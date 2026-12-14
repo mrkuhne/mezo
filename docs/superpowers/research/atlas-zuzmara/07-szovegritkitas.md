@@ -68,3 +68,24 @@ szakaszcímek csendes címként (VoiceOver) megmaradnak.
 | Egészségfigyelő | érték a sávban | „normál", magyarázó mondat | érme + az eltérő értékek sapkái |
 | Mutató-csoportok | mérések | csoportcím, „Nincs mai adat", skála-felirat | csendes cím, „–" |
 | Kérdés a célról | egyszeri | magyarázó mondat | kerek pipa / kerek bezárás |
+
+## Második kör: még kevesebb szöveg (heti tanulás, Atlas-üzenet, sport-pakli, Test)
+Képek: `kepek/ritkitott2-*.png` (Ma, Edzés, Test, világos / sötét; `ritkitott2-atlas-uzenet-vilagos.png`).
+
+- **Ma · Heti tanulás:** a dátum-sapka, a „csökkent" mondat, az áthúzott régi → új szám, a kérdés és a „kcal" sor kikerült.
+  Marad: naptár-ikon + 7 szeletes hétcsík (a használható napok teltek), a nagy változás („−30") és egy nyíl. A nyíl
+  színtelen: az alapkalória változásáról az adat nem tudja, jó-e vagy rossz. Az egész kártya megnyitja a részleteket,
+  a kerek pipa elrejti. A teljes szöveg a VoiceOver címkében van.
+- **Ma · Atlas-ablak:** csak az Atlas-jel és a cím („Elég jó reggel") látszik. Koppintásra új lap nyílik (a cím és a teljes
+  reggeli üzenet, serif), kerek nyíl-gombbal tovább a beszélgetésre. A lap állapota az oldalon van; DEBUG kapcsoló:
+  `-zmAtlasMessage YES`. A `firstSentence` segéd megszűnt.
+- **Edzés · pakli:** a mai edzés és a „Sport a héten" kártya egy vízszintes lapozó sorban, egyforma magasan, a másik
+  kártya kikandikál; a pontok a soron kívül vannak (VoiceOver: „1. kártya a 2 közül"). Nincs mai edzés-kártya → a sport
+  egyedül áll, pontok nélkül. Minden gomb megmaradt.
+- **Test:** Alvás: kikerült az idősáv-szöveg és a „pont" felirat; a pontszám kis gyűrű, az óra és a 14 sáv marad.
+  Súly: szám + a trend nyila (színe: a szezon pályájához képest jobb/rosszabb) + célsáv (zöld: a cél felé, korall: tőle
+  el) + görbe; a „Ma mérve", „a trendhez", „Még N kg" sorok VoiceOverben. Testadatok: napi alap + a cél iránya nyíllal
+  (lefelé = fogyás), nincs felirat. Egészségfigyelő: ha van gyűrű, a cím/mondat nem látszik (VoiceOver). Mutató-csempék:
+  ikon + szám + egység + pont + görbe, felirat nélkül; hiány: „–".
+- A célsávhoz a `TestState.Weight` két új, alapértelmezett mezőt kapott (`goalFraction`, `goalToward`), a `testWeight`
+  számolja a 30 napos kezdő trendből és a célból; más adatlogika nem változott.

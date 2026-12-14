@@ -36,6 +36,8 @@ struct TestState {
         var latestDelta: String? = nil  // „+1,3 kg a trendhez" / „pont a trenden"
         var toGoal: String? = nil       // „Még 2,1 kg a célig" / „Elérted a célt" (season only)
         let note: String?               // offline age / unreachable
+        var goalFraction: Double? = nil // how far the trend has gone from its 30-day start to the goal, 0…1 (season with a target only)
+        var goalToward: Bool? = nil     // the trend moves toward the goal (false = away from it)
     }
     struct Metric: Identifiable {
         let id: String

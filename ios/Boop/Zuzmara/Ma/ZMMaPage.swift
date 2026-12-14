@@ -45,6 +45,7 @@ struct ZMMaPage: View {
     @State private var pastFailed = false
     @State private var calendarOpen = false
     @State private var forecastOpen = false
+    @State private var messageOpen = false
     @State private var yesterdayOpen: DayReview?
 
     private var waiting: Bool { brief == nil && (ReviewSwitch.holdLoading || morning?.loading ?? false || (pastDay != nil && !pastFailed)) }
@@ -104,6 +105,14 @@ struct ZMMaPage: View {
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await refreshAll() } } }
         .connectCover(link, isPresented: $connecting)
         .onChange(of: ritmus?.mealDraftsTick) { Task { await loadFood() } }
+        .sheet(isPresented: $messageOpen) {
+            if let brief {
+                ZMAtlasMessageSheet(headline: maiCopy(brief, .forma).headline, texts: brief.brief.map(\.text),
+                                    onChat: { messageOpen = false; onChat() })
+                    .vkSheetStyle([.large])
+            }
+        }
+        .task { if UserDefaults.standard.bool(forKey: "zmAtlasMessage") { try? await Task.sleep(for: .seconds(6)); messageOpen = true } }
         .sheet(item: $yesterdayOpen) { review in
             NapErtekelesSheet(review: review,
                               eyebrow: NaploDate.label(review.date, today: evadToday(BoopClock.now()), calendar: .current),
@@ -286,10 +295,9 @@ struct ZMMaPage: View {
     private func voice(_ brief: Brief) -> some View {
         let head = maiCopy(brief, .forma).headline
         let text = brief.brief.map(\.text).joined(separator: " ")
-        // the card carries one short line; the whole message is read aloud and opens on tap
-        let short = Self.firstSentence(text)
+        // the card carries only the headline; the whole message is read aloud and opens on tap
         return VStack(spacing: 0) {
-            Button(action: onChat) {
+            Button { messageOpen = true } label: {
                 ZMWindow(.ma, height: 230) {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(spacing: 8) {
@@ -300,16 +308,13 @@ struct ZMMaPage: View {
                         Text(head.isEmpty ? "Atlas üzenete" : head)
                             .font(.system(.title2, design: .serif).weight(.medium)).foregroundStyle(.white)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(short.isEmpty ? "Még gyűjtöm a mai képet." : short)
-                            .font(.system(.callout, design: .serif)).italic().foregroundStyle(.white.opacity(0.9))
-                            .lineLimit(2).truncationMode(.tail)
                     }
                 }
             }
             .buttonStyle(ZMPressStyle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(head.isEmpty ? "Atlas üzenete" : head). \(text)")
-            .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
+            .accessibilityHint("Megnyitja Atlas teljes üzenetét")
             if let review = yesterdayReview {
                 ZMTapTile(.milk, padding: 14, label: "Atlas a tegnapodról. \(review.preview)",
                           hint: "Megnyitja Atlas rövid értékelését a tegnapi napról", action: { yesterdayOpen = review }) {
@@ -322,20 +327,6 @@ struct ZMMaPage: View {
                 .padding(.top, 6)
             }
         }
-    }
-
-    /// Atlas's message in one short line: its first real sentence (a bare greeting such as „Jó reggelt!" is skipped).
-    static func firstSentence(_ text: String) -> String {
-        var rest = Substring(text.trimmingCharacters(in: .whitespacesAndNewlines))
-        var first = ""
-        while !rest.isEmpty {
-            let end = rest.range(of: #"[.!?](\s|$)"#, options: .regularExpression)?.upperBound ?? rest.endIndex
-            let sentence = rest[..<end].trimmingCharacters(in: .whitespaces)
-            if first.isEmpty { first = sentence }
-            if sentence.count >= 20 { return sentence }
-            rest = rest[end...]
-        }
-        return first
     }
 
     private var yesterdayReview: DayReview? {

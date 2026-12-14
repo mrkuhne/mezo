@@ -639,3 +639,56 @@ struct ZMEdzesGymTile: View {
         }
     }
 }
+
+// MARK: - the day's training and the sport week: one card deck
+
+/// The day's training card and the week's sport card as two equal, swipeable cards in one paging row, with page dots
+/// under it (outside any card). The cards share the taller one's height; the second peeks in from the right so the
+/// swipe is visible; with no training card (no block, nothing today) the sport card stands alone, without dots.
+struct ZMEdzesDeck<A: View, B: View>: View {
+    let today: A
+    let showToday: Bool
+    let sport: B
+    @State private var position: Int?
+    @State private var heights: [Int: CGFloat] = [:]
+    @Environment(\.dynamicTypeSize) private var type
+
+    private var index: Int { position ?? 0 }
+    private var tall: CGFloat { heights.values.max() ?? 0 }
+
+    var body: some View {
+        if showToday {
+            VStack(spacing: 10) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: ZM.gap) {
+                        page(0) { today }
+                        page(1) { sport }
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollClipDisabled()
+                .scrollTargetBehavior(.viewAligned)
+                .scrollPosition(id: $position)
+                HStack(spacing: 7) {
+                    ForEach(0..<2, id: \.self) { i in
+                        Circle().fill(i == index ? ZM.glacier : ZM.frost).frame(width: i == index ? 7 : 6, height: i == index ? 7 : 6)
+                    }
+                }
+                .animation(ZMMotion.tap, value: index)
+                .frame(minHeight: 24)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(index + 1). kártya a 2 közül: \(index == 0 ? "a mai edzés" : "a sport a héten")")
+            }
+        } else {
+            sport
+        }
+    }
+
+    private func page<V: View>(_ i: Int, @ViewBuilder _ content: () -> V) -> some View {
+        content()
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[i] = $1 }
+            .frame(minHeight: tall, alignment: .top)
+            .containerRelativeFrame(.horizontal) { w, _ in w * (type.isAccessibilitySize ? 0.94 : 0.88) }
+            .id(i)
+    }
+}

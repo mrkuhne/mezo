@@ -25,14 +25,15 @@ struct ZMEdzesFace: View {
             header(m)
         } content: {
             VStack(spacing: ZM.gap) {
-                ZMEdzesToday(today: holding ? loadingToday : debugToday ?? m.today, ageText: m.ageText, hasMezo: m.mezo != nil,
-                             offline: offline || debugOffline, actions: actions,
-                             retry: reload.map { r in { _ = Task { await r() } } })
+                ZMEdzesDeck(today: ZMEdzesToday(today: holding ? loadingToday : debugToday ?? m.today, ageText: m.ageText,
+                                                hasMezo: m.mezo != nil, offline: offline || debugOffline, actions: actions,
+                                                retry: reload.map { r in { _ = Task { await r() } } }),
+                            showToday: !((holding ? loadingToday : debugToday ?? m.today).kind == .none && m.mezo == nil),
+                            sport: ZMEdzesSport(sport: m.sport, actions: actions))
                     .zmReveal(0)
                 ZMEdzesSeason(mezo: m.mezo, actions: actions).zmReveal(1)
                 ZMEdzesFree(actions: actions).zmReveal(2)
                 ZMEdzesLoads(loads: m.loads).zmSilentTitle("A heted").zmReveal(3)
-                ZMEdzesSport(sport: m.sport, actions: actions).zmReveal(4)
                 ZMEdzesMuscles(muscles: m.muscles).zmReveal(5)
                 ZMEdzesGymTile(onOpen: actions.openSettings).zmReveal(6)
             }
