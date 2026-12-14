@@ -82,6 +82,9 @@ Driving docs: spec [`2026-11-20-boop-evad-design.md`](../superpowers/specs/2026-
 approved with the spike and the plan, 2026-11-20), plan [`2026-11-20-boop-evad.md`](../superpowers/plans/2026-11-20-boop-evad.md)
 (S1 = Tasks 1–11, S2 = Tasks 12–16). Decisions #61–#64 (`docs/boop-handbook/_dontesek.json`).
 
+
+> **2026-12-14 (`mezo-r36n9.481`):** every user-visible „Évad/évad” string in the app (incl. the hidden Évad room, the Súly tab, the new-block flow, the menu sheet and the weekly review) now reads „Rutin”, with the Hungarian article fixed („a Rutin”); type, file and asset names (`Evad*`, `evad-ink`) are unchanged.
+
 ## 2. User-facing behavior
 
 The phone side lives in [`boop-ios.md`](boop-ios.md) §2 *Évad*; in short:
