@@ -335,6 +335,19 @@ final class FoodOutboxTests {
         let item = OutboxItem(id: UUID(), kind: .mealDraft, date: "2026-11-13", capturedAt: afterMidnight, payload: payload)
         #expect(await sender.send(item) == .offline)
     }
+
+    /// mezo-r36n9.476: a recognition refused for credit says so, not „the server did not accept it".
+    @Test func needsCreditIsSaidPlainly() async throws {
+        let sender = MealDraftSender(drafter: BrokeDrafter(), directory: dir)
+        let payload = try JSONEncoder().encode(MealCapture(text: "leves"))
+        let item = OutboxItem(id: UUID(), kind: .mealDraft, date: "2026-11-13", capturedAt: afterMidnight, payload: payload)
+        #expect(await sender.send(item) == .failed("Ehhez a felismeréshez kevés a kredited."))
+    }
+}
+
+/// Throws a 402: Free's recognition needs credit it does not have.
+struct BrokeDrafter: MealDrafting {
+    func draft(date: Date, text: String?, photo: Data?, barcode: String?) async throws -> MealDraft { throw FoodFetchError.needsCredit }
 }
 
 /// Throws what a cancelled background task throws.

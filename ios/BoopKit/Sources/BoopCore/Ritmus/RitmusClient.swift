@@ -254,7 +254,7 @@ public struct RitmusClient: OutboxSender {
         } catch let e as FoodFetchError {
             switch e {
             case .offline: return .offline
-            case .rejected: return Self.map(400)
+            case .rejected, .needsCredit: return Self.map(400)
             case .notFound: return Self.map(404)
             case .unauthorized, .unavailable, .conflict, .server, .slow: return .retryLater
             }

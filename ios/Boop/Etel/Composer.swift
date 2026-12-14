@@ -305,6 +305,8 @@ final class MealComposerModel {
             await keep(words: words, why: .modelDown)
         } catch FoodFetchError.unauthorized {
             stage = .pick; problem = "Újra be kell jelentkezned, aztán próbáld újra."
+        } catch FoodFetchError.needsCredit {
+            stage = .pick; problem = "Ehhez a felismeréshez kevés a kredited. A Keretem oldalon látod, mennyi van."
         } catch {
             stage = .pick; problem = "Most nem sikerült kiszámolnom. Próbáld újra, vagy írd le másképp."
         }

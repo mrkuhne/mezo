@@ -10,6 +10,8 @@ import io.mrkuhne.mezo.feature.credit.service.TierService;
 import io.mrkuhne.mezo.feature.credit.service.apple.AppleVerifier.AppleNotification;
 import io.mrkuhne.mezo.feature.credit.service.apple.AppleVerifier.AppleTransaction;
 import io.mrkuhne.mezo.techcore.credit.CreditDays;
+import io.mrkuhne.mezo.techcore.credit.Period;
+import io.mrkuhne.mezo.feature.credit.service.CreditPeriods;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
@@ -82,6 +84,14 @@ public class ApplePurchaseService {
 
     private void apply(UUID userId, String type, AppleTransaction tx, String nextProduct) {
         if (PACK.equals(tx.productId())) {
+            if ("REFUND_REVERSED".equals(type)) {
+                // review minor 6: Apple took the refund back — the pack's credit returns, once, only after a refund
+                if (ledger.posted(userId, "refund:" + tx.transactionId())) {
+                    ledger.post(userId, CreditKind.ADJUST, properties.packTenths(), null,
+                            "refund-reversed:" + tx.transactionId());
+                }
+                return;
+            }
             if (tx.revokedAt() != null || "REFUND".equals(type)) {
                 ledger.post(userId, CreditKind.REFUND, properties.packTenths(), null, "refund:" + tx.transactionId());
             } else {
@@ -141,7 +151,11 @@ public class ApplePurchaseService {
             int room = Math.max(0, rule.ceilingTenths() - account.getBalanceTenths());
             int grant = Math.min(rule.grantTenths(), room);
             if (grant > 0) {
-                ledger.post(userId, CreditKind.GRANT, grant, null, "grant:upgrade:" + tx.transactionId());
+                // review minor 4: a first subscription's grant is this cycle's grant, so the night job does not pay
+                // it again; an upgrade mid-cycle (Plus → Pro) gets the new tier's grant on top
+                String key = wasPaying ? "grant:upgrade:" + tx.transactionId()
+                        : "grant:" + CreditPeriods.start(Period.MONTH, account.getCycleAnchor(), CreditDays.today());
+                ledger.post(userId, CreditKind.GRANT, grant, null, key);
             }
         }
     }

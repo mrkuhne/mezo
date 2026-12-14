@@ -356,8 +356,14 @@ public final class ChatStore2 {
         } catch ChatStreamError.http(402) where !started {
             // mezo-r36n9.458: Free's question needs credit it does not have — the unlock sheet says so
             mark(question.id, .failed)
-            note(question.id, "Ehhez a kérdéshez most kevés a kredited.")
-            creditDenial = CreditPay.quickDenial
+            // mezo-r36n9.476: the stream says only 402 — judge it on the refreshed overview, not a stale tier
+            await CreditPay.refresh()
+            if let denial = CreditPay.refusal() {
+                note(question.id, "Ehhez a kérdéshez most kevés a kredited.")
+                creditDenial = denial
+            } else {
+                note(question.id, "Frissült a kereted. Kérdezd újra.")
+            }
             saveCache()
             return
         } catch ChatStreamError.http(400) where !started && !heard && withPhotos && !reuploaded {

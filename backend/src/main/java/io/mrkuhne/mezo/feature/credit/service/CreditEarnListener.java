@@ -107,7 +107,12 @@ public class CreditEarnListener {
         try {
             CreditProperties.Earn rule = properties.earn();
             int amount = rule.tenths().getOrDefault(kind, 0);
-            if (amount <= 0 || rows.existsByCreatedByAndSourceKey(userId, sourceKey)) {
+            if (amount <= 0) {
+                return;
+            }
+            // review minor 9: the caps are counted under the account's row lock, so two saves at once cannot both pass
+            ledger.lockedAccount(userId);
+            if (rows.existsByCreatedByAndSourceKey(userId, sourceKey)) {
                 return;
             }
             Instant since = CreditDays.today().atStartOfDay(CreditDays.ZONE).toInstant();
