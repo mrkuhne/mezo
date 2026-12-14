@@ -68,7 +68,7 @@ private struct MaKajaSlide: View {
         let d = brief.day
         Button(action: onOpen) {
             MaSlideShell(hue: VKHue.kaja.strong, hue2: VK.protein) {
-                Image("kaja-meal-main").resizable().scaledToFit()
+                ATArt("kaja-meal-main")
                     .frame(width: 180, height: 180)
                     .rotationEffect(.degrees(10))
                     .shadow(color: VKHue.kaja.strong.opacity(0.5), radius: 30)

@@ -126,7 +126,7 @@ struct SzExpertOrb: View {
         Circle()
             .fill(LinearGradient(colors: [expert.sky[2], expert.sky[6]], startPoint: .topTrailing, endPoint: .bottomLeading))
             .overlay(Circle().strokeBorder(expert.light.opacity(0.35), lineWidth: 1))
-            .overlay(Image(expert.art).resizable().scaledToFit().frame(width: size * 0.66, height: size * 0.66))
+            .overlay(ATArt(expert.art).frame(width: size * 0.66, height: size * 0.66))
             .frame(width: size, height: size)
             .accessibilityHidden(true)
     }

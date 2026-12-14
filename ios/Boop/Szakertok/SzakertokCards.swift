@@ -253,7 +253,7 @@ struct SzSky: View {
                 [0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.55, 0.45], [1, 0.5], [0, 1], [0.5, 1], [1, 1],
             ], colors: expert.sky)
             Circle().fill(expert.hue.opacity(0.35)).frame(width: 220).blur(radius: 60).offset(x: 60, y: -20)
-            Image(expert.art).resizable().scaledToFit().frame(width: 130, height: 130)
+            ATArt(expert.art).frame(width: 130, height: 130)
                 .rotationEffect(.degrees(-8)).shadow(color: expert.hue.opacity(0.5), radius: 30)
                 .offset(x: 30, y: 26)
         }

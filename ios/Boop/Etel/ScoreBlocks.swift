@@ -99,7 +99,7 @@ struct ScoreTilesCard: View {
         return Button { onOpen(e) } label: {
             VStack(spacing: 6) {
                 if look.card?.shine == true, let art = ScoreDimensionLook.art(e.id), UIImage(named: art) != nil {
-                    Image(art).resizable().scaledToFit().frame(width: 38, height: 38).accessibilityHidden(true)
+                    ATArt(art).frame(width: 38, height: 38).accessibilityHidden(true)
                 } else {
                     ZStack {
                         Circle().fill(c.opacity(0.18)).frame(width: 34, height: 34)

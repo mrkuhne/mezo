@@ -19,7 +19,7 @@ struct MaPaintedCard<Ground: View, Content: View>: View {
                 ZStack(alignment: .topTrailing) {
                     ground()
                     if let art {
-                        Image(art).resizable().scaledToFit().frame(width: artSize, height: artSize)
+                        ATArt(art).frame(width: artSize, height: artSize)
                             .rotationEffect(.degrees(-8)).shadow(color: glow.opacity(0.55), radius: 28)
                             .offset(x: 24, y: 16)
                             .accessibilityHidden(true)
@@ -55,7 +55,7 @@ extension View {
                     LinearGradient(colors: [hue.opacity(0.42), hue.opacity(0.12), VK.ground.opacity(0.9)],
                                    startPoint: .topTrailing, endPoint: .bottomLeading)
                     if let art {
-                        Image(art).resizable().scaledToFit().frame(width: artSize, height: artSize)
+                        ATArt(art).frame(width: artSize, height: artSize)
                             .rotationEffect(.degrees(-8)).shadow(color: hue.opacity(0.5), radius: 20)
                             .offset(x: 14, y: -10)
                             .accessibilityHidden(true)

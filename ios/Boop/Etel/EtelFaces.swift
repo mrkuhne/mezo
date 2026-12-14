@@ -248,7 +248,7 @@ struct EtelMedallion: View {
 
     var body: some View {
         if look.card?.shine == true, let art = Self.kajaArt(glyph), UIImage(named: art) != nil {
-            Image(art).resizable().scaledToFit()
+            ATArt(art)
                 .frame(width: size * 1.05, height: size * 1.05)
                 .frame(width: size, height: size)
                 .accessibilityHidden(true)

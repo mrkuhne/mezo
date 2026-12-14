@@ -303,7 +303,7 @@ struct AtriumShell: View {
 struct AtriumRoomBackdrop: View {
     let room: ATRoom
     @Environment(\.colorScheme) private var scheme
-    @AppStorage("atriumContrast") private var contrast: Double = 0.5
+    @AppStorage("atriumContrast") private var contrast: Double = 0.62
 
     /// Round 2 (owner: „1-1ben olyasmi kéne"): the reference's sunlit atrium as a real photograph behind every page,
     /// one view of the same place per page; the crystal tiles float in front of it. Night: the same room, dimmed.

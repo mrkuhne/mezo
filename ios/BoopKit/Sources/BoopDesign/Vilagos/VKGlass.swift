@@ -59,7 +59,7 @@ public struct VKCrystal<S: InsettableShape>: View {
     var depth: CGFloat
     /// Round 3/b demo control: 0 = round 3 as first shown, 1 = most contrast against the photo (frost, film, rim, glow,
     /// shadow and thickness all grow). Written by the app's contrast slider.
-    @AppStorage("atriumContrast") private var contrast: Double = 0.5
+    @AppStorage("atriumContrast") private var contrast: Double = 0.62
     public init(_ shape: S, dark: Bool = false, depth: CGFloat = 6) { self.shape = shape; self.dark = dark; self.depth = depth }
     public var body: some View {
         let c = CGFloat(contrast)
@@ -69,7 +69,7 @@ public struct VKCrystal<S: InsettableShape>: View {
             shape.fill(Color(hex: 0x4A3E28)).blur(radius: 16).offset(y: 10 + d).opacity(dark ? 0.55 : 0.15 + 0.22 * c)
                 .mask { outside }
             // the block's thickness: its lower face catching the light, seen only outside the clear face
-            shape.fill(LinearGradient(colors: [.white.opacity(dark ? 0.14 : 0.80), .white.opacity(dark ? 0.05 : 0.45)],
+            shape.fill(LinearGradient(colors: [.white.opacity(dark ? 0.14 : 0.95), .white.opacity(dark ? 0.05 : 0.60)],
                                       startPoint: .top, endPoint: .bottom))
                 .overlay(shape.strokeBorder(.white.opacity(dark ? 0.24 : 1), lineWidth: 1))
                 .offset(x: d * 0.35, y: d)
@@ -78,14 +78,17 @@ public struct VKCrystal<S: InsettableShape>: View {
             face(c)
             // a faint milky film so type stays readable
             shape.fill(LinearGradient(colors: dark ? [.black.opacity(0.10), .black.opacity(0.22)]
-                                                   : [.white.opacity(0.16 + 0.22 * c), .white.opacity(0.05 + 0.16 * c)],
+                                                   : [.white.opacity(0.10 + 0.16 * c), .white.opacity(0.02 + 0.08 * c)],
                                       startPoint: .topLeading, endPoint: .bottomTrailing))
             // the reflections: a glint from the top-left and one diagonal streak across the slab
             shape.fill(LinearGradient(stops: [.init(color: .white.opacity(dark ? 0.12 : 0.50 + 0.30 * c), location: 0),
                                               .init(color: .white.opacity(0), location: 0.32),
                                               .init(color: .white.opacity(0), location: 0.52),
-                                              .init(color: .white.opacity(dark ? 0.06 : 0.20 + 0.22 * c), location: 0.58),
-                                              .init(color: .white.opacity(0), location: 0.68)],
+                                              .init(color: .white.opacity(dark ? 0.06 : 0.26 + 0.22 * c), location: 0.58),
+                                              .init(color: .white.opacity(0), location: 0.66),
+                                              .init(color: .white.opacity(0), location: 0.72),
+                                              .init(color: .white.opacity(dark ? 0.04 : 0.16 + 0.12 * c), location: 0.75),
+                                              .init(color: .white.opacity(0), location: 0.79)],
                                       startPoint: .topLeading, endPoint: .bottomTrailing))
             // the thick edge glowing from inside, as polished glass does
             shape.inset(by: 1.5).strokeBorder(.white.opacity(dark ? 0.16 : 0.60 + 0.35 * c), lineWidth: 5 + 3 * c).blur(radius: 3.5)
@@ -106,8 +109,8 @@ public struct VKCrystal<S: InsettableShape>: View {
             // clear glass (it bends the photo) over a thin veil of frost (it softens it), so the tile reads as the
             // reference's see-through slab: neither a sharp window nor a white card
             ZStack {
-                shape.fill(.ultraThinMaterial).opacity(dark ? 0.75 : 0.40 + 0.38 * c)
-                Color.clear.glassEffect(.clear.tint(dark ? .black.opacity(0.20) : .white.opacity(0.06)), in: shape)
+                shape.fill(.ultraThinMaterial).opacity(dark ? 0.70 : 0.12 + 0.30 * c)
+                Color.clear.glassEffect(.clear.tint(dark ? .black.opacity(0.20) : .white.opacity(0.04)), in: shape)
             }
         } else {
             shape.fill(.ultraThinMaterial).opacity(dark ? 1 : 0.6)
@@ -198,7 +201,7 @@ public struct VKGlossIcon: View {
 
     public var body: some View {
         if let name = (art ?? Self.bySymbol[symbol]).map({ "kaja-" + $0 }), UIImage(named: name) != nil {
-            Image(name).resizable().scaledToFit().frame(width: size * 1.8, height: size * 1.8).accessibilityHidden(true)
+            VKPicture(name).frame(width: size * 1.8, height: size * 1.8).accessibilityHidden(true)
         } else {
             gloss
         }

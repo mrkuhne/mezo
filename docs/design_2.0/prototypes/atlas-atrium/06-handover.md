@@ -21,6 +21,15 @@ kept; (2) the reference's glass is glossy and see-through, ours was solid — �
   baseline cards under the heroes (for example Heti tanulás with its red target picture) keep their own look; dark
   mode is the dimmed day photo; no new recording; `xcodebuild test` not rerun on round-3 code.
 
+### Round 3/c (2026-12-14, owner: contrast 62 with the slider kept; boxes still not glassy enough; replace the remaining pictures)
+
+- Contrast default **0.62**, slider kept. Glass clearer at the same contrast: frost 0.12 + 0.30·c (was 0.40 + 0.38·c),
+  milky film halved, a second reflection streak, a brighter thickness edge.
+- The icon tile moved into the kit (`VKArtTile`, `VKPicture`; the app's `ATArt` is an alias): `VKGlossIcon`,
+  `VKMacroIcon`, the Ma painted cards (Rutin, Szokások), Napló's four moments, Szakértők, the Étel score faces and the
+  Ma day carousel now draw the reference's tiles for every mapped picture (food, training and general icons).
+- Not rerun: `xcodebuild test`; dark mode not rechecked.
+
 ### Round 3/b (2026-12-14, owner: too little contrast between photo and cards; lame custom icons; the four icons beside the calendar say little)
 
 - **Contrast slider** (demo control, shown while the `atriumContrastSlider` default is on; value `atriumContrast`, 0–1,

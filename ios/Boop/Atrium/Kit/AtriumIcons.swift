@@ -40,53 +40,14 @@ struct ATIconTile: View {
     }
 }
 
-/// Drop-in for `Image("kaja-ikon-…").resizable().scaledToFit()`: on Atrium it draws the reference-style tile for the
-/// picture's subject; anywhere else, or for a picture with no mapping, the original picture.
-struct ATArt: View {
-    let name: String
-    init(_ name: String) { self.name = name }
-
-    var body: some View {
-        if AtriumLook.isOn, let m = Self.map[name] {
-            GeometryReader { g in
-                ATIconTile(symbol: m.0, sage: m.1, size: min(g.size.width, g.size.height, 92) * 0.86)
-                    .frame(width: g.size.width, height: g.size.height)
-            }
-        } else {
-            Image(name).resizable().scaledToFit()
-        }
-    }
-
-    /// picture → (glyph, sage tile?)
-    static let map: [String: (String, Bool)] = [
-        "kaja-ikon-target": ("scope", true), "kaja-ikon-question": ("questionmark", false),
-        "kaja-ikon-trend": ("chart.line.uptrend.xyaxis", true), "kaja-ikon-checkin": ("face.smiling", true),
-        "kaja-ikon-sleep": ("moon.zzz", true), "kaja-ikon-deep-sleep": ("moon.zzz.fill", true),
-        "kaja-ikon-sleep-time": ("bed.double", false), "kaja-ikon-bed": ("bed.double", false),
-        "kaja-ikon-load": ("flame", true), "kaja-ikon-recovery": ("leaf", true), "kaja-ikon-steps": ("figure.walk", false),
-        "kaja-ikon-ball": ("figure.run", true), "kaja-edzes-dumbbell": ("dumbbell", true),
-        "kaja-edzes-calendar": ("calendar", false), "kaja-ikon-journal": ("book.closed", true),
-        "kaja-ikon-morning": ("sun.horizon", false), "kaja-ikon-evening": ("moon.stars", false),
-        "kaja-ikon-gear": ("gearshape", false), "kaja-ikon-mic": ("mic", true), "kaja-ikon-photo": ("camera", true),
-        "kaja-ikon-gallery": ("photo", false), "kaja-ikon-chat": ("bubble.left", true),
-        "kaja-ikon-search": ("magnifyingglass", false), "kaja-ikon-heart-rate": ("heart", true),
-        "kaja-ikon-hrv": ("waveform.path.ecg", false), "kaja-ikon-ecg": ("waveform.path.ecg", false),
-        "kaja-ikon-supplements": ("pills", false), "kaja-ikon-caffeine": ("cup.and.saucer", false),
-        "kaja-ikon-weight": ("scalemass", false), "kaja-ikon-body-fat": ("percent", false), "kaja-ikon-bell": ("bell", false),
-        "kaja-ikon-barcode": ("barcode.viewfinder", false), "kaja-ikon-text": ("text.alignleft", false),
-        "kaja-ikon-file": ("doc", false), "kaja-ikon-facts": ("list.bullet", false), "kaja-ikon-memory": ("brain", true),
-        "kaja-ikon-experts": ("person.3", false), "kaja-ikon-swim": ("figure.pool.swim", true),
-        "kaja-ikon-cycling": ("figure.outdoor.cycle", true), "kaja-ikon-hike": ("figure.hiking", true),
-        "kaja-ikon-yoga": ("figure.mind.and.body", true), "kaja-ikon-react-good": ("hand.thumbsup", true),
-        "kaja-ikon-react-bad": ("hand.thumbsdown", false), "kaja-ikon-react-neutral": ("minus", false),
-    ]
-}
+/// Drop-in for `Image("kaja-…").resizable().scaledToFit()` — the kit's `VKArt` (round 3/c moved the mapping there).
+typealias ATArt = VKPicture
 
 /// The demo's contrast slider (owner: „tudsz csinálni kontrast slidert hogy megnézzük hogy jobb?”): one value from
 /// 0 (round 3 as shown) to 1, read live by every glass block and the room photo. Shown while `atriumContrastSlider`
 /// is on (set on the simulator for the review).
 struct ATContrastSlider: View {
-    @AppStorage("atriumContrast") private var contrast: Double = 0.5
+    @AppStorage("atriumContrast") private var contrast: Double = 0.62
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "circle.lefthalf.filled").font(.system(size: 15, weight: .semibold)).foregroundStyle(AT.ink2)

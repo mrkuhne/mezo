@@ -37,7 +37,7 @@ public struct VKMacroIcon: View {
     var size: CGFloat
     public init(macro: VKMacro, size: CGFloat = 18) { self.macro = macro; self.size = size }
     public var body: some View {
-        Image(macro.art).resizable().scaledToFit().frame(width: size, height: size).accessibilityHidden(true)
+        VKPicture(macro.art).frame(width: size, height: size).accessibilityHidden(true)
     }
 }
 

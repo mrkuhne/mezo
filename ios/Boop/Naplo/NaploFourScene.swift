@@ -97,7 +97,7 @@ struct NaploFourScene: View {
                     Circle().strokeBorder(VK.ink3, style: StrokeStyle(lineWidth: 2, dash: [4, 4]))
                 }
                 if selected == m.slot { Circle().strokeBorder(VK.fg.opacity(0.8), lineWidth: 1.5).padding(-4) }
-                Image(Self.art[m.slot] ?? "kaja-ikon-checkin").resizable().scaledToFit().padding(12)
+                ATArt(Self.art[m.slot] ?? "kaja-ikon-checkin").padding(12)
                     .opacity(isDone || isNow ? 1 : 0.45).accessibilityHidden(true)
                 if isDone {
                     Image(systemName: "checkmark").font(.caption.weight(.heavy)).foregroundStyle(VK.onHue)
@@ -209,7 +209,7 @@ struct NaploAverageCarousel: View {
             ZStack(alignment: .topTrailing) {
                 LinearGradient(colors: [look.hue.opacity(0.55), look.hue2.opacity(0.20), VK.ground.opacity(0.9)],
                                startPoint: .topTrailing, endPoint: .bottomLeading)
-                Image(look.art).resizable().scaledToFit().frame(width: 150, height: 150)
+                ATArt(look.art).frame(width: 150, height: 150)
                     .rotationEffect(.degrees(10)).shadow(color: look.hue.opacity(0.5), radius: 30)
                     .offset(x: 30, y: -10).accessibilityHidden(true)
             }
