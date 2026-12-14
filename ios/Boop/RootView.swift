@@ -31,6 +31,8 @@ struct RootView: View {
     /// „Mit tud rólam Boop” (`mezo-r36n9.319`): facts, people, the portrait, use.
     @State private var tudas: TudasStore?
     @State private var aHeted: AHetedStore?
+    /// The bell (`mezo-r36n9.460`): what waits on him, and its small per-account memory.
+    @State private var csengo: CsengoModel?
     /// Boop szakértői (`mezo-r36n9.362`): the Ma row's cards and the page.
     @State private var szakertok: SzakertokStore?
     @State private var szokasok: HabitStore?
@@ -117,6 +119,7 @@ struct RootView: View {
         .environment(dayReviews)
         .environment(tudas)
         .environment(aHeted)
+        .environment(csengo)
         .environment(szakertok)
         .environment(szokasok)
         .environment(learningPause)
@@ -169,7 +172,7 @@ struct RootView: View {
             session.storePhotos(in: nil)
             Task { await WorkoutLiveActions.activities.endAll() }     // a workout card never outlives the account
             ritmus?.retire(); link = nil; morning = nil; ritmus = nil; food = nil; train = nil; cache = nil; workoutFolder = nil
-            penz = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; tudas?.clear(); tudas = nil; learningPause = nil; szakertok?.clear(); szakertok = nil; szokasok?.clear(); szokasok = nil; aHeted = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
+            penz = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; tudas?.clear(); tudas = nil; learningPause = nil; szakertok?.clear(); szakertok = nil; szokasok?.clear(); szokasok = nil; aHeted = nil; if let c = csengo { Task { await c.signOut() } }; csengo = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
             BackgroundSyncHost.ritmus = nil; return
         }
         if link?.userId != me.id {
@@ -216,6 +219,7 @@ struct RootView: View {
                                       drafts: HabitDraftStore(directory: RitmusEnvironment.directories(for: me.id).outbox.deletingLastPathComponent()))
                 Task { await SzokasokPreview.primeCache(previewCache) }
                 aHeted = UserDefaults.standard.string(forKey: "previewAHeted") == nil ? nil : AHetedPreview.store(flagsURL: nil)
+                csengo = CsengoModel(state: CsengoState(url: nil))
                 learningPause = LearningPauseStore(client: LearningPauseClient(raw: tdRaw))
                 Task { await SulyPreview.primeCache(previewCache) }
                 sport = SportPreview.store(cache: cache)
@@ -259,6 +263,8 @@ struct RootView: View {
             aHeted = AHetedStore(client: AHetedClient(raw: session.raw), tudas: TudasClient(raw: session.raw), cache: cache,
                                  flagsURL: RitmusEnvironment.directories(for: me.id).outbox.deletingLastPathComponent()
                                      .appendingPathComponent("aheted-flags.json"))
+            csengo = CsengoModel(state: CsengoState(url: RitmusEnvironment.directories(for: me.id).outbox
+                .deletingLastPathComponent().appendingPathComponent("csengo.json")))
             learningPause = LearningPauseStore(client: LearningPauseClient(raw: session.raw))
             let rutinDrafts = RutinDraftStore(directory: RitmusEnvironment.directories(for: me.id).outbox.deletingLastPathComponent())
             let raw = session.raw, body = testadatok, liveFood = food

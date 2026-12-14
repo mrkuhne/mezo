@@ -126,17 +126,7 @@ extension EvadWallID {
 /// Next week's menu is waiting for his approval: an `.expires` card from the menu day on until the week starts
 /// (it may ring, within the wall's two-a-day cap — decision #35). Nil when there is nothing to approve.
 public func evadMenuCandidate(_ o: EvadOverview, now: Date, calendar: Calendar = .current) -> WallCandidate? {
-    guard let m = o.menu, m.status == "proposed", let menuDay = m.menuDay else { return nil }
-    let p = m.weekStart.split(separator: "-").compactMap { Int($0) }
-    var greg = Calendar(identifier: .gregorian); greg.timeZone = calendar.timeZone
-    guard p.count == 3, let weekStart = greg.date(from: DateComponents(year: p[0], month: p[1], day: p[2])) else {
-        return nil
-    }
-    let today = greg.startOfDay(for: now)
-    guard today < weekStart else { return nil }
-    let daysBefore = greg.dateComponents([.day], from: today, to: weekStart).day ?? 99
-    let dow = 7 - daysBefore // days before next Monday → 6 = vasárnap … 0 = hétfő
-    guard dow >= menuDay else { return nil }
+    guard let m = o.menu, let weekStart = evadMenuDueWeekStart(m, now: now, calendar: calendar) else { return nil }
     return WallCandidate(
         id: EvadWallID.menu + m.weekStart, role: .expires, kind: .teendo, area: WallSources.evad,
         expiresAt: weekStart,
@@ -145,6 +135,27 @@ public func evadMenuCandidate(_ o: EvadOverview, now: Date, calendar: Calendar =
         primary: "Átnézem",
         settled: "Heti menü átnézve",
         why: "A kiválasztott receptjeidből állítottam össze \(evadWeekRange(m.weekStart)) hétre, az edzésnapjaidhoz igazítva. Amíg nem hagyod jóvá, semmi sem kerül a napi tervedbe.")
+}
+
+/// Next week's menu waits for his approval now (`proposed`, the menu day reached, the week not yet started): the
+/// week's first day, or nil. The wall's card and the bell (mezo-r36n9.460) share this one rule.
+public func evadMenuDueWeekStart(_ m: EvadMenuStatus, now: Date, calendar: Calendar = .current) -> Date? {
+    guard m.status == "proposed", let menuDay = m.menuDay, let weekStart = evadWeekStartDate(m.weekStart, calendar: calendar)
+    else { return nil }
+    var greg = Calendar(identifier: .gregorian); greg.timeZone = calendar.timeZone
+    let today = greg.startOfDay(for: now)
+    guard today < weekStart else { return nil }
+    let daysBefore = greg.dateComponents([.day], from: today, to: weekStart).day ?? 99
+    let dow = 7 - daysBefore // days before next Monday → 6 = vasárnap … 0 = hétfő
+    return dow >= menuDay ? weekStart : nil
+}
+
+/// `yyyy-MM-dd` as the start of that day in `calendar`'s zone.
+public func evadWeekStartDate(_ iso: String, calendar: Calendar = .current) -> Date? {
+    let p = iso.split(separator: "-").compactMap { Int($0) }
+    var greg = Calendar(identifier: .gregorian); greg.timeZone = calendar.timeZone
+    guard p.count == 3 else { return nil }
+    return greg.date(from: DateComponents(year: p[0], month: p[1], day: p[2]))
 }
 
 /// Whether `iso` (`yyyy-MM-dd`) is before today — a past day's meal is not swapped.

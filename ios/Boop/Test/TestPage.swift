@@ -187,6 +187,7 @@ struct TestPage: View {
                     Text(dateLine).font(.subheadline).foregroundStyle(VK.ink2)
                 }
                 Spacer(minLength: 0)
+                CsengoBell()
             }
             .padding(.top, 6)
             if !week.isEmpty {

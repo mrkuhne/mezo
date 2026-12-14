@@ -99,6 +99,7 @@ private struct EdzesFulHero: View {
                     Text("\(model.dayTitle) · \(model.dateLine)").font(.subheadline).foregroundStyle(VK.ink2)
                 }
                 Spacer()
+                CsengoBell()
                 Button(action: actions.openSettings) {
                     Image(systemName: "slider.horizontal.3").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
                         .frame(width: 44, height: 44)

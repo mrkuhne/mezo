@@ -176,6 +176,7 @@ struct MaPage: View {
                 }
             }
             Spacer()
+            CsengoBell()
             Button(action: openAccount) {
                 Image(systemName: "person.crop.circle").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
                     .frame(width: 44, height: 44)

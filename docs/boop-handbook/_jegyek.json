@@ -5230,5 +5230,16 @@
     "szulo": "mezo-r36n9",
     "cim": "Boop lássa a tegnapot és az utolsó beírt értékeidet",
     "mit_kapsz": "Boop minden válasznál látja az elmúlt napok edzéseit, és ha ma még nem írtál be valamit (étel, alvás, súly), az utolsó beírt értéket a dátumával. Így nem tervez úgy, mintha tegnap nem edzettél volna."
+  },
+  "mezo-r36n9.460": {
+    "tipus": "Funkció",
+    "szakasz": "Kezdőlap",
+    "terulet": [
+      "Boop"
+    ],
+    "session": "Boop — értesítések a csengő mögött",
+    "szulo": "mezo-r36n9",
+    "cim": "Értesítések a csengő mögött",
+    "mit_kapsz": "Minden fül tetején egy csengő, rajta a szám, hány teendő vár rád. Koppintásra egy lap nyílik kártyákkal (kész a jövő heti menü, lezárhatod a hetet, nyitva az esti bejelentkezés, holnap reggel mérj), és mindegyik gomb oda visz, ahol elintézed. A menünél és a mérésnél a telefon is szól."
   }
 }

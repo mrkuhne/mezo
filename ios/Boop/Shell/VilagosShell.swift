@@ -18,6 +18,16 @@ struct VilagosShell: View {
     @State private var paths: [VKTab: [ShellPage]] = [:]
     @Namespace private var zoom
     @Environment(AHetedStore.self) private var aHetedStore: AHetedStore?
+    /// The bell (`mezo-r36n9.460`): its model, the stores it reads, its sheet.
+    @Environment(CsengoModel.self) private var csengo: CsengoModel?
+    @Environment(EvadStore.self) private var evad: EvadStore?
+    @Environment(SulyStore.self) private var suly: SulyStore?
+    @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
+    @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var bellOpen = false
+    /// The screen a card's button asked for: opened once the sheet is down.
+    @State private var bellScreen: String?
 
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
     @Environment(MorningStore.self) private var morning: MorningStore?
@@ -63,6 +73,19 @@ struct VilagosShell: View {
             .askBoopAccessory(shown: (paths[tab] ?? []).isEmpty) { open(.chat) }
             .tint(VK.ink)
         }
+        .environment(\.openBell, { bellOpen = true })
+        .sheet(isPresented: $bellOpen, onDismiss: {
+            if let s = bellScreen { bellScreen = nil; openScreen(s) }
+        }) {
+            if let csengo {
+                CsengoSheet(model: csengo) { screen in bellScreen = screen; bellOpen = false }
+                    .vkSheetStyle([.large])
+            }
+        }
+        .task { await loadForBell() }
+        .task(id: bellKey) { await refreshBell() }
+        .onChange(of: scenePhase) { _, p in if p == .active { Task { await refreshBell() } } }
+        .onChange(of: bellOpen) { _, open in if open { Task { await refreshBell() } } }
         .background { if let morning { MorningTriggers(store: morning) } }
         .onAppear { if let d = router?.takeDestination() { route(d) } }
         .onChange(of: router?.destination) { _, d in if d != nil, let d = router?.takeDestination() { route(d) } }
@@ -71,7 +94,27 @@ struct VilagosShell: View {
         .onChange(of: router?.workoutAsked) { _, asked in if asked == true { open(.tab(.edzes)) } }
         #if DEBUG
         .onAppear(perform: applyPreview)
+        .onAppear { if UserDefaults.standard.bool(forKey: "previewBell") { bellOpen = true } }
         #endif
+    }
+
+    /// What the bell's to-dos read: a change to any of them (the menu's state, A heted, today's ledger, the
+    /// weigh-ins, the tab) recomputes the bell.
+    private var bellKey: String {
+        let ledger = ritmus.map { $0.ledger.ledger(for: $0.today) }
+        return [evad?.overview?.menu?.status ?? "-", evad?.overview?.menu?.weekStart ?? "-",
+                "\(aHetedStore?.cardOpen ?? false)", "\(ledger?.checkIns.count ?? -1)", "\(ledger?.close != nil)",
+                "\(suly?.snapshot?.logs.count ?? -1)", "\(testadatok?.card?.minWeighInDays ?? 0)", tabRaw].joined(separator: "|")
+    }
+
+    private func refreshBell() async {
+        await csengo?.refresh(evad: evad, aHeted: aHetedStore, ritmus: ritmus, suly: suly, testadatok: testadatok)
+    }
+
+    /// The bell reads the menu and the weigh-ins from any tab: if Ma has not loaded them yet, load them (cached first).
+    private func loadForBell() async {
+        if RutinFeature.enabled, evad?.overview == nil { await evad?.load() }
+        if suly?.snapshot == nil { await suly?.load() }
     }
 
     private var plusRole: TabRole {
@@ -156,7 +199,7 @@ struct VilagosShell: View {
         case "alvas": push(.room(RoomEntry(.alvas)))
         case "suly": push(.room(RoomEntry(.suly)))
         case "testadatok": push(.testadatok(.page))
-        case "a_heted": push(.aHeted)
+        case "a_heted": if aHetedStore != nil { push(.aHeted) }   // never an empty page
         default: break
         }
     }

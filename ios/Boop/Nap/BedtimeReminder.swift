@@ -199,6 +199,9 @@ final class ReminderPresenter: NSObject, UNUserNotificationCenterDelegate, Senda
     /// the shell appears and presents it.
     @MainActor func handleTap(route: String?) {
         guard let route else { return }
+        // the bell's two loud to-dos (mezo-r36n9.460): next week's menu, the Súly room
+        if route == CsengoRoute.menu { RitmusRouter.shared.go(.room(RoomEntry(.fuel, sub: "menu"))); return }
+        if route == CsengoRoute.suly { RitmusRouter.shared.go(.room(RoomEntry(.suly))); return }
         if route == MealJobWatcher.notificationRoute { RitmusRouter.shared.go(.room(RoomEntry(.fuel))) }
         else if let cover = RitmusCover(route: route) { RitmusRouter.shared.open(cover) }
         else if RitmusRouter.shared.openWorkout(route: route) {}
