@@ -3266,5 +3266,18 @@
       "mezo-r36n9.467"
     ],
     "mi_valtozott": "Ha Boop a beszélgetésben összerakott és elmentett egy edzést mára, eddig csak a beszélgetésből lehetett elindítani. Mostantól az Edzés fül tetején is ott van („Boop · mára”, a neve, a hossza, a gyakorlatok száma, Indítás), amíg el nem kezded. Ha a tervezett edzés mellé kérted, alatta „Inkább a tervezettet csinálom”: akkor a tervezett kerül vissza a tetejére, Boop edzése megmarad."
+  },
+  "acda2b057": {
+    "cim": "Értesítések a csengő mögött",
+    "datum": "2026-12-14",
+    "tipus": "Fejlesztés",
+    "hova": [
+      "iPhone app"
+    ],
+    "szakasz": "B5",
+    "jegyek": [
+      "mezo-r36n9.460"
+    ],
+    "mi_valtozott": "Minden fül fejlécében csengő: a szám mutatja, hány teendő vár rád. Koppintásra kinyílik a lap kártyánként egy gombbal, ami egyenesen a helyére visz: kész a jövő heti menü (jóváhagyáshoz), lezárhatod a hetet, nyitva az esti bejelentkezés, és ha ezen a héten kevés a mérés, holnap reggel mérj. „Később” éjfélig félreteszi, a „Korábban” alatt az elintézettek és a kész bevásárlólista. A kész menü és a hiányzó mérés a telefonon is szól (a menü ideje után fél órával, illetve este 8-kor), és nem szól, ha közben elintézted."
   }
 }
