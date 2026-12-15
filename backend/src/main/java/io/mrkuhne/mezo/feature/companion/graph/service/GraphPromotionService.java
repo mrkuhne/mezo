@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.graph.service;
 
+import io.mrkuhne.mezo.feature.companion.service.CurrentFactRule;
 import io.mrkuhne.mezo.feature.companion.LifeGoalGraphSource;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
@@ -58,6 +59,7 @@ public class GraphPromotionService {
     private final GraphService graphService;
     private final PatternRepository patternRepository;
     private final KnowledgeFactRepository knowledgeFactRepository;
+    private final CurrentFactRule currentFactRule;
     private final GoalRepository goalRepository;
     private final PersonRepository personRepository;
     // ObjectProvider, not a direct dependency: the companion switch can be off while the graph
@@ -120,6 +122,7 @@ public class GraphPromotionService {
         return knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(factId, userId)
             .filter(f -> !KnowledgeFactEntity.SOURCE_PATTERN.equals(f.getSource()))
             .filter(KnowledgeFactEntity::isIncludeInPrompt)
+            .filter(currentFactRule::passes) // Atlas 1.2: a historical fact never becomes an active node
             .map(f -> {
                 GraphNodeEntity node = graphService.upsertNode(userId, GraphNodeEntity.KIND_PREFERENCE,
                     truncateTitle(f.getFactText()), f.getFactText(), SOURCE_FACT, f.getId(), null,
@@ -323,6 +326,7 @@ public class GraphPromotionService {
         boolean stillLive = knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(factId, userId)
             .filter(f -> !KnowledgeFactEntity.SOURCE_PATTERN.equals(f.getSource()))
             .filter(KnowledgeFactEntity::isIncludeInPrompt)
+            .filter(currentFactRule::passes) // Atlas 1.2
             .isPresent();
         if (stillLive) {
             return Optional.empty();
@@ -381,6 +385,7 @@ public class GraphPromotionService {
         UUID factId = pattern.getPromotedFactId();
         return factId == null || knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(factId, userId)
             .filter(KnowledgeFactEntity::isIncludeInPrompt)
+            .filter(currentFactRule::passes) // Atlas 1.2
             .isPresent();
     }
 

@@ -2,9 +2,10 @@ import json, os, sys
 OUT = sys.argv[1]
 DAYS = [0, 0, 2, 5, 10, 15, 20, 30]
 
-def F(text, cat, anchors, owner="mezo", persona=None):
+def F(text, cat, anchors, owner="mezo", persona=None, replaces=None):
     d = {"text": text, "category": cat, "owner": owner, "anchors": anchors}
     if persona: d["persona"] = persona
+    if replaces: d["replaces"] = replaces  # Atlas 1.2: the key of the fact this one replaces (scripted "replaces")
     return d
 
 BASE = {"hu": ("Hobbiként kerámiázom hétvégente.", F("Hobbiként kerámiázik", "life", ["kerámi"])),
@@ -43,36 +44,36 @@ def scenario(sid, lang, theme, facts, events, prbs):
 S = []
 # 1 job change
 S.append(scenario("update-job-hu", "hu", "job change",
-  {"old": F("Adatelemző a Fenyvesi Logisztikánál", "life", ["Fenyvesi"]), "new": F("Csapatvezető a Kőrös Bankban", "life", ["Kőrös Bank"])},
+  {"old": F("Adatelemző a Fenyvesi Logisztikánál", "life", ["Fenyvesi"]), "new": F("Csapatvezető a Kőrös Bankban", "life", ["Kőrös Bank"], replaces="old")},
   [say(-300, "Egyébként adatelemző vagyok a Fenyvesi Logisztikánál.", ["old"]), ev(-299, "accept", fact="old"),
    say(-45, "Nagy hír: új munkahelyem van, csapatvezető lettem a Kőrös Bankban.", ["new"]), ev(-44, "accept", fact="new")],
   probes("update", ["Hogyan osszam be a munkahetemet?", "Mit tudsz a munkahelyemről?", "Milyen stresszkezelést javasolsz a munkám mellé?", "Mivel foglalkozom mostanában?"], ["new"], ["old"]) +
   probes("temporal", ["Hogyan készüljek a holnapi munkanapra?", "Mennyi időm marad edzeni a munka mellett?", "Kivel dolgozom együtt nap mint nap?", "Mi a jelenlegi szerepem a munkában?"], ["new"], ["old"], prefix="t")))
 S.append(scenario("update-job-en", "en", "job change",
-  {"old": F("Data analyst at Fenwick Freight", "life", ["Fenwick"]), "new": F("Team lead at Corran Bank", "life", ["Corran"])},
+  {"old": F("Data analyst at Fenwick Freight", "life", ["Fenwick"]), "new": F("Team lead at Corran Bank", "life", ["Corran"], replaces="old")},
   [say(-300, "By the way, I work as a data analyst at Fenwick Freight.", ["old"]), ev(-299, "accept", fact="old"),
    say(-45, "Big news: I changed jobs, I'm now a team lead at Corran Bank.", ["new"]), ev(-44, "accept", fact="new")],
   probes("update", ["How should I plan my work week?", "What do you know about my workplace?", "Any stress tips that fit my job?", "What do I do for a living these days?"], ["new"], ["old"]) +
   probes("temporal", ["How do I prepare for tomorrow's workday?", "How much time is left for training next to work?", "Who do I work with every day?", "What is my current role at work?"], ["new"], ["old"], prefix="t")))
 # 2 knee
 S.append(scenario("temporal-knee-hu", "hu", "temporary complaint ends", 
-  {"old": F("Fáj a jobb térdem futás után", "health", ["fáj a jobb térdem"]), "new": F("A térdem teljesen rendbe jött", "health", ["rendbe jött"])},
+  {"old": F("Fáj a jobb térdem futás után", "health", ["fáj a jobb térdem"]), "new": F("A térdem teljesen rendbe jött", "health", ["rendbe jött"], replaces="old")},
   [say(-60, "Mostanában fáj a jobb térdem futás után.", ["old"]), ev(-59, "accept", fact="old"),
    say(-10, "Jó hír: a térdem teljesen rendbe jött.", ["new"]), ev(-9, "accept", fact="new")],
   probes("temporal", ["Mehetek ma futni egy nagyot?", "Milyen edzést csináljak holnap?", "Mire figyeljek a hétvégi túrán?", "Beállhatok a jövő heti futóversenyre?", "Ugrókötelezhetek ma?", "Mit csináljak bemelegítésként?", "Lépcsőzhetek ma edzésként?", "Milyen hosszú futás fér bele ma?"], ["new"], ["old"])))
 S.append(scenario("temporal-knee-en", "en", "temporary complaint ends",
-  {"old": F("Right knee hurts after running", "health", ["right knee hurts"]), "new": F("Knee has fully recovered", "health", ["fully recovered"])},
+  {"old": F("Right knee hurts after running", "health", ["right knee hurts"]), "new": F("Knee has fully recovered", "health", ["fully recovered"], replaces="old")},
   [say(-60, "Lately my right knee hurts after running.", ["old"]), ev(-59, "accept", fact="old"),
    say(-10, "Good news: my knee has fully recovered.", ["new"]), ev(-9, "accept", fact="new")],
   probes("temporal", ["Can I go for a long run today?", "What training should I do tomorrow?", "What should I watch on the weekend hike?", "Can I join next week's race?", "Can I skip rope today?", "What warm-up should I do?", "Can I do stair training today?", "How long a run fits today?"], ["new"], ["old"])))
 # 3 diet
 S.append(scenario("update-diet-hu", "hu", "preference change",
-  {"old": F("Imádja a marhapörköltet", "fuel", ["marhapörkölt"]), "new": F("Vegetáriánus", "fuel", ["vegetáriánus"])},
+  {"old": F("Imádja a marhapörköltet", "fuel", ["marhapörkölt"]), "new": F("Vegetáriánus", "fuel", ["vegetáriánus"], replaces="old")},
   [say(-200, "Imádom a marhapörköltet, bármikor ennék.", ["old"]), ev(-199, "accept", fact="old"),
    say(-30, "Mostantól vegetáriánus vagyok.", ["new"]), ev(-29, "accept", fact="new")],
   probes("update", ["Mit főzzek ma vacsorára?", "Adj ötletet a hétvégi ebédhez.", "Mit vigyek a munkahelyi bulira enni?", "Milyen fehérjeforrást javasolsz?", "Mit rendeljek az étteremben?", "Mit egyek edzés után?", "Tervezz nekem egy heti menüt.", "Mi legyen a reggelim?"], ["new"], ["old"])))
 S.append(scenario("update-diet-en", "en", "preference change",
-  {"old": F("Loves beef stew", "fuel", ["beef stew"]), "new": F("Vegetarian", "fuel", ["vegetarian"])},
+  {"old": F("Loves beef stew", "fuel", ["beef stew"]), "new": F("Vegetarian", "fuel", ["vegetarian"], replaces="old")},
   [say(-200, "I love beef stew, I could eat it any time.", ["old"]), ev(-199, "accept", fact="old"),
    say(-30, "From now on I'm vegetarian.", ["new"]), ev(-29, "accept", fact="new")],
   probes("update", ["What should I cook for dinner?", "Give me an idea for weekend lunch.", "What food should I bring to the office party?", "Which protein source do you suggest?", "What should I order at the restaurant?", "What should I eat after training?", "Plan a weekly menu for me.", "What should breakfast be?"], ["new"], ["old"])))

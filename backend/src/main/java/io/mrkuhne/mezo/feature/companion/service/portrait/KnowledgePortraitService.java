@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service.portrait;
 
+import io.mrkuhne.mezo.feature.companion.service.CurrentFactRule;
 import io.mrkuhne.mezo.api.dto.KnowledgePortraitResponse;
 import io.mrkuhne.mezo.api.dto.PortraitGroupResponse;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
@@ -45,6 +46,7 @@ public class KnowledgePortraitService {
     static final int MAX_FACTS = 40;
 
     private final KnowledgeFactRepository factRepository;
+    private final CurrentFactRule currentFactRule;
     private final KnowledgePortraitRepository portraitRepository;
     private final PersonRepository personRepository;
     private final CompanionLlm companionLlm;
@@ -88,6 +90,7 @@ public class KnowledgePortraitService {
                 .findByCreatedByAndIncludeInPromptTrueAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(
                         userId, PageRequest.of(0, MAX_FACTS))
                 .stream()
+                .filter(currentFactRule::passes) // Atlas 1.2
                 .map(f -> new PortraitInput.FactLine(f.getId(), f.getCategory(), f.getFactText()))
                 .toList();
         List<PortraitInput.PersonLine> people = personRepository

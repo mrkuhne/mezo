@@ -80,6 +80,10 @@ class DriftSupersessionIT extends AbstractIntegrationTest {
         assertThat(old.getMutedReason()).isEqualTo(KnowledgeFactEntity.MUTED_SUPERSEDED);
         assertThat(old.getSupersededBy()).isEqualTo(fresh.getId());
         assertThat(old.getMutedAt()).isNotNull();
+        // Atlas 1.2 (mezo-r36n9.485.2): drift goes through the ONE supersession writer an accepted correction uses —
+        // its signature is the validity end, the day before the successor became true
+        assertThat(fresh.getValidFrom()).isNotNull();
+        assertThat(old.getValidTo()).isEqualTo(fresh.getValidFrom().minusDays(1));
     }
 
     @Test
@@ -124,6 +128,7 @@ class DriftSupersessionIT extends AbstractIntegrationTest {
         assertThat(old.isIncludeInPrompt()).isFalse();
         assertThat(old.getMutedReason()).isEqualTo(KnowledgeFactEntity.MUTED_USER);
         assertThat(old.getSupersededBy()).isNull();
+        assertThat(old.getValidTo()).as("Atlas 1.2: the supersession end goes with its link").isNull();
         assertThat(old.getMutedAt()).isNotNull();
     }
 }

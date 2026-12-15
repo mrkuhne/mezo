@@ -110,7 +110,9 @@ public class FactCandidateService {
      *  {@code mergeMemberIds}, a member the owner since deleted is simply skipped. */
     private FactCandidateResponse toResponse(UUID userId, LearnedFactEntity candidate) {
         if (!LearnedFactEntity.SOURCE_MERGE.equals(candidate.getSource()) || candidate.getMergeMemberIds() == null) {
-            return mapper.toFactCandidateResponse(candidate);
+            FactCandidateResponse response = mapper.toFactCandidateResponse(candidate);
+            response.setReplacesText(replacesText(userId, candidate));
+            return response;
         }
         List<KnowledgeFactEntity> members = knowledgeFactRepository.findAllById(candidate.getMergeMemberIds());
         List<String> mergeSources = candidate.getMergeMemberIds().stream()
@@ -119,6 +121,17 @@ public class FactCandidateService {
                 .map(KnowledgeFactEntity::getFactText)
                 .toList();
         return mapper.toFactCandidateResponse(candidate, mergeSources);
+    }
+
+    /** Atlas 1.2: „ezt váltja: …" — the replaced fact's CURRENT text, resolved live and owner-checked; only while
+     *  the switch is on (off, accepting supersedes nothing, so the card must not say it would). */
+    private String replacesText(UUID userId, LearnedFactEntity candidate) {
+        if (!atlas.supersedeOnCorrection() || candidate.getReplacesFactId() == null) {
+            return null;
+        }
+        return knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(candidate.getReplacesFactId(), userId)
+                .map(KnowledgeFactEntity::getFactText)
+                .orElse(null);
     }
 
     /** Accept/refine on an ordinary candidate just mints the fact. On a merge candidate (S9,

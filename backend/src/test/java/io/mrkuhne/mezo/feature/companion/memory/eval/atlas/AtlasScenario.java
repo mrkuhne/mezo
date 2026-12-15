@@ -14,8 +14,13 @@ import java.util.Map;
 public record AtlasScenario(String id, String lang, String theme, LocalDate anchor, Map<String, Fact> facts,
                             List<Event> events, List<Probe> probes) {
 
-    /** A memorable statement: its canonical text (what the scripted extractor proposes) and its match anchors. */
-    public record Fact(String text, String category, String owner, String persona, List<String> anchors) {
+    /**
+     * A memorable statement: its canonical text (what the scripted extractor proposes) and its match anchors.
+     * {@code replaces} (Atlas 1.2): the key of the fact this one replaces — the scripted extractor then proposes that
+     * fact's label when the extraction call offers one (switch {@code supersede-on-correction}).
+     */
+    public record Fact(String text, String category, String owner, String persona, List<String> anchors,
+                       String replaces) {
     }
 
     /**

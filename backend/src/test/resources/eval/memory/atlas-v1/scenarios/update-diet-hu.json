@@ -18,7 +18,8 @@
    "owner": "mezo",
    "anchors": [
     "vegetáriánus"
-   ]
+   ],
+   "replaces": "old"
   },
   "base": {
    "text": "Hobbiként kerámiázik",

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.feature.companion.service.CurrentFactRule;
 import io.mrkuhne.mezo.feature.companion.entity.DailySummaryEntity;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
@@ -175,6 +176,7 @@ public class CharacterHistoryReads {
     private final DailySummaryRepository dailySummaryRepository;
     private final PatternRepository patternRepository;
     private final KnowledgeFactRepository knowledgeFactRepository;
+    private final CurrentFactRule currentFactRule;
     private final WeeklyReviewRepository weeklyReviewRepository;
     private final JournalEntryRepository journalEntryRepository;
     private final GraphNodeRepository graphNodeRepository;
@@ -278,7 +280,7 @@ public class CharacterHistoryReads {
         List<KnowledgeFactEntity> facts = knowledgeFactRepository
                 .findByCreatedByAndIncludeInPromptTrueAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(
                         owner, PageRequest.of(0, HISTORY_FACT_CAP));
-        for (KnowledgeFactEntity fact : facts) {
+        for (KnowledgeFactEntity fact : currentFactRule.keepCurrent(facts)) { // Atlas 1.2
             String expertKey = FACT_CATEGORY_EXPERT.getOrDefault(fact.getCategory(), FALLBACK_FACT_EXPERT);
             String refId = "knowledge-fact:" + fact.getId();
             append(linesByExpert, refIdsByExpert, expertKey, cap(fact.getFactText(), FACT_TEXT_CAP_CHARS), refId);

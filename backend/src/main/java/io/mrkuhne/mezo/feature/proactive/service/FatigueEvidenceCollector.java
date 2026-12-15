@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.companion.service.CurrentFactRule;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
@@ -58,6 +59,7 @@ public class FatigueEvidenceCollector {
     private final MetricSeriesService metricSeriesService;
     private final PatternRepository patternRepository;
     private final KnowledgeFactRepository knowledgeFactRepository;
+    private final CurrentFactRule currentFactRule;
     private final ExperimentRepository experimentRepository;
     private final DiagnosisProperties properties;
     /** Memória mindenhol S9 (mezo-eq85.9): same lazy idiom as {@code MemoirGenerator
@@ -146,6 +148,8 @@ public class FatigueEvidenceCollector {
         knowledgeFactRepository
                 .findByCreatedByAndIncludeInPromptTrueAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(
                         userId, PageRequest.of(0, MAX_FACTS))
+                .stream()
+                .filter(currentFactRule::passes) // Atlas 1.2
                 .forEach(fact -> candidates.add(new EvidenceItem(
                         "fact", truncate(fact.getFactText()), null, "Tudástár",
                         null, null, null, null, null)));

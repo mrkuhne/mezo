@@ -269,6 +269,7 @@ public class KnowledgeFactService {
                 .findByCreatedByAndIncludeInPromptTrueAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(
                         userId, Pageable.unpaged())
                 .stream()
+                .filter(currentFactRule::passes) // Atlas 1.2: a historical fact is not presented as current
                 .sorted(order)
                 .toList();
         int cap = properties.facts().promptCap();
@@ -295,6 +296,7 @@ public class KnowledgeFactService {
                 .findByCreatedByAndSourceAndIncludeInPromptTrueAndCreatedAtGreaterThanEqualAndDeletedFalseOrderByCreatedAtDesc(
                         userId, KnowledgeFactEntity.SOURCE_PATTERN,
                         Instant.now().minus(ackDays, ChronoUnit.DAYS));
+        fresh = currentFactRule.keepCurrent(fresh); // Atlas 1.2
         if (fresh.isEmpty()) {
             return "";
         }
@@ -381,6 +383,7 @@ public class KnowledgeFactService {
                 .findByCreatedByAndOwnerInAndIncludeInPromptTrueAndSupersededByIsNullAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(
                         userId, owners, PageRequest.of(0, limit))
                 .stream()
+                .filter(currentFactRule::passes) // Atlas 1.2
                 .map(KnowledgeFactEntity::getFactText)
                 .toList();
     }
@@ -396,6 +399,7 @@ public class KnowledgeFactService {
             return Set.of();
         }
         return repository.findByIdInAndCreatedByAndIncludeInPromptTrueAndDeletedFalse(factIds, userId).stream()
+                .filter(currentFactRule::passes) // Atlas 1.2
                 .map(KnowledgeFactEntity::getId)
                 .collect(Collectors.toUnmodifiableSet());
     }
@@ -409,6 +413,7 @@ public class KnowledgeFactService {
     public Optional<String> liveText(UUID userId, UUID factId) {
         return repository.findByIdAndCreatedByAndDeletedFalse(factId, userId)
                 .filter(KnowledgeFactEntity::isIncludeInPrompt)
+                .filter(currentFactRule::passes) // Atlas 1.2
                 .map(KnowledgeFactEntity::getFactText);
     }
 

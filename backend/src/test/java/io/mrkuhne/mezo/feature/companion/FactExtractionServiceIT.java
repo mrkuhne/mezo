@@ -81,6 +81,20 @@ class FactExtractionServiceIT extends AbstractIntegrationTest {
                 .allSatisfy(n -> assertThat(n.getDeeplink()).isEqualTo("/mezo/rolad"));
     }
 
+    /** Atlas 1.2 off case: with supersede-on-correction off, no fact is offered and a "replaces" answer is ignored. */
+    @Test
+    void testExtractFromTurn_shouldIgnoreReplaces_whenTheAtlasSwitchIsOff() {
+        UUID userId = databasePopulator.populateUser("extract-replaces-off@test.local");
+        knowledgeFactPopulator.fact(userId, "Fáj a jobb térdem futás után", "health", 1);
+        String content = "a térdem rendbe jött [fake-facts:[" +
+                "{\"fact\":\"A térdem teljesen rendbe jött\",\"category\":\"health\",\"replaces\":\"F1\"}]]";
+
+        factExtractionService.extractFromTurn(userId, null, content, "örülök");
+
+        assertThat(pending(userId)).singleElement()
+                .satisfies(c -> assertThat(c.getReplacesFactId()).isNull());
+    }
+
     @Test
     void testExtractFromTurn_shouldPersistTheProposedOwner_whenValid() {
         UUID userId = databasePopulator.populateUser("extract-owner-valid@test.local");
