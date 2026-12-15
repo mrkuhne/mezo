@@ -6242,7 +6242,7 @@
     },
     "jegyek:mezo-r36n9.479": {
       "page_id": "4368968e-752b-81b8-9d5b-dcfa63b1eea2",
-      "hash": "c972b4484ec3"
+      "hash": "697fe01d6beb"
     },
     "jegyek:mezo-r36n9.481": {
       "page_id": "4368968e-752b-8155-a552-c29cf21e3a28",
@@ -6286,7 +6286,7 @@
     },
     "jegyek:mezo-r36n9.485.1": {
       "page_id": "4368968e-752b-818b-9278-febdcdfae1b0",
-      "hash": "f30cd2f0dfa9"
+      "hash": "ff4b370cae79"
     },
     "jegyek:mezo-r36n9.485.2": {
       "page_id": "4368968e-752b-81c3-b402-fcfab30bb893",
@@ -6379,6 +6379,10 @@
     "kiadasok:252fcc2": {
       "page_id": "4368968e-752b-8102-b563-f8f49cf6309f",
       "hash": "e2aa712a227e"
+    },
+    "dontesek:d-2026-12-14-fizetos-meres-3x": {
+      "page_id": "4378968e-752b-818a-8d6e-e6091ce78fe2",
+      "hash": "bf193c7c7b5b"
     }
   }
 }
