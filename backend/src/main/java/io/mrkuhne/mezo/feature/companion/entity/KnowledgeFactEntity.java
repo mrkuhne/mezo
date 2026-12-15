@@ -161,6 +161,11 @@ public class KnowledgeFactEntity extends OwnedEntity {
      *  A revived superseded fact drops its successor link too — retrieval and the S7 owner read
      *  both skip rows with {@code superseded_by} set, so keeping it would re-enable in name only. */
     public void unmute() {
+        // Atlas 1.2 (mezo-r36n9.485.2): a revived superseded fact is current again — the validity end its
+        // supersession wrote goes with the link (only a supersession writes one on a knowledge fact)
+        if (MUTED_SUPERSEDED.equals(this.mutedReason)) {
+            this.validTo = null;
+        }
         this.includeInPrompt = true;
         this.mutedReason = null;
         this.mutedAt = null;

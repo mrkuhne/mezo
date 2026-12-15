@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -70,6 +71,8 @@ public class PatternService {
     /** S2 (mezo-eq85.2): the test plan's series labels need a bean — see PatternTestPlanMapper. */
     private final PatternTestPlanMapper testPlanMapper;
     private final ApplicationEventPublisher eventPublisher;
+    private final FactSupersession factSupersession;
+    private final OwnerToday ownerToday;
     /** mezo-d20.7.7 — absent when the proactive switch is off; then the signal is null, not 0. */
     private final ObjectProvider<HighlightCitationSource> citationSource;
 
@@ -199,13 +202,11 @@ public class PatternService {
         applyConfirm(userId, drift, CONFIRM_SOURCE_USER);
         UUID freshFactId = drift.getPromotedFactId();
         if (freshFactId == null) return; // vetoed or already promoted — nothing to supersede with
-        originalFactOf(userId, drift).ifPresentOrElse(old -> {
-            if (!old.isIncludeInPrompt() && KnowledgeFactEntity.MUTED_SUPERSEDED.equals(old.getMutedReason())) return;
-            old.mute(KnowledgeFactEntity.MUTED_SUPERSEDED, Instant.now());
-            old.setSupersededBy(freshFactId);
-            knowledgeFactRepository.save(old);
-            eventPublisher.publishEvent(new KnowledgeFactChangedEvent(userId, old.getId()));
-        }, () -> log.info("Drift supersession: no live original fact for drift row {} of user {} — promote only",
+        // Atlas 1.2 (mezo-r36n9.485.2): the one supersession writer, shared with accepted corrections
+        LocalDate freshFrom = knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(freshFactId, userId)
+                .map(KnowledgeFactEntity::getValidFrom).orElse(null);
+        originalFactOf(userId, drift).ifPresentOrElse(old -> factSupersession.supersede(userId, old, freshFactId, freshFrom),
+                () -> log.info("Drift supersession: no live original fact for drift row {} of user {} — promote only",
                 drift.getId(), userId));
     }
 
@@ -246,6 +247,7 @@ public class PatternService {
         fact.setFactText(FactTextComposer.compose(pattern.getKind(), pattern.getTitle(), pattern.getMechanism()));
         fact.setCategory("response".equals(pattern.getCategory()) ? "train" : "health");
         fact.setSource(KnowledgeFactEntity.SOURCE_PATTERN);
+        fact.setValidFrom(ownerToday.today()); // Atlas 1.2: true since the owner confirmed it
         fact.setProvenance(MemoryProvenanceEnvelope.patternPromotion(pattern.getId(), source));
         return knowledgeFactRepository.saveAndFlush(fact).getId();
     }

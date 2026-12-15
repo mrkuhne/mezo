@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.api.dto.FactDecisionRequest;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.LearnedFactEntity;
 import io.mrkuhne.mezo.feature.companion.mapper.CompanionMapper;
+import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.LearnedFactRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -37,6 +39,9 @@ public class FactCandidateService {
     private final CompanionMapper mapper;
     private final ApplicationEventPublisher eventPublisher;
     private final ForgetService forgetService;
+    private final AtlasMemoryProperties atlas;
+    private final OwnerToday ownerToday;
+    private final FactSupersession factSupersession;
 
     public List<FactCandidateResponse> listPending(UUID userId) {
         return learnedFactRepository
@@ -122,7 +127,9 @@ public class FactCandidateService {
      *  member muted meanwhile (e.g. by the auto-merge sweep) is left exactly as it is. */
     private UUID promoteDecision(UUID userId, String factText, LearnedFactEntity candidate) {
         if (!LearnedFactEntity.SOURCE_MERGE.equals(candidate.getSource())) {
-            return promote(userId, factText, candidate, 0);
+            UUID newFactId = promote(userId, factText, candidate, 0);
+            supersedeReplaced(userId, candidate, newFactId);
+            return newFactId;
         }
         List<KnowledgeFactEntity> liveMembers = liveMergeMembers(userId, candidate);
         int reinforcement = liveMembers.stream().mapToInt(KnowledgeFactEntity::getReinforcementCount).sum();
@@ -149,10 +156,33 @@ public class FactCandidateService {
                 .toList();
     }
 
+    /**
+     * Atlas 1.2 (mezo-r36n9.485.2, switch {@code supersede-on-correction}): accepting a candidate that replaces a fact
+     * (the extractor proposed it, code validated it) supersedes that fact — unless it is no longer current (deleted,
+     * already superseded, or its validity ended meanwhile). Rejecting never reaches here, so the old fact stands.
+     */
+    private void supersedeReplaced(UUID userId, LearnedFactEntity candidate, UUID newFactId) {
+        if (!atlas.supersedeOnCorrection() || candidate.getReplacesFactId() == null) {
+            return;
+        }
+        LocalDate today = ownerToday.today();
+        knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(candidate.getReplacesFactId(), userId)
+                .filter(old -> CurrentFactRule.isCurrent(old, today))
+                .ifPresent(old -> factSupersession.supersede(userId, old, newFactId, statedOn(candidate)));
+    }
+
+    /** Atlas 1.2: a chat fact is true since the owner said it — the candidate was minted on that turn. */
+    private LocalDate statedOn(LearnedFactEntity candidate) {
+        return candidate.getCreatedAt() == null
+                ? ownerToday.today()
+                : LocalDate.ofInstant(candidate.getCreatedAt(), ownerToday.zone());
+    }
+
     private UUID promote(UUID userId, String factText, LearnedFactEntity candidate, int reinforcementCount) {
         KnowledgeFactEntity fact = new KnowledgeFactEntity();
         fact.setCreatedBy(userId);
         fact.setFactText(factText);
+        fact.setValidFrom(statedOn(candidate));
         fact.setCategory(candidate.getCategory());
         fact.setSource(sourceOf(candidate));
         fact.setOwner(candidate.getOwner());
