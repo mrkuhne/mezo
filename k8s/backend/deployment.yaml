@@ -116,8 +116,6 @@ spec:
                   name: mezo-app
                   key: MEZO_MAIL_SECRET_KEY
             # mezo-7cmi2 / ADR 0063. Review before the December 30 credit expiry.
-            - name: MEZO_OWNER_COUNCIL_DATE
-              value: "2026-12-16"
             - name: MEZO_COMPANION_LLM_PROVIDER
               value: "claude"
             # mezo-i7x5v: PRODUCTION chat now retrieves memory from the unified platform instead of

@@ -334,7 +334,8 @@ can suspend autonomous preparation while existing feed/replies remain readable.
 
 For an explicitly requested early owner session, set `MEZO_OWNER_COUNCIL_DATE` to today's
 Budapest ISO date for one rollout. The ready listener skips missing nightly input, non-owners
-and any existing edition. Remove the setting after the run. It expires at the normal opening
+and any existing edition. After the run, remove the setting and verify the rollout and the
+single edition's attempt count. Leave the variable absent by default. It expires at the normal opening
 time. The 21:00 tick still handles the evening edition and normal retry policy.
 
 Edition leases last 60 minutes and carry a worker token; expired workers cannot publish.
