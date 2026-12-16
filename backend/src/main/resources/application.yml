@@ -1071,17 +1071,23 @@ mezo:
           "[recipe_card]": 30s  # the chat card's recipe (mezo-r36n9.414): the propose step ends at 45 s
           "[meal_draft]": 45s   # recognition only (mezo-r36n9.303); the phone waits via a background job
       claude:
-        # Candidate routing for the measured rollout; the production provider stays OpenAI
-        # until Claude passes the same feature and live smoke checks.
+        # Production Claude routing (mezo-egxck). Operation overrides precede feature defaults.
         chat-model: claude-haiku-5-5
         smart-model: claude-sonnet-5-5
         degrade-model: claude-haiku-5-5
         feature-models:
           "[proactive_feed]": claude-sonnet-5-5
-          "[proactive_weekly_review]": claude-sonnet-5-5
-          "[proactive_memoir]": claude-sonnet-5-5
-          "[companion_profile]": claude-sonnet-5-5
+          "[proactive_weekly_review]": claude-opus-5-5
+          "[proactive_memoir]": claude-opus-5-5
+          "[companion_profile]": claude-opus-5-5
           "[companion_hypothesis]": claude-sonnet-5-5
+          "[character/integrate]": claude-opus-5-5
+          "[character/integrate-complex]": claude-opus-5-5
+          "[character]": claude-haiku-5-5
+          "[character_edition]": claude-haiku-5-5
+          "[proactive_prediction]": claude-haiku-5-5
+          "[proactive_challenge]": claude-haiku-5-5
+          "[proactive_weekly]": claude-haiku-5-5
         call-kind-models: {}
         reasoning-effort:
           chat: medium

@@ -30,6 +30,7 @@ public record EvalArm(String id, String model, String effort, Set<String> featur
         "companion_profile", "companion_hypothesis");
 
     static final Set<String> PRODUCTION_FEATURE_MODEL_KEYS = Set.of(
+        "character/integrate", "character/integrate-complex",
         "proactive_feed", "proactive_weekly_review", "proactive_memoir", "proactive_prediction", "proactive_challenge",
         "proactive_weekly", "character", "character_edition", "companion_fact_merge", "companion_profile",
         "companion_hypothesis");

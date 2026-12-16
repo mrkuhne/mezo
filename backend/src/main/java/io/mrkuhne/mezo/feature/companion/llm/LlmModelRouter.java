@@ -23,7 +23,7 @@ import org.springframework.util.StringUtils;
  * itself, so no adapter has to remember to pass it.
  *
  * <p><b>Precedence:</b> call-kind override, then — since mezo-ozri.6 — the budget degrade target,
- * then feature override, then the tier default. A kind
+ * then fast mode, operation override, feature override and the tier default. A kind
  * states a capability the model must HAVE (an audio route, an image input); a feature only states a
  * preference, so capability wins — otherwise "run this feature on the text model" would silently
  * break that feature's vision turn. Anything unmatched, unknown or blank falls through to the tier
@@ -81,7 +81,14 @@ public class LlmModelRouter {
         if (AnswerMode.current() == AnswerMode.FAST) {
             return config.chatModel();
         }
-        String byFeature = config.featureModels().get(llmCallContextHolder.get().feature());
+        LlmCallContext context = llmCallContextHolder.get();
+        if (context.operation() != null) {
+            String byOperation = config.featureModels().get(context.feature() + "/" + context.operation());
+            if (StringUtils.hasText(byOperation)) {
+                return byOperation.trim();
+            }
+        }
+        String byFeature = config.featureModels().get(context.feature());
         if (StringUtils.hasText(byFeature)) {
             return byFeature.trim();
         }
