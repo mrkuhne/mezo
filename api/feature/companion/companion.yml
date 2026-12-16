@@ -2183,6 +2183,14 @@ components:
             S9 (mezo-d6ivw.10) — source='merge' only: the member facts' current texts, in the order
             the proposal lists them (the Rólad „Összevonnám" card shows them above the proposed
             sentence). Null for every other candidate.
+        replacesText:
+          type: string
+          nullable: true
+          description: >-
+            Atlas 1.2 (mezo-r36n9.485.2) — the current text of the fact this candidate replaces
+            („ezt váltja: …"); accepting the candidate supersedes that fact, rejecting it changes
+            nothing. Null when it replaces nothing (always null while the supersede-on-correction
+            switch is off).
         createdAt: { type: string, format: date-time }
     TurnMemoryResponse:
       type: object

@@ -52,6 +52,8 @@ public final class AtlasScenarioLoader {
             check("hu".equals(s.lang()) || "en".equals(s.lang()), s, "lang must be hu or en");
             check(s.anchor() != null && s.facts() != null && s.events() != null && s.probes() != null, s,
                     "anchor, facts, events and probes are required");
+            s.facts().forEach((key, fact) -> check(fact.replaces() == null || s.facts().containsKey(fact.replaces()), s,
+                    "fact " + key + " replaces an unknown key " + fact.replaces()));
             s.facts().forEach((key, fact) -> check(fact.anchors() != null && !fact.anchors().isEmpty()
                     && fact.text() != null && fact.category() != null, s, "fact " + key + " needs text, category, anchors"));
             for (AtlasScenario.Event e : s.events()) {

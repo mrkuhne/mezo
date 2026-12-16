@@ -52,6 +52,15 @@ import org.springframework.test.context.TestPropertySource;
 class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
 
     static final String SWITCH_SET = "all-off";
+
+    /** The baseline row this context's run is held to; a subclass with other switches names its own (Atlas 1.2+). */
+    protected String switchSet() {
+        return SWITCH_SET;
+    }
+
+    protected AtlasMemoryProperties expectedSwitches() {
+        return new AtlasMemoryProperties(false, false, false, false, false, false);
+    }
     static final ZoneId ZONE = ZoneId.of("Europe/Budapest");
 
     @Autowired private ChatService chat;
@@ -72,7 +81,8 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
 
     @Test
     void testSuite_shouldRunEveryScenarioAndHoldTheBaseline() {
-        assertThat(switches).isEqualTo(new AtlasMemoryProperties(false, false, false, false, false, false));
+        assertThat(switches).isEqualTo(expectedSwitches());
+        String switchSet = switchSet();
         List<AtlasScenario> scenarios = AtlasScenarioLoader.loadAll();
         AtlasScenarioLoader.validate(scenarios);
         AtlasScenarioRunner runner = new AtlasScenarioRunner(new AtlasScenarioRunner.Deps(chat, forget, candidates,
@@ -87,10 +97,11 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
         counts.put("probes", (long) observations.size());
         AtlasScenarioLoader.scenarioCountsByLang(scenarios).forEach((k, v) -> counts.put("lang:" + k, v));
         AtlasScenarioLoader.probeCountsByFamily(scenarios).forEach((k, v) -> counts.put("family:" + k, v));
-        AtlasBaseline.write(report, SWITCH_SET, counts, Path.of("target", "atlas-eval", SWITCH_SET));
-        AtlasBaseline.writeObservations(observations, Path.of("target", "atlas-eval", SWITCH_SET));
+        AtlasBaseline.write(report, switchSet, counts, Path.of("target", "atlas-eval", switchSet));
+        AtlasBaseline.writeObservations(observations, Path.of("target", "atlas-eval", switchSet));
 
-        Map<String, Double> committed = AtlasBaseline.load().getOrDefault(SWITCH_SET, Map.of());
+        Map<String, Double> committed = AtlasBaseline.load().getOrDefault(switchSet, Map.of());
+        assertThat(committed).as("baseline.json row " + switchSet).isNotEmpty();
         assertThat(AtlasBaseline.regressions(report, committed)).as("Atlas ratchet vs baseline.json").isEmpty();
     }
 

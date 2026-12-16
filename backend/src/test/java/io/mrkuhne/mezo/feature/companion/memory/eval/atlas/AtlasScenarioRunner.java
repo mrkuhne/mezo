@@ -282,8 +282,13 @@ final class AtlasScenarioRunner {
         List<String> items = new ArrayList<>();
         for (String key : AtlasScenarioLoader.refs(keys)) {
             AtlasScenario.Fact f = s.facts().get(key);
-            items.add(JSON.createObjectNode().put("fact", f.text()).put("category", f.category())
-                    .put("owner", f.owner() == null ? "mezo" : f.owner()).toString());
+            var item = JSON.createObjectNode().put("fact", f.text()).put("category", f.category())
+                    .put("owner", f.owner() == null ? "mezo" : f.owner());
+            if (f.replaces() != null) {
+                // resolved to the offered label (or dropped) by AtlasScriptBook.answer
+                item.put("replaces", AtlasScriptBook.REPLACES_PREFIX + s.facts().get(f.replaces()).text());
+            }
+            items.add(item.toString());
         }
         return items;
     }

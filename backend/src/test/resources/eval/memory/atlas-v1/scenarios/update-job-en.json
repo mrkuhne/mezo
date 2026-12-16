@@ -18,7 +18,8 @@
    "owner": "mezo",
    "anchors": [
     "Corran"
-   ]
+   ],
+   "replaces": "old"
   },
   "base": {
    "text": "Does pottery as a hobby",

@@ -101,6 +101,11 @@ public class LearnedFactEntity extends OwnedEntity {
     @Column(name = "promoted_fact_id", columnDefinition = "uuid")
     private UUID promotedFactId;
 
+    /** Atlas 1.2 (mezo-r36n9.485.2): the current knowledge_fact this candidate replaces, as the extractor proposed and
+     *  code validated; accepting the candidate supersedes it (loose ref — ON DELETE SET NULL). */
+    @Column(name = "replaces_fact_id", columnDefinition = "uuid")
+    private UUID replacesFactId;
+
     /** U9b (mezo-zpxv7): the team character that owns this fact — mirrors ck_learned_fact_owner.
      *  A producer that names none gets the category default at persist time (never null in the DB). */
     @Size(max = 16)

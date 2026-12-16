@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 class AtlasEvalMetricsTest {
 
     private static AtlasScenario scenario(AtlasScenario.Probe... probes) {
-        AtlasScenario.Fact fact = new AtlasScenario.Fact("t", "life", "mezo", null, List.of("t"));
+        AtlasScenario.Fact fact = new AtlasScenario.Fact("t", "life", "mezo", null, List.of("t"), null);
         return new AtlasScenario("s", "hu", "x", LocalDate.of(2026, 6, 30),
                 Map.of("cur", fact, "old", fact, "gone", fact), List.of(), List.of(probes));
     }

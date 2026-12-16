@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion.repository;
 
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseSql;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemorySourceVisibilitySql;
+import io.mrkuhne.mezo.feature.companion.service.CurrentFactRule;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -20,6 +21,16 @@ public class PersonalRecordQuery {
 
     public List<Row> read(UUID user, PersonalRecordSource source, UUID id, UUID parent,
             LocalDate from, LocalDate to, String query, int offset, int limit) {
+        return read(user, source, id, parent, from, to, query, offset, limit, null);
+    }
+
+    /**
+     * Atlas 1.2 (mezo-r36n9.485.2): with {@code currentAsOf} set (the current-rule switch is on), knowledge facts carry
+     * a {@code status} of {@code current} or {@code historical} by {@link CurrentFactRule}, and historical ones are
+     * returned only when asked for history — a record id or a date window. Null: the old read, byte-identical.
+     */
+    public List<Row> read(UUID user, PersonalRecordSource source, UUID id, UUID parent,
+            LocalDate from, LocalDate to, String query, int offset, int limit, LocalDate currentAsOf) {
         var parameters = new MapSqlParameterSource("user", user).addValue("offset", offset)
                 .addValue("limit", limit);
         String where = visible(source, "t", 0);
@@ -41,6 +52,13 @@ public class PersonalRecordQuery {
             parameters.addValue("to", to);
         }
         String fields = source.fields().stream().map(f -> "t." + f).collect(Collectors.joining(","));
+        if (currentAsOf != null && source.name().equals("knowledge_fact")) {
+            parameters.addValue(CurrentFactRule.AS_OF_PARAM, currentAsOf);
+            fields += ",case when " + CurrentFactRule.sql("t") + " then 'current' else 'historical' end as status";
+            if (id == null && from == null && to == null) {
+                where += " and " + CurrentFactRule.sql("t");
+            }
+        }
         // The identifier fragments above come ONLY from the static catalogue, never model input.
         String projection = "(select row_to_json(projected)::text from (select " + fields + ") projected)";
         if (query != null && !query.isBlank()) {

@@ -42,6 +42,7 @@ public class AboutMeService {
     private final KnowledgeFactRepository repository;
     private final ApplicationEventPublisher eventPublisher;
     private final ObjectProvider<PersonFactService> personFactService;
+    private final OwnerToday ownerToday;
 
     /** Copies the person fact (idempotent); returns the live copy's id. PEOPLE off, foreign,
      *  deleted or undone person fact ⇒ 404. */
@@ -65,6 +66,7 @@ public class AboutMeService {
         fact.setCategory("life");
         fact.setSource(KnowledgeFactEntity.SOURCE_PERSON_FACT);
         fact.setSourcePersonFactId(personFactId);
+        fact.setValidFrom(ownerToday.today()); // Atlas 1.2
         fact.setLastReinforcedAt(Instant.now());
         fact.setProvenance(MemoryProvenanceEnvelope.personFact());
         KnowledgeFactEntity saved = repository.saveAndFlush(fact);

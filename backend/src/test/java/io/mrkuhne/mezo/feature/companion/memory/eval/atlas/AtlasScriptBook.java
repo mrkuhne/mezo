@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * The scenario's scripted extractor answers (mezo-r36n9.485.1), shared by the fake model (deterministic tier) and the
@@ -12,6 +14,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * — a naive extractor that believes the assistant, so the code's evidence gate is what is measured.
  */
 public final class AtlasScriptBook {
+
+    /** Marks a scripted {@code replaces} value that still names the replaced fact by its text (Atlas 1.2). */
+    static final String REPLACES_PREFIX = "@@";
+    private static final Pattern REPLACES = Pattern.compile(
+            ",\\s*\"replaces\"\\s*:\\s*\"" + Pattern.quote(REPLACES_PREFIX) + "((?:[^\"\\\\]|\\\\.)*)\"");
 
     record Script(String assistant, List<String> fromUser, List<String> fromAssistant) {
     }
@@ -52,6 +59,23 @@ public final class AtlasScriptBook {
         if (hit.assistant() != null && !hit.assistant().isBlank() && transcript.contains(hit.assistant())) {
             items.addAll(hit.fromAssistant());
         }
-        return "[" + String.join(",", items) + "]";
+        return "[" + resolveReplaces(String.join(",", items), transcript) + "]";
+    }
+
+    /**
+     * Atlas 1.2: a scripted {@code "replaces":"@@<text>"} becomes the label the extraction call offered for that text
+     * ({@code F3: <text>} in the transcript), like a model that read the offered list; with no such label (switch off,
+     * fact no longer current) the field is dropped, so the answer equals the pre-1.2 one.
+     */
+    static String resolveReplaces(String items, String transcript) {
+        Matcher m = REPLACES.matcher(items);
+        StringBuilder out = new StringBuilder();
+        while (m.find()) {
+            String text = m.group(1).replace("\\\"", "\"");
+            Matcher label = Pattern.compile("(?m)^(F\\d+): " + Pattern.quote(text) + "$").matcher(transcript);
+            m.appendReplacement(out, Matcher.quoteReplacement(label.find() ? ",\"replaces\":\"" + label.group(1) + "\"" : ""));
+        }
+        m.appendTail(out);
+        return out.toString();
     }
 }

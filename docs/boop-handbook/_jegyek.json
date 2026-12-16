@@ -5626,5 +5626,16 @@
     "szulo": "mezo-r36n9",
     "cim": "Gyorsabb AI-szövegek: rövid válaszok kevesebb gondolkodással",
     "mit_kapsz": "A Ma oldal értékelései, az ételtipp és a napzáró hamarabb jelennek meg; egy ételhez egyszer készül tipp, nem kétszer-háromszor; a Szakértők esti tanácskozása kihagyja a rejtett vitakört. A minőséget előtte valódi példákon összevetjük, te választasz funkciónként."
+  },
+  "mezo-r36n9.485.20": {
+    "cim": "„Ezt váltja: …” sor a javaslatkártyán",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "munkamenet": "Atlas memória",
+    "szulo": "mezo-r36n9.485",
+    "mit_kapsz": "Ha Boop egy új tényt javasol, ami egy régit lecserél (pl. „meggyógyult a térdem” a „fáj a térdem” helyett), a kártyán látod, melyiket váltja — elfogadás előtt."
   }
 }

@@ -15,6 +15,8 @@ key_files:
 related: [companion, proactive, insights, me, _platform-api-backend]
 ---
 
+> **2026-12-15 — Atlas 1.2 current-fact rule (`mezo-r36n9.485.2`).** `CharacterHistoryReads.addFacts` keeps only current facts while `mezo.companion.atlas.current-rule` is on. See [companion.md](companion.md).
+
 > **2026-12-14 — Cross-talk round off (`mezo-r36n9.486`).** `mezo.character.council-debate.cross-talk` (boolean,
 > unset = off; production `false`, the test profile `true`): with it off `KonziliumCrossTalkRound.runForPeriod` returns no
 > reaction and makes no call, for every caller (daily council, monthly, bootstrap, conference). The reactions were never

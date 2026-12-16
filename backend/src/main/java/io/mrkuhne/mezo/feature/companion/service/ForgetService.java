@@ -120,6 +120,8 @@ public class ForgetService {
         for (KnowledgeFactEntity original : factRepository.findByCreatedByAndSupersededByAndDeletedFalse(userId, forgottenId)) {
             // S9 final-review I4: a merged-away loser whose survivor is forgotten is released the
             // same way — "összevontam" is no longer true of it either.
+            // Atlas 1.2: the supersession's validity end goes with its link (checked before the reason changes)
+            FactSupersession.clearSupersessionEnd(original);
             if (KnowledgeFactEntity.MUTED_SUPERSEDED.equals(original.getMutedReason())
                     || KnowledgeFactEntity.MUTED_MERGED.equals(original.getMutedReason())) {
                 original.mute(KnowledgeFactEntity.MUTED_USER, now);

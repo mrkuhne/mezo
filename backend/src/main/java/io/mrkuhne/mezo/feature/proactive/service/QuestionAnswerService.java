@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.proactive.service;
 
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
+import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
 import io.mrkuhne.mezo.feature.proactive.entity.CompanionMessageEntity;
 import io.mrkuhne.mezo.feature.proactive.repository.CompanionMessageRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -42,6 +43,7 @@ public class QuestionAnswerService {
     private final CompanionMessageRepository companionMessageRepository;
     private final KnowledgeFactRepository knowledgeFactRepository;
     private final OneTimeQuestionService oneTimeQuestionService;
+    private final OwnerToday ownerToday;
 
     /** The fact this answer left behind, or empty when the verdict was not an answer at all. */
     @Transactional
@@ -71,6 +73,9 @@ public class QuestionAnswerService {
                 fresh.setCategory(OneTimeQuestionService.categoryOf(questionKey));
                 return fresh;
             });
+        if (fact.getId() == null || !factText.get().equals(fact.getFactText())) {
+            fact.setValidFrom(ownerToday.today()); // Atlas 1.2: a fresh answer or a flip is true since today
+        }
         fact.setFactText(factText.get());
         fact.setLastReinforcedAt(Instant.now());
         KnowledgeFactEntity saved = knowledgeFactRepository.saveAndFlush(fact);

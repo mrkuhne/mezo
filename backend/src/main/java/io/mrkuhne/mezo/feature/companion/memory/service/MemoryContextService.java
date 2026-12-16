@@ -2,6 +2,8 @@ package io.mrkuhne.mezo.feature.companion.memory.service;
 
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.entity.RefsEnvelope;
+import io.mrkuhne.mezo.feature.companion.repository.HistoricalTurnQuery;
+import io.mrkuhne.mezo.feature.companion.service.CurrentFactRule;
 import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryCandidate;
@@ -46,7 +48,7 @@ import org.springframework.stereotype.Service;
 /** Coordinates query preparation, isolated retrievers, fusion, selection, rendering and audit. */
 @Slf4j
 @Service
-@RequiredArgsConstructor
+@RequiredArgsConstructor(onConstructor_ = @org.springframework.beans.factory.annotation.Autowired)
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class MemoryContextService {
 
@@ -108,6 +110,19 @@ public class MemoryContextService {
     private final CompanionProperties companionProperties;
     private final LlmCallContextHolder llmCallContextHolder;
     private final AsyncTaskExecutor applicationTaskExecutor;
+    /** Atlas 1.2 — null only in hand-built test instances (the pre-1.2 constructor below), which means "off". */
+    private final CurrentFactRule currentFactRule;
+    private final HistoricalTurnQuery historicalTurnQuery;
+
+    /** The pre-Atlas-1.2 shape, kept for tests that assemble the service by hand: the current rule reads as off. */
+    public MemoryContextService(MemoryQueryPreparer queryPreparer, MemoryQueryEmbedder queryEmbedder,
+            Map<String, MemoryRetriever> retrievers, MemoryCandidateFusion fusion, MemoryContextSelector selector,
+            MemoryContextRenderer renderer, MemoryReranker reranker, MemoryRetrievalAuditWriter auditWriter,
+            MemoryPlatformProperties properties, CompanionProperties companionProperties,
+            LlmCallContextHolder llmCallContextHolder, AsyncTaskExecutor applicationTaskExecutor) {
+        this(queryPreparer, queryEmbedder, retrievers, fusion, selector, renderer, reranker, auditWriter, properties,
+                companionProperties, llmCallContextHolder, applicationTaskExecutor, null, null);
+    }
 
     public MemoryContext retrieve(MemoryRequest request) {
         return retrieve(request, RetrievalServingMode.NEW);
@@ -206,8 +221,9 @@ public class MemoryContextService {
                             .build(),
                     HttpStatus.INTERNAL_SERVER_ERROR);
         }
+        Set<UUID> historicalTurns = historicalTurns(request, selected);
         List<MemoryContextItem> items = selected.stream()
-                .map(item -> contextItem(item, audit, request))
+                .map(item -> contextItem(item, audit, request, historicalTurns))
                 .toList();
         String promptBlock = renderer.render(items, tokenBudget);
         if (partialFailure && boundedTokenBudget(request) * 3 >= PARTIAL_NOTICE.length()) {
@@ -426,13 +442,43 @@ public class MemoryContextService {
                 candidates, TimeUnit.NANOSECONDS.toMillis(completed - started), null, completed);
     }
 
-    private MemoryContextItem contextItem(FusedCandidate fused, AuditResult audit, MemoryRequest request) {
+    private MemoryContextItem contextItem(FusedCandidate fused, AuditResult audit, MemoryRequest request,
+            Set<UUID> historicalTurns) {
         MemoryCandidate candidate = fused.candidate();
+        String indicator = renderer.indicator(candidate, request.asOf());
+        if ("chat_turn".equals(candidate.sourceKind()) && candidate.sourceId() != null
+                && historicalTurns.contains(candidate.sourceId())) {
+            indicator = indicator.isEmpty() ? HISTORICAL_TURN : indicator + "+" + HISTORICAL_TURN;
+        }
         return new MemoryContextItem(
                 audit.resultIds().get(MemoryRetrievalAuditWriter.identity(candidate)),
                 candidate.memoryItemId(), candidate.sourceId(), candidate.sourceKind(), candidate.label(),
-                candidate.content(), candidate.occurredOn(), renderer.indicator(candidate, request.asOf()),
+                candidate.content(), candidate.occurredOn(), indicator,
                 fused.score());
+    }
+
+    /** Atlas 1.2: the indicator of a recalled past turn whose learned facts were all replaced since. */
+    static final String HISTORICAL_TURN = "már nem aktuális";
+
+    /**
+     * Atlas 1.2 (mezo-r36n9.485.2, switch {@code current-rule}): the selected past chat turns whose promoted facts are
+     * all historical now — so „Fenwicknél dolgozom” from last year is recalled as no longer current. Off, or on any
+     * failure: none (the old rendering).
+     */
+    private Set<UUID> historicalTurns(MemoryRequest request, List<FusedCandidate> selected) {
+        Optional<LocalDate> asOf = currentFactRule == null ? Optional.empty() : currentFactRule.asOfIfOn();
+        if (asOf.isEmpty()) {
+            return Set.of();
+        }
+        List<UUID> turns = selected.stream().map(FusedCandidate::candidate)
+                .filter(c -> "chat_turn".equals(c.sourceKind()) && c.sourceId() != null)
+                .map(MemoryCandidate::sourceId).toList();
+        try {
+            return historicalTurnQuery.historical(request.userId(), turns, asOf.get());
+        } catch (RuntimeException e) {
+            log.warn("Atlas historical-turn lookup failed — rendering without it", e);
+            return Set.of();
+        }
     }
 
     private int boundedTokenBudget(MemoryRequest request) {

@@ -84,6 +84,8 @@ public class KnowledgeFactService {
     private final PromptPersona promptPersona;
     private final LearnedFactRepository learnedFactRepository;
     private final FactMergeLedgerRepository mergeLedgerRepository;
+    private final OwnerToday ownerToday;
+    private final CurrentFactRule currentFactRule;
 
     public List<KnowledgeFactResponse> list(UUID userId) {
         // V3.3 evidence link: pattern-sourced facts carry their promoting pattern's title
@@ -131,6 +133,7 @@ public class KnowledgeFactService {
         fact.setFactText(request.getFactText());
         fact.setCategory(request.getCategory());
         fact.setSource(KnowledgeFactEntity.SOURCE_MANUAL);
+        fact.setValidFrom(ownerToday.today()); // Atlas 1.2: a fact is true since the day it was stated
         // saveAndFlush so @CreationTimestamp is populated before mapping
         KnowledgeFactEntity saved = repository.saveAndFlush(fact);
         // a just-created fact has no citations yet — but 0 and "not measurable" are still
@@ -266,6 +269,7 @@ public class KnowledgeFactService {
                 .findByCreatedByAndIncludeInPromptTrueAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(
                         userId, Pageable.unpaged())
                 .stream()
+                .filter(currentFactRule::passes) // Atlas 1.2: a historical fact is not presented as current
                 .sorted(order)
                 .toList();
         int cap = properties.facts().promptCap();
@@ -292,6 +296,7 @@ public class KnowledgeFactService {
                 .findByCreatedByAndSourceAndIncludeInPromptTrueAndCreatedAtGreaterThanEqualAndDeletedFalseOrderByCreatedAtDesc(
                         userId, KnowledgeFactEntity.SOURCE_PATTERN,
                         Instant.now().minus(ackDays, ChronoUnit.DAYS));
+        fresh = currentFactRule.keepCurrent(fresh); // Atlas 1.2
         if (fresh.isEmpty()) {
             return "";
         }
@@ -344,6 +349,7 @@ public class KnowledgeFactService {
         fact.setOwner(FactOwner.OWNERS.contains(owner) ? owner : "mezo");
         fact.setCategory(CATEGORY_BY_OWNER.getOrDefault(fact.getOwner(), "life"));
         fact.setSource(KnowledgeFactEntity.SOURCE_TEAM_CHAT);
+        fact.setValidFrom(ownerToday.today()); // Atlas 1.2
         fact.setLastReinforcedAt(Instant.now());
         fact.setProvenance(MemoryProvenanceEnvelope.teamChat(lineId, threadId));
         KnowledgeFactEntity saved = repository.saveAndFlush(fact);
@@ -377,6 +383,7 @@ public class KnowledgeFactService {
                 .findByCreatedByAndOwnerInAndIncludeInPromptTrueAndSupersededByIsNullAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(
                         userId, owners, PageRequest.of(0, limit))
                 .stream()
+                .filter(currentFactRule::passes) // Atlas 1.2
                 .map(KnowledgeFactEntity::getFactText)
                 .toList();
     }
@@ -392,6 +399,7 @@ public class KnowledgeFactService {
             return Set.of();
         }
         return repository.findByIdInAndCreatedByAndIncludeInPromptTrueAndDeletedFalse(factIds, userId).stream()
+                .filter(currentFactRule::passes) // Atlas 1.2
                 .map(KnowledgeFactEntity::getId)
                 .collect(Collectors.toUnmodifiableSet());
     }
@@ -405,6 +413,7 @@ public class KnowledgeFactService {
     public Optional<String> liveText(UUID userId, UUID factId) {
         return repository.findByIdAndCreatedByAndDeletedFalse(factId, userId)
                 .filter(KnowledgeFactEntity::isIncludeInPrompt)
+                .filter(currentFactRule::passes) // Atlas 1.2
                 .map(KnowledgeFactEntity::getFactText);
     }
 
