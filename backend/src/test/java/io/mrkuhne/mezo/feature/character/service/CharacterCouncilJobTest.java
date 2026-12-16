@@ -57,9 +57,30 @@ class CharacterCouncilJobTest {
     private static final LocalDate TODAY = EVENING.toLocalDate();
 
     private CharacterCouncilJob job(int catchUpDays) {
-        var properties = new CharacterCouncilProperties("0 */15 * * * *", "UTC", "21:00", catchUpDays, 6, 60, 3, "23:30", 14, 60, 2);
+        var properties = new CharacterCouncilProperties("0 */15 * * * *", "UTC", "21:00", catchUpDays, 6, 60, 3, "23:30", 14, 60, 2, TODAY);
         return new CharacterCouncilJob(users, council, properties, observationService, runLog, runs, editionsProvider,
                 councilEditions);
+    }
+
+    @Test
+    void testRunRequestedCouncil_shouldOnlyRunTodayForOwner_whenInputReady() {
+        var owner = user();
+        owner.setRole(AppUserEntity.UserRole.OWNER);
+        var other = user();
+        runBodyFor(other, owner);
+        var input = new CharacterRunEntity();
+        input.setStatus("SUCCESS");
+        org.mockito.Mockito.when(runs.findByCreatedByAndKindAndDay(owner.getId(), "NIGHTLY", TODAY.minusDays(1)))
+                .thenReturn(Optional.of(input));
+        var job = job(2);
+        job.runRequestedCouncil(EVENING.minusHours(6));
+        job.runRequestedCouncil(EVENING.minusHours(6).plusDays(1));
+        job.runRequestedCouncil(EVENING);
+        councilToday("COMPLETED", 1);
+        job.runRequestedCouncil(EVENING.minusHours(5));
+        verify(council).run(owner.getId(), TODAY);
+        org.mockito.Mockito.verifyNoMoreInteractions(council);
+        org.mockito.Mockito.verifyNoInteractions(editionsProvider, observationService);
     }
 
     private void councilToday(String status, int attempts) {

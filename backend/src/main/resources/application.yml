@@ -2848,7 +2848,9 @@ mezo:
         sleep-quality: 0.5
         energy: 0.5
     council:
-      # Local preparation time and retry tick; never run before ready-at.
+      # Optional one-time owner council on startup, after successful nightly input.
+      owner-run-date: ${MEZO_OWNER_COUNCIL_DATE:}
+      # Normal preparation and retry tick.
       cron: "0 */15 * * * *"
       zone: Europe/Budapest
       # Esti kiadás (mezo-a9bo7, ADR 0052): a konzílium és a kiadás 21:00-tól fut

@@ -20,4 +20,5 @@ public record CharacterCouncilProperties(
         // mezo-r36n9.344: an ACTIVE claim not confirmed or re-examined for staleClaimDays days is fed
         // back to its expert for review, at most staleClaimsPerNight per night (0 switches it off).
         @Min(7) @Max(365) int staleClaimDays,
-        @Min(0) @Max(6) int staleClaimsPerNight) {}
+        @Min(0) @Max(6) int staleClaimsPerNight,
+        java.time.LocalDate ownerRunDate) {}

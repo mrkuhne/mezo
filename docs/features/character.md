@@ -294,6 +294,11 @@ Two relevant experts can answer a saved reply before Mezo evaluates the original
 
 ### Daily council, evidence tools and reversible profile changes (mezo-zwy6v)
 
+An optional dated owner request (`mezo.character.council.owner-run-date`, mezo-ntl60)
+starts today's council on application readiness before the normal opening time. It requires
+an eligible owner, successful prior nightly input and no existing edition for today.
+It uses the same quota, pause, lease and publication path. The evening edition stays scheduled.
+
 The daily council publishes `DAILY` conferences into the same social feed. Each persisted proposal
 is addressed by `CONFERENCE_ITEM` + conference UUID + original item index, so even rejected
 proposals retain their actual discussion and reply target. The UI loads that conference rather
