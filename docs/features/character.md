@@ -2,7 +2,7 @@
 title: Karakter (user character dossier)
 type: feature-domain
 status: shipped
-updated: 2026-12-14
+updated: 2026-12-16
 tags: [character, karakter, ai, llm, backend, frontend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/character
@@ -960,9 +960,9 @@ weekly:   unconsumed character_observation rows (grouped by expert)
              capped at KonziliumCrossTalkRound.MAX_CROSS_TALK_CALLS (6) calls per conference,
              most-contested chapters first; a call an expert never reaches (cap hit) or a
              single failed/unparsed call just drops that expert's reactions, never the round
-          → KonziliumVerdictRound: Szkeptikus (smart-tier, KEEP|WEAKEN|KILL + javasolt bizalom,
+          → KonziliumVerdictRound: Szkeptikus (Claude Haiku, KEEP|WEAKEN|KILL + javasolt bizalom,
              unchanged by cross-talk — it never sees peer reactions or the dossier) →
-             Mezo/Integrátor (smart-tier, a dosszié birtokában: accept/confidence/reason/dissent/
+             Mezo/Integrátor (Claude Opus for both integrate and integrate-complex, a dosszié birtokában: accept/confidence/reason/dissent/
              note + optional chapter proposal; its prompt also renders the peers' cross-talk
              stances per proposal, when any exist)
           → DeliberationAssembler assembles the three rounds' output into a
