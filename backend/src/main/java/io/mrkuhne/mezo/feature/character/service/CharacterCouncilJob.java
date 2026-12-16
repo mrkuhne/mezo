@@ -27,6 +27,25 @@ public class CharacterCouncilJob {
     private final ObjectProvider<TeamEditionService> editions;
     private final io.mrkuhne.mezo.feature.character.repository.CharacterCouncilEditionRepository councilEditions;
 
+    /** A dated owner request can move today's council forward without publishing the evening edition. */
+    @org.springframework.context.event.EventListener(org.springframework.boot.context.event.ApplicationReadyEvent.class)
+    @org.springframework.scheduling.annotation.Async
+    public void onReady() {
+        runRequestedCouncil(ZonedDateTime.now(ZoneId.of(properties.zone())));
+    }
+
+    void runRequestedCouncil(ZonedDateTime now) {
+        LocalDate day = now.toLocalDate();
+        if (!day.equals(properties.ownerRunDate()) || !now.toLocalTime().isBefore(LocalTime.parse(properties.readyAt()))) return;
+        users.forEachUserAllowed("Requested owner council", io.mrkuhne.mezo.techcore.credit.CreditFeature.COUNCIL,
+                day, user -> {
+            if (!user.isOwner() || councilEditions.findByCreatedByAndDay(user.getId(), day).isPresent()) return;
+            runs.findByCreatedByAndKindAndDay(user.getId(), "NIGHTLY", day.minusDays(1))
+                    .filter(run -> "SUCCESS".equals(run.getStatus()))
+                    .ifPresent(run -> council.run(user.getId(), day));
+        });
+    }
+
     @Scheduled(cron = "${mezo.character.council.cron}", zone = "${mezo.character.council.zone}")
     public void run() {
         run(ZonedDateTime.now(ZoneId.of(properties.zone())));

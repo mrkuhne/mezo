@@ -327,10 +327,15 @@ this file's git history.
 ## Daily Karakter preparation
 
 `CharacterCouncilJob` runs in the backend scheduler, not as a separate Kubernetes workload.
-`mezo.character.council` pins `Europe/Budapest`, opens processing at 05:15 and checks every
+`mezo.character.council` pins `Europe/Budapest`, opens processing at 21:00 and checks every
 15 minutes. It catches up two editions and verifies successful nightly observation input;
 failed prerequisites retry up to three times. The separate `character-council-job` switch
 can suspend autonomous preparation while existing feed/replies remain readable.
+
+For an explicitly requested early owner session, set `MEZO_OWNER_COUNCIL_DATE` to today's
+Budapest ISO date for one rollout. The ready listener skips missing nightly input, non-owners
+and any existing edition. Remove the setting after the run. It expires at the normal opening
+time. The 21:00 tick still handles the evening edition and normal retry policy.
 
 Edition leases last 60 minutes and carry a worker token; expired workers cannot publish.
 Failed inputs remain unconsumed. Inspect owned council status and Gépterem run status/failure

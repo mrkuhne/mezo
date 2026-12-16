@@ -218,7 +218,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### character
 
-*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-14, shipped)
+*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-16, shipped)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/character`
   - **sub-features:** `detector`
@@ -332,7 +332,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### chataction
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-15, mixed)
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-16, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/chataction`
   - **sub-features:** `tools`
@@ -391,8 +391,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### companion
 
-*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-14, shipped) ·
-  [docs/features/companion.md](features/companion.md) (updated 2026-12-15, mixed) ·
+*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-16, shipped) ·
+  [docs/features/companion.md](features/companion.md) (updated 2026-12-16, mixed) ·
   [docs/features/credit.md](features/credit.md) (updated 2026-12-15, in-progress) ·
   [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-12, done) ·
   [docs/features/journal.md](features/journal.md) (updated 2026-11-24, done) ·
@@ -938,7 +938,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### llmlog
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-15, mixed) ·
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-16, mixed) ·
   [docs/features/credit.md](features/credit.md) (updated 2026-12-15, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog`
