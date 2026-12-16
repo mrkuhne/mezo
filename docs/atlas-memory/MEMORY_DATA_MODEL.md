@@ -1,0 +1,39 @@
+# Atlas memória — data model
+
+> First version by slice 1.2 (`mezo-r36n9.485.2`, 2026-12-15); 2.1, 2.2, 3.1 and 5.2 extend it. Describes the
+> memory tables as the programme uses them. Column-level truth stays in the Liquibase changelog and
+> [`docs/features/companion.md`](../features/companion.md).
+
+## The fact lifecycle today (after 1.2)
+
+```
+chat turn ──extract──▶ learned_fact (candidate) ──accept/refine──▶ knowledge_fact (current)
+                         │  replaces_fact_id ─────────────────────────┐   │
+                         └──reject──▶ veto (never proposed again)     ▼   ▼
+                                                     knowledge_fact (historical: superseded / validity ended)
+```
+
+| Table | Role | Temporal columns (who writes them) |
+|---|---|---|
+| `learned_fact` | the Tudás candidate inbox | `replaces_fact_id` (1.2, new, nullable): the current fact the candidate replaces — the extractor proposes a label, code validates it, only while `supersede-on-correction` is on |
+| `knowledge_fact` | the confirmed facts every reader uses | `valid_from` — every writer stamps it from 1.2 on (chat: the day the candidate was minted; manual, team chat, „Rólam is”, a one-time question's fresh answer or flip, a pattern promotion: the owner's today). `valid_to` — written only by the supersession (the day before the successor became true). `superseded_by` — the supersession (drift, accepted correction) and the merge. |
+| `memory_item` | the retrieval projection | `valid_from` / `valid_to` exist; still unwritten (read by `DenseMemoryQuery` / `LexicalMemoryQuery` only) |
+
+**Existing rows are not touched.** The 92 production facts keep `valid_from = NULL`, which the rule reads as „since
+unknown” = current. No backfill in phase 1.
+
+## The current rule (`CurrentFactRule`)
+
+A fact is **current** on the owner's today (`OwnerToday`, never the server date) when it is not deleted, not superseded,
+`valid_from` is null or on or before today, and `valid_to` is null or on or after today. `include_in_prompt` is **not**
+part of it: muting is the prompt's own filter, not history. One Java predicate (`isCurrent`) and one SQL fragment
+(`sql(alias)`, named parameter `:currentAsOf`). Every reader applies it only while `mezo.companion.atlas.current-rule`
+is on; off, the old query runs unchanged.
+
+## Supersession (`FactSupersession`)
+
+One writer for „this fact was replaced”: drift confirm (S6) and an accepted correction. The old fact is muted with the
+visible reason `superseded`, linked by `superseded_by`, and `valid_to` = successor's `valid_from` − 1 day (clamped to
+its own `valid_from`). A merge is not a supersession (duplicates are not history) — it keeps `merged` without a
+validity end. Reversal: forgetting the successor or the owner's „Visszakapcsolom” clears the link **and** the
+validity end the supersession wrote.

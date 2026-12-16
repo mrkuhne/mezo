@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-14
+updated: 2026-12-15
 tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -31,6 +31,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 > **Change 2026-12-14 (credit for logging, `mezo-r36n9.458`):** every outbox delivery bumps `RitmusEnvironment.deliveredTick`; `CreditTriggers` re-reads the credit overview then (and on a finished meal or workout), so the header counter rolls up after a log earns; `-previewCreditEarn YES` simulates it.
 
 > **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** `CreditStore` + `CreditClient` (`BoopCore/Credit`), the header counter (`VKCreditCounter`) on Ma and Napló, the Keretem sheet, `CreditUnlockSheet`, „Mélyebben · 1” under a quick answer standing in for a deep one (`ChatStore2.deepen`), the 80 % note, the fuse note on a failed question; `-previewCredit pro|plus|plus80|free|offline`. Brief refresh and meal drafts handle 402. See [credit](credit.md).
+
+> **2026-12-15 — contract only (`mezo-r36n9.485.2`).** `BoopAPI/openapi.yaml` re-synced: `FactCandidateResponse.replacesText` (optional, null while the server switch is off). The hand-written `FactCandidate` decoder ignores it; showing „ezt váltja: …” on the candidate card is a follow-up before the switch goes live.
 
 > **2026-12-14 — The smart model's mark in the chat (`mezo-r36n9.458`, D7).** `ChatMessage.smartModel` (stored as optional `servedSmart`, so saved conversations still load) from the server's `smartModel`; `ChatAnswerView.pills` leads the row with `VKSmartGlyph` (a drawn double spark, `VK.ink2`, 13 pt in a 22×30 frame, VoiceOver „Okos modell”) on smart answers only. `VKCreditGlyph` / `VKSmartGlyph` live in `BoopDesign/Vilagos/VKCreditGlyphs.swift` (ported from the approved spike). Test `ChatSmartModelTests`.
 
