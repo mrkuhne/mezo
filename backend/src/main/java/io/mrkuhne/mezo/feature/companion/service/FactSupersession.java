@@ -48,11 +48,11 @@ public class FactSupersession {
 
     /**
      * The reverse, for a released original (its successor was forgotten, or the owner re-enabled it): the validity end
-     * the supersession wrote is cleared with the link. Only a {@code superseded} row carries a supersession end — a
-     * merged-away loser never got one — so the reason is checked BEFORE the caller rewrites it.
+     * the supersession wrote is cleared with the link. Keyed on the link (a merge loser never got an end; a later
+     * refute or mute may have rewritten the reason), so call it BEFORE the caller clears {@code superseded_by}.
      */
     public static void clearSupersessionEnd(KnowledgeFactEntity fact) {
-        if (KnowledgeFactEntity.MUTED_SUPERSEDED.equals(fact.getMutedReason())) {
+        if (fact.getSupersededBy() != null) {
             fact.setValidTo(null);
         }
     }

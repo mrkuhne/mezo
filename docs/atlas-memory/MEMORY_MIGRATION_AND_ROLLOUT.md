@@ -20,8 +20,12 @@
 
 ## Unswitched data changes (invisible until a reader uses them)
 
-- 1.2: new knowledge facts get `valid_from`; drift supersession also writes `valid_to`. Both show up only as values in
-  the personal-record tool's raw JSON (which already lists those columns); no prompt text changes.
+- 1.2: new knowledge facts get `valid_from`; drift supersession also writes `valid_to`. Visible with the switches off
+  in two places only: the personal-record tool's raw JSON (which already lists those columns), and the date of a fact
+  line the non-chat retrieval (`KnowledgeFactRetrievalQuery`, `coalesce(valid_from, created_at)`) renders — an accepted
+  chat fact now shows the day it was said instead of the day it was accepted (and with it the `old` indicator).
+  Accepted as more truthful (review 2026-12-15). Chat ambient recall skips the facts retriever, so the chat prompt is
+  unchanged.
 
 ## Before switching on in production (phase-1 review)
 

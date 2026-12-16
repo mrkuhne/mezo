@@ -81,6 +81,19 @@ class CurrentFactRuleTest {
         assertThat(CurrentFactRule.isCurrent(f, TODAY)).as("a revived superseded fact is current again").isTrue();
     }
 
+    /** Review finding: a refute after the supersession rewrites the reason — the end must still go with the link. */
+    @Test
+    void testUnmute_shouldClearTheSupersessionEnd_whenALaterMuteRewroteTheReason() {
+        KnowledgeFactEntity f = fact(null, TODAY.minusDays(1));
+        f.mute(KnowledgeFactEntity.MUTED_SUPERSEDED, java.time.Instant.now());
+        f.setSupersededBy(UUID.randomUUID());
+        f.mute(KnowledgeFactEntity.MUTED_REFUTED, java.time.Instant.now());
+
+        f.unmute();
+
+        assertThat(f.getValidTo()).isNull();
+    }
+
     @Test
     void testUnmute_shouldKeepValidTo_whenTheMuteWasTheUsers() {
         KnowledgeFactEntity f = fact(null, TODAY.minusDays(1));

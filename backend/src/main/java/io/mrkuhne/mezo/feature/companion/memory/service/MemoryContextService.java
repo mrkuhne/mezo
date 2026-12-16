@@ -446,7 +446,8 @@ public class MemoryContextService {
             Set<UUID> historicalTurns) {
         MemoryCandidate candidate = fused.candidate();
         String indicator = renderer.indicator(candidate, request.asOf());
-        if (historicalTurns.contains(candidate.sourceId()) && "chat_turn".equals(candidate.sourceKind())) {
+        if ("chat_turn".equals(candidate.sourceKind()) && candidate.sourceId() != null
+                && historicalTurns.contains(candidate.sourceId())) {
             indicator = indicator.isEmpty() ? HISTORICAL_TURN : indicator + "+" + HISTORICAL_TURN;
         }
         return new MemoryContextItem(

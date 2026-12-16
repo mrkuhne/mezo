@@ -105,6 +105,23 @@ class AtlasSupersedeOnCorrectionIT extends AbstractIntegrationTest {
                 .contains("Fáj a jobb térdem").contains("historical");
     }
 
+    /** Review finding: going back to the replaced value mints a new candidate — it never reinforces the successor. */
+    @Test
+    void testExtract_shouldProposeAgain_whenTheUserGoesBackToTheReplacedValue() {
+        givenAnOldKneeFact("atlas-12-back@test.local");
+        decide(extract("A térdem teljesen rendbe jött", "health", "F1"), FactDecisionRequest.DecisionEnum.ACCEPT);
+        KnowledgeFactEntity successor = factRepository.findById(
+                factRepository.findById(old.getId()).orElseThrow().getSupersededBy()).orElseThrow();
+        int reinforcementBefore = successor.getReinforcementCount();
+
+        LearnedFactEntity again = extract("Fáj a jobb térdem futás után", "health", "F1");
+
+        assertThat(again.getCandidateText()).isEqualTo("Fáj a jobb térdem futás után");
+        assertThat(again.getReplacesFactId()).isEqualTo(successor.getId());
+        assertThat(factRepository.findById(successor.getId()).orElseThrow().getReinforcementCount())
+                .isEqualTo(reinforcementBefore);
+    }
+
     /** Review focus 4: a correction the owner rejects leaves the old fact current. */
     @Test
     void testReject_shouldLeaveTheReplacedFactCurrent() {

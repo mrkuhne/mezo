@@ -162,8 +162,9 @@ public class KnowledgeFactEntity extends OwnedEntity {
      *  both skip rows with {@code superseded_by} set, so keeping it would re-enable in name only. */
     public void unmute() {
         // Atlas 1.2 (mezo-r36n9.485.2): a revived superseded fact is current again — the validity end its
-        // supersession wrote goes with the link (only a supersession writes one on a knowledge fact)
-        if (MUTED_SUPERSEDED.equals(this.mutedReason)) {
+        // supersession wrote goes with the link (only a supersession writes one on a knowledge fact; a merge loser
+        // never gets one). Keyed on the link, not the reason: a later refute/mute may have rewritten the reason.
+        if (this.supersededBy != null) {
             this.validTo = null;
         }
         this.includeInPrompt = true;

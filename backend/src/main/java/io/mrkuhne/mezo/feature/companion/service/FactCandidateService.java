@@ -129,7 +129,9 @@ public class FactCandidateService {
         if (!atlas.supersedeOnCorrection() || candidate.getReplacesFactId() == null) {
             return null;
         }
+        LocalDate today = ownerToday.today();
         return knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(candidate.getReplacesFactId(), userId)
+                .filter(old -> CurrentFactRule.isCurrent(old, today)) // accepting would change nothing otherwise
                 .map(KnowledgeFactEntity::getFactText)
                 .orElse(null);
     }

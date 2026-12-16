@@ -143,7 +143,11 @@ public class FactExtractionService {
             return 0;
         }
 
-        Map<String, KnowledgeFactEntity> confirmed = confirmedByNormalizedText(userId);
+        // Atlas 1.2: with supersede-on-correction on, going BACK to a replaced value ("vegán vagyok" again after "eszem
+        // húst") is a new change, not a re-confirmation — the superseded chain would otherwise reinforce the opposite
+        // fact. A historical text is therefore not "known" and becomes a fresh candidate (a merged-away duplicate
+        // still dedupes); a live twin with the same text still wins.
+        Map<String, KnowledgeFactEntity> confirmed = confirmedByNormalizedText(userId, atlas.supersedeOnCorrection());
         Set<String> known = new HashSet<>(confirmed.keySet());
         learnedFactRepository
                 .findByCreatedByAndUserDecisionIsNullAndDeletedFalseOrderByCreatedAtDesc(userId)
@@ -300,10 +304,12 @@ public class FactExtractionService {
         return current;
     }
 
-    private Map<String, KnowledgeFactEntity> confirmedByNormalizedText(UUID userId) {
+    private Map<String, KnowledgeFactEntity> confirmedByNormalizedText(UUID userId, boolean skipSuperseded) {
         return knowledgeFactRepository
                 .findByCreatedByAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(userId)
                 .stream()
+                .filter(f -> !skipSuperseded || !(KnowledgeFactEntity.MUTED_SUPERSEDED.equals(f.getMutedReason())
+                        && f.getSupersededBy() != null))
                 .collect(Collectors.toMap(f -> normalize(f.getFactText()), f -> f, (a, b) -> a));
     }
 

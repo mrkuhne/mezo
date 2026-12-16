@@ -1,14 +1,18 @@
 package io.mrkuhne.mezo.feature.companion.repository;
 
 import io.mrkuhne.mezo.feature.companion.service.CurrentFactRule;
+import java.sql.SQLException;
+import java.sql.Savepoint;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -34,6 +38,8 @@ public class HistoricalTurnQuery {
             + " and exists (select 1 " + PROMOTED_FROM_TURN + " and not " + CurrentFactRule.sql("t") + ")"
             + " and not exists (select 1 " + PROMOTED_FROM_TURN + " and " + CurrentFactRule.sql("t") + ")";
 
+    private static final String SAVEPOINT_NAME = "atlas_historical_turn";
+
     private final NamedParameterJdbcTemplate jdbc;
 
     public Set<UUID> historical(UUID user, Collection<UUID> assistantMessageIds, LocalDate asOf) {
@@ -42,6 +48,27 @@ public class HistoricalTurnQuery {
         }
         var parameters = new MapSqlParameterSource("user", user).addValue("ids", assistantMessageIds)
                 .addValue(CurrentFactRule.AS_OF_PARAM, asOf);
-        return new HashSet<>(jdbc.queryForList(SQL, parameters, UUID.class));
+        // runs inside the chat turn's transaction: a failure must not abort it (house rule — optional read, savepoint)
+        return jdbc.getJdbcTemplate().execute((ConnectionCallback<Set<UUID>>) connection -> {
+            NamedParameterJdbcTemplate current =
+                    new NamedParameterJdbcTemplate(new SingleConnectionDataSource(connection, true));
+            Savepoint savepoint = connection.getAutoCommit() ? null : connection.setSavepoint(SAVEPOINT_NAME);
+            try {
+                Set<UUID> result = new HashSet<>(current.queryForList(SQL, parameters, UUID.class));
+                if (savepoint != null) {
+                    connection.releaseSavepoint(savepoint);
+                }
+                return result;
+            } catch (RuntimeException e) {
+                if (savepoint != null) {
+                    try {
+                        connection.rollback(savepoint);
+                    } catch (SQLException rollbackFailure) {
+                        e.addSuppressed(rollbackFailure);
+                    }
+                }
+                throw e;
+            }
+        });
     }
 }
