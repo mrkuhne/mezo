@@ -179,3 +179,19 @@ the owner's pace this becomes noticeable within a year or two. Not a phase-1 ite
 - **"Ma:" line uses real now.** The conversation header's date comes from the wall clock, not the scenario clock;
   harmless for the metrics (anchors never contain dates).
 - **Naive scripted extractor.** It deliberately proposes bad facts; the live tier shows how often the real model does.
+
+## Switch set `current-rule+supersede` (slice 1.2, 2026-12-15)
+
+`AtlasMemoryScenarioCurrentRuleEvalIT` — the same 31 scenarios with `current-rule` and `supersede-on-correction` on.
+The six update/temporal "new" facts carry `replaces: old` in the scenarios, so the scripted extractor names the label
+the extraction call offered (`AtlasScriptBook.resolveReplaces`).
+
+| Metric | all-off | current-rule+supersede |
+|---|---|---|
+| currentFactAccuracy | 0.635 | **0.942** (update / temporal / correction 47 / 48) |
+| obsoleteAsCurrentRate | 0.766 | **0.016** (0 on update / temporal; 1 correction-edit probe) |
+| every other metric | — | unchanged |
+
+Remaining misses: 8 `quoted-forget-hu` probes (a quoted „ne jegyezd meg” forgets the turn — slice 1.3) and
+`correction-edit-en/p2` (a Tudás text edit; the old wording is recalled from the raw past turn — 4.2).
+Holdout v1 (`MemoryRetrievalDeterministicEvalIT`) unchanged and green.

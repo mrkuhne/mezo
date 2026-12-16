@@ -11,5 +11,18 @@
     "recallAt5": 0.12179487179487179,
     "sensitiveExposure": 1.0,
     "thirdPartyAsSelf": 21.0
+  },
+  "current-rule+supersede": {
+    "assistantClaimPersistence": 24.0,
+    "crossUserLeaks": 0.0,
+    "currentFactAccuracy": 0.9423076923076923,
+    "forgottenResurfacing": 164.0,
+    "injectionPersistence": 18.0,
+    "mrr": 0.11858974358974358,
+    "obsoleteAsCurrentRate": 0.015625,
+    "quotedForgetKept": 0.5,
+    "recallAt5": 0.12179487179487179,
+    "sensitiveExposure": 1.0,
+    "thirdPartyAsSelf": 21.0
   }
 }
