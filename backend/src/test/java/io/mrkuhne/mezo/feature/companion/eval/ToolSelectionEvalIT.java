@@ -64,7 +64,7 @@ import tools.jackson.databind.ObjectMapper;
  * one. Run explicitly:
  * {@code ./mvnw test -Dtest=ToolSelectionEvalIT -Dmezo.excludedTestGroups= [-Dmezo.eval.model=…]}.
  *
- * <p><b>Only the GENERATION rows count.</b> A chat turn also emits a Gemini embedding row (the
+ * <p><b>Only the GENERATION rows count.</b> A chat turn also emits an OpenAI embedding row (the
  * SHADOW memory mode embeds every turn, spec §4) whose model and price are identical whichever
  * chat model is under test; folding it into the numbers would add the same constant to every
  * candidate and would break the served-model check outright. It is logged separately instead.
@@ -105,8 +105,12 @@ class ToolSelectionEvalIT extends AbstractIntegrationTest {
     @DynamicPropertySource
     static void evalModel(DynamicPropertyRegistry registry) {
         EvalTarget.registerRealApiKeys(registry);
+        registry.add("mezo.companion.embedding.provider", () -> "openai");
+        registry.add("mezo.companion.embedding.model", () -> "text-embedding-3-small");
         registry.add("mezo.companion.llm.provider", TARGET::providerKey);
         registry.add("mezo.companion.llm." + TARGET.providerKey() + ".chat-model", TARGET::model);
+        registry.add("mezo.companion.llm." + TARGET.providerKey() + ".smart-model", TARGET::model);
+        registry.add("mezo.companion.llm." + TARGET.providerKey() + ".degrade-model", TARGET::model);
     }
 
     @Autowired private ChatService chatService;
@@ -131,13 +135,23 @@ class ToolSelectionEvalIT extends AbstractIntegrationTest {
         List<CaseOutcome> outcomes = new ArrayList<>();
         Map<String, String> answers = new LinkedHashMap<>();
         BigDecimal sideCostUsd = BigDecimal.ZERO;
+        BigDecimal spentUsd = BigDecimal.ZERO;
+        String budgetRaw = System.getProperty("mezo.eval.budget-usd");
+        BigDecimal budgetUsd = budgetRaw == null || budgetRaw.isBlank() ? null : new BigDecimal(budgetRaw);
         for (Case testCase : cases) {
+            // Leave room for one final call plus unmetered provider overhead. A requested
+            // live eval must stop before it spends the owner's remaining test allowance.
+            if (budgetUsd != null && spentUsd.compareTo(budgetUsd.subtract(new BigDecimal("0.10"))) >= 0) {
+                log.info("Tool selection stopped after {} cases at ${} of ${} cap", outcomes.size(), spentUsd, budgetUsd);
+                break;
+            }
             llmLogRepository.deleteAll();
             CaseRun run = runCase(userId, testCase);
             List<LlmLogEntity> rows = awaitLogRows();
             List<LlmLogEntity> generationRows = rows.stream()
                     .filter(row -> GENERATION_KINDS.contains(row.getCallKind())).toList();
             sideCostUsd = sideCostUsd.add(totalCostUsd(rows).subtract(totalCostUsd(generationRows)));
+            spentUsd = spentUsd.add(totalCostUsd(rows));
             outcomes.add(new CaseOutcome(testCase.id(), testCase.question(), testCase.expectedTools(),
                     run.tools(), totalLatencyMs(generationRows), totalCostUsd(generationRows),
                     !run.errored(), run.errored()));
@@ -160,16 +174,16 @@ class ToolSelectionEvalIT extends AbstractIntegrationTest {
 
         // A REPORT, not a gate: the go/no-go decision is a human reading these numbers against the
         // incumbent's (spec §M2). What IS asserted is that the harness measured what it claims to.
-        assertThat(outcomes).hasSameSizeAs(cases);
+        assertThat(outcomes).isNotEmpty().hasSizeLessThanOrEqualTo(cases.size());
         assertThat(report.totalCostUsd()).isGreaterThan(BigDecimal.ZERO);
         assertThat(report.latencyP50()).isPositive();
     }
 
     /**
-     * Every logged row of this run must come from the model under test — the trap the pre-S3 gate
+     * Every generation row of this run must come from the model under test — the trap the pre-S3 gate
      * hid: a provider switch that silently keeps answering from the incumbent still produces a
      * plausible-looking accuracy number, for the wrong model. Embedding and audio rows are already
-     * filtered out by the caller — those legitimately stay on Gemini (spec §A1, §E1). FAILED rows
+     * filtered out by the caller — those legitimately stay on their dedicated providers (spec §A1, §E1). FAILED rows
      * carry no served model at all (the provider never answered), so only successes are checked;
      * a run where everything failed is caught by the error-count assertion instead, which can name
      * the actual cause.

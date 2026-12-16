@@ -91,6 +91,10 @@ spring:
       # (tests, CI, k3s before the secret is sealed) must still boot. Real calls fail without a
       # real key, which is why mezo.companion.llm.provider stays `gemini` until it lands.
       api-key: ${OPENAI_API_KEY:dummy-key-set-OPENAI_API_KEY}
+    anthropic:
+      # Claude Console organization key. The dummy keeps CI and local boot key-less; only a
+      # Claude-selected deployment may send traffic, after a real secret has landed.
+      api-key: ${ANTHROPIC_API_KEY:dummy-key-set-ANTHROPIC_API_KEY}
 mezo:
   auth:
     jwt-secret: ${MEZO_JWT_SECRET:dev-only-change-me-32-bytes-minimum-secret}
@@ -926,21 +930,32 @@ mezo:
         "[gpt-6.1-terra]":        { input-per-million: 1.00, output-per-million: 5.00, cached-per-million: 0.05, reasoning-billing: INCLUDED_IN_OUTPUT }
         "[gpt-6.2-sol]":          { input-per-million: 2.00, output-per-million: 10.0, cached-per-million: 0.10, reasoning-billing: INCLUDED_IN_OUTPUT }
         "[gpt-6.3-astra]":        { input-per-million: 8.00, output-per-million: 40.0, cached-per-million: 0.40, reasoning-billing: INCLUDED_IN_OUTPUT }
+        # Claude API standard rates, 2026-12-15. Haiku's prompt-length tier uses the
+        # short-* rates only when the FULL prompt (including reads/writes) is <= 100K.
+        "[claude-haiku-5-5]":     { input-per-million: 0.50, output-per-million: 2.50, cached-per-million: 0.05, cache-write-per-million: 0.625, short-prompt-max-tokens: 100000, short-input-per-million: 0.10, short-output-per-million: 0.50, short-cached-per-million: 0.01, short-cache-write-per-million: 0.125, reasoning-billing: INCLUDED_IN_OUTPUT }
+        "[claude-sonnet-5-5]":    { input-per-million: 2.00, output-per-million: 10.0, cached-per-million: 0.10, cache-write-per-million: 2.50, reasoning-billing: INCLUDED_IN_OUTPUT }
+        "[claude-opus-5-5]":      { input-per-million: 4.00, output-per-million: 20.0, cached-per-million: 0.20, cache-write-per-million: 5.00, reasoning-billing: INCLUDED_IN_OUTPUT }
   companion:
+    claude:
+      # Includes adaptive thinking; long structured hypotheses need more than 8k total.
+      max-output-tokens: 16384
+      # Cache the stable system prompt and tools; dynamic turn context stays uncached.
+      prompt-cache-enabled: true
+      # Match the existing chat client's one-attempt bound; background exceptions sit below.
+      request-timeout: 60s
     # Companion LLM providers and model tiers (ADR 0008 + mezo-ozri spec §M1/§A1) — config, never
     # code. Binds onto CompanionProperties.Llm.
     llm:
-      # Which adapter answers a chat turn: gemini | openai. GEMINI is the shipped default, and the
-      # OpenAI adapter bean does not even exist while this says gemini. Flipping it makes
-      # OpenAiCompanionLlm the @Primary CompanionLlm — the Gemini adapter stays a bean either way,
-      # because it is both the fallback and the only audio route. Do NOT flip it before a real
-      # OPENAI_API_KEY is in the environment: the dummy default would fail every call.
+      # Which adapter answers a chat turn: gemini | openai | claude. GEMINI is the local default;
+      # only the selected chat adapter exists. The Gemini adapter stays a bean either way,
+      # because it is both the fallback and the only audio route. The selected provider needs
+      # its real API key in the environment; the dummy defaults would fail every call.
       # mezo-kdhn: PRODUCTION overrides this to `openai` via MEZO_COMPANION_LLM_PROVIDER on the
       # k3s Deployment. This default stays `gemini` ON PURPOSE, so local dev, CI and the whole
       # test suite keep running without an OpenAI key in the environment.
       provider: gemini
-      # Tiers are per PROVIDER, not one flat pair: both providers are live at once, so the Gemini
-      # models must stay addressable even when OpenAI is answering the chat turns.
+      # Tiers are per PROVIDER, not one flat pair: Gemini models must stay addressable even
+      # when OpenAI or Claude answers chat turns.
       gemini:
         chat-model: gemini-2.5-flash   # cheap/fast tier: every conversational turn
         smart-model: gemini-2.5-pro    # smart tier: heavy pipelines (V3.2 critique)
@@ -1055,9 +1070,40 @@ mezo:
           "[recipe_breakdown]": 150s
           "[recipe_card]": 30s  # the chat card's recipe (mezo-r36n9.414): the propose step ends at 45 s
           "[meal_draft]": 45s   # recognition only (mezo-r36n9.303); the phone waits via a background job
-      # Per-CallKind exceptions to `provider`. Honoured only while provider is openai.
-      # Audio stays on Gemini because GPT-5.6 has no audio endpoint; vision uses the active
-      # OpenAI provider since ADR 0059. An absent key = the active provider.
+      claude:
+        # Candidate routing for the measured rollout; the production provider stays OpenAI
+        # until Claude passes the same feature and live smoke checks.
+        chat-model: claude-haiku-5-5
+        smart-model: claude-sonnet-5-5
+        degrade-model: claude-haiku-5-5
+        feature-models:
+          "[proactive_feed]": claude-sonnet-5-5
+          "[proactive_weekly_review]": claude-sonnet-5-5
+          "[proactive_memoir]": claude-sonnet-5-5
+          "[companion_profile]": claude-sonnet-5-5
+          "[companion_hypothesis]": claude-sonnet-5-5
+        call-kind-models: {}
+        reasoning-effort:
+          chat: medium
+          smart: high
+          features:
+            "[chat_fast_path]": low
+            "[companion_fact_merge]": low
+            "[boop_brief/verdicts]": low
+            "[meal_coach/verdict]": low
+            "[day_review/narrate]": low
+            "[character/propose]": low
+            "[character/monthly]": low
+            "[companion_chat/follow_ups]": low
+            "[companion_chat/council_attribution]": low
+        request-timeouts:
+          "[companion_hypothesis]": 150s
+          "[recipe_breakdown]": 150s
+          "[recipe_card]": 30s
+          "[meal_draft]": 45s
+      # Per-CallKind exceptions to `provider`, honoured by OpenAI and Claude.
+      # Audio stays on Gemini through the existing transcription path; vision uses the active
+      # generation provider unless explicitly overridden. An absent key = the active provider.
       per-call-kind:
         TRANSCRIBE: gemini
     actions:

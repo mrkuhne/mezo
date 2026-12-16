@@ -2872,7 +2872,8 @@ Source chips are accepted only when their `(kind,id)` exists in collected eviden
 this pair-based selection also supports sources discovered after the initial prompt was built.
 Internal source kinds are mapped to the existing public chip vocabulary (Weight/SleepLog/Memory);
 source IDs remain in the private trace, and prior AI messages are labelled as earlier Mezo messages.
-Malformed/failed generation returns null to the caller's existing fallback policy. The internal
+The JSON reader accepts an otherwise valid reply inside one `json` code fence, as some models
+emit this even when asked for raw JSON. Malformed/failed generation returns null to the caller's existing fallback policy. The internal
 nullable JSONB `trace` records the context cutoff, prior message/retrieval IDs, executed tool calls,
 collected source refs and degraded reason. No raw tool results or public DTO changes are added. Advice fallback is explicitly marked
 `advice_template_fallback`; hydration fallback is marked `hydration_template_fallback`.

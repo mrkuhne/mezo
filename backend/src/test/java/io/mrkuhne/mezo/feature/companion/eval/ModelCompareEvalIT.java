@@ -177,27 +177,32 @@ class ModelCompareEvalIT extends AbstractIntegrationTest {
     @Test
     void testChatDeep_shouldAnswerDataQuestionsInTheProductionMode() {
         begin("chat_deep");
+        int repeats = Math.max(1, Integer.getInteger("mezo.eval.repeats", 1));
         for (var q : ModelComparePersonas.deepQuestions()) {
-            if (!next()) {
-                break;
+            for (int repeat = 1; repeat <= repeats; repeat++) {
+                if (!next()) {
+                    end("chat_deep");
+                    return;
+                }
+                UUID user = personaUser(q.personaId());
+                String itemId = repeats == 1 ? q.id() : q.id() + "-r" + repeat;
+                measure("chat_deep", itemId, q.personaId(), q.text(), user, () -> {
+                    UUID conversation = conversations.conversation(user).getId();
+                    // mode left unset: the classifier and the adaptive path decide, exactly like the phone's turn
+                    MessageResponse answer = chat.sendMessage(user, conversation,
+                        SendMessageRequest.builder().content(q.text()).build());
+                    List<String> hits = q.mustMention().stream().filter(m -> mentions(answer.getContent(), m)).toList();
+                    Map<String, Object> check = new LinkedHashMap<>();
+                    check.put("mustMention", q.mustMention());
+                    check.put("hits", hits.size());
+                    check.put("total", q.mustMention().size());
+                    check.put("mode", answer.getMode() == null ? null : answer.getMode().getValue());
+                    check.put("smartModel", answer.getSmartModel());
+                    check.put("degraded", answer.getDegraded());
+                    return answer.getContent() == null || answer.getContent().isBlank() ? Out.failed("empty_answer")
+                        : Out.ok(answer.getContent(), check);
+                });
             }
-            UUID user = personaUser(q.personaId());
-            measure("chat_deep", q.id(), q.personaId(), q.text(), user, () -> {
-                UUID conversation = conversations.conversation(user).getId();
-                // mode left unset: the classifier and the adaptive path decide, exactly like the phone's turn
-                MessageResponse answer = chat.sendMessage(user, conversation,
-                    SendMessageRequest.builder().content(q.text()).build());
-                List<String> hits = q.mustMention().stream().filter(m -> mentions(answer.getContent(), m)).toList();
-                Map<String, Object> check = new LinkedHashMap<>();
-                check.put("mustMention", q.mustMention());
-                check.put("hits", hits.size());
-                check.put("total", q.mustMention().size());
-                check.put("mode", answer.getMode() == null ? null : answer.getMode().getValue());
-                check.put("smartModel", answer.getSmartModel());
-                check.put("degraded", answer.getDegraded());
-                return answer.getContent() == null || answer.getContent().isBlank() ? Out.failed("empty_answer")
-                    : Out.ok(answer.getContent(), check);
-            });
         }
         end("chat_deep");
     }
@@ -457,6 +462,22 @@ class ModelCompareEvalIT extends AbstractIntegrationTest {
         ModelCompareMeter.spend(usage.costUsd());
         Map<String, Object> check = new LinkedHashMap<>(out.check());
         check.put("servedModels", usage.servedModels());
+        if (out.error() != null) {
+            List<Map<String, Object>> failedRounds = jdbc.queryForList("""
+                select finish_reason, candidates_tokens, response_text
+                from llm_log_history
+                where created_by = ? and created_at >= ? and call_kind not like 'EMBED%'
+                order by created_at desc limit 1
+                """, user, java.sql.Timestamp.from(start));
+            if (!failedRounds.isEmpty()) {
+                Map<String, Object> last = new LinkedHashMap<>(failedRounds.getFirst());
+                Object response = last.get("response_text");
+                if (response instanceof String text && text.length() > 600) {
+                    last.put("response_text", text.substring(0, 600));
+                }
+                check.put("lastRound", last);
+            }
+        }
         new ModelCompareItem(ARM.id(), ARM.model(), feature, itemId, personaId, input, out.output(), out.error(),
             latencyMs, usage.costUsd(), usage.calls(), usage.cachedTokens(), check,
             "chat_deep".equals(feature) ? null : usage.modelInput()).appendTo(dir, feature);

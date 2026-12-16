@@ -95,6 +95,7 @@ public class LlmLogWriter {
         entity.setCandidatesTokens(tokens.candidates());
         entity.setThoughtsTokens(tokens.thoughts());
         entity.setCachedTokens(tokens.cached());
+        entity.setCacheWriteTokens(tokens.cacheWrites());
         entity.setTotalTokens(tokens.total());
     }
 
@@ -177,11 +178,14 @@ public class LlmLogWriter {
             return;
         }
         Integer cached = entity.getCachedTokens();
+        Integer cacheWrites = entity.getCacheWriteTokens();
         Integer netPrompt = entity.getPromptTokens() == null
             ? null
-            : entity.getPromptTokens() - (cached == null ? 0 : cached);
+            : entity.getPromptTokens() - (cached == null ? 0 : cached)
+                - (cacheWrites == null ? 0 : cacheWrites);
         entity.setCostUsd(llmPricingService.computeGenerationCost(
-            snapshot, netPrompt, entity.getCandidatesTokens(), entity.getThoughtsTokens(), cached));
+            snapshot, netPrompt, entity.getCandidatesTokens(), entity.getThoughtsTokens(), cached,
+            cacheWrites));
     }
 
     /** True only if the provider reported at least one BILLABLE counter — {@code total} alone is not one. */

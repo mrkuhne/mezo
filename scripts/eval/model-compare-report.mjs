@@ -10,10 +10,10 @@ import { readItems, groupItems, JUDGED_FEATURES, CRITERIA } from './model-compar
 
 export const FEATURE_ORDER = ['chat_deep', 'chat_actions', 'proactive_feed', 'proactive_weekly_review',
   'proactive_memoir', 'character', 'companion_fact_merge', 'companion_profile', 'companion_hypothesis', 'meal_draft'];
-/** The arm that matches production on 2026-12-14 (after mezo-r36n9.453). */
-export const CURRENT_ARM = { chat_deep: 'T56', chat_actions: 'L56', proactive_feed: 'L56', proactive_weekly_review: 'L56',
-  proactive_memoir: 'L56', character: 'L56', companion_fact_merge: 'L56', companion_profile: 'L56',
-  companion_hypothesis: 'T56', meal_draft: 'L56' };
+/** Production arm after the 2026-12-14 model change. */
+export const CURRENT_ARM = { chat_deep: 'T61', chat_actions: 'L6', proactive_feed: 'T61', proactive_weekly_review: 'T61',
+  proactive_memoir: 'T61', character: 'L6', companion_fact_merge: 'L6', companion_profile: 'T61',
+  companion_hypothesis: 'S62', meal_draft: 'L6' };
 export const RECOMMEND_WITHIN_POINTS = 5;
 
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -22,6 +22,11 @@ export function median(xs) {
   const s = [...xs].sort((a, b) => a - b);
   const m = Math.floor(s.length / 2);
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+export function percentile(xs, p) {
+  if (!xs.length) return null;
+  const s = [...xs].sort((a, b) => a - b);
+  return s[Math.ceil(p * s.length) - 1];
 }
 
 /** One judged verdict (1-5 per criterion) -> 0..100. */
@@ -101,13 +106,28 @@ export function summarize(items, verdicts, volumes = {}) {
       const costs = its.map((it) => Number(it.costUsd)).filter((x) => Number.isFinite(x));
       const q = itemQualities(feature, its, verdictsByFeature[feature] ?? {}, arm);
       const meanCostUsd = mean(costs);
+      const usable = its.filter((it) => !it.error && it.output?.trim());
+      const contextChecks = its.filter((it) => Number.isFinite(it.check?.hits) && Number.isFinite(it.check?.total));
       return { arm, model: its[0]?.model, items: its.length, errors: its.filter((it) => it.error).length,
         quality: q.score == null ? null : Math.round(q.score * 10) / 10, detail: q.detail, meanCostUsd,
         p50LatencyMs: median(its.map((it) => it.latencyMs).filter(Number.isFinite)),
+        p95LatencyMs: percentile(its.map((it) => it.latencyMs).filter(Number.isFinite), 0.95),
+        cachedTokens: its.reduce((s, it) => s + (Number(it.cachedTokens) || 0), 0),
+        cacheHitItems: its.filter((it) => Number(it.cachedTokens) > 0).length,
+        usable: usable.length,
+        costPerUsableUsd: usable.length ? costs.reduce((a, b) => a + b, 0) / usable.length : null,
+        contextHitRate: contextChecks.length
+          ? contextChecks.reduce((s, it) => s + it.check.hits, 0) /
+            Math.max(1, contextChecks.reduce((s, it) => s + it.check.total, 0)) : null,
         monthlyUsd: meanCostUsd != null && volumes[feature] != null ? meanCostUsd * volumes[feature] : null,
         spentUsd: costs.reduce((a, b) => a + b, 0) };
     });
-    features.push({ feature, current: CURRENT_ARM[feature], recommended: recommend(rows), volumePerMonth: volumes[feature] ?? null, rows });
+    // A recommendation needs a measured incumbent and at least one alternative.
+    // A partial archive (for example action cards after a temp-directory cleanup)
+    // must not suggest replacing production with its sole surviving arm.
+    const comparable = rows.length > 1 && rows.some((row) => row.arm === CURRENT_ARM[feature]);
+    features.push({ feature, current: CURRENT_ARM[feature], recommended: comparable ? recommend(rows) : null,
+      volumePerMonth: volumes[feature] ?? null, rows });
   }
   const generationUsd = items.reduce((s, it) => s + (Number(it.costUsd) || 0), 0);
   const judgeUsd = verdicts.reduce((s, v) => s + (v.judgeCostUsd || 0), 0);

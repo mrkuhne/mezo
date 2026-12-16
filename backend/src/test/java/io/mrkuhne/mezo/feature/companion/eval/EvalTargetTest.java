@@ -29,6 +29,15 @@ class EvalTargetTest {
     }
 
     @Test
+    void testOf_shouldRouteClaudeNamesToClaude_whenModelNameIsAClaudeModel() {
+        EvalTarget target = EvalTarget.of("claude-haiku-5-5", true);
+
+        assertThat(target.provider()).isEqualTo(LlmProvider.CLAUDE);
+        assertThat(target.providerKey()).isEqualTo("claude");
+        assertThat(target.apiKeyEnvVar()).isEqualTo("ANTHROPIC_API_KEY");
+    }
+
+    @Test
     void testOf_shouldRefuseTheRun_whenModelNameBelongsToNoKnownProvider() {
         assertThatThrownBy(() -> EvalTarget.of("mistral-large", true))
             .isInstanceOf(IllegalArgumentException.class)

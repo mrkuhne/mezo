@@ -29,6 +29,7 @@ final class LlmRoundUsage {
     private Integer thoughts;
     private Integer cached;
     private Integer total;
+    private Integer cacheWrites;
 
     /** One provider round's own usage block, exactly as reported. */
     synchronized void addRound(TokenUsage tokens) {
@@ -41,6 +42,7 @@ final class LlmRoundUsage {
         thoughts = add(thoughts, tokens.thoughts());
         cached = add(cached, tokens.cached());
         total = add(total, tokens.total());
+        cacheWrites = add(cacheWrites, tokens.cacheWrites());
     }
 
     synchronized boolean hasRounds() {
@@ -53,7 +55,7 @@ final class LlmRoundUsage {
     }
 
     synchronized TokenUsage toTokenUsage() {
-        return new TokenUsage(prompt, candidates, thoughts, cached, total);
+        return new TokenUsage(prompt, candidates, thoughts, cached, total, cacheWrites);
     }
 
     private static Integer add(Integer sum, Integer reported) {

@@ -19,4 +19,16 @@ public record PricingSnapshot(String sourceModel, String currency,
                               BigDecimal inputPerMillion, BigDecimal outputPerMillion,
                               BigDecimal thinkingPerMillion, BigDecimal cachedPerMillion,
                               BigDecimal embedPerMillionChars, ReasoningBilling reasoningBilling,
-                              LocalDate pricedOn) {}
+                              LocalDate pricedOn, BigDecimal cacheWritePerMillion,
+                              Integer shortPromptMaxTokens, BigDecimal shortInputPerMillion,
+                              BigDecimal shortOutputPerMillion, BigDecimal shortCachedPerMillion,
+                              BigDecimal shortCacheWritePerMillion) {
+    public PricingSnapshot(String sourceModel, String currency, BigDecimal inputPerMillion,
+                           BigDecimal outputPerMillion, BigDecimal thinkingPerMillion,
+                           BigDecimal cachedPerMillion, BigDecimal embedPerMillionChars,
+                           ReasoningBilling reasoningBilling, LocalDate pricedOn) {
+        this(sourceModel, currency, inputPerMillion, outputPerMillion, thinkingPerMillion,
+            cachedPerMillion, embedPerMillionChars, reasoningBilling, pricedOn,
+            null, null, null, null, null, null);
+    }
+}

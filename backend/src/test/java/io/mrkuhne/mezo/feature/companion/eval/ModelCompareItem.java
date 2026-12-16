@@ -23,7 +23,7 @@ public record ModelCompareItem(String arm, String model, String feature, String 
 
     /** The arm's output directory; created on demand. */
     public static Path dir(String armId) {
-        return Path.of("target", "eval", "model-compare", armId);
+        return Path.of(System.getProperty("mezo.eval.output-root", "target/eval/model-compare"), armId);
     }
 
     /** Appends this item to {@code <dir>/<file>.jsonl}. */

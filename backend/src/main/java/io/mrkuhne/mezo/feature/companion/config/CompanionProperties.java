@@ -61,6 +61,8 @@ public record CompanionProperties(
         @NotNull @Valid Tier gemini,
         /** openai tiers — inert while provider is GEMINI, but always bound so a switch is a YAML edit. */
         @NotNull @Valid Tier openai,
+        /** Claude tiers, independently routable from the other providers. */
+        @NotNull @Valid Tier claude,
         /**
          * Per-CallKind exceptions to {@code provider} (spec §A1). Only TRANSCRIBE and VISION are
          * honoured today, and only by {@code OpenAiCompanionLlm}, which delegates those two

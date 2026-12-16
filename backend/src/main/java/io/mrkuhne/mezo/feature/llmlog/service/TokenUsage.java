@@ -9,4 +9,9 @@ package io.mrkuhne.mezo.feature.llmlog.service;
  *
  * <p>Every component is nullable: a provider that reports no usage block must not be faked as zero.
  */
-public record TokenUsage(Integer prompt, Integer candidates, Integer thoughts, Integer cached, Integer total) {}
+public record TokenUsage(Integer prompt, Integer candidates, Integer thoughts, Integer cached,
+                         Integer total, Integer cacheWrites) {
+    public TokenUsage(Integer prompt, Integer candidates, Integer thoughts, Integer cached, Integer total) {
+        this(prompt, candidates, thoughts, cached, total, null);
+    }
+}

@@ -1,7 +1,7 @@
 ---
 title: Research Wiki — Action Log
 type: summary
-updated: 2026-11-24
+updated: 2026-12-15
 tags: [tooling]
 related: [SCHEMA.md, index.md]
 ---
@@ -29,3 +29,6 @@ bottom. Rotate (archive the head) when this passes ~500 lines. Format: `YYYY-MM-
 - 2026-11-17 · INGEST/QUERY · Jeff Nippard *The Muscle Ladder* (2024), owner-supplied 664-page PDF: copyrighted file kept outside git, SHA256/page-map source record under raw/books; mezo-specific development digest with page citations and current Train comparison. The existing program-design-rules page gained corrections on frequency and rep-zone interpretation.
 - 2026-11-17 · QUERY · *The Muscle Ladder* × Train tényellenőrző audit (`queries/muscle-ladder-train-fact-check-audit.md`, mezo-1z4jc): a PDF döntő oldalai újraolvasva (hash egyezik), a mai Train-szabályok a kódból és tesztekből, a küszöbök elsődleges forrásból (Schoenfeld/Grgic/Krieger, Pelland, Refalo, Robinson, Halperin, Lopez, Singer, Bell, Coleman, Plotkin, Enes, Reynolds). Eredmény: a felosztás, gyakoriság, ismétléssáv, deload-százalék és pihenő védhető; a deload-százalékokra, az izmonkénti MEV/MAV/MRV számokra és a rep-mix arányokra nincs elsődleges bizonyíték; három belső hiba bd-be véve (mezo-s5sd4, mezo-p9plo, mezo-ehdgq); a Train-leírás két elavult állítása javítva.
 - 2026-11-24 · INGEST · OpenAI's GPT-5.6 Luna model capability table captured for `mezo-h38eq`: image input on Chat Completions, no audio. Distilled into `entities/gpt-5-6-luna.md`; a synthetic live image probe also checked the actual funded account and showed that tiny print needs legible input for reliable number extraction.
+- 2026-12-15 · INGEST · Anthropic model/pricing and OpenAI pricing docs captured for the Claude provider evaluation (`mezo-wx6vq`); distilled into `comparisons/claude-openai-boop-2026-12.md`. App quality and cost are measured on synthetic Boop tasks separately from the list-price scan.
+- 2026-12-15 · INGEST/QUERY · Anthropic embedding guide, Voyage prices and OpenAI `text-embedding-3-small` model page captured; `queries/boop-embedding-provider-2026-12.md` records why the Claude generation test keeps Boop's existing embedding model.
+- 2026-12-16 · QUERY · Corrected five-arm Boop replay (92 tasks each), 79 action-card and 39 tool-routing probes, and blind Hungarian scoring distilled into `comparisons/claude-openai-boop-2026-12.md`; OpenAI remains the production generation provider (ADR 0062).

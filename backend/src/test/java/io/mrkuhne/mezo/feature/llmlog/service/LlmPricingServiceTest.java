@@ -19,8 +19,10 @@ class LlmPricingServiceTest {
         Map<String, ModelPrice> models = Map.of(
             "gemini-2.5-flash", new ModelPrice(
                 new BigDecimal("0.30"), new BigDecimal("2.50"),
-                new BigDecimal("2.50"), new BigDecimal("0.075"), null, ReasoningBilling.SEPARATE),
-            "gemini-embedding-001", new ModelPrice(null, null, null, null, new BigDecimal("0.15"), null));
+                new BigDecimal("2.50"), new BigDecimal("0.075"), null, ReasoningBilling.SEPARATE,
+                null, null, null, null, null, null),
+            "gemini-embedding-001", new ModelPrice(null, null, null, null, new BigDecimal("0.15"), null,
+                null, null, null, null, null, null));
         return new LlmPricingService(new LlmPricingProperties("USD", models));
     }
 
@@ -70,7 +72,7 @@ class LlmPricingServiceTest {
             "reasoning-included-model", new ModelPrice(
                 new BigDecimal("0.30"), new BigDecimal("2.50"),
                 new BigDecimal("2.50"), new BigDecimal("0.075"),
-                null, ReasoningBilling.INCLUDED_IN_OUTPUT));
+                null, ReasoningBilling.INCLUDED_IN_OUTPUT, null, null, null, null, null, null));
         return new LlmPricingService(new LlmPricingProperties("USD", models));
     }
 
@@ -102,9 +104,24 @@ class LlmPricingServiceTest {
         // The Gemini-shaped default: an existing price row without the new key keeps today's math.
         LlmPricingService legacy = new LlmPricingService(new LlmPricingProperties("USD", Map.of(
             "legacy-model", new ModelPrice(new BigDecimal("1.00"), new BigDecimal("2.00"),
-                new BigDecimal("2.00"), null, null, null))));
+                new BigDecimal("2.00"), null, null, null, null, null, null, null, null, null))));
 
         assertThat(legacy.snapshot("legacy-model", LocalDate.of(2026, 9, 6)).reasoningBilling())
             .isEqualTo(ReasoningBilling.SEPARATE);
+    }
+
+    @Test
+    void testComputeGenerationCost_shouldPriceClaudeCacheWritesAndPromptLength() {
+        ModelPrice haiku = new ModelPrice(new BigDecimal("0.50"), new BigDecimal("2.50"), null,
+            new BigDecimal("0.05"), null, ReasoningBilling.INCLUDED_IN_OUTPUT,
+            new BigDecimal("0.625"), 100_000, new BigDecimal("0.10"), new BigDecimal("0.50"),
+            new BigDecimal("0.01"), new BigDecimal("0.125"));
+        LlmPricingService pricing = new LlmPricingService(new LlmPricingProperties("USD", Map.of("haiku", haiku)));
+        PricingSnapshot snapshot = pricing.snapshot("haiku", LocalDate.of(2026, 12, 15));
+
+        assertThat(pricing.computeGenerationCost(snapshot, 10_000, 1_000, null, 5_000, 1_000))
+            .isEqualByComparingTo("0.001675");
+        assertThat(pricing.computeGenerationCost(snapshot, 100_000, 1_000, null, 0, 1_000))
+            .isEqualByComparingTo("0.053125");
     }
 }

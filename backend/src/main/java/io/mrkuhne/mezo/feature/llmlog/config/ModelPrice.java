@@ -16,4 +16,7 @@ import java.math.BigDecimal;
  */
 public record ModelPrice(BigDecimal inputPerMillion, BigDecimal outputPerMillion,
                          BigDecimal thinkingPerMillion, BigDecimal cachedPerMillion,
-                         BigDecimal embedPerMillionChars, ReasoningBilling reasoningBilling) {}
+                         BigDecimal embedPerMillionChars, ReasoningBilling reasoningBilling,
+                         BigDecimal cacheWritePerMillion, Integer shortPromptMaxTokens,
+                         BigDecimal shortInputPerMillion, BigDecimal shortOutputPerMillion,
+                         BigDecimal shortCachedPerMillion, BigDecimal shortCacheWritePerMillion) {}
