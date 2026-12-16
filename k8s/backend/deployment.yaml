@@ -105,6 +105,14 @@ spec:
                 secretKeyRef:
                   name: mezo-app
                   key: OPENAI_API_KEY
+            # mezo-wx6vq.1: sealed key was synced and confirmed in mezo-app before this
+            # required reference landed. It enables a later central Claude experiment;
+            # production generation still selects OpenAI below.
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: mezo-app
+                  key: ANTHROPIC_API_KEY
             # mezo-r36n9.38 Boop Levél: AES key that seals the owner's mirror-Gmail app password. No default
             # exists in application.yml, and the cipher refuses a blank or the test dummy under MEZO_AUTH_STRICT,
             # so a missing key stops the mail feature loudly. Lands BEFORE the mail switches are turned on.

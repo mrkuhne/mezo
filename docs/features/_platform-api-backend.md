@@ -2,7 +2,7 @@
 title: Platform · API Contract & Backend Architecture
 type: feature-platform
 status: done
-updated: 2026-12-14
+updated: 2026-12-16
 tags: [platform, backend, data-layer, frontend, boop, b4-etel, idempotency]
 key_files:
   - api/openapi.yml
@@ -546,7 +546,7 @@ the omitted-`takenAt` service fallback stays deliberately UTC (asserted as such)
 - `api/feature/{auth,weight,sleep,checkin,train,goal,biometrics-profile,pantry,…}/*.yml` — the **30 per-feature fragments** (of `merge.yml`'s 32 `inputFile` entries — the other two are `base.yml` + `common-schemas.yml`, §4a); the newest is `companion-feedback/companion-feedback.yml`, tag `CompanionFeedback`, `mezo-b3pp.15` — a fragment of its own rather than an addition to `companion.yml`, §4a/§9)
 
 **Backend generator config**
-- `backend/pom.xml` (~175-215) — `openapi-generator-maven-plugin` (spring), configOptions, Lombok DTO annotations
+- `backend/pom.xml` (~150-220) — Spring AI Gemini/OpenAI/Anthropic model starters for the centrally selected Companion provider (see [`companion.md`](companion.md)); `openapi-generator-maven-plugin` (spring), configOptions, Lombok DTO annotations
 
 **techcore (the reusable spine)**
 - `techcore/persistence/OwnedEntity.java`, `OwnedRepository.java` — owned-entity superclass + `findAllOwned`
