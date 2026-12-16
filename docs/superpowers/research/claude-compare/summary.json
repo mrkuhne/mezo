@@ -1,0 +1,1022 @@
+{
+  "generatedAt": "2026-12-16T12:00:00.539Z",
+  "features": [
+    {
+      "feature": "chat_deep",
+      "current": "T61",
+      "recommended": "T61",
+      "volumePerMonth": 232,
+      "rows": [
+        {
+          "arm": "CH55",
+          "model": "claude-haiku-5-5",
+          "items": 20,
+          "errors": 0,
+          "quality": 44.1,
+          "detail": {
+            "judged": 20
+          },
+          "meanCostUsd": 0.00394365,
+          "p50LatencyMs": 15495,
+          "p95LatencyMs": 45765,
+          "cachedTokens": 842730,
+          "cacheHitItems": 20,
+          "usable": 20,
+          "costPerUsableUsd": 0.00394365,
+          "contextHitRate": 0.6052631578947368,
+          "monthlyUsd": 0.9149267999999999,
+          "spentUsd": 0.078873
+        },
+        {
+          "arm": "CO55",
+          "model": "claude-opus-5-5",
+          "items": 20,
+          "errors": 0,
+          "quality": 47.5,
+          "detail": {
+            "judged": 20
+          },
+          "meanCostUsd": 0.11290254999999998,
+          "p50LatencyMs": 16978,
+          "p95LatencyMs": 54398,
+          "cachedTokens": 884196,
+          "cacheHitItems": 20,
+          "usable": 20,
+          "costPerUsableUsd": 0.11290254999999998,
+          "contextHitRate": 0.7105263157894737,
+          "monthlyUsd": 26.193391599999995,
+          "spentUsd": 2.2580509999999996
+        },
+        {
+          "arm": "CS55",
+          "model": "claude-sonnet-5-5",
+          "items": 20,
+          "errors": 0,
+          "quality": 44.1,
+          "detail": {
+            "judged": 20
+          },
+          "meanCostUsd": 0.0510042,
+          "p50LatencyMs": 14558.5,
+          "p95LatencyMs": 35037,
+          "cachedTokens": 842744,
+          "cacheHitItems": 20,
+          "usable": 20,
+          "costPerUsableUsd": 0.0510042,
+          "contextHitRate": 0.7105263157894737,
+          "monthlyUsd": 11.8329744,
+          "spentUsd": 1.020084
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 20,
+          "errors": 0,
+          "quality": 70.6,
+          "detail": {
+            "judged": 20
+          },
+          "meanCostUsd": 0.0025774500000000002,
+          "p50LatencyMs": 9415,
+          "p95LatencyMs": 45480,
+          "cachedTokens": 608696,
+          "cacheHitItems": 20,
+          "usable": 20,
+          "costPerUsableUsd": 0.0025774500000000002,
+          "contextHitRate": 0.47368421052631576,
+          "monthlyUsd": 0.5979684000000001,
+          "spentUsd": 0.051549000000000005
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 20,
+          "errors": 0,
+          "quality": 76.6,
+          "detail": {
+            "judged": 20
+          },
+          "meanCostUsd": 0.015241600000000003,
+          "p50LatencyMs": 18771,
+          "p95LatencyMs": 69298,
+          "cachedTokens": 578884,
+          "cacheHitItems": 20,
+          "usable": 20,
+          "costPerUsableUsd": 0.015241600000000003,
+          "contextHitRate": 0.47368421052631576,
+          "monthlyUsd": 3.5360512000000006,
+          "spentUsd": 0.30483200000000005
+        }
+      ]
+    },
+    {
+      "feature": "chat_actions",
+      "current": "L6",
+      "recommended": null,
+      "volumePerMonth": 232,
+      "rows": [
+        {
+          "arm": "CH55",
+          "model": "claude-haiku-5-5",
+          "items": 79,
+          "errors": 0,
+          "quality": 88.6,
+          "detail": {
+            "passed": 70,
+            "of": 79
+          },
+          "meanCostUsd": 0.00016086075949367086,
+          "p50LatencyMs": 8168,
+          "p95LatencyMs": 35067,
+          "cachedTokens": 4644,
+          "cacheHitItems": 8,
+          "usable": 79,
+          "costPerUsableUsd": 0.00016086075949367086,
+          "contextHitRate": null,
+          "monthlyUsd": 0.037319696202531644,
+          "spentUsd": 0.012707999999999999
+        }
+      ]
+    },
+    {
+      "feature": "proactive_feed",
+      "current": "T61",
+      "recommended": "T61",
+      "volumePerMonth": 90,
+      "rows": [
+        {
+          "arm": "CH55",
+          "model": "claude-haiku-5-5",
+          "items": 12,
+          "errors": 0,
+          "quality": 34.4,
+          "detail": {
+            "judged": 12
+          },
+          "meanCostUsd": 0.0020731666666666667,
+          "p50LatencyMs": 11136,
+          "p95LatencyMs": 20992,
+          "cachedTokens": 41121,
+          "cacheHitItems": 4,
+          "usable": 12,
+          "costPerUsableUsd": 0.0020731666666666667,
+          "contextHitRate": null,
+          "monthlyUsd": 0.186585,
+          "spentUsd": 0.024878
+        },
+        {
+          "arm": "CO55",
+          "model": "claude-opus-5-5",
+          "items": 12,
+          "errors": 0,
+          "quality": 39.3,
+          "detail": {
+            "judged": 12
+          },
+          "meanCostUsd": 0.06435508333333334,
+          "p50LatencyMs": 13726.5,
+          "p95LatencyMs": 23438,
+          "cachedTokens": 41121,
+          "cacheHitItems": 4,
+          "usable": 12,
+          "costPerUsableUsd": 0.06435508333333334,
+          "contextHitRate": null,
+          "monthlyUsd": 5.7919575000000005,
+          "spentUsd": 0.7722610000000001
+        },
+        {
+          "arm": "CS55",
+          "model": "claude-sonnet-5-5",
+          "items": 12,
+          "errors": 1,
+          "quality": 38,
+          "detail": {
+            "judged": 12
+          },
+          "meanCostUsd": 0.028247333333333333,
+          "p50LatencyMs": 9272,
+          "p95LatencyMs": 13309,
+          "cachedTokens": 41121,
+          "cacheHitItems": 4,
+          "usable": 11,
+          "costPerUsableUsd": 0.030815272727272726,
+          "contextHitRate": null,
+          "monthlyUsd": 2.5422599999999997,
+          "spentUsd": 0.338968
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 12,
+          "errors": 0,
+          "quality": 77.6,
+          "detail": {
+            "judged": 12
+          },
+          "meanCostUsd": 0.0013610833333333337,
+          "p50LatencyMs": 7556.5,
+          "p95LatencyMs": 15535,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 12,
+          "costPerUsableUsd": 0.0013610833333333337,
+          "contextHitRate": null,
+          "monthlyUsd": 0.12249750000000004,
+          "spentUsd": 0.016333000000000004
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 12,
+          "errors": 1,
+          "quality": 88.3,
+          "detail": {
+            "judged": 12
+          },
+          "meanCostUsd": 0.01157958333333333,
+          "p50LatencyMs": 16943,
+          "p95LatencyMs": 23879,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 11,
+          "costPerUsableUsd": 0.012632272727272725,
+          "contextHitRate": null,
+          "monthlyUsd": 1.0421624999999997,
+          "spentUsd": 0.13895499999999997
+        }
+      ]
+    },
+    {
+      "feature": "proactive_weekly_review",
+      "current": "T61",
+      "recommended": "T61",
+      "volumePerMonth": 4.3,
+      "rows": [
+        {
+          "arm": "CH55",
+          "model": "claude-haiku-5-5",
+          "items": 4,
+          "errors": 0,
+          "quality": 34.4,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.0034507500000000003,
+          "p50LatencyMs": 29427,
+          "p95LatencyMs": 44945,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.0034507500000000003,
+          "contextHitRate": null,
+          "monthlyUsd": 0.014838225,
+          "spentUsd": 0.013803000000000001
+        },
+        {
+          "arm": "CO55",
+          "model": "claude-opus-5-5",
+          "items": 4,
+          "errors": 0,
+          "quality": 50,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.0613175,
+          "p50LatencyMs": 28313.5,
+          "p95LatencyMs": 33208,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.0613175,
+          "contextHitRate": null,
+          "monthlyUsd": 0.26366524999999996,
+          "spentUsd": 0.24527
+        },
+        {
+          "arm": "CS55",
+          "model": "claude-sonnet-5-5",
+          "items": 4,
+          "errors": 0,
+          "quality": 43.8,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.02668675,
+          "p50LatencyMs": 21576.5,
+          "p95LatencyMs": 23154,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.02668675,
+          "contextHitRate": null,
+          "monthlyUsd": 0.114753025,
+          "spentUsd": 0.106747
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 64.8,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.0019022499999999999,
+          "p50LatencyMs": 25733.5,
+          "p95LatencyMs": 33743,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.0019022499999999999,
+          "contextHitRate": null,
+          "monthlyUsd": 0.008179674999999999,
+          "spentUsd": 0.0076089999999999994
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 4,
+          "errors": 0,
+          "quality": 79.7,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.01076475,
+          "p50LatencyMs": 80859,
+          "p95LatencyMs": 115142,
+          "cachedTokens": 2575,
+          "cacheHitItems": 2,
+          "usable": 4,
+          "costPerUsableUsd": 0.01076475,
+          "contextHitRate": null,
+          "monthlyUsd": 0.046288425,
+          "spentUsd": 0.043059
+        }
+      ]
+    },
+    {
+      "feature": "proactive_memoir",
+      "current": "T61",
+      "recommended": "T61",
+      "volumePerMonth": 4.3,
+      "rows": [
+        {
+          "arm": "CH55",
+          "model": "claude-haiku-5-5",
+          "items": 4,
+          "errors": 0,
+          "quality": 35.9,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.0020905,
+          "p50LatencyMs": 18278,
+          "p95LatencyMs": 19682,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.0020905,
+          "contextHitRate": null,
+          "monthlyUsd": 0.00898915,
+          "spentUsd": 0.008362
+        },
+        {
+          "arm": "CO55",
+          "model": "claude-opus-5-5",
+          "items": 4,
+          "errors": 0,
+          "quality": 59.4,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.0484245,
+          "p50LatencyMs": 21125,
+          "p95LatencyMs": 21793,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.0484245,
+          "contextHitRate": null,
+          "monthlyUsd": 0.20822535,
+          "spentUsd": 0.193698
+        },
+        {
+          "arm": "CS55",
+          "model": "claude-sonnet-5-5",
+          "items": 4,
+          "errors": 0,
+          "quality": 43.8,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.01666975,
+          "p50LatencyMs": 9416.5,
+          "p95LatencyMs": 17457,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.01666975,
+          "contextHitRate": null,
+          "monthlyUsd": 0.071679925,
+          "spentUsd": 0.066679
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 64.1,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00083475,
+          "p50LatencyMs": 10299.5,
+          "p95LatencyMs": 13961,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.00083475,
+          "contextHitRate": null,
+          "monthlyUsd": 0.003589425,
+          "spentUsd": 0.003339
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 4,
+          "errors": 0,
+          "quality": 73.4,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.006776,
+          "p50LatencyMs": 25634.5,
+          "p95LatencyMs": 28825,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.006776,
+          "contextHitRate": null,
+          "monthlyUsd": 0.029136799999999997,
+          "spentUsd": 0.027104
+        }
+      ]
+    },
+    {
+      "feature": "character",
+      "current": "L6",
+      "recommended": "L6",
+      "volumePerMonth": 30,
+      "rows": [
+        {
+          "arm": "CH55",
+          "model": "claude-haiku-5-5",
+          "items": 4,
+          "errors": 0,
+          "quality": 51.6,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00020275,
+          "p50LatencyMs": 2512,
+          "p95LatencyMs": 2626,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.00020275,
+          "contextHitRate": null,
+          "monthlyUsd": 0.0060825,
+          "spentUsd": 0.000811
+        },
+        {
+          "arm": "CO55",
+          "model": "claude-opus-5-5",
+          "items": 4,
+          "errors": 0,
+          "quality": 40.6,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.011525,
+          "p50LatencyMs": 5676,
+          "p95LatencyMs": 9784,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.011525,
+          "contextHitRate": null,
+          "monthlyUsd": 0.34575,
+          "spentUsd": 0.0461
+        },
+        {
+          "arm": "CS55",
+          "model": "claude-sonnet-5-5",
+          "items": 4,
+          "errors": 0,
+          "quality": 48.4,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00294,
+          "p50LatencyMs": 2666,
+          "p95LatencyMs": 4976,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.00294,
+          "contextHitRate": null,
+          "monthlyUsd": 0.0882,
+          "spentUsd": 0.01176
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 78.1,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.000146,
+          "p50LatencyMs": 2525,
+          "p95LatencyMs": 2873,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.000146,
+          "contextHitRate": null,
+          "monthlyUsd": 0.00438,
+          "spentUsd": 0.000584
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 4,
+          "errors": 0,
+          "quality": 82.8,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.0015425,
+          "p50LatencyMs": 8274,
+          "p95LatencyMs": 9452,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.0015425,
+          "contextHitRate": null,
+          "monthlyUsd": 0.046275000000000004,
+          "spentUsd": 0.00617
+        }
+      ]
+    },
+    {
+      "feature": "companion_fact_merge",
+      "current": "L6",
+      "recommended": "L6",
+      "volumePerMonth": 30,
+      "rows": [
+        {
+          "arm": "CH55",
+          "model": "claude-haiku-5-5",
+          "items": 20,
+          "errors": 0,
+          "quality": 95,
+          "detail": {
+            "passed": 19,
+            "of": 20
+          },
+          "meanCostUsd": 0.00008145,
+          "p50LatencyMs": 739.5,
+          "p95LatencyMs": 1932,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 20,
+          "costPerUsableUsd": 0.00008145,
+          "contextHitRate": null,
+          "monthlyUsd": 0.0024435,
+          "spentUsd": 0.001629
+        },
+        {
+          "arm": "CO55",
+          "model": "claude-opus-5-5",
+          "items": 20,
+          "errors": 0,
+          "quality": 90,
+          "detail": {
+            "passed": 18,
+            "of": 20
+          },
+          "meanCostUsd": 0.0047738,
+          "p50LatencyMs": 2228.5,
+          "p95LatencyMs": 3543,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 20,
+          "costPerUsableUsd": 0.0047738,
+          "contextHitRate": null,
+          "monthlyUsd": 0.143214,
+          "spentUsd": 0.095476
+        },
+        {
+          "arm": "CS55",
+          "model": "claude-sonnet-5-5",
+          "items": 20,
+          "errors": 0,
+          "quality": 95,
+          "detail": {
+            "passed": 19,
+            "of": 20
+          },
+          "meanCostUsd": 0.0011773999999999999,
+          "p50LatencyMs": 938,
+          "p95LatencyMs": 1881,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 20,
+          "costPerUsableUsd": 0.0011773999999999999,
+          "contextHitRate": null,
+          "monthlyUsd": 0.035322,
+          "spentUsd": 0.023548
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 20,
+          "errors": 0,
+          "quality": 95,
+          "detail": {
+            "passed": 19,
+            "of": 20
+          },
+          "meanCostUsd": 0.000060950000000000004,
+          "p50LatencyMs": 1125.5,
+          "p95LatencyMs": 2815,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 20,
+          "costPerUsableUsd": 0.000060950000000000004,
+          "contextHitRate": null,
+          "monthlyUsd": 0.0018285,
+          "spentUsd": 0.001219
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 20,
+          "errors": 0,
+          "quality": 100,
+          "detail": {
+            "passed": 20,
+            "of": 20
+          },
+          "meanCostUsd": 0.0005179,
+          "p50LatencyMs": 2157,
+          "p95LatencyMs": 5014,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 20,
+          "costPerUsableUsd": 0.0005179,
+          "contextHitRate": null,
+          "monthlyUsd": 0.015536999999999999,
+          "spentUsd": 0.010358
+        }
+      ]
+    },
+    {
+      "feature": "companion_profile",
+      "current": "T61",
+      "recommended": "L6",
+      "volumePerMonth": 4,
+      "rows": [
+        {
+          "arm": "CH55",
+          "model": "claude-haiku-5-5",
+          "items": 4,
+          "errors": 0,
+          "quality": 27.3,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00097975,
+          "p50LatencyMs": 10564,
+          "p95LatencyMs": 11401,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.00097975,
+          "contextHitRate": null,
+          "monthlyUsd": 0.003919,
+          "spentUsd": 0.003919
+        },
+        {
+          "arm": "CO55",
+          "model": "claude-opus-5-5",
+          "items": 4,
+          "errors": 0,
+          "quality": 41.4,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.02364,
+          "p50LatencyMs": 11494,
+          "p95LatencyMs": 13774,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.02364,
+          "contextHitRate": null,
+          "monthlyUsd": 0.09456,
+          "spentUsd": 0.09456
+        },
+        {
+          "arm": "CS55",
+          "model": "claude-sonnet-5-5",
+          "items": 4,
+          "errors": 0,
+          "quality": 28.1,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.010164999999999999,
+          "p50LatencyMs": 10823.5,
+          "p95LatencyMs": 13950,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.010164999999999999,
+          "contextHitRate": null,
+          "monthlyUsd": 0.040659999999999995,
+          "spentUsd": 0.040659999999999995
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 78.1,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00033225,
+          "p50LatencyMs": 4850.5,
+          "p95LatencyMs": 6731,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.00033225,
+          "contextHitRate": null,
+          "monthlyUsd": 0.001329,
+          "spentUsd": 0.001329
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 4,
+          "errors": 0,
+          "quality": 77.3,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.0026327499999999997,
+          "p50LatencyMs": 9458,
+          "p95LatencyMs": 14387,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.0026327499999999997,
+          "contextHitRate": null,
+          "monthlyUsd": 0.010530999999999999,
+          "spentUsd": 0.010530999999999999
+        }
+      ]
+    },
+    {
+      "feature": "companion_hypothesis",
+      "current": "S62",
+      "recommended": null,
+      "volumePerMonth": 30,
+      "rows": [
+        {
+          "arm": "CH55",
+          "model": "claude-haiku-5-5",
+          "items": 4,
+          "errors": 0,
+          "quality": 43.8,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.014209249999999998,
+          "p50LatencyMs": 77599.5,
+          "p95LatencyMs": 84377,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.014209249999999998,
+          "contextHitRate": null,
+          "monthlyUsd": 0.4262774999999999,
+          "spentUsd": 0.05683699999999999
+        },
+        {
+          "arm": "CO55",
+          "model": "claude-opus-5-5",
+          "items": 4,
+          "errors": 0,
+          "quality": 35.2,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.53137225,
+          "p50LatencyMs": 101965,
+          "p95LatencyMs": 110670,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 4,
+          "costPerUsableUsd": 0.53137225,
+          "contextHitRate": null,
+          "monthlyUsd": 15.941167499999999,
+          "spentUsd": 2.125489
+        },
+        {
+          "arm": "CS55",
+          "model": "claude-sonnet-5-5",
+          "items": 4,
+          "errors": 1,
+          "quality": 46.9,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.19333325,
+          "p50LatencyMs": 59871.5,
+          "p95LatencyMs": 69562,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 3,
+          "costPerUsableUsd": 0.2577776666666667,
+          "contextHitRate": null,
+          "monthlyUsd": 5.7999975,
+          "spentUsd": 0.773333
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 4,
+          "errors": 0,
+          "quality": 69.5,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.00587125,
+          "p50LatencyMs": 30720.5,
+          "p95LatencyMs": 67571,
+          "cachedTokens": 64447,
+          "cacheHitItems": 3,
+          "usable": 4,
+          "costPerUsableUsd": 0.00587125,
+          "contextHitRate": null,
+          "monthlyUsd": 0.1761375,
+          "spentUsd": 0.023485
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 4,
+          "errors": 2,
+          "quality": 39.1,
+          "detail": {
+            "judged": 4
+          },
+          "meanCostUsd": 0.02273375,
+          "p50LatencyMs": 228783.5,
+          "p95LatencyMs": 243844,
+          "cachedTokens": 64989,
+          "cacheHitItems": 2,
+          "usable": 2,
+          "costPerUsableUsd": 0.0454675,
+          "contextHitRate": null,
+          "monthlyUsd": 0.6820125,
+          "spentUsd": 0.090935
+        }
+      ]
+    },
+    {
+      "feature": "meal_draft",
+      "current": "L6",
+      "recommended": "CH55",
+      "volumePerMonth": 120,
+      "rows": [
+        {
+          "arm": "CH55",
+          "model": "claude-haiku-5-5",
+          "items": 20,
+          "errors": 0,
+          "quality": 89,
+          "detail": {
+            "medianKcalErrPct": 11,
+            "failed": 0
+          },
+          "meanCostUsd": 0.00050865,
+          "p50LatencyMs": 4743,
+          "p95LatencyMs": 5787,
+          "cachedTokens": 20197,
+          "cacheHitItems": 19,
+          "usable": 20,
+          "costPerUsableUsd": 0.00050865,
+          "contextHitRate": null,
+          "monthlyUsd": 0.061038,
+          "spentUsd": 0.010173
+        },
+        {
+          "arm": "CO55",
+          "model": "claude-opus-5-5",
+          "items": 20,
+          "errors": 0,
+          "quality": 88.8,
+          "detail": {
+            "medianKcalErrPct": 11.2,
+            "failed": 0
+          },
+          "meanCostUsd": 0.0168663,
+          "p50LatencyMs": 7322.5,
+          "p95LatencyMs": 10276,
+          "cachedTokens": 20197,
+          "cacheHitItems": 19,
+          "usable": 20,
+          "costPerUsableUsd": 0.0168663,
+          "contextHitRate": null,
+          "monthlyUsd": 2.023956,
+          "spentUsd": 0.337326
+        },
+        {
+          "arm": "CS55",
+          "model": "claude-sonnet-5-5",
+          "items": 20,
+          "errors": 0,
+          "quality": 93.5,
+          "detail": {
+            "medianKcalErrPct": 6.5,
+            "failed": 0
+          },
+          "meanCostUsd": 0.0045392,
+          "p50LatencyMs": 3160.5,
+          "p95LatencyMs": 4128,
+          "cachedTokens": 20197,
+          "cacheHitItems": 19,
+          "usable": 20,
+          "costPerUsableUsd": 0.0045392,
+          "contextHitRate": null,
+          "monthlyUsd": 0.5447040000000001,
+          "spentUsd": 0.090784
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 20,
+          "errors": 0,
+          "quality": 88.4,
+          "detail": {
+            "medianKcalErrPct": 11.6,
+            "failed": 0
+          },
+          "meanCostUsd": 0.00022055000000000005,
+          "p50LatencyMs": 2170.5,
+          "p95LatencyMs": 2941,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 20,
+          "costPerUsableUsd": 0.00022055000000000005,
+          "contextHitRate": null,
+          "monthlyUsd": 0.026466000000000007,
+          "spentUsd": 0.004411000000000001
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 20,
+          "errors": 0,
+          "quality": 87.4,
+          "detail": {
+            "medianKcalErrPct": 12.65,
+            "failed": 0
+          },
+          "meanCostUsd": 0.0023838000000000006,
+          "p50LatencyMs": 4803,
+          "p95LatencyMs": 6779,
+          "cachedTokens": 0,
+          "cacheHitItems": 0,
+          "usable": 20,
+          "costPerUsableUsd": 0.0023838000000000006,
+          "contextHitRate": null,
+          "monthlyUsd": 0.2860560000000001,
+          "spentUsd": 0.04767600000000001
+        }
+      ]
+    }
+  ],
+  "positionConsistency": 0.6363636363636364,
+  "spend": {
+    "generationUsd": 9.642264999999993,
+    "judgeUsd": 1.0789820000000003,
+    "totalUsd": 10.721246999999993
+  }
+}

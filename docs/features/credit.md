@@ -2,14 +2,14 @@
 title: Credit — paid tiers (Free/Plus/Pro) and Boop's own credit
 type: feature-domain
 status: in-progress
-updated: 2026-12-14
+updated: 2026-12-15
 tags: [backend, boop, credit, tier, allowance, llm, cost, ios]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/credit
   - backend/src/main/java/io/mrkuhne/mezo/techcore/credit
-  - backend/src/main/resources/db/changelog/1.1.0/script/202612141410_mezo-r36n9.458_credit.sql
   - api/feature/credit/credit.yml
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/ChatCreditGate.java
+  - backend/src/main/java/io/mrkuhne/mezo/feature/llmlog/service/LlmPricingService.java
   - ios/BoopKit/Sources/BoopCore/Credit
   - ios/Boop/Kredit
   - backend/src/test/java/io/mrkuhne/mezo/feature/credit
@@ -90,6 +90,10 @@ comped Pro forever (`tier_comped`).
   tier fuse; with `tier-fuse-enabled` it replaces the global hard cap, with `degrade-enabled=false` the silent
   cheap-model swap stops. Both switches flip in Task 9. Tripped fuses count `mezo_llm_fuse_tripped{tier}` → vmalert
   `LlmFuseTripped`.
+- **Claude cost accounting** (`feature/llmlog`, mezo-wx6vq): native cache writes are stored separately from
+  ordinary prompt and cache-read tokens. The frozen price snapshot includes the 5-minute write rate;
+  Haiku 5.5 selects its higher rate when the full prompt exceeds 100k tokens. This feeds the same
+  USD fuse and usage screens when Claude is centrally enabled. Old rows keep their prior snapshots.
 
 ## 4. Data model & API
 

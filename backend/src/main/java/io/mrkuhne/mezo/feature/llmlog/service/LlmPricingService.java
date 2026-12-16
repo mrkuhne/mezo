@@ -32,7 +32,9 @@ public class LlmPricingService {
         }
         return new PricingSnapshot(servedModel, pricing.currency(),
             p.inputPerMillion(), p.outputPerMillion(), p.thinkingPerMillion(), p.cachedPerMillion(),
-            p.embedPerMillionChars(), reasoningBillingOf(p), on);
+            p.embedPerMillionChars(), reasoningBillingOf(p), on, p.cacheWritePerMillion(),
+            p.shortPromptMaxTokens(), p.shortInputPerMillion(), p.shortOutputPerMillion(),
+            p.shortCachedPerMillion(), p.shortCacheWritePerMillion());
     }
 
     /** Absent ⇒ SEPARATE: every price row written before mezo-ozri.1 was Gemini-shaped. */
@@ -54,14 +56,27 @@ public class LlmPricingService {
      */
     public BigDecimal computeGenerationCost(PricingSnapshot s, Integer prompt, Integer candidates,
                                             Integer thoughts, Integer cached) {
+        return computeGenerationCost(s, prompt, candidates, thoughts, cached, null);
+    }
+
+    public BigDecimal computeGenerationCost(PricingSnapshot s, Integer prompt, Integer candidates,
+                                            Integer thoughts, Integer cached, Integer cacheWrites) {
         if (s == null) {
             return null;
         }
         Integer billableThoughts = s.reasoningBilling() == ReasoningBilling.INCLUDED_IN_OUTPUT ? null : thoughts;
-        return perMillion(s.inputPerMillion(), prompt)
-            .add(perMillion(s.outputPerMillion(), candidates))
+        int fullPrompt = (prompt == null ? 0 : prompt) + (cached == null ? 0 : cached)
+            + (cacheWrites == null ? 0 : cacheWrites);
+        boolean shortPrompt = s.shortPromptMaxTokens() != null && fullPrompt <= s.shortPromptMaxTokens();
+        BigDecimal inputRate = shortPrompt ? s.shortInputPerMillion() : s.inputPerMillion();
+        BigDecimal outputRate = shortPrompt ? s.shortOutputPerMillion() : s.outputPerMillion();
+        BigDecimal cachedRate = shortPrompt ? s.shortCachedPerMillion() : s.cachedPerMillion();
+        BigDecimal writeRate = shortPrompt ? s.shortCacheWritePerMillion() : s.cacheWritePerMillion();
+        return perMillion(inputRate, prompt)
+            .add(perMillion(outputRate, candidates))
             .add(perMillion(s.thinkingPerMillion(), billableThoughts))
-            .add(perMillion(s.cachedPerMillion(), cached));
+            .add(perMillion(cachedRate, cached))
+            .add(perMillion(writeRate == null ? inputRate : writeRate, cacheWrites));
     }
 
     /** Embedding cost from billable characters; null when unpriced or the char count is unknown. */

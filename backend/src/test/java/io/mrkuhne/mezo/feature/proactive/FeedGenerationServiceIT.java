@@ -46,6 +46,19 @@ class FeedGenerationServiceIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testGenerate_shouldAcceptFencedJson_whenModelWrapsAnOtherwiseValidReply() {
+        var user = users.populateUser("feed-fenced-json@test.local");
+        String reply = "```json\n{\"eyebrow\":\"A hét ritmusa\",\"body\":[\"Ma jobb az alvásod.\"],\"sourceRefs\":[]}\n```";
+        String script = java.util.Base64.getEncoder().encodeToString(reply.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+        var result = generator.generate(user, LocalDate.now(), "sleep", "[fake-contextual-json:" + script + "]");
+
+        assertThat(result).isNotNull();
+        assertThat(result.eyebrow()).isEqualTo("A hét ritmusa");
+        assertThat(result.body()).containsExactly("Ma jobb az alvásod.");
+    }
+
+    @Test
     void testLegacyEnvelope_shouldKeepNullTrace_whenExistingConstructorUsed() {
         assertThat(new CompanionMessageEnvelope("Korábbi", List.of("Régi üzenet"), List.of()).trace()).isNull();
     }

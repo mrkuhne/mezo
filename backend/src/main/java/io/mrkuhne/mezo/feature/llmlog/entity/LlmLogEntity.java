@@ -150,6 +150,10 @@ public class LlmLogEntity {
     @Column(name = "cached_tokens")
     private Integer cachedTokens;
 
+    /** Claude cache-creation tokens, separate from ordinary input and cache reads. */
+    @Column(name = "cache_write_tokens")
+    private Integer cacheWriteTokens;
+
     /** Provider-reported total, kept verbatim — never recomputed from the parts. */
     @Column(name = "total_tokens")
     private Integer totalTokens;

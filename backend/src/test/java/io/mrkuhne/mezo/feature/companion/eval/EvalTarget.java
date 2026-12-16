@@ -31,7 +31,11 @@ public record EvalTarget(String model, LlmProvider provider, String apiKeyEnvVar
 
     public static EvalTarget of(String model, boolean explicit) {
         LlmProvider provider = providerOf(model);
-        String envVar = provider == LlmProvider.OPENAI ? "OPENAI_API_KEY" : "GEMINI_API_KEY";
+        String envVar = switch (provider) {
+            case OPENAI -> "OPENAI_API_KEY";
+            case GEMINI -> "GEMINI_API_KEY";
+            case CLAUDE -> "ANTHROPIC_API_KEY";
+        };
         return new EvalTarget(model, provider, envVar, explicit);
     }
 
@@ -42,8 +46,11 @@ public record EvalTarget(String model, LlmProvider provider, String apiKeyEnvVar
         if (model.startsWith("gemini-")) {
             return LlmProvider.GEMINI;
         }
+        if (model.startsWith("claude-")) {
+            return LlmProvider.CLAUDE;
+        }
         throw new IllegalArgumentException(
-            "Unknown eval model '" + model + "' — " + MODEL_PROPERTY + " takes a gpt-* or gemini-* name");
+            "Unknown eval model '" + model + "' — " + MODEL_PROPERTY + " takes a gpt-*, gemini-* or claude-* name");
     }
 
     /** The yaml vocabulary of {@code mezo.companion.llm.provider}: lowercase enum name. */
@@ -68,6 +75,7 @@ public record EvalTarget(String model, LlmProvider provider, String apiKeyEnvVar
     public static void registerRealApiKeys(DynamicPropertyRegistry registry) {
         registry.add("spring.ai.google.genai.api-key", () -> envOr("GEMINI_API_KEY", "dummy-key-set-GEMINI_API_KEY"));
         registry.add("spring.ai.openai.api-key", () -> envOr("OPENAI_API_KEY", "dummy-key-set-OPENAI_API_KEY"));
+        registry.add("spring.ai.anthropic.api-key", () -> envOr("ANTHROPIC_API_KEY", "dummy-key-set-ANTHROPIC_API_KEY"));
     }
 
     private static String envOr(String name, String fallback) {

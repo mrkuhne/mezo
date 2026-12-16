@@ -1,0 +1,92 @@
+{
+  "feature": "chat_actions",
+  "current": "L6",
+  "recommended": "T61",
+  "volumePerMonth": 232,
+  "rows": [
+    {
+      "arm": "CO55",
+      "model": "claude-opus-5-5",
+      "items": 79,
+      "errors": 0,
+      "quality": 93.7,
+      "detail": {
+        "passed": 74,
+        "of": 79
+      },
+      "meanCostUsd": 0.0065239999999999986,
+      "p50LatencyMs": 9624,
+      "p95LatencyMs": 39863,
+      "cachedTokens": 4644,
+      "cacheHitItems": 8,
+      "usable": 79,
+      "costPerUsableUsd": 0.0065239999999999986,
+      "contextHitRate": null,
+      "monthlyUsd": 1.5135679999999996,
+      "spentUsd": 0.5153959999999999
+    },
+    {
+      "arm": "CS55",
+      "model": "claude-sonnet-5-5",
+      "items": 79,
+      "errors": 0,
+      "quality": 93.7,
+      "detail": {
+        "passed": 74,
+        "of": 79
+      },
+      "meanCostUsd": 0.0021247594936708867,
+      "p50LatencyMs": 7241,
+      "p95LatencyMs": 31637,
+      "cachedTokens": 4644,
+      "cacheHitItems": 8,
+      "usable": 79,
+      "costPerUsableUsd": 0.0021247594936708867,
+      "contextHitRate": null,
+      "monthlyUsd": 0.4929442025316457,
+      "spentUsd": 0.16785600000000006
+    },
+    {
+      "arm": "L6",
+      "model": "gpt-6-luna",
+      "items": 79,
+      "errors": 0,
+      "quality": 88.6,
+      "detail": {
+        "passed": 70,
+        "of": 79
+      },
+      "meanCostUsd": 0.0001236582278481013,
+      "p50LatencyMs": 8797,
+      "p95LatencyMs": 36159,
+      "cachedTokens": 0,
+      "cacheHitItems": 0,
+      "usable": 79,
+      "costPerUsableUsd": 0.0001236582278481013,
+      "contextHitRate": null,
+      "monthlyUsd": 0.0286887088607595,
+      "spentUsd": 0.009769000000000002
+    },
+    {
+      "arm": "T61",
+      "model": "gpt-6.1-terra",
+      "items": 79,
+      "errors": 0,
+      "quality": 92.4,
+      "detail": {
+        "passed": 73,
+        "of": 79
+      },
+      "meanCostUsd": 0.0011792531645569615,
+      "p50LatencyMs": 10481,
+      "p95LatencyMs": 56741,
+      "cachedTokens": 0,
+      "cacheHitItems": 0,
+      "usable": 79,
+      "costPerUsableUsd": 0.0011792531645569615,
+      "contextHitRate": null,
+      "monthlyUsd": 0.2735867341772151,
+      "spentUsd": 0.09316099999999997
+    }
+  ]
+}

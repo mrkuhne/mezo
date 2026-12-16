@@ -543,7 +543,7 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
         return null;
     }
 
-    private static String textOf(ChatResponse response) {
+    protected String textOf(ChatResponse response) {
         if (response == null) {
             return null;
         }

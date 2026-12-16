@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.google.genai.GoogleGenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatModel;
+import org.springframework.ai.anthropic.AnthropicChatModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
@@ -28,12 +29,13 @@ class ChatModelQualifierIT extends AbstractIntegrationTest {
         assertThat(context.getBeansOfType(ChatModel.class)).hasSizeGreaterThanOrEqualTo(2);
         assertThat(context.getBean("googleGenAiChatModel")).isInstanceOf(GoogleGenAiChatModel.class);
         assertThat(context.getBean("openAiChatModel")).isInstanceOf(OpenAiChatModel.class);
+        assertThat(context.getBean("anthropicChatModel")).isInstanceOf(AnthropicChatModel.class);
     }
 
     @Test
     void testContext_shouldHoldBothUsageExtractors_whenBothProvidersAreOnTheClasspath() {
         assertThat(context.getBeansOfType(LlmUsageExtractor.class))
-            .containsKeys("googleGenAiUsageExtractor", "openAiUsageExtractor");
+            .containsKeys("googleGenAiUsageExtractor", "openAiUsageExtractor", "claudeUsageExtractor");
     }
 
     @Test

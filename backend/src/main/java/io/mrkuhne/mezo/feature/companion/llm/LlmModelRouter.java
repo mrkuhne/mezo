@@ -38,19 +38,27 @@ public class LlmModelRouter {
 
     private final CompanionProperties.Llm.Tier gemini;
     private final CompanionProperties.Llm.Tier openai;
+    private final CompanionProperties.Llm.Tier claude;
     private final LlmCallContextHolder llmCallContextHolder;
 
     /** {@code @Autowired} because the second constructor — the one the unit tests build tables with
      *  — makes the choice ambiguous otherwise. */
     @Autowired
     public LlmModelRouter(CompanionProperties companionProperties, LlmCallContextHolder llmCallContextHolder) {
-        this(companionProperties.llm().gemini(), companionProperties.llm().openai(), llmCallContextHolder);
+        this(companionProperties.llm().gemini(), companionProperties.llm().openai(),
+            companionProperties.llm().claude(), llmCallContextHolder);
     }
 
     LlmModelRouter(CompanionProperties.Llm.Tier gemini, CompanionProperties.Llm.Tier openai,
                    LlmCallContextHolder llmCallContextHolder) {
+        this(gemini, openai, openai, llmCallContextHolder);
+    }
+
+    LlmModelRouter(CompanionProperties.Llm.Tier gemini, CompanionProperties.Llm.Tier openai,
+                   CompanionProperties.Llm.Tier claude, LlmCallContextHolder llmCallContextHolder) {
         this.gemini = gemini;
         this.openai = openai;
+        this.claude = claude;
         this.llmCallContextHolder = llmCallContextHolder;
     }
 
@@ -116,6 +124,10 @@ public class LlmModelRouter {
     }
 
     private CompanionProperties.Llm.Tier configOf(LlmProvider provider) {
-        return provider == LlmProvider.OPENAI ? openai : gemini;
+        return switch (provider) {
+            case GEMINI -> gemini;
+            case OPENAI -> openai;
+            case CLAUDE -> claude;
+        };
     }
 }

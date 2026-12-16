@@ -247,7 +247,7 @@ class OpenAiCompanionLlmOptionsTest {
         // Only per-call-kind is read off the properties (the media delegation map); the rest of the
         // adapter's config now comes through the router.
         CompanionProperties properties = new CompanionProperties(
-            new Llm(LlmProvider.OPENAI, gemini, openai, Map.of()),
+            new Llm(LlmProvider.OPENAI, gemini, openai, openai, Map.of()),
             null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
             null, null, null,
             new CompanionProperties.Turn(true,

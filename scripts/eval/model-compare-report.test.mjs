@@ -43,3 +43,14 @@ test('positionConsistencyComparesTopArmAcrossPasses', () => {
   ];
   assert.equal(positionConsistency(verdicts), 0.5);
 });
+
+test('doesNotRecommendAnArmWithoutTheCurrentBaseline', () => {
+  const soloAction = [{ arm: 'CH55', feature: 'chat_actions', itemId: 'q1', output: 'card',
+    check: { match: true }, costUsd: 0.001, latencyMs: 1000 }];
+  assert.equal(summarize(soloAction, []).features[0].recommended, null);
+  const absentCurrent = [
+    { arm: 'CH55', feature: 'companion_hypothesis', itemId: 'q1', output: 'Haiku', costUsd: 0.001, latencyMs: 1000 },
+    { arm: 'L6', feature: 'companion_hypothesis', itemId: 'q1', output: 'Luna', costUsd: 0.001, latencyMs: 1000 },
+  ];
+  assert.equal(summarize(absentCurrent, []).features[0].recommended, null);
+});

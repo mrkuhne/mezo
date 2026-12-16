@@ -14,5 +14,8 @@ public enum LlmProvider {
     GEMINI,
 
     /** openai: the GPT-5.6 chat tiers. */
-    OPENAI
+    OPENAI,
+
+    /** Claude text, tools and images; Gemini continues to serve audio and embeddings. */
+    CLAUDE
 }

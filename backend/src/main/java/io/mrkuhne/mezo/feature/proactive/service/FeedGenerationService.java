@@ -121,7 +121,7 @@ public class FeedGenerationService {
                     + (finalOnly || audit.budgetExhausted() ? "\n[Feed: csak végső válasz] Több olvasás nem engedélyezett; a meglévő bizonyítékból válaszolj." : "");
             String raw = calls.runWith(new LlmCallContext("proactive_feed", kind, null, null),
                     () -> llm.completeSmart(system, "", List.of(), current));
-            var json = mapper.readTree(raw);
+            var json = mapper.readTree(stripJsonFence(raw));
             if (!json.has("steps")) return new Reply(json, degraded);
             if (finalOnly || round == properties.maxToolCalls()) return null;
             var requested = mapper.treeToValue(json, TurnPlan.class);
@@ -142,6 +142,10 @@ public class FeedGenerationService {
             }
         }
         return null;
+    }
+
+    private static String stripJsonFence(String raw) {
+        return raw.strip().replaceFirst("(?i)^```(?:json)?\\s*", "").replaceFirst("\\s*```$", "");
     }
 
     private CompanionMessageEnvelope.Ref visibleRef(RefsEnvelope.Ref ref) {

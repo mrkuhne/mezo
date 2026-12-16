@@ -967,3 +967,13 @@ databaseChangeLog:
       rollback:
         - sql:
             sql: alter table ai_message drop column deeper_price_tenths;
+  - changeSet:
+      id: "1.1.0:202612150929_mezo-wx6vq_claude_cache_usage"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            path: script/202612150929_mezo-wx6vq_claude_cache_usage.sql
+      rollback:
+        - sql:
+            sql: alter table llm_log_history drop column cache_write_tokens;

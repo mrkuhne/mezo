@@ -389,7 +389,8 @@ class GeminiCompanionLlmRecordingTest {
         return new CompanionProperties(
             new CompanionProperties.Llm(LlmProvider.GEMINI,
                 tier(CHAT_MODEL, SMART_MODEL),
-                tier("gpt-5.6-luna", "gpt-5.6-terra"), Map.of()),
+                tier("gpt-5.6-luna", "gpt-5.6-terra"),
+                tier("claude-haiku-5-5", "claude-sonnet-5-5"), Map.of()),
             null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
             new CompanionProperties.Turn(true,
                 new CompanionProperties.Turn.Gear(true),

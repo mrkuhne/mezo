@@ -1,7 +1,7 @@
 ---
 title: Research Wiki — Catalog
 type: summary
-updated: 2026-11-24
+updated: 2026-12-15
 tags: [tooling]
 related: [SCHEMA.md, log.md, README.md]
 ---
@@ -42,6 +42,7 @@ ingest.
 
 ## Comparisons
 
+- [Claude versus OpenAI for Boop](comparisons/claude-openai-boop-2026-12.md) — December 2026 list prices, provider capabilities and the Boop-specific measurement contract. `confidence: high` for published prices; app results are measured separately.
 - [Plan-builder guidance UX](comparisons/plan-builder-guidance-ux.md) — RP app vs Alpha Progression vs Hevy vs Juggernaut vs Fitbod terv-építési guidance; a piaci rés, amit a mezo befoglalhat. `confidence: medium`.
 - [Hermes memory providers](comparisons/hermes-memory-providers.md) — Hindsight vs Honcho vs ByteRover vs Holographic vs Mem0/OpenViking/cloud-only; why Hindsight local embedded. `confidence: medium`.
 - [Local coding models on 128 GB M5 Max](comparisons/local-coding-models-128gb-m5max.md) — the mid-2026 field (Qwen line, Coder-Next, MiniMax, gpt-oss, Gemma 4, Hermes 4) behind ADR 0029's choice. `confidence: medium`.
@@ -49,6 +50,7 @@ ingest.
 
 ## Queries
 
+- [Boop embedding provider after Claude](queries/boop-embedding-provider-2026-12.md) — Claude has no embedding API; current OpenAI embedding spend is tiny, while a Voyage switch needs new vectors and retrieval tests. `confidence: high`.
 - [Beginner bodybuilding guidebook → Mezo digest](queries/bodybuilding-beginner-guidebook-mezo-digest.md) — oldalszámos forráskinyerés, jelenlegi Train/Goal átfedés, javasolt kezdő útvonal és Claude-nak átadható döntési kérdések. `confidence: medium`.
 - [Goal engine — grounded numbers (TDEE, activity energy, muscle/strength retention)](queries/2026-06-18-goal-engine-numbers.md) — sport-science constants for the goal engine; consumed by the goal-system spec §6. `confidence: high`.
 - [Warm-up protocol for near-failure sets](queries/2026-08-03-warmup-protocol.md) — 50/70/90% ladder az első gyakorlathoz, feeder/none utána; evidence + app-scheme sweep; feeds the warm-up feature. `confidence: high`.

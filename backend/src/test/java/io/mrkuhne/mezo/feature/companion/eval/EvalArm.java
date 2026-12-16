@@ -40,7 +40,12 @@ public record EvalArm(String id, String model, String effort, Set<String> featur
         "T56", new EvalArm("T56", "gpt-5.6-terra", null, Set.copyOf(ALL_FEATURES)),
         "T61", new EvalArm("T61", "gpt-6.1-terra", null, Set.copyOf(ALL_FEATURES)),
         "L6-low", new EvalArm("L6-low", "gpt-6-luna", "low", BACKGROUND),
-        "S62", new EvalArm("S62", "gpt-6.2-sol", null, Set.of("proactive_weekly_review", "companion_hypothesis")));
+        "S62", new EvalArm("S62", "gpt-6.2-sol", null, Set.of("proactive_weekly_review", "companion_hypothesis")),
+        // Use the proposed production effort routing (medium chat, high smart, low on short operations),
+        // so the comparison measures a deployable configuration rather than an artificial effort extreme.
+        "CH55", new EvalArm("CH55", "claude-haiku-5-5", null, Set.copyOf(ALL_FEATURES)),
+        "CS55", new EvalArm("CS55", "claude-sonnet-5-5", null, Set.copyOf(ALL_FEATURES)),
+        "CO55", new EvalArm("CO55", "claude-opus-5-5", null, Set.copyOf(ALL_FEATURES)));
 
     public static EvalArm of(String id) {
         EvalArm arm = ARMS.get(id);
@@ -63,8 +68,13 @@ public record EvalArm(String id, String model, String effort, Set<String> featur
     /** Real keys, OpenAI as provider, this model on both tiers and every production feature-models key, and the effort. */
     public void register(DynamicPropertyRegistry registry) {
         EvalTarget.registerRealApiKeys(registry);
-        String prefix = "mezo.companion.llm.openai.";
-        registry.add("mezo.companion.llm.provider", () -> "openai");
+        // Match production retrieval. Gemini's prepaid balance is exhausted, and its
+        // failed embed call would silently remove dense context from every eval arm.
+        registry.add("mezo.companion.embedding.provider", () -> "openai");
+        registry.add("mezo.companion.embedding.model", () -> "text-embedding-3-small");
+        String provider = EvalTarget.of(model, true).providerKey();
+        String prefix = "mezo.companion.llm." + provider + ".";
+        registry.add("mezo.companion.llm.provider", () -> provider);
         registry.add(prefix + "chat-model", this::model);
         registry.add(prefix + "smart-model", this::model);
         for (String key : PRODUCTION_FEATURE_MODEL_KEYS) {
