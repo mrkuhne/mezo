@@ -9,10 +9,10 @@
 | | |
 |---|---|
 | Current phase | **1 — Megbízható alap** (plan **approved** 2026-12-14) |
-| Next slice | **1.2 Időbeli érvényesség** (`mezo-r36n9.485.2`) — new session, `/atlas-memoria`. 1.1 done 2026-12-14. |
+| Next slice | **1.3 Felejtés végig** (`mezo-r36n9.485.3`) — new session, `/atlas-memoria`. 1.2 done 2026-12-16. |
 | Phase plan | [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md) |
 | Waits on the owner | nothing until the phase-1 review (switch-on request) |
-| Switches in production | 6 Atlas switches exist (`mezo.companion.atlas.*`), all **off** |
+| Switches in production | 6 Atlas switches (`mezo.companion.atlas.*`), all **off**; 1.2 reads `current-rule` + `supersede-on-correction` |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
 
@@ -88,4 +88,37 @@ phase-1 plan session must review it and reuse what holds up** (re-test everythin
 - **Red main after the merge (fixed, 819cd2fc7):** `PromptOrderFixtureGearGuardTest` wants a `// gear-audited:` marker on
   every companion test call site that sends forwarded text; the Atlas runner/live IT lacked them. CI green again.
 - **Follow-ups:** scale latency (p50 2.1 s at 5 000 conversations) → retrieval slices (phase 4), `mezo-r36n9.485.19`; Hungarian anchors for the EN scenarios before paid run 2, `mezo-r36n9.485.18`.
+
+### 2026-12-16 · 1.2 Idő és ellentmondás · merge e6c3d9ffa (mezo-r36n9.485.2)
+- **What changed (dark, both switches off in production):** `CurrentFactRule` — one current-fact rule (Java + SQL,
+  `:currentAsOf` = owner's today) used by the facts-always / new-pattern / team blocks, `liveInPrompt` / `liveText`,
+  the personal-record tool (`status` current/historical; historical only on an id or date-window read), character
+  history, portrait, fatigue evidence and graph promotion. `FactSupersession` — the one writer for drift and accepted
+  corrections (mute `superseded`, link, `valid_to` = successor − 1 day; re-enable / forgetting the successor clears
+  both). Every fact writer stamps `valid_from`. Supersede on correction: extraction offers ≤ 20 current facts as
+  F1…Fn, a `replaces` label is kept only for an offered fact of the same category → `learned_fact.replaces_fact_id`
+  (migration `202612151000_…_learned_fact_replaces`), `FactCandidateResponse.replacesText`, accept supersedes, reject
+  keeps. Recalled past turns whose facts were all replaced get the indicator „már nem aktuális” (`HistoricalTurnQuery`).
+- **Numbers (deterministic, row `current-rule+supersede`):** currentFactAccuracy 0.635 → **0.942**, obsoleteAsCurrent
+  0.766 → **0.016** (0 on update/temporal), every other metric unchanged; all-off row unchanged; holdout v1 green;
+  full backend suite 10 753 tests green; BoopKit tests green.
+- **Eltérések a tervtől:**
+  - Overall currentFactAccuracy 0.942, not ≥ 0.95: the remaining 9 misses are 8 quoted-forget probes (1.3 fixes the
+    quoted „ne jegyezd meg”) and 1 Tudás text edit whose old wording is recalled from the raw past turn (4.2). On the
+    families 1.2 owns (update/temporal/correction) 47/48.
+  - Added beyond the plan: the „már nem aktuális” marker on recalled past turns — without it the fact fix alone
+    reached only 0.904 (the original sentence came back from the conversation memory).
+  - Supersession also **mutes** the old fact (the drift convention), so `supersede-on-correction` works even with
+    `current-rule` off; `current-rule` then mostly guards validity windows that 2.1 will start writing.
+  - Readers not switched, with reason: `KnowledgeFactRetrievalQuery` / `DenseMemoryQuery` already apply the window;
+    the Tudás list and the observatory show every state on purpose; `ObservationContextService` reads by id/date.
+  - Unswitched, accepted: new facts carry `valid_from` (raw tool JSON, and the date of a fact line in non-chat
+    retrieval — the day said instead of the day accepted).
+  - iOS: no visible change. The contract field is there; the „ezt váltja: …” line on the iPhone card is moved to
+    **`mezo-r36n9.485.20`** — needed before `supersede-on-correction` goes live.
+  - Fresh-context review found 6 issues, all fixed: going back to a replaced value reinforced its successor (now a
+    fresh candidate, switch-on only), the historical-turn read needed a savepoint, a refute after a supersession kept
+    an expired end on revive, the card could promise a replacement that no longer happens, a latent null check.
+- **Switches:** `current-rule`, `supersede-on-correction` — off in production; switch-on request at the phase-1 review.
+- **Follow-ups:** `mezo-r36n9.485.20` (iOS „ezt váltja” line).
 
