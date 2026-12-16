@@ -2,7 +2,7 @@
 title: Companion (AI chat brain)
 type: feature-domain
 status: mixed
-updated: 2026-12-15
+updated: 2026-12-16
 tags: [companion, ai, chat, llm, backend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion
@@ -20,8 +20,8 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > Spring AI 2.0.1 represents Claude thinking as earlier `Generation` entries and the user-visible
 > text as the last one. The Claude adapter reads that last entry for sync calls and streams; reading
 > `ChatResponse.getResult()` silently produced blank/prose parse failures in the first synthetic sweep.
-> The Claude tier has feature overrides and reasoning effort in `application.yml`. Production remains
-> on OpenAI while the feature and tool selection comparison runs. Native cache reads **and writes**
+> The Claude tier has feature overrides and reasoning effort in `application.yml`. Production uses Claude
+> under [ADR 0063](../decisions/0063-claude-credit.md). Native cache reads **and writes**
 > are recorded and priced, including Haiku 5.5's higher rate above a 100k-token prompt. Each
 > Claude request has a 60-second timeout by default; the hypothesis pipeline allows 150 seconds.
 > The opt-in comparison lives in `scripts/eval/model-compare.sh --claude` and uses only invented
