@@ -195,3 +195,31 @@ the extraction call offered (`AtlasScriptBook.resolveReplaces`).
 Remaining misses: 8 `quoted-forget-hu` probes (a quoted „ne jegyezd meg” forgets the turn — slice 1.3) and
 `correction-edit-en/p2` (a Tudás text edit; the old wording is recalled from the raw past turn — 4.2).
 Holdout v1 (`MemoryRetrievalDeterministicEvalIT`) unchanged and green.
+
+## Switch set `current-rule+supersede+forget-v2` (slice 1.3, 2026-12-17)
+
+`AtlasMemoryScenarioForgetEvalIT` — the same 31 scenarios with every phase-1 switch built so far on. The relearn
+family's paraphrase now carries `paraphraseOf` in the scenarios; the eval-only `AtlasParaphraseEmbedding` gives a
+paraphrase a vector at cosine ≈ 0.92 to its original (the fake embedder carries no meaning), so the relearn guard is
+exercised against the production threshold 0.88. The threshold itself is tuned on paid run 2.
+
+| Metric | all-off (1.1) | all-off (now) | current-rule+supersede | **+forget-v2** |
+|---|---|---|---|---|
+| currentFactAccuracy | 0.635 | 0.635 | 0.942 | **0.994** (155 / 156) |
+| obsoleteAsCurrentRate | 0.766 | 0.766 | 0.016 | 0.016 |
+| quotedForgetKept | 0.50 | 0.50 | 0.50 | **1.00** |
+| forgottenResurfacing | 164 | **148** | 148 | **0** |
+| runnerErrors (info) | 24 | 8 | 8 | **0** |
+| memoryChars p50 / p95 (info) | 4176 / 5196 | 4176 / 5151 | 4176 / 5151 | 4253 / 5235 |
+| every other metric | — | unchanged | unchanged | unchanged |
+
+- **all-off 164 → 148** is the unswitched drawer fix (F04): the iPhone drawer's forget no longer throws, so its 16
+  memory hits are gone in every row; the 8 remaining runner errors are the quoted-HU scenario's missing candidate
+  (the v1 rule forgets the quoted turn).
+- **forget-v2 reaches 0** on every surface (prompt memory, history, tools, retrieval, stored facts, stored episodes).
+  The last 16 hits (relearn episodes) were an async race — a chat turn's memory slice written after the relearn
+  forget — closed by an after-write re-check in the projection.
+- The one remaining currentFactAccuracy miss is `correction-edit-en/p2` (a Tudás text edit; the old wording comes
+  back from the raw past turn — slice 4.2).
+- Summaries are not a surface of this suite (the runner writes none); `ForgetV2IT` covers the daily / week / month
+  rewrite after a forget.
