@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.feature.companion.llm.AnswerMode;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import io.mrkuhne.mezo.techcore.security.LlmActorContext;
 import java.util.Locale;
 import java.util.UUID;
@@ -72,7 +73,7 @@ public class FastPathClassifier {
         try {
             String answer = verdict.get(properties.timeout().toMillis(), TimeUnit.MILLISECONDS);
             boolean simple = answer != null && answer.trim().toUpperCase(Locale.ROOT).equals("SIMPLE");
-            log.debug("fast path: {} (answer {})", simple ? "FAST" : "ADAPTIVE", answer);
+            log.debug("fast path: {} (answer {})", simple ? "FAST" : "ADAPTIVE", AnswerLog.describe(answer));
             return simple ? AnswerMode.FAST : AnswerMode.ADAPTIVE;
         } catch (TimeoutException e) {
             verdict.cancel(true);

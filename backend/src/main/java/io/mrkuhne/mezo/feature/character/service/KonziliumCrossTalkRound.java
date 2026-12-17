@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -188,7 +189,8 @@ public class KonziliumCrossTalkRound {
         try {
             drafts = objectMapper.readValue(stripArrayFences(raw), new TypeReference<List<Draft>>() {});
         } catch (Exception e) {
-            log.warn("Cross-talk answer was not parseable JSON for owner {} expert {} — {}", owner, expertKey, raw, e);
+            log.warn("Cross-talk answer was not parseable JSON for owner {} expert {} — {}",
+                    owner, expertKey, AnswerLog.describe(raw, e));
             return List.of();
         }
 

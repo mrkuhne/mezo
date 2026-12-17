@@ -12,6 +12,7 @@ import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -476,7 +477,7 @@ public class KonziliumProposalRound {
             return objectMapper.readValue(cleaned, new TypeReference<List<Draft>>() {});
         } catch (Exception e) {
             log.warn("Proposal answer was not parseable JSON for owner {} expert {} period {} — dropping: {}",
-                    owner, expertKey, periodLabel, raw, e);
+                    owner, expertKey, periodLabel, AnswerLog.describe(raw, e));
             return null;
         }
     }

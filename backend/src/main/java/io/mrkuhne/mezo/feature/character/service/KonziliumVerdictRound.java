@@ -11,6 +11,7 @@ import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -454,7 +455,8 @@ public class KonziliumVerdictRound {
         try {
             drafts = objectMapper.readValue(stripArrayFences(raw), new TypeReference<List<SkepticVerdictDraft>>() {});
         } catch (Exception e) {
-            log.warn("Szkeptikus answer was not parseable JSON for owner {} week {} — {}", owner, weekStart, raw, e);
+            log.warn("Szkeptikus answer was not parseable JSON for owner {} week {} — {}",
+                    owner, weekStart, AnswerLog.describe(raw, e));
             return new SkepticResult(Map.of(), false);
         }
         Map<Integer, SkepticVerdictDraft> byIndex = new LinkedHashMap<>();
@@ -557,7 +559,8 @@ public class KonziliumVerdictRound {
             IntegratorAnswer answer = objectMapper.readValue(stripObjectFences(raw), IntegratorAnswer.class);
             return new IntegratorResult(answer, true);
         } catch (Exception e) {
-            log.warn("Integrátor answer was not parseable JSON for owner {} week {} — {}", owner, weekStart, raw, e);
+            log.warn("Integrátor answer was not parseable JSON for owner {} week {} — {}",
+                    owner, weekStart, AnswerLog.describe(raw, e));
             return new IntegratorResult(new IntegratorAnswer(List.of(), List.of()), false);
         }
     }

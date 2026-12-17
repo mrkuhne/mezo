@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.train.service.TechniqueLlm;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -84,7 +85,7 @@ public class TechniqueLlmAdapter implements TechniqueLlm {
             Suggestion s = objectMapper.readValue(raw.substring(start, end + 1), Suggestion.class);
             return Optional.ofNullable(s);
         } catch (Exception e) {
-            log.warn("Technique refine LLM answer was not parseable JSON — dropping: {}", raw);
+            log.warn("Technique refine LLM answer was not parseable JSON — dropping: {}", AnswerLog.describe(raw));
             return Optional.empty();
         }
     }

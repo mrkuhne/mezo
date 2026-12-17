@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -111,8 +112,8 @@ public class FactMergeJudge {
         try {
             return objectMapper.readValue(raw.substring(start, end + 1), new TypeReference<Answer>() {});
         } catch (Exception e) {
-            log.warn("Fact merge judge answer was not parseable JSON — dropping ({} chars, starts with '{}')",
-                    raw.length(), raw.substring(0, Math.min(40, raw.length())), e);
+            log.warn("Fact merge judge answer was not parseable JSON — dropping ({})",
+                    AnswerLog.describe(raw, e));
             return null;
         }
     }

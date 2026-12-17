@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -210,7 +211,8 @@ public class EditionVoiceWriter {
         try {
             return objectMapper.readValue(stripFences(raw), new TypeReference<List<Draft>>() { });
         } catch (Exception e) {
-            log.warn("Edition voice answer was not parseable JSON for owner {} — dropping: {}", owner, raw, e);
+            log.warn("Edition voice answer was not parseable JSON for owner {} — dropping: {}",
+                    owner, AnswerLog.describe(raw, e));
             return null;
         }
     }

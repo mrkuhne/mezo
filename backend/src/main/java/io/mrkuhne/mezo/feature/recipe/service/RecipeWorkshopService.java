@@ -20,6 +20,7 @@ import io.mrkuhne.mezo.feature.recipe.service.RecipeWorkshopValidator.RawDraft;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import io.mrkuhne.mezo.techcore.message.UserMessages;
 import java.util.List;
 import java.util.Map;
@@ -223,7 +224,7 @@ public class RecipeWorkshopService {
             String json = answer.substring(answer.indexOf('{'), answer.lastIndexOf('}') + 1);
             return objectMapper.readValue(json, LlmAnswer.class);
         } catch (Exception e) {
-            log.warn("Workshop turn unparseable: {}", answer, e);
+            log.warn("Workshop turn unparseable: {}", AnswerLog.describe(answer, e));
             throw new SystemRuntimeErrorException(
                     SystemMessage.error("RECIPE_WORKSHOP_EXTRACT_FAILED").build(), HttpStatus.BAD_GATEWAY);
         }

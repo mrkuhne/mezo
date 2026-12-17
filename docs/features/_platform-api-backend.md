@@ -2,7 +2,7 @@
 title: Platform · API Contract & Backend Architecture
 type: feature-platform
 status: done
-updated: 2026-12-16
+updated: 2026-12-17
 tags: [platform, backend, data-layer, frontend, boop, b4-etel, idempotency]
 key_files:
   - api/openapi.yml
@@ -13,6 +13,8 @@ key_files:
 related: [_platform-data-layer, _platform-auth-security, _platform-notifications, train, today, fuel, ritual, companion]
 ---
 
+
+> **2026-12-17 — no AI text in the server log (`mezo-r36n9.491`).** New `techcore/logging/AnswerLog` (size + failure type + line:column); ~40 services logged raw answers, parser messages or hypothesis titles and now use it; guarded by `AnswerLogTest`. Rule: [`error_handling.md`](../references/error_handling.md).
 
 > **2026-12-14 — `CHAT_ACTION_WORKOUT_QUESTIONS_FIRST` (`mezo-r36n9.449`).** New message key: the own-workout card is refused until a questions card was answered (see [`companion.md`](companion.md)).
 

@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.train.service.MesoPlanFiller;
 import io.mrkuhne.mezo.feature.train.service.MesoPlanLlm;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -68,7 +69,7 @@ public class MesoPlanLlmAdapter implements MesoPlanLlm {
             Suggestion s = objectMapper.readValue(raw.substring(start, end + 1), Suggestion.class);
             return s == null ? Optional.empty() : Optional.of(s);
         } catch (Exception e) {
-            log.warn("Meso plan LLM answer was not parseable JSON — dropping: {}", raw, e);
+            log.warn("Meso plan LLM answer was not parseable JSON — dropping: {}", AnswerLog.describe(raw, e));
             return Optional.empty();
         }
     }

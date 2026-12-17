@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -101,7 +102,7 @@ public class LifeGoalProposeLlmAdapter implements LifeGoalProposePort {
         try {
             p = objectMapper.readValue(raw.substring(start, end + 1), Proposal.class);
         } catch (Exception e) {
-            log.warn("Life-goal proposal was not parseable JSON — dropping: {}", raw, e);
+            log.warn("Life-goal proposal was not parseable JSON — dropping: {}", AnswerLog.describe(raw, e));
             return Optional.empty();
         }
         if (p.dimension() == null || !DIMENSIONS.contains(p.dimension())) {

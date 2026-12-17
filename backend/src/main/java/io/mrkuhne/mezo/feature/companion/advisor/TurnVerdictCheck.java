@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit.ToolOutcome;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -103,13 +104,13 @@ public class TurnVerdictCheck {
         int start = raw.indexOf('{');
         int end = raw.lastIndexOf('}');
         if (start < 0 || end <= start) {
-            log.warn("Advisor verdict was not JSON — failing open: {}", raw);
+            log.warn("Advisor verdict was not JSON — failing open: {}", AnswerLog.describe(raw));
             return new TurnVerdict(false, false, "");
         }
         try {
             return objectMapper.readValue(raw.substring(start, end + 1), TurnVerdict.class);
         } catch (Exception e) {
-            log.warn("Advisor verdict JSON unparseable — failing open: {}", raw, e);
+            log.warn("Advisor verdict JSON unparseable — failing open: {}", AnswerLog.describe(raw, e));
             return new TurnVerdict(false, false, "");
         }
     }

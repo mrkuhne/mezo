@@ -10,6 +10,7 @@ import io.mrkuhne.mezo.feature.pantry.service.ScrapeExtractionService.ExtractedD
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -147,7 +148,7 @@ public class PantryPhotoService {
             String json = answer.substring(answer.indexOf('{'), answer.lastIndexOf('}') + 1);
             return objectMapper.readValue(json, ExtractedDraft.class);
         } catch (Exception e) {
-            log.warn("Photo extraction unparseable: {}", answer, e);
+            log.warn("Photo extraction unparseable: {}", AnswerLog.describe(answer, e));
             throw new SystemRuntimeErrorException(
                 SystemMessage.error("PANTRY_PHOTO_EXTRACT_FAILED").build(), HttpStatus.BAD_GATEWAY);
         }

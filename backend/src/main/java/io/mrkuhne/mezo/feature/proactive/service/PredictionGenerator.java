@@ -19,6 +19,7 @@ import io.mrkuhne.mezo.feature.proactive.config.ProactiveProperties;
 import io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity;
 import io.mrkuhne.mezo.feature.proactive.repository.PredictionRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -343,7 +344,7 @@ public class PredictionGenerator {
         try {
             return objectMapper.readValue(answer.substring(start, end + 1), ParsedPredictions.class);
         } catch (Exception e) {
-            log.warn("Prediction answer failed to parse: {}", e.getMessage());
+            log.warn("Prediction answer failed to parse: {}", AnswerLog.failure(e));
             return null;
         }
     }

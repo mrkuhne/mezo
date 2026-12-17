@@ -137,6 +137,13 @@ duplicate any of this in services** — just throw.
 - Expose internal error details
 - Hardcode user-facing text — all messages go through `SystemMessage.code` + `the message bundles (`messages_hu` / `messages_en`)`
 
+### Never log AI text or personal text
+
+An AI answer, a prompt, a chat message or an insight title carries the owner's health, meals and thoughts
+(`mezo-r36n9.491`). Log ids, counts and `AnswerLog.describe(raw, e)` (`techcore/logging`): the size, the failure type
+and its line:column. Do not pass the parser's exception or its `getMessage()`: Jackson quotes the value it choked on.
+`AnswerLogTest` scans every log call in `src/main/java` and fails on a raw answer.
+
 ## No Hardcoded Text Rule
 
 Error messages, fallback strings, or any text that may reach the UI MUST go through

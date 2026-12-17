@@ -12,6 +12,7 @@ import io.mrkuhne.mezo.feature.capacity.service.AdjustmentPayload.MoveSessionDay
 import io.mrkuhne.mezo.feature.capacity.service.WeekPicture.PlannedSession;
 import io.mrkuhne.mezo.feature.capacity.service.WeekPicture.SportSlot;
 import io.mrkuhne.mezo.feature.wearable.config.WearableProperties;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -112,7 +113,7 @@ public class WeekPictureService {
                     movedFrom.add(m.fromDate());
                 }
             } catch (RuntimeException ex) { // a malformed row never breaks the week read
-                log.warn("Skipping unreadable day adjustment {}: {}", e.getId(), ex.getMessage());
+                log.warn("Skipping unreadable day adjustment {}: {}", e.getId(), AnswerLog.failure(ex));
             }
         }
 

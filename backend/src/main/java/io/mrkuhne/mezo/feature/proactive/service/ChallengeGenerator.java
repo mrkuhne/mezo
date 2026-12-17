@@ -22,6 +22,7 @@ import io.mrkuhne.mezo.feature.train.entity.ExerciseSetEntity;
 import io.mrkuhne.mezo.feature.train.repository.ExerciseRepository;
 import io.mrkuhne.mezo.feature.train.repository.ExerciseSetRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -354,7 +355,7 @@ public class ChallengeGenerator {
         try {
             return objectMapper.readValue(answer.substring(start, end + 1), ParsedChallenges.class);
         } catch (Exception e) {
-            log.warn("Challenge answer failed to parse: {}", e.getMessage());
+            log.warn("Challenge answer failed to parse: {}", AnswerLog.failure(e));
             return null;
         }
     }

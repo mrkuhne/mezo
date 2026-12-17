@@ -4,6 +4,7 @@ import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -113,8 +114,8 @@ public class TextSignalExtractor {
             // NEVER log `raw` in full: the model's answer mirrors the user's own entry, names
             // included. Length + a short prefix is enough to tell "empty", "prose" and "truncated
             // JSON" apart, which is all this branch has to diagnose.
-            log.warn("Signal answer was not parseable JSON — dropping ({} chars, starts with '{}')",
-                    raw.length(), raw.substring(0, Math.min(40, raw.length())), e);
+            log.warn("Signal answer was not parseable JSON — dropping ({})",
+                    AnswerLog.describe(raw, e));
             return null;
         }
     }

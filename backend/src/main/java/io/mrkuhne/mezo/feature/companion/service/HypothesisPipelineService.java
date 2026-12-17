@@ -31,6 +31,7 @@ import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -306,7 +307,7 @@ public class HypothesisPipelineService {
                     persisted++;
                 }
             } catch (Exception e) {
-                log.warn("Hypothesis round failed for '{}' of user {}", hypothesis.title(), userId, e);
+                log.warn("Hypothesis round failed for a {} proposal of user {}", hypothesis.category(), userId, e);
             }
         }
         // Prod diagnosis (mezo-5543y) had nothing but the caller's survivor count to go on, and
@@ -650,7 +651,7 @@ public class HypothesisPipelineService {
         try {
             parsed = objectMapper.readValue(raw.substring(start, end + 1), new TypeReference<>() {});
         } catch (Exception e) {
-            log.warn("Hypothesis proposal was not parseable JSON — dropping: {}", raw, e);
+            log.warn("Hypothesis proposal was not parseable JSON — dropping: {}", AnswerLog.describe(raw, e));
             if (strict) throw previewFailure();
             return List.of();
         }
@@ -744,7 +745,7 @@ public class HypothesisPipelineService {
         try {
             return objectMapper.readValue(raw.substring(start, end + 1), type);
         } catch (Exception e) {
-            log.warn("Hypothesis-stage answer was not parseable JSON — dropping: {}", raw, e);
+            log.warn("Hypothesis-stage answer was not parseable JSON — dropping: {}", AnswerLog.describe(raw, e));
             return null;
         }
     }
@@ -777,7 +778,8 @@ public class HypothesisPipelineService {
         Optional<TestPlanEnvelope> plan;
         // mezo-r36n9.402: a plan true by construction drops the hypothesis whole (no qualitative degrade)
         if (TestPlanValidator.isTrivial(hypothesis.testPlan()) || TestPlanValidator.isTrivial(hypothesis.revisedTestPlan())) {
-            log.info("Hypothesis '{}' of user {} tests a pair that is true by construction — dropped", title, userId);
+            log.info("Hypothesis {} of user {} tests a pair that is true by construction — dropped",
+                    hypothesisKey(title), userId);
             return false;
         }
         if (hypothesis.revisesHypothesisKey() != null
@@ -802,7 +804,7 @@ public class HypothesisPipelineService {
         }
         String pairKey = plan.map(TestPlanEnvelope::key).orElseGet(() -> hypothesisKey(title));
         if (alreadyKnown(userId, plan, pairKey)) {
-            log.debug("Hypothesis '{}' already known (any status) — skipping", title);
+            log.debug("Hypothesis {} already known (any status) — skipping", pairKey);
             return false;
         }
         PatternEntity pattern = new PatternEntity();

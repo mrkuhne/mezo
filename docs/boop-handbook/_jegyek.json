@@ -4729,6 +4729,18 @@
     "session": "Napi jelentés — reggeli AI-állapot",
     "szulo": "mezo-r36n9"
   },
+  "mezo-r36n9.491": {
+    "cim": "Személyes szöveg került a szerver belső naplójába",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "AI és memória",
+      "Boop"
+    ],
+    "mit_kapsz": "A szerver naplója többé nem tartalmazza az AI rólad szóló válaszainak szövegét, csak a hosszukat és a hiba helyét. Egy automatikus ellenőrzés figyeli, hogy ez így is maradjon.",
+    "session": "Napi jelentés — reggeli AI-állapot",
+    "szulo": "mezo-r36n9"
+  },
   "mezo-r36n9.394": {
     "cim": "Az app feleslegesen kérdezgeti a tanulási szünetet",
     "tipus": "Hiba",

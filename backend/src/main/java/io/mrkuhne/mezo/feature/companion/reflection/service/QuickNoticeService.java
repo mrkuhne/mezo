@@ -23,6 +23,7 @@ import io.mrkuhne.mezo.feature.journal.repository.JournalEntryRepository;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -253,8 +254,8 @@ public class QuickNoticeService {
             // NEVER log `raw` in full: the model's answer mirrors the user's own journal entry,
             // names included. Length + a short prefix is enough to tell "empty", "prose" and
             // "truncated JSON" apart, which is all this branch has to diagnose.
-            log.warn("Quick notice answer was not parseable JSON — dropping ({} chars, starts with '{}')",
-                    raw.length(), raw.substring(0, Math.min(40, raw.length())), e);
+            log.warn("Quick notice answer was not parseable JSON — dropping ({})",
+                    AnswerLog.describe(raw, e));
             return null;
         }
     }

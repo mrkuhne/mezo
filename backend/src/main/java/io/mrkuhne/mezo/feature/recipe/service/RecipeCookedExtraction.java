@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -136,7 +137,7 @@ public class RecipeCookedExtraction {
                 : a.steps().stream().filter(s -> s != null && !s.isBlank()).toList();
             return new Extracted(a.name(), servings, steps, List.copyOf(lines));
         } catch (Exception e) {
-            log.warn("'Ezt főztem' extraction answer unreadable: {}", answer);
+            log.warn("'Ezt főztem' extraction answer unreadable: {}", AnswerLog.describe(answer));
             return Extracted.nothing();
         }
     }

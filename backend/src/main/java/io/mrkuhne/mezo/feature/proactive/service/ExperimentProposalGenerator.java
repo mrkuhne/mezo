@@ -18,6 +18,7 @@ import io.mrkuhne.mezo.feature.proactive.entity.ExperimentEntity;
 import io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity;
 import io.mrkuhne.mezo.feature.proactive.repository.ExperimentRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -243,7 +244,7 @@ public class ExperimentProposalGenerator {
         try {
             return objectMapper.readValue(answer.substring(start, end + 1), ParsedExperiments.class);
         } catch (Exception e) {
-            log.warn("Experiment proposal answer failed to parse: {}", e.getMessage());
+            log.warn("Experiment proposal answer failed to parse: {}", AnswerLog.failure(e));
             return null;
         }
     }

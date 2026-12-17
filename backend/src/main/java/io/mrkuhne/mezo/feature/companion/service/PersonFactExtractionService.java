@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.people.entity.PersonFactEntity;
 import io.mrkuhne.mezo.feature.people.service.PersonFactService;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import io.mrkuhne.mezo.techcore.text.TextFold;
 import java.util.List;
 import java.util.Objects;
@@ -120,7 +121,7 @@ public class PersonFactExtractionService {
         try {
             return objectMapper.readValue(raw.substring(start, end + 1), new TypeReference<>() {});
         } catch (Exception e) {
-            log.warn("Person-fact extraction answer was not parseable JSON — dropping: {}", raw, e);
+            log.warn("Person-fact extraction answer was not parseable JSON — dropping: {}", AnswerLog.describe(raw, e));
             return List.of();
         }
     }

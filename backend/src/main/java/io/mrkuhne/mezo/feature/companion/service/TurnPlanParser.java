@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -37,7 +38,7 @@ public class TurnPlanParser {
             TurnPlan plan = objectMapper.readValue(raw.substring(start, end + 1), TurnPlan.class);
             return Optional.of(normalize(plan));
         } catch (Exception e) {
-            log.warn("Turn plan unparseable: {}", raw, e);
+            log.warn("Turn plan unparseable: {}", AnswerLog.describe(raw, e));
             return Optional.empty();
         }
     }

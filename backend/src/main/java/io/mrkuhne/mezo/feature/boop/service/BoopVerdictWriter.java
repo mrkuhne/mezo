@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.boop.service.BoopScores.Scores;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import io.mrkuhne.mezo.techcore.security.LlmActorContext;
 import io.mrkuhne.mezo.techcore.text.DigitGuard;
 import java.time.Duration;
@@ -214,7 +215,7 @@ public class BoopVerdictWriter {
             JsonNode node = objectMapper.readTree(raw.substring(start, end + 1));
             return node != null && node.isObject() ? node : null;
         } catch (Exception e) {
-            log.warn("Boop brief answer unparseable, using rule verdicts: {}", e.getMessage());
+            log.warn("Boop brief answer unparseable, using rule verdicts: {}", AnswerLog.failure(e));
             return null;
         }
     }

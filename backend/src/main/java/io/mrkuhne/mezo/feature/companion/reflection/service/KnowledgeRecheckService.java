@@ -17,6 +17,7 @@ import io.mrkuhne.mezo.feature.companion.service.PatternEventAppender;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -256,8 +257,8 @@ public class KnowledgeRecheckService {
             return objectMapper.readValue(raw.substring(start, end + 1),
                     new TypeReference<RecheckAnswer>() {});
         } catch (Exception e) {
-            log.warn("Knowledge recheck answer was not parseable JSON — dropping ({} chars, starts with '{}')",
-                    raw.length(), raw.substring(0, Math.min(40, raw.length())), e);
+            log.warn("Knowledge recheck answer was not parseable JSON — dropping ({})",
+                    AnswerLog.describe(raw, e));
             return null;
         }
     }

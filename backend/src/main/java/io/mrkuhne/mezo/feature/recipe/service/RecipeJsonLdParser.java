@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.recipe.service;
 
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
@@ -66,7 +67,7 @@ public class RecipeJsonLdParser {
                     return hit;
                 }
             } catch (RuntimeException e) {
-                log.debug("Unreadable JSON-LD block skipped: {}", e.getMessage());
+                log.debug("Unreadable JSON-LD block skipped: {}", AnswerLog.failure(e));
             }
         }
         return fromMicrodata(doc);

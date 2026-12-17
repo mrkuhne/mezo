@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.pantry.service.PantryMatcher;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -106,7 +107,7 @@ public class RecipeCookedSelection {
             String json = answer.substring(answer.indexOf('{'), answer.lastIndexOf('}') + 1);
             parsed = objectMapper.readValue(json, Answer.class);
         } catch (Exception e) {
-            log.warn("'Ezt főztem' pick answer unreadable: {}", answer);
+            log.warn("'Ezt főztem' pick answer unreadable: {}", AnswerLog.describe(answer));
             return out;
         }
         Map<Integer, Set<UUID>> allowed = open.stream().collect(Collectors.toMap(Open::index,

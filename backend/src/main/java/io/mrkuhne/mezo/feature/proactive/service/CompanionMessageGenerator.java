@@ -37,6 +37,7 @@ import io.mrkuhne.mezo.feature.proactive.entity.CompanionMessageEnvelope;
 import io.mrkuhne.mezo.feature.proactive.repository.CompanionMessageRepository;
 import io.mrkuhne.mezo.feature.companion.tools.ToolText;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.Instant;
@@ -984,7 +985,7 @@ public class CompanionMessageGenerator {
         try {
             return objectMapper.readValue(answer.substring(start, end + 1), ParsedMessage.class);
         } catch (Exception e) {
-            log.warn("{}-message answer failed to parse: {}", kind, e.getMessage());
+            log.warn("{}-message answer failed to parse: {}", kind, AnswerLog.failure(e));
             return null;
         }
     }

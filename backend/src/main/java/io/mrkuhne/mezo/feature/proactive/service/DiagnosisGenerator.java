@@ -13,6 +13,7 @@ import io.mrkuhne.mezo.feature.proactive.entity.DiagnosisSuspectsEnvelope.Suspec
 import io.mrkuhne.mezo.feature.proactive.entity.DiagnosisEvidenceEnvelope.EvidenceItem;
 import io.mrkuhne.mezo.feature.proactive.repository.DiagnosisRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -196,7 +197,7 @@ public class DiagnosisGenerator {
         try {
             return objectMapper.readValue(answer.substring(start, end + 1), ParsedDiagnosis.class);
         } catch (Exception e) {
-            log.warn("Diagnosis answer failed to parse: {}", e.getMessage());
+            log.warn("Diagnosis answer failed to parse: {}", AnswerLog.failure(e));
             return null;
         }
     }

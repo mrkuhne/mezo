@@ -12,6 +12,7 @@ import io.mrkuhne.mezo.feature.habit.service.HabitSuggestPort;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -135,7 +136,7 @@ public class HabitSuggestLlmAdapter implements HabitSuggestPort {
         try {
             return objectMapper.readValue(raw.substring(start, end + 1), new TypeReference<List<Suggestion>>() {});
         } catch (Exception e) {
-            log.warn("Habit-suggest proposal was not parseable JSON — dropping: {}", raw, e);
+            log.warn("Habit-suggest proposal was not parseable JSON — dropping: {}", AnswerLog.describe(raw, e));
             return List.of();
         }
     }

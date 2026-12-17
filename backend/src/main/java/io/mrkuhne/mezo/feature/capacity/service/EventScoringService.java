@@ -12,6 +12,7 @@ import io.mrkuhne.mezo.feature.capacity.repository.CapacityEventFeedbackReposito
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import io.mrkuhne.mezo.techcore.security.LlmActorContext;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -323,7 +324,7 @@ public class EventScoringService {
             JsonNode root = objectMapper.readTree(raw.substring(start, end + 1));
             events = root == null ? null : root.get("events");
         } catch (Exception e) {
-            log.warn("Capacity event scoring answer unparseable, using rule scores: {}", e.getMessage());
+            log.warn("Capacity event scoring answer unparseable, using rule scores: {}", AnswerLog.failure(e));
             return Map.of();
         }
         if (events == null || !events.isArray()) {

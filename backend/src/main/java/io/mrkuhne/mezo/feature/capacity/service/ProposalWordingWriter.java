@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.feature.capacity.service.Effects.RestEffect;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import io.mrkuhne.mezo.techcore.security.LlmActorContext;
 import io.mrkuhne.mezo.techcore.text.DigitGuard;
 import java.time.LocalDate;
@@ -184,7 +185,7 @@ public class ProposalWordingWriter {
             JsonNode node = objectMapper.readTree(raw.substring(start, end + 1));
             return node != null && node.isObject() ? node : null;
         } catch (Exception ex) {
-            log.warn("Proposal wording answer unparseable, using the template: {}", ex.getMessage());
+            log.warn("Proposal wording answer unparseable, using the template: {}", AnswerLog.failure(ex));
             return null;
         }
     }

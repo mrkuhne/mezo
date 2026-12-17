@@ -18,6 +18,7 @@ import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.people.service.MentionDetectionService;
 import io.mrkuhne.mezo.feature.people.service.PersonFactService;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -306,7 +307,7 @@ public class FactExtractionService {
         try {
             return objectMapper.readValue(raw.substring(start, end + 1), new TypeReference<>() {});
         } catch (Exception e) {
-            log.warn("Fact extraction answer was not parseable JSON — dropping: {}", raw, e);
+            log.warn("Fact extraction answer was not parseable JSON — dropping: {}", AnswerLog.describe(raw, e));
             return List.of();
         }
     }

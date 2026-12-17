@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -99,7 +100,7 @@ public class RecipeExtractionService {
             String json = answer.substring(answer.indexOf('{'), answer.lastIndexOf('}') + 1);
             return objectMapper.readValue(json, Extracted.class);
         } catch (Exception e) {
-            log.warn("Recipe import extraction unparseable: {}", answer, e);
+            log.warn("Recipe import extraction unparseable: {}", AnswerLog.describe(answer, e));
             throw new SystemRuntimeErrorException(
                 SystemMessage.error("RECIPE_IMPORT_EXTRACT_FAILED").build(), HttpStatus.BAD_GATEWAY);
         }

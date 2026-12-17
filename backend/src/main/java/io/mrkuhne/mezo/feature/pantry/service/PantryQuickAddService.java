@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.pantry.repository.PantryCatalogRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Locale;
@@ -181,7 +182,7 @@ public class PantryQuickAddService {
             throw estimateFailed();
         }
         return PantryEstimateValidator.validate(answer).orElseThrow(() -> {
-            log.warn("Pantry quick-add estimate rejected for '{}': {}", name, answer);
+            log.warn("Pantry quick-add estimate rejected: {}", AnswerLog.describe(answer));
             return estimateFailed();
         });
     }

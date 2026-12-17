@@ -12,6 +12,7 @@ import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -204,7 +205,7 @@ public class CharacterObservationService {
             return Optional.ofNullable(objectMapper.readValue(cleaned, new TypeReference<List<Draft>>() {}));
         } catch (Exception e) {
             log.warn("Observation answer was not parseable JSON for owner {} expert {} day {} — dropping: {}",
-                    owner, expertKey, day, raw, e);
+                    owner, expertKey, day, AnswerLog.describe(raw, e));
             return Optional.empty();
         }
     }

@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.math.BigDecimal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -85,7 +86,7 @@ public class ScrapeExtractionService {
             String json = answer.substring(answer.indexOf('{'), answer.lastIndexOf('}') + 1);
             return objectMapper.readValue(json, ExtractedDraft.class);
         } catch (Exception e) {
-            log.warn("Scrape extraction unparseable: {}", answer, e);
+            log.warn("Scrape extraction unparseable: {}", AnswerLog.describe(answer, e));
             throw new SystemRuntimeErrorException(
                 SystemMessage.error("PANTRY_SCRAPE_EXTRACT_FAILED").build(), HttpStatus.BAD_GATEWAY);
         }
