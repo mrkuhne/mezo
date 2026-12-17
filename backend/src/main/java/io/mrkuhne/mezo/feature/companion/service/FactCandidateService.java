@@ -185,7 +185,19 @@ public class FactCandidateService {
         KnowledgeFactEntity fact = new KnowledgeFactEntity();
         fact.setCreatedBy(userId);
         fact.setFactText(factText);
-        fact.setValidFrom(statedOn(candidate));
+        // Atlas 2.1: a window the user stated wins over the day it was said; a window that already ended still
+        // promotes (as a historical fact), so its start never lies after its end
+        LocalDate validFrom = candidate.getValidFrom() != null ? candidate.getValidFrom() : statedOn(candidate);
+        if (candidate.getValidTo() != null && candidate.getValidTo().isBefore(validFrom)) {
+            validFrom = candidate.getValidTo();
+        }
+        fact.setValidFrom(validFrom);
+        fact.setValidTo(candidate.getValidTo());
+        fact.setExplicitness(candidate.getExplicitness());
+        fact.setSensitivity(candidate.getSensitivity());
+        fact.setTopic(candidate.getTopic());
+        fact.setConfidence(candidate.getConfidence());
+        fact.setDuration(candidate.getDuration());
         fact.setCategory(candidate.getCategory());
         fact.setSource(sourceOf(candidate));
         fact.setOwner(candidate.getOwner());
