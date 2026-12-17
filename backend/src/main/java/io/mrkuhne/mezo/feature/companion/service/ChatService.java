@@ -866,8 +866,9 @@ public class ChatService {
     private String memoryBlocks(UUID userId, AiConversationEntity conversation, List<ChatMemoryItem> forgotten,
             String peopleBlock) {
         return fenced("Emberek", peopleBlock)
-                + fenced("Ebben a beszélgetésben", chatMemoryBlocks.conversationBlock(userId, conversation.getId()))
-                + fenced("Elfelejtve", chatMemoryBlocks.forgetBlock(userId, forgotten))
+                // Atlas 1.4: these two fence only their stored lines — their headers are the app's own instructions
+                + chatMemoryBlocks.conversationBlock(userId, conversation.getId())
+                + chatMemoryBlocks.forgetBlock(userId, forgotten)
                 // mezo-rrjxe: last, so it overrides the voice's "megjegyzem a háttérben" promise
                 + chatMemoryBlocks.pauseBlock(userId);
     }

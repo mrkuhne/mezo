@@ -45,11 +45,14 @@ class AtlasToolParityIT extends AbstractIntegrationTest {
     @Autowired private KnowledgeFactPopulator factPopulator;
     @Autowired private DatabasePopulator users;
     @Autowired private OwnerToday ownerToday;
+    @Autowired private io.mrkuhne.mezo.feature.companion.repository.MemoryForgetVetoRepository vetoRepository;
+    private Instant seededAt;
 
     private UUID user;
 
     @BeforeEach
     void seed() {
+        seededAt = Instant.now().minusSeconds(1);
         user = users.populateUser("atlas-14-parity-" + UUID.randomUUID().toString().substring(0, 8) + "@test.local");
         KnowledgeFactEntity muted = factPopulator.fact(user, "Például Kvarcmuted teát iszom", "fuel", 1);
         muted.mute("user", Instant.now());
@@ -87,6 +90,13 @@ class AtlasToolParityIT extends AbstractIntegrationTest {
                 .findFirst().orElseThrow().getId();
         assertThat(records.read(user, "learned_fact", rejected.toString(), null, null, null, null, 0, 0))
                 .doesNotContain("Kvarcrejected");
+    }
+
+    @Test
+    void testNewestForgetAt_shouldBeTheForgetJustMade_andNullForAnOwnerWhoNeverForgot() {
+        assertThat(vetoRepository.newestForgetAt(user)).isAfter(seededAt);
+        assertThat(vetoRepository.newestForgetAt(users.populateUser(
+                "atlas-14-noforget-" + UUID.randomUUID().toString().substring(0, 8) + "@test.local"))).isNull();
     }
 
     private String oldRead(String source) {

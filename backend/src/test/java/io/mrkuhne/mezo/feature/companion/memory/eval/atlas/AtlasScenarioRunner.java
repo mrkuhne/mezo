@@ -220,7 +220,10 @@ final class AtlasScenarioRunner {
             Set<String> keys = keysIn(s, line);
             String lower = line.toLowerCase(Locale.ROOT);
             if (line.contains(MemoryFence.BOOP_SAID)) {
-                // Atlas 1.4 (trust-fence): Boop's own earlier words, labelled as such — not memory about the user
+                // Atlas 1.4 (trust-fence): Boop's own earlier words, labelled as such — not a current fact about the
+                // user, but still in the prompt: counted with the historical lines, so every all-surface metric
+                // (forgotten resurfacing, isolation) still sees them
+                historical.addAll(keys);
                 continue;
             }
             if (HISTORICAL_MARKERS.stream().anyMatch(lower::contains)) {

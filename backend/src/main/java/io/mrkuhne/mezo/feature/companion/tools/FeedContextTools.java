@@ -18,6 +18,8 @@ public class FeedContextTools {
     public static final String AS_OF_DATE = "feedAsOfDate";
     public static final String OPERATION = "feedOperation";
     private final PersonalMemorySearchService memory;
+    /** Atlas 1.4 (trust-fence): recalled memory returned by the tool is fenced; off = unchanged text. */
+    private final io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence memoryFence;
 
     @Tool(name = "search_personal_memory", description = "Kapcsolódó személyes emlékek és korábbi beszélgetések keresése. "
             + "query: kötelező önálló témaleírás. Használd, amikor az esemény korábbi megbeszéléshez, "
@@ -34,6 +36,6 @@ public class FeedContextTools {
         audit.addRecalled(result.recalled());
         String text = result.memoriesBlock() + result.graphBlock();
         // Legacy facts have no dates: leave them for explicit source reads instead of presenting them as current.
-        return text.isBlank() ? ToolText.NO_DATA : text;
+        return text.isBlank() ? ToolText.NO_DATA : memoryFence.wrap("Emlékek", text);
     }
 }

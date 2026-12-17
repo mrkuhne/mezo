@@ -30,6 +30,12 @@ final class PlannerContext {
         }
         int bodyStart = start + HEADER.length();
         int end = context.indexOf("\n\n[", bodyStart);
+        // Atlas 1.4 (trust-fence): a fenced memories block ends at its closing marker, the next block opens a fence
+        int fenceClose = context.indexOf("\n" + io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence.CLOSE,
+                bodyStart);
+        if (fenceClose >= 0 && (end < 0 || fenceClose < end)) {
+            end = fenceClose;
+        }
         if (end < 0) {
             end = context.length();
         }

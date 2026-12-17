@@ -49,6 +49,7 @@ public class ConversationContextTools {
     private final OwnerToday ownerToday;
     private final AtlasMemoryProperties atlas;
     private final io.mrkuhne.mezo.feature.companion.service.ToolEvidenceCutoff toolEvidenceCutoff;
+    private final io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence memoryFence;
 
     @Tool(name = "get_personal_context", description = "Személyes háttér rövid, korlátozott összefoglalója; nem a teljes adattár. "
             + "scope=facts (alapértelmezés): megerősített tények — ezek MÁR a kontextusodban vannak "
@@ -67,7 +68,8 @@ public class ConversationContextTools {
             case "today" -> snapshot.render(user, ownerToday.today());
             default -> "Ismeretlen scope. Használható: facts, people, character, reflections, today.";
         };
-        return result.isBlank() ? ToolText.NO_DATA : result;
+        // Atlas 1.4 (trust-fence): stored memory returned by a tool is fenced like the prompt's blocks
+        return result.isBlank() ? ToolText.NO_DATA : memoryFence.wrap("Személyes háttér", result);
     }
 
     @Tool(name = "search_personal_memory", description = "Témához kapcsolódó hosszú távú emlékek, "
@@ -88,7 +90,7 @@ public class ConversationContextTools {
         payload.refs().forEach(ref -> audit.addRef(ref.kind(), ref.id(), ref.label()));
         audit.addRecalled(payload.recalled());
         String result = payload.factsBlock() + payload.memoriesBlock() + payload.graphBlock();
-        return result.isBlank() ? ToolText.NO_DATA : result;
+        return result.isBlank() ? ToolText.NO_DATA : memoryFence.wrap("Emlékek", result);
     }
 
     @Tool(name = "get_conversation_history", description = "A JELENLEGI beszélgetés tárolt üzeneteinek "

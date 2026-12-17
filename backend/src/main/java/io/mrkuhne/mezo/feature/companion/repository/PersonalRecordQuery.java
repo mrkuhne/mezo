@@ -35,8 +35,8 @@ public class PersonalRecordQuery {
     }
 
     /**
-     * Atlas 1.4 (mezo-r36n9.485.4): with {@code parity} on (the tool-parity switch, {@code currentAsOf} then always
-     * set) the tool sees what the prompt sees — a knowledge fact the owner muted is hidden (a superseded one stays
+     * Atlas 1.4 (mezo-r36n9.485.4): with {@code parity} on (the tool-parity switch; the current rule applies only when
+     * {@code currentAsOf} is set, exactly like the prompt) the tool sees what the prompt sees — a knowledge fact the owner muted is hidden (a superseded one stays
      * readable as history), and a learned fact only once the owner accepted it and its promoted fact is still
      * visible: an undecided or rejected proposal, or one whose fact was since forgotten, is never returned (F19).
      */
@@ -63,12 +63,14 @@ public class PersonalRecordQuery {
             parameters.addValue("to", to);
         }
         String fields = source.fields().stream().map(f -> "t." + f).collect(Collectors.joining(","));
-        if (parity && currentAsOf != null) {
-            boolean history = id != null || from != null || to != null;
+        if (parity) {
+            boolean history = id != null || from != null || to != null || currentAsOf == null;
             if (source.name().equals("knowledge_fact")) {
                 where += " and " + promptVisible("t");
             } else if (source.name().equals("learned_fact")) {
-                parameters.addValue(CurrentFactRule.AS_OF_PARAM, currentAsOf);
+                if (currentAsOf != null) {
+                    parameters.addValue(CurrentFactRule.AS_OF_PARAM, currentAsOf);
+                }
                 where += " and t.user_decision in ('accept', 'refine') and exists (select 1 from knowledge_fact k"
                         + " where k.id = t.promoted_fact_id and k.created_by = :user and " + promptVisible("k")
                         + " and " + (history ? "k.is_deleted = false" : CurrentFactRule.sql("k")) + ")";
