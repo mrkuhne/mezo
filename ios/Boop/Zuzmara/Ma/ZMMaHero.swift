@@ -10,19 +10,30 @@ struct ZMMaDatePill: View {
     let ymd: String
     let action: () -> Void
 
-    private var text: String {
+    private var date: String {
         let short = ZMDay.short(ymd)
-        let date = short.prefix(1).uppercased() + short.dropFirst()
-        let rel = ZMDay.dateLine(ymd).components(separatedBy: ", ").first ?? ""
-        // another day already shows „Vissza ma" beside it: the date alone keeps the row short
-        return ymd == ZMDay.today() ? "\(date) · \(rel)" : date
+        return short.prefix(1).uppercased() + short.dropFirst()
+    }
+
+    /// „Dec. 17. · Ma"; another day already shows the „Ma" button beside it, so there the date stands alone.
+    private var full: String {
+        guard ymd == ZMDay.today() else { return date }
+        return "\(date) · \(ZMDay.dateLine(ymd).components(separatedBy: ", ").first ?? "")"
+    }
+
+    private func line(_ text: String) -> some View {
+        Text(text).font(.subheadline.weight(.medium)).foregroundStyle(ZM.ink2).lineLimit(1)
     }
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Text(text).font(.subheadline.weight(.medium)).foregroundStyle(ZM.ink2)
-                    .lineLimit(1).minimumScaleFactor(0.7)
+                // a narrow row (large text, or a second button in the header) keeps the date whole and drops the „Ma"
+                ViewThatFits(in: .horizontal) {
+                    line(full)
+                    line(date)
+                    line(date).minimumScaleFactor(0.5)
+                }
                 ZMGlyphView(.chevron, size: 12, weight: 1.8).foregroundStyle(ZM.ink2).rotationEffect(.degrees(90))
             }
             .padding(.horizontal, 6)

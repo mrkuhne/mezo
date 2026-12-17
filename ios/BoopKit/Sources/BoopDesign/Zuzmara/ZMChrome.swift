@@ -106,7 +106,7 @@ public struct ZMCompactBar: View {
 
 // MARK: - header
 
-/// The one header of all five main pages: one short row — the ATLAS wordmark, „Vissza ma" on another day, the
+/// The one header of all five main pages: one short row — the ATLAS wordmark, „Ma" (back to today) on another day, the
 /// calendar and settings coins — and the shared week strip under it. Identical metrics on every page.
 public struct ZMHeader<Trailing: View>: View {
     let page: String
@@ -133,18 +133,22 @@ public struct ZMHeader<Trailing: View>: View {
             HStack(alignment: .center, spacing: 8) {
                 Text("ATLAS").font(.system(.title3, weight: .bold)).tracking(5).foregroundStyle(ZM.glacier)
                     .lineLimit(1).fixedSize()
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)   // a wordmark, not reading text: the date needs the room
                     .accessibilityLabel("Atlas, \(page). \(dateLine)")
                     .accessibilityAddTraits(.isHeader)
                 if offline { ZMChip("nincs net", dot: ZM.watch).accessibilityLabel("Nincs internet") }
                 Spacer(minLength: 4)
                 if !isToday {
                     Button(action: onToday) {
-                        Text("Vissza ma").font(.caption.weight(.semibold)).foregroundStyle(ZM.onSlate)
+                        // „Ma" beside the date chip is enough; VoiceOver hears „Vissza ma"
+                        Text("Ma").font(.caption.weight(.semibold)).foregroundStyle(ZM.onSlate)
+                            .lineLimit(1).fixedSize()
                             .padding(.horizontal, 12).frame(minHeight: 30)
                             .background(Capsule().fill(ZM.glacier))
                             .frame(minHeight: 44).contentShape(.rect)
                     }
                     .buttonStyle(ZMPressStyle())
+                    .accessibilityLabel("Vissza ma")
                     .accessibilityHint("Visszaugrik a mai napra")
                     .transition(.scale(scale: 0.8).combined(with: .opacity))
                 }
