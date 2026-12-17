@@ -27,7 +27,7 @@ public enum PC {
     // ink
     public static let ink = pair(0x10302E, 0xEAF4F2)
     public static let ink2 = pair(0x48625F, 0xA9BFBC)
-    public static let ink3 = pair(0x667D7A, 0x7F9794)
+    public static let ink3 = pair(0x5A706D, 0x8BA19E)
 
     // the one action colour
     public static let action = pair(0x0B857F, 0x2CC5B6)
@@ -58,6 +58,10 @@ public enum PC {
     public static let worse = pair(0xD9534A, 0xFF7B70)
 
     /// Shadows are teal-grey, never black, so a tile lifts off the porcelain instead of dirtying it.
+    /// The glaze's highlight over a pastel card.
+    public static let sheen = Color.vk(.white.opacity(0.05), light: .white.opacity(0.55))
+    /// The light a raised surface throws back on its upper-left side.
+    public static let glow = Color.vk(.white.opacity(0.045), light: .white.opacity(0.95))
     public static func shade(_ opacity: Double) -> Color {
         Color.vk(.black.opacity(opacity * 2.2), light: hex(0x1B4A46, opacity))
     }
@@ -77,19 +81,69 @@ public struct PCHue: Sendable, Equatable {
     public let strong: Color
     public let soft: Color
     public let text: Color
-    public init(strong: Color, soft: Color, text: Color) { self.strong = strong; self.soft = soft; self.text = text }
+    /// The pastel a whole card wears in this hue (`PCTile(tint:)`).
+    public let tint: Color
+    public init(strong: Color, soft: Color, text: Color, tint: Color? = nil) {
+        self.strong = strong; self.soft = soft; self.text = text; self.tint = tint ?? soft
+    }
 
-    public static let recovery = PCHue(strong: PC.recovery, soft: PC.coolSoft, text: PC.coolDeep)
-    public static let load = PCHue(strong: PC.load, soft: PC.warmSoft, text: PC.warmDeep)
+    public static let recovery = PCHue(strong: PC.recovery, soft: PC.coolSoft, text: PC.coolDeep, tint: PC.pair(0xDDF2EA, 0x17332F))
+    public static let load = PCHue(strong: PC.load, soft: PC.warmSoft, text: PC.warmDeep, tint: PC.pair(0xFCE4D8, 0x38241C))
     public static let sleep = PCHue(strong: PC.sleep, soft: Color.vk(PC.hex(0x9AA9F2, 0.16), light: PC.hex(0x7C8FE0, 0.16)),
-                                    text: PC.pair(0x4254B8, 0xB7C2F7))
+                                    text: PC.pair(0x4254B8, 0xB7C2F7), tint: PC.pair(0xE5E8FB, 0x232844))
     public static let food = PCHue(strong: PC.carbs, soft: Color.vk(PC.hex(0xF7C866, 0.16), light: PC.hex(0xF2B441, 0.20)),
-                                   text: PC.pair(0x8A5A00, 0xF7D58A))
-    public static let action = PCHue(strong: PC.action, soft: PC.actionSoft, text: PC.actionText)
+                                   text: PC.pair(0x7E5200, 0xF7D58A), tint: PC.pair(0xFBEFCF, 0x352B16))
+    /// Napló's sky blue.
+    public static let sky = PCHue(strong: PC.pair(0x5B9BD8, 0x86B9EC), soft: Color.vk(PC.hex(0x86B9EC, 0.16), light: PC.hex(0x5B9BD8, 0.16)),
+                                  text: PC.pair(0x285F95, 0xABD0F4), tint: PC.pair(0xDFEDF9, 0x1A2D40))
+    /// Test's lavender.
+    public static let lavender = PCHue(strong: PC.pair(0x9583D6, 0xB3A5EC), soft: Color.vk(PC.hex(0xB3A5EC, 0.16), light: PC.hex(0x9583D6, 0.16)),
+                                       text: PC.pair(0x5B489F, 0xCCC1F5), tint: PC.pair(0xEAE5F9, 0x2A2540))
+    /// The three macros as pastels (Étel's tiles and bars).
+    public static let protein = PCHue(strong: PC.protein, soft: PC.protein.opacity(0.16), text: PC.pair(0x9C2F4B, 0xF9B3C4), tint: PC.pair(0xFBE2E8, 0x3A1F27))
+    public static let carbs = PCHue(strong: PC.carbs, soft: PC.carbs.opacity(0.18), text: PC.pair(0x7E5200, 0xF7D58A), tint: PC.pair(0xFBEFCF, 0x352B16))
+    public static let fat = PCHue(strong: PC.fat, soft: PC.fat.opacity(0.16), text: PC.pair(0x285F95, 0xABD0F4), tint: PC.pair(0xDFEDF9, 0x1A2D40))
+
+    public static let action = PCHue(strong: PC.action, soft: PC.actionSoft, text: PC.actionText, tint: PC.pair(0xDDF2EA, 0x17332F))
     public static let neutral = PCHue(strong: PC.ink3, soft: PC.well, text: PC.ink2)
 }
 
-/// Which way a page's ground leans: the temperature carries meaning (warm = load, energy, a need; cool = rest, done).
+/// What a page wears: its own hue (the tab's well, the week strip, the lead card) and a ground of the same family —
+/// porcelain in the hue with two soft washes, the page's own from the top-left and a companion from the bottom-right.
+/// The neutral surfaces follow the ground so a raised tile never looks cut from another page (owner, 2026-12-17).
+public struct PCSkin: Sendable {
+    public let hue: PCHue
+    public let ground: Color
+    public let washA: Color
+    public let washB: Color
+    public let tile: Color
+    public let tileLow: Color
+    public let well: Color
+
+    public static let ma = PCSkin(hue: .recovery, ground: PC.pair(0xF0F8F5, 0x0F1D1E), washA: PC.pair(0xC3ECE0, 0x14453F),
+                                  washB: PC.pair(0xFBD9C6, 0x3A2620), tile: PC.pair(0xFFFFFF, 0x1B2E2E), tileLow: PC.pair(0xF3FAF7, 0x152526),
+                                  well: PC.pair(0xE1EEEA, 0x0A1516))
+    public static let etel = PCSkin(hue: .food, ground: PC.pair(0xFCF8EE, 0x1B1810), washA: PC.pair(0xFBE5AE, 0x4A3A17),
+                                    washB: PC.pair(0xFAD6C0, 0x3B231B), tile: PC.pair(0xFFFFFF, 0x2E291D), tileLow: PC.pair(0xFCF8EF, 0x252118),
+                                    well: PC.pair(0xF1EADB, 0x120F09))
+    public static let naplo = PCSkin(hue: .sky, ground: PC.pair(0xF1F6FB, 0x101923), washA: PC.pair(0xC2DDF5, 0x1B3D5E),
+                                     washB: PC.pair(0xE3DBF6, 0x2A2547), tile: PC.pair(0xFFFFFF, 0x1D2A38), tileLow: PC.pair(0xF4F8FC, 0x17222E),
+                                     well: PC.pair(0xE2EAF2, 0x0A1119))
+    public static let edzes = PCSkin(hue: .load, ground: PC.pair(0xFDF5F1, 0x1E1512), washA: PC.pair(0xFBCDB7, 0x542D1F),
+                                     washB: PC.pair(0xFBE6BD, 0x3B2F16), tile: PC.pair(0xFFFFFF, 0x32231E), tileLow: PC.pair(0xFDF6F2, 0x281C18),
+                                     well: PC.pair(0xF4E7E0, 0x140D0B))
+    public static let test = PCSkin(hue: .lavender, ground: PC.pair(0xF7F5FC, 0x161425), washA: PC.pair(0xD7CEF6, 0x352D60),
+                                    washB: PC.pair(0xC9E8EC, 0x17383E), tile: PC.pair(0xFFFFFF, 0x262239), tileLow: PC.pair(0xF7F5FC, 0x1E1B2F),
+                                    well: PC.pair(0xE9E6F3, 0x0E0C19))
+}
+
+private struct PCSkinKey: EnvironmentKey { static let defaultValue = PCSkin.ma }
+public extension EnvironmentValues {
+    /// The page's skin; every Porcelán surface reads it, sub-pages and sheets inherit it.
+    var pcSkin: PCSkin { get { self[PCSkinKey.self] } set { self[PCSkinKey.self] = newValue } }
+}
+
+/// Which way a page's ground leans: the first weight is the page's own wash, the second the companion's.
 public enum PCLean: Sendable, Equatable {
     case balanced, warm, cool, pale
     /// A live lean for Ma: 0 = fully cool (recovered), 1 = fully warm (loaded).
@@ -97,13 +151,13 @@ public enum PCLean: Sendable, Equatable {
 
     var weights: (cool: Double, warm: Double) {
         switch self {
-        case .balanced: return (0.85, 0.80)
-        case .warm: return (0.45, 1.0)
-        case .cool: return (1.0, 0.40)
-        case .pale: return (0.55, 0.50)
+        case .balanced: return (1.0, 0.80)
+        case .warm: return (1.0, 1.0)
+        case .cool: return (1.0, 0.55)
+        case .pale: return (0.80, 0.60)
         case .live(let t):
             let x = min(max(t, 0), 1)
-            return (1.0 - 0.55 * x, 0.45 + 0.55 * x)
+            return (1.0 - 0.35 * x, 0.45 + 0.55 * x)
         }
     }
 }

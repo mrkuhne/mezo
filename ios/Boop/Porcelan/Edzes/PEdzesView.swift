@@ -38,7 +38,7 @@ struct PEdzesView: View {
                 PCRoundButton("slider.horizontal.3", label: "Mi van a termemben", size: 40, action: actions.openSettings)
             }
         } content: {
-            PCWeekStrip(days: stripDays, hue: PEdzes.gym, onPick: { actions.pickDay($0) },
+            PCWeekStrip(days: stripDays, onPick: { actions.pickDay($0) },
                         onShift: { w in actions.pickDay(EdzesFulBuild.shifted(selectedYmd, days: 7 * w)) })
                 .padding(.bottom, -8)
             hero

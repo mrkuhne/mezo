@@ -42,7 +42,7 @@ struct PEtelPage: View {
                 if !tabRoot { PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onClose) }
             }
         } content: {
-            PCWeekStrip(days: weekDays, hue: .food, onPick: onPick, onShift: onShift)
+            PCWeekStrip(days: weekDays, onPick: onPick, onShift: onShift)
                 .padding(.bottom, -8)
             if stale {
                 Label("Nincs net — a legutóbb mentett állapot", systemImage: "wifi.slash")
@@ -433,7 +433,7 @@ struct PEtelStateFace: View {
                 if !tabRoot { PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onClose) }
             }
         } content: {
-            PCWeekStrip(days: pcWeek(selected: shown), hue: .food, onPick: onPick, onShift: onShift)
+            PCWeekStrip(days: pcWeek(selected: shown), onPick: onPick, onShift: onShift)
                 .padding(.bottom, -8)
             if waiting { PEtelSkeleton() } else { errorTile }
         }

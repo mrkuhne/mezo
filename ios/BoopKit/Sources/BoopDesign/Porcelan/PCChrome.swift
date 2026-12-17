@@ -28,12 +28,12 @@ public enum PCTab: String, CaseIterable, Sendable, Identifiable {
     /// Which way the page's ground leans (Ma overrides it with the day's own lean).
     public var lean: PCLean {
         switch self {
-        case .ma: .balanced
-        case .etel: .warm
-        case .naplo: .pale
-        case .edzes: .warm
-        case .test: .cool
+        case .ma, .etel, .naplo, .edzes, .test: .balanced
         }
+    }
+    /// The page's own hue and ground.
+    public var skin: PCSkin {
+        switch self { case .ma: .ma; case .etel: .etel; case .naplo: .naplo; case .edzes: .edzes; case .test: .test }
     }
     public var index: Int { PCTab.allCases.firstIndex(of: self) ?? 0 }
 }
@@ -132,15 +132,18 @@ public struct PCWordmark: View {
 /// kit's `VKWeekDay`, so every page keeps the marks it already computes.
 public struct PCWeekStrip: View {
     let days: [VKWeekDay]
-    let hue: PCHue
+    /// nil = the page's own hue.
+    let ownHue: PCHue?
+    @Environment(\.pcSkin) private var skin
+    private var hue: PCHue { ownHue ?? skin.hue }
     let onPick: (String) -> Void
     /// A horizontal drag past the threshold asks for the week before (-1) or after (+1).
     var onShift: ((Int) -> Void)?
     @Namespace private var bead
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(days: [VKWeekDay], hue: PCHue = .action, onPick: @escaping (String) -> Void, onShift: ((Int) -> Void)? = nil) {
-        self.days = days; self.hue = hue; self.onPick = onPick; self.onShift = onShift
+    public init(days: [VKWeekDay], hue: PCHue? = nil, onPick: @escaping (String) -> Void, onShift: ((Int) -> Void)? = nil) {
+        self.days = days; self.ownHue = hue; self.onPick = onPick; self.onShift = onShift
     }
 
     public var body: some View {
@@ -149,7 +152,7 @@ public struct PCWeekStrip: View {
                 Button { onPick(day.date) } label: {
                     VStack(spacing: 5) {
                         Text(day.letter).font(.system(.caption2, design: .rounded).weight(.semibold))
-                            .foregroundStyle(day.isSelected ? PC.actionText : PC.ink3)
+                            .foregroundStyle(day.isSelected ? hue.text : PC.ink3)
                         Text(day.number).font(PCFont.number(17, .semibold, relativeTo: .body))
                             .foregroundStyle(day.isSelected ? PC.ink : PC.ink2)
                         PCWeekMark(mark: day.mark, isToday: day.isToday, hue: hue, dot: day.dot)
@@ -158,12 +161,12 @@ public struct PCWeekStrip: View {
                     .padding(.vertical, 8)
                     .background {
                         if day.isSelected {
-                            PCRaised(radius: 18).matchedGeometryEffect(id: "bead", in: bead)
+                            PCRaised(radius: 18, tint: hue).matchedGeometryEffect(id: "bead", in: bead)
                         }
                     }
                     .overlay(alignment: .top) {
                         if day.isToday && !day.isSelected {
-                            Circle().fill(PC.action).frame(width: 5, height: 5).offset(y: 2)
+                            Circle().fill(hue.strong).frame(width: 5, height: 5).offset(y: 2)
                         }
                     }
                     .contentShape(Rectangle())
@@ -272,6 +275,7 @@ public struct PCPage<Header: View, Content: View>: View {
             else if old - new > 10 { if chrome.folded { chrome.folded = false } }
         }
         .background { PCGround(lean: lean ?? tab.lean) }
+        .environment(\.pcSkin, tab.skin)
     }
 }
 
@@ -279,12 +283,14 @@ public struct PCPage<Header: View, Content: View>: View {
 /// fading out at the bottom edge, with a faint teal-grey shadow line — no blur, no glass.
 struct PCHeaderShelf: View {
     let lean: PCLean
+    @Environment(\.pcSkin) private var skin
     var body: some View {
-        ZStack(alignment: .bottom) {
-            LinearGradient(stops: [.init(color: PC.ground, location: 0), .init(color: PC.ground, location: 0.78),
-                                   .init(color: PC.ground.opacity(0), location: 1)],
-                           startPoint: .top, endPoint: .bottom)
+        ZStack {
+            skin.ground
+            PCOwnWash(skin: skin, weight: lean.weights.cool)
         }
+        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.78),
+                                     .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
         .accessibilityHidden(true)
         .allowsHitTesting(false)
     }
@@ -336,22 +342,23 @@ public struct PCNavBar: View {
                         VStack(spacing: 3) {
                             Image(systemName: t.symbol)
                                 .font(.system(size: 18, weight: .semibold, design: .rounded))
-                                .foregroundStyle(t == selected ? PC.actionText : PC.ink3)
-                                .frame(width: 40, height: 30)
-                                .background {
-                                    if t == selected {
-                                        Capsule().fill(PC.actionSoft).matchedGeometryEffect(id: "seat", in: seat)
-                                    }
-                                }
+                                .foregroundStyle(t == selected ? t.skin.hue.text : PC.ink3)
+                                .frame(width: 40, height: 24)
                             if !folded {
                                 Text(t.title).font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                                    .foregroundStyle(t == selected ? PC.ink : PC.ink3)
+                                    .foregroundStyle(t == selected ? t.skin.hue.text : PC.ink3)
                                     .lineLimit(1).fixedSize()
                                     .transition(.opacity)
                             }
                         }
-                        .frame(maxWidth: folded ? nil : .infinity, minHeight: height)
-                        .frame(width: folded ? height : nil)
+                        .frame(maxWidth: folded ? nil : .infinity, minHeight: height - 8)
+                        .frame(width: folded ? height - 8 : nil)
+                        // the chosen page sinks into the tray, in its own hue (from the Zen study, owner 2026-12-17)
+                        .background {
+                            if t == selected {
+                                PCPressed(radius: (height - 8) / 2, tint: t.skin.hue).matchedGeometryEffect(id: "seat", in: seat)
+                            }
+                        }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(PCPress(tick: false))
@@ -413,11 +420,12 @@ public struct PCNavBar: View {
     }
 }
 
-/// Under the bar, over the page: the content fades into the ground so nothing reads through the floating tray.
+/// Under the bar, over the page: the content fades into the page's ground so nothing reads through the floating tray.
 public struct PCBarFloor: View {
-    public init() {}
+    let skin: PCSkin
+    public init(skin: PCSkin = .ma) { self.skin = skin }
     public var body: some View {
-        LinearGradient(colors: [PC.ground.opacity(0), PC.ground.opacity(0.88), PC.ground.opacity(0.96)],
+        LinearGradient(colors: [skin.ground.opacity(0), skin.ground.opacity(0.82), skin.ground.opacity(0.94)],
                        startPoint: .top, endPoint: .init(x: 0.5, y: 0.7))
             .frame(height: 128)
             .ignoresSafeArea(edges: .bottom)

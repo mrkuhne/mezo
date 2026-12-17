@@ -6,6 +6,7 @@ import SwiftUI
 /// The Porcelán dial: a groove pressed into the tile and a glazed arc filling it. `value == nil` is "no data"
 /// (a dash, never a zero). The arc draws itself in on appear and follows every change.
 public struct PCDial: View {
+    @Environment(\.pcSkin) private var skin
     let value: Double?
     var max: Double
     var hue: PCHue
@@ -37,7 +38,7 @@ public struct PCDial: View {
         let shown = drawn || reduceMotion ? fraction : 0
         ZStack {
             // the groove
-            Circle().stroke(PC.well, lineWidth: line)
+            Circle().stroke(skin.well, lineWidth: line)
             Circle().stroke(PC.shade(0.10), lineWidth: 1).padding(-line / 2 + 0.5)
             Circle().stroke(PC.rim.opacity(0.8), lineWidth: 1).padding(line / 2 - 0.5)
             // the target band, outside the groove
@@ -90,6 +91,7 @@ public struct PCDial: View {
 
 /// A horizontal measure in a pressed groove.
 public struct PCBar: View {
+    @Environment(\.pcSkin) private var skin
     let fraction: Double
     var hue: PCHue
     var height: CGFloat
@@ -102,7 +104,7 @@ public struct PCBar: View {
         let f = min(max(fraction, 0), 1)
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(PC.well.shadow(.inner(color: PC.shade(0.14), radius: 2, y: 1)))
+                Capsule().fill(skin.well.shadow(.inner(color: PC.shade(0.14), radius: 2, y: 1)))
                 Capsule().fill(LinearGradient(colors: [hue.strong.opacity(0.75), hue.strong], startPoint: .leading, endPoint: .trailing))
                     .frame(width: max(f > 0 ? height : 0, geo.size.width * (drawn || reduceMotion ? f : 0)))
             }

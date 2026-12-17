@@ -3,18 +3,18 @@ import SwiftUI
 // ATLAS · Porcelán — the surfaces. The grammar (01-kreativ-irany.md §2): raised = tappable, pressed-in = read-only,
 // flat = text. Depth is physical — light from the top-left, teal-grey shadows — never blur.
 
-/// A page's ground: porcelain white with a cool wash from the top-left and a warm one from the bottom-right.
-/// Two radial gradients, no blur: free to scroll over.
+/// A page's ground: porcelain in the page's hue with its own wash from the top-left and a companion from the
+/// bottom-right. Two radial gradients, no blur: free to scroll over.
 public struct PCGround: View {
+    @Environment(\.pcSkin) private var skin
     var lean: PCLean
     public init(lean: PCLean = .balanced) { self.lean = lean }
     public var body: some View {
         let w = lean.weights
         ZStack {
-            PC.ground
-            RadialGradient(colors: [PC.washCool.opacity(w.cool), PC.washCool.opacity(0)],
-                           center: .init(x: 0.05, y: 0.02), startRadius: 0, endRadius: 520)
-            RadialGradient(colors: [PC.washWarm.opacity(w.warm), PC.washWarm.opacity(0)],
+            skin.ground
+            PCOwnWash(skin: skin, weight: w.cool)
+            RadialGradient(colors: [skin.washB.opacity(w.warm), skin.washB.opacity(0)],
                            center: .init(x: 1.0, y: 0.78), startRadius: 0, endRadius: 560)
         }
         .ignoresSafeArea()
@@ -22,49 +22,78 @@ public struct PCGround: View {
     }
 }
 
-/// The raised surface: glazed white with a bright top rim and a two-layer teal-grey shadow.
+/// The page's own wash, anchored in points so the header's shelf can repeat it exactly.
+struct PCOwnWash: View {
+    let skin: PCSkin
+    let weight: Double
+    var body: some View {
+        GeometryReader { g in
+            RadialGradient(colors: [skin.washA.opacity(weight), skin.washA.opacity(0)],
+                           center: .init(x: 0.05, y: 16 / Swift.max(g.size.height, 1)), startRadius: 0, endRadius: 540)
+        }
+    }
+}
+
+/// The raised surface: glazed porcelain lit from the upper left — a bright rim and glow on that side, a soft two-layer
+/// shade on the other — in the page's white or, with a `tint`, in a pastel.
 public struct PCRaised: View {
+    @Environment(\.pcSkin) private var skin
     var radius: CGFloat
     var floating: Bool
-    public init(radius: CGFloat = PC.tileRadius, floating: Bool = false) { self.radius = radius; self.floating = floating }
+    var tint: PCHue?
+    public init(radius: CGFloat = PC.tileRadius, floating: Bool = false, tint: PCHue? = nil) {
+        self.radius = radius; self.floating = floating; self.tint = tint
+    }
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        shape.fill(LinearGradient(colors: [PC.tile, PC.tileLow], startPoint: .top, endPoint: .bottom))
-            .overlay(shape.strokeBorder(LinearGradient(colors: [PC.rim, PC.rim.opacity(0)], startPoint: .top, endPoint: .center),
-                                        lineWidth: 1))
-            .overlay(shape.strokeBorder(PC.hairline, lineWidth: 0.5))
-            .shadow(color: PC.shade(floating ? 0.16 : 0.10), radius: floating ? 22 : 16, x: 0, y: floating ? 12 : 8)
-            .shadow(color: PC.shade(0.06), radius: 1.5, x: 0, y: 1)
+        // a small control gets a small shadow: the relief scales with the piece
+        let k = Swift.min(1, 0.45 + radius / 50)
+        shape.fill(LinearGradient(colors: [skin.tile, skin.tileLow], startPoint: .topLeading, endPoint: .bottomTrailing))
+            .shadow(color: PC.glow, radius: 6 * k, x: -4 * k, y: -4 * k)
+            .shadow(color: PC.shade(floating ? 0.20 : 0.15), radius: (floating ? 18 : 13) * k, x: 5 * k, y: (floating ? 11 : 8) * k)
+            .shadow(color: PC.shade(0.07), radius: 1.5, x: 1, y: 1)
+            .overlay {
+                if let tint {
+                    shape.fill(tint.tint)
+                        .overlay(shape.fill(LinearGradient(colors: [PC.sheen, PC.sheen.opacity(0)], startPoint: .topLeading, endPoint: .center)))
+                }
+            }
+            .overlay(shape.strokeBorder(LinearGradient(colors: [PC.rim, PC.rim.opacity(0)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                                        lineWidth: 1.5))
             .accessibilityHidden(true)
     }
 }
 
-/// The pressed-in surface: a shade gathering under the top edge, a light catching the bottom one.
+/// The pressed-in surface: a shade gathering under the upper-left edge, a light catching the lower-right one.
 public struct PCPressed: View {
+    @Environment(\.pcSkin) private var skin
     var radius: CGFloat
-    public init(radius: CGFloat = PC.wellRadius) { self.radius = radius }
+    var tint: PCHue?
+    public init(radius: CGFloat = PC.wellRadius, tint: PCHue? = nil) { self.radius = radius; self.tint = tint }
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        shape.fill(PC.well.shadow(.inner(color: PC.shade(0.16), radius: 5, x: 0, y: 3)))
-            .overlay(shape.strokeBorder(LinearGradient(colors: [PC.rim.opacity(0), PC.rim.opacity(0.9)],
-                                                       startPoint: .center, endPoint: .bottom), lineWidth: 1))
+        shape.fill((tint?.tint ?? skin.well)
+                .shadow(.inner(color: PC.shade(0.24), radius: 4, x: 2.5, y: 2.5))
+                .shadow(.inner(color: PC.glow, radius: 2.5, x: -2, y: -2)))
             .accessibilityHidden(true)
     }
 }
 
 /// A raised tile. Use it only for something that opens or does something (wrap it in a `Button` with `PCPress`).
+/// `tint` glazes it in a pastel; nil keeps the page's white.
 public struct PCTile<Content: View>: View {
     var padding: CGFloat
     var radius: CGFloat
+    var tint: PCHue?
     @ViewBuilder var content: Content
-    public init(padding: CGFloat = PC.tilePadding, radius: CGFloat = PC.tileRadius, @ViewBuilder content: () -> Content) {
-        self.padding = padding; self.radius = radius; self.content = content()
+    public init(padding: CGFloat = PC.tilePadding, radius: CGFloat = PC.tileRadius, tint: PCHue? = nil, @ViewBuilder content: () -> Content) {
+        self.padding = padding; self.radius = radius; self.tint = tint; self.content = content()
     }
     public var body: some View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding)
-            .background { PCRaised(radius: radius) }
+            .background { PCRaised(radius: radius, tint: tint) }
             .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
     }
 }
@@ -73,15 +102,16 @@ public struct PCTile<Content: View>: View {
 public struct PCWell<Content: View>: View {
     var padding: CGFloat
     var radius: CGFloat
+    var tint: PCHue?
     @ViewBuilder var content: Content
-    public init(padding: CGFloat = 14, radius: CGFloat = PC.wellRadius, @ViewBuilder content: () -> Content) {
-        self.padding = padding; self.radius = radius; self.content = content()
+    public init(padding: CGFloat = 14, radius: CGFloat = PC.wellRadius, tint: PCHue? = nil, @ViewBuilder content: () -> Content) {
+        self.padding = padding; self.radius = radius; self.tint = tint; self.content = content()
     }
     public var body: some View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding)
-            .background { PCPressed(radius: radius) }
+            .background { PCPressed(radius: radius, tint: tint) }
     }
 }
 

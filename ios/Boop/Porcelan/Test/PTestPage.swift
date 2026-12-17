@@ -35,7 +35,7 @@ struct PTestPage: View {
             PCHeader(isToday: isToday, onCalendar: onCalendar, onSettings: openAccount, onToday: onToday)
         } content: {
             if !week.isEmpty {
-                PCWeekStrip(days: week, hue: .recovery, onPick: onPickDay, onShift: onShift)
+                PCWeekStrip(days: week, onPick: onPickDay, onShift: onShift)
                     .padding(.bottom, -8)
             }
             hero

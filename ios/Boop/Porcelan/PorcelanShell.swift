@@ -80,7 +80,7 @@ struct PorcelanShell: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            PC.ground.ignoresSafeArea()
+            tab.skin.ground.ignoresSafeArea()
             ForEach(PCTab.allCases) { t in
                 if visited.contains(t) {
                     NavigationStack(path: path(t)) {
@@ -91,6 +91,7 @@ struct PorcelanShell: View {
                                 shellPage(p).vkZoomPage(p).vkPage()
                             }
                     }
+                    .environment(\.pcSkin, t.skin)   // sub-pages and sheets keep the page's hue
                     .vkZoomScope(zoom)
                     .opacity(t == tab ? 1 : 0)
                     .offset(x: t == tab || reduceMotion ? 0 : (t.index < tab.index ? -32 : 32))
@@ -100,7 +101,7 @@ struct PorcelanShell: View {
                 }
             }
             if !pushed {
-                PCBarFloor()
+                PCBarFloor(skin: tab.skin)
                     .overlay(alignment: .bottom) {
                         PCNavBar(selected: tab, folded: chrome.folded,
                                  onSelect: { t in if t == tab { paths[t] = [] } else { select(t) } },
