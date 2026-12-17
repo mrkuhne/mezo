@@ -214,8 +214,8 @@ struct ZMSceneLook {
         switch (scene, night) {
         case (.ma, false): [ZM.hex(0x9DBED9), ZM.hex(0xF6D8B9), ZM.hex(0xFFE7CD)]
         case (.ma, true): [ZM.hex(0x0B1728), ZM.hex(0x1F3856), ZM.hex(0x627E9D)]
-        case (.etel, false): [ZM.hex(0xB4C8C4), ZM.hex(0xE1EAE6), ZM.hex(0xF4F2EC)]
-        case (.etel, true): [ZM.hex(0x13252A), ZM.hex(0x26403F), ZM.hex(0x4B5C5A)]
+        case (.etel, false): [ZM.hex(0xA8C4CF), ZM.hex(0xEDE8D2), ZM.hex(0xFCE6C2)]   // warm: a sunny winter noon
+        case (.etel, true): [ZM.hex(0x13232C), ZM.hex(0x2A3B42), ZM.hex(0x5B5A52)]
         case (.naplo, false): [ZM.hex(0x415C83), ZM.hex(0xA5B7D1), ZM.hex(0xF5CAB3)]
         case (.naplo, true): [ZM.hex(0x0B1222), ZM.hex(0x1D2843), ZM.hex(0x3A3F5E)]
         case (.edzes, false): [ZM.hex(0x8FB4D4), ZM.hex(0xD5E4F0), ZM.hex(0xFFF1E0)]

@@ -5,43 +5,6 @@ import BoopDesign
 // The Étel blocks of Atlas · Zúzmara (mezo-r36n9.439). Each keeps every control, line and state of the Kaja card it
 // replaces (`KajaPage.swift`); only the look is the frost board's.
 
-// MARK: - Minőség · Vércukorhatás
-
-struct ZMEtelQualityPair: View {
-    let model: KVModel
-    var body: some View {
-        ZMPair {
-            small(.leaf, "Minőség", value: model.locked ? nil : model.qualityWord.map(kajaSentence),
-                  sub: "\(model.factors.filter { $0.points > 0 }.count) pozitív tényező", fraction: model.qualityFraction)
-        } b: {
-            small(.wave, "Vércukorhatás", value: model.locked ? nil : model.glucoseWord.map(kajaSentence),
-                  sub: model.spikes == 0 ? "nem volt nagy kiugrás" : "\(model.spikes) várható kiugrás",
-                  fraction: max(0.05, 1 - Double(model.spikes) / 3))
-        }
-    }
-
-    private func small(_ glyph: ZMGlyph, _ title: String, value: String?, sub: String, fraction: Double) -> some View {
-        ZMTile(.milk, padding: 14) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 6) {
-                    ZMGlyphView(glyph, size: 15).foregroundStyle(ZM.glacier)
-                    ZMLabel(title)
-                }
-                if let value {
-                    Text(value).font(.system(.title2, design: .serif).weight(.medium)).foregroundStyle(ZM.ink)
-                        .lineLimit(2).minimumScaleFactor(0.7)
-                    ZMTicks(fraction, count: 20)
-                } else {
-                    Text("–").font(.system(.title2, design: .serif)).foregroundStyle(ZM.ink3)
-                }
-                Spacer(minLength: 0)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title): " + (value.map { "\($0). \(sub)" } ?? (model.locked ? "zárva" : "nincs adat")))
-    }
-}
-
 // MARK: - the Étel window: one search door for recipes, foods and the pantry
 
 struct ZMEtelSearchWindow: View {
@@ -49,18 +12,11 @@ struct ZMEtelSearchWindow: View {
     var body: some View {
         Button(action: onOpen) {
             ZMWindow(.etel, height: 150) { Color.clear.frame(height: 1) }
-            // the kit's scrim darkens only the lower half; the caption and title sit higher, on a pale winter sky
-            .overlay {
-                LinearGradient(colors: [.black.opacity(0.38), .black.opacity(0.12), .clear],
-                               startPoint: .top, endPoint: .center)
-                    .clipShape(RoundedRectangle(cornerRadius: ZM.radius, style: .continuous))
-                    .allowsHitTesting(false)
-            }
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 8) {
                         ZMGlyphView(.search, size: 16, weight: 1.8)
-                        Text("Keresés").font(.subheadline.weight(.medium))
+                        Text("Étel, recept vagy vonalkód").font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
                         Spacer(minLength: 0)
                     }
                     .foregroundStyle(.white)
@@ -288,7 +244,8 @@ struct ZMEtelMacroTile: View {
         }
         .zmSilentTitle("Makrók")
         .task(id: model.date) { await loadWeek() }
-        .onChange(of: weekMacros == nil) { _, none in if none { segment = 0 } }
+        // the hero above carries today's grams: once the week is in, this tile opens on the week (its Ma tab stays)
+        .onChange(of: weekMacros == nil) { _, none in segment = none ? 0 : 1 }
     }
 
     /// The Mon–Sun week of the shown day as the Hét tab reads it; nothing on a failed read.
@@ -512,96 +469,6 @@ struct ZMEtelGlucoseTile: View {
     }
 }
 
-// MARK: - Minőségi tényezők: every factor, each opens its page
-
-struct ZMEtelFactors: View {
-    let factors: [KVFactor]
-    var today = true
-    let onTap: (KVFactor) -> Void
-
-    var body: some View {
-        let known = factors.filter(\.hasData)
-        let missing = factors.filter { !$0.hasData }
-        VStack(alignment: .leading, spacing: ZM.gap) {
-            if !known.isEmpty {
-                ZMTile(.milk, padding: 0) {
-                    VStack(spacing: 0) {
-                        ForEach(Array(known.enumerated()), id: \.element.id) { i, f in
-                            if i > 0 { Rectangle().fill(ZM.hairline).frame(height: 1).padding(.leading, 70) }
-                            Button { onTap(f) } label: { ZMEtelFactorRow(factor: f) }
-                                .buttonStyle(ZMPressStyle(tick: false))
-                                .accessibilityHint("Megnyitja a tényező oldalát")
-                        }
-                    }
-                }
-            }
-            if !missing.isEmpty {
-                ZMTile(.milk, padding: 14) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        ZMLabel(today ? "Ma még nincs adat" : "Aznap nem volt adat")
-                            .accessibilityLabel("\(today ? "Ma még nincs adat" : "Aznap nem volt adat"): \(missing.count) tényező. Nem vonnak le: amihez nincs adat, kimarad, a többi súlya nő.")
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8, alignment: .leading)],
-                                  alignment: .leading, spacing: 0) {
-                            ForEach(missing) { f in
-                                Button { onTap(f) } label: {
-                                    HStack(spacing: 6) {
-                                        Circle().strokeBorder(ZM.frost, lineWidth: 1.2).frame(width: 9, height: 9)
-                                        Text(f.name).font(.footnote.weight(.medium)).foregroundStyle(ZM.ink2)
-                                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                                        Spacer(minLength: 0)
-                                    }
-                                    .frame(minHeight: 44).contentShape(.rect)
-                                }
-                                .buttonStyle(ZMPressStyle(tick: false))
-                                .accessibilityLabel("\(f.name), nincs adat")
-                                .accessibilityHint("Megnyitja a tényező oldalát")
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        .zmSilentTitle("Minőségi tényezők")
-    }
-}
-
-/// One factor: its points as a coin (the ring = how much of its weight it reached), the name, the day's value.
-struct ZMEtelFactorRow: View {
-    let factor: KVFactor
-    @Environment(\.dynamicTypeSize) private var type
-    var body: some View {
-        HStack(spacing: 14) {
-            ZMCoin(rounded, progress: factor.max > 0 ? min(abs(factor.points) / factor.max, 1) : 0, size: 42,
-                   ring: factor.points < 0 ? ZM.watch : (factor.points > 0 ? ZM.glacier : ZM.frost))
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(factor.name).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink)
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                Text(factor.note).font(.footnote).foregroundStyle(ZM.ink2)
-                    .lineLimit(type.isAccessibilitySize ? nil : 2)
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 6)
-            if factor.isLimit { ZMChip("határ") }
-        }
-        .padding(.horizontal, 14).padding(.vertical, 10)
-        .frame(minHeight: 60)
-        .contentShape(.rect)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(factor.name), \(spoken). \(factor.note)")
-    }
-
-    /// The list shows whole points; the factor page keeps the decimal.
-    private var rounded: String {
-        let v = factor.points.rounded()
-        return v > 0 ? "+\(Int(v))" : (v < 0 ? "−\(Int(abs(v)))" : "0")
-    }
-    private var spoken: String {
-        let v = Int(factor.points.rounded())
-        return v > 0 ? "plusz \(v) pont" : (v < 0 ? "mínusz \(abs(v)) pont" : "0 pont")
-    }
-}
-
 // MARK: - Idővonal: the whole day on an hour grid, „+" on every hour
 
 struct ZMEtelDayGrid: View {
@@ -670,18 +537,9 @@ struct ZMEtelDayGrid: View {
         return out
     }
 
-    private func glyph(_ m: KVMeal) -> ZMGlyph {
-        switch m.icon {
-        case "cup.and.saucer.fill": .coffee
-        case "mug.fill": .glass
-        default: .etel
-        }
-    }
-
     private func card(_ m: KVMeal) -> some View {
         HStack(spacing: 10) {
-            ZMGlyphView(glyph(m), size: 17).foregroundStyle(ZM.glacier)
-                .frame(width: 32, height: 32).background(Circle().fill(ZM.glacierSoft))
+            ZMFoodView(ZMFood.match(m.name, slot: m.slot), size: 38, shadow: false)
             VStack(alignment: .leading, spacing: 2) {
                 Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink).lineLimit(1).minimumScaleFactor(0.8)
                 Text("\(m.kcal) kcal · F \(m.p) · Sz \(m.c) · Zs \(m.f)").font(.caption2.weight(.medium)).monospacedDigit()
@@ -796,53 +654,110 @@ private struct ZMEtelJobCard: View {
     }
 }
 
-// MARK: - Kamra és beolvasott (barcode tickets)
+// MARK: - Kamra és beolvasott (compact tickets)
 
-/// „Kamra és beolvasott": the owner's pantry shelf as a swipeable row of ticket cards under a bare section head (never in
-/// a card), page dots under it, and a „Vonalkód" quick action into the existing scanner. A food that came from a
-/// scanned barcode carries its real digits, drawn as the ticket's barcode; the others show the kit glyph. Tapping a ticket
-/// opens the Étel search page, where the classic app keeps its Kamra list and the food's own page. An empty or unread
-/// pantry draws nothing.
+/// „Kamra és beolvasott": the owner's pantry shelf as a bare swipeable row (never in a card) of compact ticket cards —
+/// a small caps line (scanned or pantry) and the name at the left, the real barcode drawn at the right, or the food's
+/// drawing where its kind is known — after the Codex mockup's „Legutóbb" ticket. A „Vonalkód" round button opens the
+/// scanner. Tapping a ticket opens the Étel search page, where the Kamra list and each food's page live. An empty or
+/// unread pantry draws nothing.
 struct ZMEtelPantryRow: View {
     /// The owner's shelf as the page read it (`FoodClient.pantry()`).
     let rows: [PantryRow]
     let onOpen: () -> Void
     @Environment(\.openMeal) private var openMeal
+    @Environment(\.dynamicTypeSize) private var type
 
-    private var items: [ZMBarcodeTicket.Item] {
+    private var items: [PantryRow] {
         // the scanned ones (they carry a barcode) first, then the rest of the shelf, in the shelf's own order
         let shelf = rows.filter { $0.onShelf && $0.id != nil }
-        let ordered = shelf.filter { ($0.barcode ?? "").isEmpty == false } + shelf.filter { ($0.barcode ?? "").isEmpty }
-        return ordered.prefix(12).map { r in
-            ZMBarcodeTicket.Item(id: r.rowKey, title: r.name, detail: Self.detail(r), barcode: r.barcode, glyph: .etel)
-        }
-    }
-
-    private static func detail(_ r: PantryRow) -> String {
-        var parts: [String] = []
-        if let b = r.brand, !b.isEmpty { parts.append(b) }
-        if let k = r.kcal { parts.append("\(Int(k.rounded())) kcal / \(shelfBasis(r))") }
-        return parts.isEmpty ? "Kamra" : parts.joined(separator: " · ")
+        return Array((shelf.filter { ($0.barcode ?? "").isEmpty == false } + shelf.filter { ($0.barcode ?? "").isEmpty }).prefix(12))
     }
 
     var body: some View {
         if !items.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .center) { head; Spacer(minLength: 8); scan }
-                    VStack(alignment: .leading, spacing: 2) { head; scan }
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .center) {
+                    Text("Kamra és beolvasott").font(.system(.title3, design: .serif).weight(.medium)).zmInk(.primary)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 8)
+                    ZMRoundButton(.barcode, label: "Vonalkód", hint: "Megnyitja a vonalkód-beolvasót") {
+                        openMeal(MealStart(entrance: .barcode))
+                    }
                 }
-                ZMTicketRow(items, hint: "Megnyitja a keresést, ahol a Kamra is van") { _ in onOpen() }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: ZM.gap) {
+                        ForEach(items, id: \.rowKey) { r in
+                            ZMEtelPantryTicket(row: r, action: onOpen)
+                                .containerRelativeFrame(.horizontal) { w, _ in items.count == 1 ? w : w * (type.isAccessibilitySize ? 0.92 : 0.84) }
+                        }
+                    }
+                    .scrollTargetLayout()
+                    .padding(.vertical, 8)
+                }
+                .scrollClipDisabled()
+                .scrollTargetBehavior(.viewAligned)
+                .padding(.vertical, -8)
             }
         }
     }
+}
 
-    private var head: some View {
-        Text("Kamra és beolvasott").font(.headline.weight(.semibold)).zmInk(.primary)
-            .accessibilityAddTraits(.isHeader).padding(.top, 8)
+/// One compact pantry ticket: notches at both sides, words left, the barcode (or the drawn food) right.
+struct ZMEtelPantryTicket: View {
+    let row: PantryRow
+    let action: () -> Void
+
+    private var code: String? {
+        let d = row.barcode?.filter(\.isNumber) ?? ""
+        return d.isEmpty ? nil : d
     }
+    private var food: ZMFood { ZMFood.match(row.name + " " + (row.category ?? "")) }
+    private var kcal: String? { row.kcal.map { "\(Int($0.rounded())) kcal / \(shelfBasis(row))" } }
 
-    private var scan: some View {
-        ZMRoundButton(.barcode, label: "Vonalkód", hint: "Megnyitja a vonalkód-beolvasót") { openMeal(MealStart(entrance: .barcode)) }
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(code == nil ? "KAMRA" : "BEOLVASOTT").font(.caption2.weight(.bold)).tracking(1.6).foregroundStyle(ZM.ink3)
+                        .lineLimit(1)
+                    Text(row.name).font(.headline).foregroundStyle(ZM.ink).lineLimit(2).multilineTextAlignment(.leading)
+                    if let kcal { Text(kcal).font(.caption).monospacedDigit().foregroundStyle(ZM.ink2).lineLimit(1) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let code {
+                    ZMBarcode(code, showsDigits: false).frame(width: 74, height: 46)
+                } else if food != .bowl {
+                    ZMFoodView(food, size: 54)
+                } else {
+                    ZMGlyphView(.etel, size: 26, weight: 1.3).foregroundStyle(ZM.ink3).frame(width: 54, height: 54)
+                }
+            }
+            .padding(.leading, 18).padding(.trailing, 16).padding(.vertical, 12)
+            .frame(minHeight: 76)
+            .background {
+                ZMEtelTicketShape()
+                    .fill(ZM.milk, style: FillStyle(eoFill: true))
+                    .overlay { ZMEtelTicketShape().stroke(ZM.hairline, lineWidth: 1) }
+                    .shadow(color: ZM.milkShade, radius: 6, y: 2)
+            }
+            .contentShape(.rect(cornerRadius: ZM.radiusSmall))
+        }
+        .buttonStyle(ZMPressStyle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([code == nil ? "Kamra" : "Beolvasott", row.name, row.brand, kcal].compactMap { $0 }.joined(separator: ". "))
+        .accessibilityHint("Megnyitja a keresést, ahol a Kamra is van")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// A rounded card with a half-round notch in the middle of each side.
+private struct ZMEtelTicketShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path(roundedRect: rect, cornerRadius: ZM.radiusSmall, style: .continuous)
+        let n: CGFloat = 7
+        p.addEllipse(in: CGRect(x: rect.minX - n, y: rect.midY - n, width: n * 2, height: n * 2))
+        p.addEllipse(in: CGRect(x: rect.maxX - n, y: rect.midY - n, width: n * 2, height: n * 2))
+        return p
     }
 }

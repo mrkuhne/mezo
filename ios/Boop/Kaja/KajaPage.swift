@@ -23,6 +23,12 @@ struct KajaRoot: View {
     @State private var sub: Sub?
     @State private var factor: KVFactor?
     @State private var lastFactor: KVFactor?
+    /// Atlas · Zúzmara: a factor opened from the score page, pushed over it (so its back returns to the score page).
+    @State private var scoreFactor: KVFactor?
+    /// …and the meal, recipe or pantry page opened from that factor page (its own, one level higher).
+    @State private var scoreMeal: BoopCore.Meal?
+    @State private var scoreRecipe: KajaRecipeRef?
+    @State private var scorePantry: KajaPantryRef?
     /// The factor page's 7 days (mezo-r36n9.298): oldest first, each day's factors (nil = could not load).
     @State private var factorDays: [String] = []
     @State private var factorWeek: [String: [KVFactor]] = [:]
@@ -91,7 +97,23 @@ struct KajaRoot: View {
                                                onSet: setGoal)
                     case .score:
                         if ZMLook.isOn {
-                            ZMEtelScorePage(model: model, onClose: { sub = nil }, onMeal: openMeal)
+                            ZMEtelScorePage(model: model, onClose: { sub = nil }, onMeal: openMeal,
+                                            onFactor: { f in scoreFactor = f; lastFactor = f; Task { await loadFactorWeek() } })
+                                .navigationDestination(isPresented: Binding(get: { scoreFactor != nil },
+                                                                            set: { if !$0 { scoreFactor = nil } })) {
+                                    if let f = scoreFactor ?? lastFactor {
+                                        KajaFactorPage(factor: f, model: model, days: factorDays, week: factorWeek, dayMeals: factorMeals,
+                                                       onSwitch: { n in withAnimation(.smooth(duration: 0.25)) { scoreFactor = n } },
+                                                       onMore: { Task { await loadFactorWeek(count: factorDays.count + 14) } },
+                                                       onClose: { scoreFactor = nil },
+                                                       onMeal: { id in
+                                                           if let m = etel.day?.meals.first(where: { $0.id == id }) { scoreMeal = m }
+                                                           else { toast = "Ezt az étkezést még töltöm — próbáld újra egy pillanat múlva." }
+                                                       })
+                                            .modifier(itemPages(meal: $scoreMeal, recipe: $scoreRecipe, pantry: $scorePantry))
+                                            .modifier(subPage)
+                                    }
+                                }
                         } else {
                             KajaScorePage(model: model, onClose: { sub = nil },
                                           onMeal: openMeal)
@@ -142,8 +164,9 @@ struct KajaRoot: View {
             await evad.menu.loadList()
         }
         .onChange(of: factor) { _, f in if let f { lastFactor = f } }
+        .onChange(of: scoreFactor == nil) { _, closed in if closed { scoreMeal = nil; scoreRecipe = nil; scorePantry = nil } }
         .onChange(of: sub == nil && factor == nil) { _, closed in
-            if closed { subMeal = nil; subRecipe = nil; subPantry = nil }
+            if closed { subMeal = nil; subRecipe = nil; subPantry = nil; scoreFactor = nil }
         }
         .modifier(itemPages(meal: $detailMeal, recipe: $recipePage, pantry: $pantryPage))
         .sheet(item: $kamraSheet) { sheet in

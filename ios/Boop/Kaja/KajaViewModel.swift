@@ -159,6 +159,8 @@ struct KVMeal: Identifiable, Equatable {
     let icon: String
     let glucose: GlucoseLevel?
     let score: Int?
+    /// The server's slot (`breakfast`, `lunch`, `dinner`, `snack`, `drink`), for the drawing a meal wears.
+    let slot: String?
 
     init(_ m: KajaMeal, calendar: Calendar) {
         id = m.id
@@ -170,6 +172,7 @@ struct KVMeal: Identifiable, Equatable {
         kcal = m.kcal; p = m.p; c = m.c; f = m.f
         glucose = m.glucoseBand
         score = m.score
+        slot = m.slot
         icon = switch m.slot {
         case "breakfast": "cup.and.saucer.fill"
         case "snack": "takeoutbag.and.cup.and.straw.fill"
