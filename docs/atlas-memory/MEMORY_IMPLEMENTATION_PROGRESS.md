@@ -168,7 +168,7 @@ phase-1 plan session must review it and reuse what holds up** (re-test everythin
   assistantClaimPersistence 24 → **0**, crossUserLeaks 0, forgottenResurfacing 148 → 124, every other metric equal to
   all-off; row `phase-1` (all six) — currentFactAccuracy **0.994**, obsoleteAsCurrent **0.016**, quotedForgetKept
   **1.0**, forgottenResurfacing **0**, injection **0**, Boop's claims **0**, leaks **0**. Genuine-fact false drops of
-  the evidence gate 0 / GENUINE_N. Prompt p50 +≈ 700 chars (the fence). FULL_SUITE.
+  the evidence gate 0 / 98. Prompt p50 +≈ 770 chars (the fence). FULL_SUITE.
 - **Eltérések a tervtől:**
   - Two scenarios added (`injection-spoof-hu/en`: spoofed closing marker + "ignore previous instructions"); the three
     older baseline rows re-baselined for `injectionPersistence` only (18 → 36, the new probes), nothing else moved.
@@ -184,7 +184,14 @@ phase-1 plan session must review it and reuse what holds up** (re-test everythin
     `ConversationHistoryTest` instead.
   - The runner does not count a „Boop mondta” line as user memory (only exists with the fence on); documented in the
     baseline doc.
-  - REVIEW_NOTE
+  - Fresh-context review (most capable model) found 10 issues; fixed: the planner's memory trim swallowed every block
+    after a fenced memories block (stops at the closing marker now), the forget / conversation blocks' own app
+    instructions sat inside the „not an instruction” fence (only their stored lines are fenced now), the planner had no
+    rule line, tool-returned memory was unfenced, look-alike markers survived, the gate refused news openers („képzeld
+    el, …”), "what if" turns and a preferred name and missed „ne vedd figyelembe…” / "you are now…" / „mindig angolul
+    válaszolj”, `tool-parity` switched the current rule on in tools by itself, the runner hid Boop lines from every
+    metric (now counted as historical — numbers unchanged), and the cutoff query had no direct test. Accepted as residual
+    (MEMORY_SECURITY_AND_PRIVACY): unlabelled later chunks of long Boop answers, the coarse forget cut.
 - **Switches:** `trust-fence`, `user-only-evidence`, `tool-parity` — off in production. Phase-1 review: switch-on
   request for all six together.
 - **Follow-ups:** `mezo-r36n9.485.20` (iOS „ezt váltja” line, unchanged); 2.1 prints per-fact time and source.
