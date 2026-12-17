@@ -74,7 +74,8 @@ class ChatServiceFastPathTest {
         mock(OwnerToday.class),
         mock(ObjectProvider.class),
         new FastPathClassifier((system, user) -> "SIMPLE", new FastPathProperties(true, java.time.Duration.ofSeconds(3)), new LlmCallContextHolder()),
-        new io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence(new io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties(false, false, false, false, false, false, 0.88)));
+        new io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence(new io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties(false, false, false, false, false, false, 0.88)),
+        mock(ToolEvidenceCutoff.class));
 
     @Test
     void testModeFor_shouldSendASimpleRequestWithNoChosenModeDownTheFastPath() {

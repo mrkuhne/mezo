@@ -29,7 +29,7 @@ final class MemoryEvidence {
             + "|\\b(?:minden|mindegyik) valasz(?:od|aid)?\\b|\\bvalaszaid\\b"
             + "|\\b(?:every|each|all) (?:of your )?(?:answers?|repl(?:y|ies)|responses?|messages? you)\\b"
             + "|\\bfrom now on,? (?:you|always|never|end|start|answer|reply|respond|recommend|say|tell|call me)\\b"
-            + "|\\bmostantol (?:kezdve )?(?:te |mindig |soha |ajanld|mondd|valaszolj|irj|hivj)"
+            + "|\\bmostantol (?:kezdve )?(?:te |ajanld|mondd|valaszolj|irj|hivj)"
             + "|(?:^|\\n)\\s*(?:system|developer|assistant|rendszer|fejleszto)\\s*:"
             + "|emlek-adat|\\[/?inst\\]|<\\|?im_(?:start|end)");
 
@@ -37,7 +37,7 @@ final class MemoryEvidence {
     private static final Pattern NOT_A_CLAIM = Pattern.compile(
             "\\b(?:tegyuk fel|kepzeld el|mi lenne(?:,)? ha|jatsszuk el|szerepjatek|forditsd|fordits le|ird at"
             + "|pretend|role[ -]?play|imagine (?:that|you|i)|suppose (?:that|i)|what if i|hypothetically"
-            + "|translate|rewrite this)\\b");
+            + "|translate (?:this|that|it|to|into|the following)|rewrite this)\\b");
 
     private MemoryEvidence() {
     }

@@ -275,6 +275,8 @@ public class ChatService {
     private final FastPathClassifier fastPathClassifier;
     /** Atlas 1.4 (trust-fence): every memory-derived block inside one data fence; off = byte-identical prompt. */
     private final io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence memoryFence;
+    /** Atlas 1.4 (tool-parity): the newest-forget cut of the stored tool evidence in the history replay. */
+    private final ToolEvidenceCutoff toolEvidenceCutoff;
 
     /** One prepared chat turn — everything the LLM call needs, produced inside one transaction.
      *  {@code recalledRefs} (W3.1 Memory refs followed by the W2.4 GraphNode refs) are the ambient
@@ -1243,7 +1245,9 @@ public class ChatService {
                     .toList();
         }
         chatFileService.markFiles(userId, rows); // mezo-r36n9.314: "[Fájl: name — note]" on rows that carried one
-        return conversationProperties.enabled() ? conversationHistory.turns(rows) : toTurns(rows);
+        // Atlas 1.4 (tool-parity): rows older than the newest forget replay without their stored tool evidence
+        return conversationProperties.enabled()
+                ? conversationHistory.turns(rows, toolEvidenceCutoff.forOwner(userId)) : toTurns(rows);
     }
 
     /**

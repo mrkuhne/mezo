@@ -48,6 +48,7 @@ public class ConversationContextTools {
     /** Boop B3 (mezo-r36n9.13): scope=today is the owner's day, not the server's. */
     private final OwnerToday ownerToday;
     private final AtlasMemoryProperties atlas;
+    private final io.mrkuhne.mezo.feature.companion.service.ToolEvidenceCutoff toolEvidenceCutoff;
 
     @Tool(name = "get_personal_context", description = "Személyes háttér rövid, korlátozott összefoglalója; nem a teljes adattár. "
             + "scope=facts (alapértelmezés): megerősített tények — ezek MÁR a kontextusodban vannak "
@@ -113,8 +114,9 @@ public class ConversationContextTools {
         if (index > Integer.MAX_VALUE / pageSize) {
             return "Az oldalszám túl nagy.";
         }
-        // Atlas 1.3 (forget-v2): the paged history read hides forgotten turns exactly like the model's window
-        var rows = atlas.forgetV2()
+        // Atlas 1.3 (forget-v2): the paged history read hides forgotten turns exactly like the model's window;
+        // Atlas 1.4 (tool-parity): the tool applies the window's visibility whatever forget-v2 says
+        var rows = atlas.forgetV2() || atlas.toolParity()
                 ? messages.historyForModel(conversation, user, PageRequest.of(index, pageSize))
                 : messages.findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtDesc(
                         conversation, user, PageRequest.of(index, pageSize));
@@ -123,8 +125,9 @@ public class ConversationContextTools {
         // result budget; every message on a page remains reachable via messageOffset.
         int messageCap = Math.min(properties.historyMessageMaxChars(),
                 Math.max(100, (resultBudget - 200) / pageSize - 150));
+        java.time.Instant evidenceCutoff = toolEvidenceCutoff.forOwner(user); // Atlas 1.4, null when off
         for (var row : rows.reversed()) {
-            String text = historyRenderer.render(row);
+            String text = historyRenderer.render(row, evidenceCutoff);
             String rest = text.substring(Math.min(offset, text.length()));
             result.append(row.getCreatedAt()).append(' ').append(row.getRole()).append(": ")
                     .append(ConversationHistory.clip(rest, messageCap)).append('\n');

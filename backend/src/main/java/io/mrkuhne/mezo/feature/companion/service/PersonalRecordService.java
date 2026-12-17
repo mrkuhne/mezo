@@ -25,6 +25,9 @@ public class PersonalRecordService {
     private final ConversationProperties conversation;
     private final ObjectMapper json;
     private final CurrentFactRule currentFactRule;
+    /** Atlas 1.4 (tool-parity): the tool applies the prompt's visibility, the current rule included. */
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+    private final OwnerToday ownerToday;
 
     public String sources(String domain, Integer offsetValue) {
         int offset = offsetValue == null ? 0 : offsetValue;
@@ -84,8 +87,9 @@ public class PersonalRecordService {
         if (contentOffset > 0 && id == null) return error("Szövegfolytatáshoz ugyanazt a rekord id-t add meg.");
         int budget = budget();
         int pageSize = id != null ? 1 : Math.min(properties.pageSize(), Math.max(1, (budget - 300) / 300));
+        boolean parity = atlas.toolParity();
         List<PersonalRecordQuery.Row> rows = records.read(user, source, id, parent, from, to, query, offset, pageSize + 1,
-                currentFactRule.asOfIfOn().orElse(null)); // Atlas 1.2
+                currentFactRule.asOfIfOn().orElse(parity ? ownerToday.today() : null), parity); // Atlas 1.2 + 1.4
         int count = Math.min(pageSize, rows.size());
         if (count > 0 && contentOffset > rows.getFirst().content().length()) return error("A contentOffset a rekord vége után van.");
         int sliceSize = Math.max(1, (budget - 250 - count * 100) / Math.max(1, count * 2));

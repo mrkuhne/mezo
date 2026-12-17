@@ -107,4 +107,18 @@ class ConversationHistoryTest {
         assertThat(rendered).isEqualTo("Válasz.");
         assertThat(rendered).doesNotContain("Korábbi eszközadat");
     }
+
+    @Test
+    void testRender_shouldDropToolEvidence_whenRowIsOlderThanTheNewestForget() {
+        // Atlas 1.4 (tool-parity): evidence read before a forget may quote what was forgotten (1.3 review finding 6)
+        AiMessageEntity row = row("Válasz.");
+        row.setToolOutcomes(new ToolOutcomesEnvelope(List.of(
+                new ToolOutcomesEnvelope.Outcome("get_personal_context", "Például: a húga Pécsen tanul.", false))));
+
+        assertThat(history.render(row, Instant.parse("2026-09-18T11:00:00Z"))).isEqualTo("Válasz.");
+        assertThat(history.render(row, Instant.parse("2026-09-18T09:00:00Z"))).contains("Pécsen tanul");
+        assertThat(history.render(row, null)).isEqualTo(history.render(row));
+        assertThat(history.turns(List.of(row), Instant.parse("2026-09-18T11:00:00Z")))
+                .singleElement().satisfies(t -> assertThat(t.content()).isEqualTo("Válasz."));
+    }
 }

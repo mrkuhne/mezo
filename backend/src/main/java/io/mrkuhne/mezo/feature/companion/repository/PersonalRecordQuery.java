@@ -31,6 +31,17 @@ public class PersonalRecordQuery {
      */
     public List<Row> read(UUID user, PersonalRecordSource source, UUID id, UUID parent,
             LocalDate from, LocalDate to, String query, int offset, int limit, LocalDate currentAsOf) {
+        return read(user, source, id, parent, from, to, query, offset, limit, currentAsOf, false);
+    }
+
+    /**
+     * Atlas 1.4 (mezo-r36n9.485.4): with {@code parity} on (the tool-parity switch, {@code currentAsOf} then always
+     * set) the tool sees what the prompt sees — a knowledge fact the owner muted is hidden (a superseded one stays
+     * readable as history), and a learned fact only once the owner accepted it and its promoted fact is still
+     * visible: an undecided or rejected proposal, or one whose fact was since forgotten, is never returned (F19).
+     */
+    public List<Row> read(UUID user, PersonalRecordSource source, UUID id, UUID parent,
+            LocalDate from, LocalDate to, String query, int offset, int limit, LocalDate currentAsOf, boolean parity) {
         var parameters = new MapSqlParameterSource("user", user).addValue("offset", offset)
                 .addValue("limit", limit);
         String where = visible(source, "t", 0);
@@ -52,6 +63,17 @@ public class PersonalRecordQuery {
             parameters.addValue("to", to);
         }
         String fields = source.fields().stream().map(f -> "t." + f).collect(Collectors.joining(","));
+        if (parity && currentAsOf != null) {
+            boolean history = id != null || from != null || to != null;
+            if (source.name().equals("knowledge_fact")) {
+                where += " and " + promptVisible("t");
+            } else if (source.name().equals("learned_fact")) {
+                parameters.addValue(CurrentFactRule.AS_OF_PARAM, currentAsOf);
+                where += " and t.user_decision in ('accept', 'refine') and exists (select 1 from knowledge_fact k"
+                        + " where k.id = t.promoted_fact_id and k.created_by = :user and " + promptVisible("k")
+                        + " and " + (history ? "k.is_deleted = false" : CurrentFactRule.sql("k")) + ")";
+            }
+        }
         if (currentAsOf != null && source.name().equals("knowledge_fact")) {
             parameters.addValue(CurrentFactRule.AS_OF_PARAM, currentAsOf);
             fields += ",case when " + CurrentFactRule.sql("t") + " then 'current' else 'historical' end as status";
@@ -70,6 +92,11 @@ public class PersonalRecordQuery {
                 + " limit :limit offset :offset";
         return jdbc.query(sql, parameters,
                 (rs, row) -> new Row(rs.getObject("id", UUID.class), rs.getString("content")));
+    }
+
+    /** Atlas 1.4: not muted by the owner — a superseded fact is muted by the drift convention and stays history. */
+    private static String promptVisible(String alias) {
+        return "(" + alias + ".include_in_prompt or " + alias + ".superseded_by is not null)";
     }
 
     /** The narrative text sources: a row created inside a pause is invisible here. */
