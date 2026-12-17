@@ -31,3 +31,42 @@
 - **Correction** of a wrong fact („nem kettő, három gyerekem van”) via the Tudás edit rewrites the text in place; the
   old wording survives only in raw past conversation turns, which retrieval may still recall (4.2 handles
   current-versus-historical intent there).
+
+## Forget (1.3, `mezo-r36n9.485.3`, switch `forget-v2`)
+
+What a forget is: permanent, no restore, and it reaches every copy derived from what was forgotten. Code decides; the
+model is only told what happened.
+
+| Trigger | Scope | Always (switch off too) | Added by `forget-v2` |
+|---|---|---|---|
+| Chat phrase („ezt ne jegyezd meg”, "Forget that.") | the immediately preceding user message | row `extraction_blocked`; its candidates rejected (text veto), person facts undone, accepted facts forgotten, mentions removed | English phrases, only as a request that opens a clause ("I don't remember that", "did you forget that?" never forget); quoted, reported, translated and hypothetical words never forget (Review Focus 2); the forget runs before the turn's history is read, so the answer never sees the forgotten turn |
+| „felejtsd el mindent” / "forget everything" | — | (v1: forgets the preceding message) | forgets **nothing**; Boop asks which scope (previous message / this conversation / everything learned), answered without recalled memories |
+| Drawer „Elfelejt és töröl” (no body, F04) | every user message of the conversation | the same per message; no message receives a copy of the forgotten list | — |
+| Tudás „Elfelejtem” (fact / observation) | the fact (and its source pattern) | soft delete + text veto + supersession release | — |
+
+`forget-v2` then runs, after the forget commits (`ForgetPropagationListener`, fail-open per step, healed nightly; one
+owner's propagations run one at a time under a Postgres advisory lock, so two quick forgets never rewrite each other's text back):
+
+1. **Proposals purged** — every `learned_fact` promoted to the forgotten fact or carrying its veto key (any decision)
+   is soft-deleted, so neither a tool read nor the Tudás history shows the sentence again.
+2. **Veto vector** — the forgotten text's `fact_text` veto stores an embedding of the serving generation.
+3. **Summaries** — the daily summaries of the forgotten messages' days are hidden; the week/month rungs covering them
+   are hidden too — a month is built from the weeks whose Monday falls in it, so the day's week's month as well —
+   then each is written again from what remains (a rung is replaced: `uq_period_summary` is a full constraint; a
+   rung left hidden by a propagation that died is dropped by the next rewrite).
+4. **Memory items** — every active item whose source is gone or forgotten is suppressed with its vectors (immediately,
+   not at the nightly repair). A chat turn projected asynchronously while the forget commits is re-checked after
+   its write and suppressed, so no ordering leaves it active.
+5. **Graph** reconciles; the **profile** is rebuilt (not during a learning pause).
+6. **History** — the model's window and the conversation-history tool skip a forgotten user message and the replies
+   paired with it (the one pairing rule of `MemorySourceVisibilitySql.forgottenTurn`).
+7. **Relearn guard** — a new fact candidate or person fact whose embedding is at or above `forget-veto-similarity`
+   (0.88) to a veto vector is dropped silently; when a fact candidate trips it, its message is forgotten as a turn
+   (hidden, mentions removed) while the candidates judged new stay proposed. A word-for-word restatement of a
+   *forgotten* text does the same (its veto has a vector); a restated *rejected proposal* only stays unproposed.
+8. **Audit retention (F07)** — retrieval runs expire by cutoff over every owner, not only active ones.
+
+Not covered (by design or later): the forget request's own envelope keeps the list of what was forgotten (the user's
+receipt on the iPhone); tool results stored with a later, unforgotten reply are still replayed in history (→ 1.4);
+a raw message the user restates in a later conversation stays in that conversation's own
+transcript; the threshold is tuned on paid eval run 2 (end of phase 2) — the deterministic suite simulates paraphrase.
