@@ -158,7 +158,7 @@ extension ZMSceneLook {
             veil(&ctx, w, h, from: 0.30, amount: 0.75)
             hills(&ctx, w, h, base: 0.74, amp: 0.06, color: mid.opacity(0.8))
             veil(&ctx, w, h, from: 0.45, amount: 0.5)
-            birches(&ctx, w, h, base: 0.86, count: 9, seed: 5, lean: lean)
+            birches(&ctx, w, h, base: 0.86, count: 10, seed: 5, lean: lean)
             cabin(&ctx, geo)
             veil(&ctx, w, h, from: 0.5, amount: 0.45)
             foreground(&ctx, w, h, base: 0.86)
@@ -443,29 +443,82 @@ extension ZMSceneLook {
         ctx.fill(row(count * 2, 1.05, seed), with: .color(pineNear))
     }
 
+    /// Étel's birch groves (mezo-r36n9.439, after the Codex mockup): two clumps, one at each side of the valley, the
+    /// trunks leaning a little outward, white bark with dark marks, fine branches rising and drooping twigs, a soft haze
+    /// of bare crown. The middle stays open on the far ridge and the sun.
     private func birches(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat, base: CGFloat, count: Int, seed: Int, lean: CGFloat) {
+        let foot = h * base
+        let bark = snow.opacity(night ? 0.7 : 0.97)
+        let shade = near.mix(with: mid, by: 0.3).opacity(night ? 0.55 : 0.5)
+        let twig = (night ? mid : near).opacity(night ? 0.55 : 0.42)
+        // (x as a fraction of the width, height as a fraction of the scene, own lean, which side)
+        var trees: [(CGFloat, CGFloat, CGFloat, CGFloat)] = []
         for i in 0..<count {
-            let x = w * (0.08 + 0.84 * CGFloat(i) / CGFloat(max(count - 1, 1))) + w * 0.02 * zmNoise(i, seed)
-            let top = h * (0.30 + 0.18 * zmNoise(i + 5, seed))
-            let foot = h * base
-            let tw = max(1.5, w * 0.006)
-            let shift = (foot - top) * lean * 0.7
-            func xAt(_ y: CGFloat) -> CGFloat { x + shift * (foot - y) / (foot - top) }
-            var trunk = Path()
-            trunk.move(to: CGPoint(x: x, y: foot))
-            trunk.addLine(to: CGPoint(x: x + tw, y: foot))
-            trunk.addLine(to: CGPoint(x: xAt(top) + tw, y: top))
-            trunk.addLine(to: CGPoint(x: xAt(top), y: top))
-            trunk.closeSubpath()
-            ctx.fill(trunk, with: .color(snow.opacity(night ? 0.6 : 0.95)))
-            for m in 0..<4 {   // the dark marks of birch bark
-                let y = top + (foot - top) * (0.18 + 0.2 * CGFloat(m)) + 4 * zmNoise(m, i)
-                ctx.fill(Path(CGRect(x: xAt(y), y: y, width: tw, height: 2)), with: .color(near.opacity(0.7)))
-            }
+            let left = i % 2 == 0
+            let k = CGFloat(i / 2)
+            let x = left ? 0.025 + k * 0.052 + 0.02 * zmNoise(i, seed) : 0.975 - k * 0.05 - 0.02 * zmNoise(i, seed)
+            let tall = 0.50 + 0.22 * zmNoise(i + 3, seed) - k * 0.05
+            let tilt = (left ? -1 : 1) * (0.06 + 0.08 * zmNoise(i + 7, seed))
+            trees.append((x, tall, tilt, left ? -1 : 1))
+        }
+        // the far ones first
+        for (i, t) in trees.enumerated().sorted(by: { $0.element.1 < $1.element.1 }) {
+            let x0 = w * t.0, top = foot - h * t.1
+            let tw = max(1.6, w * 0.0068) * (0.8 + 0.4 * t.1)
+            let slope = t.2 + lean * 0.7 * t.3
+            func xAt(_ y: CGFloat) -> CGFloat { x0 + (foot - y) * slope + sin((foot - y) / h * 5 + CGFloat(i)) * w * 0.003 }
+            // the crown haze
             var crown = ctx
-            crown.addFilter(.blur(radius: 10))
-            crown.fill(Path(ellipseIn: CGRect(x: xAt(top) - w * 0.04, y: top - h * 0.04, width: w * 0.08, height: h * 0.14)),
-                       with: .color(mid.opacity(0.16)))
+            crown.addFilter(.blur(radius: 6))
+            crown.fill(Path(ellipseIn: CGRect(x: xAt(top) - w * 0.035, y: top - h * 0.01, width: w * 0.07, height: (foot - top) * 0.55)),
+                       with: .color(near.opacity(night ? 0.16 : 0.12)))
+            // branches: thin, rising outward, with a drooping tip
+            for b in 0..<14 {
+                let f = 0.30 + CGFloat(b) * 0.05 + 0.03 * zmNoise(b, i + seed)
+                let y = foot - (foot - top) * f
+                let side: CGFloat = b % 2 == 0 ? 1 : -1
+                let len = w * (0.012 + 0.022 * zmNoise(b + 11, i)) * (1.25 - f * 0.6)
+                let start = CGPoint(x: xAt(y), y: y)
+                let end = CGPoint(x: start.x + side * len * 0.55, y: y - len * 1.25)
+                var br = Path()
+                br.move(to: start)
+                br.addQuadCurve(to: end, control: CGPoint(x: start.x + side * len * 0.45, y: y - len * 0.35))
+                ctx.stroke(br, with: .color(twig), style: StrokeStyle(lineWidth: max(0.5, tw * 0.26), lineCap: .round))
+                // the hanging twigs of a birch
+                for d in 0..<2 {
+                    let at = CGPoint(x: start.x + (end.x - start.x) * (0.55 + 0.4 * CGFloat(d)),
+                                     y: start.y + (end.y - start.y) * (0.55 + 0.4 * CGFloat(d)))
+                    var droop = Path()
+                    droop.move(to: at)
+                    droop.addQuadCurve(to: CGPoint(x: at.x + side * len * 0.18, y: at.y + len * 0.7),
+                                       control: CGPoint(x: at.x + side * len * 0.25, y: at.y))
+                    ctx.stroke(droop, with: .color(twig.opacity(0.55)), style: StrokeStyle(lineWidth: 0.45, lineCap: .round))
+                }
+            }
+            // the trunk: tapering, white, shaded on the right
+            var trunk = Path()
+            trunk.move(to: CGPoint(x: xAt(foot) - tw * 0.6, y: foot))
+            trunk.addLine(to: CGPoint(x: xAt(top) - tw * 0.15, y: top))
+            trunk.addLine(to: CGPoint(x: xAt(top) + tw * 0.15, y: top))
+            trunk.addLine(to: CGPoint(x: xAt(foot) + tw * 0.6, y: foot))
+            trunk.closeSubpath()
+            ctx.fill(trunk, with: .color(bark))
+            var side = Path()
+            side.move(to: CGPoint(x: xAt(foot) + tw * 0.15, y: foot))
+            side.addLine(to: CGPoint(x: xAt(top) + 0.02, y: top))
+            side.addLine(to: CGPoint(x: xAt(top) + tw * 0.15, y: top))
+            side.addLine(to: CGPoint(x: xAt(foot) + tw * 0.6, y: foot))
+            side.closeSubpath()
+            ctx.fill(side, with: .color(mid.opacity(night ? 0.35 : 0.28)))
+            // the dark marks of birch bark, short dashes across the trunk
+            for m in 0..<9 {
+                let f = 0.06 + CGFloat(m) * 0.1 + 0.04 * zmNoise(m, i + seed)
+                let y = foot - (foot - top) * f
+                let half = tw * (0.6 - 0.45 * f)
+                let off = (zmNoise(m + 21, i) - 0.5) * half
+                ctx.fill(Path(CGRect(x: xAt(y) - half + off, y: y, width: half * (0.7 + 0.5 * zmNoise(m + 3, i)), height: max(1, h * 0.006))),
+                         with: .color(shade))
+            }
         }
     }
 

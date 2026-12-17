@@ -129,13 +129,14 @@ struct ZMEtelPage: View {
         if let note = staleNote {
             ZMErrorTile(note, offline: problem == .offline, retry: onRetry)
         }
-        ZMEtelFocus(model: m, future: m.date > ZMDay.today()) { onOpen(.score) }
+        ZMEtelHero(model: m, future: m.date > ZMDay.today()) { onOpen(.score) }
             .zmReveal(0)
         if !pending.isEmpty {
             ZMEtelJobCards(cards: pending, online: online, onAction: onCard).zmReveal(1)
         }
-        ZMEtelQualityPair(model: m).zmReveal(1)
+        ZMEtelQualityPair(model: m) { onOpen(.score) }.zmReveal(1)
         ZMEtelSearchWindow { onOpen(.search) }.zmReveal(2)
+        if !m.meals.isEmpty { ZMEtelMealRow(meals: m.meals, onMeal: onMeal).zmReveal(2) }
         ZMEtelPantryRow(rows: shelf) { onOpen(.search) }.zmReveal(3)
         if let menu { ZMEtelWeekTiles(menu: menu, onOpen: onWeek).zmReveal(3) }
         ZMEtelGoalsTile(model: m) { onOpen(.goals) }.zmReveal(3)
@@ -181,74 +182,5 @@ struct ZMEtelPage: View {
                         text: "Rögzíteni így is tudsz: a „+” jel elteszi, és elküldöm, amint lehet.",
                         action: (title: "Rögzítés", run: { openCapture() }))
         }
-    }
-}
-
-// MARK: - the focus tile: the day's food score
-
-/// The slate tile: the score dial, the energy eaten against the day's goal, and Atlas's one sentence on what lifted
-/// the day and what pulled it down. The whole tile opens the score page.
-struct ZMEtelFocus: View {
-    let model: KVModel
-    var future = false
-    let onOpen: () -> Void
-    @Environment(\.dynamicTypeSize) private var type
-
-    var body: some View {
-        ZMTapTile(.slate, padding: 18, label: a11y, hint: "Megnyitja, miből áll a pontszám", action: onOpen) {
-            VStack(alignment: .leading, spacing: 16) {
-                if type.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 14) { dial; energy }
-                } else {
-                    HStack(alignment: .center, spacing: 18) { dial; energy }
-                }
-                // the dial and the bar say it; a sentence only where the dial has no number (closed, nothing logged)
-                if model.locked || model.score == nil { ZMVoice(sentence) }
-            }
-        }
-    }
-
-    private var dial: some View {
-        ZMDial(value: model.locked ? nil : model.score.map(Double.init), max: 100,
-               text: model.locked || model.score == nil ? "–" : nil,
-               word: model.locked ? "zárva" : (model.score == nil ? "nincs adat" : "pont"), size: 136)
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-    }
-
-    private var energy: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ZMNumeral(maThousands(model.eaten), unit: model.kcalGoal > 0 ? "/ \(maThousands(model.kcalGoal)) kcal" : "kcal", size: 38)
-            if model.kcalGoal > 0 {
-                ZMTicks(Double(model.eaten) / Double(model.kcalGoal), count: 22,
-                        tint: model.eaten > model.kcalGoal ? ZM.watch : nil)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var remaining: String {
-        let left = model.kcalGoal - model.eaten
-        return left >= 0 ? "még \(maThousands(left)) kcal fér bele" : "\(maThousands(-left)) kcal a célod fölött"
-    }
-
-    /// The same sentence the Kaja page puts under its dial (`KVModel.summary`, the unlock line, the empty day).
-    private var sentence: String {
-        if future, model.meals.isEmpty { return "Ez a nap még előtted van." }
-        if model.locked {
-            return model.isToday ? "Rögzíts még \(maThousands(model.kcalToUnlock)) kcal-t a mai pontszámhoz." : "Kevés rögzítés ezen a napon."
-        }
-        if model.score != nil { return model.summary }
-        return model.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzítés."
-    }
-
-    private var a11y: String {
-        var parts = ["Étel-pontszám"]
-        if model.locked { parts.append("zárva") }
-        else if let s = model.score { parts.append("\(s)\(model.dayWord.map { ", \($0)" } ?? "")") }
-        else { parts.append("nincs pontszám") }
-        parts.append("Evett energia \(model.eaten)" + (model.kcalGoal > 0 ? " a \(model.kcalGoal) kilokalóriából" : " kilokalória"))
-        if model.kcalGoal > 0 { parts.append(remaining) }
-        parts.append(sentence)
-        return parts.joined(separator: ". ")
     }
 }
