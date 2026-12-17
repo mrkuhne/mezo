@@ -95,6 +95,9 @@ closing message end with *Teljes feladatlap: <link>*. It is the same kind of lin
 tracker, `http://localhost:4747/lap/<project>/<id>`, which shows the saved file formatted, with its ticket. The ticket
 carries the link too. It stays valid after the session and its worktree are gone. It opens on this Mac only.
 
+Changed the same day: the local tracker was retired (owner: „Minden menjen”), so the link is now the file itself,
+`file://…/feladatlapok/<project>/<id>.md`.
+
 **Privacy:** the mezo repository is public on GitHub and the ticket backup (`.beads/issues.jsonl`) is committed there. So
 the full brief, with his verbatim words, stays on this Mac; a Mezo ticket gets the brief without personal health values
 („[személyes adat]” in their place).
@@ -112,7 +115,9 @@ changes what he gets, costs money or cannot be undone).
 
 Since 2026-12-17 evening (owner: „Építsd be”, ticket `ai-workflow-11`): if *Teszt* names a test, the first code edit waits
 once for it. Finished code without a touched test file, or `közepes`/`nagy` code without an independent review written
-under *Átnézés*, gets the `Stop` reminder. So does work that was announced but never started.
+under *Átnézés*, gets the `Stop` reminder. So does work that was announced but never started. The facts belong to a brief:
+a correction of unfinished work keeps them, a new brief starts again. A new feature, rule or calculation is `közepes`,
+also without a screen, and stops for the OK.
 
 Sessions without `/flow` are never touched. Brief, memory and scratch files are exempt. Any internal error → silent
 pass, so a fault cannot block work. Briefs: `~/Applications/Personal/feladatlapok/<project>/<date>-<session>.md` (not under
