@@ -60,8 +60,8 @@ public final class PCChromeState {
 
 // MARK: - Header
 
-/// The one header of ATLAS — a single short row, the same on all five pages: the fine-line wordmark, the calendar and
-/// the settings (owner, 2026-12-17: the Kavics header). On another day than today the calendar button carries that
+/// The one header of ATLAS — a single short row, the same on all five pages: the wordmark, the calendar and the
+/// settings (owner, 2026-12-17: the Kavics header's layout in Porcelán's own type). On another day than today the calendar button carries that
 /// day's short date and a small „Ma" button returns to today; a page may add one control of its own.
 public struct PCHeader<Control: View>: View {
     let isToday: Bool
@@ -98,7 +98,7 @@ public struct PCHeader<Control: View>: View {
                 Button(action: onToday) {
                     HStack(spacing: 5) {
                         Image(systemName: "arrow.uturn.backward").font(.system(size: 12, weight: .semibold)).accessibilityHidden(true)
-                        Text("Ma").font(PCFont.display(15, .medium, relativeTo: .subheadline)).fixedSize()
+                        Text("Ma").font(.system(.subheadline, design: .rounded).weight(.semibold)).fixedSize()
                     }
                     .foregroundStyle(skin.hue.text).padding(.horizontal, 12).frame(height: 36)
                     .background { PCRaised(radius: 18) }
@@ -122,7 +122,7 @@ public struct PCHeader<Control: View>: View {
                 Image(systemName: "calendar").font(.system(size: 16, weight: .regular))
                     .foregroundStyle(isToday ? PC.ink : skin.hue.text)
                 if let text {
-                    Text(text).font(PCFont.display(15, .regular, relativeTo: .subheadline)).foregroundStyle(PC.ink)
+                    Text(text).font(.system(.subheadline, design: .rounded).weight(.medium)).foregroundStyle(PC.ink)
                         .lineLimit(1).fixedSize().contentTransition(.opacity)
                 }
             }
@@ -152,15 +152,15 @@ public extension PCHeader where Control == EmptyView {
     }
 }
 
-/// „ATLAS" — the fine-line wordmark (Manrope light, widely tracked) with the Atlas mark, always on screen.
+/// „ATLAS" — the wordmark in the look's own type with the Atlas mark, always on screen.
 public struct PCWordmark: View {
     var compact: Bool
     public init(compact: Bool = false) { self.compact = compact }
     public var body: some View {
         HStack(spacing: 8) {
             PCAtlasMark(size: compact ? 16 : 20)
-            Text("ATLAS").font(.custom(Lagy.manropeFamily, size: compact ? 13 : 15, relativeTo: .headline).weight(.light))
-                .tracking(compact ? 4 : 5).foregroundStyle(PC.ink)
+            Text("ATLAS").font(PCFont.display(compact ? 12 : 14, .semibold, relativeTo: .footnote)).tracking(compact ? 3 : 4)
+                .foregroundStyle(PC.ink)
         }
         .lineLimit(1).fixedSize()
         .accessibilityElement(children: .ignore)
@@ -171,8 +171,8 @@ public struct PCWordmark: View {
 
 // MARK: - Week strip
 
-/// The shared week strip, right on the page's ground (owner, 2026-12-17: the Kavics strip): the selected day a filled
-/// disc in the page's hue, today a thin ring, days to come dimmed, the page's own marks as small dots underneath. It
+/// The shared week strip on a pressed-in rail (owner, 2026-12-17: the Kavics days, the Porcelán rail): the selected day a
+/// filled disc in the page's hue, today a thin ring, days to come dimmed, the page's own marks as small dots underneath. It
 /// reads the kit's `VKWeekDay`, so every page keeps the marks it already computes.
 public struct PCWeekStrip: View {
     let days: [VKWeekDay]
@@ -226,6 +226,9 @@ public struct PCWeekStrip: View {
             onShift(g.translation.width < 0 ? 1 : -1)
         })
         .onChange(of: week, initial: true) { _, w in lastWeek = w }
+        .padding(.horizontal, 4).padding(.top, 9).padding(.bottom, hasMark || hasLane ? 8 : 9)
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))   // a week slides inside its rail
+        .background { PCPressed(radius: 24) }
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: "Előző hét") { onShift?(-1) }
         .accessibilityAction(named: "Következő hét") { onShift?(1) }
@@ -235,7 +238,7 @@ public struct PCWeekStrip: View {
     private func cell(_ day: VKWeekDay, closed: Bool) -> some View {
         Button { onPick(day.date) } label: {
             VStack(spacing: 5) {
-                Text(day.letter).font(PCFont.display(12, .medium, relativeTo: .caption)).tracking(0.4)
+                Text(day.letter).font(.system(.caption2, design: .rounded).weight(.semibold))
                     .foregroundStyle(day.isSelected ? hue.text : PC.ink3)
                 ZStack {
                     if day.isSelected {
@@ -249,14 +252,14 @@ public struct PCWeekStrip: View {
                     } else if day.isToday {
                         Circle().strokeBorder(hue.strong, lineWidth: 1.5)
                     }
-                    Text(day.number).font(PCFont.number(17, .medium, relativeTo: .body))
+                    Text(day.number).font(PCFont.number(17, .semibold, relativeTo: .body))
                         .foregroundStyle(day.isSelected ? PC.hex(0x0F2624) : closed ? PC.ink3.opacity(0.6) : PC.ink)
                 }
                 .frame(width: 38, height: 38)
                 if hasMark { PCWeekMark(mark: day.mark, hue: hue).frame(width: 7, height: 7) }
                 if hasLane { Circle().fill(day.dot ?? .clear).frame(width: 5, height: 5) }
             }
-            .frame(maxWidth: .infinity, minHeight: 60)
+            .frame(maxWidth: .infinity, minHeight: 56)
             .contentShape(Rectangle())
         }
         .buttonStyle(PCPress(tick: false))

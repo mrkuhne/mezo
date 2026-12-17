@@ -130,3 +130,7 @@ The owner preferred the Kavics (Zen) header and its finer `ATLAS`. Ported into `
 - Ma's Atlas card writes the shown day's date instead of „Ma" on a past day.
 
 Stills: `screens/fejlec4-*`. App tests: 1094 passed.
+
+**Follow-up (owner, same day):** the pressed-in rail is back under the week, with the Kavics days on it (disc, ring,
+dots), and the header returned to Porcelán's own type (`ATLAS` in Outfit semibold, rounded labels): the thin Manrope
+did not fit this look. Still: `screens/fejlec5-ot-oldal.jpg`.
