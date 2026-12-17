@@ -53,7 +53,7 @@ struct ZMEtelPage: View {
             header
         } content: {
             VStack(spacing: ZM.gap) {
-                if let model { board(model) }
+                if let model { board(Self.review(model)) }
                 else if waiting { skeleton.transition(.opacity) }
                 else { failed }
             }
@@ -92,6 +92,19 @@ struct ZMEtelPage: View {
     #if DEBUG
     @State private var reviewOpened = false
     #endif
+
+    /// Simulator review: `-zmEtelEmpty YES` shows the day with nothing logged (closed score, no meals); nil in use.
+    private static func review(_ m: KVModel) -> KVModel {
+        #if DEBUG
+        guard UserDefaults.standard.bool(forKey: "zmEtelEmpty") else { return m }
+        var e = m
+        e.meals = []; e.eaten = 0; e.protein = 0; e.carbs = 0; e.fat = 0; e.score = nil; e.locked = true
+        e.kcalToUnlock = 960; e.qualityWord = nil; e.glucoseWord = nil; e.spikes = 0; e.factors = []
+        return e
+        #else
+        return m
+        #endif
+    }
 
     // MARK: - header
 
@@ -165,7 +178,7 @@ struct ZMEtelPage: View {
 
     private var skeleton: some View {
         VStack(spacing: ZM.gap) {
-            ZMSkeletonTile(height: 236, style: .slate)
+            ZMSkeletonTile(height: 180, style: .slate)
             ZMPair { ZMSkeletonTile(height: 132) } b: { ZMSkeletonTile(height: 132) }
             ZMSkeletonTile(height: 150)
             ZMSkeletonTile(height: 260)
