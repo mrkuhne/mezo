@@ -1,0 +1,36 @@
+{
+ "round": "s22",
+ "round_cap_usd": 0.1,
+ "jobs": [
+  {
+   "id": "pc-fig-piheno-f-s22-nano",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzes"
+   ],
+   "purpose": "Round 8 scene piheno",
+   "endpoint": "google/nano-banana-3/edit",
+   "unit_price_usd": 1,
+   "price_usd": 0.065,
+   "price_source": "model page 2026-12-17: tokens, example 0.0413 at 1K",
+   "input": {
+    "prompt": "A soft matte 3D character render of the woman from image 2: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Image 1 shows the pose, the clothes and the framing to keep; replace the person in it with the woman from image 2.  The woman enjoys a rest day: sitting on the floor, leaning back comfortably against a big soft off-white floor cushion, one leg stretched out, the other knee up, both hands folded loosely behind the head. Clothes: a soft slate-blue home T-shirt, off-white joggers, off-white socks. The face is alive: she looks at the viewer, completely at ease, with a lazy happy smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body and the cushion are inside the picture, three-quarter view turned to the left. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Fully transparent background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "1:1",
+    "resolution": "1K",
+    "output_format": "png",
+    "background": "transparent"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s12/pc-fig-piheno-m-s12.webp",
+     "raw/s6/pc-fig-jelolt-b-f.png"
+    ]
+   },
+   "out": "raw/s22/pc-fig-piheno-f-s22-nano.webp"
+  }
+ ]
+}

@@ -75,7 +75,7 @@ s6: three candidate pairs (0.288 USD); pairs 1 and 3 are kept in `raw/s6/`, not 
 (0.768). Two seated pictures (`iras-m`, `piheno-f`) came back as white statues; asking for colour in words (s8, 0.096) did not
 help, giving the good sibling picture as image 1 and the person as image 2 (s9, 0.096) did.
 
-### Rounds s10–s21 — the whole app (owner 2026-12-17: every feature, 10 USD in all)
+### Rounds s10–s22 — the whole app (owner 2026-12-17: every feature, 10 USD in all)
 Scene texts live in `prompts/scenes.json`, the shared sentences (person, gaze, anatomy, style) in `scripts/scenes.py`; a job is
 `<scene>-<m|f>[<sibling raw][@nano]`. Cut with `scripts/cut.sh` (copies in `cut/r8/`, 840 px, the app's catalog compresses them lossy).
 The list of scenes and where they show: `../07-karakterkepek.md`.
@@ -90,5 +90,6 @@ The list of scenes and where they show: `../07-karakterkepek.md`.
 | s18 | five check-in men again | unclear gesture |
 | s20 | `kihagy-m` `szunet-m` with nano | the lift drops furniture; nano returns a transparent picture |
 | s21 | `ci-digestion-1`, `ci-hunger-1` again for both (a swollen belly), two women again, the rest of the women | |
+| s22 | `piheno-f` with nano | the lift had dropped the cushion |
 
-Raw pictures of s12–s21 are kept as WebP q92. `manifest/assets.json` marks each one `accepted` or `replaced` (with its successor).
+Raw pictures of s12–s22 are kept as WebP q92. `manifest/assets.json` marks each one `accepted` or `replaced` (with its successor).

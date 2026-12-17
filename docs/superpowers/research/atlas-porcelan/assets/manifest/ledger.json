@@ -3899,6 +3899,21 @@
       "completed_at": "2026-12-17T16:23:55.478Z",
       "billable_units": "0.049000127",
       "billed_usd": 0.049
+    },
+    {
+      "id": "pc-fig-piheno-f-s22-nano",
+      "round": "s22",
+      "endpoint": "google/nano-banana-3/edit",
+      "kind": "image",
+      "cost_usd": 0.065,
+      "price_source": "model page 2026-12-17: tokens, example 0.0413 at 1K",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-17T16:47:34.122Z",
+      "request_id": "01a284e6-ee94-7520-bff3-d9b69d83dbf9",
+      "completed_at": "2026-12-17T16:47:55.401Z",
+      "billable_units": "0.060867065",
+      "billed_usd": 0.0609
     }
   ],
   "balance_checks": [
@@ -4403,6 +4418,18 @@
       "balance_after": 4.219725164,
       "deducted_usd": 0.4346,
       "booked_usd": 0.4346
+    },
+    {
+      "at": "2026-12-17T16:48:16.584Z",
+      "batch": "s22.batch.json",
+      "round": "s22",
+      "jobs": [
+        "pc-fig-piheno-f-s22-nano"
+      ],
+      "balance_before": 4.219725164,
+      "balance_after": 4.158858099,
+      "deducted_usd": 0.0609,
+      "booked_usd": 0.0609
     }
   ]
 }

@@ -61,7 +61,7 @@ az appban, mindenhova le kéne generálni a szükséges képeket. al oldalakra i
 
 ## 5. Ár
 
-8,63 dollár a 10-ből, minden eddigi körrel együtt (a program ennyit könyvelt; a szolgáltató egyenlege szerint ennél valamivel
+8,69 dollár a 10-ből, minden eddigi körrel együtt (a program ennyit könyvelt; a szolgáltató egyenlege szerint ennél valamivel
 kevesebb ment el). Modell: `blackforestlabs/flux-3.1/edit-image`, a bonyolult eszközökhöz `google/nano-banana-3/edit`.
 
 ## Nyitott

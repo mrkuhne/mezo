@@ -13,8 +13,7 @@ public enum PCFigure {
     public static func name(_ scene: String, sex: String?) -> String? {
         // no sex known (sign-in, a fresh account): a picture of the two of them where the scene has one, else none
         let who: String = switch sex { case "M": "m"; case "F": "f"; default: "p" }
-        let n = "pc-fig-\(scene)-\(who)"
-        return PCObject.exists(n) ? n : nil
+        return ["pc-fig-\(scene)-\(who)", "pc-fig-\(scene)-p"].first { PCObject.exists($0) }
     }
 }
 
