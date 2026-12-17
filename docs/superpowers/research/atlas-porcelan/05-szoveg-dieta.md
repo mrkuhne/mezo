@@ -110,6 +110,7 @@ Every removed line is in the VoiceOver label of its control, or on the page behi
 
 Stills: `screens/dieta3-*` (light + dark, sub-pages, and `xl*` at an accessibility text size).
 
-**Build note (2026-12-17):** Xcode 27.3 has no Metal toolchain installed on this Mac, so `Orb.metal` cannot be compiled.
-The prototype was built with `EXCLUDED_SOURCE_FILE_NAMES=Orb.metal` and the unchanged library from the previous build
-was copied back. A normal build needs `xcodebuild -downloadComponent MetalToolchain` first.
+**Build note (2026-12-17):** Xcode 27.3 arrived without its Metal toolchain, so round 3 was first built with
+`EXCLUDED_SOURCE_FILE_NAMES=Orb.metal` and the library of the previous build copied back. The toolchain (27C47, 839 MB)
+was installed the same day with `xcodebuild -downloadComponent MetalToolchain`; the normal simulator build and an
+unsigned device build both succeed, no workaround needed. An Xcode update can drop it again: run the same command.
