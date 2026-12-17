@@ -1,6 +1,6 @@
 # 0062 — Keep OpenAI as Boop's production generation provider
 
-- **Status:** Accepted
+- **Status:** Superseded for production routing by [ADR 0063](0063-claude-credit.md) on 2026-12-16
 - **Date:** 2026-12-16
 - **Driver:** mezo-wx6vq
 

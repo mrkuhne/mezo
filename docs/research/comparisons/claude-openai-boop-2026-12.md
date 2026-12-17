@@ -1,7 +1,7 @@
 ---
 title: Claude versus OpenAI for Boop (2026-12)
 type: comparison
-updated: 2026-12-16
+updated: 2026-12-17
 tags: [ai, backend, tooling]
 related: [../../features/companion.md, ../../decisions/0061-central-claude-provider-evaluation.md, companion-chat-model-rebaseline-2026-09.md]
 sources: [raw/articles/2026-12-15-claude-api-pricing.md, raw/articles/2026-12-15-claude-models.md, raw/articles/2026-12-15-openai-api-pricing.md]
@@ -55,8 +55,12 @@ wait and the per-user spending fuse matter more than raw tokens per second. A pr
 also changes where personal health context is sent, so retention and contractual terms require
 an operations review before any real user traffic moves.
 
-The [corrected five-arm result](../../superpowers/research/claude-compare/) keeps OpenAI as
-Boop's production provider. Claude Haiku matched the cheap OpenAI model's 95% fact-merge check
+The [corrected five-arm result](../../superpowers/research/claude-compare/) recommended keeping OpenAI as
+Boop's production provider. The owner then chose Claude to use an expiring API credit
+([ADR 0063](../../decisions/0063-claude-credit.md)), so **production runs Claude since 2026-12-16**.
+The deep-chat facts scores are weaker evidence than they look, because the judge did not see the tool
+results; the ranking holds without them (see the result page). The expert council's final ruling was measured
+separately: [Sonnet versus Opus](../../superpowers/research/claude-compare/council-chair.md). Claude Haiku matched the cheap OpenAI model's 95% fact-merge check
 and 70/79 action-card result, but cost more for both. In 52 blind text cases, the judge rated
 all three Claude models lower on factual grounding, instructions and Hungarian expression than
 the two OpenAI candidates. Claude Sonnet/Opus did include more requested personal facts in deep

@@ -969,7 +969,9 @@ weekly:   unconsumed character_observation rows (grouped by expert)
              single failed/unparsed call just drops that expert's reactions, never the round
           → KonziliumVerdictRound: Szkeptikus (Claude Haiku, KEEP|WEAKEN|KILL + javasolt bizalom,
              unchanged by cross-talk — it never sees peer reactions or the dossier) →
-             Mezo/Integrátor (Claude Opus for both integrate and integrate-complex, a dosszié birtokában: accept/confidence/reason/dissent/
+             Mezo/Integrátor (Claude Opus for both integrate and integrate-complex, measured against Sonnet in
+             docs/superpowers/research/claude-compare/council-chair.md; open bug mezo-wh7df: RETIRE
+             accepted with a downgrade reason; a dosszié birtokában: accept/confidence/reason/dissent/
              note + optional chapter proposal; its prompt also renders the peers' cross-talk
              stances per proposal, when any exist)
           → DeliberationAssembler assembles the three rounds' output into a
