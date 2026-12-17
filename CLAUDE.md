@@ -123,7 +123,7 @@ result:**
 
 > Owner decision 2026-11-12 (`mezo-r36n9.29`): **the Notion "Boop" space is the owner's single source of truth**
 > for the product — what is being built, what is done, what is planned, how and why every feature works, every
-> decision, every release. He reads only that. It applies to **every session**, not only `/boop` ones.
+> decision, every release. He reads only that. It applies to **every session**, not only `/atlas` ones.
 
 The space (root page id in `docs/boop-handbook/_notion-state.json`) has five parts, all in Hungarian business
 language: **Jegyek** (Jira-like board of every work item), **Kézikönyv** (every section / feature / small feature:
@@ -144,7 +144,7 @@ plan, its look) keeps the space true **in the same session**:
 2. **Every work item is a bd issue under epic `mezo-r36n9`** with a row in `_jegyek.json` (Hungarian title,
    *mit kapsz*, your session name) — so it is on the board. Claim → *Épül*; review / waiting for deploy / waiting
    on the owner → `bd label add <id> allapot:ellenorzes|elesitesre-var|var-rad`.
-3. **Owner decision** → a row in `_dontesek.json` (and, for Boop, `docs/superpowers/research/boop-standalone/14-decisions.md`).
+3. **Owner decision** → a row in `_dontesek.json` (and, for the app, `docs/superpowers/research/boop-standalone/14-decisions.md`).
 4. **A feature added, changed or cut** → its page under `docs/boop-handbook/NN-terulet/` (format in that folder's
    README) — the handbook must describe the product as it is on `main`.
 5. **Merge to main the owner can feel** → a row in `_kiadasok.json` (key = merge commit short sha).
@@ -159,42 +159,48 @@ Privacy: no personal health values in Notion, ever (examples are invented and ma
 ## What we build: the server and the iPhone app only (owner decision 2026-11-19, #52)
 
 > **The web app is retired** (decision #52, 2026-11-19; frozen since #48, 2026-11-17). Only the
-> iPhone app (**Boop**, `ios/`) and the server (`backend/`) are built. The old web code is
+> iPhone app (**Atlas**, `ios/`) and the server (`backend/`) are built. The old web code is
 > recoverable from git history.
 
 The retired web canon (Folyadék bible, `docs/design_2.0/prototypes/**`, the living-prototype
 Artifacts and `_link-status.mjs`) is history — read it only to recover what a web screen did.
 
-### Boop — the native iOS app (epic `mezo-r36n9`, driver skill `/boop`)
+### Atlas — the native iOS app (epic `mezo-r36n9`, driver skill `/atlas`)
 
-**Boop** follows the **Napkelte** canon (owner, 2026-11-10) — dark glass, a painted sky per page,
-colour only in the sky and the orbs (Étel is the one exception, #187: tinted cards and drawn food), the orb rising as the morning sun, the selected orb as a lens:
-spec `docs/superpowers/specs/2026-11-10-boop-napkelte-design.md`, executable look
-`docs/design_2.0/prototypes/boop-ios-spike/BoopSpike/Aura*.swift`, kit `ios/BoopKit/Sources/BoopDesign/Napkelte/`.
-The companion is **Boop** (not Mezo). Visual iteration happens **in Xcode + the iOS Simulator** (a
-throwaway spike, the owner's OK before it is built), never in HTML artifacts. Product spec
-`docs/superpowers/specs/2026-11-11-boop-standalone-design.md`; data/backend background
-`docs/superpowers/specs/2026-11-09-boop-ios-v1-design.md`; the slice map, parallel-session rules and
-environment facts live in the `boop` skill.
+**Atlas** is the app's name (owner, 2026-12-17; before that Boop). Code folders, bundle ids, API names, the Notion space
+and older documents keep the old name; new visible texts say Atlas, never "Mezo". **What it looks like and what he likes is
+in [`docs/IZLES.md`](docs/IZLES.md): read it before any visible change**, and add a line when he rejects something for
+good. Visual iteration happens **in Xcode + the iOS Simulator** (a throwaway spike, the owner's OK before it is built),
+never in HTML artifacts. Product spec `docs/superpowers/specs/2026-11-11-boop-standalone-design.md`; data/backend
+background `docs/superpowers/specs/2026-11-09-boop-ios-v1-design.md`; the slice map, parallel-session rules and
+environment facts live in the `atlas` skill.
 
 ## Owner gates for a change he will see
 
-1. **Brainstorm → spec → owner OK.** `superpowers:brainstorming` with `brainstorm-recon`; questions
-   one at a time, in Hungarian business language (§Communication). The spec lands in
-   `docs/superpowers/specs/`.
-2. **Simulator spike → owner OK** (Boop) — the only place for visual iteration.
-3. **Plan → owner OK.** `superpowers:writing-plans`, in `docs/superpowers/plans/`, with the
-   *Kész, ha…* checklist below.
+How many OKs depends on the size (owner, 2026-12-17, `mezo-0jznu`; the same table as in `/flow`):
 
-**The plan OK is the go for everything in it — run to the end without questions** (owner rule 2026-12-01,
+| Size | Owner OKs |
+|---|---|
+| Question, review | 0 |
+| Small change or bug | 0: the request is the go, through to shipping |
+| One screen or feature | 1: the look (simulator spike, if visible) together with the short plan |
+| Several screens, days of work, new data or money | 2: what we build (spec) · the look together with the plan |
+
+1. **What we build:** `superpowers:brainstorming` with `brainstorm-recon` for large work; questions one at a time, only
+   about real gaps, in Hungarian business language (§Communication). Specs land in `docs/superpowers/specs/`.
+2. **The look:** a simulator spike, checked against `docs/IZLES.md` first, the only place for visual iteration.
+3. **The plan:** `superpowers:writing-plans`, in `docs/superpowers/plans/`, with the *Kész, ha…* checklist below; for a
+   medium change a short plan in the brief is enough.
+
+**The last OK (the request itself for small work) is the go for everything in it — run to the end without questions** (owner rule 2026-12-01,
 mezo-kmhhp; the owner works during the day and cannot watch): build → gates → review → merge → push → deploy
 (backend) → install on the phone → live check → Hungarian report + notification. No "mehet?", click, card
 or button between steps. Ask every question before the plan OK; the plan lists „Amire most adsz engedélyt” (merge,
 deploy, install, each exact production data change, files another issue owns). Decide small and medium deviations
 yourself and list them in the final report. Stop only for a **very large** deviation (the owner would get
 something other than what was agreed) or an always-ask item, after finishing everything that does not depend on it.
-Definitions, the always-ask list and waiting rules: `munkamenet` §After the plan OK. A small change may fold spec +
-plan into one OK; an invisible server fix skips the spike.
+Definitions, the always-ask list and waiting rules: `munkamenet` §After the plan OK. An invisible server change
+skips the spike.
 
 ### *Kész, ha…* — the done-checklist (agentic loop)
 
@@ -243,8 +249,8 @@ kubectl exec -n mezo postgres-0 -- psql -U mezo -d mezo -c "SELECT ..."
 ## Claude-specific notes
 
 - Superpowers process skills drive the workflow inside the **`munkamenet` frame**: kezdés →
-  brainstorming (+ `brainstorm-recon`, no Visual Companion for Boop) → spec OK → spike OK
-  (when visible) → writing-plans OK → inline `executing-plans` (subagent-driven only opt-in for
+  brainstorming (+ `brainstorm-recon`, no Visual Companion for Atlas) → spec → spike
+  (when visible) → writing-plans, with the OKs of §Owner gates → inline `executing-plans` (subagent-driven only opt-in for
   large independent plans: sonnet dispatches, no per-task reviewers, one final most-capable
   review) → verification-before-completion → lezárás. **If `finishing-a-development-branch`
   triggers, follow munkamenet lezárás instead** — no PR, no discard menu, local `--no-ff` merge.

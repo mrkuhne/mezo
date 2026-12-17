@@ -118,6 +118,8 @@ more (it is broken, or the owner asks to move the work).
 
 ## Kezdés — start
 
+Started with `/flow`: the brief is already the scope, the *Kész, ha…* list and the size; skip what it covers.
+
 1. **Is it already running?** Check `list_sessions` and `bd list --status=in_progress`. If a session has this work,
    link it and continue there; do not open a second one. Apply rule 5.
 2. **Which session?** The current one, if it is free. If it already has other unfinished work, propose one
@@ -130,11 +132,14 @@ more (it is broken, or the owner asks to move the work).
 
 ## The flow — all in the same session
 
+The OKs follow the size (CLAUDE.md §Owner gates): small change or bug **0**, one screen or feature **1** (② with a short
+③), large work **2** (①, then ② and ③ together).
+
 | # | Phase | Owner OK |
 |---|---|---|
-| 1 | `superpowers:brainstorming` (step 1 = `brainstorm-recon`, subagents in the background; questions one at a time; no Visual Companion for Boop) → spec in `docs/superpowers/specs/` | ① |
-| 2 | Simulator spike, only when something visible changes; commit it on its own spike branch | ② |
-| 3 | `superpowers:writing-plans` from spec + spike, with the *Kész, ha…* list. Steps are mergeable units, not session-sized ones. Write it right after ① and ②, with no question in between. It includes „Amire most adsz engedélyt” | ③ = the go |
+| 1 | `superpowers:brainstorming` for large work (step 1 = `brainstorm-recon`, subagents in the background; questions one at a time; no Visual Companion for Atlas) → spec in `docs/superpowers/specs/` | ① large only |
+| 2 | Simulator spike, only when something visible changes; checked against `docs/IZLES.md`, committed on its own spike branch, opened for him without asking | ② together with ③ |
+| 3 | `superpowers:writing-plans` from spec + spike, with the *Kész, ha…* list (medium: a short plan in the brief). Steps are mergeable units, not session-sized ones. It includes „Amire most adsz engedélyt” | ③ = the go |
 | 4 | Inline `superpowers:executing-plans`, step by step to the end, without questions (§After the plan OK); save the state after each | **none** |
 | 5 | `superpowers:verification-before-completion` + §Verification; one final fresh-context review for non-trivial code | — |
 | 6 | **Lezárás** | — |
