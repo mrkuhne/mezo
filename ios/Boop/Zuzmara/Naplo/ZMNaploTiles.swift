@@ -482,7 +482,7 @@ struct ZMNaploKaja: View {
             HStack(spacing: 16) {
                 ZMDial(value: score.map(Double.init), max: 100, text: score.map(String.init) ?? "–", size: 84)
                 VStack(alignment: .leading, spacing: 4) {
-                    ZMNaploHead(.etel, "Kaja-pontszám")
+                    ZMNaploHead(.etel, "Étel")
                     // the dial carries the number; the words only say why there is none
                     if score == nil {
                         Text(state ?? "–").font(.system(.title3, weight: .light)).foregroundStyle(ZM.ink3)

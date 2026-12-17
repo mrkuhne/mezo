@@ -126,3 +126,14 @@ Az első kör a szerkezetet hozta át, a képet nem: a táj szürke maradt. Ezé
 - **Fátyol:** az ablakok sötétítése csak az alsó felükön van; a Ma fejlécén nappal sötét, éjjel fehér a szöveg (`skyIsDark`).
 - **Számlap-figurák:** saját színükben (a keksz keksz, a rugó kék), nem szürkítve.
 - **Napszak-címke:** a bejelentkezés saját napszakát írja, nem az óráét; az első kérdésen csak az időjárást, mert a napszak ott már fent áll.
+
+### Codex-átvétel 2: Étel, Napló, Edzés, Test (2026-12-17)
+
+A négy oldal egyszerre készült, oldalanként egy-egy munkatárssal; a részletek a `08-codex-{etel,naplo,edzes,test}.md`
+fájlokban vannak. Közös elemek és az összerakáskor hozott döntések:
+
+- **Fejléc:** mind az öt oldalon a „Dec. 17. · Ma" dátumgomb váltja a naptár ikont. Más napon mellette egy rövid „Ma" gomb
+  visz vissza (VoiceOverben „Vissza ma"). Szűk helyen a dátum marad egészben, a „· Ma" marad el.
+- **Pala csempék:** finom szintvonalak (`ZMEtch`).
+- **Napló címsora** minden időjárásban fehér: az alkonyi ég teteje világos módban is sötét.
+- **Nincs átvéve:** az élő edzés képernyője és a Kamra rácsa (mindkettő a klasszikus képernyőt nyitja), küldetések, szakértők.
