@@ -18,6 +18,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -72,6 +73,14 @@ public class KonziliumVerdictRound {
      *  itself with its own acceptance text (mezo-lghn fix round 1). */
     private static final String SENSITIVE_BLOCKED_REASON =
             "Érzékeny állítás, amit a Szkeptikus nem hagyott jóvá — a rendszer nem írja a dossziéba.";
+    /** What accepting a {@code RETIRE} does (mezo-wh7df). A bare {@code accept} could not tell "delete it" from
+     *  "keep it, but weaker", so the chair must name the effect; anything else changes nothing. */
+    private static final String EFFECT_REMOVE = "REMOVE";
+    private static final String EFFECT_LOWER = "LOWER";
+    private static final String RETIRE_UNCLEAR_REASON =
+            "A döntésből nem derült ki, hogy törölni vagy csak gyengíteni kell, ezért az állítás változatlanul marad.";
+    /** System-authored prefix: the proposal stays shown as a {@code RETIRE}, so the reason has to say what happened. */
+    private static final String RETIRE_LOWERED_PREFIX = "Nem töröljük, csak gyengítjük. ";
     private static final String ACTIVE = "ACTIVE";
     private static final String CLAIM_NOT_FOUND = "a célzott állítás nem található";
     /** Promoted to a constant (mezo-lghn fix round 2, item 4): this literal is also passed
@@ -112,9 +121,10 @@ public class KonziliumVerdictRound {
     record SkepticVerdictDraft(Integer index, String verdict, String argument,
                                BigDecimal suggestedConfidence) {}
 
-    /** One Integrátor ruling, before defaulting/clamping. */
+    /** One Integrátor ruling, before defaulting/clamping. {@code effect} ({@code REMOVE}/{@code LOWER}) only
+     *  matters on an accepted {@code RETIRE} (mezo-wh7df). */
     record IntegratorRulingDraft(Integer index, Boolean accept, BigDecimal confidence, String reason,
-                                 Boolean dissent, String note, String suggestedDimensionKey) {}
+                                 Boolean dissent, String note, String suggestedDimensionKey, String effect) {}
 
     /** One Integrátor chapter proposal, before the blank-title/cap filter. */
     record IntegratorChapterDraft(String title, String rationale) {}
@@ -249,7 +259,7 @@ public class KonziliumVerdictRound {
         for (int i = 0; i < proposals.size(); i++) {
             ClaimProposal proposal = proposals.get(i);
             IntegratorRulingDraft draft = rulingsByIndex.get(i);
-            rulings.add(toRuling(proposal, draft, skepticResult.verdicts().get(i)));
+            rulings.add(toRuling(proposal, draft, skepticResult.verdicts().get(i), dossier));
         }
 
         List<ChapterProposal> chapters = new ArrayList<>();
@@ -264,7 +274,7 @@ public class KonziliumVerdictRound {
         }
 
         if (integratorResult.parsed()) {
-            turns.add(integratorTurn(rulings, chapters, skepticResult.verdicts()));
+            turns.add(integratorTurn(proposals, rulings, chapters, skepticResult.verdicts()));
         }
 
         // Only the indexes the Szkeptikus ACTUALLY answered get a shown verdict (mezo-xlvr final
@@ -302,12 +312,22 @@ public class KonziliumVerdictRound {
      * prompt sentence alone would leave the guardrail to the model's goodwill.
      */
     private static ClaimRuling toRuling(ClaimProposal proposal, IntegratorRulingDraft draft,
-                                         SkepticVerdictDraft verdict) {
+                                         SkepticVerdictDraft verdict, DossierContext dossier) {
         if (draft == null) {
             return new ClaimRuling(proposal, false, null, DEFAULT_REASON);
         }
         boolean accepted = draft.accept() != null && draft.accept();
         String reason = draft.reason() != null && !draft.reason().isBlank() ? draft.reason() : DEFAULT_REASON;
+
+        if (accepted && RETIRE_KIND.equals(proposal.kind()) && !EFFECT_REMOVE.equals(draft.effect())) {
+            if (!EFFECT_LOWER.equals(draft.effect())) {
+                log.warn("Chair accepted a RETIRE without a clear effect ({}) — leaving claim {} unchanged",
+                        draft.effect(), proposal.claimId());
+                return new ClaimRuling(proposal, false, null, RETIRE_UNCLEAR_REASON);
+            }
+            return toRuling(asDown(proposal), lowered(draft, reason, dossier.claimsById().get(proposal.claimId())),
+                    verdict, dossier);
+        }
 
         // Fail CLOSED on the kind axis too (mezo-lghn fix round 2, item 4): the guardrail engages
         // unless the change demonstrably WEAKENS the dossier. DOWN lowers a claim's confidence and
@@ -359,6 +379,24 @@ public class KonziliumVerdictRound {
         String note = draft.note() != null && VALID_NOTES.contains(draft.note()) ? draft.note() : null;
         String rehome = NOTE_REHOME.equals(note) ? draft.suggestedDimensionKey() : null;
         return new ClaimRuling(proposal, accepted, confidence, reason, dissent, note, rehome);
+    }
+
+    /** A {@code RETIRE} the chair only wants weakened, as the {@code DOWN} it really is (mezo-wh7df): from here on
+     *  every DOWN rule applies to it, the sensitive one included. */
+    private static ClaimProposal asDown(ClaimProposal p) {
+        return new ClaimProposal(p.expertKey(), DOWN_KIND, p.dimensionKey(), p.claimId(), p.text(), p.confidence(),
+                p.sensitive(), p.rationale(), p.observedFrom(), p.observedTo(), p.validFrom(), p.validTo());
+    }
+
+    /** The chair's number survives only when it really is lower; otherwise null hands the move to
+     *  {@link ClaimLifecycle}'s own step down. */
+    private static IntegratorRulingDraft lowered(IntegratorRulingDraft draft, String reason, CharacterClaimEntity claim) {
+        BigDecimal confidence = draft.confidence();
+        if (confidence != null && claim != null && clamp(confidence).compareTo(claim.getConfidence()) >= 0) {
+            confidence = null;
+        }
+        return new IntegratorRulingDraft(draft.index(), true, confidence, RETIRE_LOWERED_PREFIX + reason,
+                draft.dissent(), draft.note(), draft.suggestedDimensionKey(), null);
     }
 
     /** Whether the chair's decision actually goes against the Szkeptikus — a self-declared
@@ -528,7 +566,8 @@ public class KonziliumVerdictRound {
      * this turn used to print a raw decimal into a user-facing surface, against the invariant
      * {@link CharacterConfidenceWords} states.
      */
-    private static ConferenceTranscriptEnvelope.Turn integratorTurn(List<ClaimRuling> rulings,
+    private static ConferenceTranscriptEnvelope.Turn integratorTurn(List<ClaimProposal> proposals,
+                                                                     List<ClaimRuling> rulings,
                                                                      List<ChapterProposal> chapters,
                                                                      Map<Integer, SkepticVerdictDraft> verdicts) {
         long accepted = rulings.stream().filter(ClaimRuling::accepted).count();
@@ -537,7 +576,9 @@ public class KonziliumVerdictRound {
         List<String> ratified = new ArrayList<>();
         for (int i = 0; i < rulings.size(); i++) {
             ClaimRuling ruling = rulings.get(i);
-            if (!addsSomething(ruling, verdicts.get(i))) {
+            // A RETIRE ruled down to a DOWN is always shown: "nothing to add" would read as a deletion.
+            boolean effectChanged = !Objects.equals(proposals.get(i).kind(), ruling.proposal().kind());
+            if (!effectChanged && !addsSomething(ruling, verdicts.get(i))) {
                 ratified.add("P" + i);
                 continue;
             }
@@ -624,9 +665,15 @@ public class KonziliumVerdictRound {
         return """
                 Válaszolj KIZÁRÓLAG egy JSON objektummal, magyarázat és formázás nélkül, pontosan \
                 ebben a formában: {"rulings":[{"index":0,"accept":true|false,"confidence":0.0-1.0,\
-                "reason":"...","dissent":true|false,"note":"DUPLICATE|CONTRADICTS|NOT_FOR_DOSSIER|\
-                REHOME","suggestedDimensionKey":"..."}],"chapters":[{"title":"...",\
-                "rationale":"..."}]}.
+                "effect":"REMOVE|LOWER","reason":"...","dissent":true|false,\
+                "note":"DUPLICATE|CONTRADICTS|NOT_FOR_DOSSIER|REHOME","suggestedDimensionKey":"..."}],\
+                "chapters":[{"title":"...","rationale":"..."}]}.
+                Az "effect" csak RETIRE javaslat elfogadásakor kell, de ott kötelező, és a "reason" \
+                ugyanazt mondja: REMOVE esetén az állítás végleg kikerül a dossziéból; LOWER esetén \
+                benne marad, csak gyengébb lesz, és a "confidence" az új, a mostaninál alacsonyabb \
+                szint. Ha csak bizonytalanabbnak tartod, LOWER-t adj, ne REMOVE-ot. A Szkeptikus \
+                WEAKEN döntése RETIRE javaslatnál önmagában nem törlési ok. "effect" nélkül nem \
+                változik semmi. Ha az állítás maradjon változatlanul, "accept": false.
                 A "reason" CSAK azt tartalmazza, amit te teszel hozzá — a Szkeptikus érvét ne \
                 mondd el újra. Ha egyetértesz vele és nincs mit hozzátenned, a "reason" legyen \
                 rövid és mondja ezt ki.

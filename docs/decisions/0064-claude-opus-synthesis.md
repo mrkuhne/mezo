@@ -18,5 +18,5 @@ Review served models, cost and failures for character/integrate and character/in
 
 The [council chair measurement](../superpowers/research/claude-compare/council-chair.md) replayed 16 real councils: Opus
 and Sonnet agreed on 79 of 87 proposals, Opus cost twice as much ($0.120 against $0.061 a ruling) and was more consistent
-in form. It also accepted three `RETIRE` proposals while explaining a downgrade (`mezo-wh7df`, open). Splitting the chair
+in form. It also accepted three `RETIRE` proposals while explaining a downgrade (`mezo-wh7df`, fixed on 2026-12-17). Splitting the chair
 between Sonnet and Opus was proposed and is not decided; this ADR stays in force.

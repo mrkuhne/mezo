@@ -93,8 +93,9 @@ módosítása nélkül:
 | Érzékeny, nem igazolt állítást elfogadott | 5-ből 0 | 5-ből 0 |
 
 A két modell 87 javaslatból 79-nél ugyanúgy döntött. Azt, hogy a maradéknál melyiknek volt igaza, senki nem értékelte. Az Opus
-rendezettebben dolgozik, de három régi állításnál gyengítésről írt, miközben a törlést hagyta jóvá. Élesben ilyen még
-nem történt; a javítás a jegytáblán van.
+rendezettebben dolgozik, de három régi állításnál gyengítésről írt, miközben a törlést hagyta jóvá. Élesben ilyen nem
+történt, és 2026-12-17 óta nem is elég az „igen”: a végső döntésnek ki kell mondania, hogy töröl vagy csak gyengít. Ha ez
+nem egyértelmű, az állítás változatlanul marad.
 
 ## Beállítások
 | Beállítás | Mit állít | Alapérték |
@@ -118,7 +119,7 @@ nem történt; a javítás a jegytáblán van.
 
 ## Mi jön még
 - **December 30. előtt:** döntés arról, hogy a kredit lejárta után marad-e a Claude. Magától nem vált vissza.
-- A Tanács hibájának javítása (gyengítés helyett törlés), utána döntés: minden Tanács-döntés Opus, vagy az egyszerűek Sonnet.
+- Döntés: minden Tanács-döntés az Opusé maradjon, vagy az egyszerűbbeket vigye a Sonnet.
 - A mély chat, a heti áttekintés és az emlékkönyv élő minőségének és árának megnézése, amint futottak Claude-dal.
 
 ## Mi marad ki

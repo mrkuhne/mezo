@@ -2,7 +2,7 @@
 title: Karakter (user character dossier)
 type: feature-domain
 status: shipped
-updated: 2026-12-16
+updated: 2026-12-17
 tags: [character, karakter, ai, llm, backend, frontend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/character
@@ -970,8 +970,8 @@ weekly:   unconsumed character_observation rows (grouped by expert)
           → KonziliumVerdictRound: Szkeptikus (Claude Haiku, KEEP|WEAKEN|KILL + javasolt bizalom,
              unchanged by cross-talk — it never sees peer reactions or the dossier) →
              Mezo/Integrátor (Claude Opus for both integrate and integrate-complex, measured against Sonnet in
-             docs/superpowers/research/claude-compare/council-chair.md; open bug mezo-wh7df: RETIRE
-             accepted with a downgrade reason; a dosszié birtokában: accept/confidence/reason/dissent/
+             docs/superpowers/research/claude-compare/council-chair.md; a dosszié birtokában: accept/confidence/
+             effect (RETIRE only: REMOVE|LOWER)/reason/dissent/
              note + optional chapter proposal; its prompt also renders the peers' cross-talk
              stances per proposal, when any exist)
           → DeliberationAssembler assembles the three rounds' output into a
@@ -1679,6 +1679,15 @@ investigating.
   strengthen it through the very exemption that exists for weakening. With Szkeptikus clearance
   (KEEP/WEAKEN) the chair keeps its own number. A `RETIRE` needs no such treatment — it removes the
   claim, so there is no number to abuse.
+- **Accepting a `RETIRE` does nothing until the chair names the effect** (`mezo-wh7df`, 2026-12-17). A bare
+  `accept` could not say "keep it, but weaker": in a replay Opus accepted three retirements while its reason
+  described a downgrade, and the claims would have been deactivated. The ruling now carries `effect`:
+  `REMOVE` deactivates the claim; `LOWER` keeps it and runs as a `DOWN` (`asDown`), so every `DOWN` rule above
+  applies, and a number that is not below the current confidence is dropped in favour of the lifecycle's
+  step. A missing or unrecognised effect fails CLOSED: rejected with `RETIRE_UNCLEAR_REASON`, claim untouched. The
+  deliberation still shows the proposal as a `RETIRE`, so a lowered one's reason starts with "Nem töröljük, csak
+  gyengítjük." and its transcript line is never collapsed into the "nothing to add" aggregate. The check reads the
+  field, not the prose: a chair that writes `REMOVE` while arguing for a downgrade would still delete.
 - **`skepticLine` renders an explicit "gave no answer" line** (`SKEPTIC_NO_ANSWER`, "nem adott
   választ erre a javaslatra") for a proposal index the Szkeptikus never answered — on the
   transcript turn and in the chair's `skepticVerdictsBlock` prompt section alike, from one shared

@@ -43,11 +43,15 @@ a month per user.
 
 In one council three existing claims were about 98 days old and were proposed for `RETIRE`. Sonnet rejected all three:
 old is not disproved. Opus **accepted** all three while its reason spoke of lowering the confidence. The app reads the
-field, not the reason: `ClaimLifecycle.applyRetire` deactivates the claim. Filed as `mezo-wh7df` (P1, open).
+field, not the reason: `ClaimLifecycle.applyRetire` deactivates the claim. Filed as `mezo-wh7df`.
 
-Opus is live, so this can happen in production. Checked on 2026-12-17: it has not happened yet (no claim retired since
-the switch; neither of the two live Opus rulings contained a `RETIRE`). The weakness is in the app's contract and
-would let any model make the same mistake.
+Checked on 2026-12-17: it had not happened in production (no claim retired since the switch; neither of the two live
+Opus rulings contained a `RETIRE`). The weakness was in the app's contract and would have let any model make the same
+mistake: `accept` was the only answer available, and nothing said that it deletes.
+
+**Fixed on 2026-12-17 (`mezo-wh7df`).** An accepted `RETIRE` must now name its effect, `REMOVE` or `LOWER`; without one
+nothing changes ([character.md](../../../features/character.md)). The fix is covered by tests with scripted answers. It
+has not been replayed against a real model.
 
 ## The three smaller tests
 
@@ -80,8 +84,9 @@ $0.049 and $0.031, 11.7 and 11.1 s. That is cheaper than the replay average beca
 ## Open recommendation
 
 Codex proposed Sonnet for simple rulings on new claims, Opus for contradictions, sensitive conclusions and the
-weekly/monthly reviews, and a programmatic check before an existing claim is retired. The evidence supports the order:
-**fix `mezo-wh7df` first**, because that error costs a claim, while the model choice costs about $1.80 a month per user.
+weekly/monthly reviews, and a programmatic check before an existing claim is retired. The order mattered:
+`mezo-wh7df` came first (fixed on 2026-12-17), because that error costs a claim, while the model choice costs about
+$1.80 a month per user. Which model rules when is still the owner's decision.
 
 ## Files
 
