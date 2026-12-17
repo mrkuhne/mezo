@@ -99,7 +99,7 @@ Edzés deck, one-word Atlas card), built on this branch's own kit; no file of th
 | Bottom bar | The chosen tab sinks into the bar (a tinted well that slides); each tab has its own hue: Ma mint, Étel honey, Napló sky, Edzés peach, Test lavender |
 | Page ground | `PCSkin`: the ground, the soft washes, the header shelf and the wells inherit the tab's hue |
 | Cards | Two-sided relief (light upper left, shade lower right) and a pastel `tint` per meaning; raised opens, pressed only shows |
-| Ma · Atlas | One card, two halves: **Ma** (sun) opens the whole morning message with the chat door, **Tegnap** (sunset) opens the review; no review = the morning half takes the whole card |
+| Ma · Atlas | One card, two halves: **Ma** (sun) opens the whole morning message with the chat door, **Tegnap** (sunset) opens the review as the same porcelain sheet (marks, text, chat door); no review = the morning half takes the whole card |
 | Ma · Heti tanulás | Signed change + arrow, seven day slices, the check; everything else is spoken |
 | Ma · the rest | Score tiles tinted by their dial; no captions on scores, doors, timeline, Rutin, Szokások, Szakértők |
 | Edzés · the day | A swipe deck of two equal cards: the training (name, start, calendar) and only that day's sport (name, one check); one card alone has no deck; no training = the sport card is the day |
@@ -107,3 +107,9 @@ Edzés deck, one-word Atlas card), built on this branch's own kit; no file of th
 | Étel, Napló, Test | Pastel tiles, icons with one number; sub-lines moved into the spoken labels; Napló averages are a 2×2 grid that opens the four moments |
 
 Every removed line is in the VoiceOver label of its control, or on the page behind the tap.
+
+Stills: `screens/dieta3-*` (light + dark, sub-pages, and `xl*` at an accessibility text size).
+
+**Build note (2026-12-17):** Xcode 27.3 has no Metal toolchain installed on this Mac, so `Orb.metal` cannot be compiled.
+The prototype was built with `EXCLUDED_SOURCE_FILE_NAMES=Orb.metal` and the unchanged library from the previous build
+was copied back. A normal build needs `xcodebuild -downloadComponent MetalToolchain` first.

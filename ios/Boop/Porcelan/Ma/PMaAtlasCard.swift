@@ -1,4 +1,5 @@
 import SwiftUI
+import BoopCore
 import BoopDesign
 
 // Atlas on Ma (owner, 2026-12-17): the morning message and the review of yesterday share ONE card — the left half opens
@@ -68,12 +69,23 @@ struct PMaAtlasCard: View {
     }
 }
 
-/// What the left half opens: Atlas's whole morning message, and one button on into the chat.
+/// What a half opens — Atlas's whole morning message, or the review of yesterday with its marks — and one button on
+/// into the chat.
 struct PMaAtlasSheet: View {
+    var object = "pc-obj-reggel"
+    var fallback = "sun.max.fill"
+    var hue: PCHue = .food
     let headline: String
+    var chips: [DayReview.Chip] = []
     let texts: [String]
     let onChat: () -> Void
     @Environment(\.dismiss) private var dismiss
+
+    private var marks: some View {
+        ForEach(chips, id: \.self) { c in
+            PCStatusPill(c.label, hue: c.tone == .good ? .recovery : (c.tone == .watch ? .load : .neutral))
+        }
+    }
 
     private var paragraphs: [String] { texts.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty } }
 
@@ -81,12 +93,18 @@ struct PMaAtlasSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(alignment: .top) {
-                    PCObject("pc-obj-reggel", fallback: "sun.max.fill", hue: .food, size: 104, plinth: false)
+                    PCObject(object, fallback: fallback, hue: hue, size: 104, plinth: false)
                     Spacer(minLength: 8)
                     PCRoundButton("xmark", label: "Bezárom", size: 40) { dismiss() }
                 }
                 Text(headline.isEmpty ? "Atlas üzenete" : headline).font(PCFont.display(30, .semibold, relativeTo: .title))
                     .foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                if !chips.isEmpty {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { marks }
+                        VStack(alignment: .leading, spacing: 8) { marks }
+                    }
+                }
                 if paragraphs.isEmpty {
                     Text("Még gyűjtöm a mai képet.").font(.body).foregroundStyle(PC.ink2)
                 }
