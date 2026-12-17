@@ -226,7 +226,7 @@ struct TurnMemoryChips: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(memory.proposed) { item in
-                chip("Megjegyezném", item.text) {
+                chip("Megjegyezném", item.text, note: item.replaces.map(replacesLine)) {
                     pill("Igen", strong: true) { onDecide(item, true) }
                     pill("Ne", strong: false) { onDecide(item, false) }
                 }
@@ -242,10 +242,13 @@ struct TurnMemoryChips: View {
         }
     }
 
-    private func chip<Actions: View>(_ title: String, _ text: String, @ViewBuilder actions: () -> Actions) -> some View {
+    private func chip<Actions: View>(_ title: String, _ text: String, note: String? = nil,
+                                     @ViewBuilder actions: () -> Actions) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title).font(.caption.weight(.semibold)).foregroundStyle(VK.ink2)
             Text(text).font(.footnote).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
+            // Atlas 1.2 / mezo-r36n9.485.20: what accepting would replace — read before the Igen / Ne
+            if let note { Text(note).font(.caption).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true) }
             HStack(spacing: 8) { actions() }
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading)

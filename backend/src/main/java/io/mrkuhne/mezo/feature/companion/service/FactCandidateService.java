@@ -42,6 +42,7 @@ public class FactCandidateService {
     private final AtlasMemoryProperties atlas;
     private final OwnerToday ownerToday;
     private final FactSupersession factSupersession;
+    private final CandidateReplacement candidateReplacement;
 
     public List<FactCandidateResponse> listPending(UUID userId) {
         return learnedFactRepository
@@ -111,7 +112,7 @@ public class FactCandidateService {
     private FactCandidateResponse toResponse(UUID userId, LearnedFactEntity candidate) {
         if (!LearnedFactEntity.SOURCE_MERGE.equals(candidate.getSource()) || candidate.getMergeMemberIds() == null) {
             FactCandidateResponse response = mapper.toFactCandidateResponse(candidate);
-            response.setReplacesText(replacesText(userId, candidate));
+            response.setReplacesText(candidateReplacement.replacesText(userId, candidate));
             return response;
         }
         List<KnowledgeFactEntity> members = knowledgeFactRepository.findAllById(candidate.getMergeMemberIds());
@@ -121,19 +122,6 @@ public class FactCandidateService {
                 .map(KnowledgeFactEntity::getFactText)
                 .toList();
         return mapper.toFactCandidateResponse(candidate, mergeSources);
-    }
-
-    /** Atlas 1.2: „ezt váltja: …" — the replaced fact's CURRENT text, resolved live and owner-checked; only while
-     *  the switch is on (off, accepting supersedes nothing, so the card must not say it would). */
-    private String replacesText(UUID userId, LearnedFactEntity candidate) {
-        if (!atlas.supersedeOnCorrection() || candidate.getReplacesFactId() == null) {
-            return null;
-        }
-        LocalDate today = ownerToday.today();
-        return knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(candidate.getReplacesFactId(), userId)
-                .filter(old -> CurrentFactRule.isCurrent(old, today)) // accepting would change nothing otherwise
-                .map(KnowledgeFactEntity::getFactText)
-                .orElse(null);
     }
 
     /** Accept/refine on an ordinary candidate just mints the fact. On a merge candidate (S9,

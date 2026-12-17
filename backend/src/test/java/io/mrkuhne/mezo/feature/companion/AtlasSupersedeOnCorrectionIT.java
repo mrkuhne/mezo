@@ -13,6 +13,11 @@ import io.mrkuhne.mezo.feature.companion.service.FactExtractionService;
 import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
 import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
 import io.mrkuhne.mezo.feature.companion.service.PersonalRecordService;
+import io.mrkuhne.mezo.feature.companion.service.TurnMemoryService;
+import io.mrkuhne.mezo.feature.companion.entity.AiConversationEntity;
+import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
+import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
+import io.mrkuhne.mezo.support.populator.AiMessagePopulator;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator;
@@ -45,6 +50,9 @@ class AtlasSupersedeOnCorrectionIT extends AbstractIntegrationTest {
     @Autowired private KnowledgeFactPopulator factPopulator;
     @Autowired private DatabasePopulator users;
     @Autowired private OwnerToday ownerToday;
+    @Autowired private TurnMemoryService turnMemory;
+    @Autowired private AiConversationPopulator conversations;
+    @Autowired private AiMessagePopulator messages;
 
     private UUID user;
     private KnowledgeFactEntity old;
@@ -76,6 +84,20 @@ class AtlasSupersedeOnCorrectionIT extends AbstractIntegrationTest {
 
         assertThat(candidate.getReplacesFactId()).isEqualTo(old.getId());
         assertThat(candidates.listPending(user)).singleElement()
+                .satisfies(r -> assertThat(r.getReplacesText()).isEqualTo("Fáj a jobb térdem futás után"));
+    }
+
+    /** Atlas 2.1 Task 1 (mezo-r36n9.485.20): the chat chip under the answer says what the proposal replaces too. */
+    @Test
+    void testTurnMemory_shouldShowWhatTheProposalReplaces() {
+        givenAnOldKneeFact("atlas-21-chip@test.local");
+        AiConversationEntity conversation = conversations.conversation(user);
+        String text = "A térdem rendbe jött. [fake-facts:[{\"fact\":\"A térdem teljesen rendbe jött\","
+                + "\"category\":\"health\",\"replaces\":\"F1\"}]]";
+        AiMessageEntity said = messages.message(conversation, "user", text);
+        extraction.extractFromTurn(user, said.getId(), text, "Örülök!");
+
+        assertThat(turnMemory.turnMemory(user, conversation.getId(), said.getId()).getProposed()).singleElement()
                 .satisfies(r -> assertThat(r.getReplacesText()).isEqualTo("Fáj a jobb térdem futás után"));
     }
 
