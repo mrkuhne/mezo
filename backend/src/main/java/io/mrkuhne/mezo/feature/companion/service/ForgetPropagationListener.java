@@ -27,7 +27,8 @@ import org.springframework.transaction.event.TransactionalEventListener;
  * Atlas 1.3 (mezo-r36n9.485.3, {@code forget-v2}): a forget reaches every derived copy right after it commits, not at
  * the next night. In order: the forgotten texts' veto vectors (relearn guard); the daily and period summaries of the
  * forgotten days are hidden; every memory item whose source is now gone or forgotten is suppressed with its vectors
- * (this also catches the hidden summaries' items); the summaries are written again from what remains; the graph
+ * (this also catches the hidden summaries' items); the summaries are written again from what remains (a stale week or
+ * month rung is replaced: see {@link ForgetPropagationQuery#dropStalePeriod}); the graph
  * reconciles; the profile is rebuilt. Each step is fail-open and on its own — the nightly jobs (summary catch-up,
  * source repair, graph maintenance, profile) still heal whatever a step missed.
  */
@@ -75,6 +76,7 @@ public class ForgetPropagationListener {
         }
         for (ForgetPropagationQuery.Period period : periods) {
             step(user, "regenerate " + period.granularity() + " " + period.periodStart(), () -> {
+                query.dropStalePeriod(user, period);
                 PeriodSummaryEntity rung = PeriodSummaryEntity.GRANULARITY_MONTH.equals(period.granularity())
                         ? periodSummaries.generateMonth(user, period.periodStart())
                         : periodSummaries.generateWeek(user, period.periodStart());

@@ -1,0 +1,158 @@
+package io.mrkuhne.mezo.feature.companion.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+
+import io.mrkuhne.mezo.api.dto.SendMessageRequest;
+import io.mrkuhne.mezo.feature.companion.entity.AiConversationEntity;
+import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
+import io.mrkuhne.mezo.feature.companion.entity.LearnedFactEntity;
+import io.mrkuhne.mezo.feature.companion.entity.MemoryForgetVetoEntity;
+import io.mrkuhne.mezo.feature.companion.entity.PeriodSummaryEntity;
+import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
+import io.mrkuhne.mezo.support.AbstractIntegrationTest;
+import io.mrkuhne.mezo.support.DatabasePopulator;
+import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
+import io.mrkuhne.mezo.support.populator.AiMessagePopulator;
+import io.mrkuhne.mezo.support.populator.DailySummaryPopulator;
+import io.mrkuhne.mezo.support.populator.LearnedFactPopulator;
+import io.mrkuhne.mezo.support.populator.PeriodSummaryPopulator;
+import io.mrkuhne.mezo.support.populator.WeightLogPopulator;
+import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.time.DayOfWeek;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.temporal.TemporalAdjusters;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
+
+/**
+ * Atlas 1.3 (mezo-r36n9.485.3) with {@code forget-v2} on: a forget reaches the proposals, the summaries of the
+ * forgotten day, the model's history and cannot be relearned by a paraphrase; "felejtsd el mindent" asks for the scope.
+ * Not transactional: the propagation runs after commit.
+ */
+@ActiveProfiles("companion-fake")
+@TestPropertySource(properties = "mezo.companion.atlas.forget-v2=true")
+class ForgetV2IT extends AbstractIntegrationTest {
+
+    @Autowired private ChatForgetService chatForget;
+    @Autowired private ChatService chat;
+    @Autowired private ForgetService forgetService;
+    @Autowired private ForgetVetoVectors vetoVectors;
+    @Autowired private FactExtractionService extraction;
+    @Autowired private AiMessageRepository messageRepository;
+    @Autowired private OwnerToday ownerToday;
+    @Autowired private DatabasePopulator users;
+    @Autowired private AiConversationPopulator conversations;
+    @Autowired private AiMessagePopulator messages;
+    @Autowired private LearnedFactPopulator candidates;
+    @Autowired private DailySummaryPopulator dailySummaries;
+    @Autowired private PeriodSummaryPopulator periodSummaries;
+    @Autowired private WeightLogPopulator weights;
+    @Autowired private JdbcTemplate jdbc;
+
+    @Test
+    void testForgetLatest_shouldPurgeProposal_staleTheDaysSummaries_regenerate_andEmbedTheVeto() {
+        UUID user = users.populateUser("atlas13-propagate@test.local");
+        LocalDate day = ownerToday.today().minusDays(3);
+        LocalDate week = day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        AiConversationEntity conversation = conversations.conversation(user);
+        AiMessageEntity said = messages.message(conversation, AiMessageEntity.ROLE_USER, "A párom például Bence, szakács.");
+        backdate(said, day);
+        LearnedFactEntity candidate = candidates.candidate(user, "A párod Bence, szakács", "life", said.getId());
+        UUID oldDaily = dailySummaries.summary(user, day, "Bencével főztetek vacsorát.").getId();
+        UUID oldWeek = periodSummaries.periodSummary(user, PeriodSummaryEntity.GRANULARITY_WEEK, week).getId();
+        weights.createWeightLog(user, day, new BigDecimal("70.0")); // the day keeps other material to summarise
+
+        List<?> forgotten = chatForget.forgetLatest(user, conversation.getId());
+
+        assertThat(forgotten).hasSize(1);
+        await().atMost(Duration.ofSeconds(20)).untilAsserted(() -> {
+            assertThat(deleted("daily_summary", oldDaily)).isTrue();
+            assertThat(deleted("period_summary", oldWeek)).isTrue();
+            assertThat(jdbc.queryForObject("select count(*) from daily_summary where created_by = ? and summary_date = ?"
+                    + " and not is_deleted", Integer.class, user, day)).as("regenerated from what remains").isEqualTo(1);
+            assertThat(jdbc.queryForObject("select count(*) from memory_forget_veto where created_by = ? and domain = ?"
+                    + " and embedding is not null", Integer.class, user, MemoryForgetVetoEntity.DOMAIN_FACT_TEXT))
+                    .isEqualTo(1);
+        });
+        assertThat(jdbc.queryForObject("select narrative from daily_summary where created_by = ? and summary_date = ?"
+                + " and not is_deleted", String.class, user, day)).doesNotContain("Bence");
+        assertThat(deleted("learned_fact", candidate.getId())).as("the rejected proposal leaves tool reads").isTrue();
+    }
+
+    @Test
+    void testRelearn_shouldDropAParaphrase_keepANewFact_andForgetTheRestatingMessage() {
+        UUID user = users.populateUser("atlas13-relearn@test.local");
+        String forgottenText = "A húgod Dorka, Pécsen tanul [fake-embed:1 0.05]";
+        forgetService.vetoFactText(user, forgottenText);
+        assertThat(vetoVectors.embed(user, List.of(forgottenText))).isEqualTo(1);
+        assertThat(vetoVectors.relearns(user, "Dorka a kishúgod [fake-embed:0.98 0.1]")).isTrue();
+        assertThat(vetoVectors.relearns(user, "Futni jársz [fake-embed:0 1]")).isFalse();
+
+        AiConversationEntity conversation = conversations.conversation(user);
+        AiMessageEntity said = messages.message(conversation, AiMessageEntity.ROLE_USER, "Dorka, a kishúgom...");
+        String script = "[fake-facts:[{\"fact\":\"Dorka a kishúgod [fake-embed:0.98 0.1]\",\"category\":\"life\"},"
+                + "{\"fact\":\"Futni jársz [fake-embed:0 1]\",\"category\":\"train\"}]]";
+
+        int saved = extraction.extractFromTurn(user, said.getId(), script, "Értem.");
+
+        assertThat(saved).isEqualTo(1);
+        assertThat(jdbc.queryForList("select candidate_text from learned_fact where created_by = ? and not is_deleted",
+                String.class, user)).containsExactly("Futni jársz [fake-embed:0 1]");
+        assertThat(messageRepository.findById(said.getId()).orElseThrow().isExtractionBlocked())
+                .as("the restating message is forgotten").isTrue();
+    }
+
+    @Test
+    void testHistoryForModel_shouldDropTheForgottenTurnAndItsReply_only() {
+        UUID user = users.populateUser("atlas13-history@test.local");
+        AiConversationEntity conversation = conversations.conversation(user);
+        messages.message(conversation, AiMessageEntity.ROLE_USER, "Teniszezni szeretek.");
+        messages.message(conversation, AiMessageEntity.ROLE_ASSISTANT, "Szuper, a tenisz jó mozgás.");
+        AiMessageEntity secret = messages.message(conversation, AiMessageEntity.ROLE_USER, "Ábel a bátyám.");
+        messages.message(conversation, AiMessageEntity.ROLE_ASSISTANT, "Értem, Ábel a bátyád.");
+        secret.setExtractionBlocked(true);
+        messageRepository.saveAndFlush(secret);
+
+        List<String> window = messageRepository.historyForModel(conversation.getId(), user, PageRequest.of(0, 20))
+                .stream().map(AiMessageEntity::getContent).toList();
+
+        assertThat(window).containsExactly("Szuper, a tenisz jó mozgás.", "Teniszezni szeretek.");
+    }
+
+    @Test
+    void testForgetEverything_shouldForgetNothing_andAskTheScope() {
+        UUID user = users.populateUser("atlas13-scope@test.local");
+        AiConversationEntity conversation = conversations.conversation(user);
+        AiMessageEntity said = messages.message(conversation, AiMessageEntity.ROLE_USER, "Kerámiázom hétvégente.");
+        LearnedFactEntity candidate = candidates.candidate(user, "Kerámiázol hétvégente", "life", said.getId());
+
+        ChatService.PreparedTurn turn = chat.prepareTurn(user, conversation.getId(),
+                // gear-audited: a fixed forget command, the gear is irrelevant to what is asserted
+                SendMessageRequest.builder().content("Felejtsd el mindent!").build());
+
+        assertThat(turn.turnContext()).contains("SEMMIT nem felejtettél el");
+        assertThat(jdbc.queryForObject("select user_decision from learned_fact where id = ?", String.class,
+                candidate.getId())).isNull();
+        assertThat(messageRepository.findById(said.getId()).orElseThrow().isExtractionBlocked()).isFalse();
+    }
+
+    private boolean deleted(String table, UUID id) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("select is_deleted from " + table + " where id = ?",
+                Boolean.class, id));
+    }
+
+    private void backdate(AiMessageEntity message, LocalDate day) {
+        jdbc.update("update ai_message set created_at = ? where id = ?",
+                Timestamp.from(day.atTime(LocalTime.NOON).atZone(ownerToday.zone()).toInstant()), message.getId());
+    }
+}

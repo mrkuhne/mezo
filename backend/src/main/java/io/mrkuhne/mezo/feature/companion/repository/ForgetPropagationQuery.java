@@ -56,6 +56,21 @@ public class ForgetPropagationQuery {
                 .toList();
     }
 
+    /**
+     * A stale week/month rung is replaced, not revived: {@code uq_period_summary} is a full unique constraint (a
+     * soft-deleted rung would block the regenerated one), so the hidden row and its legacy vector are removed for good
+     * right before the rung is written again. Its canonical memory items were already suppressed (vectors gone).
+     */
+    public void dropStalePeriod(UUID owner, Period period) {
+        var parameters = new MapSqlParameterSource("owner", owner).addValue("granularity", period.granularity())
+                .addValue("start", period.periodStart());
+        jdbc.update("delete from memory_embedding e using period_summary p where e.created_by = :owner"
+                + " and e.ref_id = p.id and e.kind in ('weekly_summary', 'monthly_summary') and p.created_by = :owner"
+                + " and p.is_deleted and p.granularity = :granularity and p.period_start = :start", parameters);
+        jdbc.update("delete from period_summary where created_by = :owner and is_deleted and granularity = :granularity"
+                + " and period_start = :start", parameters);
+    }
+
     /** Stores the embedding of the {@code fact_text} veto with {@code vetoKey}; returns whether a row took it. */
     public boolean storeVetoVector(UUID owner, String vetoKey, float[] vector, String version) {
         return jdbc.update("update memory_forget_veto set embedding = cast(:v as vector), embedding_version = :version"
