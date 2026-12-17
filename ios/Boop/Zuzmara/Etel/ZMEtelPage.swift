@@ -104,7 +104,7 @@ struct ZMEtelPage: View {
                      week: zday.week(allowFuture: true, mark: weekMark, words: weekWords),
                      onToday: { zday.pick(nil) }, onPick: { zday.pick($0) },
                      onWeek: { zday.shift(weeks: $0, allowFuture: true) }) {
-                ZMCoinButton(.calendar, label: "Naptár", hint: "Másik nap választása", action: onCalendar)
+                ZMMaDatePill(ymd: shown, action: onCalendar)
                 ZMCoinButton(.settings, label: "Beállítások", hint: "Fiók és beállítások", action: openAccount)
             }
         }

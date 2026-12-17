@@ -186,7 +186,7 @@ struct ZMNaploPage: View {
                  week: zday.week(allowFuture: false, mark: weekMark, words: weekWords),
                  onToday: { zday.pick(nil) }, onPick: { zday.pick($0) },
                  onWeek: { zday.shift(weeks: $0, allowFuture: false) }) {
-            ZMCoinButton(.calendar, label: "Naptár", hint: "Nap választása") { calendarOpen = true }
+            ZMMaDatePill(ymd: shownDay) { calendarOpen = true }
                 .disabled(env == nil)
             ZMCoinButton(.settings, label: "Beállítások", hint: "Fiók és beállítások", action: openAccount)
         }

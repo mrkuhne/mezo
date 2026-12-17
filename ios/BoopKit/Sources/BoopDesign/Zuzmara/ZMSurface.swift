@@ -72,9 +72,33 @@ public struct ZMSurface: View {
                     shape.fill(RadialGradient(colors: [.white.opacity(0.16), .clear], center: .init(x: 0.8, y: 0),
                                               startRadius: 0, endRadius: 260))
                 }
+                .overlay { ZMEtch().clipShape(shape) }
                 .overlay { shape.strokeBorder(.white.opacity(0.10), lineWidth: 1) }
                 .shadow(color: ZM.milkShade, radius: 10, y: 4)
         }
+    }
+}
+
+/// The contour lines etched into a slate tile (the reference's map lines): a still drawing, barely there, rising from the
+/// lower middle to the right edge.
+struct ZMEtch: View {
+    var body: some View {
+        Canvas { ctx, size in
+            let w = size.width, h = size.height
+            guard h > 80 else { return }
+            for i in 0..<13 {
+                let k = CGFloat(i)
+                var p = Path()
+                p.move(to: CGPoint(x: w * 0.40 + k * 13, y: h + 4))
+                p.addCurve(to: CGPoint(x: w * 0.74 + k * 6, y: h * 0.50 + k * 5),
+                           control1: CGPoint(x: w * 0.52 + k * 12, y: h * 0.80 + k * 2), control2: CGPoint(x: w * 0.66 + k * 5, y: h * 0.80))
+                p.addCurve(to: CGPoint(x: w + 4, y: h * 0.06 + k * 11),
+                           control1: CGPoint(x: w * 0.82 + k * 5, y: h * 0.22 + k * 6), control2: CGPoint(x: w * 0.88, y: h * 0.26 + k * 8))
+                ctx.stroke(p, with: .color(ZM.onSlate.opacity(0.09)), lineWidth: 0.8)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

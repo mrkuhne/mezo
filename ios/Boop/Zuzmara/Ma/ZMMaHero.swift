@@ -14,7 +14,8 @@ struct ZMMaDatePill: View {
         let short = ZMDay.short(ymd)
         let date = short.prefix(1).uppercased() + short.dropFirst()
         let rel = ZMDay.dateLine(ymd).components(separatedBy: ", ").first ?? ""
-        return "\(date) · \(rel)"
+        // another day already shows „Vissza ma" beside it: the date alone keeps the row short
+        return ymd == ZMDay.today() ? "\(date) · \(rel)" : date
     }
 
     var body: some View {

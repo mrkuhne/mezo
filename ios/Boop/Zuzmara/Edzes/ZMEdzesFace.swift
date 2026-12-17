@@ -93,7 +93,7 @@ struct ZMEdzesFace: View {
                             if let zday { zday.shift(weeks: w, allowFuture: true) }
                             else { actions.pickDay(EdzesFulBuild.shifted(m.selectedDate, days: 7 * w)) }
                         }) {
-            ZMCoinButton(.calendar, label: "Naptár", hint: "Másik nap választása", action: actions.calendar)
+            ZMMaDatePill(ymd: m.selectedDate, action: actions.calendar)
             ZMCoinButton(.edzes, label: "Mi van a termemben", hint: "Megnyitja a terem felszereltségét",
                          action: actions.openSettings)
             ZMCoinButton(.settings, label: "Beállítások", hint: "Fiók és beállítások", action: openAccount)
