@@ -18,6 +18,16 @@ loaded no working-method skill, about 89 of 321 follow-ups are bare approvals, m
 The `boop` skill and CLAUDE.md still prescribe Napkelte, photos and the bar Ma · Terv · Napló · Boop, while `main` has the
 Világos kit (#202, #205), drawings without photos (#219), the bar Ma · Napló · Edzés · Test + „+” and uniform pages (#239).
 
+**Would it have helped?** (the session's own reading of 7 real conversations, 77 follow-ups, 2026-12-10 → 12-17; small
+sample, judged with hindsight)
+
+| | Follow-ups | Avoidable with a brief | Approvals and choices | Real bugs | New ideas, status |
+|---|---|---|---|---|---|
+| UI, 4 conversations | 42 | 11 | 17 | 0 | 14 |
+| Memory, 3 conversations | 35 | 4 | 12 | 7 | 12 |
+
+The avoidable ones were misreadings, a settled taste rule ignored, a look not shown, and size or cost not said up front.
+
 **Goals:** every `/flow` gets a brief with the fields of §3.2 and a link to it; the current look and settled taste are read before a
 screen changes; fewer approvals on small and medium work.
 **Non-goals:** more commands than one; architect/developer/reviewer agent chains; new document trees; moving Mezo to
@@ -53,6 +63,7 @@ reaches the model. Not checked yet: the Stop reminder of §3.3 (first thing in p
 | Idea | short + 2–3 directions | no build until he picks |
 
 4. Write the brief, show the short card, start (or ask).
+   A visible change is opened in the simulator (or the project's own preview) without him asking for it.
 5. A later `/flow` in the same session updates the brief (correction) or opens a new item (new wish).
 6. The project's own rules decide how to build, verify and ship (Mezo: `munkamenet`; registered projects: `dev-flow`
    and the gates). The always-ask list is unchanged.
@@ -72,6 +83,7 @@ One Hungarian text, saved as a file and put into the ticket with his original wo
 | Only what was asked; no extras | **Az én ötletem** (machine additions, kept apart from his words) | ○ | ● |
 | State a preference when two ways are reasonable; interview for the rest | **Kérdés / döntés** | ○ | ● |
 | Plan, saved state, git checkpoints for long work | **Lépések** | – | ● |
+| Set the scope and limits up front | **Mekkora és mibe kerül** (time, number of sessions, money; what he will have at the end) | – | ● |
 | Review by a fresh context | one reviewer who did not write it | – | ○ |
 
 Deliberately left out, because the same pages advise against them: capital-letter bans, long prescribed step lists,
