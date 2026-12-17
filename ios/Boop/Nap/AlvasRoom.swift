@@ -60,9 +60,11 @@ struct AlvasRoom: View {
         VStack(spacing: 12) {
             VKPageHead("Alvás", line: "Tegnap éjjel").padding(.top, 6).padding(.horizontal, -4)
             // the app's one dial (owner 2026-12-07, `.288.16`)
-            VKDialRing(value: c.score.map(Double.init), word: nil, hue: .alvas,
-                       state: c.score == nil ? .nodata : .normal, size: 190, accessibilityName: "Alvás pontszám")
-            .frame(height: 196)
+            PCBeside("ebredes") {
+                VKDialRing(value: c.score.map(Double.init), word: nil, hue: .alvas,
+                           state: c.score == nil ? .nodata : .normal, size: 190, accessibilityName: "Alvás pontszám")
+                    .frame(height: 196)
+            }
             .padding(.top, 4)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(c.score.map { "Alvás pontszám: \($0) a százból" } ?? "Alvás pontszám: nincs mai adat")

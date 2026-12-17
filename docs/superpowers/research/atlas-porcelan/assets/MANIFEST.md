@@ -74,3 +74,21 @@ Same grown-up style line as s4, two candidates per subject, ten images, 0.090 US
 s6: three candidate pairs (0.288 USD); pairs 1 and 3 are kept in `raw/s6/`, not shipped. s7: eight scenes × two people
 (0.768). Two seated pictures (`iras-m`, `piheno-f`) came back as white statues; asking for colour in words (s8, 0.096) did not
 help, giving the good sibling picture as image 1 and the person as image 2 (s9, 0.096) did.
+
+### Rounds s10–s21 — the whole app (owner 2026-12-17: every feature, 10 USD in all)
+Scene texts live in `prompts/scenes.json`, the shared sentences (person, gaze, anatomy, style) in `scripts/scenes.py`; a job is
+`<scene>-<m|f>[<sibling raw][@nano]`. Cut with `scripts/cut.sh` (copies in `cut/r8/`, 840 px, the app's catalog compresses them lossy).
+The list of scenes and where they show: `../07-karakterkepek.md`.
+
+| Round | What | Note |
+|---|---|---|
+| s10, s11 | proof round: `etel` `test` `vall` `roplabda` | the woman takes the man's picture as image 1 (pose) |
+| s12 → s16 | approved list, men → women | |
+| s13 → s17 | sub-pages, onboarding, the pair `udvozles-p` | |
+| s14 → s19 | check-in, men → women | |
+| s15 | `mell` `lab` `far` `joga` `uszas` again | grip, depth and equipment |
+| s18 | five check-in men again | unclear gesture |
+| s20 | `kihagy-m` `szunet-m` with nano | the lift drops furniture; nano returns a transparent picture |
+| s21 | `ci-digestion-1`, `ci-hunger-1` again for both (a swollen belly), two women again, the rest of the women | |
+
+Raw pictures of s12–s21 are kept as WebP q92. `manifest/assets.json` marks each one `accepted` or `replaced` (with its successor).

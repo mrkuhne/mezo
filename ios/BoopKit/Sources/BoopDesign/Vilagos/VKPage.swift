@@ -55,14 +55,19 @@ public struct VKRoundButton: View {
 public struct VKPageHead: View {
     let title: String
     let line: String?
-    public init(_ title: String, line: String? = nil) { self.title = title; self.line = line }
+    /// The character's picture at the right of the title, left of the bar's button; nil = words only.
+    let scene: String?
+    public init(_ title: String, line: String? = nil, scene: String? = nil) { self.title = title; self.line = line; self.scene = scene }
     public var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(title).font(.title2.weight(.bold)).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
-                .fixedSize(horizontal: false, vertical: true)
-            if let line { Text(line).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true) }
+        HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title).font(.title2.weight(.bold)).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let line { Text(line).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true) }
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            if let scene { PCHeadFigure(scene, height: 112, maxWidth: 124, melts: true) }
         }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .padding(.horizontal, 56)
     }
 }

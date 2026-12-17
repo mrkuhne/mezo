@@ -5,6 +5,8 @@ import BoopDesign
 struct ProfileStep: View {
     let model: OnboardingModel
     let name: String
+    /// The choice at once, before it is saved: the pictures of the next steps follow it.
+    var onSex: (String) -> Void = { _ in }
     @State private var sex: String?
     @State private var height = 178.0
     @State private var birth = Calendar.current.date(from: DateComponents(year: 1990, month: 1, day: 1)) ?? Date()
@@ -13,7 +15,7 @@ struct ProfileStep: View {
 
     var body: some View {
         VKFlowFrame(tone: .ma, crumb: "Első lépések · Rólad", eyebrow: "Szia, \(name)", title: "Pár adat rólad",
-                    sub: "Ebből számolom a keretedet.", onBack: nil) {
+                    sub: "Ebből számolom a keretedet.", onBack: nil, scene: sex == nil ? "udvozles" : "profil") {
             if let p = model.problem { problemCard(onboardingText(p)) }
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
@@ -48,7 +50,7 @@ struct ProfileStep: View {
 
     private func choice(_ title: String, _ value: String) -> some View {
         let on = sex == value
-        return Button { sex = value; missingSex = false } label: {
+        return Button { sex = value; missingSex = false; onSex(value) } label: {
             Text(title).font(.body.weight(.semibold)).frame(maxWidth: .infinity).frame(minHeight: 46)
                 .foregroundStyle(on ? VK.ground : VK.ink)
                 .background(Capsule().fill(on ? VK.fg : VK.fg.opacity(0.1)))

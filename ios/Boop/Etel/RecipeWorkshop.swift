@@ -99,7 +99,7 @@ struct RecipeWorkshopSheet: View {
     }
 
     private var sheet: some View {
-        NKSheetFrame(hue: .fuel, eyebrow: "RECEPTMŰHELY", title: reviewing == nil ? "Mit főzzünk?" : (reviewing?.review?.name ?? "Recept")) {
+        NKSheetFrame(hue: .fuel, eyebrow: "RECEPTMŰHELY", title: reviewing == nil ? "Mit főzzünk?" : (reviewing?.review?.name ?? "Recept"), scene: "fozes") {
             if let reviewing {
                 Button { self.reviewing = nil } label: {
                     HStack(spacing: 6) { Image(systemName: "chevron.left"); Text("Vissza a beszélgetéshez") }

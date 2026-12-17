@@ -126,6 +126,7 @@ struct HetiTanulasPage: View {
         }
         .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 26)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottomTrailing) { PCHeadFigure("merleg", height: 168, maxWidth: 110).padding(.trailing, 18) }
         .background { VKHeroPanel(tone: .regeneracio) }
         .accessibilityElement(children: .contain)
     }

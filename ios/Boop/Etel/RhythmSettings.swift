@@ -63,7 +63,7 @@ struct RhythmSheet: View {
     @State private var message: String?
 
     var body: some View {
-        NKSheetFrame(hue: .fuel, eyebrow: "BEÁLLÍTÁS", title: "Napi ritmus") {
+        NKSheetFrame(hue: .fuel, eyebrow: "BEÁLLÍTÁS", title: "Napi ritmus", scene: "eletmod") {
             if let m = model { content(m) } else { EtelCard { EtelProblem(text: "A napirendedet most nem érem el.", detail: .unauthorized) } }
         }
         .task {

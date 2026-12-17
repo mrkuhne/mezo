@@ -171,7 +171,7 @@ struct MezoHomePage: View {
 
     private var hero: some View {
         VStack(spacing: 18) {
-            VKPageHead("Mezociklusaim", line: subtitle).padding(.top, 6)
+            VKPageHead("Mezociklusaim", line: subtitle, scene: "tervez").padding(.top, 6)
 
             if let c = current {
                 let now = currentWeek(c)

@@ -18,6 +18,8 @@ struct AHetedPage: View {
     @State private var storyOpen = false
     @State private var monthOpen = false
     @State private var evidence: AHetedAsk?
+    @Environment(\.pcFigureSex) private var figureSex
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var refining: AHetedAsk?
     @State private var reward: AHetedRewardSummary?
     @State private var tick = 0
@@ -159,7 +161,7 @@ struct AHetedPage: View {
             }
             if let story = week?.memoir?.title {
                 Text(story).font(.title.weight(.bold)).foregroundStyle(VK.ink)
-                    .fixedSize(horizontal: false, vertical: true).padding(.trailing, 96)
+                    .fixedSize(horizontal: false, vertical: true).padding(.trailing, 128)
             }
             if isReviewed, let week {
                 VStack(alignment: .leading, spacing: 8) {
@@ -173,15 +175,19 @@ struct AHetedPage: View {
                     }
                     if store.streak > 0 { AHetedStreakChip(weeks: store.streak) }
                 }
+                .padding(.trailing, PCFigure.shows("naptar", sex: figureSex, typeSize: typeSize) ? 128 : 0)
             }
         }
         .padding(.horizontal, 20).padding(.top, 6).padding(.bottom, 28)
         .background {
             ZStack(alignment: .topTrailing) {
                 VKHeroPanel(tone: .alvas)
-                ahIcon("kaja-ikon-journal", 150).rotationEffect(.degrees(-10)).opacity(0.9)
-                    .shadow(color: VK.alvas.opacity(0.6), radius: 30).offset(x: 40, y: 64)
+                if !PCFigure.shows("naptar", sex: figureSex, typeSize: typeSize) {
+                    ahIcon("kaja-ikon-journal", 150).rotationEffect(.degrees(-10)).opacity(0.9)
+                        .shadow(color: VK.alvas.opacity(0.6), radius: 30).offset(x: 40, y: 64)
+                }
             }
+            .overlay(alignment: .bottomTrailing) { PCHeadFigure("naptar", height: 178, maxWidth: 128).padding(.trailing, 14) }
         }
     }
 
@@ -579,7 +585,7 @@ struct AHetedPage: View {
     }
 
     private func evidenceSheet(_ p: AHetedAsk) -> some View {
-        VKSheetFrame(tone: .alvas, eyebrow: "Mire alapozom", title: p.title) {
+        VKSheetFrame(tone: .alvas, eyebrow: "Mire alapozom", title: p.title, scene: "tervez") {
             VStack(alignment: .leading, spacing: VK.gap) {
                 VKCard(padding: 18) {
                     VStack(alignment: .leading, spacing: 12) {
@@ -617,7 +623,7 @@ struct AHetedRefineSheet: View {
     @State private var text = ""
     @Environment(\.dismiss) private var dismiss
     var body: some View {
-        VKSheetFrame(tone: .alvas, eyebrow: "Pontosítom", title: "Hogyan igaz?") {
+        VKSheetFrame(tone: .alvas, eyebrow: "Pontosítom", title: "Hogyan igaz?", scene: "beszelget") {
             VStack(alignment: .leading, spacing: VK.gap) {
                 TextField("Írd le a saját szavaiddal", text: $text, axis: .vertical)
                     .lineLimit(2...5).font(.body).foregroundStyle(VK.ink)

@@ -26,8 +26,8 @@ const ASSETS = path.join(ROOT, 'manifest/assets.json');
 const QUEUE = 'https://queue.fal.run';
 const API = 'https://api.fal.ai/v1';
 const BALANCE = 'https://rest.alpha.fal.ai/billing/user_balance';
-const TOTAL_CAP = 2.0;
-const TOTAL_TARGET = 1.9;
+const TOTAL_CAP = 10.0; // owner 2026-12-17: „a keret összesen most már 10 dollár" (2.0 before)
+const TOTAL_TARGET = 9.8;
 const COMMITTED = new Set(['submitted', 'completed', 'failed', 'unknown']);
 
 const usd = (n) => `$${n.toFixed(3)}`;
@@ -148,7 +148,7 @@ async function runJob(job, batch) {
   // Reference images (our own generated artwork only) travel inline as data URIs; nothing else is uploaded.
   const inlined = {};
   for (const [field, rel] of Object.entries(job.files ?? {})) {
-    const uri = async (r) => `data:image/${r.endsWith('.png') ? 'png' : 'jpeg'};base64,${(await fs.readFile(path.join(ROOT, r))).toString('base64')}`;
+    const uri = async (r) => `data:image/${r.endsWith('.png') ? 'png' : r.endsWith('.webp') ? 'webp' : 'jpeg'};base64,${(await fs.readFile(path.join(ROOT, r))).toString('base64')}`;
     inlined[field] = Array.isArray(rel) ? await Promise.all(rel.map(uri)) : await uri(rel);
   }
 

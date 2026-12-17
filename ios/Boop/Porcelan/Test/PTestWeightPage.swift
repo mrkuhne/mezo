@@ -81,7 +81,10 @@ struct PTestWeightPage: View {
                       r.kgPerWeek.map { "\(testSigned($0)) kilogramm hetente" }, goalLine(r),
                       store?.ageText.map { "\($0) adat, nincs net" }].compactMap { $0 }.joined(separator: ". ")
         return VStack(alignment: .leading, spacing: PC.gap) {
-            PCObject("pc-obj-test", fallback: "scalemass.fill", hue: hue, size: 132).frame(maxWidth: .infinity)
+            PCCheckinFigure("merleg", height: 210) {
+                PCObject("pc-obj-test", fallback: "scalemass.fill", hue: hue, size: 132)
+            }
+            .frame(maxWidth: .infinity)
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(r.trendKg.map { testNum($0) } ?? "–").font(PCFont.number(56, .semibold, relativeTo: .largeTitle))

@@ -9,21 +9,29 @@ import BoopDesign
 /// The shared frame of a page behind the Étel page: back, its name, the scrolling content on the honey ground.
 struct PEtelBackPage<Content: View>: View {
     let title: String
+    /// The character's picture beside the page's large title, its feet on the first card.
+    var scene: String? = nil
     let onClose: () -> Void
     @ViewBuilder var content: Content
 
     @Environment(PCChromeState.self) private var chrome: PCChromeState?
+    @Environment(\.pcFigureSex) private var sex
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var leads: Bool { scene.map { PCFigure.shows($0, sex: sex, typeSize: typeSize) } ?? false }
 
     var body: some View {
         PCPage(tab: .etel) {
             HStack(spacing: 10) {
                 PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular, action: onClose)
-                Text(title).font(PCFont.group).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
-                    .accessibilityAddTraits(.isHeader)
+                if !leads {
+                    Text(title).font(PCFont.group).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
+                        .accessibilityAddTraits(.isHeader)
+                }
                 Spacer(minLength: 0)
             }
             .frame(height: 48)
         } content: {
+            if leads, let scene { PCPageLead(title, scene: scene) }
             content
         }
         // it opens and closes with the whole bar, whatever the page under it was scrolled to
@@ -119,7 +127,7 @@ struct PEtelQualityPage: View {
     }
 
     var body: some View {
-        PEtelBackPage(title: "Minőség", onClose: onClose) {
+        PEtelBackPage(title: "Minőség", scene: "alma", onClose: onClose) {
             PEtelWhyHead(value: percent.map(Double.init), hue: .recovery, unit: "%",
                          word: model.qualityWord.map(kajaSentence) ?? (model.locked ? "Még zárva" : "Nincs adat"),
                          sentence: percent.map { "A megszerezhető 100 jó pontból \($0) jött össze." }
@@ -178,7 +186,7 @@ struct PEtelGlucosePage: View {
     private var factor: KVFactor? { model.factors.first { $0.key == "glucose-spike" && $0.points <= -0.5 } }
 
     var body: some View {
-        PEtelBackPage(title: "Vércukorhatás", onClose: onClose) {
+        PEtelBackPage(title: "Vércukorhatás", scene: "seta", onClose: onClose) {
             PEtelWhyHead(value: known ? PEtelGlucosePage.ring(model.spikes) : nil, hue: .sky, valueText: "\(model.spikes)", unit: "kiugrás",
                          word: known ? kajaSentence(model.glucoseWord ?? "") : (model.locked ? "Még zárva" : "Nincs adat"),
                          sentence: sentence, name: "Vércukorhatás")
@@ -259,7 +267,7 @@ struct PEtelFactorsPage: View {
 
     var body: some View {
         let all = KVFactor.all(model.factors)
-        PEtelBackPage(title: "Minőségi tényezők", onClose: onClose) {
+        PEtelBackPage(title: "Minőségi tényezők", scene: "recept", onClose: onClose) {
             PEtelFactorShelf(title: "Ami adott", factors: all.filter { $0.hasData && $0.points > 0 }, onFactor: onFactor)
             PEtelFactorShelf(title: "Ami levont", factors: all.filter { $0.hasData && $0.points < 0 }, onFactor: onFactor)
             PEtelFactorShelf(title: "Nem mozdított", factors: all.filter { $0.hasData && $0.points == 0 }, onFactor: onFactor)

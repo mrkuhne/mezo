@@ -191,14 +191,20 @@ private struct PEdzesDayCard: View {
     }
 
     private var object: (scene: String, name: String, symbol: String) {
+        #if DEBUG
         // review only: `-pcScene vall` puts any scene on the real training card
         if let s = UserDefaults.standard.string(forKey: "pcScene") { return (s, "pc-obj-edzes", "dumbbell.fill") }
+        #endif
         return switch today.kind {
         case .rest: ("piheno", "pc-obj-sleep", "moon.zzz.fill")
         // a past or future rest day comes with its own kind, only its fixed title says so (`EdzesFulBuild`)
         case .past where today.title == "Pihenőnap", .future where today.title == "Pihenőnap": ("piheno", "pc-obj-sleep", "moon.zzz.fill")
-        case .sport: ("", "pc-obj-sport", "figure.volleyball")
-        default: ("suly", "pc-obj-edzes", "dumbbell.fill")
+        case .sport: ("sport", "pc-obj-sport", "figure.volleyball")
+        // nothing to train with yet: the one who picks a weight, not a lift that is not planned
+        case .none: ("terem", "pc-obj-edzes", "dumbbell.fill")
+        case .unreachable: ("nincsnet", "pc-obj-edzes", "dumbbell.fill")
+        case .done: ("kesz", "pc-obj-edzes", "dumbbell.fill")
+        default: (today.scene ?? TrainScene.anyWorkout, "pc-obj-edzes", "dumbbell.fill")
         }
     }
 
@@ -279,12 +285,13 @@ private struct PEdzesSportCard: View {
     let today: EdzesFulToday?
     let actions: EdzesFulActions
 
-    /// The other sports have no picture of their own yet: they keep the stopwatch.
     private var object: (scene: String, name: String, symbol: String) {
-        switch SportKind(wire: row.kind) {
-        case .volleyball: ("roplabda", "pc-obj-ropi", "volleyball.fill")
-        case .running, .hike: ("futas", "pc-obj-futas", "figure.run")
-        default: ("", "pc-obj-sport", "stopwatch.fill")
+        let kind = SportKind(wire: row.kind)
+        let scene = TrainScene.sport(kind, label: row.name)
+        return switch kind {
+        case .volleyball: (scene, "pc-obj-ropi", "volleyball.fill")
+        case .running, .hike: (scene, "pc-obj-futas", "figure.run")
+        default: (scene, "pc-obj-sport", "stopwatch.fill")
         }
     }
 

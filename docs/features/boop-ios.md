@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-12
+updated: 2026-12-17
 tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -2095,6 +2095,19 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
 - Deferred: Beszélgetés and Rutin tabs; widgets and the Lock Screen workout card are step 2 of *Emlékeztetők és ébresztők* (`mezo-r36n9.172`, see §2 below and the spec `docs/superpowers/specs/2026-11-25-boop-ebreszto-widget-design.md`). B4 delivered meal capture, the quick food log, the food chips of the "+" sheet and the food settings.
 
 - **Light mode traps (2026-12-08, `mezo-r36n9.288.27`):** `EnvironmentValues()` in tests defaults to **light** — resolve token colours against an explicit trait or `colorScheme`. A literal `.white` that must stay white (gloss, type over a photo or a solid hue, the Kinézet tiles) is marked `// keep-white`; everything else uses `VK.fg`. A new view drawing a fixed look must not use the dynamic tokens. Ink on a saturated hue fill (badges, live set numbers, glow capsules) is **`VK.onHue`** (fixed dark), never `VK.ground` / `NK.ground` (near-white in light); the inverted pill is `fill(VK.fg)` + `VK.ground` ink; type over a photo is `.white` on a fixed `.black.opacity(x)` veil. `Color.vk` resolves its inner colours against the same traits, so tokens may nest.
+
+### Porcelán prototype: the character pictures (`mezo-r36n9.495`, 2026-12-17, branch `spike/atlas-karakterkepek` only, not on main)
+
+- **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules
+  `docs/superpowers/research/atlas-porcelan/07-karakterkepek.md`, how they were made `…/assets/MANIFEST.md`.
+- **Who:** `RootView` sets `\.pcFigureSex` from the profile's `sex` for the whole tree (sheets and covers too); onboarding overrides it
+  with the sex just picked. Never from a name or a photo. No sex = the old drawing or object, or the pair where one exists.
+- **Which:** `BoopCore/Train/TrainScene` (muscles weighted by sets → the day's name → `suly`; sport kind → `sport`) and
+  `BoopDesign/Porcelan/PCCheckinScene` (the answer's third: 0–3, 4–7, 8–10).
+- **Where:** `PCHeadFigure` (heads; hidden at accessibility sizes), `PCBeside` (next to a dial), `PCPageLead` (Porcelán sub-page title),
+  `PCCheckinFigure` (free-standing, with a fallback view), and the `scene:` parameter of `VKSheetFrame`, `NKSheetFrame`, `VKFlowFrame`,
+  `VKPageHead`, `NKAreaSubPage`. All are hidden from VoiceOver and take no touches.
+- Review launches: `-pcSex M|F` forces the sex, `-previewSzokasok YES` opens Szokások from Ma.
 
 ## 10. Key files
 

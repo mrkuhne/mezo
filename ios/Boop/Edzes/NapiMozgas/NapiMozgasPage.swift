@@ -61,7 +61,7 @@ struct NapiMozgasPage: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 14) {
-            VKPageHead("Aznapi mozgás", line: EdzesFulBuild.dateLine(store.date)).padding(.horizontal, -4)
+            VKPageHead("Aznapi mozgás", line: EdzesFulBuild.dateLine(store.date), scene: "terheles").padding(.horizontal, -4)
             weekStrip
             if let day {
                 // The largest text sizes stack the three numbers instead of breaking them mid-word.

@@ -100,8 +100,10 @@ struct CheckinDone: View {
                 VKCloseButton(symbol: "chevron.down", label: "Bezárom", action: onClose)
             }
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            BoopMoodView(mood: s.mood, size: 104)
-                .frame(height: 160)
+            PCCheckinFigure(PCCheckinScene.mood(s.mood.rawValue) ?? "", height: 200) {
+                BoopMoodView(mood: s.mood, size: 104)
+                    .frame(height: 160)
+            }
             Text(s.mood.title).font(.title.weight(.bold)).foregroundStyle(.white).multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
             Text(s.why).font(.subheadline).foregroundStyle(.white.opacity(0.88)).multilineTextAlignment(.center)

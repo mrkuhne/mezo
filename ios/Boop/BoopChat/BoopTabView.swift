@@ -347,7 +347,7 @@ struct BoopTabView: View {
 
     private func empty(_ chat: ChatStore2) -> some View {
         VStack(spacing: 10) {
-            VKBoopFace(size: 96).padding(.top, 30).padding(.bottom, 8)
+            PCCheckinFigure("beszelget", height: 200) { VKBoopFace(size: 96).padding(.bottom, 8) }.padding(.top, 30)
             Text(Self.greeting(Date())).font(.title.weight(.bold)).foregroundStyle(VK.ink)
             Text(chat.draftingThread ? "Új beszélgetés. Miről beszéljünk?" : "Ismerem a napjaidat. Miről beszéljünk?")
                 .font(.subheadline).foregroundStyle(VK.ink2).multilineTextAlignment(.center)

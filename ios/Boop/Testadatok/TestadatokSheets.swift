@@ -43,7 +43,7 @@ struct TDEditSheet: View {
     @State private var error: String?
 
     var body: some View {
-        VKSheetFrame(tone: editor == .anchor ? .alvas : .regeneracio, eyebrow: "Testadatok", title: editor.title) {
+        VKSheetFrame(tone: editor == .anchor ? .alvas : .regeneracio, eyebrow: "Testadatok", title: editor.title, scene: editor == .anchor ? "ebredes" : "meres") {
             content
             if store.offline { TDOfflineLine(text: "Ehhez internet kell. Amint lesz net, itt menthetsz.") }
             if let error { TDErrorLine(text: error) }
@@ -198,7 +198,7 @@ struct TDGoalSheet: View {
     private var now: Double { weight ?? store.season?.weight.trendKg ?? 80 }
 
     var body: some View {
-        VKSheetFrame(tone: .terheles, eyebrow: "Testadatok", title: "Cél") {
+        VKSheetFrame(tone: .terheles, eyebrow: "Testadatok", title: "Cél", scene: "cel") {
             TDGoalPicker(trajectory: $trajectory, target: $target, weight: now)
             VKSectionTitle(trajectory == .maintain ? "Napi keret" : "Tempó")
             if trajectory != .maintain {

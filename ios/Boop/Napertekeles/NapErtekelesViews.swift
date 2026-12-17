@@ -12,7 +12,7 @@ struct NapErtekelesSheet: View {
     let onAsk: () -> Void
 
     var body: some View {
-        VKSheetFrame(tone: .ma, eyebrow: eyebrow, title: "Boop a tegnapodról") {
+        VKSheetFrame(tone: .ma, eyebrow: eyebrow, title: "Boop a tegnapodról", scene: "kave") {
             VStack(spacing: VK.gap) {
                 if !review.chips.isEmpty { NapErtekelesChips(chips: review.chips) }
                 part(review.next == nil ? "A napod" : "Ami jól ment", review.good, hue: VK.better, strength: 0.16,

@@ -29,7 +29,7 @@ struct PEtelScorePage: View {
         let plus = model.factors.filter { $0.points > 0 }.reduce(0) { $0 + $1.points }
         let minus = model.factors.filter { $0.points < 0 }.reduce(0) { $0 + $1.points }
         let counted = model.factors.filter { abs($0.points) >= 0.5 }.sorted { abs($0.points) > abs($1.points) }
-        PEtelBackPage(title: "Napi pontszám", onClose: onClose) {
+        PEtelBackPage(title: "Napi pontszám", scene: "etkezik", onClose: onClose) {
             headline
             if !model.locked, let score = model.score {
                 breakdown(plus: plus, minus: minus, score: score)

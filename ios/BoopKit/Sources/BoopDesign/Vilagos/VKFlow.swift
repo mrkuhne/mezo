@@ -7,11 +7,14 @@ public struct VKFlowFrame<Content: View>: View {
     let tone: VKHeroTone, crumb: String, eyebrow: String, title: String, sub: String
     let onBack: (() -> Void)?
     let page: Bool
+    /// The character's picture under the words, standing on the head's lower edge; nil = words only.
+    let scene: String?
     let content: Content
     public init(tone: VKHeroTone = .alvas, crumb: String, eyebrow: String, title: String, sub: String, onBack: (() -> Void)?, page: Bool = false,
+                scene: String? = nil,
                 @ViewBuilder content: () -> Content) {
         self.tone = tone; self.crumb = crumb; self.eyebrow = eyebrow; self.title = title; self.sub = sub
-        self.onBack = onBack; self.page = page; self.content = content()
+        self.onBack = onBack; self.page = page; self.scene = scene; self.content = content()
     }
     public var body: some View {
         ScrollView {
@@ -46,7 +49,8 @@ public struct VKFlowFrame<Content: View>: View {
                 Text(sub).font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 24).padding(.top, 34).padding(.bottom, 34)
+            .padding(.horizontal, 24).padding(.top, scene == nil ? 34 : 18).padding(.bottom, scene == nil ? 34 : 18)
+            if let scene { PCHeadFigure(scene, height: 164, maxWidth: 230) }
         }
         .frame(maxWidth: .infinity)
         .background { VKHeroPanel(tone: tone) }

@@ -6,8 +6,9 @@ import BoopDesign
 
 struct KVSubHead: View {
     let title: String
+    var scene: String? = nil
     let onClose: () -> Void
-    var body: some View { VKPageHead(title).padding(.top, 4).padding(.bottom, 6) }
+    var body: some View { VKPageHead(title, scene: scene).padding(.top, 4).padding(.bottom, 6) }
 }
 
 // MARK: - Score detail: why this number, what it is made of
@@ -29,7 +30,7 @@ struct KajaScorePage: View {
         let minus = model.factors.filter { $0.points < 0 }.reduce(0) { $0 + $1.points }
         ScrollView {
             VStack(alignment: .leading, spacing: VK.gap) {
-                KVSubHead(title: "Kaja-pontszám", onClose: onClose)
+                KVSubHead(title: "Kaja-pontszám", scene: "etkezik", onClose: onClose)
                 HStack(spacing: 18) {
                     VKDialRing(value: model.score.map(Double.init), word: model.dayWord, hue: .kaja,
                                state: model.locked ? .locked : (model.score == nil ? .nodata : .normal), size: 130,
@@ -174,7 +175,7 @@ struct KajaFactorPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: VK.gap) {
-                KVSubHead(title: factor.name, onClose: onClose)
+                KVSubHead(title: factor.name, scene: "alma", onClose: onClose)
                 KVFactorPills(factors: KVFactor.all(model.factors), selected: factor.key, onPick: onSwitch)
                     .padding(.horizontal, -16)
                 KVFactorWeekChart(factor: factor, days: days, week: week, shown: model.date, selected: day, onMore: onMore,
@@ -392,7 +393,7 @@ struct KajaSearchPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            KVSubHead(title: "Keresés", onClose: onClose)
+            KVSubHead(title: "Keresés", scene: "foto", onClose: onClose)
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass").foregroundStyle(VK.ink3).accessibilityHidden(true)
                 TextField("", text: $query, prompt: Text("Recept, étel, termék").foregroundStyle(VK.ink3))
@@ -545,7 +546,7 @@ struct KajaGoalsPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: VK.gap) {
-                KVSubHead(title: "Kaja-célok", onClose: onClose)
+                KVSubHead(title: "Kaja-célok", scene: "cel", onClose: onClose)
                 Text("A célokat a korod, a súlyod és az edzésnapjaid alapján számoljuk az európai ajánlásból. Bármelyiket átírhatod.")
                     .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 section("Energia és makrók", model.goalsEnergy)

@@ -57,6 +57,8 @@ struct EdzesFulToday: Equatable {
     var facts: [EdzesFulFact] = []
     /// The day had a done workout (logged or watch-only): the card offers the „Aznapi mozgás” page (mezo-r36n9.326).
     var movement: Bool = false
+    /// The day's picture („mell", „lab" …, `TrainScene`); nil = the plain lift.
+    var scene: String? = nil
 }
 
 struct EdzesFulFact: Equatable, Identifiable {

@@ -575,6 +575,7 @@ struct EdzesRoom: View {
             : EdzesFulBuild.otherDay(selected, today: today, overview: week, gymDone: gymDone, movementDays: movementDays)
         // Today: once a workout is done (logged or from the watch) the page is there too, under the day's own action.
         if selected == today, !running, movementDays.contains(today) || store?.finishedToday != nil { card.movement = true }
+        card.scene = fulScene(of: card.title, date: selected, isToday: selected == today)
         return EdzesFulModel(
             dayTitle: EdzesFulBuild.dayTitle(selected, today: today), dateLine: EdzesFulBuild.dateLine(selected),
             week: EdzesFulBuild.week(selected: selected, today: today, overview: week, gymDone: gymDone),
@@ -582,6 +583,17 @@ struct EdzesRoom: View {
             loads: EdzesFulBuild.loads(sportStore?.schedule.weeksLoad?.weeks ?? [], weekStart: week?.weekStart),
             muscles: fulRecovery.map { EdzesFulBuild.muscles(recovery: $0) } ?? EdzesFulBuild.muscles(sportStore?.bodyWeek.body),
             sport: fulSport, ageText: nil)
+    }
+
+    /// The picture of the shown day: today's own exercises, another day's from the running mezociklus, else its name.
+    private func fulScene(of title: String, date: String, isToday: Bool) -> String {
+        if isToday, let xs = workout?.exercises, !xs.isEmpty {
+            return TrainScene.workout(xs.map { .init(muscle: $0.muscle, sets: $0.sets.count) }, name: title)
+        }
+        let same = (mezo?.groups.running?.days ?? []).filter { $0.focus == title }
+        let weekday = EdzesFulBuild.dayTitle(date, today: "").prefix(2).lowercased()
+        if let day = same.first(where: { $0.name.lowercased().hasPrefix(weekday) }) ?? same.first { return day.scene }
+        return TrainScene.workout([], name: title)
     }
 
     private var fulMezo: EdzesFulMezo? {

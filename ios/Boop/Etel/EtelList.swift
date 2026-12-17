@@ -150,7 +150,7 @@ struct EvadPastListsPage: View {
 
     var body: some View {
         NKAreaSubPage(hue: etelMenuHue, crumb: "Étel", eyebrow: "Bevásárlás", title: "Korábbi listák",
-                      sentence: "Minden jóváhagyott hét listája megmarad.", onBack: close) {
+                      sentence: "Minden jóváhagyott hét listája megmarad.", scene: "bevasarlas", onBack: close) {
             if let problem { EvadLine(text: problem) }
             if let lists {
                 if lists.isEmpty {
@@ -209,7 +209,7 @@ struct EvadStaplesPage: View {
 
     var body: some View {
         NKAreaSubPage(hue: etelMenuHue, crumb: "Étel", eyebrow: "Bevásárlás", title: "Szokásos tételek",
-                      sentence: "Ami mindig kell itthonra. A listán koppintással kerül fel, magától soha.", onBack: close) {
+                      sentence: "Ami mindig kell itthonra. A listán koppintással kerül fel, magától soha.", scene: "kamra", onBack: close) {
             if let problem { EvadLine(text: problem) }
             if var list = names {
                 NKBare("A tételeid", hue: etelMenuHue, glyph: "star-ink", trailing: "koppints a törléshez") {
@@ -281,7 +281,7 @@ struct EtelListPage: View {
 
     var body: some View {
         NKAreaSubPage(hue: etelMenuHue, crumb: crumb, eyebrow: "Bevásárlás", title: "Bevásárlólista",
-                      sentence: "A jóváhagyott menü hozzávalói, polcok szerint. Pipáld ki, ami a kosárban van.", onBack: close) {
+                      sentence: "A jóváhagyott menü hozzávalói, polcok szerint. Pipáld ki, ami a kosárban van.", scene: "bevasarlas", onBack: close) {
             if let store {
                 EtelListBody(menu: store.menu, openPast: { sub = .past }, openStaples: { sub = .staples }, openMenu: openMenu)
             }

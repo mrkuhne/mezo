@@ -11,8 +11,8 @@ import UIKit
 public enum PCFigure {
     /// The picture of a scene („etel", „iras" …), or nil when the profile gives no sex or the picture is missing.
     public static func name(_ scene: String, sex: String?) -> String? {
-        let who: String
-        switch sex { case "M": who = "m"; case "F": who = "f"; default: return nil }
+        // no sex known (sign-in, a fresh account): a picture of the two of them where the scene has one, else none
+        let who: String = switch sex { case "M": "m"; case "F": "f"; default: "p" }
         let n = "pc-fig-\(scene)-\(who)"
         return PCObject.exists(n) ? n : nil
     }
@@ -27,7 +27,12 @@ extension PCFigure {
         return 1.8
     }
     /// Scenes drawn head to foot: they stand on the card's floor. The others are cut by its lower edge.
-    static func wholeBody(_ scene: String) -> Bool { ["iras", "futas", "piheno", "roplabda", "test"].contains(scene) }
+    static func wholeBody(_ scene: String) -> Bool { standing.contains(scene) }
+    private static let standing: Set<String> = [
+        "iras", "futas", "piheno", "roplabda", "test", "hat", "mell", "lab", "far", "torzs", "ugras", "suly", "joga", "tura", "bicikli",
+        "foci", "kosar", "tenisz", "trx", "cross", "sport", "merleg", "alvas", "cel", "eletmod", "seta", "terheles", "regen", "ebredes",
+        "terem", "szunet", "kihagy",
+    ]
 }
 
 private struct PCFigureSexKey: EnvironmentKey { static let defaultValue: String? = nil }
@@ -164,5 +169,84 @@ public struct PCFigureView: View {
         } else {
             PCObject(object, fallback: fallback, hue: hue, size: height * 0.62, plinth: false).frame(height: height)
         }
+    }
+}
+
+/// The figure in the head of a sheet, a step or a page: no card and no words of its own, so it changes nothing around
+/// it. Cut pictures end on the head's lower edge (`floor` = 0), whole-body ones stand a little above it. It draws nothing
+/// without a picture and at accessibility sizes, where the words need the room. VoiceOver never hears it.
+public struct PCHeadFigure: View {
+    let scene: String
+    let height: CGFloat
+    let maxWidth: CGFloat
+    /// The picture ends in the open, not on an edge: a cut figure then melts away at the bottom.
+    let melts: Bool
+    @Environment(\.pcFigureSex) private var sex
+    @Environment(\.dynamicTypeSize) private var typeSize
+    public init(_ scene: String, height: CGFloat = 132, maxWidth: CGFloat = 132, melts: Bool = false) {
+        self.scene = scene; self.height = height; self.maxWidth = maxWidth; self.melts = melts
+    }
+    public var body: some View {
+        if !typeSize.isAccessibilitySize, let n = PCFigure.name(scene, sex: sex) {
+            let whole = PCFigure.wholeBody(scene)
+            let floor: CGFloat = whole && !melts ? 12 : 0
+            let ratio = PCFigure.ratio(n)
+            let h = min(height - floor, maxWidth * ratio)
+            Image(n, bundle: .main).resizable()
+                .frame(width: h / ratio, height: h)
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0.82), .init(color: melts && !whole ? .clear : .black, location: 1)],
+                                     startPoint: .top, endPoint: .bottom))
+                .padding(.bottom, floor)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+                .id(n)
+                .transition(.opacity)
+        }
+    }
+}
+
+/// A dial (or any head piece) with the figure beside it: the piece keeps its size and moves left to make room; without a
+/// picture it stands alone in the middle, as before.
+public struct PCBeside<Content: View>: View {
+    let scene: String, height: CGFloat, maxWidth: CGFloat, content: Content
+    @Environment(\.pcFigureSex) private var sex
+    @Environment(\.dynamicTypeSize) private var typeSize
+    public init(_ scene: String, height: CGFloat = 190, maxWidth: CGFloat = 140, @ViewBuilder content: () -> Content) {
+        self.scene = scene; self.height = height; self.maxWidth = maxWidth; self.content = content()
+    }
+    public var body: some View {
+        if PCFigure.shows(scene, sex: sex, typeSize: typeSize) {
+            HStack(alignment: .bottom, spacing: 6) {
+                content.frame(maxWidth: .infinity)
+                PCHeadFigure(scene, height: height, maxWidth: maxWidth, melts: true)
+            }
+        } else { content }
+    }
+}
+
+/// A sub-page's large title with the figure standing behind the top edge of the first card. `gap` is the space the page
+/// leaves between its blocks, so the figure reaches the card.
+public struct PCPageLead: View {
+    let title: String, scene: String, height: CGFloat, gap: CGFloat
+    public init(_ title: String, scene: String, height: CGFloat = 148, gap: CGFloat = PC.groupGap) {
+        self.title = title; self.scene = scene; self.height = height; self.gap = gap
+    }
+    public var body: some View {
+        HStack(alignment: .bottom, spacing: 8) {
+            Text(title).font(PCFont.display(30, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
+                .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, gap)
+            PCHeadFigure(scene, height: height, maxWidth: 170).padding(.trailing, 14)
+        }
+        .padding(.top, -20)
+        .padding(.bottom, -gap)
+    }
+}
+
+public extension PCFigure {
+    /// Whether the scene has a picture for this profile: a caller keeps its own graphic when it does not.
+    static func shows(_ scene: String, sex: String?, typeSize: DynamicTypeSize) -> Bool {
+        !typeSize.isAccessibilitySize && name(scene, sex: sex) != nil
     }
 }

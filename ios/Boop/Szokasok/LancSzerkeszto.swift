@@ -44,7 +44,7 @@ struct LancSzerkeszto: View {
 
     private func head(_ c: SzChainView) -> some View {
         VStack(spacing: 10) {
-            VKPageHead(c.title, line: "A lánc szerkesztése").padding(.top, 6).padding(.horizontal, 16)
+            VKPageHead(c.title, line: "A lánc szerkesztése", scene: "szokas").padding(.top, 6).padding(.horizontal, 16)
             VKGlossIcon(symbol: "circle", hue: c.hue.color, size: 26, art: c.hue.art).frame(width: 64, height: 64)
                 .accessibilityHidden(true)
         }

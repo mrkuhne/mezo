@@ -650,7 +650,7 @@ struct RecipeImportSheet: View {
     @FocusState private var typing: Bool
 
     var body: some View {
-        NKSheetFrame(hue: .fuel, eyebrow: model.eyebrow, title: title) {
+        NKSheetFrame(hue: .fuel, eyebrow: model.eyebrow, title: title, scene: "recept") {
             switch model.stage {
             case .input: input
             case .working: working

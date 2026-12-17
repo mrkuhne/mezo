@@ -100,7 +100,7 @@ struct WorkoutAsPlannedSheet: View {
 
     var body: some View {
         VKSheetFrame(tone: .terheles, eyebrow: "Edzés pótlása · \(dayWord)", title: model.workout?.title ?? model.title,
-                     closable: !model.booking) {
+                     closable: !model.booking, scene: "iras") {
             if model.loading {
                 Text("Nézem a terv sorozatait…").font(.subheadline).foregroundStyle(VK.ink2)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)

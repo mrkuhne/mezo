@@ -22,8 +22,14 @@ WHO = dict(m='man', f='woman')
 HAIR = dict(m='sandy golden-brown wavy short hair', f='shoulder-length sandy light-brown hair')
 
 def prompt(scene, sex, s, refs, clear=False):
+    if sex == 'p':  # the two of them together: where the profile's sex is not known yet
+        return ' '.join(['A soft matte 3D character render of the man from image 1 and the woman from image 2 together: exactly the same two faces, hair, skin '
+            'tones, ages and builds, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not cartoons, not a photo. Do not keep the bowls, the poses or the clothes of the references.',
+            s['action'], 'Clothes: ' + s['wear'] + '.', 'The faces are alive: ' + s['gaze'] + ' Eyes focused on one spot with bright catchlights, never a blank stare.',
+            'Correct human anatomy, every hand complete with five natural fingers.', s['frame'], 'Soft key light from the upper left, no cast shadow. Generous empty margin on every side.',
+            ('Fully transparent background' if clear else 'Plain flat very light grey background') + ', only these two people, no furniture, no text, no logo.'])
     t = lambda k: (s.get(f'{k}_{sex}') or s.get(k) or '').replace('{who}', WHO[sex]).replace('{His}', 'His' if sex == 'm' else 'Her') \
-        .replace('{his}', 'his' if sex == 'm' else 'her').replace('{he}', 'he' if sex == 'm' else 'she')
+        .replace('{his}', 'his' if sex == 'm' else 'her').replace('{he}', 'he' if sex == 'm' else 'she').replace('{HIM}', 'him' if sex == 'm' else 'her')
     person = f'the {WHO[sex]} from image {len(refs)}'
     first = (f'Image 1 shows the pose, the clothes and the framing to keep; replace the person in it with {person}. ' if len(refs) > 1 else '')
     return ' '.join(x for x in [
@@ -44,7 +50,7 @@ def main():
         spec, _, ver = spec.partition('#'); spec, _, model = spec.partition('@'); model = model or 'flux'
         spec, _, sib = spec.partition('<')            # `vall-f<raw/s10/x.png` = keep that picture's pose, swap the person
         scene, sex = spec.rsplit('-', 1); s, m = SCENES[scene], MODELS[model]
-        refs = ([sib] if sib else []) + [BASE[sex]]
+        refs = [BASE['m'], BASE['f']] if sex == 'p' else ([sib] if sib else []) + [BASE[sex]]
         name = f'pc-fig-{scene}-{sex}-{rnd}' + (f'-{model}' if model != 'flux' else '') + (f'-{ver}' if ver else '')
         jobs.append(dict(id=name, kind='image', family='PORCELAN', concepts=['porcelan'], screens=[s['screen']], purpose=f'Round 8 scene {scene}',
                          **{k: m[k] for k in ('endpoint', 'unit_price_usd', 'price_usd', 'price_source')},

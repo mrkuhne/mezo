@@ -110,9 +110,15 @@ struct ExerciseFinder<Top: View>: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(config.eyebrow).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
-            Text(config.title).font(.title.weight(.bold)).foregroundStyle(VK.ink)
-                .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+            HStack(alignment: .bottom, spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(config.eyebrow).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+                    Text(config.title).font(.title.weight(.bold)).foregroundStyle(VK.ink)
+                        .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                PCHeadFigure("terem", height: 120, maxWidth: 120, melts: true).padding(.trailing, 44).padding(.top, -40)
+            }
             if let out = config.outgoing {
                 outgoingCard(out).padding(.top, 14)
             }

@@ -88,6 +88,7 @@ struct PTestadatokPage: View {
     @Environment(\.openPick) private var openPick
     @Environment(\.foodClient) private var food
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.pcFigureSex) private var figureSex
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var profile: TDProfile { store.profile ?? TDProfile() }
@@ -126,6 +127,7 @@ struct PTestadatokPage: View {
             } else if let p = store.problem, store.profile == nil {
                 problemCard(p)
             } else {
+                if PCFigure.shows("meres", sex: figureSex, typeSize: typeSize) { PCPageLead("Testadatok", scene: "meres") }
                 hero
                 goalCard
                 learnedCard

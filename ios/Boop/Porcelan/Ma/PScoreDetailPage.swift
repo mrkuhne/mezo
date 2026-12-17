@@ -70,14 +70,18 @@ struct PScoreDetailPage: View {
 
     // MARK: - Hero: the dial on the plinth
 
+    private var scene: String { switch kind { case .terheles: "terheles"; case .regeneracio: "regen"; case .alvas: "ebredes" } }
+
     private func hero(_ c: ScoreDetailContent) -> some View {
         VStack(spacing: 12) {
             Text(kind.title).font(PCFont.group).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
+            PCBeside(scene, height: 196, maxWidth: 150) {
             ZStack(alignment: .bottom) {
                 Ellipse().fill(PC.shade(0.10)).frame(width: 210, height: 26).blur(radius: 8).offset(y: 14)
                     .accessibilityHidden(true)
                 PCDial(value: c.ring.percent.map(Double.init), hue: hue, band: c.ring.pcBand, size: 200,
                        valueText: c.ring.percent.map { "\($0)" }, over: c.ring.over, accessibilityName: kind.title)
+            }
             }
             if !c.heroWord.isEmpty {
                 PCStatusPill(c.heroWord, hue: hue)

@@ -9,7 +9,7 @@ struct WeightStep: View {
 
     var body: some View {
         VKFlowFrame(tone: .terheles, crumb: "Első lépések · Mérlegelés", eyebrow: "Az első mérés", title: "Mennyi ma?",
-                    sub: "Ébredés után, mosdó után a legpontosabb.", onBack: nil) {
+                    sub: "Ébredés után, mosdó után a legpontosabb.", onBack: nil, scene: "merleg") {
             if let p = model.problem { problemCard(onboardingText(p)) }
             VStack(spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {

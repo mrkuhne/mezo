@@ -256,7 +256,7 @@ struct EtelMenuPage: View {
 
     var body: some View {
         NKAreaSubPage(hue: etelMenuHue, crumb: crumb, eyebrow: "Heti menü", title: "A jövő heti menü",
-                      sentence: "Az évad receptjeiből, az évad kereteire. Koppints egy ételre, ha másikat kérsz.", onBack: close) {
+                      sentence: "Az évad receptjeiből, az évad kereteire. Koppints egy ételre, ha másikat kérsz.", scene: "fozes", onBack: close) {
             if let store, let o = store.overview {
                 EtelMenuBody(o: o, menu: store.menu, openRecipes: openRecipes ?? {}, swap: { swapMeal = $0 }, picture: picture)
             } else if store?.empty == true {

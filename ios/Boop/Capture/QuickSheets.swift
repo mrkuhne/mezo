@@ -82,7 +82,7 @@ struct WaterSheet: View {
     static let amounts = [100, 200, 300, 500, 750]
 
     var body: some View {
-        VKSheetFrame(tone: .alvas, eyebrow: quickEyebrow, title: "Víz") {
+        VKSheetFrame(tone: .alvas, eyebrow: quickEyebrow, title: "Víz", scene: "viz") {
             // one card, the amounts inside it (owner 2026-12-07: one card per choice grid)
             VKTintCard(hue: VK.fat, strength: 0.16, padding: 16) {
                 VStack(alignment: .leading, spacing: 14) {
@@ -148,7 +148,7 @@ struct WeightSheet: View {
     }
 
     var body: some View {
-        VKSheetFrame(tone: .regeneracio, eyebrow: quickEyebrow, title: "Súly") {
+        VKSheetFrame(tone: .regeneracio, eyebrow: quickEyebrow, title: "Súly", scene: "merleg") {
             VStack(alignment: .leading, spacing: 12) {
                 VKScale(label: "Súly", value: kg, step: 0.1, range: 30...250, hue: VK.regen2, format: { kgText($0) },
                         onChange: { kg = $0 },
@@ -200,7 +200,7 @@ struct SleepLogSheet: View {
     private var hours: Double? { sleepDurationHours(bedtime: bedText, wakeup: wakeText) }
 
     var body: some View {
-        VKSheetFrame(tone: .alvas, eyebrow: quickEyebrow, title: "Alvás") {
+        VKSheetFrame(tone: .alvas, eyebrow: quickEyebrow, title: "Alvás", scene: "ebredes") {
             VStack(alignment: .leading, spacing: 12) {
                 VKTintCard(hue: VK.alvas, strength: 0.16, padding: 16) {
                     VStack(alignment: .leading, spacing: 14) {
@@ -281,7 +281,7 @@ struct JournalSheet: View {
     private var words: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        VKSheetFrame(tone: .naplo, eyebrow: quickEyebrow, title: "Napló") {
+        VKSheetFrame(tone: .naplo, eyebrow: quickEyebrow, title: "Napló", scene: "iras") {
             VStack(alignment: .leading, spacing: 12) {
                 VKTintCard(hue: VK.alvas2, strength: 0.16, padding: 16) {
                     VStack(alignment: .leading, spacing: 10) {
@@ -332,7 +332,7 @@ struct SupplementsSheet: View {
     @State private var note: String?
 
     var body: some View {
-        VKSheetFrame(tone: .regeneracio, eyebrow: quickEyebrow, title: "Kiegészítők") {
+        VKSheetFrame(tone: .regeneracio, eyebrow: quickEyebrow, title: "Kiegészítők", scene: "kiegeszito") {
             if !store.groupsLoaded {
                 VKSkeletonList("Töltöm a listádat", heights: [170])
             } else if store.groups.isEmpty {

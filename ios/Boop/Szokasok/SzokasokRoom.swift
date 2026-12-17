@@ -61,7 +61,7 @@ struct SzokasokRoom: View {
 
     private var hero: some View {
         VStack(spacing: 12) {
-            VKPageHead("Szokások", line: "Pici lépések, egymásra fűzve").padding(.top, 6).padding(.bottom, 2)
+            VKPageHead("Szokások", line: "Pici lépések, egymásra fűzve", scene: "szokas").padding(.top, 6).padding(.bottom, 2)
             if !store.chains.isEmpty {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 28) { ForEach(store.chains) { heroChain($0) } }

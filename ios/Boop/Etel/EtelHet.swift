@@ -667,7 +667,7 @@ struct HetDaySheet: View {
     private var title: String { day.isToday ? "Ma" : day.name }
 
     var body: some View {
-        NKSheetFrame(hue: .fuel, eyebrow: hetDateLabel(day.date), title: title) {
+        NKSheetFrame(hue: .fuel, eyebrow: hetDateLabel(day.date), title: title, scene: "etkezik") {
             if let d = loaded { content(d) }
             else if let problem {
                 EtelSheetCard(label: "A NAP") {

@@ -76,13 +76,6 @@ struct PorcelanShell: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var tab: PCTab { PCTab(rawValue: tabRaw) ?? .ma }
-    /// The character is the user's mirror: the profile's sex field picks it, never a name or a photo.
-    private var figureSex: String? {
-        #if DEBUG
-        if let s = UserDefaults.standard.string(forKey: "pcSex") { return s }
-        #endif
-        return testadatok?.profile?.sex
-    }
     private var chrome: PCChromeState { chromes[tab] ?? chromes[.ma]! }
     private var pushed: Bool { !(paths[tab] ?? []).isEmpty }
 
@@ -129,7 +122,6 @@ struct PorcelanShell: View {
             }
         }
         .ignoresSafeArea(.keyboard)
-        .environment(\.pcFigureSex, figureSex)
         .task(id: testadatok != nil) { await testadatok?.loadProfile() }
         .task(id: chrome.day) { await followDay() }
         .task(id: tabRaw) { await mount() }

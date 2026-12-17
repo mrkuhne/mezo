@@ -132,6 +132,9 @@ struct PMaPage: View {
         }
         #if DEBUG
         .task { if UserDefaults.standard.bool(forKey: "maCalendar") { calendarOpen = true } }
+        .task(id: szokasok?.snapshot != nil) {
+            if UserDefaults.standard.bool(forKey: "previewSzokasok"), szokasok?.snapshot != nil { szokasokRoom = true }
+        }
         #endif
     }
 

@@ -163,11 +163,11 @@ struct TDWizard: View {
 
     /// One step's frame: the lit head with its crumb, the progress dots, the content, the button.
     private func frame<C: View>(tone: VKHeroTone, eyebrow: String, title: String, sub: String, button: String = "Tovább",
-                                enabled: Bool = true, action: (() -> Void)? = nil, @ViewBuilder content: () -> C) -> some View {
+                                enabled: Bool = true, scene: String? = nil, action: (() -> Void)? = nil, @ViewBuilder content: () -> C) -> some View {
         let back = path.back(from: step)
         let pos = path.position(of: step)
         return VKFlowFrame(tone: tone, crumb: "Beállítás · \(pos.index) / \(pos.count)", eyebrow: eyebrow, title: title, sub: sub,
-                           onBack: back.map { b in { go(b) } }) {
+                           onBack: back.map { b in { go(b) } }, scene: scene) {
             TDProgressDots(index: pos.index, count: pos.count).padding(.bottom, 4)
             content()
             if loadFailed {
@@ -183,7 +183,7 @@ struct TDWizard: View {
 
     private var welcome: some View {
         frame(tone: .regeneracio, eyebrow: "Vezetett beállítás", title: "Állítsuk be együtt",
-              sub: "Pár perc, és pontos lesz a napi kereted.", button: "Kezdjük") {
+              sub: "Pár perc, és pontos lesz a napi kereted.", button: "Kezdjük", scene: "tervez") {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(alignment: .top, spacing: 12) {
                     VKBoopDot(size: 34)
@@ -219,7 +219,7 @@ struct TDWizard: View {
         let known = profile.sex != nil && profile.heightCm != nil && profile.birthDate != nil
         return frame(tone: .regeneracio, eyebrow: "Rólad", title: "Alapadatok",
                      sub: known ? "A meglévő adataidat töltöttem ki. Javítsd, ha nem stimmel." : "Ebből számolom, mennyit éget a tested.",
-                     action: saveBasics) {
+                     scene: "profil", action: saveBasics) {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Nem").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
@@ -289,7 +289,7 @@ struct TDWizard: View {
     private var weightStep: some View {
         frame(tone: .terheles, eyebrow: "Mérlegelés", title: "Mai súly és testzsír",
               sub: startWeight == nil ? "Még nincs mérésed. Állítsd be a mai súlyodat." : "A legutóbbi méréseddel töltöttem ki.",
-              button: weightChanged ? "Rögzítem és tovább" : "Ez a mai, tovább", action: saveWeight) {
+              button: weightChanged ? "Rögzítem és tovább" : "Ez a mai, tovább", scene: "merleg", action: saveWeight) {
             VStack(spacing: 8) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(tdKg(weight)).font(.system(size: 60, weight: .semibold, design: .rounded)).monospacedDigit()
@@ -373,7 +373,7 @@ struct TDWizard: View {
 
     private var lifestyle: some View {
         frame(tone: .regeneracio, eyebrow: "Életmód", title: "Milyen egy átlagos napod?",
-              sub: "Edzés nélkül értem: munka, közlekedés, otthon. Az edzéseket külön számolom.",
+              sub: "Edzés nélkül értem: munka, közlekedés, otthon. Az edzéseket külön számolom.", scene: "eletmod",
               action: { saveProfile(profile.activityLevel == activity.rawValue ? TDProfileEdit() : TDProfileEdit(activityLevel: activity.rawValue)) }) {
             ForEach(TDActivity.allCases) { a in
                 TDChoiceCard(art: a.art, symbol: a.symbol, hue: VK.regen, title: a.title, line: a.line, on: activity == a) {
@@ -388,7 +388,7 @@ struct TDWizard: View {
     // MARK: 5 Cél
 
     private var goal: some View {
-        frame(tone: .terheles, eyebrow: "Cél", title: "Merre tartasz?", sub: "Ezt bármikor átírhatod a Testadatok oldalon.") {
+        frame(tone: .terheles, eyebrow: "Cél", title: "Merre tartasz?", sub: "Ezt bármikor átírhatod a Testadatok oldalon.", scene: "cel") {
             TDGoalPicker(trajectory: $trajectory, target: $target, weight: weight)
         }
     }
@@ -398,7 +398,7 @@ struct TDWizard: View {
     private var tempoStep: some View {
         let ok: Bool = if case .success(let p)? = previews?[tempo] { p.after.paceVerdict != "aggressive" } else { false }
         return frame(tone: .terheles, eyebrow: "Tempó", title: "Milyen gyorsan?",
-                     sub: "\(tdKg(weight)) → \(tdKg(target)) kg. A Közepes a legtöbbeknek jól tartható.", enabled: ok) {
+                     sub: "\(tdKg(weight)) → \(tdKg(target)) kg. A Közepes a legtöbbeknek jól tartható.", enabled: ok, scene: "futas") {
             TDTempoCards(trajectory: trajectory, previews: previews, tempo: $tempo)
         }
     }
@@ -407,7 +407,7 @@ struct TDWizard: View {
 
     private var sleep: some View {
         frame(tone: .alvas, eyebrow: "Alvás", title: wake ? "Mikor kelsz?" : "Mikor fekszel le?",
-              sub: "Az alvásigényt az edzéseidből számolom, az időpontot te adod meg.") {
+              sub: "Az alvásigényt az edzéseidből számolom, az időpontot te adod meg.", scene: wake ? "ebredes" : "alvas") {
             TDAnchorPicker(wake: $wake, time: $anchor, needMin: needMin)
         }
     }
@@ -422,7 +422,7 @@ struct TDWizard: View {
 
     private var summary: some View {
         frame(tone: .regeneracio, eyebrow: "Összegzés", title: "Így állítom be",
-              sub: "Nézd át, és mentsd. A cél csak most változik.", button: "Mentés", enabled: chosen != nil, action: save) {
+              sub: "Nézd át, és mentsd. A cél csak most változik.", button: "Mentés", enabled: chosen != nil, scene: "siker", action: save) {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Új napi keret").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                 if let p = chosen {

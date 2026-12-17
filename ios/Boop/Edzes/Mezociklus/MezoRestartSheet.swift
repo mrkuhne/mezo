@@ -15,7 +15,7 @@ struct MezoRestartSheet: View {
     var body: some View {
         let stats = MezociklusokModel.restartStats(running: card)
         VKSheetFrame(tone: .terheles, eyebrow: "Mezociklus · újraindítás", title: "Újrakezded ma az 1. héttől?",
-                     closable: !model.busy) {
+                     closable: !model.busy, scene: "tervez") {
             Text("A „\(card.title)” a mostani állapotával, minden módosításoddal együtt indul újra. A mostani futam (\(stats.week). hét \(mezoOf(stats.of))) lezárul, és zárójelentéssel megmarad a lezártak között.")
                 .font(.body).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
