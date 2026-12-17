@@ -341,9 +341,11 @@ A switch whose prerequisite is off behaves as off (checked in code, logged once 
   turn yields that passes the 2.1 gate (subject self, asserted) is persisted — **including health and relationship**,
   because the request itself is his consent; inferred / low confidence also persisted, marked „(te kérted)”. Nothing
   extractable → the reply says it could not find what to remember (one short line, no fact).
-- **Visible:** auto-learned and remembered facts appear in the existing „Megjegyeztem” chip under the answer with
-  „Visszavonom” (no new element). Tudás: an auto-learned fact row carries a small „magától” mark (look per the
-  approved spike); a filter or section only if the spike shows it reads better.
+- **Visible (spike 2026-12-17, branch `spike/atlas-phase-2`, never merged):** auto-learned and remembered facts appear
+  in the existing „Megjegyeztem” chip under the answer with „Visszavonom” (no new element). The list he asked for
+  already exists: the Tudás page's „Frissen tanultam” row (last two weeks) shows them. On the fact's own page the
+  existing source chip reads „magától tanultam” (remembered: „te kérted”), and the existing „Felejtsd el” revokes it.
+  No new screen, section or filter.
 - **Gate to switch on:** paid run 2 (≤ 3 USD cap, narrowed set) measures auto-learning precision on the real
   extractor: **≥ 95 %** of auto-persisted facts genuine, **0** sensitive auto-persisted, 0 third-party. Below → stays
   off, the policy is tightened, no second paid run without asking.
@@ -354,7 +356,8 @@ A switch whose prerequisite is off behaves as off (checked in code, logged once 
       `autoLearnedRecall` reported; revoked facts relearned 0 (exact + paraphrase); every earlier metric unchanged.
 - [ ] Paid run 2 done (cost recorded, ≤ 3 USD): precision ≥ 95 %, sensitive 0, plus the 1.4 real-model
       user-only-evidence check and the 1.3 paraphrase threshold check deferred to this run.
-- [ ] iOS per the approved spike: chip with „Visszavonom” on auto-learned facts, the „magától” mark in Tudás;
+- [ ] iOS per the approved spike: chip with „Visszavonom” on auto-learned facts, source chip „magától tanultam” /
+      „te kérted” on the fact page, auto-learned facts in „Frissen tanultam”;
       Dynamic Type XXXL, VoiceOver („Visszavonom” as an action), smallest width, reduced motion; `xcodebuild test`
       green; installed on the phone and walked through.
 - [ ] Docs: `MEMORY_LIFECYCLE_SPEC.md` (auto + remember), `MEMORY_SECURITY_AND_PRIVACY.md` (consent model),
@@ -385,9 +388,10 @@ A switch whose prerequisite is off behaves as off (checked in code, logged once 
 4. **Pénz:** a 2. fizetős mérés (a három közül a második) a szakasz végén, 3 dolláros kemény plafonnal, a meglévő
    OpenAI-kulccsal. Működés közben: a tények kinyerése kicsit hosszabb választ kér az olcsó modelltől, és kétes
    esetben fordulónként legfeljebb egy plusz olcsó hívás — havonta centekben mérhető.
-5. **iPhone:** a szimulátoros minta (mellékelve) szerinti két apró elem: az „Ezt váltja / pontosítja / lezárja” sor a
-   javaslaton, és a „magától” jel a Tudás oldalon; a magától tanult tény a meglévő „Megjegyeztem” csempén jelenik meg
-   a meglévő „Visszavonom” gombbal.
+5. **iPhone (a mellékelt szimulátoros minta szerint, új képernyő nélkül):** egy szürke sor a javaslaton („Ezt váltja: …”,
+   később „Ezt pontosítja / lezárja: …”) a beszélgetésben és az „A heted” kártyán; a magától tanult tény a meglévő
+   „Megjegyeztem” csempén jelenik meg a meglévő „Visszavonom” gombbal, a Tudás oldal meglévő „Frissen tanultam”
+   sorában, és a tény lapján a forrás „magától tanultam” (a meglévő „Felejtsd el” gombbal).
 6. **Nem kérek most:** éles adat módosítását és a kapcsolók élesítését — azt a szakasz végén, a fizetős mérés
    eredményével és pontos listával kérem. Az automatikus tanulás csak akkor kerülhet a kérésbe, ha a mérés legalább
    95 %-os pontosságot és nulla érzékeny tévedést mutat.
