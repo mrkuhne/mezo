@@ -9227,8 +9227,10 @@ paths:
       operationId: forgetLearned
       summary: >-
         S8 — forget everything this conversation taught, permanently (veto,
-        never re-learned from the same text). The forgotten items are appended
-        to the triggering message forget list.
+        never re-learned from the same text). With a trigger message the
+        forgotten items are appended to that message's forget list. Atlas 1.3
+        (F04): the conversation drawer sends no body (forget + delete); then no
+        message receives a copy of the forgotten text.
       parameters:
         - name: conversationId
           in: path
@@ -9237,7 +9239,7 @@ paths:
             type: string
             format: uuid
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema:

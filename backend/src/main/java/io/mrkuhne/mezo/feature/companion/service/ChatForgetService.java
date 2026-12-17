@@ -70,15 +70,21 @@ public class ChatForgetService {
     }
 
     /** The widen step: forget every live item of every user message of the conversation, and
-     *  append them to the triggering message's forget envelope (turn-memory shows them there). */
+     *  append them to the triggering message's forget envelope (turn-memory shows them there).
+     *  Atlas 1.3 (F04): {@code triggerMessageId} null = the drawer's "elfelejt + töröl", which has
+     *  no triggering message — everything is forgotten the same way, and no message gets a copy. */
     @Transactional
     public List<ChatMemoryItem> forgetAll(UUID userId, UUID conversationId, UUID triggerMessageId) {
         conversationService.getOwned(userId, conversationId);
-        AiMessageEntity trigger = turnMemoryService.ownedUserMessage(userId, conversationId, triggerMessageId);
+        AiMessageEntity trigger = triggerMessageId == null ? null
+                : turnMemoryService.ownedUserMessage(userId, conversationId, triggerMessageId);
         List<UUID> rows = turnMemoryService.userMessageIds(userId, conversationId);
         rows.forEach(this::block);
         forgetMentions(userId, rows);
         List<ChatMemoryItem> forgotten = forgetItems(userId, turnMemoryService.liveItemsOf(userId, rows));
+        if (trigger == null) {
+            return forgotten;
+        }
         AiMessageEntity fresh = messageRepository.findById(trigger.getId()).orElseThrow();
         fresh.setForgottenMemories(ForgottenMemoriesEnvelope.append(fresh.getForgottenMemories(), forgotten));
         fresh.setExtractionBlocked(true);
