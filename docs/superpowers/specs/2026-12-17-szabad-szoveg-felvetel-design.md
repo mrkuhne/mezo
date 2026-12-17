@@ -79,12 +79,13 @@ One Hungarian text, saved as a file and put into the ticket with his original wo
 | Investigate before answering; do not guess about unread code | **Amit megnéztem** (files, data, pictures) | ● | ● |
 | Constraints, what must not change | **Marad** | ● | ● |
 | A check that returns pass or fail, with evidence | **Kész, ha** (tick list) | ● | ● |
+| Give it a failing test to work against | **Teszt**: the test that shows the bug or pins the rule, or „nem kell, mert …” | ● | ● |
 | Point to an existing pattern | **Minta** | ○ | ● |
 | Only what was asked; no extras | **Az én ötletem** (machine additions, kept apart from his words) | ○ | ● |
 | State a preference when two ways are reasonable; interview for the rest | **Kérdés / döntés** | ○ | ● |
 | Plan, saved state, git checkpoints for long work | **Lépések** | – | ● |
 | Set the scope and limits up front | **Mekkora és mibe kerül** (time, number of sessions, money; what he will have at the end) | – | ● |
-| Review by a fresh context | one reviewer who did not write it | – | ○ |
+| Review by a fresh context | **Átnézés**: one agent that did not write it, its findings and the fixes | – | ● (at the end) |
 
 Deliberately left out, because the same pages advise against them: capital-letter bans, long prescribed step lists,
 „think hard” phrases, acting on every reviewer remark.
@@ -109,11 +110,16 @@ changes what he gets, costs money or cannot be undone).
 | `PreToolUse` on file edits and on shell commands that write files | While the brief is missing, older than the last `/flow`, or has an empty ● field: refuses, naming the missing field. Once per request it also asks for the short summary (§3.2) before the first edit. In a public repository a personal value from his message is stopped on its way to a ticket, commit or file |
 | `Stop` | If files were edited and *Kész, ha* has open items while the brief does not say it waits for the owner: one reminder, then lets go. The same single reminder if the last message lacks the link |
 
+Since 2026-12-17 evening (owner: „Építsd be”, ticket `ai-workflow-11`): if *Teszt* names a test, the first code edit waits
+once for it. Finished code without a touched test file, or `közepes`/`nagy` code without an independent review written
+under *Átnézés*, gets the `Stop` reminder. So does work that was announced but never started.
+
 Sessions without `/flow` are never touched. Brief, memory and scratch files are exempt. Any internal error → silent
 pass, so a fault cannot block work. Briefs: `~/Applications/Personal/feladatlapok/<project>/<date>-<session>.md` (not under
 `~/.claude`: Claude Code guards that folder and would ask before every write).
 **Limits:** the script checks that a field is filled, not that it is good; shell writes are recognised by the usual forms only
-(28 % of a week's shell commands wrote files, so leaving them out was not an option); personal values by number and unit only.
+(28 % of a week's shell commands wrote files, so leaving them out was not an option); personal values by number and unit only. It
+sees that a test file was touched and that a review agent ran, not how good they are.
 
 ### 3.4 The taste page — `docs/IZLES.md` per project (Mezo first, ≤ 70 lines, Hungarian)
 *Így néz ki most az app* · *Mindig* · *Soha* · *Szövegek* · *Még nyitott*. Each line carries its decision number. A
