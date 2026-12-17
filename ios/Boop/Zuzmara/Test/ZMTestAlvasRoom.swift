@@ -29,6 +29,7 @@ struct ZMTestAlvasRoom: View {
                     .padding(.top, 62)
                 night(c).zmReveal(0)
                 ZMPillToggle(Self.tabs, selection: $tab)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .frame(maxWidth: .infinity).padding(.vertical, 4)
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel("Nézet")

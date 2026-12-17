@@ -16,7 +16,6 @@ struct ZMTestSleepTile: View {
     let onLog: () -> Void
 
     @Environment(\.zmWeather) private var weather
-    @ScaledMetric(relativeTo: .largeTitle) private var lengthSize: CGFloat = 31
 
     private var hasNights: Bool { !sleep.nights.compactMap({ $0 }).isEmpty }
     private var waiting: Bool { loading && sleep.lastNight == nil }
@@ -101,7 +100,7 @@ struct ZMTestSleepTile: View {
             .zmShimmer()
         } else if let night = sleep.lastNight {
             VStack(spacing: 5) {
-                Text(night).font(.system(size: lengthSize, weight: .light).monospacedDigit())
+                Text(night).font(.system(size: 31, weight: .light).monospacedDigit())   // fixed: the ring is a picture (VoiceOver reads the length)
                     .foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
                 if let t = sleep.times {
                     Text(t).font(.footnote.weight(.medium).monospacedDigit()).foregroundStyle(.white.opacity(0.82))

@@ -349,7 +349,7 @@ struct ZMTestWatchTile: View {
             }
         } else {
             Text(hero.headline).font(.system(.headline, design: .serif).weight(.medium)).foregroundStyle(ZM.ink)
-                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                .lineLimit(type.isAccessibilitySize ? nil : 2).fixedSize(horizontal: false, vertical: true)
         }
     }
 
