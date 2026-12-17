@@ -34,6 +34,8 @@ struct ZMTestPage: View {
     @State private var wizard = false
     /// The once-only nudge was answered on this phone for this account.
     @State private var nudgeDone = true
+    /// The Egészségfigyelő page (pushed from the watch tile).
+    @State private var vitalsOpen = false
 
     private var hold: Bool { ReviewSwitch.holdLoading }
     private var today: String { vitals?.today.isEmpty == false ? vitals!.today : testDay(Date()) }
@@ -65,7 +67,7 @@ struct ZMTestPage: View {
                         .vkZoomSource(ShellPage.testadatok(.page), radius: ZM.radius)
                 }
                 .zmReveal(1)
-                ZMTestWatchWindow(hero: s.hero, onConnect: { connecting = true }).zmReveal(2)
+                ZMTestWatchTile(hero: s.hero, onOpen: { vitalsOpen = true }, onConnect: { connecting = true }).zmReveal(2)
                 if showNudge {
                     ZMTestNudge(onStart: { answerNudge(); wizard = true }, onLater: answerNudge)
                         .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.97)))
@@ -95,6 +97,9 @@ struct ZMTestPage: View {
         .onChange(of: ritmus?.weightTick) { Task { await suly?.load(force: true) } }
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load() } } }
         .connectCover(link, isPresented: $connecting)
+        .navigationDestination(isPresented: $vitalsOpen) {
+            ZMTestVitalsPage(state: state, onConnect: { connecting = true })
+        }
         .sheet(isPresented: $calendarOpen) {
             VKCalendarSheet(selected: pastDay.flatMap(testNoon) ?? Date(), hue: .regeneracio, latest: Date()) { picked in
                 calendarOpen = false

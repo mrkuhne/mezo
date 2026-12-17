@@ -20,8 +20,12 @@ struct AlvasRoom: View {
     private static let hue = VK.alvas2
 
     var body: some View {
+        if ZMLook.isOn { ZMTestAlvasRoom(brief: brief, ctx: ctx, onLink: onLink) } else { classic }   // Atlas · Zúzmara
+    }
+
+    private var classic: some View {
         let c = maiCopy(brief, .alvas)
-        ScrollView {
+        return ScrollView {
             VStack(spacing: VK.gap) {
                 hero(c)
                 VStack(spacing: VK.gap) {
