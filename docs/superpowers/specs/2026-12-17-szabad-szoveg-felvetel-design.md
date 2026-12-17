@@ -154,7 +154,7 @@ may not pick up new hooks; several docs name the `boop` skill and the retired on
 
 ### Kész, ha…
 - [x] Gate tests green; a session without `/flow` is unaffected. *(129 of 129 tracker and gate tests; independent review ran unarmed input)*
-- [x] Trial: 7 of 7 work requests have a brief with every ● field before the first file edit; the question gets a plain answer. *(11 of 11 work runs, complete before the first edit; the question got no brief. One large run tried an edit first and was refused)*
+- [x] Trial: 7 of 7 work requests have a brief with every ● field before the first file edit; the question gets a plain answer. *(15 of 15 work runs, complete before the first edit; the question got no brief. One large run tried an edit first and was refused)*
 - [x] Every trial answer with a brief ends with a link that opens the full brief in the browser, in both projects. *(Mezo and AdForge pages answer 200; every work run showed its link)*
 - [x] A test brief with a health value: the value is on the local page and not in the Mezo ticket. *(first run leaked the invented value into the ticket → note + check added; repeat run wrote „[személyes adat]”)*
 - [x] `/flow` works in Mezo and in at least one other project. *(AdForge)*
