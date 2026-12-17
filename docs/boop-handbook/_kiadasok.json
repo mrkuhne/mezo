@@ -3513,5 +3513,19 @@
     ],
     "mi_valtozott": "Ha a Tanács egy rólad szóló régi állítás törléséről dönt, külön ki kell mondania, hogy töröl vagy csak gyengít. Ha ez nem egyértelmű, az állítás változatlanul marad. Egy gyengítés akkor sem erősíthet meg egy állítást, ha egy Tanácson belül kétszer kerül sorra. A Tanács jegyzőkönyvében minden ilyen döntés saját sort kap. A telefonon nincs teendő.",
     "verzio": "3.130.1"
+  },
+  "fcf03aeb7": {
+    "cim": "A chat minden futásodat megtalálja",
+    "datum": "2026-12-17",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.493"
+    ],
+    "mi_valtozott": "Ha megkérdezed Boopot, hányszor vagy mikor futottál, a telefonon sportként rögzített futásokat is megtalálja, nem csak a futóprogram edzéseit. A napi összefoglaló is futásként számolja őket. A modellek összehasonlításánál a pontozó mostantól látja, milyen adatokat kért le a chat; új mérés még nem készült.",
+    "verzio": "3.130.3"
   }
 }
