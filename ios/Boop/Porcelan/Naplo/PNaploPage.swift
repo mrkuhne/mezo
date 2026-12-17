@@ -3,9 +3,9 @@ import BoopCore
 import BoopDesign
 
 /// **Napló in Porcelán** (experiment mezo-r36n9.438): how am I, what happened? The same stores, rules, sheets and
-/// covers as `NaploPage` (same init) — only the face is new: the day's four moments on the plinth, Atlas's line about
-/// the day, the averages as a free carousel, the manual rows as a raised shelf, the automatic ones pressed in, the
-/// journal as a writing well. The selected day is the shell's (`PCChromeState.day`); `selected == nil` is today.
+/// covers as `NaploPage` (same init) — only the face is new: the day's four moments, right under them the
+/// journal as a writing well, the averages as a free carousel, the manual rows as a raised shelf, the automatic ones
+/// pressed in; no Atlas message here (owner, 2026-12-17). The selected day is the shell's (`PCChromeState.day`); `selected == nil` is today.
 struct PNaploPage: View {
     let onTab: (VKTab) -> Void
     /// „A heted”: the door opens the weekly page.
@@ -15,13 +15,11 @@ struct PNaploPage: View {
     @Environment(AHetedStore.self) private var aHeted: AHetedStore?
     @Environment(RitmusEnvironment.self) private var env: RitmusEnvironment?
     @Environment(MorningStore.self) private var morning: MorningStore?
-    @Environment(DayReviewStore.self) private var dayReviews: DayReviewStore?
     @Environment(\.foodClient) private var food
     @Environment(\.openPick) private var openPick
     @Environment(\.openAccount) private var openAccount
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var etel = EtelStore()
     /// The day's Kaja score — the same number the Kaja page shows.
     @State private var kaja: KajaDay?
@@ -63,9 +61,6 @@ struct PNaploPage: View {
         // a page opened later, or another page's pick, moves this page to the shared day
         .task(id: "\(chrome?.day.map(maDayString) ?? "")|\(env != nil)") { syncFromChrome() }
         .onChange(of: chrome?.day) { syncFromChrome() }
-        .task(id: "\(selected ?? "")|\(env != nil)|\(dayReviews != nil)") {
-            if let env, let d = selected, d != env.today { await dayReviews?.load(d) }
-        }
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await refresh() } } }
         .onChange(of: env?.mealDraftsTick) { Task { await loadFood() } }
         .animation(reduceMotion ? PCMotion.fade : PCMotion.component, value: selected)
@@ -226,59 +221,19 @@ struct PNaploPage: View {
             onCatchUp: { slot in catchUpCover = NaploFourCover(date: d, slot: slot) },
             onNew: isToday ? { openPick(.cover(.checkin)) } : nil)
 
-        atlasLine(env, day: d, isToday: isToday, moments: moments, averages: averages, ledger: ledger)
-
-        if !averages.isEmpty { PNaploAverageTiles(items: averages) }
-
-        if let aHeted { PNaploHetedDoor(store: aHeted, onOpen: onHeted) }   // right under the day's check-ins
-
-        manualRows(env, day: d, isToday: isToday)
-
+        // writing comes right after the check-ins (owner, 2026-12-17)
         PNaploJournalWell(lines: ledger.journal, calendar: env.calendar, draft: $draft, typing: $typing,
                               saving: saving, problem: journalProblem,
                               onSave: { Task { await saveJournal(env) } }, onLonger: { journalOpen = true },
                               isToday: isToday)
 
+        if !averages.isEmpty { PNaploAverageCarousel(items: averages) }
+
+        if let aHeted { PNaploHetedDoor(store: aHeted, onOpen: onHeted) }   // right under the day's check-ins
+
+        manualRows(env, day: d, isToday: isToday)
+
         autoRows(env, day: d, brief: brief?.date == d ? brief : nil)
-    }
-
-    // MARK: - Atlas's line about the day
-
-    /// Atlas on a past day: his own text when there is one (with the day's highlights); otherwise one plain sentence
-    /// built from what the day holds. Never a made-up number.
-    @ViewBuilder private func atlasLine(_ env: RitmusEnvironment, day d: String, isToday: Bool, moments: [DayFour.Moment],
-                                        averages: [NaploDayAverage], ledger: DayLedger) -> some View {
-        if !isToday, let review = dayReviews?.review(for: d) {
-            VStack(alignment: .leading, spacing: 10) {
-                PCAtlasNote(text: review.good + (review.next.map { "\n\nMásnapra: \($0)" } ?? ""))
-                if !review.chips.isEmpty {
-                    ScrollView(.horizontal) {
-                        HStack(spacing: 8) {
-                            ForEach(review.chips, id: \.self) { chip in
-                                PCStatusPill(chip.label, hue: chip.tone == .good ? .recovery : (chip.tone == .watch ? .load : .neutral))
-                            }
-                        }
-                        .padding(.horizontal, 2)
-                    }
-                    .scrollIndicators(.hidden)
-                }
-            }
-        } else if let line = plainLine(moments: moments, averages: averages, ledger: ledger, isToday: isToday) {
-            PCAtlasNote(text: line)
-        }
-    }
-
-    private func plainLine(moments: [DayFour.Moment], averages: [NaploDayAverage], ledger: DayLedger, isToday: Bool) -> String? {
-        let done = moments.filter { if case .done = $0.state { true } else { false } }.count
-        let lines = ledger.journal.filter { !($0.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.count
-        guard done > 0 || lines > 0 else {
-            return nil   // the empty-state sentence is hidden: the primary button already says what to do
-        }
-        var parts = ["a négy bejelentkezésből \(done) kész"]
-        if let e = averages.first(where: { $0.id == "energy" })?.day { parts.append("az energiád átlaga \(naploOneDecimal(e))") }
-        if lines > 0 { parts.append("\(lines) naplósor") }
-        let sentence = parts.joined(separator: ", ")
-        return (isToday ? "Eddig " : "Ezen a napon ") + sentence + "."
     }
 
     // MARK: - Manual rows

@@ -56,7 +56,7 @@ extension VKTab {
 
 /// **The Porcelán shell**: five equal main pages — Ma · Étel · Napló · Edzés · Test — each with its own navigation
 /// stack, under one floating bar (`PCNavBar`) that also carries the Atlas entry and the „+". Scrolling a page down
-/// folds the bar into the active page's icon and the „Kérdezd Atlastól" field. Everything a page pushes is the
+/// folds the bar into the active page's icon and the „Kérdezz Atlastól" field. Everything a page pushes is the
 /// existing `ShellPage` set, so no route of the shipping shell is lost; `ShellView` still owns every sheet and cover.
 struct PorcelanShell: View {
     @SceneStorage("ptab") private var tabRaw = PCTab.ma.rawValue
@@ -102,7 +102,7 @@ struct PorcelanShell: View {
             }
             if !pushed {
                 PCBarFloor(skin: tab.skin, tall: !chrome.folded)
-                    .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: chrome.folded)
+                    .animation(reduceMotion ? PCMotion.fade : PCMotion.fold, value: chrome.folded)
                     .overlay(alignment: .bottom) {
                         PCNavBar(selected: tab, folded: chrome.folded,
                                  onSelect: { t in if t == tab { paths[t] = [] } else { select(t) } },

@@ -1453,7 +1453,7 @@ struct PreviewTransport: ClientTransport {
         guard let offset = pastCheckInDays.keys.first(where: { dayString(offset: $0) == date }), let list = pastCheckInDays[offset] else { return "[]" }
         let items = list.map { c -> String in
             let at = Calendar.current.date(bySettingHour: c.hour, minute: 10, second: 0, of: Calendar.current.date(byAdding: .day, value: offset, to: Date()) ?? Date()) ?? Date()
-            return #"{"id":"\#(UUID().uuidString.lowercased())","date":"\#(date)","slotTime":"\#(c.slot)","state":"done","energy":\#(c.energy),"savedAt":"\#(ISO8601DateFormatter().string(from: at))"}"#
+            return #"{"id":"\#(UUID().uuidString.lowercased())","date":"\#(date)","slotTime":"\#(c.slot)","state":"done","energy":\#(c.energy),"mood":\#(min(10, c.energy + 1)),"stress":\#(max(1, 10 - c.energy)),"body":\#(c.energy),"savedAt":"\#(ISO8601DateFormatter().string(from: at))"}"#
         }
         return "[" + items.joined(separator: ",") + "]"
     }

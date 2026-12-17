@@ -161,3 +161,16 @@ because the ground already wears the hue). Today is a thin ring, Porcelán's own
 - Review switch: `-previewEtelSub score|quality|glucose|factors|goals`.
 
 Known: the single factor page and the meal page are still the shipping look. Stills: `screens/kor5-*`.
+
+## Round 6 — Napló order and the bar's motion (owner, 2026-12-17)
+
+- **Napló:** no Atlas message. Order: check-ins → writing → averages → „A heted" → manual rows → automatic rows. A past
+  day's written review therefore has no place on Napló any more; Ma shows yesterday's.
+- **Averages:** `PNaploAverageCarousel`, one pastel card per answer, always open: icon, name, average, trend and the
+  four moments. Large text stacks the cards. The sample check-ins now carry mood, stress and body too.
+- **Bottom bar:** the move was there but ran in about 0.2 s with the Atlas row sliding over the icons. Now one number
+  (`PCNavBarBody.p`, `PCMotion.fold`, 0.55 s) drives every piece in turn: icons fade, the tray closes, the row narrows
+  and sinks in; opening runs back. It can turn mid-way. Reduce Motion cross-fades.
+- **Words:** „Kérdezz Atlastól", also in the chat field (Porcelán only).
+
+Stills: `screens/kor6-*` (the bar's frames from a recording).

@@ -41,7 +41,7 @@ public enum PCTab: String, CaseIterable, Sendable, Identifiable {
 /// What the pages tell the frame: whether the bar is folded, and the one day the whole app looks at.
 @MainActor @Observable
 public final class PCChromeState {
-    /// The bottom bar is folded into the active tab's icon and the „Kérdezd Atlastól" field.
+    /// The bottom bar is folded into the active tab's icon and the „Kérdezz Atlastól" field.
     public var folded = false
     /// The selected day, shared by all five pages; nil = today (so midnight never strands a page on yesterday).
     public var day: Date?
@@ -366,10 +366,11 @@ struct PCHeaderShelf: View {
 
 // MARK: - Bottom navigation
 
-/// The bottom navigation: the „Kérdezd Atlastól" row above, under it one porcelain tray with the five pages and the „+"
+/// The bottom navigation: the „Kérdezz Atlastól" row above, under it one porcelain tray with the five pages and the „+"
 /// (owner, 2026-12-17: one row of seven things was crowded). Folded (the page scrolled down) the tray shrinks into the
 /// active page's icon and the Atlas row glides down between it and the „+"; a tap on the icon — or scrolling up — opens
-/// it again. The Atlas row is the same view in both places, so it moves on one spring, turnable mid-way.
+/// it again. One number drives the whole move (`PCNavBarBody.p`), so every piece stays in step and it can turn back
+/// mid-way. Reduce Motion: the two states cross-fade.
 public struct PCNavBar: View {
     let selected: PCTab
     let folded: Bool
@@ -378,7 +379,6 @@ public struct PCNavBar: View {
     let onAsk: () -> Void
     let onPlus: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Namespace private var seat
 
     public init(selected: PCTab, folded: Bool, onSelect: @escaping (PCTab) -> Void, onUnfold: @escaping () -> Void,
                 onAsk: @escaping () -> Void, onPlus: @escaping () -> Void) {
@@ -386,79 +386,129 @@ public struct PCNavBar: View {
         self.onAsk = onAsk; self.onPlus = onPlus
     }
 
-    private let height: CGFloat = 60
-    private let gap: CGFloat = 8
-    private let askHeight: CGFloat = 48
-
     public var body: some View {
-        ZStack(alignment: .bottom) {
-            HStack(spacing: gap) {
-                tray
-                if folded { Spacer(minLength: 0) }
-                plus
+        ZStack {
+            if reduceMotion {
+                bar.id(folded).transition(.opacity)
+            } else {
+                bar
             }
-            ask
-                .padding(.horizontal, folded ? height + gap : 0)
-                .padding(.bottom, folded ? 0 : height + gap)
         }
+        .animation(reduceMotion ? PCMotion.fade : PCMotion.fold, value: folded)
         .padding(.horizontal, 12)
-        .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: folded)
-        .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: selected)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
+    private var bar: some View {
+        PCNavBarBody(p: folded ? 1 : 0, folded: folded, selected: selected, reduceMotion: reduceMotion,
+                     onSelect: onSelect, onUnfold: onUnfold, onAsk: onAsk, onPlus: onPlus)
+    }
+}
+
+/// The bar at any point between open (`p` = 0) and folded (`p` = 1). The pieces take their turn on the way: the other
+/// pages' icons fade first, the tray closes round the active one while the Atlas row narrows, then the row sinks into
+/// the freed place; opening runs the same road back. So nothing ever slides over an icon.
+private struct PCNavBarBody: View, Animatable {
+    var p: Double
+    let folded: Bool
+    let selected: PCTab
+    let reduceMotion: Bool
+    let onSelect: (PCTab) -> Void
+    let onUnfold: () -> Void
+    let onAsk: () -> Void
+    let onPlus: () -> Void
+
+    nonisolated var animatableData: Double {
+        get { p }
+        set { p = newValue }
+    }
+
+    private let height: CGFloat = 60
+    private let gap: CGFloat = 8
+    private let askHeight: CGFloat = 48
+    private let inset: CGFloat = 4
+
+    /// The part of the move between `a` and `b`, eased at both ends.
+    private func leg(_ a: Double, _ b: Double) -> CGFloat {
+        let t = min(1, max(0, (p - a) / (b - a)))
+        return CGFloat(t * t * (3 - 2 * t))
+    }
+    private func mix(_ a: CGFloat, _ b: CGFloat, _ t: CGFloat) -> CGFloat { a + (b - a) * t }
+
+    var body: some View {
+        GeometryReader { g in
+            let w = g.size.width
+            let close = leg(0, 0.72)      // the tray closes
+            let narrow = leg(0.04, 0.8)   // the Atlas row narrows to the gap
+            let sink = leg(0.18, 1)       // …and sinks into it
+            ZStack(alignment: .bottomLeading) {
+                tray(open: w - height - gap, close: close)
+                plus.offset(x: w - height)
+                ask(height: mix(askHeight, height, sink))
+                    .frame(width: mix(w, w - 2 * (height + gap), narrow))
+                    .offset(x: mix(0, height + gap, narrow), y: mix(-(height + gap), 0, sink))
+            }
+            .frame(width: w, height: g.size.height, alignment: .bottomLeading)
+        }
+        .frame(height: height + gap + askHeight)
+    }
+
     // the five pages; folded: only the active one, as a round button that opens the bar again
-    private var tray: some View {
-        HStack(spacing: 0) {
-            ForEach(PCTab.allCases) { t in
-                if !folded || t == selected {
-                    Button {
-                        if folded { onUnfold() } else { onSelect(t) }
-                    } label: {
-                        VStack(spacing: 3) {
-                            Image(systemName: t.symbol)
-                                .font(.system(size: 18, weight: .semibold, design: .rounded))
-                                .foregroundStyle(t == selected ? t.skin.hue.text : PC.ink3)
-                                .frame(width: 40, height: 24)
-                            if !folded {
-                                Text(t.title).font(.system(size: 10.5, weight: .semibold, design: .rounded))
-                                    .foregroundStyle(t == selected ? t.skin.hue.text : PC.ink3)
-                                    .lineLimit(1).fixedSize()
-                                    .transition(.opacity)
-                            }
-                        }
-                        .frame(maxWidth: folded ? nil : .infinity, minHeight: height - 8)
-                        .frame(width: folded ? height - 8 : nil)
-                        // the chosen page sinks into the tray, in its own hue (from the Zen study, owner 2026-12-17)
-                        .background {
-                            if t == selected {
-                                PCPressed(radius: (height - 8) / 2, tint: t.skin.hue).matchedGeometryEffect(id: "seat", in: seat)
-                            }
-                        }
-                        .contentShape(Rectangle())
+    private func tray(open: CGFloat, close: CGFloat) -> some View {
+        let width = mix(open, height, close)
+        let slot = (open - 2 * inset) / CGFloat(PCTab.allCases.count)
+        let index = CGFloat(PCTab.allCases.firstIndex(of: selected) ?? 0)
+        let seatWidth = mix(slot, height - 8, close)
+        let seatX = mix(inset + slot * index, inset, close)
+        let others = 1 - leg(0, 0.34)
+        let words = 1 - leg(0, 0.4)
+        return ZStack(alignment: .leading) {
+            // the chosen page sinks into the tray, in its own hue (from the Zen study, owner 2026-12-17)
+            PCPressed(radius: (height - 8) / 2, tint: selected.skin.hue)
+                .frame(width: seatWidth, height: height - 8)
+                .offset(x: seatX)
+            ForEach(Array(PCTab.allCases.enumerated()), id: \.element) { i, t in
+                let on = t == selected
+                Button {
+                    if folded { onUnfold() } else { onSelect(t) }
+                } label: {
+                    VStack(spacing: 3 * words) {
+                        Image(systemName: t.symbol)
+                            .font(.system(size: 18, weight: .semibold, design: .rounded))
+                            .frame(width: 40, height: 24)
+                        Text(t.title).font(.system(size: 10.5, weight: .semibold, design: .rounded))
+                            .lineLimit(1).fixedSize()
+                            .frame(height: 13 * words)
+                            .opacity(Double(words))
                     }
-                    .buttonStyle(PCPress(tick: false))
-                    .accessibilityLabel(folded ? "\(t.title), a menü megnyitása" : t.title)
-                    .accessibilityAddTraits(t == selected ? [.isButton, .isSelected] : .isButton)
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.5)))
+                    .foregroundStyle(on ? t.skin.hue.text : PC.ink3)
+                    .frame(width: on ? seatWidth : slot, height: height - 8)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(PCPress(tick: false))
+                .offset(x: on ? seatX : inset + slot * CGFloat(i))
+                .opacity(on ? 1 : Double(others))
+                .allowsHitTesting(on || !folded)
+                .accessibilityHidden(!on && folded)
+                .accessibilityLabel(folded ? "\(t.title), a menü megnyitása" : t.title)
+                .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             }
         }
-        .padding(.horizontal, folded ? 0 : 4)
-        .frame(maxWidth: folded ? height : .infinity)
-        .frame(height: height)
+        .frame(width: width, height: height, alignment: .leading)
+        .clipShape(Capsule())
         .background { PCRaised(radius: height / 2, floating: true) }
+        .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: selected)
         .sensoryFeedback(.selection, trigger: selected)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Főoldalak")
     }
 
-    // the Atlas entry: the pearl, „Kérdezd Atlastól" and the microphone
-    private var ask: some View {
+    // the Atlas entry: the pearl, „Kérdezz Atlastól" and the microphone
+    private func ask(height h: CGFloat) -> some View {
         Button(action: onAsk) {
             HStack(spacing: 10) {
                 PCAtlasMark(size: 26)
-                Text("Kérdezd Atlastól").font(.system(.subheadline, design: .rounded).weight(.medium))
+                Text("Kérdezz Atlastól").font(.system(.subheadline, design: .rounded).weight(.medium))
                     .foregroundStyle(PC.ink2).lineLimit(1).minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
                 Image(systemName: "mic.fill").font(.system(size: 15, weight: .semibold))
@@ -466,12 +516,12 @@ public struct PCNavBar: View {
             }
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity)
-            .frame(height: folded ? height : askHeight)
+            .frame(height: h)
             .background { PCRaised(radius: height / 2, floating: true) }
             .contentShape(Capsule())
         }
         .buttonStyle(PCPress())
-        .accessibilityLabel("Kérdezd Atlastól")
+        .accessibilityLabel("Kérdezz Atlastól")
         .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
     }
 

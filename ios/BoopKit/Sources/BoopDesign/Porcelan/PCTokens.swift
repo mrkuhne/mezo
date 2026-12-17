@@ -197,6 +197,8 @@ public enum PCMotion {
     /// A gesture letting go: keeps its velocity.
     public static let settle = Animation.interpolatingSpring(mass: 1, stiffness: 170, damping: 22)
     /// The Reduce Motion answer to everything above.
+    /// The bottom bar folding and opening on scroll: long enough to follow with the eye.
+    public static let fold = Animation.smooth(duration: 0.55)
     public static let fade = Animation.easeInOut(duration: 0.18)
     /// Lines of a page arriving one after the other.
     public static func stagger(_ index: Int) -> Animation { .smooth(duration: 0.34).delay(0.04 * Double(index)) }

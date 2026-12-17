@@ -254,13 +254,11 @@ struct PNaploCheckInDetail: View {
 
 // MARK: - The averages
 
-/// „A napod átlaga" as small pastel tiles, each in its own hue: an icon, one number, a trend arrow against the week.
-/// A tile is raised, so it opens: a tap unfolds that answer's four moments as small dials under the grid.
-struct PNaploAverageTiles: View {
+/// „A napod átlaga" as a free carousel (owner, 2026-12-17): one pastel card per answer, always open — its icon and name,
+/// the day's average with the trend against the week, and the four moments as small dials.
+struct PNaploAverageCarousel: View {
     let items: [NaploDayAverage]
-    @State private var open: String?
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let hues: [String: PCHue] = ["energy": .load, "mood": .recovery, "stress": .protein, "body": .lavender]
     private static let symbols: [String: String] = ["energy": "bolt.fill", "mood": "face.smiling", "stress": "waveform.path.ecg",
@@ -269,14 +267,7 @@ struct PNaploAverageTiles: View {
     private static let momentSymbols = ["sunrise.fill", "sun.max.fill", "sun.haze.fill", "moon.stars.fill"]
 
     var body: some View {
-        VStack(spacing: PC.gap) {
-            let cols = Array(repeating: GridItem(.flexible(), spacing: PC.gap), count: typeSize.isAccessibilitySize ? 1 : 2)
-            LazyVGrid(columns: cols, spacing: PC.gap) {
-                ForEach(items) { tile($0) }
-            }
-            if let item = items.first(where: { $0.id == open }) { dials(item) }
-        }
-        .animation(reduceMotion ? PCMotion.fade : PCMotion.component, value: open)
+        PCCarousel(items: items, pageWidthFraction: items.count == 1 ? 1 : 0.9) { card($0) }
     }
 
     private func hue(_ item: NaploDayAverage) -> PCHue { Self.hues[item.id] ?? .recovery }
@@ -289,57 +280,45 @@ struct PNaploAverageTiles: View {
         return (diff > 0 ? "arrow.up.right" : "arrow.down.right", v.good ? PC.better : PC.worse)
     }
 
-    private func tile(_ item: NaploDayAverage) -> some View {
+    private func card(_ item: NaploDayAverage) -> some View {
         let h = hue(item)
-        let t = trend(item)
-        return Button { open = open == item.id ? nil : item.id } label: {
-            PCTile(padding: 14, tint: h) {
+        return PCTile(padding: 16, tint: h) {
+            VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
                     Image(systemName: Self.symbols[item.id] ?? "circle.fill")
                         .font(.system(size: 20, weight: .semibold, design: .rounded)).foregroundStyle(h.text)
                         .frame(width: 36, height: 36).background(Circle().fill(h.soft))
-                    Text(item.day.map(naploOneDecimal) ?? "–").font(PCFont.number(32, .semibold, relativeTo: .title))
-                        .foregroundStyle(PC.ink).minimumScaleFactor(0.7).lineLimit(1)
+                    Text(item.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
                     Spacer(minLength: 0)
-                    if let t {
+                    Text(item.day.map(naploOneDecimal) ?? "–").font(PCFont.number(32, .semibold, relativeTo: .title))
+                        .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
+                    if let t = trend(item) {
                         Image(systemName: t.symbol).font(.system(size: 15, weight: .bold, design: .rounded)).foregroundStyle(t.color)
                     }
                 }
-            }
-            .overlay {
-                if open == item.id {
-                    RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous).strokeBorder(h.strong.opacity(0.7), lineWidth: 2)
-                }
+                dials(item)
             }
         }
-        .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(a11y(item))
-        .accessibilityHint("Koppints a négy időpont értékeiért")
-        .accessibilityAddTraits(open == item.id ? [.isButton, .isSelected] : .isButton)
     }
 
-    /// The opened answer: its four moments as small dials, read-only (pressed-in).
     private func dials(_ item: NaploDayAverage) -> some View {
         let h = hue(item)
-        return PCWell(padding: 14, radius: PC.tileRadius, tint: h) {
-            let cols = Array(repeating: GridItem(.flexible(), spacing: 4), count: typeSize.isAccessibilitySize ? 2 : 4)
-            LazyVGrid(columns: cols, spacing: 8) {
-                ForEach(Array(zip(Self.moments, item.moments).enumerated()), id: \.offset) { i, p in
-                    VStack(spacing: 4) {
-                        PCDial(value: p.1.map(Double.init), max: 10, hue: h, size: 60, valueText: p.1.map(String.init),
-                               accessibilityName: p.0)
-                        Image(systemName: Self.momentSymbols[i]).font(.system(size: 13, weight: .semibold, design: .rounded))
-                            .foregroundStyle(h.text).accessibilityHidden(true)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .opacity(p.1 == nil ? 0.55 : 1)
+        let cols = Array(repeating: GridItem(.flexible(), spacing: 4), count: typeSize.isAccessibilitySize ? 2 : 4)
+        return LazyVGrid(columns: cols, spacing: 8) {
+            ForEach(Array(zip(Self.moments, item.moments).enumerated()), id: \.offset) { i, p in
+                VStack(spacing: 4) {
+                    PCDial(value: p.1.map(Double.init), max: 10, hue: h, size: 60, valueText: p.1.map(String.init),
+                           accessibilityName: p.0)
+                    Image(systemName: Self.momentSymbols[i]).font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundStyle(h.text)
                 }
+                .frame(maxWidth: .infinity)
+                .opacity(p.1 == nil ? 0.55 : 1)
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(a11y(item))
-        .transition(.opacity)
+        .environment(\.pcGroove, PC.shade(0.11))
     }
 
     private func a11y(_ item: NaploDayAverage) -> String {
@@ -484,14 +463,15 @@ struct PNaploJournalWell: View {
                     VStack(alignment: .leading, spacing: 10) { actions }
                 }
             } else {
-                PCRoundButton("pencil", label: "Hozzáírás", action: onLonger)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 12) {
+                    PCRoundButton("pencil", label: "Hozzáírás", action: onLonger)
+                    if shown.isEmpty { Text("Nincs napló-sor.").font(PCFont.body).foregroundStyle(PC.ink3) }
+                    Spacer(minLength: 0)
+                }
             }
             if let problem { Text(problem).font(PCFont.footnote).foregroundStyle(PC.worse) }
             if !shown.isEmpty { PCRule(inset: 0) }
-            if shown.isEmpty {
-                if !isToday { Text("Nincs napló-sor.").font(PCFont.footnote).foregroundStyle(PC.ink3) }   // today the placeholder says it
-            } else {
+            if !shown.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(shown) { line in row(line) }
                 }
