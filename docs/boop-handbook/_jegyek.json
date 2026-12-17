@@ -5670,7 +5670,7 @@
     "session": "AI — modellek minőség és ár",
     "szulo": "mezo-r36n9",
     "cim": "A Tanács gyengítés helyett törölhet egy rólad szóló állítást",
-    "mit_kapsz": "Ha a Tanács csak bizonytalanabbnak akar jelölni egy régi állítást, az ne tűnjön el a profilodból. Egy próbában a legerősebb modell három állításnál ezt összekeverte; élesben eddig nem fordult elő."
+    "mit_kapsz": "Ha a Tanács csak bizonytalanabbnak akar jelölni egy régi állítást, az ne tűnjön el a profilodból. Egy próbában a legerősebb modell három állításnál ezt összekeverte; élesben nem fordult elő. Mostantól külön ki kell mondania, hogy töröl vagy csak gyengít, különben nem változik semmi."
   },
   "mezo-r36n9.489": {
     "tipus": "Hiba",

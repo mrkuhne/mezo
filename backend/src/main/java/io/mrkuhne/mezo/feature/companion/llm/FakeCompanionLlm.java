@@ -2050,7 +2050,7 @@ public class FakeCompanionLlm implements CompanionLlm {
             }
             first = false;
             rulings.append("{\"index\":").append(idx.group(1))
-                    .append(",\"accept\":true,\"confidence\":0.6,\"reason\":\"Fake döntés.\"}");
+                    .append(",\"accept\":true,\"confidence\":0.6,\"effect\":\"REMOVE\",\"reason\":\"Fake döntés.\"}");
         }
         return "{\"rulings\":[" + rulings + "],\"chapters\":[]}";
     }

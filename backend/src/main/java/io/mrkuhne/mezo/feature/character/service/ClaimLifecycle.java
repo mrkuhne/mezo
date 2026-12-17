@@ -246,6 +246,8 @@ public class ClaimLifecycle {
             newConfidence = up ? entity.getConfidence().add(CONFIDENCE_STEP)
                     : entity.getConfidence().subtract(CONFIDENCE_STEP);
         }
+        // A DOWN never raises the row as it is NOW: an earlier ruling of this council may already have lowered it.
+        if (!up) newConfidence = newConfidence.min(entity.getConfidence());
         newConfidence = clampClaimConfidence(newConfidence);
         Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
         entity.setConfidence(newConfidence);
