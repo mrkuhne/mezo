@@ -10,16 +10,14 @@ public enum PCFigure {
     public static func name(_ scene: String, sex: String?) -> String? {
         let who: String
         switch sex { case "M": who = "m"; case "F": who = "f"; default: return nil }
-        #if DEBUG
-        // `-pcFig a|b|c`: the three candidates on the real card, before the owner's choice
-        if let c = UserDefaults.standard.string(forKey: "pcFig") {
-            let n = "pc-fig-jelolt-\(c)-\(who)"
-            return PCObject.exists(n) ? n : nil
-        }
-        #endif
         let n = "pc-fig-\(scene)-\(who)"
         return PCObject.exists(n) ? n : nil
     }
+}
+
+extension PCFigure {
+    /// Scenes drawn head to foot: they stand on the card's floor. The others are cut by its lower edge.
+    static func wholeBody(_ scene: String) -> Bool { ["iras", "futas", "piheno"].contains(scene) }
 }
 
 private struct PCFigureSexKey: EnvironmentKey { static let defaultValue: String? = nil }
@@ -43,34 +41,44 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
     /// How tall the figure is drawn against the scene's height: over 1 = it is cut by the foot or the bottom edge.
     var zoom: CGFloat
     var rise: CGFloat
+    var objectSize: CGFloat
+    /// false = the figure steps out and the words take the whole width (while typing).
+    var figureShown: Bool
+    /// false = no panel yet (nothing to put in it); the content above keeps its identity.
+    var footShown: Bool
     @ViewBuilder var content: Content
     @ViewBuilder var foot: Foot
     @Environment(\.pcFigureSex) private var sex
     @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(hue: PCHue, scene: String, object: String, fallback: String, height: CGFloat = 178, share: CGFloat = 0.44,
-                zoom: CGFloat = 1.32, rise: CGFloat = 22, @ViewBuilder content: () -> Content, @ViewBuilder foot: () -> Foot) {
+                zoom: CGFloat = 1.32, rise: CGFloat = 22, objectSize: CGFloat = 112, figureShown: Bool = true, footShown: Bool = true,
+                @ViewBuilder content: () -> Content, @ViewBuilder foot: () -> Foot) {
         self.hue = hue; self.scene = scene; self.object = object; self.fallback = fallback; self.height = height
-        self.share = share; self.zoom = zoom; self.rise = rise; self.content = content(); self.foot = foot()
+        self.share = share; self.zoom = zoom; self.rise = rise; self.objectSize = objectSize; self.figureShown = figureShown; self.footShown = footShown
+        self.content = content(); self.foot = foot()
     }
 
-    private var hasFoot: Bool { Foot.self != EmptyView.self }
+    private var hasFoot: Bool { Foot.self != EmptyView.self && footShown }
+    private var besides: Bool { figureShown && !typeSize.isAccessibilitySize }
 
     public var body: some View {
-        let picture = typeSize.isAccessibilitySize ? nil : PCFigure.name(scene, sex: sex)
+        let named = PCFigure.name(scene, sex: sex)
+        let picture = besides ? named : nil
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 content
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                     .padding(.leading, PC.tilePadding).padding(.vertical, PC.tilePadding)
-                if !typeSize.isAccessibilitySize {
+                    .padding(.trailing, besides ? 0 : PC.tilePadding)
+                if besides {
                     Color.clear.containerRelativeFrame(.horizontal) { w, _ in (w - 2 * PC.margin) * share }
                 }
             }
             .frame(minHeight: typeSize.isAccessibilitySize ? nil : height)
             .overlay(alignment: .bottomTrailing) {
-                if let picture { figure(picture) } else if !typeSize.isAccessibilitySize {
-                    PCObject(object, fallback: fallback, hue: hue, size: 112, plinth: false).padding(18)
+                if let picture { figure(picture).transition(.opacity) } else if besides {
+                    PCObject(object, fallback: fallback, hue: hue, size: objectSize, plinth: false).padding(18)
                 }
             }
             if hasFoot {
@@ -90,13 +98,14 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
                 .clipShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
         .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
-        .padding(.top, picture == nil ? 0 : rise * 0.6)
+        .padding(.top, named == nil || typeSize.isAccessibilitySize ? 0 : rise * 0.6)
     }
 
     private func figure(_ name: String) -> some View {
-        GeometryReader { g in
+        let whole = PCFigure.wholeBody(scene)
+        return GeometryReader { g in
             Image(name, bundle: .main).resizable().scaledToFit()
-                .frame(width: g.size.width, height: (g.size.height + rise) * zoom, alignment: .top)
+                .frame(width: g.size.width, height: (g.size.height + rise) * (whole ? 1 : zoom) - (whole ? 14 : 0), alignment: whole ? .bottom : .top)
                 .frame(width: g.size.width, height: g.size.height + rise, alignment: .top)
                 // cut only at the bottom (the card's corner); the head is free to rise over the edge
                 .clipShape(UnevenRoundedRectangle(bottomTrailingRadius: hasFoot ? 0 : PC.tileRadius, style: .continuous))
@@ -113,8 +122,32 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
 
 public extension PCSceneCard where Foot == EmptyView {
     init(hue: PCHue, scene: String, object: String, fallback: String, height: CGFloat = 178, share: CGFloat = 0.44,
-         zoom: CGFloat = 1.0, rise: CGFloat = 22, @ViewBuilder content: () -> Content) {
+         zoom: CGFloat = 1.0, rise: CGFloat = 22, objectSize: CGFloat = 112, figureShown: Bool = true, @ViewBuilder content: () -> Content) {
         self.init(hue: hue, scene: scene, object: object, fallback: fallback, height: height, share: share, zoom: zoom,
-                  rise: rise, content: content, foot: { EmptyView() })
+                  rise: rise, objectSize: objectSize, figureShown: figureShown, content: content, foot: { EmptyView() })
+    }
+}
+
+/// The figure alone (a half of Ma's card, the head of a sheet), or its object when there is no figure.
+public struct PCFigureView: View {
+    let scene: String
+    let object: String
+    let fallback: String
+    let hue: PCHue
+    let height: CGFloat
+    /// Over 1 = the lower part is cut away (something stands in front of it).
+    var zoom: CGFloat
+    @Environment(\.pcFigureSex) private var sex
+    public init(_ scene: String, object: String, fallback: String, hue: PCHue, height: CGFloat, zoom: CGFloat = 1) {
+        self.scene = scene; self.object = object; self.fallback = fallback; self.hue = hue; self.height = height; self.zoom = zoom
+    }
+    public var body: some View {
+        if let n = PCFigure.name(scene, sex: sex) {
+            Image(n, bundle: .main).resizable().scaledToFit().frame(height: height * zoom)
+                .frame(height: height, alignment: .top).clipped()
+                .accessibilityHidden(true)
+        } else {
+            PCObject(object, fallback: fallback, hue: hue, size: height * 0.62, plinth: false).frame(height: height)
+        }
     }
 }

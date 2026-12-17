@@ -130,6 +130,7 @@ struct PorcelanShell: View {
         }
         .ignoresSafeArea(.keyboard)
         .environment(\.pcFigureSex, figureSex)
+        .task(id: testadatok != nil) { await testadatok?.loadProfile() }
         .task(id: chrome.day) { await followDay() }
         .task(id: tabRaw) { await mount() }
         .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: tabRaw)

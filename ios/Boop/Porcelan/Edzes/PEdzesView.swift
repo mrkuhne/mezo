@@ -145,33 +145,29 @@ struct PEdzesView: View {
     }
 }
 
-/// One size for both day cards: the object on the right, the name and the round buttons on the left.
+/// One size and one colour for every day card: the person doing that day's thing on the right, the name and the round
+/// buttons on the left.
 private struct PEdzesDayPlate<Extra: View, Acts: View>: View {
     let title: String
     let titleSpoken: String
+    let scene: String
     let object: String
     let fallback: String
-    let hue: PCHue
     @ViewBuilder var extra: Extra
     @ViewBuilder var acts: Acts
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        PCTile(tint: hue, lead: true) {
+        PCSceneCard(hue: .load, scene: scene, object: object, fallback: fallback, height: 188, zoom: 1.18) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(title).font(PCFont.display(25, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
-                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2).minimumScaleFactor(0.8)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 3).minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.trailing, typeSize.isAccessibilitySize ? 0 : 116)
                     .accessibilityLabel(titleSpoken)
                     .accessibilityAddTraits(.isHeader)
                 extra
                 Spacer(minLength: 8)
                 HStack(spacing: 10) { acts }
-            }
-            .frame(maxWidth: .infinity, minHeight: 132, alignment: .topLeading)
-            .overlay(alignment: .trailing) {
-                if !typeSize.isAccessibilitySize { PCObject(object, fallback: fallback, hue: hue, size: 118, plinth: false) }
             }
         }
     }
@@ -194,11 +190,11 @@ private struct PEdzesDayCard: View {
         }
     }
 
-    private var object: (name: String, symbol: String) {
+    private var object: (scene: String, name: String, symbol: String) {
         switch today.kind {
-        case .rest: ("pc-obj-sleep", "moon.zzz.fill")
-        case .sport: ("pc-obj-sport", "figure.volleyball")
-        default: ("pc-obj-edzes", "dumbbell.fill")
+        case .rest: ("piheno", "pc-obj-sleep", "moon.zzz.fill")
+        case .sport: ("", "pc-obj-sport", "figure.volleyball")
+        default: ("suly", "pc-obj-edzes", "dumbbell.fill")
         }
     }
 
@@ -229,7 +225,7 @@ private struct PEdzesDayCard: View {
     }
 
     var body: some View {
-        PEdzesDayPlate(title: today.title, titleSpoken: spoken, object: object.name, fallback: object.symbol, hue: tone) {
+        PEdzesDayPlate(title: today.title, titleSpoken: spoken, scene: object.scene, object: object.name, fallback: object.symbol) {
             if showsLabelPill || today.badge != nil {
                 HStack(spacing: 6) {
                     if showsLabelPill { PCStatusPill(pillText, hue: tone) }
@@ -238,14 +234,14 @@ private struct PEdzesDayCard: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
             if let line {
-                Text(line).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true).padding(.trailing, 116)
+                Text(line).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             }
             if let p = today.progress {
-                PCBar(fraction: p, hue: PEdzes.gym, height: 10).padding(.trailing, 124)
+                PCBar(fraction: p, hue: PEdzes.gym, height: 10).padding(.trailing, 6)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(Int((p * 100).rounded())) százalék megvan")
             }
-            if let ageText { Text(ageText).font(PCFont.footnote).foregroundStyle(PC.ink2).padding(.trailing, 116) }
+            if let ageText { Text(ageText).font(PCFont.footnote).foregroundStyle(PC.ink2) }
         } acts: {
             switch today.primary {
             case .start: PCRoundButton("play.fill", label: "Indítás", filled: true, size: 56, action: actions.start)
@@ -279,18 +275,19 @@ private struct PEdzesSportCard: View {
     let today: EdzesFulToday?
     let actions: EdzesFulActions
 
-    private var object: (name: String, symbol: String) {
+    /// The other sports have no picture of their own yet: they keep the stopwatch.
+    private var object: (scene: String, name: String, symbol: String) {
         switch SportKind(wire: row.kind) {
-        case .volleyball: ("pc-obj-ropi", "volleyball.fill")
-        case .running, .hike: ("pc-obj-futas", "figure.run")
-        default: ("pc-obj-sport", "stopwatch.fill")
+        case .volleyball: ("roplabda", "pc-obj-ropi", "volleyball.fill")
+        case .running, .hike: ("futas", "pc-obj-futas", "figure.run")
+        default: ("", "pc-obj-sport", "stopwatch.fill")
         }
     }
 
     var body: some View {
         PEdzesDayPlate(title: row.name,
                        titleSpoken: "Sport: \(row.name), \(row.when), \(row.done ? "megvolt" : "még nem volt meg")\(row.detail.map { ", \($0)" } ?? "")",
-                       object: object.name, fallback: object.symbol, hue: PEdzes.sport) {
+                       scene: object.scene, object: object.name, fallback: object.symbol) {
             EmptyView()
         } acts: {
             if row.done {

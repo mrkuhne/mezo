@@ -448,38 +448,41 @@ struct PNaploJournalWell: View {
     private var words: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var cannotSave: Bool { words.isEmpty || saving }
 
+    /// While he writes, the figure steps aside and the line gets the whole width.
+    private var writing: Bool { typing.wrappedValue || !words.isEmpty }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        PCSceneCard(hue: .sky, scene: "iras", object: "pc-obj-naplo", fallback: "book.closed.fill", height: 172, share: 0.43,
+                    figureShown: !writing, footShown: !shown.isEmpty || problem != nil) {
             if isToday {
-                TextField("", text: $draft, prompt: Text("Mi történt?").foregroundStyle(PC.ink3), axis: .vertical)
-                    .lineLimit(2...6)
-                    .font(.system(.body, design: .rounded)).foregroundStyle(PC.ink)
-                    .tint(PC.action)
-                    .focused(typing)
-                    .frame(minHeight: 44, alignment: .topLeading)
-                    .accessibilityLabel("Napló sor")
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { actions }
-                    VStack(alignment: .leading, spacing: 10) { actions }
+                VStack(alignment: .leading, spacing: 12) {
+                    TextField("", text: $draft, prompt: Text("Mi történt?").foregroundStyle(PC.ink2), axis: .vertical)
+                        .lineLimit(2...6)
+                        .font(.system(.body, design: .rounded)).foregroundStyle(PC.ink)
+                        .tint(PC.action)
+                        .focused(typing)
+                        .frame(minHeight: 44, alignment: .topLeading)
+                        .padding(12)
+                        .background { PCPressed(radius: 18) }
+                        .accessibilityLabel("Napló sor")
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) { actions }
+                        VStack(alignment: .leading, spacing: 10) { actions }
+                    }
                 }
             } else {
-                HStack(spacing: 12) {
-                    PCRoundButton("pencil", label: "Hozzáírás", action: onLonger)
-                    if shown.isEmpty { Text("Nincs napló-sor.").font(PCFont.body).foregroundStyle(PC.ink3) }
-                    Spacer(minLength: 0)
+                VStack(alignment: .leading, spacing: 12) {
+                    if shown.isEmpty { Text("Nincs napló-sor.").font(PCFont.body).foregroundStyle(PC.ink2) }
+                    PCRoundButton("pencil", label: "Hozzáírás", size: 56, action: onLonger)
                 }
             }
-            if let problem { Text(problem).font(PCFont.footnote).foregroundStyle(PC.worse) }
-            if !shown.isEmpty { PCRule(inset: 0) }
-            if !shown.isEmpty {
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(shown) { line in row(line) }
-                }
+        } foot: {
+            VStack(alignment: .leading, spacing: 12) {
+                if let problem { Text(problem).font(PCFont.footnote).foregroundStyle(PC.worse) }
+                ForEach(shown) { line in row(line) }
             }
         }
-        .padding(PC.tilePadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background { PCPressed(radius: PC.tileRadius) }
+        .animation(PCMotion.component, value: writing)
     }
 
     @ViewBuilder private var actions: some View {

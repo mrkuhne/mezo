@@ -17,49 +17,41 @@ struct PMaAtlasCard: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            half(todayWord, object: "pc-obj-reggel", fallback: "sun.max.fill", hue: .food, spoken: todaySpoken,
+            half(todayWord, scene: "reggel", object: "pc-obj-reggel", fallback: "sun.max.fill", spoken: todaySpoken,
                  hint: "Megnyitja Atlas mai üzenetét", action: onToday)
             if let yesterdaySpoken {
-                groove
-                half("Tegnap", object: "pc-obj-tegnap", fallback: "sunset.fill", hue: .lavender, spoken: yesterdaySpoken,
+                half("Tegnap", scene: "este", object: "pc-obj-tegnap", fallback: "sunset.fill", spoken: yesterdaySpoken,
                      hint: "Megnyitja Atlas értékelését a tegnapi napról", action: onYesterday)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
         .background {
-            PCRaised()
-                .overlay {
-                    // sunrise on one side, dusk on the other
-                    RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous)
-                        .fill(LinearGradient(colors: [PCHue.food.tint, PCHue.load.tint, PCHue.lavender.tint],
-                                             startPoint: .leading, endPoint: .trailing))
-                        .overlay(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous)
-                            .strokeBorder(LinearGradient(colors: [PC.rim, PC.rim.opacity(0)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1.5))
-                }
+            PCRaised(tint: .recovery)
+            // the morning's light on one side, the evening's on the other, both in the page's own hue
+            LinearGradient(colors: [PCHue.recovery.strong.opacity(0.04), PCHue.recovery.strong.opacity(0.24)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                .clipShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
-        // one pearl on the seam: both halves are Atlas speaking
-        .overlay(alignment: yesterdaySpoken == nil ? .topTrailing : .center) {
-            PCAtlasMark(size: 30).padding(yesterdaySpoken == nil ? 16 : 0).allowsHitTesting(false)
+        // one pearl between the two words: both halves are Atlas speaking
+        .overlay(alignment: yesterdaySpoken == nil ? .bottomTrailing : .bottom) {
+            PCAtlasMark(size: 30).padding(.bottom, 16).padding(.horizontal, yesterdaySpoken == nil ? 20 : 0).allowsHitTesting(false)
         }
+        .padding(.top, 18)
     }
 
-    /// The seam: a groove pressed into the card between the halves.
-    private var groove: some View {
-        Capsule().fill(PC.shade(0.16)).frame(width: 1.5)
-            .overlay(alignment: .trailing) { Capsule().fill(PC.rim.opacity(0.9)).frame(width: 1).offset(x: 1.5) }
-            .padding(.vertical, 18)
-            .accessibilityHidden(true)
-    }
-
-    private func half(_ title: String, object: String, fallback: String, hue: PCHue, spoken: String, hint: String,
+    /// A half is the person at that end of the day, standing behind the panel that carries the word.
+    private func half(_ title: String, scene: String, object: String, fallback: String, spoken: String, hint: String,
                       action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 6) {
-                PCObject(object, fallback: fallback, hue: hue, size: 86, plinth: false)
+            VStack(spacing: 0) {
+                PCFigureView(scene, object: object, fallback: fallback, hue: .recovery, height: 168, zoom: 1.22)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, -18).padding(.bottom, -8)
                 Text(title).font(PCFont.tile).foregroundStyle(PC.ink).lineLimit(1)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 13)
+                    .background { PCRaised(radius: PC.tileRadius - 6) }
+                    .padding(6)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 14).padding(.bottom, 16)
             .contentShape(Rectangle())
         }
         .buttonStyle(PCPress())
@@ -74,6 +66,7 @@ struct PMaAtlasCard: View {
 /// What a half opens — Atlas's whole morning message, or the review of yesterday with its marks — and one button on
 /// into the chat.
 struct PMaAtlasSheet: View {
+    var scene = "reggel"
     var object = "pc-obj-reggel"
     var fallback = "sun.max.fill"
     var hue: PCHue = .food
@@ -95,7 +88,7 @@ struct PMaAtlasSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(alignment: .top) {
-                    PCObject(object, fallback: fallback, hue: hue, size: 104, plinth: false)
+                    PCFigureView(scene, object: object, fallback: fallback, hue: hue, height: 168, zoom: 1.2)
                     Spacer(minLength: 8)
                     PCRoundButton("xmark", label: "Bezárom", size: 40) { dismiss() }
                 }

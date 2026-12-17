@@ -116,7 +116,7 @@ struct PMaPage: View {
             }
         }
         .sheet(item: $yesterdayOpen) { review in
-            PMaAtlasSheet(object: "pc-obj-tegnap", fallback: "sunset.fill", hue: .lavender,
+            PMaAtlasSheet(scene: "este", object: "pc-obj-tegnap", fallback: "sunset.fill", hue: .lavender,
                           headline: NaploDate.label(review.date, today: evadToday(BoopClock.now()), calendar: .current),
                           chips: review.chips, texts: [review.good, review.next].compactMap { $0 },
                           onChat: { yesterdayOpen = nil; onChat() })

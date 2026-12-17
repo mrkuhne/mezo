@@ -71,18 +71,17 @@ struct PTReading: View {
                         Image(systemName: arrow.up ? "arrow.up.right" : "arrow.down.right").font(.footnote.weight(.bold))
                             .foregroundStyle(arrow.color).accessibilityHidden(true)
                     }
-                    if let today {
-                        Spacer(minLength: 8)
-                        HStack(spacing: 4) {
-                            Image(systemName: "sun.max.fill").font(.footnote.weight(.semibold)).foregroundStyle(PCHue.food.text)
-                            Text(today).font(PCFont.number(18, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
-                            if let unit { Text(unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2) }
-                        }
-                        .lineLimit(1).minimumScaleFactor(0.7)
+                }
+                // the last real weighing, under the trend
+                if let today {
+                    HStack(spacing: 4) {
+                        Image(systemName: "sun.max.fill").font(.footnote.weight(.semibold)).foregroundStyle(PCHue.food.text)
+                        Text(today).font(PCFont.number(18, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
+                        if let unit { Text(unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2) }
                     }
+                    .lineLimit(1).minimumScaleFactor(0.7)
                 }
             }
-            if today != nil { Spacer(minLength: 0) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(fullLabel ?? label): \(value)" + (unit.map { " \($0)" } ?? "") + (status.map { ", \($0.text)" } ?? "")

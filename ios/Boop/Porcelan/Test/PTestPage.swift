@@ -50,7 +50,7 @@ struct PTestPage: View {
         .animation(reduceMotion ? PCMotion.fade : PCMotion.component, value: showNudge)
     }
 
-    // MARK: - Hero: the figure on its plinth, the key readings under it
+    // MARK: - Hero: the key readings with the person beside them
 
     /// Only the profile's sex field picks the figure — never a name or a photo (nil / anything else = neutral).
     private var figureName: String {
@@ -66,20 +66,16 @@ struct PTestPage: View {
     private var hero: some View {
         let s = state
         let w = s.weight
-        return VStack(spacing: 16) {
-            PCObject(figureName, fallback: "figure.stand", hue: .recovery, size: 176)
-                .frame(maxWidth: .infinity)
-            PCWell(padding: 16, radius: PC.tileRadius, tint: .lavender) {
-                VStack(alignment: .leading, spacing: 16) {
-                    PTReading(symbol: "scalemass.fill", hue: .lavender, label: "Súly", value: w.kg ?? "–",
+        // the readings stand in one column, the person beside them, as tall as the column (owner's first reference)
+        return PCSceneCard(hue: .lavender, scene: "test", object: figureName, fallback: "figure.stand", height: 330, share: 0.43,
+                           zoom: 1.2, rise: 26, objectSize: 176) {
+            VStack(alignment: .leading, spacing: 18) {
+                PTReading(symbol: "scalemass.fill", hue: .lavender, label: "Súly", value: w.kg ?? "–",
                               unit: w.kg == nil ? nil : "kg",
                               arrow: w.paceUp.map { (up: $0, color: paceColor(w)) },
                               today: w.kg == nil ? nil : w.latestKg, todayWhen: w.latestWhen ?? "Utolsó mérés",
                               fullLabel: "Súly, trend")
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14, alignment: .topLeading),
-                                             count: typeSize.isAccessibilitySize ? 1 : 2),
-                              alignment: .leading, spacing: 16) {
-                        PTReading(symbol: "moon.fill", hue: .sleep, label: "Alvás", value: s.sleep.lastNight ?? "–",
+                PTReading(symbol: "moon.fill", hue: .sleep, label: "Alvás", value: s.sleep.lastNight ?? "–",
                                   status: s.sleep.status, fullLabel: "Éjszaka")
                         PTReading(symbol: "percent", hue: .lavender, label: "Testzsír", value: metric("bodyFat")?.value ?? "–",
                                   unit: metric("bodyFat")?.value == nil ? nil : "%", status: metric("bodyFat")?.status)
@@ -88,8 +84,6 @@ struct PTestPage: View {
                                   fullLabel: "Nyugalmi pulzus")
                         PTReading(symbol: "waveform.path.ecg", hue: .recovery, label: "HRV", value: metric("hrv")?.value ?? "–",
                                   unit: metric("hrv")?.value == nil ? nil : "ms", status: metric("hrv")?.status)
-                    }
-                }
             }
         }
     }

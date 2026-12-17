@@ -1402,5 +1402,829 @@
     "reference_fields": {},
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-reggel-f",
+    "round": "s7",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "Round 7 scene reggel",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this woman in a fresh morning stretch: standing, seen from the hips up, both arms raised overhead with the fingers loosely interlocked, chest open, face lifted slightly, eyes softly closed, a quiet content smile. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this woman in a fresh morning stretch: standing, seen from the hips up, both arms raised overhead with the fingers loosely interlocked, chest open, face lifted slightly, eyes softly closed, a quiet content smile. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2848f-de74-71b1-92f2-f4d62e0fc6a7",
+    "generated_at": "2026-12-17T15:13:05.435Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s7/pc-fig-reggel-f.png",
+    "bytes": 1093012,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-este-f",
+    "round": "s7",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "Round 7 scene este",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this woman winding down in the evening: standing, seen from the hips up, wrapped in a soft off-white knitted blanket around the shoulders over the slate-blue top, holding a plain off-white ceramic mug with both hands close to the chest, eyes softly lowered to it. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this woman winding down in the evening: standing, seen from the hips up, wrapped in a soft off-white knitted blanket around the shoulders over the slate-blue top, holding a plain off-white ceramic mug with both hands close to the chest, eyes softly lowered to it. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2848f-e182-7b60-98c9-2a816cd3a702",
+    "generated_at": "2026-12-17T15:13:13.038Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s7/pc-fig-este-f.png",
+    "bytes": 1014704,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-reggel-m",
+    "round": "s7",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "Round 7 scene reggel",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this man in a fresh morning stretch: standing, seen from the hips up, both arms raised overhead with the fingers loosely interlocked, chest open, face lifted slightly, eyes softly closed, a quiet content smile. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this man in a fresh morning stretch: standing, seen from the hips up, both arms raised overhead with the fingers loosely interlocked, chest open, face lifted slightly, eyes softly closed, a quiet content smile. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2848f-df2e-74b2-b3cc-8ace895cd83b",
+    "generated_at": "2026-12-17T15:13:16.291Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s7/pc-fig-reggel-m.png",
+    "bytes": 993309,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-este-m",
+    "round": "s7",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Ma"
+    ],
+    "purpose": "Round 7 scene este",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this man winding down in the evening: standing, seen from the hips up, wrapped in a soft off-white knitted blanket around the shoulders over the slate-blue top, holding a plain off-white ceramic mug with both hands close to the chest, eyes softly lowered to it. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this man winding down in the evening: standing, seen from the hips up, wrapped in a soft off-white knitted blanket around the shoulders over the slate-blue top, holding a plain off-white ceramic mug with both hands close to the chest, eyes softly lowered to it. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2848f-ddaa-76d0-b2f8-e9fe092c01d0",
+    "generated_at": "2026-12-17T15:13:19.557Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s7/pc-fig-este-m.png",
+    "bytes": 1339703,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-iras-m",
+    "round": "s7",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Naplo"
+    ],
+    "purpose": "Round 7 scene iras",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this man sitting cross-legged, the whole body visible from head to feet, barefoot, writing with a slim pencil in an open plain notebook with blank pages resting on the lap, head bent slightly towards the page, turned three-quarters to the left. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this man sitting cross-legged, the whole body visible from head to feet, barefoot, writing with a slim pencil in an open plain notebook with blank pages resting on the lap, head bent slightly towards the page, turned three-quarters to the left. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "1:1",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28490-69d4-7a31-a712-bed5c205a05b",
+    "generated_at": "2026-12-17T15:13:41.042Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s7/pc-fig-iras-m.png",
+    "bytes": 1067989,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-iras-f",
+    "round": "s7",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Naplo"
+    ],
+    "purpose": "Round 7 scene iras",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this woman sitting cross-legged, the whole body visible from head to feet, barefoot, writing with a slim pencil in an open plain notebook with blank pages resting on the lap, head bent slightly towards the page, turned three-quarters to the left. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this woman sitting cross-legged, the whole body visible from head to feet, barefoot, writing with a slim pencil in an open plain notebook with blank pages resting on the lap, head bent slightly towards the page, turned three-quarters to the left. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "1:1",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28490-86d8-7ce3-bed2-2606e5d3fe69",
+    "generated_at": "2026-12-17T15:13:54.864Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s7/pc-fig-iras-f.png",
+    "bytes": 1083512,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-suly-m",
+    "round": "s7",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Edzes"
+    ],
+    "purpose": "Round 7 scene suly",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this man in a strength exercise: standing, seen from the knees up, turned three-quarters to the left, curling one plain slate-grey round dumbbell in the near hand with the elbow bent at ninety degrees, the other hand relaxed at the hip, focused and composed. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this man in a strength exercise: standing, seen from the knees up, turned three-quarters to the left, curling one plain slate-grey round dumbbell in the near hand with the elbow bent at ninety degrees, the other hand relaxed at the hip, focused and composed. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28490-9519-7152-8786-c83b324a8d3d",
+    "generated_at": "2026-12-17T15:14:15.840Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s7/pc-fig-suly-m.png",
+    "bytes": 1068220,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-suly-f",
+    "round": "s7",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Edzes"
+    ],
+    "purpose": "Round 7 scene suly",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this woman in a strength exercise: standing, seen from the knees up, turned three-quarters to the left, curling one plain slate-grey round dumbbell in the near hand with the elbow bent at ninety degrees, the other hand relaxed at the hip, focused and composed. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this woman in a strength exercise: standing, seen from the knees up, turned three-quarters to the left, curling one plain slate-grey round dumbbell in the near hand with the elbow bent at ninety degrees, the other hand relaxed at the hip, focused and composed. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28490-9f5c-7fb3-ba73-2ab1512487ad",
+    "generated_at": "2026-12-17T15:14:22.742Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s7/pc-fig-suly-f.png",
+    "bytes": 1054430,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-roplabda-m",
+    "round": "s7",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Edzes"
+    ],
+    "purpose": "Round 7 scene roplabda",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this man playing volleyball: seen from the knees up, turned three-quarters to the left, both hands raised above the forehead in an overhead set, fingertips just touching a plain off-white and slate-blue volleyball, eyes on the ball. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this man playing volleyball: seen from the knees up, turned three-quarters to the left, both hands raised above the forehead in an overhead set, fingertips just touching a plain off-white and slate-blue volleyball, eyes on the ball. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28490-f57c-7603-9563-005318c24793",
+    "generated_at": "2026-12-17T15:14:27.681Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s7/pc-fig-roplabda-m.png",
+    "bytes": 1042614,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-futas-m",
+    "round": "s7",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Edzes"
+    ],
+    "purpose": "Round 7 scene futas",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this man running: the whole body visible from head to shoes, side view facing left in a natural easy running stride, one knee forward, arms bent at the elbows, wearing plain off-white running shoes. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this man running: the whole body visible from head to shoes, side view facing left in a natural easy running stride, one knee forward, arms bent at the elbows, wearing plain off-white running shoes. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28491-7b50-7e63-a0ce-35c5d0ea9077",
+    "generated_at": "2026-12-17T15:14:41.865Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s7/pc-fig-futas-m.png",
+    "bytes": 1026751,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-roplabda-f",
+    "round": "s7",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Edzes"
+    ],
+    "purpose": "Round 7 scene roplabda",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this woman playing volleyball: seen from the knees up, turned three-quarters to the left, both hands raised above the forehead in an overhead set, fingertips just touching a plain off-white and slate-blue volleyball, eyes on the ball. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this woman playing volleyball: seen from the knees up, turned three-quarters to the left, both hands raised above the forehead in an overhead set, fingertips just touching a plain off-white and slate-blue volleyball, eyes on the ball. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28491-28ba-7b63-85d6-202a98a448ad",
+    "generated_at": "2026-12-17T15:14:44.711Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s7/pc-fig-roplabda-f.png",
+    "bytes": 1006510,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-futas-f",
+    "round": "s7",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Edzes"
+    ],
+    "purpose": "Round 7 scene futas",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this woman running: the whole body visible from head to shoes, side view facing left in a natural easy running stride, one knee forward, arms bent at the elbows, wearing plain off-white running shoes. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this woman running: the whole body visible from head to shoes, side view facing left in a natural easy running stride, one knee forward, arms bent at the elbows, wearing plain off-white running shoes. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28491-95d0-73d3-8fc1-01c94ca731f7",
+    "generated_at": "2026-12-17T15:14:48.439Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s7/pc-fig-futas-f.png",
+    "bytes": 1010386,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-piheno-m",
+    "round": "s7",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Edzes"
+    ],
+    "purpose": "Round 7 scene piheno",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this man resting on a recovery day: sitting on the ground, the whole body visible, barefoot, leaning back on both hands, one leg stretched out and the other knee bent, turned three-quarters to the left, relaxed shoulders, face lifted slightly, eyes softly closed. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this man resting on a recovery day: sitting on the ground, the whole body visible, barefoot, leaning back on both hands, one leg stretched out and the other knee bent, turned three-quarters to the left, relaxed shoulders, face lifted slightly, eyes softly closed. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "1:1",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28491-a969-7200-a406-2950a8515081",
+    "generated_at": "2026-12-17T15:15:15.960Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s7/pc-fig-piheno-m.png",
+    "bytes": 1018991,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-test-f",
+    "round": "s7",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Round 7 scene test",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this woman standing upright and at ease, the whole body visible from head to feet, barefoot, front view turned very slightly to the left, the left forearm raised in front of the waist to glance at a plain slim dark wristwatch with a blank dark face, the other arm hanging relaxed. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this woman standing upright and at ease, the whole body visible from head to feet, barefoot, front view turned very slightly to the left, the left forearm raised in front of the waist to glance at a plain slim dark wristwatch with a blank dark face, the other arm hanging relaxed. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "2:3",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28491-fa40-7e13-9ae2-e78ed72df9d7",
+    "generated_at": "2026-12-17T15:15:19.009Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 832,
+    "height": 1248,
+    "file": "raw/s7/pc-fig-test-f.png",
+    "bytes": 1010740,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-piheno-f",
+    "round": "s7",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Edzes"
+    ],
+    "purpose": "Round 7 scene piheno",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this woman resting on a recovery day: sitting on the ground, the whole body visible, barefoot, leaning back on both hands, one leg stretched out and the other knee bent, turned three-quarters to the left, relaxed shoulders, face lifted slightly, eyes softly closed. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this woman resting on a recovery day: sitting on the ground, the whole body visible, barefoot, leaning back on both hands, one leg stretched out and the other knee bent, turned three-quarters to the left, relaxed shoulders, face lifted slightly, eyes softly closed. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "1:1",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28491-e3ab-7271-9965-bd045e7f66b0",
+    "generated_at": "2026-12-17T15:15:29.236Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s7/pc-fig-piheno-f.png",
+    "bytes": 1131815,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-test-m",
+    "round": "s7",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Round 7 scene test",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this man standing upright and at ease, the whole body visible from head to feet, barefoot, front view turned very slightly to the left, the left forearm raised in front of the waist to glance at a plain slim dark wristwatch with a blank dark face, the other arm hanging relaxed. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte porcelain-and-clay 3D character render style. Remove the bowl and the food. Show this man standing upright and at ease, the whole body visible from head to feet, barefoot, front view turned very slightly to the left, the left forearm raised in front of the waist to glance at a plain slim dark wristwatch with a blank dark face, the other arm hanging relaxed. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "2:3",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28491-eb50-78b2-931d-a383b27374a8",
+    "generated_at": "2026-12-17T15:15:48.214Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 832,
+    "height": 1248,
+    "file": "raw/s7/pc-fig-test-m.png",
+    "bytes": 936951,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-piheno-f-v2",
+    "round": "s8",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Edzes"
+    ],
+    "purpose": "Round 7 scene piheno",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte 3D character render style in full natural colour: warm living skin tone on the face, hands and feet, sandy light-brown hair. Not a statue, not white, not monochrome. Remove the bowl and the food. Show this woman resting on a recovery day: sitting on the ground, the whole body visible, barefoot, leaning back on both hands, one leg stretched out and the other knee bent, turned three-quarters to the left, relaxed shoulders, face lifted slightly, eyes softly closed. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte 3D character render style in full natural colour: warm living skin tone on the face, hands and feet, sandy light-brown hair. Not a statue, not white, not monochrome. Remove the bowl and the food. Show this woman resting on a recovery day: sitting on the ground, the whole body visible, barefoot, leaning back on both hands, one leg stretched out and the other knee bent, turned three-quarters to the left, relaxed shoulders, face lifted slightly, eyes softly closed. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "1:1",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28493-b631-74c3-8cd4-bf4d552e07b0",
+    "generated_at": "2026-12-17T15:17:06.451Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s7/pc-fig-piheno-f-v2.png",
+    "bytes": 1111055,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-iras-m-v2",
+    "round": "s8",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Naplo"
+    ],
+    "purpose": "Round 7 scene iras",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte 3D character render style in full natural colour: warm living skin tone on the face, hands and feet, sandy light-brown hair. Not a statue, not white, not monochrome. Remove the bowl and the food. Show this man sitting cross-legged, the whole body visible from head to feet, barefoot, writing with a slim pencil in an open plain notebook with blank pages resting on the lap, head bent slightly towards the page, turned three-quarters to the left. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Same person as in image 1: keep exactly the same face, hair, skin tone, body build, the same slate-blue fitted long-sleeved top and the same off-white trousers, and the same soft matte 3D character render style in full natural colour: warm living skin tone on the face, hands and feet, sandy light-brown hair. Not a statue, not white, not monochrome. Remove the bowl and the food. Show this man sitting cross-legged, the whole body visible from head to feet, barefoot, writing with a slim pencil in an open plain notebook with blank pages resting on the lap, head bent slightly towards the page, turned three-quarters to the left. Anatomically correct, natural adult proportions, both hands complete with five natural fingers each, calm grown-up expression, not cartoonish. Gentle key light from the upper left, soft ambient fill, no cast shadow on the background. Generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "1:1",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28493-b601-71e3-8344-f84e152ea88e",
+    "generated_at": "2026-12-17T15:17:12.652Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s7/pc-fig-iras-m-v2.png",
+    "bytes": 1123808,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-piheno-f-v3",
+    "round": "s9",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Edzes"
+    ],
+    "purpose": "Round 7 scene, colour from a sibling",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Replace the man in image 1 with the woman from image 2. Keep the pose, the framing and the colours of image 1. The woman keeps her own face, her shoulder-length sandy light-brown hair, her warm peach skin on face, hands and feet, and her slate-blue long-sleeved top, exactly as in image 2; off-white trousers; eyes softly closed. Full natural colour. Anatomically correct, both hands with five natural fingers, calm grown-up expression. Gentle key light from the upper left, no cast shadow. Generous empty margin on every side. Plain flat uniform very light grey background, one person only, no furniture, no text, no logo.",
+    "input": {
+      "prompt": "Replace the man in image 1 with the woman from image 2. Keep the pose, the framing and the colours of image 1. The woman keeps her own face, her shoulder-length sandy light-brown hair, her warm peach skin on face, hands and feet, and her slate-blue long-sleeved top, exactly as in image 2; off-white trousers; eyes softly closed. Full natural colour. Anatomically correct, both hands with five natural fingers, calm grown-up expression. Gentle key light from the upper left, no cast shadow. Generous empty margin on every side. Plain flat uniform very light grey background, one person only, no furniture, no text, no logo.",
+      "aspect_ratio": "1:1",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28494-e31e-7ac1-be2c-be41762c189d",
+    "generated_at": "2026-12-17T15:19:01.972Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s9/pc-fig-piheno-f-v3.png",
+    "bytes": 1127453,
+    "references": [
+      "raw/s7/pc-fig-piheno-m.png",
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s7/pc-fig-piheno-m.png",
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-iras-m-v3",
+    "round": "s9",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Naplo"
+    ],
+    "purpose": "Round 7 scene, colour from a sibling",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/edit-image",
+    "prompt": "Replace the woman in image 1 with the man from image 2. Keep the pose, the notebook, the wooden pencil, the framing and the colours of image 1. The man keeps his own face, his sandy golden-brown wavy hair, his warm peach skin on face, hands and feet, and his slate-blue long-sleeved top, exactly as in image 2; off-white trousers. Full natural colour. Anatomically correct, both hands with five natural fingers, calm grown-up expression. Gentle key light from the upper left, no cast shadow. Generous empty margin on every side. Plain flat uniform very light grey background, one person only, no furniture, no text, no logo.",
+    "input": {
+      "prompt": "Replace the woman in image 1 with the man from image 2. Keep the pose, the notebook, the wooden pencil, the framing and the colours of image 1. The man keeps his own face, his sandy golden-brown wavy hair, his warm peach skin on face, hands and feet, and his slate-blue long-sleeved top, exactly as in image 2; off-white trousers. Full natural colour. Anatomically correct, both hands with five natural fingers, calm grown-up expression. Gentle key light from the upper left, no cast shadow. Generous empty margin on every side. Plain flat uniform very light grey background, one person only, no furniture, no text, no logo.",
+      "aspect_ratio": "1:1",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28494-e4e7-7cd3-9b37-c520bcba11b2",
+    "generated_at": "2026-12-17T15:19:02.627Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/s9/pc-fig-iras-m-v3.png",
+    "bytes": 1179605,
+    "references": [
+      "raw/s7/pc-fig-iras-f.png",
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s7/pc-fig-iras-f.png",
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]
