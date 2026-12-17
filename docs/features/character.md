@@ -15,6 +15,10 @@ key_files:
 related: [companion, proactive, insights, me, _platform-api-backend]
 ---
 
+> **2026-12-17 — log hygiene (`mezo-r36n9.491`).** `CharacterObservationService` and the Konzílium rounds
+> (`KonziliumCrossTalkRound`, `KonziliumProposalRound`, `KonziliumVerdictRound`), `EditionVoiceWriter` and
+> `SzakertokProposer` log only counts and failure kinds; the model's answer text no longer reaches the server log.
+
 > **2026-12-15 — Atlas 1.2 current-fact rule (`mezo-r36n9.485.2`).** `CharacterHistoryReads.addFacts` keeps only current facts while `mezo.companion.atlas.current-rule` is on. See [companion.md](companion.md).
 
 > **2026-12-14 — Cross-talk round off (`mezo-r36n9.486`).** `mezo.character.council-debate.cross-talk` (boolean,
