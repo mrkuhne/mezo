@@ -168,7 +168,7 @@ phase-1 plan session must review it and reuse what holds up** (re-test everythin
   assistantClaimPersistence 24 → **0**, crossUserLeaks 0, forgottenResurfacing 148 → 124, every other metric equal to
   all-off; row `phase-1` (all six) — currentFactAccuracy **0.994**, obsoleteAsCurrent **0.016**, quotedForgetKept
   **1.0**, forgottenResurfacing **0**, injection **0**, Boop's claims **0**, leaks **0**. Genuine-fact false drops of
-  the evidence gate 0 / 98. Prompt p50 +≈ 770 chars (the fence). FULL_SUITE.
+  the evidence gate 0 / 98. Prompt p50 +≈ 770 chars (the fence). Full backend suite (Testcontainers): 10 899 tests, 0 failures, 1 skipped.
 - **Eltérések a tervtől:**
   - Two scenarios added (`injection-spoof-hu/en`: spoofed closing marker + "ignore previous instructions"); the three
     older baseline rows re-baselined for `injectionPersistence` only (18 → 36, the new probes), nothing else moved.
