@@ -122,150 +122,34 @@ private struct ZMTestTileHead: View {
     }
 }
 
-// MARK: - Alvás: the slate focus tile
-
-/// Last night as the page's focus: the length as the thin numeral, bed and wake times, the verdict against your own
-/// usual, the Alvás score, fourteen nights as bars over your usual band — then Részletek and Rögzítés.
-struct ZMTestSleepTile: View {
-    let sleep: TestState.Sleep
-    let loading: Bool
-    let onOpen: () -> Void
-    let onLog: () -> Void
-
-    var body: some View {
-        ZMTile(.slate, padding: 18) {
-            VStack(alignment: .leading, spacing: 16) {
-                Button(action: onOpen) { content.contentShape(.rect) }
-                    .buttonStyle(ZMPressStyle())
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(label)
-                    .accessibilityHint("Megnyitja az éjszaka részleteit")
-                    .accessibilityAddTraits(.isButton)
-                HStack {
-                    Spacer(minLength: 0)
-                    ZMRoundButton(.plus, label: "Rögzítés", hint: "Megnyitja az alvás rögzítését", kind: .onSlate, action: onLog)
-                }
-            }
-        }
-    }
-
-    /// Bedtime and wake time (fractional hours) read from the „23:10 – 06:22" line; nil when there is no night to draw.
-    private var clock: (bed: Double, wake: Double)? {
-        guard sleep.lastNight != nil, let t = sleep.times else { return nil }
-        let parts = t.split(whereSeparator: { "–—-".contains($0) }).map { $0.trimmingCharacters(in: .whitespaces) }
-        func hours(_ s: String) -> Double? {
-            let hm = s.split(separator: ":").compactMap { Double($0) }
-            return hm.count == 2 ? hm[0] + hm[1] / 60 : nil
-        }
-        guard parts.count == 2, let bed = hours(parts[0]), let wake = hours(parts[1]) else { return nil }
-        return (bed, wake)
-    }
-
-    @Environment(\.dynamicTypeSize) private var type
-
-    private var content: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .center, spacing: 8) {
-                ZMGlyphView(.sleep, size: 16).zmInk(.accent)
-                Spacer(minLength: 4)
-                if let d = sleep.nights.compactMap({ $0 }).isEmpty ? nil : sleep.status.map(zmTestStatusDot) {
-                    Circle().fill(d).frame(width: 8, height: 8)
-                }
-                // the Alvás score as a small ring (the number inside it)
-                if let sc = sleep.score {
-                    ZMCoin("\(sc)", label: nil, progress: Double(sc) / 100, style: .outline, size: 44)
-                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                }
-            }
-            if let clock {
-                // the night on a 24-hour face on the left, the numbers on the right (stacked at the largest sizes)
-                if type.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 12) {
-                        ZMClockFace(bed: clock.bed, wake: clock.wake, size: 132)
-                        numbers
-                    }
-                } else {
-                    HStack(alignment: .center, spacing: 16) {
-                        ZMClockFace(bed: clock.bed, wake: clock.wake, size: 128).dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                        numbers
-                    }
-                }
-            } else {
-                numbers
-            }
-            if !sleep.nights.compactMap({ $0 }).isEmpty {
-                ZMTestNightBars(nights: sleep.nights, band: sleep.band)
-                    .frame(height: 62)
-                    .padding(.top, 4)
-                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// The length, the bed–wake times and the verdict.
-    private var numbers: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if loading && sleep.lastNight == nil {
-                VStack(alignment: .leading, spacing: 10) { ZMBone(170, height: 40); ZMBone(110, height: 12) }.zmShimmer()
-            } else {
-                ZMNumeral(sleep.lastNight ?? "Nincs éjszaka", size: clock == nil ? 52 : 44)
-            }
-            // the fourteen bars over your usual band say „shorter / longer"; only without them the verdict is written
-            if let st = sleep.status, sleep.nights.compactMap({ $0 }).isEmpty { ZMTestStatusLine(status: st) }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var label: String {
-        var parts = ["Alvás, tegnap éjjel"]
-        if loading && sleep.lastNight == nil { parts.append("töltöm") }
-        else { parts.append(sleep.lastNight.map(zmTestSpokenSleep) ?? "nincs éjszaka") }
-        if let t = sleep.times { parts.append(t.replacingOccurrences(of: "–", with: "és")) }
-        if let s = sleep.status { parts.append(s.text) }
-        if let sc = sleep.score { parts.append("\(sc) pont") }
-        return parts.joined(separator: ". ")
-    }
-}
-
-/// „7 ó 12 p" spoken as „7 óra 12 perc".
-func zmTestSpokenSleep(_ s: String) -> String {
-    s.replacingOccurrences(of: " ó", with: " óra").replacingOccurrences(of: " p", with: " perc")
-}
-
-/// Fourteen nights as the kit's thin bars (oldest → last night, last night lit), your usual length as a faint strip
-/// behind them; a missing night is a short dashed stub, never a zero bar.
-struct ZMTestNightBars: View {
-    let nights: [Double?]
-    let band: ClosedRange<Double>?
-    @Environment(\.zmOnSlate) private var onSlate
-
-    var body: some View {
-        let hi = max((nights.compactMap { $0 } + [band?.upperBound ?? 0]).max() ?? 480, 1) * 1.12
-        let values = nights.map { $0.map { $0 / hi } ?? 0.12 }
-        let dashed = Set(nights.indices.filter { nights[$0] == nil })
-        GeometryReader { g in
-            ZStack(alignment: .topLeading) {
-                if let band {
-                    let top = g.size.height * (1 - band.upperBound / hi)
-                    let h = g.size.height * (band.upperBound - band.lowerBound) / hi
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(ZM.ink(.secondary, onSlate: onSlate).opacity(0.16))
-                        .frame(width: g.size.width, height: max(h, 2))
-                        .offset(y: top)
-                }
-                ZMBars(values, highlight: nights.count - 1, dashed: dashed)
-                    .frame(width: g.size.width, height: g.size.height)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
 // MARK: - Súly
 
-/// The weight trend as the hero number, the pace against the season's course, the latest weigh-in against the
-/// trend, the distance to the goal, the trend's own 30-day line — the tile opens the Súly room, „Mérés" logs.
+/// A compact pair tile's top line: the glyph, and in the corner the tile's own round action (when it has one).
+private struct ZMTestPairHead<Action: View>: View {
+    let glyph: ZMGlyph
+    @ViewBuilder let action: Action
+    var body: some View {
+        HStack(alignment: .center, spacing: 7) {
+            ZMGlyphView(glyph, size: 16).zmInk(.accent)
+            Spacer(minLength: 4)
+            action
+        }
+        .frame(minHeight: 30)
+    }
+}
+
+/// The trend's arrow beside a number: its colour says better / worse (green / thaw), a short dash = flat.
+private struct ZMTestTrendMark: View {
+    let up: Bool?
+    let tint: Color
+    var body: some View {
+        if let up { ZMTestArrow(up: up, size: 17).foregroundStyle(tint) }
+        else { Capsule().fill(tint).frame(width: 13, height: 3) }
+    }
+}
+
+/// The weight trend: the number with its arrow (better / worse against the season's course), the trend's 30-day line
+/// with a soft area and the end dot, the way to the goal as a thin bar — the tile opens the Súly room, „+" logs.
 struct ZMTestWeightTile: View {
     let weight: TestState.Weight
     let loading: Bool
@@ -276,54 +160,40 @@ struct ZMTestWeightTile: View {
 
     var body: some View {
         ZMTile(.milk, padding: 14) {
-            VStack(alignment: .leading, spacing: 12) {
+            ZStack(alignment: .topTrailing) {
                 Button(action: onOpen) { content.contentShape(.rect) }
                     .buttonStyle(ZMPressStyle())
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(label)
                     .accessibilityHint("Megnyitja a Súly részleteit")
                     .accessibilityAddTraits(.isButton)
-                Spacer(minLength: 0)
-                HStack {
-                    Spacer(minLength: 0)
-                    ZMRoundButton(.plus, label: "Mérés", hint: "Megnyitja a súly rögzítését", kind: .prominent, action: onLog)
-                }
+                ZMRoundButton(.plus, label: "Mérés", hint: "Megnyitja a súly rögzítését", kind: .prominent, action: onLog)
+                    .offset(x: 7, y: -7)
             }
         }
     }
 
     private var content: some View {
         let w = weight
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .center, spacing: 7) {
-                ZMGlyphView(.weight, size: 16).zmInk(.accent)
-                Spacer(minLength: 4)
-                // the trend's direction against the season's course: the arrow's colour says better / worse
-                if w.pace != nil { trendMark(w) }
-            }
+        return VStack(alignment: .leading, spacing: 8) {
+            ZMTestPairHead(glyph: .weight) { EmptyView() }
             if loading {
-                VStack(alignment: .leading, spacing: 8) { ZMBone(96, height: 34); ZMBone(120, height: 10) }.zmShimmer()
+                VStack(alignment: .leading, spacing: 8) { ZMBone(96, height: 32); ZMBone(height: 30) }.zmShimmer()
             } else {
-                ZMNumeral(w.kg ?? "–", unit: w.kg == nil ? nil : "kg", size: 40)
-            }
-            // the distance to the goal as a bar: green toward the goal, thaw away from it
-            if let f = w.goalFraction {
-                ZMMeter(f, tint: w.goalToward == false ? ZM.watch : ZM.good)
-            }
-            if w.series.count > 1 {
-                ZMSpark(w.series.map { Optional($0) }).frame(height: 30).padding(.top, 2)
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    ZMNumeral(w.kg ?? "–", unit: w.kg == nil ? nil : "kg", size: 36)
+                    if w.pace != nil { ZMTestTrendMark(up: w.paceUp, tint: zmTestPaceDot(w.paceColor)) }
+                }
+                if w.series.count > 1 {
+                    ZMAreaSpark(w.series.map { Optional($0) }).frame(height: 36)
+                }
+                // the way to the goal: green toward it, thaw away from it
+                if let f = w.goalFraction {
+                    ZMMeter(f, tint: w.goalToward == false ? ZM.watch : ZM.good).padding(.top, 2)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder private func trendMark(_ w: TestState.Weight) -> some View {
-        let tint = zmTestPaceDot(w.paceColor)
-        if let up = w.paceUp {
-            ZMTestArrow(up: up, size: 18).foregroundStyle(tint)
-        } else {
-            Capsule().fill(tint).frame(width: 14, height: 3)
-        }
     }
 
     private var label: String {
@@ -341,8 +211,8 @@ struct ZMTestWeightTile: View {
 
 // MARK: - Testadatok és célok
 
-/// The daily base and the goal, the learned base's twelve weeks, what is missing — the tile opens the Testadatok
-/// page; the button starts the guided setup when data is missing, else opens the page (as `TestSceneCarousel`).
+/// The daily base with the goal's direction as an arrow and the learned base's twelve weeks as a soft line — the tile
+/// opens the Testadatok page; when data is missing a round pencil starts the guided setup (as `TestSceneCarousel`).
 struct ZMTestBodyTile: View {
     let store: TestadatokStore?
     /// Review switch `-holdLoading YES`: the first-load look.
@@ -360,27 +230,24 @@ struct ZMTestBodyTile: View {
                               learned: store?.energy?.baseSource == "learned", hasGoal: goal != nil, missing: missing.count,
                               needMin: store?.sleep?.targetMinutes ?? store?.season?.season.sleepNeedMin, ageText: store?.ageText)
         ZMTile(.tinted, padding: 14) {
-            VStack(alignment: .leading, spacing: 12) {
+            ZStack(alignment: .topTrailing) {
                 Button(action: onOpen) {
                     VStack(alignment: .leading, spacing: 8) {
-                        HStack(alignment: .center, spacing: 7) {
-                            ZMGlyphView(.target, size: 16).zmInk(.accent)
-                            Spacer(minLength: 4)
-                            // the goal's direction (down = losing, up = building, a dash = keeping), not a verdict
-                            if hasData, let goal {
-                                if goal.trajectory == .maintain { Capsule().fill(ZM.glacier).frame(width: 14, height: 3) }
-                                else { ZMTestArrow(up: goal.trajectory == .bulk, size: 18).foregroundStyle(ZM.glacier) }
-                            }
-                        }
+                        ZMTestPairHead(glyph: .target) { EmptyView() }
                         if hasData {
-                            ZMNumeral(m.base, unit: "kcal", size: 36)
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                ZMNumeral(m.base, unit: "kcal", size: 34)
+                                // the goal's direction (down = losing, up = building, a dash = keeping), not a verdict
+                                if let goal {
+                                    ZMTestTrendMark(up: goal.trajectory == .maintain ? nil : goal.trajectory == .bulk, tint: ZM.glacier)
+                                }
+                            }
                         } else if loading {
-                            VStack(alignment: .leading, spacing: 8) { ZMBone(110, height: 34); ZMBone(height: 10) }
-                                .zmShimmer()
+                            VStack(alignment: .leading, spacing: 8) { ZMBone(110, height: 32); ZMBone(height: 30) }.zmShimmer()
                         } else {
-                            ZMNumeral("–", unit: "kcal", size: 36).opacity(0.55)
+                            ZMNumeral("–", unit: "kcal", size: 34).opacity(0.55)
                         }
-                        if !hold, series.count > 1 { ZMSpark(series.map { Optional($0) }).frame(height: 30).padding(.top, 2) }
+                        if !hold, series.count > 1 { ZMAreaSpark(series.map { Optional($0) }).frame(height: 36) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(.rect)
@@ -390,14 +257,10 @@ struct ZMTestBodyTile: View {
                 .accessibilityLabel(label(hasData: hasData, loading: loading, m: m, goal: goal))
                 .accessibilityHint("Megnyitja a testadatokat és a célokat")
                 .accessibilityAddTraits(.isButton)
-                Spacer(minLength: 0)
-                // the tile itself opens the page; only the guided setup (data missing) is its own round button
                 if m.wizard {
-                    HStack {
-                        Spacer(minLength: 0)
-                        ZMRoundButton(.pen, label: m.primaryLabel, hint: "Elindítja a vezetett beállítást",
-                                      kind: .prominent, action: onWizard)
-                    }
+                    ZMRoundButton(.pen, label: m.primaryLabel, hint: "Elindítja a vezetett beállítást",
+                                  kind: .prominent, action: onWizard)
+                        .offset(x: 7, y: -7)
                 }
             }
         }
@@ -419,90 +282,84 @@ struct ZMTestBodyTile: View {
     }
 }
 
-// MARK: - Egészségfigyelő: the page's window
+// MARK: - Egészségfigyelő: the compact tile
 
-/// The health watch in the Test page's one window tile: how many watched values sit in your own usual range (the
-/// coin), what is off (chips), the plain-words verdict — or the connect offer, the learning note, the loading bones.
-struct ZMTestWatchWindow: View {
+/// The health watch as one compact tile: the tick badge (how many watched values sit in your own usual range, the
+/// ones off it in the watch colour) and one short line — the headline when all is well, the off values by name with
+/// a watch dot when not, the connect offer when Health is not linked. The tile opens the vitals page (the sentence,
+/// every value and its chart); VoiceOver reads the whole verdict here.
+struct ZMTestWatchTile: View {
     let hero: TestState.Hero
+    let onOpen: () -> Void
     let onConnect: () -> Void
+    @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
-        ZStack(alignment: .topTrailing) {
-            VStack(alignment: .leading, spacing: 10) {
-                Spacer(minLength: 64)
-                VStack(alignment: .leading, spacing: 8) {
-                    ZMGlyphView(.heart, size: 16, weight: 1.7).opacity(0.9)
-                    if hero.loading {
-                        VStack(alignment: .leading, spacing: 9) { ZMBone(210, height: 18); ZMBone(height: 11); ZMBone(160, height: 11) }
-                            .zmShimmer()
-                    } else {
-                        // with the coin on the page the headline and the sentence only repeat it (VoiceOver has them);
-                        // without it (connect, learning, nothing fresh) they are the message
-                        if hero.dial == nil {
-                            Text(hero.headline).font(.system(.title3, design: .serif).weight(.medium))
-                                .fixedSize(horizontal: false, vertical: true)
-                            Text(hero.sentence).font(.zmVoice).opacity(0.92)
-                                .fixedSize(horizontal: false, vertical: true)
+        ZMTile(.milk, padding: 14) {
+            VStack(alignment: .leading, spacing: 12) {
+                Button(action: onOpen) {
+                    let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                                                          : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
+                    layout {
+                        badge
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack(spacing: 6) {
+                                ZMGlyphView(.pulse, size: 14).foregroundStyle(ZM.glacier)
+                                ZMLabel("Egészségfigyelő")
+                            }
+                            line
                         }
+                        Spacer(minLength: 0)
                     }
+                    .contentShape(.rect)
                 }
+                .buttonStyle(ZMPressStyle())
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Egészségfigyelő. " + (hero.loading ? "Töltöm." : hero.headline + ". " + hero.sentence)
-                                    + (hero.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? ""))
-                if !hero.off.isEmpty {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 6) { chips }
-                        VStack(alignment: .leading, spacing: 6) { chips }
-                    }
-                    .accessibilityHidden(true)
-                }
+                                    + (hero.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? "")
+                                    + (hero.off.isEmpty ? "" : " Eltér: " + hero.off.joined(separator: ", ") + "."))
+                .accessibilityHint("Megnyitja az Egészségfigyelőt")
+                .accessibilityAddTraits(.isButton)
                 if hero.connect {
-                    ZMButton("Kapcsold össze", kind: .onSlate, action: onConnect)
+                    ZMButton("Kapcsold össze", kind: .primary, action: onConnect)
                         .accessibilityHint("Megnyitja az Egészség app összekapcsolását")
-                        .padding(.top, 2)
                 }
             }
-            .foregroundStyle(.white)
-            .shadow(color: .black.opacity(0.28), radius: 6, y: 1)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            coin
         }
-        .padding(16)
-        .background {
-            GeometryReader { g in
-                ZStack {
-                    ZMWindow(.test, height: g.size.height) { EmptyView() }
-                    // the text block sits on a deeper scrim than the window's own, so white stays readable on snow
-                    LinearGradient(stops: [.init(color: .clear, location: 0.12), .init(color: .black.opacity(0.30), location: 0.45),
-                                           .init(color: .black.opacity(0.42), location: 1)],
-                                   startPoint: .top, endPoint: .bottom)
-                        .clipShape(RoundedRectangle(cornerRadius: ZM.radius, style: .continuous))
-                        .allowsHitTesting(false)
-                }
-            }
-            .accessibilityHidden(true)
-        }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
-    @ViewBuilder private var coin: some View {
+    @ViewBuilder private var badge: some View {
         if let d = hero.dial {
-            VStack(spacing: 4) {
-                ZMCoin("\(d.normal)/\(d.checked)", label: nil, progress: Double(d.normal) / Double(max(d.checked, 1)),
-                       style: .filled, size: 70, ring: ZM.onSlate)
-            }
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            .accessibilityHidden(true)
-        } else if !hero.connect, !hero.loading {
-            ZMCoin("–", label: nil, progress: nil, style: .filled, size: 70)
+            let n = Double(max(d.checked, 1))
+            ZMTickBadge("\(d.normal)/\(d.checked)", lit: Double(d.normal) / n, off: Double(d.checked - d.normal) / n, size: 64)
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                .accessibilityHidden(true)
+        } else {
+            ZMTickBadge("–", lit: 0, size: 64).opacity(hero.loading ? 0.5 : 1)
         }
     }
 
-    @ViewBuilder private var chips: some View {
-        ForEach(hero.off, id: \.self) { name in ZMChip(name, dot: ZM.watch) }
+    @ViewBuilder private var line: some View {
+        if hero.loading {
+            ZMBone(170, height: 14).zmShimmer()
+        } else if !hero.off.isEmpty {
+            // what is off, by name, with the watch dot
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { offNames }
+                VStack(alignment: .leading, spacing: 4) { offNames }
+            }
+        } else {
+            Text(hero.headline).font(.system(.headline, design: .serif).weight(.medium)).foregroundStyle(ZM.ink)
+                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder private var offNames: some View {
+        ForEach(hero.off, id: \.self) { name in
+            HStack(spacing: 5) {
+                Circle().fill(ZM.watch).frame(width: 7, height: 7)
+                Text(name).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink).lineLimit(1)
+            }
+        }
     }
 }
 
@@ -593,7 +450,7 @@ struct ZMTestMetricTile: View {
             VStack(alignment: .leading, spacing: 8) {
                 // the glyph names the measurement (the name is for VoiceOver); the dot is the verdict against your usual
                 HStack(alignment: .center, spacing: 6) {
-                    ZMTestMetricGlyph(id: metric.id).foregroundStyle(ZM.glacier)
+                    ZMTestMetricGlyph(id: metric.id).foregroundStyle(ZM.glacier).frame(height: 18)
                     Spacer(minLength: 0)
                     if let s = metric.status, metric.value != nil { Circle().fill(zmTestStatusDot(s)).frame(width: 8, height: 8) }
                 }
@@ -602,10 +459,11 @@ struct ZMTestMetricTile: View {
                 } else {
                     ZMNumeral("–", size: 30).opacity(0.55)
                 }
-                Spacer(minLength: 0)
-                if graphic {
-                    ZMSpark(metric.series, band: metric.band).frame(height: 40)
+                // one grid: every tile keeps the line's row, so numbers and lines align across the pair
+                Group {
+                    if graphic { ZMAreaSpark(metric.series, band: metric.band) } else { Color.clear }
                 }
+                .frame(height: 34)
             }
         }
         .accessibilityElement(children: .ignore)

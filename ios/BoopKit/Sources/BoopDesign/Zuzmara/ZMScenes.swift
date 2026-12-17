@@ -46,7 +46,7 @@ struct ZMSceneGeometry {
         case .etel: [(0.62, 0.22, 4, 3)]
         case .naplo: [(0.60, 0.26, 6, 4)]
         case .edzes: [(0.52, 0.32, 8, 3), (0.72, 0.20, 9, 5)]
-        case .test: [(0.60, 0.22, 11, 4)]
+        case .test: [(0.62, 0.30, 11, 4)]
         }
         // Ma's range is composed by hand (four massifs, the highest left of the middle, a gap where the sun stands)
         let ma: [(CGFloat, CGFloat)] = [(0, 0.60), (0.10, 0.47), (0.20, 0.61), (0.33, 0.365), (0.45, 0.60), (0.555, 0.45),
@@ -192,6 +192,12 @@ extension ZMSceneLook {
             cabin(&ctx, geo, reflect: true)
             veil(&ctx, w, h, from: 0.5, amount: 0.45)
             mist(&ctx, w, h)
+            // the near shore: dark spruce stands at both sides framing the lake (the Test hero's ring sits between)
+            for (x0, x1, seed) in [(0.0, 0.24, 31), (0.80, 1.0, 37)] as [(CGFloat, CGFloat, Int)] {
+                var side = ctx
+                side.clip(to: Path(CGRect(x: w * x0, y: 0, width: w * (x1 - x0), height: h)))
+                spruces(&side, w, h, base: 1.02, count: 8, height: 0.40, seed: seed, lean: lean)
+            }
         }
     }
 
