@@ -1230,6 +1230,8 @@ class KonziliumVerdictRoundIT extends ApiIntegrationTest {
                         + "\"reason\":\"Csökkentsük figyelt szintre.\"")), List.of());
 
         assertThat(result.rulings()).singleElement().satisfies(ruling -> assertThat(ruling.accepted()).isFalse());
+        // Not "a Szkeptikus érvét elfogadom": the chair went against the KILL, and the line must say why nothing moved.
+        assertThat(result.turns().getLast().text()).contains("P0: ELUTASÍTVA").contains("változatlanul marad");
         assertThat(claimLifecycle.apply(owner, UUID.randomUUID(), result.rulings())).isEmpty();
         CharacterClaimEntity row = claimRepository.findById(claim.getId()).orElseThrow();
         assertThat(row.getStatus()).isEqualTo("ACTIVE");
@@ -1265,6 +1267,44 @@ class KonziliumVerdictRoundIT extends ApiIntegrationTest {
         claimLifecycle.apply(owner, UUID.randomUUID(), result.rulings());
 
         assertThat(claimRepository.findById(claim.getId()).orElseThrow().getConfidence()).isEqualByComparingTo("0.50");
+    }
+
+    /** mezo-wh7df: rulings are applied one after another, so a second weakening of the same claim compares against
+     *  the row as it is NOW, and must not lift it back up. */
+    @Test
+    void aSecondWeakeningOfTheSameClaimNeverRaisesIt() {
+        UUID owner = ownerId();
+        CharacterDimensionEntity dimension = seedDimension(owner, "mental", "pszichologus");
+        CharacterClaimEntity claim = seedClaim(owner, dimension.getId(), "Este nyugodtabb.", new BigDecimal("0.80"));
+        ClaimProposal down = new ClaimProposal("pszichologus", "DOWN", null, claim.getId(), "Gyengébb.",
+                new BigDecimal("0.40"), false, "Indoklás.");
+
+        claimLifecycle.apply(owner, UUID.randomUUID(), List.of(
+                new ClaimRuling(down, true, new BigDecimal("0.40"), "Első."),
+                new ClaimRuling(down, true, new BigDecimal("0.60"), "Második.")));
+
+        assertThat(claimRepository.findById(claim.getId()).orElseThrow().getConfidence()).isEqualByComparingTo("0.40");
+    }
+
+    /** mezo-wh7df: a real deletion is always shown, and never with a strength word that reads like a downgrade. */
+    @Test
+    void aRemovalIsAlwaysShownAndCarriesNoConfidence() {
+        UUID owner = ownerId();
+        CharacterDimensionEntity dimension = seedDimension(owner, "mental", "pszichologus");
+        CharacterClaimEntity claim = seedClaim(owner, dimension.getId(), "Este nyugodtabb.", new BigDecimal("0.80"));
+        ClaimProposal proposal = new ClaimProposal("pszichologus", "RETIRE", null, claim.getId(), "Megszűnt. "
+                + "[fake-char-skeptic:[{\"index\":0,\"verdict\":\"WEAKEN\",\"argument\":\"Gyengébb.\","
+                + "\"suggestedConfidence\":0.45}]] "
+                + "[fake-char-integrator:{\"rulings\":[{\"index\":0,\"accept\":true,\"effect\":\"REMOVE\","
+                + "\"confidence\":0.45,\"reason\":\"Megszűnt dologról szól.\"}],\"chapters\":[]}]",
+                new BigDecimal("0.60"), false, "Indoklás.");
+
+        KonziliumVerdictRound.Result result = verdictRound.run(owner, WEEK_START, List.of(proposal), List.of());
+
+        assertThat(result.rulings().getFirst().ruledConfidence()).isNull();
+        assertThat(result.turns().getLast().text()).contains("P0: ELFOGADVA — Megszűnt dologról szól.");
+        claimLifecycle.apply(owner, UUID.randomUUID(), result.rulings());
+        assertThat(claimRepository.findById(claim.getId()).orElseThrow().getStatus()).isEqualTo("RETIRED");
     }
 
     /** A RETIRE the Szkeptikus killed, with the chair's ruling fields scripted. */

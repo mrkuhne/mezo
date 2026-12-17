@@ -18,7 +18,6 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -371,6 +370,10 @@ public class KonziliumVerdictRound {
         if (accepted && DOWN_KIND.equals(proposal.kind()) && lacksSensitiveClearance(proposal, verdict)) {
             confidence = null;
         }
+        // A removed claim has no strength; a number here would render the deletion like a downgrade (mezo-wh7df).
+        if (accepted && RETIRE_KIND.equals(proposal.kind())) {
+            confidence = null;
+        }
         if (accepted && confidence != null) {
             confidence = clamp(confidence);
         }
@@ -576,9 +579,10 @@ public class KonziliumVerdictRound {
         List<String> ratified = new ArrayList<>();
         for (int i = 0; i < rulings.size(); i++) {
             ClaimRuling ruling = rulings.get(i);
-            // A RETIRE ruled down to a DOWN is always shown: "nothing to add" would read as a deletion.
-            boolean effectChanged = !Objects.equals(proposals.get(i).kind(), ruling.proposal().kind());
-            if (!effectChanged && !addsSomething(ruling, verdicts.get(i))) {
+            // A RETIRE is always shown (mezo-wh7df): whether the claim was deleted, weakened or left alone must never
+            // hide behind "nothing to add".
+            boolean retire = RETIRE_KIND.equals(proposals.get(i).kind());
+            if (!retire && !addsSomething(ruling, verdicts.get(i))) {
                 ratified.add("P" + i);
                 continue;
             }

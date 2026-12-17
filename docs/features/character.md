@@ -1686,7 +1686,9 @@ investigating.
   applies, and a number that is not below the current confidence is dropped in favour of the lifecycle's
   step. A missing or unrecognised effect fails CLOSED: rejected with `RETIRE_UNCLEAR_REASON`, claim untouched. The
   deliberation still shows the proposal as a `RETIRE`, so a lowered one's reason starts with "Nem töröljük, csak
-  gyengítjük." and its transcript line is never collapsed into the "nothing to add" aggregate. The check reads the
+  gyengítjük." Every `RETIRE` gets its own transcript line, never the "nothing to add" aggregate, and a removal
+  carries no confidence. `applyMove` never lets a `DOWN` raise the row, even when two proposals of one council
+  target the same claim. The check reads the
   field, not the prose: a chair that writes `REMOVE` while arguing for a downgrade would still delete.
 - **`skepticLine` renders an explicit "gave no answer" line** (`SKEPTIC_NO_ANSWER`, "nem adott
   választ erre a javaslatra") for a proposal index the Szkeptikus never answered — on the
