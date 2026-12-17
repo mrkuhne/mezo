@@ -5,7 +5,8 @@ import { blindItem, parseVerdict, shouldStop, costOf, rng, CRITERIA } from './mo
 
 const rubric = JSON.parse(fs.readFileSync(new URL('./model-compare-rubrics.json', import.meta.url), 'utf8'));
 const item = (arm, model, output, error = null) => ({ arm, model, feature: 'chat_deep', itemId: 'q1', personaId: 'p1',
-  input: 'Hogy aludtam a héten?', output, error });
+  input: 'Hogy aludtam a héten?', output, error, context: 'Célkalória: 3100 kcal',
+  lookups: [{ name: 'get_sleep', args: 'days=7', text: 'átlag 6,1 óra' }] });
 const byArm = {
   L56: item('L56', 'gpt-5.6-luna', 'Átlag 6,1 óra.'),
   T61: item('T61', 'gpt-6.1-terra', 'Hat óra körül.'),
@@ -68,4 +69,17 @@ test('groundsOnTheModelInputWhenCaptured', () => {
   const b = blindItem(withInput, { feature: 'proactive_weekly_review', rubric, personaSummary: 'NYERS PERSONA', random: rng(2) });
   assert.ok(b.user.includes('heti pontszám 71'));
   assert.ok(!b.user.includes('NYERS PERSONA'));
+});
+
+test('chatIsGroundedOnSnapshotAndEveryLookupOnce', () => {
+  const own = { ...byArm.T61, lookups: [...byArm.T61.lookups, { name: 'get_goal', args: '', text: 'céldátum 2027-03-10' }] };
+  const b = blindItem({ L56: byArm.L56, T61: own }, { feature: 'chat_deep', rubric, personaSummary: 'NYERS PERSONA', random: rng(1) });
+  for (const seen of ['Célkalória: 3100 kcal', 'céldátum 2027-03-10', 'NYERS PERSONA']) assert.ok(b.user.includes(seen), seen);
+  assert.equal(b.user.split('átlag 6,1 óra').length - 1, 1, 'the same lookup of two answers is shown once');
+});
+
+test('refusesAChatItemWithoutItsLookups', () => {
+  const old = { L56: { ...byArm.L56, lookups: undefined } };
+  assert.throws(() => blindItem(old, { feature: 'chat_deep', rubric, personaSummary: 'p', random: rng(1) }), /no recorded lookups/);
+  assert.doesNotThrow(() => blindItem({ L56: { ...byArm.L56, lookups: [] } }, { feature: 'chat_deep', rubric, random: rng(1) }));
 });

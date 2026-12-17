@@ -57,6 +57,9 @@ public class TrainTools {
     /** get_training_log's supported scope values; anything else (incl. null) falls back to "gym". */
     private static final List<String> LOG_SCOPES = List.of("gym", "latest", "sport", "run");
 
+    /** The sport id of a run logged from the phone (SportService's eleven ids). */
+    private static final String SPORT_RUNNING = "running";
+
     private final WorkoutSessionRepository workoutSessionRepository;
     private final ExerciseSetRepository exerciseSetRepository;
     private final SportSessionRepository sportSessionRepository;
@@ -91,8 +94,9 @@ public class TrainTools {
     @Tool(name = "get_training_log", description = "Múltbeli edzésnapló megadott ablakra scope szerint: "
             + "scope=latest — a legutóbbi sorozatokkal rögzített gym-edzés, az újabb üres lezárások jelzésével; "
             + "scope=gym — gym-edzések (legújabb elöl: dátum, edzésnap, munka/bemelegítő sorozatszám, össz- és munkavolumen, gyakorlatonként súly/ismétlés/RIR/jegyzet és visszajelzés); scope=sport — "
-            + "sportalkalmak (röplabda/cross/TRX: időtartam, intenzitás, RPE, szettek); scope=run — futások "
-            + "(hét, session, kör, RPE, időtartam). Használd, amikor a user MÚLTBELI edzésekről/sportról/"
+            + "sportalkalmak (röplabda, futás, bicikli, túra és minden más sport: időtartam, intenzitás, RPE, szettek); scope=run — MINDEN futás, "
+            + "a futóprogramé és a sportként rögzített is (időtartam, RPE; programnál hét, session, kör). Edzések összeszámolásához: gym + sport + run, "
+            + "de a sportként rögzített futás a sport és a run listában ugyanaz az alkalom. Használd, amikor a user MÚLTBELI edzésekről/sportról/"
             + "futásról kérdez. A legutóbbi gym-edzéshez scope=latest. scope: gym (alapértelmezés), latest, sport, run. A korábbi napok és teljes "
             + "adatok: read_personal_records(source=workout_session|exercise_set|exercise_feedback|sport_session|run_session_log).")
     public String getTrainingLog(
@@ -234,23 +238,41 @@ public class TrainTools {
             if (s.getNotes() != null) b.append("; jegyzet: ").append(s.getNotes());
             if (s.getKcal() != null) b.append("; energia ").append(s.getKcal()).append(" kcal, becslés: ").append(s.getKcalIsEstimate());
         }
+        if (sport.stream().anyMatch(s -> SPORT_RUNNING.equals(s.getSport()))) {
+            b.append("\nA futás (running) a scope=run listában is szerepel — ugyanaz az alkalom, ne számold kétszer.");
+        }
         sport.stream().limit(3).forEach(s ->
                 ToolContexts.audit(toolContext).addRef("Sport", s.getDate().toString()));
         return b.toString();
     }
 
-    /** scope=run: run-plan log rows in the window. */
+    /**
+     * scope=run: every run in the window — the running block's log AND the runs logged on the phone, which are sport
+     * sessions (mezo-r36n9.493: the chat answered "no run in the log" to someone who runs three times a week).
+     */
     private String renderRunLog(ToolContext toolContext, Integer days) {
         UUID userId = ToolContexts.userId(toolContext);
         int d = ToolText.clamp(days, 1, properties.tools().maxWindowDays(), 7);
         LocalDate from = LocalDate.now().minusDays(d - 1L);
         List<RunSessionLogEntity> runs = runSessionLogRepository
                 .findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, from);
+        List<SportSessionEntity> sportRuns = sportSessionRepository
+                .findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, from).stream()
+                .filter(s -> SPORT_RUNNING.equals(s.getSport())).toList();
         String header = "Futások (utolsó " + d + " nap):";
-        if (runs.isEmpty()) {
+        if (runs.isEmpty() && sportRuns.isEmpty()) {
             return header + " " + ToolText.NO_DATA;
         }
-        StringBuilder b = new StringBuilder(header);
+        StringBuilder b = new StringBuilder(header).append(' ').append(runs.size() + sportRuns.size())
+                .append(" alkalom");
+        for (SportSessionEntity s : sportRuns) {
+            b.append('\n').append(s.getDate()).append(": futás");
+            if (s.getDurationMin() != null) b.append(' ').append(s.getDurationMin()).append(" perc");
+            if (s.getRpe() != null) b.append(", RPE ").append(ToolText.num(s.getRpe()));
+            if (s.getTime() != null) b.append("; idő: ").append(s.getTime());
+            if (s.getNotes() != null) b.append("; jegyzet: ").append(s.getNotes());
+            if (s.getKcal() != null) b.append("; energia ").append(s.getKcal()).append(" kcal, becslés: ").append(s.getKcalIsEstimate());
+        }
         for (RunSessionLogEntity r : runs) {
             b.append('\n').append(r.getDate()).append(": ").append(r.getWeekNumber()).append(". hét ")
                     .append(r.getSessionKey());
@@ -268,6 +290,8 @@ public class TrainTools {
             if (r.getNotes() != null) b.append("; jegyzet: ").append(r.getNotes());
             if (r.getKcal() != null) b.append("; energia ").append(r.getKcal()).append(" kcal, becslés: ").append(r.getKcalIsEstimate());
         }
+        sportRuns.stream().limit(3).forEach(s ->
+                ToolContexts.audit(toolContext).addRef("Sport", s.getDate().toString()));
         runs.stream().limit(3).forEach(r ->
                 ToolContexts.audit(toolContext).addRef("Run", r.getDate().toString()));
         return b.toString();

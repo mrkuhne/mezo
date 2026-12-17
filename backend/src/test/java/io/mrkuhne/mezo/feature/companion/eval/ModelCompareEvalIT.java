@@ -106,13 +106,13 @@ class ModelCompareEvalIT extends AbstractIntegrationTest {
     }
 
     /** What one call produced; {@code error} non-null = unusable (kept, scores 0). */
-    private record Out(String output, Map<String, Object> check, String error) {
+    private record Out(String output, Map<String, Object> check, String error, List<ModelCompareItem.Lookup> lookups) {
         static Out ok(String output, Map<String, Object> check) {
-            return new Out(output, check, null);
+            return new Out(output, check, null, null);
         }
 
         static Out failed(String error) {
-            return new Out(null, Map.of(), error);
+            return new Out(null, Map.of(), error, null);
         }
     }
 
@@ -135,6 +135,8 @@ class ModelCompareEvalIT extends AbstractIntegrationTest {
     @Autowired private TrainPopulator training;
     @Autowired private WaterLogPopulator water;
     @Autowired private ChatService chat;
+    @Autowired private io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository chatMessages;
+    @Autowired private io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler snapshot;
     @Autowired private FeedGenerationService feed;
     @Autowired private WeeklyReviewGenerator weeklyReview;
     @Autowired private MemoirGenerator memoir;
@@ -200,7 +202,7 @@ class ModelCompareEvalIT extends AbstractIntegrationTest {
                     check.put("smartModel", answer.getSmartModel());
                     check.put("degraded", answer.getDegraded());
                     return answer.getContent() == null || answer.getContent().isBlank() ? Out.failed("empty_answer")
-                        : Out.ok(answer.getContent(), check);
+                        : new Out(answer.getContent(), check, null, lookups(answer.getId()));
                 });
             }
         }
@@ -480,8 +482,22 @@ class ModelCompareEvalIT extends AbstractIntegrationTest {
         }
         new ModelCompareItem(ARM.id(), ARM.model(), feature, itemId, personaId, input, out.output(), out.error(),
             latencyMs, usage.costUsd(), usage.calls(), usage.cachedTokens(), check,
-            "chat_deep".equals(feature) ? null : usage.modelInput()).appendTo(dir, feature);
+            "chat_deep".equals(feature) ? null : usage.modelInput(),
+            "chat_deep".equals(feature) ? snapshot.render(user, today) : null, out.lookups()).appendTo(dir, feature);
         written++;
+    }
+
+    /** What the tools returned for this answer, in call order; empty when it looked nothing up. */
+    private List<ModelCompareItem.Lookup> lookups(UUID messageId) {
+        var message = chatMessages.findById(messageId).orElseThrow();
+        if (message.getToolOutcomes() == null) {
+            return List.of();
+        }
+        var calls = message.getToolCalls().calls();
+        var outcomes = message.getToolOutcomes().outcomes();
+        return java.util.stream.IntStream.range(0, outcomes.size())
+            .mapToObj(i -> new ModelCompareItem.Lookup(outcomes.get(i).name(), calls.get(i).args(),
+                outcomes.get(i).text())).toList();
     }
 
     private static void settle(long millis) {

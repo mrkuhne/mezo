@@ -294,7 +294,7 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
                 new ModelCompareItem(ARM.id(), ARM.model(), "chat_actions", c.id(), null, String.join(" | ", c.turns()),
                     (content == null ? "" : content) + "\n[kártya: " + (got.isEmpty() ? "nincs" : got) + "]",
                     content == null || content.isBlank() ? "empty_answer" : null, caseMs, usage.costUsd(), usage.calls(),
-                    usage.cachedTokens(), check, null).appendTo(ModelCompareItem.dir(ARM.id()), "chat_actions");
+                    usage.cachedTokens(), check, null, null, null).appendTo(ModelCompareItem.dir(ARM.id()), "chat_actions");
             }
             report.append("\n## ").append(ok ? "OK " : "MISS ").append(c.id()).append(" (várt: ")
                 .append(c.cards().isEmpty() ? "nincs" : c.cards()).append(")\n").append(talk);

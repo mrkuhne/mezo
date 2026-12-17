@@ -65,6 +65,28 @@ export function spentUsd(items) {
   return items.reduce((sum, it) => sum + (Number(it.costUsd) || 0), 0);
 }
 
+const LOOKUP_CHARS = 8000;
+
+/**
+ * The snapshot and the union of the answers' tool lookups, each distinct lookup once and in a label-free order. An item
+ * recorded before the lookups existed is refused: without them true, looked-up facts are marked as invented
+ * (mezo-r36n9.493).
+ */
+export function chatGrounding(items) {
+  const lookups = new Map();
+  for (const it of items) {
+    if (!Array.isArray(it.lookups)) throw new Error(`chat item ${it.itemId} (${it.arm}) has no recorded lookups: re-run chat_deep`);
+    for (const l of it.lookups) lookups.set(`${l.name}(${l.args ?? ''})`, l.text ?? '');
+  }
+  const cut = (t) => (t.length <= LOOKUP_CHARS ? t : `${t.slice(0, LOOKUP_CHARS)} …[cut]`);
+  return [
+    '## Data snapshot the app gave every answer (goal, targets and smoothed trends are computed by the app and correct)',
+    items[0]?.context || '(none)',
+    '## Data the app looked up for the answers (all of it is real user data; an answer may use any part)',
+    ...[...lookups].sort(([a], [b]) => a.localeCompare(b)).map(([call, text]) => `### ${call}\n${cut(text)}`),
+  ];
+}
+
 /**
  * Builds one blinded judge prompt. Only answered arms are shown (an errored arm scores 0 in the report); model ids
  * and arm ids never appear in the prompt.
@@ -91,11 +113,15 @@ export function blindItem(byArm, { feature, rubric, personaSummary, random }) {
     `Feature rules: ${rubric.features[feature]}`,
   ].join('\n');
   // Ground truth = what the model actually received (its first call), when captured; the generators add derived
-  // numbers (scores, targets, averages) that the raw persona does not contain. Chat answers look data up with tools,
-  // so for chat the seeded persona data is the reference.
-  const grounding = anyItem.modelInput
-    ? ['## What the app sent to the model (system prompt, then user message; may be cut)', anyItem.modelInput]
-    : ['## User data (synthetic test persona)', personaSummary || '(none: judge from the task input only)'];
+  // numbers (scores, targets, averages) that the raw persona does not contain. A chat answer works from the snapshot
+  // plus its tool lookups, so it is judged on the persona data, the snapshot and every arm's lookups together.
+  const persona = ['## User data (synthetic test persona)', personaSummary || '(none: judge from the task input only)'];
+  let grounding = persona;
+  if (feature === 'chat_deep') {
+    grounding = [...persona, ...chatGrounding(answered.map((arm) => byArm[arm]))];
+  } else if (anyItem.modelInput) {
+    grounding = ['## What the app sent to the model (system prompt, then user message; may be cut)', anyItem.modelInput];
+  }
   const user = [
     ...grounding,
     '',
