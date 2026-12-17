@@ -15,42 +15,49 @@ struct ZMMaDayBento: View {
     let onSport: () -> Void
     let onHealth: () -> Void
 
+    let day: String
+    let onNaplo: () -> Void
+
     var body: some View {
         VStack(alignment: .leading, spacing: ZM.gap) {
-            ZMPair(ratio: 0.54) { etel } b: { edzes }
+            ZMPair(ratio: 0.5) { etel } b: {
+                VStack(spacing: ZM.gap) {
+                    edzes
+                    ZMMaNaploTile(day: day, onOpen: onNaplo)
+                }
+            }
             if today { ZMMaHealthTile(vitals: vitals, onOpen: onHealth) }
         }
         .zmSilentTitle(today ? "A mai napod" : "Aznap")
     }
 
+    /// Étkezés: the drawn bowl in an arc gauge (eaten against the day's budget) and the big kcal number; the macros and
+    /// the remainder are in the spoken label and on the Étel page.
     private var etel: some View {
         let d = brief.day
-        return ZMTapTile(.milk, label: "Étel: \(d.kcalSoFar) a \(d.kcalTarget) kilokalóriából. Fehérje \(d.proteinG) gramm, szénhidrát \(d.carbsG) gramm, zsír \(d.fatG) gramm\(kajaPoints.map { ". \($0) pont" } ?? "")",
+        let left = d.kcalTarget - d.kcalSoFar
+        let spokenLeft = left >= 0 ? "még \(left) kilokalória fér bele" : "\(-left) kilokalóriával a cél fölött"
+        return ZMTapTile(.milk, label: "Étel: \(d.kcalSoFar) a \(d.kcalTarget) kilokalóriából, \(spokenLeft). Fehérje \(d.proteinG) gramm, szénhidrát \(d.carbsG) gramm, zsír \(d.fatG) gramm\(kajaPoints.map { ". \($0) pont" } ?? "")",
                          hint: "Megnyitja az Étel oldalt", action: onKaja) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .center, spacing: 8) {
                 HStack {
                     ZMGlyphView(.etel, size: 18).foregroundStyle(ZM.glacier)
                     Spacer(minLength: 4)
                     if let kajaPoints { ZMChip("\(kajaPoints) pont", on: true) }
                 }
-                ZMNumeral(maThousands(d.kcalSoFar), unit: "/ \(maThousands(d.kcalTarget)) kcal", size: 34)
-                macro("Fehérje", d.proteinG, Double(d.proteinG) / max(Double(d.proteinTarget), 1))
-                macro("Szénhidrát", d.carbsG, Double(d.carbsG) / max(Double(d.kcalTarget) * 0.5 / 4, 1))
-                macro("Zsír", d.fatG, Double(d.fatG) / max(Double(d.kcalTarget) * 0.3 / 9, 1))
+                Spacer(minLength: 0)
+                ZMBowlGauge(fraction: Double(d.kcalSoFar) / Double(max(d.kcalTarget, 1)), size: 112)
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(maThousands(d.kcalSoFar)).font(.system(.title, weight: .light).monospacedDigit()).foregroundStyle(ZM.ink)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    Text("kcal").font(.footnote).foregroundStyle(ZM.ink2)
+                }
+                Spacer(minLength: 0)
             }
+            .frame(maxWidth: .infinity)
         }
         .vkZoomSource(ShellPage.room(RoomEntry(.fuel)))
-    }
-
-    private func macro(_ name: String, _ g: Int, _ f: Double) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(name).font(.caption).foregroundStyle(ZM.ink2)
-                Spacer()
-                Text("\(g) g").font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(ZM.ink)
-            }
-            ZMMeter(min(f, 1.2) / 1.2, limit: 1 / 1.2)
-        }
     }
 
     private struct Item { let title: String; let detail: String; let time: String?; let done: Bool }
@@ -77,33 +84,27 @@ struct ZMMaDayBento: View {
         if let it { a11y.append("\(it.title)\(it.time.map { ", \($0)" } ?? "")\(it.detail.isEmpty ? "" : ", \(it.detail)")\(it.done ? ", kész" : "")") }
         else { a11y.append("ma pihenőnap") }
         if let steps = d.steps { a11y.append("\(steps) lépés a \(d.stepsGoal)-ből") }
-        return ZMTapTile(.tinted, label: a11y.joined(separator: ". "), hint: "Megnyitja az Edzés oldalt", action: onSport) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    ZMGlyphView(.edzes, size: 18).foregroundStyle(ZM.glacier)
+        return ZMTapTile(.slate, padding: 14, label: a11y.joined(separator: ". "), hint: "Megnyitja az Edzés oldalt", action: onSport) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    ZMGlyphView(.edzes, size: 16).foregroundStyle(ZM.onSlate2)
+                    if let t = it?.time { Text(t).font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(ZM.onSlate2) }
                     Spacer(minLength: 4)
-                    if let t = it?.time { ZMChip(t) }
+                    // the whole tile opens Edzés: the glyph only shows the state (done / ready to start)
+                    if let it, it.done { ZMGlyphView(.check, size: 16, weight: 2).foregroundStyle(ZM.onSlate) }
+                    else if it != nil, today { ZMGlyphView(.play, size: 16, weight: 2).foregroundStyle(ZM.onSlate) }
                 }
-                Text(it?.title ?? "Pihenőnap").font(.system(.title3, design: .serif).weight(.medium)).foregroundStyle(ZM.ink)
-                    .lineLimit(3).minimumScaleFactor(0.8)
-                if let it, !it.detail.isEmpty { Text(it.detail).font(.footnote).foregroundStyle(ZM.ink2) }
-                Spacer(minLength: 0)
-                // the whole tile opens Edzés: the round mark only shows the state (done / ready to start)
-                if let it, it.done {
-                    ZMGlyphView(.check, size: 18, weight: 2).foregroundStyle(ZM.good)
-                        .frame(width: 36, height: 36).background(Circle().fill(ZM.good.opacity(0.14)))
-                } else if it != nil, today {
-                    ZMGlyphView(.play, size: 18, weight: 2).foregroundStyle(.white)
-                        .frame(width: 40, height: 40).background(Circle().fill(ZM.glacier))
+                Text(it?.title ?? "Pihenőnap").font(.system(.title3, design: .serif).weight(.medium)).foregroundStyle(ZM.onSlate)
+                    .lineLimit(2).minimumScaleFactor(0.75)
+                if let it, !it.detail.isEmpty {
+                    Text(it.detail).font(.caption).foregroundStyle(ZM.onSlate2).lineLimit(2).minimumScaleFactor(0.85)
                 }
                 if let steps = d.steps {
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 5) {
-                            ZMGlyphView(.steps, size: 14).foregroundStyle(ZM.glacier)
-                            Text(maThousands(steps)).font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(ZM.ink)
-                        }
-                        ZMTicks(Double(steps) / Double(max(d.stepsGoal, 1)), count: 18).frame(height: 14)
+                    HStack(spacing: 5) {
+                        ZMGlyphView(.steps, size: 13).foregroundStyle(ZM.onSlate2)
+                        Text(maThousands(steps)).font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(ZM.onSlate)
                     }
+                    .padding(.top, 2)
                 }
             }
         }

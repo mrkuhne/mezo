@@ -89,3 +89,28 @@ Képek: `kepek/ritkitott2-*.png` (Ma, Edzés, Test, világos / sötét; `ritkito
   ikon + szám + egység + pont + görbe, felirat nélkül; hiány: „–".
 - A célsávhoz a `TestState.Weight` két új, alapértelmezett mezőt kapott (`goalFraction`, `goalToward`), a `testWeight`
   számolja a 30 napos kezdő trendből és a célból; más adatlogika nem változott.
+
+## Codex-átvétel 1: Ma + bejelentkezés
+Képek: `kepek/codex-{ma,kerdes,sovargas,eredmeny}-{vilagos,sotet}.png`. A Codex statikus HTML-mintájából csak azt vettük át, amit
+valódi adat tart; a szövegritkítás szabályai érvényesek maradtak.
+
+**Átvettük**
+- **Ma · egy hős kártya:** a három pontszám-tárcsa (valódi pontszámok, koppintásra a részletoldal) a tájkép alján, fehér
+  jelekkel és alsó sötétítéssel; fölötte az Atlas-jel, a serif cím (koppintásra az Atlas-üzenet lapja) és egy rövid dőlt
+  sor, ami csak az éjszakai alvás hosszából épül. A régi különálló pala-kártya megszűnt (üzenet / adat nélkül marad a régi
+  tárcsa-kártya, hogy a töltés és az üres állapot ne változzon). A „Tegnap" sor a hős alatt marad.
+- **Fejléc:** a kerek naptár-gomb helyén „Dec. 17. · Ma" kapszula + lefelé nyíl; ugyanazt nyitja. A beállítás gomb marad.
+- **Étkezés:** rajzolt tál 270°-os ívmérőben (evett / napi keret, a keret fölött a „figyelő" szín), nagy kcal szám; a makrók és a
+  hátralévő kcal a VoiceOver címkében és az Étel oldalon vannak. A pont-sapka megmaradt.
+- **Edzés:** sötét (pala) csempe: idő + lejátszás / pipa jel + edzésnév; a lépésszám kis sorként marad.
+- **Napló:** a nap négy bejelentkezése kis körökben (pipa = kész, toll = a nyitott, üres = később), „n / 4"; a koppintás a
+  nyitott bejelentkezést indítja, különben a Napló fület nyitja.
+- **Bejelentkezés:** a kérdés-ablak sapkája „Délután · Derült" (napszak + időjárás); a sóvárgás-kérdés ízválasztói a tárcsa
+  alatt vannak (a fájdalomé fent marad); az eredménylap címe serif.
+
+**Nem vettük át, és miért**
+- A sóvárgás süti-ábrája már megvolt (a kérdéskészlet `cookie` alakja); az ízek (Édes · Sós · Zsíros · Bármit) is a mostani
+  modellből jönnek, új adatmező nincs, a szerverre menő adat nem változott.
+- A minta hős-sorában látható dátum-sapka, a „Jó erőben vagy." mondat és bármilyen értelmező szöveg: nincs mögötte adat,
+  nem találtunk ki egészségi mutatót.
+- A makró-sávok az Étel csempén: a mintán nincsenek; a hely a ívmérőé.

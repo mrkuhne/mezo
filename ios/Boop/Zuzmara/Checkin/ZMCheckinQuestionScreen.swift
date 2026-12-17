@@ -153,14 +153,25 @@ struct ZMCheckinQuestionScreen: View {
         return ZMCheckinGlassCapsule {
             HStack(spacing: 7) {
                 ZMWeatherGlyph(ZMDayWeather.kind(w), size: 17, weight: 1.5)
-                Text(ZMDayWeather.word(w)).font(.footnote.weight(.semibold)).lineLimit(1)
-                    .contentTransition(.interpolate)
+                Text("\(Self.partOfDay) · \(ZMDayWeather.word(w))").font(.footnote.weight(.semibold)).lineLimit(1)
+                    .minimumScaleFactor(0.8).contentTransition(.interpolate)
             }
         }
         .animation(ZMMotion.resolve(ZMMotion.weather, reduce: reduce), value: ZMDayWeather.sky(w))
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement()
-        .accessibilityLabel("Eddigi időjárásod: \(ZMDayWeather.word(w))")
+        .accessibilityLabel("\(Self.partOfDay), eddigi időjárásod: \(ZMDayWeather.word(w))")
+    }
+
+    /// The part of the day the run is in (the hero chip names it next to the weather).
+    private static var partOfDay: String {
+        switch Calendar.current.component(.hour, from: BoopClock.now()) {
+        case ..<5: "Éjjel"
+        case 5..<11: "Reggel"
+        case 11..<14: "Délben"
+        case 14..<18: "Délután"
+        default: "Este"
+        }
     }
 
     // MARK: - the question
@@ -183,7 +194,28 @@ struct ZMCheckinQuestionScreen: View {
 
     private func answerArea(dial: CGFloat) -> some View {
         VStack(spacing: 0) {
-            if showsChips {
+            if showsChips, q.kind == .pain { chips }
+            ZMCheckinTickDial(value: value, label: q.label, size: dial, low: q.low, high: q.high,
+                              figure: look.figure, variant: picked.last) { onSetValue($0) }
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .padding(.top, showsChips ? 6 : 10)
+            HStack(alignment: .top) {
+                Text(q.low).multilineTextAlignment(.leading)
+                Spacer(minLength: 12)
+                Text(q.high).multilineTextAlignment(.trailing)
+            }
+            .font(.footnote.weight(.medium)).foregroundStyle(ZM.ink2)
+            .frame(width: dial * 1.04)
+            .padding(.top, dial * 0.02)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .accessibilityHidden(true)
+            // craving: the taste chips sit under the dial (the reference's order); pain keeps them above
+            if showsChips, q.kind == .craving { chips.padding(.top, 10) }
+        }
+    }
+
+    private var chips: some View {
+        VStack(spacing: 0) {
                 ChipFlow(spacing: 8) {
                     ForEach(q.options, id: \.id) { option in
                         Button {
@@ -203,21 +235,6 @@ struct ZMCheckinQuestionScreen: View {
                 if q.kind == .pain {
                     Text("Hol fáj? Aztán: mennyire?").font(.footnote).foregroundStyle(ZM.ink3).padding(.top, 4)
                 }
-            }
-            ZMCheckinTickDial(value: value, label: q.label, size: dial, low: q.low, high: q.high,
-                              figure: look.figure, variant: picked.last) { onSetValue($0) }
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                .padding(.top, showsChips ? 6 : 10)
-            HStack(alignment: .top) {
-                Text(q.low).multilineTextAlignment(.leading)
-                Spacer(minLength: 12)
-                Text(q.high).multilineTextAlignment(.trailing)
-            }
-            .font(.footnote.weight(.medium)).foregroundStyle(ZM.ink2)
-            .frame(width: dial * 1.04)
-            .padding(.top, dial * 0.02)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .accessibilityHidden(true)
         }
     }
 

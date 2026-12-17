@@ -63,7 +63,7 @@ struct ZMMaPage: View {
                         if let day = pastDay { pick(day) } else { Task { await morning?.load(date: Date()) } }
                     }
                 }
-                focus.zmReveal(0)
+                if let brief { hero(brief).zmReveal(0) } else { focus.zmReveal(0) }
                 if waiting { waitingTiles.transition(.opacity) }
                 ForEach(Array(sections.enumerated()), id: \.element) { i, s in section(s).zmReveal(i + 1) }
                 if brief == nil, !waiting, pastDay == nil, problemNote == nil { emptyTile(napEmptyState(link)) }
@@ -157,7 +157,7 @@ struct ZMMaPage: View {
                  week: zday.week(allowFuture: false, mark: weekMark, words: weekWords),
                  onToday: { zday.pick(nil) }, onPick: { zday.pick($0) },
                  onWeek: { zday.shift(weeks: $0, allowFuture: false) }) {
-            ZMCoinButton(.calendar, label: "Naptár", hint: "Másik nap választása") { calendarOpen = true }
+            ZMMaDatePill(ymd: shownDay) { calendarOpen = true }
             ZMCoinButton(.settings, label: "Beállítások", hint: "Fiók és beállítások", action: openAccount)
         }
     }
@@ -249,7 +249,7 @@ struct ZMMaPage: View {
             }
         case .problem: EmptyView()   // drawn above the focus tile
         case .boop:
-            if let brief { voice(brief) }
+            if let review = yesterdayReview { yesterdayTile(review) }
         case .szakertok:
             if let szakertok { ZMMaSzakertok(store: szakertok) }
         case .szokasok:
@@ -276,7 +276,8 @@ struct ZMMaPage: View {
                 VStack(spacing: ZM.gap) {
                     ZMMaDayBento(brief: brief, kajaPoints: isToday ? kaja?.score : nil, today: isToday,
                                  vitals: isToday ? vitals : nil,
-                                 onKaja: { onRoom(RoomEntry(.fuel)) }, onSport: { onTab(.edzes) }, onHealth: { onTab(.test) })
+                                 onKaja: { onRoom(RoomEntry(.fuel)) }, onSport: { onTab(.edzes) }, onHealth: { onTab(.test) },
+                                 day: shownDay, onNaplo: { onTab(.naplo) })
                     // the day's ridge: Atlas's predicted energy with the check-ins on its crest (no curve, no tile)
                     ZMMaRidgeTile(brief: brief, day: shownDay, today: isToday)
                     // the week as weather (the reference grid): only with a known calendar, only for this week
@@ -291,40 +292,72 @@ struct ZMMaPage: View {
         }
     }
 
-    /// Atlas's message in the window tile, with the look-back on yesterday under it.
-    private func voice(_ brief: Brief) -> some View {
+    /// One hero: the landscape with Atlas's headline (tap = the whole message), one line from real data (the night's
+    /// sleep) and the three score dials along the bottom, white over the picture.
+    private func hero(_ brief: Brief) -> some View {
         let head = maiCopy(brief, .forma).headline
         let text = brief.brief.map(\.text).joined(separator: " ")
-        // the card carries only the headline; the whole message is read aloud and opens on tap
-        return VStack(spacing: 0) {
-            Button { messageOpen = true } label: {
-                ZMWindow(.ma, height: 230) {
-                    VStack(alignment: .leading, spacing: 8) {
+        let rings = dailyScores(brief)
+        let night = rings.first { $0.kind == .alvas && $0.percent != nil }.flatMap { $0.caption.isEmpty ? nil : $0.caption }
+        let nightLine = night.map { "\(isToday ? "Az éjjel" : "Aznap éjjel") \($0) alvás jött össze." }
+        return ZMWindow(.ma, height: 340) {
+            VStack(alignment: .leading, spacing: 0) {
+                Button { messageOpen = true } label: {
+                    VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 8) {
                             ZMGlyphView(.atlas, size: 16).foregroundStyle(.white)
                             Text(isToday ? "Atlas" : "Atlas · aznap")
                                 .font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
                         }
                         Text(head.isEmpty ? "Atlas üzenete" : head)
-                            .font(.system(.title2, design: .serif).weight(.medium)).foregroundStyle(.white)
+                            .font(.system(.title, design: .serif).weight(.medium)).foregroundStyle(.white)
+                            .lineLimit(3).minimumScaleFactor(0.7)
                             .fixedSize(horizontal: false, vertical: true)
+                        if let nightLine {
+                            Text(nightLine).font(.system(.subheadline, design: .serif).italic())
+                                .foregroundStyle(.white.opacity(0.9)).lineLimit(2).minimumScaleFactor(0.8)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(ZMPressStyle())
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(head.isEmpty ? "Atlas üzenete" : head). \(nightLine.map { $0 + " " } ?? "")\(text)"
+                                    + (isToday ? ", frissítve \(maClock(brief.generatedAt))" : ""))
+                .accessibilityHint("Megnyitja Atlas teljes üzenetét")
+                Spacer(minLength: 8)
+                HStack(alignment: .top, spacing: 4) {
+                    ForEach(rings) { ring in
+                        Button { onScore(ring.kind) } label: { ZMMaScore(ring: ring, waiting: waiting, compact: true) }
+                            .buttonStyle(ZMPressStyle())
+                            .vkZoomSource(ShellPage.score(ring.kind), radius: 10)
+                            .accessibilityHint(isToday ? "Megnyitja a \(ring.kind.title) részleteit" : "")
+                            .disabled(!isToday)
                     }
                 }
+                // the picture is dark in both appearances: the dials take the light-mode slate inks (white)
+                .environment(\.zmOnSlate, true)
+                .environment(\.colorScheme, .light)
             }
-            .buttonStyle(ZMPressStyle())
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(head.isEmpty ? "Atlas üzenete" : head). \(text)")
-            .accessibilityHint("Megnyitja Atlas teljes üzenetét")
-            if let review = yesterdayReview {
-                ZMTapTile(.milk, padding: 14, label: "Atlas a tegnapodról. \(review.preview)",
-                          hint: "Megnyitja Atlas rövid értékelését a tegnapi napról", action: { yesterdayOpen = review }) {
-                    HStack(spacing: 12) {
-                        ZMGlyphView(.book, size: 18).foregroundStyle(ZM.glacier)
-                        Text("Tegnap").font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink)
-                        Spacer(minLength: 0)
-                    }
-                }
-                .padding(.top, 6)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            // a deeper veil under the dials, so the white ticks and numbers read over snow as well as over pines
+            .background(alignment: .bottom) {
+                LinearGradient(colors: [.clear, Color(red: 0.04, green: 0.10, blue: 0.16).opacity(0.72)],
+                               startPoint: .top, endPoint: .bottom)
+                    .frame(height: 200).padding(-16).allowsHitTesting(false)
+            }
+        }
+    }
+
+    private func yesterdayTile(_ review: DayReview) -> some View {
+        ZMTapTile(.milk, padding: 14, label: "Atlas a tegnapodról. \(review.preview)",
+                  hint: "Megnyitja Atlas rövid értékelését a tegnapi napról", action: { yesterdayOpen = review }) {
+            HStack(spacing: 12) {
+                ZMGlyphView(.book, size: 18).foregroundStyle(ZM.glacier)
+                Text("Tegnap").font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink)
+                Spacer(minLength: 0)
             }
         }
     }
@@ -359,12 +392,14 @@ struct ZMMaPage: View {
 struct ZMMaScore: View {
     let ring: ScoreRing
     var waiting = false
+    /// In the hero the night's length is Atlas's italic line; the dial keeps only its name.
+    var compact = false
 
     /// What still earns a line under the dial: the night's length, and „Becslés" (an estimate is not a measurement).
     /// The Terhelés goal is the band on the dial, the Regeneráció sentence and „Nincs mai adat" the dial's own „–";
     /// VoiceOver keeps all of them (`ring.accessibility`).
     private var caption: String? {
-        guard ring.percent != nil else { return nil }
+        guard ring.percent != nil, !compact else { return nil }
         switch ring.kind {
         case .alvas: return ring.caption.isEmpty ? nil : ring.caption
         case .regeneracio: return ring.caption == "Becslés" ? ring.caption : nil
@@ -375,7 +410,7 @@ struct ZMMaScore: View {
     var body: some View {
         VStack(spacing: 8) {
             ZMDial(value: ring.percent.map { Double(min($0, 100)) }, max: 100, band: ring.dialBand,
-                   text: ring.dialText, word: ring.over ? "felett" : nil, size: 92)
+                   text: ring.dialText, word: ring.over ? "felett" : nil, size: compact ? 86 : 92)
             Text(ring.kind.title).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.onSlate)
                 .lineLimit(1).minimumScaleFactor(0.7)
             if waiting { ZMBone(56, height: 9).zmShimmer() } else if let caption {

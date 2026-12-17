@@ -135,7 +135,7 @@ struct ZMCheckinDone: View {
                 Spacer(minLength: 0)
                 VStack(alignment: .leading, spacing: 8) {
                     if flow.offline { ZMCheckinOfflineChip(onWindow: true) }
-                    Text(mood.title).font(.system(.largeTitle, weight: .light)).foregroundStyle(.white)
+                    Text(mood.title).font(.system(.largeTitle, design: .serif).weight(.medium)).foregroundStyle(.white)
                         .lineLimit(2).minimumScaleFactor(0.7)
                         .accessibilityAddTraits(.isHeader)
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
