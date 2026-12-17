@@ -822,7 +822,7 @@
     },
     "kezikonyv:09-boop/boop-ful-beszelgetes": {
       "page_id": "4168968e-752b-814b-8914-c73f68d8475a",
-      "hash": "e57eb5822b77"
+      "hash": "77afd3dde4d3"
     },
     "kezikonyv:09-boop/boop-latja-es-kesz-kerdesek": {
       "page_id": "4168968e-752b-8173-b999-d70c4608d5b9",
@@ -878,7 +878,7 @@
     },
     "kezikonyv:10-ai/emlekezet": {
       "page_id": "4168968e-752b-81e2-93c5-c28f35524cc0",
-      "hash": "5e0e37b0814b"
+      "hash": "b98127f0c7e0"
     },
     "kezikonyv:10-ai/javaslatok-forrasa": {
       "page_id": "4168968e-752b-81f6-b986-ca7b376754ea",
@@ -890,7 +890,7 @@
     },
     "kezikonyv:10-ai/melyik-ai-mire": {
       "page_id": "4168968e-752b-817d-bec8-d89cac8ee5a1",
-      "hash": "a19ecc734ba0"
+      "hash": "a18b75ef62db"
     },
     "kezikonyv:10-ai/mintak-es-hipotezisek": {
       "page_id": "4168968e-752b-814a-8a80-ecea9b41aeab",
@@ -6290,11 +6290,11 @@
     },
     "jegyek:mezo-r36n9.485.2": {
       "page_id": "4368968e-752b-81c3-b402-fcfab30bb893",
-      "hash": "9f9cd22633d0"
+      "hash": "cdcaf1b67a43"
     },
     "jegyek:mezo-r36n9.485.3": {
       "page_id": "4368968e-752b-81d6-9953-c40356cf438b",
-      "hash": "5b870d3b8d67"
+      "hash": "15901aed0f1b"
     },
     "jegyek:mezo-r36n9.485.4": {
       "page_id": "4368968e-752b-81c4-9a22-f134f414edf1",
@@ -6383,6 +6383,42 @@
     "dontesek:d-2026-12-14-fizetos-meres-3x": {
       "page_id": "4378968e-752b-818a-8d6e-e6091ce78fe2",
       "hash": "bf193c7c7b5b"
+    },
+    "jegyek:mezo-wh7df": {
+      "page_id": "4398968e-752b-81b6-8349-f4278be29a20",
+      "hash": "f5802cd60424"
+    },
+    "jegyek:mezo-r36n9.488": {
+      "page_id": "4398968e-752b-81d9-a0a8-de5a73b94f7e",
+      "hash": "8a006e990131"
+    },
+    "jegyek:mezo-r36n9.489": {
+      "page_id": "4398968e-752b-81ef-a813-ccfa0c4fd781",
+      "hash": "c3dd40962902"
+    },
+    "jegyek:mezo-r36n9.485.20": {
+      "page_id": "4398968e-752b-816a-a665-fbdcac3fb178",
+      "hash": "5a11331f07b9"
+    },
+    "dontesek:d-2026-12-16-claude-az-eles-ai": {
+      "page_id": "4398968e-752b-8195-af24-ef24a968a783",
+      "hash": "50d47c5df72f"
+    },
+    "dontesek:d-2026-12-16-harom-claude-modell": {
+      "page_id": "4398968e-752b-811b-8c52-ea243cf797aa",
+      "hash": "b6a890447ee4"
+    },
+    "kiadasok:3488d0990": {
+      "page_id": "4398968e-752b-81ee-9ae8-c161f272b71e",
+      "hash": "ade986c2e458"
+    },
+    "kiadasok:a49c47735": {
+      "page_id": "4398968e-752b-8196-9e65-f04b6aa5660e",
+      "hash": "d7e577cd0b73"
+    },
+    "kiadasok:5efba242f": {
+      "page_id": "4398968e-752b-81e1-bf53-d88270de820d",
+      "hash": "19bcd6f4c83b"
     }
   }
 }
