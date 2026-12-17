@@ -30,10 +30,8 @@ struct ZMNaploPage: View {
     @State private var selected: String?
     @State private var pastBrief: Brief?
     @State private var markNote: String?
-    @State private var draft = ""
-    @State private var saving = false
-    @State private var journalProblem: String?
-    @FocusState private var typing: Bool
+    /// „Víz +200 ml" / the water's error, said under the water tile.
+    @State private var waterNote: String?
     @State private var calendarOpen = false
     /// A missed moment of the shown day, caught up from the focus tile.
     @State private var catchUpCover: NaploFourCover?
@@ -41,6 +39,10 @@ struct ZMNaploPage: View {
     @State private var openSlot: String?
     /// The answer the averages tile shows.
     @State private var average: String?
+    /// Every average open under the Energia tile.
+    @State private var averagesOpen = false
+    /// The journal line open in full under the timeline row (its timeline id).
+    @State private var openLine: String?
 
     private var shownDay: String { env.map(day) ?? zday.day(allowFuture: false) }
     private var isToday: Bool { env.map { day($0) == $0.today } ?? true }
@@ -59,6 +61,8 @@ struct ZMNaploPage: View {
                     }
                 }
                 .animation(ZMMotion.resolve(ZMMotion.component, reduce: reduce), value: openSlot)
+                .animation(ZMMotion.resolve(ZMMotion.component, reduce: reduce), value: openLine)
+                .animation(ZMMotion.resolve(ZMMotion.component, reduce: reduce), value: averagesOpen)
             }
             #if DEBUG
             // Simulator review: `-naploScroll manual|auto` (as NaploPage).
@@ -77,6 +81,10 @@ struct ZMNaploPage: View {
             #endif
             follow()
             await refresh()
+            #if DEBUG
+            // after the first read: the preview server's day would otherwise replace the seeded check-ins
+            if let env { await ZMNaploPage.seedForReviewKeep(env) }
+            #endif
         }
         .task(id: "\(selected ?? "")|\(env != nil)|\(dayReviews != nil)") {
             // Not tied to the view's life: the page appears twice while the shell settles, and a read cancelled by the
@@ -113,23 +121,6 @@ struct ZMNaploPage: View {
         // Simulator review: `-naploCalendar YES` opens the calendar.
         .task(id: env != nil) { if env != nil, UserDefaults.standard.bool(forKey: "naploCalendar") { calendarOpen = true } }
         #endif
-        .toolbar {
-            // the keyboard's own bar covers the tile's buttons while typing: the save lives here too
-            ToolbarItemGroup(placement: .keyboard) {
-                if typing, let env {
-                    Button { Task { await saveJournal(env) } } label: {
-                        ZMGlyphView(.check, size: 20, weight: 1.9).foregroundStyle(ZM.glacier).frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("Mentés")
-                    .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || saving)
-                }
-                Spacer()
-                Button { typing = false } label: {
-                    ZMGlyphView(.close, size: 18, weight: 1.9).foregroundStyle(ZM.ink2).frame(width: 44, height: 44)
-                }
-                .accessibilityLabel("Billentyűzet elrejtése")
-            }
-        }
     }
 
     // MARK: - day
@@ -150,6 +141,8 @@ struct ZMNaploPage: View {
         selected = next
         pastBrief = nil
         markNote = nil
+        waterNote = nil
+        openLine = nil
         kaja = nil   // never the previous day's score under the new date (final review I-2)
         Task { await loadFood(); await loadPastBrief() }
     }
@@ -249,11 +242,11 @@ struct ZMNaploPage: View {
         if !today, let review = dayReviews?.review(for: d) {
             ZMNaploReview(review: review).zmReveal(0)
         }
-        ZMNaploFocus(moments: ms, calendar: env.calendar, selected: $openSlot,
-                     onNow: { slot in openPick(.cover(slot == "20:00" ? .este : .checkin)) },
-                     onCatchUp: { slot in catchUpCover = NaploFourCover(date: d, slot: slot) },
-                     onNew: today ? { openPick(.cover(.checkin)) } : nil,
-                     weather: Dictionary(ledger.checkIns.sorted { $0.capturedAt < $1.capturedAt }
+        ZMNaploHero(moments: ms, calendar: env.calendar, isToday: today, selected: $openSlot,
+                    onNow: { slot in openPick(.cover(slot == "20:00" ? .este : .checkin)) },
+                    onCatchUp: { slot in catchUpCover = NaploFourCover(date: d, slot: slot) },
+                    onNew: today ? { openPick(.cover(.checkin)) } : nil,
+                    weather: Dictionary(ledger.checkIns.sorted { $0.capturedAt < $1.capturedAt }
                         .map { ($0.slot, ZMDayWeather.kind(ZMDayWeather.weather(from: $0.values))) }, uniquingKeysWith: { _, last in last }))
             .zmReveal(1)
         if let slot = openSlot, let c = ledger.checkIns.filter({ $0.slot == slot }).max(by: { $0.capturedAt < $1.capturedAt }) {
@@ -262,19 +255,43 @@ struct ZMNaploPage: View {
                                  snapshot: CheckinDone.figures(c), onClose: { openSlot = nil })
                 .transition(reduce ? .opacity : .opacity.combined(with: .move(edge: .top)))
         }
-        ZMNaploAverages(items: averages, chosen: $average, today: today).zmReveal(2)
-        hetedTile.zmReveal(3)   // „A heted" right under the day's check-ins (owner, 2026-12-10)
+        // the water level and the open book (the reference's pair)
+        ZMPair {
+            water(env)
+        } b: {
+            ZMNaploBookTile(lines: ledger.journal.filter { !($0.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }.count,
+                            isToday: today) { openPick(.quick(.journal)) }
+        }
+        .zmReveal(2)
+        if let waterNote {
+            Text(waterNote).font(.footnote).foregroundStyle(ZM.ink3)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+                .accessibilityAddTraits(.updatesFrequently)
+        }
+        ZMNaploEnergy(items: averages, isToday: today, open: averagesOpen) { averagesOpen.toggle() }
+            .zmSilentTitle("A napod átlaga")
+            .zmReveal(3)
+        if averagesOpen, !averages.isEmpty {
+            ZMNaploAverages(items: averages, chosen: $average, today: today)
+                .transition(reduce ? .opacity : .opacity.combined(with: .move(edge: .top)))
+        }
+        // the day as a row of small time cards: check-ins, journal lines, the close
+        let timeline = ZMNaploTimeline.items(ledger) { env.showsPending($0, date: d) }
+        if !timeline.isEmpty {
+            ZMNaploTimelineRow(items: timeline, calendar: env.calendar, openSlot: $openSlot, openLine: $openLine)
+                .zmSilentTitle(today ? "Mai idővonal" : "Idővonal")
+                .zmReveal(4)
+            if let id = openLine, let item = timeline.first(where: { $0.id == id }), case .line(let text) = item.kind {
+                ZMNaploLineDetail(time: naploTime(item.at, calendar: env.calendar), text: text, pending: item.pending) { openLine = nil }
+                    .transition(reduce ? .opacity : .opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        hetedTile.zmReveal(5)
 
         manual(env, day: d, today: today).zmSilentTitle(today ? "Kézi rögzítés" : "Kézi rögzítés ezen a napon")
-            .id("manual").zmReveal(4)
+            .id("manual").zmReveal(6)
 
-        ZMNaploJournal(lines: ledger.journal, calendar: env.calendar, day: d, draft: $draft, typing: $typing,
-                       saving: saving, problem: journalProblem, isToday: today,
-                       onSave: { Task { await saveJournal(env) } }, onLonger: { openPick(.quick(.journal)) })
-            .zmSilentTitle(today ? "Mai bejegyzések" : "Bejegyzések")
-            .zmReveal(5)
-
-        auto(env, day: d, brief: brief?.date == d ? brief : nil).zmSilentTitle("Automatikus").id("auto").zmReveal(6)
+        auto(env, day: d, brief: brief?.date == d ? brief : nil).zmSilentTitle("Automatikus").id("auto").zmReveal(7)
     }
 
     /// The food side (víz, kaja-pontszám) could not be read: said once, with a retry.
@@ -290,11 +307,8 @@ struct ZMNaploPage: View {
     @ViewBuilder private func manual(_ env: RitmusEnvironment, day d: String, today: Bool) -> some View {
         let _ = env.marksTick   // redraw on every tap and server read
         let counts = env.dayMarks.counts(day: d)
-        let water = etel.day.map { (ml: Int($0.consumed.water.rounded()), target: Int($0.targets.water.rounded())) }
         let canWrite = NaploPage.markWritable(d, today: env.today)
         VStack(spacing: ZM.gap) {
-            ZMNaploWater(ml: water?.ml, target: water?.target, unavailable: etel.dayProblem != nil,
-                         onAdd: water == nil ? nil : { Task { markNote = await etel.addWater(200) } })
             ZMPair {
                 ZMNaploMark(kind: .caffeine, count: counts[.caffeine], canWrite: canWrite) { delta in
                     Task { await mark(env, .caffeine, delta: delta, day: d) }
@@ -323,6 +337,13 @@ struct ZMNaploPage: View {
         }
     }
 
+    /// The water level: the day's water against the target; „+" adds two decilitres (as „+2 dl").
+    private func water(_ env: RitmusEnvironment) -> some View {
+        let w = etel.day.map { (ml: Int($0.consumed.water.rounded()), target: Int($0.targets.water.rounded())) }
+        return ZMNaploWaterLevel(ml: w?.ml, target: w?.target, unavailable: etel.dayProblem != nil,
+                                 onAdd: w == nil ? nil : { Task { waterNote = await etel.addWater(200) } })
+    }
+
     private func sportDoor(stacked: Bool) -> some View {
         ZMNaploDoor(glyph: .run, title: "Sport", hint: "Megnyitja a sport rögzítését", stacked: stacked) {
             openPick(.quick(.sport))
@@ -335,23 +356,6 @@ struct ZMNaploPage: View {
             markNote = nil
         } catch {
             markNote = "Most nem sikerült elmenteni — próbáld újra."
-        }
-    }
-
-    // MARK: - journal
-
-    private func saveJournal(_ env: RitmusEnvironment) async {
-        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, !saving else { return }
-        saving = true
-        defer { saving = false }
-        do {
-            try await env.captureJournal(text: text, at: BoopClock.now())
-            draft = ""
-            journalProblem = nil
-            typing = false
-        } catch {
-            journalProblem = "Most nem sikerült elmenteni — próbáld újra."
         }
     }
 

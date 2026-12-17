@@ -5,7 +5,9 @@ import BoopDesign
 /// The journal sheet in Atlas · Zúzmara (mezo-r36n9.439): `JournalSheet` shows this when the look is on. Same
 /// behaviour line for line — the field, „Melyik nap" (Ma · Tegnap · Más nap, a week back), the same save through
 /// `captureJournal` at the chosen day, the same toast and error — on the frost ground with the kit's tiles.
-/// Opened from the Napló's „Másik napra" / „Hozzáírás" and the „+" panel's Napló door.
+/// Opened from the Napló's book tile and the „+" panel's Napló door. Codex-átvétel: the window head („Mi jár a
+/// fejedben?" over the dusk lake), a calm writing well, a mic that fills the field (the phone's transcript, or online
+/// the server's — as the goal field's mic) and a round check that saves.
 struct ZMNaploJournalSheet: View {
     let onDone: (String?) -> Void
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
@@ -18,6 +20,7 @@ struct ZMNaploJournalSheet: View {
     @State private var when: WhenChoice = .previewDefault
     /// The date picker is open (the kit's „Más nap" chip).
     @State private var picking = false
+    @State private var listening = false
 
     private var words: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -27,10 +30,6 @@ struct ZMNaploJournalSheet: View {
                 head
                 field
                 whenTile
-                Text("A Napló oldalon látod a nap sorai között; az esti zárás külön kérdez rá a napra.")
-                    .font(.footnote).foregroundStyle(ZM.ink3)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
             }
             .padding(.horizontal, ZM.margin)
             .padding(.bottom, 24)
@@ -38,7 +37,6 @@ struct ZMNaploJournalSheet: View {
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .background { ZMGround() }
-        .safeAreaInset(edge: .bottom) { foot }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
@@ -46,34 +44,95 @@ struct ZMNaploJournalSheet: View {
             }
         }
         .onAppear { focused = true }
+        .onDisappear {
+            // a recording left running when the sheet goes is stopped and thrown away
+            if listening, let recorder = ritmus?.recorder { Task { if let c = await recorder.stop() { recorder.discard(c) } } }
+        }
         .animation(ZMMotion.resolve(ZMMotion.component, reduce: reduce), value: picking)
     }
 
     // MARK: - parts
 
+    /// The window head: the chosen day and Atlas's question over the Napló's dusk lake; the close button on the glass.
     private var head: some View {
-        HStack(alignment: .top, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("ATLAS · GYORS RÖGZÍTÉS").font(.caption.weight(.bold)).tracking(2.4).foregroundStyle(ZM.glacier)
-                    .accessibilityLabel("Gyors rögzítés")
-                Text("Napló").font(.system(.largeTitle, weight: .light)).foregroundStyle(ZM.ink)
+        let label = whenLabel(when, now: BoopClock.now(), withTime: false, calendar: .current)
+        return ZMWindow(.naplo, height: 196) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    ZMGlyphView(.naplo, size: 13, weight: 1.6)
+                    Text(label.uppercased()).font(.caption.weight(.bold)).tracking(1.6)
+                }
+                .opacity(0.9)
+                Text("Mi jár a fejedben?").font(.system(.title, design: .serif).weight(.medium))
+                    .lineLimit(2).minimumScaleFactor(0.7)
                     .accessibilityAddTraits(.isHeader)
             }
-            Spacer(minLength: 8)
-            ZMCoinButton(.close, label: "Bezárom") { dismiss() }
+            .shadow(color: .black.opacity(0.3), radius: 5, y: 1)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Napló, \(label). Mi jár a fejedben?")
         }
-        .padding(.top, 22)
-        .padding(.bottom, 6)
+        .overlay(alignment: .topTrailing) {
+            ZMCoinButton(.close, label: "Bezárom") { dismiss() }.padding(12)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .padding(.top, 16)
     }
 
+    /// The calm writing well; under it the mic (left) and the round check that saves (right).
     private var field: some View {
-        ZMTile(.milk, padding: 16) {
-            VStack(alignment: .leading, spacing: 10) {
-                ZMLabel("Mi történt?", ink: .secondary)
-                TextField("Mi történt?", text: $text, prompt: Text("Egy sor is elég…").foregroundStyle(ZM.ink3), axis: .vertical)
-                    .lineLimit(3...8)
-                    .font(.body).foregroundStyle(ZM.ink)
+        ZMTile(.milk, padding: 14) {
+            VStack(alignment: .leading, spacing: 12) {
+                TextField("Mi történt?", text: $text, prompt: Text("Írj pár sort…").foregroundStyle(ZM.ink3), axis: .vertical)
+                    .lineLimit(4...10)
+                    .font(.system(.body, design: .serif)).foregroundStyle(ZM.ink).lineSpacing(3)
                     .focused($focused)
+                    .padding(14)
+                    .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(ZM.sunk))
+                    .accessibilityHint("A Napló oldalon látod a nap sorai között; az esti zárás külön kérdez rá a napra.")
+                if let problem {
+                    Text(problem).font(.footnote).foregroundStyle(ZM.watch)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                HStack(spacing: 10) {
+                    if let ritmus, ritmus.recorder != nil {
+                        ZMRoundButton(.mic, label: listening ? "Felvétel leállítása" : "Diktálás",
+                                      hint: listening ? "Leállítja, és beírja, amit hallott" : "Elindítja a felvételt; amit mondasz, a mezőbe kerül",
+                                      kind: listening ? .prominent : .quiet) { mic() }
+                            .disabled(!listening && !ritmus.voiceInputAvailable(ritmus.recorder))
+                            .opacity(!listening && !ritmus.voiceInputAvailable(ritmus.recorder) ? 0.5 : 1)
+                        if listening {
+                            Circle().fill(ZM.watch).frame(width: 8, height: 8).accessibilityHidden(true)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    ZMRoundButton(.check, label: "Mentem", hint: "Elmenti a napló-sort a választott napra",
+                                  kind: words.isEmpty ? .quiet : .prominent, busy: busy) { Task { await save() } }
+                        .disabled(busy || words.isEmpty)
+                        .opacity(words.isEmpty ? 0.55 : 1)
+                }
+            }
+        }
+    }
+
+    /// One tap to talk, one to stop; what was heard is added to the field (the owner saves it) — the goal field's way.
+    private func mic() {
+        guard let ritmus, let recorder = ritmus.recorder else { return }
+        if !listening {
+            Task {
+                do { try await recorder.start(); listening = true; problem = nil }
+                catch { listening = false; problem = MicCopy.line(for: error) }
+            }
+            return
+        }
+        listening = false
+        Task {
+            guard let capture = await recorder.stop() else { return }
+            switch await ritmus.heardSpeech(capture, speechDenied: recorder.speechDenied) {
+            case .text(let heard):
+                let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                text = t.isEmpty ? heard : t + " " + heard
+            case .problem(let line): problem = line
             }
         }
     }
@@ -122,26 +181,6 @@ struct ZMNaploJournalSheet: View {
         .buttonStyle(ZMPressStyle(tick: false))
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
         .sensoryFeedback(.selection, trigger: on)
-    }
-
-    private var foot: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if let problem {
-                Text(problem).font(.footnote).foregroundStyle(ZM.watch).frame(maxWidth: .infinity, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            HStack {
-                Spacer(minLength: 0)
-                ZMButton(busy ? "Rögzítem…" : "Mentem", glyph: .check, kind: .primary) { Task { await save() } }
-                    .disabled(busy || words.isEmpty)
-                    .opacity(words.isEmpty ? 0.55 : 1)
-            }
-        }
-        .padding(.horizontal, ZM.margin).padding(.top, 18).padding(.bottom, 10)
-        // solid behind the button: with the keyboard up the short sheet's hint scrolls under the foot
-        .background(LinearGradient(stops: [.init(color: ZM.ground2.opacity(0), location: 0),
-                                           .init(color: ZM.ground2, location: 0.3)],
-                                   startPoint: .top, endPoint: .bottom).allowsHitTesting(false))
     }
 
     // MARK: - save (as JournalSheet)
