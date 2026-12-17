@@ -119,6 +119,10 @@ under *Átnézés*, gets the `Stop` reminder. So does work that was announced bu
 a correction of unfinished work keeps them, a new brief starts again. A new feature, rule or calculation is `közepes`,
 also without a screen, and stops for the OK.
 
+A request that goes to a session of its own takes its brief along (owner, 2026-12-17: „Igen, építsd be”). The gate asks for
+the full brief, the shown summary and the line `/flow átadva: <brief>` in the new session's prompt; that line arms the new
+session with the same brief, and the first session is no longer watched for it. Cloud and other machines are out of reach.
+
 Sessions without `/flow` are never touched. Brief, memory and scratch files are exempt. Any internal error → silent
 pass, so a fault cannot block work. Briefs: `~/Applications/Personal/feladatlapok/<project>/<date>-<session>.md` (not under
 `~/.claude`: Claude Code guards that folder and would ask before every write).
