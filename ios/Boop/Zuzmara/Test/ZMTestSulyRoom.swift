@@ -191,30 +191,10 @@ private struct ZMTestSulyToday: View {
             text = "Ma még nem mértél"
             sub = "\(week.count) mérés a héten; \(direction)."
         }
-        return ZMTile(.tinted, padding: 16) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 7) {
-                    ZMGlyphView(.weight, size: 16).foregroundStyle(ZM.glacier)
-                    ZMLabel("Ami ma számít")
-                    Spacer(minLength: 4)
-                    if let age = store.ageText { Text("\(age) frissítve").font(.caption).zmInk(.tertiary) }
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(text).font(.title3.weight(.semibold)).zmInk(.primary).fixedSize(horizontal: false, vertical: true)
-                    Text(sub).font(.subheadline).zmInk(.secondary).fixedSize(horizontal: false, vertical: true)
-                }
-                .accessibilityElement(children: .combine)
-                if store.offline, let age = store.ageText {
-                    HStack(spacing: 7) {
-                        Circle().fill(ZM.watch).frame(width: 7, height: 7)
-                        Text("Nincs net — a \(age) elmentett adatot látod.").font(.footnote).zmInk(.secondary)
-                    }
-                }
-                ZMButton("Súly rögzítése", glyph: .plus) { capture() }
-                    .accessibilityHint("Megnyitja a súly rögzítését")
-                    .padding(.top, 4)
-            }
-        }
+        return ZMTestSulyWeek(snapshot: s, today: today, calendar: calendar,
+                              offlineAge: store.offline ? store.ageText : nil,
+                              words: "\(text) \(sub)" + (store.ageText.map { " \($0) frissítve." } ?? ""),
+                              capture: capture)
     }
 
     private func stats(_ s: SulySnapshot) -> [ZMTestStat] {
