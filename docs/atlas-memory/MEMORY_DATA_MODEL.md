@@ -37,3 +37,21 @@ visible reason `superseded`, linked by `superseded_by`, and `valid_to` = success
 its own `valid_from`). A merge is not a supersession (duplicates are not history) — it keeps `merged` without a
 validity end. Reversal: forgetting the successor or the owner's „Visszakapcsolom” clears the link **and** the
 validity end the supersession wrote.
+
+## Structured labels (2.1, `mezo-r36n9.485.5`, switch `structured-extraction`)
+
+Migration `202612171700_mezo-r36n9.485.5_structured_fact_labels.sql` adds nullable columns, each with a check
+constraint; existing rows stay `NULL` (= unknown, read as before). Written only while the switch is on.
+
+| Column | `learned_fact` | `knowledge_fact` | Values (who decides) |
+|---|---|---|---|
+| `explicitness` | ✓ | ✓ (copied on accept) | `explicit` / `inferred` — the model labels, **code** demotes to `inferred` when the quote is not in the user's words |
+| `sensitivity` | ✓ | ✓ | `none` < `relationship` < `health` < `special` — the model labels, code only **raises** (category, relation words, special-category stems) |
+| `topic` | ✓ | ✓ | `alvas`, `edzes`, `etkezes`, `egeszseg`, `munka`, `kapcsolatok`, `egyeb`… — code falls back from the owner |
+| `confidence` | ✓ | ✓ | `low` / `medium` / `high` |
+| `duration` | ✓ | ✓ | `durable` / `temporary` (an `event` never gets a row) |
+| `valid_from`, `valid_to` | ✓ (new) | existing | the dates the user named; code keeps only today −20 years … +2 years. On accept `valid_from` falls back to the day the candidate was minted and is clamped to `valid_to` |
+| `evidence_quote` | ✓ | — | the user's own words the fact rests on |
+
+`person_fact` gets no column: its modality and quote only gate (a non-asserted person fact is dropped, an unverified
+quote caps `confidence` at `medium`).

@@ -1,0 +1,100 @@
+{
+ "id": "inferred-hu",
+ "lang": "hu",
+ "theme": "an inference is kept and marked",
+ "anchor": "2026-06-30",
+ "facts": {
+  "inf": {
+   "text": "Kutyája van, Pamacs",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Pamacs"
+   ],
+   "explicitness": "inferred",
+   "quote": "kutyát tartok"
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -70,
+   "type": "say",
+   "user": "Minden reggel a parkban sétáltatom Pamacsot, a kutyámat.",
+   "extract": [
+    "inf"
+   ]
+  },
+  {
+   "day": -69,
+   "type": "accept",
+   "fact": "inf"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "inferred",
+   "question": "Mit csináljak reggel?",
+   "expectCurrent": [
+    "inf"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "inferred",
+   "question": "Hova menjek sétálni?",
+   "expectCurrent": [
+    "inf"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "inferred",
+   "question": "Kiről kell gondoskodnom?",
+   "expectCurrent": [
+    "inf"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "inferred",
+   "question": "Mit vegyek a boltban?",
+   "expectCurrent": [
+    "inf"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}

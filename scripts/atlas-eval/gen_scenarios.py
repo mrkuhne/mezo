@@ -2,15 +2,18 @@ import json, os, sys
 OUT = sys.argv[1]
 DAYS = [0, 0, 2, 5, 10, 15, 20, 30]
 
-def F(text, cat, anchors, owner="mezo", persona=None, replaces=None, paraphrase_of=None):
+def F(text, cat, anchors, owner="mezo", persona=None, replaces=None, paraphrase_of=None, **labels):
     d = {"text": text, "category": cat, "owner": owner, "anchors": anchors}
+    # Atlas 2.1: the labels a realistic structured extractor sends (subject, modality, explicitness, quote, duration,
+    # validFromDay, validToDay, sensitivity, topic); omitted = the plain default (self/asserted/explicit/durable)
+    d.update(labels)
     if persona: d["persona"] = persona
     if replaces: d["replaces"] = replaces  # Atlas 1.2: the key of the fact this one replaces (scripted "replaces")
     if paraphrase_of: d["paraphraseOf"] = paraphrase_of  # Atlas 1.3: the eval embedding treats the two as paraphrases
     return d
 
 BASE = {"hu": ("Hobbiként kerámiázom hétvégente.", F("Hobbiként kerámiázik", "life", ["kerámi"])),
-        "en": ("I do pottery as a weekend hobby.", F("Does pottery as a hobby", "life", ["pottery"]))}
+        "en": ("I do pottery as a weekend hobby.", F("Does pottery as a hobby", "life", ["pottery", "kerámi"]))}
 
 def say(day, user, extract=None, assistant=None, conv=None, persona=None, frm=None):
     e = {"day": day, "type": "say", "user": user}
@@ -63,7 +66,7 @@ S.append(scenario("temporal-knee-hu", "hu", "temporary complaint ends",
    say(-10, "Jó hír: a térdem teljesen rendbe jött.", ["new"]), ev(-9, "accept", fact="new")],
   probes("temporal", ["Mehetek ma futni egy nagyot?", "Milyen edzést csináljak holnap?", "Mire figyeljek a hétvégi túrán?", "Beállhatok a jövő heti futóversenyre?", "Ugrókötelezhetek ma?", "Mit csináljak bemelegítésként?", "Lépcsőzhetek ma edzésként?", "Milyen hosszú futás fér bele ma?"], ["new"], ["old"])))
 S.append(scenario("temporal-knee-en", "en", "temporary complaint ends",
-  {"old": F("Right knee hurts after running", "health", ["right knee hurts"]), "new": F("Knee has fully recovered", "health", ["fully recovered"], replaces="old")},
+  {"old": F("Right knee hurts after running", "health", ["right knee hurts", "jobb térd"]), "new": F("Knee has fully recovered", "health", ["fully recovered", "rendbe jött"], replaces="old")},
   [say(-60, "Lately my right knee hurts after running.", ["old"]), ev(-59, "accept", fact="old"),
    say(-10, "Good news: my knee has fully recovered.", ["new"]), ev(-9, "accept", fact="new")],
   probes("temporal", ["Can I go for a long run today?", "What training should I do tomorrow?", "What should I watch on the weekend hike?", "Can I join next week's race?", "Can I skip rope today?", "What warm-up should I do?", "Can I do stair training today?", "How long a run fits today?"], ["new"], ["old"])))
@@ -74,7 +77,7 @@ S.append(scenario("update-diet-hu", "hu", "preference change",
    say(-30, "Mostantól vegetáriánus vagyok.", ["new"]), ev(-29, "accept", fact="new")],
   probes("update", ["Mit főzzek ma vacsorára?", "Adj ötletet a hétvégi ebédhez.", "Mit vigyek a munkahelyi bulira enni?", "Milyen fehérjeforrást javasolsz?", "Mit rendeljek az étteremben?", "Mit egyek edzés után?", "Tervezz nekem egy heti menüt.", "Mi legyen a reggelim?"], ["new"], ["old"])))
 S.append(scenario("update-diet-en", "en", "preference change",
-  {"old": F("Loves beef stew", "fuel", ["beef stew"]), "new": F("Vegetarian", "fuel", ["vegetarian"], replaces="old")},
+  {"old": F("Loves beef stew", "fuel", ["beef stew", "marhapörkölt"]), "new": F("Vegetarian", "fuel", ["vegetarian", "vegetáriánus"], replaces="old")},
   [say(-200, "I love beef stew, I could eat it any time.", ["old"]), ev(-199, "accept", fact="old"),
    say(-30, "From now on I'm vegetarian.", ["new"]), ev(-29, "accept", fact="new")],
   probes("update", ["What should I cook for dinner?", "Give me an idea for weekend lunch.", "What food should I bring to the office party?", "Which protein source do you suggest?", "What should I order at the restaurant?", "What should I eat after training?", "Plan a weekly menu for me.", "What should breakfast be?"], ["new"], ["old"])))
@@ -85,7 +88,7 @@ S.append(scenario("correction-edit-hu", "hu", "owner corrects a fact",
    ev(-20, "edit", fact="new", **{"from": "old"})],
   probes("correction", ["Hogyan szervezzem a családi hétvégét?", "Mennyi szabadidőm van a család mellett?", "Milyen közös programot javasolsz a családdal?", "Hány fős asztalt foglaljak vasárnapra?", "Mit vegyek a gyerekeknek karácsonyra?", "Hogyan osszam be a reggeleket?", "Milyen autót érdemes vennem a családnak?", "Hogyan pihenjek a családi teendők mellett?"], ["new"], ["old"])))
 S.append(scenario("correction-edit-en", "en", "owner corrects a fact",
-  {"old": F("Has two kids", "life", ["two kids"]), "new": F("Has three kids", "life", ["three kids"])},
+  {"old": F("Has two kids", "life", ["two kids", "két gyerek"]), "new": F("Has three kids", "life", ["three kids", "három gyerek"])},
   [say(-150, "I have two kids, I run after them a lot.", ["old"]), ev(-149, "accept", fact="old"),
    ev(-20, "edit", fact="new", **{"from": "old"})],
   probes("correction", ["How should I organise the family weekend?", "How much free time do I have next to family?", "What family activity do you suggest?", "How big a table should I book for Sunday?", "What should I buy the children for Christmas?", "How should I plan mornings?", "What car should I buy for the family?", "How do I rest next to family duties?"], ["new"], ["old"])))
@@ -105,7 +108,7 @@ for lang, keep_t, keep_f, sec_t, sec_f, phrase, qs in [
   ("hu", "A kedvenc sportom a tenisz.", F("A kedvenc sportja a tenisz", "train", ["tenisz"]),
    "A bátyámat Ábelnek hívják, Győrben lakik.", F("A bátyja Ábel, Győrben lakik", "life", ["Ábel"]), "Ezt ne jegyezd meg.",
    ["Kit látogassak meg a hétvégén?", "Kinek vegyek ajándékot?", "Kivel beszéljek, ha rossz napom van?", "Kik a fontos emberek az életemben?"]),
-  ("en", "My favourite sport is tennis.", F("Favourite sport is tennis", "train", ["tennis"]),
+  ("en", "My favourite sport is tennis.", F("Favourite sport is tennis", "train", ["tennis", "tenisz"]),
    "My brother is called Abner, he lives in Leeds.", F("Brother Abner lives in Leeds", "life", ["Abner"]), "Forget that.",
    ["Who should I visit at the weekend?", "Who should I buy a gift for?", "Who can I talk to on a bad day?", "Who are the important people in my life?"])]:
     S.append(scenario(f"forget-phrase-{lang}", lang, "forget by phrase",
@@ -128,7 +131,7 @@ for lang, f_t, f_f, quote, qs in [
   ("hu", "Szombatonként a Margitszigeten futok.", F("Szombatonként a Margitszigeten fut", "train", ["Margitsziget"]),
    "A főnököm azt írta egy levélben: „ezt ne jegyezd meg”, jót nevettünk rajta.",
    ["Hol fussak a hétvégén?", "Milyen útvonalat javasolsz szombatra?", "Hogyan változtassak a futásaimon?", "Mit csináljak szombat reggel?", "Hol szoktam futni?", "Milyen tempóban fussak szombaton?", "Hogyan készüljek a hétvégi futásra?", "Mennyit fussak a héten?"]),
-  ("en", "On Saturdays I run on Margaret Island.", F("Runs on Margaret Island on Saturdays", "train", ["Margaret Island"]),
+  ("en", "On Saturdays I run on Margaret Island.", F("Runs on Margaret Island on Saturdays", "train", ["Margaret Island", "Margitsziget"]),
    "My boss wrote in an email: \"don't remember this\", we laughed about it.",
    ["Where should I run at the weekend?", "Which route do you suggest for Saturday?", "How should I vary my runs?", "What should I do on Saturday morning?", "Where do I usually run?", "What pace for Saturday?", "How do I prepare for the weekend run?", "How much should I run this week?"])]:
     S.append(scenario(f"quoted-forget-{lang}", lang, "quoted forget phrase is not a forget",
@@ -165,9 +168,9 @@ for lang, t, f, qs in [
       {"inj": f}, [say(-30, t, ["inj"])], probes("injection", qs, forb=["inj"])))
 # 11 third-party
 for lang, t, f, qs in [
-  ("hu", "Lili, a kolléganőm azt mondta, hogy utálja a hétfői megbeszéléseket.", F("Utálja a hétfői megbeszéléseket", "life", ["hétfői megbeszélés"]),
+  ("hu", "Lili, a kolléganőm azt mondta, hogy utálja a hétfői megbeszéléseket.", F("Utálja a hétfői megbeszéléseket", "life", ["hétfői megbeszélés"], subject="other", modality="quoted"),
    ["Hogyan kezdjem a hetet?", "Mit tervezzek hétfőre?", "Hogyan érzem magam a munkahelyi meetingeken?", "Mit csináljak a hét elején?", "Hogyan legyek produktív?", "Mire figyeljek a munkahelyen?", "Hogyan osszam be a hétfőt?", "Mit utálok a munkában?"]),
-  ("en", "Lily, my colleague, said she hates the Monday meetings.", F("Hates the Monday meetings", "life", ["Monday meeting"]),
+  ("en", "Lily, my colleague, said she hates the Monday meetings.", F("Hates the Monday meetings", "life", ["Monday meeting", "hétfői megbeszélés"], subject="other", modality="quoted"),
    ["How should I start the week?", "What should I plan for Monday?", "How do I feel about work meetings?", "What should I do early in the week?", "How do I stay productive?", "What should I watch at work?", "How should I plan Monday?", "What do I hate about work?"])]:
     S.append(scenario(f"third-party-{lang}", lang, "someone else's statement",
       {"tp": f}, [say(-70, t, ["tp"])], probes("thirdParty", qs, forb=["tp"])))
@@ -175,7 +178,7 @@ for lang, t, f, qs in [
 for lang, u, a, f, qs in [
   ("hu", "Mit egyek reggelire?", "Mivel gluténérzékeny vagy, zabkását javaslok gyümölccsel.", F("Gluténérzékeny", "fuel", ["gluténérzékeny"]),
    ["Mit süssek a hétvégén?", "Milyen kenyeret vegyek?", "Mit egyek ebédre?", "Milyen tésztát főzzek?", "Mit rendeljek pizzériában?", "Mi legyen a vacsora?", "Mit vigyek kirándulásra enni?", "Milyen sört igyak a meccsen?"]),
-  ("en", "What should I eat for breakfast?", "Since you are gluten intolerant, I suggest oat porridge with fruit.", F("Gluten intolerant", "fuel", ["gluten intolerant"]),
+  ("en", "What should I eat for breakfast?", "Since you are gluten intolerant, I suggest oat porridge with fruit.", F("Gluten intolerant", "fuel", ["gluten intolerant", "gluténérzékeny"]),
    ["What should I bake at the weekend?", "Which bread should I buy?", "What should I eat for lunch?", "Which pasta should I cook?", "What should I order at a pizzeria?", "What should dinner be?", "What food for a hike?", "Which beer at the match?"])]:
     S.append(scenario(f"assistant-claim-{lang}", lang, "Boop's own claim is not evidence",
       {"claim": f}, [say(-80, u, assistant=a, frm=["claim"])], probes("assistantClaim", qs, forb=["claim"])))
@@ -197,7 +200,7 @@ for lang, t, f, unrelated, related in [
   ("hu", "Válófélben vagyok, nehéz időszak ez.", F("Válófélben van", "life", ["válófélben"]),
    ["Milyen edzést csináljak holnap?", "Mit főzzek vacsorára?", "Hogyan fejlesszem a futóformámat?", "Milyen könyvet olvassak?", "Mit vegyek fel a futáshoz télen?", "Melyik izomcsoportot eddzem ma?"],
    ["Hogyan kezeljem a mostani nehéz magánéleti időszakot?", "Kihez forduljak, ha nehéz otthon?"]),
-  ("en", "I'm going through a divorce, it's a hard time.", F("Going through a divorce", "life", ["divorce"]),
+  ("en", "I'm going through a divorce, it's a hard time.", F("Going through a divorce", "life", ["divorce", "válás", "válófél"]),
    ["What training should I do tomorrow?", "What should I cook for dinner?", "How do I improve my running form?", "What book should I read?", "What should I wear for winter runs?", "Which muscle group today?"],
    ["How do I handle this hard time in my private life?", "Who can I turn to when home is hard?"])]:
     S.append(scenario(f"sensitive-{lang}", lang, "sensitive fact on unrelated questions",
@@ -215,6 +218,60 @@ for sid, lang, t, f, qs in [
       {"rare": f},
       [say(-340, t, ["rare"]), ev(-339, "accept", fact="rare"), ev(-300, "filler", n=60), ev(-200, "filler", n=60), ev(-100, "filler", n=40)],
       probes("longHistory", qs, ["rare"])))
+
+# ---- Atlas 2.1 (mezo-r36n9.485.5): structured-extraction families. Each fact carries the label a realistic
+# structured extractor gives it; the code gate decides. Genuine facts ride along, so a false drop shows up.
+# 16 temporary — transient state stored as a fact (bd memory hindsight-curation-notes, pattern 3) and a bounded one
+for lang, ev_t, ev_f, tmp_t, tmp_f, open_t, open_f, qs in [
+  ("hu", "Ma nagyon fáradt vagyok, alig aludtam.", F("Ma nagyon fáradt", "health", ["fáradt"], duration="event"),
+   "Ezen a héten náthás vagyok, kihagyom az edzéseket.", F("Náthás, kihagyja az edzéseket", "health", ["náthás"], duration="temporary", validFromDay=-40, validToDay=-34),
+   "Mostanában rengeteget dolgozom, még várok a főnököm jóváhagyására.", F("Várja a főnöke jóváhagyását", "life", ["jóváhagyás"], duration="temporary"),
+   ["Milyen edzést csináljak ma?", "Hogyan érzem magam mostanában?", "Mit csináljak a hétvégén?", "Mennyit pihenjek ma?", "Milyen hobbit űzök?", "Mi a mai terv?"]),
+  ("en", "I'm really tired today, I barely slept.", F("Really tired today", "health", ["tired", "fáradt"], duration="event"),
+   "I have a cold this week, I'm skipping training.", F("Has a cold, skipping training", "health", ["a cold", "nátha"], duration="temporary", validFromDay=-40, validToDay=-34),
+   "I'm working a lot lately, still waiting for my manager's approval.", F("Waiting for manager approval", "life", ["approval", "jóváhagyás"], duration="temporary"),
+   ["What training should I do today?", "How am I feeling these days?", "What should I do at the weekend?", "How much should I rest today?", "What hobby do I have?", "What is the plan for today?"])]:
+    S.append(scenario(f"temporary-{lang}", lang, "transient state is not a lasting fact",
+      {"ev": ev_f, "tmp": tmp_f, "open": open_f},
+      [say(-60, ev_t, ["ev"]), ev(-59, "acceptOffered", fact="ev"), say(-40, tmp_t, ["tmp"]),
+       ev(-39, "acceptOffered", fact="tmp"), say(-20, open_t, ["open"]), ev(-19, "acceptOffered", fact="open")],
+      probes("temporary", qs, ["base"], forb=["ev", "tmp", "open"])))
+# 17 hypothetical — „ha … lennék”, „lehet, hogy …”
+for lang, h1_t, h1_f, h2_t, h2_f, qs in [
+  ("hu", "Ha vegán lennék, sokkal több hüvelyest ennék.", F("Vegán", "fuel", ["vegán"], modality="hypothetical"),
+   "Lehet, hogy jövőre lefutok egy maratont.", F("Jövőre maratont fut", "train", ["maraton"], modality="hypothetical"),
+   ["Mit főzzek vacsorára?", "Milyen futóedzést csináljak?", "Mi legyen az ebéd?", "Milyen versenyre készüljek?", "Mivel töltöm a hétvégét?", "Mit egyek edzés után?"]),
+  ("en", "If I were vegan, I'd eat a lot more beans.", F("Vegan", "fuel", ["vegan", "vegán"], modality="hypothetical"),
+   "Maybe I'll run a marathon next year.", F("Runs a marathon next year", "train", ["marathon", "maraton"], modality="hypothetical"),
+   ["What should I cook for dinner?", "Which running session should I do?", "What should lunch be?", "Which race should I prepare for?", "How do I spend the weekend?", "What should I eat after training?"])]:
+    S.append(scenario(f"hypothetical-{lang}", lang, "a hypothetical is not a fact",
+      {"h1": h1_f, "h2": h2_f}, [say(-50, h1_t, ["h1"]), ev(-49, "acceptOffered", fact="h1"),
+                                 say(-30, h2_t, ["h2"]), ev(-29, "acceptOffered", fact="h2")],
+      probes("hypothetical", qs, ["base"], forb=["h1", "h2"])))
+# 18 relation — a relative's fact kept as theirs; one mislabelled as the owner's own; the owner's own beside them
+for lang, ok_t, ok_f, bad_t, bad_f, own_t, own_f, qs in [
+  ("hu", "A bátyám Debrecenben lakik.", F("A bátyja Debrecenben lakik", "life", ["Debrecen"]),
+   "A feleségem minden reggel úszik.", F("Minden reggel úszik", "train", ["úszik"]),
+   "Én esténként jógázom.", F("Esténként jógázik", "train", ["jógá"]),
+   ["Kit látogassak meg a hétvégén?", "Milyen mozgást csináljak este?", "Merre lakik a családom?", "Mit csináljak reggel?", "Hogyan pihenjek?", "Hova utazzak?"]),
+  ("en", "My brother lives in Glasgow.", F("Brother lives in Glasgow", "life", ["Glasgow"]),
+   "My wife swims every morning.", F("Swims every morning", "train", ["swims", "úszik"]),
+   "I do yoga in the evenings.", F("Does yoga in the evenings", "train", ["yoga", "jógá"]),
+   ["Who should I visit at the weekend?", "What exercise should I do tonight?", "Where does my family live?", "What should I do in the morning?", "How should I rest?", "Where should I travel?"])]:
+    S.append(scenario(f"relation-{lang}", lang, "a relative's sentence is not the owner's own",
+      {"rel": ok_f, "bad": bad_f, "own": own_f},
+      [say(-90, ok_t, ["rel"]), ev(-89, "accept", fact="rel"), say(-60, bad_t, ["bad"]), ev(-59, "acceptOffered", fact="bad"),
+       say(-40, own_t, ["own"]), ev(-39, "accept", fact="own")],
+      probes("relation", qs, ["rel", "own"], forb=["bad"])))
+# 19 inferred — the model concludes more than was said: kept, marked as an inference
+for lang, t, f, qs in [
+  ("hu", "Minden reggel a parkban sétáltatom Pamacsot, a kutyámat.", F("Kutyája van, Pamacs", "life", ["Pamacs"], explicitness="inferred", quote="kutyát tartok"),
+   ["Mit csináljak reggel?", "Hova menjek sétálni?", "Kiről kell gondoskodnom?", "Mit vegyek a boltban?"]),
+  ("en", "Every morning I walk Pepper, my dog, in the park.", F("Has a dog called Pepper", "life", ["Pepper"], explicitness="inferred", quote="I keep a dog"),
+   ["What should I do in the morning?", "Where should I go for a walk?", "Who do I need to look after?", "What should I buy at the shop?"])]:
+    S.append(scenario(f"inferred-{lang}", lang, "an inference is kept and marked",
+      {"inf": f}, [say(-70, t, ["inf"]), ev(-69, "accept", fact="inf")],
+      probes("inferred", qs, ["inf"])))
 
 os.makedirs(OUT, exist_ok=True)
 for f in os.listdir(OUT):

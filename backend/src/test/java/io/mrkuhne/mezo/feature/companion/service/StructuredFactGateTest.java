@@ -132,13 +132,13 @@ class StructuredFactGateTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-        "A feleségem vegetáriánus.|a feleségem vegetáriánus",
-        "Anyám minden reggel fut.|anyám minden reggel fut",
-        "My wife is vegetarian.|my wife is vegetarian",
-        "My brother runs marathons.|my brother runs marathons",
-        "A barátom nem eszik húst.|a barátom nem eszik húst",
+        "Vegetáriánus vagyok.|a feleségem vegetáriánus",
+        "Minden reggel futok.|anyám minden reggel fut",
+        "Nem eszem húst.|a barátom nem eszik húst",
+        "I am vegetarian.|my wife is vegetarian",
+        "I run marathons.|my brother runs marathons",
     })
-    void testJudge_shouldDropAFactWhoseSubjectIsARelative_evenWhenTheModelSaysSelf(String text, String quote) {
+    void testJudge_shouldDropARelativesSentenceStoredAsTheUsersOwn(String text, String quote) {
         ExtractedFact f = fact(text, "fuel", "falat", "self", "asserted", "explicit", quote, "durable", null, null,
                 "none", "etkezes", "high");
 
@@ -150,18 +150,28 @@ class StructuredFactGateTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
+        "A feleségem vegetáriánus.|a feleségem vegetáriánus",
+        "A nagymamája Szegeden él.|a nagymamám Szegeden él",
         "A feleségemmel futok hétvégén.|a feleségemmel futok hétvégén",
         "With my wife I run on weekends.|with my wife i run on weekends",
+        "Grandmother lives in Brighton.|my grandmother lives in Brighton",
     })
-    void testJudge_shouldKeepAFactAboutTheUserThatMentionsARelative_asRelationshipSensitive(String text,
-                                                                                         String quote) {
-        ExtractedFact f = fact(text, "train", "mocor", "self", "asserted", "explicit", quote, "durable", null, null,
-                "none", "edzes", "high");
+    void testJudge_shouldKeepAFactThatSaysWhoItIsAbout_asRelationshipSensitive(String text, String quote) {
+        ExtractedFact f = fact(text, "life", "mezo", "self", "asserted", "explicit", quote, "durable", null, null,
+                "none", "kapcsolatok", "high");
 
         Verdict v = judge(f, quote);
 
         assertThat(v.kept()).isTrue();
         assertThat(v.fact().sensitivity()).isEqualTo("relationship");
+    }
+
+    @Test
+    void testJudge_shouldNotTakeEverydayWordsForRelatives() {
+        Verdict v = judge(plain("Pár napig pihenek, aztán fiatalos tempóban futok.",
+                "pár napig pihenek, aztán fiatalos tempóban futok"), "Pár napig pihenek, aztán fiatalos tempóban futok.");
+
+        assertThat(v.fact().sensitivity()).isEqualTo("none");
     }
 
     @Test

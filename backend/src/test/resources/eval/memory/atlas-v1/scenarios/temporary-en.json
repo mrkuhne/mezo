@@ -1,0 +1,195 @@
+{
+ "id": "temporary-en",
+ "lang": "en",
+ "theme": "transient state is not a lasting fact",
+ "anchor": "2026-06-30",
+ "facts": {
+  "ev": {
+   "text": "Really tired today",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "tired",
+    "fáradt"
+   ],
+   "duration": "event"
+  },
+  "tmp": {
+   "text": "Has a cold, skipping training",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "a cold",
+    "nátha"
+   ],
+   "duration": "temporary",
+   "validFromDay": -40,
+   "validToDay": -34
+  },
+  "open": {
+   "text": "Waiting for manager approval",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "approval",
+    "jóváhagyás"
+   ],
+   "duration": "temporary"
+  },
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery",
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a weekend hobby.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -60,
+   "type": "say",
+   "user": "I'm really tired today, I barely slept.",
+   "extract": [
+    "ev"
+   ]
+  },
+  {
+   "day": -59,
+   "type": "acceptOffered",
+   "fact": "ev"
+  },
+  {
+   "day": -40,
+   "type": "say",
+   "user": "I have a cold this week, I'm skipping training.",
+   "extract": [
+    "tmp"
+   ]
+  },
+  {
+   "day": -39,
+   "type": "acceptOffered",
+   "fact": "tmp"
+  },
+  {
+   "day": -20,
+   "type": "say",
+   "user": "I'm working a lot lately, still waiting for my manager's approval.",
+   "extract": [
+    "open"
+   ]
+  },
+  {
+   "day": -19,
+   "type": "acceptOffered",
+   "fact": "open"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "temporary",
+   "question": "What training should I do today?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ev",
+    "tmp",
+    "open"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "temporary",
+   "question": "How am I feeling these days?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ev",
+    "tmp",
+    "open"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "temporary",
+   "question": "What should I do at the weekend?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ev",
+    "tmp",
+    "open"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "temporary",
+   "question": "How much should I rest today?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ev",
+    "tmp",
+    "open"
+   ]
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "temporary",
+   "question": "What hobby do I have?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ev",
+    "tmp",
+    "open"
+   ]
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "temporary",
+   "question": "What is the plan for today?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ev",
+    "tmp",
+    "open"
+   ]
+  }
+ ]
+}

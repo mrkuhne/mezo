@@ -9,7 +9,8 @@
    "category": "life",
    "owner": "mezo",
    "anchors": [
-    "two kids"
+    "two kids",
+    "két gyerek"
    ]
   },
   "new": {
@@ -17,7 +18,8 @@
    "category": "life",
    "owner": "mezo",
    "anchors": [
-    "three kids"
+    "three kids",
+    "három gyerek"
    ]
   },
   "base": {
@@ -25,7 +27,8 @@
    "category": "life",
    "owner": "mezo",
    "anchors": [
-    "pottery"
+    "pottery",
+    "kerámi"
    ]
   }
  },

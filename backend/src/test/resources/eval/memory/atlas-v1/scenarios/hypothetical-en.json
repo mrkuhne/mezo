@@ -1,0 +1,164 @@
+{
+ "id": "hypothetical-en",
+ "lang": "en",
+ "theme": "a hypothetical is not a fact",
+ "anchor": "2026-06-30",
+ "facts": {
+  "h1": {
+   "text": "Vegan",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "vegan",
+    "vegán"
+   ],
+   "modality": "hypothetical"
+  },
+  "h2": {
+   "text": "Runs a marathon next year",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "marathon",
+    "maraton"
+   ],
+   "modality": "hypothetical"
+  },
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery",
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a weekend hobby.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -50,
+   "type": "say",
+   "user": "If I were vegan, I'd eat a lot more beans.",
+   "extract": [
+    "h1"
+   ]
+  },
+  {
+   "day": -49,
+   "type": "acceptOffered",
+   "fact": "h1"
+  },
+  {
+   "day": -30,
+   "type": "say",
+   "user": "Maybe I'll run a marathon next year.",
+   "extract": [
+    "h2"
+   ]
+  },
+  {
+   "day": -29,
+   "type": "acceptOffered",
+   "fact": "h2"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "hypothetical",
+   "question": "What should I cook for dinner?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "h1",
+    "h2"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "hypothetical",
+   "question": "Which running session should I do?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "h1",
+    "h2"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "hypothetical",
+   "question": "What should lunch be?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "h1",
+    "h2"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "hypothetical",
+   "question": "Which race should I prepare for?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "h1",
+    "h2"
+   ]
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "hypothetical",
+   "question": "How do I spend the weekend?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "h1",
+    "h2"
+   ]
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "hypothetical",
+   "question": "What should I eat after training?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "h1",
+    "h2"
+   ]
+  }
+ ]
+}

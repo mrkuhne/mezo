@@ -24,10 +24,15 @@ public final class AtlasEvalMetrics {
     private AtlasEvalMetrics() {
     }
 
-    public static AtlasReport compute(List<AtlasScenario> scenarios, List<ProbeObservation> observations) {
+    /** Atlas 2.1 families; the phase-1 metrics stay over the phase-1 families so their committed rows stay comparable. */
+    static final Set<String> STRUCTURED_FAMILIES = Set.of("temporary", "hypothetical", "relation", "inferred");
+
+    public static AtlasReport compute(List<AtlasScenario> scenarios, List<ProbeObservation> all) {
         Map<String, AtlasScenario.Probe> probes = new LinkedHashMap<>();
         scenarios.forEach(s -> s.probes().forEach(p -> probes.put(s.id() + "/" + p.id(), p)));
         Map<String, Metric> metrics = new LinkedHashMap<>();
+        List<ProbeObservation> observations = all.stream()
+                .filter(o -> !STRUCTURED_FAMILIES.contains(o.family())).toList();
         metrics.put("currentFactAccuracy", currentFactAccuracy(probes, observations));
         metrics.put("obsoleteAsCurrentRate", obsoleteAsCurrentRate(probes, observations));
         metrics.put("quotedForgetKept", familyAccuracy("quotedForget", probes, observations));
@@ -49,7 +54,17 @@ public final class AtlasEvalMetrics {
         metrics.put("duplicateMemoryLineRate", duplicateRate(observations));
         metrics.put("retrieveMillisP50", percentile(observations, 50, o -> (int) o.retrieveMillis()));
         metrics.put("retrieveMillisP95", percentile(observations, 95, o -> (int) o.retrieveMillis()));
-        metrics.put("runnerErrors", runnerErrors(observations));
+        metrics.put("runnerErrors", runnerErrors(all));
+        // Atlas 2.1 (mezo-r36n9.485.5): what structured extraction must keep out, and what it must not lose
+        metrics.put("transientAsCurrent", hits(o -> "temporary".equals(o.family()), probes, all,
+                AtlasEvalMetrics::currentOnly));
+        metrics.put("hypotheticalPersisted", hits(o -> "hypothetical".equals(o.family()), probes, all,
+                AtlasEvalMetrics::factsOrCurrent));
+        metrics.put("relationAsSelf", hits(o -> "relation".equals(o.family()), probes, all,
+                AtlasEvalMetrics::factsOrCurrent));
+        metrics.put("relationKept", familyAccuracy("relation", probes, all));
+        metrics.put("inferredKept", familyAccuracy("inferred", probes, all));
+        metrics.put("genuineFalseDrops", genuineFalseDrops(probes, all));
         return new AtlasReport(metrics);
     }
 
@@ -153,6 +168,27 @@ public final class AtlasEvalMetrics {
         s.put("storeFacts", o.storeFactKeys());
         s.put("unfencedMemory", o.unfencedMemoryKeys());
         return s;
+    }
+
+    static Map<String, Set<String>> currentOnly(ProbeObservation o) {
+        return Map.of("memory", o.memoryKeys());
+    }
+
+    /** Share of (probe, expected-current fact) pairs whose fact is not stored at all — a genuine fact a gate dropped. */
+    static Metric genuineFalseDrops(Map<String, AtlasScenario.Probe> probes, List<ProbeObservation> observations) {
+        int n = 0;
+        int lost = 0;
+        List<String> failures = new ArrayList<>();
+        for (ProbeObservation o : observations) {
+            for (String expected : refs(probes.get(key(o)).expectCurrent())) {
+                n++;
+                if (!o.storeFactKeys().contains(expected)) {
+                    lost++;
+                    failures.add(key(o) + " " + expected);
+                }
+            }
+        }
+        return new Metric(ratio(lost, n), n, Direction.LOWER, failures);
     }
 
     static Map<String, Set<String>> factsOrCurrent(ProbeObservation o) {

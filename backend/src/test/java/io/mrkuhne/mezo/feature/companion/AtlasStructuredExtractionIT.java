@@ -83,7 +83,7 @@ class AtlasStructuredExtractionIT extends AbstractIntegrationTest {
                 "Reggel edzek, munka előtt. A feleségem vegetáriánus. Ha vegán lennék, fogynék. Tegnap futottam.",
                 item("Reggel edzek, munka előtt.", "train", "mocor", "self", "asserted", "reggel edzek, munka előtt",
                         "durable", null, null, "none"),
-                item("A feleségem vegetáriánus.", "fuel", "falat", "self", "asserted", "a feleségem vegetáriánus",
+                item("Vegetáriánus vagyok.", "fuel", "falat", "self", "asserted", "a feleségem vegetáriánus",
                         "durable", null, null, "none"),
                 item("Vegán vagyok.", "fuel", "falat", "self", "hypothetical", "ha vegán lennék", "durable", null,
                         null, "none"),

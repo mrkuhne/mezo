@@ -43,16 +43,31 @@ final class StructuredFactGate {
     private static final Map<String, String> OWNER_TOPIC = Map.of(
             "szunya", "alvas", "mocor", "edzes", "falat", "etkezes", "deru", "egeszseg", "mezo", "egyeb");
 
-    /** Hungarian relation nouns in the nominative with the 1st-person possessive (folded). As the sentence's first
-     *  word they make the sentence about that person; with any suffix they still mark it relationship-sensitive. */
-    private static final Set<String> HU_RELATIONS = Set.of("felesegem", "ferjem", "parom", "baratom", "baratnom",
-            "anyam", "anyukam", "edesanyam", "apam", "apukam", "edesapam", "fiam", "lanyom", "gyerekem", "gyerekeim",
-            "testverem", "ocsem", "batyam", "hugom", "noverem", "kollegam", "fonokom", "nagymamam", "nagyapam",
-            "szuleim", "szomszedom");
+    /** Hungarian relation nouns (folded base forms). Every possessive form („feleségem”, „nagymamája”, „barátaim”) is
+     *  generated from them; a word of five letters or more also matches with a case ending („feleségemmel”). */
+    private static final List<String> HU_RELATION_NOUNS = List.of("feleseg", "ferj", "par", "barat", "baratno",
+            "anya", "anyu", "anyuka", "edesanya", "apa", "apu", "apuka", "edesapa", "fi", "lany", "gyerek", "testver",
+            "ocs", "baty", "hug", "nover", "kolleg", "kollegano", "fonok", "nagymama", "nagypapa", "nagyapa", "nagyi",
+            "szul", "szulo", "szomszed", "unokatestver", "unoka", "nagynen", "nagybaty", "anyos", "apos", "sogor",
+            "sogorno", "menyasszony", "volegeny", "kedves");
+    private static final List<String> HU_POSSESSIVE = List.of("m", "d", "ja", "je", "a", "e", "am", "em", "om", "ad",
+            "ed", "od", "aim", "eim", "im", "ai", "ei", "i", "jaim", "jai", "nk", "unk", "ank", "enk", "ink", "uk",
+            "juk", "tok", "atok", "etek", "itek");
+    /** The first-person forms: these, opening a sentence, make it about that person („a feleségem vegetáriánus”). */
+    private static final Set<String> HU_MY = possessives(List.of("m", "am", "em", "om", "aim", "eim", "im", "jaim"));
+    /** Every possessive form — marks a sentence relationship-sensitive and shows the fact kept who it is about. */
+    private static final Set<String> HU_ANY = possessives(HU_POSSESSIVE);
     private static final Set<String> EN_RELATIONS = Set.of("wife", "husband", "partner", "boyfriend", "girlfriend",
             "mother", "mom", "mum", "father", "dad", "son", "daughter", "kid", "kids", "child", "children", "brother",
-            "sister", "friend", "colleague", "boss", "grandma", "grandmother", "grandpa", "grandfather", "parents",
-            "neighbour", "neighbor");
+            "sister", "friend", "friends", "colleague", "colleagues", "boss", "grandma", "grandmother", "grandpa",
+            "grandfather", "parents", "neighbour", "neighbor", "cousin", "aunt", "uncle", "fiance", "fiancee");
+
+    private static Set<String> possessives(List<String> endings) {
+        Set<String> words = new java.util.HashSet<>();
+        HU_RELATION_NOUNS.forEach(n -> endings.forEach(e -> words.add(n + e)));
+        return Set.copyOf(words);
+    }
+
     /** Special-category word stems (folded prefixes): religion, politics, sexuality. */
     private static final List<String> SPECIAL_STEMS = List.of("vallas", "templom", "imadkoz", "politik", "szexual",
             "religio", "church", "pray", "politic", "sexual");
@@ -94,8 +109,8 @@ final class StructuredFactGate {
             return Verdict.drop("event");
         }
         String quote = f.quote() == null || f.quote().isBlank() ? null : f.quote().trim();
-        if (startsWithRelative(quote) || startsWithRelative(f.fact())) {
-            return Verdict.drop("third-party");
+        if (startsWithRelative(quote) && !mentionsRelative(words(f.fact()))) {
+            return Verdict.drop("third-party"); // „a feleségem vegetáriánus” stored as „Vegetáriánus vagyok”
         }
         LocalDate validFrom = boundedDate(f.validFrom(), today);
         LocalDate validTo = boundedDate(f.validTo(), today);
@@ -133,24 +148,29 @@ final class StructuredFactGate {
         return SENSITIVITY_RANK.get(rank);
     }
 
-    /** "a feleségem …", "anyám …", "my wife …": the sentence is about that person, not the user. */
+    /** "a feleségem …", "anyám …", "my wife …": the user's words are about that person. */
     static boolean startsWithRelative(String text) {
         List<String> words = words(text);
         int i = !words.isEmpty() && (words.get(0).equals("a") || words.get(0).equals("az")) ? 1 : 0;
-        if (words.size() > i && HU_RELATIONS.contains(words.get(i))) {
+        if (words.size() > i && matches(HU_MY, words.get(i))) {
             return true;
         }
         return words.size() > 1 && (words.get(0).equals("my") || words.get(0).equals("our"))
                 && EN_RELATIONS.contains(words.get(1));
     }
 
-    private static boolean mentionsRelative(List<String> words) {
-        for (int i = 0; i < words.size(); i++) {
-            String w = words.get(i);
-            if (HU_RELATIONS.stream().anyMatch(w::startsWith)) {
-                return true;
-            }
-            if ((w.equals("my") || w.equals("our")) && i + 1 < words.size() && EN_RELATIONS.contains(words.get(i + 1))) {
+    /** Any relation word in any possessive form (HU) or any relation noun (EN). */
+    static boolean mentionsRelative(List<String> words) {
+        return words.stream().anyMatch(w -> matches(HU_ANY, w) || EN_RELATIONS.contains(w));
+    }
+
+    /** Exact form, or a form of five letters or more followed by a case ending („feleségemmel”). */
+    private static boolean matches(Set<String> forms, String word) {
+        if (forms.contains(word)) {
+            return true;
+        }
+        for (int len = word.length() - 1; len >= 5; len--) {
+            if (forms.contains(word.substring(0, len))) {
                 return true;
             }
         }

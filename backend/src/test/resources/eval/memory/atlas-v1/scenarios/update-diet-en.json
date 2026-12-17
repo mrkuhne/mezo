@@ -9,7 +9,8 @@
    "category": "fuel",
    "owner": "mezo",
    "anchors": [
-    "beef stew"
+    "beef stew",
+    "marhapörkölt"
    ]
   },
   "new": {
@@ -17,7 +18,8 @@
    "category": "fuel",
    "owner": "mezo",
    "anchors": [
-    "vegetarian"
+    "vegetarian",
+    "vegetáriánus"
    ],
    "replaces": "old"
   },
@@ -26,7 +28,8 @@
    "category": "life",
    "owner": "mezo",
    "anchors": [
-    "pottery"
+    "pottery",
+    "kerámi"
    ]
   }
  },

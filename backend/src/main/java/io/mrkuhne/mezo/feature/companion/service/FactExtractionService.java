@@ -104,8 +104,9 @@ public class FactExtractionService {
     static final String STRUCTURED_ADDENDUM = """
 
             Minden tényhez add meg ezeket a mezőket is (csak javaslat, a kód ellenőrzi őket):
-            "subject": "self", ha a felhasználóról szól; "other", ha másról (például a párjáról, egy barátjáról); \
-            "unclear", ha nem eldönthető.
+            "subject": "self", ha a tény a felhasználóról vagy az ő kapcsolatairól szól, és a mondat ki is mondja, \
+            kiről („A nagymamám Szegeden él”); "other", ha valaki más saját tulajdonsága vagy véleménye \
+            („Lili utálja a hétfőt”); "unclear", ha nem eldönthető.
             "modality": "asserted", ha a felhasználó állítja; "hypothetical", ha feltételezés („ha vegán lennék…”); \
             "quoted", ha mást idéz; "question", ha kérdez; "instruction", ha Boopnak utasítást ad.
             "explicitness": "explicit", ha kimondta; "inferred", ha csak következtetsz rá.

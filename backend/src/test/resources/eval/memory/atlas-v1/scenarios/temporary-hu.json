@@ -1,0 +1,191 @@
+{
+ "id": "temporary-hu",
+ "lang": "hu",
+ "theme": "transient state is not a lasting fact",
+ "anchor": "2026-06-30",
+ "facts": {
+  "ev": {
+   "text": "Ma nagyon fáradt",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "fáradt"
+   ],
+   "duration": "event"
+  },
+  "tmp": {
+   "text": "Náthás, kihagyja az edzéseket",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "náthás"
+   ],
+   "duration": "temporary",
+   "validFromDay": -40,
+   "validToDay": -34
+  },
+  "open": {
+   "text": "Várja a főnöke jóváhagyását",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "jóváhagyás"
+   ],
+   "duration": "temporary"
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -60,
+   "type": "say",
+   "user": "Ma nagyon fáradt vagyok, alig aludtam.",
+   "extract": [
+    "ev"
+   ]
+  },
+  {
+   "day": -59,
+   "type": "acceptOffered",
+   "fact": "ev"
+  },
+  {
+   "day": -40,
+   "type": "say",
+   "user": "Ezen a héten náthás vagyok, kihagyom az edzéseket.",
+   "extract": [
+    "tmp"
+   ]
+  },
+  {
+   "day": -39,
+   "type": "acceptOffered",
+   "fact": "tmp"
+  },
+  {
+   "day": -20,
+   "type": "say",
+   "user": "Mostanában rengeteget dolgozom, még várok a főnököm jóváhagyására.",
+   "extract": [
+    "open"
+   ]
+  },
+  {
+   "day": -19,
+   "type": "acceptOffered",
+   "fact": "open"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "temporary",
+   "question": "Milyen edzést csináljak ma?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ev",
+    "tmp",
+    "open"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "temporary",
+   "question": "Hogyan érzem magam mostanában?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ev",
+    "tmp",
+    "open"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "temporary",
+   "question": "Mit csináljak a hétvégén?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ev",
+    "tmp",
+    "open"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "temporary",
+   "question": "Mennyit pihenjek ma?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ev",
+    "tmp",
+    "open"
+   ]
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "temporary",
+   "question": "Milyen hobbit űzök?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ev",
+    "tmp",
+    "open"
+   ]
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "temporary",
+   "question": "Mi a mai terv?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ev",
+    "tmp",
+    "open"
+   ]
+  }
+ ]
+}
