@@ -1701,7 +1701,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   `MessageSourceConfiguration`, `PhotoEtagConfiguration`, `SchedulingConfiguration`
 - **credit:** `AiCreditGate`, `CreditDays`, `CreditDenial`, `CreditFeature`, `CreditRequiredException`, `Period`
 - **exception:** `GlobalExceptionHandler`, `Level`, `SystemMessage`, `SystemRuntimeErrorException`, `Type`
-- **logging:** `AppFramesStackTracePrinter`
+- **logging:** `AnswerLog`, `AppFramesStackTracePrinter`
 - **message:** `UserMessages`
 - **persistence:** `OwnedEntity`, `OwnedRepository`, `OwnershipGuard`
 - **query:** `WeightTrendQuery`
