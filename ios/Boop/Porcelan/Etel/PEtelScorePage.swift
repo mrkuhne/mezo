@@ -8,6 +8,7 @@ struct PEtelScorePage: View {
     let model: KVModel
     let onClose: () -> Void
     let onMeal: (UUID) -> Void
+    let onFactor: (KVFactor) -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
     private static let letters = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
@@ -27,30 +28,17 @@ struct PEtelScorePage: View {
     var body: some View {
         let plus = model.factors.filter { $0.points > 0 }.reduce(0) { $0 + $1.points }
         let minus = model.factors.filter { $0.points < 0 }.reduce(0) { $0 + $1.points }
-        ScrollView {
-            VStack(alignment: .leading, spacing: PC.groupGap) {
-                headline
-                if !model.locked, let score = model.score { breakdown(plus: plus, minus: minus, score: score) }
-                if !model.meals.isEmpty { meals }
-                if !model.week.isEmpty { week }
-                VStack(alignment: .leading, spacing: 10) {
-                    PCGroupHead("Hogyan számolunk?")
-                    Text("A pontszám a minőségi tényezőkből adódik össze. A felfelé vivők együtt legfeljebb 100 pontot adnak, a határok túllépése levon. Amihez nincs adat, az kimarad, és a többi tényező súlya nő. Csak akkor nyílik meg, ha a napi kalóriacélod 40 %-át már rögzítetted.")
-                        .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
-                }
+        let counted = model.factors.filter { abs($0.points) >= 0.5 }.sorted { abs($0.points) > abs($1.points) }
+        PEtelBackPage(title: "Napi pontszám", onClose: onClose) {
+            headline
+            if !model.locked, let score = model.score {
+                breakdown(plus: plus, minus: minus, score: score)
+                PEtelFactorShelf(title: "Ami a legtöbbet számított", factors: Array(counted.prefix(5)), onFactor: onFactor)
             }
-            .padding(.horizontal, PC.margin).padding(.top, 6).padding(.bottom, 132)
+            if !model.meals.isEmpty { meals }
+            if !model.week.isEmpty { week }
+            PEtelHow(text: "A pontszám a minőségi tényezőkből adódik össze. A felfelé vivők együtt legfeljebb 100 pontot adnak, a határok túllépése levon. Amihez nincs adat, az kimarad, és a többi tényező súlya nő. Csak akkor nyílik meg, ha a napi kalóriacélod 40 %-át már rögzítetted.")
         }
-        .scrollIndicators(.hidden)
-        .safeAreaInset(edge: .top, spacing: 0) {
-            HStack(spacing: 10) {
-                PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onClose)
-                Text("Étel-pontszám").font(PCFont.group).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-            }
-            .frame(height: 48).padding(.horizontal, PC.margin - 4).padding(.bottom, 4)
-        }
-        .background { PCGround(lean: .warm) }
     }
 
     // MARK: Dial and the sentence

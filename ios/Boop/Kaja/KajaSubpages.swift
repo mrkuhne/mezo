@@ -238,7 +238,7 @@ struct KajaFactorPage: View {
                     }
                 }
             }
-            .padding(.horizontal, 16).padding(.bottom, 80)
+            .padding(.horizontal, 16).padding(.bottom, PorcelanLook.on ? 184 : 80)
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
@@ -505,7 +505,7 @@ struct KajaSearchPage: View {
                         .background { VKGlass(radius: 18) }
                     }
                 }
-                .padding(.bottom, 100)
+                .padding(.bottom, PorcelanLook.on ? 184 : 100)
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.immediately)
@@ -552,7 +552,7 @@ struct KajaGoalsPage: View {
                 section("Érd el", model.goalsTarget)
                 section("Ne lépd túl", model.goalsLimit)
             }
-            .padding(.horizontal, 16).padding(.bottom, 60)
+            .padding(.horizontal, 16).padding(.bottom, PorcelanLook.on ? 184 : 60)
         }
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())

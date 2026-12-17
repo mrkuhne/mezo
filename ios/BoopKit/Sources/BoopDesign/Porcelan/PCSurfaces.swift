@@ -166,7 +166,7 @@ public struct PCPrimaryButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 if let symbol { Image(systemName: symbol).font(.subheadline.weight(.bold)).accessibilityHidden(true) }
-                Text(title).font(.system(.body, design: .rounded).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                Text(title).font(.system(.body, design: .rounded).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.6)
             }
             .foregroundStyle(PC.onAction)
             .padding(.horizontal, compact ? 18 : 24)

@@ -101,7 +101,8 @@ struct PorcelanShell: View {
                 }
             }
             if !pushed {
-                PCBarFloor(skin: tab.skin)
+                PCBarFloor(skin: tab.skin, tall: !chrome.folded)
+                    .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: chrome.folded)
                     .overlay(alignment: .bottom) {
                         PCNavBar(selected: tab, folded: chrome.folded,
                                  onSelect: { t in if t == tab { paths[t] = [] } else { select(t) } },

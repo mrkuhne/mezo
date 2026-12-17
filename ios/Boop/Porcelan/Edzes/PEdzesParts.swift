@@ -148,25 +148,21 @@ struct PEdzesFree: View {
     }
 }
 
-// MARK: - A heted: the two load dials and the week's sport
+// MARK: - A heted: the two load dials on one card
 
+/// Izom and Kardió side by side on one card (owner, 2026-12-17: no carousel, no sport card next to them; the day deck and
+/// „Egyedi sport" carry the sport).
 struct PEdzesHeted: View {
     let loads: [EdzesFulLoad]
-    let sport: EdzesFulSport
-    let actions: EdzesFulActions
-
-    private enum Slide: Identifiable {
-        case load(EdzesFulLoad), sport
-        var id: String { if case .load(let l) = self { return l.id }; return "sport" }
-    }
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("A heted")
-            PCCarousel(items: loads.map(Slide.load) + [.sport], pageWidthFraction: 0.86) { s in
-                switch s {
-                case .load(let l): loadSlide(l)
-                case .sport: sportSlide
+        if !loads.isEmpty {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 20)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+            VStack(alignment: .leading, spacing: 14) {
+                PCGroupHead("A heted")
+                PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: PEdzes.gym) {
+                    layout { ForEach(loads) { dial($0) } }
                 }
             }
         }
@@ -181,67 +177,19 @@ struct PEdzesHeted: View {
         }
     }
 
-    private func loadSlide(_ l: EdzesFulLoad) -> some View {
+    private func dial(_ l: EdzesFulLoad) -> some View {
         let st = status(l)
         let cardio = l.title.lowercased().contains("kard")
-        let calibrating = l.status == .calibrating
-        return PCTile(tint: cardio ? .protein : PEdzes.gym) {
-            VStack(spacing: 14) {
-                HStack {
-                    Text(l.title).font(PCFont.tile).foregroundStyle(PC.ink)
-                    Spacer(minLength: 6)
-                    if l.status != .optimal { PCStatusPill(st.text, hue: st.hue) }
-                }
-                PCDial(value: Double(l.value), max: Double(max(1, l.top)), hue: cardio ? PEdzes.cardio : PEdzes.gym,
-                       band: calibrating ? nil : Double(l.low)...Double(l.high), size: 168, valueText: "\(l.value)",
-                       accessibilityName: l.title)
-            }
-            .frame(maxWidth: .infinity, minHeight: 250, alignment: .top)
+        return VStack(spacing: 12) {
+            PCDial(value: Double(l.value), max: Double(max(1, l.top)), hue: cardio ? .protein : PEdzes.gym,
+                   band: l.status == .calibrating ? nil : Double(l.low)...Double(l.high), size: 140, valueText: "\(l.value)",
+                   accessibilityName: l.title)
+            Text(l.title).font(PCFont.tile).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
+            if l.status != .optimal { PCStatusPill(st.text, hue: st.hue) }
         }
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(l.accessibility)
-    }
-
-    private var sportSlide: some View {
-        PCTile(tint: PEdzes.sport) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .center) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text("\(sport.done)").font(PCFont.number(46, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
-                        if sport.planned > 0 { Text("/ \(sport.planned)").font(PCFont.number(20, .medium, relativeTo: .title3)).foregroundStyle(PC.ink2) }
-                    }
-                    Spacer(minLength: 6)
-                    PCObject("pc-obj-ropi", fallback: "figure.volleyball", hue: PEdzes.sport, size: 62, plinth: false)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(sport.planned > 0 ? "Sport a héten: \(sport.done) a \(sport.planned) tervezett sport alkalomból" : "\(sport.done) sport alkalom")
-                if sport.rows.isEmpty {
-                    Text("Ezen a héten nincs tervezett sport.").font(PCFont.body).foregroundStyle(PC.ink2)
-                } else {
-                    PCWell(padding: 12) {
-                        VStack(spacing: 10) {
-                            ForEach(sport.rows.prefix(3)) { r in
-                                HStack(spacing: 10) {
-                                    Image(systemName: r.done ? "checkmark.circle.fill" : "circle")
-                                        .foregroundStyle(r.done ? PC.better : PC.ink3).accessibilityHidden(true)
-                                    Text(r.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1)
-                                    Spacer(minLength: 6)
-                                    Text(r.when).font(PCFont.footnote).foregroundStyle(PC.ink2).lineLimit(1)
-                                }
-                                .accessibilityElement(children: .ignore)
-                                .accessibilityLabel("\(r.name), \(r.when)\(r.detail.map { ", \($0)" } ?? ""), \(r.done ? "megvolt" : "még nem")")
-                            }
-                        }
-                    }
-                }
-                Spacer(minLength: 4)
-                HStack(spacing: 10) {
-                    PCRoundButton("arrow.right", label: "Sport részletei", action: actions.openSport)
-                    PCRoundButton("plus", label: "Sport rögzítése", action: actions.logSport)
-                }
-            }
-            .frame(maxWidth: .infinity, minHeight: 300, alignment: .topLeading)
-        }
     }
 }
 
@@ -308,35 +256,17 @@ struct PEdzesWeekPlan: View {
 
 // MARK: - The muscles
 
-/// This week's load per muscle group, gym and sport together. The body figure is illustration chosen from the
-/// profile's sex field only; the accurate muscle map (`VKMuscleMark`) is drawn on a male body, so it is shown only for
+/// This week's load per muscle group, gym and sport together. No figure and no colour key
+/// (owner, 2026-12-17); VoiceOver says which part is gym and which is sport. The accurate muscle map (`VKMuscleMark`) is drawn on a male body, so it is shown only for
 /// "M" — for everyone else the same rows read as name, percentage and the two-colour bar.
 struct PEdzesMuscles: View {
     let muscles: [EdzesFulMuscle]
     let sex: String?
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var bodyArt: (name: String, symbol: String) {
-        switch sex {
-        case "F": ("pc-body-female", "figure.stand")
-        case "M": ("pc-body-male", "figure.stand")
-        default: ("pc-body-neutral", "figure.stand")
-        }
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             PCGroupHead("Izmok terhelése")
-            HStack(spacing: 14) {
-                if !typeSize.isAccessibilitySize { PCObject(bodyArt.name, fallback: bodyArt.symbol, hue: PEdzes.gym, size: 84) }
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 14) {
-                        dot("terem", "dumbbell.fill", PEdzes.gym)
-                        dot("sport", "figure.run", PEdzes.sport)
-                    }
-                }
-                Spacer(minLength: 0)
-            }
             if muscles.isEmpty {
                 PCWell(padding: PC.tilePadding, radius: PC.tileRadius) {
                     Text("Ezen a héten még nincs terhelés.")
@@ -351,16 +281,6 @@ struct PEdzesMuscles: View {
                 }
             }
         }
-    }
-
-    /// The legend: the icon in its bar's colour; the word is spoken.
-    private func dot(_ t: String, _ symbol: String, _ hue: PCHue) -> some View {
-        HStack(spacing: 6) {
-            Capsule().fill(hue.strong).frame(width: 16, height: 8)
-            Image(systemName: symbol).font(.footnote.weight(.semibold)).foregroundStyle(hue.text)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(t)
     }
 
     private func row(_ m: EdzesFulMuscle) -> some View {

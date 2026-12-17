@@ -70,7 +70,7 @@ public struct PCDial: View {
                     .font(PCFont.number(size * 0.30, .semibold, relativeTo: .title))
                     .foregroundStyle(value == nil ? PC.ink3 : PC.ink)
                     .contentTransition(.numericText())
-                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .lineLimit(1).minimumScaleFactor(0.4).frame(maxWidth: size * 0.72)
                 if let unit, value != nil {
                     Text(unit).font(.system(size: Swift.max(10, size * 0.10), weight: .semibold, design: .rounded))
                         .foregroundStyle(PC.ink3)

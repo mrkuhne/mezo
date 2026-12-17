@@ -45,7 +45,7 @@ struct PEdzesView: View {
             PEdzesBlock(mezo: model.mezo, hasPrimary: model.today.primary != .none, onOpen: actions.openMezo,
                         onBuild: actions.buildOrStart)
             PEdzesFree(actions: actions)
-            PEdzesHeted(loads: model.loads, sport: model.sport, actions: actions)
+            PEdzesHeted(loads: model.loads)
             PEdzesWeekPlan(days: model.week, open: $weekListOpen, onPick: actions.pickDay)
             PEdzesMuscles(muscles: model.muscles, sex: sex)
         }

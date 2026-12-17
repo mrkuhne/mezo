@@ -139,3 +139,25 @@ did not fit this look. Still: `screens/fejlec5-ot-oldal.jpg`.
 in the page's hue, like the chosen page in the bottom menu (`PCPressed`; in light its glaze is mixed 15 % deeper,
 because the ground already wears the hue). Today is a thin ring, Porcelán's own type stays. Still:
 `screens/fejlec6-ot-oldal.jpg`.
+
+## Round 5 — the owner's eleven points (2026-12-17)
+
+- **Ma:** Terhelés · Regeneráció · Alvás are three equal tiles in one row; the Atlas card always follows them. The
+  weekly cards say what they want: „Nézd át a múlt heted" / „Folytasd a múlt heted".
+- **Bottom bar:** „Kérdezd Atlastól" stands in its own row above the tray (five pages and „+"). On scroll down the tray
+  folds into the page's icon and the same field glides into the bottom row. Pages keep 184 pt free at the bottom.
+- **Étel order:** energy (eaten / goal, left, burned, net) → macros in grams only → pending entries → Napi pontszám ·
+  Minőség · Vércukorhatás → the rest. Each reading opens its own page: `PEtelScorePage`, and in `PEtelWhyPages.swift`
+  `PEtelQualityPage` (what gave it, where points were left) and `PEtelGlucosePage` (the day, every meal, what it cost).
+  Both follow `KajaContributorEngine`: quality = earned plus points of 100, score = quality − minus points, glucose =
+  number of meals estimated „high". No „2 / 10" at Étel-célok.
+- **Minőségi tényezők:** the seven with the most points, then „Mind a N" → `PEtelFactorsPage` in four groups. A factor opened
+  from a page behind Étel is pushed on that page (`subFactor` in `KajaRoot`), so back returns there.
+- **Napló:** no count and no object; the catch-up arrow and „Check-in délben" share a row. With several missed moments
+  the arrow asks which; on a past day it is a wide „Pótlás" button. The count stays for VoiceOver.
+- **Edzés:** Kardió and Izom on one card (Kardió in its own pink), no sport card and no carousel; Izmok terhelése
+  without the figure and the colour key (VoiceOver still says gym and sport).
+- The sample data's points of today now add up to today's score (76 − 2 = 74).
+- Review switch: `-previewEtelSub score|quality|glucose|factors|goals`.
+
+Known: the single factor page and the meal page are still the shipping look. Stills: `screens/kor5-*`.

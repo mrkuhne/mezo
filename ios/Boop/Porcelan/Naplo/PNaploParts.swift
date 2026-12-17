@@ -38,26 +38,9 @@ struct PNaploHero: View {
     }
 
     var body: some View {
-        // the lead card wears the page's own hue: the plinth and the count, the four beads, the one action
+        // the lead card wears the page's own hue: the four beads and one row of actions (owner, 2026-12-17: no count, no object)
         PCTile(padding: 16, tint: .sky) {
             VStack(spacing: 16) {
-                let head = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                                                        : AnyLayout(HStackLayout(spacing: 14))
-                head {
-                    PCObject("pc-obj-naplo", fallback: "book.closed.fill", hue: .neutral, size: 96)
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text("\(done)").font(PCFont.number(64, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
-                            .contentTransition(.numericText())
-                        Text("/ 4").font(PCFont.display(20, .medium, relativeTo: .title3)).foregroundStyle(PC.ink2)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("A nap négy bejelentkezéséből \(done) kész"
-                                        + (open.map { ". A \($0.title.lowercased())i bejelentkezés most nyitva" } ?? ""))
-                    .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 0)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
                 let columns = typeSize.isAccessibilitySize
                     ? [GridItem(.flexible(), alignment: .top), GridItem(.flexible(), alignment: .top)]
                     : Array(repeating: GridItem(.flexible(), spacing: 4, alignment: .top), count: 4)
@@ -67,16 +50,61 @@ struct PNaploHero: View {
                 if let slot = selected, let c = checkIns.filter({ $0.slot == slot }).max(by: { $0.capturedAt < $1.capturedAt }) {
                     detail(c).transition(.opacity)
                 }
-                if let open {
-                    PCPrimaryButton(open.title, symbol: "pencil") { onNow(open.slot) }
-                        .accessibilityHint("Elindítja a \(open.title.lowercased())i bejelentkezést")
-                } else if let onNew {
-                    PCRoundButton("plus", label: "Új bejelentkezés", action: onNew)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
+                if open != nil || onNew != nil || !missed.isEmpty { actions }
             }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("A nap négy bejelentkezéséből \(done) kész")
         }
         .animation(reduceMotion ? PCMotion.fade : PCMotion.component, value: selected)
+    }
+
+    /// The missed moments that can still be caught up.
+    private var missed: [DayFour.Moment] {
+        moments.filter { if case .missed(let catchUp) = $0.state { catchUp } else { false } }
+    }
+
+    /// One row: the catch-up arrow on the left, the open moment's check-in beside it.
+    private var actions: some View {
+        HStack(spacing: 10) {
+            if !missed.isEmpty { catchUp }
+            if let open {
+                PCPrimaryButton("Check-in \(open.title.lowercased())", symbol: "pencil") { onNow(open.slot) }
+                    .accessibilityHint("Elindítja a bejelentkezést")
+            } else if let onNew {
+                PCRoundButton("plus", label: "Új bejelentkezés", size: 52, action: onNew)
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    /// One missed moment is caught up at once; with more, the arrow asks which.
+    @ViewBuilder private var catchUp: some View {
+        if missed.count == 1, let m = missed.first {
+            Button { onCatchUp(m.slot) } label: { catchUpFace }
+                .buttonStyle(PCPress())
+                .accessibilityLabel("Pótlom: \(m.title)")
+        } else {
+            Menu {
+                ForEach(missed) { m in
+                    Button { onCatchUp(m.slot) } label: { Label(m.title, systemImage: Self.symbol[m.slot] ?? "clock.fill") }
+                }
+            } label: { catchUpFace }
+            .accessibilityLabel("Kimaradt bejelentkezés pótlása")
+        }
+    }
+
+    /// A round arrow beside another action; alone in the row (a past day) it says its word.
+    private var catchUpFace: some View {
+        let alone = open == nil && onNew == nil
+        return HStack(spacing: 8) {
+            Image(systemName: "arrow.uturn.backward").font(.system(size: alone ? 16 : 20, weight: .semibold, design: .rounded))
+            if alone { Text("Pótlás").font(.system(.body, design: .rounded).weight(.semibold)) }
+        }
+        .foregroundStyle(PC.ink)
+        .frame(maxWidth: alone ? .infinity : nil)
+        .frame(width: alone ? nil : 52, height: 52)
+        .background { PCRaised(radius: 26) }
+        .contentShape(Capsule())
     }
 
     @ViewBuilder private func moment(_ m: DayFour.Moment) -> some View {
@@ -98,9 +126,6 @@ struct PNaploHero: View {
                     .accessibilityAddTraits(selected == m.slot ? [.isButton, .isSelected] : .isButton)
             } else {
                 face.accessibilityElement(children: .ignore).accessibilityLabel(a11y(m))
-            }
-            if case .missed(let catchUp) = m.state, catchUp {
-                PCRoundButton("arrow.uturn.backward", label: "Pótlom: \(m.title)") { onCatchUp(m.slot) }
             }
         }
     }

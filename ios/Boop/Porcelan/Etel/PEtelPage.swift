@@ -33,7 +33,6 @@ struct PEtelPage: View {
     @Environment(\.openAccount) private var openAccount
     @Environment(\.pcTabRoot) private var tabRoot
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var grams = true
 
     var body: some View {
         PCPage(tab: .etel, lean: nil) {
@@ -48,16 +47,16 @@ struct PEtelPage: View {
                 Label("Nincs net — a legutóbb mentett állapot", systemImage: "wifi.slash")
                     .font(PCFont.footnote).foregroundStyle(PC.ink3).padding(.top, -12)
             }
-            hero
-            if !pending.isEmpty { PEtelJobCards(cards: pending, online: online, onAction: onCard) }
-            Group {
-                readouts
-                searchDoor
-                if let menu { PEtelWeekDoors(menu: menu, onOpen: onWeek) }
-            }
-            Group {
+            // what he ate first, then what the app thinks of it (owner, 2026-12-17)
+            VStack(spacing: PC.gap) {
                 energy
                 macros
+            }
+            if !pending.isEmpty { PEtelJobCards(cards: pending, online: online, onAction: onCard) }
+            readings
+            Group {
+                searchDoor
+                if let menu { PEtelWeekDoors(menu: menu, onOpen: onWeek) }
                 if !model.meals.isEmpty { glucose }
             }
             Group {
@@ -85,150 +84,56 @@ struct PEtelPage: View {
         }
     }
 
-    // MARK: - Hero: the food score on its plate
+    // MARK: - The app's three readings
 
-    private var heroWord: String {
-        if model.locked { return "Még zárva" }
-        return model.dayWord.map(kajaSentence) ?? "Nincs pontszám"
-    }
-
-    private var plusFactor: KVFactor? { model.factors.filter { $0.points > 0 }.max { $0.points < $1.points } }
-    private var minusFactor: KVFactor? { model.factors.filter { $0.points < 0 }.min { $0.points < $1.points } }
-    private var showsDrivers: Bool { !model.locked && model.score != nil && (plusFactor != nil || minusFactor != nil) }
-
-    /// What lifted the day most (green up) and what pulled it down (warm down): two chips, the sentence moves to VoiceOver.
-    private var drivers: some View {
-        HStack(spacing: 8) {
-            if let p = plusFactor { driverChip(p.name.lowercased(), symbol: "arrow.up", color: PC.better) }
-            if let m = minusFactor { driverChip(m.name.lowercased(), symbol: "arrow.down", color: PC.worse) }
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private func driverChip(_ text: String, symbol: String, color: Color) -> some View {
-        HStack(spacing: 5) {
-            Image(systemName: symbol).font(.system(.footnote, design: .rounded).weight(.bold)).foregroundStyle(color)
-                .accessibilityHidden(true)
-            Text(text).font(PCFont.footnote).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .padding(.horizontal, 12).padding(.vertical, 7)
-        .background(Capsule().fill(color.opacity(0.12)))
-    }
-
-    private var heroSentence: Text {
-        if model.locked {
-            return model.isToday
-                ? Text("Rögzíts még **\(model.kcalToUnlock) kcal**-t a mai pontszámhoz.")
-                : Text("Kevés rögzítés ezen a napon.")
-        }
-        if model.score != nil { return Text(model.summary) }
-        return Text(model.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzítés.")
-    }
-
-    private var hero: some View {
-        let dialSize: CGFloat = typeSize.isAccessibilitySize ? 150 : 168
-        let dial = PCDial(value: model.locked ? nil : model.score.map(Double.init), hue: .food, size: dialSize,
-                          accessibilityName: "Étel-pontszám")
-        return VStack(spacing: PC.gap) {
-            Button { onOpen(.score) } label: {
-                PCTile(tint: .food) {
-                    VStack(spacing: 14) {
-                        ViewThatFits(in: .horizontal) {
-                            HStack(alignment: .bottom, spacing: 6) {
-                                dial
-                                PCObject("pc-obj-etel", fallback: "fork.knife", hue: .food, size: 96)
-                            }
-                            dial
-                        }
-                        .frame(maxWidth: .infinity)
-                        if showsDrivers {
-                            drivers
-                        } else {
-                            heroSentence.font(PCFont.body).foregroundStyle(PC.ink2)
-                                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: .infinity)
-                        }
-                        remaining
-                    }
-                }
+    /// The day's score, its quality and its glucose effect in one row; each opens its own page with the why.
+    private var readings: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                reading("Napi pontszám", value: model.locked ? nil : model.score.map(Double.init), hue: .food,
+                        spoken: model.score.map { "\($0) pont, \(model.dayWord ?? ""). \(model.summary)" }, .score)
+                reading("Minőség", value: model.locked || model.qualityWord == nil ? nil : (model.qualityFraction * 100).rounded(),
+                        unit: "%", hue: .recovery, spoken: model.qualityWord.map { "\(Int((model.qualityFraction * 100).rounded())) százalék, \($0)" }, .quality)
+                reading("Vércukorhatás", value: model.locked || model.glucoseWord == nil ? nil : PEtelGlucosePage.ring(model.spikes),
+                        valueText: "\(model.spikes)", unit: "kiugrás", hue: .sky, spoken: model.glucoseWord, .glucose)
             }
-            .buttonStyle(PCPress())
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("Étel-pontszám, \(model.locked ? "zárva" : (model.score.map { "\($0) pont" } ?? "nincs pontszám")). \(heroWord). \(showsDrivers ? model.summary : "")")
-            .accessibilityHint("Megnyitja, miből áll a pontszám")
-        }
-    }
-
-    /// What is still open today — worked out from the goals, never a made-up number.
-    @ViewBuilder private var remaining: some View {
-        if model.isToday, model.kcalGoal > 0 {
-            let leftKcal = model.kcalGoal - model.eaten
-            let leftProtein = Int((model.proteinGoal - model.protein).rounded())
-            PCWell(padding: 12) {
-                VStack(alignment: .leading, spacing: 10) {
-                    if leftKcal > 0 {
-                        remainingRow(PCObject("pc-ico-flame", fallback: "flame.fill", hue: .food, size: 22, plinth: false),
-                                     eaten: Double(model.eaten), goal: Double(model.kcalGoal), hue: .food,
-                                     left: huInt(leftKcal), unit: "kcal")
-                        if leftProtein > 0 {
-                            remainingRow(PCGlyphSeat("bolt.fill", hue: .protein, size: 22),
-                                         eaten: model.protein, goal: model.proteinGoal, hue: .protein,
-                                         left: "\(leftProtein)", unit: "g")
-                        }
-                    } else {
-                        Text("A mai energiacélt elérted.").font(PCFont.body).foregroundStyle(PC.ink2)
-                    }
-                }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Még hátra mára: " + (leftKcal > 0
-                ? "\(huInt(leftKcal)) kcal energia" + (leftProtein > 0 ? ", \(leftProtein) g fehérje" : "")
-                : "a mai energiacélt elérted"))
-        }
-    }
-
-    private func remainingRow<Icon: View>(_ icon: Icon, eaten: Double, goal: Double, hue: PCHue, left: String, unit: String) -> some View {
-        HStack(spacing: 10) {
-            icon.frame(width: 26, height: 26)
-            PCBar(fraction: goal > 0 ? eaten / goal : 0, hue: hue, height: 8)
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(left).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(hue.text)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                Text(unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2)
-            }
-            .frame(minWidth: 84, alignment: .trailing)
-        }
-    }
-
-    // MARK: - Quality · glucose
-
-    private var readouts: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(alignment: .top, spacing: PC.gap))
-        return layout {
-            readout("Minőség", value: model.locked ? nil : model.qualityWord.map(kajaSentence), hue: .recovery,
-                    sub: "\(model.factors.filter { $0.points > 0 }.count) pozitív tényező", fraction: model.qualityFraction)
-            readout("Vércukorhatás", value: model.locked ? nil : model.glucoseWord.map(kajaSentence), hue: .sky,
-                    sub: model.spikes == 0 ? "nem volt nagy kiugrás" : "\(model.spikes) várható kiugrás",
-                    fraction: max(0.05, 1 - Double(model.spikes) / 3), tickColor: PC.fat)
-        }
-    }
-
-    private func readout(_ title: String, value: String?, hue: PCHue, sub: String, fraction: Double,
-                         tickColor: Color = PC.recovery) -> some View {
-        PCWell(padding: 14, radius: PC.tileRadius, tint: hue) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(title).pcLabel(hue.text)
-                if value != nil {
-                    PEtelTicks(fraction: fraction, color: tickColor)
-                } else {
-                    Text("–").font(PCFont.display(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink2)
-                    Text(model.locked ? "zárva" : "nincs adat").font(PCFont.footnote).foregroundStyle(PC.ink2)
-                }
+            .fixedSize(horizontal: false, vertical: true)
+            if let note = readingsNote {
+                Text(note).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
             }
         }
-        .frame(maxWidth: .infinity)
+    }
+
+    private func reading(_ title: String, value: Double?, valueText: String? = nil, unit: String? = nil, hue: PCHue,
+                         spoken: String?, _ page: KajaRoot.Sub) -> some View {
+        Button { onOpen(page) } label: {
+            VStack(spacing: 10) {
+                PCDial(value: value, hue: hue, size: 94, valueText: valueText, unit: unit, accessibilityName: title)
+                Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.vertical, 14).padding(.horizontal, 6)
+            .environment(\.pcGroove, PC.shade(0.11))
+            .background { PCRaised(tint: hue) }
+            .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
+        }
+        .buttonStyle(PCPress())
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(value.map { "\(title): \($0), \(sub)" } ?? "\(title): \(model.locked ? "zárva" : "nincs adat")")
+        .accessibilityLabel("\(title): " + (value == nil ? (model.locked ? "még zárva" : "nincs adat") : (spoken ?? "")))
+        .accessibilityHint("Megnyitja, miért ennyi")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    /// Only while there is no score: what is still missing for it.
+    private var readingsNote: String? {
+        if model.locked {
+            return model.isToday ? "Rögzíts még \(model.kcalToUnlock) kcal-t, és megnyílik a mai értékelés."
+                                 : "Kevés volt a rögzítés ezen a napon az értékeléshez."
+        }
+        if model.score != nil { return nil }
+        return model.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzítés."
     }
 
     // MARK: - Search door
@@ -252,27 +157,43 @@ struct PEtelPage: View {
 
     // MARK: - Energy
 
+    /// The lead card: eaten against the goal, then what is left, burned and net.
     private var energy: some View {
         let net = model.net ?? model.eaten - (model.burned ?? 0)
         let goal = model.kcalGoal
-        return VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Energia")
-            PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: .load) {
+        let left = goal - model.eaten
+        let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                                               : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+        return PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: .food) {
             VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .firstTextBaseline) {
-                    PCStat("Evett", value: huInt(model.eaten), unit: "kcal", hue: .load, size: 34)
-                    Spacer(minLength: 8)
-                    if goal > 0 { PCStat("Cél", value: huInt(goal), unit: "kcal", size: 22) }
+                HStack(alignment: .center, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(huInt(model.eaten)).font(PCFont.number(54, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
+                            .contentTransition(.numericText())
+                        Text(goal > 0 ? "/ \(huInt(goal)) kcal" : "kcal").font(PCFont.number(18, .medium, relativeTo: .title3)).foregroundStyle(PC.ink2)
+                    }
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    Spacer(minLength: 0)
+                    if !typeSize.isAccessibilitySize {
+                        PCObject("pc-obj-etel", fallback: "fork.knife", hue: .food, size: 104)
+                    }
                 }
-                if goal > 0 { PCBar(fraction: Double(model.eaten) / Double(goal), hue: .load, height: 10) }
-                HStack(alignment: .firstTextBaseline) {
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Energia: \(huInt(model.eaten)) kilokalória" + (goal > 0 ? ", cél \(huInt(goal))" : ""))
+                if goal > 0 { PCBar(fraction: Double(model.eaten) / Double(goal), hue: .food, height: 12) }
+                row {
+                    if goal > 0, model.isToday || left < 0 {
+                        PCStat(left >= 0 ? "Maradt" : "Túl", value: huInt(abs(left)), unit: "kcal", hue: left >= 0 ? .food : .petelAlert, size: 22)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     PCStat("Égetett", value: model.burned.map { huInt($0) } ?? "–", unit: model.burned == nil ? nil : "kcal", size: 22)
-                    Spacer(minLength: 8)
-                    if model.burned != nil { PCStat("Nettó", value: huInt(net), unit: "kcal", size: 22) }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if model.burned != nil {
+                        PCStat("Nettó", value: huInt(net), unit: "kcal", size: 22).frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
                 // The scale shows as soon as either side has a number (owner 2026-12-08).
                 if model.burned != nil || model.eaten > 0 { PEtelNetScale(net: Double(net)) }
-            }
             }
         }
     }
@@ -280,29 +201,17 @@ struct PEtelPage: View {
     // MARK: - Macros
 
     private var macros: some View {
-        let total = model.fat * 9 + model.carbs * 4 + model.protein * 4
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .center, spacing: 8) {
-                PCGroupHead("Makrók")
-                Spacer(minLength: 0)
-                HStack(spacing: 4) {
-                    PCChip("g", selected: grams) { withAnimation(PCMotion.micro) { grams = true } }
-                    PCChip("%", selected: !grams) { withAnimation(PCMotion.micro) { grams = false } }
-                }
-            }
-            layout {
-                macroTile("Fehérje", "bolt.fill", model.protein, model.proteinGoal, .protein, kcalPer: 4, total: total)
-                macroTile("Szénhidrát", "leaf.fill", model.carbs, model.carbsGoal, .carbs, kcalPer: 4, total: total)
-                macroTile("Zsír", "drop.fill", model.fat, model.fatGoal, .fat, kcalPer: 9, total: total)
-            }
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+        return layout {
+            macroTile("Fehérje", "bolt.fill", model.protein, model.proteinGoal, .protein)
+            macroTile("Szénhidrát", "leaf.fill", model.carbs, model.carbsGoal, .carbs)
+            macroTile("Zsír", "drop.fill", model.fat, model.fatGoal, .fat)
         }
     }
 
-    /// One macro as a small pressed-in pastel: icon + name, the number, a bar to its goal. The goal moves to VoiceOver.
-    private func macroTile(_ name: String, _ symbol: String, _ v: Double, _ goal: Double, _ hue: PCHue, kcalPer: Double, total: Double) -> some View {
-        let pct = Int((v * kcalPer / max(total, 1) * 100).rounded())
-        return PCWell(padding: 12, radius: 22, tint: hue) {
+    /// One macro as a small pressed-in pastel: icon + name, grams of its goal, a bar (owner, 2026-12-17: no g / % switch).
+    private func macroTile(_ name: String, _ symbol: String, _ v: Double, _ goal: Double, _ hue: PCHue) -> some View {
+        PCWell(padding: 12, radius: 22, tint: hue) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 5) {
                     Image(systemName: symbol).font(.system(.footnote, design: .rounded).weight(.bold)).foregroundStyle(hue.text)
@@ -310,18 +219,19 @@ struct PEtelPage: View {
                     Text(name).font(PCFont.label).foregroundStyle(hue.text).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .frame(minHeight: 18)
-                HStack(alignment: .firstTextBaseline, spacing: 2) {
-                    Text(grams ? "\(Int(v))" : "\(pct)").font(PCFont.number(26, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
-                        .lineLimit(1).minimumScaleFactor(0.6).contentTransition(.numericText())
-                    Text(grams ? "g" : "%").font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2)
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text("\(Int(v))").font(PCFont.number(26, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                        .contentTransition(.numericText())
+                    Text(goal > 0 ? "/ \(Int(goal)) g" : "g").font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2)
                 }
+                .lineLimit(1).minimumScaleFactor(0.6)
                 // a goal of 0 never divides: the bar stays empty and the number still reads
                 PCBar(fraction: goal > 0 ? v / goal : 0, hue: hue, height: 7)
             }
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(name): \(grams ? "\(Int(v)) gramm" : "\(pct) százalék"), cél \(Int(goal)) gramm")
+        .accessibilityLabel("\(name): \(Int(v)) gramm, cél \(Int(goal)) gramm")
     }
 
     // MARK: - Glucose day
@@ -333,35 +243,16 @@ struct PEtelPage: View {
                 Spacer(minLength: 8)
                 PCStatusPill("becsült", hue: .neutral).padding(.top, 4)
             }
-            PCWell(padding: 14, radius: PC.tileRadius, tint: .sky) {
-                VStack(alignment: .leading, spacing: 12) {
-                    PEtelGlucoseCurve(meals: model.meals, from: 6, to: 23, now: model.nowHour ?? 23, onMeal: onMeal)
-                        .frame(height: 132)
-                    HStack(spacing: 14) {
-                        legend(PC.recovery, "szépen simít")
-                        legend(PC.carbs, "szelídebb domb")
-                        legend(PC.load, "megdobja")
-                    }
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                }
-            }
-        }
-    }
-
-    private func legend(_ c: Color, _ t: String) -> some View {
-        HStack(spacing: 5) {
-            Circle().fill(c).frame(width: 8, height: 8)
-            Text(t).font(.system(.caption2, design: .rounded)).foregroundStyle(PC.ink2).lineLimit(1).minimumScaleFactor(0.8)
+            PEtelGlucoseWell(model: model, onMeal: onMeal)
         }
     }
 
     // MARK: - Goals
 
     private var goals: some View {
-        let (met, of) = model.goalsMet
-        return VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 8) {
-                PCGroupHead("Étel-célok", line: of == 0 ? nil : "\(met) / \(of)")
+                PCGroupHead("Étel-célok")
                 Spacer(minLength: 0)
                 PCRoundButton("arrow.right", label: "Részletek", size: 40) { onOpen(.goals) }
             }
@@ -394,16 +285,29 @@ struct PEtelPage: View {
 
     // MARK: - Quality factors
 
+    /// The seven that counted most; the whole list has its own page (owner, 2026-12-17).
     private var factors: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        let all = KVFactor.all(model.factors)
+        return VStack(alignment: .leading, spacing: 14) {
             PCGroupHead("Minőségi tényezők")
             PCTray {
-                let all = KVFactor.all(model.factors)
-                ForEach(Array(all.enumerated()), id: \.element.id) { i, f in
+                ForEach(Array(all.prefix(7).enumerated()), id: \.element.id) { i, f in
                     if i > 0 { PCRule(inset: 66) }
                     Button { onFactor(f) } label: { PEtelFactorRow(factor: f) }
                         .buttonStyle(PCPress(tick: false))
                 }
+                PCRule()
+                Button { onOpen(.factors) } label: {
+                    HStack(spacing: 8) {
+                        Text("Mind a \(all.count)").font(PCFont.bodyStrong)
+                        Image(systemName: "arrow.right").font(.footnote.weight(.bold)).accessibilityHidden(true)
+                    }
+                    .foregroundStyle(PC.actionText)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(PCPress(tick: false))
+                .accessibilityLabel("Mind a \(all.count) tényező")
             }
         }
     }

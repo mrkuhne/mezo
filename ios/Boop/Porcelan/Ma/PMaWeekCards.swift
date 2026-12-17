@@ -20,7 +20,7 @@ struct PMaTanulasCard: View {
         return parts.joined(separator: ". ")
     }
 
-    /// The week, the change and its direction — nothing else (owner, 2026-12-17). The base moving has no good or bad side,
+    /// What to do, the change and the week's good days (owner, 2026-12-17: the card has to say what it wants). The base moving has no good or bad side,
     /// so up is warm and down is cool, the look's own temperatures.
     var body: some View {
         let up = card.stepKcal > 0
@@ -29,12 +29,17 @@ struct PMaTanulasCard: View {
                 Button(action: onOpen) {
                     HStack(spacing: 14) {
                         PCObject("pc-ico-flame", fallback: "flame.fill", hue: .food, size: 48, plinth: false)
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack(spacing: 8) {
-                                Text(tdSigned(card.stepKcal)).font(PCFont.number(34, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
-                                    .lineLimit(1).minimumScaleFactor(0.7)
+                        VStack(alignment: .leading, spacing: 7) {
+                            Text("Nézd át a múlt heted").font(PCFont.tile).foregroundStyle(PC.ink)
+                                .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
+                            HStack(spacing: 6) {
+                                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                    Text(tdSigned(card.stepKcal)).font(PCFont.number(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                                    Text("kcal").font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2)
+                                }
+                                .lineLimit(1).minimumScaleFactor(0.7)
                                 if card.stepKcal != 0 {
-                                    Image(systemName: up ? "arrow.up.right" : "arrow.down.right").font(.title3.weight(.bold))
+                                    Image(systemName: up ? "arrow.up.right" : "arrow.down.right").font(.subheadline.weight(.bold))
                                         .foregroundStyle(up ? PC.load : PC.recovery)
                                 }
                             }
@@ -74,7 +79,8 @@ struct PMaHetedCard: View {
                 HStack(spacing: 14) {
                     PCObject("pc-obj-naplo", fallback: "book.closed", hue: .sky, size: 76, plinth: false)
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("A heted").font(PCFont.display(22, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+                        Text(done > 0 ? "Folytasd a múlt heted" : "Nézd át a múlt heted").font(PCFont.display(20, .semibold, relativeTo: .title3))
+                            .foregroundStyle(PC.ink).lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 12) {
                             if !week.asks.isEmpty { mark("questionmark.bubble.fill", "\(week.asks.count)", PCHue.sky.text) }
                             if store.streak > 0 { mark("flame.fill", "\(store.streak)", PC.load) }

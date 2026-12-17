@@ -317,7 +317,7 @@ public struct PCPage<Header: View, Content: View>: View {
             }
             .padding(.horizontal, PC.margin)
             .padding(.top, 6)
-            .padding(.bottom, 132)   // room for the floating bar
+            .padding(.bottom, 184)   // room for the floating bar and the Atlas row above it
         }
         .scrollIndicators(.hidden)
         #if DEBUG
@@ -366,9 +366,10 @@ struct PCHeaderShelf: View {
 
 // MARK: - Bottom navigation
 
-/// The bottom navigation: one porcelain tray with the five pages, the Atlas entry and the „+". Folded (the page
-/// scrolled down) the tray shrinks into the active page's icon and the Atlas entry stretches into
-/// „Kérdezd Atlastól"; a tap on the icon — or scrolling up — opens it again. One spring, turnable mid-way.
+/// The bottom navigation: the „Kérdezd Atlastól" row above, under it one porcelain tray with the five pages and the „+"
+/// (owner, 2026-12-17: one row of seven things was crowded). Folded (the page scrolled down) the tray shrinks into the
+/// active page's icon and the Atlas row glides down between it and the „+"; a tap on the icon — or scrolling up — opens
+/// it again. The Atlas row is the same view in both places, so it moves on one spring, turnable mid-way.
 public struct PCNavBar: View {
     let selected: PCTab
     let folded: Bool
@@ -386,12 +387,19 @@ public struct PCNavBar: View {
     }
 
     private let height: CGFloat = 60
+    private let gap: CGFloat = 8
+    private let askHeight: CGFloat = 48
 
     public var body: some View {
-        HStack(spacing: 8) {
-            tray
+        ZStack(alignment: .bottom) {
+            HStack(spacing: gap) {
+                tray
+                if folded { Spacer(minLength: 0) }
+                plus
+            }
             ask
-            plus
+                .padding(.horizontal, folded ? height + gap : 0)
+                .padding(.bottom, folded ? 0 : height + gap)
         }
         .padding(.horizontal, 12)
         .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: folded)
@@ -445,23 +453,20 @@ public struct PCNavBar: View {
         .accessibilityLabel("Főoldalak")
     }
 
-    // the Atlas entry: a pearl; folded, the „Kérdezd Atlastól" field with the microphone
+    // the Atlas entry: the pearl, „Kérdezd Atlastól" and the microphone
     private var ask: some View {
         Button(action: onAsk) {
             HStack(spacing: 10) {
-                PCAtlasMark(size: 30)
-                if folded {
-                    Text("Kérdezd Atlastól").font(.system(.subheadline, design: .rounded).weight(.medium))
-                        .foregroundStyle(PC.ink2).lineLimit(1).minimumScaleFactor(0.8)
-                        .transition(.opacity)
-                    Spacer(minLength: 0)
-                    Image(systemName: "mic.fill").font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(PC.ink3).transition(.opacity).accessibilityHidden(true)
-                }
+                PCAtlasMark(size: 26)
+                Text("Kérdezd Atlastól").font(.system(.subheadline, design: .rounded).weight(.medium))
+                    .foregroundStyle(PC.ink2).lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                Image(systemName: "mic.fill").font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(PC.ink3).accessibilityHidden(true)
             }
-            .padding(.horizontal, folded ? 14 : 0)
-            .frame(maxWidth: folded ? .infinity : height)
-            .frame(width: folded ? nil : height, height: height)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity)
+            .frame(height: folded ? height : askHeight)
             .background { PCRaised(radius: height / 2, floating: true) }
             .contentShape(Capsule())
         }
@@ -491,11 +496,13 @@ public struct PCNavBar: View {
 /// Under the bar, over the page: the content fades into the page's ground so nothing reads through the floating tray.
 public struct PCBarFloor: View {
     let skin: PCSkin
-    public init(skin: PCSkin = .ma) { self.skin = skin }
+    /// The bar is open: the Atlas row stands above the tray, so the floor reaches higher.
+    let tall: Bool
+    public init(skin: PCSkin = .ma, tall: Bool = false) { self.skin = skin; self.tall = tall }
     public var body: some View {
         LinearGradient(colors: [skin.ground.opacity(0), skin.ground.opacity(0.82), skin.ground.opacity(0.94)],
-                       startPoint: .top, endPoint: .init(x: 0.5, y: 0.7))
-            .frame(height: 128)
+                       startPoint: .top, endPoint: .init(x: 0.5, y: tall ? 0.5 : 0.7))
+            .frame(height: tall ? 180 : 128)
             .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
             .accessibilityHidden(true)

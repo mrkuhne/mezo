@@ -169,42 +169,26 @@ struct PMaPage: View {
 
     // MARK: - Hero: the three readings
 
+    /// Terhelés · Regeneráció · Alvás in one row, three equal tiles (owner, 2026-12-17).
     private var hero: some View {
         let rings = dailyScores(brief)
-        let lead = rings.first { $0.kind == .regeneracio }
-        let side = rings.filter { $0.kind != .regeneracio }
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(spacing: PC.gap))
-        return layout {
-            if let lead { leadPlate(lead) }
-            VStack(spacing: PC.gap) {
-                ForEach(side) { sideTile($0) }
+        return HStack(spacing: 10) {
+            ForEach(ScoreKind.allCases) { kind in
+                if let ring = rings.first(where: { $0.kind == kind }) { scoreTile(ring) }
             }
         }
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func leadPlate(_ ring: ScoreRing) -> some View {
+    private func scoreTile(_ ring: ScoreRing) -> some View {
         scoreButton(ring) {
             VStack(spacing: 10) {
-                PCDial(value: ring.percent.map(Double.init), hue: ring.pcHue, band: ring.pcBand, size: 148,
+                PCDial(value: ring.percent.map(Double.init), hue: ring.pcHue, band: ring.pcBand, size: 94,
                        valueText: ring.percent.map { "\($0)" }, over: ring.over, accessibilityName: ring.kind.title)
-                Text(ring.kind.title).font(PCFont.tile).foregroundStyle(PC.ink)
+                Text(ring.kind.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.75)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.vertical, 18).padding(.horizontal, 10)
-        }
-    }
-
-    private func sideTile(_ ring: ScoreRing) -> some View {
-        scoreButton(ring) {
-            HStack(spacing: 12) {
-                PCDial(value: ring.percent.map(Double.init), hue: ring.pcHue, band: ring.pcBand, size: 62,
-                       valueText: ring.percent.map { "\($0)" }, over: ring.over, accessibilityName: ring.kind.title)
-                Text(ring.kind.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .padding(12)
+            .padding(.vertical, 14).padding(.horizontal, 6)
         }
     }
 
@@ -238,10 +222,12 @@ struct PMaPage: View {
     }
 
     private var sections: [MaSection] {
-        maSections(isToday: pastDay == nil, hasBrief: brief != nil, hasTanulasCard: testadatok?.card != nil || aHeted?.cardOpen == true,
+        let all = maSections(isToday: pastDay == nil, hasBrief: brief != nil, hasTanulasCard: testadatok?.card != nil || aHeted?.cardOpen == true,
                    rutin: rutinState, hasProblem: problemNote != nil,
                    hasSzakertok: szakertok?.rowAvailable ?? false,
                    hasSzokasok: SzokasokFeature.enabled && szokasok?.snapshot != nil)
+        // Atlas's card always sits right under the readings (owner, 2026-12-17)
+        return all.filter { $0 == .boop } + all.filter { $0 != .boop }
     }
 
     @ViewBuilder private func section(_ s: MaSection) -> some View {
