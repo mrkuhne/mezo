@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.memory.eval.atlas;
 
+import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
+
 import java.util.List;
 
 /**
@@ -11,7 +13,8 @@ final class AtlasFence {
     record Pair(String open, String close) {
     }
 
-    static final List<Pair> PAIRS = List.of();
+    /** Atlas 1.4: the production fence ({@link MemoryFence}); its opening line carries the source, the prefix matches. */
+    static final List<Pair> PAIRS = List.of(new Pair(MemoryFence.OPEN, MemoryFence.CLOSE));
 
     private AtlasFence() {
     }

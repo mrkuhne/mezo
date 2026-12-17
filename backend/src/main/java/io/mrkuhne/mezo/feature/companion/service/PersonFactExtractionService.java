@@ -68,6 +68,8 @@ public class PersonFactExtractionService {
     private final TransactionTemplate transactionTemplate;
     /** Atlas 1.3 (forget-v2): a person fact that paraphrases a forgotten one is dropped silently. */
     private final ObjectProvider<ForgetVetoVectors> vetoVectors;
+    /** Atlas 1.4 (user-only-evidence): Boop's reply out of the transcript, instructions refused in code. */
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
 
     /** Egy kinyert elem, ahogy az LLM visszaadja. */
     record ExtractedPersonFact(String name, String kind, String fact, String confidence) {}
@@ -84,7 +86,12 @@ public class PersonFactExtractionService {
         }
         String names = known.stream().map(PersonFactService.KnownPerson::name)
                 .collect(Collectors.joining(", "));
-        String transcript = PromptPersona.USER_TURN_LABEL + userContent + "\nBoop: " + assistantContent
+        boolean userOnly = atlas.userOnlyEvidence();
+        if (userOnly && MemoryEvidence.refusesTurn(userContent)) {
+            return 0;
+        }
+        String transcript = PromptPersona.USER_TURN_LABEL + userContent
+                + (userOnly ? "" : "\nBoop: " + assistantContent)
                 + "\n\nISMERT SZEMÉLYEK: " + names;
         String raw;
         try {
@@ -99,6 +106,7 @@ public class PersonFactExtractionService {
         List<PersonFactService.PersonFactCapture> captures = parse(raw).stream()
                 .map(f -> resolve(known, f))
                 .filter(Objects::nonNull)
+                .filter(c -> !userOnly || !MemoryEvidence.refusesCandidate(c.text()))
                 .filter(c -> relearnGuard == null || !relearnGuard.relearns(userId, c.text()))
                 .toList();
         if (captures.isEmpty()) {

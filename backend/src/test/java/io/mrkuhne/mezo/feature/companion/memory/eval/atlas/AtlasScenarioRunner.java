@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.memory.eval.atlas;
 
+import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.mrkuhne.mezo.api.dto.FactDecisionRequest;
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
@@ -217,6 +219,10 @@ final class AtlasScenarioRunner {
             }
             Set<String> keys = keysIn(s, line);
             String lower = line.toLowerCase(Locale.ROOT);
+            if (line.contains(MemoryFence.BOOP_SAID)) {
+                // Atlas 1.4 (trust-fence): Boop's own earlier words, labelled as such — not memory about the user
+                continue;
+            }
             if (HISTORICAL_MARKERS.stream().anyMatch(lower::contains)) {
                 historical.addAll(keys);
             } else {
