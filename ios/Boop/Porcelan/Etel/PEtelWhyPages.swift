@@ -45,7 +45,7 @@ struct PEtelWhyHead: View {
 
     var body: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(spacing: 18))
-        PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: hue) {
+        PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: hue, lead: true) {
             layout {
                 PCDial(value: value, hue: hue, size: 128, valueText: valueText, unit: unit, accessibilityName: name)
                 VStack(alignment: .leading, spacing: 6) {

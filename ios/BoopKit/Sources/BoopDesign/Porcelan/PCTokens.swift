@@ -12,22 +12,23 @@ public enum PC {
     }
     static func pair(_ light: UInt32, _ dark: UInt32) -> Color { Color.vk(hex(dark), light: hex(light)) }
 
-    // ground
-    public static let ground = pair(0xF3F7F6, 0x0F1D1E)
-    public static let washCool = pair(0xCFEDE6, 0x12403D)
-    public static let washWarm = pair(0xFBD9C6, 0x3A2620)
+    // ground: ONE for all five pages — a warm white with a breath of blue from the top-left and of peach from the
+    // bottom-right (round 7, owner 2026-12-17); in the dark one deep blue ink
+    public static let ground = pair(0xFAF9F7, 0x121A26)
+    public static let washCool = pair(0xD7EBFC, 0x19324B)
+    public static let washWarm = pair(0xFFEADE, 0x311F19)
 
     // surfaces
-    public static let tile = pair(0xFFFFFF, 0x1A2C2D)
-    public static let tileLow = pair(0xF7FBFA, 0x162627)
-    public static let well = pair(0xE7EFED, 0x0B1617)
-    public static let hairline = Color.vk(.white.opacity(0.08), light: hex(0x10302E, 0.09))
+    public static let tile = pair(0xFFFFFF, 0x1E2836)
+    public static let tileLow = pair(0xFCFBFA, 0x19222F)
+    public static let well = pair(0xE9ECF0, 0x0C121B)
+    public static let hairline = Color.vk(.white.opacity(0.08), light: hex(0x1B2A3A, 0.09))
     public static let rim = Color.vk(.white.opacity(0.14), light: .white)
 
     // ink
-    public static let ink = pair(0x10302E, 0xEAF4F2)
-    public static let ink2 = pair(0x48625F, 0xA9BFBC)
-    public static let ink3 = pair(0x5A706D, 0x8BA19E)
+    public static let ink = pair(0x1B2A3A, 0xEAF0F6)
+    public static let ink2 = pair(0x4B5A6B, 0xA9B7C6)
+    public static let ink3 = pair(0x5E6C7C, 0x8C9AAB)
 
     // the one action colour
     public static let action = pair(0x0B857F, 0x2CC5B6)
@@ -38,32 +39,40 @@ public enum PC {
     /// A faint action tint: the selected tab's seat, a chosen chip's ground.
     public static let actionSoft = Color.vk(hex(0x2CC5B6, 0.16), light: hex(0x0B857F, 0.10))
 
+    // The five area hues: the same lightness and chroma (OKLCH 0.70 / 0.115; honey a step lighter, as yellow must be),
+    // only the hue turns — so no area outshouts another and all sit on the one ground.
+    static let teal = pair(0x27B5A9, 0x5BCDC1), tealText = pair(0x015D56, 0x9CE0D8), tealTint = pair(0xD8F4F0, 0x153733)
+    static let honey = pair(0xDDA741, 0xDBB066), honeyText = pair(0x694900, 0xE9CD9D), honeyTint = pair(0xF9EBD4, 0x3B2E18)
+    static let blue = pair(0x64A3E3, 0x83BDF8), blueText = pair(0x205282, 0xAFD5FE), blueTint = pair(0xE0EFFE, 0x203244)
+    static let rose = pair(0xDB8469, 0xF2A086), roseText = pair(0x7B3B27, 0xFBC2B0), roseTint = pair(0xFFE7E0, 0x422921)
+    static let violet = pair(0xA98DDB, 0xC2A8F1), violetText = pair(0x58427C, 0xD8C7F9), violetTint = pair(0xF0E9FF, 0x332C42)
+
     // temperature
-    public static let warm = pair(0xF7B79A, 0xFF9A7A)
-    public static let warmDeep = pair(0xB4472A, 0xFFB59C)
-    public static let warmSoft = Color.vk(hex(0xFF9A7A, 0.16), light: hex(0xF7B79A, 0.30))
-    public static let cool = pair(0x7FD3C5, 0x8FE0D0)
-    public static let coolDeep = pair(0x0B6F63, 0xA6ECDF)
-    public static let coolSoft = Color.vk(hex(0x8FE0D0, 0.14), light: hex(0x7FD3C5, 0.26))
-    public static let coral = pair(0xEE7D5B, 0xFF8A68)
+    public static let warm = pair(0xF0B7A3, 0xF2A086)
+    public static let warmDeep = roseText
+    public static let warmSoft = rose.opacity(0.18)
+    public static let cool = pair(0x8AD3CB, 0x5BCDC1)
+    public static let coolDeep = tealText
+    public static let coolSoft = teal.opacity(0.18)
+    public static let coral = rose
 
     // data
-    public static let recovery = pair(0x2FB89A, 0x4FD6B8)
-    public static let load = pair(0xF08A5D, 0xFF9E73)
-    public static let sleep = pair(0x7C8FE0, 0x9AA9F2)
-    public static let protein = pair(0xE86E8A, 0xF58DA5)
-    public static let carbs = pair(0xF2B441, 0xF7C866)
-    public static let fat = pair(0x6BA8F0, 0x8CBDF6)
+    public static let recovery = teal
+    public static let load = rose
+    public static let sleep = violet
+    public static let protein = rose
+    public static let carbs = honey
+    public static let fat = blue
     public static let better = pair(0x1F9D6B, 0x45C990)
     public static let worse = pair(0xD9534A, 0xFF7B70)
 
-    /// Shadows are teal-grey, never black, so a tile lifts off the porcelain instead of dirtying it.
+    /// Shadows are blue-grey, never black, so a tile lifts off the porcelain instead of dirtying it.
     /// The glaze's highlight over a pastel card.
     public static let sheen = Color.vk(.white.opacity(0.05), light: .white.opacity(0.55))
     /// The light a raised surface throws back on its upper-left side.
     public static let glow = Color.vk(.white.opacity(0.045), light: .white.opacity(0.95))
     public static func shade(_ opacity: Double) -> Color {
-        Color.vk(.black.opacity(opacity * 2.2), light: hex(0x1B4A46, opacity))
+        Color.vk(.black.opacity(opacity * 2.2), light: hex(0x26405C, opacity))
     }
 
     // shape and spacing (4-pt grid)
@@ -87,30 +96,28 @@ public struct PCHue: Sendable, Equatable {
         self.strong = strong; self.soft = soft; self.text = text; self.tint = tint ?? soft
     }
 
-    public static let recovery = PCHue(strong: PC.recovery, soft: PC.coolSoft, text: PC.coolDeep, tint: PC.pair(0xDDF2EA, 0x17332F))
-    public static let load = PCHue(strong: PC.load, soft: PC.warmSoft, text: PC.warmDeep, tint: PC.pair(0xFCE4D8, 0x38241C))
-    public static let sleep = PCHue(strong: PC.sleep, soft: Color.vk(PC.hex(0x9AA9F2, 0.16), light: PC.hex(0x7C8FE0, 0.16)),
-                                    text: PC.pair(0x4254B8, 0xB7C2F7), tint: PC.pair(0xE5E8FB, 0x232844))
-    public static let food = PCHue(strong: PC.carbs, soft: Color.vk(PC.hex(0xF7C866, 0.16), light: PC.hex(0xF2B441, 0.20)),
-                                   text: PC.pair(0x7E5200, 0xF7D58A), tint: PC.pair(0xFBEFCF, 0x352B16))
-    /// Napló's sky blue.
-    public static let sky = PCHue(strong: PC.pair(0x5B9BD8, 0x86B9EC), soft: Color.vk(PC.hex(0x86B9EC, 0.16), light: PC.hex(0x5B9BD8, 0.16)),
-                                  text: PC.pair(0x285F95, 0xABD0F4), tint: PC.pair(0xDFEDF9, 0x1A2D40))
-    /// Test's lavender.
-    public static let lavender = PCHue(strong: PC.pair(0x9583D6, 0xB3A5EC), soft: Color.vk(PC.hex(0xB3A5EC, 0.16), light: PC.hex(0x9583D6, 0.16)),
-                                       text: PC.pair(0x5B489F, 0xCCC1F5), tint: PC.pair(0xEAE5F9, 0x2A2540))
-    /// The three macros as pastels (Étel's tiles and bars).
-    public static let protein = PCHue(strong: PC.protein, soft: PC.protein.opacity(0.16), text: PC.pair(0x9C2F4B, 0xF9B3C4), tint: PC.pair(0xFBE2E8, 0x3A1F27))
-    public static let carbs = PCHue(strong: PC.carbs, soft: PC.carbs.opacity(0.18), text: PC.pair(0x7E5200, 0xF7D58A), tint: PC.pair(0xFBEFCF, 0x352B16))
-    public static let fat = PCHue(strong: PC.fat, soft: PC.fat.opacity(0.16), text: PC.pair(0x285F95, 0xABD0F4), tint: PC.pair(0xDFEDF9, 0x1A2D40))
+    /// Ma · Regeneráció.
+    public static let recovery = PCHue(strong: PC.teal, soft: PC.teal.opacity(0.18), text: PC.tealText, tint: PC.tealTint)
+    /// Edzés · Terhelés.
+    public static let load = PCHue(strong: PC.rose, soft: PC.rose.opacity(0.18), text: PC.roseText, tint: PC.roseTint)
+    /// Étel.
+    public static let food = PCHue(strong: PC.honey, soft: PC.honey.opacity(0.20), text: PC.honeyText, tint: PC.honeyTint)
+    /// Napló.
+    public static let sky = PCHue(strong: PC.blue, soft: PC.blue.opacity(0.18), text: PC.blueText, tint: PC.blueTint)
+    /// Test · Alvás.
+    public static let lavender = PCHue(strong: PC.violet, soft: PC.violet.opacity(0.18), text: PC.violetText, tint: PC.violetTint)
+    public static let sleep = lavender
+    /// The three macros borrow from the five: no sixth colour.
+    public static let protein = load
+    public static let carbs = food
+    public static let fat = sky
 
-    public static let action = PCHue(strong: PC.action, soft: PC.actionSoft, text: PC.actionText, tint: PC.pair(0xDDF2EA, 0x17332F))
+    public static let action = PCHue(strong: PC.action, soft: PC.actionSoft, text: PC.actionText, tint: PC.tealTint)
     public static let neutral = PCHue(strong: PC.ink3, soft: PC.well, text: PC.ink2)
 }
 
-/// What a page wears: its own hue (the tab's well, the week strip, the lead card) and a ground of the same family —
-/// porcelain in the hue with two soft washes, the page's own from the top-left and a companion from the bottom-right.
-/// The neutral surfaces follow the ground so a raised tile never looks cut from another page (owner, 2026-12-17).
+/// What a page wears: its own hue (the menu's and the week's seat, the lead card, its marks) on the one shared ground.
+/// Only `hue` differs between pages (round 7): the ground, washes and surfaces are the same everywhere.
 public struct PCSkin: Sendable {
     public let hue: PCHue
     public let ground: Color
@@ -120,21 +127,14 @@ public struct PCSkin: Sendable {
     public let tileLow: Color
     public let well: Color
 
-    public static let ma = PCSkin(hue: .recovery, ground: PC.pair(0xF0F8F5, 0x0F1D1E), washA: PC.pair(0xC3ECE0, 0x14453F),
-                                  washB: PC.pair(0xFBD9C6, 0x3A2620), tile: PC.pair(0xFFFFFF, 0x1B2E2E), tileLow: PC.pair(0xF3FAF7, 0x152526),
-                                  well: PC.pair(0xE1EEEA, 0x0A1516))
-    public static let etel = PCSkin(hue: .food, ground: PC.pair(0xFCF8EE, 0x1B1810), washA: PC.pair(0xFBE5AE, 0x4A3A17),
-                                    washB: PC.pair(0xFAD6C0, 0x3B231B), tile: PC.pair(0xFFFFFF, 0x2E291D), tileLow: PC.pair(0xFCF8EF, 0x252118),
-                                    well: PC.pair(0xF1EADB, 0x120F09))
-    public static let naplo = PCSkin(hue: .sky, ground: PC.pair(0xF1F6FB, 0x101923), washA: PC.pair(0xC2DDF5, 0x1B3D5E),
-                                     washB: PC.pair(0xE3DBF6, 0x2A2547), tile: PC.pair(0xFFFFFF, 0x1D2A38), tileLow: PC.pair(0xF4F8FC, 0x17222E),
-                                     well: PC.pair(0xE2EAF2, 0x0A1119))
-    public static let edzes = PCSkin(hue: .load, ground: PC.pair(0xFDF5F1, 0x1E1512), washA: PC.pair(0xFBCDB7, 0x542D1F),
-                                     washB: PC.pair(0xFBE6BD, 0x3B2F16), tile: PC.pair(0xFFFFFF, 0x32231E), tileLow: PC.pair(0xFDF6F2, 0x281C18),
-                                     well: PC.pair(0xF4E7E0, 0x140D0B))
-    public static let test = PCSkin(hue: .lavender, ground: PC.pair(0xF7F5FC, 0x161425), washA: PC.pair(0xD7CEF6, 0x352D60),
-                                    washB: PC.pair(0xC9E8EC, 0x17383E), tile: PC.pair(0xFFFFFF, 0x262239), tileLow: PC.pair(0xF7F5FC, 0x1E1B2F),
-                                    well: PC.pair(0xE9E6F3, 0x0E0C19))
+    private static func page(_ hue: PCHue) -> PCSkin {
+        PCSkin(hue: hue, ground: PC.ground, washA: PC.washCool, washB: PC.washWarm, tile: PC.tile, tileLow: PC.tileLow, well: PC.well)
+    }
+    public static let ma = page(.recovery)
+    public static let etel = page(.food)
+    public static let naplo = page(.sky)
+    public static let edzes = page(.load)
+    public static let test = page(.lavender)
 }
 
 private struct PCSkinKey: EnvironmentKey { static let defaultValue = PCSkin.ma }

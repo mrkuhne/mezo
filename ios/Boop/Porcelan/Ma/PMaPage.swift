@@ -194,13 +194,13 @@ struct PMaPage: View {
     /// A reading is raised (it opens its page) on the live day, and pressed-in (only to read) on a past day.
     @ViewBuilder private func scoreButton<L: View>(_ ring: ScoreRing, @ViewBuilder label: () -> L) -> some View {
         if pastDay != nil {
-            label().environment(\.pcGroove, PC.shade(0.11)).background { PCPressed(radius: PC.tileRadius, tint: ring.pcHue) }
+            label().background { PCPressed(radius: PC.tileRadius) }
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(ring.accessibility)
         } else {
             Button { onScore(ring.kind) } label: {
-                label().environment(\.pcGroove, PC.shade(0.11)).background { PCRaised(tint: ring.pcHue) }.contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
+                label().background { PCRaised() }.contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
             }
             .buttonStyle(PCPress())
             .vkZoomSource(ShellPage.score(ring.kind), radius: PC.tileRadius)

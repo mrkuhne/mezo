@@ -1186,5 +1186,221 @@
     "reference_fields": {},
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-jelolt-a-f",
+    "round": "s6",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Ma",
+      "Étel"
+    ],
+    "purpose": "Round 7 character candidate a (woman)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/text-to-image",
+    "prompt": "Portrait-format picture of one adult woman, about thirty-five, holding a plain ceramic bowl of fresh food in both hands at chest height, looking calmly at it. The person has warm light-olive skin, dark brown hair tied in a low bun; wearing an off-white fitted training top and deep slate-blue training trousers. Soft 3D character render with the finish of smooth matte porcelain and fine clay: clean simplified forms, softly sculpted hair, naturally proportioned adult body, calm grown-up face with small natural features, gentle closed-mouth expression; refined and elegant, premium health app key art, not cartoonish, not childlike, no big eyes, no exaggerated head. Clothing with no logo and no pattern. Gentle key light from the upper left, soft ambient fill, no harsh shadows. The figure is cut at mid-thigh, turned slightly to the left, both hands complete with five natural fingers, generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Portrait-format picture of one adult woman, about thirty-five, holding a plain ceramic bowl of fresh food in both hands at chest height, looking calmly at it. The person has warm light-olive skin, dark brown hair tied in a low bun; wearing an off-white fitted training top and deep slate-blue training trousers. Soft 3D character render with the finish of smooth matte porcelain and fine clay: clean simplified forms, softly sculpted hair, naturally proportioned adult body, calm grown-up face with small natural features, gentle closed-mouth expression; refined and elegant, premium health app key art, not cartoonish, not childlike, no big eyes, no exaggerated head. Clothing with no logo and no pattern. Gentle key light from the upper left, soft ambient fill, no harsh shadows. The figure is cut at mid-thigh, turned slightly to the left, both hands complete with five natural fingers, generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2847b-3b98-7f41-8341-192ee6572b38",
+    "generated_at": "2026-12-17T14:50:14.829Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s6/pc-fig-jelolt-a-f.png",
+    "bytes": 1074867,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-jelolt-b-m",
+    "round": "s6",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Ma",
+      "Étel"
+    ],
+    "purpose": "Round 7 character candidate b (man)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/text-to-image",
+    "prompt": "Portrait-format picture of one adult man, about thirty-five, holding a plain ceramic bowl of fresh food in both hands at chest height, looking calmly at it. The person has fair warm skin, short sandy light-brown wavy hair, clean shaven; wearing a deep slate-blue fitted training top and off-white training trousers. Soft 3D character render with the finish of smooth matte porcelain and fine clay: clean simplified forms, softly sculpted hair, naturally proportioned adult body, calm grown-up face with small natural features, gentle closed-mouth expression; refined and elegant, premium health app key art, not cartoonish, not childlike, no big eyes, no exaggerated head. Clothing with no logo and no pattern. Gentle key light from the upper left, soft ambient fill, no harsh shadows. The figure is cut at mid-thigh, turned slightly to the left, both hands complete with five natural fingers, generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Portrait-format picture of one adult man, about thirty-five, holding a plain ceramic bowl of fresh food in both hands at chest height, looking calmly at it. The person has fair warm skin, short sandy light-brown wavy hair, clean shaven; wearing a deep slate-blue fitted training top and off-white training trousers. Soft 3D character render with the finish of smooth matte porcelain and fine clay: clean simplified forms, softly sculpted hair, naturally proportioned adult body, calm grown-up face with small natural features, gentle closed-mouth expression; refined and elegant, premium health app key art, not cartoonish, not childlike, no big eyes, no exaggerated head. Clothing with no logo and no pattern. Gentle key light from the upper left, soft ambient fill, no harsh shadows. The figure is cut at mid-thigh, turned slightly to the left, both hands complete with five natural fingers, generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2847b-3b94-7a42-9910-c469e88403b1",
+    "generated_at": "2026-12-17T14:50:15.442Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s6/pc-fig-jelolt-b-m.png",
+    "bytes": 1103853,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-jelolt-a-m",
+    "round": "s6",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Ma",
+      "Étel"
+    ],
+    "purpose": "Round 7 character candidate a (man)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/text-to-image",
+    "prompt": "Portrait-format picture of one adult man, about thirty-five, holding a plain ceramic bowl of fresh food in both hands at chest height, looking calmly at it. The person has warm light-olive skin, short dark brown hair and a short neat beard; wearing an off-white fitted training top and deep slate-blue training trousers. Soft 3D character render with the finish of smooth matte porcelain and fine clay: clean simplified forms, softly sculpted hair, naturally proportioned adult body, calm grown-up face with small natural features, gentle closed-mouth expression; refined and elegant, premium health app key art, not cartoonish, not childlike, no big eyes, no exaggerated head. Clothing with no logo and no pattern. Gentle key light from the upper left, soft ambient fill, no harsh shadows. The figure is cut at mid-thigh, turned slightly to the left, both hands complete with five natural fingers, generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Portrait-format picture of one adult man, about thirty-five, holding a plain ceramic bowl of fresh food in both hands at chest height, looking calmly at it. The person has warm light-olive skin, short dark brown hair and a short neat beard; wearing an off-white fitted training top and deep slate-blue training trousers. Soft 3D character render with the finish of smooth matte porcelain and fine clay: clean simplified forms, softly sculpted hair, naturally proportioned adult body, calm grown-up face with small natural features, gentle closed-mouth expression; refined and elegant, premium health app key art, not cartoonish, not childlike, no big eyes, no exaggerated head. Clothing with no logo and no pattern. Gentle key light from the upper left, soft ambient fill, no harsh shadows. The figure is cut at mid-thigh, turned slightly to the left, both hands complete with five natural fingers, generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2847b-3b8d-74d1-aa57-f00d46435b92",
+    "generated_at": "2026-12-17T14:50:19.595Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s6/pc-fig-jelolt-a-m.png",
+    "bytes": 1123786,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-jelolt-b-f",
+    "round": "s6",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Ma",
+      "Étel"
+    ],
+    "purpose": "Round 7 character candidate b (woman)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/text-to-image",
+    "prompt": "Portrait-format picture of one adult woman, about thirty-five, holding a plain ceramic bowl of fresh food in both hands at chest height, looking calmly at it. The person has fair warm skin, shoulder-length sandy light-brown hair; wearing a deep slate-blue fitted training top and off-white training trousers. Soft 3D character render with the finish of smooth matte porcelain and fine clay: clean simplified forms, softly sculpted hair, naturally proportioned adult body, calm grown-up face with small natural features, gentle closed-mouth expression; refined and elegant, premium health app key art, not cartoonish, not childlike, no big eyes, no exaggerated head. Clothing with no logo and no pattern. Gentle key light from the upper left, soft ambient fill, no harsh shadows. The figure is cut at mid-thigh, turned slightly to the left, both hands complete with five natural fingers, generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Portrait-format picture of one adult woman, about thirty-five, holding a plain ceramic bowl of fresh food in both hands at chest height, looking calmly at it. The person has fair warm skin, shoulder-length sandy light-brown hair; wearing a deep slate-blue fitted training top and off-white training trousers. Soft 3D character render with the finish of smooth matte porcelain and fine clay: clean simplified forms, softly sculpted hair, naturally proportioned adult body, calm grown-up face with small natural features, gentle closed-mouth expression; refined and elegant, premium health app key art, not cartoonish, not childlike, no big eyes, no exaggerated head. Clothing with no logo and no pattern. Gentle key light from the upper left, soft ambient fill, no harsh shadows. The figure is cut at mid-thigh, turned slightly to the left, both hands complete with five natural fingers, generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2847b-3b98-7f41-8341-191311724b05",
+    "generated_at": "2026-12-17T14:50:21.413Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s6/pc-fig-jelolt-b-f.png",
+    "bytes": 1164788,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-jelolt-c-f",
+    "round": "s6",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Ma",
+      "Étel"
+    ],
+    "purpose": "Round 7 character candidate c (woman)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/text-to-image",
+    "prompt": "Portrait-format picture of one adult woman, about thirty-five, holding a plain ceramic bowl of fresh food in both hands at chest height, looking calmly at it. The person has deep warm brown skin, short black curly hair; wearing an off-white loose-knit training sweater with sleeves pushed up and deep slate-blue training trousers. Soft 3D character render with the finish of smooth matte porcelain and fine clay: clean simplified forms, softly sculpted hair, naturally proportioned adult body, calm grown-up face with small natural features, gentle closed-mouth expression; refined and elegant, premium health app key art, not cartoonish, not childlike, no big eyes, no exaggerated head. Clothing with no logo and no pattern. Gentle key light from the upper left, soft ambient fill, no harsh shadows. The figure is cut at mid-thigh, turned slightly to the left, both hands complete with five natural fingers, generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Portrait-format picture of one adult woman, about thirty-five, holding a plain ceramic bowl of fresh food in both hands at chest height, looking calmly at it. The person has deep warm brown skin, short black curly hair; wearing an off-white loose-knit training sweater with sleeves pushed up and deep slate-blue training trousers. Soft 3D character render with the finish of smooth matte porcelain and fine clay: clean simplified forms, softly sculpted hair, naturally proportioned adult body, calm grown-up face with small natural features, gentle closed-mouth expression; refined and elegant, premium health app key art, not cartoonish, not childlike, no big eyes, no exaggerated head. Clothing with no logo and no pattern. Gentle key light from the upper left, soft ambient fill, no harsh shadows. The figure is cut at mid-thigh, turned slightly to the left, both hands complete with five natural fingers, generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2847b-7e84-7993-ad1b-3b19abc362fa",
+    "generated_at": "2026-12-17T14:50:30.073Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s6/pc-fig-jelolt-c-f.png",
+    "bytes": 1305289,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-jelolt-c-m",
+    "round": "s6",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Ma",
+      "Étel"
+    ],
+    "purpose": "Round 7 character candidate c (man)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/text-to-image",
+    "prompt": "Portrait-format picture of one adult man, about thirty-five, holding a plain ceramic bowl of fresh food in both hands at chest height, looking calmly at it. The person has deep warm brown skin, very short black curly hair and light stubble; wearing an off-white loose-knit training sweater with sleeves pushed up and deep slate-blue training trousers. Soft 3D character render with the finish of smooth matte porcelain and fine clay: clean simplified forms, softly sculpted hair, naturally proportioned adult body, calm grown-up face with small natural features, gentle closed-mouth expression; refined and elegant, premium health app key art, not cartoonish, not childlike, no big eyes, no exaggerated head. Clothing with no logo and no pattern. Gentle key light from the upper left, soft ambient fill, no harsh shadows. The figure is cut at mid-thigh, turned slightly to the left, both hands complete with five natural fingers, generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+    "input": {
+      "prompt": "Portrait-format picture of one adult man, about thirty-five, holding a plain ceramic bowl of fresh food in both hands at chest height, looking calmly at it. The person has deep warm brown skin, very short black curly hair and light stubble; wearing an off-white loose-knit training sweater with sleeves pushed up and deep slate-blue training trousers. Soft 3D character render with the finish of smooth matte porcelain and fine clay: clean simplified forms, softly sculpted hair, naturally proportioned adult body, calm grown-up face with small natural features, gentle closed-mouth expression; refined and elegant, premium health app key art, not cartoonish, not childlike, no big eyes, no exaggerated head. Clothing with no logo and no pattern. Gentle key light from the upper left, soft ambient fill, no harsh shadows. The figure is cut at mid-thigh, turned slightly to the left, both hands complete with five natural fingers, generous empty margin on every side. Isolated on a plain flat uniform very light grey background, no other people, no furniture, no text, no letters, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2847b-7c23-7602-99a1-cd9116e6f32e",
+    "generated_at": "2026-12-17T14:50:31.867Z",
+    "cost_usd": 0.048,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s6/pc-fig-jelolt-c-m.png",
+    "bytes": 1353674,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]

@@ -449,6 +449,96 @@
       "completed_at": "2026-12-17T00:46:58.202Z",
       "billable_units": "1.0",
       "billed_usd": 0.009
+    },
+    {
+      "id": "pc-fig-jelolt-a-m",
+      "round": "s6",
+      "endpoint": "blackforestlabs/flux-3/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.048,
+      "price_source": "model page: $0.048 per image at 1K",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-17T14:49:57.939Z",
+      "request_id": "01a2847b-3b8d-74d1-aa57-f00d46435b92",
+      "completed_at": "2026-12-17T14:50:19.594Z",
+      "billable_units": "1",
+      "billed_usd": 0.048
+    },
+    {
+      "id": "pc-fig-jelolt-a-f",
+      "round": "s6",
+      "endpoint": "blackforestlabs/flux-3/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.048,
+      "price_source": "model page: $0.048 per image at 1K",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-17T14:49:57.939Z",
+      "request_id": "01a2847b-3b98-7f41-8341-192ee6572b38",
+      "completed_at": "2026-12-17T14:50:14.828Z",
+      "billable_units": "1",
+      "billed_usd": 0.048
+    },
+    {
+      "id": "pc-fig-jelolt-b-m",
+      "round": "s6",
+      "endpoint": "blackforestlabs/flux-3/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.048,
+      "price_source": "model page: $0.048 per image at 1K",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-17T14:49:57.939Z",
+      "request_id": "01a2847b-3b94-7a42-9910-c469e88403b1",
+      "completed_at": "2026-12-17T14:50:15.441Z",
+      "billable_units": "1",
+      "billed_usd": 0.048
+    },
+    {
+      "id": "pc-fig-jelolt-b-f",
+      "round": "s6",
+      "endpoint": "blackforestlabs/flux-3/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.048,
+      "price_source": "model page: $0.048 per image at 1K",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-17T14:49:57.939Z",
+      "request_id": "01a2847b-3b98-7f41-8341-191311724b05",
+      "completed_at": "2026-12-17T14:50:21.412Z",
+      "billable_units": "1",
+      "billed_usd": 0.048
+    },
+    {
+      "id": "pc-fig-jelolt-c-m",
+      "round": "s6",
+      "endpoint": "blackforestlabs/flux-3/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.048,
+      "price_source": "model page: $0.048 per image at 1K",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-17T14:50:14.830Z",
+      "request_id": "01a2847b-7c23-7602-99a1-cd9116e6f32e",
+      "completed_at": "2026-12-17T14:50:31.862Z",
+      "billable_units": "1",
+      "billed_usd": 0.048
+    },
+    {
+      "id": "pc-fig-jelolt-c-f",
+      "round": "s6",
+      "endpoint": "blackforestlabs/flux-3/text-to-image",
+      "kind": "image",
+      "cost_usd": 0.048,
+      "price_source": "model page: $0.048 per image at 1K",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-17T14:50:15.442Z",
+      "request_id": "01a2847b-7e84-7993-ad1b-3b19abc362fa",
+      "completed_at": "2026-12-17T14:50:30.072Z",
+      "billable_units": "1",
+      "billed_usd": 0.048
     }
   ],
   "balance_checks": [
@@ -547,6 +637,23 @@
       "balance_after": 12.6730003,
       "deducted_usd": 0,
       "booked_usd": 0.09
+    },
+    {
+      "at": "2026-12-17T14:50:53.353Z",
+      "batch": "s6.batch.json",
+      "round": "s6",
+      "jobs": [
+        "pc-fig-jelolt-a-m",
+        "pc-fig-jelolt-a-f",
+        "pc-fig-jelolt-b-m",
+        "pc-fig-jelolt-b-f",
+        "pc-fig-jelolt-c-m",
+        "pc-fig-jelolt-c-f"
+      ],
+      "balance_before": 12.5830003,
+      "balance_after": 12.2950003,
+      "deducted_usd": 0.288,
+      "booked_usd": 0.288
     }
   ]
 }

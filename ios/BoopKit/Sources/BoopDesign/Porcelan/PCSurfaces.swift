@@ -88,14 +88,15 @@ public struct PCPressed: View {
 }
 
 /// A raised tile. Use it only for something that opens or does something (wrap it in a `Button` with `PCPress`).
-/// `tint` glazes it in a pastel; nil keeps the page's white.
+/// White porcelain. `tint` glazes it in a pastel only when it is the page's `lead` card: one coloured card per page
+/// (round 7), everywhere else the hue lives in the marks on it.
 public struct PCTile<Content: View>: View {
     var padding: CGFloat
     var radius: CGFloat
     var tint: PCHue?
     @ViewBuilder var content: Content
-    public init(padding: CGFloat = PC.tilePadding, radius: CGFloat = PC.tileRadius, tint: PCHue? = nil, @ViewBuilder content: () -> Content) {
-        self.padding = padding; self.radius = radius; self.tint = tint; self.content = content()
+    public init(padding: CGFloat = PC.tilePadding, radius: CGFloat = PC.tileRadius, tint: PCHue? = nil, lead: Bool = false, @ViewBuilder content: () -> Content) {
+        self.padding = padding; self.radius = radius; self.tint = lead ? tint : nil; self.content = content()
     }
     public var body: some View {
         content
@@ -107,14 +108,14 @@ public struct PCTile<Content: View>: View {
     }
 }
 
-/// A pressed-in well: a reading to look at, never to tap.
+/// A pressed-in well: a reading to look at, never to tap. `tint` counts only on the page's `lead` card, as on `PCTile`.
 public struct PCWell<Content: View>: View {
     var padding: CGFloat
     var radius: CGFloat
     var tint: PCHue?
     @ViewBuilder var content: Content
-    public init(padding: CGFloat = 14, radius: CGFloat = PC.wellRadius, tint: PCHue? = nil, @ViewBuilder content: () -> Content) {
-        self.padding = padding; self.radius = radius; self.tint = tint; self.content = content()
+    public init(padding: CGFloat = 14, radius: CGFloat = PC.wellRadius, tint: PCHue? = nil, lead: Bool = false, @ViewBuilder content: () -> Content) {
+        self.padding = padding; self.radius = radius; self.tint = lead ? tint : nil; self.content = content()
     }
     public var body: some View {
         content

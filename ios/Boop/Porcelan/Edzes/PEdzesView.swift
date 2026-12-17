@@ -157,7 +157,7 @@ private struct PEdzesDayPlate<Extra: View, Acts: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        PCTile(tint: hue) {
+        PCTile(tint: hue, lead: true) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(title).font(PCFont.display(25, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 2).minimumScaleFactor(0.8)

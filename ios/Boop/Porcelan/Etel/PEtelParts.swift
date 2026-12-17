@@ -382,7 +382,7 @@ struct PEtelDayGrid: View {
             PEtelScoreBadge(score: m.score, size: 28)
         }
         .padding(.horizontal, 10).padding(.vertical, 7)
-        .background { PCRaised(radius: 16, tint: .food) }
+        .background { PCRaised(radius: 16) }
         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(KVModel.time(m.hour)), \(m.name), \(m.kcal) kilokalória" + (m.score.map { ", pontszám \($0)" } ?? ""))

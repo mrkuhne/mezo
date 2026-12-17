@@ -115,7 +115,7 @@ struct PEtelPage: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.vertical, 14).padding(.horizontal, 6)
             .environment(\.pcGroove, PC.shade(0.11))
-            .background { PCRaised(tint: hue) }
+            .background { PCRaised() }
             .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
         .buttonStyle(PCPress())
@@ -164,22 +164,18 @@ struct PEtelPage: View {
         let left = goal - model.eaten
         let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
                                                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-        return PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: .food) {
+        // the page's scene: the number has the left side, the person with the bowl the right one, the figures stand in front
+        return PCSceneCard(hue: .food, scene: "etel", object: "pc-obj-etel", fallback: "fork.knife") {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(huInt(model.eaten)).font(PCFont.number(54, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
+                    .contentTransition(.numericText())
+                Text(goal > 0 ? "/ \(huInt(goal)) kcal" : "kcal").font(PCFont.number(18, .medium, relativeTo: .title3)).foregroundStyle(PC.ink2)
+            }
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Energia: \(huInt(model.eaten)) kilokalória" + (goal > 0 ? ", cél \(huInt(goal))" : ""))
+        } foot: {
             VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .center, spacing: 8) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(huInt(model.eaten)).font(PCFont.number(54, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
-                            .contentTransition(.numericText())
-                        Text(goal > 0 ? "/ \(huInt(goal)) kcal" : "kcal").font(PCFont.number(18, .medium, relativeTo: .title3)).foregroundStyle(PC.ink2)
-                    }
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    Spacer(minLength: 0)
-                    if !typeSize.isAccessibilitySize {
-                        PCObject("pc-obj-etel", fallback: "fork.knife", hue: .food, size: 104)
-                    }
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Energia: \(huInt(model.eaten)) kilokalória" + (goal > 0 ? ", cél \(huInt(goal))" : ""))
                 if goal > 0 { PCBar(fraction: Double(model.eaten) / Double(goal), hue: .food, height: 12) }
                 row {
                     if goal > 0, model.isToday || left < 0 {
