@@ -890,7 +890,7 @@
     },
     "kezikonyv:10-ai/melyik-ai-mire": {
       "page_id": "4168968e-752b-817d-bec8-d89cac8ee5a1",
-      "hash": "9e0891cb6c8b"
+      "hash": "2cf1449eee2b"
     },
     "kezikonyv:10-ai/mintak-es-hipotezisek": {
       "page_id": "4168968e-752b-814a-8a80-ecea9b41aeab",
@@ -6302,7 +6302,7 @@
     },
     "jegyek:mezo-r36n9.485.5": {
       "page_id": "4368968e-752b-8118-9761-e5dc61d5be22",
-      "hash": "b07835f1a2cf"
+      "hash": "c4f0413e579d"
     },
     "jegyek:mezo-r36n9.485.6": {
       "page_id": "4368968e-752b-8117-8afd-fa6443c7b5c3",
@@ -6451,6 +6451,14 @@
     "dontesek:d-2026-12-17-atlas-1-bekapcs": {
       "page_id": "4398968e-752b-8186-8044-f7766587a2a4",
       "hash": "9e82d372fb44"
+    },
+    "jegyek:mezo-r36n9.496": {
+      "page_id": "4398968e-752b-8186-80ba-e3178cc5e8c6",
+      "hash": "0fb7a28f19f6"
+    },
+    "jegyek:mezo-r36n9.498": {
+      "page_id": "4398968e-752b-818d-94b3-fd3ff9fe7475",
+      "hash": "db885618944f"
     }
   }
 }
