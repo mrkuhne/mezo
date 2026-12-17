@@ -878,7 +878,7 @@
     },
     "kezikonyv:10-ai/emlekezet": {
       "page_id": "4168968e-752b-81e2-93c5-c28f35524cc0",
-      "hash": "3583808c5698"
+      "hash": "0ab39b320817"
     },
     "kezikonyv:10-ai/javaslatok-forrasa": {
       "page_id": "4168968e-752b-81f6-b986-ca7b376754ea",
@@ -6447,6 +6447,10 @@
     "dontesek:d-2026-12-17-flow": {
       "page_id": "4398968e-752b-81d1-901b-d27226d0b138",
       "hash": "3a3b802b505b"
+    },
+    "dontesek:d-2026-12-17-atlas-1-bekapcs": {
+      "page_id": "4398968e-752b-8186-8044-f7766587a2a4",
+      "hash": "9e82d372fb44"
     }
   }
 }
