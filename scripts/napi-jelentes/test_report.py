@@ -4,6 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
+import check_privacy  # noqa: E402
 import collect  # noqa: E402
 import render  # noqa: E402
 
@@ -41,6 +42,25 @@ class MaskTest(unittest.TestCase):
         out = collect.mask("id 6b3e5efd-d3d5-458a-95b7-a98b1ca16401 " + "a" * 300, 50)
         self.assertNotIn("6b3e5efd", out)
         self.assertLessEqual(len(out), 50)
+
+    def test_shortening_never_cuts_a_date_or_time_in_half(self):
+        text = "aaaa 2026-12-09 bbbb 21:02 cccc 9:15 " + "d" * 20
+        for n in range(2, len(text) + 1):
+            out = collect.mask(text, n)
+            self.assertLessEqual(len(out), n)
+            self.assertNotRegex(collect.KEEP.sub("", out), r"\d", f"n={n}: {out}")
+
+
+class PrivacyCheckTest(unittest.TestCase):
+    def bad(self, text):
+        return check_privacy.check(f"<span class='q'>{render.e(text)}</span>")[1]
+
+    def test_escaped_punctuation_is_not_a_number(self):
+        self.assertEqual(self.bad("it's \"ok\" & 2026-12-09 21:02"), [])
+
+    def test_real_numbers_still_fail(self):
+        for text in ("súly 82", "it's 82", "2026-…", "&#x27;"):
+            self.assertEqual(self.bad(text), [text])
 
 
 class GuardTest(unittest.TestCase):

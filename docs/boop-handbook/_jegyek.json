@@ -4717,6 +4717,18 @@
     "session": "Napi jelentés — reggeli AI-állapot",
     "szulo": "mezo-r36n9"
   },
+  "mezo-r36n9.490": {
+    "cim": "A napi jelentés téves adatvédelmi riasztás miatt nem készült el",
+    "tipus": "Hiba",
+    "szakasz": "Újratervezés",
+    "terulet": [
+      "AI és memória",
+      "Boop"
+    ],
+    "mit_kapsz": "A reggeli jelentés nem áll le többé egy kettévágott dátum vagy egy aposztróf miatt; a valódi számokat továbbra is kiszűri.",
+    "session": "Napi jelentés — reggeli AI-állapot",
+    "szulo": "mezo-r36n9"
+  },
   "mezo-r36n9.394": {
     "cim": "Az app feleslegesen kérdezgeti a tanulási szünetet",
     "tipus": "Hiba",

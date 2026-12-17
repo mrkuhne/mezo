@@ -68,7 +68,11 @@ def mask(text, n=160):
         last = m.end()
     parts.append(NUMBER.sub("…", t[last:]))
     t = "".join(parts)
-    return t if len(t) <= n else t[: n - 1].rstrip() + "…"
+    if len(t) <= n:
+        return t
+    # Never cut a kept date or time in half: the leftover digits would read as an unmasked number.
+    cut = next((m.start() for m in KEEP.finditer(t) if m.start() < n - 1 < m.end()), n - 1)
+    return t[:cut].rstrip() + "…"
 
 
 def safe(name, fn):
