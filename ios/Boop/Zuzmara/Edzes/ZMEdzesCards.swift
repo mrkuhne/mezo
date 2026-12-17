@@ -20,8 +20,8 @@ struct ZMSlateRoundButton: View {
         Button(action: action) {
             ZMGlyphView(glyph, size: 20, weight: 1.9).foregroundStyle(ZM.onSlate)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(ZM.onSlate.opacity(0.22)))
-                .overlay(Circle().strokeBorder(ZM.onSlate.opacity(0.75), lineWidth: 1.5))
+                .background(Circle().fill(ZM.glacier.opacity(0.55)))
+                .overlay(Circle().strokeBorder(ZM.onSlate.opacity(0.7), lineWidth: 1.5))
                 .contentShape(Circle())
         }
         .buttonStyle(ZMPressStyle())
@@ -55,7 +55,7 @@ struct ZMSportDayCard: View {
                                       kind: .prominent, action: actions.logSport)
                     }
                     Spacer(minLength: 8)
-                    ZMObjectArt(ZMObject(sport: row.kind)).frame(maxWidth: 140, maxHeight: 70)
+                    ZMObjectArt(ZMObject(sport: row.kind)).frame(maxWidth: 150, maxHeight: 84)
                         .layoutPriority(-1)
                 }
             }

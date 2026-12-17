@@ -56,11 +56,18 @@ struct ZMEdzesToday: View {
     }
 
     @ViewBuilder private var art: some View {
-        switch today.kind {
-        case .rest: ZMGlyphView(.sleep, size: 44, weight: 1.2).zmInk(.accent).frame(maxWidth: .infinity, alignment: .trailing)
-        case .sport: ZMObjectArt(.shoe)
-        default: ZMObjectArt(.dumbbell)
+        if restDay {
+            ZMGlyphView(.sleep, size: 44, weight: 1.2).zmInk(.accent).frame(maxWidth: .infinity, alignment: .trailing)
+        } else if today.kind == .sport {
+            ZMObjectArt(.shoe)
+        } else {
+            ZMObjectArt(.dumbbell)
         }
+    }
+
+    /// Today's rest day, or another day of the week with nothing planned (the builder's own „Pihenőnap" card).
+    private var restDay: Bool {
+        today.kind == .rest || ((today.kind == .past || today.kind == .future) && today.title == "Pihenőnap")
     }
 
     /// What the card says in words: the kind and the day, the title, the muscles, the place in the block, the facts and
@@ -255,6 +262,7 @@ struct ZMEdzesWindowBars: View {
 struct ZMEdzesPlanTile: View {
     let mezo: EdzesFulMezo
     let actions: EdzesFulActions
+    @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
         let phase = mezo.phases[safe: mezo.week - 1]
@@ -263,10 +271,12 @@ struct ZMEdzesPlanTile: View {
                   hint: "Megnyitja a mezociklus részleteit", action: actions.openMezo) {
             VStack(alignment: .leading, spacing: 8) {
                 ZMLabel("Edzésterv")
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                let lay = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                                                   : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+                lay {
                     Text(mezo.title).font(.system(.title3, design: .serif, weight: .medium)).foregroundStyle(ZM.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 6)
+                    if !type.isAccessibilitySize { Spacer(minLength: 6) }
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
                         Text("\(mezo.week).").font(.title3.weight(.semibold)).monospacedDigit().foregroundStyle(ZM.ink)
                         Text("/ \(mezo.weeks)").font(.subheadline).monospacedDigit().foregroundStyle(ZM.ink2)
@@ -489,7 +499,7 @@ struct ZMEdzesMuscles: View {
                                                        : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
                     lay {
                         ZMEdzesBodyMap(muscles.map { .init(tokens: $0.tokens, level: $0.level) }, focus: focus)
-                            .frame(maxWidth: type.isAccessibilitySize ? 240 : 150, maxHeight: 330)
+                            .frame(maxWidth: type.isAccessibilitySize ? 240 : 165, maxHeight: 360)
                             .frame(maxWidth: type.isAccessibilitySize ? .infinity : nil)
                         VStack(spacing: 2) {
                             ForEach(Array(muscles.enumerated()), id: \.element.id) { i, m in row(m, i) }

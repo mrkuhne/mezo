@@ -86,8 +86,9 @@ struct ZMEdzesBriefing: View {
             if !lede.isEmpty {
                 Text(lede).font(.subheadline).foregroundStyle(ZM.ink2).multilineTextAlignment(.center)
             }
-            let lay = type.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
-            lay {
+            // one row; two columns at the accessibility sizes
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4, alignment: .top),
+                                     count: type.isAccessibilitySize ? 2 : figureCount), spacing: 10) {
                 if let minutes = workout.durationEst { time(minutes).frame(maxWidth: .infinity) }
                 figure("\(workout.exercises.count)", "gyakorlat")
                 figure(workingSets > 0 ? "\(workingSets)" : "–", "éles sorozat")
@@ -99,6 +100,8 @@ struct ZMEdzesBriefing: View {
     }
 
     @Environment(\.dynamicTypeSize) private var type
+
+    private var figureCount: Int { 2 + (workout.durationEst == nil ? 0 : 1) + (missions.isEmpty ? 0 : 1) }
 
     private func figure(_ value: String, _ label: String) -> some View {
         VStack(spacing: 2) {
