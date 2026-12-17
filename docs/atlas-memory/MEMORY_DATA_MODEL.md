@@ -50,7 +50,7 @@ constraint; existing rows stay `NULL` (= unknown, read as before). Written only 
 | `topic` | ✓ | ✓ | `alvas`, `edzes`, `etkezes`, `egeszseg`, `munka`, `kapcsolatok`, `egyeb`… — code falls back from the owner |
 | `confidence` | ✓ | ✓ | `low` / `medium` / `high` |
 | `duration` | ✓ | ✓ | `durable` / `temporary` (an `event` never gets a row) |
-| `valid_from`, `valid_to` | ✓ (new) | existing | the dates the user named; code keeps only today −20 years … +2 years. On accept `valid_from` falls back to the day the candidate was minted and is clamped to `valid_to` |
+| `valid_from`, `valid_to` | ✓ (new) | existing | the dates the user named; code keeps only today −100 years … +2 years. On accept `valid_from` falls back to the day the candidate was minted and is clamped to `valid_to`; a replacement starts on the day it was said at the latest, and the replaced fact ends the day before (no gap, no overlap) |
 | `evidence_quote` | ✓ | — | the user's own words the fact rests on |
 
 `person_fact` gets no column: its modality and quote only gate (a non-asserted person fact is dropped, an unverified

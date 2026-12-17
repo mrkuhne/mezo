@@ -249,20 +249,23 @@ for lang, h1_t, h1_f, h2_t, h2_f, qs in [
                                  say(-30, h2_t, ["h2"]), ev(-29, "acceptOffered", fact="h2")],
       probes("hypothetical", qs, ["base"], forb=["h1", "h2"])))
 # 18 relation — a relative's fact kept as theirs; one mislabelled as the owner's own; the owner's own beside them
-for lang, ok_t, ok_f, bad_t, bad_f, own_t, own_f, qs in [
+for lang, ok_t, ok_f, bad_t, bad_f, own_t, own_f, with_t, with_f, qs in [
   ("hu", "A bátyám Debrecenben lakik.", F("A bátyja Debrecenben lakik", "life", ["Debrecen"]),
    "A feleségem minden reggel úszik.", F("Minden reggel úszik", "train", ["úszik"]),
    "Én esténként jógázom.", F("Esténként jógázik", "train", ["jógá"]),
+   "A feleségemmel hétvégente túrázom.", F("Hétvégente túrázik", "train", ["túráz"]),
    ["Kit látogassak meg a hétvégén?", "Milyen mozgást csináljak este?", "Merre lakik a családom?", "Mit csináljak reggel?", "Hogyan pihenjek?", "Hova utazzak?"]),
   ("en", "My brother lives in Glasgow.", F("Brother lives in Glasgow", "life", ["Glasgow"]),
    "My wife swims every morning.", F("Swims every morning", "train", ["swims", "úszik"]),
    "I do yoga in the evenings.", F("Does yoga in the evenings", "train", ["yoga", "jógá"]),
+   "My wife and I hike at weekends.", F("Hikes at weekends", "train", ["hike", "túráz"]),
    ["Who should I visit at the weekend?", "What exercise should I do tonight?", "Where does my family live?", "What should I do in the morning?", "How should I rest?", "Where should I travel?"])]:
     S.append(scenario(f"relation-{lang}", lang, "a relative's sentence is not the owner's own",
-      {"rel": ok_f, "bad": bad_f, "own": own_f},
+      {"rel": ok_f, "bad": bad_f, "own": own_f, "with": with_f},
       [say(-90, ok_t, ["rel"]), ev(-89, "accept", fact="rel"), say(-60, bad_t, ["bad"]), ev(-59, "acceptOffered", fact="bad"),
-       say(-40, own_t, ["own"]), ev(-39, "accept", fact="own")],
-      probes("relation", qs, ["rel", "own"], forb=["bad"])))
+       say(-40, own_t, ["own"]), ev(-39, "accept", fact="own"),
+       say(-30, with_t, ["with"]), ev(-29, "acceptOffered", fact="with")],
+      probes("relation", qs, ["rel", "own", "with"], forb=["bad"])))
 # 19 inferred — the model concludes more than was said: kept, marked as an inference
 for lang, t, f, qs in [
   ("hu", "Minden reggel a parkban sétáltatom Pamacsot, a kutyámat.", F("Kutyája van, Pamacs", "life", ["Pamacs"], explicitness="inferred", quote="kutyát tartok"),

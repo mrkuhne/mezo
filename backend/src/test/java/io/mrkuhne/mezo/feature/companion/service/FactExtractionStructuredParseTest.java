@@ -51,12 +51,14 @@ class FactExtractionStructuredParseTest {
     }
 
     @Test
-    void testGate_shouldReadAnUnknownSubjectOrModalityAsTheDefault() {
-        ExtractedFact f = new ExtractedFact("Hobbiként kerámiázik", "life", "mezo", null, "myself", "stated",
-                "explicit", "Hobbiként kerámiázom", "durable", null, null, "none", null, "high");
+    void testGate_shouldReadAnUnknownSubjectAsSelf_butAnUnknownModalityAsNoAssertion() {
+        String said = "Hobbiként kerámiázom hétvégente.";
+        ExtractedFact unknownSubject = new ExtractedFact("Hobbiként kerámiázik", "life", "mezo", null, "myself",
+                "asserted", "explicit", "Hobbiként kerámiázom", "durable", null, null, "none", null, "high");
+        ExtractedFact unknownModality = new ExtractedFact("Hobbiként kerámiázik", "life", "mezo", null, "self",
+                "speculative", "explicit", "Hobbiként kerámiázom", "durable", null, null, "none", null, "high");
 
-        StructuredFactGate.Verdict v = StructuredFactGate.judge(f, "Hobbiként kerámiázom hétvégente.", TODAY);
-
-        assertThat(v.kept()).isTrue();
+        assertThat(StructuredFactGate.judge(unknownSubject, said, TODAY).kept()).isTrue();
+        assertThat(StructuredFactGate.judge(unknownModality, said, TODAY).reason()).isEqualTo("modality");
     }
 }

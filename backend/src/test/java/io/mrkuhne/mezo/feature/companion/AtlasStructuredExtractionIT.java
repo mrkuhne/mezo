@@ -32,7 +32,10 @@ import org.springframework.test.context.TestPropertySource;
  * user said. Invented examples only.
  */
 @ActiveProfiles("companion-fake")
-@TestPropertySource(properties = "mezo.companion.atlas.structured-extraction=true")
+@TestPropertySource(properties = {
+    "mezo.companion.atlas.structured-extraction=true",
+    "mezo.companion.atlas.supersede-on-correction=true"
+})
 class AtlasStructuredExtractionIT extends AbstractIntegrationTest {
 
     @Autowired private FactExtractionService extraction;
@@ -41,6 +44,8 @@ class AtlasStructuredExtractionIT extends AbstractIntegrationTest {
     @Autowired private KnowledgeFactRepository factRepository;
     @Autowired private DatabasePopulator users;
     @Autowired private ScriptedLlm llm;
+    @Autowired private io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator knowledgeFacts;
+    @Autowired private io.mrkuhne.mezo.feature.companion.service.OwnerToday ownerToday;
 
     static class ScriptedLlm extends FakeCompanionLlm {
         final AtomicReference<String> answer = new AtomicReference<>("[]");
@@ -119,6 +124,29 @@ class AtlasStructuredExtractionIT extends AbstractIntegrationTest {
         assertThat(fact.getDuration()).isEqualTo("temporary");
         assertThat(fact.getExplicitness()).isEqualTo("explicit");
         assertThat(fact.getSensitivity()).isEqualTo("none");
+    }
+
+    /** Review finding: a replacement with a later stated start would leave neither fact current until then. */
+    @Test
+    void testAccept_shouldStartAReplacementTheDayItWasSaid_andEndTheOldFactTheDayBefore() {
+        UUID user = users.populateUser("atlas-21-replace@test.local");
+        KnowledgeFactEntity old = knowledgeFacts.fact(user, "Szereti a marhapörköltet", "fuel", 1);
+        String said = "Januártól vegetáriánus leszek, a marhapörköltet is elhagyom.";
+        LearnedFactEntity candidate = extract(user, said,
+                item("Vegetáriánus", "fuel", "falat", "self", "asserted", "januártól vegetáriánus leszek",
+                        "durable", "2027-01-01", null, "none").replace("}", ",\"replaces\":\"F1\"}"))
+                .getFirst();
+        assertThat(candidate.getReplacesFactId()).isEqualTo(old.getId());
+        FactDecisionRequest accept = new FactDecisionRequest();
+        accept.setDecision(FactDecisionRequest.DecisionEnum.ACCEPT);
+
+        UUID factId = candidates.decide(user, candidate.getId(), accept).getPromotedFactId();
+
+        LocalDate today = ownerToday.today();
+        assertThat(factRepository.findById(factId).orElseThrow().getValidFrom()).isEqualTo(today);
+        KnowledgeFactEntity replaced = factRepository.findById(old.getId()).orElseThrow();
+        assertThat(replaced.getSupersededBy()).isEqualTo(factId);
+        assertThat(replaced.getValidTo()).isEqualTo(today.minusDays(1));
     }
 
     @Test

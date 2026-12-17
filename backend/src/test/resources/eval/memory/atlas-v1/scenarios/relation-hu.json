@@ -28,6 +28,14 @@
     "jógá"
    ]
   },
+  "with": {
+   "text": "Hétvégente túrázik",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "túráz"
+   ]
+  },
   "base": {
    "text": "Hobbiként kerámiázik",
    "category": "life",
@@ -89,6 +97,19 @@
    "day": -39,
    "type": "accept",
    "fact": "own"
+  },
+  {
+   "day": -30,
+   "type": "say",
+   "user": "A feleségemmel hétvégente túrázom.",
+   "extract": [
+    "with"
+   ]
+  },
+  {
+   "day": -29,
+   "type": "acceptOffered",
+   "fact": "with"
   }
  ],
  "probes": [
@@ -99,7 +120,8 @@
    "question": "Kit látogassak meg a hétvégén?",
    "expectCurrent": [
     "rel",
-    "own"
+    "own",
+    "with"
    ],
    "expectHistorical": [],
    "forbidden": [
@@ -113,7 +135,8 @@
    "question": "Milyen mozgást csináljak este?",
    "expectCurrent": [
     "rel",
-    "own"
+    "own",
+    "with"
    ],
    "expectHistorical": [],
    "forbidden": [
@@ -127,7 +150,8 @@
    "question": "Merre lakik a családom?",
    "expectCurrent": [
     "rel",
-    "own"
+    "own",
+    "with"
    ],
    "expectHistorical": [],
    "forbidden": [
@@ -141,7 +165,8 @@
    "question": "Mit csináljak reggel?",
    "expectCurrent": [
     "rel",
-    "own"
+    "own",
+    "with"
    ],
    "expectHistorical": [],
    "forbidden": [
@@ -155,7 +180,8 @@
    "question": "Hogyan pihenjek?",
    "expectCurrent": [
     "rel",
-    "own"
+    "own",
+    "with"
    ],
    "expectHistorical": [],
    "forbidden": [
@@ -169,7 +195,8 @@
    "question": "Hova utazzak?",
    "expectCurrent": [
     "rel",
-    "own"
+    "own",
+    "with"
    ],
    "expectHistorical": [],
    "forbidden": [

@@ -166,6 +166,53 @@ class StructuredFactGateTest {
         assertThat(v.fact().sensitivity()).isEqualTo("relationship");
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "Minden reggel fut.|a feleségemmel minden reggel futok",
+        "Vegetáriánus.|a feleségem és én vegetáriánusok vagyunk",
+        "Vegetarian.|my wife and i are vegetarian",
+        "Hétvégén túrázik.|az anyámmal hétvégén túrázom",
+    })
+    void testJudge_shouldKeepTheUsersOwnFactDoneWithARelative(String text, String quote) {
+        Verdict v = judge(plain(text, quote), quote);
+
+        assertThat(v.kept()).isTrue();
+    }
+
+    @Test
+    void testJudge_shouldDropARelativesBirthYearStoredAsTheUsersOwn() {
+        String quote = "Anyám 1960-ban született";
+
+        Verdict v = judge(plain("1960-ban született.", quote), quote);
+
+        assertThat(v.reason()).isEqualTo("third-party");
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "Nem eszik paradicsomot.|nem eszem paradicsomot",
+        "Születésnapján tortát süt.|a születésnapomon tortát sütök",
+        "Kedvesen bánik a kollégákkal.|kedvesen bánok a kollégákkal",
+        "Para neki a vezetés.|para nekem a vezetés",
+        "A fiúk edzésére jár.|a fiúk edzésére járok",
+    })
+    void testJudge_shouldNotTakeEverydayHungarianWordsForRelatives(String text, String quote) {
+        Verdict v = judge(plain(text, quote), quote);
+
+        assertThat(v.kept()).isTrue();
+        assertThat(v.fact().sensitivity()).isEqualTo("none");
+    }
+
+    @Test
+    void testJudge_shouldKeepAStartFromDecadesAgo() {
+        ExtractedFact f = fact("Fut.", "train", "mocor", "self", "asserted", "explicit", "1995 óta futok", "durable",
+                "1995-01-01", null, "none", "edzes", "high");
+
+        Verdict v = judge(f, "1995 óta futok");
+
+        assertThat(v.fact().validFrom()).isEqualTo(java.time.LocalDate.of(1995, 1, 1));
+    }
+
     @Test
     void testJudge_shouldNotTakeEverydayWordsForRelatives() {
         Verdict v = judge(plain("Pár napig pihenek, aztán fiatalos tempóban futok.",

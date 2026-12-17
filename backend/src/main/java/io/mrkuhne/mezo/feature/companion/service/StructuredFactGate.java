@@ -44,7 +44,8 @@ final class StructuredFactGate {
             "szunya", "alvas", "mocor", "edzes", "falat", "etkezes", "deru", "egeszseg", "mezo", "egyeb");
 
     /** Hungarian relation nouns (folded base forms). Every possessive form („feleségem”, „nagymamája”, „barátaim”) is
-     *  generated from them; a word of five letters or more also matches with a case ending („feleségemmel”). */
+     *  generated from them; a form also matches with a case ending from {@link #HU_CASES} („feleségemmel”,
+     *  „anyámnak”) — never with an arbitrary tail, so „paradicsom”, „születtem”, „kedvesen” are not relatives. */
     private static final List<String> HU_RELATION_NOUNS = List.of("feleseg", "ferj", "par", "barat", "baratno",
             "anya", "anyu", "anyuka", "edesanya", "apa", "apu", "apuka", "edesapa", "fi", "lany", "gyerek", "testver",
             "ocs", "baty", "hug", "nover", "kolleg", "kollegano", "fonok", "nagymama", "nagypapa", "nagyapa", "nagyi",
@@ -53,6 +54,11 @@ final class StructuredFactGate {
     private static final List<String> HU_POSSESSIVE = List.of("m", "d", "ja", "je", "a", "e", "am", "em", "om", "ad",
             "ed", "od", "aim", "eim", "im", "ai", "ei", "i", "jaim", "jai", "nk", "unk", "ank", "enk", "ink", "uk",
             "juk", "tok", "atok", "etek", "itek");
+    /** Folded case endings a possessive form may carry; „-val/-vel” also assimilated (feleségem+mel, anyád+dal). */
+    private static final Set<String> HU_CASES = Set.of("t", "at", "et", "ot", "nak", "nek", "val", "vel", "ra", "re",
+            "rol", "tol", "hoz", "hez", "nal", "nel", "ba", "be", "ban", "ben", "bol", "ert", "kent", "ig", "ul");
+    /** Possessive-looking everyday words: „para” (anxiety), „apad” (recedes), „fiúk” (boys), „parad…”. */
+    private static final Set<String> HU_NOT_RELATIVES = Set.of("para", "parad", "apad", "fiuk");
     /** The first-person forms: these, opening a sentence, make it about that person („a feleségem vegetáriánus”). */
     private static final Set<String> HU_MY = possessives(List.of("m", "am", "em", "om", "aim", "eim", "im", "jaim"));
     /** Every possessive form — marks a sentence relationship-sensitive and shows the fact kept who it is about. */
@@ -72,7 +78,7 @@ final class StructuredFactGate {
     private static final List<String> SPECIAL_STEMS = List.of("vallas", "templom", "imadkoz", "politik", "szexual",
             "religio", "church", "pray", "politic", "sexual");
 
-    private static final int MAX_YEARS_BACK = 20;
+    private static final int MAX_YEARS_BACK = 100; // „1995 óta futok”, a birth year — older than that is noise
     private static final int MAX_YEARS_AHEAD = 2;
     private static final double QUOTE_STEM_SHARE = 0.6;
 
@@ -98,14 +104,13 @@ final class StructuredFactGate {
 
     /** Labels the model may send; anything else is malformed and read as the default, so the fact is not lost. */
     private static final Set<String> SUBJECTS = Set.of(SELF, "other", "unclear");
-    private static final Set<String> MODALITIES = Set.of(ASSERTED, "hypothetical", "quoted", "question", "instruction");
 
     static Verdict judge(ExtractedFact f, String userContent, LocalDate today) {
         String subject = known(SUBJECTS, f.subject(), SELF);
         if (!SELF.equals(subject)) {
             return Verdict.drop("subject");
         }
-        if (!ASSERTED.equals(known(MODALITIES, f.modality(), ASSERTED))) {
+        if (!ASSERTED.equals(label(f.modality(), ASSERTED))) { // an unknown modality is not an assertion
             return Verdict.drop("modality");
         }
         String duration = DURATIONS.contains(label(f.duration(), DURABLE)) ? label(f.duration(), DURABLE) : DURABLE;
@@ -152,33 +157,51 @@ final class StructuredFactGate {
         return SENSITIVITY_RANK.get(rank);
     }
 
-    /** "a feleségem …", "anyám …", "my wife …": the user's words are about that person. */
+    /**
+     * "a feleségem …", "anyám …", "my wife …": the user's words are about that person. Only the bare possessive opens
+     * such a sentence — „a feleségemmel futok” and "my wife and I …" are about the user too.
+     */
     static boolean startsWithRelative(String text) {
         List<String> words = words(text);
         int i = !words.isEmpty() && (words.get(0).equals("a") || words.get(0).equals("az")) ? 1 : 0;
-        if (words.size() > i && matches(HU_MY, words.get(i))) {
-            return true;
+        if (words.size() > i && HU_MY.contains(words.get(i)) && !HU_NOT_RELATIVES.contains(words.get(i))) {
+            return !alsoMe(words, i + 1, "es", "meg", "en");
         }
         return words.size() > 1 && (words.get(0).equals("my") || words.get(0).equals("our"))
-                && EN_RELATIONS.contains(words.get(1));
+                && EN_RELATIONS.contains(words.get(1)) && !alsoMe(words, 2, "and", "and", "i");
     }
 
-    /** Any relation word in any possessive form (HU) or any relation noun (EN). */
+    /** „… és én”, "… and I": the user is in the sentence too. */
+    private static boolean alsoMe(List<String> words, int at, String and1, String and2, String me) {
+        return words.size() > at + 1 && (words.get(at).equals(and1) || words.get(at).equals(and2))
+                && (words.get(at + 1).equals(me) || words.get(at + 1).equals("me"));
+    }
+
+    /** Any relation word in any possessive form, with or without a case ending (HU), or any relation noun (EN). */
     static boolean mentionsRelative(List<String> words) {
-        return words.stream().anyMatch(w -> matches(HU_ANY, w) || EN_RELATIONS.contains(w));
+        return words.stream().anyMatch(w -> isRelativeForm(w) || EN_RELATIONS.contains(w));
     }
 
-    /** Exact form, or a form of five letters or more followed by a case ending („feleségemmel”). */
-    private static boolean matches(Set<String> forms, String word) {
-        if (forms.contains(word)) {
+    private static boolean isRelativeForm(String word) {
+        if (HU_NOT_RELATIVES.contains(word)) {
+            return false;
+        }
+        if (HU_ANY.contains(word)) {
             return true;
         }
-        for (int len = word.length() - 1; len >= 5; len--) {
-            if (forms.contains(word.substring(0, len))) {
+        for (int len = word.length() - 1; len >= 3; len--) {
+            String form = word.substring(0, len);
+            String ending = word.substring(len);
+            if (HU_ANY.contains(form) && !HU_NOT_RELATIVES.contains(form) && caseEnding(form, ending)) {
                 return true;
             }
         }
         return false;
+    }
+
+    private static boolean caseEnding(String form, String ending) {
+        return HU_CASES.contains(ending) || (ending.length() == 3 && ending.charAt(0) == form.charAt(form.length() - 1)
+                && (ending.endsWith("al") || ending.endsWith("el")));
     }
 
     /** The quote appears in what the user said — accents, case and punctuation ignored, or (inflection) at least
