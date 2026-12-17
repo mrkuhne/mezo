@@ -67,6 +67,7 @@ class AtlasMemoryIsolationIT extends AbstractIntegrationTest {
     @Autowired private JdbcTemplate jdbc;
     @Autowired @Qualifier("applicationTaskExecutor") private ThreadPoolTaskExecutor executor;
     @Autowired private AtlasScriptBook llm;
+    @Autowired private AtlasFixedClock clock;
 
     private UUID userA;
     private UUID conversationA;
@@ -75,6 +76,8 @@ class AtlasMemoryIsolationIT extends AbstractIntegrationTest {
     @BeforeEach
     void seedTwoLookAlikeUsers() {
         llm.clear();
+        // the shared eval clock may sit on a scenario day; isolation is about owners, not time — use the real day
+        clock.set(java.time.Instant.now());
         String tag = UUID.randomUUID().toString().substring(0, 8);
         userA = users.populateUser("atlas-iso-a-" + tag + "@test.local");
         UUID userB = users.populateUser("atlas-iso-b-" + tag + "@test.local");
