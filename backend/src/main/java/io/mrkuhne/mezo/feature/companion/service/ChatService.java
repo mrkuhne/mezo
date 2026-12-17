@@ -318,8 +318,9 @@ public class ChatService {
         List<UUID> photoIds = chatPhotoService.validate(userId, request.getPhotoIds());
         UUID fileId = chatFileService.validate(userId, conversationId, request.getFileId());
         LocalDate today = today(conversation);
-        List<Turn> history = historyFor(userId, conversation);
+        // Atlas 1.3: forget first, so with forget-v2 the turn being forgotten is already out of the window it answers in
         List<ChatMemoryItem> forgotten = forgetIfAsked(userId, conversationId, request.getContent());
+        List<Turn> history = historyFor(userId, conversation);
         // mezo-r36n9.313: routing and memory query rewriting never see the turn's photos
         RoutedContext routed = TurnImages.NONE.bind(
                 () -> routeAndAssemble(userId, conversation, request.getContent(), history, today, forgotten));
@@ -489,8 +490,9 @@ public class ChatService {
         // (mezo-q71s), not a transcript inside the system prompt.
         LocalDate today = today(conversation);
         // Window BEFORE persisting the new message — the current content travels as the user param.
-        List<Turn> history = historyFor(userId, conversation);
+        // Atlas 1.3: forget first, so with forget-v2 the turn being forgotten is already out of the window it answers in
         List<ChatMemoryItem> forgotten = forgetIfAsked(userId, conversationId, request.getContent());
+        List<Turn> history = historyFor(userId, conversation);
         // mezo-r36n9.313: routing and memory query rewriting never see the turn's photos
         RoutedContext routed = TurnImages.NONE.bind(
                 () -> routeAndAssemble(userId, conversation, request.getContent(), history, today, forgotten));

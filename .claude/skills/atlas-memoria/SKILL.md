@@ -173,4 +173,10 @@ Re-score C01–C23 against the baseline with evidence, finish the 10 ATLAS docs,
 - The primary checkout sits on `feat/atlas-memory` (unused, another tool's): never work there, never delete it.
 - Embedding outage 2026-10-21 went unnoticed ~3 weeks (mezo-lb2yb) — check the embedding pipeline is alive before
   trusting any retrieval measurement.
+- `uq_period_summary` is a FULL unique constraint (not partial like `daily_summary`): a soft-deleted week/month row
+  blocks its regeneration — hard-delete it (and its legacy `memory_embedding`) right before rewriting (1.3).
+- A chat turn's `memory_item` is written by an async after-commit hop (`MemoryProjectionListener`); a sweep right
+  after a forget can run before it lands — the writer itself must refuse a hidden source (1.3, forget-v2).
+- A bulk JDBC `UPDATE … is_deleted` on a JPA-managed row can be undone by a later Hibernate flush — soft-delete
+  through the entity when the same transaction holds it.
 - Add new traps here (short, one line each) when a slice pays for one.

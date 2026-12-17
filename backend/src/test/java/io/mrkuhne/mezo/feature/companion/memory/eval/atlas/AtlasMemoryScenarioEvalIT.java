@@ -25,6 +25,8 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import io.mrkuhne.mezo.feature.companion.EmbeddingPort;
+import io.mrkuhne.mezo.feature.companion.llm.FakeEmbeddingAdapter;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
@@ -113,6 +115,11 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
 
         @Bean @Primary AtlasScriptedLlm atlasScriptedLlm(AtlasScriptBook book) {
             return new AtlasScriptedLlm(book);
+        }
+
+        /** Atlas 1.3: paraphrase groups embed close together (the relearn guard is measurable without a provider). */
+        @Bean @Primary EmbeddingPort atlasParaphraseEmbedding(AtlasScriptBook book, FakeEmbeddingAdapter fake) {
+            return new AtlasParaphraseEmbedding(book, fake);
         }
 
         @Bean @Primary AtlasFixedClock atlasFixedClock() {

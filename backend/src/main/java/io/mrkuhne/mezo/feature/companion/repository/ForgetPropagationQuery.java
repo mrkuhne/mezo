@@ -35,7 +35,33 @@ public class ForgetPropagationQuery {
                 new MapSqlParameterSource("owner", owner).addValue("days", days), LocalDate.class);
     }
 
-    /** Week and month rungs covering any of {@code days} are hidden (soft-deleted); returns them, weeks first. */
+    /**
+     * Runs {@code work} holding a per-owner session advisory lock, so two quick forgets of one owner propagate one
+     * after the other: otherwise a regeneration reading the day before the second forget committed would rewrite the
+     * second forget's text into a summary nothing marks stale again. The lock lives on one pooled connection held for
+     * the duration; the work itself uses its own transactions. Works across replicas.
+     */
+    public void underOwnerLock(UUID owner, Runnable work) {
+        jdbc.getJdbcTemplate().execute((org.springframework.jdbc.core.ConnectionCallback<Void>) connection -> {
+            lock(connection, "select pg_advisory_lock(hashtext('atlas-forget'), hashtext(?))", owner);
+            try {
+                work.run();
+            } finally {
+                lock(connection, "select pg_advisory_unlock(hashtext('atlas-forget'), hashtext(?))", owner);
+            }
+            return null;
+        });
+    }
+
+    private static void lock(java.sql.Connection connection, String sql, UUID owner) throws java.sql.SQLException {
+        try (var statement = connection.prepareStatement(sql)) {
+            statement.setString(1, owner.toString());
+            statement.execute();
+        }
+    }
+
+    /** Week and month rungs covering any of {@code days} are hidden (soft-deleted); returns them, weeks first. A month
+     *  is built from the weeks whose Monday falls in it, so a day's month AND its week's month are both stale. */
     public List<Period> stalePeriodSummaries(UUID owner, Collection<LocalDate> days) {
         if (days.isEmpty()) {
             return List.of();
@@ -44,7 +70,8 @@ public class ForgetPropagationQuery {
                 update period_summary p set is_deleted = true
                 where p.created_by = :owner and not p.is_deleted and exists (select 1 from unnest(cast(:days as date[])) d(day)
                   where (p.granularity = 'week' and d.day between p.period_start and p.period_start + 6)
-                     or (p.granularity = 'month' and date_trunc('month', d.day)::date = p.period_start))
+                     or (p.granularity = 'month' and (date_trunc('month', d.day)::date = p.period_start
+                         or date_trunc('month', date_trunc('week', d.day))::date = p.period_start)))
                 returning p.granularity, p.period_start
                 """;
         List<Period> periods = jdbc.query(sql, new MapSqlParameterSource("owner", owner)
@@ -64,6 +91,16 @@ public class ForgetPropagationQuery {
     public void dropStalePeriod(UUID owner, Period period) {
         var parameters = new MapSqlParameterSource("owner", owner).addValue("granularity", period.granularity())
                 .addValue("start", period.periodStart());
+        // Its canonical items too, here and not only in the orphan sweep: once the row is gone the visibility rule has
+        // nothing left to hide them by (a rung dropped by the self-heal in PeriodSummaryService had no sweep before).
+        jdbc.update("""
+                with gone as (select p.id from period_summary p where p.created_by = :owner and p.is_deleted
+                    and p.granularity = :granularity and p.period_start = :start),
+                  items as (update memory_item i set state = 'suppressed' from gone where i.created_by = :owner
+                    and i.source_id = gone.id and i.source_kind in ('weekly_summary', 'monthly_summary')
+                    and i.state = 'active' returning i.id)
+                delete from memory_vector v using items where v.created_by = :owner and v.memory_item_id = items.id
+                """, parameters);
         jdbc.update("delete from memory_embedding e using period_summary p where e.created_by = :owner"
                 + " and e.ref_id = p.id and e.kind in ('weekly_summary', 'monthly_summary') and p.created_by = :owner"
                 + " and p.is_deleted and p.granularity = :granularity and p.period_start = :start", parameters);

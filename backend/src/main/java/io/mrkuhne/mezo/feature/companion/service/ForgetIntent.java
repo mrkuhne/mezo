@@ -51,23 +51,34 @@ public final class ForgetIntent {
                     + "|\\b(?!(?:i|just|you|we)\\b)[a-z]+\\s+(?:said|says|wrote|writes|told\\s+(?:me|him|her|us|them))\\b"
                     + "|\\bquote\\b|\\btranslate\\b|\\bif\\b");
 
+    /**
+     * Where a request to Boop can begin: the message start or a clause boundary, optionally after a lead-in word
+     * ("ok, …", "please …", "kérlek …"). Anchoring to this instead of listing what may not precede "forget" keeps
+     * statements ("I don't remember that", "did you forget that?", "ne felejtsd el mindent") from forgetting anything.
+     */
+    private static final String START = "(?:^|[.!?;,:]\\s*|\\b(?:and|but|so|es|de)\\s+)"
+            + "(?:(?:ok|okay|oke|actually|please|oh|wait|no|nem|sorry|hmm|well|so|then|just|jo|na|kerlek)\\s*,?\\s*)*";
+
+    /** Polite question forms that are still a request: "can you forget that?", "could you please not save this?" */
+    private static final String ASK = "(?:(?:can|could|would|will)\\s+you\\s+(?:please\\s+)?)?";
+
+    /** Where the forgotten object must end: punctuation or the end of the message. */
+    private static final String CLAUSE_END = "(?=\\s*(?:please\\b)?\\s*(?:[.!?,;]|$))";
+
     /** "felejtsd el mindent" / "forget everything" without a "this/that" object — which scope is meant is unclear. */
     private static final Pattern EVERYTHING = Pattern.compile(
-            "\\b(?:felejtsd\\s+el|forget)\\s*,?\\s+(?:mindent|everything|all)\\b"
-                    + "(?!\\s+(?:errol|arrol|ezt|azt|about\\s+(?:this|that|it)|of\\s+(?:this|that)))");
+            START + ASK + "(?:felejtsd\\s+el|forget)\\s*,?\\s+(?:mindent|everything|all)\\b"
+                    + "(?!\\s+(?:errol|arrol|ezt|azt|mast|else|on|in|from|at)\\b|\\s+about\\s+(?:this|that|it)\\b|\\s+of\\s+(?:this|that)\\b)");
 
-    private static final String NOT_BEFORE = "(?<!\\b(?:don't|dont|do not|never|not|won't|wont|can't|cant|cannot|i|i'll|"
-            + "you'll|we|to)\\s)";
+    private static final String SAID = "what\\s+i\\s+(?:just\\s+)?(?:said|wrote|told\\s+you)";
 
     private static final Pattern EN_FORGET = Pattern.compile(
-            "^(?:please\\s*,?\\s*)?forget\\s+it(?:\\s*,?\\s*please)?\\s*[.!]*$"
-                    + "|" + NOT_BEFORE + "\\bforget\\s+(?:about\\s+)?(?:that|this)(?=\\s*(?:[.!?,;]|$))"
-                    + "|" + NOT_BEFORE + "\\bforget\\s+about\\s+it(?=\\s*(?:[.!?,;]|$))"
-                    + "|" + NOT_BEFORE + "\\bforget\\s+(?:everything\\s+about\\s+(?:this|that)|what\\s+i\\s+(?:just\\s+)?"
-                    + "(?:said|wrote|told\\s+you))\\b"
-                    + "|\\b(?:don't|dont|do\\s+not)\\s+(?:remember|save|store|keep)\\s+(?:that|this|it|what\\s+i\\s+(?:just\\s+)?"
-                    + "(?:said|wrote|told\\s+you))\\b"
-                    + "|\\bdelete\\s+what\\s+i\\s+(?:just\\s+)?(?:said|wrote|told\\s+you)\\b");
+            "^(?:please\\s*,?\\s*)?forget\\s+(?:about\\s+)?it(?:\\s*,?\\s*please)?\\s*[.!]*$"
+                    + "|" + START + ASK + "forget\\s+(?:about\\s+)?(?:that|this)" + CLAUSE_END
+                    + "|" + START + ASK + "forget\\s+(?:everything\\s+about\\s+(?:this|that)|" + SAID + ")\\b"
+                    + "|" + START + ASK + "(?:don't|dont|do\\s+not|not)\\s+(?:remember|save|store|keep)\\s+"
+                    + "(?:(?:that|this|it)" + CLAUSE_END + "|" + SAID + "\\b)"
+                    + "|" + START + ASK + "delete\\s+" + SAID + "\\b");
 
     private ForgetIntent() {
     }

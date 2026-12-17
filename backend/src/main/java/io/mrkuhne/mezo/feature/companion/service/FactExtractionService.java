@@ -188,6 +188,11 @@ public class FactExtractionService {
                 continue; // duplicate of a confirmed fact, a pending candidate, or this batch
             }
             if (vetoed.contains(MemoryForgetVetoEntity.factTextVetoKey(fact.fact()))) {
+                // Atlas 1.3: a word-for-word restatement of something FORGOTTEN hides its message like a paraphrase
+                // does. Only a forget embeds its veto, so a rejected proposal's veto (no vector) never blocks a message.
+                if (relearnGuard != null && relearnGuard.relearns(userId, fact.fact())) {
+                    relearned = true;
+                }
                 continue; // the user made Mezo forget this text
             }
             if (relearnGuard != null && relearnGuard.relearns(userId, fact.fact())) {

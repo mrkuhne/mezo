@@ -60,6 +60,15 @@ public class ForgetPropagationListener {
             return;
         }
         UUID user = event.userId();
+        try {
+            query.underOwnerLock(user, () -> propagate(event));
+        } catch (RuntimeException e) {
+            log.warn("Forget propagation could not run for user {} — the nightly job heals it", user, e);
+        }
+    }
+
+    private void propagate(MemoryForgottenEvent event) {
+        UUID user = event.userId();
         step(user, "veto vectors", () -> vetoVectors.embed(user, event.vetoTexts()));
         List<LocalDate> days = attempt(user, "stale daily summaries",
                 () -> query.staleDailySummaries(user, event.days()));

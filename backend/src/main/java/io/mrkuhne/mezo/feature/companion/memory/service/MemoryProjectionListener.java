@@ -21,6 +21,8 @@ public class MemoryProjectionListener {
     public void onUpsert(MemoryProjectionEvent.Upsert event) {
         try {
             projectionWriter.upsert(event.command(), event.embedding());
+            projectionWriter.suppressIfForgotten(event.command().userId(), event.command().sourceKind(),
+                    event.command().sourceId());
         } catch (RuntimeException e) {
             log.warn("Canonical memory projection failed for {} {} — OLD remains available",
                     event.command().sourceKind(), event.command().sourceId(), e);

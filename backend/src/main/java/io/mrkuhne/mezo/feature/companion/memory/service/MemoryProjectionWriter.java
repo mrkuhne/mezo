@@ -34,6 +34,8 @@ public class MemoryProjectionWriter {
     private final io.mrkuhne.mezo.feature.companion.config.CompanionProperties companionProperties;
     private final org.springframework.beans.factory.ObjectProvider<EmbeddingPort> embeddingPort;
     private final io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder llmCallContextHolder;
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+    private final io.mrkuhne.mezo.feature.companion.memory.repository.MemorySourceRepairQuery sourceQuery;
 
     public record ProjectionCommand(
             UUID userId,
@@ -53,6 +55,13 @@ public class MemoryProjectionWriter {
         var existingSource = itemRepository.findSourceForUpdate(command.userId(), command.sourceKind(), command.sourceId());
         if (existingSource.stream().anyMatch(item -> item.getProvenance().userSuppressed())) {
             return existingSource.getFirst();
+        }
+        // Atlas 1.3 (forget-v2): the async projection of a chat turn can land AFTER the turn was forgotten (a relearn
+        // block, a quick "felejtsd el"), past the propagation's orphan sweep. A hidden turn is suppressed, never written.
+        if (atlas.forgetV2() && "chat_turn".equals(command.sourceKind())
+                && sourceQuery.chatTurnHidden(command.userId(), command.sourceId())) {
+            existingSource.forEach(this::suppressItem);
+            return existingSource.isEmpty() ? null : existingSource.getFirst();
         }
         int max = companionProperties.embedding().embedMaxChars();
         MemoryItemEntity first = null;
@@ -132,6 +141,18 @@ public class MemoryProjectionWriter {
         vector.setDeleted(false);
         vectorRepository.saveAndFlush(vector);
         return item;
+    }
+
+    /** Atlas 1.3 (forget-v2): the after-commit re-check of a chat_turn projection. A forget that commits while the
+     *  projection is in flight passes both the pre-write check and the propagation's orphan sweep; checked again
+     *  after this write committed, every ordering ends suppressed. False when nothing was hidden. */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public boolean suppressIfForgotten(UUID userId, String sourceKind, UUID sourceId) {
+        if (!atlas.forgetV2() || !"chat_turn".equals(sourceKind) || !sourceQuery.chatTurnHidden(userId, sourceId)) {
+            return false;
+        }
+        suppress(userId, sourceKind, sourceId);
+        return true;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)

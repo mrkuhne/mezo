@@ -10,6 +10,7 @@ import io.mrkuhne.mezo.feature.companion.entity.LearnedFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.MemoryForgetVetoEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PeriodSummaryEntity;
 import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
+import io.mrkuhne.mezo.feature.companion.repository.ForgetPropagationQuery;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
@@ -58,6 +59,8 @@ class ForgetV2IT extends AbstractIntegrationTest {
     @Autowired private PeriodSummaryPopulator periodSummaries;
     @Autowired private WeightLogPopulator weights;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private ForgetPropagationQuery propagationQuery;
+    @Autowired private PeriodSummaryService periodSummaryService;
 
     @Test
     void testForgetLatest_shouldPurgeProposal_staleTheDaysSummaries_regenerate_andEmbedTheVeto() {
@@ -113,6 +116,49 @@ class ForgetV2IT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testRelearn_shouldForgetAWordForWordRestatement_butNotARejectedProposal() {
+        UUID user = users.populateUser("atlas13-exact@test.local");
+        String forgottenText = "A bátyád Ábel, Győrben él [fake-embed:1 0.05]";
+        forgetService.vetoFactText(user, forgottenText);
+        vetoVectors.embed(user, List.of(forgottenText)); // a forget embeds its veto
+        String rejectedText = "Szereted a spenótot [fake-embed:0 1]";
+        forgetService.vetoFactText(user, rejectedText); // a rejected proposal: vetoed, never embedded
+        AiConversationEntity conversation = conversations.conversation(user);
+        AiMessageEntity restated = messages.message(conversation, AiMessageEntity.ROLE_USER, "A bátyám Ábel...");
+        AiMessageEntity rejected = messages.message(conversation, AiMessageEntity.ROLE_USER, "Spenót...");
+
+        extraction.extractFromTurn(user, restated.getId(),
+                "[fake-facts:[{\"fact\":\"" + forgottenText + "\",\"category\":\"life\"}]]", "Értem.");
+        extraction.extractFromTurn(user, rejected.getId(),
+                "[fake-facts:[{\"fact\":\"" + rejectedText + "\",\"category\":\"food\"}]]", "Értem.");
+
+        assertThat(messageRepository.findById(restated.getId()).orElseThrow().isExtractionBlocked()).isTrue();
+        assertThat(messageRepository.findById(rejected.getId()).orElseThrow().isExtractionBlocked()).isFalse();
+    }
+
+    @Test
+    void testStalePeriods_shouldIncludeTheMonthOfTheDaysWeek_andARewriteHealsAStuckRung() {
+        UUID user = users.populateUser("atlas13-rungs@test.local");
+        LocalDate sunday = LocalDate.of(2026, 2, 1); // its week starts Mon 26 Jan: that week feeds January's rung
+        UUID january = periodSummaries.periodSummary(user, PeriodSummaryEntity.GRANULARITY_MONTH,
+                LocalDate.of(2026, 1, 1)).getId();
+        UUID week = periodSummaries.periodSummary(user, PeriodSummaryEntity.GRANULARITY_WEEK,
+                LocalDate.of(2026, 1, 26)).getId();
+
+        List<ForgetPropagationQuery.Period> stale = propagationQuery.stalePeriodSummaries(user, List.of(sunday));
+
+        assertThat(stale).containsExactly(
+                new ForgetPropagationQuery.Period(PeriodSummaryEntity.GRANULARITY_WEEK, LocalDate.of(2026, 1, 26)),
+                new ForgetPropagationQuery.Period(PeriodSummaryEntity.GRANULARITY_MONTH, LocalDate.of(2026, 1, 1)));
+        assertThat(deleted("period_summary", january)).isTrue();
+        // the propagation died here: the soft-deleted week must not block its rewrite (uq_period_summary)
+        dailySummaries.summary(user, sunday, "Hosszú séta a parton.");
+        assertThat(periodSummaryService.generateWeek(user, LocalDate.of(2026, 1, 26))).isNotNull();
+        assertThat(jdbc.queryForObject("select count(*) from period_summary where id = ?", Integer.class, week))
+                .isZero();
+    }
+
+    @Test
     void testHistoryForModel_shouldDropTheForgottenTurnAndItsReply_only() {
         UUID user = users.populateUser("atlas13-history@test.local");
         AiConversationEntity conversation = conversations.conversation(user);
@@ -146,9 +192,10 @@ class ForgetV2IT extends AbstractIntegrationTest {
         assertThat(messageRepository.findById(said.getId()).orElseThrow().isExtractionBlocked()).isFalse();
     }
 
+    /** Soft-deleted or gone: a stale week/month rung is hard-deleted right before its rewrite (uq_period_summary). */
     private boolean deleted(String table, UUID id) {
-        return Boolean.TRUE.equals(jdbc.queryForObject("select is_deleted from " + table + " where id = ?",
-                Boolean.class, id));
+        return jdbc.queryForObject("select count(*) from " + table + " where id = ? and not is_deleted",
+                Integer.class, id) == 0;
     }
 
     private void backdate(AiMessageEntity message, LocalDate day) {

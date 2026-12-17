@@ -23,7 +23,9 @@ class ForgetIntentV2Test {
             // English
             "Forget that.", "Please forget that.", "forget this!", "Forget it.", "Forget what I said.",
             "Please forget what I just told you", "Don't remember this.", "Don’t remember that.", "do not save that",
-            "Don't store it.", "Delete what I just said.", "Forget about that, please.", "Forget everything about this."
+            "Don't store it.", "Delete what I just said.", "Forget about that, please.", "Forget everything about this.",
+            "Forget about it.", "No, forget that.", "Ok so forget that", "Can you forget that?",
+            "Could you please not save this?", "I liked it. Please don't keep that.", "Sure, and forget what I said."
     })
     void testClassify_shouldForgetLatest_forAForgetRequest(String text) {
         assertThat(ForgetIntent.classify(text)).isEqualTo(Verdict.FORGET_LATEST);
@@ -32,7 +34,8 @@ class ForgetIntentV2Test {
     @ParameterizedTest
     @ValueSource(strings = {
             "Felejtsd el mindent!", "Kérlek, felejtsd el mindent.", "felejtsd el mindent, amit tudsz rólam",
-            "Forget everything.", "Please forget everything you know about me.", "forget all of it"
+            "Forget everything.", "Please forget everything you know about me.", "forget all of it",
+            "Ok, forget everything."
     })
     void testClassify_shouldAskScope_forForgetEverything(String text) {
         assertThat(ForgetIntent.classify(text)).isEqualTo(Verdict.ASK_SCOPE);
@@ -53,7 +56,13 @@ class ForgetIntentV2Test {
             "The song is called 'Forget it'.", "Quote: forget everything",
             // English traps
             "Don't forget that.", "Never forget this!", "I forgot that.", "I can't forget that", "Forget it, let's eat.",
-            "Forget the plan, let's start over.", "Remember that I like coffee.", "Don't forget to stretch."
+            "Forget the plan, let's start over.", "Remember that I like coffee.", "Don't forget to stretch.",
+            // review 2026-12-17: statements and questions about forgetting are not requests
+            "I don't remember that at all", "I don't keep it in the fridge", "We don't store that at home",
+            "I told you I'm vegan, did you forget that?", "Don't let me forget this!", "I'll just forget about it.",
+            "Did you forget what I said?", "I don't remember what I said.", "You'll forget that anyway.",
+            "Forget about it, let's eat.", "Don't forget everything on the list", "I forget everything lately",
+            "Forget everything else, what should I train today?", "Ne felejtsd el mindent, amit tanultunk!"
     })
     void testClassify_shouldBeNone_forEverythingElse(String text) {
         assertThat(ForgetIntent.classify(text)).isEqualTo(Verdict.NONE);

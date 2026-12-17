@@ -18,9 +18,11 @@ public record AtlasScenario(String id, String lang, String theme, LocalDate anch
      * A memorable statement: its canonical text (what the scripted extractor proposes) and its match anchors.
      * {@code replaces} (Atlas 1.2): the key of the fact this one replaces — the scripted extractor then proposes that
      * fact's label when the extraction call offers one (switch {@code supersede-on-correction}).
+     * {@code paraphraseOf} (Atlas 1.3): the key of the fact this one restates — the eval embedding
+     * ({@link AtlasParaphraseEmbedding}) then places every text naming either fact's anchors close together.
      */
     public record Fact(String text, String category, String owner, String persona, List<String> anchors,
-                       String replaces) {
+                       String replaces, String paraphraseOf) {
     }
 
     /**
