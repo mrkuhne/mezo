@@ -14,6 +14,8 @@ struct ZMEdzesFace: View {
     /// Today's plan could not be read because the phone is offline (the header's „nincs net" pill).
     var offline: Bool = false
     /// Pull to refresh: the room's own loads (today, the week, the sport week).
+    /// Today's exercises as the window's route (empty on a rest day, or before the plan is read).
+    var stations: [ZMEdzesStation] = []
     var reload: (@MainActor @Sendable () async -> Void)? = nil
 
     @Environment(ZMDay.self) private var zday: ZMDay?
@@ -33,7 +35,13 @@ struct ZMEdzesFace: View {
                                                   actions: actions),
                             showSport: showSport(m))
                     .zmReveal(0)
-                ZMEdzesSeason(mezo: m.mezo, actions: actions).zmReveal(1)
+                if showRoute(m) {
+                    ZMEdzesRouteWindow(stations: stations) { i in open(station: i, m) }.zmReveal(1)
+                    if let mezo = m.mezo { ZMEdzesPlanTile(mezo: mezo, actions: actions).zmReveal(1) }
+                    else { ZMEdzesSeason(mezo: nil, actions: actions).zmReveal(1) }
+                } else {
+                    ZMEdzesSeason(mezo: m.mezo, actions: actions).zmReveal(1)
+                }
                 ZMEdzesFree(actions: actions).zmReveal(2)
                 ZMEdzesLoads(loads: m.loads).zmSilentTitle("A heted").zmReveal(3)
                 ZMEdzesSport(sport: m.sport, actions: actions).zmReveal(4)
@@ -52,6 +60,26 @@ struct ZMEdzesFace: View {
             guard !fixture, let zday, d != zday.day(allowFuture: true) else { return }
             zday.pick(d)
         }
+    }
+
+    // MARK: - the route
+
+    /// Today's training day with its plan read: the window shows the exercises as the route (the block moves to its
+    /// own small tile). Another day, a rest day or no plan: the window keeps the season.
+    private func showRoute(_ m: EdzesFulModel) -> Bool {
+        guard !stations.isEmpty, m.selectedDate == ZMDay.today() else { return false }
+        switch shownToday(m).kind {
+        case .workout, .potlas, .done: return true
+        default: return false
+        }
+    }
+
+    /// A station opens what the card's main act opens, at that exercise: the briefing (or the running player), or
+    /// the day's result once it is done.
+    private func open(station i: Int, _ m: EdzesFulModel) {
+        guard stations.indices.contains(i) else { return }
+        ZMEdzesFocus.exercise = stations[i].id
+        if shownToday(m).primary == .result { actions.result() } else { actions.start() }
     }
 
     // MARK: - the two cards on top

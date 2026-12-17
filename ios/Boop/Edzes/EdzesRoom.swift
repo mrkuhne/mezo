@@ -254,7 +254,7 @@ struct EdzesRoom: View {
             if let w = workout {
                 if ZMLook.isOn {
                     ZMEdzesBriefing(workout: w, missions: store?.missions ?? [], dayLine: briefingDayLine,
-                                    released: $released, running: running,
+                                    released: $released, running: running, session: store?.session,
                                     onClose: { phase = running ? .playing : .hidden },
                                     onStart: { running ? phase = .playing : beginWorkout() })
                 } else {
@@ -513,7 +513,8 @@ struct EdzesRoom: View {
         Group {
             if ZMLook.isOn {
                 // Atlas · Zúzmara (mezo-r36n9.439): the same model and actions in the frost look.
-                ZMEdzesFace(model: fulModel, actions: fulActions, offline: store?.problem == .offline) {
+                ZMEdzesFace(model: fulModel, actions: fulActions, offline: store?.problem == .offline,
+                            stations: ZMEdzesStations.build(workout, session: store?.session)) {
                     await store?.load(force: true)
                     await loadWeek()
                     await sportStore?.load()

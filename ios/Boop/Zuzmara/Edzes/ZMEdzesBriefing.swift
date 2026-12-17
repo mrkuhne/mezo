@@ -4,9 +4,11 @@ import BoopDesign
 
 /// **Eligazítás** in Atlas · Zúzmara (mezo-r36n9.439): the screen between „Indítás" and the first set — the same
 /// inputs and acts as `WorkoutBriefing` (the room presents this one when the look is on), on the frost ground: the
-/// day's name and what it asks in the slate tile with the time range and the three counts as coins, the one warning,
-/// the engine's sentence as Atlas's line, the missions as a list (each one: vállalom / elengedem, „Miért ez?"), the
-/// day's line-up, and the start button always in reach at the bottom. The player itself is unchanged.
+/// day's name over the time range and the counts, the day's exercises as the route up the Edzés window, the picked
+/// exercise with its sets, reps and rest as three figures and the numbered selector with each one's set segments (the
+/// mockup's head), then the one warning, the engine's sentence as Atlas's line, the missions (each one: vállalom /
+/// elengedem, „Miért ez?"), the day's line-up, and the start button always in reach at the bottom. The player itself
+/// is unchanged.
 struct ZMEdzesBriefing: View {
     let workout: TodayWorkout
     let missions: [TrainMission]
@@ -15,10 +17,16 @@ struct ZMEdzesBriefing: View {
     @Binding var released: Set<UUID>
     /// The workout already runs: the button goes back to the player and the missions are already decided.
     var running: Bool = false
+    /// The running session, when there is one: it knows the sets done on the phone before the server does.
+    var session: WorkoutSession? = nil
     let onClose: () -> Void
     let onStart: () -> Void
 
     @State private var why: TrainMission?
+    /// The exercise shown in the route head: the one a station on the page asked for, else the next one.
+    @State private var picked: Int?
+
+    private var stations: [ZMEdzesStation] { ZMEdzesStations.build(workout, session: session) }
 
     private var taken: [TrainMission] { missions.filter { !released.contains($0.exerciseId) } }
 
@@ -27,6 +35,10 @@ struct ZMEdzesBriefing: View {
             VStack(alignment: .leading, spacing: ZM.gap) {
                 topBar
                 focus.zmReveal(0)
+                if !workout.exercises.isEmpty {
+                    route.zmReveal(1)
+                    exerciseCard.zmReveal(1)
+                }
                 if let warning { warningTile(warning).zmReveal(1) }
                 if let sentence { atlasTile(sentence).zmReveal(2) }
                 if !missions.isEmpty { missionSection.zmReveal(3) }
@@ -41,6 +53,12 @@ struct ZMEdzesBriefing: View {
         .background { ZMGround() }
         .vkScheme()
         .sheet(item: $why) { whySheet($0) }
+        .onAppear {
+            guard picked == nil else { return }
+            let all = stations
+            if let id = ZMEdzesFocus.take(), let i = all.firstIndex(where: { $0.id == id }) { picked = i }
+            else { picked = ZMEdzesStations.next(all) ?? 0 }
+        }
     }
 
     // MARK: head
@@ -57,44 +75,159 @@ struct ZMEdzesBriefing: View {
         .padding(.bottom, 4)
     }
 
-    /// The day's own name and what it asks, the expected time and the three counts.
+    /// The day's own name and what it asks, the expected time and the counts as small figures under it.
     private var focus: some View {
-        ZMTile(.slate, padding: 18) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 8) {
-                    ZMGlyphView(.edzes, size: 18).zmInk(.accent)
-                    if running { ZMChip("FUT", on: true).accessibilityLabel("Fut az edzés") }
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(workout.title ?? "A mai edzés").font(.system(.largeTitle, weight: .semibold)).zmInk(.primary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    if !lede.isEmpty { Text(lede).font(.subheadline).zmInk(.secondary).fixedSize(horizontal: false, vertical: true) }
-                }
-                if let minutes = workout.durationEst { time(minutes) }
-                HStack(alignment: .top, spacing: 0) {
-                    count("\(workout.exercises.count)", "gyakorlat")
-                    count(workingSets > 0 ? "\(workingSets)" : "–", "éles sorozat")
-                    if !missions.isEmpty { count("\(taken.count)", "küldetés") }
-                }
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        VStack(spacing: 10) {
+            if running { ZMChip("FUT", on: true).accessibilityLabel("Fut az edzés") }
+            Text(workout.title ?? "A mai edzés").font(.system(.largeTitle, design: .serif, weight: .medium))
+                .foregroundStyle(ZM.ink).multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if !lede.isEmpty {
+                Text(lede).font(.subheadline).foregroundStyle(ZM.ink2).multilineTextAlignment(.center)
+            }
+            let lay = type.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
+            lay {
+                if let minutes = workout.durationEst { time(minutes).frame(maxWidth: .infinity) }
+                figure("\(workout.exercises.count)", "gyakorlat")
+                figure(workingSets > 0 ? "\(workingSets)" : "–", "éles sorozat")
+                if !missions.isEmpty { figure("\(taken.count)", "küldetés") }
             }
         }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 6)
     }
 
-    private func count(_ value: String, _ label: String) -> some View {
-        ZMCoin(value, label: label, size: 62)
-            .frame(maxWidth: .infinity)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(value == "–" ? "\(label): nincs adat" : "\(value) \(label)")
+    @Environment(\.dynamicTypeSize) private var type
+
+    private func figure(_ value: String, _ label: String) -> some View {
+        VStack(spacing: 2) {
+            Text(value).font(.title3.weight(.light)).monospacedDigit().foregroundStyle(ZM.ink)
+            Text(label).font(.caption).foregroundStyle(ZM.ink2)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(value == "–" ? "\(label): nincs adat" : "\(value) \(label)")
     }
 
     /// „54–66 perc, a saját tempód alapján" — the plan's estimate ±10 %, as `VKTimeRange` says it.
     private func time(_ minutes: Int) -> some View {
         let low = max(1, Int((Double(minutes) * 0.9).rounded())), high = Int((Double(minutes) * 1.1).rounded())
-        return ZMNumeral("\(low)–\(high)", unit: "perc", size: 40)
+        return VStack(spacing: 2) {
+            Text("\(low)–\(high)").font(.title3.weight(.light)).monospacedDigit().foregroundStyle(ZM.ink)
+            Text("perc").font(.caption).foregroundStyle(ZM.ink2)
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Várható idő \(low)–\(high) perc, a saját tempód alapján")
+    }
+
+    // MARK: the route head
+
+    /// The day's exercises on the Edzés window; a station picks the exercise shown under it.
+    private var route: some View {
+        ZMWindow(.edzes, height: type.isAccessibilitySize ? 280 : 220, veil: 0.18) { Color.clear }
+            .overlay {
+                ZMEdzesRouteLayer(stations: stations, selected: picked) { i in
+                    withAnimation(ZMMotion.tap) { picked = i }
+                }
+                .padding(.horizontal, 4).padding(.vertical, 6)
+            }
+            .sensoryFeedback(.selection, trigger: picked)
+            .zmSilentTitle("A mai útvonal")
+    }
+
+    /// The picked exercise: its name and place, sets · reps · rest as three figures, then the numbered selector with
+    /// every exercise's sets as segments.
+    @ViewBuilder private var exerciseCard: some View {
+        let all = stations
+        let i = min(max(picked ?? 0, 0), max(all.count - 1, 0))
+        if all.indices.contains(i), workout.exercises.indices.contains(i) {
+            let e = workout.exercises[i], st = all[i]
+            ZMTile(.milk, padding: 16) {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(vkSentence(SubMuscles.name(e.muscle))).font(.caption.weight(.semibold)).foregroundStyle(ZM.glacier)
+                            Text(e.name).font(.system(.title2, design: .serif, weight: .medium)).foregroundStyle(ZM.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 6)
+                        HStack(alignment: .firstTextBaseline, spacing: 2) {
+                            Text("\(st.number)").font(.title2.weight(.light)).monospacedDigit()
+                            Text("/ \(all.count)").font(.subheadline).monospacedDigit().foregroundStyle(ZM.ink2)
+                        }
+                        .foregroundStyle(ZM.ink).fixedSize()
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(st.number). gyakorlat a \(all.count)-ből: \(e.name), \(vkSentence(SubMuscles.name(e.muscle)))")
+                    HStack(spacing: 0) {
+                        stat("\(st.sets)", "sorozat")
+                        Rectangle().fill(ZM.hairline).frame(width: 1, height: 36)
+                        stat(reps(e), "ismétlés")
+                        Rectangle().fill(ZM.hairline).frame(width: 1, height: 36)
+                        stat("\(rest(e))", "mp pihenő")
+                    }
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    selector(all)
+                }
+            }
+        }
+    }
+
+    private func stat(_ value: String, _ label: String) -> some View {
+        VStack(spacing: 2) {
+            Text(value).font(.system(.title, weight: .light)).monospacedDigit().foregroundStyle(ZM.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Text(label).font(.caption).foregroundStyle(ZM.ink2)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(value) \(label)")
+    }
+
+    /// The working sets' target reps (one number or a range), else the plan's own rep range.
+    private func reps(_ e: PlannedExercise) -> String {
+        let targets = e.sets.filter { $0.kind == .working }.compactMap(\.targetReps)
+        if let lo = targets.min(), let hi = targets.max() { return lo == hi ? "\(lo)" : "\(lo)–\(hi)" }
+        return e.repMin == e.repMax ? "\(e.repMin)" : "\(e.repMin)–\(e.repMax)"
+    }
+
+    /// The rest the player will count after a working set: the plan's own, else the player's default.
+    private func rest(_ e: PlannedExercise) -> Int {
+        Int(WorkoutSession.rest(after: e.sets.first { $0.kind == .working }).rounded())
+    }
+
+    private func selector(_ all: [ZMEdzesStation]) -> some View {
+        let cols = Array(repeating: GridItem(.flexible(), spacing: 8), count: type.isAccessibilitySize ? 3 : min(5, max(all.count, 1)))
+        return LazyVGrid(columns: cols, spacing: 8) {
+            ForEach(Array(all.enumerated()), id: \.element.id) { i, st in
+                let on = i == picked
+                Button { withAnimation(ZMMotion.tap) { picked = i } } label: {
+                    VStack(spacing: 6) {
+                        if st.done {
+                            ZMGlyphView(.check, size: 16, weight: 2).foregroundStyle(on ? ZM.onSlate : ZM.glacier)
+                        } else {
+                            Text("\(st.number)").font(.headline).monospacedDigit().foregroundStyle(on ? ZM.onSlate : ZM.ink)
+                        }
+                        HStack(spacing: 2) {
+                            ForEach(0..<min(st.sets, 8), id: \.self) { k in
+                                Capsule().fill(k < st.doneSets ? (on ? ZM.onSlate : ZM.glacier) : (on ? ZM.onSlate.opacity(0.35) : ZM.frost))
+                                    .frame(height: 3)
+                            }
+                        }
+                        .padding(.horizontal, 6)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(on ? ZM.glacier : ZM.sunk))
+                    .contentShape(.rect)
+                }
+                .buttonStyle(ZMPressStyle())
+                .accessibilityLabel("\(st.number). \(st.name)")
+                .accessibilityValue(st.done ? "Megvan" : "\(st.doneSets) / \(st.sets) sorozat")
+                .accessibilityAddTraits(on ? [.isSelected] : [])
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     /// „5 gyakorlat, 16 éles sorozat. Hát, bicepsz." — counted from the plan, never rounded up.
@@ -157,10 +290,7 @@ struct ZMEdzesBriefing: View {
 
     private func atlasTile(_ text: String) -> some View {
         ZMTile(.milk, padding: 16) {
-            HStack(alignment: .top, spacing: 10) {
-                ZMGlyphView(.atlas, size: 16).foregroundStyle(ZM.glacier).padding(.top, 3)
-                ZMVoice(text)
-            }
+            ZMVoice(text).frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Atlas: \(text)")

@@ -51,7 +51,11 @@ struct ZMSceneGeometry {
         // Ma's range is composed by hand (four massifs, the highest left of the middle, a gap where the sun stands)
         let ma: [(CGFloat, CGFloat)] = [(0, 0.60), (0.10, 0.47), (0.20, 0.61), (0.33, 0.365), (0.45, 0.60), (0.555, 0.45),
                                         (0.69, 0.61), (0.865, 0.405), (1, 0.57)]
+        // Edzés's range too (mezo-r36n9.439): sharp peaks rising to the right, the highest the summit its route climbs to
+        let edzes: [(CGFloat, CGFloat)] = [(0, 0.53), (0.10, 0.41), (0.21, 0.56), (0.36, 0.30), (0.50, 0.55), (0.645, 0.25),
+                                           (0.765, 0.43), (0.885, 0.11), (1, 0.47)]
         let all = scene == .ma ? [Ridge(base: 0.70, points: ma.map { CGPoint(x: w * $0.0, y: h * $0.1) })]
+            : scene == .edzes ? [Ridge(base: 0.70, points: edzes.map { CGPoint(x: w * $0.0, y: h * $0.1) })]
             : specs.map { Ridge(base: $0.0, points: Self.points(w, h, base: $0.0, amp: $0.1, seed: $0.2, peaks: $0.3)) }
         ridges = all
         let first = all[0].points
@@ -68,7 +72,7 @@ struct ZMSceneGeometry {
         case .ma: (0.655, 0.846, 0.078)   // between two of the Ma hero's dials
         case .etel: (0.79, 0.866, 0.066)
         case .naplo: (0.80, 0.664, 0.044)
-        case .edzes: (0.86, 0.905, 0.062)
+        case .edzes: (0.80, 0.885, 0.060)
         case .test: (0.79, 0.644, 0.040)
         }
         cabinBase = CGPoint(x: w * fx, y: h * fy)
@@ -172,16 +176,18 @@ extension ZMSceneLook {
             cabin(&ctx, geo, reflect: true)
             veil(&ctx, w, h, from: 0.55, amount: 0.4)
         case .edzes:
+            // Ma's treatment (mezo-r36n9.439): the high range, valley air, the wooded foothill, the clearing — and the
+            // route (`ZMEdzesRoute`) as a faint snow track from the clearing to the summit; the page lights it.
             range(&ctx, geo.ridges[0], w, h, snowy: 1, glow: 1)
-            trail(&ctx, geo, size)
             veil(&ctx, w, h, from: 0.25, amount: 0.8)
-            range(&ctx, geo.ridges[1], w, h, snowy: 1, glow: 0.5)
+            valleyMist(&ctx, w, h, from: 0.42, to: 0.70, amount: 0.45)
+            wood(&ctx, w, h, lean: lean)
             veil(&ctx, w, h, from: 0.42, amount: 0.55)
-            path(&ctx, w, h, to: geo.trail[0])
-            spruces(&ctx, w, h, base: 0.88, count: 12, height: 0.14, seed: 10, lean: lean)
+            clearing(&ctx, w, h, lean: lean)
+            ctx.stroke(ZMEdzesRoute.path(in: size), with: .color(snow.opacity(night ? 0.40 : 0.62)),
+                       style: StrokeStyle(lineWidth: max(1, h * 0.007), lineCap: .round, dash: [h * 0.012, h * 0.022]))
             cabin(&ctx, geo)
             veil(&ctx, w, h, from: 0.5, amount: 0.45)
-            foreground(&ctx, w, h, base: 0.90)
         case .test:
             range(&ctx, geo.ridges[0], w, h, snowy: 0.75, glow: 0.7)
             trail(&ctx, geo, size)
@@ -492,15 +498,6 @@ extension ZMSceneLook {
         m.scaleBy(x: 1, y: -1)
         m.addFilter(.blur(radius: 1.5))
         spruces(&m, w, h, base: line, count: count, height: height, seed: seed, lean: lean)
-    }
-
-    /// Edzés: the path up from the valley, meeting the trail's foot under the summit.
-    private func path(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat, to end: CGPoint) {
-        var p = Path()
-        p.move(to: .init(x: w * 0.30, y: h))
-        p.addCurve(to: .init(x: w * 0.62, y: h * 0.62), control1: .init(x: w * 0.75, y: h * 0.92), control2: .init(x: w * 0.30, y: h * 0.72))
-        p.addCurve(to: end, control1: .init(x: w * 0.86, y: h * 0.56), control2: .init(x: end.x - w * 0.08, y: end.y + h * 0.06))
-        ctx.stroke(p, with: .color(snow.opacity(0.8)), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5, 6]))
     }
 
     private func foreground(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat, base: CGFloat) {
