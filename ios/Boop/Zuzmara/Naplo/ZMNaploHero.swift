@@ -20,8 +20,6 @@ struct ZMNaploHero: View {
     /// Each done moment's own weather (slot → kind): a small mark on its disc.
     var weather: [String: ZMWeatherKind] = [:]
 
-    @Environment(\.zmWeather) private var sky
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var breathe = false
 
@@ -29,10 +27,8 @@ struct ZMNaploHero: View {
     private var done: Int { moments.filter(Self.isDone).count }
     private var open: DayFour.Moment? { moments.first { $0.state == .now } }
 
-    /// Slate words on a light dusk, white ones on the night (as the Ma hero).
-    private var words: Color {
-        (sky ?? .calm).skyIsDark(night: scheme == .dark) ? .white : Color(red: 0.07, green: 0.16, blue: 0.24)
-    }
+    /// White in every weather: the lake's sky is dusk, dark at the top even in the light appearance.
+    private var words: Color { .white }
 
     private var headline: String {
         let full = done == moments.count && !moments.isEmpty
