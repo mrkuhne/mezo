@@ -5637,5 +5637,38 @@
     "munkamenet": "Atlas memória",
     "szulo": "mezo-r36n9.485",
     "mit_kapsz": "Ha Boop egy új tényt javasol, ami egy régit lecserél (pl. „meggyógyult a térdem” a „fáj a térdem” helyett), a kártyán látod, melyiket váltja — elfogadás előtt."
+  },
+  "mezo-r36n9.488": {
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "AI — modellek minőség és ár",
+    "szulo": "mezo-r36n9",
+    "cim": "A Claude-átállás és a Tanács-mérések dokumentálása",
+    "mit_kapsz": "Egy helyen látod, melyik feladatot melyik Claude-modell végzi, miért álltunk át, mennyibe kerül, és mit mutattak a mérések. A szakértői Tanács végső döntéséről szóló mérés eddig csak egy beszélgetésben volt meg."
+  },
+  "mezo-wh7df": {
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "AI — modellek minőség és ár",
+    "szulo": "mezo-r36n9",
+    "cim": "A Tanács gyengítés helyett törölhet egy rólad szóló állítást",
+    "mit_kapsz": "Ha a Tanács csak bizonytalanabbnak akar jelölni egy régi állítást, az ne tűnjön el a profilodból. Egy próbában a legerősebb modell három állításnál ezt összekeverte; élesben eddig nem fordult elő."
+  },
+  "mezo-r36n9.489": {
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "AI — modellek minőség és ár",
+    "szulo": "mezo-r36n9",
+    "cim": "A tények összevonása a drágább Claude-modellen fut",
+    "mit_kapsz": "A rólad tudott tények összevonása az olcsó modellre kerül, ahogy terveztük. A mérésben a kettő ugyanolyan jó volt, az olcsó jóval kevesebbe kerül."
   }
 }

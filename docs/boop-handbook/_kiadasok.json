@@ -3471,5 +3471,33 @@
       "mezo-r36n9.485.3"
     ],
     "mi_valtozott": "A beszélgetés menüjében az „Elfelejt és töröl” eddig hibát adott, és semmit nem felejtett el; mostantól minden, abból a beszélgetésből tanult dolgot elfelejt. Elkészült, de még ki van kapcsolva a teljes körű felejtés: angolul is érti a kérést, idézetben vagy elmesélt mondatban nem felejt, a „felejts el mindent” kérésre visszakérdez, a felejtés eléri az összefoglalókat és a beszélgetés előzményét is, és egy átfogalmazott újramondást sem tanul meg újra. Bekapcsolás a szakasz végi áttekintéskor, a te engedélyeddel."
+  },
+  "a49c47735": {
+    "cim": "Boop AI-ja átállt Claude-ra",
+    "datum": "2026-12-16",
+    "tipus": "Alapozás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.488"
+    ],
+    "mi_valtozott": "A beszélgetést, az ételfelismerést és a háttérmunkákat Claude végzi az OpenAI helyett, hogy a december 30-án lejáró kredit ne vesszen el. Az emlékek keresése és a hang leírása nem változott. A telefonon nincs teendő.",
+    "verzio": "3.126.0"
+  },
+  "5efba242f": {
+    "cim": "A legerősebb Claude-modell írja a heti áttekintést, az emlékkönyvet és a profilt",
+    "datum": "2026-12-16",
+    "tipus": "Alapozás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.488"
+    ],
+    "mi_valtozott": "Három Claude-modell osztozik a munkán. A legerősebb, az Opus kapja a heti áttekintést, az emlékkönyvet, a rólad szóló profilt és a szakértői Tanács végső döntését. A többi feladat a két olcsóbb modellen maradt.",
+    "verzio": "3.127.0"
   }
 }

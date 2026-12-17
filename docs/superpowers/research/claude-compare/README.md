@@ -7,7 +7,13 @@ for embedding side calls). `summary.json` is written here by
 `scripts/eval/model-compare.sh --claude` after the run. The decision criteria and current
 list prices are in [the research comparison](../../../research/comparisons/claude-openai-boop-2026-12.md).
 
-The provider remains OpenAI in production while the measurement is reviewed.
+> **What happened next (2026-12-17, `mezo-r36n9.488`).** This page recommends OpenAI, and that was the first decision
+> ([ADR 0062](../../../decisions/0062-keep-openai-after-claude-evaluation.md)). The same day the owner chose Claude
+> anyway, to use an API credit that expires on December 30
+> ([ADR 0063](../../../decisions/0063-claude-credit.md)), and then Opus for four synthesis tasks
+> ([ADR 0064](../../../decisions/0064-claude-opus-synthesis.md)). **Production runs Claude.** The switch is not a
+> quality verdict: the ranking below still stands, with the correction in [What the judge could not see](#what-the-judge-could-not-see).
+> The final ruling of the expert council was measured separately: [council chair](council-chair.md).
 
 The first broad sweep was invalid for Claude quality: Spring AI 2.0.1 placed private thinking
 before the visible text in separate `Generation` entries, and the adapter read the first entry.
@@ -30,7 +36,7 @@ from 1 to 5; failed answers were excluded from the criterion mean and counted in
 | Claude Sonnet 5.5 | 90 | $2.473 | 5.9 / 35.0 s | 1.96 | 3.30 |
 | Claude Opus 5.5 | 92 | $6.168 | 10.5 / 56.2 s | 1.52 | 3.67 |
 
-Keep OpenAI as the production provider. The Claude arms did mention more of the exact requested
+Recommendation at the time: keep OpenAI as the production provider. The Claude arms did mention more of the exact requested
 personal facts in deep chat (Haiku 23/38, Sonnet and Opus 27/38 versus 18/38 for both OpenAI
 arms), but the blind judge found substantially more unsupported claims and weaker instruction
 following in the longer Claude answers. Median deep-chat answer length was 260–278 characters
@@ -40,6 +46,49 @@ manually verified hallucination incidence. The 39-case tool probe also found sub
 extra wrong-domain calls with Claude. The current production hypothesis model is GPT-6.2 Sol,
 which was **not** an arm of this comparison, so the four-case hypothesis result cannot justify
 changing that feature's model.
+
+## What the judge could not see
+
+Added on 2026-12-17 after re-reading the raw verdicts.
+
+- **Deep chat (20 of the 52 text cases): the facts score is not reliable.** Chat answers look data up with tools. The
+  judge got only the raw persona, not what the tools returned (`model-compare-judge.mjs`, the `grounding` fallback).
+  It marked down claims that the test really had seeded, for example the 07:30 check-in time and the three sets per
+  exercise. Every arm suffers (facts = 1 in 12 and 11 of 20 answers for Luna and Terra, 17–18 for Claude), and the
+  longer, more detailed Claude answers suffer more.
+- **"Facts" is a cap, not a rate.** The rubric caps the score at 1 for *any* unsupported claim, however small. Read it
+  as "at least one unsupported statement", which longer answers reach more easily. It does not mean that most of a
+  Claude answer is wrong.
+- **The ranking survives without chat.** In the other features the judge saw the model's own input, and its
+  notes name concrete over-interpretations:
+
+  | First pass, without chat | Luna | Terra | Haiku | Sonnet | Opus |
+  | --- | ---: | ---: | ---: | ---: | ---: |
+  | Facts | 4.34 | 4.93 | 2.28 | 2.20 | 1.50 |
+  | Instructions | 3.81 | 4.10 | 2.19 | 2.43 | 2.50 |
+  | Usefulness | 3.72 | 4.00 | 2.56 | 3.07 | 3.38 |
+  | Hungarian | 3.91 | 4.66 | 2.91 | 3.23 | 3.50 |
+  | Answers with facts = 1 | 3/32 | 0/29 | 17/32 | 18/30 | 26/32 |
+
+- **The judge is an OpenAI model** (GPT-6.2 Sol) grading OpenAI against Claude. A family preference was not tested.
+- **The prompts were tuned on OpenAI models.** Claude ran them unchanged, so this measures "Claude with Boop's current
+  prompts", not the best Claude can do.
+
+A fair re-run of chat would hand the judge the tool results and add a second judge from another family.
+
+## Monthly cost, and what the first live night says
+
+Estimate for a synthetic user with 15 chat questions and 4 meals a day (`cost per item × items per month`): about
+$20.50 a month for the measured features with Sonnet on the smart tier. Deep chat is $11.83 of it, hypotheses
+$5.80, the feed $2.54. Opus for the weekly review, memoir and profile adds about $0.34. Deep chat on Opus would be $26.19.
+
+- **The feed's $2.54 is not being spent:** the scheduled feed has been off since 2026-11-19. Without it the estimate is about $18.
+- **Hypotheses, live:** the first Claude night (2026-12-17) cost $0.463 for three users, $0.154 each, or about $4.60 a
+  month. The night before, on GPT-6.2 Sol, it was $0.219 for the same number of users, so about half. One night each, different data.
+- **First 20 hours on Claude** (2026-12-16 13:00 – 12-17 08:42 UTC): 30 calls, 0 errors, $0.555. No deep chat, weekly
+  review, memoir or profile had run on Claude yet, so their live cost and quality are still unknown.
+
+## Reading the automatic recommendation
 
 `summary.json.recommended` is the older automatic “cheapest within five quality points”
 heuristic, not this rollout decision. It nominates Haiku for meal drafts because Luna's 88.4

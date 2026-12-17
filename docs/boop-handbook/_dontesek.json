@@ -3965,5 +3965,31 @@
     "valasztas": "Három szűkített fizetős futás: most a kiinduló mérés, a 2. szakasz végén az automatikus tanulás élesítése előtt, és a program legvégén. Futásonként kemény 3 dolláros plafon. Minden más mérés az ingyenes, gépen futó tesztkészlettel megy.",
     "miert": "A tulajdonos: „na várj a mérés így elég drága lesz … nem tudjuk ezt valahogy sokkal szűkebbre venni?”, majd a szűkített, háromszori változatot választotta.",
     "kovetkezmeny": "Az egész program mérési költsége kb. 3–6 dollár. Az 1., 3. és 4. szakasz végén nincs valódi modelles összevetés, csak az ingyenes; az automatikus tanulás bekapcsolása előtt viszont van."
+  },
+  "d-2026-12-16-claude-az-eles-ai": {
+    "cim": "Boop Claude-dal dolgozik, amíg tart a kredit",
+    "datum": "2026-12-16",
+    "suly": "Nagy",
+    "terulet": [
+      "Boop",
+      "AI és memória"
+    ],
+    "levaltotta": "Az OpenAI újabb modelljei (2026-12-14). A mérés után az első döntés az volt, hogy maradjon az OpenAI.",
+    "valasztas": "Minden szöveges és képes AI-feladatot Claude végez. Az emlékek keresési lenyomatát továbbra is az OpenAI, a hang leírását a Google készíti.",
+    "miert": "A tulajdonos szava: „azt kértem álljunk át claudera, mert van 100 dollárom api-n keresztül ami dec 30-ig érvényes és nem használom semmire”. Nem azért, mert a mérésben jobb volt: ott az OpenAI modelljei jobban teljesítettek, és olcsóbbak is.",
+    "kovetkezmeny": "A kredit december 30-án lejár, de a rendszer magától nem vált vissza: addig dönteni kell, hogy marad-e a Claude. A visszaváltás egyetlen szerverbeállítás, a telefonon nincs vele teendő."
+  },
+  "d-2026-12-16-harom-claude-modell": {
+    "cim": "Három Claude-modell: a legerősebb csak négy feladatot kap",
+    "datum": "2026-12-16",
+    "suly": "Közepes",
+    "terulet": [
+      "Boop",
+      "AI és memória"
+    ],
+    "levaltotta": "Két Claude-modell (Haiku és Sonnet), a legerősebb Opus nélkül.",
+    "valasztas": "Az Opus írja a heti áttekintést, az emlékkönyvet és a rólad szóló profilt, és ő mondja ki a szakértői Tanács végső döntését. A Sonnet viszi a mély beszélgetést és az éjszakai összefüggés-keresést, a Haiku a többit.",
+    "miert": "A mérésben az Opus ezeknél az írásoknál jobb volt a Sonnetnél, és mivel ritkán futnak, havonta csak kb. 0,34 dollárral drágább. A Tanácsnál a tulajdonos próbát kért: „a Szakértők végső közös döntésénél is próbáljuk ki az Opust”.",
+    "kovetkezmeny": "A Tanács utólagos mérése: az Opus és a Sonnet 87 javaslatból 79-nél ugyanúgy döntött, az Opus kétszer annyiba kerül. Hogy a Tanácsnál marad-e mindenhol az Opus, még nincs eldöntve."
   }
 }

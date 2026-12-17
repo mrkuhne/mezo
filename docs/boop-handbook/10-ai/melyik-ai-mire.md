@@ -6,22 +6,25 @@ allapot: Élesben
 hol: [Háttérrendszer, AI]
 szulo: 00-attekintes
 szakasz: [S3, B0, B3, B8]
-osszefoglalo: Az app két szolgáltatót használ — az OpenAI ír és gondolkodik, a Google Gemini hallja a hangot és látja a fotókat — és minden feladat a hozzá illő, olcsó vagy okos modellt kapja.
+osszefoglalo: 2026-12-16 óta Claude ír, gondolkodik és nézi a fotókat, az OpenAI teszi kereshetővé az emlékeket, a Google írja le a hangot — és minden feladat a hozzá illő, olcsó, okos vagy legerősebb modellt kapja.
 ---
 
 ## Mit csinál
 | Feladat | Ki csinálja (élesben) | Szint |
 |---|---|---|
-| Chat, mélyebb kérdés (miért, hogyan, tanács, több nap értelmezése): a „mit kell elővenni?” gondolkodás és a válasz | OpenAI, okos modell (6.1 Terra) | okos |
-| Chat, egyszerű kérés (rögzítés, egy dolog létrehozása, rövid kérdés a saját adatról, köszönés) | OpenAI, olcsó modell (6 Luna), kevés gondolkodással | olcsó |
-| A chat előszűrője: egyszerű vagy mélyebb a kérés? | OpenAI, olcsó modell | olcsó |
-| Reggeli összefoglaló szövege, egymondatos sorok, étkezés-értékelés, napi üzenetek (a Ma oldal értékelései, az ételtipp és a napzáró 2026-12-14 óta kevés gondolkodással: kb. háromszor hamarabb kész) | OpenAI, olcsó modell | olcsó |
-| Háttérmunkák, írás-igényesek: napi kártyák, heti áttekintés, emlékkönyv, rólad szóló profil | OpenAI, okos modell (6.1 Terra) | okos |
-| Háttérmunkák, rövidek: előrejelzés, kihívás, Boop karakterének frissítése, tények összefésülése (ez kevés gondolkodással) | OpenAI, olcsó modell (6 Luna) | olcsó |
-| Hipotézisek és a Szkeptikus | OpenAI, erős modell (6.2 Sol) | erős |
-| Hang leírása szöveggé (hangnapló, chat-mikrofon szerver oldali tartaléka) | Google Gemini | hang |
-| Fotók (étkezésfotó, címkefotó, alvás-képernyőkép) | OpenAI, olcsó modell (6 Luna) | kép |
-| Emlékek beágyazása (keresési lenyomat) | OpenAI kis beágyazó modell (B0 óta) | beágyazás |
+| Chat, mélyebb kérdés (miért, hogyan, tanács, több nap értelmezése) | Claude Sonnet | okos |
+| Chat, egyszerű kérés (rögzítés, egy dolog létrehozása, rövid kérdés a saját adatról, köszönés) és az előszűrő, amely ezt eldönti | Claude Haiku | olcsó |
+| Reggeli összefoglaló szövege, egymondatos sorok, étkezés-értékelés, napzáró | Claude Haiku | olcsó |
+| Étkezés felismerése szövegből, fotók (étkezés, címke, alvás-képernyőkép) | Claude Haiku | olcsó |
+| Heti áttekintés, emlékkönyv, rólad szóló profil | Claude Opus | legerősebb |
+| Szakértői Tanács: a javaslatok és a Szkeptikus | Claude Haiku | olcsó |
+| Szakértői Tanács: a végső döntés | Claude Opus | legerősebb |
+| Éjszakai összefüggés-keresés (hipotézisek) és a Szkeptikusa | Claude Sonnet | okos |
+| Előrejelzés, kihívás, heti javaslat | Claude Haiku | olcsó |
+| Rólad tudott tények összevonása | Claude Sonnet (a terv Haiku volt, javításra vár) | okos |
+| Napi kártyák (2026-11-19 óta kikapcsolva) | Claude Sonnet lenne | okos |
+| Hang leírása szöveggé | Google Gemini | hang |
+| Emlékek beágyazása (keresési lenyomat) | OpenAI kis beágyazó modell | beágyazás |
 
 ## Hogyan működik
 - Minden AI-hívás egy közös kapun megy át, ami tudja, melyik funkció kéri (például „reggeli összefoglaló”, „chat”).
@@ -33,10 +36,10 @@ osszefoglalo: Az app két szolgáltatót használ — az OpenAI ír és gondolko
   Minden kétes esetben (mélyebb kérdés, értelmetlen válasz, hiba, 3 másodpercnél lassabb döntés) marad a megszokott út,
   és fotós vagy fájlos kérdésnél sincs gyors út. A kézzel választott mód mindig nyer. A gyors válasz alá nem kerülnek
   javasolt kérdések, szakértői nézőpontok és „Erre építettem” jelölés — ahogy eddig a kézzel választott „Gyors” módban sem.
-- **Gyorsítótár (2026-12-14):** a kérés elejének állandó része (Boop utasításai) külön jelölve megy az OpenAI-nak, így
-  a második kérdéstől a tizedébe kerül.
+- **Gyorsítótár:** a kérés elejének állandó része (Boop utasításai) külön jelölve megy az AI-nak, így a második
+  kérdéstől jóval olcsóbb.
 - Minden szöveg magyarul készül; angol fiókhoz egy angol nyelvi utasítás kerül a végére.
-- A Google-modell tartalékként is megmaradt a chathez.
+- Az OpenAI és a Google modelljei tartalékként megmaradtak: egyetlen szerverbeállítással vissza lehet váltani.
 
 ## Miért így
 A webes app 2026 őszén költözött az OpenAI-ra a minőség és ár miatt; a hangot és a képet az OpenAI modellek nem (vagy még
@@ -55,17 +58,55 @@ A napi kártyák, a heti áttekintés, az emlékkönyv és a profil az olcsó mo
 kapják; a hipotézisek a 6.2 Solt, amely futásonként még olcsóbb is, mint a régi okos modell. Az ételfotót csak
 működésre próbáltuk ki, minőségre nem.
 
+**2026-12-16: átállás Claude-ra (mezo-r36n9.488).** A tulajdonosnak 100 dollár Claude-kreditje van, amely december 30-án
+lejár, ezért Boop azt használja. Ez **nem minőségi döntés** volt.
+
+*Mit mutatott a mérés?* Öt modell ugyanazt a 92 feladatot kapta, kitalált felhasználókkal:
+
+| | OpenAI 6 Luna | OpenAI 6.1 Terra | Claude Haiku | Claude Sonnet | Claude Opus |
+|---|---|---|---|---|---|
+| Használható válasz (92-ből) | 92 | 89 | 92 | 90 | 92 |
+| A 92 feladat ára | 0,11 $ | 0,68 $ | 0,20 $ | 2,47 $ | 6,17 $ |
+| Jellemző idő | 4,1 mp | 9,3 mp | 8,5 mp | 5,9 mp | 10,5 mp |
+| Ténypontosság, chat nélkül (1–5) | 4,3 | 4,9 | 2,3 | 2,2 | 1,5 |
+| Magyar nyelv, chat nélkül (1–5) | 3,9 | 4,7 | 2,9 | 3,2 | 3,5 |
+
+A Claude hosszabban ír, és gyakrabban tesz hozzá olyat, ami az adatokból nem következik. A pontokat óvatosan kell
+olvasni: egyetlen apró, nem igazolt állítás is a legrosszabb pontot adja, a pontozó maga is OpenAI-modell volt, és Boop
+utasításai az OpenAI modelljeire készültek. A mély chat ténypontja nem megbízható, mert a pontozó nem látta, mit kért le
+a modell az alkalmazásból; a sorrend nélküle is ugyanez.
+
+*Mennyibe kerül?* Napi 15 chatkérdéssel és 4 étkezéssel a mért funkciók becslése kb. 18 dollár havonta; ebből a mély chat
+kb. 12. Az első élő éjszakán az összefüggés-keresés felhasználónként 0,15 dollár volt, kb. kétszer annyi, mint
+előző nap az OpenAI-jal. Az átállás utáni első 20 órában 30 hívásból egy sem hibázott; mély chat, heti áttekintés,
+emlékkönyv és profil addig még nem futott Claude-dal.
+
+*A szakértői Tanács végső döntése.* 16 korábbi, valódi Tanácsot játszottunk újra a Sonnettel és az Opusszal, a profil
+módosítása nélkül:
+
+| | Sonnet | Opus |
+|---|---|---|
+| Egy Tanács ára | 0,06 $ | 0,12 $ |
+| Havonta, napi egy döntéssel | kb. 1,8 $ | kb. 3,6 $ |
+| Jellemző idő | 22 mp | 29 mp |
+| Ismétléskor ugyanaz a döntés | 34-ből 32 | 34-ből 33 |
+| Érzékeny, nem igazolt állítást elfogadott | 5-ből 0 | 5-ből 0 |
+
+A két modell 87 javaslatból 79-nél ugyanúgy döntött. Azt, hogy a maradéknál melyiknek volt igaza, senki nem értékelte. Az Opus
+rendezettebben dolgozik, de három régi állításnál gyengítésről írt, miközben a törlést hagyta jóvá. Élesben ilyen még
+nem történt; a javítás a jegytáblán van.
+
 ## Beállítások
 | Beállítás | Mit állít | Alapérték |
 |---|---|---|
-| `mezo.companion.llm.provider` | Ki válaszol alapból: Google vagy OpenAI | Google (élesben: OpenAI) |
-| `mezo.companion.llm.openai.chat-model` | Az olcsó OpenAI modell | gpt-6-luna |
-| `mezo.companion.llm.openai.smart-model` | Az okos OpenAI modell | gpt-6.1-terra |
-| `mezo.companion.llm.openai.reasoning-effort.smart` | Mennyit „gondolkodjon” az okos modell | magas |
-| `mezo.companion.llm.openai.reasoning-effort.features` | Funkciónként (vagy egy funkció egyetlen lépésére) kevesebb gondolkodás | kevés: étkezésfotó-felismerés (semmi), chat-előszűrő, tények összefésülése, Ma értékelések, ételtipp, napzáró, Szakértők javaslatai és havi összegzése, chat továbbkérdezés és tanácskozás-jelölés |
-| `mezo.companion.llm.gemini.chat-model` / `smart-model` | A Google modellek (tartalék, hang, kép) | gemini-2.5-flash / gemini-2.5-pro |
-| `mezo.companion.llm.per-call-kind.TRANSCRIBE` / `VISION` | Hang és kép kivétel: melyik szolgáltató | Google / Google |
-| `mezo.companion.llm.openai.feature-models` | Funkciónkénti modellcsere | 4 írás-igényes háttérmunka → 6.1 Terra, 6 rövid → 6 Luna, hipotézisek → 6.2 Sol |
+| `mezo.companion.llm.provider` | Ki válaszol alapból: Google, OpenAI vagy Claude | Google (élesben: Claude) |
+| `mezo.companion.llm.claude.chat-model` | Az olcsó Claude-modell | claude-haiku-5-5 |
+| `mezo.companion.llm.claude.smart-model` | Az okos Claude-modell | claude-sonnet-5-5 |
+| `mezo.companion.llm.claude.feature-models` | Funkciónkénti (vagy egy funkció egyetlen lépésére szóló) modellcsere | Opus: heti áttekintés, emlékkönyv, profil, Tanács végső döntése; Sonnet: hipotézisek, napi kártyák; Haiku: a Szakértők többi lépése, előrejelzés, kihívás, heti javaslat |
+| `mezo.companion.llm.claude.reasoning-effort` | Mennyit „gondolkodjon” a modell | olcsó: közepes, okos: magas, kilenc rövid lépésnél kevés |
+| `mezo.companion.llm.openai.*` | Az OpenAI modelljei és beállításai (tartalék, ha visszaváltunk) | gpt-6-luna / gpt-6.1-terra / gpt-6.2-sol |
+| `mezo.companion.llm.gemini.chat-model` / `smart-model` | A Google modellek (tartalék, hang) | gemini-2.5-flash / gemini-2.5-pro |
+| `mezo.companion.llm.per-call-kind.TRANSCRIBE` | Kivétel a hangra: melyik szolgáltató írja le | Google (a kép nem kivétel, az alap szolgáltatóé) |
 | `mezo.companion.conversation.fast-path.enabled` | Egyszerű chatkérés gyors úton | be |
 | `mezo.companion.llm.openai.prompt-cache.enabled` | Az állandó kérés-eleje gyorsítótárba jelölve | be |
 | `mezo.companion.embedding.provider` | A beágyazás szolgáltatója | Google (élesben: OpenAI) |
@@ -76,8 +117,9 @@ működésre próbáltuk ki, minőségre nem.
 | `llm_log_history` | Minden hívásnál a kért és a ténylegesen használt modell, idő, tokenszám, költség |
 
 ## Mi jön még
-Az árak újraszámolása 2026-11-21 után (akciós árak vége). A háromnapos élő mérés a gyorsítás után (célok: mélyebb kérdés
-legfeljebb 4,5 cent, gyors kérés legfeljebb 1 cent, háttérmunka legfeljebb 0,20 dollár naponta).
+- **December 30. előtt:** döntés arról, hogy a kredit lejárta után marad-e a Claude. Magától nem vált vissza.
+- A Tanács hibájának javítása (gyengítés helyett törlés), utána döntés: minden Tanács-döntés Opus, vagy az egyszerűek Sonnet.
+- A mély chat, a heti áttekintés és az emlékkönyv élő minőségének és árának megnézése, amint futottak Claude-dal.
 
 ## Mi marad ki
 Saját gépen futó modell az appban — nem tervezett.
