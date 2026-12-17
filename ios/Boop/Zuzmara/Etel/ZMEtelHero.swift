@@ -144,10 +144,10 @@ struct ZMEtelQualityPair: View {
     }
 
     private var quality: some View {
-        ZMTapTile(.milk, padding: 14, label: qualityA11y, hint: "Megnyitja, miből áll az étel-pontszám", action: onScore) {
+        ZMTapTile(.topic(.food), padding: 14, label: qualityA11y, hint: "Megnyitja, miből áll az étel-pontszám", action: onScore) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top, spacing: 6) {
-                    ZMGlyphView(.etel, size: 15).foregroundStyle(ZM.glacier)
+                    ZMGlyphView(.etel, size: 15).foregroundStyle(ZMTopic.food.ink)
                     ZMLabel("Minőség")
                     Spacer(minLength: 4)
                     scoreMark
@@ -169,7 +169,7 @@ struct ZMEtelQualityPair: View {
     @ViewBuilder private var scoreMark: some View {
         let s = model.locked ? nil : model.score
         ZMCoin(s.map(String.init) ?? "–", progress: s.map { Double($0) / 100 }, size: 38,
-               ring: s.map { $0 >= 65 ? ZM.good : ($0 >= 45 ? ZM.glacier : ZM.watch) })
+               ring: s.map { $0 >= 65 ? ZM.good : ($0 >= 45 ? ZMTopic.food.ink : ZM.watch) })
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .padding(.top, -4).padding(.trailing, -4)
     }
@@ -186,7 +186,7 @@ struct ZMEtelQualityPair: View {
         ZMTile(.tinted, padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 6) {
-                    ZMGlyphView(.wave, size: 15).foregroundStyle(ZM.glacier)
+                    ZMGlyphView(.wave, size: 15).foregroundStyle(ZMTopic.food.ink)
                     ZMLabel("Vércukorhatás")
                 }
                 if let word = model.locked ? nil : model.glucoseWord.map(kajaSentence) {

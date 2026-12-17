@@ -23,7 +23,7 @@ public struct ZMGround: View {
     public var body: some View {
         ZStack(alignment: .top) {
             LinearGradient(colors: [ZM.ground1, ZM.ground2], startPoint: .top, endPoint: .bottom)
-            RadialGradient(colors: [ZM.milkEdge.opacity(0.55), .clear], center: .init(x: 0.25, y: 0),
+            RadialGradient(colors: [(ZMLook.classic ? ZM.milkEdge : ZM.groundGlow).opacity(0.55), .clear], center: .init(x: 0.25, y: 0),
                            startRadius: 0, endRadius: 360)
                 .frame(height: 420)
                 .blendMode(.plusLighter)
@@ -43,6 +43,8 @@ public enum ZMTileStyle: Equatable, Sendable {
     case slate
     /// A tinted milk tile: the accent at a whisper.
     case tinted
+    /// A topic's pastel tile (round 3).
+    case topic(ZMTopic)
     /// No surface (a group that sits on the ground).
     case clear
 }
@@ -63,6 +65,12 @@ public struct ZMSurface: View {
                 .overlay {
                     shape.strokeBorder(LinearGradient(colors: [ZM.milkEdge, ZM.milkEdge.opacity(0)],
                                                       startPoint: .top, endPoint: .center), lineWidth: 1)
+                }
+                .shadow(color: ZM.milkShade, radius: 6, y: 2)
+        case .topic(let t):
+            shape.fill(t.wash)
+                .overlay {   // a soft light from the upper left, so the pastel reads as lit paper, not as a flat sticker
+                    shape.fill(LinearGradient(colors: [ZM.milkEdge.opacity(0.42), .clear], startPoint: .topLeading, endPoint: .center))
                 }
                 .shadow(color: ZM.milkShade, radius: 6, y: 2)
         case .slate:

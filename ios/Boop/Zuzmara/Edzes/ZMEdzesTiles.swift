@@ -266,7 +266,7 @@ struct ZMEdzesPlanTile: View {
 
     var body: some View {
         let phase = mezo.phases[safe: mezo.week - 1]
-        ZMTapTile(.milk, padding: 14,
+        ZMTapTile(.topic(.move), padding: 14,
                   label: "Edzésterv: \(mezo.title), \(mezo.week). hét a \(mezo.weeks)-ből.\(phase.map { " \($0)." } ?? "")",
                   hint: "Megnyitja a mezociklus részleteit", action: actions.openMezo) {
             VStack(alignment: .leading, spacing: 8) {
@@ -295,11 +295,11 @@ struct ZMEdzesPlanTile: View {
     @ViewBuilder private func segment(_ n: Int) -> some View {
         let shape = Capsule()
         if n == mezo.week {
-            shape.fill(ZM.glacier)
+            shape.fill(ZMTopic.move.ink)
         } else if mezo.phases[safe: n - 1] == "Pihenőhét" {
-            shape.strokeBorder(ZM.glacier.opacity(0.6), style: StrokeStyle(lineWidth: 1.2, dash: [3, 2]))
+            shape.strokeBorder(ZMTopic.move.ink.opacity(0.6), style: StrokeStyle(lineWidth: 1.2, dash: [3, 2]))
         } else if n < mezo.week {
-            shape.fill(ZM.glacier.opacity(0.55))
+            shape.fill(ZMTopic.move.ink.opacity(0.55))
         } else {
             shape.fill(ZM.frost)
         }
@@ -325,14 +325,14 @@ struct ZMEdzesFree: View {
 
     private func card(_ object: ZMObject, _ title: String, _ line: String, mark: ZMGlyph, hint: String,
                       action: @escaping () -> Void) -> some View {
-        ZMTapTile(.milk, padding: 14, label: "\(title). \(line)", hint: hint, action: action) {
+        ZMTapTile(.topic(.move), padding: 14, label: "\(title). \(line)", hint: hint, action: action) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(title).font(.headline).foregroundStyle(ZM.ink).fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .bottom, spacing: 6) {
                     ZMObjectArt(object).frame(maxWidth: 104, maxHeight: 52, alignment: .leading)
                     Spacer(minLength: 0)
                     ZMGlyphView(mark, size: 18, weight: 1.9).foregroundStyle(ZM.onSlate)
-                        .frame(width: 40, height: 40).background(Circle().fill(ZM.glacier))
+                        .frame(width: 40, height: 40).background(Circle().fill(ZMTopic.move.ink))
                 }
             }
         }

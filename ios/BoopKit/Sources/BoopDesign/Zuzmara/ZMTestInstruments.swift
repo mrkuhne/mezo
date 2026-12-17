@@ -15,12 +15,15 @@ public struct ZMSleepClock<Center: View>: View {
     let bed: Double?
     let wake: Double?
     let size: CGFloat
+    /// The dial's colour on a light tile; nil = white on a night window, with a dark well under the numbers.
+    let ink: Color?
     let center: Center
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var shown = false
+    private var tone: Color { ink ?? .white }
 
-    public init(bed: Double?, wake: Double?, size: CGFloat = 210, @ViewBuilder center: () -> Center) {
-        self.bed = bed; self.wake = wake; self.size = size; self.center = center()
+    public init(bed: Double?, wake: Double?, size: CGFloat = 210, ink: Color? = nil, @ViewBuilder center: () -> Center) {
+        self.bed = bed; self.wake = wake; self.size = size; self.ink = ink; self.center = center()
     }
 
     private var inset: CGFloat { 17 }
@@ -34,17 +37,17 @@ public struct ZMSleepClock<Center: View>: View {
     public var body: some View {
         ZStack {
             // a soft dark well so the centre numbers read over snow, fog or a bright moon
-            Circle()
+            if ink == nil { Circle()
                 .fill(RadialGradient(colors: [ZM.hex(0x07131F, 0.62), ZM.hex(0x07131F, 0.40), ZM.hex(0x07131F, 0)],
-                                     center: .center, startRadius: 0, endRadius: size / 2))
-            ZMSleepClockTicks().stroke(.white.opacity(0.5), style: StrokeStyle(lineWidth: 1.1, lineCap: .round))
-            ZMSleepClockTicks(hoursOnly: true).stroke(.white.opacity(0.9), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
-            Circle().stroke(.white.opacity(0.14), lineWidth: stroke).padding(inset)
+                                     center: .center, startRadius: 0, endRadius: size / 2)) }
+            ZMSleepClockTicks().stroke(tone.opacity(0.5), style: StrokeStyle(lineWidth: 1.1, lineCap: .round))
+            ZMSleepClockTicks(hoursOnly: true).stroke(tone.opacity(0.9), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+            Circle().stroke(tone.opacity(0.14), lineWidth: stroke).padding(inset)
             if let bed, let wake {
                 ZMSleepArc(from: bed / 24, to: wake / 24, progress: shown ? 1 : 0)
-                    .stroke(.white, style: StrokeStyle(lineWidth: stroke, lineCap: .round))
+                    .stroke(tone, style: StrokeStyle(lineWidth: stroke, lineCap: .round))
                     .padding(inset)
-                    .shadow(color: ZM.hex(0xBFDDFF, 0.5), radius: 6)
+                    .shadow(color: ZM.hex(0xBFDDFF, ink == nil ? 0.5 : 0), radius: 6)
                 Circle().fill(.white.opacity(0.9)).frame(width: stroke * 0.5, height: stroke * 0.5)
                     .position(point(bed, track)).opacity(shown ? 1 : 0)
                 ZStack {
@@ -56,7 +59,7 @@ public struct ZMSleepClock<Center: View>: View {
             }
             ForEach([0, 6, 12, 18], id: \.self) { h in
                 Text("\(h)").font(.system(size: max(10, size * 0.056), weight: .semibold).monospacedDigit())
-                    .foregroundStyle(.white.opacity(0.8))
+                    .foregroundStyle(tone.opacity(0.8))
                     .position(point(Double(h), track - stroke / 2 - size * 0.07))
             }
             .accessibilityHidden(true)

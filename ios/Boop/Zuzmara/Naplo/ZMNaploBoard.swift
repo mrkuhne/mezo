@@ -221,13 +221,13 @@ struct ZMNaploBookTile: View {
     let action: () -> Void
 
     var body: some View {
-        ZMTapTile(.milk, padding: 14,
+        ZMTapTile(.topic(.mood), padding: 14,
                   label: "Napló írása. " + (lines == 0 ? (isToday ? "Ma még nincs napló-sor." : "Erre a napra nincs napló-sor.")
                                                          : "\(lines) sor ezen a napon."),
                   hint: "Megnyitja a napló írását; ott választod a napot is", action: action) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
-                    ZMGlyphView(.pen, size: 15, weight: 1.6).foregroundStyle(ZM.glacier)
+                    ZMGlyphView(.pen, size: 15, weight: 1.6).foregroundStyle(ZMTopic.mood.ink)
                     Spacer(minLength: 0)
                     if lines > 0 {
                         Text("\(lines)").font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(ZM.ink2)
@@ -407,7 +407,7 @@ struct ZMNaploTimelineRow: View {
         let time = naploTime(item.at, calendar: calendar)
         let body = VStack(spacing: 7) {
             Text(time).font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(ZM.ink2)
-            ZMGlyphView(item.glyph, size: 16, weight: 1.6).foregroundStyle(ZM.glacier)
+            ZMGlyphView(item.glyph, size: 16, weight: 1.6).foregroundStyle(ZMTopic.mood.ink)
             Text(item.title).font(.footnote.weight(.semibold)).foregroundStyle(ZM.ink)
                 .multilineTextAlignment(.center).lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -420,7 +420,7 @@ struct ZMNaploTimelineRow: View {
         .background { ZMSurface(.milk, radius: ZM.radiusSmall) }
         .overlay {
             if isOpen(item) {
-                RoundedRectangle(cornerRadius: ZM.radiusSmall, style: .continuous).strokeBorder(ZM.glacier, lineWidth: 1.4)
+                RoundedRectangle(cornerRadius: ZM.radiusSmall, style: .continuous).strokeBorder(ZMTopic.mood.ink, lineWidth: 1.4)
             }
         }
         let a11y = "\(time), \(item.title)" + (item.pending ? ", még nincs elküldve" : "")

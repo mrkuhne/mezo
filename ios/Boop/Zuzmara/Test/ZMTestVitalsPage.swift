@@ -8,6 +8,8 @@ import BoopDesign
 /// your usual band. Same state as the Test page (`testState`); nothing new is read.
 struct ZMTestVitalsPage: View {
     let state: TestState
+    /// The value to open at (a point tapped on the figure).
+    var first: String? = nil
     let onConnect: () -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var type
@@ -16,7 +18,7 @@ struct ZMTestVitalsPage: View {
     /// Every value that was ever measured in its window, in the page's group order.
     private var metrics: [TestState.Metric] { state.groups.flatMap(\.metrics).filter(\.measured) }
     private var selected: TestState.Metric? {
-        metrics.first { $0.id == picked } ?? metrics.first { m in state.hero.off.contains { m.title.hasPrefix($0) } } ?? metrics.first
+        metrics.first { $0.id == (picked ?? first) } ?? metrics.first { m in state.hero.off.contains { m.title.hasPrefix($0) } } ?? metrics.first
     }
 
     var body: some View {

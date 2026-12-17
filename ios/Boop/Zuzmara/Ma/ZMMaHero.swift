@@ -46,6 +46,43 @@ struct ZMMaDatePill: View {
     }
 }
 
+// MARK: - the hero's frame: the light figure (round 3)
+
+/// Ma's hero: the light figure at the right, lit where the three scores live — the head for Alvás, the heart for
+/// Regeneráció, the shoulders for Terhelés — each as bright as its score; no score, no light. `-zmClassic YES` shows
+/// the mountains it replaced.
+struct ZMMaHeroFrame<Content: View>: View {
+    let rings: [ScoreRing]
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        if ZMLook.classic {
+            ZMWindow(.ma, height: 344, veil: 0.80) { content }
+        } else {
+            ZMFigureWindow(.ma, height: 372, pose: ZMFigurePose(unit: 66, x: 0.74, top: 26), lights: ZMMaHeroLights.build(rings), words: true) {
+                content.padding(16).foregroundStyle(.white)
+            }
+        }
+    }
+}
+
+enum ZMMaHeroLights {
+    /// The heart's own light: the blue of every health value.
+    static let heart = Color(red: 0.78, green: 0.91, blue: 1)
+
+    static func build(_ rings: [ScoreRing]) -> [ZMFigureLight] {
+        rings.compactMap { r in
+            guard let p = r.percent else { return nil }
+            let s = Double(p) / 100
+            return switch r.kind {
+            case .alvas: ZMFigureLight("alvas", at: [.head], strength: s, color: ZMTopic.sleep.glow, size: 1.1)
+            case .regeneracio: ZMFigureLight("regeneracio", at: [.heart], strength: s, color: heart, size: 1.1)
+            case .terheles: ZMFigureLight("terheles", at: [.shoulderLeft, .shoulderRight], strength: s, color: ZMTopic.move.glow, size: 0.9)
+            }
+        }
+    }
+}
+
 // MARK: - the food bowl in its gauge
 
 private func zmWarm(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r / 255, green: g / 255, blue: b / 255) }
@@ -107,7 +144,7 @@ struct ZMBowlGauge: View {
             ZStack {
                 Circle().trim(from: 0, to: 0.75).stroke(ZM.frost, style: StrokeStyle(lineWidth: 6, lineCap: .round))
                 Circle().trim(from: 0, to: shown ? arcEnd : 0)
-                    .stroke(over ? ZM.watch : ZM.glacier, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+                    .stroke(over ? ZM.watch : ZMTopic.food.ink, style: StrokeStyle(lineWidth: 6, lineCap: .round))
             }
             .rotationEffect(.degrees(135))
             ZMFoodBowl().padding(size * 0.07)
@@ -141,7 +178,7 @@ struct ZMMaNaploTile: View {
         } else {
             let done = ms.filter(isDone).count
             let open = ms.first { $0.state == .now }
-            ZMTapTile(.milk, padding: 14,
+            ZMTapTile(.topic(.mood), padding: 14,
                       label: "Napló: a nap négy bejelentkezéséből \(done) kész" + (open.map { ". A \(zmNaploAdjective($0.title)) bejelentkezés most nyitva" } ?? ""),
                       hint: open == nil ? "Megnyitja a Napló oldalt" : "Elindítja a \(zmNaploAdjective(open!.title)) bejelentkezést") {
                 if let open, day == ritmus?.today {
@@ -150,7 +187,7 @@ struct ZMMaNaploTile: View {
             } content: {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 6) {
-                        ZMGlyphView(.naplo, size: 16).foregroundStyle(ZM.glacier)
+                        ZMGlyphView(.naplo, size: 16).foregroundStyle(ZMTopic.mood.ink)
                         Spacer(minLength: 4)
                         Text("\(done) / 4").font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(ZM.ink2)
                             .lineLimit(1).minimumScaleFactor(0.8)
@@ -168,9 +205,9 @@ struct ZMMaNaploTile: View {
             switch m.state {
             case .done:
                 Circle().fill(ZM.glacierSoft)
-                ZMGlyphView(.check, size: 11, weight: 2).foregroundStyle(ZM.glacier)
+                ZMGlyphView(.check, size: 11, weight: 2).foregroundStyle(ZMTopic.mood.ink)
             case .now:
-                Circle().fill(ZM.glacier)
+                Circle().fill(ZMTopic.mood.ink)
                 ZMGlyphView(.pen, size: 11, weight: 1.8).foregroundStyle(.white)
             case .missed:
                 Circle().strokeBorder(ZM.frost, style: StrokeStyle(lineWidth: 1.2, dash: [3, 3]))

@@ -37,11 +37,11 @@ struct ZMMaDayBento: View {
         let d = brief.day
         let left = d.kcalTarget - d.kcalSoFar
         let spokenLeft = left >= 0 ? "még \(left) kilokalória fér bele" : "\(-left) kilokalóriával a cél fölött"
-        return ZMTapTile(.milk, label: "Étel: \(d.kcalSoFar) a \(d.kcalTarget) kilokalóriából, \(spokenLeft). Fehérje \(d.proteinG) gramm, szénhidrát \(d.carbsG) gramm, zsír \(d.fatG) gramm\(kajaPoints.map { ". \($0) pont" } ?? "")",
+        return ZMTapTile(.topic(.food), label: "Étel: \(d.kcalSoFar) a \(d.kcalTarget) kilokalóriából, \(spokenLeft). Fehérje \(d.proteinG) gramm, szénhidrát \(d.carbsG) gramm, zsír \(d.fatG) gramm\(kajaPoints.map { ". \($0) pont" } ?? "")",
                          hint: "Megnyitja az Étel oldalt", action: onKaja) {
             VStack(alignment: .center, spacing: 8) {
                 HStack {
-                    ZMGlyphView(.etel, size: 18).foregroundStyle(ZM.glacier)
+                    ZMGlyphView(.etel, size: 18).foregroundStyle(ZMTopic.food.ink)
                     Spacer(minLength: 4)
                     if let kajaPoints { ZMChip("\(kajaPoints) pont", on: true) }
                 }
@@ -87,7 +87,7 @@ struct ZMMaDayBento: View {
         return ZMTapTile(.slate, padding: 14, label: a11y.joined(separator: ". "), hint: "Megnyitja az Edzés oldalt", action: onSport) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
-                    ZMGlyphView(.edzes, size: 16).foregroundStyle(ZM.onSlate2)
+                    ZMGlyphView(.edzes, size: 16).foregroundStyle(ZMTopic.move.onSlate)
                     if let t = it?.time { Text(t).font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(ZM.onSlate2) }
                     Spacer(minLength: 4)
                     // the whole tile opens Edzés: the glyph only shows the state (done / ready to start)
@@ -672,11 +672,11 @@ struct ZMMaRidgeTile: View {
 
     var body: some View {
         if hourly.count > 1 {
-            ZMTile(.milk, padding: 16) {
+            ZMTile(.topic(.energy), padding: 16) {
                 VStack(alignment: .leading, spacing: 14) {
                     // the ridge draws the day, the dial the last answer: no title, no peak chip, no caption
                     HStack(alignment: .center, spacing: 14) {
-                        ZMGlyphView(.wave, size: 18).foregroundStyle(ZM.glacier)
+                        ZMGlyphView(.wave, size: 18).foregroundStyle(ZMTopic.energy.ink)
                         Spacer(minLength: 4)
                         ring
                     }

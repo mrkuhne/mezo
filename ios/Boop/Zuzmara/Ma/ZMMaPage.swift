@@ -304,7 +304,7 @@ struct ZMMaPage: View {
         let nightLine = night.map { "\(isToday ? "Az éjjel" : "Aznap éjjel") \($0) alvás jött össze." }
         // slate words on the light morning sky, white ones on the night
         let words: Color = (weather ?? .calm).skyIsDark(night: scheme == .dark) ? .white : Color(red: 0.07, green: 0.16, blue: 0.24)
-        return ZMWindow(.ma, height: 344, veil: 0.80) {
+        return ZMMaHeroFrame(rings: rings) {
             VStack(alignment: .leading, spacing: 0) {
                 Button { messageOpen = true } label: {
                     VStack(alignment: .leading, spacing: 6) {
@@ -322,6 +322,7 @@ struct ZMMaPage: View {
                                 .foregroundStyle(words.opacity(0.9)).lineLimit(2).minimumScaleFactor(0.8)
                         }
                     }
+                    .padding(.trailing, ZMLook.classic ? 0 : 148)   // the figure stands at the right: the words keep clear of it
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(.rect)
                 }

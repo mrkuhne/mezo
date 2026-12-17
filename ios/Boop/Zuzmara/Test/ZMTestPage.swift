@@ -36,6 +36,8 @@ struct ZMTestPage: View {
     @State private var nudgeDone = true
     /// The Egészségfigyelő page (pushed from the watch tile).
     @State private var vitalsOpen = false
+    /// The value whose point opened it; nil = the page's own first pick.
+    @State private var vitalsPick: String?
 
     private var hold: Bool { ReviewSwitch.holdLoading }
     private var today: String { vitals?.today.isEmpty == false ? vitals!.today : testDay(Date()) }
@@ -54,6 +56,11 @@ struct ZMTestPage: View {
                         Task { await suly?.load(force: true) }
                     }
                 }
+                if !ZMLook.classic {
+                    ZMTestFigureHero(hero: s.hero, metrics: s.groups.flatMap(\.metrics),
+                                     onOpen: { vitalsPick = $0; vitalsOpen = true }, onConnect: { connecting = true })
+                        .zmReveal(0)
+                }
                 ZMTestSleepTile(sleep: s.sleep, loading: load == .loading,
                                 onOpen: onSleep, onLog: { openPick(.quick(.sleep)) })
                     .vkZoomSource(ShellPage.room(RoomEntry(.alvas)), radius: ZM.radius)
@@ -67,7 +74,9 @@ struct ZMTestPage: View {
                         .vkZoomSource(ShellPage.testadatok(.page), radius: ZM.radius)
                 }
                 .zmReveal(1)
-                ZMTestWatchTile(hero: s.hero, onOpen: { vitalsOpen = true }, onConnect: { connecting = true }).zmReveal(2)
+                if ZMLook.classic {
+                    ZMTestWatchTile(hero: s.hero, onOpen: { vitalsOpen = true }, onConnect: { connecting = true }).zmReveal(2)
+                }
                 if showNudge {
                     ZMTestNudge(onStart: { answerNudge(); wizard = true }, onLater: answerNudge)
                         .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.97)))
@@ -98,7 +107,7 @@ struct ZMTestPage: View {
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load() } } }
         .connectCover(link, isPresented: $connecting)
         .navigationDestination(isPresented: $vitalsOpen) {
-            ZMTestVitalsPage(state: state, onConnect: { connecting = true })
+            ZMTestVitalsPage(state: state, first: vitalsPick, onConnect: { connecting = true })
         }
         .sheet(isPresented: $calendarOpen) {
             VKCalendarSheet(selected: pastDay.flatMap(testNoon) ?? Date(), hue: .regeneracio, latest: Date()) { picked in

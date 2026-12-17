@@ -268,7 +268,7 @@ struct ZMSceneLook {
 
     // MARK: - sky (static)
 
-    func drawSky(_ ctx: inout GraphicsContext, _ size: CGSize) {
+    func drawSky(_ ctx: inout GraphicsContext, _ size: CGSize, withLight: Bool = true) {
         guard let scene else { return }
         let w = size.width, h = size.height
         let rect = Path(CGRect(origin: .zero, size: size))
@@ -311,7 +311,7 @@ struct ZMSceneLook {
                          with: .color(.white.opacity((0.4 + 0.5 * zmNoise(i, 44)) * starAmt)))
             }
         }
-        light(&ctx, scene, w, h)
+        if withLight { light(&ctx, scene, w, h) }
     }
 
     /// The sun (or the moon): its height and light follow energy; cloud veils it.

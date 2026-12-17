@@ -15,6 +15,98 @@ struct ZMTestSleepTile: View {
     let onOpen: () -> Void
     let onLog: () -> Void
 
+    var body: some View {
+        if ZMLook.classic { ZMTestSleepWindow(sleep: sleep, loading: loading, onOpen: onOpen, onLog: onLog) }
+        else { ZMTestSleepCard(sleep: sleep, loading: loading, onOpen: onOpen, onLog: onLog) }
+    }
+}
+
+/// Last night as a lavender card under the figure (round 3): the same 24-hour dial, score, fourteen nights and „+" as
+/// the window it replaces, without a landscape.
+struct ZMTestSleepCard: View {
+    let sleep: TestState.Sleep
+    let loading: Bool
+    let onOpen: () -> Void
+    let onLog: () -> Void
+    @Environment(\.dynamicTypeSize) private var type
+
+    private var ink: Color { ZMTopic.sleep.ink }
+    private var waiting: Bool { loading && sleep.lastNight == nil }
+    private var hasNights: Bool { !sleep.nights.compactMap({ $0 }).isEmpty }
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            Button(action: onOpen) {
+                ZMTile(.topic(.sleep), padding: 16) {
+                    let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+                                                          : AnyLayout(HStackLayout(alignment: .top, spacing: 18))
+                    layout {
+                        let clock = sleep.clock
+                        ZMSleepClock(bed: clock?.bed, wake: clock?.wake, size: 148, ink: ink) {
+                            ZMGlyphView(.sleep, size: 24, weight: 1.6).foregroundStyle(ink)
+                        }
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                        facts
+                    }
+                }
+                .contentShape(.rect(cornerRadius: ZM.radius))
+            }
+            .buttonStyle(ZMPressStyle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(sleep.spoken(waiting: waiting))
+            .accessibilityHint("Megnyitja az éjszaka részleteit")
+            .accessibilityAddTraits(.isButton)
+            ZMRoundButton(.plus, label: "Alvás rögzítése", hint: "Megnyitja az alvás rögzítését", kind: .prominent, action: onLog)
+                .padding(14)
+        }
+    }
+
+    private var facts: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if waiting {
+                ZMBone(120, height: 30).zmShimmer()
+                ZMBone(84, height: 11).zmShimmer()
+            } else if let night = sleep.lastNight {
+                Text(night).font(.system(.largeTitle, weight: .light).monospacedDigit()).foregroundStyle(ZM.ink)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                if let t = sleep.times {
+                    Text(t).font(.footnote.weight(.medium).monospacedDigit()).foregroundStyle(ZM.ink2).lineLimit(1).minimumScaleFactor(0.7)
+                }
+            } else {
+                Text("Nincs éjszaka").font(.system(.title3, design: .serif).italic()).foregroundStyle(ZM.ink2)
+            }
+            if let sc = sleep.score {
+                HStack(spacing: 6) {
+                    ZStack {
+                        Circle().stroke(ink.opacity(0.22), lineWidth: 2.4)
+                        Circle().trim(from: 0, to: Double(min(max(sc, 0), 100)) / 100)
+                            .stroke(ink, style: StrokeStyle(lineWidth: 2.4, lineCap: .round)).rotationEffect(.degrees(-90))
+                    }
+                    .frame(width: 17, height: 17)
+                    Text("\(sc)").font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(ink)
+                }
+                .padding(.top, 6)
+            }
+            Spacer(minLength: 10)
+            if hasNights {
+                ZMTestNightStrip(nights: sleep.nights, band: sleep.band, last: lastTint, tone: ink)
+                    .frame(height: 34).frame(maxWidth: 132).padding(.trailing, 50)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Last night's bar: the topic's full ink, the watch colour when it was shorter than your usual.
+    private var lastTint: Color { sleep.status?.color == VK.worse ? ZM.watch : ink }
+}
+
+/// Round 2's night window (`-zmClassic YES`).
+struct ZMTestSleepWindow: View {
+    let sleep: TestState.Sleep
+    let loading: Bool
+    let onOpen: () -> Void
+    let onLog: () -> Void
+
     @Environment(\.zmWeather) private var weather
 
     private var hasNights: Bool { !sleep.nights.compactMap({ $0 }).isEmpty }
@@ -26,7 +118,7 @@ struct ZMTestSleepTile: View {
             Button(action: onOpen) { face.contentShape(.rect) }
                 .buttonStyle(ZMPressStyle())
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(label)
+                .accessibilityLabel(sleep.spoken(waiting: waiting))
                 .accessibilityHint("Megnyitja az éjszaka részleteit")
                 .accessibilityAddTraits(.isButton)
             ZMRoundButton(.plus, label: "Alvás rögzítése", hint: "Megnyitja az alvás rögzítését", kind: .onSlate, action: onLog)
@@ -53,16 +145,7 @@ struct ZMTestSleepTile: View {
     }
 
     /// Bedtime and wake time (fractional hours) read from the „23:10 – 06:22" line; nil when there is no night to draw.
-    private var clock: (bed: Double, wake: Double)? {
-        guard sleep.lastNight != nil, let t = sleep.times else { return nil }
-        let parts = t.split(whereSeparator: { "–—-".contains($0) }).map { $0.trimmingCharacters(in: .whitespaces) }
-        func hours(_ s: String) -> Double? {
-            let hm = s.split(separator: ":").compactMap { Double($0) }
-            return hm.count == 2 ? hm[0] + hm[1] / 60 : nil
-        }
-        guard parts.count == 2, let bed = hours(parts[0]), let wake = hours(parts[1]) else { return nil }
-        return (bed, wake)
-    }
+    private var clock: (bed: Double, wake: Double)? { sleep.clock }
 
     private var face: some View {
         ZStack {
@@ -144,14 +227,28 @@ struct ZMTestSleepTile: View {
         if st.color == VK.worse { return Color(red: 0.90, green: 0.66, blue: 0.51) }
         return .white
     }
+}
 
-    private var label: String {
+extension TestState.Sleep {
+    /// Bedtime and wake time (fractional hours) read from the „23:10 – 06:22" line; nil when there is no night to draw.
+    var clock: (bed: Double, wake: Double)? {
+        guard lastNight != nil, let t = times else { return nil }
+        let parts = t.split(whereSeparator: { "–—-".contains($0) }).map { $0.trimmingCharacters(in: .whitespaces) }
+        func hours(_ s: String) -> Double? {
+            let hm = s.split(separator: ":").compactMap { Double($0) }
+            return hm.count == 2 ? hm[0] + hm[1] / 60 : nil
+        }
+        guard parts.count == 2, let bed = hours(parts[0]), let wake = hours(parts[1]) else { return nil }
+        return (bed, wake)
+    }
+
+    func spoken(waiting: Bool) -> String {
         var parts = ["Alvás, tegnap éjjel"]
         if waiting { parts.append("töltöm") }
-        else { parts.append(sleep.lastNight.map(zmTestSpokenSleep) ?? "nincs éjszaka") }
-        if let t = sleep.times { parts.append(t.replacingOccurrences(of: "–", with: "és")) }
-        if let s = sleep.status { parts.append(s.text) }
-        if let sc = sleep.score { parts.append("\(sc) pont") }
+        else { parts.append(lastNight.map(zmTestSpokenSleep) ?? "nincs éjszaka") }
+        if let t = times { parts.append(t.replacingOccurrences(of: "–", with: "és")) }
+        if let s = status { parts.append(s.text) }
+        if let sc = score { parts.append("\(sc) pont") }
         return parts.joined(separator: ". ")
     }
 }
@@ -167,6 +264,7 @@ struct ZMTestNightStrip: View {
     let nights: [Double?]
     let band: ClosedRange<Double>?
     let last: Color
+    var tone: Color = .white
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var grown = false
 
@@ -180,7 +278,7 @@ struct ZMTestNightStrip: View {
                 if let band {
                     let top = g.size.height * (1 - band.upperBound / hi)
                     let h = g.size.height * (band.upperBound - band.lowerBound) / hi
-                    RoundedRectangle(cornerRadius: 3).fill(.white.opacity(0.13))
+                    RoundedRectangle(cornerRadius: 3).fill(tone.opacity(0.13))
                         .frame(width: g.size.width, height: max(h, 2))
                         .position(x: g.size.width / 2, y: top + max(h, 2) / 2)
                 }
@@ -188,11 +286,11 @@ struct ZMTestNightStrip: View {
                     let x = CGFloat(i) * (w + gap)
                     if let v = nights[i] {
                         let h = max(4, g.size.height * v / hi) * (grown ? 1 : 0.1)
-                        Capsule().fill(i == nights.count - 1 ? last : .white.opacity(0.42))
+                        Capsule().fill(i == nights.count - 1 ? last : tone.opacity(0.42))
                             .frame(width: w, height: h)
                             .position(x: x + w / 2, y: g.size.height - h / 2)
                     } else {
-                        Capsule().strokeBorder(.white.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+                        Capsule().strokeBorder(tone.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
                             .frame(width: w, height: 6)
                             .position(x: x + w / 2, y: g.size.height - 3)
                     }

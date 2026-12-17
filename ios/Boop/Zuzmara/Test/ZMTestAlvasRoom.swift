@@ -328,7 +328,7 @@ struct ZMTestAlvasRoom: View {
                         HStack(spacing: 12) {
                             Text(r.day).font(.subheadline.weight(r.today ? .semibold : .regular)).foregroundStyle(ZM.ink)
                                 .frame(width: 92, alignment: .leading).lineLimit(1).minimumScaleFactor(0.7)
-                            ZMMeter(r.fill, tint: r.today ? ZM.glacier : ZM.steel)
+                            ZMMeter(r.fill, tint: r.today ? ZMTopic.sleep.ink : ZM.steel)
                             Text(r.value).font(.subheadline.monospacedDigit()).foregroundStyle(ZM.ink2)
                                 .frame(width: 52, alignment: .trailing)
                         }
@@ -364,7 +364,7 @@ struct ZMTestAlvasRoom: View {
     private func step(_ st: PathStep) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(st.time).font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(st.done ? ZM.ink3 : ZM.glacier)
+                Text(st.time).font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(st.done ? ZM.ink3 : ZMTopic.sleep.ink)
                     .frame(width: 50, alignment: .leading)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(st.title).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink)
