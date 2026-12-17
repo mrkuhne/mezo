@@ -35,6 +35,9 @@ public struct ZMWeather: Equatable, Sendable {
         self.dawn = dawn; self.trail = trail; self.lights = lights; self.glow = glow; self.sparkle = sparkle
     }
 
+    /// Whether the upper sky reads dark (white words) or light (slate words) under this weather.
+    public func skyIsDark(night: Bool) -> Bool { night || zmRamp(dawn ?? 1, 0.45, 0.1) > 0.35 }
+
     /// No check-in that day: a mild sun, a wisp or two, still air, a breath of haze.
     public static let calm = ZMWeather()
 
@@ -209,15 +212,15 @@ struct ZMSceneLook {
 
     static func baseSky(_ scene: ZMScene, night: Bool) -> [Color] {
         switch (scene, night) {
-        case (.ma, false): [ZM.hex(0x9DB8D0), ZM.hex(0xD9E4EE), ZM.hex(0xF3E9E1)]
-        case (.ma, true): [ZM.hex(0x14243A), ZM.hex(0x2C4560), ZM.hex(0x6C6F86)]
+        case (.ma, false): [ZM.hex(0x9DBED9), ZM.hex(0xF6D8B9), ZM.hex(0xFFE7CD)]
+        case (.ma, true): [ZM.hex(0x0B1728), ZM.hex(0x1F3856), ZM.hex(0x627E9D)]
         case (.etel, false): [ZM.hex(0xB4C8C4), ZM.hex(0xE1EAE6), ZM.hex(0xF4F2EC)]
         case (.etel, true): [ZM.hex(0x13252A), ZM.hex(0x26403F), ZM.hex(0x4B5C5A)]
-        case (.naplo, false): [ZM.hex(0x45557A), ZM.hex(0x8C8FB0), ZM.hex(0xD9C9C9)]
+        case (.naplo, false): [ZM.hex(0x415C83), ZM.hex(0xA5B7D1), ZM.hex(0xF5CAB3)]
         case (.naplo, true): [ZM.hex(0x0B1222), ZM.hex(0x1D2843), ZM.hex(0x3A3F5E)]
-        case (.edzes, false): [ZM.hex(0x6F93B8), ZM.hex(0xBCD0E2), ZM.hex(0xEDF2F6)]
+        case (.edzes, false): [ZM.hex(0x8FB4D4), ZM.hex(0xD5E4F0), ZM.hex(0xFFF1E0)]
         case (.edzes, true): [ZM.hex(0x0F1C2E), ZM.hex(0x233A57), ZM.hex(0x41566F)]
-        case (.test, false): [ZM.hex(0x8AA6B8), ZM.hex(0xCBDCE4), ZM.hex(0xEEF3F5)]
+        case (.test, false): [ZM.hex(0x9CBBD2), ZM.hex(0xD6E6F0), ZM.hex(0xFDF0E4)]
         case (.test, true): [ZM.hex(0x0E1B26), ZM.hex(0x203645), ZM.hex(0x3D5361)]
         }
     }
@@ -242,8 +245,18 @@ struct ZMSceneLook {
     var far: Color { land(ZM.hex(0xC9D7E3), ZM.hex(0x56708A), grey: 0.22) }
     var mid: Color { land(ZM.hex(0x93AAC0), ZM.hex(0x2F4760), grey: 0.14) }
     var near: Color { land(ZM.hex(0x3A5368), ZM.hex(0x182A3B), grey: 0.06) }
+    var rockLight: Color { land(ZM.hex(0xB0C9DF), ZM.hex(0x5F7D9E), grey: 0.30) }
+    var rockMid: Color { land(ZM.hex(0x557996), ZM.hex(0x264460), grey: 0.22) }
+    var pineFar: Color { land(ZM.hex(0x395C78), ZM.hex(0x162C40), grey: 0.14) }
+    var pineNear: Color { land(ZM.hex(0x193A54), ZM.hex(0x0C2032), grey: 0.06) }
+    /// Snow on the peaks: warmed by Ma's dawn and Napló's dusk.
+    var peakSnow: Color {
+        if night { return ZM.hex(0x9CB6CF) }
+        let warm = scene == .ma || scene == .naplo ? ZM.hex(0xFFEDE0) : ZM.hex(0xF9FCFF)
+        return warm.mix(with: ZM.hex(0xE6ECF1), by: overcast).mix(with: ZM.hex(0x9CB6CF), by: nightAmt * 0.8)
+    }
     var snow: Color { night ? ZM.hex(0xB9C9D8) : Color.white.mix(with: ZM.hex(0xB9C9D8), by: nightAmt * 0.6) }
-    var ground: Color { land(ZM.hex(0xF4F8FB), ZM.hex(0x22364A), grey: 0.10) }
+    var ground: Color { land(ZM.hex(0xD6E3EE), ZM.hex(0x22364A), grey: 0.10) }
     var fogTone: Color { night ? ZM.hex(0x8397AA) : ZM.hex(0xEFF3F6) }
     /// Alpenglow: a muted rose-gold, only ever at low opacity.
     var rose: Color { night ? ZM.hex(0xC79A8F) : ZM.hex(0xE6B49E) }
@@ -259,7 +272,10 @@ struct ZMSceneLook {
         guard let scene else { return }
         let w = size.width, h = size.height
         let rect = Path(CGRect(origin: .zero, size: size))
-        ctx.fill(rect, with: .linearGradient(Gradient(colors: sky), startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
+        let s = sky   // the land covers the lower half: the sky's warm end has to stand above the ridges
+        ctx.fill(rect, with: .linearGradient(Gradient(stops: [.init(color: s[0], location: 0), .init(color: s[1], location: 0.36),
+                                                              .init(color: s[2], location: 0.68)]),
+                                             startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
         if !night {   // low energy: a duller, flatter day
             ctx.fill(rect, with: .color(ZM.hex(0x5E7286).opacity(0.16 * (1 - v.sun) * (1 - nightAmt))))
         }
@@ -303,18 +319,18 @@ struct ZMSceneLook {
         let c = CGPoint(x: w * (scene == .edzes ? 0.24 : 0.72), y: h * (0.66 - 0.48 * v.sun))
         let base = min(h, w * 0.62)
         let seen = (1 - 0.82 * overcast) * (1 - 0.5 * v.fog)
-        let sunW = (1 - moonAmt) * seen
+        let sunW = max(0, 1 - 2 * moonAmt) * seen   // one sets before the other rises: never both
         if sunW > 0.01 {
             let r = base * 0.095
-            let halo = r * (2.4 + 2.8 * v.sun)
-            let warm = ZM.hex(0xFFFCF6)
+            let halo = r * (3.0 + 2.8 * v.sun)
+            let warm = ZM.hex(0xFFFAE8)
             ctx.fill(Path(ellipseIn: CGRect(x: c.x - halo, y: c.y - halo, width: halo * 2, height: halo * 2)),
                      with: .radialGradient(Gradient(colors: [warm.opacity((0.25 + 0.45 * v.sun) * sunW), warm.opacity(0)]),
                                            center: c, startRadius: r * 0.5, endRadius: halo))
             ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
                      with: .color(warm.opacity((0.55 + 0.45 * v.sun) * sunW)))
         }
-        let moonW = moonAmt * seen
+        let moonW = max(0, 2 * moonAmt - 1) * seen
         if moonW > 0.01 {
             let r = base * 0.062
             let halo = r * (2.6 + 1.6 * v.sun)
@@ -359,7 +375,7 @@ struct ZMSceneLook {
         fogBands(&ctx, w, h, t: t)
         if let scene {
             let geo = ZMSceneGeometry(scene: scene, size: size)
-            smoke(&ctx, from: geo.chimneyTop, scale: geo.cabinScale, h: h, t: t)
+            if v.reveal > 1.5 { smoke(&ctx, from: geo.chimneyTop, scale: geo.cabinScale, h: h, t: t) }   // no cabin yet, no smoke
             if gust > 0.02 {   // spindrift: snow torn off the summit
                 let s = geo.summit
                 let len = w * 0.2 * gust

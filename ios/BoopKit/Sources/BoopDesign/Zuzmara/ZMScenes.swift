@@ -42,13 +42,17 @@ struct ZMSceneGeometry {
         let w = size.width, h = size.height
         // (base, amplitude, seed, peaks) — the first ridge carries the trail
         let specs: [(CGFloat, CGFloat, Int, Int)] = switch scene {
-        case .ma: [(0.56, 0.20, 1, 5), (0.68, 0.14, 2, 4)]
-        case .etel: [(0.58, 0.10, 4, 3)]
-        case .naplo: [(0.58, 0.12, 6, 4)]
-        case .edzes: [(0.50, 0.30, 8, 3), (0.70, 0.16, 9, 5)]
-        case .test: [(0.60, 0.08, 11, 4)]
+        case .ma: []
+        case .etel: [(0.62, 0.22, 4, 3)]
+        case .naplo: [(0.60, 0.26, 6, 4)]
+        case .edzes: [(0.52, 0.32, 8, 3), (0.72, 0.20, 9, 5)]
+        case .test: [(0.60, 0.22, 11, 4)]
         }
-        let all = specs.map { Ridge(base: $0.0, points: Self.points(w, h, base: $0.0, amp: $0.1, seed: $0.2, peaks: $0.3)) }
+        // Ma's range is composed by hand (four massifs, the highest left of the middle, a gap where the sun stands)
+        let ma: [(CGFloat, CGFloat)] = [(0, 0.60), (0.10, 0.47), (0.20, 0.61), (0.33, 0.365), (0.45, 0.60), (0.555, 0.45),
+                                        (0.69, 0.61), (0.865, 0.405), (1, 0.57)]
+        let all = scene == .ma ? [Ridge(base: 0.70, points: ma.map { CGPoint(x: w * $0.0, y: h * $0.1) })]
+            : specs.map { Ridge(base: $0.0, points: Self.points(w, h, base: $0.0, amp: $0.1, seed: $0.2, peaks: $0.3)) }
         ridges = all
         let first = all[0].points
         let peaks = stride(from: 1, to: first.count - 1, by: 2).map { first[$0] }
@@ -61,7 +65,7 @@ struct ZMSceneGeometry {
         summit = top
 
         let (fx, fy, k): (CGFloat, CGFloat, CGFloat) = switch scene {
-        case .ma: (0.80, 0.886, 0.066)
+        case .ma: (0.655, 0.846, 0.078)   // between two of the Ma hero's dials
         case .etel: (0.79, 0.866, 0.066)
         case .naplo: (0.80, 0.664, 0.044)
         case .edzes: (0.86, 0.905, 0.062)
@@ -134,22 +138,22 @@ extension ZMSceneLook {
         case .ma:
             var farLayer = ctx
             farLayer.opacity = zmRamp(v.reveal, 0, 1)   // onboarding: the far ridge is the first thing drawn
-            ridge(&farLayer, geo.ridges[0], w, h, color: far, cap: true, glow: 1)
+            range(&farLayer, geo.ridges[0], w, h, snowy: 1, glow: 1)
             trail(&ctx, geo, size)
             veil(&ctx, w, h, from: 0.28, amount: 0.8)
+            valleyMist(&farLayer, w, h, from: 0.45, to: 0.74, amount: 0.50)
             let nearAmt = zmRamp(v.reveal, 1, 2)   // onboarding: the near land is drawn in from stage 2
             if nearAmt > 0.005 {
                 var c = ctx
                 c.opacity = nearAmt
-                ridge(&c, geo.ridges[1], w, h, color: mid, cap: true, glow: 0.5)
+                wood(&c, w, h, lean: lean)
                 veil(&c, w, h, from: 0.42, amount: 0.55)
-                spruces(&c, w, h, base: 0.84, count: 16, height: 0.16, seed: 3, lean: lean)
+                clearing(&c, w, h, lean: lean)
                 cabin(&c, geo)
                 veil(&c, w, h, from: 0.5, amount: 0.45)
-                foreground(&c, w, h, base: 0.88)
             }
         case .etel:
-            ridge(&ctx, geo.ridges[0], w, h, color: far, cap: true, glow: 1)
+            range(&ctx, geo.ridges[0], w, h, snowy: 1, glow: 1)
             trail(&ctx, geo, size)
             veil(&ctx, w, h, from: 0.30, amount: 0.75)
             hills(&ctx, w, h, base: 0.74, amp: 0.06, color: mid.opacity(0.8))
@@ -159,7 +163,7 @@ extension ZMSceneLook {
             veil(&ctx, w, h, from: 0.5, amount: 0.45)
             foreground(&ctx, w, h, base: 0.86)
         case .naplo:
-            ridge(&ctx, geo.ridges[0], w, h, color: mid, cap: false, glow: 0.7)
+            range(&ctx, geo.ridges[0], w, h, snowy: 0.75, glow: 0.7)
             trail(&ctx, geo, size)
             veil(&ctx, w, h, from: 0.30, amount: 0.7)
             spruces(&ctx, w, h, base: 0.66, count: 22, height: 0.09, seed: 7, lean: lean)
@@ -168,10 +172,10 @@ extension ZMSceneLook {
             cabin(&ctx, geo, reflect: true)
             veil(&ctx, w, h, from: 0.55, amount: 0.4)
         case .edzes:
-            ridge(&ctx, geo.ridges[0], w, h, color: far, cap: true, glow: 1)
+            range(&ctx, geo.ridges[0], w, h, snowy: 1, glow: 1)
             trail(&ctx, geo, size)
             veil(&ctx, w, h, from: 0.25, amount: 0.8)
-            ridge(&ctx, geo.ridges[1], w, h, color: mid, cap: true, glow: 0.5)
+            range(&ctx, geo.ridges[1], w, h, snowy: 1, glow: 0.5)
             veil(&ctx, w, h, from: 0.42, amount: 0.55)
             path(&ctx, w, h, to: geo.trail[0])
             spruces(&ctx, w, h, base: 0.88, count: 12, height: 0.14, seed: 10, lean: lean)
@@ -179,7 +183,7 @@ extension ZMSceneLook {
             veil(&ctx, w, h, from: 0.5, amount: 0.45)
             foreground(&ctx, w, h, base: 0.90)
         case .test:
-            ridge(&ctx, geo.ridges[0], w, h, color: far.opacity(0.7), cap: false, glow: 0.7)
+            range(&ctx, geo.ridges[0], w, h, snowy: 0.75, glow: 0.7)
             trail(&ctx, geo, size)
             veil(&ctx, w, h, from: 0.35, amount: 0.7)
             spruces(&ctx, w, h, base: 0.64, count: 26, height: 0.07, seed: 12, lean: lean)
@@ -193,39 +197,139 @@ extension ZMSceneLook {
 
     // MARK: pieces
 
-    /// A ridge with snow on every peak; alpenglow (the day's balance) warms its upper slopes and caps.
-    private func ridge(_ ctx: inout GraphicsContext, _ r: ZMSceneGeometry.Ridge, _ w: CGFloat, _ h: CGFloat,
-                       color: Color, cap: Bool, glow weight: Double) {
+    /// A jagged line from `a` to `b` (both ends exact): rock, not a ruler.
+    private func rough(_ a: CGPoint, _ b: CGPoint, _ jitter: CGFloat, _ seed: Int) -> [CGPoint] {
+        let n = max(3, Int(abs(b.x - a.x) / 6))
+        return (0...n).map { i in
+            let t = CGFloat(i) / CGFloat(n)
+            let j = i == 0 || i == n ? 0 : (zmNoise(i, seed) - 0.5) * jitter
+            return CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t + j)
+        }
+    }
+
+    private func poly(_ pts: [CGPoint]) -> Path {
+        var p = Path()
+        p.addLines(pts)
+        p.closeSubpath()
+        return p
+    }
+
+    /// A mountain range: every peak is its own faceted massif — a lit and a shaded face, a ragged snow cap, a few soft
+    /// rock planes. The low ones stand behind. Alpenglow (the day's balance) warms the upper slopes and the caps.
+    private func range(_ ctx: inout GraphicsContext, _ r: ZMSceneGeometry.Ridge, _ w: CGFloat, _ h: CGFloat,
+                       snowy: Double, glow weight: Double) {
         let pts = r.points
-        var body = Path()
-        body.move(to: CGPoint(x: 0, y: h))
-        for p in pts { body.addLine(to: p) }
-        body.addLine(to: CGPoint(x: w, y: h))
-        body.closeSubpath()
-        ctx.fill(body, with: .color(color))
+        let floor = h * r.base
+        var body = pts
+        body += [CGPoint(x: w, y: h), CGPoint(x: 0, y: h)]
+        ctx.fill(poly(body), with: .linearGradient(Gradient(colors: [rockLight, rockMid]),
+                                                   startPoint: CGPoint(x: 0, y: pts.map(\.y).min() ?? 0), endPoint: CGPoint(x: 0, y: floor)))
         let g = v.glow * weight
-        if g > 0.01 {
-            let top = pts.map(\.y).min() ?? 0
-            ctx.fill(body, with: .linearGradient(Gradient(colors: [rose.opacity(0.5 * g), rose.opacity(0)]),
-                                                 startPoint: CGPoint(x: 0, y: top),
-                                                 endPoint: CGPoint(x: 0, y: top + (h * r.base - top) * 0.95)))
+        let veiled = (1 - 0.45 * overcast) * (1 - 0.5 * v.fog) * snowy
+        let order = stride(from: 1, to: pts.count - 1, by: 2).sorted { pts[$0].y > pts[$1].y }
+        for i in order {
+            let p = pts[i], tall = max(1, floor - p.y)
+            let lw = (p.x - pts[i - 1].x) * 1.45, rw = (pts[i + 1].x - p.x) * 1.55
+            let j = min(5, tall * 0.045)
+            func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: p.x + (x < 0 ? lw : rw) * x, y: p.y + tall * y) }
+            let foot0 = at(-1, 1), foot1 = at(1, 1), s0 = at(-0.37, 0.37), s1 = at(0.38, 0.36), edge = at(0.09, 0.52)
+            let left = rough(foot0, s0, j, i * 7 + 1) + rough(s0, p, j, i * 7 + 2)
+            let right = rough(p, s1, j, i * 7 + 3) + rough(s1, foot1, j, i * 7 + 4)
+            let face = poly(left + right)
+            ctx.fill(face, with: .linearGradient(Gradient(colors: [rockLight, rockMid]),
+                                                 startPoint: p, endPoint: CGPoint(x: p.x, y: p.y + tall * 1.1)))
+            ctx.fill(poly(right + [at(0.13, 1), at(-0.06, 0.63), edge]), with: .color(rockMid.opacity(0.72)))
+            var planes = ctx
+            planes.clip(to: face)
+            for k in 0..<8 {
+                let t = 0.24 + 0.6 * zmNoise(k, i * 11 + 5)
+                let q = at(-t * 0.9, t)
+                planes.fill(poly([q, CGPoint(x: q.x + lw * 0.17, y: q.y - tall * 0.11), CGPoint(x: q.x + lw * 0.10, y: q.y + tall * 0.06),
+                                  CGPoint(x: q.x - lw * 0.21, y: q.y + tall * 0.22)]),
+                            with: .color((k % 2 == 0 ? rockMid : snow).opacity(0.14)))
+            }
+            let cap = poly(rough(s0, p, j, i * 7 + 2) + rough(p, s1, j, i * 7 + 3)
+                + [at(0.17, 0.23), at(0.13, 0.32), at(0.07, 0.23), at(-0.06, 0.49), at(-0.045, 0.27), at(-0.21, 0.37), at(-0.15, 0.24)])
+            if g > 0.01 {
+                ctx.fill(face, with: .linearGradient(Gradient(colors: [rose.opacity(0.5 * g), rose.opacity(0)]),
+                                                     startPoint: p, endPoint: CGPoint(x: p.x, y: p.y + tall * 0.95)))
+            }
+            // caps fade with the range into overcast and fog instead of floating on their own
+            ctx.fill(cap, with: .color(peakSnow.opacity((night ? 0.80 : 0.96) * veiled)))
+            ctx.fill(poly([p, edge, at(0.07, 0.27), at(0.25, 0.31)]), with: .color(rockLight.opacity(0.55 * veiled)))
+            if g > 0.01 { ctx.fill(cap, with: .color(rose.opacity(0.6 * g))) }
         }
-        guard cap else { return }
-        for i in stride(from: 1, to: pts.count - 1, by: 2) {   // a small cap below each summit
-            let p = pts[i], l = pts[i - 1], rt = pts[i + 1]
-            let t: CGFloat = 0.28
-            var capPath = Path()
-            capPath.move(to: p)
-            capPath.addLine(to: CGPoint(x: p.x + (rt.x - p.x) * t, y: p.y + (rt.y - p.y) * t))
-            capPath.addLine(to: CGPoint(x: p.x + (rt.x - p.x) * t * 0.55, y: p.y + (rt.y - p.y) * t * 0.8))
-            capPath.addLine(to: CGPoint(x: p.x + (l.x - p.x) * t * 0.35, y: p.y + (l.y - p.y) * t * 0.9))
-            capPath.addLine(to: CGPoint(x: p.x + (l.x - p.x) * t, y: p.y + (l.y - p.y) * t))
-            capPath.closeSubpath()
-            // caps fade with the ridge into overcast and fog instead of floating on their own
-            let veiled = (1 - 0.5 * overcast) * (1 - 0.55 * v.fog)
-            ctx.fill(capPath, with: .color(snow.opacity((night ? 0.55 : 0.85) * veiled)))
-            if g > 0.01 { ctx.fill(capPath, with: .color(rose.opacity(0.6 * g))) }
+    }
+
+    /// The pale air standing in the valley at the foot of the range (always there, a breath of it; fog has its own veils).
+    private func valleyMist(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat, from top: CGFloat, to bottom: CGFloat, amount: Double) {
+        let rect = CGRect(x: 0, y: h * top, width: w, height: h * (1 - top))
+        let a = amount * (night ? 0.5 : 1) * (1 - 0.5 * nightAmt)
+        let peak = (bottom - top) / (1 - top)   // thickest at `bottom`, then thinning out: never a cut edge
+        ctx.fill(Path(rect), with: .linearGradient(
+            Gradient(stops: [.init(color: peakSnow.opacity(0), location: 0), .init(color: peakSnow.opacity(a), location: peak),
+                             .init(color: peakSnow.opacity(0), location: 1)]),
+            startPoint: rect.origin, endPoint: CGPoint(x: 0, y: rect.maxY)))
+    }
+
+    /// Ma's wooded foothill: a soft slope under a close line of small, far pines.
+    private func wood(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat, lean: CGFloat) {
+        func line(_ f: CGFloat) -> CGFloat { h * (0.655 + 0.030 * sin(f * 5.2) - 0.07 * pow(abs(f - 0.5) * 2, 2)) }
+        var hill = (0...40).map { CGPoint(x: w * CGFloat($0) / 40, y: line(CGFloat($0) / 40)) }
+        hill += [CGPoint(x: w, y: h), CGPoint(x: 0, y: h)]
+        var trees = Path()
+        for i in 0..<110 {
+            let f = CGFloat(i) / 109
+            trees.addPath(Self.pine(CGPoint(x: w * f, y: line(f) + h * 0.018), tall: h * (0.020 + 0.042 * zmNoise(i, 61)), lean: lean))
         }
+        let tone = GraphicsContext.Shading.linearGradient(Gradient(colors: [rockMid.mix(with: pineFar, by: 0.45), pineFar]),
+                                                          startPoint: CGPoint(x: 0, y: h * 0.58), endPoint: CGPoint(x: 0, y: h * 0.80))
+        ctx.fill(poly(hill), with: tone)
+        ctx.fill(trees, with: tone)
+        valleyMist(&ctx, w, h, from: 0.60, to: 0.80, amount: 0.30)
+    }
+
+    /// Ma's clearing: a dark treeline that rises toward both sides like a frame, then the snow field.
+    private func clearing(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat, lean: CGFloat) {
+        func line(_ f: CGFloat) -> CGFloat { h * (0.835 - 0.075 * pow(abs(f - 0.525) / 0.525, 2)) }
+        var bank = (0...40).map { CGPoint(x: w * CGFloat($0) / 40, y: line(CGFloat($0) / 40)) }
+        bank += [CGPoint(x: w, y: h), CGPoint(x: 0, y: h)]
+        var back = Path(), front = Path()
+        for i in 0..<74 {
+            let f = (CGFloat(i) + zmNoise(i, 71)) / 74
+            let tall = h * (0.030 + 0.062 * zmNoise(i, 72)) * (1 + 1.5 * abs(f - 0.46))
+            let tree = Self.pine(CGPoint(x: w * f, y: line(f) + h * 0.012), tall: tall, lean: lean * (0.8 + 0.4 * zmNoise(i, 73)))
+            if i % 4 == 0 { back.addPath(tree) } else { front.addPath(tree) }
+        }
+        ctx.fill(back, with: .color(pineFar.mix(with: pineNear, by: 0.5)))
+        ctx.fill(poly(bank), with: .color(pineNear))
+        ctx.fill(front, with: .color(pineNear))
+        func field(_ l: CGFloat, _ c0: CGFloat, _ c1: CGFloat, _ r: CGFloat, _ color: Color) {
+            var p = Path()
+            p.move(to: CGPoint(x: 0, y: h))
+            p.addLine(to: CGPoint(x: 0, y: h * l))
+            p.addCurve(to: CGPoint(x: w, y: h * r), control1: CGPoint(x: w * 0.33, y: h * c0), control2: CGPoint(x: w * 0.66, y: h * c1))
+            p.addLine(to: CGPoint(x: w, y: h)); p.closeSubpath()
+            ctx.fill(p, with: .color(color))
+        }
+        field(0.815, 0.85, 0.83, 0.812, peakSnow.mix(with: rockMid, by: night ? 0.55 : 0.04))
+        field(0.825, 0.89, 0.82, 0.885, rockLight.mix(with: rockMid, by: night ? 0.6 : 0))
+        field(0.890, 0.84, 0.93, 0.895, rockMid)
+    }
+
+    /// One pine with drooping tiers, 100 units tall, its foot at the origin.
+    private static let pineShape: [CGPoint] = [
+        (-1, 0), (-1, -12), (-16, -10), (-10, -17), (-19, -15), (-10, -25), (-16, -23), (-8, -35), (-14, -32), (-6, -46), (-12, -42),
+        (-5, -56), (-10, -53), (-3, -70), (-7, -67), (-2, -82), (-4, -80), (0, -100), (5, -78), (3, -81), (8, -63), (4, -68), (11, -50),
+        (6, -55), (13, -38), (8, -42), (16, -27), (9, -30), (18, -17), (13, -18), (20, -9), (1, -12), (1, 0),
+    ].map { CGPoint(x: $0.0, y: $0.1) }
+
+    static func pine(_ foot: CGPoint, tall: CGFloat, lean: CGFloat) -> Path {
+        let k = tall / 100
+        var p = Path()
+        p.addLines(pineShape.map { CGPoint(x: foot.x + ($0.x - $0.y * lean) * k, y: foot.y + $0.y * k) })
+        p.closeSubpath()
+        return p
     }
 
     /// Fog between the layers: each veil makes everything behind it paler (clarity → sharp, no veil).
@@ -320,33 +424,23 @@ extension ZMSceneLook {
         ctx.fill(p, with: .color(color))
     }
 
-    /// Spruces in three stacked tiers; the wind (stress) leans them, each a little differently.
+    /// A line of pines; the wind (stress) leans them, each a little differently. `count` sets the rhythm, a second,
+    /// smaller and paler row fills the gaps behind.
     private func spruces(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat, base: CGFloat, count: Int, height: CGFloat,
                          seed: Int, lean: CGFloat) {
-        for i in 0..<count {
-            let jitter = zmNoise(i, seed)
-            let cx = w * (CGFloat(i) + 0.3 + 0.4 * jitter) / CGFloat(count)
-            let tall = h * height * (0.6 + 0.6 * zmNoise(i + 3, seed))
-            let b = h * base + h * 0.01 * jitter
-            let k = lean * (0.8 + 0.4 * zmNoise(i, seed + 17))
-            func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x + (b - y) * k, y: y) }
-            var tree = Path()
-            for t in 0..<3 {   // three stacked tiers: a spruce, not a triangle
-                let top = b - tall + tall * CGFloat(t) * 0.26
-                let bottom = b - tall * (0.42 - CGFloat(t) * 0.21)
-                let half = tall * (0.16 + CGFloat(t) * 0.07)
-                tree.move(to: at(cx, top))
-                tree.addLine(to: at(cx + half, bottom))
-                tree.addLine(to: at(cx - half, bottom))
-                tree.closeSubpath()
+        func row(_ n: Int, _ scale: CGFloat, _ s: Int) -> Path {
+            var all = Path()
+            for i in 0..<n {
+                let jitter = zmNoise(i, s)
+                let f = (CGFloat(i) + 0.2 + 0.6 * jitter) / CGFloat(n)
+                all.addPath(Self.pine(CGPoint(x: w * f, y: h * base + h * 0.008 * jitter),
+                                      tall: h * height * scale * (0.5 + 0.6 * zmNoise(i + 3, s)) * (0.85 + 0.5 * abs(f - 0.5)),
+                                      lean: lean * (0.8 + 0.4 * zmNoise(i, s + 17))))
             }
-            tree.addRect(CGRect(x: cx - tall * 0.02, y: b - tall * 0.05, width: tall * 0.04, height: tall * 0.06))
-            ctx.fill(tree, with: .color(near.opacity(0.92)))
-            var frost = Path()   // frost on the tiers' upper edges
-            frost.move(to: at(cx, b - tall))
-            frost.addLine(to: at(cx + tall * 0.09, b - tall * 0.78))
-            ctx.stroke(frost, with: .color(snow.opacity(0.55)), lineWidth: max(1, tall * 0.03))
+            return all
         }
+        ctx.fill(row(count * 2, 0.75, seed + 40), with: .color(pineFar.mix(with: pineNear, by: 0.35)))
+        ctx.fill(row(count * 2, 1.05, seed), with: .color(pineNear))
     }
 
     private func birches(_ ctx: inout GraphicsContext, _ w: CGFloat, _ h: CGFloat, base: CGFloat, count: Int, seed: Int, lean: CGFloat) {

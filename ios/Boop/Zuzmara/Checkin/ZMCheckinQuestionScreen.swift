@@ -122,6 +122,8 @@ struct ZMCheckinQuestionScreen: View {
             .frame(width: 44, alignment: .leading)
             Spacer(minLength: 4)
             ZMCheckinSteps(count: questions.count, index: index)
+                .padding(.horizontal, 9).frame(height: 22)
+                .background(Capsule().fill(Color(red: 0.07, green: 0.16, blue: 0.24).opacity(0.36)))
             Spacer(minLength: 4)
             Group {
                 if canQuickExit {
@@ -135,9 +137,9 @@ struct ZMCheckinQuestionScreen: View {
                     .buttonStyle(ZMPressStyle())
                     .disabled(saving)
                 } else {
-                    Text(trailingLabel).font(.footnote.weight(.medium)).foregroundStyle(.white.opacity(0.92))
-                        .shadow(color: .black.opacity(0.35), radius: 3)
-                        .lineLimit(1).minimumScaleFactor(0.8)
+                    ZMCheckinGlassCapsule {
+                        Text(trailingLabel).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                    }
                 }
             }
             .frame(minWidth: 44, alignment: .trailing)
@@ -153,25 +155,26 @@ struct ZMCheckinQuestionScreen: View {
         return ZMCheckinGlassCapsule {
             HStack(spacing: 7) {
                 ZMWeatherGlyph(ZMDayWeather.kind(w), size: 17, weight: 1.5)
-                Text("\(Self.partOfDay) · \(ZMDayWeather.word(w))").font(.footnote.weight(.semibold)).lineLimit(1)
+                Text(chipWords(w)).font(.footnote.weight(.semibold)).lineLimit(1)
                     .minimumScaleFactor(0.8).contentTransition(.interpolate)
             }
         }
         .animation(ZMMotion.resolve(ZMMotion.weather, reduce: reduce), value: ZMDayWeather.sky(w))
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement()
-        .accessibilityLabel("\(Self.partOfDay), eddigi időjárásod: \(ZMDayWeather.word(w))")
+        .accessibilityLabel("\(partOfDay.map { $0 + ", " } ?? "")eddigi időjárásod: \(ZMDayWeather.word(w))")
     }
 
-    /// The part of the day the run is in (the hero chip names it next to the weather).
-    private static var partOfDay: String {
-        switch Calendar.current.component(.hour, from: BoopClock.now()) {
-        case ..<5: "Éjjel"
-        case 5..<11: "Reggel"
-        case 11..<14: "Délben"
-        case 14..<18: "Délután"
-        default: "Este"
-        }
+    /// The part of the day this check-in belongs to, from its own label („Délután · 16:02", „PÓTLÁS · ESTE"), never
+    /// from the clock: a late or catch-up run keeps its slot's name.
+    private var partOfDay: String? {
+        ["Reggel", "Délben", "Délután", "Este"].first { trailingLabel.localizedCaseInsensitiveContains($0) }
+    }
+
+    /// The weather's word, led by the part of the day once the bar no longer shows it.
+    private func chipWords(_ w: ZMWeather) -> String {
+        guard canQuickExit, let partOfDay else { return ZMDayWeather.word(w) }
+        return "\(partOfDay) · \(ZMDayWeather.word(w))"
     }
 
     // MARK: - the question

@@ -114,3 +114,15 @@ valódi adat tart; a szövegritkítás szabályai érvényesek maradtak.
 - A minta hős-sorában látható dátum-sapka, a „Jó erőben vagy." mondat és bármilyen értelmező szöveg: nincs mögötte adat,
   nem találtunk ki egészségi mutatót.
 - A makró-sávok az Étel csempén: a mintán nincsenek; a hely a ívmérőé.
+
+### Codex-átvétel 1, második kör: a táj és a színek
+
+Az első kör a szerkezetet hozta át, a képet nem: a táj szürke maradt. Ezért az öt ablakjelenet rajza újra készült
+(`ZMScenes.swift`, `ZMWeather.swift`), a minta alapján, továbbra is kódban és az időjárás-réteggel együtt:
+
+- **Hegyek:** minden csúcs külön, lapokból álló tömb (napos és árnyékos oldal, rongyos hósapka, szikla-síkok).
+- **Erdő:** lelógó ágú fenyők, távoli apró erdősor, oldalt magasodó sötét fasor, hómező. A Ma háza két tárcsa közé került.
+- **Ég:** a Ma reggele kékből barackszínbe megy, a Napló alkonyi; a nap és a hold soha nincs fent egyszerre.
+- **Fátyol:** az ablakok sötétítése csak az alsó felükön van; a Ma fejlécén nappal sötét, éjjel fehér a szöveg (`skyIsDark`).
+- **Számlap-figurák:** saját színükben (a keksz keksz, a rugó kék), nem szürkítve.
+- **Napszak-címke:** a bejelentkezés saját napszakát írja, nem az óráét; az első kérdésen csak az időjárást, mert a napszak ott már fent áll.

@@ -123,18 +123,19 @@ public struct ZMWindow<Content: View>: View {
     let scene: ZMScene
     let height: CGFloat
     let weather: ZMWeather?
+    let veil: Double
     let content: Content
     @Environment(\.zmWeather) private var shared
-    public init(_ scene: ZMScene, height: CGFloat = 180, weather: ZMWeather? = nil, @ViewBuilder content: () -> Content) {
-        self.scene = scene; self.height = height; self.weather = weather; self.content = content()
+    public init(_ scene: ZMScene, height: CGFloat = 180, weather: ZMWeather? = nil, veil: Double = 0.66, @ViewBuilder content: () -> Content) {
+        self.scene = scene; self.height = height; self.weather = weather; self.veil = veil; self.content = content()
     }
     public var body: some View {
         ZStack(alignment: .bottomLeading) {
             ZMWindowArt(scene: scene, weather: weather ?? shared)
-            // a deep slate veil from a fifth of the way down, so white words read over snow as well as over pines
-            LinearGradient(stops: [.init(color: .clear, location: 0.18),
-                                   .init(color: ZM.hex(0x0B1A28, 0.30), location: 0.48),
-                                   .init(color: ZM.hex(0x0B1A28, 0.66), location: 1)],
+            // a slate veil over the lower half, so white words read over snow as well as over pines
+            LinearGradient(stops: [.init(color: .clear, location: 0.36),
+                                   .init(color: ZM.hex(0x0B1A28, veil * 0.42), location: 0.62),
+                                   .init(color: ZM.hex(0x0B1A28, veil), location: 1)],
                            startPoint: .top, endPoint: .bottom)
             content.padding(16).environment(\.zmOnSlate, false).foregroundStyle(.white)
         }

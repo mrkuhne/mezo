@@ -23,10 +23,10 @@ struct ZMCheckinWindow<Content: View>: View {
         ZStack(alignment: .bottom) {
             ZMWindowArt(scene: scene, weather: weather)
                 .frame(maxWidth: .infinity).frame(height: height).clipped()
-            LinearGradient(colors: [zmCheckinSlate(0.40), .clear], startPoint: .top, endPoint: .init(x: 0.5, y: 0.30))
+            LinearGradient(colors: [zmCheckinSlate(0.16), .clear], startPoint: .top, endPoint: .init(x: 0.5, y: 0.26))
                 .allowsHitTesting(false)
-            LinearGradient(stops: [.init(color: .clear, location: 0.30),
-                                   .init(color: zmCheckinSlate(veil * 0.45), location: 0.62),
+            LinearGradient(stops: [.init(color: .clear, location: 0.42),
+                                   .init(color: zmCheckinSlate(veil * 0.38), location: 0.68),
                                    .init(color: zmCheckinSlate(veil), location: 1)],
                            startPoint: .top, endPoint: .bottom)
                 .allowsHitTesting(false)
@@ -238,7 +238,7 @@ struct ZMCheckinArcTicks: Shape {
 }
 
 /// The check-in's answer dial in the Zúzmara look: a ring of frost ticks lit up to the answer, a bright notch at the
-/// value, the item's own figure small in the middle (white and glacier blue), the value as a thin numeral in the
+/// value, the item's own figure small in the middle (in its own colours), the value as a thin numeral in the
 /// ring's open gap. The touch maths are `CheckinDial`'s, line for line: drag up/down (26 pt a step) or tap a point of
 /// the arc (`CheckinDial.tapValue`), a firm haptic click each step, VoiceOver adjustable ±1.
 struct ZMCheckinTickDial: View {
@@ -274,7 +274,7 @@ struct ZMCheckinTickDial: View {
             if let figure {
                 let k = size * 0.50 / 140
                 CheckinFigure(kind: figure, value: chosen ? value : 5, hue: ZM.glacier, variant: variant)
-                    .saturation(0.18).brightness(scheme == .dark ? 0.02 : -0.10).contrast(1)
+                    .saturation(scheme == .dark ? 0.85 : 0.95)
                     .scaleEffect(k)
                     .frame(width: 140 * k, height: 140 * k)
                     .offset(y: -size * 0.03)

@@ -32,6 +32,8 @@ struct ZMMaPage: View {
     @Environment(SzakertokStore.self) private var szakertok: SzakertokStore?
     @Environment(HabitStore.self) private var szokasok: HabitStore?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.zmWeather) private var weather
+    @Environment(\.colorScheme) private var scheme
 
     @State private var szokasokRoom = false
     @State private var szokasWizard: SzWizardLaunch?
@@ -300,22 +302,24 @@ struct ZMMaPage: View {
         let rings = dailyScores(brief)
         let night = rings.first { $0.kind == .alvas && $0.percent != nil }.flatMap { $0.caption.isEmpty ? nil : $0.caption }
         let nightLine = night.map { "\(isToday ? "Az éjjel" : "Aznap éjjel") \($0) alvás jött össze." }
-        return ZMWindow(.ma, height: 340) {
+        // slate words on the light morning sky, white ones on the night
+        let words: Color = (weather ?? .calm).skyIsDark(night: scheme == .dark) ? .white : Color(red: 0.07, green: 0.16, blue: 0.24)
+        return ZMWindow(.ma, height: 344, veil: 0.80) {
             VStack(alignment: .leading, spacing: 0) {
                 Button { messageOpen = true } label: {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 8) {
-                            ZMGlyphView(.atlas, size: 16).foregroundStyle(.white)
+                            ZMGlyphView(.atlas, size: 16).foregroundStyle(words)
                             Text(isToday ? "Atlas" : "Atlas · aznap")
-                                .font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
+                                .font(.caption.weight(.semibold)).foregroundStyle(words.opacity(0.85))
                         }
                         Text(head.isEmpty ? "Atlas üzenete" : head)
-                            .font(.system(.title, design: .serif).weight(.medium)).foregroundStyle(.white)
+                            .font(.system(.title, design: .serif).weight(.medium)).foregroundStyle(words)
                             .lineLimit(3).minimumScaleFactor(0.7)
                             .fixedSize(horizontal: false, vertical: true)
                         if let nightLine {
                             Text(nightLine).font(.system(.subheadline, design: .serif).italic())
-                                .foregroundStyle(.white.opacity(0.9)).lineLimit(2).minimumScaleFactor(0.8)
+                                .foregroundStyle(words.opacity(0.9)).lineLimit(2).minimumScaleFactor(0.8)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -342,12 +346,6 @@ struct ZMMaPage: View {
                 .environment(\.colorScheme, .light)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            // a deeper veil under the dials, so the white ticks and numbers read over snow as well as over pines
-            .background(alignment: .bottom) {
-                LinearGradient(colors: [.clear, Color(red: 0.04, green: 0.10, blue: 0.16).opacity(0.72)],
-                               startPoint: .top, endPoint: .bottom)
-                    .frame(height: 200).padding(-16).allowsHitTesting(false)
-            }
         }
     }
 
