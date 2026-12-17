@@ -987,3 +987,13 @@ databaseChangeLog:
       rollback:
         - sql:
             sql: alter table learned_fact drop column replaces_fact_id;
+  - changeSet:
+      id: "1.1.0:202612171000_mezo-r36n9.485.3_forget_veto_embedding"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            path: script/202612171000_mezo-r36n9.485.3_forget_veto_embedding.sql
+      rollback:
+        - sql:
+            sql: alter table memory_forget_veto drop column embedding_version; alter table memory_forget_veto drop column embedding;

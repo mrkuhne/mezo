@@ -22,7 +22,12 @@ legrelevánsabb darabokat.
    összefoglaló. Ezek is az emlékezetbe kerülnek.
 3. **Visszakeresés:** négy kereső fut egyszerre — jelentés szerinti, szöveges, a tények között, és egy kapcsolati háló
    („ki/mi mivel függ össze”). Az eredményeket egy közös rangsorba fésüli, és csak annyit ad tovább, amennyi a keretbe fér.
-4. **Elfelejtés:** a „ezt ne jegyezd meg” kérésre a szöveg nem kerül be, és vissza sem hívható.
+4. **Elfelejtés:** a „ezt ne jegyezd meg” kérésre a szöveg nem kerül be, és vissza sem hívható. A beszélgetés
+   menüjének „Elfelejt és töröl” gombja 2026-12-17 óta valóban működik (korábban hibát adott). Kikapcsolt, kész
+   bővítés (Atlas 1.3): angolul is érti („Forget that.”); idézetben vagy elmesélt mondatban („a főnököm azt írta:
+   ne jegyezd meg”) nem felejt; a „felejts el mindent” kérésre visszakérdez, mire gondolsz; a felejtés azonnal eléri
+   a napi és heti összefoglalókat, a beszélgetés előzményét és az emlékszeleteket is; és egy átfogalmazott
+   újramondást (például „Dorka, a kishúgom…”) sem tanul meg újra.
 5. Minden keresés naplózva van (30 napig), hogy utólag ellenőrizhető legyen.
 
 **B0 javítás (2026-11-11):** a lenyomatokat készítő Google-keret 2026-10-21-én kifogyott, ezért három hétig új emlék nem
@@ -44,6 +49,8 @@ mert Boop későbbi AI-funkciói erre épülnek.
 | `mezo.companion.memory-platform.reranker.enabled` | AI-alapú újrarangsorolás be/ki | ki |
 | `mezo.companion.summary.cron` | A napi összefoglaló ideje | minden nap 02:20 |
 | `mezo.companion.consolidation.weekly-cron` / `monthly-cron` | Heti és havi összefoglaló ideje | hétfő 03:30 / hó 1. 03:50 |
+| `mezo.companion.atlas.forget-v2` | A teljes körű felejtés (angol, idézet-védelem, összefoglalók, újratanulás elleni őr) | ki (élesítés a szakasz végén) |
+| `mezo.companion.atlas.forget-veto-similarity` | Mennyire hasonló új mondat számít egy elfelejtett átfogalmazásának | 0,88 |
 
 ## Adattáblák
 | Tábla | Mit tárol |

@@ -69,6 +69,8 @@ class LearningPauseRegistryTest {
             Map.entry("io.mrkuhne.mezo.feature.companion.service.merge.FactMergeJob", maintains()),
             Map.entry("io.mrkuhne.mezo.feature.companion.graph.service.GraphPromotionListener", maintains()),
             Map.entry("io.mrkuhne.mezo.feature.companion.memory.service.MemoryProjectionListener", maintains()),
+            // Atlas 1.3: rewrites derived copies after a forget from what remains (no new knowledge; profile skipped on a paused day)
+            Map.entry("io.mrkuhne.mezo.feature.companion.service.ForgetPropagationListener", maintains()),
             Map.entry("io.mrkuhne.mezo.feature.companion.memory.service.MemoryReembeddingJob", maintains()),
             Map.entry("io.mrkuhne.mezo.feature.character.service.chat.TeamChatFactMirrorListener", maintains()),
             // ---- NEUTRAL: creates no knowledge (notifications, plans, reactions to logged numbers, metrics, retention,

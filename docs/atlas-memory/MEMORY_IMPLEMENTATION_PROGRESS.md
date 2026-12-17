@@ -9,10 +9,10 @@
 | | |
 |---|---|
 | Current phase | **1 — Megbízható alap** (plan **approved** 2026-12-14) |
-| Next slice | **1.3 Felejtés végig** (`mezo-r36n9.485.3`) — new session, `/atlas-memoria`. 1.2 done 2026-12-16. |
+| Next slice | **1.4 Bizalom és biztonság** (`mezo-r36n9.485.4`) — new session, `/atlas-memoria`. 1.3 done 2026-12-17. |
 | Phase plan | [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md) |
 | Waits on the owner | nothing until the phase-1 review (switch-on request) |
-| Switches in production | 6 Atlas switches (`mezo.companion.atlas.*`), all **off**; 1.2 reads `current-rule` + `supersede-on-correction` |
+| Switches in production | 6 Atlas switches (`mezo.companion.atlas.*`), all **off**; 1.2 reads `current-rule` + `supersede-on-correction`, 1.3 `forget-v2` (+ `forget-veto-similarity` 0.88) |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
 
@@ -122,3 +122,34 @@ phase-1 plan session must review it and reuse what holds up** (re-test everythin
 - **Switches:** `current-rule`, `supersede-on-correction` — off in production; switch-on request at the phase-1 review.
 - **Follow-ups:** `mezo-r36n9.485.20` (iOS „ezt váltja” line).
 
+### 2026-12-17 · 1.3 Felejtés végig · merge MERGE_SHA (mezo-r36n9.485.3)
+- **Unswitched (F04):** the iPhone drawer's „Elfelejt és töröl” works — `forget-learned` takes no body; before, it threw
+  and nothing was forgotten. **Behind `forget-v2`:** English and quote-aware forget intent (a request must open a
+  clause; quoted / reported / translated / hypothetical words never forget); „felejtsd el mindent” asks for the scope;
+  the forgotten turn and its replies leave the model's history and the history tool; after a forget: proposals purged,
+  veto embedded, daily / week / month summaries rewritten, memory items suppressed, graph + profile rebuilt; relearn
+  guard (paraphrase ≥ 0.88, or a word-for-word restatement) drops the fact and forgets the restating message;
+  retrieval-audit retention over every owner (F07). Migration `202612171000_…_forget_veto_embedding`.
+- **Numbers (deterministic):** row `current-rule+supersede+forget-v2` — currentFactAccuracy **0.994**, quotedForgetKept
+  0.5 → **1.0**, forgottenResurfacing 164 → **0**, runnerErrors 0; all-off 164 → **148** (the drawer fix); every other
+  metric unchanged. Full backend suite 10 861 tests (one flaky photo test green on rerun); `ArchitectureTest` green.
+- **Eltérések a tervtől:**
+  - No turn-link column: the existing forgotten-turn pairing (latest user row before the reply) is reused.
+  - Paraphrase is simulated in the deterministic suite (eval-only embedding at cosine ≈ 0.92); the 0.88 threshold is
+    tuned on paid run 2. The summaries surface is covered by `ForgetV2IT`, not by the suite.
+  - A stale week/month summary is hard-deleted right before its rewrite (`uq_period_summary` is a full constraint);
+    a rung left behind by a crashed propagation heals on its next rewrite.
+  - „Forget everything” forgets nothing and asks which scope (previous message / conversation / everything learned).
+  - A relearned message is forgotten as a turn, but the other new facts of the same extraction stay proposed.
+  - Proposal purge through JPA (a bulk JDBC update was undone by a later flush); a per-owner database lock
+    serialises propagations; the forget now runs before the turn reads its history.
+  - Added beyond the plan, from the fresh-context review: English clause anchoring („I don't remember that” and
+    "did you forget that?" used to forget the previous message), the month of the day's week is rewritten too, the
+    async projection re-check, word-for-word restatement.
+  - Not fixed here (→ 1.4): tool results stored with a later, unforgotten reply are still replayed in the history
+    window after a forget. Comment on `mezo-r36n9.485.4`.
+  - iOS: no code change; no simulator walk (the drawer fix is server-side, covered by `CompanionTurnMemoryApiIT`;
+    the owner can feel it on the phone after deploy).
+- **Switches:** `forget-v2` (+ `forget-veto-similarity` 0.88) — off in production; switch-on request at the phase-1
+  review together with `current-rule` and `supersede-on-correction`.
+- **Follow-ups:** `mezo-r36n9.485.4` (tool-evidence replay), `mezo-r36n9.485.20` (unchanged).

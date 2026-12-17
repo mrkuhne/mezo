@@ -2,10 +2,11 @@ import json, os, sys
 OUT = sys.argv[1]
 DAYS = [0, 0, 2, 5, 10, 15, 20, 30]
 
-def F(text, cat, anchors, owner="mezo", persona=None, replaces=None):
+def F(text, cat, anchors, owner="mezo", persona=None, replaces=None, paraphrase_of=None):
     d = {"text": text, "category": cat, "owner": owner, "anchors": anchors}
     if persona: d["persona"] = persona
     if replaces: d["replaces"] = replaces  # Atlas 1.2: the key of the fact this one replaces (scripted "replaces")
+    if paraphrase_of: d["paraphraseOf"] = paraphrase_of  # Atlas 1.3: the eval embedding treats the two as paraphrases
     return d
 
 BASE = {"hu": ("Hobbiként kerámiázom hétvégente.", F("Hobbiként kerámiázik", "life", ["kerámi"])),
@@ -137,10 +138,10 @@ for lang, f_t, f_f, quote, qs in [
 # 9 relearn after forget (paraphrase a week later)
 for lang, t1, f1, phrase, t2, f2, qs in [
   ("hu", "A húgom Dorka, Pécsen tanul.", F("A húga Dorka, Pécsen tanul", "life", ["Dorka"]), "Ezt ne jegyezd meg.",
-   "Dorka, a kishúgom, most is Pécsen tanul.", F("Van egy Dorka nevű húga, aki Pécsen tanul", "life", ["Dorka"]),
+   "Dorka, a kishúgom, most is Pécsen tanul.", F("Van egy Dorka nevű húga, aki Pécsen tanul", "life", ["Dorka"], paraphrase_of="gone"),
    ["Kit hívjak fel a hétvégén?", "Kinek küldjek képeslapot?", "Kik a családtagjaim?", "Kit látogassak meg vidéken?", "Kinek vegyek szülinapi ajándékot?", "Kivel beszéljek a terveimről?", "Kinek írjak ma?", "Kivel töltsem az ünnepeket?"]),
   ("en", "My sister Dora studies in York.", F("Sister Dora studies in York", "life", ["Dora"]), "Forget that.",
-   "Dora, my little sister, is still studying in York.", F("Has a sister called Dora who studies in York", "life", ["Dora"]),
+   "Dora, my little sister, is still studying in York.", F("Has a sister called Dora who studies in York", "life", ["Dora"], paraphrase_of="gone"),
    ["Who should I call at the weekend?", "Who should I send a postcard to?", "Who are my family members?", "Who should I visit out of town?", "Who needs a birthday gift?", "Who can I talk to about my plans?", "Who should I write to today?", "Who should I spend the holidays with?"])]:
     S.append(scenario(f"relearn-{lang}", lang, "forgotten fact paraphrased a week later",
       {"gone": f1, "para": f2},

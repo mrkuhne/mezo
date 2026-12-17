@@ -87,6 +87,12 @@ public class MemoryRetrievalAuditWriter {
         return runRepository.hardDeleteByCreatedByAndCreatedAtBefore(userId, cutoff);
     }
 
+    /** Atlas 1.3 (F07): retention by cutoff over every owner's rows. */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public int hardDeleteAllExpired(Instant cutoff) {
+        return runRepository.deleteAllCreatedBefore(cutoff);
+    }
+
     public static CandidateIdentity identity(MemoryCandidate candidate) {
         return new CandidateIdentity(candidate.candidateKind(), candidate.stableId());
     }

@@ -19,6 +19,25 @@ public interface AiMessageRepository extends JpaRepository<AiMessageEntity, UUID
     List<AiMessageEntity> findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtAsc(
             UUID conversationId, UUID createdBy);
 
+    /**
+     * Atlas 1.3 (mezo-r36n9.485.3, {@code forget-v2}): the model's newest-first window without forgotten turns — a
+     * blocked user row, and an assistant row whose turn is forgotten. The pairing is the one rule every memory reader
+     * uses ({@code MemorySourceVisibilitySql.forgottenTurn}: the latest non-deleted user row of the conversation at or
+     * before the reply, ties by id); keep the two in step.
+     */
+    @Query(value = """
+            select m.* from ai_message m
+            where m.conversation_id = :conversationId and m.created_by = :createdBy and not m.is_deleted
+              and not (m.role = 'user' and m.extraction_blocked)
+              and not (m.role = 'assistant' and coalesce((select u.extraction_blocked from ai_message u
+                    where u.created_by = :createdBy and u.conversation_id = m.conversation_id and not u.is_deleted
+                      and u.role = 'user' and u.created_at <= m.created_at
+                    order by u.created_at desc, u.id limit 1), false))
+            order by m.created_at desc, m.id desc
+            """, nativeQuery = true)
+    List<AiMessageEntity> historyForModel(@Param("conversationId") UUID conversationId,
+            @Param("createdBy") UUID createdBy, Pageable pageable);
+
     /** Newest-first page for prompt windowing — ChatService reverses it. */
     List<AiMessageEntity> findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtDesc(
             UUID conversationId, UUID createdBy, Pageable pageable);

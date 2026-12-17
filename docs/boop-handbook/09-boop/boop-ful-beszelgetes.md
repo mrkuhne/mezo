@@ -77,7 +77,8 @@ indíthatsz; ennek az első kérdésed lesz a címe.
   halk sor jelzi. Ha a jelentés szerinti rész épp nem érhető el, a szó szerinti találatok akkor is megjelennek.
   Keresésenként egy fillér töredékébe kerül. A keresett szöveget sehová nem menti el.
   Egy külön beszélgetés hosszú nyomásra átnevezhető vagy törölhető; törlésnél Boop megkérdezi, elfelejtse-e azt is,
-  amit belőle tanult.
+  amit belőle tanult. Az „elfelejt és töröl” 2026-12-17 óta valóban elfelejti (előtte hibát adott, és semmit nem
+  felejtett el).
 - **Boop beállításai** a lista alján: személyiség (Boop saját hangja, Támogató, Tárgyszerű, Adatmániás, Szigorú edző),
   *Lépések kinyitva*, *Javasolt folytatások*, és hogy mit lát Boop (naptár, Apple Health).
 - **Képet is küldhetsz** (2026-12-09): a **+** gomb egy kis lapot nyit — *Fotó* (kamera), *Galéria*, *Étel rögzítése*.

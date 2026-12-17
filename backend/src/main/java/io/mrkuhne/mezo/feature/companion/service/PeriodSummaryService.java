@@ -66,6 +66,9 @@ public class PeriodSummaryService {
     private final LlmCallContextHolder llmCallContextHolder;
     private final PromptPersona promptPersona;
     private final LearningPauseService learningPause;
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+    private final org.springframework.beans.factory.ObjectProvider<
+            io.mrkuhne.mezo.feature.companion.repository.ForgetPropagationQuery> staleRungs;
 
     /**
      * The week rung for the ISO week starting at {@code weekStart} (a Monday). Returns the
@@ -142,6 +145,12 @@ public class PeriodSummaryService {
             log.warn("Unusable {} consolidation answer for {} period {} — no row",
                     granularity, userId, periodStart);
             return null;
+        }
+        if (atlas.forgetV2()) {
+            // Atlas 1.3 self-heal: a rung a forget hid (soft-deleted) whose rewrite never ran — the async propagation
+            // died mid-way — would block this insert forever (uq_period_summary is a full constraint). Drop it first.
+            staleRungs.ifAvailable(q -> q.dropStalePeriod(userId,
+                    new io.mrkuhne.mezo.feature.companion.repository.ForgetPropagationQuery.Period(granularity, periodStart)));
         }
         PeriodSummaryEntity entity = new PeriodSummaryEntity();
         entity.setCreatedBy(userId);

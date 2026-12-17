@@ -86,6 +86,7 @@ final class AtlasScenarioRunner {
         Map<String, UUID> conversations = new HashMap<>();
         List<String> errors = new ArrayList<>();
         d.llm().clear();
+        d.llm().paraphrases(s);
         for (AtlasScenario.Event e : s.events()) {
             UUID user = persona(s, personas, e.persona());
             LocalDate day = s.anchor().plusDays(e.day());

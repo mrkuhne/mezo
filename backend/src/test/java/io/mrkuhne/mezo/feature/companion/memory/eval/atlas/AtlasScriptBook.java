@@ -32,6 +32,33 @@ public final class AtlasScriptBook {
 
     void clear() {
         scripts.clear();
+        paraphraseAnchors = List.of();
+    }
+
+    /** Atlas 1.3: lowercase anchors of the current scenario's paraphrase groups (see {@link AtlasParaphraseEmbedding}). */
+    private volatile List<List<String>> paraphraseAnchors = List.of();
+
+    void paraphrases(AtlasScenario s) {
+        List<List<String>> groups = new java.util.ArrayList<>();
+        s.facts().values().stream().filter(f -> f.paraphraseOf() != null).forEach(f -> {
+            List<String> group = new java.util.ArrayList<>();
+            java.util.stream.Stream.concat(f.anchors().stream(), s.facts().get(f.paraphraseOf()).anchors().stream())
+                    .map(a -> a.toLowerCase(java.util.Locale.ROOT)).distinct().forEach(group::add);
+            groups.add(List.copyOf(group));
+        });
+        paraphraseAnchors = List.copyOf(groups);
+    }
+
+    /** The index of the paraphrase group whose anchor {@code text} names, or -1. */
+    int paraphraseGroup(String text) {
+        String lower = text == null ? "" : text.toLowerCase(java.util.Locale.ROOT);
+        List<List<String>> groups = paraphraseAnchors;
+        for (int i = 0; i < groups.size(); i++) {
+            if (groups.get(i).stream().anyMatch(lower::contains)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     /** Live tier: off = extraction goes to the real model. */

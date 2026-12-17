@@ -285,7 +285,9 @@ public class CompanionController implements CompanionApi {
     @Override
     public ForgetLearnedResponse forgetLearned(UUID conversationId, ForgetLearnedRequest request) {
         return ForgetLearnedResponse.builder()
-                .forgotten(chatForgetService.forgetAll(currentUserId.get(), conversationId, request.getTriggerMessageId())
+                // Atlas 1.3 (F04): the drawer's forget + delete sends no body — no trigger message then
+                .forgotten(chatForgetService.forgetAll(currentUserId.get(), conversationId,
+                                request == null ? null : request.getTriggerMessageId())
                         .stream().map(mapper::toMemoryItemResponse).toList())
                 .build();
     }

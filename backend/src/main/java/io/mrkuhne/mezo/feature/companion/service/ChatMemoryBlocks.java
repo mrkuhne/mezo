@@ -107,6 +107,15 @@ public class ChatMemoryBlocks {
         return promptPersona.render(userId, b.toString());
     }
 
+    /** Atlas 1.3 (forget-v2): "felejtsd el mindent" — nothing was forgotten; Boop asks which scope is meant. */
+    public String forgetScopeBlock(UUID userId) {
+        return promptPersona.render(userId, "\n\n" + FORGET_HEADER + " {{NÉV}} azt kérte, felejts el mindent, de nem "
+                + "egyértelmű, mire gondol — ezért most SEMMIT nem felejtettél el, és ne is állítsd, hogy igen. Kérdezd "
+                + "meg röviden, melyiket szeretné: csak az előző üzenetét (erre elég annyit írnia: „ezt ne jegyezd "
+                + "meg”), ezt az egész beszélgetést (a beszélgetés menüjében: Elfelejt és töröl), vagy mindent, amit "
+                + "tanultál róla (a Tudás oldalon egyenként vagy együtt törölheti).");
+    }
+
     static String line(ChatMemoryItem item) {
         String text = CONTROL.matcher(item.text()).replaceAll(" ").strip();
         String name = item.who() == null ? "" : CONTROL.matcher(item.who()).replaceAll(" ").strip();

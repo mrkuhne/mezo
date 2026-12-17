@@ -33,4 +33,10 @@ public interface MemoryRetrievalRunRepository extends JpaRepository<MemoryRetrie
             """, nativeQuery = true)
     int hardDeleteByCreatedByAndCreatedAtBefore(
             @Param("createdBy") UUID createdBy, @Param("cutoff") Instant cutoff);
+
+    /** Atlas 1.3 (F07, {@code forget-v2}): the same expiry over every owner's rows — an inactive account's audit trail
+     *  (questions, recalled text) ages out too. Returns nothing about the rows. */
+    @Modifying
+    @Query(value = "delete from memory_retrieval_run where created_at < :cutoff", nativeQuery = true)
+    int deleteAllCreatedBefore(@Param("cutoff") Instant cutoff);
 }

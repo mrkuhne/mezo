@@ -98,6 +98,16 @@ public class MemorySourceRepairQuery {
                 (rs, row) -> new Source(rs.getString("kind"), rs.getObject("id", UUID.class), null, null));
     }
 
+    /** Atlas 1.3: true when this chat_turn source is hidden from recall right now (forgotten, deleted, paused) — the
+     *  same {@link MemorySourceVisibilitySql} rule recall applies, judged for one source before it is projected. */
+    public boolean chatTurnHidden(UUID owner, UUID messageId) {
+        String sql = "select not " + MemorySourceVisibilitySql.predicate("i", "owner")
+                + " from (select cast('chat_turn' as varchar) as source_kind, cast(:id as uuid) as source_id) i";
+        Boolean hidden = jdbc.queryForObject(sql,
+                new MapSqlParameterSource().addValue("owner", owner).addValue("id", messageId), Boolean.class);
+        return Boolean.TRUE.equals(hidden);
+    }
+
     private static MapSqlParameterSource parameters(UUID owner, int limit) {
         return new MapSqlParameterSource().addValue("owner", owner).addValue("limit", limit);
     }

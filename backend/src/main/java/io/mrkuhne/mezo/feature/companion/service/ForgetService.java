@@ -4,6 +4,7 @@ import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.LearnedFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.MemoryForgetVetoEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
+import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.LearnedFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.MemoryForgetVetoRepository;
@@ -12,6 +13,7 @@ import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -43,15 +45,57 @@ public class ForgetService {
     private final MemoryForgetVetoRepository vetoRepository;
     private final LearnedFactRepository learnedFactRepository;
     private final ApplicationEventPublisher eventPublisher;
+    private final AtlasMemoryProperties atlas;
 
     @Transactional
     public void forgetFact(UUID userId, UUID factId) {
+        forgetFact(userId, factId, true);
+    }
+
+    /** {@code announce} false: the caller (the chat forget) publishes one {@link MemoryForgottenEvent} for the batch.
+     *  Returns the forgotten text. */
+    String forgetFact(UUID userId, UUID factId, boolean announce) {
         KnowledgeFactEntity fact = factRepository.findByIdAndCreatedByAndDeletedFalse(factId, userId)
                 .orElseThrow(() -> new SystemRuntimeErrorException(
                         SystemMessage.error("RESOURCE_NOT_FOUND").build(), HttpStatus.NOT_FOUND));
         Optional<PatternEntity> source = sourcePattern(userId, fact);
         deleteAndVeto(userId, fact);
         source.ifPresent(pattern -> forgetPatternRow(userId, pattern));
+        if (announce) {
+            announce(userId, List.of(fact.getFactText()));
+        }
+        return fact.getFactText();
+    }
+
+    /**
+     * Atlas 1.3 ({@code forget-v2}): the proposals that taught a forgotten text go with it — the one promoted to
+     * {@code factId} (may be null) and every proposal with the same veto key, whatever its decision — so neither a
+     * tool read nor the Tudás history shows the forgotten sentence again. Off: nothing.
+     */
+    void purgeProposals(UUID userId, UUID factId, String text) {
+        if (!atlas.forgetV2() || text == null) {
+            return;
+        }
+        // through JPA, not a bulk UPDATE: a candidate decided in this same transaction is a managed entity, and a
+        // later flush of it must not write is_deleted back to false
+        String key = MemoryForgetVetoEntity.factTextVetoKey(text);
+        learnedFactRepository.findByCreatedByAndDeletedFalse(userId).stream()
+                .filter(c -> (factId != null && factId.equals(c.getPromotedFactId()))
+                        || key.equals(MemoryForgetVetoEntity.factTextVetoKey(c.getCandidateText()))
+                        || (c.getRefinedText() != null
+                            && key.equals(MemoryForgetVetoEntity.factTextVetoKey(c.getRefinedText()))))
+                .forEach(learnedFactRepository::delete); // @SQLDelete → soft delete
+    }
+
+    /** Atlas 1.3 ({@code forget-v2}): hands the forget to {@link ForgetPropagationListener} after commit. Off: nothing. */
+    void announce(UUID userId, List<String> vetoTexts) {
+        announce(userId, java.util.Set.of(), vetoTexts);
+    }
+
+    void announce(UUID userId, java.util.Set<java.time.LocalDate> days, List<String> vetoTexts) {
+        if (atlas.forgetV2()) {
+            eventPublisher.publishEvent(new MemoryForgottenEvent(userId, days, vetoTexts));
+        }
     }
 
     /** "Elfelejtem" on an observation row: its learned fact (if any) goes with its text vetoed,
@@ -65,11 +109,16 @@ public class ForgetService {
                 .filter(p -> !p.isForgotten())
                 .orElseThrow(() -> new SystemRuntimeErrorException(
                         SystemMessage.error("COMPANION_PATTERN_NOT_FOUND").build(), HttpStatus.NOT_FOUND));
+        List<String> texts = new java.util.ArrayList<>();
         if (pattern.getPromotedFactId() != null) {
             factRepository.findByIdAndCreatedByAndDeletedFalse(pattern.getPromotedFactId(), userId)
-                    .ifPresent(fact -> deleteAndVeto(userId, fact));
+                    .ifPresent(fact -> {
+                        deleteAndVeto(userId, fact);
+                        texts.add(fact.getFactText());
+                    });
         }
         forgetPatternRow(userId, pattern);
+        announce(userId, texts);
     }
 
     /** S8 (mezo-d6ivw.12): a rejected proposal is never proposed again — the SAME fact_text veto a
@@ -97,6 +146,7 @@ public class ForgetService {
         eventPublisher.publishEvent(new KnowledgeFactChangedEvent(userId, fact.getId()));
         releaseSuperseded(userId, fact.getId());
         withdrawMergeProposals(userId, fact.getId());
+        purgeProposals(userId, fact.getId(), fact.getFactText());
     }
 
     /** S9 final-review I2b (mezo-d6ivw.10): a pending merge proposal that would fold the
