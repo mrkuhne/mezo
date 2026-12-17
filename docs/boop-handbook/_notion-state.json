@@ -850,7 +850,7 @@
     },
     "kezikonyv:09-boop/mit-tud-a-beszelgetes": {
       "page_id": "4168968e-752b-8125-a67c-d714e31135b0",
-      "hash": "d28749ad7cae"
+      "hash": "3c5d7567bb59"
     },
     "kezikonyv:10-ai/00-attekintes": {
       "page_id": "4168968e-752b-81bd-be6e-f5cc9ab9e4cd",
@@ -890,7 +890,7 @@
     },
     "kezikonyv:10-ai/melyik-ai-mire": {
       "page_id": "4168968e-752b-817d-bec8-d89cac8ee5a1",
-      "hash": "a1f7f60c8c16"
+      "hash": "9e0891cb6c8b"
     },
     "kezikonyv:10-ai/mintak-es-hipotezisek": {
       "page_id": "4168968e-752b-814a-8a80-ecea9b41aeab",
@@ -6298,7 +6298,7 @@
     },
     "jegyek:mezo-r36n9.485.4": {
       "page_id": "4368968e-752b-81c4-9a22-f134f414edf1",
-      "hash": "a837c1c05c0b"
+      "hash": "0c8acf2795d1"
     },
     "jegyek:mezo-r36n9.485.5": {
       "page_id": "4368968e-752b-8118-9761-e5dc61d5be22",
@@ -6431,6 +6431,14 @@
     "kiadasok:a4cb1c4cf": {
       "page_id": "4398968e-752b-812d-bcaa-d2df74dd6372",
       "hash": "059e3e248a08"
+    },
+    "jegyek:mezo-r36n9.493": {
+      "page_id": "4398968e-752b-8180-9042-cacddd12cb06",
+      "hash": "47ac2ffa49fd"
+    },
+    "kiadasok:fcf03aeb7": {
+      "page_id": "4398968e-752b-8136-990b-d3214a6514bd",
+      "hash": "fdea69a7614f"
     }
   }
 }
