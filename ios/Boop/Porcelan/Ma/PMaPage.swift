@@ -56,7 +56,7 @@ struct PMaPage: View {
 
     var body: some View {
         PCPage(tab: .ma, lean: lean) {
-            PCHeader(isToday: pastDay == nil, onCalendar: { calendarOpen = true }, onSettings: openAccount,
+            PCHeader(isToday: pastDay == nil, day: pastDay, onCalendar: { calendarOpen = true }, onSettings: openAccount,
                      onToday: { pick(nil) })
         } content: {
             PCWeekStrip(days: pcWeek(selected: pastDay ?? Date()), onPick: { pick(pcDate($0)) },
@@ -294,9 +294,14 @@ struct PMaPage: View {
     private func atlasNote(_ brief: Brief) -> some View {
         let head = maiCopy(brief, .forma).headline
         let review = yesterdayReview
-        return PMaAtlasCard(todaySpoken: "Atlas mai üzenete\(head.isEmpty ? "" : ". " + head), \(maClock(brief.generatedAt))",
+        return PMaAtlasCard(todayWord: pastDay.map(Self.dayWord) ?? "Ma",
+                            todaySpoken: "Atlas \(pastDay == nil ? "mai" : "aznapi") üzenete\(head.isEmpty ? "" : ". " + head), \(maClock(brief.generatedAt))",
                             yesterdaySpoken: review.map { "Atlas a tegnapodról. \($0.preview)" },
                             onToday: { messageOpen = true }, onYesterday: { yesterdayOpen = review })
+    }
+
+    private static func dayWord(_ d: Date) -> String {
+        d.formatted(.dateTime.month(.abbreviated).day().locale(Locale(identifier: "hu_HU")))
     }
 
     private var yesterdayReview: DayReview? {

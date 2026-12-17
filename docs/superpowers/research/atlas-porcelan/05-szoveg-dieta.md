@@ -114,3 +114,19 @@ Stills: `screens/dieta3-*` (light + dark, sub-pages, and `xl*` at an accessibili
 `EXCLUDED_SOURCE_FILE_NAMES=Orb.metal` and the library of the previous build copied back. The toolchain (27C47, 839 MB)
 was installed the same day with `xcodebuild -downloadComponent MetalToolchain`; the normal simulator build and an
 unsigned device build both succeed, no workaround needed. An Xcode update can drop it again: run the same command.
+
+## Round 4 — the header (owner, 2026-12-17)
+
+The owner preferred the Kavics (Zen) header and its finer `ATLAS`. Ported into `PCHeader` / `PCWordmark` /
+`PCWeekStrip`, so all five pages share it:
+
+- wordmark in Manrope light, 15 pt, widely tracked; the Porcelán pearl stays as the mark; outlined gear,
+- on another day the calendar button carries the short date, next to it „Ma"; when the row is too narrow (large text,
+  a page's own control) the date leaves the button and VoiceOver still says it,
+- the week strip lost its rail: the chosen day is a filled disc in the page's hue, today a thin ring, marks are small
+  dots, Étel's score is a ring round the number,
+- days to come are dimmed and closed (a tap there used to fall back to today); Edzés keeps them open,
+- VoiceOver gained „Előző hét" / „Következő hét" on the strip,
+- Ma's Atlas card writes the shown day's date instead of „Ma" on a past day.
+
+Stills: `screens/fejlec4-*`. App tests: 1094 passed.

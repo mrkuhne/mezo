@@ -33,12 +33,12 @@ struct PEdzesView: View {
 
     var body: some View {
         PCPage(tab: .edzes, lean: .warm) {
-            PCHeader(isToday: shownIsToday, onCalendar: actions.calendar, onSettings: openAccount, onToday: backToToday) {
+            PCHeader(isToday: shownIsToday, day: pcDate(selectedYmd), onCalendar: actions.calendar, onSettings: openAccount, onToday: backToToday) {
                 // Edzés keeps its own control: „Mi van a termemben" (the gym's equipment sheet)
-                PCRoundButton("slider.horizontal.3", label: "Mi van a termemben", size: 40, action: actions.openSettings)
+                PCRoundButton("slider.horizontal.3", label: "Mi van a termemben", size: 40, weight: .regular, action: actions.openSettings)
             }
         } content: {
-            PCWeekStrip(days: stripDays, onPick: { actions.pickDay($0) },
+            PCWeekStrip(days: stripDays, futureOpen: true, onPick: { actions.pickDay($0) },
                         onShift: { w in actions.pickDay(EdzesFulBuild.shifted(selectedYmd, days: 7 * w)) })
                 .padding(.bottom, -8)
             deck

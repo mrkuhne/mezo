@@ -32,7 +32,7 @@ struct PTestPage: View {
 
     var body: some View {
         PCPage(tab: .test, lean: nil) {
-            PCHeader(isToday: isToday, onCalendar: onCalendar, onSettings: openAccount, onToday: onToday)
+            PCHeader(isToday: isToday, day: week.first(where: \.isSelected).flatMap { pcDate($0.date) }, onCalendar: onCalendar, onSettings: openAccount, onToday: onToday)
         } content: {
             if !week.isEmpty {
                 PCWeekStrip(days: week, onPick: onPickDay, onShift: onShift)

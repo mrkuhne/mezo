@@ -37,9 +37,9 @@ struct PEtelPage: View {
 
     var body: some View {
         PCPage(tab: .etel, lean: nil) {
-            PCHeader(isToday: model.isToday, onCalendar: onCalendar, onSettings: openAccount, onToday: onToday) {
+            PCHeader(isToday: model.isToday, day: pcDate(model.date), onCalendar: onCalendar, onSettings: openAccount, onToday: onToday) {
                 // pushed as a room (not the tab root) the page keeps a way back
-                if !tabRoot { PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onClose) }
+                if !tabRoot { PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular, action: onClose) }
             }
         } content: {
             PCWeekStrip(days: weekDays, onPick: onPick, onShift: onShift)
@@ -443,8 +443,8 @@ struct PEtelStateFace: View {
 
     var body: some View {
         PCPage(tab: .etel, lean: nil) {
-            PCHeader(isToday: isToday, onCalendar: onCalendar, onSettings: openAccount, onToday: onToday) {
-                if !tabRoot { PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onClose) }
+            PCHeader(isToday: isToday, day: shown, onCalendar: onCalendar, onSettings: openAccount, onToday: onToday) {
+                if !tabRoot { PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular, action: onClose) }
             }
         } content: {
             PCWeekStrip(days: pcWeek(selected: shown), onPick: onPick, onShift: onShift)

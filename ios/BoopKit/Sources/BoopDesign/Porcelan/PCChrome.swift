@@ -60,66 +60,109 @@ public final class PCChromeState {
 
 // MARK: - Header
 
-/// The one header of ATLAS — a single short row, the same on all five pages: the wordmark, the calendar and the
-/// settings (owner, 2026-12-13: no page title, no date or subtitle line; the day picker or the content comes right
-/// under it). A past day adds a small „Ma" chip that returns to today; a page may add one control of its own.
+/// The one header of ATLAS — a single short row, the same on all five pages: the fine-line wordmark, the calendar and
+/// the settings (owner, 2026-12-17: the Kavics header). On another day than today the calendar button carries that
+/// day's short date and a small „Ma" button returns to today; a page may add one control of its own.
 public struct PCHeader<Control: View>: View {
     let isToday: Bool
+    /// The shown day; its short date is written in the calendar button when it is not today.
+    let day: Date?
     let onCalendar: () -> Void
     let onSettings: () -> Void
     let onToday: () -> Void
     @ViewBuilder var control: Control
+    @Environment(\.pcSkin) private var skin
 
-    public init(isToday: Bool, onCalendar: @escaping () -> Void, onSettings: @escaping () -> Void,
+    public init(isToday: Bool, day: Date? = nil, onCalendar: @escaping () -> Void, onSettings: @escaping () -> Void,
                 onToday: @escaping () -> Void, @ViewBuilder control: () -> Control) {
-        self.isToday = isToday
+        self.isToday = isToday; self.day = day
         self.onCalendar = onCalendar; self.onSettings = onSettings; self.onToday = onToday; self.control = control()
     }
 
     public var body: some View {
+        // a narrow phone, large text or a page's own control: the date leaves the button first, VoiceOver keeps it
+        ViewThatFits(in: .horizontal) {
+            row(dated: true)
+            row(dated: false)
+        }
+        .frame(height: 50)
+        .animation(PCMotion.component, value: isToday)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    private func row(dated: Bool) -> some View {
         HStack(spacing: 8) {
             PCWordmark()
-            Spacer(minLength: 8)
+            Spacer(minLength: 6)
             if !isToday {
                 Button(action: onToday) {
                     HStack(spacing: 5) {
-                        Image(systemName: "arrow.uturn.backward").font(.caption2.weight(.bold)).accessibilityHidden(true)
-                        Text("Ma").font(.system(.subheadline, design: .rounded).weight(.semibold))
+                        Image(systemName: "arrow.uturn.backward").font(.system(size: 12, weight: .semibold)).accessibilityHidden(true)
+                        Text("Ma").font(PCFont.display(15, .medium, relativeTo: .subheadline)).fixedSize()
                     }
-                    .foregroundStyle(PC.actionText).padding(.horizontal, 12).frame(height: 34)
-                    .background(Capsule().fill(PC.actionSoft))
+                    .foregroundStyle(skin.hue.text).padding(.horizontal, 12).frame(height: 36)
+                    .background { PCRaised(radius: 18) }
                     .frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())
                 .accessibilityLabel("Vissza a mai napra")
                 .transition(.opacity.combined(with: .scale(scale: 0.9)))
             }
+            calendarButton(dated: dated)
             control
-            PCRoundButton("calendar", label: "Naptár", size: 40, action: onCalendar)
-            PCRoundButton("gearshape.fill", label: "Beállítások", size: 40, action: onSettings)
+            PCRoundButton("gearshape", label: "Beállítások", size: 40, weight: .regular, action: onSettings)
         }
-        .frame(height: 48)
-        .animation(PCMotion.component, value: isToday)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    /// Today: a round button. Another day: the button carries that day's short date.
+    private func calendarButton(dated: Bool) -> some View {
+        let text = isToday || !dated ? nil : day.map(Self.short)
+        return Button(action: onCalendar) {
+            HStack(spacing: 7) {
+                Image(systemName: "calendar").font(.system(size: 16, weight: .regular))
+                    .foregroundStyle(isToday ? PC.ink : skin.hue.text)
+                if let text {
+                    Text(text).font(PCFont.display(15, .regular, relativeTo: .subheadline)).foregroundStyle(PC.ink)
+                        .lineLimit(1).fixedSize().contentTransition(.opacity)
+                }
+            }
+            .padding(.horizontal, text == nil ? 0 : 13)
+            .frame(minWidth: 40, minHeight: 40)
+            .background { PCRaised(radius: 20) }
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PCPress())
+        .accessibilityLabel(isToday ? "Naptár" : "Naptár, " + (day.map(Self.long) ?? ""))
+    }
+
+    /// „dec. 16."
+    private static func short(_ d: Date) -> String {
+        d.formatted(.dateTime.month(.abbreviated).day().locale(Locale(identifier: "hu_HU")))
+    }
+    private static func long(_ d: Date) -> String {
+        d.formatted(.dateTime.weekday(.wide).month(.wide).day().locale(Locale(identifier: "hu_HU")))
     }
 }
 
 public extension PCHeader where Control == EmptyView {
-    init(isToday: Bool, onCalendar: @escaping () -> Void, onSettings: @escaping () -> Void, onToday: @escaping () -> Void) {
-        self.init(isToday: isToday, onCalendar: onCalendar, onSettings: onSettings, onToday: onToday) { EmptyView() }
+    init(isToday: Bool, day: Date? = nil, onCalendar: @escaping () -> Void, onSettings: @escaping () -> Void,
+         onToday: @escaping () -> Void) {
+        self.init(isToday: isToday, day: day, onCalendar: onCalendar, onSettings: onSettings, onToday: onToday) { EmptyView() }
     }
 }
 
-/// „ATLAS" — the wordmark with the Atlas mark, always on screen.
+/// „ATLAS" — the fine-line wordmark (Manrope light, widely tracked) with the Atlas mark, always on screen.
 public struct PCWordmark: View {
     var compact: Bool
     public init(compact: Bool = false) { self.compact = compact }
     public var body: some View {
         HStack(spacing: 8) {
             PCAtlasMark(size: compact ? 16 : 20)
-            Text("ATLAS").font(PCFont.display(compact ? 12 : 14, .semibold, relativeTo: .footnote)).tracking(compact ? 3 : 4)
-                .foregroundStyle(PC.ink)
+            Text("ATLAS").font(.custom(Lagy.manropeFamily, size: compact ? 13 : 15, relativeTo: .headline).weight(.light))
+                .tracking(compact ? 4 : 5).foregroundStyle(PC.ink)
         }
+        .lineLimit(1).fixedSize()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Atlas")
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -128,98 +171,113 @@ public struct PCWordmark: View {
 
 // MARK: - Week strip
 
-/// The shared week strip: seven days on a pressed-in rail, the selected one a raised porcelain bead. It reads the
-/// kit's `VKWeekDay`, so every page keeps the marks it already computes.
+/// The shared week strip, right on the page's ground (owner, 2026-12-17: the Kavics strip): the selected day a filled
+/// disc in the page's hue, today a thin ring, days to come dimmed, the page's own marks as small dots underneath. It
+/// reads the kit's `VKWeekDay`, so every page keeps the marks it already computes.
 public struct PCWeekStrip: View {
     let days: [VKWeekDay]
     /// nil = the page's own hue.
     let ownHue: PCHue?
+    /// Edzés plans ahead: its coming days open too.
+    var futureOpen: Bool
     @Environment(\.pcSkin) private var skin
     private var hue: PCHue { ownHue ?? skin.hue }
     let onPick: (String) -> Void
     /// A horizontal drag past the threshold asks for the week before (-1) or after (+1).
     var onShift: ((Int) -> Void)?
     @Namespace private var bead
+    @State private var lastWeek = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(days: [VKWeekDay], hue: PCHue? = nil, onPick: @escaping (String) -> Void, onShift: ((Int) -> Void)? = nil) {
-        self.days = days; self.ownHue = hue; self.onPick = onPick; self.onShift = onShift
+    public init(days: [VKWeekDay], hue: PCHue? = nil, futureOpen: Bool = false, onPick: @escaping (String) -> Void,
+                onShift: ((Int) -> Void)? = nil) {
+        self.days = days; self.ownHue = hue; self.futureOpen = futureOpen; self.onPick = onPick; self.onShift = onShift
+    }
+
+    private var week: String { days.first?.date ?? "" }
+    private var hasMark: Bool {
+        days.contains { switch $0.mark { case .none, .ring: false; default: true } }
+    }
+    private var hasLane: Bool { days.contains { $0.dot != nil } }
+    private static func todayYmd() -> String {
+        let c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: Date())
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
     public var body: some View {
-        HStack(spacing: 2) {
-            ForEach(days) { day in
-                Button { onPick(day.date) } label: {
-                    VStack(spacing: 5) {
-                        Text(day.letter).font(.system(.caption2, design: .rounded).weight(.semibold))
-                            .foregroundStyle(day.isSelected ? hue.text : PC.ink3)
-                        Text(day.number).font(PCFont.number(17, .semibold, relativeTo: .body))
-                            .foregroundStyle(day.isSelected ? PC.ink : PC.ink2)
-                        PCWeekMark(mark: day.mark, isToday: day.isToday, hue: hue, dot: day.dot)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .background {
-                        if day.isSelected {
-                            PCRaised(radius: 18, tint: hue).matchedGeometryEffect(id: "bead", in: bead)
-                        }
-                    }
-                    .overlay(alignment: .top) {
-                        if day.isToday && !day.isSelected {
-                            Circle().fill(hue.strong).frame(width: 5, height: 5).offset(y: 2)
-                        }
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(PCPress(tick: false))
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(day.accessibility)
-                .accessibilityAddTraits(day.isSelected ? [.isButton, .isSelected] : .isButton)
+        // the page says which day is today; a week without it is compared with the clock
+        let today = days.first(where: \.isToday)?.date ?? Self.todayYmd()
+        let forward = week >= lastWeek
+        ZStack {
+            HStack(spacing: 0) {
+                ForEach(days) { day in cell(day, closed: !futureOpen && day.date > today) }
             }
+            .id(week)
+            .transition(reduceMotion ? .opacity : .asymmetric(
+                insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
+                removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)))
         }
-        .padding(4)
-        .background { PCPressed(radius: 22) }
+        .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: week)
         .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: days.first(where: \.isSelected)?.date)
         .sensoryFeedback(.selection, trigger: days.first(where: \.isSelected)?.date)
+        .contentShape(Rectangle())
         .gesture(DragGesture(minimumDistance: 24).onEnded { g in
             guard let onShift, abs(g.translation.width) > 60, abs(g.translation.width) > abs(g.translation.height) * 1.5 else { return }
             onShift(g.translation.width < 0 ? 1 : -1)
         })
+        .onChange(of: week, initial: true) { _, w in lastWeek = w }
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(named: "Előző hét") { onShift?(-1) }
+        .accessibilityAction(named: "Következő hét") { onShift?(1) }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    private func cell(_ day: VKWeekDay, closed: Bool) -> some View {
+        Button { onPick(day.date) } label: {
+            VStack(spacing: 5) {
+                Text(day.letter).font(PCFont.display(12, .medium, relativeTo: .caption)).tracking(0.4)
+                    .foregroundStyle(day.isSelected ? hue.text : PC.ink3)
+                ZStack {
+                    if day.isSelected {
+                        Circle().fill(hue.strong).matchedGeometryEffect(id: "bead", in: bead)
+                            .shadow(color: PC.shade(0.22), radius: 5, x: 2, y: 3)
+                    } else if case .ring(let f) = day.mark {
+                        Circle().inset(by: 1.25).stroke(PC.ink3.opacity(0.18), lineWidth: 2.5)
+                        Circle().inset(by: 1.25).trim(from: 0, to: max(0.001, min(1, f)))
+                            .stroke(hue.strong, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                    } else if day.isToday {
+                        Circle().strokeBorder(hue.strong, lineWidth: 1.5)
+                    }
+                    Text(day.number).font(PCFont.number(17, .medium, relativeTo: .body))
+                        .foregroundStyle(day.isSelected ? PC.hex(0x0F2624) : closed ? PC.ink3.opacity(0.6) : PC.ink)
+                }
+                .frame(width: 38, height: 38)
+                if hasMark { PCWeekMark(mark: day.mark, hue: hue).frame(width: 7, height: 7) }
+                if hasLane { Circle().fill(day.dot ?? .clear).frame(width: 5, height: 5) }
+            }
+            .frame(maxWidth: .infinity, minHeight: 60)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PCPress(tick: false))
+        .disabled(closed)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(day.accessibility)
+        .accessibilityAddTraits(day.isSelected ? [.isButton, .isSelected] : .isButton)
     }
 }
 
-/// A day's mark on the Porcelán strip.
+/// A day's small mark under its number.
 struct PCWeekMark: View {
     let mark: VKWeekDay.Mark
-    let isToday: Bool
     let hue: PCHue
-    let dot: Color?
-    private let size: CGFloat = 18
     var body: some View {
-        ZStack {
-            switch mark {
-            case .done:
-                Circle().fill(hue.strong)
-                Image(systemName: "checkmark").font(.system(size: 9, weight: .heavy)).foregroundStyle(PC.onAction)
-            case .planned:
-                Circle().strokeBorder(hue.strong.opacity(isToday ? 1 : 0.6), lineWidth: 2)
-            case .missed:
-                Circle().strokeBorder(PC.worse.opacity(0.75), style: StrokeStyle(lineWidth: 1.5, dash: [2.5, 2.5]))
-            case .none:
-                Circle().fill(PC.ink3.opacity(0.28)).frame(width: 5, height: 5)
-            case .ring(let f):
-                Circle().stroke(PC.ink3.opacity(0.2), lineWidth: 2.5)
-                Circle().trim(from: 0, to: max(0, min(1, f)))
-                    .stroke(hue.strong, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-            }
+        switch mark {
+        case .none, .ring: Color.clear
+        case .done: Circle().fill(hue.strong)
+        case .planned: Circle().strokeBorder(hue.strong, lineWidth: 1.5)
+        case .missed: Circle().strokeBorder(PC.worse, style: StrokeStyle(lineWidth: 1.5, dash: [2, 2]))
         }
-        .frame(width: size, height: size)
-        .overlay(alignment: .bottomTrailing) {
-            if let dot { Circle().fill(dot).frame(width: 6, height: 6).offset(x: 3, y: 3) }
-        }
-        .accessibilityHidden(true)
     }
 }
 

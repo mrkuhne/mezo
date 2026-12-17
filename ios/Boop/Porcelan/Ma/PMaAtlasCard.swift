@@ -6,6 +6,8 @@ import BoopDesign
 // today's, the right half yesterday's. Each half is an object and one word; what Atlas wrote is behind the tap.
 
 struct PMaAtlasCard: View {
+    /// „Ma", or a past day's short date.
+    var todayWord = "Ma"
     /// What the halves say aloud (the whole headline / preview that is no longer written).
     let todaySpoken: String
     /// nil = no review of yesterday: the morning half takes the whole card.
@@ -15,7 +17,7 @@ struct PMaAtlasCard: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            half("Ma", object: "pc-obj-reggel", fallback: "sun.max.fill", hue: .food, spoken: todaySpoken,
+            half(todayWord, object: "pc-obj-reggel", fallback: "sun.max.fill", hue: .food, spoken: todaySpoken,
                  hint: "Megnyitja Atlas mai üzenetét", action: onToday)
             if let yesterdaySpoken {
                 groove

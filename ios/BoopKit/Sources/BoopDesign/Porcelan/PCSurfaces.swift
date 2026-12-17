@@ -213,14 +213,16 @@ public struct PCRoundButton: View {
     let label: String
     var filled: Bool
     var size: CGFloat
+    var weight: Font.Weight
     let action: () -> Void
-    public init(_ symbol: String, label: String, filled: Bool = false, size: CGFloat = 44, action: @escaping () -> Void) {
-        self.symbol = symbol; self.label = label; self.filled = filled; self.size = size; self.action = action
+    public init(_ symbol: String, label: String, filled: Bool = false, size: CGFloat = 44, weight: Font.Weight = .semibold,
+                action: @escaping () -> Void) {
+        self.symbol = symbol; self.label = label; self.filled = filled; self.size = size; self.weight = weight; self.action = action
     }
     public var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: size * 0.38, weight: .semibold, design: .rounded))
+                .font(.system(size: size * 0.38, weight: weight, design: .rounded))
                 .foregroundStyle(filled ? PC.onAction : PC.ink)
                 .frame(width: size, height: size)
                 .background {

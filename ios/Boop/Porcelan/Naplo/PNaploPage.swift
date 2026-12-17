@@ -41,7 +41,7 @@ struct PNaploPage: View {
 
     var body: some View {
         PCPage(tab: .naplo, lean: .pale) {
-            PCHeader(isToday: selected == nil, onCalendar: { if env != nil { calendarOpen = true } },
+            PCHeader(isToday: selected == nil, day: selected.flatMap(pcDate), onCalendar: { if env != nil { calendarOpen = true } },
                      onSettings: openAccount, onToday: { pickDay(nil) })
         } content: {
             if let env {
