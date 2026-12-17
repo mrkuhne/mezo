@@ -1,6 +1,6 @@
-# Boop fejlesztési playbook
+# Atlas fejlesztési playbook
 
-> Hogyan építünk Boopot (iPhone + Watch app és a szervere) **gyorsan, jó minőségben és tokentakarékosan**.
+> Hogyan építjük az Atlast (2026-12-17-ig Boop; iPhone + Watch app és a szervere) **gyorsan, jó minőségben és tokentakarékosan**.
 > A munkamenet skill része: a gép a feladat típusához tartozó fejezetet olvassa el, nem az egészet.
 > Tulajdonos: a termékgazda. Utolsó frissítés: 2026-12-01 (mezo-r36n9.254).
 
@@ -19,8 +19,9 @@
 | **A teljesítmény mérhető** | Gyors indulás, akadásmentes görgetés, offline is használható, kíméli az akkut (9. fejezet). |
 | **Takarékos gép** | Olcsó modell a mellékmunkára, szűk olvasás, a Notion egyszer frissül, és tömörítés előtt a gép a jegybe menti az állást (10. fejezet). |
 
-**Hol kell a te jóváhagyásod:** legfeljebb három ponton, és csak ha látható változásról van szó:
-① a leírásnál (mit építünk), ② a szimulátoros próbaváltozatnál (hogy néz ki), ③ a tervnél (hogyan, mikor kész).
+**Hol kell a te jóváhagyásod** (2026-12-17 óta a méret dönti el): apróságnál és hibánál sehol, egy képernyőnél vagy funkciónál
+egyszer (②+③), nagy munkánál kétszer (①, majd ②+③).
+① a leírás (mit építünk), ② a szimulátoros próbaváltozat (hogy néz ki), ③ a terv (hogyan, mikor kész).
 **A ③ után a gép kérdés nélkül végigviszi a munkát** a beolvasztásig, élesítésig és telefonra telepítésig, majd szól,
 ha kész. Nem kér „mehet-e” választ, kattintást vagy gombnyomást. Mindent a tervnél kérdez meg, és ott sorolja fel azt
 is, **amire engedélyt adsz**. A kisebb és közepes eltérésekről maga dönt, és a végén felsorolja őket. Csak nagyon nagy
@@ -29,8 +30,7 @@ eltérésnél áll meg, vagyis ha mást kapnál, mint amit megbeszéltetek, de a
 munkamenet skill „After the plan OK” részében vannak.
 
 **Bármilyen projekten?** Az alapelvek, a menet (kezdés → ötletelés → terv → építés → ellenőrzés → lezárás), az
-állapotmentés és a takarékossági szabályok bárhol működnek. Ami csak a Mezo/Boop sajátja: a Notion-tér, a Napkelte
-dizájn, a szimulátoros kapu és a feladatkezelő részletei.
+állapotmentés és a takarékossági szabályok bárhol működnek. Ami csak a Mezo/Atlas sajátja: a Notion-tér, az ízlés-lap, a szimulátoros kapu és a feladatkezelő részletei.
 
 ---
 
@@ -39,9 +39,9 @@ dizájn, a szimulátoros kapu és a feladatkezelő részletei.
 | Ha ezt mondod… | Típus | Fejezet | A te OK-d |
 |---|---|---|---|
 | „ez a felirat rossz”, „kicsit nagyobb legyen” | Apróság | 2 | nem kell |
-| „nem működik X”, „összeomlik”, „rossz számot mutat” | Hibajavítás | 3 | csak ha a javítás látható változást hoz |
-| „kéne egy képernyő…”, „szebb legyen az Étel oldal” | Új képernyő / UI-munka | 4 | ① ② ③ |
-| „építsük meg a B7-et”, bármi, ami több nap | Nagy szelet | 5 | ① ② ③ egyszer, az egész szeletre |
+| „nem működik X”, „összeomlik”, „rossz számot mutat” | Hibajavítás | 3 | nem kell |
+| „kéne egy képernyő…”, „szebb legyen az Étel oldal” | Új képernyő / UI-munka | 4 | egyszer: ②+③ |
+| „építsük meg a B7-et”, bármi, ami több nap | Nagy szelet | 5 | kétszer: ①, majd ②+③ az egész szeletre |
 | „a szerver tudja, de az app nem mutatja” | Szerverfunkció az appba | 6 | ③ (és ② ha látszik) |
 | „nézd meg, hogy csinálják mások” | Felderítés | 7 | a végén döntés |
 | „takarítsuk ki”, „gyorsítsuk fel” | Karbantartás / gyorsítás | 7b | nem kell, ha semmi nem változik a képernyőn |
@@ -53,7 +53,7 @@ dizájn, a szimulátoros kapu és a feladatkezelő részletei.
 **Cél:** 1 session, kevés lépés, nincs ceremónia.
 
 1. Jegy (ha nincs) → a gép megkeresi a pontos helyet (szűk keresés, nem végigolvasás).
-2. Javítás a Napkelte-készlet elemeivel, nem egyedi megoldással.
+2. Javítás a közös elemkészlettel (`docs/IZLES.md`), nem egyedi megoldással.
 3. Szimulátor-képernyőkép a legkisebb iPhone-on is → app-tesztek → beolvasztás → telepítés.
 4. Jelentés egy-két mondatban, a képernyőképpel.
 
@@ -83,17 +83,17 @@ sorokat olvassa ki.
 
 ## 4. Új képernyő / UI-munka
 
-**Cél:** **világszínvonalú, modern iPhone-élmény** a Napkelte világban, nem csak egy működő képernyő.
+**Cél:** **világszínvonalú, modern iPhone-élmény** az app saját világában (`docs/IZLES.md`), nem csak egy működő képernyő.
 
 1. **Kezdés:** jegy, „Kész, ha…” lista, a terület emlékei.
 2. **Felderítés** (kötelező, 8. fejezet): mit ír erről most az Apple dizájn-útmutatója, milyen friss
    iOS-lehetőség van rá (például új animációk, widgetek, Live Activity, interaktív elemek), és hogyan oldják meg a
    kategória legjobb appjai. Kimenet: egy oldal, linkekkel.
-3. **Ötletelés veled**, magyarul, egyszerre egy kérdés. 2–3 irány, ajánlással → **① leírás OK**.
-4. **Szimulátoros próbaváltozat:** egy eldobható változat a valódi Napkelte-elemekből, képernyőképekkel:
-   üres, töltődik, hiba, offline, legkisebb iPhone, csökkentett mozgás, nagy betűméret → **② OK**.
+3. **Ötletelés veled**, magyarul, egyszerre egy kérdés. 2–3 irány, ajánlással (nagy munkánál → **① leírás OK**).
+4. **Szimulátoros próbaváltozat:** egy eldobható változat a valódi közös elemekből, képernyőképekkel:
+   üres, töltődik, hiba, offline, legkisebb iPhone, csökkentett mozgás, nagy betűméret.
    A képi iterálás csak itt történik, weboldalon soha.
-5. **Terv** a „Kész, ha…” listával → **③ OK**.
+5. **Terv** a „Kész, ha…” listával, a próbaváltozattal együtt megmutatva → **②+③ egy OK**.
 6. **Építés ugyanebben a sessionben:** a logikához előbb tesztek, a képernyők a jóváhagyott próbaváltozat alapján épülnek.
 7. **Ellenőrzés a 9. fejezet mércéjével** (UX/UI + teljesítmény), majd egy friss szemű átnézés a legerősebb modellel.
 8. Lezárás: beolvasztás → telepítés a telefonra → végigjárás → jelentés képekkel → Notion egyszer → archiválás.
@@ -181,8 +181,8 @@ A tömörítés részleteket veszíthet, ezért a legutóbbi ÁLLAPOT és az ág
 ## 9. A minőségi mérce: UX/UI és teljesítmény
 
 ### UX/UI — minden képernyőn, minden alkalommal
-- **Napkelte világ:** sötét üveg, festett ég, színt csak az ég és a gömbök kapnak (egyetlen kivétel az Étel szoba, 187. döntés: színezett kártyák és rajzolt ételek), a kiválasztott gömb lencse.
-  A közös elemkészletből építünk, nem egyedileg.
+- **A kinézet és az ízlés egy helyen van leírva: `docs/IZLES.md`.** Minden látható változás előtt olvasd el, és mielőtt
+  megmutatod, ellenőrizd vele. A közös elemkészletből építünk, nem egyedileg.
 - **Soha nem puritán szöveg + lista** (tulajdonos, 2026-11-26, `mezo-r36n9.177`): minden oldalnak legyen vizuális
   rangsora és saját grafikája — üvegkártyák, a dolog alakját mutató mini-grafikon (hetek íve, gyűrű, izomtérkép,
   idősáv), egy kiemelt „hős” elem felül, lapozható kártyasorok. **A „kevés kártya, sok egymondatos tény” irány
@@ -230,7 +230,7 @@ A tömörítés részleteket veszíthet, ezért a legutóbbi ÁLLAPOT és az ág
 
 ## 11. Hogyan kérj munkát (a te oldalad)
 
-- **Új munka:** „csináljuk X-et”. A gép eldönti a típust. Ha már két munka fut, megmutatja őket, és javaslatot tesz, melyiket fejezzük be előbb.
+- **Új munka:** `/flow`, utána szabad szöveggel, amit szeretnél. A gép eldönti a típust. Ha már két munka fut, megmutatja őket, és javaslatot tesz, melyiket fejezzük be előbb.
 - **Folytatás:** írj abba a sessionbe, ahol a munka fut. Ha nem tudod, melyik az, kérdezd meg: „hol tartok?”
 - **Vége:** „zárjuk le”. Beolvasztás, telepítés, jelentés, archiválás.
 - **Rend:** „takarítás” vagy „hol tartok?”, hetente egyszer. Munkánként egy sort kapsz: hol tart, mire vár, melyik session folytatja, és mi zárható le.

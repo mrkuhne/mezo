@@ -63,7 +63,7 @@ For a decision, give **A helyzet** (context), **A gond** (user-visible consequen
 
 ## What we build: the server and the iPhone app only
 
-Owner decision 2026-11-19 (#52): **the web app is retired.** Only the iPhone app — **Boop** (`ios/`, epic `mezo-r36n9`, look: the Napkelte canon, visual iteration in the iOS Simulator) — and the server (`backend/`) are built. The old web code is recoverable from git history. The owner's sequence for anything he will see: **spec approval → simulator spike approval → plan approval → build, local gates, merge, push, deploy, install on the phone, live check, report.** After the final approval, carry the work through shipping without another visual review.
+Owner decision 2026-11-19 (#52): **the web app is retired.** Only the iPhone app — **Atlas** (Boop until 2026-12-17; `ios/`, epic `mezo-r36n9`, look: `docs/IZLES.md`, visual iteration in the iOS Simulator) — and the server (`backend/`) are built. The old web code is recoverable from git history. The owner's sequence for anything he will see depends on its size (CLAUDE.md §Owner gates: small 0, one screen 1, large 2 approvals): **spec → simulator spike → plan → build, local gates, merge, push, deploy, install on the phone, live check, report.** After the final approval, carry the work through shipping without another visual review.
 
 ## Production data
 

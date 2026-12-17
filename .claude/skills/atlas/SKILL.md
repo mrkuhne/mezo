@@ -1,11 +1,15 @@
 ---
-name: boop
-description: Session driver for Boop, the native SwiftUI iPhone (+ Apple Watch) app (epic mezo-r36n9) — since the 2026-11-11 re-plan a STANDALONE, purpose-built personal coach (sleep, food, training, energy, reflection, one AI), not a port of the web app. Napkelte look (dark glass, painted sky, the rising orb), one-home spine Ma · Terv · Napló · Boop + "+", one voice (Boop), the original Mezo account, paid Apple developer team, visual iteration in the iOS Simulator (no HTML artifacts). Built in slices B0–B8 (repair, data foundation, spine, daily loop, food, training + Watch, the Plan, day capacity, one AI) on top of shipped S1–S3. Several sessions may work on Boop in parallel; this skill holds the ownership rules that keep them apart. Use when the user invokes /boop or asks to work on Boop / the iPhone app / the Watch app / iOS / the simulator / the Napkelte look.
+name: atlas
+description: Session driver for Atlas (called Boop until 2026-12-17), the native SwiftUI iPhone + Apple Watch app in ios/ and its server (epic mezo-r36n9) — owner decisions, rules for parallel sessions, environment facts, shipping, and where things stand. Use when the owner asks to work on Atlas / Boop / the iPhone app / the Watch app / iOS / the simulator, or types /atlas.
 ---
 
-# Boop session driver
+# Atlas session driver
 
-The owner opens a fresh session, types `/boop` and says what to work on (usually "the next slice"). You load
+> **The app is called Atlas** (owner, 2026-12-17). Code folders (`ios/Boop`, `BoopKit`), bundle ids, API names, the Notion
+> space and older documents keep the name Boop: in this file both names mean the same app. New visible texts say Atlas; the
+> old ones change with `mezo-r36n9.421`.
+
+The owner opens a fresh session, types `/flow` or `/atlas` and says what to work on (usually "the next slice"). You load
 the context below, claim the work, and run it to the end without extra check-ins. **Talk to the owner in
 Hungarian, business language** (CLAUDE.md §Communication) — no file names, no jargon in questions.
 
@@ -25,10 +29,8 @@ Hungarian, business language** (CLAUDE.md §Communication) — no file names, no
      (the slice issue lists which), synthesis `13-synthesis.md`
    - how the shipped app works: `docs/features/boop-ios.md`; build/test/install: `ios/README.md`
    - the owner-facing Hungarian handbook of every feature: `docs/boop-handbook/` (mirrored to his Notion, §5)
-   - the look: Napkelte spec `docs/superpowers/specs/2026-11-10-boop-napkelte-design.md` (§4 look, §5 screens —
-     its five-domain bar/page skeleton is superseded by the spine), kit `ios/BoopKit/Sources/BoopDesign/Napkelte/`,
-     executable reference `docs/design_2.0/prototypes/boop-ios-spike/Aura*.swift` (`Lagy*.swift` is dead);
-     **photos: `docs/superpowers/specs/2026-11-13-boop-kepek-design.md`** — read it before any screen work
+   - **the look and the owner's taste: `docs/IZLES.md`** — read it before any screen work; kit
+     `ios/BoopKit/Sources/BoopDesign/Vilagos/` (the older `Napkelte/` kit still carries pages that were not moved)
    - data/backend background still valid: `docs/superpowers/specs/2026-11-09-boop-ios-v1-design.md` (data, §4)
 
 ## 2. Owner decisions — do not re-litigate
@@ -47,32 +49,19 @@ Hungarian, business language** (CLAUDE.md §Communication) — no file names, no
   (gamification, quests, titles, habits, needs rings, activity, medication (the supplement stack is kept, simplified), life goals, tutorial,
   team wall, Gépterem). Hide = no Boop API/screen; do not delete backend tables. The web app is not developed for
   Boop's sake.
-- **The spine** (2026-11-11): one home **Ma** (Reggel plan → Napközben timeline + proposal cards → Este close
-  <60 s), bottom bar **Ma · Terv · Napló · Boop** + global **`+`**; sleep/food/training/energy are identical
-  rooms opening on one skeleton (verdict → level/graph → the days behind it → actions); **Étel and Edzés are full
-  apps inside the spine** with inner top tabs and the feature lists of spec §3.1. **Nothing changes without the owner's tap**;
+- **The spine** (2026-11-11, bar changed 2026-12-07): the bar is **Ma · Napló · Edzés · Test** + global **`+`** and the
+  question bar; sleep, weight, food and the scores open as pages from these. **Nothing changes without the owner's tap**;
   every proposal has **"miért?"**.
-- **One voice: Boop** (2026-11-11). Domain experts (Alvás, Mozgás, Étkezés, Közérzet, Szkeptikus) appear only as
-  short labelled lines inside "miért?". No visible team, no expert pages. The companion is **Boop**, never
-  "Mezo", in every user-visible string. The orb is Boop's face.
+- **One voice: Atlas** (2026-11-11, name 2026-12-17). The experts speak through it and it names them (#234); the Szakértők
+  page and row exist since 2026-12-10. The companion is never "Mezo" in a user-visible string.
 - **The original (web) account** is Boop's only account (2026-11-11); the Boop account's data migrates into it in
   B1 (production write → per-change owner OK + rollback plan).
 - **Paid Apple Developer Program** (2026-11-11; the team arrives ~2026-11-25 — treat it as **still pending until the owner says it is active**; follow-up `mezo-r36n9.19`): background HealthKit delivery, APNs,
   watchOS app, no weekly reinstall. Until then the free team rules in §3 apply.
 - **Order** (2026-11-11): repair → data foundation → spine → **daily loop** → food / training + Watch → the Plan →
   day capacity → one AI.
-- **Napkelte is the look** (2026-11-10): dark glass, painted sky per page, colour only in sky + orbs (**one exception, owner 2026-11-29, #187: the Étel room** wears tinted cards, drawn food and macro colours; see `docs/features/boop-ios.md` §2 *The Étel look*), white type,
-  serif headlines / Outfit numbers / mono labels, the orb rising as the sun, mini orbs as a lens, icon-only bottom
-  bar, "Készenlét" is called **Forma**. Never emoji; no SF Symbols except chevrons/arrows.
-- **Photos: "a photo in the sky, a photo on the card"** (2026-11-13, round B3/b, spec
-  `docs/superpowers/specs/2026-11-13-boop-kepek-design.md`). Every page and room head carries a quiet nature photo
-  (one fixed photo per hue) under that hue's own sky gradient; proposal cards, day stations, Napló days and plan rows
-  carry a photo of the thing they are about. Nothing in between: no photo on numbers, orbs, charts, tiles, buttons or
-  on a row that is a moment rather than a thing. Tone every photo (saturation 0.8, brightness −0.06), gradient over
-  it before any white type, glass stays over the photo, and every screen must still be right with no photo at all.
-  Mood photos are CC0 library; food/training use the owner's own where they exist (storing his meal photos is a B4
-  decision). The blurred-photo ground ("C") is rejected — do not reintroduce. Applying it to shipped screens:
-  `mezo-r36n9.36`.
+- **The look is in `docs/IZLES.md`**, nowhere else. Napkelte (2026-11-10) and its photo rules (2026-11-13) are history since the
+  redesign of 2026-12-07 (#202, #219). Never emoji; no SF Symbols except chevrons/arrows.
 - **Simulator first**: visual iteration in Xcode + the iOS Simulator; no HTML artifacts for Boop. A new screen gets
   a throwaway simulator spike and the owner's OK before it is built.
 - Google Calendar via the iPhone's calendar (EventKit), **read-only**. Action buttons move things in Boop's plans,
@@ -138,7 +127,7 @@ Hungarian, business language** (CLAUDE.md §Communication) — no file names, no
   subagent-driven only opt-in for a large plan of independent tasks — sonnet dispatches, no per-task reviewers;
   flow in the `munkamenet` skill, CLAUDE.md §Token diet).
 - TDD for logic (`BoopCore` models with `StubTransport`, builders as pure functions); screens build from the
-  Napkelte kit in `BoopDesign/Napkelte/` and the approved spike. Logic that lives only in the web frontend moves to
+  Világos kit in `BoopDesign/Vilagos/` and the approved spike. Logic that lives only in the web frontend moves to
   the backend when more than Boop's display needs it (spec §4), otherwise to Swift — never duplicate it in both.
 - Backend changes follow `docs/features/_platform-api-backend.md` §7 (contract first, Liquibase in `1.1.0/`,
   ArchUnit, ResetDatabase + populator) and the focused-IT command with `-Dmezo.test.use-testcontainers=true` plus

@@ -3,7 +3,7 @@
 Boop is the native iPhone app that replaces the Mezo web app once complete (epic `mezo-r36n9`).
 Spec: [`docs/superpowers/specs/2026-11-09-boop-ios-v1-design.md`](../docs/superpowers/specs/2026-11-09-boop-ios-v1-design.md) ·
 Plan: [`docs/superpowers/plans/2026-11-09-boop-ios-v1.md`](../docs/superpowers/plans/2026-11-09-boop-ios-v1.md) ·
-Look: **Napkelte** — [spec](../docs/superpowers/specs/2026-11-10-boop-napkelte-design.md), reference spike
+Look: **[`docs/IZLES.md`](../docs/IZLES.md)**, kit `BoopDesign/Vilagos/`. Older pages and the icon: Napkelte — [spec](../docs/superpowers/specs/2026-11-10-boop-napkelte-design.md), reference spike
 [`docs/design_2.0/prototypes/boop-ios-spike/`](../docs/design_2.0/prototypes/boop-ios-spike/README.md) (`Aura*.swift`).
 
 ## Layout

@@ -257,7 +257,7 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 > **2026-11-28 — Ma tab redesign (`mezo-r36n9.197.3`, step 3 of the Edzés redesign, decisions #119 #129).** `EdzesRoom.ma` renders the `NKPagedHero` „A mai edzés" (label · title · time · perc/gyakorlat/éles sorozat · one `NKCardActions` primary · the in-hero „Másik napot" / „Mégis a mai napot" links; page 2 the body map), then Következik, „A mai gyakorlatok", „Hol tartasz" (`EdzesWeeksArc(compact:)` → Mezociklus tab), „Az Edzés terület", ask row. Decisions in `MaHeroKind` / `MaHeroPrimary`. See *Ma tab redesign* below.
 
 > **2026-11-28 — The last sideways rows follow the carousel rule (`mezo-r36n9.223`).** `SportMa.weekCarousel` („Ezen a héten") is now `NKCarousel` under `NKBare(.sport)`, opening on today, `widthFraction` 0.44 (0.86 at accessibility sizes), height `@ScaledMetric` 112 capped at 300; `dayCard` fills the given height. `SessionCard` (`Nap/SessionMove.swift`, the Mozgás path card — not reachable today, since the Mozgás drill opens `EdzesRoom`) lists its exercises as rows (name · N sorozat) instead of an undotted sideways strip inside its glass.
-> **2026-11-28 — A carousel is never inside a card (`mezo-r36n9.221`, owner rule, app-wide, decision #142).** Every swipeable card row is `NKCarousel` under a bare `NKBare` head with its dots; never wrapped in `NKSectionCard`/`nkGlass`. Edzés: „A mai gyakorlatok" and „A heted" (`EdzesRoom`), „Sablonjaim" (`MezociklusokPage`), „A hét napjai" (`MezoDetailPage`) moved from `NKSectionCard` to `NKBare`. The rule sits in `NKCarousel`'s doc comment and the `boop` skill §2.
+> **2026-11-28 — A carousel is never inside a card (`mezo-r36n9.221`, owner rule, app-wide, decision #142).** Every swipeable card row is `NKCarousel` under a bare `NKBare` head with its dots; never wrapped in `NKSectionCard`/`nkGlass`. Edzés: „A mai gyakorlatok" and „A heted" (`EdzesRoom`), „Sablonjaim" (`MezociklusokPage`), „A hét napjai" (`MezoDetailPage`) moved from `NKSectionCard` to `NKBare`. The rule sits in `NKCarousel`'s doc comment and the `atlas` skill §2.
 
 > **2026-11-28 — Mezociklus tab redesign (`mezo-r36n9.197.2`, step 2 of the Edzés redesign, decisions #119 #129).** One hero (`MezoHero`: title, week line, `EdzesWeeksArc`, Szerkesztés; Újraindítás · Lezárás · Mentés a sablonba in its `NKMoreMenu`), then the week review entrance, „A heted" and „Izmok ezen a héten" (`EdzesMuscleBars`) as `NKSectionCard`s, the two tiles, the ask row. `MezoHeroState.resolve` keeps the hero in a calm loading state until `EdzesStore.blockAnswered`; `NKFlowRow` now wraps an item wider than the row (the „ÚJ HÉT" capsule at XXXL). Review: `-edzesTab Mezociklus -previewEdzesState nincs|hiba|offline`.
 
@@ -355,7 +355,7 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 > section / feature / small feature (settings + data tables), the decision and release logs live in
 > [`docs/boop-handbook/`](../boop-handbook/README.md) and are mirrored one-way into the owner's Notion "Boop" space
 > (ticket board from bd) by `scripts/boop-notion-sync.mjs` + the `boop-notion` skill; every Boop slice updates it
-> at report time (boop skill §5).
+> at report time (atlas skill §5).
 
 > **Re-planned 2026-11-11 (`mezo-r36n9.9`):** S4 is cancelled; Boop continues as a standalone app in slices
 > **B0–B8** (repair → data foundation → new spine Ma · Terv · Napló · Boop → daily loop → food → training + Watch →

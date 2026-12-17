@@ -1,6 +1,6 @@
 ---
 name: boop-notion
-description: Keep the owner's Notion "Boop" space (Jegyek ticket board, Kézikönyv handbook, Döntések, Kiadások) true — a one-way mirror of bd (epic mezo-r36n9) + docs/boop-handbook/. Push once at the end of a work series (boop skill §5, munkamenet lezárás); ticket states, decisions and releases are edited in the sources as they happen. Use when the user mentions Notion, the Boop kézikönyv, jegytábla, or asks to sync / update Notion.
+description: Keep the owner's Notion "Boop" space (Jegyek ticket board, Kézikönyv handbook, Döntések, Kiadások) true — a one-way mirror of bd (epic mezo-r36n9) + docs/boop-handbook/. Push once at the end of a work series (atlas skill §5, munkamenet lezárás); ticket states, decisions and releases are edited in the sources as they happen. Use when the user mentions Notion, the Boop kézikönyv, jegytábla, or asks to sync / update Notion.
 ---
 
 # Boop → Notion sync
