@@ -65,6 +65,33 @@ export function spentUsd(items) {
   return items.reduce((sum, it) => sum + (Number(it.costUsd) || 0), 0);
 }
 
+const LOOKUP_CHARS = 8000;
+
+/**
+ * The snapshot and the union of the answers' tool lookups, each distinct result once and in a label-free order. An item
+ * recorded before the lookups existed is refused: without them true, looked-up facts are marked as invented
+ * (mezo-r36n9.493).
+ */
+export function chatGrounding(items) {
+  const lookups = new Map();
+  for (const it of items) {
+    if (!Array.isArray(it.lookups)) throw new Error(`chat item ${it.itemId} (${it.arm}) has no recorded lookups: re-run chat_deep`);
+    for (const l of it.lookups) {
+      // a failed lookup is not data, and a card one answer proposed is that answer's own invention
+      if (l.failed || !l.text || l.name.startsWith('propose_')) continue;
+      const call = `${l.name}(${l.args ?? ''})`;
+      lookups.set(call, (lookups.get(call) ?? new Set()).add(l.text));
+    }
+  }
+  const cut = (t) => (t.length <= LOOKUP_CHARS ? t : `${t.slice(0, LOOKUP_CHARS)} …[cut]`);
+  return [
+    '## The app\'s own snapshot of this user (goal, targets and smoothed trends are computed by the app and correct)',
+    items[0]?.context || '(none)',
+    '## Data the app looked up for the answers (all of it is real user data; an answer may use any part)',
+    ...[...lookups].sort(([a], [b]) => a.localeCompare(b)).flatMap(([call, texts]) => [...texts].sort().map((text) => `### ${call}\n${cut(text)}`)),
+  ];
+}
+
 /**
  * Builds one blinded judge prompt. Only answered arms are shown (an errored arm scores 0 in the report); model ids
  * and arm ids never appear in the prompt.
@@ -91,11 +118,15 @@ export function blindItem(byArm, { feature, rubric, personaSummary, random }) {
     `Feature rules: ${rubric.features[feature]}`,
   ].join('\n');
   // Ground truth = what the model actually received (its first call), when captured; the generators add derived
-  // numbers (scores, targets, averages) that the raw persona does not contain. Chat answers look data up with tools,
-  // so for chat the seeded persona data is the reference.
-  const grounding = anyItem.modelInput
-    ? ['## What the app sent to the model (system prompt, then user message; may be cut)', anyItem.modelInput]
-    : ['## User data (synthetic test persona)', personaSummary || '(none: judge from the task input only)'];
+  // numbers (scores, targets, averages) that the raw persona does not contain. A chat answer works from the snapshot
+  // plus its tool lookups, so it is judged on the persona data, the snapshot and every arm's lookups together.
+  const persona = ['## User data (synthetic test persona)', personaSummary || '(none: judge from the task input only)'];
+  let grounding = persona;
+  if (feature === 'chat_deep') {
+    grounding = [...persona, ...chatGrounding(answered.map((arm) => byArm[arm]))];
+  } else if (anyItem.modelInput) {
+    grounding = ['## What the app sent to the model (system prompt, then user message; may be cut)', anyItem.modelInput];
+  }
   const user = [
     ...grounding,
     '',
@@ -245,7 +276,15 @@ async function main() {
       for (const pass of passes) {
         const key = `${feature}|${itemId}|${pass}`;
         const personaSummary = personas[Object.values(byArm)[0].personaId];
-        const blind = blindItem(byArm, { feature, rubric, personaSummary, random });
+        let blind;
+        try {
+          blind = blindItem(byArm, { feature, rubric, personaSummary, random });
+        } catch (e) {
+          if (done.has(key)) continue;
+          console.error(`SKIPPED ${key}: ${e.message}`); // one old item must not block the other features
+          process.exitCode = 4;
+          continue;
+        }
         if (done.has(key) || blind.labels.length === 0) continue;
         if (shouldStop(spent, estimate, cap)) {
           console.error(`STOP: spent ${spent.toFixed(3)} USD + next ~${estimate.toFixed(3)} would pass the ${cap} USD cap`);

@@ -74,7 +74,8 @@ lejár, ezért Boop azt használja. Ez **nem minőségi döntés** volt.
 A Claude hosszabban ír, és gyakrabban tesz hozzá olyat, ami az adatokból nem következik. A pontokat óvatosan kell
 olvasni: egyetlen apró, nem igazolt állítás is a legrosszabb pontot adja, a pontozó maga is OpenAI-modell volt, és Boop
 utasításai az OpenAI modelljeire készültek. A mély chat ténypontja nem megbízható, mert a pontozó nem látta, mit kért le
-a modell az alkalmazásból; a sorrend nélküle is ugyanez.
+a modell az alkalmazásból; a sorrend nélküle is ugyanez. A pontozó 2026-12-17 óta ezt is megkapja, de a chatet azóta még
+nem mértük újra.
 
 *Mennyibe kerül?* Napi 15 chatkérdéssel és 4 étkezéssel a mért funkciók becslése kb. 18 dollár havonta; ebből a mély chat
 kb. 12. Az első élő éjszakán az összefüggés-keresés felhasználónként 0,15 dollár volt, kb. kétszer annyi, mint

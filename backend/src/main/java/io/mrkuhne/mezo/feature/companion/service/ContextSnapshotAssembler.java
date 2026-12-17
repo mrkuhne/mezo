@@ -25,6 +25,7 @@ import io.mrkuhne.mezo.feature.biometrics.weight.service.WeightTrendService;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.tools.FuelModeText;
 import io.mrkuhne.mezo.feature.companion.tools.ToolText;
+import io.mrkuhne.mezo.feature.companion.tools.TrainTools;
 import io.mrkuhne.mezo.feature.fuel.service.IntakeService;
 import io.mrkuhne.mezo.feature.fuel.service.ProtocolService;
 import io.mrkuhne.mezo.feature.goal.entity.GoalEntity;
@@ -371,9 +372,13 @@ public class ContextSnapshotAssembler {
         // the user's own sentence about how it went, which no number in this block can convey.
         List<WorkoutSessionEntity> gymDone = workoutSessionRepository
                 .findDoneInstancesBetween(userId, from, today);
-        int sportCount = sportSessionRepository
-                .findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, from).size();
-        int runCount = runSessionLogRepository
+        // A run logged on the phone is a sport session: it counts as a run, not as sport (mezo-r36n9.493), so this
+        // line agrees with get_training_log(scope=run).
+        var sportDone = sportSessionRepository
+                .findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, from);
+        int sportRuns = (int) sportDone.stream().filter(s -> TrainTools.SPORT_RUNNING.equals(s.getSport())).count();
+        int sportCount = sportDone.size() - sportRuns;
+        int runCount = sportRuns + runSessionLogRepository
                 .findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, from).size();
         // mezo-f1x1: the window is TRAILING (from = today - digestDays + 1), and an unlabelled
         // "elmúlt 7 nap" was re-attributed by the model to the calendar week: on a TUESDAY the
@@ -459,10 +464,12 @@ public class ContextSnapshotAssembler {
         List<WorkoutSessionEntity> gymToday =
                 workoutSessionRepository.findDoneInstancesBetween(userId, today, today);
         boolean gymDone = !gymToday.isEmpty();
-        long sportToday = sportSessionRepository
+        var sportDone = sportSessionRepository
                 .findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, today)
-                .stream().filter(s -> today.equals(s.getDate())).count();
-        long runToday = runSessionLogRepository
+                .stream().filter(s -> today.equals(s.getDate())).toList();
+        long sportRuns = sportDone.stream().filter(s -> TrainTools.SPORT_RUNNING.equals(s.getSport())).count();
+        long sportToday = sportDone.size() - sportRuns;
+        long runToday = sportRuns + runSessionLogRepository
                 .findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, today)
                 .stream().filter(r -> today.equals(r.getDate())).count();
         String gym = gymDone

@@ -82,6 +82,14 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > `ConversationTurnReadRoundsTest`; eval `FastPathClassifierEvalIT` (real luna: 20/20 simple fast, 0/10 deep fast) and
 > `ChatActionEvalIT` with `-Dmezo.companion.conversation.fast-path.enabled=true` (8/8 after the round fix).
 
+> **2026-12-17 — the chat finds every run (`mezo-r36n9.493`).** A run logged on the phone is a `sport_session` with
+> `sport=running`; only running-block sessions are in `run_session_log`. `get_training_log(scope=run)` read the second
+> table only, so the chat answered "no run in the log" to people who run every week (in the Claude comparison all five
+> models did). `scope=run` now lists both, newest first, with a count; `scope=sport` still lists the run and says it is
+> the same session, so a total does not count it twice. The context snapshot (7-day line and „Ma eddig naplózva”)
+> counts such a run under „futás", no longer under „sport", so the two sources agree. A run logged twice, once in the
+> block and once as sport, still counts as two.
+
 > **2026-12-17 — the fake LLM's council chair names an effect (`mezo-wh7df`).** The un-scripted integrator answer of
 > `FakeCompanionLlm` carries `effect: REMOVE` on every ruling, so an accepted `RETIRE` still retires in tests; the chair's
 > `REMOVE`/`LOWER` contract is in [character.md](character.md).

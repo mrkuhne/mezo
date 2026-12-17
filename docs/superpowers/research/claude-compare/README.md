@@ -74,7 +74,21 @@ Added on 2026-12-17 after re-reading the raw verdicts.
 - **The prompts were tuned on OpenAI models.** Claude ran them unchanged, so this measures "Claude with Boop's current
   prompts", not the best Claude can do.
 
-A fair re-run of chat would hand the judge the tool results and add a second judge from another family.
+**Fixed in the tools on 2026-12-17 (`mezo-r36n9.493`), not yet re-measured.** The harness now records the context
+snapshot and every tool result of a chat answer, the judge grounds on them, and it refuses chat items without them. The
+archived answers have no recorded lookups, so they cannot be re-judged: a new score needs a new chat run (the archived
+run cost $3.71 to generate on the five arms and $0.51 to judge). A second judge from another family is still not built.
+
+**Two questions measured an app bug, not the models.** `ilona-edzes-het` and `anna-edzes-het` ask how many workouts or
+runs there were. All five arms said "no runs", because the chat's run lookup did not read runs logged as sport (fixed
+under the same issue). Their fact score of 1 is right about the answer and wrong about the model.
+They hold 3 of the 38 requested facts, which no arm could have found, so the fair denominator of the "requested facts
+mentioned" row is 35: Luna and Terra 18, Haiku 23, Sonnet and Opus 27.
+
+**Codex's PDF report** (`Boop-AI-meresek-2026-12-17.pdf`, 30 pages, on the owner's Mac under `~/.codex/visualizations`,
+marked confidential, not copied here) is the same measurement, not a new one. Checked on 2026-12-17 against this folder:
+all 539 answers, all 63 judge verdicts and all 48 council calls are identical. It predates two things on this page: that
+the chat facts score is unreliable, and that `mezo-wh7df` is fixed.
 
 ## Monthly cost, and what the first live night says
 

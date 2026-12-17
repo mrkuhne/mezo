@@ -342,6 +342,19 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
         assertThat(snapshot).contains("1 sportalkalom").contains("1 futás");
     }
 
+    /** mezo-r36n9.493: a run logged as sport is a run here too, or the snapshot contradicts the chat's run list. */
+    @Test
+    void testRender_shouldCountARunLoggedAsSportAsARun() {
+        UUID owner = userPopulator.createUser().getId();
+        LocalDate today = LocalDate.now();
+        trainPopulator.createSportSession(owner, today, "running", null, null, "5.5");
+        trainPopulator.createSportSession(owner, today.minusDays(1), "running", null, null, "5.5");
+        trainPopulator.createSportSession(owner, today.minusDays(1), "volleyball", 5, null, "6.5");
+
+        assertThat(assembler.render(owner, today)).contains("1 sportalkalom, 2 futás")
+            .contains("sport: 0 alkalom; futás: 1 alkalom");
+    }
+
     /**
      * mezo-f1x1: the digest window is TRAILING (today - digestDays + 1 .. today), and an
      * unlabelled "elmúlt 7 nap" was re-attributed by the model to the CALENDAR week — on a Tuesday

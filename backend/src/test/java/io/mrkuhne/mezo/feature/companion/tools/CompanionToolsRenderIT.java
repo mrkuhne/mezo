@@ -435,6 +435,42 @@ class CompanionToolsRenderIT extends AbstractIntegrationTest {
                 .containsExactly(new RefsEnvelope.Ref("Run", LocalDate.now().minusDays(3).toString()));
     }
 
+    /** A run logged on the phone is a sport_session (sport=running), not a block log: "futottam?" must find both. */
+    @Test
+    void testGetTrainingLog_shouldIncludeRunsLoggedAsSport_whenScopeRun() {
+        UUID owner = userPopulator.createUser().getId();
+        RunningBlockEntity block = runningPopulator.createBlock(owner, "Futás blokk", "active");
+        runningPopulator.createRunLog(owner, block.getId(), 2, "int1",
+                LocalDate.now().minusDays(3), 6, 7, null, null, 35);
+        trainPopulator.createSportSession(owner, LocalDate.now().minusDays(1), "running", null, null, "5.5");
+        trainPopulator.createSportSession(owner, LocalDate.now().minusDays(5), "running", null, null, "4.5");
+        trainPopulator.createSportSession(owner, LocalDate.now().minusDays(2), "volleyball", 5, null, "6.5");
+        trainPopulator.createSportSession(userPopulator.createUser().getId(), LocalDate.now().minusDays(4),
+                "running", null, null, "5.5");
+
+        String out = trainTools.getTrainingLog("run", 7, ctx(owner));
+
+        assertThat(out).startsWith("Futások (utolsó 7 nap): 3 alkalom")
+                .containsSubsequence(LocalDate.now().minusDays(1) + ": futás 60 perc, RPE 5.5",
+                        LocalDate.now().minusDays(3) + ": 2. hét int1 — 6 kör, RPE 7, 35 perc",
+                        LocalDate.now().minusDays(5) + ": futás 60 perc, RPE 4.5") // newest first across both logs
+                .doesNotContain("volleyball").doesNotContain(LocalDate.now().minusDays(4).toString());
+        assertThat(audit.toRefsEnvelope().refs()).containsExactlyInAnyOrder(
+                new RefsEnvelope.Ref("Sport", LocalDate.now().minusDays(1).toString()),
+                new RefsEnvelope.Ref("Run", LocalDate.now().minusDays(3).toString()),
+                new RefsEnvelope.Ref("Sport", LocalDate.now().minusDays(5).toString()));
+    }
+
+    /** The same run shows in both scopes; the sport list must say so, or a "how many trainings" sum counts it twice. */
+    @Test
+    void testGetTrainingLog_shouldWarnAboutDoubleCounting_whenScopeSportHoldsARun() {
+        UUID owner = userPopulator.createUser().getId();
+        trainPopulator.createSportSession(owner, LocalDate.now().minusDays(1), "running", null, null, "5.5");
+
+        assertThat(trainTools.getTrainingLog("sport", 7, ctx(owner)))
+                .contains(LocalDate.now().minusDays(1) + ": running 60 perc").contains("ne számold kétszer");
+    }
+
     @Test
     void testGetTrainingLog_shouldRenderNincsAdat_whenScopeRunAndWindowEmpty() {
         assertThat(trainTools.getTrainingLog("run", 7, ctx(userPopulator.createUser().getId())))
