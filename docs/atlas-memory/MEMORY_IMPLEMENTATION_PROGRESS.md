@@ -11,8 +11,8 @@
 | Current phase | **1 — Megbízható alap** done 2026-12-17 (all four slices merged, dark); phase 2 plan next |
 | Next slice | **Phase 2 plan**, then 2.1 (`mezo-r36n9.485.5`) — new session, `/atlas-memoria` (skill §1: plan → owner OK → first slice). |
 | Phase plan | [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md) |
-| Waits on the owner | **phase-1 switch-on OK** for the six switches (request sent 2026-12-17, see the phase-1 review below) |
-| Switches in production | 6 Atlas switches (`mezo.companion.atlas.*`), all **off**; 1.2 reads `current-rule` + `supersede-on-correction`, 1.3 `forget-v2` (+ `forget-veto-similarity` 0.88), 1.4 `trust-fence`, `user-only-evidence`, `tool-parity` |
+| Waits on the owner | nothing (phase-1 switch-on OK given 2026-12-17) |
+| Switches in production | 6 Atlas switches (`mezo.companion.atlas.*`), all **on** since 2026-12-17 (owner OK „Igen, mind a hatot”, env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`); 1.2 reads `current-rule` + `supersede-on-correction`, 1.3 `forget-v2` (+ `forget-veto-similarity` 0.88), 1.4 `trust-fence`, `user-only-evidence`, `tool-parity` |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
 
@@ -217,7 +217,7 @@ Deterministic suite (33 scenarios / 264 probes, no paid run), all phase-1 switch
 - **Switch-on request to the owner (2026-12-17)**, all six together, production env (`k8s/backend/deployment.yaml`):
   `MEZO_ATLAS_CURRENT_RULE`, `MEZO_ATLAS_SUPERSEDE`, `MEZO_ATLAS_FORGET_V2`, `MEZO_ATLAS_TRUST_FENCE`,
   `MEZO_ATLAS_USER_ONLY_EVIDENCE`, `MEZO_ATLAS_TOOL_PARITY` = `true`. Rollback: set back to `false` (no data written by
-  the switches themselves except forget vetoes, which stay valid). No production data change. Waiting on his OK.
+  the switches themselves except forget vetoes, which stay valid). No production data change. **Owner OK 2026-12-17: „Igen, mind a hatot”** — switched on the same day (env in `k8s/backend/deployment.yaml`).
 - What phase 1 did NOT reach: recall (phase 3), third-party facts and sensitive data (phase 2), one prompt budget (4.1).
 - Next: phase-2 plan session (`/atlas-memoria`), which also lists the switch-on if the owner has not answered by then.
 

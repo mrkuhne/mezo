@@ -199,6 +199,21 @@ spec:
             # "false" = the chat only reads again; stored cards are hidden, nothing is lost.
             - name: MEZO_COMPANION_ACTIONS_ENABLED
               value: "true"
+            # mezo-r36n9.485 Atlas memória phase 1 (owner OK 2026-12-17: „Igen, mind a hatot”). Current-fact rule,
+            # supersede on correction, forget-v2, trust fence, user-only evidence, tool parity. Rollback: "false" —
+            # the switches write no data of their own (forget vetoes stay valid). docs/atlas-memory/.
+            - name: MEZO_ATLAS_CURRENT_RULE
+              value: "true"
+            - name: MEZO_ATLAS_SUPERSEDE
+              value: "true"
+            - name: MEZO_ATLAS_FORGET_V2
+              value: "true"
+            - name: MEZO_ATLAS_TRUST_FENCE
+              value: "true"
+            - name: MEZO_ATLAS_USER_ONLY_EVIDENCE
+              value: "true"
+            - name: MEZO_ATLAS_TOOL_PARITY
+              value: "true"
             # mezo-ibxy: observability. ECS JSON logs for VictoriaLogs; actuator on 8081.
             - name: MEZO_LOG_FORMAT
               value: ecs

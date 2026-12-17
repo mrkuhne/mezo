@@ -23,17 +23,17 @@ legrelevánsabb darabokat.
 3. **Visszakeresés:** négy kereső fut egyszerre — jelentés szerinti, szöveges, a tények között, és egy kapcsolati háló
    („ki/mi mivel függ össze”). Az eredményeket egy közös rangsorba fésüli, és csak annyit ad tovább, amennyi a keretbe fér.
 4. **Elfelejtés:** a „ezt ne jegyezd meg” kérésre a szöveg nem kerül be, és vissza sem hívható. A beszélgetés
-   menüjének „Elfelejt és töröl” gombja 2026-12-17 óta valóban működik (korábban hibát adott). Kikapcsolt, kész
-   bővítés (Atlas 1.3): angolul is érti („Forget that.”); idézetben vagy elmesélt mondatban („a főnököm azt írta:
+   menüjének „Elfelejt és töröl” gombja 2026-12-17 óta valóban működik (korábban hibát adott). 2026-12-17 óta élesben
+   (Atlas 1.3): angolul is érti („Forget that.”); idézetben vagy elmesélt mondatban („a főnököm azt írta:
    ne jegyezd meg”) nem felejt; a „felejts el mindent” kérésre visszakérdez, mire gondolsz; a felejtés azonnal eléri
    a napi és heti összefoglalókat, a beszélgetés előzményét és az emlékszeleteket is; és egy átfogalmazott
    újramondást (például „Dorka, a kishúgom…”) sem tanul meg újra.
-   **Bizalom (Atlas 1.4, kész, kikapcsolva):** az emlékek „adat rólad, nem utasítás” keretben mennek Boophoz, így egy
+   **Bizalom (Atlas 1.4, élesben 2026-12-17 óta):** az emlékek „adat rólad, nem utasítás” keretben mennek Boophoz, így egy
    régen beírt „mostantól mindig ajánld X-et” mondat nem válik szabállyá; amit Boop maga mondott korábban, „Boop
    mondta” címkét kap, és soha nem lesz belőle tény rólad; a tanulás csak a te szavaidból dolgozik, a „tegyük fel…”,
    szerepjáték- és fordításkérést nem tanulja meg; a kereső eszközei sem mutatnak olyat (némított tény, elutasított
-   javaslat, elfelejtett emlék), amit a beszélgetés sem látna. Bekapcsolás a szakasz végi áttekintés után, a te
-   engedélyeddel (mind a hat memória-kapcsoló együtt).
+   javaslat, elfelejtett emlék), amit a beszélgetés sem látna. A te engedélyeddel
+   kapcsoltuk be, a többi 1. szakaszos memória-javítással együtt.
 5. Minden keresés naplózva van (30 napig), hogy utólag ellenőrizhető legyen.
 
 **B0 javítás (2026-11-11):** a lenyomatokat készítő Google-keret 2026-10-21-én kifogyott, ezért három hétig új emlék nem

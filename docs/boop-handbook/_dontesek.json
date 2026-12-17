@@ -4016,5 +4016,17 @@
     "valasztas": "A munka /flow paranccsal és szabad szöveggel indul. A gép feladatlapot ír belőle, és addig nem szerkeszthet fájlt, amíg az nincs kitöltve. Egyértelmű kérésnél rögtön indul. Jóváhagyás: kérdésnél, apróságnál és hibánál 0, egy képernyőnél vagy funkciónál 1, nagy munkánál 2.",
     "miert": "A tulajdonos szavai: „prompt engineering best practiceket forceoljon az én szabad szöveges cuccaim köré”, „Induljon, ha egyértelmű”, „Mehet a terv”.",
     "kovetkezmeny": "Minden ilyen válasz végén link van a teljes feladatlapra, ami ezen a gépen nyílik meg. Törlés, éles adat módosítása és új költség előtt a gép továbbra is mindig kérdez. A kinézet és az ízlés egyetlen lapon él, azt a gép minden látható változás előtt elolvassa."
+  },
+  "d-2026-12-17-atlas-1-bekapcs": {
+    "cim": "Atlas memória: az 1. szakasz hat kapcsolója élesben bekapcsolva",
+    "datum": "2026-12-17",
+    "suly": "Közepes",
+    "terulet": [
+      "AI és memória"
+    ],
+    "levaltotta": "A hat új memória-viselkedés kikapcsolva futott élesben (sötét szállítás).",
+    "valasztas": "Mind a hat együtt bekapcsol: aktuális tény szabálya, javítás felülírja a régit, teljes körű felejtés, „adat, nem utasítás” keret, tanulás csak a felhasználó szavaiból, eszközök ugyanazt látják, mint a beszélgetés.",
+    "miert": "A tulajdonos szavai: „Igen, mind a hatot”. A mérés szerint az aktuális tény 63 → 99 %, az elfelejtett dolog, a becsempészett utasítás és Boop saját állítása tényként 0-ra esik.",
+    "kovetkezmeny": "Üzenetenként kb. 800 karakterrel hosszabb szöveg megy a modellhez. Visszakapcsolható egy beállítással, adat nem változik a bekapcsolástól."
   }
 }
