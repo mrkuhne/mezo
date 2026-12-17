@@ -19,6 +19,7 @@
 | [`04-assetek.md`](04-assetek.md) | képek és ikonok leltára, költségnapló |
 | [`05-onkritika.md`](05-onkritika.md) | őszinte önkritika, súlyozott pontszám, ismert hibák |
 | [`06-belso-idojaras.md`](06-belso-idojaras.md) | 2. kör: a „Belső időjárás” történet, a referencia új elemei, bejelentkezés, esti zárás, bevezető |
+| [`09-fenyalak.md`](09-fenyalak.md) | 3. kör: fényalak a Ma és a Test oldalon, meleg fehér, öt téma-pasztell |
 | [tervezési rekord](../../specs/2026-12-13-atlas-zuzmara-idojaras-design.md) | a 2. kör jóváhagyott terve |
 | `audit/` | a kiinduló app funkcióleltára (oldalanként) |
 | `kepek/attekintes-2.png` | 2. kör egy táblán: bejelentkezés (nyugodt, vihar), eredménylap, esti zárás nyitva és lezárva; Ma előrejelzés, Napló lámpás, Test óralap, Étel jegysor, Edzés terem; időjárás-tábla és a bevezető négy lépése |
