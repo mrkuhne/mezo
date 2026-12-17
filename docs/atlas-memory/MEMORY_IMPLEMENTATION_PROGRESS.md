@@ -122,7 +122,7 @@ phase-1 plan session must review it and reuse what holds up** (re-test everythin
 - **Switches:** `current-rule`, `supersede-on-correction` — off in production; switch-on request at the phase-1 review.
 - **Follow-ups:** `mezo-r36n9.485.20` (iOS „ezt váltja” line).
 
-### 2026-12-17 · 1.3 Felejtés végig · merge MERGE_SHA (mezo-r36n9.485.3)
+### 2026-12-17 · 1.3 Felejtés végig · merge 3488d0990 (mezo-r36n9.485.3)
 - **Unswitched (F04):** the iPhone drawer's „Elfelejt és töröl” works — `forget-learned` takes no body; before, it threw
   and nothing was forgotten. **Behind `forget-v2`:** English and quote-aware forget intent (a request must open a
   clause; quoted / reported / translated / hypothetical words never forget); „felejtsd el mindent” asks for the scope;
