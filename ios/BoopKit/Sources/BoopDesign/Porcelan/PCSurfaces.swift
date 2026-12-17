@@ -48,18 +48,26 @@ public struct PCRaised: View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         // a small control gets a small shadow: the relief scales with the piece
         let k = Swift.min(1, 0.45 + radius / 50)
-        shape.fill(LinearGradient(colors: [skin.tile, skin.tileLow], startPoint: .topLeading, endPoint: .bottomTrailing))
+        // Built from layers the graphics chip can stretch by itself (plain shape + shadow, gradients clipped or masked):
+        // a gradient *filled into* a shape is painted again by the processor on every frame its size changes.
+        shape.fill(skin.tile)
             .shadow(color: PC.glow, radius: 6 * k, x: -4 * k, y: -4 * k)
             .shadow(color: PC.shade(floating ? 0.20 : 0.15), radius: (floating ? 18 : 13) * k, x: 5 * k, y: (floating ? 11 : 8) * k)
             .shadow(color: PC.shade(0.07), radius: 1.5, x: 1, y: 1)
             .overlay {
-                if let tint {
-                    shape.fill(tint.tint)
-                        .overlay(shape.fill(LinearGradient(colors: [PC.sheen, PC.sheen.opacity(0)], startPoint: .topLeading, endPoint: .center)))
+                ZStack {
+                    LinearGradient(colors: [skin.tile, skin.tileLow], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    if let tint {
+                        tint.tint
+                        LinearGradient(colors: [PC.sheen, PC.sheen.opacity(0)], startPoint: .topLeading, endPoint: .center)
+                    }
                 }
+                .clipShape(shape)
             }
-            .overlay(shape.strokeBorder(LinearGradient(colors: [PC.rim, PC.rim.opacity(0)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                                        lineWidth: 1.5))
+            .overlay {
+                LinearGradient(colors: [PC.rim, PC.rim.opacity(0)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    .mask { shape.strokeBorder(.black, lineWidth: 1.5) }
+            }
             .accessibilityHidden(true)
     }
 }

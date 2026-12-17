@@ -174,3 +174,20 @@ Known: the single factor page and the meal page are still the shipping look. Sti
 - **Words:** „Kérdezz Atlastól", also in the chat field (Porcelán only).
 
 Stills: `screens/kor6-*` (the bar's frames from a recording).
+
+### Smooth sliding (owner, 2026-12-17: „ahogy napot váltok nem smooth az átcsúszás")
+
+Measured with `-pcSlide YES` (`PorcelanProbe`, frames drawn in the 0.7 s after the tap, 42 possible; debug build):
+a day change with all five pages open drew 11–20 frames, now mostly 34–42. The causes, and the rules they leave:
+
+1. **All five open pages moved together.** Each page has its own `PCChromeState`; the page in view moves at once, the
+   hidden ones follow after 0.9 s, one by one, or right away when opened.
+2. **A page-wide `.animation(value: day)`** morphs (and blurs) every changed text and icon on the processor. Never put one
+   on a page: only the seat and the dials move, the content changes at once.
+3. **Gradients filled into a shape** are repainted each frame the size changes. Use a clipped or masked gradient
+   (`PCRaised`, `PCDial`).
+4. The week's seat is one view that changes place, not two matched ones.
+5. **A page opened for the first time** is built 0.3 s later, after the menu's dip has slid there.
+
+Left: building a page for the first time still takes 0.1–0.2 s, Étel starts its day change about 0.1 s late. Not
+measured on a phone.

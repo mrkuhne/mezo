@@ -51,10 +51,13 @@ public struct PCDial: View {
             }
             // the glazed arc
             if value != nil {
-                Circle().trim(from: 0, to: shown)
-                    .stroke(AngularGradient(colors: [hue.strong.opacity(0.72), hue.strong], center: .center,
-                                            startAngle: .degrees(0), endAngle: .degrees(360 * Swift.max(shown, 0.01))),
-                            style: StrokeStyle(lineWidth: line, lineCap: .round))
+                // (a gradient behind a moving mask, not a gradient stroke: see `PCRaised`)
+                AngularGradient(colors: [hue.strong.opacity(0.72), hue.strong], center: .center,
+                                startAngle: .degrees(0), endAngle: .degrees(360 * Swift.max(shown, 0.01)))
+                    .padding(-line / 2)
+                    .mask {
+                        Circle().trim(from: 0, to: shown).stroke(.black, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                    }
                     .rotationEffect(.degrees(-90))
                 // the bead at the head
                 Circle().fill(over ? PC.coral : .white)

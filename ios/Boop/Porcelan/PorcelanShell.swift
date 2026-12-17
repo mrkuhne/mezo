@@ -63,7 +63,10 @@ struct PorcelanShell: View {
     @State private var paths: [PCTab: [ShellPage]] = [:]
     /// A page is mounted the first time it is opened, then kept (its scroll place and state stay).
     @State private var visited: Set<PCTab> = [.ma]
-    @State private var chrome = PCChromeState()
+    @State private var launched = false
+    /// Each page has its own copy of the bar's state and of the shared day: the page in view moves at once, the hidden
+    /// ones follow when it has come to rest (`followDay`). Moving all five together cost two thirds of the frames.
+    @State private var chromes = Dictionary(uniqueKeysWithValues: PCTab.allCases.map { ($0, PCChromeState()) })
     @Namespace private var zoom
     @Environment(AHetedStore.self) private var aHetedStore: AHetedStore?
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
@@ -72,6 +75,7 @@ struct PorcelanShell: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var tab: PCTab { PCTab(rawValue: tabRaw) ?? .ma }
+    private var chrome: PCChromeState { chromes[tab] ?? chromes[.ma]! }
     private var pushed: Bool { !(paths[tab] ?? []).isEmpty }
 
     private func path(_ t: PCTab) -> Binding<[ShellPage]> {
@@ -91,6 +95,7 @@ struct PorcelanShell: View {
                                 shellPage(p).vkZoomPage(p).vkPage()
                             }
                     }
+                    .environment(chromes[t])
                     .environment(\.pcSkin, t.skin)   // sub-pages and sheets keep the page's hue
                     .vkZoomScope(zoom)
                     .opacity(t == tab ? 1 : 0)
@@ -116,7 +121,8 @@ struct PorcelanShell: View {
             }
         }
         .ignoresSafeArea(.keyboard)
-        .environment(chrome)
+        .task(id: chrome.day) { await followDay() }
+        .task(id: tabRaw) { await mount() }
         .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: tabRaw)
         .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: pushed)
         .background { if let morning { MorningTriggers(store: morning) } }
@@ -220,9 +226,40 @@ struct PorcelanShell: View {
     }
 
     private func select(_ t: PCTab) {
-        visited.insert(t)
-        chrome.folded = false
+        carryDay(to: t)
+        chromes[t]?.folded = false
         tabRaw = t.rawValue
+    }
+
+    /// Builds the page in view if it was never open: after the menu's dip has slid there, because building a page holds
+    /// up every animation for a moment. At launch it is built at once.
+    private func mount() async {
+        let wait = launched
+        launched = true
+        guard !visited.contains(tab) else { return }
+        if wait {
+            try? await Task.sleep(for: .seconds(0.3))
+            if Task.isCancelled { return }
+        }
+        _ = withAnimation(PCMotion.fade) { visited.insert(tab) }
+    }
+
+    /// Gives a page the day in view, without motion: it is out of sight.
+    private func carryDay(to t: PCTab) {
+        guard let target = chromes[t], target.day != chrome.day else { return }
+        var still = Transaction(animation: nil)
+        still.disablesAnimations = true
+        withTransaction(still) { target.day = chrome.day }
+    }
+
+    /// The hidden pages take the new day one by one once the move is over; another pick starts the wait again.
+    private func followDay() async {
+        try? await Task.sleep(for: .seconds(0.9))
+        for t in PCTab.allCases where t != tab && visited.contains(t) && chromes[t]?.day != chrome.day {
+            if Task.isCancelled { return }
+            carryDay(to: t)
+            try? await Task.sleep(for: .seconds(0.3))
+        }
     }
 
     /// A destination from outside the shell (a page, the „+" panel, a notification).
@@ -295,6 +332,31 @@ struct PorcelanShell: View {
             else if let hue { push(.room(RoomEntry(hue, sub: d.string(forKey: "previewRoomSub")))) }
         }
         if d.bool(forKey: "pcDemo") { Task { await demo() } }
+        if d.bool(forKey: "pcSlide") { Task { await slideTour() } }
+    }
+
+    /// `-pcSlide YES`: changes days and pages by itself and logs every late frame (`PorcelanProbe`).
+    private func slideTour() async {
+        func wait(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
+        let probe = PorcelanProbe()
+        await wait(4)
+        func days(_ label: String) async {
+            for back in [1, 2, 3, 1, 0] {
+                let date = back == 0 ? nil : Calendar.current.date(byAdding: .day, value: -back, to: Date())
+                await probe.measure("\(label) day -\(back)") { chrome.pick(date) }
+                await probe.measure("   …the hidden pages follow", seconds: 2) {}
+            }
+        }
+        await days("\(tab.rawValue), alone")
+        if UserDefaults.standard.bool(forKey: "pcSlideOne") { print("PCSLIDE done"); return }
+        for round in ["first", "again"] {
+            for t in [PCTab.etel, .naplo, .edzes, .test, .ma] {
+                await probe.measure("tab \(t.rawValue) \(round)") { select(t) }
+                await wait(2)
+            }
+        }
+        for t in [PCTab.ma, .naplo, .etel, .edzes, .test] { select(t); await wait(1.5); await days(t.rawValue) }
+        print("PCSLIDE done")
     }
 
     /// `-pcDemo YES`: plays the frame's main transitions by itself, for a screen recording (the simulator cannot be

@@ -185,7 +185,6 @@ public struct PCWeekStrip: View {
     let onPick: (String) -> Void
     /// A horizontal drag past the threshold asks for the week before (-1) or after (+1).
     var onShift: ((Int) -> Void)?
-    @Namespace private var seat
     @Environment(\.colorScheme) private var scheme
     @State private var lastWeek = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -217,6 +216,16 @@ public struct PCWeekStrip: View {
         ZStack {
             HStack(spacing: 0) {
                 ForEach(days) { day in cell(day, closed: !futureOpen && day.date > today) }
+            }
+            // the chosen day sinks into the ground in the page's hue, exactly as the chosen page does in the bottom menu:
+            // one dip that only changes place (two matched ones would fade into each other on the way)
+            .background(alignment: .leading) {
+                if let i = days.firstIndex(where: \.isSelected) {
+                    GeometryReader { g in
+                        let w = g.size.width / CGFloat(max(days.count, 1))
+                        PCPressed(radius: 23, tint: seatHue).frame(width: w).offset(x: w * CGFloat(i))
+                    }
+                }
             }
             .id(week)
             .transition(reduceMotion ? .opacity : .asymmetric(
@@ -261,12 +270,6 @@ public struct PCWeekStrip: View {
             }
             .padding(.top, 9).padding(.bottom, hasMark || hasLane ? 9 : 5)
             .frame(maxWidth: .infinity)
-            // the chosen day sinks into the ground in the page's hue, exactly as the chosen page does in the bottom menu
-            .background {
-                if day.isSelected {
-                    PCPressed(radius: 23, tint: seatHue).matchedGeometryEffect(id: "seat", in: seat)
-                }
-            }
             .contentShape(Rectangle())
         }
         .buttonStyle(PCPress(tick: false))

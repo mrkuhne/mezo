@@ -63,7 +63,7 @@ struct PNaploPage: View {
         .onChange(of: chrome?.day) { syncFromChrome() }
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await refresh() } } }
         .onChange(of: env?.mealDraftsTick) { Task { await loadFood() } }
-        .animation(reduceMotion ? PCMotion.fade : PCMotion.component, value: selected)
+        // no `.animation(value: selected)` here: it would morph every text and icon of the page while the week's seat slides
         .fullScreenCover(item: $catchUpCover) { c in
             if let env {
                 if let moment = CheckInMoment.allCases.first(where: { $0.slotId == c.slot }) {
