@@ -144,7 +144,7 @@ plan, its look) keeps the space true **in the same session**:
 2. **Every work item is a bd issue under epic `mezo-r36n9`** with a row in `_jegyek.json` (Hungarian title,
    *mit kapsz*, your session name) — so it is on the board. Claim → *Épül*; review / waiting for deploy / waiting
    on the owner → `bd label add <id> allapot:ellenorzes|elesitesre-var|var-rad`.
-3. **Owner decision** → a row in `_dontesek.json` (and, for Boop, `docs/superpowers/research/boop-standalone/14-decisions.md`).
+3. **Owner decision** → a row in `_dontesek.json` (and, for the app, `docs/superpowers/research/boop-standalone/14-decisions.md`).
 4. **A feature added, changed or cut** → its page under `docs/boop-handbook/NN-terulet/` (format in that folder's
    README) — the handbook must describe the product as it is on `main`.
 5. **Merge to main the owner can feel** → a row in `_kiadasok.json` (key = merge commit short sha).
@@ -159,7 +159,7 @@ Privacy: no personal health values in Notion, ever (examples are invented and ma
 ## What we build: the server and the iPhone app only (owner decision 2026-11-19, #52)
 
 > **The web app is retired** (decision #52, 2026-11-19; frozen since #48, 2026-11-17). Only the
-> iPhone app (**Boop**, `ios/`) and the server (`backend/`) are built. The old web code is
+> iPhone app (**Atlas**, `ios/`) and the server (`backend/`) are built. The old web code is
 > recoverable from git history.
 
 The retired web canon (Folyadék bible, `docs/design_2.0/prototypes/**`, the living-prototype
