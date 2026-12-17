@@ -83,3 +83,15 @@ test('refusesAChatItemWithoutItsLookups', () => {
   assert.throws(() => blindItem(old, { feature: 'chat_deep', rubric, personaSummary: 'p', random: rng(1) }), /no recorded lookups/);
   assert.doesNotThrow(() => blindItem({ L56: { ...byArm.L56, lookups: [] } }, { feature: 'chat_deep', rubric, random: rng(1) }));
 });
+
+test('aFailedOrDifferentLookupNeverHidesAGoodOne', () => {
+  const call = (text, failed = false) => [{ name: 'get_fuel_log', args: 'days=7', text, failed }];
+  const b = blindItem({
+    L56: { ...byArm.L56, lookups: [...call('1500 kcal'), { name: 'propose_meal', args: '', text: 'KITALÁLT KÁRTYA' }] },
+    T61: { ...byArm.T61, lookups: call('Nem érkezett meg időben az adat.', true) },
+    T62: { ...byArm.T61, arm: 'T62', lookups: call('1600 kcal') },
+  }, { feature: 'chat_deep', rubric, random: rng(1) });
+  for (const seen of ['1500 kcal', '1600 kcal']) assert.ok(b.user.includes(seen), seen);
+  assert.ok(!b.user.includes('Nem érkezett meg'), 'a failed lookup is not data');
+  assert.ok(!b.user.includes('KITALÁLT KÁRTYA'), 'a card one answer proposed is not user data');
+});

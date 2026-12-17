@@ -68,7 +68,7 @@ export function spentUsd(items) {
 const LOOKUP_CHARS = 8000;
 
 /**
- * The snapshot and the union of the answers' tool lookups, each distinct lookup once and in a label-free order. An item
+ * The snapshot and the union of the answers' tool lookups, each distinct result once and in a label-free order. An item
  * recorded before the lookups existed is refused: without them true, looked-up facts are marked as invented
  * (mezo-r36n9.493).
  */
@@ -76,14 +76,19 @@ export function chatGrounding(items) {
   const lookups = new Map();
   for (const it of items) {
     if (!Array.isArray(it.lookups)) throw new Error(`chat item ${it.itemId} (${it.arm}) has no recorded lookups: re-run chat_deep`);
-    for (const l of it.lookups) lookups.set(`${l.name}(${l.args ?? ''})`, l.text ?? '');
+    for (const l of it.lookups) {
+      // a failed lookup is not data, and a card one answer proposed is that answer's own invention
+      if (l.failed || !l.text || l.name.startsWith('propose_')) continue;
+      const call = `${l.name}(${l.args ?? ''})`;
+      lookups.set(call, (lookups.get(call) ?? new Set()).add(l.text));
+    }
   }
   const cut = (t) => (t.length <= LOOKUP_CHARS ? t : `${t.slice(0, LOOKUP_CHARS)} …[cut]`);
   return [
-    '## Data snapshot the app gave every answer (goal, targets and smoothed trends are computed by the app and correct)',
+    '## The app\'s own snapshot of this user (goal, targets and smoothed trends are computed by the app and correct)',
     items[0]?.context || '(none)',
     '## Data the app looked up for the answers (all of it is real user data; an answer may use any part)',
-    ...[...lookups].sort(([a], [b]) => a.localeCompare(b)).map(([call, text]) => `### ${call}\n${cut(text)}`),
+    ...[...lookups].sort(([a], [b]) => a.localeCompare(b)).flatMap(([call, texts]) => [...texts].sort().map((text) => `### ${call}\n${cut(text)}`)),
   ];
 }
 
@@ -271,7 +276,15 @@ async function main() {
       for (const pass of passes) {
         const key = `${feature}|${itemId}|${pass}`;
         const personaSummary = personas[Object.values(byArm)[0].personaId];
-        const blind = blindItem(byArm, { feature, rubric, personaSummary, random });
+        let blind;
+        try {
+          blind = blindItem(byArm, { feature, rubric, personaSummary, random });
+        } catch (e) {
+          if (done.has(key)) continue;
+          console.error(`SKIPPED ${key}: ${e.message}`); // one old item must not block the other features
+          process.exitCode = 4;
+          continue;
+        }
         if (done.has(key) || blind.labels.length === 0) continue;
         if (shouldStop(spent, estimate, cap)) {
           console.error(`STOP: spent ${spent.toFixed(3)} USD + next ~${estimate.toFixed(3)} would pass the ${cap} USD cap`);

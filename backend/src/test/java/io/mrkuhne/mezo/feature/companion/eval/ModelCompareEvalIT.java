@@ -202,7 +202,7 @@ class ModelCompareEvalIT extends AbstractIntegrationTest {
                     check.put("smartModel", answer.getSmartModel());
                     check.put("degraded", answer.getDegraded());
                     return answer.getContent() == null || answer.getContent().isBlank() ? Out.failed("empty_answer")
-                        : new Out(answer.getContent(), check, null, lookups(answer.getId()));
+                        : new Out(answer.getContent(), check, null, ModelCompareItem.lookupsOf(chatMessages.findById(answer.getId()).orElseThrow()));
                 });
             }
         }
@@ -485,19 +485,6 @@ class ModelCompareEvalIT extends AbstractIntegrationTest {
             "chat_deep".equals(feature) ? null : usage.modelInput(),
             "chat_deep".equals(feature) ? snapshot.render(user, today) : null, out.lookups()).appendTo(dir, feature);
         written++;
-    }
-
-    /** What the tools returned for this answer, in call order; empty when it looked nothing up. */
-    private List<ModelCompareItem.Lookup> lookups(UUID messageId) {
-        var message = chatMessages.findById(messageId).orElseThrow();
-        if (message.getToolOutcomes() == null) {
-            return List.of();
-        }
-        var calls = message.getToolCalls().calls();
-        var outcomes = message.getToolOutcomes().outcomes();
-        return java.util.stream.IntStream.range(0, outcomes.size())
-            .mapToObj(i -> new ModelCompareItem.Lookup(outcomes.get(i).name(), calls.get(i).args(),
-                outcomes.get(i).text())).toList();
     }
 
     private static void settle(long millis) {

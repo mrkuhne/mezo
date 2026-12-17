@@ -58,7 +58,7 @@ public class TrainTools {
     private static final List<String> LOG_SCOPES = List.of("gym", "latest", "sport", "run");
 
     /** The sport id of a run logged from the phone (SportService's eleven ids). */
-    private static final String SPORT_RUNNING = "running";
+    public static final String SPORT_RUNNING = "running";
 
     private final WorkoutSessionRepository workoutSessionRepository;
     private final ExerciseSetRepository exerciseSetRepository;
@@ -263,38 +263,40 @@ public class TrainTools {
         if (runs.isEmpty() && sportRuns.isEmpty()) {
             return header + " " + ToolText.NO_DATA;
         }
-        StringBuilder b = new StringBuilder(header).append(' ').append(runs.size() + sportRuns.size())
-                .append(" alkalom");
-        for (SportSessionEntity s : sportRuns) {
-            b.append('\n').append(s.getDate()).append(": futás");
-            if (s.getDurationMin() != null) b.append(' ').append(s.getDurationMin()).append(" perc");
-            if (s.getRpe() != null) b.append(", RPE ").append(ToolText.num(s.getRpe()));
-            if (s.getTime() != null) b.append("; idő: ").append(s.getTime());
-            if (s.getNotes() != null) b.append("; jegyzet: ").append(s.getNotes());
-            if (s.getKcal() != null) b.append("; energia ").append(s.getKcal()).append(" kcal, becslés: ").append(s.getKcalIsEstimate());
-        }
-        for (RunSessionLogEntity r : runs) {
-            b.append('\n').append(r.getDate()).append(": ").append(r.getWeekNumber()).append(". hét ")
-                    .append(r.getSessionKey());
-            if (r.getCompletedRounds() != null) {
-                b.append(" — ").append(r.getCompletedRounds()).append(" kör");
-            }
-            if (r.getRpeActual() != null) {
-                b.append(", RPE ").append(r.getRpeActual());
-            }
-            if (r.getDurationMin() != null) {
-                b.append(", ").append(r.getDurationMin()).append(" perc");
-            }
-            if (r.getHrRecoverySec() != null) b.append("; pulzusvisszaállás ").append(r.getHrRecoverySec()).append(" mp");
-            if (r.getSprintLandmark() != null) b.append("; sprintpont: ").append(r.getSprintLandmark());
-            if (r.getNotes() != null) b.append("; jegyzet: ").append(r.getNotes());
-            if (r.getKcal() != null) b.append("; energia ").append(r.getKcal()).append(" kcal, becslés: ").append(r.getKcalIsEstimate());
-        }
-        sportRuns.stream().limit(3).forEach(s ->
-                ToolContexts.audit(toolContext).addRef("Sport", s.getDate().toString()));
-        runs.stream().limit(3).forEach(r ->
-                ToolContexts.audit(toolContext).addRef("Run", r.getDate().toString()));
+        // newest first across both logs, or "when did I last run?" reads the wrong line
+        List<RunLine> lines = java.util.stream.Stream.concat(sportRuns.stream().map(TrainTools::runLine),
+                        runs.stream().map(TrainTools::runLine))
+                .sorted(java.util.Comparator.comparing(RunLine::date).reversed()).toList();
+        StringBuilder b = new StringBuilder(header).append(' ').append(lines.size()).append(" alkalom");
+        lines.forEach(l -> b.append('\n').append(l.date()).append(": ").append(l.text()));
+        lines.stream().limit(3).forEach(l ->
+                ToolContexts.audit(toolContext).addRef(l.refKind(), l.date().toString()));
         return b.toString();
+    }
+
+    /** One run of either log, ready to print. */
+    private record RunLine(LocalDate date, String refKind, String text) { }
+
+    private static RunLine runLine(SportSessionEntity s) {
+        StringBuilder b = new StringBuilder("futás");
+        if (s.getDurationMin() != null) b.append(' ').append(s.getDurationMin()).append(" perc");
+        if (s.getRpe() != null) b.append(", RPE ").append(ToolText.num(s.getRpe()));
+        if (s.getTime() != null) b.append("; idő: ").append(s.getTime());
+        if (s.getNotes() != null) b.append("; jegyzet: ").append(s.getNotes());
+        if (s.getKcal() != null) b.append("; energia ").append(s.getKcal()).append(" kcal, becslés: ").append(s.getKcalIsEstimate());
+        return new RunLine(s.getDate(), "Sport", b.toString());
+    }
+
+    private static RunLine runLine(RunSessionLogEntity r) {
+        StringBuilder b = new StringBuilder().append(r.getWeekNumber()).append(". hét ").append(r.getSessionKey());
+        if (r.getCompletedRounds() != null) b.append(" — ").append(r.getCompletedRounds()).append(" kör");
+        if (r.getRpeActual() != null) b.append(", RPE ").append(r.getRpeActual());
+        if (r.getDurationMin() != null) b.append(", ").append(r.getDurationMin()).append(" perc");
+        if (r.getHrRecoverySec() != null) b.append("; pulzusvisszaállás ").append(r.getHrRecoverySec()).append(" mp");
+        if (r.getSprintLandmark() != null) b.append("; sprintpont: ").append(r.getSprintLandmark());
+        if (r.getNotes() != null) b.append("; jegyzet: ").append(r.getNotes());
+        if (r.getKcal() != null) b.append("; energia ").append(r.getKcal()).append(" kcal, becslés: ").append(r.getKcalIsEstimate());
+        return new RunLine(r.getDate(), "Run", b.toString());
     }
 
     @Tool(name = "get_training_plan", description = "Az ELŐRE ütemezett edzésterv adott ablakra: gym-nap + "
