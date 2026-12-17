@@ -2101,7 +2101,7 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
 - **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules
   `docs/superpowers/research/atlas-porcelan/07-karakterkepek.md`, how they were made `…/assets/MANIFEST.md`.
 - **Who:** `RootView` sets `\.pcFigureSex` from the profile's `sex` for the whole tree (sheets and covers too); onboarding overrides it
-  with the sex just picked. Never from a name or a photo. No sex = the old drawing or object, or the pair where one exists.
+  with the sex just picked. Never from a name or a photo. No sex (or a scene without that sex) = the pair where one exists, else the old drawing or object.
 - **Which:** `BoopCore/Train/TrainScene` (muscles weighted by sets → the day's name → `suly`; sport kind → `sport`) and
   `BoopDesign/Porcelan/PCCheckinScene` (the answer's third: 0–3, 4–7, 8–10).
 - **Where:** `PCHeadFigure` (heads; hidden at accessibility sizes), `PCBeside` (next to a dial), `PCPageLead` (Porcelán sub-page title),
