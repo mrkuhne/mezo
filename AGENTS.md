@@ -67,6 +67,8 @@ Owner decision 2026-11-19 (#52): **the web app is retired.** Only the iPhone app
 
 ## Production data
 
+**This GitHub repository is public**, and the tracker backup (`.beads/issues.jsonl`) is committed to it. So bd issues, commits, docs and code never hold the owner's personal values (weight, sleep, health, money, mail): write „[személyes adat]” instead. The full `/flow` brief stays on this Mac.
+
 Read-only queries of the production database are authorized when needed to understand or verify the task; use the deployment doc and runbook for access. Query only the necessary data and never copy the owner's real rows into commits, docs, prototypes or artifacts. Each production `INSERT`, `UPDATE`, `DELETE` or DDL needs the owner's explicit approval for that specific change. Schema changes go through Liquibase, never manual production DDL.
 
 ## Non-Interactive Shell Commands
