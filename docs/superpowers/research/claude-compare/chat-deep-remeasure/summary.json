@@ -1,0 +1,119 @@
+{
+  "generatedAt": "2026-12-17T17:00:48.388Z",
+  "features": [
+    {
+      "feature": "chat_deep",
+      "current": "T61",
+      "recommended": "L6",
+      "volumePerMonth": 232,
+      "rows": [
+        {
+          "arm": "CH55",
+          "model": "claude-haiku-5-5",
+          "items": 20,
+          "errors": 0,
+          "quality": 57.5,
+          "detail": {
+            "judged": 20
+          },
+          "meanCostUsd": 0.00365895,
+          "p50LatencyMs": 12790.5,
+          "p95LatencyMs": 34992,
+          "cachedTokens": 804396,
+          "cacheHitItems": 20,
+          "usable": 20,
+          "costPerUsableUsd": 0.00365895,
+          "contextHitRate": 0.6842105263157895,
+          "monthlyUsd": 0.8488764,
+          "spentUsd": 0.073179
+        },
+        {
+          "arm": "CO55",
+          "model": "claude-opus-5-5",
+          "items": 20,
+          "errors": 0,
+          "quality": 58.3,
+          "detail": {
+            "judged": 20
+          },
+          "meanCostUsd": 0.1170128,
+          "p50LatencyMs": 18539,
+          "p95LatencyMs": 49968,
+          "cachedTokens": 887760,
+          "cacheHitItems": 20,
+          "usable": 20,
+          "costPerUsableUsd": 0.1170128,
+          "contextHitRate": 0.8421052631578947,
+          "monthlyUsd": 27.1469696,
+          "spentUsd": 2.340256
+        },
+        {
+          "arm": "CS55",
+          "model": "claude-sonnet-5-5",
+          "items": 20,
+          "errors": 0,
+          "quality": 62,
+          "detail": {
+            "judged": 20
+          },
+          "meanCostUsd": 0.053079350000000004,
+          "p50LatencyMs": 15536,
+          "p95LatencyMs": 28843,
+          "cachedTokens": 887690,
+          "cacheHitItems": 20,
+          "usable": 20,
+          "costPerUsableUsd": 0.053079350000000004,
+          "contextHitRate": 0.7368421052631579,
+          "monthlyUsd": 12.314409200000002,
+          "spentUsd": 1.061587
+        },
+        {
+          "arm": "L6",
+          "model": "gpt-6-luna",
+          "items": 20,
+          "errors": 0,
+          "quality": 92,
+          "detail": {
+            "judged": 20
+          },
+          "meanCostUsd": 0.0024061,
+          "p50LatencyMs": 19823,
+          "p95LatencyMs": 55180,
+          "cachedTokens": 626347,
+          "cacheHitItems": 20,
+          "usable": 20,
+          "costPerUsableUsd": 0.0024061,
+          "contextHitRate": 0.5526315789473685,
+          "monthlyUsd": 0.5582152,
+          "spentUsd": 0.048122
+        },
+        {
+          "arm": "T61",
+          "model": "gpt-6.1-terra",
+          "items": 20,
+          "errors": 0,
+          "quality": 96.7,
+          "detail": {
+            "judged": 20
+          },
+          "meanCostUsd": 0.015584449999999996,
+          "p50LatencyMs": 22883.5,
+          "p95LatencyMs": 66931,
+          "cachedTokens": 596363,
+          "cacheHitItems": 20,
+          "usable": 20,
+          "costPerUsableUsd": 0.015584449999999996,
+          "contextHitRate": 0.5789473684210527,
+          "monthlyUsd": 3.6155923999999993,
+          "spentUsd": 0.31168899999999994
+        }
+      ]
+    }
+  ],
+  "positionConsistency": 0.8571428571428571,
+  "spend": {
+    "generationUsd": 3.8348330000000006,
+    "judgeUsd": 0.762548,
+    "totalUsd": 4.597381
+  }
+}
