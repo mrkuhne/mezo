@@ -228,32 +228,18 @@ struct PNaploPage: View {
 
         atlasLine(env, day: d, isToday: isToday, moments: moments, averages: averages, ledger: ledger)
 
-        if !averages.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                PCGroupHead("A napod átlaga")
-                PCCarousel(items: averages) { PNaploAveragePage(item: $0) }
-            }
-        }
+        if !averages.isEmpty { PNaploAverageTiles(items: averages) }
 
         if let aHeted { PNaploHetedDoor(store: aHeted, onOpen: onHeted) }   // right under the day's check-ins
 
-        VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead(isToday ? "Kézi rögzítés" : "Kézi rögzítés · ezen a napon")
-            manualRows(env, day: d, isToday: isToday)
-        }
+        manualRows(env, day: d, isToday: isToday)
 
-        VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead(isToday ? "Mai bejegyzések" : "Bejegyzések")
-            PNaploJournalWell(lines: ledger.journal, calendar: env.calendar, draft: $draft, typing: $typing,
+        PNaploJournalWell(lines: ledger.journal, calendar: env.calendar, draft: $draft, typing: $typing,
                               saving: saving, problem: journalProblem,
                               onSave: { Task { await saveJournal(env) } }, onLonger: { journalOpen = true },
                               isToday: isToday)
-        }
 
-        VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Automatikus")
-            autoRows(env, day: d, brief: brief?.date == d ? brief : nil)
-        }
+        autoRows(env, day: d, brief: brief?.date == d ? brief : nil)
     }
 
     // MARK: - Atlas's line about the day
@@ -262,10 +248,9 @@ struct PNaploPage: View {
     /// built from what the day holds. Never a made-up number.
     @ViewBuilder private func atlasLine(_ env: RitmusEnvironment, day d: String, isToday: Bool, moments: [DayFour.Moment],
                                         averages: [NaploDayAverage], ledger: DayLedger) -> some View {
-        let title = isToday ? "Atlas a mai napodról" : "Atlas erről a napról"
         if !isToday, let review = dayReviews?.review(for: d) {
             VStack(alignment: .leading, spacing: 10) {
-                PCAtlasNote(title: title, text: review.good + (review.next.map { "\n\nMásnapra: \($0)" } ?? ""))
+                PCAtlasNote(text: review.good + (review.next.map { "\n\nMásnapra: \($0)" } ?? ""))
                 if !review.chips.isEmpty {
                     ScrollView(.horizontal) {
                         HStack(spacing: 8) {
@@ -279,7 +264,7 @@ struct PNaploPage: View {
                 }
             }
         } else if let line = plainLine(moments: moments, averages: averages, ledger: ledger, isToday: isToday) {
-            PCAtlasNote(title: title, text: line)
+            PCAtlasNote(text: line)
         }
     }
 
@@ -305,7 +290,7 @@ struct PNaploPage: View {
         let canWrite = NaploPage.markWritable(d, today: env.today)
 
         PCTray {
-            PNaploRow(symbol: "drop.fill", hue: .naploWaterHue, title: "Víz",
+            PNaploRow(symbol: "drop.fill", hue: .fat, title: "Víz",
                       value: water.map { w in w.target > 0 ? "\(naploWater(w.ml)) / \(naploWater(w.target))" : naploWater(w.ml) }
                         ?? (etel.dayProblem != nil ? "most nem elérhető" : "–")) {
                 if water != nil {
@@ -334,7 +319,7 @@ struct PNaploPage: View {
             }
             PCRule(inset: 66)
             Button { openPick(.quick(.sport)) } label: {
-                PNaploRow(symbol: "figure.run", hue: .recovery, title: "Sport rögzítése", value: nil, opens: true)
+                PNaploRow(symbol: "figure.run", hue: .recovery, title: "Sport", value: nil, opens: true)
             }
             .buttonStyle(PCPress())
             .accessibilityLabel("Sport rögzítése")
@@ -349,7 +334,7 @@ struct PNaploPage: View {
     private func markRow(_ env: RitmusEnvironment, _ kind: DayMarkKind, day d: String, count: Int?, canWrite: Bool) -> some View {
         let (icon, hue, title, unit, one): (String, PCHue, String, String, String) = switch kind {
         case .caffeine: ("cup.and.heat.waves.fill", .load, "Koffein", "csésze", "Egy csésze")
-        case .alcohol: ("wineglass.fill", .naploPinkHue, "Alkohol", "ital", "Egy ital")
+        case .alcohol: ("wineglass.fill", .protein, "Alkohol", "ital", "Egy ital")
         }
         let c = count ?? 0
         let minus: (() -> Void)? = c > 0 ? { Task { await mark(env, kind, delta: -1, day: d) } } : nil
@@ -376,10 +361,10 @@ struct PNaploPage: View {
 
         // Edzés opens the Edzés page, so it is the one raised line here
         Button { onTab(.edzes) } label: {
-            PCTile(padding: 0) {
+            PCTile(padding: 0, tint: .load) {
                 PNaploRow(symbol: "dumbbell.fill", hue: .load, title: "Edzés",
                           value: n.edzes.map { "\($0) perc" } ?? (brief?.day.session.map { _ in "tervezett" } ?? "0 perc"),
-                          valueColor: n.edzes == nil ? PC.ink3 : PC.ink2, opens: true)
+                          valueColor: PC.ink2, opens: true)
             }
         }
         .buttonStyle(PCPress())
@@ -426,11 +411,14 @@ struct PNaploPage: View {
             }
         }
         let color: Color = switch s?.tone { case .worse: PC.worse; case .better: PC.better; default: PC.ink2 }
-        let value = s.map { s in ["\(s.value) / 10", word].compactMap { $0 }.joined(separator: " · ") } ?? "nincs bejelentkezés"
-        return PNaploRow(symbol: "waveform.path.ecg", hue: .naploStressHue, title: "Stressz", value: value,
-                         valueColor: s == nil ? PC.ink3 : color)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Stressz: " + (s.map { "\($0.value) a tízből" + (word.map { ", \($0)" } ?? "") } ?? "nincs bejelentkezés"))
+        // the "than usual" sentence is the arrow now; the words stay in the spoken label
+        let arrow: String? = switch s?.tone { case .worse: "arrow.up.right"; case .better: "arrow.down.right"; default: nil }
+        return PNaploRow(symbol: "waveform.path.ecg", hue: .protein, title: "Stressz",
+                         value: s.map { "\($0.value) / 10" } ?? "–", valueColor: s == nil ? PC.ink3 : PC.ink) {
+            if let arrow { Image(systemName: arrow).font(.system(size: 14, weight: .bold, design: .rounded)).foregroundStyle(color) }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Stressz: " + (s.map { "\($0.value) a tízből" + (word.map { ", \($0)" } ?? "") } ?? "nincs bejelentkezés"))
     }
 
     // MARK: - Actions
@@ -470,10 +458,4 @@ struct PNaploPage: View {
                             sportMinutes: NaploNumbers.sportMinutes(brief?.day.sport ?? []),
                             steps: brief?.day.steps, stepsGoal: brief?.day.stepsGoal ?? 8000)
     }
-}
-
-private extension PCHue {
-    static let naploWaterHue = PCHue(strong: PC.fat, soft: PC.fat.opacity(0.16), text: PC.ink)
-    static let naploPinkHue = PCHue(strong: PC.protein, soft: PC.protein.opacity(0.16), text: PC.ink)
-    static let naploStressHue = PCHue(strong: PC.worse, soft: PC.worse.opacity(0.14), text: PC.ink)
 }

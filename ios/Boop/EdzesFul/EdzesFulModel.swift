@@ -111,6 +111,9 @@ struct EdzesFulSport: Equatable {
         var when: String
         var done: Bool
         var detail: String?
+        /// The day (yyyy-MM-dd) and the sport's wire kind — what the Porcelán day card reads for that day's sport.
+        var date: String? = nil
+        var kind: String? = nil
     }
     var rows: [Row]
     var done: Int

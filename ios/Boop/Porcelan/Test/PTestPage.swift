@@ -69,34 +69,25 @@ struct PTestPage: View {
         return VStack(spacing: 16) {
             PCObject(figureName, fallback: "figure.stand", hue: .recovery, size: 176)
                 .frame(maxWidth: .infinity)
-            PCWell(padding: 16, radius: PC.tileRadius) {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14, alignment: .topLeading),
-                                         count: typeSize.isAccessibilitySize ? 1 : 2),
-                          alignment: .leading, spacing: 16) {
-                    PTReading(label: "Alvás", value: s.sleep.lastNight ?? "–", status: s.sleep.status,
-                              fullLabel: "Éjszaka") {
-                        PCObject("pc-obj-sleep", fallback: "moon.fill", hue: .sleep, size: 18, plinth: false)
-                    }
-                    PTReading(label: "Súly", value: w.kg ?? "–", unit: w.kg == nil ? nil : "kg",
-                              arrow: w.paceUp.map { (up: $0, color: paceColor(w)) }, fullLabel: "Súly, trend") {
-                        PCObject("pc-obj-test", fallback: "scalemass.fill", hue: .recovery, size: 18, plinth: false)
-                    }
-                    PTReading(label: "Ma", value: w.latestKg ?? "–", unit: w.latestKg == nil ? nil : "kg",
-                              fullLabel: w.latestWhen ?? "Utolsó mérés") {
-                        PCObject("pc-obj-test", fallback: "scalemass", hue: .neutral, size: 18, plinth: false)
-                    }
-                    PTReading(label: "Testzsír", value: metric("bodyFat")?.value ?? "–",
-                              unit: metric("bodyFat")?.value == nil ? nil : "%", status: metric("bodyFat")?.status) {
-                        PCObject("pc-obj-test", fallback: "percent", hue: .recovery, size: 18, plinth: false)
-                    }
-                    PTReading(label: "Pulzus", value: metric("restingHr")?.value ?? "–",
-                              unit: metric("restingHr")?.value == nil ? nil : "/perc", status: metric("restingHr")?.status,
-                              fullLabel: "Nyugalmi pulzus") {
-                        PCObject("pc-ico-heart", fallback: "heart.fill", hue: .load, size: 18, plinth: false)
-                    }
-                    PTReading(label: "HRV", value: metric("hrv")?.value ?? "–",
-                              unit: metric("hrv")?.value == nil ? nil : "ms", status: metric("hrv")?.status) {
-                        PCObject("pc-ico-heart", fallback: "waveform.path.ecg", hue: .recovery, size: 18, plinth: false)
+            PCWell(padding: 16, radius: PC.tileRadius, tint: .lavender) {
+                VStack(alignment: .leading, spacing: 16) {
+                    PTReading(symbol: "scalemass.fill", hue: .lavender, label: "Súly", value: w.kg ?? "–",
+                              unit: w.kg == nil ? nil : "kg",
+                              arrow: w.paceUp.map { (up: $0, color: paceColor(w)) },
+                              today: w.kg == nil ? nil : w.latestKg, todayWhen: w.latestWhen ?? "Utolsó mérés",
+                              fullLabel: "Súly, trend")
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14, alignment: .topLeading),
+                                             count: typeSize.isAccessibilitySize ? 1 : 2),
+                              alignment: .leading, spacing: 16) {
+                        PTReading(symbol: "moon.fill", hue: .sleep, label: "Alvás", value: s.sleep.lastNight ?? "–",
+                                  status: s.sleep.status, fullLabel: "Éjszaka")
+                        PTReading(symbol: "percent", hue: .lavender, label: "Testzsír", value: metric("bodyFat")?.value ?? "–",
+                                  unit: metric("bodyFat")?.value == nil ? nil : "%", status: metric("bodyFat")?.status)
+                        PTReading(symbol: "heart.fill", hue: .load, label: "Pulzus", value: metric("restingHr")?.value ?? "–",
+                                  unit: metric("restingHr")?.value == nil ? nil : "/perc", status: metric("restingHr")?.status,
+                                  fullLabel: "Nyugalmi pulzus")
+                        PTReading(symbol: "waveform.path.ecg", hue: .recovery, label: "HRV", value: metric("hrv")?.value ?? "–",
+                                  unit: metric("hrv")?.value == nil ? nil : "ms", status: metric("hrv")?.status)
                     }
                 }
             }
@@ -109,7 +100,7 @@ struct PTestPage: View {
         let h = state.hero
         return VStack(alignment: .leading, spacing: PC.gap) {
             PCGroupHead("Egészségfigyelő")
-            PCWell(padding: 18, radius: PC.tileRadius) {
+            PCTile(padding: 18, radius: PC.tileRadius, tint: .recovery) {
                 if h.loading {
                     VStack(alignment: .leading, spacing: 10) {
                         PCBone(width: 180, height: 18)
@@ -176,9 +167,10 @@ struct PTestPage: View {
                 PCRoundButton("arrow.right", label: "Alvás részletei", action: onSleep)
             }
             Button(action: onSleep) {
-                PCTile {
+                PCTile(tint: .sleep) {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(alignment: .center, spacing: 10) {
+                            PCObject("pc-obj-sleep", fallback: "moon.fill", hue: .sleep, size: 34, plinth: false)
                             Text(s.lastNight ?? "–").font(PCFont.number(36, .semibold, relativeTo: .largeTitle))
                                 .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
                             if let st = s.status { PTStatusIcon(status: st) }
@@ -216,12 +208,13 @@ struct PTestPage: View {
                 PCRoundButton("arrow.right", label: "Súly részletei", action: onWeight)
             }
             Button(action: onWeight) {
-                PCTile {
+                PCTile(tint: .recovery) {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            PCObject("pc-obj-test", fallback: "scalemass.fill", hue: .recovery, size: 34, plinth: false)
                             Text(w.kg ?? "–").font(PCFont.number(44, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
                                 .lineLimit(1).minimumScaleFactor(0.6)
-                            if w.kg != nil { Text("kg").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3) }
+                            if w.kg != nil { Text("kg").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2) }
                             Spacer(minLength: 0)
                             if let up = w.paceUp {
                                 HStack(spacing: 4) {
@@ -284,21 +277,21 @@ struct PTestPage: View {
                 PCRoundButton("arrow.right", label: "Testadatok megnyitása", action: onTestadatok)
             }
             Button(action: onTestadatok) {
-                PCTile {
+                PCTile(tint: .food) {
                     VStack(alignment: .leading, spacing: 12) {
                         if hasData {
                             HStack(alignment: .center, spacing: 10) {
-                                PCObject("pc-ico-flame", fallback: "flame.fill", hue: .load, size: 32, plinth: false)
+                                PCObject("pc-ico-flame", fallback: "flame.fill", hue: .food, size: 34, plinth: false)
                                 Text(m.base).font(PCFont.number(44, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
                                     .lineLimit(1).minimumScaleFactor(0.6)
-                                if m.base != "–" { Text("kcal").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3) }
+                                if m.base != "–" { Text("kcal").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2) }
                                 Spacer(minLength: 0)
                                 if store?.energy != nil {
                                     Image(systemName: learned ? "checkmark.seal.fill" : "function").font(.system(size: 18, weight: .semibold))
                                         .foregroundStyle(learned ? PC.recovery : PC.ink3)
                                 }
                             }
-                            if let goal { PCStatusPill(goal.pill, hue: .load) }
+                            if let goal { PCStatusPill(goal.pill, hue: .food) }
                         } else if store?.loading ?? false {
                             PCBone(height: 44, radius: 10)
                         } else {

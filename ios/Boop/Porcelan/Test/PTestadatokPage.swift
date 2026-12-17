@@ -195,22 +195,16 @@ struct PTestadatokPage: View {
                 + (learned ? "\(tdConfidenceWord(e.baseConfidence ?? "low"))" + (e.baseSdKcal.map { ", plusz-mínusz \($0) kalória" } ?? "") + (weeks.map { ", \($0) hét adatából" } ?? "")
                    : "Képlet szerint, a tanuláshoz még gyűjtöm a napokat")
                 + ". Mai keret \(tdKcal(e.targetKcal)) kalória: alap \(tdKcal(e.baseKcal)), mozgás \(tdKcal(movement)), cél \(tdSigned(e.balanceKcal))."
-            PCTile {
+            PCTile(tint: .food) {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(alignment: .center, spacing: 10) {
-                        PCObject("pc-ico-flame", fallback: "flame.fill", hue: .load, size: 34, plinth: false)
+                        PCObject("pc-ico-flame", fallback: "flame.fill", hue: .food, size: 34, plinth: false)
                         Text(tdKcal(e.baseKcal)).font(PCFont.number(52, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
                             .lineLimit(1).minimumScaleFactor(0.6).contentTransition(.numericText())
-                        Text("kcal").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
+                        Text("kcal").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2)
                         Spacer(minLength: 0)
                         Image(systemName: learned ? "checkmark.seal.fill" : "function").font(.system(size: 20, weight: .semibold))
                             .foregroundStyle(learned ? (e.baseConfidence == "high" ? PC.recovery : PC.ink2) : PC.ink3)
-                    }
-                    if learned, e.baseSdKcal != nil || weeks != nil {
-                        HStack(spacing: 10) {
-                            if let sd = e.baseSdKcal { Text("± \(sd)").font(PCFont.footnote).foregroundStyle(PC.ink3) }
-                            if let w = weeks { Label("\(w)", systemImage: "calendar").font(PCFont.footnote).foregroundStyle(PC.ink3) }
-                        }
                     }
                     PTDBuildBar(base: e.baseKcal, movement: movement, balance: e.balanceKcal, target: e.targetKcal)
                 }
@@ -260,7 +254,7 @@ struct PTestadatokPage: View {
             spoken += ": még nincs célod. " + (RutinFeature.enabled ? "A célodat a Rutinban állítod be, abból jön a napi kereted."
                                               : "Merre szeretnél menni a súlyoddal, és milyen tempóban? Ebből jön a napi kereted.")
         }
-        return PCTile {
+        return PCTile(tint: .load) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .center, spacing: 10) {
                     PCGlyphSeat(g?.trajectory.symbol ?? "target", hue: .load, size: 40)
@@ -312,7 +306,7 @@ struct PTestadatokPage: View {
                 + (w.stepKcal == 0 ? head + ": az alap maradt." : head + ": \(abs(w.stepKcal)) kcal-lal \(w.stepKcal < 0 ? "lejjebb" : "feljebb") vettem.")
         }
         return Button(action: onHeti) {
-            PCTile {
+            PCTile(tint: .recovery) {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 10) {
                         PCGlyphSeat("chart.line.uptrend.xyaxis", hue: .recovery, size: 40)
@@ -434,7 +428,7 @@ struct PTestadatokPage: View {
         let spoken = "Alvás. Alvásigény: \(need.map(tdNeedText) ?? "–") (\(RutinFeature.enabled ? "a Rutinodból" : "az edzésedből számolva")). "
             + "\(wake ? "Ébredés" : "Lefekvés")\(RutinFeature.enabled ? "" : ", te adod meg"): \(anchor.map(tdTime) ?? "nincs megadva")"
             + (other.map { ", \(wake ? "lefekvés" : "ébredés") \(tdTime($0))" } ?? "")
-        return PCTile {
+        return PCTile(tint: .sleep) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .center, spacing: 10) {
                     PCObject("pc-obj-sleep", fallback: "moon.fill", hue: .sleep, size: 34, plinth: false)
@@ -648,7 +642,7 @@ private struct PTDNightStrip: View {
         return GeometryReader { g in
             let a = pos(bed) * g.size.width, b = pos(wake) * g.size.width
             ZStack(alignment: .leading) {
-                Capsule().fill(PC.well)
+                Capsule().fill(PCSkin.test.well)
                 Capsule().fill(PC.sleep).frame(width: max(b - a, 8)).offset(x: a)
             }
         }

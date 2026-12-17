@@ -204,7 +204,7 @@ struct PTestWeightPage: View {
         let spoken = ["Utolsó mérés", when, r.latestKg.map { "\(testNum($0)) kilogramm" },
                       gap.map { $0 == 0 ? "pont a trenden" : "\(testSigned($0)) kilogramm a trendhez" },
                       store?.bmi.map { "BMI \(sulyKg($0))" }].compactMap { $0 }.joined(separator: ", ")
-        return PCWell(padding: 16, radius: PC.tileRadius) {
+        return PCWell(padding: 16, radius: PC.tileRadius, tint: .lavender) {
             HStack(alignment: .center, spacing: 16) {
                 HStack(spacing: 8) {
                     PCObject("pc-obj-test", fallback: "scalemass.fill", hue: .recovery, size: 26, plinth: false)
@@ -243,7 +243,7 @@ struct PTestWeightPage: View {
         let fat = snapshot.flatMap { sulyLatest($0.fatPct, now: now) }
         let lean = snapshot.flatMap { sulyLatest($0.leanKg, now: now) }
         if fat != nil || lean != nil {
-            PCWell(padding: 16, radius: PC.tileRadius) {
+            PCWell(padding: 16, radius: PC.tileRadius, tint: .sky) {
                 HStack(spacing: 20) {
                     HStack(spacing: 8) {
                         PCGlyphSeat("percent", hue: .recovery, size: 30)

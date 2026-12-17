@@ -131,7 +131,7 @@ struct PEtelPage: View {
                           accessibilityName: "Étel-pontszám")
         return VStack(spacing: PC.gap) {
             Button { onOpen(.score) } label: {
-                PCTile {
+                PCTile(tint: .food) {
                     VStack(spacing: 14) {
                         ViewThatFits(in: .horizontal) {
                             HStack(alignment: .bottom, spacing: 6) {
@@ -166,7 +166,6 @@ struct PEtelPage: View {
             let leftProtein = Int((model.proteinGoal - model.protein).rounded())
             PCWell(padding: 12) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("hátra").pcLabel()
                     if leftKcal > 0 {
                         remainingRow(PCObject("pc-ico-flame", fallback: "flame.fill", hue: .food, size: 22, plinth: false),
                                      eaten: Double(model.eaten), goal: Double(model.kcalGoal), hue: .food,
@@ -195,7 +194,7 @@ struct PEtelPage: View {
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(left).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(hue.text)
                     .lineLimit(1).minimumScaleFactor(0.6)
-                Text(unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
+                Text(unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2)
             }
             .frame(minWidth: 84, alignment: .trailing)
         }
@@ -206,23 +205,24 @@ struct PEtelPage: View {
     private var readouts: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(alignment: .top, spacing: PC.gap))
         return layout {
-            readout("Minőség", value: model.locked ? nil : model.qualityWord.map(kajaSentence),
+            readout("Minőség", value: model.locked ? nil : model.qualityWord.map(kajaSentence), hue: .recovery,
                     sub: "\(model.factors.filter { $0.points > 0 }.count) pozitív tényező", fraction: model.qualityFraction)
-            readout("Vércukorhatás", value: model.locked ? nil : model.glucoseWord.map(kajaSentence),
+            readout("Vércukorhatás", value: model.locked ? nil : model.glucoseWord.map(kajaSentence), hue: .sky,
                     sub: model.spikes == 0 ? "nem volt nagy kiugrás" : "\(model.spikes) várható kiugrás",
-                    fraction: max(0.05, 1 - Double(model.spikes) / 3))
+                    fraction: max(0.05, 1 - Double(model.spikes) / 3), tickColor: PC.fat)
         }
     }
 
-    private func readout(_ title: String, value: String?, sub: String, fraction: Double) -> some View {
-        PCWell(padding: 14, radius: PC.tileRadius) {
+    private func readout(_ title: String, value: String?, hue: PCHue, sub: String, fraction: Double,
+                         tickColor: Color = PC.recovery) -> some View {
+        PCWell(padding: 14, radius: PC.tileRadius, tint: hue) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(title).pcLabel()
+                Text(title).pcLabel(hue.text)
                 if value != nil {
-                    PEtelTicks(fraction: fraction)
+                    PEtelTicks(fraction: fraction, color: tickColor)
                 } else {
-                    Text("–").font(PCFont.display(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink3)
-                    Text(model.locked ? "zárva" : "nincs adat").font(PCFont.footnote).foregroundStyle(PC.ink3)
+                    Text("–").font(PCFont.display(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink2)
+                    Text(model.locked ? "zárva" : "nincs adat").font(PCFont.footnote).foregroundStyle(PC.ink2)
                 }
             }
         }
@@ -257,13 +257,14 @@ struct PEtelPage: View {
         let goal = model.kcalGoal
         return VStack(alignment: .leading, spacing: 14) {
             PCGroupHead("Energia")
+            PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: .load) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline) {
-                    PCStat("Evett", value: huInt(model.eaten), unit: "kcal", hue: .food, size: 34)
+                    PCStat("Evett", value: huInt(model.eaten), unit: "kcal", hue: .load, size: 34)
                     Spacer(minLength: 8)
                     if goal > 0 { PCStat("Cél", value: huInt(goal), unit: "kcal", size: 22) }
                 }
-                if goal > 0 { PCBar(fraction: Double(model.eaten) / Double(goal), hue: .food, height: 10) }
+                if goal > 0 { PCBar(fraction: Double(model.eaten) / Double(goal), hue: .load, height: 10) }
                 HStack(alignment: .firstTextBaseline) {
                     PCStat("Égetett", value: model.burned.map { huInt($0) } ?? "–", unit: model.burned == nil ? nil : "kcal", size: 22)
                     Spacer(minLength: 8)
@@ -272,6 +273,7 @@ struct PEtelPage: View {
                 // The scale shows as soon as either side has a number (owner 2026-12-08).
                 if model.burned != nil || model.eaten > 0 { PEtelNetScale(net: Double(net)) }
             }
+            }
         }
     }
 
@@ -279,7 +281,7 @@ struct PEtelPage: View {
 
     private var macros: some View {
         let total = model.fat * 9 + model.carbs * 4 + model.protein * 4
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 18)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 8) {
                 PCGroupHead("Makrók")
@@ -290,24 +292,35 @@ struct PEtelPage: View {
                 }
             }
             layout {
-                macroColumn("Fehérje", model.protein, model.proteinGoal, .protein, kcalPer: 4, total: total)
-                macroColumn("Szénhidrát", model.carbs, model.carbsGoal, .carbs, kcalPer: 4, total: total)
-                macroColumn("Zsír", model.fat, model.fatGoal, .fat, kcalPer: 9, total: total)
+                macroTile("Fehérje", "bolt.fill", model.protein, model.proteinGoal, .protein, kcalPer: 4, total: total)
+                macroTile("Szénhidrát", "leaf.fill", model.carbs, model.carbsGoal, .carbs, kcalPer: 4, total: total)
+                macroTile("Zsír", "drop.fill", model.fat, model.fatGoal, .fat, kcalPer: 9, total: total)
             }
         }
     }
 
-    private func macroColumn(_ name: String, _ v: Double, _ goal: Double, _ hue: PCHue, kcalPer: Double, total: Double) -> some View {
+    /// One macro as a small pressed-in pastel: icon + name, the number, a bar to its goal. The goal moves to VoiceOver.
+    private func macroTile(_ name: String, _ symbol: String, _ v: Double, _ goal: Double, _ hue: PCHue, kcalPer: Double, total: Double) -> some View {
         let pct = Int((v * kcalPer / max(total, 1) * 100).rounded())
-        return VStack(spacing: 8) {
-            // a goal of 0 never divides: the arc stays empty and the number still reads
-            PCDial(value: goal > 0 ? v : 0, max: goal > 0 ? goal : 1, hue: hue, size: 96,
-                   valueText: grams ? "\(Int(v))" : "\(pct)", unit: grams ? "g" : "%", accessibilityName: name)
-            Text(name).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
-            Text("cél \(Int(goal)) g").font(PCFont.footnote).foregroundStyle(PC.ink3)
+        return PCWell(padding: 12, radius: 22, tint: hue) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 5) {
+                    Image(systemName: symbol).font(.system(.footnote, design: .rounded).weight(.bold)).foregroundStyle(hue.text)
+                        .accessibilityHidden(true)
+                    Text(name).font(PCFont.label).foregroundStyle(hue.text).lineLimit(1).minimumScaleFactor(0.7)
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 2) {
+                    Text(grams ? "\(Int(v))" : "\(pct)").font(PCFont.number(26, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                        .lineLimit(1).minimumScaleFactor(0.6).contentTransition(.numericText())
+                    Text(grams ? "g" : "%").font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2)
+                }
+                // a goal of 0 never divides: the bar stays empty and the number still reads
+                PCBar(fraction: goal > 0 ? v / goal : 0, hue: hue, height: 7)
+            }
         }
         .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(name): \(grams ? "\(Int(v)) gramm" : "\(pct) százalék"), cél \(Int(goal)) gramm")
     }
 
     // MARK: - Glucose day
@@ -319,7 +332,7 @@ struct PEtelPage: View {
                 Spacer(minLength: 8)
                 PCStatusPill("becsült", hue: .neutral).padding(.top, 4)
             }
-            PCWell(padding: 14, radius: PC.tileRadius) {
+            PCWell(padding: 14, radius: PC.tileRadius, tint: .sky) {
                 VStack(alignment: .leading, spacing: 12) {
                     PEtelGlucoseCurve(meals: model.meals, from: 6, to: 23, now: model.nowHour ?? 23, onMeal: onMeal)
                         .frame(height: 132)
@@ -446,7 +459,7 @@ struct PEtelStateFace: View {
                 Text(problem == .offline ? "Nincs net, és ez a nap még nincs elmentve." : "Most nem tudom betölteni a napot.")
                     .font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
             }
-            PCSecondaryButton("Újra", symbol: "arrow.clockwise", action: onRetry)
+            PCRoundButton("arrow.clockwise", label: "Újra", size: 44, action: onRetry)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(PC.tilePadding)
@@ -466,7 +479,7 @@ struct PEtelSkeleton: View {
             }
             .frame(maxWidth: .infinity)
             .padding(PC.tilePadding)
-            .background { PCRaised() }
+            .background { PCRaised(tint: .food) }
             HStack(spacing: PC.gap) {
                 PCBone(height: 96, radius: PC.tileRadius)
                 PCBone(height: 96, radius: PC.tileRadius)

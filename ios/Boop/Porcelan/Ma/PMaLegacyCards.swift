@@ -102,7 +102,7 @@ struct PMaRutinCard: View {
 
     var body: some View {
         Button(action: tap) {
-            PCTile {
+            PCTile(tint: .recovery) {
                 HStack(spacing: 14) {
                     if let p = progress {
                         PCDial(value: p.done, max: p.max, hue: .recovery, size: 64, valueText: p.text, accessibilityName: "Rutin")
@@ -113,9 +113,6 @@ struct PMaRutinCard: View {
                         if let pill { PCStatusPill(pill, hue: .recovery) }
                         Text(title).font(PCFont.tile).foregroundStyle(PC.ink)
                             .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                        if case .planned = state, !spoken.isEmpty {
-                            Text(spoken).font(PCFont.footnote).foregroundStyle(PC.ink2).lineLimit(1)
-                        }
                         if case .active = state, let f = overview?.pillars.food, f.trainDayKcal != nil || f.restDayKcal != nil {
                             HStack(spacing: 12) {
                                 if let k = f.trainDayKcal { kcal("figure.strengthtraining.traditional", k) }
@@ -160,20 +157,15 @@ struct PMaRutinScene: View {
             "\(p.block.gymDays.count) edzés a héten",
         ].compactMap { $0 }.joined(separator: ". ")
         Button(action: tap) {
-            PCTile {
+            PCTile(tint: .recovery) {
                 VStack(alignment: .leading, spacing: 14) {
-                    HStack(spacing: 8) {
-                        PCStatusPill("\(h.week). hét / \(h.weeks)", hue: .recovery)
-                        Spacer(minLength: 0)
-                        PMaDoorDisc()
-                    }
-                    Text(h.title).font(PCFont.display(28, .semibold, relativeTo: .title))
+                    Text(h.title).font(PCFont.display(24, .semibold, relativeTo: .title))
                         .foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                     weeks(h.week, h.weeks)
                     weight
                     HStack(alignment: .top, spacing: 8) {
                         figure("flame.fill", p.food.trainDayKcal.map { maThousands($0) } ?? "–", sub: nil)
-                        figure("moon.fill", p.sleep.needMin.map { "\($0 / 60):" + String(format: "%02d", $0 % 60) } ?? "–", sub: p.sleep.bedtime)
+                        figure("moon.fill", p.sleep.needMin.map { "\($0 / 60):" + String(format: "%02d", $0 % 60) } ?? "–", sub: nil)
                         figure("figure.strengthtraining.traditional", "\(p.block.gymDays.count)×", sub: nil)
                     }
                 }
@@ -223,7 +215,7 @@ struct PMaRutinScene: View {
 
     private func figure(_ symbol: String, _ value: String, sub: String?) -> some View {
         VStack(spacing: 4) {
-            Image(systemName: symbol).font(.subheadline.weight(.semibold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
+            Image(systemName: symbol).font(.subheadline.weight(.semibold)).foregroundStyle(PCHue.recovery.text).accessibilityHidden(true)
             Text(value).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
             if let sub { Text(sub).font(.caption).foregroundStyle(PC.ink2) }
@@ -303,28 +295,27 @@ struct PMaSzakertokCard: View {
         let d = SzMaDigest(cards)
         let e = (d.lead ?? d.experiment)?.expert ?? .boop
         let h = hue(e)
-        PCTile {
+        PCTile(tint: .sky) {
             VStack(alignment: .leading, spacing: 14) {
                 Button(action: onOpenPage) {
                     HStack(spacing: 8) {
-                        Text("SZAKÉRTŐK").font(PCFont.label).tracking(1.4).foregroundStyle(PC.ink3)
-                        if e != .boop { PCStatusPill(e.name, hue: h) }
+                        Text("Szakértők").font(PCFont.tile).foregroundStyle(PC.ink)
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
+                        Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(PCHue.sky.text).accessibilityHidden(true)
                     }
                     .frame(minHeight: 32).contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())
                 .accessibilityLabel("Szakértők" + (e == .boop ? "" : ", \(e.name)"))
-                .accessibilityHint("Megnyitja Boop szakértőinek oldalát")
+                .accessibilityHint("Megnyitja a szakértők oldalát")
 
                 if let lead = d.lead {
                     let t = PMaSzakertokCard.copy(lead, allAnswered: d.allAnswered)
                     Button(action: onOpenToday) {
                         HStack(alignment: .top, spacing: 12) {
                             PCGlyphSeat(seat(lead.kind), hue: h, size: 38)
-                            Text(t.text).font(PCFont.tile).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
-                                .lineLimit(4).fixedSize(horizontal: false, vertical: true)
+                            Text(t.text).font(PCFont.body).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
+                                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
                         }
                         .contentShape(Rectangle())
@@ -462,7 +453,7 @@ struct PMaSzokasokCard: View {
                 Button(action: onOpenRoom) {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(spacing: 8) {
-                            Text("SZOKÁSOK").font(PCFont.label).tracking(1.4).foregroundStyle(PC.ink3)
+                            Text("Szokások").font(PCFont.tile).foregroundStyle(PC.ink)
                             if store.phase == .offline {
                                 Image(systemName: "wifi.slash").font(.caption.weight(.semibold)).foregroundStyle(PC.ink3)
                                     .accessibilityLabel("nincs net")
@@ -537,10 +528,7 @@ struct PMaSzokasokCard: View {
         return PCWell(padding: 12) {
             HStack(spacing: 12) {
                 PCGlyphSeat("circle", hue: h, size: 38)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(n.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                    if let sub, !sub.isEmpty { Text(sub).font(.caption).foregroundStyle(PC.ink2).lineLimit(1) }
-                }
+                Text(n.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Most jön: \(n.title)" + (sub.map { ", \($0)" } ?? ""))
                 Spacer(minLength: 4)
@@ -562,10 +550,7 @@ struct PMaSzokasokCard: View {
         return PCWell(padding: 12) {
             HStack(spacing: 12) {
                 PCGlyphSeat("checkmark", hue: hue(c.hue), size: 38)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(c.hue.perfect).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                    Text(cheer).font(.caption).foregroundStyle(PC.ink2).lineLimit(1)
-                }
+                Text(c.hue.perfect).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                 Spacer(minLength: 0)
             }
         }
@@ -578,7 +563,7 @@ struct PMaSzokasokCard: View {
         PCWell(padding: 12) {
             HStack(spacing: 12) {
                 PCGlyphSeat("hourglass", hue: hue(c.hue), size: 34)
-                Text("Minden megvan, amit most tehetsz").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                Text("Mostanra kész").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }

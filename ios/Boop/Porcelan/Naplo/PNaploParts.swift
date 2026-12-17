@@ -6,10 +6,6 @@ import BoopDesign
 // sheets and rules; these are only the new faces: the day's four moments on the plinth, a check-in's answers, the
 // averages' pages, one shelf row, the writing well and the journal sheet.
 
-private extension PCHue {
-    static let naploStress = PCHue(strong: PC.worse, soft: PC.worse.opacity(0.14), text: PC.ink)
-}
-
 // MARK: - The hero: the day's four moments
 
 /// „A nap négy bejelentkezése": the journal on its plinth, how many of the four are done, and the four moments on one
@@ -35,13 +31,20 @@ struct PNaploHero: View {
     private var done: Int { moments.filter { if case .done = $0.state { true } else { false } }.count }
     private var open: DayFour.Moment? { moments.first { $0.state == .now } }
 
+    /// The next moment still to come (only when none is open): the one whose time is written out.
+    private var nextUp: String? {
+        guard open == nil else { return nil }
+        return moments.first { if case .upcoming = $0.state { true } else { false } }?.slot
+    }
+
     var body: some View {
-        VStack(spacing: PC.gap) {
-            let head = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                                                    : AnyLayout(HStackLayout(spacing: 16))
-            head {
-                PCObject("pc-obj-naplo", fallback: "book.closed.fill", hue: .neutral, size: 116)
-                VStack(alignment: .leading, spacing: 4) {
+        // the lead card wears the page's own hue: the plinth and the count, the four beads, the one action
+        PCTile(padding: 16, tint: .sky) {
+            VStack(spacing: 16) {
+                let head = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                                                        : AnyLayout(HStackLayout(spacing: 14))
+                head {
+                    PCObject("pc-obj-naplo", fallback: "book.closed.fill", hue: .neutral, size: 96)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text("\(done)").font(PCFont.number(64, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
                             .contentTransition(.numericText())
@@ -51,29 +54,25 @@ struct PNaploHero: View {
                     .accessibilityLabel("A nap négy bejelentkezéséből \(done) kész"
                                         + (open.map { ". A \($0.title.lowercased())i bejelentkezés most nyitva" } ?? ""))
                     .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 0)
                 }
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-            PCTile(padding: 14) {
-                VStack(spacing: 14) {
-                    let columns = typeSize.isAccessibilitySize
-                        ? [GridItem(.flexible(), alignment: .top), GridItem(.flexible(), alignment: .top)]
-                        : Array(repeating: GridItem(.flexible(), spacing: 4, alignment: .top), count: 4)
-                    LazyVGrid(columns: columns, alignment: .center, spacing: 14) {
-                        ForEach(moments) { moment($0) }
-                    }
-                    if let slot = selected, let c = checkIns.filter({ $0.slot == slot }).max(by: { $0.capturedAt < $1.capturedAt }) {
-                        detail(c).transition(.opacity)
-                    }
-                    if let open {
-                        PCPrimaryButton(open.title, symbol: "pencil") { onNow(open.slot) }
-                            .accessibilityHint("Elindítja a \(open.title.lowercased())i bejelentkezést")
-                    } else if let onNew {
-                        PCRoundButton("plus", label: "Új bejelentkezés", action: onNew)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
+                let columns = typeSize.isAccessibilitySize
+                    ? [GridItem(.flexible(), alignment: .top), GridItem(.flexible(), alignment: .top)]
+                    : Array(repeating: GridItem(.flexible(), spacing: 4, alignment: .top), count: 4)
+                LazyVGrid(columns: columns, alignment: .center, spacing: 14) {
+                    ForEach(moments) { moment($0) }
+                }
+                if let slot = selected, let c = checkIns.filter({ $0.slot == slot }).max(by: { $0.capturedAt < $1.capturedAt }) {
+                    detail(c).transition(.opacity)
+                }
+                if let open {
+                    PCPrimaryButton(open.title, symbol: "pencil") { onNow(open.slot) }
+                        .accessibilityHint("Elindítja a \(open.title.lowercased())i bejelentkezést")
+                } else if let onNew {
+                    PCRoundButton("plus", label: "Új bejelentkezés", action: onNew)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
@@ -86,7 +85,7 @@ struct PNaploHero: View {
         VStack(spacing: 6) {
             let face = VStack(spacing: 6) {
                 disc(m, isNow: isNow, isDone: isDone)
-                Text(m.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
+                Text(m.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
                 status(m)
             }
             .frame(maxWidth: .infinity)
@@ -106,44 +105,37 @@ struct PNaploHero: View {
         }
     }
 
+    /// A bead: done = raised and filled sky with a check; open / still to come = raised; missed = pressed, dashed.
     private func disc(_ m: DayFour.Moment, isNow: Bool, isDone: Bool) -> some View {
         ZStack {
-            if isDone {
-                PCRaised(radius: 30)
-            } else {
+            if case .missed = m.state {
                 PCPressed(radius: 30)
+            } else {
+                PCRaised(radius: 30)
+            }
+            if isDone {
+                Circle().fill(LinearGradient(colors: [PCHue.sky.strong.opacity(0.78), PCHue.sky.strong], startPoint: .top, endPoint: .bottom))
+                    .padding(3)
             }
             if isNow {
                 Circle().strokeBorder(PC.action, lineWidth: 2.5).shadow(color: PC.actionGlow.opacity(0.7), radius: 8)
             } else if case .missed = m.state {
-                Circle().strokeBorder(PC.ink3.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [3.5, 3.5]))
+                Circle().strokeBorder(PC.ink2.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [3.5, 3.5]))
             }
             if selected == m.slot { Circle().strokeBorder(PC.action.opacity(0.55), lineWidth: 1.5).padding(-4) }
-            Image(systemName: Self.symbol[m.slot] ?? "clock.fill")
-                .font(.system(size: 22, weight: .semibold, design: .rounded))
-                .foregroundStyle(isDone ? PC.coolDeep : (isNow ? PC.actionText : PC.ink3))
-                .opacity(isDone || isNow ? 1 : 0.7)
-            if isDone {
-                Image(systemName: "checkmark").font(.system(size: 9, weight: .heavy)).foregroundStyle(PC.onAction)
-                    .frame(width: 20, height: 20).background(PC.better, in: .circle)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-            }
+            Image(systemName: isDone ? "checkmark" : (Self.symbol[m.slot] ?? "clock.fill"))
+                .font(.system(size: isDone ? 20 : 22, weight: isDone ? .heavy : .semibold, design: .rounded))
+                .foregroundStyle(isDone ? PC.onAction : (isNow ? PC.actionText : PC.ink2))
+                .opacity(isDone || isNow ? 1 : 0.75)
         }
         .frame(width: 60, height: 60)
         .accessibilityHidden(true)
     }
 
+    /// Only the next moment to come writes its time; a done one's time and energy live in the spoken label and the tap-open answers.
     @ViewBuilder private func status(_ m: DayFour.Moment) -> some View {
-        switch m.state {
-        case .done(let time, let energy):
-            VStack(spacing: 0) {
-                Text(naploTime(time, calendar: calendar)).font(PCFont.number(13, .medium, relativeTo: .footnote)).foregroundStyle(PC.ink2)
-                if let energy { Text("energia \(energy)").font(.caption2).foregroundStyle(PC.ink3) }
-            }
-        case .missed, .now:
-            EmptyView()   // the dashed / highlighted ring says it
-        case .upcoming(let when):
-            Text(when).font(.caption).foregroundStyle(PC.ink3).multilineTextAlignment(.center)
+        if case .upcoming(let when) = m.state, m.slot == nextUp {
+            Text(when).font(PCFont.number(13, .medium, relativeTo: .footnote)).foregroundStyle(PC.ink2).multilineTextAlignment(.center)
         }
     }
 
@@ -197,7 +189,8 @@ struct PNaploCheckInDetail: View {
                     Text("„\(note)”").font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                 }
                 PCRule(inset: 0)
-                Text(vkSentence("AZ ÓRÁD EKKOR")).font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
+                Image(systemName: "applewatch").font(.subheadline.weight(.semibold)).foregroundStyle(PC.ink2)
+                    .accessibilityLabel("Az órád ekkor")
                 let watch = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
                                                          : AnyLayout(HStackLayout(spacing: 0))
                 watch {
@@ -236,52 +229,95 @@ struct PNaploCheckInDetail: View {
 
 // MARK: - The averages
 
-/// One page of „A napod átlaga": the answer, the day's average against the week, the four moments as small dials.
-struct PNaploAveragePage: View {
-    let item: NaploDayAverage
+/// „A napod átlaga" as small pastel tiles, each in its own hue: an icon, one number, a trend arrow against the week.
+/// A tile is raised, so it opens: a tap unfolds that answer's four moments as small dials under the grid.
+struct PNaploAverageTiles: View {
+    let items: [NaploDayAverage]
+    @State private var open: String?
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let hues: [String: PCHue] = ["energy": .load, "mood": .recovery, "stress": .naploStress, "body": .sleep]
+    private static let hues: [String: PCHue] = ["energy": .load, "mood": .recovery, "stress": .protein, "body": .lavender]
+    private static let symbols: [String: String] = ["energy": "bolt.fill", "mood": "face.smiling", "stress": "waveform.path.ecg",
+                                                    "body": "figure.stand"]
     private static let moments = ["Reggel", "Délben", "Délután", "Este"]
+    private static let momentSymbols = ["sunrise.fill", "sun.max.fill", "sun.haze.fill", "moon.stars.fill"]
 
     var body: some View {
-        let hue = Self.hues[item.id] ?? .recovery
-        VStack(alignment: .leading, spacing: 10) {
-            Text(item.title).pcLabel(PC.ink2)
-                .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(Capsule().fill(hue.soft))
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(item.day.map(naploOneDecimal) ?? "–").font(PCFont.number(52, .semibold, relativeTo: .largeTitle))
-                    .foregroundStyle(PC.ink).minimumScaleFactor(0.7).lineLimit(1)
-                Text("/ 10 · napi átlag").font(PCFont.body).foregroundStyle(PC.ink2)
+        VStack(spacing: PC.gap) {
+            let cols = Array(repeating: GridItem(.flexible(), spacing: PC.gap), count: typeSize.isAccessibilitySize ? 1 : 2)
+            LazyVGrid(columns: cols, spacing: PC.gap) {
+                ForEach(items) { tile($0) }
             }
-            if let v = item.versusWeek {
-                Text(v.text).font(PCFont.bodyStrong).foregroundStyle(v.good ? PC.better : PC.worse)
-                    .fixedSize(horizontal: false, vertical: true)
+            if let item = items.first(where: { $0.id == open }) { dials(item) }
+        }
+        .animation(reduceMotion ? PCMotion.fade : PCMotion.component, value: open)
+    }
+
+    private func hue(_ item: NaploDayAverage) -> PCHue { Self.hues[item.id] ?? .recovery }
+
+    /// The trend against the week: nil without a comparison; flat inside the same 0.3 band the sentence uses.
+    private func trend(_ item: NaploDayAverage) -> (symbol: String, color: Color)? {
+        guard let day = item.day, let week = item.week, let v = item.versusWeek else { return nil }
+        let diff = day - week
+        if abs(diff) < 0.3 { return ("arrow.right", PC.ink2) }
+        return (diff > 0 ? "arrow.up.right" : "arrow.down.right", v.good ? PC.better : PC.worse)
+    }
+
+    private func tile(_ item: NaploDayAverage) -> some View {
+        let h = hue(item)
+        let t = trend(item)
+        return Button { open = open == item.id ? nil : item.id } label: {
+            PCTile(padding: 14, tint: h) {
+                HStack(spacing: 10) {
+                    Image(systemName: Self.symbols[item.id] ?? "circle.fill")
+                        .font(.system(size: 20, weight: .semibold, design: .rounded)).foregroundStyle(h.text)
+                        .frame(width: 36, height: 36).background(Circle().fill(h.soft))
+                    Text(item.day.map(naploOneDecimal) ?? "–").font(PCFont.number(32, .semibold, relativeTo: .title))
+                        .foregroundStyle(PC.ink).minimumScaleFactor(0.7).lineLimit(1)
+                    Spacer(minLength: 0)
+                    if let t {
+                        Image(systemName: t.symbol).font(.system(size: 15, weight: .bold, design: .rounded)).foregroundStyle(t.color)
+                    }
+                }
             }
-            Spacer(minLength: 4)
+            .overlay {
+                if open == item.id {
+                    RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous).strokeBorder(h.strong.opacity(0.7), lineWidth: 2)
+                }
+            }
+        }
+        .buttonStyle(PCPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(a11y(item))
+        .accessibilityHint("Koppints a négy időpont értékeiért")
+        .accessibilityAddTraits(open == item.id ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// The opened answer: its four moments as small dials, read-only (pressed-in).
+    private func dials(_ item: NaploDayAverage) -> some View {
+        let h = hue(item)
+        return PCWell(padding: 14, radius: PC.tileRadius, tint: h) {
             let cols = Array(repeating: GridItem(.flexible(), spacing: 4), count: typeSize.isAccessibilitySize ? 2 : 4)
             LazyVGrid(columns: cols, spacing: 8) {
-                ForEach(Array(zip(Self.moments, item.moments).enumerated()), id: \.offset) { _, p in
+                ForEach(Array(zip(Self.moments, item.moments).enumerated()), id: \.offset) { i, p in
                     VStack(spacing: 4) {
-                        PCDial(value: p.1.map(Double.init), max: 10, hue: hue, size: 60, valueText: p.1.map(String.init),
+                        PCDial(value: p.1.map(Double.init), max: 10, hue: h, size: 60, valueText: p.1.map(String.init),
                                accessibilityName: p.0)
-                        Text(p.0).font(.system(.caption2, design: .rounded).weight(.semibold))
-                            .foregroundStyle(p.1 == nil ? PC.ink3 : PC.ink2).lineLimit(1).minimumScaleFactor(0.7)
+                        Image(systemName: Self.momentSymbols[i]).font(.system(size: 13, weight: .semibold, design: .rounded))
+                            .foregroundStyle(h.text).accessibilityHidden(true)
                     }
                     .frame(maxWidth: .infinity)
                     .opacity(p.1 == nil ? 0.55 : 1)
                 }
             }
         }
-        .padding(18)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background { PCPressed(radius: PC.tileRadius) }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(a11y)
+        .accessibilityLabel(a11y(item))
+        .transition(.opacity)
     }
 
-    private var a11y: String {
+    private func a11y(_ item: NaploDayAverage) -> String {
         var parts = ["\(item.title): napi átlag \(item.day.map(naploOneDecimal) ?? "nincs")"]
         if let v = item.versusWeek { parts.append(v.text) }
         for (m, v) in zip(Self.moments, item.moments) { parts.append("\(m) \(v.map(String.init) ?? "nincs")") }
@@ -318,13 +354,16 @@ struct PNaploRow<Accessory: View>: View {
                     valueText
                     Spacer(minLength: 0)
                     accessory
-                    if opens { Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true) }
+                    if opens { Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink2).accessibilityHidden(true) }
                 }
                 .padding(.horizontal, 16).padding(.bottom, 10)
             }
         } else {
-            PCShelfRow(symbol: symbol, hue: hue, title: title, line: line, opens: opens) {
-                HStack(spacing: 8) { valueText; accessory }
+            PCShelfRow(symbol: symbol, hue: hue, title: title, line: line) {
+                HStack(spacing: 8) {
+                    valueText; accessory
+                    if opens { Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink2).accessibilityHidden(true) }
+                }
             }
         }
     }
@@ -408,7 +447,7 @@ struct PNaploJournalWell: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if isToday {
-                TextField("", text: $draft, prompt: Text("Mi történt ma?").foregroundStyle(PC.ink3), axis: .vertical)
+                TextField("", text: $draft, prompt: Text("Mi történt?").foregroundStyle(PC.ink3), axis: .vertical)
                     .lineLimit(2...6)
                     .font(.system(.body, design: .rounded)).foregroundStyle(PC.ink)
                     .tint(PC.action)
@@ -424,9 +463,9 @@ struct PNaploJournalWell: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             if let problem { Text(problem).font(PCFont.footnote).foregroundStyle(PC.worse) }
-            if !isToday || !shown.isEmpty { PCRule(inset: 0) }
+            if !shown.isEmpty { PCRule(inset: 0) }
             if shown.isEmpty {
-                Text(isToday ? "Ma még nincs napló-sor." : "Erre a napra nincs napló-sor.").font(PCFont.footnote).foregroundStyle(PC.ink3)
+                if !isToday { Text("Nincs napló-sor.").font(PCFont.footnote).foregroundStyle(PC.ink3) }   // today the placeholder says it
             } else {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(shown) { line in row(line) }
@@ -472,11 +511,10 @@ struct PNaploHetedDoor: View {
         let hasHeti = ahHasHeti(store, testadatok)
         let steps = store.steps(hasHeti: hasHeti)
         let done = store.done(hasHeti: hasHeti)
+        let line = store.current?.memoir?.title ?? (store.isDone ? "Lezártad a hetet" : "A múlt heted egy helyen")
         Button(action: onOpen) {
-            PCTile(padding: 0) {
-                PNaploRow(symbol: "book.pages.fill", hue: .sleep, title: "A heted · " + store.range, value: nil,
-                          line: store.current?.memoir?.title ?? (store.isDone ? "Lezártad a hetet" : "A múlt heted egy helyen"),
-                          opens: true) {
+            PCTile(padding: 0, tint: .sleep) {
+                PNaploRow(symbol: "book.pages.fill", hue: .sleep, title: "A heted · " + store.range, value: nil, opens: true) {
                     if steps > 0 {
                         PCDial(value: Double(store.isDone ? steps : done), max: Double(steps), hue: .sleep, size: 44,
                                valueText: store.isDone ? "kész" : "\(done)/\(steps)", accessibilityName: "A heted")
@@ -484,6 +522,7 @@ struct PNaploHetedDoor: View {
                 }
             }
         }
+        .accessibilityLabel("A heted, \(store.range). \(line)")
         .buttonStyle(PCPress())
         .accessibilityHint("Megnyitja a heted")
     }
@@ -496,6 +535,7 @@ struct PNaploHetedDoor: View {
 struct PNaploJournalSheet: View {
     let onDone: (String?) -> Void
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
+    @Environment(\.pcSkin) private var skin
     @State private var text = ""
     @State private var busy = false
     @State private var problem: String?
@@ -507,23 +547,15 @@ struct PNaploJournalSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Gyors rögzítés").pcLabel()
-                    Text("Napló").font(PCFont.page).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
-                }
+                Text("Napló").font(PCFont.page).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
                 PCWell(padding: PC.tilePadding) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Mi történt?").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
-                        TextField("Mi történt?", text: $text, prompt: Text("Egy sor is elég…").foregroundStyle(PC.ink3), axis: .vertical)
-                            .lineLimit(3...8)
-                            .font(.system(.body, design: .rounded)).foregroundStyle(PC.ink)
-                            .tint(PC.action)
-                            .focused($focused)
-                    }
+                    TextField("Mi történt?", text: $text, prompt: Text("Egy sor is elég…").foregroundStyle(PC.ink3), axis: .vertical)
+                        .lineLimit(3...8)
+                        .font(.system(.body, design: .rounded)).foregroundStyle(PC.ink)
+                        .tint(PC.action)
+                        .focused($focused)
                 }
                 whenGroup
-                Text("A Napló oldalon látod a nap sorai között; az esti zárás külön kérdez rá a napra.")
-                    .font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, PC.margin).padding(.top, 28).padding(.bottom, 24)
         }
@@ -538,7 +570,7 @@ struct PNaploJournalSheet: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .padding(.horizontal, PC.margin).padding(.top, 10).padding(.bottom, 12)
-            .background(PC.ground.opacity(0.92))
+            .background(skin.ground.opacity(0.92))
         }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
@@ -549,7 +581,7 @@ struct PNaploJournalSheet: View {
         }
         .onAppear { focused = true }
         .presentationDetents([.large])
-        .presentationBackground(PC.ground)
+        .presentationBackground(skin.ground)
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
     }
@@ -558,7 +590,6 @@ struct PNaploJournalSheet: View {
         let now = BoopClock.now()
         let cal = Calendar.current
         return VStack(alignment: .leading, spacing: 10) {
-            PCGroupHead("Melyik nap", line: whenLabel(when, now: now, withTime: false, calendar: cal))
             HStack(spacing: 8) {
                 PCChip("Most", selected: when == .now) { when = .now }
                 PCChip("Tegnap", selected: when == .yesterday) { when = .yesterday }

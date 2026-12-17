@@ -10,8 +10,8 @@ import BoopDesign
 /// Edzés's data hues: the sport layer is a calm blue (the shipping pair gym orange / sport blue stays).
 enum PEdzes {
     static let gym = PCHue.load
-    static let sport = PCHue(strong: PC.fat, soft: PC.fat.opacity(0.16), text: PC.ink)
-    static let cardio = PCHue(strong: PC.coral, soft: PC.warmSoft, text: PC.warmDeep)
+    static let sport = PCHue.sky
+    static let cardio = PCHue(strong: PC.coral, soft: PC.warmSoft, text: PC.warmDeep, tint: PCHue.load.tint)
 }
 
 struct PEdzesView: View {
@@ -41,7 +41,7 @@ struct PEdzesView: View {
             PCWeekStrip(days: stripDays, onPick: { actions.pickDay($0) },
                         onShift: { w in actions.pickDay(EdzesFulBuild.shifted(selectedYmd, days: 7 * w)) })
                 .padding(.bottom, -8)
-            hero
+            deck
             PEdzesBlock(mezo: model.mezo, hasPrimary: model.today.primary != .none, onOpen: actions.openMezo,
                         onBuild: actions.buildOrStart)
             PEdzesFree(actions: actions)
@@ -105,35 +105,91 @@ struct PEdzesView: View {
         }
     }
 
-    // MARK: - Hero
+    // MARK: - The day's deck: the training and that day's sport, two equal cards side by side (owner, 2026-12-17)
 
-    @ViewBuilder private var hero: some View {
-        let today = model.today
-        if today.kind == .loading {
+    private enum DayCard: Identifiable {
+        case training, sport(EdzesFulSport.Row)
+        var id: String { if case .sport(let r) = self { return r.id }; return "training" }
+    }
+
+    /// The shown day's sport only; the week's list lives lower, in „A heted".
+    private var daySports: [EdzesFulSport.Row] { model.sport.rows.filter { $0.date == selectedYmd } }
+
+    private var dayCards: [DayCard] {
+        let sports = daySports
+        // a day with sport and no training: the sport card is the day
+        let sportOnly = model.today.kind == .sport && !sports.isEmpty
+        // With no mezociklus and nothing today the build card says it all (shipping rule): no second „nincs edzés".
+        let training = !sportOnly && (model.mezo != nil || model.today.kind != .none)
+        return (training ? [.training] : []) + sports.map(DayCard.sport)
+    }
+
+    @ViewBuilder private var deck: some View {
+        let cards = dayCards
+        if model.today.kind == .loading {
             PEdzesHeroSkeleton().transition(.opacity)
-        } else if model.mezo != nil || today.kind != .none {
-            // With no mezociklus and nothing today the build card says it all (shipping rule): no second „nincs edzés".
-            PEdzesHero(today: today, dayLine: "\(model.dayTitle) · \(model.dateLine)", ageText: model.ageText, actions: actions)
-                .transition(.opacity)
+        } else if cards.count == 1, let only = cards.first {
+            dayCard(only)
+        } else if !cards.isEmpty {
+            PCCarousel(items: cards, pageWidthFraction: 0.86) { dayCard($0) }
+        }
+    }
+
+    @ViewBuilder private func dayCard(_ c: DayCard) -> some View {
+        switch c {
+        case .training:
+            PEdzesDayCard(today: model.today, dayLine: "\(model.dayTitle) · \(model.dateLine)", ageText: model.ageText, actions: actions)
+        case .sport(let r):
+            PEdzesSportCard(row: r, today: model.today.kind == .sport ? model.today : nil, actions: actions)
         }
     }
 }
 
-// MARK: - Hero
+/// One size for both day cards: the object on the right, the name and the round buttons on the left.
+private struct PEdzesDayPlate<Extra: View, Acts: View>: View {
+    let title: String
+    let titleSpoken: String
+    let object: String
+    let fallback: String
+    let hue: PCHue
+    @ViewBuilder var extra: Extra
+    @ViewBuilder var acts: Acts
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-/// Today's session (or rest, sport, a past or future day) on its plinth, with the day's one teal action.
-private struct PEdzesHero: View {
+    var body: some View {
+        PCTile(tint: hue) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(title).font(PCFont.display(25, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2).minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.trailing, typeSize.isAccessibilitySize ? 0 : 116)
+                    .accessibilityLabel(titleSpoken)
+                    .accessibilityAddTraits(.isHeader)
+                extra
+                Spacer(minLength: 8)
+                HStack(spacing: 10) { acts }
+            }
+            .frame(maxWidth: .infinity, minHeight: 132, alignment: .topLeading)
+            .overlay(alignment: .trailing) {
+                if !typeSize.isAccessibilitySize { PCObject(object, fallback: fallback, hue: hue, size: 118, plinth: false) }
+            }
+        }
+    }
+}
+
+/// The day's training (or rest, a past or future day): its name, its object, start and the other actions as round icons.
+/// The start time, length, exercise count and muscles are spoken; the briefing behind the start button shows them.
+private struct PEdzesDayCard: View {
     let today: EdzesFulToday
     let dayLine: String
     let ageText: String?
     let actions: EdzesFulActions
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var tone: PCHue {
         switch today.kind {
-        case .rest, .done, .past: .recovery
+        case .rest: .sleep
+        case .done, .past: .recovery
         case .sport: PEdzes.sport
-        case .unreachable, .none: .neutral
         default: PEdzes.gym
         }
     }
@@ -142,8 +198,6 @@ private struct PEdzesHero: View {
         switch today.kind {
         case .rest: ("pc-obj-sleep", "moon.zzz.fill")
         case .sport: ("pc-obj-sport", "figure.volleyball")
-        case .done, .past: ("pc-obj-edzes", "checkmark")
-        case .unreachable: ("pc-obj-edzes", "wifi.exclamationmark")
         default: ("pc-obj-edzes", "dumbbell.fill")
         }
     }
@@ -151,7 +205,7 @@ private struct PEdzesHero: View {
     private var pillText: String { today.label.prefix(1).uppercased() + today.label.dropFirst() }
 
     /// „mai edzés", „ma", „megvolt" are obvious from the title, the object and the buttons: only the odd ones
-    /// (pótlás, past, future …) keep their pill; the rest moves to the title's VoiceOver label.
+    /// (pótlás, past, future …) keep their pill; the rest is spoken with the title.
     private var showsLabelPill: Bool {
         switch today.kind {
         case .workout, .rest, .sport, .done: false
@@ -159,127 +213,97 @@ private struct PEdzesHero: View {
         }
     }
 
-    /// Muscles the subline adds beyond the title's own words (the subline is dropped when it only restates it).
-    private var extraFocus: String? {
-        guard let focus = today.focus else { return nil }
-        let title = today.title.lowercased()
-        let extra = focus.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { w in
-            let stem = String(w.lowercased().prefix(3))
-            return !stem.isEmpty && !title.contains(stem)
+    /// Only the states with nothing else to say keep their one line (no connection, nothing planned).
+    private var line: String? {
+        switch today.kind {
+        case .unreachable, .none: today.line
+        default: nil
         }
-        guard !extra.isEmpty else { return nil }
-        // read as an addition to the title: „+ kar"
-        return "+ " + extra.joined(separator: ", ").lowercased()
     }
 
-    private var titleLabel: String {
-        var parts = [dayLine, today.title]
-        if !showsLabelPill { parts.insert(pillText, at: 1) }
+    private var spoken: String {
+        var parts = [dayLine, showsLabelPill ? nil : pillText, today.title, today.focus, today.line]
+        parts += today.facts.map { "\($0.label): \($0.value)" }
         if today.progress != nil { parts.append("fut") }
-        return parts.joined(separator: ", ")
+        return parts.compactMap { $0 }.joined(separator: ", ")
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            let wide = !typeSize.isAccessibilitySize
-            HStack(alignment: .top, spacing: 8) {
-                VStack(alignment: .leading, spacing: 10) {
-                    if showsLabelPill || today.badge != nil {
-                        HStack(spacing: 6) {
-                            if showsLabelPill { PCStatusPill(pillText, hue: tone) }
-                            if let badge = today.badge { PCStatusPill(badge, hue: .neutral) }
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Text(today.title).font(PCFont.display(30, .semibold, relativeTo: .title))
-                        .foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                        .accessibilityLabel(titleLabel)
-                        .accessibilityAddTraits(.isHeader)
-                    if let sub = extraFocus ?? today.line {
-                        Text(sub).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-                    }
+        PEdzesDayPlate(title: today.title, titleSpoken: spoken, object: object.name, fallback: object.symbol, hue: tone) {
+            if showsLabelPill || today.badge != nil {
+                HStack(spacing: 6) {
+                    if showsLabelPill { PCStatusPill(pillText, hue: tone) }
+                    if let badge = today.badge { PCStatusPill(badge, hue: .neutral) }
                 }
-                Spacer(minLength: 0)
-                if wide { PCObject(object.name, fallback: object.symbol, hue: tone, size: 108) }
+                .fixedSize(horizontal: false, vertical: true)
             }
-            if !today.facts.isEmpty { facts }
-            if let p = today.progress { progress(p) }
-            acts
-            if let ageText { Text(ageText).font(PCFont.footnote).foregroundStyle(PC.ink3) }
-        }
-        .padding(PC.tilePadding + 2)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            ZStack {
-                PCRaised(floating: true)
-                RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous)
-                    .fill(RadialGradient(colors: [tone.soft, .clear], center: .topTrailing, startRadius: 0, endRadius: 320))
+            if let line {
+                Text(line).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true).padding(.trailing, 116)
             }
-        }
-    }
-
-    /// Start time, length, exercise count — each a value with a small symbol (the label goes to VoiceOver), in a well.
-    private var facts: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
-        return PCWell {
-            layout {
-                ForEach(today.facts) { f in
-                    HStack(spacing: 6) {
-                        Image(systemName: f.icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(PC.ink3)
-                            .accessibilityHidden(true)
-                        Text(f.value).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
-                            .lineLimit(1).minimumScaleFactor(0.6)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            if let p = today.progress {
+                PCBar(fraction: p, hue: PEdzes.gym, height: 10).padding(.trailing, 124)
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(f.label): \(f.value)")
-                }
+                    .accessibilityLabel("\(Int((p * 100).rounded())) százalék megvan")
             }
+            if let ageText { Text(ageText).font(PCFont.footnote).foregroundStyle(PC.ink2).padding(.trailing, 116) }
+        } acts: {
+            switch today.primary {
+            case .start: PCRoundButton("play.fill", label: "Indítás", filled: true, size: 56, action: actions.start)
+            case .resume: PCRoundButton("play.fill", label: "Folytatom", filled: true, size: 56, action: actions.start)
+            case .result: PCRoundButton("medal.fill", label: "Megnézem a mai eredményt", filled: true, size: 56, action: actions.result)
+            case .none: EmptyView()
+            }
+            PEdzesRoundActs(today: today, actions: actions)
         }
     }
+}
 
-    private func progress(_ p: Double) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            PCBar(fraction: p, hue: PEdzes.gym, height: 10)
-            Text("\(Int((p * 100).rounded())) %").font(PCFont.footnote).foregroundStyle(PC.ink3)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(Int((p * 100).rounded())) százalék megvan")
-    }
-
-    /// The page's one primary action keeps its short word; every other action is a round icon button.
-    private var hasRound: Bool {
-        (today.canPickOtherDay) || today.movement || today.canTakeToday
-    }
-
-    @ViewBuilder private var roundActs: some View {
+/// The quiet actions of a day: another day's session (the calendar), that day's movement, back to the planned one.
+private struct PEdzesRoundActs: View {
+    let today: EdzesFulToday
+    let actions: EdzesFulActions
+    var body: some View {
         if today.canPickOtherDay {
-            PCRoundButton("arrow.left.arrow.right", label: today.primary == .none ? "Másik napot csinálok ma" : "Másik nap",
-                          action: actions.otherDay)
+            PCRoundButton("calendar", label: today.primary == .none ? "Másik napot csinálok ma" : "Másik nap", size: 48, action: actions.otherDay)
         }
-        if today.movement { PCRoundButton("figure.mixed.cardio", label: "Aznapi mozgás", action: actions.movement) }
-        if today.canTakeToday { PCRoundButton("arrow.uturn.backward", label: "Mégis a mai napot csinálom", action: actions.takeToday) }
+        if today.movement { PCRoundButton("figure.mixed.cardio", label: "Aznapi mozgás", size: 48, action: actions.movement) }
+        if today.canTakeToday { PCRoundButton("arrow.uturn.backward", label: "Mégis a mai napot csinálom", size: 48, action: actions.takeToday) }
+    }
+}
+
+/// That day's sport, the training card's twin: its name, its object and one check that logs it. The card opens the
+/// sport's details.
+private struct PEdzesSportCard: View {
+    let row: EdzesFulSport.Row
+    /// Set when the day has no training: the day's own quiet actions then live here.
+    let today: EdzesFulToday?
+    let actions: EdzesFulActions
+
+    private var object: (name: String, symbol: String) {
+        switch SportKind(wire: row.kind) {
+        case .volleyball: ("pc-obj-ropi", "volleyball.fill")
+        case .running, .hike: ("pc-obj-futas", "figure.run")
+        default: ("pc-obj-sport", "stopwatch.fill")
+        }
     }
 
-    @ViewBuilder private var primaryButton: some View {
-        switch today.primary {
-        case .start: PCPrimaryButton("Indítás", symbol: "play.fill", action: actions.start)
-        case .resume: PCPrimaryButton("Folytatom", symbol: "play.fill", action: actions.start)
-        case .result: PCPrimaryButton("Megnézem a mai eredményt", symbol: "medal.fill", action: actions.result)
-        case .none: EmptyView()
-        }
-    }
-
-    @ViewBuilder private var acts: some View {
-        if today.primary != .none {
-            HStack(spacing: 10) {
-                primaryButton.frame(maxWidth: .infinity)
-                roundActs
+    var body: some View {
+        PEdzesDayPlate(title: row.name,
+                       titleSpoken: "Sport: \(row.name), \(row.when), \(row.done ? "megvolt" : "még nem volt meg")\(row.detail.map { ", \($0)" } ?? "")",
+                       object: object.name, fallback: object.symbol, hue: PEdzes.sport) {
+            EmptyView()
+        } acts: {
+            if row.done {
+                Image(systemName: "checkmark").font(.system(size: 21, weight: .bold, design: .rounded)).foregroundStyle(PCHue.recovery.text)
+                    .frame(width: 56, height: 56).background { PCPressed(radius: 28, tint: .recovery) }
+                    .accessibilityLabel("Megvolt")
+            } else {
+                PCRoundButton("checkmark", label: "Megvolt, rögzítem", filled: true, size: 56, action: actions.logSport)
             }
-        } else if hasRound {
-            HStack(spacing: 12) { roundActs; Spacer(minLength: 0) }
+            if let today { PEdzesRoundActs(today: today, actions: actions) }
         }
+        .onTapGesture(perform: actions.openSport)
+        .accessibilityAction(named: "Sport részletei", actions.openSport)
     }
 }
 
@@ -287,11 +311,9 @@ private struct PEdzesHero: View {
 private struct PEdzesHeroSkeleton: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCBone(width: 90, height: 11)
-            PCBone(width: 230, height: 28)
-            PCBone(width: 130, height: 12)
-            HStack(spacing: 12) { ForEach(0..<3, id: \.self) { _ in PCBone(height: 44, radius: PC.smallRadius) } }
-            PCBone(height: 52, radius: 26)
+            PCBone(width: 200, height: 28)
+            Spacer(minLength: 12)
+            PCBone(width: 56, height: 56, radius: 28)
         }
         .padding(PC.tilePadding + 2)
         .frame(maxWidth: .infinity, alignment: .leading)

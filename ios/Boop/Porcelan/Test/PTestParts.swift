@@ -38,39 +38,55 @@ struct PTStatusIcon: View {
     }
 }
 
-/// One key reading under the figure: a small icon, a one-word label, the value, a state dot. The full label and the
-/// status words live in the accessibility label.
-struct PTReading<Icon: View>: View {
+/// One key reading under the figure: a readable SF Symbol in its hue's text colour, a one-word label, the value, a state
+/// dot. `today` pairs today's own weigh-in with the trend value in the same cell (a sun glyph marks it). The full label
+/// and the status words live in the accessibility label.
+struct PTReading: View {
+    let symbol: String
+    let hue: PCHue
     let label: String
     let value: String
     var unit: String? = nil
     var status: TestStatus? = nil
     var arrow: (up: Bool, color: Color)? = nil
+    var today: String? = nil
+    var todayWhen: String? = nil
     var fullLabel: String? = nil
-    @ViewBuilder var icon: () -> Icon
 
     var body: some View {
-        let hue = status.map(ptHue)
+        let st = status.map(ptHue)
         HStack(alignment: .center, spacing: 10) {
-            icon().frame(width: 26, height: 26)
+            Image(systemName: symbol).font(.system(size: 22, weight: .semibold)).foregroundStyle(hue.text)
+                .frame(width: 28, height: 28).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(label).pcLabel().lineLimit(1).minimumScaleFactor(0.8)
+                Text(label).pcLabel().foregroundStyle(hue.text).lineLimit(1).minimumScaleFactor(0.8)
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(value).font(PCFont.number(24, .semibold, relativeTo: .title3)).foregroundStyle(hue?.text ?? PC.ink)
+                    Text(value).font(PCFont.number(24, .semibold, relativeTo: .title3)).foregroundStyle(st?.text ?? PC.ink)
                         .lineLimit(1).minimumScaleFactor(0.6)
-                    if let unit { Text(unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3).lineLimit(1) }
-                    if let hue, status?.icon == "exclamationmark.circle.fill" || status?.icon == "checkmark.circle.fill" {
-                        Circle().fill(hue.strong).frame(width: 7, height: 7).accessibilityHidden(true)
+                    if let unit { Text(unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2).lineLimit(1) }
+                    if let st, status?.icon == "exclamationmark.circle.fill" || status?.icon == "checkmark.circle.fill" {
+                        Circle().fill(st.strong).frame(width: 7, height: 7).accessibilityHidden(true)
                     }
                     if let arrow {
                         Image(systemName: arrow.up ? "arrow.up.right" : "arrow.down.right").font(.footnote.weight(.bold))
                             .foregroundStyle(arrow.color).accessibilityHidden(true)
                     }
+                    if let today {
+                        Spacer(minLength: 8)
+                        HStack(spacing: 4) {
+                            Image(systemName: "sun.max.fill").font(.footnote.weight(.semibold)).foregroundStyle(PCHue.food.text)
+                            Text(today).font(PCFont.number(18, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
+                            if let unit { Text(unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2) }
+                        }
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                    }
                 }
             }
+            if today != nil { Spacer(minLength: 0) }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(fullLabel ?? label): \(value)" + (unit.map { " \($0)" } ?? "") + (status.map { ", \($0.text)" } ?? ""))
+        .accessibilityLabel("\(fullLabel ?? label): \(value)" + (unit.map { " \($0)" } ?? "") + (status.map { ", \($0.text)" } ?? "")
+                            + (today.map { ". \(todayWhen ?? "Ma"): \($0)" + (unit.map { " \($0)" } ?? "") } ?? ""))
     }
 }
 
@@ -116,11 +132,11 @@ struct PTMetricTile: View {
 
     var body: some View {
         let hue = ptMetricHue(metric.id)
-        PCWell(padding: 16, radius: PC.tileRadius) {
+        PCTile(padding: 16, radius: PC.tileRadius, tint: hue == .neutral ? nil : hue) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 10) {
                     PCGlyphSeat(metric.icon, hue: hue, size: 30)
-                    Text(metric.title).pcLabel().lineLimit(1).minimumScaleFactor(0.7)
+                    Text(metric.title).pcLabel().foregroundStyle(hue.text).lineLimit(1).minimumScaleFactor(0.7)
                     Spacer(minLength: 0)
                     if let s = metric.status { PTStatusIcon(status: s) }
                 }
@@ -128,7 +144,7 @@ struct PTMetricTile: View {
                     Text(metric.value ?? "–").font(PCFont.number(34, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
                         .lineLimit(1).minimumScaleFactor(0.6).contentTransition(.numericText())
                     if metric.value != nil {
-                        Text(metric.unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
+                        Text(metric.unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2)
                     }
                 }
                 if metric.series.compactMap({ $0 }).count > 1 {

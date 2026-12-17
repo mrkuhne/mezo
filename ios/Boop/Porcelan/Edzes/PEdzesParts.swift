@@ -25,12 +25,8 @@ struct PEdzesBlock: View {
             PCTile {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(alignment: .top, spacing: 8) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(m.title).font(PCFont.display(22, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                            let sub = [m.split, m.dateText].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-                            if !sub.isEmpty { Text(sub).font(PCFont.footnote).foregroundStyle(PC.ink3) }
-                        }
+                        Text(m.title).font(PCFont.display(22, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+                            .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 8)
                         Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3)
                             .padding(.top, 6).accessibilityHidden(true)
@@ -41,7 +37,7 @@ struct PEdzesBlock: View {
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Mezociklus: \(m.title), \(m.week). hét a \(m.weeks)-ből. \(m.phases[safe: m.week - 1] ?? "")")
+        .accessibilityLabel("Mezociklus: \(m.title), \(m.week). hét a \(m.weeks)-ből. \([m.phases[safe: m.week - 1], m.split, m.dateText].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))")
         .accessibilityHint("Megnyitja a mezociklus részleteit")
         .accessibilityAddTraits(.isButton)
     }
@@ -59,8 +55,6 @@ struct PEdzesBlock: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                Text("Most nincs futó mezociklusod.")
-                    .font(PCFont.body).foregroundStyle(PC.ink2).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
                 if hasPrimary {
                     PCRoundButton("plus", label: rutin ? "Rutin építése" : "Építés vagy indítás", action: onBuild)
                 } else {
@@ -88,7 +82,7 @@ private struct PEdzesWeekBars: View {
                                 .frame(height: max(10, g.size.height * load))
                         }
                     }
-                    Text(n == mezo.week ? (mezo.phases[safe: i] ?? "\(n).") : "\(n).")
+                    Text("\(n)")
                         .font(.system(.caption2, design: .rounded).weight(n == mezo.week ? .bold : .medium))
                         .foregroundStyle(n == mezo.week ? PC.warmDeep : PC.ink3)
                         .lineLimit(1).fixedSize()
@@ -102,7 +96,7 @@ private struct PEdzesWeekBars: View {
     }
 
     @ViewBuilder private func bar(n: Int, isDeload: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         if n == mezo.week {
             shape.fill(LinearGradient(colors: [PC.warm, PC.load], startPoint: .top, endPoint: .bottom))
                 .overlay(shape.strokeBorder(LinearGradient(colors: [PC.rim, PC.rim.opacity(0)], startPoint: .top, endPoint: .center), lineWidth: 1))
@@ -112,53 +106,45 @@ private struct PEdzesWeekBars: View {
         } else if n < mezo.week {
             shape.fill(PC.load.opacity(0.38))
         } else {
-            shape.fill(PC.well.shadow(.inner(color: PC.shade(0.12), radius: 2, y: 1)))
+            shape.fill(PCSkin.edzes.well.shadow(.inner(color: PC.shade(0.2), radius: 2.5, x: 1.5, y: 1.5)))
         }
     }
 }
 
 // MARK: - Free cards (Egyedi edzés, Egyedi sport)
 
+/// Two equal doors, an object and a word each; the plus says they add something outside the plan.
 struct PEdzesFree: View {
     let actions: EdzesFulActions
-
-    private struct Card: Identifiable {
-        let id: String, title: String, line: String, cta: String, symbol: String, hue: PCHue
-        let action: () -> Void
-    }
-
-    private var cards: [Card] {
-        [Card(id: "gym", title: "Egyedi edzés", line: "Egy saját edzésed, a blokkon kívül.", cta: "Választok",
-              symbol: "dumbbell.fill", hue: PEdzes.gym, action: actions.customWorkout),
-         Card(id: "sport", title: "Egyedi sport", line: "Futás, röplabda, bármi, amit mozogtál.", cta: "Rögzítem",
-              symbol: "figure.volleyball", hue: PEdzes.sport, action: actions.customSport)]
-    }
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Szabadon")
-            PCCarousel(items: cards, pageWidthFraction: 0.8) { c in
-                Button(action: c.action) {
-                    PCTile {
-                        VStack(alignment: .leading, spacing: 8) {
-                            PCGlyphSeat(c.symbol, hue: c.hue, size: 46)
-                            Text(c.title).font(PCFont.display(22, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
-                                .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
-                            Text(c.line).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 6)
-                            Image(systemName: "arrow.right").font(.body.weight(.bold)).accessibilityHidden(true)
-                                .foregroundStyle(PC.actionText)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 170, alignment: .topLeading)
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(spacing: PC.gap))
+        layout {
+            door("Egyedi edzés", "pc-obj-edzes", "dumbbell.fill", PEdzes.gym, hint: "Egy saját edzésed, a blokkon kívül.", actions.customWorkout)
+            door("Egyedi sport", "pc-obj-futas", "figure.run", PEdzes.sport, hint: "Futás, röplabda, bármi, amit mozogtál.", actions.customSport)
+        }
+    }
+
+    private func door(_ title: String, _ object: String, _ fallback: String, _ hue: PCHue, hint: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            PCTile(padding: 14) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .top) {
+                        PCObject(object, fallback: fallback, hue: hue, size: 68, plinth: false)
+                        Spacer(minLength: 0)
+                        Image(systemName: "plus").font(.subheadline.weight(.bold)).foregroundStyle(PC.actionText)
+                            .frame(width: 32, height: 32).background(Circle().fill(PC.actionSoft))
                     }
+                    Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
                 }
-                .buttonStyle(PCPress())
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(c.title), \(c.cta)")
-                .accessibilityHint(c.line)
-                .accessibilityAddTraits(.isButton)
             }
         }
+        .buttonStyle(PCPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityHint(hint)
+        .accessibilityAddTraits(.isButton)
     }
 }
 
@@ -199,10 +185,10 @@ struct PEdzesHeted: View {
         let st = status(l)
         let cardio = l.title.lowercased().contains("kard")
         let calibrating = l.status == .calibrating
-        return PCTile {
+        return PCTile(tint: cardio ? .protein : PEdzes.gym) {
             VStack(spacing: 14) {
                 HStack {
-                    Text("\(l.title) terhelés").pcLabel()
+                    Text(l.title).font(PCFont.tile).foregroundStyle(PC.ink)
                     Spacer(minLength: 6)
                     if l.status != .optimal { PCStatusPill(st.text, hue: st.hue) }
                 }
@@ -217,15 +203,18 @@ struct PEdzesHeted: View {
     }
 
     private var sportSlide: some View {
-        PCTile {
+        PCTile(tint: PEdzes.sport) {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Sport a héten").pcLabel()
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("\(sport.done)").font(PCFont.number(52, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
-                    if sport.planned > 0 { Text("/ \(sport.planned)").font(PCFont.body).foregroundStyle(PC.ink2) }
+                HStack(alignment: .center) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text("\(sport.done)").font(PCFont.number(46, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
+                        if sport.planned > 0 { Text("/ \(sport.planned)").font(PCFont.number(20, .medium, relativeTo: .title3)).foregroundStyle(PC.ink2) }
+                    }
+                    Spacer(minLength: 6)
+                    PCObject("pc-obj-ropi", fallback: "figure.volleyball", hue: PEdzes.sport, size: 62, plinth: false)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(sport.planned > 0 ? "\(sport.done) a \(sport.planned) tervezett sport alkalomból" : "\(sport.done) sport alkalom")
+                .accessibilityLabel(sport.planned > 0 ? "Sport a héten: \(sport.done) a \(sport.planned) tervezett sport alkalomból" : "\(sport.done) sport alkalom")
                 if sport.rows.isEmpty {
                     Text("Ezen a héten nincs tervezett sport.").font(PCFont.body).foregroundStyle(PC.ink2)
                 } else {
@@ -235,14 +224,12 @@ struct PEdzesHeted: View {
                                 HStack(spacing: 10) {
                                     Image(systemName: r.done ? "checkmark.circle.fill" : "circle")
                                         .foregroundStyle(r.done ? PC.better : PC.ink3).accessibilityHidden(true)
-                                    VStack(alignment: .leading, spacing: 1) {
-                                        Text(r.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1)
-                                        if let d = r.detail { Text(d).font(PCFont.footnote).foregroundStyle(PC.ink3).lineLimit(1) }
-                                    }
+                                    Text(r.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1)
                                     Spacer(minLength: 6)
                                     Text(r.when).font(PCFont.footnote).foregroundStyle(PC.ink2).lineLimit(1)
                                 }
-                                .accessibilityElement(children: .combine)
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel("\(r.name), \(r.when)\(r.detail.map { ", \($0)" } ?? ""), \(r.done ? "megvolt" : "még nem")")
                             }
                         }
                     }
@@ -268,10 +255,12 @@ struct PEdzesWeekPlan: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("A heti terv",
-                        door: open ? "Összecsukom" : "Megnyitom", onDoor: {
-                withAnimation(reduceMotion ? PCMotion.fade : PCMotion.component) { open.toggle() }
-            })
+            HStack {
+                PCGroupHead("A heti terv")
+                PCRoundButton(open ? "chevron.up" : "chevron.down", label: open ? "A heti terv összecsukása" : "A heti terv megnyitása", size: 40) {
+                    withAnimation(reduceMotion ? PCMotion.fade : PCMotion.component) { open.toggle() }
+                }
+            }
             if open {
                 PCTray {
                     ForEach(Array(days.enumerated()), id: \.element.id) { i, d in
@@ -293,20 +282,6 @@ struct PEdzesWeekPlan: View {
         return n.prefix(1).uppercased() + n.dropFirst() + " · \(d.number)."
     }
 
-    private func word(_ m: EdzesFulDay.Mark) -> String? {
-        switch m {
-        case .done: "megvolt"
-        case .planned: "tervezett"
-        case .missed: "kimaradt"
-        case .rest: nil
-        }
-    }
-
-    /// The gym state is the row's icon and a rest day is the dash: only the sport lane keeps a words line.
-    private func line(_ d: EdzesFulDay) -> String? {
-        word(d.sport).map { "Sport: \($0)" }
-    }
-
     private func row(_ d: EdzesFulDay) -> some View {
         let (symbol, color): (String, Color) = switch d.gym {
         case .done: ("checkmark.circle.fill", PC.better)
@@ -315,11 +290,13 @@ struct PEdzesWeekPlan: View {
         case .rest: ("minus", PC.ink3)
         }
         return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(name(d)).font(PCFont.bodyStrong).foregroundStyle(d.isSelected ? PC.actionText : PC.ink)
-                if let sportLine = line(d) { Text(sportLine).font(PCFont.footnote).foregroundStyle(PC.ink3) }
-            }
+            Text(name(d)).font(PCFont.bodyStrong).foregroundStyle(d.isSelected ? PC.actionText : PC.ink)
             Spacer(minLength: 8)
+            // the sport lane: the same mark language in blue (the row's label says it in words)
+            if d.sport != .rest {
+                Image(systemName: d.sport == .done ? "figure.run.circle.fill" : "figure.run.circle").font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(d.sport == .missed ? PC.worse : PEdzes.sport.strong).accessibilityHidden(true)
+            }
             Image(systemName: symbol).font(.system(size: 20, weight: .semibold)).foregroundStyle(color).accessibilityHidden(true)
             Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
         }
@@ -354,8 +331,8 @@ struct PEdzesMuscles: View {
                 if !typeSize.isAccessibilitySize { PCObject(bodyArt.name, fallback: bodyArt.symbol, hue: PEdzes.gym, size: 84) }
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 14) {
-                        dot("terem", PEdzes.gym.strong)
-                        dot("sport", PEdzes.sport.strong)
+                        dot("terem", "dumbbell.fill", PEdzes.gym)
+                        dot("sport", "figure.run", PEdzes.sport)
                     }
                 }
                 Spacer(minLength: 0)
@@ -376,11 +353,14 @@ struct PEdzesMuscles: View {
         }
     }
 
-    private func dot(_ t: String, _ c: Color) -> some View {
-        HStack(spacing: 5) {
-            Circle().fill(c).frame(width: 8, height: 8).accessibilityHidden(true)
-            Text(t).font(PCFont.footnote).foregroundStyle(PC.ink2)
+    /// The legend: the icon in its bar's colour; the word is spoken.
+    private func dot(_ t: String, _ symbol: String, _ hue: PCHue) -> some View {
+        HStack(spacing: 6) {
+            Capsule().fill(hue.strong).frame(width: 16, height: 8)
+            Image(systemName: symbol).font(.footnote.weight(.semibold)).foregroundStyle(hue.text)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(t)
     }
 
     private func row(_ m: EdzesFulMuscle) -> some View {

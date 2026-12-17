@@ -15,12 +15,13 @@ extension PCHue {
 /// A short row of ticks filled to a fraction.
 struct PEtelTicks: View {
     let fraction: Double
+    var color: Color = PC.recovery
     var count = 22
     var body: some View {
         let on = min(max(fraction, 0), 1) * Double(count)
         HStack(spacing: 2) {
             ForEach(0..<count, id: \.self) { i in
-                Capsule().fill(Double(i) < on ? PC.recovery : PC.ink3.opacity(0.2)).frame(height: 10)
+                Capsule().fill(Double(i) < on ? color : PC.ink3.opacity(0.2)).frame(height: 10)
             }
         }
         .accessibilityHidden(true)
@@ -30,16 +31,17 @@ struct PEtelTicks: View {
 /// Net energy on a −1500…+1500 scale: cool for a deficit, warm for a surplus, a bead where the day stands.
 struct PEtelNetScale: View {
     let net: Double
+    @Environment(\.pcSkin) private var skin
     var body: some View {
         VStack(spacing: 8) {
             GeometryReader { geo in
                 let w = geo.size.width
                 let x = (min(max(net, -1500), 1500) + 1500) / 3000 * w
                 ZStack(alignment: .leading) {
-                    Capsule().fill(LinearGradient(colors: [PC.cool, PC.tile, PC.warm], startPoint: .leading, endPoint: .trailing))
+                    Capsule().fill(LinearGradient(colors: [PC.cool, skin.tile, PC.warm], startPoint: .leading, endPoint: .trailing))
                         .frame(height: 10)
                         .overlay(Capsule().strokeBorder(PC.hairline, lineWidth: 1))
-                    Circle().fill(PC.tile).frame(width: 20, height: 20)
+                    Circle().fill(skin.tile).frame(width: 20, height: 20)
                         .overlay(Circle().strokeBorder(PC.ink3, lineWidth: 2))
                         .shadow(color: PC.shade(0.2), radius: 3, y: 2)
                         .offset(x: x - 10)
@@ -49,7 +51,7 @@ struct PEtelNetScale: View {
             .frame(height: 20)
             HStack {
                 ForEach(["−1500", "−750", "0", "+750", "+1500"], id: \.self) { t in
-                    Text(t).font(.system(.caption2, design: .rounded)).monospacedDigit().foregroundStyle(PC.ink3)
+                    Text(t).font(.system(.caption2, design: .rounded)).monospacedDigit().foregroundStyle(PC.ink2)
                     if t != "+1500" { Spacer() }
                 }
             }
@@ -79,6 +81,7 @@ struct PEtelScoreBadge: View {
 /// The estimated glucose day line on the porcelain: the same curve function as the shipping page, a groove of hours,
 /// a bead per meal (tap = that meal), the now line while the day is today.
 struct PEtelGlucoseCurve: View {
+    @Environment(\.pcSkin) private var skin
     let meals: [KVMeal]
     let from: Double
     let to: Double
@@ -125,7 +128,7 @@ struct PEtelGlucoseCurve: View {
                     let x = ((m.hour - from) / (to - from)) * w
                     Button { onMeal(m.id) } label: {
                         Circle().fill(m.glucose.map(color) ?? PC.ink3).frame(width: 12, height: 12)
-                            .overlay(Circle().strokeBorder(PC.tile, lineWidth: 2))
+                            .overlay(Circle().strokeBorder(skin.tile, lineWidth: 2))
                             .shadow(color: PC.shade(0.2), radius: 2, y: 1)
                             .frame(width: 44, height: 44).contentShape(Rectangle())
                     }
@@ -136,7 +139,7 @@ struct PEtelGlucoseCurve: View {
                 let nx = ((min(now, to) - from) / (to - from)) * w
                 if now < to { Rectangle().fill(PC.coral.opacity(0.7)).frame(width: 1.5, height: h).position(x: nx, y: h / 2).accessibilityHidden(true) }
                 ForEach([6, 10, 14, 18, 22], id: \.self) { hr in
-                    Text("\(hr):00").font(.system(.caption2, design: .rounded)).monospacedDigit().foregroundStyle(PC.ink3)
+                    Text("\(hr):00").font(.system(.caption2, design: .rounded)).monospacedDigit().foregroundStyle(PC.ink2)
                         .position(x: min(max((Double(hr) - from) / (to - from) * w, 16), w - 16), y: h + 13)
                 }
             }
@@ -223,29 +226,60 @@ struct PEtelWeekDoors: View {
     var body: some View {
         PCTray {
             Button { onOpen(.menu) } label: {
-                PCShelfRow(symbol: "calendar", hue: .food, title: "Heti menü", line: menuLine, opens: true)
+                PCShelfRow(symbol: "calendar", hue: .food, title: "Heti menü", opens: true) {
+                    Image(systemName: statusSymbol).font(.system(.subheadline, design: .rounded).weight(.bold))
+                        .foregroundStyle(statusHue.text).accessibilityHidden(true)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Heti menü, \(menuLine)")
             }
             .buttonStyle(PCPress(tick: false))
             if let l = menu.list {
                 let live = l.items.filter { !$0.removed }
                 PCRule(inset: 66)
                 Button { onOpen(.list) } label: {
-                    PCShelfRow(symbol: "cart.fill", hue: .food, title: "Bevásárlólista",
-                               line: live.isEmpty ? "Még üres" : "\(live.count(where: \.checked)) / \(live.count) a kosárban", opens: true)
+                    PCShelfRow(symbol: "cart.fill", hue: .food, title: "Bevásárlólista", opens: true) {
+                        if !live.isEmpty {
+                            Text("\(live.count(where: \.checked)) / \(live.count)").font(PCFont.number(16, .semibold, relativeTo: .subheadline))
+                                .foregroundStyle(PC.ink).lineLimit(1).fixedSize()
+                        }
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Bevásárlólista, " + (live.isEmpty ? "még üres" : "\(live.count(where: \.checked)) / \(live.count) a kosárban"))
                 }
                 .buttonStyle(PCPress(tick: false))
             }
         }
     }
 
-    private var menuLine: String {
-        guard let w = menu.week else { return menu.menuProblem == nil ? "Töltöm" : "Most nem tudom betölteni" }
-        let when = menu.showsNextWeek ? "Jövő hét" : "E hét"
+    /// The menu's state as one glyph: approved, waiting for a look, still empty, loading or failed.
+    private var statusSymbol: String {
+        guard let w = menu.week else { return menu.menuProblem == nil ? "ellipsis" : "exclamationmark.triangle" }
         return switch w.status {
-        case "seeding": "Válaszd ki a recepteket hozzá"
-        case "none": when + " · még nincs menü"
-        case "proposed": when + " · jóváhagyásra vár"
-        default: when + " · jóváhagyva"
+        case "seeding": "square.and.pencil"
+        case "none": "plus.circle"
+        case "proposed": "hourglass"
+        default: "checkmark.circle.fill"
+        }
+    }
+
+    private var statusHue: PCHue {
+        guard let w = menu.week else { return menu.menuProblem == nil ? .neutral : .load }
+        return switch w.status {
+        case "proposed": .food
+        case "none", "seeding": .neutral
+        default: .recovery
+        }
+    }
+
+    private var menuLine: String {
+        guard let w = menu.week else { return menu.menuProblem == nil ? "töltöm" : "most nem tudom betölteni" }
+        let when = menu.showsNextWeek ? "jövő hét" : "e hét"
+        return switch w.status {
+        case "seeding": "válaszd ki a recepteket hozzá"
+        case "none": when + ", még nincs menü"
+        case "proposed": when + ", jóváhagyásra vár"
+        default: when + ", jóváhagyva"
         }
     }
 }
@@ -275,7 +309,7 @@ struct PEtelDayGrid: View {
                 if i > 0 { PCRule(inset: 66) }
                 Button { onMeal(m.id) } label: {
                     PCShelfRow(symbol: m.icon, hue: .food, title: m.name,
-                               line: "\(KVModel.time(m.hour)) · \(m.kcal) kcal · F \(m.p) · Sz \(m.c) · Zs \(m.f)", opens: true) {
+                               line: "\(KVModel.time(m.hour)) · \(m.kcal) kcal", opens: true) {
                         PEtelScoreBadge(score: m.score)
                     }
                 }
@@ -341,28 +375,18 @@ struct PEtelDayGrid: View {
             PCGlyphSeat(m.icon, hue: .food, size: 28)
             VStack(alignment: .leading, spacing: 1) {
                 Text(m.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
-                HStack(spacing: 6) {
-                    Text("\(m.kcal) kcal").font(.system(.caption2, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink2)
-                    dotted(PC.protein, m.p); dotted(PC.carbs, m.c); dotted(PC.fat, m.f)
-                }
-                .lineLimit(1).minimumScaleFactor(0.8)
+                Text("\(m.kcal) kcal").font(.system(.caption2, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink2)
+                    .lineLimit(1).minimumScaleFactor(0.8)
             }
             Spacer(minLength: 2)
             PEtelScoreBadge(score: m.score, size: 28)
         }
         .padding(.horizontal, 10).padding(.vertical, 7)
-        .background { PCRaised(radius: 16) }
+        .background { PCRaised(radius: 16, tint: .food) }
         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(KVModel.time(m.hour)), \(m.name), \(m.kcal) kilokalória" + (m.score.map { ", pontszám \($0)" } ?? ""))
         .accessibilityAddTraits(.isButton)
-    }
-
-    private func dotted(_ c: Color, _ n: Int) -> some View {
-        HStack(spacing: 2) {
-            Circle().fill(c).frame(width: 6, height: 6)
-            Text("\(n)").font(.system(.caption2, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink2)
-        }
     }
 }
 
@@ -398,18 +422,30 @@ private struct PEtelJobCard: View {
     let online: Bool
     let onAction: (PendingCardAction) -> Void
 
+    private var tint: PCHue? {
+        switch card.state {
+        case .ready: .recovery
+        case .failed: .load
+        default: nil
+        }
+    }
+
     var body: some View {
-        PCTile {
+        PCTile(tint: tint) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
                     PCGlyphSeat(icon, hue: hue, size: 34)
-                    Text(label).font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
+                    Text(label).font(PCFont.bodyStrong).foregroundStyle(tint?.text ?? PC.ink2)
+                        .accessibilityLabel(label + ". " + kajaJobLine(card, online: online))
                     Spacer(minLength: 8)
-                    Text(card.capturedAt, format: .dateTime.hour().minute()).font(PCFont.footnote).foregroundStyle(PC.ink3)
+                    Text(card.capturedAt, format: .dateTime.hour().minute()).font(PCFont.footnote).foregroundStyle(PC.ink2)
                 }
                 Text(kajaJobTitle(card)).font(PCFont.group).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                Text(kajaJobLine(card, online: online)).font(PCFont.body).foregroundStyle(PC.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
+                // the explaining line stays only where something went wrong; otherwise it is spoken, not shown
+                if card.state == .failed {
+                    Text(kajaJobLine(card, online: online)).font(PCFont.body).foregroundStyle(PC.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 switch card.state {
                 case .waiting:
                     if online { PEtelProgress() }
@@ -461,12 +497,13 @@ private struct PEtelJobCard: View {
 
 /// A calm moving line while Atlas works; a still line under Reduce Motion.
 private struct PEtelProgress: View {
+    @Environment(\.pcSkin) private var skin
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var phase: CGFloat = -0.4
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule().fill(PC.well)
+                Capsule().fill(skin.well)
                 Capsule().fill(LinearGradient(colors: [PC.food0, PC.carbs, PC.food0], startPoint: .leading, endPoint: .trailing))
                     .frame(width: geo.size.width * 0.4)
                     .offset(x: reduceMotion ? geo.size.width * 0.3 : geo.size.width * phase)

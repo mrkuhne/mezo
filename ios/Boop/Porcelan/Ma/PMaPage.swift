@@ -47,6 +47,7 @@ struct PMaPage: View {
     @State private var pastFailed = false
     @State private var calendarOpen = false
     @State private var yesterdayOpen: DayReview?
+    @State private var messageOpen = false
 
     /// A past day picked on any page; nil = the live day.
     private var pastDay: Date? { chrome?.day }
@@ -108,6 +109,13 @@ struct PMaPage: View {
         }
         .connectCover(link, isPresented: $connecting)
         .onChange(of: ritmus?.mealDraftsTick) { Task { await loadFood() } }
+        .sheet(isPresented: $messageOpen) {
+            if let brief {
+                PMaAtlasSheet(headline: maiCopy(brief, .forma).headline, texts: brief.brief.map(\.text),
+                              onChat: { messageOpen = false; onChat() })
+                    .vkSheetStyle([.medium, .large])
+            }
+        }
         .sheet(item: $yesterdayOpen) { review in
             NapErtekelesSheet(review: review,
                               eyebrow: NaploDate.label(review.date, today: evadToday(BoopClock.now()), calendar: .current),
@@ -179,10 +187,7 @@ struct PMaPage: View {
             VStack(spacing: 10) {
                 PCDial(value: ring.percent.map(Double.init), hue: ring.pcHue, band: ring.pcBand, size: 148,
                        valueText: ring.percent.map { "\($0)" }, over: ring.over, accessibilityName: ring.kind.title)
-                VStack(spacing: 2) {
-                    Text(ring.kind.title).font(PCFont.tile).foregroundStyle(PC.ink)
-                    caption(ring).multilineTextAlignment(.center)
-                }
+                Text(ring.kind.title).font(PCFont.tile).foregroundStyle(PC.ink)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.vertical, 18).padding(.horizontal, 10)
@@ -194,10 +199,7 @@ struct PMaPage: View {
             HStack(spacing: 12) {
                 PCDial(value: ring.percent.map(Double.init), hue: ring.pcHue, band: ring.pcBand, size: 62,
                        valueText: ring.percent.map { "\($0)" }, over: ring.over, accessibilityName: ring.kind.title)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(ring.kind.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
-                    caption(ring)
-                }
+                Text(ring.kind.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -205,25 +207,16 @@ struct PMaPage: View {
         }
     }
 
-    /// Text diet: the verdict („jó formában") and the target („Mai cél 20–40 %") are drawn by the dial's colour and band,
-    /// so only Alvás keeps its line — the night's length is data. Every caption stays in the spoken label.
-    @ViewBuilder private func caption(_ ring: ScoreRing) -> some View {
-        if ring.kind != .alvas { EmptyView() }
-        else if waiting { PCBone(width: 62, height: 10).padding(.top, 4) } else {
-            Text(ring.caption.replacingOccurrences(of: " %", with: "\u{00A0}%")).font(.caption).foregroundStyle(PC.ink2).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
     /// A reading is raised (it opens its page) on the live day, and pressed-in (only to read) on a past day.
     @ViewBuilder private func scoreButton<L: View>(_ ring: ScoreRing, @ViewBuilder label: () -> L) -> some View {
         if pastDay != nil {
-            label().background { PCPressed(radius: PC.tileRadius) }
+            label().background { PCPressed(radius: PC.tileRadius, tint: ring.pcHue) }
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(ring.accessibility)
         } else {
             Button { onScore(ring.kind) } label: {
-                label().background { PCRaised() }.contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
+                label().background { PCRaised(tint: ring.pcHue) }.contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
             }
             .buttonStyle(PCPress())
             .vkZoomSource(ShellPage.score(ring.kind), radius: PC.tileRadius)
@@ -296,41 +289,13 @@ struct PMaPage: View {
 
     // MARK: - Atlas's verdict
 
+    /// Today's message and the review of yesterday on one card, half and half (owner, 2026-12-17).
     private func atlasNote(_ brief: Brief) -> some View {
         let head = maiCopy(brief, .forma).headline
-        let full = brief.brief.map(\.text).joined(separator: " ")
-        // text diet: the headline plus the first sentence; the whole text is spoken and waits behind the chat door
-        // the first sentence that says something (a bare greeting such as "Jó reggelt!" is skipped)
-        let first: String = {
-            var sentences: [String] = []
-            var cur = ""
-            for ch in full {
-                cur.append(ch)
-                if ".!?".contains(ch) { sentences.append(cur.trimmingCharacters(in: .whitespacesAndNewlines)); cur = "" }
-            }
-            let tail = cur.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !tail.isEmpty { sentences.append(tail) }
-            return sentences.first(where: { $0.count >= 25 }) ?? sentences.first ?? full
-        }()
-        let clock = maClock(brief.generatedAt)
-        return VStack(spacing: PC.gap) {
-            PCAtlasNote(title: head.isEmpty ? "Atlas üzenete" : head,
-                        text: full.isEmpty ? "Még gyűjtöm a mai képet." : first,
-                        stamp: clock,
-                        door: "Beszéljük meg", doorSymbol: "bubble.left.and.text.bubble.right.fill", onOpen: onChat)
-                .lineLimit(2)
-                .accessibilityLabel("Atlas, \(clock). \(head.isEmpty ? "" : head + ". ")\(full.isEmpty ? "Még gyűjtöm a mai képet." : full)")
-                .accessibilityHint("Megnyitja a beszélgetést Atlasszal")
-            if let review = yesterdayReview {
-                Button { yesterdayOpen = review } label: {
-                    PCTile(padding: 0) {
-                        PCShelfRow(symbol: "clock.arrow.circlepath", hue: .sleep, title: "Atlas a tegnapodról", line: review.preview, opens: true)
-                    }
-                }
-                .buttonStyle(PCPress())
-                .accessibilityHint("Megnyitja Atlas rövid értékelését a tegnapi napról")
-            }
-        }
+        let review = yesterdayReview
+        return PMaAtlasCard(todaySpoken: "Atlas mai üzenete\(head.isEmpty ? "" : ". " + head), \(maClock(brief.generatedAt))",
+                            yesterdaySpoken: review.map { "Atlas a tegnapodról. \($0.preview)" },
+                            onToday: { messageOpen = true }, onYesterday: { yesterdayOpen = review })
     }
 
     private var yesterdayReview: DayReview? {
@@ -420,9 +385,6 @@ extension ScoreRing {
 }
 
 extension PCHue {
-    static let protein = PCHue(strong: PC.protein, soft: PC.protein.opacity(0.16), text: PC.ink)
-    static let carbs = PCHue(strong: PC.carbs, soft: PC.carbs.opacity(0.18), text: PC.ink)
-    static let fat = PCHue(strong: PC.fat, soft: PC.fat.opacity(0.16), text: PC.ink)
 }
 
 // MARK: - Skeleton

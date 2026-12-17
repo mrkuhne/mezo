@@ -57,7 +57,7 @@ struct PEtelScorePage: View {
 
     private var headline: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(spacing: 18))
-        return PCTile {
+        return PCTile(tint: .food) {
             layout {
                 PCDial(value: model.locked ? nil : model.score.map(Double.init), hue: .food, size: 132, accessibilityName: "Étel-pontszám")
                 VStack(alignment: .leading, spacing: 6) {
@@ -78,7 +78,7 @@ struct PEtelScorePage: View {
         let pullers = model.factors.filter { $0.points < 0 }
         return VStack(alignment: .leading, spacing: 14) {
             PCGroupHead("Így jön ki")
-            PCTile {
+            PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: .recovery) {
                 VStack(alignment: .leading, spacing: 14) {
                     line("Ami felfelé vitte", String(format: "+%.0f", plus), PC.better)
                     line("Ami lehúzta", String(format: "−%.0f", abs(minus)), PC.worse)
@@ -96,12 +96,10 @@ struct PEtelScorePage: View {
                             Spacer(minLength: 0)
                         }
                         .clipShape(Capsule())
-                        .background(Capsule().fill(PC.well))
+                        .background(Capsule().fill(PC.ink3.opacity(0.16)))
                     }
                     .frame(height: 12)
-                    .accessibilityHidden(true)
-                    Text("Minden szelet egy tényező. Amihez ma nincs adat, kimarad, és nem von le.")
-                        .font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel("Minden szelet egy tényező. Amihez ma nincs adat, kimarad, és nem von le.")
                 }
             }
         }
@@ -140,7 +138,7 @@ struct PEtelScorePage: View {
     private var week: some View {
         VStack(alignment: .leading, spacing: 14) {
             PCGroupHead("A hét napjai")
-            PCWell(padding: 16, radius: PC.tileRadius) {
+            PCWell(padding: 16, radius: PC.tileRadius, tint: .food) {
                 HStack(alignment: .bottom, spacing: 10) {
                     ForEach(Array(model.week.enumerated()), id: \.offset) { i, d in
                         VStack(spacing: 6) {

@@ -14,25 +14,27 @@ struct PMaEtelDoor: View {
 
     var body: some View {
         Button(action: onOpen) {
-            PCTile {
+            PCTile(tint: .food) {
                 VStack(alignment: .leading, spacing: 14) {
-                    HStack(spacing: 10) {
-                        PCObject("pc-obj-etel", fallback: "fork.knife", hue: .food, size: 44, plinth: false)
-                        if let points {
-                            PCDial(value: Double(points), hue: .food, size: 40, valueText: "\(points)", accessibilityName: "Étel pont")
+                    HStack(alignment: .center, spacing: 10) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            PCObject("pc-ico-flame", fallback: "flame.fill", hue: .food, size: 26, plinth: false)
+                                .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 4 }
+                            Text(maThousands(day.kcalSoFar)).font(PCFont.number(40, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
+                                .contentTransition(.numericText())
+                            Text("/ \(maThousands(day.kcalTarget))").font(PCFont.number(16, .medium, relativeTo: .subheadline))
+                                .foregroundStyle(PC.ink2)
                         }
+                        .lineLimit(1).minimumScaleFactor(0.7)
                         Spacer(minLength: 4)
-                        Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3)
+                        PCObject("pc-obj-etel", fallback: "fork.knife", hue: .food, size: 84, plinth: false)
+                            .overlay(alignment: .bottomTrailing) {
+                                if let points {
+                                    PCDial(value: Double(points), hue: .food, size: 40, valueText: "\(points)", accessibilityName: "Étel pont")
+                                        .padding(3).background { PCRaised(radius: 23) }.offset(x: 8, y: 8)
+                                }
+                            }
                     }
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        PCObject("pc-ico-flame", fallback: "flame.fill", hue: .food, size: 24, plinth: false)
-                            .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 4 }
-                        Text(maThousands(day.kcalSoFar)).font(PCFont.number(40, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
-                            .contentTransition(.numericText())
-                        Text("/ \(maThousands(day.kcalTarget)) kcal").font(.system(.subheadline, design: .rounded).weight(.medium))
-                            .foregroundStyle(PC.ink3)
-                    }
-                    .lineLimit(1).minimumScaleFactor(0.7)
                     PCBar(fraction: Double(day.kcalSoFar) / Double(max(day.kcalTarget, 1)), hue: .food, height: 10)
                     HStack(alignment: .top, spacing: 14) {
                         macro("Fehérje", day.proteinG, Double(day.proteinG) / Double(max(day.proteinTarget, 1)), .protein)
@@ -51,12 +53,9 @@ struct PMaEtelDoor: View {
 
     private func macro(_ name: String, _ grams: Int, _ fraction: Double, _ hue: PCHue) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text("\(grams)").font(PCFont.number(17, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
-                Text("g").font(.caption.weight(.medium)).foregroundStyle(PC.ink3)
-            }
-            PCBar(fraction: fraction, hue: hue, height: 6)
-            Text(name).font(.caption2.weight(.semibold)).foregroundStyle(PC.ink3).lineLimit(1).minimumScaleFactor(0.8)
+            Text("\(grams) g").font(PCFont.number(16, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
+            PCBar(fraction: fraction, hue: hue, height: 7)
+            Text(name).font(.caption2.weight(.semibold)).foregroundStyle(hue.text).lineLimit(1).minimumScaleFactor(0.8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -94,35 +93,26 @@ struct PMaMozgasDoor: View {
         let d = brief.day
         let it = item
         Button(action: onOpen) {
-            PCTile(padding: 14) {
+            PCTile(padding: 14, tint: .load) {
                 VStack(alignment: .leading, spacing: 10) {
-                    HStack(spacing: 8) {
-                        if it?.gym == false { PCGlyphSeat("figure.run", hue: .load, size: 34) }
-                        else { PCObject("pc-obj-edzes", fallback: "dumbbell.fill", hue: .load, size: 38, plinth: false) }
+                    HStack(alignment: .top, spacing: 8) {
+                        PCObject(it?.gym == false ? "pc-obj-sport" : "pc-obj-edzes", fallback: "dumbbell.fill", hue: .load, size: 60, plinth: false)
                         Spacer(minLength: 0)
-                        if let t = it?.time {
-                            Text(t).font(PCFont.number(13, .semibold, relativeTo: .caption)).foregroundStyle(PC.ink3)
+                        if let it, it.done {
+                            Image(systemName: "checkmark.circle.fill").font(.title2).foregroundStyle(PC.better)
+                        } else if it != nil, today {
+                            Image(systemName: "play.fill").font(.footnote.weight(.bold)).foregroundStyle(PC.onAction)
+                                .frame(width: 36, height: 36).background(Circle().fill(PC.action))
                         }
                     }
                     Text(it?.title ?? "Ma pihenőnap").font(PCFont.tile).foregroundStyle(PC.ink)
                         .lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
-                    if let it, it.count != nil || it.minutes != nil {
-                        HStack(spacing: 10) {
-                            if let n = it.count { fact("list.bullet", "\(n)") }
-                            if let m = it.minutes { fact("timer", "\(m)′") }
-                        }
-                    }
-                    if let it, it.done {
-                        Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(PC.better)
-                    } else if it != nil, today {
-                        Image(systemName: "play.fill").font(.footnote.weight(.bold)).foregroundStyle(PC.onAction)
-                            .frame(width: 34, height: 34).background(Circle().fill(PC.action))
-                    }
+                    if let t = it?.time, it?.done == false { fact("clock", t) }
                     Spacer(minLength: 0)
                     if let steps = d.steps {
                         VStack(alignment: .leading, spacing: 5) {
                             HStack(spacing: 4) {
-                                Image(systemName: "figure.walk").font(.caption.weight(.bold)).foregroundStyle(PC.ink3)
+                                Image(systemName: "figure.walk").font(.caption.weight(.bold)).foregroundStyle(PCHue.load.text)
                                 Text(maThousands(steps)).font(.caption.weight(.semibold)).foregroundStyle(PC.ink2)
                             }
                             PCBar(fraction: Double(steps) / Double(max(d.stepsGoal, 1)), hue: .load, height: 6)
@@ -141,7 +131,7 @@ struct PMaMozgasDoor: View {
 
     private func fact(_ symbol: String, _ value: String) -> some View {
         HStack(spacing: 3) {
-            Image(systemName: symbol).font(.caption2.weight(.bold)).foregroundStyle(PC.ink3)
+            Image(systemName: symbol).font(.caption2.weight(.bold)).foregroundStyle(PCHue.load.text)
             Text(value).font(PCFont.number(13, .semibold, relativeTo: .caption)).foregroundStyle(PC.ink2)
         }
     }
@@ -171,12 +161,9 @@ struct PMaEgeszsegDoor: View {
         let sub = summary.map(maHealthSub) ?? gapSub
         let loading = if summary == nil, case .loading = gap { true } else { false }
         Button(action: onOpen) {
-            PCTile(padding: 14) {
+            PCTile(padding: 14, tint: .lavender) {
                 VStack(alignment: .leading, spacing: 10) {
-                    HStack(spacing: 8) {
-                        PCObject("pc-ico-heart", fallback: "heart.fill", hue: .recovery, size: 38, plinth: false)
-                        Spacer(minLength: 0)
-                    }
+                    PCObject("pc-ico-heart", fallback: "heart.fill", hue: .recovery, size: 56, plinth: false)
                     if let summary {
                         let allIn = summary.normal >= summary.checked
                         PCDial(value: Double(summary.normal), max: Double(max(summary.checked, 1)), hue: allIn ? .recovery : .load,
@@ -267,19 +254,16 @@ struct PMaTimeline: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(e.title).font(PCFont.bodyStrong).foregroundStyle(e.planned ? PC.ink2 : PC.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    if e.planned { Text("terv").pcLabel() }
                     Spacer(minLength: 4)
+                    // one number at the end of the row; the details are spoken and live on their own pages
                     if let s = score(e) {
                         Text("\(s)").font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PCHue.sleep.text)
+                    } else if let m = meal(e) {
+                        Text("\(m.kcal) kcal").font(PCFont.number(13, .medium, relativeTo: .caption)).foregroundStyle(PC.ink2)
                     }
                 }
-                if let m = meal(e) {
-                    Text("\(m.kcal) kcal · \(m.proteinG) g fehérje").font(.caption).foregroundStyle(PC.ink2)
-                } else if !e.detail.isEmpty {
-                    Text(e.detail).font(.caption).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-                }
             }
-            .padding(.top, 9).padding(.bottom, 18)
+            .padding(.top, 9).padding(.bottom, 14)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(e.time), \(e.title)\(e.planned ? ", tervezett" : ""). \(e.detail)")
@@ -293,7 +277,7 @@ struct PMaTimeline: View {
             .frame(width: 36, height: 36)
             .background {
                 if e.planned {
-                    Circle().fill(PC.ground).overlay(Circle().strokeBorder(PC.ink3.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])))
+                    Circle().fill(PCSkin.ma.ground).overlay(Circle().strokeBorder(PC.ink3.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])))
                 } else {
                     Circle().fill(PC.tile).overlay(Circle().fill(hue.soft)).overlay(Circle().strokeBorder(PC.rim, lineWidth: 1))
                 }
