@@ -3511,6 +3511,7 @@
     "jegyek": [
       "mezo-wh7df"
     ],
-    "mi_valtozott": "Ha a Tanács egy rólad szóló régi állítás törléséről dönt, külön ki kell mondania, hogy töröl vagy csak gyengít. Ha ez nem egyértelmű, az állítás változatlanul marad. Egy gyengítés akkor sem erősíthet meg egy állítást, ha egy Tanácson belül kétszer kerül sorra. A Tanács jegyzőkönyvében minden ilyen döntés saját sort kap. A telefonon nincs teendő."
+    "mi_valtozott": "Ha a Tanács egy rólad szóló régi állítás törléséről dönt, külön ki kell mondania, hogy töröl vagy csak gyengít. Ha ez nem egyértelmű, az állítás változatlanul marad. Egy gyengítés akkor sem erősíthet meg egy állítást, ha egy Tanácson belül kétszer kerül sorra. A Tanács jegyzőkönyvében minden ilyen döntés saját sort kap. A telefonon nincs teendő.",
+    "verzio": "3.130.1"
   }
 }
