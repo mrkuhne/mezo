@@ -9,6 +9,8 @@ struct ZMEtelScorePage: View {
     let model: KVModel
     let onClose: () -> Void
     let onMeal: (UUID) -> Void
+    /// Opens a factor's page (the same destination the classic list opens).
+    var onFactor: (KVFactor) -> Void = { _ in }
     @Environment(\.dynamicTypeSize) private var type
 
     private static let letters = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
@@ -24,6 +26,7 @@ struct ZMEtelScorePage: View {
                 head.padding(.bottom, 6)
                 focus.zmReveal(0)
                 if !model.locked, let score = model.score { breakdown(score).zmReveal(1) }
+                ZMEtelFactorGrid(factors: KVFactor.all(model.factors), onTap: onFactor).zmReveal(2)
                 if !model.meals.isEmpty { meals.zmReveal(2) }
                 if !model.week.isEmpty { week.zmReveal(3) }
                 how.zmReveal(4)
@@ -78,7 +81,7 @@ struct ZMEtelScorePage: View {
     private var dial: some View {
         ZMDial(value: model.locked ? nil : model.score.map(Double.init), max: 100,
                text: model.locked || model.score == nil ? "–" : nil,
-               word: model.locked ? "zárva" : (model.score == nil ? "nincs adat" : "pont"), size: 140)
+               word: model.locked ? "zárva" : (model.score == nil ? "nincs adat" : "pont"), size: 112)
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .accessibilityLabel(model.locked ? "Étel-pontszám: zárva" : model.score.map { "Étel-pontszám: \($0)" } ?? "Nincs pontszám")
     }
@@ -135,9 +138,8 @@ struct ZMEtelScorePage: View {
                     .clipShape(Capsule())
                 }
                 .frame(height: 10)
-                .accessibilityHidden(true)
-                Text("Minden szelet egy tényező. Amihez ma nincs adat, kimarad, és nem von le.")
-                    .font(.footnote).foregroundStyle(ZM.ink2).fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement()
+                .accessibilityLabel("Minden szelet egy tényező. Amihez ma nincs adat, kimarad, és nem von le.")
             }
         }
     }
@@ -159,16 +161,16 @@ struct ZMEtelScorePage: View {
             ZMTile(.milk, padding: 0) {
                 VStack(spacing: 0) {
                     ForEach(Array(model.meals.enumerated()), id: \.element.id) { i, m in
-                        if i > 0 { Rectangle().fill(ZM.hairline).frame(height: 1).padding(.leading, 16) }
+                        if i > 0 { Rectangle().fill(ZM.hairline).frame(height: 1).padding(.leading, 68) }
                         Button { onMeal(m.id) } label: {
                             HStack(spacing: 12) {
+                                ZMFoodView(ZMFood.match(m.name, slot: m.slot), size: 40, shadow: false)
                                 Text(KVModel.time(m.hour)).font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(ZM.ink3)
                                 Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink)
                                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                                 Spacer(minLength: 6)
                                 ZMCoin(m.score.map(String.init) ?? "–", progress: m.score.map { Double($0) / 100 }, size: 38)
                                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-                                ZMGlyphView(.chevron, size: 13).foregroundStyle(ZM.ink3)
                             }
                             .padding(.horizontal, 16).padding(.vertical, 10)
                             .frame(minHeight: 56).contentShape(.rect)

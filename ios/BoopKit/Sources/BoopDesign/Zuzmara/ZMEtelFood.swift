@@ -8,6 +8,8 @@ import SwiftUI
 public enum ZMFood: String, CaseIterable, Sendable {
     case porridge, oats, yoghurt, rice, drumstick, fish, broccoli, apple, blueberries, bread, egg
     case soup, salad, pasta, drink, nuts, pancake, cheese, bowl
+    // the score factors' objects (they are also foods a name may ask for)
+    case leaf, carrot, clock, water, salt, sugar, moon, wine, fries, box, pill, sausage, peak
 
     /// The words that pick a drawing (folded: no accents, lower case); the first match wins. A word of five letters or
     /// more may sit inside a longer one („zabkasa" holds „kasa"); a shorter one must start the word.
@@ -18,17 +20,22 @@ public enum ZMFood: String, CaseIterable, Sendable {
         (.fish, ["lazac", "hal", "tonhal", "rak", "pisztrang", "tokehal"]),
         (.pasta, ["teszta", "spagetti", "lasagne", "makaroni", "penne"]),
         (.rice, ["rizs", "rizott", "sushi", "bulgur", "kuszkusz", "quinoa"]),
-        (.drumstick, ["csirke", "pulyka", "hus", "marha", "sertes", "comb", "kacsa"]),
+        (.sausage, ["kolbasz", "virsli", "szalami", "sonka", "bacon", "szalonna"]),
+        (.fries, ["hasab", "chips", "pommes"]),
+        (.drumstick, ["csirke", "pulyka", "hus", "marha", "sertes", "comb", "kacsa", "borju"]),
         (.egg, ["tojas", "rantotta", "omlett"]),
         (.porridge, ["zabkasa", "kasa", "granola", "chia", "puding", "muzli"]),
         (.oats, ["zabpehely", "zab", "gabona", "korpa"]),
         (.yoghurt, ["joghurt", "turo", "kefir", "skyr", "tej"]),
         (.cheese, ["sajt", "mozzarella", "feta", "parmezan"]),
         (.drink, ["turmix", "kave", "tea", "shake", "smoothie", "ital", "kakao"]),
+        (.water, ["viz", "asvanyviz"]),
         (.nuts, ["mogyoro", "mandula", "dio", "mag", "kesu", "pisztacia"]),
         (.bread, ["kenyer", "pirit", "szendvics", "wrap", "kifli", "zsemle", "bagett", "tortilla"]),
         (.blueberries, ["afonya", "bogyo", "malna", "eper", "szeder", "ribizli"]),
-        (.broccoli, ["brokkoli", "zoldseg", "spenot", "karfiol", "cukkini", "borso", "repa", "uborka"]),
+        (.broccoli, ["brokkoli", "zoldseg", "spenot", "karfiol", "cukkini", "borso", "uborka"]),
+        (.carrot, ["repa", "sargarepa"]),
+        (.wine, ["bor", "pezsgo", "sor"]),
         (.apple, ["alma", "gyumolcs", "banan", "korte", "narancs", "barack", "szilva", "szolo"]),
     ]
 
@@ -118,6 +125,19 @@ struct ZMFoodPainter {
         case .pancake: pancake(&ctx)
         case .cheese: cheese(&ctx)
         case .bowl: plainBowl(&ctx)
+        case .leaf: bigLeaf(&ctx)
+        case .carrot: carrot(&ctx)
+        case .clock: clock(&ctx)
+        case .water: water(&ctx)
+        case .salt: salt(&ctx)
+        case .sugar: sugar(&ctx)
+        case .moon: moon(&ctx)
+        case .wine: wine(&ctx)
+        case .fries: fries(&ctx)
+        case .box: box(&ctx)
+        case .pill: pill(&ctx)
+        case .sausage: sausage(&ctx)
+        case .peak: peak(&ctx)
         }
     }
 
@@ -495,5 +515,194 @@ struct ZMFoodPainter {
         }
         ctx.fill(oval(50, 57, 12, 6), with: rad([h(0xF26A4B), h(0xC8392A)], P(47, 55), 12))
         leaf(&ctx, at: P(52, 53), angle: -40, length: 9, colors: [h(0x8BC86A), h(0x3F8A3F)])
+    }
+
+    // MARK: the factors' objects
+
+    private func bigLeaf(_ ctx: inout GraphicsContext) {
+        var p = Path()
+        p.move(to: P(26, 82))
+        p.addCurve(to: P(78, 18), control1: P(18, 46), control2: P(46, 20))
+        p.addCurve(to: P(26, 82), control1: P(82, 52), control2: P(60, 80))
+        ctx.fill(p, with: lin([h(0xB4E07E), h(0x5DA848), h(0x2E7A3A)], P(70, 20), P(30, 80)))
+        ctx.stroke(Path { q in q.move(to: P(22, 88)); q.addQuadCurve(to: P(72, 25), control: P(44, 52)) },
+                   with: .color(h(0xE8F6D8, 0.8)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+        for f in [0.3, 0.5, 0.7] as [CGFloat] {
+            let a = P(22 + 50 * f, 88 - 63 * f - 4 * f)
+            ctx.stroke(Path { q in q.move(to: a); q.addLine(to: P(a.x + 12, a.y + 4)) }, with: .color(h(0xE8F6D8, 0.6)), lineWidth: 1.2)
+            ctx.stroke(Path { q in q.move(to: a); q.addLine(to: P(a.x - 4, a.y - 12)) }, with: .color(h(0xE8F6D8, 0.6)), lineWidth: 1.2)
+        }
+    }
+
+    private func carrot(_ ctx: inout GraphicsContext) {
+        for (i, a) in [-110.0, -80.0, -55.0].enumerated() {
+            leaf(&ctx, at: P(62, 26), angle: a, length: 20 - CGFloat(i) * 2, colors: [h(0x9BD27A), h(0x3F8A3F)])
+        }
+        var c = Path()
+        c.move(to: P(52, 24)); c.addQuadCurve(to: P(72, 36), control: P(68, 24))
+        c.addLine(to: P(30, 86)); c.addQuadCurve(to: P(52, 24), control: P(36, 48))
+        ctx.fill(c, with: lin([h(0xFFB259), h(0xF27F22), h(0xC85A12)], P(50, 28), P(70, 60)))
+        for k in 0..<4 {
+            let y = 40 + CGFloat(k) * 10
+            ctx.stroke(Path { q in q.move(to: P(64 - CGFloat(k) * 7 - 6, y)); q.addLine(to: P(64 - CGFloat(k) * 7 + 2, y + 2)) },
+                       with: .color(h(0xB65310, 0.6)), lineWidth: 1.2)
+        }
+        var g = Path(); g.move(to: P(54, 32)); g.addQuadCurve(to: P(42, 58), control: P(46, 42))
+        gloss(&ctx, g, width: 2.2, opacity: 0.5)
+    }
+
+    private func clock(_ ctx: inout GraphicsContext) {
+        ctx.fill(oval(50, 54, 32, 32), with: rad([h(0x9C8CF0), h(0x6B5BD0), h(0x3E3394)], P(42, 44), 42))
+        ctx.fill(oval(50, 54, 25, 25), with: lin([h(0xFFFFFF), h(0xE4E8F6)], P(40, 34), P(60, 78)))
+        for k in 0..<12 {
+            let a = Double(k) / 12 * 2 * .pi
+            ctx.fill(oval(50 + cos(a) * 20, 54 + sin(a) * 20, 1.3, 1.3), with: .color(h(0x4A3F9C)))
+        }
+        ctx.stroke(Path { q in q.move(to: P(50, 54)); q.addLine(to: P(50, 39)); q.move(to: P(50, 54)); q.addLine(to: P(61, 59)) },
+                   with: .color(h(0x2D2670)), style: StrokeStyle(lineWidth: 2.6, lineCap: .round))
+        ctx.fill(oval(50, 54, 2.4, 2.4), with: .color(h(0xE5484D)))
+        ctx.fill(oval(38, 34, 5, 3), with: .color(.white.opacity(0.45)))
+    }
+
+    private func water(_ ctx: inout GraphicsContext) {
+        var drop = Path()
+        drop.move(to: P(50, 16))
+        drop.addCurve(to: P(26, 62), control1: P(42, 30), control2: P(26, 44))
+        drop.addCurve(to: P(74, 62), control1: P(26, 92), control2: P(74, 92))
+        drop.addCurve(to: P(50, 16), control1: P(74, 44), control2: P(58, 30))
+        ctx.fill(drop, with: lin([h(0xA8DBFF), h(0x5BA8EE), h(0x2F6FC0)], P(40, 20), P(60, 86)))
+        var g = Path(); g.move(to: P(36, 56)); g.addQuadCurve(to: P(42, 74), control: P(35, 68))
+        gloss(&ctx, g, width: 3.2, opacity: 0.7)
+        ctx.fill(oval(58, 48, 3, 4.5), with: .color(.white.opacity(0.5)))
+    }
+
+    private func salt(_ ctx: inout GraphicsContext) {
+        var body = Path()
+        body.move(to: P(32, 42)); body.addLine(to: P(68, 42)); body.addLine(to: P(72, 84)); body.addLine(to: P(28, 84)); body.closeSubpath()
+        ctx.fill(body, with: lin([h(0xFFFFFF), h(0xDDE6EE), h(0xB4C5D3)], P(30, 42), P(72, 84)))
+        ctx.fill(Path(roundedRect: CGRect(x: 30, y: 22, width: 40, height: 22), cornerRadius: 9),
+                 with: lin([h(0xD9E2EA), h(0x8EA3B6), h(0x5E7488)], P(30, 22), P(70, 44)))
+        for (x, y) in [(42.0, 30.0), (50.0, 28.0), (58.0, 30.0), (46.0, 36.0), (54.0, 36.0)] {
+            ctx.fill(oval(x, y, 1.5, 1.5), with: .color(h(0x3B4F62)))
+        }
+        for (x, y) in [(40.0, 60.0), (55.0, 66.0), (47.0, 74.0), (61.0, 56.0)] {
+            ctx.fill(oval(x, y, 1.4, 1.4), with: .color(h(0xC6D3DE)))
+        }
+        var g = Path(); g.move(to: P(36, 48)); g.addLine(to: P(34, 80))
+        gloss(&ctx, g, width: 2.6, opacity: 0.8)
+    }
+
+    private func sugar(_ ctx: inout GraphicsContext) {
+        func cube(_ x: CGFloat, _ y: CGFloat, _ s: CGFloat) {
+            var top = Path(); top.move(to: P(x, y)); top.addLine(to: P(x + s, y - s * 0.4)); top.addLine(to: P(x + s * 2, y))
+            top.addLine(to: P(x + s, y + s * 0.4)); top.closeSubpath()
+            var left = Path(); left.move(to: P(x, y)); left.addLine(to: P(x + s, y + s * 0.4)); left.addLine(to: P(x + s, y + s * 1.4))
+            left.addLine(to: P(x, y + s)); left.closeSubpath()
+            var right = Path(); right.move(to: P(x + s, y + s * 0.4)); right.addLine(to: P(x + s * 2, y)); right.addLine(to: P(x + s * 2, y + s))
+            right.addLine(to: P(x + s, y + s * 1.4)); right.closeSubpath()
+            ctx.fill(top, with: .color(h(0xFFFFFF)))
+            ctx.fill(left, with: .color(h(0xE3E9F0)))
+            ctx.fill(right, with: .color(h(0xC5D1DD)))
+            for k in 0..<5 {
+                ctx.fill(oval(x + s * (0.3 + 0.3 * CGFloat(k % 3)), y + s * (0.6 + 0.25 * CGFloat(k % 2)), 0.9, 0.9),
+                         with: .color(h(0xAFBFCD)))
+            }
+        }
+        cube(18, 58, 16); cube(50, 60, 15); cube(34, 36, 16)
+        berry(&ctx, 74, 44, 6, [h(0xFF8FB0), h(0xE8507E), h(0xB02A58)])
+    }
+
+    private func moon(_ ctx: inout GraphicsContext) {
+        var c = ctx
+        c.clip(to: oval(64, 40, 24, 24), options: .inverse)
+        c.fill(oval(48, 54, 30, 30), with: lin([h(0xFFF0B8), h(0xF2C65A), h(0xC9962B)], P(26, 40), P(70, 84)))
+        c.fill(oval(34, 66, 3, 2.2), with: .color(h(0xD6A847, 0.6)))
+        c.fill(oval(28, 52, 2.2, 1.8), with: .color(h(0xD6A847, 0.6)))
+        c.fill(oval(44, 76, 2.6, 1.8), with: .color(h(0xD6A847, 0.5)))
+        for (x, y, r) in [(80.0, 26.0, 2.4), (84.0, 70.0, 1.6), (58.0, 16.0, 1.6)] {
+            ctx.fill(oval(x, y, r, r), with: .color(h(0xB3A6D9)))
+        }
+    }
+
+    private func wine(_ ctx: inout GraphicsContext) {
+        var bowlP = Path()
+        bowlP.move(to: P(30, 20)); bowlP.addLine(to: P(70, 20))
+        bowlP.addCurve(to: P(50, 58), control1: P(72, 44), control2: P(62, 58))
+        bowlP.addCurve(to: P(30, 20), control1: P(38, 58), control2: P(28, 44))
+        var liquid = Path()
+        liquid.move(to: P(31, 32)); liquid.addLine(to: P(69, 32))
+        liquid.addCurve(to: P(50, 56), control1: P(68, 48), control2: P(60, 56))
+        liquid.addCurve(to: P(31, 32), control1: P(40, 56), control2: P(32, 48))
+        ctx.fill(liquid, with: lin([h(0xD2496B), h(0x8E1F3E)], P(31, 32), P(60, 56)))
+        ctx.fill(bowlP, with: .color(.white.opacity(dark ? 0.10 : 0.2)))
+        ctx.stroke(bowlP, with: .color(h(0xB8CCDC)), lineWidth: 1.4)
+        ctx.stroke(Path { q in q.move(to: P(50, 58)); q.addLine(to: P(50, 82)) }, with: .color(h(0xB8CCDC)), lineWidth: 2.6)
+        ctx.fill(oval(50, 84, 14, 3.4), with: .color(h(0xCFDCE6)))
+        var g = Path(); g.move(to: P(35, 26)); g.addQuadCurve(to: P(40, 46), control: P(35, 38))
+        gloss(&ctx, g, width: 2.2, opacity: 0.7)
+    }
+
+    private func fries(_ ctx: inout GraphicsContext) {
+        for (i, x) in [34.0, 41.0, 48.0, 55.0, 62.0, 45.0, 58.0].enumerated() {
+            let top = 18 + CGFloat((i * 7) % 12)
+            let r = Path(roundedRect: CGRect(x: x - 3, y: top, width: 6, height: 50), cornerRadius: 1.5)
+                .applying(CGAffineTransform(translationX: 50, y: 60).rotated(by: CGFloat(i - 3) * 0.06).translatedBy(x: -50, y: -60))
+            ctx.fill(r, with: lin([h(0xFFE08A), h(0xF2B43C)], P(x - 3, top), P(x + 3, top + 40)))
+        }
+        var box = Path()
+        box.move(to: P(26, 48)); box.addLine(to: P(74, 48)); box.addLine(to: P(68, 86)); box.addLine(to: P(32, 86)); box.closeSubpath()
+        ctx.fill(box, with: lin([h(0xF0605A), h(0xC8302F)], P(26, 48), P(74, 86)))
+        ctx.stroke(Path { q in q.move(to: P(26, 48)); q.addQuadCurve(to: P(74, 48), control: P(50, 60)) }, with: .color(h(0xFF9A8F)), lineWidth: 2)
+        var g = Path(); g.move(to: P(32, 56)); g.addLine(to: P(36, 80))
+        gloss(&ctx, g, width: 2.4, opacity: 0.45)
+    }
+
+    private func box(_ ctx: inout GraphicsContext) {
+        var front = Path(); front.move(to: P(22, 40)); front.addLine(to: P(56, 48)); front.addLine(to: P(56, 86)); front.addLine(to: P(22, 78)); front.closeSubpath()
+        var side = Path(); side.move(to: P(56, 48)); side.addLine(to: P(80, 38)); side.addLine(to: P(80, 76)); side.addLine(to: P(56, 86)); side.closeSubpath()
+        var top = Path(); top.move(to: P(22, 40)); top.addLine(to: P(46, 30)); top.addLine(to: P(80, 38)); top.addLine(to: P(56, 48)); top.closeSubpath()
+        ctx.fill(front, with: lin([h(0xFF8A65), h(0xE0573A)], P(22, 40), P(56, 86)))
+        ctx.fill(side, with: lin([h(0xC94A30), h(0x9E3522)], P(56, 40), P(80, 86)))
+        ctx.fill(top, with: .color(h(0xFFB199)))
+        ctx.fill(oval(38, 62, 9, 7), with: .color(h(0xFFE27A)))
+        ctx.fill(oval(36, 60, 3, 2), with: .color(.white.opacity(0.7)))
+        ctx.stroke(Path { q in q.move(to: P(26, 74)); q.addLine(to: P(52, 80)) }, with: .color(.white.opacity(0.6)), lineWidth: 2)
+    }
+
+    private func pill(_ ctx: inout GraphicsContext) {
+        let t = CGAffineTransform(translationX: 50, y: 52).rotated(by: -0.7)
+        let left = Path(roundedRect: CGRect(x: -30, y: -12, width: 30, height: 24), cornerRadii: .init(topLeading: 12, bottomLeading: 12))
+        let right = Path(roundedRect: CGRect(x: 0, y: -12, width: 30, height: 24), cornerRadii: .init(bottomTrailing: 12, topTrailing: 12))
+        ctx.fill(left.applying(t), with: lin([h(0xC7B6FF), h(0x8C72E6)], P(30, 40), P(50, 70)))
+        ctx.fill(right.applying(t), with: lin([h(0xFFFFFF), h(0xDCE3EC)], P(50, 30), P(70, 60)))
+        var g = Path(); g.move(to: P(-22, -6)); g.addLine(to: P(20, -6))
+        gloss(&ctx, g.applying(t), width: 3, opacity: 0.6)
+        berry(&ctx, 76, 76, 5, [h(0xFFE08A), h(0xF7B53A), h(0xC98A26)])
+    }
+
+    private func sausage(_ ctx: inout GraphicsContext) {
+        var p = Path()
+        p.move(to: P(18, 50)); p.addQuadCurve(to: P(82, 50), control: P(50, 22))
+        let s = p.strokedPath(StrokeStyle(lineWidth: 20, lineCap: .round))
+        ctx.fill(s.offsetBy(dx: 0, dy: 16), with: lin([h(0xE07A5C), h(0xB4472E), h(0x7E2A1A)], P(30, 40), P(60, 78)))
+        for x in [36.0, 50.0, 64.0] {
+            ctx.stroke(Path { q in q.move(to: P(x - 3, 56 - (x == 50 ? 6 : 2))); q.addLine(to: P(x + 3, 62 - (x == 50 ? 6 : 2))) },
+                       with: .color(h(0x5E1E12, 0.6)), style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+        }
+        var g = Path(); g.move(to: P(26, 56)); g.addQuadCurve(to: P(50, 42), control: P(36, 44))
+        gloss(&ctx, g, width: 2.6, opacity: 0.5)
+    }
+
+    private func peak(_ ctx: inout GraphicsContext) {
+        var hill = Path()
+        hill.move(to: P(12, 84)); hill.addCurve(to: P(50, 24), control1: P(34, 84), control2: P(38, 24))
+        hill.addCurve(to: P(88, 84), control1: P(62, 24), control2: P(66, 84)); hill.closeSubpath()
+        ctx.fill(hill, with: lin([h(0xFFB27A, 0.9), h(0xF07A3A, 0.55), h(0xF07A3A, 0.05)], P(50, 24), P(50, 86)))
+        var line = Path()
+        line.move(to: P(10, 82)); line.addCurve(to: P(50, 24), control1: P(34, 82), control2: P(38, 24))
+        line.addCurve(to: P(90, 82), control1: P(62, 24), control2: P(66, 82))
+        ctx.stroke(line, with: .color(h(0xD9601F)), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+        ctx.fill(oval(50, 24, 5, 5), with: .color(h(0xFFFFFF)))
+        ctx.stroke(oval(50, 24, 5, 5), with: .color(h(0xD9601F)), lineWidth: 2.4)
     }
 }

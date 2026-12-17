@@ -469,96 +469,6 @@ struct ZMEtelGlucoseTile: View {
     }
 }
 
-// MARK: - Minőségi tényezők: every factor, each opens its page
-
-struct ZMEtelFactors: View {
-    let factors: [KVFactor]
-    var today = true
-    let onTap: (KVFactor) -> Void
-
-    var body: some View {
-        let known = factors.filter(\.hasData)
-        let missing = factors.filter { !$0.hasData }
-        VStack(alignment: .leading, spacing: ZM.gap) {
-            if !known.isEmpty {
-                ZMTile(.milk, padding: 0) {
-                    VStack(spacing: 0) {
-                        ForEach(Array(known.enumerated()), id: \.element.id) { i, f in
-                            if i > 0 { Rectangle().fill(ZM.hairline).frame(height: 1).padding(.leading, 70) }
-                            Button { onTap(f) } label: { ZMEtelFactorRow(factor: f) }
-                                .buttonStyle(ZMPressStyle(tick: false))
-                                .accessibilityHint("Megnyitja a tényező oldalát")
-                        }
-                    }
-                }
-            }
-            if !missing.isEmpty {
-                ZMTile(.milk, padding: 14) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        ZMLabel(today ? "Ma még nincs adat" : "Aznap nem volt adat")
-                            .accessibilityLabel("\(today ? "Ma még nincs adat" : "Aznap nem volt adat"): \(missing.count) tényező. Nem vonnak le: amihez nincs adat, kimarad, a többi súlya nő.")
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8, alignment: .leading)],
-                                  alignment: .leading, spacing: 0) {
-                            ForEach(missing) { f in
-                                Button { onTap(f) } label: {
-                                    HStack(spacing: 6) {
-                                        Circle().strokeBorder(ZM.frost, lineWidth: 1.2).frame(width: 9, height: 9)
-                                        Text(f.name).font(.footnote.weight(.medium)).foregroundStyle(ZM.ink2)
-                                            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                                        Spacer(minLength: 0)
-                                    }
-                                    .frame(minHeight: 44).contentShape(.rect)
-                                }
-                                .buttonStyle(ZMPressStyle(tick: false))
-                                .accessibilityLabel("\(f.name), nincs adat")
-                                .accessibilityHint("Megnyitja a tényező oldalát")
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        .zmSilentTitle("Minőségi tényezők")
-    }
-}
-
-/// One factor: its points as a coin (the ring = how much of its weight it reached), the name, the day's value.
-struct ZMEtelFactorRow: View {
-    let factor: KVFactor
-    @Environment(\.dynamicTypeSize) private var type
-    var body: some View {
-        HStack(spacing: 14) {
-            ZMCoin(rounded, progress: factor.max > 0 ? min(abs(factor.points) / factor.max, 1) : 0, size: 42,
-                   ring: factor.points < 0 ? ZM.watch : (factor.points > 0 ? ZM.glacier : ZM.frost))
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(factor.name).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink)
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                Text(factor.note).font(.footnote).foregroundStyle(ZM.ink2)
-                    .lineLimit(type.isAccessibilitySize ? nil : 2)
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 6)
-            if factor.isLimit { ZMChip("határ") }
-        }
-        .padding(.horizontal, 14).padding(.vertical, 10)
-        .frame(minHeight: 60)
-        .contentShape(.rect)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(factor.name), \(spoken). \(factor.note)")
-    }
-
-    /// The list shows whole points; the factor page keeps the decimal.
-    private var rounded: String {
-        let v = factor.points.rounded()
-        return v > 0 ? "+\(Int(v))" : (v < 0 ? "−\(Int(abs(v)))" : "0")
-    }
-    private var spoken: String {
-        let v = Int(factor.points.rounded())
-        return v > 0 ? "plusz \(v) pont" : (v < 0 ? "mínusz \(abs(v)) pont" : "0 pont")
-    }
-}
-
 // MARK: - Idővonal: the whole day on an hour grid, „+" on every hour
 
 struct ZMEtelDayGrid: View {
@@ -627,18 +537,9 @@ struct ZMEtelDayGrid: View {
         return out
     }
 
-    private func glyph(_ m: KVMeal) -> ZMGlyph {
-        switch m.icon {
-        case "cup.and.saucer.fill": .coffee
-        case "mug.fill": .glass
-        default: .etel
-        }
-    }
-
     private func card(_ m: KVMeal) -> some View {
         HStack(spacing: 10) {
-            ZMGlyphView(glyph(m), size: 17).foregroundStyle(ZM.glacier)
-                .frame(width: 32, height: 32).background(Circle().fill(ZM.glacierSoft))
+            ZMFoodView(ZMFood.match(m.name, slot: m.slot), size: 38, shadow: false)
             VStack(alignment: .leading, spacing: 2) {
                 Text(m.name).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink).lineLimit(1).minimumScaleFactor(0.8)
                 Text("\(m.kcal) kcal · F \(m.p) · Sz \(m.c) · Zs \(m.f)").font(.caption2.weight(.medium)).monospacedDigit()

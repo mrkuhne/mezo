@@ -77,6 +77,7 @@ struct ZMEtelPage: View {
             for d in week ?? [] { marks[d.date] = d }
         }
         #if DEBUG
+        .overlay { if UserDefaults.standard.bool(forKey: "zmFoodGallery") { ZMEtelFoodGallery() } }
         // simulator review: `-zmEtelSub score|search|goals` opens that page once the day is in
         .task(id: model != nil) {
             guard model != nil, !reviewOpened,
@@ -143,7 +144,6 @@ struct ZMEtelPage: View {
         ZMEtelMacroTile(model: m).zmReveal(4)
         ZMEtelNetTile(model: m).zmReveal(5)
         if !m.meals.isEmpty { ZMEtelGlucoseTile(model: m, onMeal: onMeal).zmReveal(6) }
-        ZMEtelFactors(factors: KVFactor.all(m.factors), today: m.isToday, onTap: onFactor)
         if m.meals.isEmpty {
             // the hour grid below carries its own „+" on every hour: the empty tile only names the state
             ZMEmptyTile(glyph: .etel,
