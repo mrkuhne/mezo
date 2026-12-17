@@ -26,7 +26,7 @@ for r in (2, 4, 8, 14):  # grow the solid colour outwards, nearest ring first
 mix = np.clip((1 - inner) * 1.6, 0, 1)[..., None] * (al < .995)[..., None]   # only the rim, keep the drawn inside
 res = a[..., :3] * (1 - mix) + out * mix
 al2 = np.clip((al - .42) / .5, 0, 1)
-o = Image.fromarray(np.dstack([res, al2 * 255]).clip(0, 255).astype(np.uint8), 'RGBA')
+o = Image.fromarray(np.dstack([res, al2 * 255]).clip(0, 255).astype(np.uint8))
 o = o.crop(o.getchannel('A').getbbox())
 o.thumbnail((side, side), Image.LANCZOS)
 o.save(dst, optimize=True); print(dst.split('/')[-1], o.size)

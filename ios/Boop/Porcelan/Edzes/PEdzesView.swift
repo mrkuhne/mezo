@@ -191,7 +191,9 @@ private struct PEdzesDayCard: View {
     }
 
     private var object: (scene: String, name: String, symbol: String) {
-        switch today.kind {
+        // review only: `-pcScene vall` puts any scene on the real training card
+        if let s = UserDefaults.standard.string(forKey: "pcScene") { return (s, "pc-obj-edzes", "dumbbell.fill") }
+        return switch today.kind {
         case .rest: ("piheno", "pc-obj-sleep", "moon.zzz.fill")
         // a past or future rest day comes with its own kind, only its fixed title says so (`EdzesFulBuild`)
         case .past where today.title == "Pihenőnap", .future where today.title == "Pihenőnap": ("piheno", "pc-obj-sleep", "moon.zzz.fill")

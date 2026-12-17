@@ -1,0 +1,22 @@
+{
+ "etel": {"screen": "Etel", "ratio": "3:4", "keep": true,
+  "action": "The {who} stands and holds the same off-white bowl of colourful salad in both hands at chest height, about to enjoy it; the head is tilted down towards the bowl.",
+  "wear": "the same slate-blue fitted long-sleeved top and off-white trousers",
+  "gaze": "{he} looks down right at the food in the bowl with real appetite, eyelids lowered naturally, brows a little raised, a warm smile that reaches the eyes.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."},
+ "vall": {"screen": "Edzes", "ratio": "3:4",
+  "action": "The {who} does a standing dumbbell shoulder press, caught halfway up with correct form: one slate-grey dumbbell in each hand at the height of the top of the head, both dumbbells level, palms facing forward, full grip with the thumbs wrapped round the handles, wrists straight, forearms vertical, elbows bent and slightly in front of the body, chest up, core braced, shoulders and arms visibly working.",
+  "wear": "a fitted sleeveless slate-blue training top, off-white training shorts with a slate-blue waistband",
+  "gaze": "{he} looks straight ahead past the left of the viewer at {his} own reflection in a gym mirror, focused and determined, brows slightly drawn together, lips closed in effort.",
+  "frame": "Seen from the upper thighs up, body turned slightly to the left of the picture, both dumbbells fully inside the picture."},
+ "roplabda": {"screen": "Edzes", "ratio": "3:4", "whole": true,
+  "action": "The {who} plays volleyball and is in the air at the top of a jump, an instant before spiking the ball: the body arched back like a bow, the hitting arm cocked behind the head with a high elbow and an open hand, the other arm stretched up and forward pointing at the ball, both knees bent with the feet trailing behind. A slate-blue and off-white volleyball hangs in the air just above and in front of the hitting hand.",
+  "wear": "a real volleyball kit: short-sleeved slate-blue jersey with off-white side panels, short off-white volleyball shorts, slate-blue knee pads, off-white indoor court shoes with short socks",
+  "gaze": "{he} has the head tipped up and the eyes locked on the ball, intent and excited, lips slightly parted.",
+  "frame": "The whole body from the hand to the shoes and the whole ball are inside the picture, side three-quarter view facing the left of the picture."},
+ "test": {"screen": "Test", "ratio": "2:3", "whole": true,
+  "action": "The {who} stands as if in front of a mirror checking {his} own shape: weight on one leg, the other knee relaxed, shoulders open, one hand closing the strap of a plain dark smartwatch on the other wrist at waist height.",
+  "wear": "a fitted slate-blue short-sleeved training top, off-white tapered joggers, off-white trainers",
+  "gaze": "{he} has raised the eyes from the watch and looks directly at the viewer, as at {his} own reflection, bright and present, with a small confident, content smile.",
+  "frame": "The whole body from hair to shoes is inside the picture, front view turned slightly to the left."}
+}

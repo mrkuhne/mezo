@@ -1,6 +1,6 @@
 // Lifts the subject off its plain background with macOS Vision (local, free) and writes a trimmed, transparent PNG
 // whose longest side is `maxSide` pixels.
-//   swift lift.swift <in.png> <out.png> [maxSide]
+//   swift lift.swift <in.png> <out.png> [maxSide] [full]   (full = keep the picture's own frame, no trimming)
 import AppKit
 import CoreImage
 import Vision
@@ -32,7 +32,8 @@ for y in stride(from: 0, to: rep.pixelsHigh, by: 2) {
     }
 }
 let pad = 12
-let crop = CGRect(x: max(0, minX - pad), y: max(0, minY - pad),
+let full = args.count > 4 && args[4] == "full"
+let crop = full ? CGRect(x: 0, y: 0, width: cg.width, height: cg.height) : CGRect(x: max(0, minX - pad), y: max(0, minY - pad),
                   width: min(rep.pixelsWide, maxX + pad) - max(0, minX - pad),
                   height: min(rep.pixelsHigh, maxY + pad) - max(0, minY - pad))
 guard let trimmed = cg.cropping(to: crop) else { exit(1) }

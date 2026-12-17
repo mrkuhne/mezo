@@ -2226,5 +2226,421 @@
     },
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-etel-m-s10",
+    "round": "s10",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Etel"
+    ],
+    "purpose": "Round 8 scene etel",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. The man stands and holds the same off-white bowl of colourful salad in both hands at chest height, about to enjoy it; the head is tilted down towards the bowl. Clothes: the same slate-blue fitted long-sleeved top and off-white trousers. The face is alive: he looks down right at the food in the bowl with real appetite, eyelids lowered naturally, brows a little raised, a warm smile that reaches the eyes. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the hips up, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "input": {
+      "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. The man stands and holds the same off-white bowl of colourful salad in both hands at chest height, about to enjoy it; the head is tilted down towards the bowl. Clothes: the same slate-blue fitted long-sleeved top and off-white trousers. The face is alive: he looks down right at the food in the bowl with real appetite, eyelids lowered naturally, brows a little raised, a warm smile that reaches the eyes. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the hips up, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a284b5-e0c2-7f82-9dc8-1498fb400922",
+    "generated_at": "2026-12-17T15:54:11.227Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s10/pc-fig-etel-m-s10.png",
+    "bytes": 1094244,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-roplabda-m-s10",
+    "round": "s10",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Edzes"
+    ],
+    "purpose": "Round 8 scene roplabda",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man plays volleyball and is in the air at the top of a jump, an instant before spiking the ball: the body arched back like a bow, the hitting arm cocked behind the head with a high elbow and an open hand, the other arm stretched up and forward pointing at the ball, both knees bent with the feet trailing behind. A slate-blue and off-white volleyball hangs in the air just above and in front of the hitting hand. Clothes: a real volleyball kit: short-sleeved slate-blue jersey with off-white side panels, short off-white volleyball shorts, slate-blue knee pads, off-white indoor court shoes with short socks. The face is alive: he has the head tipped up and the eyes locked on the ball, intent and excited, lips slightly parted. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body from the hand to the shoes and the whole ball are inside the picture, side three-quarter view facing the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "input": {
+      "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man plays volleyball and is in the air at the top of a jump, an instant before spiking the ball: the body arched back like a bow, the hitting arm cocked behind the head with a high elbow and an open hand, the other arm stretched up and forward pointing at the ball, both knees bent with the feet trailing behind. A slate-blue and off-white volleyball hangs in the air just above and in front of the hitting hand. Clothes: a real volleyball kit: short-sleeved slate-blue jersey with off-white side panels, short off-white volleyball shorts, slate-blue knee pads, off-white indoor court shoes with short socks. The face is alive: he has the head tipped up and the eyes locked on the ball, intent and excited, lips slightly parted. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body from the hand to the shoes and the whole ball are inside the picture, side three-quarter view facing the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a284b5-e289-7f53-bde1-9bcdff5fb1c7",
+    "generated_at": "2026-12-17T15:54:15.545Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s10/pc-fig-roplabda-m-s10.png",
+    "bytes": 1038700,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-test-m-s10",
+    "round": "s10",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Round 8 scene test",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man stands as if in front of a mirror checking his own shape: weight on one leg, the other knee relaxed, shoulders open, one hand closing the strap of a plain dark smartwatch on the other wrist at waist height. Clothes: a fitted slate-blue short-sleeved training top, off-white tapered joggers, off-white trainers. The face is alive: he has raised the eyes from the watch and looks directly at the viewer, as at his own reflection, bright and present, with a small confident, content smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body from hair to shoes is inside the picture, front view turned slightly to the left. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "input": {
+      "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man stands as if in front of a mirror checking his own shape: weight on one leg, the other knee relaxed, shoulders open, one hand closing the strap of a plain dark smartwatch on the other wrist at waist height. Clothes: a fitted slate-blue short-sleeved training top, off-white tapered joggers, off-white trainers. The face is alive: he has raised the eyes from the watch and looks directly at the viewer, as at his own reflection, bright and present, with a small confident, content smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body from hair to shoes is inside the picture, front view turned slightly to the left. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+      "aspect_ratio": "2:3",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a284b5-e13a-7051-b000-2693e14e6a9e",
+    "generated_at": "2026-12-17T15:54:15.586Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 832,
+    "height": 1248,
+    "file": "raw/s10/pc-fig-test-m-s10.png",
+    "bytes": 959758,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-vall-m-s10",
+    "round": "s10",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Edzes"
+    ],
+    "purpose": "Round 8 scene vall",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man does a standing dumbbell shoulder press, caught halfway up with correct form: one slate-grey dumbbell in each hand at the height of the top of the head, both dumbbells level, palms facing forward, full grip with the thumbs wrapped round the handles, wrists straight, forearms vertical, elbows bent and slightly in front of the body, chest up, core braced, shoulders and arms visibly working. Clothes: a fitted sleeveless slate-blue training top, off-white training shorts with a slate-blue waistband. The face is alive: he looks straight ahead past the left of the viewer at his own reflection in a gym mirror, focused and determined, brows slightly drawn together, lips closed in effort. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the upper thighs up, body turned slightly to the left of the picture, both dumbbells fully inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "input": {
+      "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man does a standing dumbbell shoulder press, caught halfway up with correct form: one slate-grey dumbbell in each hand at the height of the top of the head, both dumbbells level, palms facing forward, full grip with the thumbs wrapped round the handles, wrists straight, forearms vertical, elbows bent and slightly in front of the body, chest up, core braced, shoulders and arms visibly working. Clothes: a fitted sleeveless slate-blue training top, off-white training shorts with a slate-blue waistband. The face is alive: he looks straight ahead past the left of the viewer at his own reflection in a gym mirror, focused and determined, brows slightly drawn together, lips closed in effort. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the upper thighs up, body turned slightly to the left of the picture, both dumbbells fully inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a284b5-e4d0-73d0-9e69-5d2d946bc904",
+    "generated_at": "2026-12-17T15:54:19.096Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s10/pc-fig-vall-m-s10.png",
+    "bytes": 1043071,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-vall-m-s10-nano",
+    "round": "s10",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Edzes"
+    ],
+    "purpose": "Round 8 scene vall",
+    "kind": "image",
+    "endpoint": "google/nano-banana-3/edit",
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man does a standing dumbbell shoulder press, caught halfway up with correct form: one slate-grey dumbbell in each hand at the height of the top of the head, both dumbbells level, palms facing forward, full grip with the thumbs wrapped round the handles, wrists straight, forearms vertical, elbows bent and slightly in front of the body, chest up, core braced, shoulders and arms visibly working. Clothes: a fitted sleeveless slate-blue training top, off-white training shorts with a slate-blue waistband. The face is alive: he looks straight ahead past the left of the viewer at his own reflection in a gym mirror, focused and determined, brows slightly drawn together, lips closed in effort. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the upper thighs up, body turned slightly to the left of the picture, both dumbbells fully inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Fully transparent background, one person only, no other furniture, no text, no logo.",
+    "input": {
+      "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man does a standing dumbbell shoulder press, caught halfway up with correct form: one slate-grey dumbbell in each hand at the height of the top of the head, both dumbbells level, palms facing forward, full grip with the thumbs wrapped round the handles, wrists straight, forearms vertical, elbows bent and slightly in front of the body, chest up, core braced, shoulders and arms visibly working. Clothes: a fitted sleeveless slate-blue training top, off-white training shorts with a slate-blue waistband. The face is alive: he looks straight ahead past the left of the viewer at his own reflection in a gym mirror, focused and determined, brows slightly drawn together, lips closed in effort. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the upper thighs up, body turned slightly to the left of the picture, both dumbbells fully inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Fully transparent background, one person only, no other furniture, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1K",
+      "output_format": "png",
+      "background": "transparent"
+    },
+    "seed": null,
+    "request_id": "01a284b6-076c-7a51-888d-8f6f7d117d40",
+    "generated_at": "2026-12-17T15:54:29.598Z",
+    "cost_usd": 0.0555,
+    "billable_units": "0.055505087",
+    "width": 864,
+    "height": 1152,
+    "file": "raw/s10/pc-fig-vall-m-s10-nano.png",
+    "bytes": 1683425,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-roplabda-m-s10-nano",
+    "round": "s10",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Edzes"
+    ],
+    "purpose": "Round 8 scene roplabda",
+    "kind": "image",
+    "endpoint": "google/nano-banana-3/edit",
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man plays volleyball and is in the air at the top of a jump, an instant before spiking the ball: the body arched back like a bow, the hitting arm cocked behind the head with a high elbow and an open hand, the other arm stretched up and forward pointing at the ball, both knees bent with the feet trailing behind. A slate-blue and off-white volleyball hangs in the air just above and in front of the hitting hand. Clothes: a real volleyball kit: short-sleeved slate-blue jersey with off-white side panels, short off-white volleyball shorts, slate-blue knee pads, off-white indoor court shoes with short socks. The face is alive: he has the head tipped up and the eyes locked on the ball, intent and excited, lips slightly parted. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body from the hand to the shoes and the whole ball are inside the picture, side three-quarter view facing the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Fully transparent background, one person only, no other furniture, no text, no logo.",
+    "input": {
+      "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man plays volleyball and is in the air at the top of a jump, an instant before spiking the ball: the body arched back like a bow, the hitting arm cocked behind the head with a high elbow and an open hand, the other arm stretched up and forward pointing at the ball, both knees bent with the feet trailing behind. A slate-blue and off-white volleyball hangs in the air just above and in front of the hitting hand. Clothes: a real volleyball kit: short-sleeved slate-blue jersey with off-white side panels, short off-white volleyball shorts, slate-blue knee pads, off-white indoor court shoes with short socks. The face is alive: he has the head tipped up and the eyes locked on the ball, intent and excited, lips slightly parted. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body from the hand to the shoes and the whole ball are inside the picture, side three-quarter view facing the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Fully transparent background, one person only, no other furniture, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1K",
+      "output_format": "png",
+      "background": "transparent"
+    },
+    "seed": null,
+    "request_id": "01a284b6-2e05-7122-a846-c3a01742f4f9",
+    "generated_at": "2026-12-17T15:54:47.734Z",
+    "cost_usd": 0.0605,
+    "billable_units": "0.060520067",
+    "width": 864,
+    "height": 1152,
+    "file": "raw/s10/pc-fig-roplabda-m-s10-nano.png",
+    "bytes": 1575638,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-etel-f-s11",
+    "round": "s11",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Etel"
+    ],
+    "purpose": "Round 8 scene etel",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A soft matte 3D character render of the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. The woman stands and holds the same off-white bowl of colourful salad in both hands at chest height, about to enjoy it; the head is tilted down towards the bowl. Clothes: the same slate-blue fitted long-sleeved top and off-white trousers. The face is alive: she looks down right at the food in the bowl with real appetite, eyelids lowered naturally, brows a little raised, a warm smile that reaches the eyes. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the hips up, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "input": {
+      "prompt": "A soft matte 3D character render of the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. The woman stands and holds the same off-white bowl of colourful salad in both hands at chest height, about to enjoy it; the head is tilted down towards the bowl. Clothes: the same slate-blue fitted long-sleeved top and off-white trousers. The face is alive: she looks down right at the food in the bowl with real appetite, eyelids lowered naturally, brows a little raised, a warm smile that reaches the eyes. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the hips up, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a284b7-6b36-75e1-8576-91b78d084f88",
+    "generated_at": "2026-12-17T15:55:53.138Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s11/pc-fig-etel-f-s11.png",
+    "bytes": 1161633,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-roplabda-f-s11",
+    "round": "s11",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Edzes"
+    ],
+    "purpose": "Round 8 scene roplabda",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A soft matte 3D character render of the woman from image 2: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Image 1 shows the pose, the clothes and the framing to keep; replace the person in it with the woman from image 2.  The woman plays volleyball and is in the air at the top of a jump, an instant before spiking the ball: the body arched back like a bow, the hitting arm cocked behind the head with a high elbow and an open hand, the other arm stretched up and forward pointing at the ball, both knees bent with the feet trailing behind. A slate-blue and off-white volleyball hangs in the air just above and in front of the hitting hand. Clothes: a real volleyball kit: short-sleeved slate-blue jersey with off-white side panels, short off-white volleyball shorts, slate-blue knee pads, off-white indoor court shoes with short socks. The face is alive: she has the head tipped up and the eyes locked on the ball, intent and excited, lips slightly parted. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body from the hand to the shoes and the whole ball are inside the picture, side three-quarter view facing the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "input": {
+      "prompt": "A soft matte 3D character render of the woman from image 2: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Image 1 shows the pose, the clothes and the framing to keep; replace the person in it with the woman from image 2.  The woman plays volleyball and is in the air at the top of a jump, an instant before spiking the ball: the body arched back like a bow, the hitting arm cocked behind the head with a high elbow and an open hand, the other arm stretched up and forward pointing at the ball, both knees bent with the feet trailing behind. A slate-blue and off-white volleyball hangs in the air just above and in front of the hitting hand. Clothes: a real volleyball kit: short-sleeved slate-blue jersey with off-white side panels, short off-white volleyball shorts, slate-blue knee pads, off-white indoor court shoes with short socks. The face is alive: she has the head tipped up and the eyes locked on the ball, intent and excited, lips slightly parted. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body from the hand to the shoes and the whole ball are inside the picture, side three-quarter view facing the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a284b7-6e14-7c90-b48a-50fd32be596d",
+    "generated_at": "2026-12-17T15:55:55.717Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s11/pc-fig-roplabda-f-s11.png",
+    "bytes": 994771,
+    "references": [
+      "raw/s10/pc-fig-roplabda-m-s10-nano.png",
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s10/pc-fig-roplabda-m-s10-nano.png",
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-vall-f-s11",
+    "round": "s11",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Edzes"
+    ],
+    "purpose": "Round 8 scene vall",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A soft matte 3D character render of the woman from image 2: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Image 1 shows the pose, the clothes and the framing to keep; replace the person in it with the woman from image 2.  The woman does a standing dumbbell shoulder press, caught halfway up with correct form: one slate-grey dumbbell in each hand at the height of the top of the head, both dumbbells level, palms facing forward, full grip with the thumbs wrapped round the handles, wrists straight, forearms vertical, elbows bent and slightly in front of the body, chest up, core braced, shoulders and arms visibly working. Clothes: a fitted sleeveless slate-blue training top, off-white training shorts with a slate-blue waistband. The face is alive: she looks straight ahead past the left of the viewer at her own reflection in a gym mirror, focused and determined, brows slightly drawn together, lips closed in effort. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the upper thighs up, body turned slightly to the left of the picture, both dumbbells fully inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "input": {
+      "prompt": "A soft matte 3D character render of the woman from image 2: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Image 1 shows the pose, the clothes and the framing to keep; replace the person in it with the woman from image 2.  The woman does a standing dumbbell shoulder press, caught halfway up with correct form: one slate-grey dumbbell in each hand at the height of the top of the head, both dumbbells level, palms facing forward, full grip with the thumbs wrapped round the handles, wrists straight, forearms vertical, elbows bent and slightly in front of the body, chest up, core braced, shoulders and arms visibly working. Clothes: a fitted sleeveless slate-blue training top, off-white training shorts with a slate-blue waistband. The face is alive: she looks straight ahead past the left of the viewer at her own reflection in a gym mirror, focused and determined, brows slightly drawn together, lips closed in effort. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the upper thighs up, body turned slightly to the left of the picture, both dumbbells fully inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a284b7-6e15-7e52-ba89-cf39ebe7339b",
+    "generated_at": "2026-12-17T15:55:57.525Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s11/pc-fig-vall-f-s11.png",
+    "bytes": 1105398,
+    "references": [
+      "raw/s10/pc-fig-vall-m-s10-nano.png",
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s10/pc-fig-vall-m-s10-nano.png",
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-test-f-s11",
+    "round": "s11",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Test"
+    ],
+    "purpose": "Round 8 scene test",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A soft matte 3D character render of the woman from image 2: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Image 1 shows the pose, the clothes and the framing to keep; replace the person in it with the woman from image 2.  The woman stands as if in front of a mirror checking her own shape: weight on one leg, the other knee relaxed, shoulders open, one hand closing the strap of a plain dark smartwatch on the other wrist at waist height. Clothes: a fitted slate-blue short-sleeved training top, off-white tapered joggers, off-white trainers. The face is alive: she has raised the eyes from the watch and looks directly at the viewer, as at her own reflection, bright and present, with a small confident, content smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body from hair to shoes is inside the picture, front view turned slightly to the left. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "input": {
+      "prompt": "A soft matte 3D character render of the woman from image 2: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Image 1 shows the pose, the clothes and the framing to keep; replace the person in it with the woman from image 2.  The woman stands as if in front of a mirror checking her own shape: weight on one leg, the other knee relaxed, shoulders open, one hand closing the strap of a plain dark smartwatch on the other wrist at waist height. Clothes: a fitted slate-blue short-sleeved training top, off-white tapered joggers, off-white trainers. The face is alive: she has raised the eyes from the watch and looks directly at the viewer, as at her own reflection, bright and present, with a small confident, content smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body from hair to shoes is inside the picture, front view turned slightly to the left. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+      "aspect_ratio": "2:3",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a284b7-899a-7d52-ad03-ac53430e0b61",
+    "generated_at": "2026-12-17T15:56:18.342Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 832,
+    "height": 1248,
+    "file": "raw/s11/pc-fig-test-f-s11.png",
+    "bytes": 975778,
+    "references": [
+      "raw/s10/pc-fig-test-m-s10.png",
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s10/pc-fig-test-m-s10.png",
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]

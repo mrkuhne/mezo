@@ -27,7 +27,7 @@ extension PCFigure {
         return 1.8
     }
     /// Scenes drawn head to foot: they stand on the card's floor. The others are cut by its lower edge.
-    static func wholeBody(_ scene: String) -> Bool { ["iras", "futas", "piheno"].contains(scene) }
+    static func wholeBody(_ scene: String) -> Bool { ["iras", "futas", "piheno", "roplabda", "test"].contains(scene) }
 }
 
 private struct PCFigureSexKey: EnvironmentKey { static let defaultValue: String? = nil }
