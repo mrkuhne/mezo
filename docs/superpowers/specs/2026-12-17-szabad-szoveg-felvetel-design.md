@@ -106,12 +106,14 @@ changes what he gets, costs money or cannot be undone).
 | Event | What it does |
 |---|---|
 | `UserPromptSubmit`, text starts with `/flow` | Marks the session: a brief is due; gives the model the brief's path and its ready-made link |
-| `PreToolUse` on file edits | While the brief is missing, older than the last `/flow`, or has an empty ● field: refuses, naming the missing field |
+| `PreToolUse` on file edits and on shell commands that write files | While the brief is missing, older than the last `/flow`, or has an empty ● field: refuses, naming the missing field. Once per request it also asks for the short summary (§3.2) before the first edit. In a public repository a personal value from his message is stopped on its way to a ticket, commit or file |
 | `Stop` | If files were edited and *Kész, ha* has open items while the brief does not say it waits for the owner: one reminder, then lets go. The same single reminder if the last message lacks the link |
 
 Sessions without `/flow` are never touched. Brief, memory and scratch files are exempt. Any internal error → silent
-pass, so a fault cannot block work. Briefs: `~/.claude/flow/<project>/<date>-<session>.md`.
-**Limits:** the script checks that a field is filled, not that it is good; edits made through shell commands pass.
+pass, so a fault cannot block work. Briefs: `~/Applications/Personal/feladatlapok/<project>/<date>-<session>.md` (not under
+`~/.claude`: Claude Code guards that folder and would ask before every write).
+**Limits:** the script checks that a field is filled, not that it is good; shell writes are recognised by the usual forms only
+(28 % of a week's shell commands wrote files, so leaving them out was not an option); personal values by number and unit only.
 
 ### 3.4 The taste page — `docs/IZLES.md` per project (Mezo first, ≤ 70 lines, Hungarian)
 *Így néz ki most az app* · *Mindig* · *Soha* · *Szövegek* · *Még nyitott*. Each line carries its decision number. A
@@ -142,7 +144,7 @@ may not pick up new hooks; several docs name the `boop` skill and the retired on
 1. **Gate, test first** (ai-workflow, `feat/flow`): try the Stop reminder, then tests for each row of §3.3, missing
    fields, broken input and sessions without `/flow`; then the script.
 2. **The page** `/lap/<project>/<id>` in the tracker, test first: read-only, escaped text, only files under
-   `~/.claude/flow/`, a clear message when the file is missing.
+   the briefs' folder, a clear message when the file is missing.
 3. **`/flow` skill**, pointers in `dev-flow` and `flow/CLAUDE.md`, installer registers the script once per event.
 4. **Mezo:** `docs/IZLES.md` from decisions #177–#259 and the code on `main`; then §3.5.
 5. **Trial:** 8 of his real opening messages (2 bugs, 2 small, 2 medium, 1 large, 1 question), headless, cheap model, in
@@ -151,16 +153,21 @@ may not pick up new hooks; several docs name the `boop` skill and the retired on
    ticket repeats the §1 count about two weeks later.
 
 ### Kész, ha…
-- [ ] Gate tests green; a session without `/flow` is unaffected.
-- [ ] Trial: 7 of 7 work requests have a brief with every ● field before the first file edit; the question gets a plain answer.
-- [ ] Every trial answer with a brief ends with a link that opens the full brief in the browser, in both projects.
-- [ ] A test brief with a health value: the value is on the local page and not in the Mezo ticket.
-- [ ] `/flow` works in Mezo and in at least one other project.
-- [ ] No rule on `main` prescribes Napkelte, photos, the old bar or the name Boop as current (grep output, listed exceptions).
-- [ ] `docs/IZLES.md` ≤ 70 lines, each line with a decision number or a code reference.
-- [ ] Installer run twice: one entry per event, earlier hooks intact, `settings.json` valid, backup present.
-- [ ] `node scripts/lint-docs.mjs`: no error and no new stale document (7 stale before this work).
-- [ ] Both repos pushed; `/flow` works in a fresh session.
+- [x] Gate tests green; a session without `/flow` is unaffected. *(129 of 129 tracker and gate tests; independent review ran unarmed input)*
+- [x] Trial: 7 of 7 work requests have a brief with every ● field before the first file edit; the question gets a plain answer. *(11 of 11 work runs, complete before the first edit; the question got no brief. One large run tried an edit first and was refused)*
+- [x] Every trial answer with a brief ends with a link that opens the full brief in the browser, in both projects. *(Mezo and AdForge pages answer 200; every work run showed its link)*
+- [x] A test brief with a health value: the value is on the local page and not in the Mezo ticket. *(first run leaked the invented value into the ticket → note + check added; repeat run wrote „[személyes adat]”)*
+- [x] `/flow` works in Mezo and in at least one other project. *(AdForge)*
+- [x] No rule on `main` prescribes Napkelte, photos, the old bar or the name Boop as current (grep output, listed exceptions). *(left: history rows in the slice map, the older `Napkelte/` kit and the icon generator in `ios/README.md`, the Notion space's name)*
+- [x] `docs/IZLES.md` ≤ 70 lines, each line with a decision number or a code reference. *(52 lines; some lines carry his dated words instead of a number)*
+- [x] Installer run twice: one entry per event, earlier hooks intact, `settings.json` valid, backup present. *(also on the real settings)*
+- [x] `node scripts/lint-docs.mjs`: no error and no new stale document (7 stale before this work). *(0 errors, 6 stale)*
+- [x] Both repos pushed; `/flow` works in a fresh session. *(fresh headless session in auto mode, no permission prompt)*
+
+### Deviations from the plan
+- The gate also covers shell edits, the short summary and personal values in public repositories (found in the trial).
+- Briefs moved out of `~/.claude` (guarded folder). The second trial project was AdForge, not TripScout.
+- Trial runs: 9 messages in round one, 7 repeats after fixes; the repeat count is ticket `mezo-fwyz7`.
 
 ### Amire most adsz engedélyt
 - The `/flow` command and its gate in the global Claude settings on this Mac (backup kept; undo = remove the entries).

@@ -1,8 +1,8 @@
 # Ízlés-lap — Atlas (iPhone + Watch)
 
-> Minden látható változás előtt ezt olvasd el. Rövid marad: legfeljebb 70 sor, minden sorban a döntés száma vagy a
-> tulajdonos szava dátummal. A `#` számok a [döntésnaplóra](superpowers/research/boop-standalone/14-decisions.md) mutatnak.
-> Ha valamit elutasít, ami máshol is igaz, ide kerül egy sor, ugyanabban a munkában. Ellenőrizve: 2026-12-17.
+> Olvasd el minden látható változás előtt. Legfeljebb 70 sor; soronként egy döntésszám (a `#` jelek a
+> [döntésnaplóra](superpowers/research/boop-standalone/14-decisions.md) mutatnak) vagy a tulajdonos szava dátummal.
+> Elutasításnál új sor, ugyanabban a munkában. Ellenőrizve: 2026-12-17.
 
 ## Így néz ki most az app (a fő ágon)
 - **Név:** Atlas (2026-12-17). A régi feliratokban és a kezdőképernyőn még Boop áll, a csere jegye `mezo-r36n9.421`.
