@@ -6,7 +6,7 @@ trimmed, longest side 720 px (objects) / 900 px (figures), shipped as 3x PNG in 
 Prompts carry no personal data, no product or person name. Artwork is illustration only — never a measured muscle map
 or a medical source; the figure is picked only from the profile's sex field (F / M / anything else → neutral).
 
-**Spent:** 0.180 USD of 2.000 (20 images generated, 11 chosen; fal balance deduction matched the booked amount).
+**Spent:** 0.270 USD of 2.000 (30 images generated, 16 chosen; booked amounts, see `manifest/ledger.json`).
 
 | Asset (catalog name) | Used on | Source generation | Model · params | Aspect · size | Colour | Version | Cost | Fallback |
 |---|---|---|---|---|---|---|---|---|
@@ -21,6 +21,11 @@ or a medical source; the figure is picked only from the profile's sex field (F /
 | `pc-body-neutral` | Test hero, Edzés muscles — sex unknown/other | `pc-body-neutral-v3d` (round s3, seed 4393) | flux-3/klein · 768×1152, no prompt expansion | 285×900 transparent PNG, 241 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `figure.stand` in a glyph seat |
 | `pc-ico-heart` | Health icon — Ma health tile, Test health watch, pulse | `pc-ico-heart-v2` (round s4, seed 4402) | flux-3/klein · 1024², no prompt expansion | 240×223 transparent PNG, 66 kB | light + dark | v1 | 0.009 | SF Symbol `heart.fill` in a glyph seat |
 | `pc-ico-flame` | Energy icon — kcal on Étel and Ma | `pc-ico-flame-v1` (round s4, seed 4401) | flux-3/klein · 1024², no prompt expansion | 159×240 transparent PNG, 45 kB | light + dark | v1 | 0.009 | SF Symbol `flame.fill` in a glyph seat |
+| `pc-obj-reggel` | Ma — Atlas card, this morning's half and its sheet | `pc-obj-reggel-v2` (round s5) | flux-3/klein · 1024², no prompt expansion | 434×480 transparent PNG, 255 kB | light + dark | v1 | 0.009 | SF Symbol `sun.max.fill` in a glyph seat |
+| `pc-obj-tegnap` | Ma — Atlas card, yesterday's half | `pc-obj-tegnap-v1` (round s5) | flux-3/klein · 1024², no prompt expansion | 480×328 transparent PNG, 204 kB | light + dark | v1 | 0.009 | SF Symbol `sunset.fill` in a glyph seat |
+| `pc-obj-ropi` | Edzés — the day's volleyball card, A heted sport | `pc-obj-ropi-v2` (round s5) | flux-3/klein · 1024², no prompt expansion | 478×480 transparent PNG, 351 kB | light + dark | v1 | 0.009 | SF Symbol `volleyball.fill` in a glyph seat |
+| `pc-obj-futas` | Edzés — the day's run card, Egyedi sport | `pc-obj-futas-v1` (round s5) | flux-3/klein · 1024², no prompt expansion | 480×235 transparent PNG, 156 kB | light + dark | v1 | 0.009 | SF Symbol `figure.run` in a glyph seat |
+| `pc-obj-sport` | Edzés — any other sport, Ma movement door | `pc-obj-sport-v2` (round s5) | flux-3/klein · 1024², no prompt expansion | 403×480 transparent PNG, 174 kB | light + dark | v1 | 0.009 | SF Symbol `stopwatch.fill` in a glyph seat |
 
 ## Rejected candidates (kept in `raw/`, not shipped)
 
@@ -41,3 +46,7 @@ Each subject line is in `prompts/s0|s1|s2.batch.json`; every generation with its
 Prompt style shifted from „rounded friendly simplified forms” to „refined and elegant, realistic proportions, restrained
 and grown-up rather than cute, not cartoonish, not toy-like”. Two candidates each: `flame-v2` read as a flower bud and
 `heart-v1` leaned forward; `flame-v1` and `heart-v2` chosen. Round cost 0.036 USD of the 1 USD allowance.
+
+### Round s5 — the two halves of the Atlas card and the sports (owner 2026-12-17)
+Same grown-up style line as s4, two candidates per subject, ten images, 0.090 USD. Raw files are kept as JPG in
+`raw/s5/`; the prompts are in `prompts/s5.batch.json`.

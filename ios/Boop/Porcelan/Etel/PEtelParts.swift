@@ -442,7 +442,7 @@ private struct PEtelJobCard: View {
                 }
                 Text(kajaJobTitle(card)).font(PCFont.group).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                 // the explaining line stays only where something went wrong; otherwise it is spoken, not shown
-                if card.state == .failed {
+                if case .failed = card.state {
                     Text(kajaJobLine(card, online: online)).font(PCFont.body).foregroundStyle(PC.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                 }

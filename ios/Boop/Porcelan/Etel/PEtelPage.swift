@@ -309,6 +309,7 @@ struct PEtelPage: View {
                         .accessibilityHidden(true)
                     Text(name).font(PCFont.label).foregroundStyle(hue.text).lineLimit(1).minimumScaleFactor(0.7)
                 }
+                .frame(minHeight: 18)
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
                     Text(grams ? "\(Int(v))" : "\(pct)").font(PCFont.number(26, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
                         .lineLimit(1).minimumScaleFactor(0.6).contentTransition(.numericText())

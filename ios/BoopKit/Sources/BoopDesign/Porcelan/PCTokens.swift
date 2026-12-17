@@ -141,6 +141,9 @@ private struct PCSkinKey: EnvironmentKey { static let defaultValue = PCSkin.ma }
 public extension EnvironmentValues {
     /// The page's skin; every Porcelán surface reads it, sub-pages and sheets inherit it.
     var pcSkin: PCSkin { get { self[PCSkinKey.self] } set { self[PCSkinKey.self] = newValue } }
+    /// The track of dials and bars on a pastel card: plain shade, so a mint page never shows through a honey card.
+    /// nil = the page's own well.
+    var pcGroove: Color? { get { self[PCGrooveKey.self] } set { self[PCGrooveKey.self] = newValue } }
 }
 
 /// Which way a page's ground leans: the first weight is the page's own wash, the second the companion's.
@@ -205,3 +208,5 @@ public extension View {
         font(PCFont.label).tracking(0.6).textCase(.uppercase).foregroundStyle(color)
     }
 }
+
+private struct PCGrooveKey: EnvironmentKey { static let defaultValue: Color? = nil }

@@ -93,6 +93,7 @@ public struct PCTile<Content: View>: View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding)
+            .environment(\.pcGroove, tint == nil ? nil : PC.shade(0.11))
             .background { PCRaised(radius: radius, tint: tint) }
             .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
     }

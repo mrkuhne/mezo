@@ -84,3 +84,26 @@ labelled primary action per page, error / offline / empty lines (shortened). Det
 
 Removed text stays in the VoiceOver labels. Dropped on the way: the Szakértők council orbs (fallback graphic) and the
 dashed projection on the Rutin weight line; the Testadatok page ignores the `-tdScroll` / `-tdSheet` DEBUG hooks.
+
+## Round 3 (owner, 2026-12-17)
+
+> „Indent a menüben … Menüben minden menüpont más szín -> öröklődik a szín az oldal hátterére … nagyon tetszik a
+> kártyáknak a 3d stílusa és ez a pasztell színek használata … a Sportok az ne így legyen sorolva, hanem egy carousel
+> kártya … inkább ikonográfiával meséljünk … az Atlas tegnapodról és az Atlas jó reggel egy kártyára mehetne.”
+
+Taken over in spirit from the two sister experiments (Zen: sunken tab, colour per page, pastel relief; Himalaya: the
+Edzés deck, one-word Atlas card), built on this branch's own kit; no file of theirs was changed or copied in.
+
+| Where | What changed |
+|---|---|
+| Bottom bar | The chosen tab sinks into the bar (a tinted well that slides); each tab has its own hue: Ma mint, Étel honey, Napló sky, Edzés peach, Test lavender |
+| Page ground | `PCSkin`: the ground, the soft washes, the header shelf and the wells inherit the tab's hue |
+| Cards | Two-sided relief (light upper left, shade lower right) and a pastel `tint` per meaning; raised opens, pressed only shows |
+| Ma · Atlas | One card, two halves: **Ma** (sun) opens the whole morning message with the chat door, **Tegnap** (sunset) opens the review; no review = the morning half takes the whole card |
+| Ma · Heti tanulás | Signed change + arrow, seven day slices, the check; everything else is spoken |
+| Ma · the rest | Score tiles tinted by their dial; no captions on scores, doors, timeline, Rutin, Szokások, Szakértők |
+| Edzés · the day | A swipe deck of two equal cards: the training (name, start, calendar) and only that day's sport (name, one check); one card alone has no deck; no training = the sport card is the day |
+| Edzés · the rest | Free doors are object + word; week plan marks sport with an icon; the weekly sport list stays in A heted |
+| Étel, Napló, Test | Pastel tiles, icons with one number; sub-lines moved into the spoken labels; Napló averages are a 2×2 grid that opens the four moments |
+
+Every removed line is in the VoiceOver label of its control, or on the page behind the tap.
