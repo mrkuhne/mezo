@@ -86,6 +86,7 @@ public class KnowledgeFactService {
     private final FactMergeLedgerRepository mergeLedgerRepository;
     private final OwnerToday ownerToday;
     private final CurrentFactRule currentFactRule;
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
 
     public List<KnowledgeFactResponse> list(UUID userId) {
         // V3.3 evidence link: pattern-sourced facts carry their promoting pattern's title
@@ -235,14 +236,50 @@ public class KnowledgeFactService {
             return "";
         }
         StringBuilder block = new StringBuilder(promptPersona.render(userId, FACTS_HEADER));
+        // Atlas 2.1 (structured-extraction + trust-fence): each line says since when and from whom — moved here from 1.4
+        boolean provenance = atlas.structuredExtraction() && atlas.trustFence();
         for (KnowledgeFactEntity fact : facts) {
             block.append("- (")
                     .append(CATEGORY_LABELS.getOrDefault(fact.getCategory(), fact.getCategory()))
                     .append(") ")
                     .append(fact.getFactText())
+                    .append(provenance ? provenanceSuffix(fact) : "")
                     .append('\n');
         }
         return block.toString();
+    }
+
+    /** Who the fact came from, as Boop should weigh it. */
+    private static final Map<String, String> SOURCE_WORDS = Map.of(
+            KnowledgeFactEntity.SOURCE_CHAT, "te mondtad",
+            KnowledgeFactEntity.SOURCE_TEAM_CHAT, "te mondtad",
+            KnowledgeFactEntity.SOURCE_MANUAL, "te írtad",
+            KnowledgeFactEntity.SOURCE_QUESTION, "te válaszoltad",
+            KnowledgeFactEntity.SOURCE_WEEKLY_REVIEW, "heti átnézésből",
+            KnowledgeFactEntity.SOURCE_PATTERN, "Boop észrevétele",
+            KnowledgeFactEntity.SOURCE_PERSON_FACT, "te mondtad",
+            KnowledgeFactEntity.SOURCE_MERGE, "összevont");
+
+    /**
+     * Atlas 2.1 (mezo-r36n9.485.5): „ (2026-11 óta · te mondtad)”, „ (2027-01 óta, 2027-01-31-ig · te mondtad ·
+     * feltételezés)”. Month precision for the start (the day a fact was said is rarely the day it became true), the day
+     * for an end the user named. Nothing for an unknown start and source.
+     */
+    static String provenanceSuffix(KnowledgeFactEntity fact) {
+        List<String> parts = new java.util.ArrayList<>();
+        String time = (fact.getValidFrom() == null ? "" : fact.getValidFrom().toString().substring(0, 7) + " óta")
+                + (fact.getValidTo() == null ? "" : (fact.getValidFrom() == null ? "" : ", ") + fact.getValidTo() + "-ig");
+        if (!time.isEmpty()) {
+            parts.add(time);
+        }
+        String source = SOURCE_WORDS.get(fact.getSource());
+        if (source != null) {
+            parts.add(source);
+        }
+        if ("inferred".equals(fact.getExplicitness())) {
+            parts.add("feltételezés");
+        }
+        return parts.isEmpty() ? "" : " (" + String.join(" · ", parts) + ")";
     }
 
     /**
