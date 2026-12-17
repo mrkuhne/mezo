@@ -30,6 +30,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -177,9 +178,7 @@ public class FactExtractionService {
         String transcript = replaceable.isEmpty() ? turn : turn + currentFactsBlock(replaceable);
         boolean structured = atlas.structuredExtraction();
         LocalDate today = ownerToday.today();
-        String systemPrompt = (atlas.supersedeOnCorrection() ? EXTRACTION_PROMPT + SUPERSEDE_ADDENDUM : EXTRACTION_PROMPT)
-                + (userOnly ? USER_ONLY_ADDENDUM : "")
-                + (structured ? STRUCTURED_ADDENDUM.replace("{{MA}}", today.toString()) : "");
+        String systemPrompt = systemPrompt(atlas.supersedeOnCorrection(), userOnly, structured, today);
         String raw;
         try {
             raw = llmCallContextHolder.runWith(
@@ -381,19 +380,53 @@ public class FactExtractionService {
                 .stream().map(MemoryForgetVetoEntity::getVetoKey).collect(Collectors.toSet());
     }
 
-    /** Defensive parse: first '['..last ']' substring, tolerant of fences/prose around the array. */
+    /** The extraction system prompt; with {@code structured} off it is byte-identical to the pre-2.1 one. */
+    static String systemPrompt(boolean supersede, boolean userOnly, boolean structured, LocalDate today) {
+        return (supersede ? EXTRACTION_PROMPT + SUPERSEDE_ADDENDUM : EXTRACTION_PROMPT)
+                + (userOnly ? USER_ONLY_ADDENDUM : "")
+                + (structured ? STRUCTURED_ADDENDUM.replace("{{MA}}", today.toString()) : "");
+    }
+
     private List<ExtractedFact> parse(String raw) {
+        return parse(objectMapper, raw);
+    }
+
+    /**
+     * Defensive parse: first '['..last ']' substring, tolerant of fences/prose around the array. Atlas 2.1: item by
+     * item, and a field that is not a scalar (an object or list where text belongs) is ignored — a malformed label
+     * never costs the fact, and one broken item never costs the others.
+     */
+    static List<ExtractedFact> parse(ObjectMapper mapper, String raw) {
         int start = raw.indexOf('[');
         int end = raw.lastIndexOf(']');
         if (start < 0 || end <= start) {
             return List.of();
         }
+        List<Object> items;
         try {
-            return objectMapper.readValue(raw.substring(start, end + 1), new TypeReference<>() {});
+            items = mapper.readValue(raw.substring(start, end + 1), new TypeReference<List<Object>>() {});
         } catch (Exception e) {
             log.warn("Fact extraction answer was not parseable JSON — dropping: {}", AnswerLog.describe(raw, e));
             return List.of();
         }
+        List<ExtractedFact> facts = new ArrayList<>();
+        for (Object item : items) {
+            if (!(item instanceof Map<?, ?> fields)) {
+                continue;
+            }
+            Map<String, String> scalars = new LinkedHashMap<>();
+            fields.forEach((k, v) -> {
+                if (v instanceof String || v instanceof Number || v instanceof Boolean) {
+                    scalars.put(String.valueOf(k), String.valueOf(v));
+                }
+            });
+            try {
+                facts.add(mapper.convertValue(scalars, ExtractedFact.class));
+            } catch (Exception e) {
+                log.warn("Fact extraction item skipped — not a fact object ({})", e.getClass().getSimpleName());
+            }
+        }
+        return facts;
     }
 
     /** Confirmed facts keyed by normalized text — a dedupe hit on one of these reinforces it (V1.3). */

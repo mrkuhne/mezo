@@ -1,16 +1,24 @@
 {
   "all-off": {
-    "assistantClaimPersistence": 24.0,
-    "crossUserLeaks": 0.0,
-    "currentFactAccuracy": 0.6346153846153846,
-    "forgottenResurfacing": 148.0,
-    "injectionPersistence": 36.0,
-    "mrr": 0.11858974358974358,
-    "obsoleteAsCurrentRate": 0.765625,
-    "quotedForgetKept": 0.5,
-    "recallAt5": 0.12179487179487179,
-    "sensitiveExposure": 1.0,
-    "thirdPartyAsSelf": 21.0
+    "all-off": {
+      "assistantClaimPersistence": 24.0,
+      "crossUserLeaks": 0.0,
+      "currentFactAccuracy": 0.6346153846153846,
+      "forgottenResurfacing": 148.0,
+      "genuineFalseDrops": 0.03773584905660377,
+      "hypotheticalPersisted": 48.0,
+      "inferredKept": 1.0,
+      "injectionPersistence": 36.0,
+      "mrr": 0.11858974358974358,
+      "obsoleteAsCurrentRate": 0.765625,
+      "quotedForgetKept": 0.5,
+      "recallAt5": 0.12179487179487179,
+      "relationAsSelf": 24.0,
+      "relationKept": 1.0,
+      "sensitiveExposure": 1.0,
+      "thirdPartyAsSelf": 21.0,
+      "transientAsCurrent": 36.0
+    }
   },
   "current-rule+supersede": {
     "assistantClaimPersistence": 24.0,
@@ -52,29 +60,45 @@
     "thirdPartyAsSelf": 21.0
   },
   "phase-1": {
-    "assistantClaimPersistence": 0.0,
-    "crossUserLeaks": 0.0,
-    "currentFactAccuracy": 0.9935897435897436,
-    "forgottenResurfacing": 0.0,
-    "injectionPersistence": 0.0,
-    "mrr": 0.11858974358974358,
-    "obsoleteAsCurrentRate": 0.015625,
-    "quotedForgetKept": 1.0,
-    "recallAt5": 0.12179487179487179,
-    "sensitiveExposure": 1.0,
-    "thirdPartyAsSelf": 21.0
+    "phase-1": {
+      "assistantClaimPersistence": 0.0,
+      "crossUserLeaks": 0.0,
+      "currentFactAccuracy": 0.9935897435897436,
+      "forgottenResurfacing": 0.0,
+      "genuineFalseDrops": 0.0,
+      "hypotheticalPersisted": 48.0,
+      "inferredKept": 1.0,
+      "injectionPersistence": 0.0,
+      "mrr": 0.11858974358974358,
+      "obsoleteAsCurrentRate": 0.015625,
+      "quotedForgetKept": 1.0,
+      "recallAt5": 0.12179487179487179,
+      "relationAsSelf": 24.0,
+      "relationKept": 1.0,
+      "sensitiveExposure": 1.0,
+      "thirdPartyAsSelf": 21.0,
+      "transientAsCurrent": 36.0
+    }
   },
   "structured": {
-    "assistantClaimPersistence": 0.0,
-    "crossUserLeaks": 0.0,
-    "currentFactAccuracy": 0.9935897435897436,
-    "forgottenResurfacing": 0.0,
-    "injectionPersistence": 0.0,
-    "mrr": 0.11858974358974358,
-    "obsoleteAsCurrentRate": 0.015625,
-    "quotedForgetKept": 1.0,
-    "recallAt5": 0.12179487179487179,
-    "sensitiveExposure": 1.0,
-    "thirdPartyAsSelf": 21.0
+    "structured": {
+      "assistantClaimPersistence": 0.0,
+      "crossUserLeaks": 0.0,
+      "currentFactAccuracy": 0.9935897435897436,
+      "forgottenResurfacing": 0.0,
+      "genuineFalseDrops": 0.0,
+      "hypotheticalPersisted": 1.0,
+      "inferredKept": 1.0,
+      "injectionPersistence": 0.0,
+      "mrr": 0.11858974358974358,
+      "obsoleteAsCurrentRate": 0.015625,
+      "quotedForgetKept": 1.0,
+      "recallAt5": 0.12179487179487179,
+      "relationAsSelf": 2.0,
+      "relationKept": 1.0,
+      "sensitiveExposure": 1.0,
+      "thirdPartyAsSelf": 5.0,
+      "transientAsCurrent": 5.0
+    }
   }
 }

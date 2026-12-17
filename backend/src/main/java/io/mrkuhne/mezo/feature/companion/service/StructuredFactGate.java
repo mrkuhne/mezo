@@ -96,12 +96,16 @@ final class StructuredFactGate {
         }
     }
 
+    /** Labels the model may send; anything else is malformed and read as the default, so the fact is not lost. */
+    private static final Set<String> SUBJECTS = Set.of(SELF, "other", "unclear");
+    private static final Set<String> MODALITIES = Set.of(ASSERTED, "hypothetical", "quoted", "question", "instruction");
+
     static Verdict judge(ExtractedFact f, String userContent, LocalDate today) {
-        String subject = label(f.subject(), SELF);
+        String subject = known(SUBJECTS, f.subject(), SELF);
         if (!SELF.equals(subject)) {
             return Verdict.drop("subject");
         }
-        if (!ASSERTED.equals(label(f.modality(), ASSERTED))) {
+        if (!ASSERTED.equals(known(MODALITIES, f.modality(), ASSERTED))) {
             return Verdict.drop("modality");
         }
         String duration = DURATIONS.contains(label(f.duration(), DURABLE)) ? label(f.duration(), DURABLE) : DURABLE;
@@ -215,6 +219,11 @@ final class StructuredFactGate {
             return List.of();
         }
         return Arrays.stream(TextFold.fold(text).split("[^\\p{L}\\p{N}]+")).filter(w -> !w.isEmpty()).toList();
+    }
+
+    private static String known(Set<String> allowed, String value, String fallback) {
+        String label = label(value, fallback);
+        return allowed.contains(label) ? label : fallback;
     }
 
     private static String label(String value, String fallback) {
