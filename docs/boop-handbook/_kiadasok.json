@@ -3499,5 +3499,18 @@
     ],
     "mi_valtozott": "Három Claude-modell osztozik a munkán. A legerősebb, az Opus kapja a heti áttekintést, az emlékkönyvet, a rólad szóló profilt és a szakértői Tanács végső döntését. A többi feladat a két olcsóbb modellen maradt.",
     "verzio": "3.127.0"
+  },
+  "a4cb1c4cf": {
+    "cim": "A szakértői Tanács nem töröl, ha csak gyengíteni akart",
+    "datum": "2026-12-17",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-wh7df"
+    ],
+    "mi_valtozott": "Ha a Tanács egy rólad szóló régi állítás törléséről dönt, külön ki kell mondania, hogy töröl vagy csak gyengít. Ha ez nem egyértelmű, az állítás változatlanul marad. Egy gyengítés akkor sem erősíthet meg egy állítást, ha egy Tanácson belül kétszer kerül sorra. A Tanács jegyzőkönyvében minden ilyen döntés saját sort kap. A telefonon nincs teendő."
   }
 }
