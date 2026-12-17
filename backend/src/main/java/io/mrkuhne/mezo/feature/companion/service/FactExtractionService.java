@@ -122,8 +122,14 @@ public class FactExtractionService {
     private final ObjectProvider<ForgetVetoVectors> vetoVectors;
     private final ObjectProvider<ChatForgetService> chatForget;
 
-    /** One extracted item as the LLM returns it; {@code replaces} is an Atlas 1.2 label proposal ("F3"), or null. */
-    record ExtractedFact(String fact, String category, String owner, String replaces) {}
+    /**
+     * One extracted item as the LLM returns it; {@code replaces} is an Atlas 1.2 label proposal ("F3"), or null. The
+     * rest are the Atlas 2.1 structured labels (only asked for with {@code structured-extraction} on; null otherwise),
+     * checked and normalised by {@link StructuredFactGate} — the model only proposes them.
+     */
+    record ExtractedFact(String fact, String category, String owner, String replaces, String subject,
+                         String modality, String explicitness, String quote, String duration, String validFrom,
+                         String validTo, String sensitivity, String topic, String confidence) {}
 
     /** Runs the whole extraction for one committed turn; returns the number of persisted candidates. */
     @Transactional

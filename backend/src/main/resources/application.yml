@@ -1349,6 +1349,8 @@ mezo:
       user-only-evidence: ${MEZO_ATLAS_USER_ONLY_EVIDENCE:false}
       # 1.4 — tools apply the prompt's visibility rules.
       tool-parity: ${MEZO_ATLAS_TOOL_PARITY:false}
+      # 2.1 — structured extraction gated in code (plan 2026-12-17-atlas-phase-2.md).
+      structured-extraction: ${MEZO_ATLAS_STRUCTURED:false}
     memory-platform:
       # Vector generation served by the new retrieval path; re-embedding never flips this value.
       # mezo-lb2yb: production serves openai-text-embedding-3-small-768-v1 (k3s env) — the same
