@@ -44,6 +44,8 @@ public enum ZM {
     public static let onSlate2 = Color.vk(hex(0x3C5871), light: hex(0xB6CBDB))
     // accent + data
     public static let glacier = Color.vk(hex(0x8DBBE0), light: hex(0x3F7CAE))
+    /// A tinted tile's surface: the accent at a whisper (a clean ice blue on the warm board).
+    static let ice = Color.vk(hex(0x243445), light: hex(0xE2ECF4))
     public static let glacierSoft = Color.vk(hex(0x8DBBE0, 0.16), light: hex(0x3F7CAE, 0.12))
     public static let frost = Color.vk(hex(0x2A3A4B), light: hex(0xC9D7E3))
     public static let hairline = Color.vk(.white.opacity(0.08), light: hex(0x1E3A52, 0.10))
@@ -74,11 +76,11 @@ public enum ZMTopic: String, CaseIterable, Sendable {
     typealias Tones = (wash: UInt32, washDark: UInt32, ink: UInt32, inkDark: UInt32, glow: UInt32)
     var tones: Tones {
         switch self {
-        case .sleep: (0xE3DCF4, 0x2C2A47, 0x62549C, 0xC6BCEE, 0xB9A8F0)
-        case .food: (0xFADFCB, 0x3B2C27, 0x98512B, 0xF2C3A4, 0xF7B78F)
-        case .move: (0xD3EADD, 0x1D3833, 0x2C6D56, 0xA6DCC6, 0x8FE0BF)
-        case .mood: (0xF6D7DC, 0x3B2833, 0x974A60, 0xF0BAC6, 0xF3A6B6)
-        case .energy: (0xF8EABF, 0x38321F, 0x76590E, 0xEDD593, 0xF8D97E)
+        case .sleep: (0xE3DCF4, 0x272A45, 0x62549C, 0xC6BCEE, 0xB9A8F0)
+        case .food: (0xFADFCB, 0x2F2B31, 0x98512B, 0xF2C3A4, 0xF7B78F)
+        case .move: (0xD3EADD, 0x1A3036, 0x2C6D56, 0xA6DCC6, 0x8FE0BF)
+        case .mood: (0xF6D7DC, 0x302A39, 0x974A60, 0xF0BAC6, 0xF3A6B6)
+        case .energy: (0xFAEFCC, 0x29303A, 0x76590E, 0xEDD593, 0xF8D97E)
         }
     }
     public var wash: Color { ZMLook.classic ? ZM.milk : Color.vk(ZM.hex(tones.washDark), light: ZM.hex(tones.wash)) }
@@ -91,12 +93,18 @@ public enum ZMTopic: String, CaseIterable, Sendable {
 // MARK: - ink that knows what it sits on
 
 private struct ZMOnSlateKey: EnvironmentKey { static let defaultValue = false }
+private struct ZMTopicKey: EnvironmentKey { static let defaultValue: ZMTopic? = nil }
 
 public extension EnvironmentValues {
     /// True inside a slate tile: the kit's text and instruments switch to the on-slate inks.
     var zmOnSlate: Bool {
         get { self[ZMOnSlateKey.self] }
         set { self[ZMOnSlateKey.self] = newValue }
+    }
+    /// The topic of the pastel tile around (`ZMTile(.topic(…))` sets it): the kit's accent becomes the topic's ink.
+    var zmTopic: ZMTopic? {
+        get { self[ZMTopicKey.self] }
+        set { self[ZMTopicKey.self] = newValue }
     }
 }
 
@@ -105,7 +113,10 @@ public enum ZMInk: Sendable { case primary, secondary, tertiary, accent }
 private struct ZMInkModifier: ViewModifier {
     let ink: ZMInk
     @Environment(\.zmOnSlate) private var onSlate
-    func body(content: Content) -> some View { content.foregroundStyle(ZM.ink(ink, onSlate: onSlate)) }
+    @Environment(\.zmTopic) private var topic
+    func body(content: Content) -> some View {
+        content.foregroundStyle(ink == .accent ? ZM.accent(onSlate: onSlate, topic: topic) : ZM.ink(ink, onSlate: onSlate))
+    }
 }
 
 public extension View {
@@ -114,6 +125,11 @@ public extension View {
 }
 
 public extension ZM {
+    /// The accent where it stands: the topic's ink on a pastel tile, the on-slate ink on slate, glacier elsewhere.
+    static func accent(onSlate: Bool, topic: ZMTopic?) -> Color {
+        if !onSlate, let topic { return topic.ink }
+        return ink(.accent, onSlate: onSlate)
+    }
     static func ink(_ ink: ZMInk, onSlate: Bool) -> Color {
         switch ink {
         case .primary: onSlate ? ZM.onSlate : ZM.ink

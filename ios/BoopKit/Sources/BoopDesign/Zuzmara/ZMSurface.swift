@@ -47,6 +47,8 @@ public enum ZMTileStyle: Equatable, Sendable {
     case topic(ZMTopic)
     /// No surface (a group that sits on the ground).
     case clear
+
+    var topic: ZMTopic? { if case .topic(let t) = self { t } else { nil } }
 }
 
 public struct ZMSurface: View {
@@ -60,8 +62,8 @@ public struct ZMSurface: View {
         case .clear:
             Color.clear
         case .milk, .tinted:
-            shape.fill(ZM.milk)
-                .overlay { if style == .tinted { shape.fill(ZM.glacierSoft) } }
+            shape.fill(style == .tinted && !ZMLook.classic ? ZM.ice : ZM.milk)
+                .overlay { if style == .tinted && ZMLook.classic { shape.fill(ZM.glacierSoft) } }
                 .overlay {
                     shape.strokeBorder(LinearGradient(colors: [ZM.milkEdge, ZM.milkEdge.opacity(0)],
                                                       startPoint: .top, endPoint: .center), lineWidth: 1)
@@ -126,6 +128,7 @@ public struct ZMTile<Content: View>: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background { ZMSurface(style, radius: radius) }
             .environment(\.zmOnSlate, style == .slate)
+            .environment(\.zmTopic, style.topic)
     }
 }
 

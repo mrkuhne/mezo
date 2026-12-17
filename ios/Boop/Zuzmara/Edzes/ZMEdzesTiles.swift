@@ -332,7 +332,7 @@ struct ZMEdzesFree: View {
                     ZMObjectArt(object).frame(maxWidth: 104, maxHeight: 52, alignment: .leading)
                     Spacer(minLength: 0)
                     ZMGlyphView(mark, size: 18, weight: 1.9).foregroundStyle(ZM.onSlate)
-                        .frame(width: 40, height: 40).background(Circle().fill(ZMTopic.move.ink))
+                        .frame(width: 40, height: 40).background(Circle().fill(ZM.glacier))
                 }
             }
         }

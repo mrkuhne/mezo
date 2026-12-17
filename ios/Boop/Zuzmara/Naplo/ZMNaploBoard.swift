@@ -295,7 +295,7 @@ struct ZMNaploEnergy: View {
 
     var body: some View {
         if let a = item {
-            ZMTapTile(.slate, padding: 14, label: label(a), hint: open ? "Elrejti az átlagokat" : "Megmutatja a nap minden átlagát",
+            ZMTapTile(ZMLook.classic ? .slate : .topic(.energy), padding: 14, label: label(a), hint: open ? "Elrejti az átlagokat" : "Megmutatja a nap minden átlagát",
                       action: onToggle) {
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -309,7 +309,7 @@ struct ZMNaploEnergy: View {
                         ZMNumeral(a.day.map(naploOneDecimal) ?? "–", unit: "/ 10", size: 36)
                     }
                     .layoutPriority(1)
-                    ZMNaploCurve(values: a.moments).frame(maxWidth: .infinity).frame(height: 58)
+                    ZMNaploCurve(values: a.moments, ink: ZMLook.classic ? ZM.onSlate : ZMTopic.energy.ink).frame(maxWidth: .infinity).frame(height: 58)
                 }
             }
             .accessibilityAddTraits(open ? .isSelected : [])
@@ -323,7 +323,7 @@ struct ZMNaploEnergy: View {
     private var empty: some View {
         ZMTile(.milk, padding: 14) {
             HStack(spacing: 14) {
-                ZMNaploCurve(values: [nil, nil, nil, nil], ink: ZM.glacier).frame(width: 96, height: 30)
+                ZMNaploCurve(values: [nil, nil, nil, nil], ink: ZMTopic.energy.ink).frame(width: 96, height: 30)
                 Text("Még nincs átlag").font(.system(.subheadline, design: .serif).italic()).foregroundStyle(ZM.ink2)
                 Spacer(minLength: 0)
             }

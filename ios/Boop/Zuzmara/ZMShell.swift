@@ -279,6 +279,8 @@ struct ZMShell: View {
         if let k = d.string(forKey: "previewScore").flatMap(ScoreKind.init(rawValue:)) { push(.score(k)) }
         if d.string(forKey: "previewLayer") == "chat" { push(.chat) }
         if d.bool(forKey: "zmFolded") { folded = true }
+        let y = d.double(forKey: "zmY")   // `-zmY 700`: the tab opens scrolled
+        if y > 0 { let t = ZMTab(rawValue: d.string(forKey: "zmtab") ?? "") ?? .ma; Task { try? await Task.sleep(for: .seconds(2)); demoY[t] = y } }
         if let day = d.string(forKey: "zmDay") { self.day.pick(day) }
         if let h = d.string(forKey: "previewRoom") {
             let hue: Hue? = switch h { case "alvas": .alvas; case "suly": .suly; case "sport": .sport; default: nil }

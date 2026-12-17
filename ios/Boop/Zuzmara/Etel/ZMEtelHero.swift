@@ -183,7 +183,7 @@ struct ZMEtelQualityPair: View {
     }
 
     private var glucose: some View {
-        ZMTile(.tinted, padding: 14) {
+        ZMTile(ZMLook.classic ? .tinted : .milk, padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 6) {
                     ZMGlyphView(.wave, size: 15).foregroundStyle(ZMTopic.food.ink)

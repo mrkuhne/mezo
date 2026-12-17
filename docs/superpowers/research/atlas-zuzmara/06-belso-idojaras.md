@@ -4,6 +4,9 @@
 > **Tervezési rekord:** [`2026-12-13-atlas-zuzmara-idojaras-design.md`](../../specs/2026-12-13-atlas-zuzmara-idojaras-design.md).
 > **Hol él:** a `spike/atlas-zuzmara` ágon, a `-look zuzmara` kapcsoló mögött. Kapcsoló nélkül az app változatlan.
 
+> **3. kör (2026-12-17):** a Ma és a Test nagy képén az időjárás a fényalakban él tovább ([`09-fenyalak.md`](09-fenyalak.md));
+> a táj az Étel, Napló és Edzés oldalon, a bejelentkezésnél és a bevezetőben maradt.
+
 ## A történet
 
 A téli ablakok időjárását a saját bejelentkezéseid adják.

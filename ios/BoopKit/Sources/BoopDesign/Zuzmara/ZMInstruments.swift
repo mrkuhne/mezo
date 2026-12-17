@@ -64,6 +64,7 @@ public struct ZMCoin: View {
     let size: CGFloat
     let ringColor: Color?
     @Environment(\.zmOnSlate) private var onSlate
+    @Environment(\.zmTopic) private var topic
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var shown = false
 
@@ -81,7 +82,7 @@ public struct ZMCoin: View {
                 if let progress {
                     Circle().inset(by: 3)
                         .trim(from: 0, to: shown ? min(max(progress, 0), 1) : 0)
-                        .stroke(ringColor ?? ZM.ink(.accent, onSlate: onSlate),
+                        .stroke(ringColor ?? ZM.accent(onSlate: onSlate, topic: topic),
                                 style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                 }
@@ -138,6 +139,7 @@ public struct ZMDial: View {
     let size: CGFloat
     let tint: Color?
     @Environment(\.zmOnSlate) private var onSlate
+    @Environment(\.zmTopic) private var topic
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var shown = false
 
@@ -149,7 +151,7 @@ public struct ZMDial: View {
     }
 
     private var fraction: Double { guard let value, max > 0 else { return 0 }; return Swift.min(Swift.max(value / max, 0), 1) }
-    private var lit: Color { tint ?? ZM.ink(.accent, onSlate: onSlate) }
+    private var lit: Color { tint ?? ZM.accent(onSlate: onSlate, topic: topic) }
     private var dim: Color { onSlate ? ZM.onSlate2.opacity(0.35) : ZM.frost }
 
     public var body: some View {
@@ -212,6 +214,7 @@ public struct ZMSpark: View {
     let tint: Color?
     let dashedFrom: Int?
     @Environment(\.zmOnSlate) private var onSlate
+    @Environment(\.zmTopic) private var topic
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var drawn = false
 
@@ -233,7 +236,7 @@ public struct ZMSpark: View {
             let n = max(values.count - 1, 1)
             let x = { (i: Int) in CGFloat(i) / CGFloat(n) * w }
             let y = { (v: Double) in h - CGFloat((v - r.lowerBound) / (r.upperBound - r.lowerBound)) * (h - 6) - 3 }
-            let color = tint ?? ZM.ink(.accent, onSlate: onSlate)
+            let color = tint ?? ZM.accent(onSlate: onSlate, topic: topic)
             ZStack(alignment: .topLeading) {
                 if let band {
                     Rectangle().fill(color.opacity(0.10))
@@ -268,6 +271,7 @@ public struct ZMBars: View {
     let labels: [String]?
     let dashed: Set<Int>
     @Environment(\.zmOnSlate) private var onSlate
+    @Environment(\.zmTopic) private var topic
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var grown = false
     public init(_ values: [Double], highlight: Int? = nil, labels: [String]? = nil, dashed: Set<Int> = []) {
@@ -284,7 +288,7 @@ public struct ZMBars: View {
                                     Capsule().strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
                                         .foregroundStyle(ZM.ink(.tertiary, onSlate: onSlate))
                                 } else {
-                                    Capsule().fill(i == highlight ? ZM.ink(.accent, onSlate: onSlate)
+                                    Capsule().fill(i == highlight ? ZM.accent(onSlate: onSlate, topic: topic)
                                                    : ZM.ink(.secondary, onSlate: onSlate).opacity(i < (highlight ?? values.count) ? 0.45 : 0.18))
                                 }
                             }
@@ -309,12 +313,13 @@ public struct ZMTicks: View {
     let count: Int
     let tint: Color?
     @Environment(\.zmOnSlate) private var onSlate
+    @Environment(\.zmTopic) private var topic
     public init(_ fraction: Double, count: Int = 24, tint: Color? = nil) { self.fraction = fraction; self.count = count; self.tint = tint }
     public var body: some View {
         let lit = Int((min(max(fraction, 0), 1) * Double(count)).rounded())
         HStack(spacing: 2.5) {
             ForEach(0..<count, id: \.self) { i in
-                Capsule().fill(i < lit ? (tint ?? ZM.ink(.accent, onSlate: onSlate))
+                Capsule().fill(i < lit ? (tint ?? ZM.accent(onSlate: onSlate, topic: topic))
                                : (onSlate ? ZM.onSlate2.opacity(0.3) : ZM.frost))
                     .frame(width: 2.5)
             }
@@ -331,12 +336,13 @@ public struct ZMMeter: View {
     let limit: Double?
     let tint: Color?
     @Environment(\.zmOnSlate) private var onSlate
+    @Environment(\.zmTopic) private var topic
     public init(_ fraction: Double, limit: Double? = nil, tint: Color? = nil) { self.fraction = fraction; self.limit = limit; self.tint = tint }
     public var body: some View {
         GeometryReader { g in
             ZStack(alignment: .leading) {
                 Capsule().fill(onSlate ? ZM.onSlate2.opacity(0.3) : ZM.frost)
-                Capsule().fill(tint ?? ZM.ink(.accent, onSlate: onSlate))
+                Capsule().fill(tint ?? ZM.accent(onSlate: onSlate, topic: topic))
                     .frame(width: max(4, g.size.width * min(max(fraction, 0), 1)))
                 if let limit {
                     Rectangle().fill(ZM.ink(.primary, onSlate: onSlate)).frame(width: 1.5, height: 10)

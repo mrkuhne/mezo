@@ -172,7 +172,11 @@ struct ZMFigureSky: View {
         Canvas { ctx, size in
             // one night for every figure: the kit's clear blue one
             ZMSceneLook(scene: night ? .ma : scene, night: night, v: ZMWeatherVector(weather)).drawSky(&ctx, size, withLight: false)
-            guard deep, !night else { return }
+            guard !night else { return }
+            if weather.skyIsDark(night: false) {   // a night not yet over under cloud: white words need a deeper sky
+                ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .color(ZM.hex(0x1F3B57, 0.50)))
+            }
+            guard deep else { return }
             ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(
                 Gradient(stops: [.init(color: ZM.hex(0xE6C3C6, 0), location: 0.26), .init(color: ZM.hex(0xD9BFCF, 0.75), location: 0.42),
                                  .init(color: ZM.hex(0x93A5CB, 0.96), location: 0.58), .init(color: ZM.hex(0x426C95), location: 0.76),

@@ -101,6 +101,8 @@ struct ZMTestFigureHero: View {
                 let dot = pose.point(p.anchor, width: w)
                 // a hairline from the label to its place on the body
                 Path { path in
+                    // a narrow phone: the wrist stands right beside its label, no line needed
+                    guard right || dot.x - 9 > 96 else { return }
                     path.move(to: CGPoint(x: right ? w - 94 : 88, y: y))
                     path.addLine(to: CGPoint(x: dot.x + (right ? 13 : -9), y: dot.y))
                 }

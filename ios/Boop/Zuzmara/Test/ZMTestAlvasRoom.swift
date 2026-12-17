@@ -259,7 +259,7 @@ struct ZMTestAlvasRoom: View {
         .accessibilityLabel(weekLabel(values))
         weekNumbers(values)
         if !brief.day.observations.isEmpty {
-            ZMTile(.milk, padding: 16) {
+            ZMTile(.topic(.sleep), padding: 16) {
                 VStack(alignment: .leading, spacing: 12) {
                     ZMLabel("Ami hatott rá")
                     ForEach(Array(brief.day.observations.enumerated()), id: \.offset) { k, o in

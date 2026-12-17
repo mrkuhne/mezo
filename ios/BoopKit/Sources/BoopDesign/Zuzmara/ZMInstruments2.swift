@@ -23,6 +23,7 @@ public struct ZMRidge: View {
     let dots: [Dot]
     let height: CGFloat
     @Environment(\.zmOnSlate) private var onSlate
+    @Environment(\.zmTopic) private var topic
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var shown = false
 
@@ -50,19 +51,26 @@ public struct ZMRidge: View {
 
     private func crest(_ size: CGSize) -> Path {
         var p = Path()
-        // one vertex per hour, straight segments: the silhouette of a range, not a smoothed wave
+        var last = CGPoint.zero
+        // one vertex per hour (round 2: straight segments, the silhouette of a range)
         let n = hourly.count
+        func at(_ i: Int) -> CGPoint { point(hour: min(EnergyCurveGeometry.startHour + Double(i), EnergyCurveGeometry.endHour), in: size) }
         for i in 0..<n {
-            let h = EnergyCurveGeometry.startHour + Double(i)
-            let pt = point(hour: min(h, EnergyCurveGeometry.endHour), in: size)
-            if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+            let pt = at(i)
+            if i == 0 { p.move(to: pt); last = pt; continue }
+            if ZMLook.classic { p.addLine(to: pt) } else {   // round 3: the day as one calm wave
+                let before = i > 1 ? at(i - 2) : last, after = i + 1 < n ? at(i + 1) : pt
+                p.addCurve(to: pt, control1: CGPoint(x: last.x + (pt.x - before.x) / 6, y: last.y + (pt.y - before.y) / 6),
+                           control2: CGPoint(x: pt.x - (after.x - last.x) / 6, y: pt.y - (after.y - last.y) / 6))
+            }
+            last = pt
         }
         return p
     }
 
     @ViewBuilder private func plot(_ size: CGSize) -> some View {
         let line = crest(size)
-        let ink = ZM.ink(.accent, onSlate: onSlate)
+        let ink = ZM.accent(onSlate: onSlate, topic: topic)
         ZStack(alignment: .topLeading) {
             // the quiet hour guides
             ForEach([12.0, 18.0], id: \.self) { h in
@@ -77,7 +85,7 @@ public struct ZMRidge: View {
                     p.closeSubpath()
                 }
             }
-            .fill(LinearGradient(colors: [ZM.frost.opacity(onSlate ? 0.5 : 0.95), ZM.frost.opacity(0.08)],
+            .fill(LinearGradient(colors: topic.map { [$0.ink.opacity(0.30), $0.ink.opacity(0.03)] } ?? [ZM.frost.opacity(onSlate ? 0.5 : 0.95), ZM.frost.opacity(0.08)],
                                  startPoint: .top, endPoint: .bottom))
             .mask(alignment: .leading) {
                 Rectangle().frame(width: shown ? size.width : 0)

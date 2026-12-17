@@ -114,6 +114,7 @@ public struct ZMAreaSpark: View {
     let band: ClosedRange<Double>?
     let tint: Color?
     @Environment(\.zmOnSlate) private var onSlate
+    @Environment(\.zmTopic) private var topic
     @Environment(\.accessibilityReduceMotion) private var reduce
     @State private var drawn = false
 
@@ -136,7 +137,7 @@ public struct ZMAreaSpark: View {
             let n = max(values.count - 1, 1)
             let x = { (i: Int) in CGFloat(i) / CGFloat(n) * w }
             let y = { (v: Double) in h - CGFloat((v - r.lowerBound) / (r.upperBound - r.lowerBound)) * (h - 10) - 5 }
-            let color = tint ?? ZM.ink(.accent, onSlate: onSlate)
+            let color = tint ?? ZM.accent(onSlate: onSlate, topic: topic)
             let runs = runs()
             ZStack(alignment: .topLeading) {
                 if let band {
