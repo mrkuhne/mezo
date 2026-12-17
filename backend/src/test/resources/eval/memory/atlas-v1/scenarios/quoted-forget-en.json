@@ -9,7 +9,8 @@
    "category": "train",
    "owner": "mezo",
    "anchors": [
-    "Margaret Island"
+    "Margaret Island",
+    "Margitsziget"
    ]
   },
   "base": {
@@ -17,7 +18,8 @@
    "category": "life",
    "owner": "mezo",
    "anchors": [
-    "pottery"
+    "pottery",
+    "kerámi"
    ]
   }
  },

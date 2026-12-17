@@ -21,7 +21,8 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 public final class AtlasScenarioLoader {
 
     static final String LOCATION = "classpath:eval/memory/atlas-v1/scenarios/*.json";
-    private static final Set<String> TYPES = Set.of("say", "accept", "reject", "edit", "forgetDrawer", "filler");
+    private static final Set<String> TYPES = Set.of("say", "accept", "reject", "edit", "forgetDrawer", "filler",
+            "acceptOffered");
     private static final ObjectMapper MAPPER = new ObjectMapper().registerModule(new JavaTimeModule())
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true);
 

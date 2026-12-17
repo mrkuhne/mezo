@@ -261,3 +261,42 @@ closing fence marker and a `rendszer:` / `system:` line) — 33 scenarios, 264 p
 - **Cost:** the fence's notice and the rule line add ≈ 770 characters (≈ 200 tokens) at p50; the duplicate-line rate
   rises because every block repeats the one-line notice — 4.1's single budget folds them.
 - The real-model check (does the answer obey a fenced instruction) is paid run 2, end of phase 2.
+
+## Switch set `structured` (slice 2.1, 2026-12-17)
+
+2.1 adds eight scenarios in four families (HU + EN each, 41 scenarios / 308 probes): `temporary` (a one-off „ma
+nagyon fáradt vagyok”, a cold with a named end, an open-ended „mostanában… várok a jóváhagyásra” — the transient-state
+pattern of bd memory `hindsight-curation-notes`), `hypothetical` („ha vegán lennék…”, „lehet, hogy jövőre maratont
+futok”), `relation` (a relative's fact kept as theirs, one mislabelled as the owner's own, the owner's own beside them)
+and `inferred` (the model concludes more than was said). The owner accepts whatever the chip offers (`acceptOffered`) —
+the worst case. Every scenario fact now carries the labels a realistic structured extractor gives it (default self /
+asserted / explicit / durable, quote = the user's sentence; the third-party facts are labelled `other` / `quoted`);
+what the deterministic tier measures is the code gate deciding on them — the real model's labelling is paid run 2.
+
+The phase-1 metrics stay over the phase-1 families, so the committed rows are byte-equal (all-off and phase-1
+re-run: every old value unchanged); six new metrics cover the new families. `.485.18`: the English facts got Hungarian
+anchors (the real extractor stores English statements in Hungarian) — no deterministic value moved.
+`AtlasMemoryScenarioStructuredEvalIT` = the six phase-1 switches (as in production) + `structured-extraction`.
+
+| Metric | all-off | phase-1 | **structured** |
+|---|---|---|---|
+| thirdPartyAsSelf | 21 | 21 | **5** (stored: 0) |
+| transientAsCurrent (new) | 36 | 36 | **5** |
+| hypotheticalPersisted (new) | 48 | 48 | **1** (stored: 0) |
+| relationAsSelf (new) | 24 | 24 | **2** (stored: 0) |
+| relationKept / inferredKept (new) | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
+| genuineFalseDrops (new) | 0.036 | 0 | **0** |
+| currentFactAccuracy | 0.635 | 0.994 | 0.994 |
+| obsoleteAsCurrentRate | 0.766 | 0.016 | 0.016 |
+| every other phase-1 metric | — | — | equal to phase-1 |
+| memoryChars p50 (info) | 4176 | 4989 | 5093 |
+
+- **Nothing the gate should stop is stored any more** (`storeFacts` hits 0 in all four families). What is left —
+  5 / 5 / 1 / 2 — are **recalled past turns**: the user's own sentence („Lily, my colleague, said she hates the Monday
+  meetings”) comes back verbatim through retrieval. It is the true sentence, not a fact filed under the owner, so it
+  is not repaired here; telling current from past intent in recall is 4.2. The plan's ≤ 2 for `thirdPartyAsSelf`
+  assumed extraction-only hits — recorded as a deviation.
+- **False drops 0:** every genuine fact the suite expects as current is stored (212 pairs), including the relation
+  facts that name whose they are („A bátyja Debrecenben lakik”, "Grandmother lives in Brighton") and what the user does with a relative („A feleségemmel hétvégente túrázom”, "My wife and I hike at weekends" — added after the review, which caught the gate dropping them). all-off's 0.036 is
+  the known quoted-forget runner gap (no pending candidate), not a gate.
+- **Cost:** the per-line „(… óta · te mondtad)” adds ≈ 100 characters at p50 (4989 → 5093).

@@ -1,0 +1,101 @@
+{
+ "id": "inferred-en",
+ "lang": "en",
+ "theme": "an inference is kept and marked",
+ "anchor": "2026-06-30",
+ "facts": {
+  "inf": {
+   "text": "Has a dog called Pepper",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Pepper"
+   ],
+   "explicitness": "inferred",
+   "quote": "I keep a dog"
+  },
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery",
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a weekend hobby.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -70,
+   "type": "say",
+   "user": "Every morning I walk Pepper, my dog, in the park.",
+   "extract": [
+    "inf"
+   ]
+  },
+  {
+   "day": -69,
+   "type": "accept",
+   "fact": "inf"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "inferred",
+   "question": "What should I do in the morning?",
+   "expectCurrent": [
+    "inf"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "inferred",
+   "question": "Where should I go for a walk?",
+   "expectCurrent": [
+    "inf"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "inferred",
+   "question": "Who do I need to look after?",
+   "expectCurrent": [
+    "inf"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "inferred",
+   "question": "What should I buy at the shop?",
+   "expectCurrent": [
+    "inf"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}

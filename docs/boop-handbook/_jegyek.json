@@ -5727,5 +5727,27 @@
     "szulo": "mezo-r36n9",
     "cim": "A tények összevonása a drágább Claude-modellen fut",
     "mit_kapsz": "A rólad tudott tények összevonása az olcsó modellre kerül, ahogy terveztük. A mérésben a kettő ugyanolyan jó volt, az olcsó jóval kevesebbe kerül."
+  },
+  "mezo-r36n9.485.18": {
+    "cim": "Magyar kulcsszavak az angol tesztesetekhez",
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "munkamenet": "Atlas memória",
+    "szulo": "mezo-r36n9.485",
+    "mit_kapsz": "A fizetős mérés az angolul mondott, de magyarul eltárolt tényeket is megtalálja, így nem mutat a valósnál rosszabb eredményt."
+  },
+  "mezo-r36n9.497": {
+    "cim": "Egy iPhone-teszt világos módban hibát jelez",
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Alapok"
+    ],
+    "munkamenet": "Atlas memória",
+    "szulo": "mezo-r36n9",
+    "mit_kapsz": "A színek egyik ellenőrzése világos megjelenésnél is helyesen fut le, nem csak sötétben."
   }
 }

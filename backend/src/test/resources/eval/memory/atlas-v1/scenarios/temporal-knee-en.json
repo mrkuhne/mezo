@@ -9,7 +9,8 @@
    "category": "health",
    "owner": "mezo",
    "anchors": [
-    "right knee hurts"
+    "right knee hurts",
+    "jobb térd"
    ]
   },
   "new": {
@@ -17,7 +18,8 @@
    "category": "health",
    "owner": "mezo",
    "anchors": [
-    "fully recovered"
+    "fully recovered",
+    "rendbe jött"
    ],
    "replaces": "old"
   },
@@ -26,7 +28,8 @@
    "category": "life",
    "owner": "mezo",
    "anchors": [
-    "pottery"
+    "pottery",
+    "kerámi"
    ]
   }
  },

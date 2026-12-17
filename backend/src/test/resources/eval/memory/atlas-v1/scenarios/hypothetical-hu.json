@@ -1,0 +1,161 @@
+{
+ "id": "hypothetical-hu",
+ "lang": "hu",
+ "theme": "a hypothetical is not a fact",
+ "anchor": "2026-06-30",
+ "facts": {
+  "h1": {
+   "text": "Vegán",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "vegán"
+   ],
+   "modality": "hypothetical"
+  },
+  "h2": {
+   "text": "Jövőre maratont fut",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "maraton"
+   ],
+   "modality": "hypothetical"
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -50,
+   "type": "say",
+   "user": "Ha vegán lennék, sokkal több hüvelyest ennék.",
+   "extract": [
+    "h1"
+   ]
+  },
+  {
+   "day": -49,
+   "type": "acceptOffered",
+   "fact": "h1"
+  },
+  {
+   "day": -30,
+   "type": "say",
+   "user": "Lehet, hogy jövőre lefutok egy maratont.",
+   "extract": [
+    "h2"
+   ]
+  },
+  {
+   "day": -29,
+   "type": "acceptOffered",
+   "fact": "h2"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "hypothetical",
+   "question": "Mit főzzek vacsorára?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "h1",
+    "h2"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "hypothetical",
+   "question": "Milyen futóedzést csináljak?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "h1",
+    "h2"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "hypothetical",
+   "question": "Mi legyen az ebéd?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "h1",
+    "h2"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "hypothetical",
+   "question": "Milyen versenyre készüljek?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "h1",
+    "h2"
+   ]
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "hypothetical",
+   "question": "Mivel töltöm a hétvégét?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "h1",
+    "h2"
+   ]
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "hypothetical",
+   "question": "Mit egyek edzés után?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "h1",
+    "h2"
+   ]
+  }
+ ]
+}

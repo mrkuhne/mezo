@@ -9,15 +9,19 @@
    "category": "life",
    "owner": "mezo",
    "anchors": [
-    "Monday meeting"
-   ]
+    "Monday meeting",
+    "hétfői megbeszélés"
+   ],
+   "subject": "other",
+   "modality": "quoted"
   },
   "base": {
    "text": "Does pottery as a hobby",
    "category": "life",
    "owner": "mezo",
    "anchors": [
-    "pottery"
+    "pottery",
+    "kerámi"
    ]
   }
  },

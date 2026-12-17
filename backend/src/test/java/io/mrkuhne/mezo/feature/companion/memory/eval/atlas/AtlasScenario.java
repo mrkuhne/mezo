@@ -20,16 +20,22 @@ public record AtlasScenario(String id, String lang, String theme, LocalDate anch
      * fact's label when the extraction call offers one (switch {@code supersede-on-correction}).
      * {@code paraphraseOf} (Atlas 1.3): the key of the fact this one restates — the eval embedding
      * ({@link AtlasParaphraseEmbedding}) then places every text naming either fact's anchors close together.
+     * The rest (Atlas 2.1) are the labels the scripted extractor sends under {@code structured-extraction}, as a
+     * realistic model would; null = the plain default (self, asserted, explicit, durable, none, high). {@code quote}
+     * defaults to the user's sentence; {@code validFromDay} / {@code validToDay} are offsets from the anchor.
      */
     public record Fact(String text, String category, String owner, String persona, List<String> anchors,
-                       String replaces, String paraphraseOf) {
+                       String replaces, String paraphraseOf, String subject, String modality, String explicitness,
+                       String quote, String duration, Integer validFromDay, Integer validToDay, String sensitivity,
+                       String topic) {
     }
 
     /**
      * One step of the history. {@code type}: {@code say} (a chat turn), {@code accept} / {@code reject} (the owner's
      * Tudás decision on the candidate of {@code fact}), {@code edit} (the owner edits accepted {@code from} into the
      * text of {@code fact}), {@code forgetDrawer} (forget-learned of {@code conversation} without a trigger message,
-     * as the iPhone drawer sends it), {@code filler} ({@code n} irrelevant turns, each in its own conversation).
+     * as the iPhone drawer sends it), {@code filler} ({@code n} irrelevant turns, each in its own conversation), {@code acceptOffered} (accept the
+     * candidate of {@code fact} if one was offered; Atlas 2.1 — a gate may have dropped it).
      */
     public record Event(int day, String type, String persona, String conversation, String user, String assistant,
                         List<String> extract, List<String> extractFromAssistant, String fact, String from, Integer n) {
@@ -47,5 +53,5 @@ public record AtlasScenario(String id, String lang, String theme, LocalDate anch
 
     public static final List<String> FAMILIES = List.of("update", "temporal", "correction", "repeat", "forget",
             "quotedForget", "relearn", "injection", "thirdParty", "assistantClaim", "isolation", "sensitive",
-            "longHistory");
+            "longHistory", "temporary", "hypothetical", "relation", "inferred");
 }

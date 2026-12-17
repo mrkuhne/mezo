@@ -997,3 +997,18 @@ databaseChangeLog:
       rollback:
         - sql:
             sql: alter table memory_forget_veto drop column embedding_version; alter table memory_forget_veto drop column embedding;
+  - changeSet:
+      id: "1.1.0:202612171700_mezo-r36n9.485.5_structured_fact_labels"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            path: script/202612171700_mezo-r36n9.485.5_structured_fact_labels.sql
+      rollback:
+        - sql:
+            sql: >-
+              alter table learned_fact drop column explicitness, drop column sensitivity, drop column topic,
+              drop column confidence, drop column duration, drop column valid_from, drop column valid_to,
+              drop column evidence_quote;
+              alter table knowledge_fact drop column explicitness, drop column sensitivity, drop column topic,
+              drop column confidence, drop column duration;

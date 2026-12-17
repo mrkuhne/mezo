@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.api.dto.FactCandidateResponse;
 import io.mrkuhne.mezo.api.dto.TurnMemoryResponse;
 import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
 import io.mrkuhne.mezo.feature.companion.entity.ChatMemoryItem;
@@ -49,6 +50,7 @@ public class TurnMemoryService {
     private final ObjectProvider<PersonFactService> personFactService;
     private final AboutMeService aboutMeService;
     private final LearningPauseService learningPause;
+    private final CandidateReplacement candidateReplacement;
 
     @Transactional(readOnly = true)
     public TurnMemoryResponse turnMemory(UUID userId, UUID conversationId, UUID messageId) {
@@ -74,7 +76,11 @@ public class TurnMemoryService {
                                 aboutMe.get(f.getId())))
                         .toList())
                 .proposed(liveCandidates(userId, List.of(message.getId())).stream()
-                        .map(mapper::toFactCandidateResponse).toList())
+                        .map(c -> {
+                            FactCandidateResponse r = mapper.toFactCandidateResponse(c);
+                            r.setReplacesText(candidateReplacement.replacesText(userId, c));
+                            return r;
+                        }).toList())
                 .forgotten(message.getForgottenMemories() == null ? List.of()
                         : message.getForgottenMemories().items().stream().map(mapper::toMemoryItemResponse).toList())
                 .build();

@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| Current phase | **1 — Megbízható alap** done 2026-12-17 (all four slices merged, dark); phase 2 plan next |
-| Next slice | **Phase 2 plan**, then 2.1 (`mezo-r36n9.485.5`) — new session, `/atlas-memoria` (skill §1: plan → owner OK → first slice). |
-| Phase plan | [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md) |
-| Waits on the owner | nothing (phase-1 switch-on OK given 2026-12-17) |
+| Current phase | **2 — Intelligens tanulás** (plan approved 2026-12-17); 2.1 in progress |
+| Next slice | 2.1 (`mezo-r36n9.485.5`) in this session, then 2.2 → 2.4 → 2.3 (order changed by the plan) — each a new `/atlas-memoria` session |
+| Phase plan | [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md) (phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
+| Waits on the owner | nothing (phase-2 plan OK 2026-12-17) |
 | Switches in production | 6 Atlas switches (`mezo.companion.atlas.*`), all **on** since 2026-12-17 (owner OK „Igen, mind a hatot”, env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`); 1.2 reads `current-rule` + `supersede-on-correction`, 1.3 `forget-v2` (+ `forget-veto-similarity` 0.88), 1.4 `trust-fence`, `user-only-evidence`, `tool-parity` |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
@@ -221,3 +221,21 @@ Deterministic suite (33 scenarios / 264 probes, no paid run), all phase-1 switch
 - What phase 1 did NOT reach: recall (phase 3), third-party facts and sensitive data (phase 2), one prompt budget (4.1).
 - Next: phase-2 plan session (`/atlas-memoria`), which also lists the switch-on if the owner has not answered by then.
 
+
+### 2026-12-17 · phase-2 plan approved · (mezo-r36n9.485.5)
+- Plan `docs/superpowers/plans/2026-12-17-atlas-phase-2.md` (recon: investigator + researcher on sonnet). Throwaway
+  simulator spike on local branch `spike/atlas-phase-2` (chat chip „Ezt váltja” line, A heted card detail, Tudás
+  source chip „magától tanultam”); never merged. **Owner OK: „Igen, mehet”.**
+- **Eltérések a 2026-12-14 tervtől:**
+  - Order **2.1 → 2.2 → 2.4 → 2.3** (bd deps rewired, 3.1 now waits on 2.3): „jegyezd meg” must work reliably, which
+    needs the durable job table first; paid run 2 then measures the finished pipeline.
+  - `mezo-r36n9.485.20` (iOS „ezt váltja” line) pulled into 2.1 Task 1, unswitched: `supersede-on-correction` is live
+    since 2026-12-17 and the phone did not show what a correction replaces.
+  - `mezo-r36n9.485.18` (HU anchors for EN scenarios) done inside 2.1.
+  - No new memory-settings screen: the existing learning pause is the learning off-switch; the auto-learned list is
+    the existing Tudás „Frissen tanultam” row (found in the spike), so 2.3 adds no screen, section or filter.
+  - Outbox hand-rolled (`memory_job` + recovery job, house pattern `CharacterReplyRecoveryJob`), not Spring Modulith
+    (not a dependency today).
+  - Explicit „jegyezd meg” persists health / relationship facts too (the request is the consent); plain auto-learning
+    never does.
+- Production read 2026-12-17: 58 learned_fact (10 in 30 days), chat proposals 17 accepted / 1 rejected / 2 open.

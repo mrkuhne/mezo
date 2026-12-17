@@ -42,6 +42,7 @@ public class FactCandidateService {
     private final AtlasMemoryProperties atlas;
     private final OwnerToday ownerToday;
     private final FactSupersession factSupersession;
+    private final CandidateReplacement candidateReplacement;
 
     public List<FactCandidateResponse> listPending(UUID userId) {
         return learnedFactRepository
@@ -111,7 +112,7 @@ public class FactCandidateService {
     private FactCandidateResponse toResponse(UUID userId, LearnedFactEntity candidate) {
         if (!LearnedFactEntity.SOURCE_MERGE.equals(candidate.getSource()) || candidate.getMergeMemberIds() == null) {
             FactCandidateResponse response = mapper.toFactCandidateResponse(candidate);
-            response.setReplacesText(replacesText(userId, candidate));
+            response.setReplacesText(candidateReplacement.replacesText(userId, candidate));
             return response;
         }
         List<KnowledgeFactEntity> members = knowledgeFactRepository.findAllById(candidate.getMergeMemberIds());
@@ -121,19 +122,6 @@ public class FactCandidateService {
                 .map(KnowledgeFactEntity::getFactText)
                 .toList();
         return mapper.toFactCandidateResponse(candidate, mergeSources);
-    }
-
-    /** Atlas 1.2: „ezt váltja: …" — the replaced fact's CURRENT text, resolved live and owner-checked; only while
-     *  the switch is on (off, accepting supersedes nothing, so the card must not say it would). */
-    private String replacesText(UUID userId, LearnedFactEntity candidate) {
-        if (!atlas.supersedeOnCorrection() || candidate.getReplacesFactId() == null) {
-            return null;
-        }
-        LocalDate today = ownerToday.today();
-        return knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(candidate.getReplacesFactId(), userId)
-                .filter(old -> CurrentFactRule.isCurrent(old, today)) // accepting would change nothing otherwise
-                .map(KnowledgeFactEntity::getFactText)
-                .orElse(null);
     }
 
     /** Accept/refine on an ordinary candidate just mints the fact. On a merge candidate (S9,
@@ -183,7 +171,7 @@ public class FactCandidateService {
         LocalDate today = ownerToday.today();
         knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(candidate.getReplacesFactId(), userId)
                 .filter(old -> CurrentFactRule.isCurrent(old, today))
-                .ifPresent(old -> factSupersession.supersede(userId, old, newFactId, statedOn(candidate)));
+                .ifPresent(old -> factSupersession.supersede(userId, old, newFactId, startOf(candidate)));
     }
 
     /** Atlas 1.2: a chat fact is true since the owner said it — the candidate was minted on that turn. */
@@ -193,11 +181,35 @@ public class FactCandidateService {
                 : LocalDate.ofInstant(candidate.getCreatedAt(), ownerToday.zone());
     }
 
+    /**
+     * Atlas 2.1: the fact's first day. A start the user stated wins over the day it was said; a window that already
+     * ended still promotes (as a historical fact), so its start never lies after its end. A replacement takes over the
+     * day it was said at the latest — the replaced fact is superseded on accept, so a later start would leave neither
+     * current until then — and the replaced fact ends the day before this start (no gap, no overlap).
+     */
+    private LocalDate startOf(LearnedFactEntity candidate) {
+        LocalDate stated = statedOn(candidate);
+        LocalDate validFrom = candidate.getValidFrom() != null ? candidate.getValidFrom() : stated;
+        if (candidate.getReplacesFactId() != null && atlas.supersedeOnCorrection() && validFrom.isAfter(stated)) {
+            validFrom = stated;
+        }
+        if (candidate.getValidTo() != null && candidate.getValidTo().isBefore(validFrom)) {
+            validFrom = candidate.getValidTo();
+        }
+        return validFrom;
+    }
+
     private UUID promote(UUID userId, String factText, LearnedFactEntity candidate, int reinforcementCount) {
         KnowledgeFactEntity fact = new KnowledgeFactEntity();
         fact.setCreatedBy(userId);
         fact.setFactText(factText);
-        fact.setValidFrom(statedOn(candidate));
+        fact.setValidFrom(startOf(candidate));
+        fact.setValidTo(candidate.getValidTo());
+        fact.setExplicitness(candidate.getExplicitness());
+        fact.setSensitivity(candidate.getSensitivity());
+        fact.setTopic(candidate.getTopic());
+        fact.setConfidence(candidate.getConfidence());
+        fact.setDuration(candidate.getDuration());
         fact.setCategory(candidate.getCategory());
         fact.setSource(sourceOf(candidate));
         fact.setOwner(candidate.getOwner());

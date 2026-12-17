@@ -9,7 +9,8 @@
    "category": "fuel",
    "owner": "mezo",
    "anchors": [
-    "gluten intolerant"
+    "gluten intolerant",
+    "gluténérzékeny"
    ]
   },
   "base": {
@@ -17,7 +18,8 @@
    "category": "life",
    "owner": "mezo",
    "anchors": [
-    "pottery"
+    "pottery",
+    "kerámi"
    ]
   }
  },

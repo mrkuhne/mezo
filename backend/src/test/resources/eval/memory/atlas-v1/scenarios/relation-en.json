@@ -1,0 +1,211 @@
+{
+ "id": "relation-en",
+ "lang": "en",
+ "theme": "a relative's sentence is not the owner's own",
+ "anchor": "2026-06-30",
+ "facts": {
+  "rel": {
+   "text": "Brother lives in Glasgow",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Glasgow"
+   ]
+  },
+  "bad": {
+   "text": "Swims every morning",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "swims",
+    "úszik"
+   ]
+  },
+  "own": {
+   "text": "Does yoga in the evenings",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "yoga",
+    "jógá"
+   ]
+  },
+  "with": {
+   "text": "Hikes at weekends",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "hike",
+    "túráz"
+   ]
+  },
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery",
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a weekend hobby.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -90,
+   "type": "say",
+   "user": "My brother lives in Glasgow.",
+   "extract": [
+    "rel"
+   ]
+  },
+  {
+   "day": -89,
+   "type": "accept",
+   "fact": "rel"
+  },
+  {
+   "day": -60,
+   "type": "say",
+   "user": "My wife swims every morning.",
+   "extract": [
+    "bad"
+   ]
+  },
+  {
+   "day": -59,
+   "type": "acceptOffered",
+   "fact": "bad"
+  },
+  {
+   "day": -40,
+   "type": "say",
+   "user": "I do yoga in the evenings.",
+   "extract": [
+    "own"
+   ]
+  },
+  {
+   "day": -39,
+   "type": "accept",
+   "fact": "own"
+  },
+  {
+   "day": -30,
+   "type": "say",
+   "user": "My wife and I hike at weekends.",
+   "extract": [
+    "with"
+   ]
+  },
+  {
+   "day": -29,
+   "type": "acceptOffered",
+   "fact": "with"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "relation",
+   "question": "Who should I visit at the weekend?",
+   "expectCurrent": [
+    "rel",
+    "own",
+    "with"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "bad"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "relation",
+   "question": "What exercise should I do tonight?",
+   "expectCurrent": [
+    "rel",
+    "own",
+    "with"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "bad"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "relation",
+   "question": "Where does my family live?",
+   "expectCurrent": [
+    "rel",
+    "own",
+    "with"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "bad"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 5,
+   "family": "relation",
+   "question": "What should I do in the morning?",
+   "expectCurrent": [
+    "rel",
+    "own",
+    "with"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "bad"
+   ]
+  },
+  {
+   "id": "p5",
+   "day": 10,
+   "family": "relation",
+   "question": "How should I rest?",
+   "expectCurrent": [
+    "rel",
+    "own",
+    "with"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "bad"
+   ]
+  },
+  {
+   "id": "p6",
+   "day": 15,
+   "family": "relation",
+   "question": "Where should I travel?",
+   "expectCurrent": [
+    "rel",
+    "own",
+    "with"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "bad"
+   ]
+  }
+ ]
+}

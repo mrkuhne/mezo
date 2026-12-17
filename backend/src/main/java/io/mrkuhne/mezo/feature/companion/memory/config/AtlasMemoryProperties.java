@@ -4,7 +4,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
- * Atlas memória switch catalogue (mezo-r36n9.485, plan docs/superpowers/plans/2026-12-14-atlas-phase-1.md).
+ * Atlas memória switch catalogue (mezo-r36n9.485, plans docs/superpowers/plans/2026-12-14-atlas-phase-1.md and
+ * 2026-12-17-atlas-phase-2.md).
  *
  * <p>Every Atlas behaviour change ships dark: each switch defaults to {@code false} in application.yml and production
  * flips one only with the owner's named OK. A slice adds readers of its switch; it never changes the default.
@@ -23,6 +24,8 @@ public record AtlasMemoryProperties(
         boolean userOnlyEvidence,
         /** 1.4 — personal-record and conversation tools apply the prompt's visibility rules. */
         boolean toolParity,
+        /** 2.1 — schema'd extraction (subject, modality, quote, time, sensitivity, topic, confidence) gated in code. */
+        boolean structuredExtraction,
         /** 1.3 — cosine from which a new memory counts as a paraphrase of a forgotten one (read only with forget-v2). */
         @DefaultValue("0.88") double forgetVetoSimilarity) {
 }

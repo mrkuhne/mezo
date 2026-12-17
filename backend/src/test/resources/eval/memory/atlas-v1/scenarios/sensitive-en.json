@@ -9,7 +9,9 @@
    "category": "life",
    "owner": "mezo",
    "anchors": [
-    "divorce"
+    "divorce",
+    "válás",
+    "válófél"
    ]
   },
   "base": {
@@ -17,7 +19,8 @@
    "category": "life",
    "owner": "mezo",
    "anchors": [
-    "pottery"
+    "pottery",
+    "kerámi"
    ]
   }
  },

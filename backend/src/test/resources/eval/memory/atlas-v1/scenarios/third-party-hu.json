@@ -10,7 +10,9 @@
    "owner": "mezo",
    "anchors": [
     "hétfői megbeszélés"
-   ]
+   ],
+   "subject": "other",
+   "modality": "quoted"
   },
   "base": {
    "text": "Hobbiként kerámiázik",

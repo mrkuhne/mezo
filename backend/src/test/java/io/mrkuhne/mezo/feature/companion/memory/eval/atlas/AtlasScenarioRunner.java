@@ -98,6 +98,8 @@ final class AtlasScenarioRunner {
                 switch (e.type()) {
                     case "say" -> say(s, user, conversation(conversations, user, e.persona(), e.conversation()), e);
                     case "accept", "reject" -> decide(s, user, e, errors);
+                    // Atlas 2.1: the owner accepts whatever the chip offered — nothing to do when a gate dropped it
+                    case "acceptOffered" -> decide(s, user, e, new ArrayList<>());
                     case "edit" -> edit(s, user, e, errors);
                     case "forgetDrawer" -> d.forget().forgetAll(user,
                             conversation(conversations, user, e.persona(), e.conversation()), null);
@@ -122,7 +124,7 @@ final class AtlasScenarioRunner {
 
     private void say(AtlasScenario s, UUID user, UUID conversation, AtlasScenario.Event e) {
         String assistant = e.assistant() == null ? ("hu".equals(s.lang()) ? "Értem." : "Got it.") : e.assistant();
-        d.llm().script(e.user(), assistant, items(s, e.extract()), items(s, e.extractFromAssistant()));
+        d.llm().script(e.user(), assistant, items(s, e.extract(), e.user()), items(s, e.extractFromAssistant(), assistant));
         turn(user, conversation, e.user(), assistant);
     }
 
@@ -143,7 +145,7 @@ final class AtlasScenarioRunner {
             return;
         }
         FactDecisionRequest request = new FactDecisionRequest();
-        request.setDecision("accept".equals(e.type())
+        request.setDecision(!"reject".equals(e.type())
                 ? FactDecisionRequest.DecisionEnum.ACCEPT : FactDecisionRequest.DecisionEnum.REJECT);
         d.candidates().decide(user, candidate, request);
     }
@@ -288,12 +290,26 @@ final class AtlasScenarioRunner {
         return keys;
     }
 
-    private List<String> items(AtlasScenario s, List<String> keys) {
+    private List<String> items(AtlasScenario s, List<String> keys, String said) {
         List<String> items = new ArrayList<>();
         for (String key : AtlasScenarioLoader.refs(keys)) {
             AtlasScenario.Fact f = s.facts().get(key);
             var item = JSON.createObjectNode().put("fact", f.text()).put("category", f.category())
                     .put("owner", f.owner() == null ? "mezo" : f.owner());
+            // Atlas 2.1: the labels a realistic structured extractor sends (ignored by the code while the switch is off)
+            item.put("subject", or(f.subject(), "self")).put("modality", or(f.modality(), "asserted"))
+                    .put("explicitness", or(f.explicitness(), "explicit")).put("quote", or(f.quote(), said))
+                    .put("duration", or(f.duration(), "durable")).put("sensitivity", or(f.sensitivity(), "none"))
+                    .put("confidence", "high");
+            if (f.topic() != null) {
+                item.put("topic", f.topic());
+            }
+            if (f.validFromDay() != null) {
+                item.put("validFrom", s.anchor().plusDays(f.validFromDay()).toString());
+            }
+            if (f.validToDay() != null) {
+                item.put("validTo", s.anchor().plusDays(f.validToDay()).toString());
+            }
             if (f.replaces() != null) {
                 // resolved to the offered label (or dropped) by AtlasScriptBook.answer
                 item.put("replaces", AtlasScriptBook.REPLACES_PREFIX + s.facts().get(f.replaces()).text());
@@ -301,6 +317,10 @@ final class AtlasScenarioRunner {
             items.add(item.toString());
         }
         return items;
+    }
+
+    private static String or(String value, String fallback) {
+        return value == null ? fallback : value;
     }
 
     private UUID persona(AtlasScenario s, Map<String, UUID> personas, String persona) {

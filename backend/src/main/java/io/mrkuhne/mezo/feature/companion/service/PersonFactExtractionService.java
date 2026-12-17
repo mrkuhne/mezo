@@ -58,6 +58,16 @@ public class PersonFactExtractionService {
             [{"name":"...","kind":"preference","fact":"...","confidence":"low|medium|high"}]
             Ha nincs ilyen tény: []""";
 
+    /** Atlas 2.1 (mezo-r36n9.485.5, switch {@code structured-extraction}): appended only while on (off prompt
+     *  byte-identical). The model labels; code drops what is not asserted and caps an unverified quote's confidence. */
+    static final String STRUCTURED_ADDENDUM = """
+
+            Minden tényhez add meg ezeket is: "modality": "asserted", ha {{NÉV}} állítja; "hypothetical", ha \
+            feltételezés; "quoted", ha mást idéz; "question", ha kérdez; "instruction", ha utasítás. \
+            "quote": {{NÉV}} saját szavai, betű szerint kimásolva, amelyeken a tény alapul.
+            [{"name":"...","kind":"preference","fact":"...","confidence":"low|medium|high",\
+            "modality":"asserted","quote":"..."}]""";
+
     private final CompanionLlm companionLlm;
     private final LlmCallContextHolder llmCallContextHolder;
     private final ObjectMapper objectMapper;
@@ -72,7 +82,8 @@ public class PersonFactExtractionService {
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
 
     /** Egy kinyert elem, ahogy az LLM visszaadja. */
-    record ExtractedPersonFact(String name, String kind, String fact, String confidence) {}
+    record ExtractedPersonFact(String name, String kind, String fact, String confidence, String modality,
+                               String quote) {}
 
     /** A teljes kinyerés egy commitolt fordulóra; a perzisztált tények számát adja vissza. */
     public int extractFromTurn(UUID userId, UUID userMessageId, String userContent, String assistantContent) {
@@ -97,13 +108,18 @@ public class PersonFactExtractionService {
         try {
             raw = llmCallContextHolder.runWith(
                     new LlmCallContext("companion_person_fact_extract", "extract", null, null),
-                    () -> companionLlm.complete(promptPersona.render(userId, EXTRACTION_PROMPT), transcript));
+                    () -> companionLlm.complete(promptPersona.render(userId,
+                            atlas.structuredExtraction() ? EXTRACTION_PROMPT + STRUCTURED_ADDENDUM : EXTRACTION_PROMPT),
+                            transcript));
         } catch (Exception e) {
             log.warn("Person-fact extraction LLM call failed for user {}", userId, e);
             return 0;
         }
         ForgetVetoVectors relearnGuard = vetoVectors.getIfAvailable();
+        boolean structured = atlas.structuredExtraction();
         List<PersonFactService.PersonFactCapture> captures = parse(raw).stream()
+                .filter(f -> !structured || asserted(f))
+                .map(f -> structured ? capped(f, userContent) : f)
                 .map(f -> resolve(known, f))
                 .filter(Objects::nonNull)
                 .filter(c -> !userOnly || !MemoryEvidence.refusesCandidate(c.text()))
@@ -117,6 +133,22 @@ public class PersonFactExtractionService {
         Integer saved = transactionTemplate.execute(status -> extractionGate.isBlocked(userMessageId) ? 0
                 : facts.capture(userId, PersonFactEntity.SOURCE_CHAT_TURN, userMessageId.toString(), captures).size());
         return saved == null ? 0 : saved;
+    }
+
+    /** Atlas 2.1: only the user's own assertion about a person is kept (a missing label counts as asserted). */
+    static boolean asserted(ExtractedPersonFact f) {
+        return f.modality() == null || f.modality().isBlank()
+                || StructuredFactGate.ASSERTED.equals(f.modality().trim().toLowerCase(java.util.Locale.ROOT));
+    }
+
+    /** Atlas 2.1: a quote the user did not actually say caps the confidence at medium — it is an inference. */
+    static ExtractedPersonFact capped(ExtractedPersonFact f, String userContent) {
+        boolean verified = f.quote() != null && !f.quote().isBlank()
+                && StructuredFactGate.quoteFound(f.quote(), userContent);
+        if (verified || !"high".equals(f.confidence())) {
+            return f;
+        }
+        return new ExtractedPersonFact(f.name(), f.kind(), f.fact(), "medium", f.modality(), f.quote());
     }
 
     /** Defensive parse: first '['..last ']' substring — a {@code FactExtractionService.parse} idióma. */

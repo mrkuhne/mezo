@@ -70,3 +70,21 @@ Not covered (by design or later): the forget request's own envelope keeps the li
 receipt on the iPhone); tool results stored with a later, unforgotten reply are still replayed in history (→ 1.4);
 a raw message the user restates in a later conversation stays in that conversation's own
 transcript; the threshold is tuned on paid eval run 2 (end of phase 2) — the deterministic suite simulates paraphrase.
+
+## What never becomes a candidate (2.1, `mezo-r36n9.485.5`, switch `structured-extraction`)
+
+The extractor labels each fact; `StructuredFactGate` (code) decides. Dropped before any `learned_fact` row exists,
+logged by reason only (never the text):
+
+| Reason | When | Example („például”) |
+|---|---|---|
+| `subject` | the model says it is about someone else (`other`) or cannot tell (`unclear`) | „Lili utálja a hétfői megbeszéléseket” |
+| `third-party` | the user's words open with a relative in the bare possessive („a feleségem…”, "my wife…") but the fact does not say whose it is — the model filed someone else's trait as the owner's. „A feleségemmel futok” and "my wife and I…" are the user's own | „A feleségem minden reggel úszik” → „Minden reggel úszik” |
+| `modality` | `hypothetical`, `quoted`, `question`, `instruction` | „Ha vegán lennék…” |
+| `event` | a one-off happening, not a lasting fact | „Ma nagyon fáradt vagyok” |
+| `temporary-without-end` | a temporary state with no end the user named | „Mostanában sokat dolgozom” |
+
+Kept but marked: a quote not found in the user's words makes the fact `inferred` (shown to the model as
+„feltételezés”); a temporary state with an end gets `valid_to`, so the current rule retires it on that day. With
+`trust-fence` on as well, every facts-always line names since when and from whom („(2026-11 óta · te mondtad)”).
+A missing label defaults to self / asserted / durable — an older model answer still works; an unknown subject reads as self, an unknown modality as not asserted. Relation words: possessive forms generated from a noun list, with a case ending only from a fixed list (so „paradicsom”, „születtem”, „kedvesen” are not relatives).

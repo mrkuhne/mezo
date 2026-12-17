@@ -106,6 +106,33 @@ public class KnowledgeFactEntity extends OwnedEntity {
     @Column(name = "valid_to")
     private LocalDate validTo;
 
+    /** Atlas 2.1 (mezo-r36n9.485.5, copied from the accepted candidate): explicit | inferred — explicit only when the quote was
+     *  found in the user's own words. Null on rows written before 2.1 or with the switch off ("unknown"). */
+    @Pattern(regexp = "explicit|inferred")
+    @Column(name = "explicitness", length = 10)
+    private String explicitness;
+
+    /** Atlas 2.1: none | relationship | health | special — raised by code from the category and word lists, never
+     *  lowered below the model's label. */
+    @Pattern(regexp = "none|relationship|health|special")
+    @Column(name = "sensitivity", length = 16)
+    private String sensitivity;
+
+    /** Atlas 2.1: the closed topic tag (d-2026-12-14-nincs-projekt-memoria), owner fallback when the model gave none. */
+    @Pattern(regexp = "edzes|etkezes|alvas|egeszseg|kapcsolatok|munka|szabadido|egyeb")
+    @Column(name = "topic", length = 16)
+    private String topic;
+
+    /** Atlas 2.1: the model's own confidence (high | medium | low); null when it gave none. */
+    @Pattern(regexp = "high|medium|low")
+    @Column(name = "confidence", length = 8)
+    private String confidence;
+
+    /** Atlas 2.1: durable | temporary (a temporary fact always carries an end). */
+    @Pattern(regexp = "durable|temporary")
+    @Column(name = "duration", length = 10)
+    private String duration;
+
     /** A superseded fact stays auditable but ordinary retrieval excludes it. */
     @Column(name = "superseded_by", columnDefinition = "uuid")
     private UUID supersededBy;

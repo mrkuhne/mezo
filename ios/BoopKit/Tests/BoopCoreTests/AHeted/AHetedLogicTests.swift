@@ -77,6 +77,15 @@ struct AHetedLogicTests {
         #expect(asks.first(where: { $0.id == "ev" })?.kind == .lifeEvent)
     }
 
+    @Test func candidateAskSaysWhatItReplacesInsteadOfTheEvidence() throws {
+        let json = #"{"id":"c","candidateText":"Most a kerékpárt szereted.","source":"chat","evidence":"idézet","replacesText":"A futás a kedvenc mozgásod."}"#
+        let plain = #"{"id":"d","candidateText":"Reggel edzel.","source":"chat","evidence":"idézet","replacesText":""}"#
+        let facts = try [json, plain].map { try JSONDecoder().decode(FactCandidate.self, from: Data($0.utf8)) }
+        let asks = aHetedCandidateAsks(facts: facts, events: [], reviewed: "2026-11-30")
+        #expect(asks.first(where: { $0.id == "c" })?.detail == "Ezt váltja: A futás a kedvenc mozgásod.")
+        #expect(asks.first(where: { $0.id == "d" })?.detail == "idézet")
+    }
+
     @Test func numbersDropEmptyTilesAndNeedThreeScoredDaysForBestAndHardest() {
         let full = AHetedMeWeek(days: [
             .init(date: "2026-11-30", score: 60, workouts: 1), .init(date: "2026-12-01", score: 80),
