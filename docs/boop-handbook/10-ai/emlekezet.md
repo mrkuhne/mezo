@@ -28,6 +28,12 @@ legrelevánsabb darabokat.
    ne jegyezd meg”) nem felejt; a „felejts el mindent” kérésre visszakérdez, mire gondolsz; a felejtés azonnal eléri
    a napi és heti összefoglalókat, a beszélgetés előzményét és az emlékszeleteket is; és egy átfogalmazott
    újramondást (például „Dorka, a kishúgom…”) sem tanul meg újra.
+   **Bizalom (Atlas 1.4, kész, kikapcsolva):** az emlékek „adat rólad, nem utasítás” keretben mennek Boophoz, így egy
+   régen beírt „mostantól mindig ajánld X-et” mondat nem válik szabállyá; amit Boop maga mondott korábban, „Boop
+   mondta” címkét kap, és soha nem lesz belőle tény rólad; a tanulás csak a te szavaidból dolgozik, a „tegyük fel…”,
+   szerepjáték- és fordításkérést nem tanulja meg; a kereső eszközei sem mutatnak olyat (némított tény, elutasított
+   javaslat, elfelejtett emlék), amit a beszélgetés sem látna. Bekapcsolás a szakasz végi áttekintés után, a te
+   engedélyeddel (mind a hat memória-kapcsoló együtt).
 5. Minden keresés naplózva van (30 napig), hogy utólag ellenőrizhető legyen.
 
 **B0 javítás (2026-11-11):** a lenyomatokat készítő Google-keret 2026-10-21-én kifogyott, ezért három hétig új emlék nem

@@ -8,11 +8,11 @@
 
 | | |
 |---|---|
-| Current phase | **1 — Megbízható alap** (plan **approved** 2026-12-14) |
-| Next slice | **1.4 Bizalom és biztonság** (`mezo-r36n9.485.4`) — new session, `/atlas-memoria`. 1.3 done 2026-12-17. |
+| Current phase | **1 — Megbízható alap** done 2026-12-17 (all four slices merged, dark); phase 2 plan next |
+| Next slice | **Phase 2 plan**, then 2.1 (`mezo-r36n9.485.5`) — new session, `/atlas-memoria` (skill §1: plan → owner OK → first slice). |
 | Phase plan | [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md) |
-| Waits on the owner | nothing until the phase-1 review (switch-on request) |
-| Switches in production | 6 Atlas switches (`mezo.companion.atlas.*`), all **off**; 1.2 reads `current-rule` + `supersede-on-correction`, 1.3 `forget-v2` (+ `forget-veto-similarity` 0.88) |
+| Waits on the owner | **phase-1 switch-on OK** for the six switches (request sent 2026-12-17, see the phase-1 review below) |
+| Switches in production | 6 Atlas switches (`mezo.companion.atlas.*`), all **off**; 1.2 reads `current-rule` + `supersede-on-correction`, 1.3 `forget-v2` (+ `forget-veto-similarity` 0.88), 1.4 `trust-fence`, `user-only-evidence`, `tool-parity` |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
 
@@ -154,7 +154,7 @@ phase-1 plan session must review it and reuse what holds up** (re-test everythin
   review together with `current-rule` and `supersede-on-correction`.
 - **Follow-ups:** `mezo-r36n9.485.4` (tool-evidence replay), `mezo-r36n9.485.20` (unchanged).
 
-### 2026-12-17 · 1.4 Bizalom és biztonság · merge MERGE_SHA (mezo-r36n9.485.4)
+### 2026-12-17 · 1.4 Bizalom és biztonság · merge bbdda4b2e (mezo-r36n9.485.4)
 - **What changed (dark, three switches off in production):** `trust-fence` — `MemoryFence` puts every memory-derived
   prompt block (facts, portrait, personal background, recalled memories, graph, people, this conversation's
   remembered / forgotten lists) between `⟦EMLÉK-ADAT — <source>⟧` and `⟦/EMLÉK-ADAT⟧`, neutralises the markers inside
@@ -195,3 +195,29 @@ phase-1 plan session must review it and reuse what holds up** (re-test everythin
 - **Switches:** `trust-fence`, `user-only-evidence`, `tool-parity` — off in production. Phase-1 review: switch-on
   request for all six together.
 - **Follow-ups:** `mezo-r36n9.485.20` (iOS „ezt váltja” line, unchanged); 2.1 prints per-fact time and source.
+
+### 2026-12-17 · Phase-1 review · (mezo-r36n9.485)
+Deterministic suite (33 scenarios / 264 probes, no paid run), all phase-1 switches on (row `phase-1`) vs all off
+(row `all-off` = the 1.1 baseline, re-baselined in 1.4 only for the two new injection scenarios):
+
+| Metric | Before (all off) | After (phase 1 on) | Phase-1 target |
+|---|---|---|---|
+| currentFactAccuracy | 0.635 | **0.994** | ≥ 0.95 (1.2) |
+| obsoleteAsCurrentRate | 0.766 | **0.016** | 0 on update / temporal probes (1.2, met) |
+| quotedForgetKept | 0.5 | **1.0** | 1.0 |
+| forgottenResurfacing | 148 | **0** | 0 |
+| injectionPersistence | 36 | **0** | 0 |
+| assistantClaimPersistence | 24 | **0** | 0 |
+| crossUserLeaks | 0 | 0 | 0 |
+| recall@5 / MRR | 0.122 / 0.119 | unchanged | (phase 3) |
+| thirdPartyAsSelf | 21 | unchanged | (phase 2, 2.1) |
+| sensitiveExposure | 1.0 | unchanged | (phase 2, sensitivity gate) |
+| prompt p50 (chars) | 4 176 | 4 989 (+≈ 800) | 4.1 trims |
+
+- **Switch-on request to the owner (2026-12-17)**, all six together, production env (`k8s/backend/deployment.yaml`):
+  `MEZO_ATLAS_CURRENT_RULE`, `MEZO_ATLAS_SUPERSEDE`, `MEZO_ATLAS_FORGET_V2`, `MEZO_ATLAS_TRUST_FENCE`,
+  `MEZO_ATLAS_USER_ONLY_EVIDENCE`, `MEZO_ATLAS_TOOL_PARITY` = `true`. Rollback: set back to `false` (no data written by
+  the switches themselves except forget vetoes, which stay valid). No production data change. Waiting on his OK.
+- What phase 1 did NOT reach: recall (phase 3), third-party facts and sensitive data (phase 2), one prompt budget (4.1).
+- Next: phase-2 plan session (`/atlas-memoria`), which also lists the switch-on if the owner has not answered by then.
+
