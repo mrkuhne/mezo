@@ -28,7 +28,7 @@
 - **Amit elindíthat vagy felülírhat, azt előbb megnézheti**; a gombok alul vannak (`mezo-r36n9.177`).
 - **Vissza lehet lépni** minden többlépéses folyamatban („nem tudok visszalépni”, #226).
 - **Finom mozgás és rezgés**, ahol értéket állít; a jelző azonnal kövesse az ujját (2026-12-10, #204).
-- **Látható változást a szimulátorban mutass**, kérés nélkül.
+- **Látható változást a szimulátorban mutass**, kérés nélkül (`mezo-0jznu`).
 - **Minden meglévő funkció marad**, amikor a kinézet változik („anélkül, hogy bármi elveszne”, 2026-12-12).
 
 ## Soha
@@ -39,7 +39,7 @@
 - **Kategóriacím, amit a tartalom úgyis elárul** („nem kell kiírni, hogy Szokások”, 2026-12-13).
 - **Alcím minden alá**, sablonos dicséret vagy töltelékmondat („Jó nap volt”, 2026-12-13).
 - **Ugyanaz az értesítésjel minden kártyán** (2026-12-13).
-- **Emoji**, rendszerikon a saját rajzok helyett, „Mezo” a feliratokban.
+- **Emoji**, rendszerikon a saját rajzok helyett (#208), „Mezo” a feliratokban (#260).
 
 ## Szövegek
 - Magyar, emberi, rövid. Statisztika helyett egész mondat arról, mit jelent neki (#237).
