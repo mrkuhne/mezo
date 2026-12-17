@@ -890,7 +890,7 @@
     },
     "kezikonyv:10-ai/melyik-ai-mire": {
       "page_id": "4168968e-752b-817d-bec8-d89cac8ee5a1",
-      "hash": "a18b75ef62db"
+      "hash": "a1f7f60c8c16"
     },
     "kezikonyv:10-ai/mintak-es-hipotezisek": {
       "page_id": "4168968e-752b-814a-8a80-ecea9b41aeab",
@@ -6386,7 +6386,7 @@
     },
     "jegyek:mezo-wh7df": {
       "page_id": "4398968e-752b-81b6-8349-f4278be29a20",
-      "hash": "f5802cd60424"
+      "hash": "240d4ffd6c92"
     },
     "jegyek:mezo-r36n9.488": {
       "page_id": "4398968e-752b-81d9-a0a8-de5a73b94f7e",
@@ -6419,6 +6419,18 @@
     "kiadasok:5efba242f": {
       "page_id": "4398968e-752b-81e1-bf53-d88270de820d",
       "hash": "19bcd6f4c83b"
+    },
+    "jegyek:mezo-r36n9.491": {
+      "page_id": "4398968e-752b-819e-b3d8-ed83582a3772",
+      "hash": "b20a9ac00928"
+    },
+    "jegyek:mezo-r36n9.490": {
+      "page_id": "4398968e-752b-8151-bdc7-e9a79de621bf",
+      "hash": "2726db40ec0c"
+    },
+    "kiadasok:a4cb1c4cf": {
+      "page_id": "4398968e-752b-812d-bcaa-d2df74dd6372",
+      "hash": "059e3e248a08"
     }
   }
 }
