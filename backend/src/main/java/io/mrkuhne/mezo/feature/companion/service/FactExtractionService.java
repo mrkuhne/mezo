@@ -107,6 +107,9 @@ public class FactExtractionService {
     private final ObjectProvider<PersonFactService> personFactService;
     private final AtlasMemoryProperties atlas;
     private final OwnerToday ownerToday;
+    /** Atlas 1.3 (forget-v2): the semantic relearn guard and the forget it triggers — lazy, both fail-open. */
+    private final ObjectProvider<ForgetVetoVectors> vetoVectors;
+    private final ObjectProvider<ChatForgetService> chatForget;
 
     /** One extracted item as the LLM returns it; {@code replaces} is an Atlas 1.2 label proposal ("F3"), or null. */
     record ExtractedFact(String fact, String category, String owner, String replaces) {}
@@ -157,6 +160,8 @@ public class FactExtractionService {
         // silent — no candidate, no reinforcement.
         Set<String> vetoed = vetoedFactTextKeys(userId);
         boolean personMemory = personFactService.getIfAvailable() != null;
+        ForgetVetoVectors relearnGuard = atlas.forgetV2() ? vetoVectors.getIfAvailable() : null;
+        boolean relearned = false;
         int persisted = 0;
         for (ExtractedFact fact : extracted) {
             if (persisted >= properties.extraction().maxCandidatesPerTurn()) {
@@ -185,6 +190,10 @@ public class FactExtractionService {
             if (vetoed.contains(MemoryForgetVetoEntity.factTextVetoKey(fact.fact()))) {
                 continue; // the user made Mezo forget this text
             }
+            if (relearnGuard != null && relearnGuard.relearns(userId, fact.fact())) {
+                relearned = true; // Atlas 1.3: a paraphrase of something forgotten — silent, like the exact veto
+                continue;
+            }
             if (personMemory && namesAKnownPerson(userId, fact.fact())) {
                 continue; // mezo-d6ivw.13 person first: the person memory owns it (no duplicate chip)
             }
@@ -203,6 +212,13 @@ public class FactExtractionService {
                     "„" + candidate.getCandidateText() + "” — a beszélgetésből emeltem ki.",
                     AppNotificationKind.FACT_CANDIDATE.deeplink(), candidate.getId(),
                     "fact_candidate:" + candidate.getId());
+        }
+        if (relearned) {
+            // the message restates forgotten knowledge: it is treated as forgotten too (no tool read, no episode)
+            ChatForgetService forget = chatForget.getIfAvailable();
+            if (forget != null) {
+                forget.forgetRelearned(userId, userMessageId);
+            }
         }
         return persisted;
     }

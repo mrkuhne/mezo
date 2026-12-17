@@ -65,6 +65,8 @@ public class PersonFactExtractionService {
     private final ObjectProvider<PersonFactService> personFactService;
     private final MessageExtractionGate extractionGate;
     private final TransactionTemplate transactionTemplate;
+    /** Atlas 1.3 (forget-v2): a person fact that paraphrases a forgotten one is dropped silently. */
+    private final ObjectProvider<ForgetVetoVectors> vetoVectors;
 
     /** Egy kinyert elem, ahogy az LLM visszaadja. */
     record ExtractedPersonFact(String name, String kind, String fact, String confidence) {}
@@ -92,9 +94,11 @@ public class PersonFactExtractionService {
             log.warn("Person-fact extraction LLM call failed for user {}", userId, e);
             return 0;
         }
+        ForgetVetoVectors relearnGuard = vetoVectors.getIfAvailable();
         List<PersonFactService.PersonFactCapture> captures = parse(raw).stream()
                 .map(f -> resolve(known, f))
                 .filter(Objects::nonNull)
+                .filter(c -> relearnGuard == null || !relearnGuard.relearns(userId, c.text()))
                 .toList();
         if (captures.isEmpty()) {
             return 0;

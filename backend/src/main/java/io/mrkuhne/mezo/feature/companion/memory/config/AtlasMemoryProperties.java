@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.memory.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
  * Atlas memória switch catalogue (mezo-r36n9.485, plan docs/superpowers/plans/2026-12-14-atlas-phase-1.md).
@@ -21,5 +22,7 @@ public record AtlasMemoryProperties(
         /** 1.4 — fact and person extraction see only the user's own words, never Boop's reply. */
         boolean userOnlyEvidence,
         /** 1.4 — personal-record and conversation tools apply the prompt's visibility rules. */
-        boolean toolParity) {
+        boolean toolParity,
+        /** 1.3 — cosine from which a new memory counts as a paraphrase of a forgotten one (read only with forget-v2). */
+        @DefaultValue("0.88") double forgetVetoSimilarity) {
 }

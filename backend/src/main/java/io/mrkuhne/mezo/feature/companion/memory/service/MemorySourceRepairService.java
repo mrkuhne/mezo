@@ -20,13 +20,7 @@ public class MemorySourceRepairService {
     private final MemoryPlatformProperties properties;
 
     public int repair(UUID owner, LocalDate through, int budget) {
-        for (var source : query.orphaned(owner, budget)) {
-            try {
-                writer.suppress(owner, source.kind(), source.id());
-            } catch (RuntimeException failure) {
-                log.warn("Canonical source suppression failed for {} {}", source.kind(), source.id(), failure);
-            }
-        }
+        suppressOrphans(owner, budget);
         int repaired = 0;
         for (var source : query.changed(owner, through, properties.servingEmbeddingVersion(), budget)) {
             try {
@@ -39,5 +33,20 @@ public class MemorySourceRepairService {
             }
         }
         return repaired;
+    }
+
+    /** The orphan half of the nightly repair: every active item whose source is gone or forgotten is suppressed (its
+     *  vectors removed). Atlas 1.3 (forget-v2) runs it right after a forget, so "suppressed" is not a night away. */
+    public int suppressOrphans(UUID owner, int budget) {
+        int suppressed = 0;
+        for (var source : query.orphaned(owner, budget)) {
+            try {
+                writer.suppress(owner, source.kind(), source.id());
+                suppressed++;
+            } catch (RuntimeException failure) {
+                log.warn("Canonical source suppression failed for {} {}", source.kind(), source.id(), failure);
+            }
+        }
+        return suppressed;
     }
 }

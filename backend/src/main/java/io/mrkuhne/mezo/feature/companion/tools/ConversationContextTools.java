@@ -4,6 +4,7 @@ import io.mrkuhne.mezo.feature.companion.CharacterPromptSource;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.config.ConversationProperties;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
+import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import io.mrkuhne.mezo.feature.companion.service.PersonalMemorySearchService;
 import io.mrkuhne.mezo.feature.companion.reflection.service.ReflectionPromptBlock;
 import io.mrkuhne.mezo.feature.companion.repository.AiConversationRepository;
@@ -46,6 +47,7 @@ public class ConversationContextTools {
     private final CompanionProperties companionProperties;
     /** Boop B3 (mezo-r36n9.13): scope=today is the owner's day, not the server's. */
     private final OwnerToday ownerToday;
+    private final AtlasMemoryProperties atlas;
 
     @Tool(name = "get_personal_context", description = "Személyes háttér rövid, korlátozott összefoglalója; nem a teljes adattár. "
             + "scope=facts (alapértelmezés): megerősített tények — ezek MÁR a kontextusodban vannak "
@@ -111,8 +113,11 @@ public class ConversationContextTools {
         if (index > Integer.MAX_VALUE / pageSize) {
             return "Az oldalszám túl nagy.";
         }
-        var rows = messages.findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtDesc(
-                conversation, user, PageRequest.of(index, pageSize));
+        // Atlas 1.3 (forget-v2): the paged history read hides forgotten turns exactly like the model's window
+        var rows = atlas.forgetV2()
+                ? messages.historyForModel(conversation, user, PageRequest.of(index, pageSize))
+                : messages.findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtDesc(
+                        conversation, user, PageRequest.of(index, pageSize));
         StringBuilder result = new StringBuilder("Beszélgetési előzmény; page=" + index + "\n");
         // Leave room for timestamps, roles and continuation instructions inside the tool's
         // result budget; every message on a page remains reachable via messageOffset.

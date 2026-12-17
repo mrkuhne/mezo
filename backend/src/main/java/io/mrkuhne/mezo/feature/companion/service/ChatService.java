@@ -733,13 +733,18 @@ public class ChatService {
     private RoutedContext routeAndAssemble(UUID userId, AiConversationEntity conversation,
             String userContent, List<Turn> history, LocalDate today, List<ChatMemoryItem> forgotten) {
         PeopleRecall.Result people = recallPeople(userId, userContent, today);
-        String blocks = memoryBlocks(userId, conversation, forgotten, people.block());
+        // Atlas 1.3 (forget-v2): "felejtsd el mindent" forgets nothing and asks which scope — answered without memories
+        boolean askScope = chatForgetService.intent(userContent) == ForgetIntent.Verdict.ASK_SCOPE;
+        String blocks = askScope
+                ? chatMemoryBlocks.forgetScopeBlock(userId) + chatMemoryBlocks.pauseBlock(userId)
+                : memoryBlocks(userId, conversation, forgotten, people.block());
         if (conversationProperties.enabled()) {
             // mezo-r36n9.18: Boop searches memory before every question again ("mindig keres, mint régen").
             // Only the [Emlékek] block and (mezo-r36n9.321) the question's [Összefüggések] graph slice join the
             // context — facts are rendered whole by conversationContext. mezo-r36n9.371: which facts the answer
             // used is decided after the answer by AnswerAttribution, no longer by text similarity here.
-            ChatMemoryPayload memory = conversationRecall(userId, conversation, userContent, history, today);
+            ChatMemoryPayload memory = askScope ? ChatMemoryPayload.empty()
+                    : conversationRecall(userId, conversation, userContent, history, today);
             // mezo-r36n9.391: facts + the experts' dossier change rarely, so they ride the STABLE system prompt
             // (the provider's cached prefix) instead of the volatile context after „Ma” and the memories
             String stable = stableContext(userId);
@@ -748,7 +753,7 @@ public class ChatService {
                             memory.memoriesBlock() + memory.graphBlock() + blocks), people, stable);
         }
         TurnGear gear = turnGearRouter.route(userContent);
-        ChatMemoryPayload memory = gear == TurnGear.CHAT
+        ChatMemoryPayload memory = gear == TurnGear.CHAT || askScope
                 ? ChatMemoryPayload.empty()
                 : chatMemoryContextAdapter.resolve(
                         userId, conversation.getId(), userContent, history, today);
@@ -839,7 +844,8 @@ public class ChatService {
      *  forget request, the forgotten items (possibly empty) when it is. Runs BEFORE the user row
      *  is persisted, so "the latest turn" is always an earlier one. */
     private List<ChatMemoryItem> forgetIfAsked(UUID userId, UUID conversationId, String content) {
-        return ForgetIntent.matches(content) ? chatForgetService.forgetLatest(userId, conversationId) : null;
+        return chatForgetService.intent(content) == ForgetIntent.Verdict.FORGET_LATEST
+                ? chatForgetService.forgetLatest(userId, conversationId) : null;
     }
 
     /** S8: every memory-honesty block of the volatile half, in one place. */
@@ -1197,10 +1203,13 @@ public class ChatService {
     }
 
     private List<AiMessageEntity> loadWindow(UUID userId, UUID conversationId) {
-        return messageRepository
-                .findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtDesc(
-                        conversationId, userId, PageRequest.of(0, conversationProperties.enabled()
-                                ? conversationProperties.historyMessages() : properties.chat().historyWindow()))
+        PageRequest page = PageRequest.of(0, conversationProperties.enabled()
+                ? conversationProperties.historyMessages() : properties.chat().historyWindow());
+        // Atlas 1.3 (forget-v2): a forgotten turn — the blocked user row and its paired reply — leaves the model's window
+        return (chatForgetService.hidesForgottenHistory()
+                ? messageRepository.historyForModel(conversationId, userId, page)
+                : messageRepository.findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtDesc(
+                        conversationId, userId, page))
                 .reversed();
     }
 

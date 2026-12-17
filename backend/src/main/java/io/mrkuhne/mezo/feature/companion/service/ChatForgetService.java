@@ -4,6 +4,7 @@ import io.mrkuhne.mezo.api.dto.FactDecisionRequest;
 import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
 import io.mrkuhne.mezo.feature.companion.entity.ChatMemoryItem;
 import io.mrkuhne.mezo.feature.companion.entity.ForgottenMemoriesEnvelope;
+import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.people.service.MentionDetectionService;
@@ -42,6 +43,22 @@ public class ChatForgetService {
     private final AboutMeService aboutMeService;
     private final ObjectProvider<PersonFactService> personFactService;
     private final ObjectProvider<MentionDetectionService> mentionDetectionService;
+    private final AtlasMemoryProperties atlas;
+    private final OwnerToday ownerToday;
+
+    /** What the chat message asks of memory. Atlas 1.3: {@code forget-v2} off = the v1 Hungarian pre-screen,
+     *  byte-identical; on = {@link ForgetIntent#classify} (English, quote guard, scope question). */
+    public ForgetIntent.Verdict intent(String content) {
+        if (atlas.forgetV2()) {
+            return ForgetIntent.classify(content);
+        }
+        return ForgetIntent.matches(content) ? ForgetIntent.Verdict.FORGET_LATEST : ForgetIntent.Verdict.NONE;
+    }
+
+    /** Atlas 1.3 ({@code forget-v2}): the model's history drops forgotten turns. */
+    public boolean hidesForgottenHistory() {
+        return atlas.forgetV2();
+    }
 
     /** Forgets what the IMMEDIATELY PRECEDING user message of the conversation learned (owner
      *  ruling 2026-09-28: never walks back to an older turn — "ezt" means the last thing said).
@@ -59,7 +76,25 @@ public class ChatForgetService {
         block(preceding);
         forgetMentions(userId, List.of(preceding));
         // read AFTER the row lock: an extraction that committed meanwhile is included
-        return forgetItems(userId, turnMemoryService.liveItemsOf(userId, List.of(preceding)));
+        List<ChatMemoryItem> forgotten = forgetItems(userId, turnMemoryService.liveItemsOf(userId, List.of(preceding)));
+        announce(userId, List.of(preceding), forgotten);
+        return forgotten;
+    }
+
+    /**
+     * Atlas 1.3 ({@code forget-v2}): extraction found that this user message restates something the user made Boop
+     * forget (the semantic relearn guard). The raw message leaves memory like a forgotten turn — blocked (no tool read,
+     * no episode, no recall), its mentions forgotten, the propagation run — while candidates the same extraction judged
+     * new stay proposed: only the restated part was forgotten. Joins the extraction's transaction.
+     */
+    @Transactional
+    public void forgetRelearned(UUID userId, UUID userMessageId) {
+        if (!atlas.forgetV2()) {
+            return;
+        }
+        block(userMessageId);
+        forgetMentions(userId, List.of(userMessageId));
+        announce(userId, List.of(userMessageId), List.of());
     }
 
     /** What "Mindent ebből a beszélgetésből?" would forget — every still-live item. */
@@ -82,6 +117,7 @@ public class ChatForgetService {
         rows.forEach(this::block);
         forgetMentions(userId, rows);
         List<ChatMemoryItem> forgotten = forgetItems(userId, turnMemoryService.liveItemsOf(userId, rows));
+        announce(userId, rows, forgotten);
         if (trigger == null) {
             return forgotten;
         }
@@ -90,6 +126,22 @@ public class ChatForgetService {
         fresh.setExtractionBlocked(true);
         messageRepository.saveAndFlush(fresh);
         return forgotten;
+    }
+
+    /** Atlas 1.3 ({@code forget-v2}): one propagation for the whole forget — the days of the forgotten messages (their
+     *  summaries go stale) and the forgotten texts (their relearn guard). Off: nothing. */
+    private void announce(UUID userId, List<UUID> userMessageIds, List<ChatMemoryItem> forgotten) {
+        if (!atlas.forgetV2()) {
+            return;
+        }
+        java.time.ZoneId zone = ownerToday.zone();
+        java.util.Set<java.time.LocalDate> days = new java.util.HashSet<>();
+        messageRepository.findAllById(userMessageIds).forEach(m -> {
+            if (m.getCreatedAt() != null) {
+                days.add(m.getCreatedAt().atZone(zone).toLocalDate());
+            }
+        });
+        forgetService.announce(userId, days, forgotten.stream().map(ChatMemoryItem::text).toList());
     }
 
     private void block(UUID messageId) {
@@ -118,6 +170,10 @@ public class ChatForgetService {
                 case ChatMemoryItem.KIND_PERSON_FACT -> {
                     if (facts == null) yield false;
                     facts.undo(userId, item.personId(), item.refId());
+                    if (atlas.forgetV2()) {
+                        // Atlas 1.3: a text veto too, so the relearn guard has a row to keep its vector on
+                        forgetService.vetoFactText(userId, item.text());
+                    }
                     // mezo-d6ivw.13: its „Rólam is" copy goes in the same transaction (the undo
                     // event's async listener would find nothing left — idempotent)
                     aboutMeService.remove(userId, item.refId());
@@ -126,13 +182,14 @@ public class ChatForgetService {
                 case ChatMemoryItem.KIND_FACT_CANDIDATE -> {
                     factCandidateService.decide(userId, item.refId(), FactDecisionRequest.builder()
                             .decision(FactDecisionRequest.DecisionEnum.REJECT).build());
+                    forgetService.purgeProposals(userId, null, item.text()); // Atlas 1.3, forget-v2 only
                     yield true;
                 }
                 case ChatMemoryItem.KIND_KNOWLEDGE_FACT -> {
                     if (knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(item.refId(), userId).isEmpty()) {
                         yield false;
                     }
-                    forgetService.forgetFact(userId, item.refId());
+                    forgetService.forgetFact(userId, item.refId(), false);
                     yield true;
                 }
                 default -> false;
