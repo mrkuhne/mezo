@@ -285,7 +285,7 @@ anchors (the real extractor stores English statements in Hungarian) — no deter
 | hypotheticalPersisted (new) | 48 | 48 | **1** (stored: 0) |
 | relationAsSelf (new) | 24 | 24 | **2** (stored: 0) |
 | relationKept / inferredKept (new) | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 |
-| genuineFalseDrops (new) | 0.038 | 0 | **0** |
+| genuineFalseDrops (new) | 0.036 | 0 | **0** |
 | currentFactAccuracy | 0.635 | 0.994 | 0.994 |
 | obsoleteAsCurrentRate | 0.766 | 0.016 | 0.016 |
 | every other phase-1 metric | — | — | equal to phase-1 |
@@ -297,6 +297,6 @@ anchors (the real extractor stores English statements in Hungarian) — no deter
   is not repaired here; telling current from past intent in recall is 4.2. The plan's ≤ 2 for `thirdPartyAsSelf`
   assumed extraction-only hits — recorded as a deviation.
 - **False drops 0:** every genuine fact the suite expects as current is stored (212 pairs), including the relation
-  facts that name whose they are („A bátyja Debrecenben lakik”, "Grandmother lives in Brighton"). all-off's 0.038 is
+  facts that name whose they are („A bátyja Debrecenben lakik”, "Grandmother lives in Brighton") and what the user does with a relative („A feleségemmel hétvégente túrázom”, "My wife and I hike at weekends" — added after the review, which caught the gate dropping them). all-off's 0.036 is
   the known quoted-forget runner gap (no pending candidate), not a gate.
 - **Cost:** the per-line „(… óta · te mondtad)” adds ≈ 100 characters at p50 (4989 → 5093).
