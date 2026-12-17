@@ -2,7 +2,7 @@
 title: Pantry (Kamra)
 type: feature-domain
 status: done
-updated: 2026-12-08
+updated: 2026-12-17
 tags: [fuel, pantry, frontend, data-layer, backend, multi-user, allergens, barcode, sensitivities, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/pantry
