@@ -74,16 +74,18 @@ Added on 2026-12-17 after re-reading the raw verdicts.
 - **The prompts were tuned on OpenAI models.** Claude ran them unchanged, so this measures "Claude with Boop's current
   prompts", not the best Claude can do.
 
-**Fixed in the tools on 2026-12-17 (`mezo-r36n9.493`), not yet re-measured.** The harness now records the context
-snapshot and every tool result of a chat answer, the judge grounds on them, and it refuses chat items without them. The
-archived answers have no recorded lookups, so they cannot be re-judged: a new score needs a new chat run (the archived
-run cost $3.71 to generate on the five arms and $0.51 to judge). A second judge from another family is still not built.
+**Fixed in the tools (`mezo-r36n9.493`) and measured again on 2026-12-17 (`mezo-r36n9.496`):
+[deep chat, re-measured](chat-deep-remeasure/README.md).** Use that page for deep chat. In short: Sonnet, Opus and Terra gave
+every requested number correctly (20/20), Luna 19, Haiku 17; the Claude models still score lower on facts (2.45–2.65
+against 4.75) because of wrong or over-confident side remarks in much longer answers. The archived answers here have no
+recorded lookups and cannot be re-judged.
 
 **Two questions measured an app bug, not the models.** `ilona-edzes-het` and `anna-edzes-het` ask how many workouts or
 runs there were. All five arms said "no runs", because the chat's run lookup did not read runs logged as sport (fixed
 under the same issue). Their fact score of 1 is right about the answer and wrong about the model.
 They hold 3 of the 38 requested facts, which no arm could have found, so the fair denominator of the "requested facts
-mentioned" row is 35: Luna and Terra 18, Haiku 23, Sonnet and Opus 27.
+mentioned" row is 35: Luna and Terra 18, Haiku 23, Sonnet and Opus 27. That row measures number format more than
+correctness; see the re-measurement.
 
 **Codex's PDF report** (`Boop-AI-meresek-2026-12-17.pdf`, 30 pages, on the owner's Mac under `~/.codex/visualizations`,
 marked confidential, not copied here) is the same measurement, not a new one. Checked on 2026-12-17 against this folder:

@@ -73,9 +73,23 @@ lejár, ezért Boop azt használja. Ez **nem minőségi döntés** volt.
 
 A Claude hosszabban ír, és gyakrabban tesz hozzá olyat, ami az adatokból nem következik. A pontokat óvatosan kell
 olvasni: egyetlen apró, nem igazolt állítás is a legrosszabb pontot adja, a pontozó maga is OpenAI-modell volt, és Boop
-utasításai az OpenAI modelljeire készültek. A mély chat ténypontja nem megbízható, mert a pontozó nem látta, mit kért le
-a modell az alkalmazásból; a sorrend nélküle is ugyanez. A pontozó 2026-12-17 óta ezt is megkapja, de a chatet azóta még
-nem mértük újra.
+utasításai az OpenAI modelljeire készültek. A chat első ténypontja nem volt megbízható,
+mert a pontozó nem látta, mit kért le a modell az alkalmazásból; ezért a chatet újra megmértük.
+
+*A mély chat újramérése (2026-12-17).* Ugyanaz a 20 kérdés, kitalált szereplőkkel, már jól látó pontozóval. A kért számokat
+kézzel is ellenőriztük:
+
+| | Luna | Terra | Haiku | Sonnet | Opus |
+|---|---|---|---|---|---|
+| Helyes a kért szám (20-ból) | 19 | 20 | 17 | 20 | 20 |
+| Talált téves mellékmegjegyzés (válasz) | 0 | 0 | 5 | 8 | 5 |
+| Ténypont a pontozótól (1–5) | 4,8 | 4,8 | 2,7 | 2,6 | 2,5 |
+| Jellemző válaszhossz (karakter) | 236 | 328 | 717 | 1040 | 1173 |
+| Jellemző idő | 20 mp | 23 mp | 13 mp | 16 mp | 19 mp |
+| Havi ár napi 7–8 mély kérdéssel | 0,6 $ | 3,6 $ | 0,9 $ | 12,3 $ | 27,2 $ |
+
+A Sonnet tehát jól válaszol a kérdésre, de háromszor olyan hosszan ír, mint a Terra, és a hozzátett megjegyzések között
+akad téves. A pontozó szigorú, és néha maga is hibázik: 36 legrosszabb pontból 2 tévesnek bizonyult, 12 túl szigorúnak.
 
 *Mennyibe kerül?* Napi 15 chatkérdéssel és 4 étkezéssel a mért funkciók becslése kb. 18 dollár havonta; ebből a mély chat
 kb. 12. Az első élő éjszakán az összefüggés-keresés felhasználónként 0,15 dollár volt, kb. kétszer annyi, mint
