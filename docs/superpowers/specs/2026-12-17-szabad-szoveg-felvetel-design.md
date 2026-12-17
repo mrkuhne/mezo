@@ -18,7 +18,7 @@ loaded no working-method skill, about 89 of 321 follow-ups are bare approvals, m
 The `boop` skill and CLAUDE.md still prescribe Napkelte, photos and the bar Ma · Terv · Napló · Boop, while `main` has the
 Világos kit (#202, #205), drawings without photos (#219), the bar Ma · Napló · Edzés · Test + „+” and uniform pages (#239).
 
-**Goals:** every `/flow` gets a brief with the fields of §3.2; the current look and settled taste are read before a
+**Goals:** every `/flow` gets a brief with the fields of §3.2 and a link to it; the current look and settled taste are read before a
 screen changes; fewer approvals on small and medium work.
 **Non-goals:** more commands than one; architect/developer/reviewer agent chains; new document trees; moving Mezo to
 `pk`; renaming the app's own texts (`mezo-r36n9.421`) or choosing the Atlas look.
@@ -77,16 +77,25 @@ One Hungarian text, saved as a file and put into the ticket with his original wo
 Deliberately left out, because the same pages advise against them: capital-letter bans, long prescribed step lists,
 „think hard” phrases, acting on every reviewer remark.
 
-**What he sees** (≤ 6 lines): *Így értettem · Marad · Az én ötletem · Kész, ha · Kérdésem* (only a real gap: the answer
+**The link** (owner, 2026-12-17: „mindig adjon ki egy linket a végén nekem a teljes lapról a jegyben”): the card and every
+closing message end with *Teljes feladatlap: <link>*. It is the same kind of link in every project, a page of the local
+tracker, `http://localhost:4747/lap/<project>/<id>`, which shows the saved file formatted, with its ticket. The ticket
+carries the link too. It stays valid after the session and its worktree are gone. It opens on this Mac only.
+
+**Privacy:** the mezo repository is public on GitHub and the ticket backup (`.beads/issues.jsonl`) is committed there. So
+the full brief, with his verbatim words, stays on this Mac; a Mezo ticket gets the brief without personal health values
+(„[személyes adat]” in their place).
+
+**What he sees** (≤ 6 lines + the link): *Így értettem · Marad · Az én ötletem · Kész, ha · Kérdésem* (only a real gap: the answer
 changes what he gets, costs money or cannot be undone).
 
 ### 3.3 The gate — `ai-workflow/hooks/flow-gate.mjs` (one script, three events)
 
 | Event | What it does |
 |---|---|
-| `UserPromptSubmit`, text starts with `/flow` | Marks the session: a brief is due; gives the model the brief's path |
+| `UserPromptSubmit`, text starts with `/flow` | Marks the session: a brief is due; gives the model the brief's path and its ready-made link |
 | `PreToolUse` on file edits | While the brief is missing, older than the last `/flow`, or has an empty ● field: refuses, naming the missing field |
-| `Stop` | If files were edited and *Kész, ha* has open items while the brief does not say it waits for the owner: one reminder, then lets go |
+| `Stop` | If files were edited and *Kész, ha* has open items while the brief does not say it waits for the owner: one reminder, then lets go. The same single reminder if the last message lacks the link |
 
 Sessions without `/flow` are never touched. Brief, memory and scratch files are exempt. Any internal error → silent
 pass, so a fault cannot block work. Briefs: `~/.claude/flow/<project>/<date>-<session>.md`.
@@ -120,16 +129,20 @@ may not pick up new hooks; several docs name the `boop` skill and the retired on
 ## 6. Plan
 1. **Gate, test first** (ai-workflow, `feat/flow`): try the Stop reminder, then tests for each row of §3.3, missing
    fields, broken input and sessions without `/flow`; then the script.
-2. **`/flow` skill**, pointers in `dev-flow` and `flow/CLAUDE.md`, installer registers the script once per event.
-3. **Mezo:** `docs/IZLES.md` from decisions #177–#259 and the code on `main`; then §3.5.
-4. **Trial:** 8 of his real opening messages (2 bugs, 2 small, 2 medium, 1 large, 1 question), headless, cheap model, in
+2. **The page** `/lap/<project>/<id>` in the tracker, test first: read-only, escaped text, only files under
+   `~/.claude/flow/`, a clear message when the file is missing.
+3. **`/flow` skill**, pointers in `dev-flow` and `flow/CLAUDE.md`, installer registers the script once per event.
+4. **Mezo:** `docs/IZLES.md` from decisions #177–#259 and the code on `main`; then §3.5.
+5. **Trial:** 8 of his real opening messages (2 bugs, 2 small, 2 medium, 1 large, 1 question), headless, cheap model, in
    Mezo and in one other project; fix and repeat only what failed.
-5. **Ship:** merge and push both repos, install, check in a fresh session, close `mezo-0jznu`, tracker backup. A follow-up
+6. **Ship:** merge and push both repos, install, check in a fresh session, close `mezo-0jznu`, tracker backup. A follow-up
    ticket repeats the §1 count about two weeks later.
 
 ### Kész, ha…
 - [ ] Gate tests green; a session without `/flow` is unaffected.
 - [ ] Trial: 7 of 7 work requests have a brief with every ● field before the first file edit; the question gets a plain answer.
+- [ ] Every trial answer with a brief ends with a link that opens the full brief in the browser, in both projects.
+- [ ] A test brief with a health value: the value is on the local page and not in the Mezo ticket.
 - [ ] `/flow` works in Mezo and in at least one other project.
 - [ ] No rule on `main` prescribes Napkelte, photos, the old bar or the name Boop as current (grep output, listed exceptions).
 - [ ] `docs/IZLES.md` ≤ 70 lines, each line with a decision number or a code reference.
@@ -139,6 +152,7 @@ may not pick up new hooks; several docs name the `boop` skill and the retired on
 
 ### Amire most adsz engedélyt
 - The `/flow` command and its gate in the global Claude settings on this Mac (backup kept; undo = remove the entries).
+- One new read-only page in the local tracker, and a restart of it.
 - Merge and push to `main` in ai-workflow and mezo.
 - Removing the three retired skills; renaming the `boop` skill to `atlas`.
 - Fewer approval points, as in §3.1.
