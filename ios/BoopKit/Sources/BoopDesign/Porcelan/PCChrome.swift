@@ -171,9 +171,9 @@ public struct PCWordmark: View {
 
 // MARK: - Week strip
 
-/// The shared week strip on a pressed-in rail (owner, 2026-12-17: the Kavics days, the Porcelán rail): the selected day a
-/// filled disc in the page's hue, today a thin ring, days to come dimmed, the page's own marks as small dots underneath. It
-/// reads the kit's `VKWeekDay`, so every page keeps the marks it already computes.
+/// The shared week strip, right on the page's ground (owner, 2026-12-17): only the chosen day is pressed in, in the page's
+/// hue, like the chosen page in the bottom menu; today a thin ring, days to come dimmed, the page's own marks as small
+/// dots underneath. It reads the kit's `VKWeekDay`, so every page keeps the marks it already computes.
 public struct PCWeekStrip: View {
     let days: [VKWeekDay]
     /// nil = the page's own hue.
@@ -185,7 +185,8 @@ public struct PCWeekStrip: View {
     let onPick: (String) -> Void
     /// A horizontal drag past the threshold asks for the week before (-1) or after (+1).
     var onShift: ((Int) -> Void)?
-    @Namespace private var bead
+    @Namespace private var seat
+    @Environment(\.colorScheme) private var scheme
     @State private var lastWeek = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -195,6 +196,11 @@ public struct PCWeekStrip: View {
     }
 
     private var week: String { days.first?.date ?? "" }
+    /// The dip's glaze. In light the ground already wears the hue (the menu's tray is white), so it is mixed deeper.
+    private var seatHue: PCHue {
+        guard scheme == .light else { return hue }
+        return PCHue(strong: hue.strong, soft: hue.soft, text: hue.text, tint: hue.tint.mix(with: hue.strong, by: 0.15))
+    }
     private var hasMark: Bool {
         days.contains { switch $0.mark { case .none, .ring: false; default: true } }
     }
@@ -226,9 +232,6 @@ public struct PCWeekStrip: View {
             onShift(g.translation.width < 0 ? 1 : -1)
         })
         .onChange(of: week, initial: true) { _, w in lastWeek = w }
-        .padding(.horizontal, 4).padding(.top, 9).padding(.bottom, hasMark || hasLane ? 8 : 9)
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))   // a week slides inside its rail
-        .background { PCPressed(radius: 24) }
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: "Előző hét") { onShift?(-1) }
         .accessibilityAction(named: "Következő hét") { onShift?(1) }
@@ -241,25 +244,29 @@ public struct PCWeekStrip: View {
                 Text(day.letter).font(.system(.caption2, design: .rounded).weight(.semibold))
                     .foregroundStyle(day.isSelected ? hue.text : PC.ink3)
                 ZStack {
-                    if day.isSelected {
-                        Circle().fill(hue.strong).matchedGeometryEffect(id: "bead", in: bead)
-                            .shadow(color: PC.shade(0.22), radius: 5, x: 2, y: 3)
-                    } else if case .ring(let f) = day.mark {
+                    if case .ring(let f) = day.mark {
                         Circle().inset(by: 1.25).stroke(PC.ink3.opacity(0.18), lineWidth: 2.5)
                         Circle().inset(by: 1.25).trim(from: 0, to: max(0.001, min(1, f)))
                             .stroke(hue.strong, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
                             .rotationEffect(.degrees(-90))
-                    } else if day.isToday {
+                    } else if day.isToday && !day.isSelected {
                         Circle().strokeBorder(hue.strong, lineWidth: 1.5)
                     }
                     Text(day.number).font(PCFont.number(17, .semibold, relativeTo: .body))
-                        .foregroundStyle(day.isSelected ? PC.hex(0x0F2624) : closed ? PC.ink3.opacity(0.6) : PC.ink)
+                        .foregroundStyle(day.isSelected ? hue.text : closed ? PC.ink3.opacity(0.6) : PC.ink)
                 }
                 .frame(width: 38, height: 38)
                 if hasMark { PCWeekMark(mark: day.mark, hue: hue).frame(width: 7, height: 7) }
                 if hasLane { Circle().fill(day.dot ?? .clear).frame(width: 5, height: 5) }
             }
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .padding(.top, 9).padding(.bottom, hasMark || hasLane ? 9 : 5)
+            .frame(maxWidth: .infinity)
+            // the chosen day sinks into the ground in the page's hue, exactly as the chosen page does in the bottom menu
+            .background {
+                if day.isSelected {
+                    PCPressed(radius: 23, tint: seatHue).matchedGeometryEffect(id: "seat", in: seat)
+                }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(PCPress(tick: false))

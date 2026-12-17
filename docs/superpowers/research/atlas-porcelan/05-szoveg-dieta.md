@@ -134,3 +134,8 @@ Stills: `screens/fejlec4-*`. App tests: 1094 passed.
 **Follow-up (owner, same day):** the pressed-in rail is back under the week, with the Kavics days on it (disc, ring,
 dots), and the header returned to Porcelán's own type (`ATLAS` in Outfit semibold, rounded labels): the thin Manrope
 did not fit this look. Still: `screens/fejlec5-ot-oldal.jpg`.
+
+**Correction (owner, same day; this is the current state):** no rail under the week. Only the chosen day is pressed in,
+in the page's hue, like the chosen page in the bottom menu (`PCPressed`; in light its glaze is mixed 15 % deeper,
+because the ground already wears the hue). Today is a thin ring, Porcelán's own type stays. Still:
+`screens/fejlec6-ot-oldal.jpg`.
