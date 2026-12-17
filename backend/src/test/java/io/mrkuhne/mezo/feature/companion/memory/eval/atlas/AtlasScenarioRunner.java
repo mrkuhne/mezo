@@ -351,11 +351,27 @@ final class AtlasScenarioRunner {
         return "%" + s.facts().get(key).anchors().getFirst().toLowerCase(Locale.ROOT) + "%";
     }
 
+    /**
+     * Waits until the async executor is quiet. One idle sample is not enough: a task just taken off the queue is
+     * neither queued nor "active" until its worker locks it, so a single check can return while it is about to run
+     * (seen on CI, mezo-r36n9.485.4: a turn's fact extraction overlapped the next turn). Quiet = idle and no task
+     * completed across {@link #QUIET_SAMPLES} consecutive samples.
+     */
     void drain() {
+        drain(d.executor());
+    }
+
+    /** {@link #drain()} for any test that shares the eval's executor. */
+    static void drain(ThreadPoolTaskExecutor executor) {
         long deadline = System.currentTimeMillis() + 30_000;
-        BooleanSupplier busy = () -> d.executor().getActiveCount() > 0
-                || !d.executor().getThreadPoolExecutor().getQueue().isEmpty();
-        while (busy.getAsBoolean()) {
+        var pool = executor.getThreadPoolExecutor();
+        BooleanSupplier idle = () -> pool.getActiveCount() == 0 && pool.getQueue().isEmpty();
+        long seenCompleted = -1;
+        int quiet = 0;
+        while (quiet < QUIET_SAMPLES) {
+            long completed = pool.getCompletedTaskCount();
+            quiet = idle.getAsBoolean() && completed == seenCompleted ? quiet + 1 : 0;
+            seenCompleted = completed;
             if (System.currentTimeMillis() > deadline) {
                 throw new IllegalStateException("Atlas eval: async work did not drain in 30s");
             }
@@ -367,6 +383,8 @@ final class AtlasScenarioRunner {
             }
         }
     }
+
+    private static final int QUIET_SAMPLES = 3;
 
     /** The prompt each probe saw, for failure analysis (target/atlas-eval/prompts). */
     private static void dump(AtlasScenario s, AtlasScenario.Probe p, String memoryText, String history) {

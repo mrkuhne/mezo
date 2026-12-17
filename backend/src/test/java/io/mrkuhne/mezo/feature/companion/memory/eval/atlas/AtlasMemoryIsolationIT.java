@@ -177,16 +177,7 @@ class AtlasMemoryIsolationIT extends AbstractIntegrationTest {
     }
 
     private void drain() {
-        long deadline = System.currentTimeMillis() + 30_000;
-        while (executor.getActiveCount() > 0 || !executor.getThreadPoolExecutor().getQueue().isEmpty()) {
-            assertThat(System.currentTimeMillis()).as("async work drained").isLessThan(deadline);
-            try {
-                Thread.sleep(5);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
-            }
-        }
+        AtlasScenarioRunner.drain(executor);
     }
 
     private static String nz(String text) {
