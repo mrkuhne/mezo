@@ -5749,5 +5749,16 @@
     "munkamenet": "Atlas memória",
     "szulo": "mezo-r36n9",
     "mit_kapsz": "A színek egyik ellenőrzése világos megjelenésnél is helyesen fut le, nem csak sötétben."
+  },
+  "mezo-r36n9.499": {
+    "cim": "Egy edzéstervi szervertest néha ok nélkül elbukik",
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Alapok"
+    ],
+    "munkamenet": "Atlas memória",
+    "szulo": "mezo-r36n9",
+    "mit_kapsz": "A teljes szerverellenőrzés nem jelez hamis hibát, így gyorsabban lehet kiadni."
   }
 }

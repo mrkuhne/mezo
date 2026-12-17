@@ -8,8 +8,8 @@
 
 | | |
 |---|---|
-| Current phase | **2 — Intelligens tanulás** (plan approved 2026-12-17); 2.1 in progress |
-| Next slice | 2.1 (`mezo-r36n9.485.5`) in this session, then 2.2 → 2.4 → 2.3 (order changed by the plan) — each a new `/atlas-memoria` session |
+| Current phase | **2 — Intelligens tanulás** (plan approved 2026-12-17); 2.1 merged (switch off) |
+| Next slice | 2.2 Döntésmotor (`mezo-r36n9.485.6`), then 2.4 → 2.3 — each a new `/atlas-memoria` session |
 | Phase plan | [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md) (phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
 | Waits on the owner | nothing (phase-2 plan OK 2026-12-17) |
 | Switches in production | 6 Atlas switches (`mezo.companion.atlas.*`), all **on** since 2026-12-17 (owner OK „Igen, mind a hatot”, env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`); 1.2 reads `current-rule` + `supersede-on-correction`, 1.3 `forget-v2` (+ `forget-veto-similarity` 0.88), 1.4 `trust-fence`, `user-only-evidence`, `tool-parity` |
@@ -239,3 +239,26 @@ Deterministic suite (33 scenarios / 264 probes, no paid run), all phase-1 switch
   - Explicit „jegyezd meg” persists health / relationship facts too (the request is the consent); plain auto-learning
     never does.
 - Production read 2026-12-17: 58 learned_fact (10 in 30 days), chat proposals 17 accepted / 1 rejected / 2 open.
+
+### 2026-12-17 · 2.1 Strukturált kinyerés · merge 281ad4535 (mezo-r36n9.485.5, .485.20, .485.18)
+- Switch `structured-extraction` (`MEZO_ATLAS_STRUCTURED`), **off in production**. Labels asked for, `StructuredFactGate`
+  decides, stored on `learned_fact` (changeset `202612171700`), copied on accept; person facts gated (modality +
+  quote); with `trust-fence` the facts-always lines carry „(… óta · te mondtad)”. Unswitched: „Ezt váltja: …” on the
+  chat chip and A heted (`.485.20`), tolerant item-by-item parse.
+- Eval row `structured` (41 scenarios / 308 probes; families temporary, hypothetical, relation, inferred): stored
+  third-party / hypothetical / transient / relation facts 0; genuine false drops 0; phase-1 metrics byte-equal.
+- Gates: full backend suite 10 962 tests (1 flaky `MesocycleRestartGateIT`, green alone → `mezo-r36n9.499`),
+  `ArchitectureTest`, BoopKit + Boop app tests (1110) green, XXXL screenshot, lint-docs PASS, codemap. Fresh review
+  (most capable model): 4 important findings fixed before merge (baseline rows mis-shaped; relative-word lexicon
+  misfiring on „paradicsom / születtem / kedvesen”; „a feleségemmel futok” dropped as third-party; a replacement with a
+  later stated start left neither fact current).
+- **Eltérések:**
+  - `thirdPartyAsSelf` 21 → **5**, not ≤ 2: the stored hits are 0; the rest are recalled raw past turns (the user's own
+    sentence „Lili azt mondta…” recalled verbatim) — current-versus-past intent in recall is 4.2.
+  - Third-party re-check: the bare first-person possessive opening only; a fact done *with* a relative is the user's.
+  - Unknown modality label = not an assertion (dropped); unknown subject = self. Past dates kept back to 100 years
+    (plan: 20) so „1995 óta futok” is not shown as „2026-12 óta”.
+  - A replacement starts on the day it was said at the latest; the replaced fact ends the day before.
+  - `PersonFactExtractionService` still parses all-or-nothing; the six new metrics are held only in rows all-off,
+    phase-1 and structured.
+  - The phone install waited for the phone to be connected (see the report).

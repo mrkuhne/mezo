@@ -3527,5 +3527,22 @@
     ],
     "mi_valtozott": "Ha megkérdezed Boopot, hányszor vagy mikor futottál, a telefonon sportként rögzített futásokat is megtalálja, nem csak a futóprogram edzéseit. A napi összefoglaló is futásként számolja őket. A modellek összehasonlításánál a pontozó mostantól látja, milyen adatokat kért le a chat; új mérés még nem készült.",
     "verzio": "3.130.3"
+  },
+  "281ad4535": {
+    "cim": "Látod, melyik régi tényt váltja a javaslat",
+    "datum": "2026-12-17",
+    "tipus": "Funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.485.20",
+      "mezo-r36n9.485.5",
+      "mezo-r36n9.485.18"
+    ],
+    "mi_valtozott": "Ha Boop egy javításnak tűnő új tényt javasol, a chatben a „Megjegyezném” kártya alatt és A heted listán egy sor mutatja, melyik régi tényt váltaná le („Ezt váltja: …”), még mielőtt elfogadod. A háttérben elkészült az okosabb tanulás első része: Boop minden javasolt tényhez feljegyezné, kiről szól, kimondtad-e vagy csak kikövetkeztette, meddig igaz és mennyire érzékeny, a feltételezéseket, egyszeri eseményeket és mások mondatait pedig nem javasolná. Ez a rész egyelőre ki van kapcsolva; bekapcsolni a következő lépésekkel együtt fogjuk.",
+    "verzio": "3.133.0"
   }
 }

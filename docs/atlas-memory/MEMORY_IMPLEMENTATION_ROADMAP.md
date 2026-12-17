@@ -32,7 +32,7 @@ the truth it writes into. 4.1 needs 3.1 (one user model replaces the facts-alway
 | 1.2 Idő és ellentmondás | .485.2 | R04, R05, R07 | C08 2→4, C09 2→3 | extraction prompt +≤ 20 short facts (~+300 tokens per extraction call) |
 | 1.3 Felejtés végig | .485.3 | R10–R14 | C16 2→4, C17 2→3 | one embedding per forget; summary regeneration on forget only |
 | 1.4 Bizalom és biztonság | .485.4 | R15–R18 | C18 3→4, C17 →4 | fence adds ~1 line per memory block |
-| 2.1 Strukturált kinyerés | .485.5 | R08, R16 | C03 3→4 | richer extraction output |
+| 2.1 Strukturált kinyerés | .485.5 | R08, R16 | C03 3→4 | richer extraction output — **merged 2026-12-17** |
 | 2.2 Döntésmotor | .485.6 | R09 | C04 2→4, C09 →4, C10 (part) | +1 cheap call per candidate at most |
 | 2.3 Auto-tanulás (built after 2.4) | .485.7 | R19 | C03, C04 | none; paid eval run 2 of 3 at its end |
 | 2.4 Megbízható háttér | .485.8 | R20 | C20 (part) | table writes per turn |
@@ -57,5 +57,5 @@ close-out. Narrowed set, ≤ 3 USD hard cap per run. Every other slice and phase
 | Phase | Plan | Status |
 |---|---|---|
 | 1 Megbízható alap | `docs/superpowers/plans/2026-12-14-atlas-phase-1.md` | **done 2026-12-17**, all six switches on in production |
-| 2 Intelligens tanulás | `docs/superpowers/plans/2026-12-17-atlas-phase-2.md` | **approved 2026-12-17**; order 2.1 → 2.2 → 2.4 → 2.3 (outbox before auto-learning); `.485.20` and `.485.18` folded into 2.1 |
+| 2 Intelligens tanulás | `docs/superpowers/plans/2026-12-17-atlas-phase-2.md` | **approved 2026-12-17**; 2.1 merged 281ad4535 (switch off); order 2.1 → 2.2 → 2.4 → 2.3 (outbox before auto-learning); `.485.20` and `.485.18` folded into 2.1 |
 | 3–5 | written at the start of each phase from what the previous one taught | — |
