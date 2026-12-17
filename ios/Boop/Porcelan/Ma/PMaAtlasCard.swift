@@ -69,7 +69,6 @@ struct PMaAtlasSheet: View {
     var scene = "reggel"
     var object = "pc-obj-reggel"
     var fallback = "sun.max.fill"
-    var hue: PCHue = .food
     let headline: String
     var chips: [DayReview.Chip] = []
     let texts: [String]
@@ -87,13 +86,15 @@ struct PMaAtlasSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                HStack(alignment: .top) {
-                    PCFigureView(scene, object: object, fallback: fallback, hue: hue, height: 168, zoom: 1.2)
+                HStack {
+                    PCAtlasMark(size: 30)
                     Spacer(minLength: 8)
                     PCRoundButton("xmark", label: "Bezárom", size: 40) { dismiss() }
                 }
-                Text(headline.isEmpty ? "Atlas üzenete" : headline).font(PCFont.display(30, .semibold, relativeTo: .title))
-                    .foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                PCSceneCard(hue: .recovery, scene: scene, object: object, fallback: fallback, height: 168, zoom: 1.2) {
+                    Text(headline.isEmpty ? "Atlas üzenete" : headline).font(PCFont.display(25, .semibold, relativeTo: .title2))
+                        .foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                }
                 if !chips.isEmpty {
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 8) { marks }

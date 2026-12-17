@@ -6,7 +6,7 @@ trimmed, longest side 720 px (objects) / 900 px (figures), shipped as 3x PNG in 
 Prompts carry no personal data, no product or person name. Artwork is illustration only — never a measured muscle map
 or a medical source; the figure is picked only from the profile's sex field (F / M / anything else → neutral).
 
-**Spent:** 0.270 USD of 2.000 (30 images generated, 16 chosen; booked amounts, see `manifest/ledger.json`).
+**Spent:** 1.518 USD of 2.000 (56 images generated, 16 objects + 18 character pictures chosen; booked amounts, see `manifest/ledger.json`).
 
 | Asset (catalog name) | Used on | Source generation | Model · params | Aspect · size | Colour | Version | Cost | Fallback |
 |---|---|---|---|---|---|---|---|---|
@@ -26,6 +26,25 @@ or a medical source; the figure is picked only from the profile's sex field (F /
 | `pc-obj-ropi` | Edzés — the day's volleyball card, A heted sport | `pc-obj-ropi-v2` (round s5) | flux-3/klein · 1024², no prompt expansion | 478×480 transparent PNG, 351 kB | light + dark | v1 | 0.009 | SF Symbol `volleyball.fill` in a glyph seat |
 | `pc-obj-futas` | Edzés — the day's run card, Egyedi sport | `pc-obj-futas-v1` (round s5) | flux-3/klein · 1024², no prompt expansion | 480×235 transparent PNG, 156 kB | light + dark | v1 | 0.009 | SF Symbol `figure.run` in a glyph seat |
 | `pc-obj-sport` | Edzés — any other sport, Ma movement door | `pc-obj-sport-v2` (round s5) | flux-3/klein · 1024², no prompt expansion | 403×480 transparent PNG, 174 kB | light + dark | v1 | 0.009 | SF Symbol `stopwatch.fill` in a glyph seat |
+
+### The character (round 7): `pc-fig-<scene>-<m|f>`, one man and one woman
+
+Owner's pick 2026-12-17: candidate 2 of three pairs (sandy light-brown hair, slate-blue top, off-white trousers). FLUX.3, 1K,
+0.048 USD each; every scene is an edit of the chosen candidate picture, so face and clothes stay the same. Cut with
+`lift.swift`, the pale rim removed with `clean.py`, longest side 840 px, shipped as 3x PNG (copies in `cut/s7/`).
+The profile's sex field picks the person; no sex → the card keeps its object.
+
+| Scene | Where | Source | Cut |
+|---|---|---|---|
+| `etel` | Étel calorie card | s6 `pc-fig-jelolt-b-*` | waist, behind the panel |
+| `reggel` | Ma, today's half and its sheet | s7 | waist, behind the panel |
+| `este` | Ma, yesterday's half and its sheet | s7 | waist, behind the panel |
+| `iras` | Napló writing card | s7 f, **s9 `-v3` m** | whole body |
+| `suly` | Edzés training card | s7 | card's lower edge |
+| `roplabda` | Edzés volleyball card | s7 | card's lower edge |
+| `futas` | Edzés run / hike card | s7 | whole body |
+| `piheno` | Edzés rest day | s7 m, **s9 `-v3` f** | whole body |
+| `test` | Test readings card | s7 | card's lower edge |
 
 ## Rejected candidates (kept in `raw/`, not shipped)
 
@@ -50,3 +69,8 @@ and grown-up rather than cute, not cartoonish, not toy-like”. Two candidates e
 ### Round s5 — the two halves of the Atlas card and the sports (owner 2026-12-17)
 Same grown-up style line as s4, two candidates per subject, ten images, 0.090 USD. Raw files are kept as JPG in
 `raw/s5/`; the prompts are in `prompts/s5.batch.json`.
+
+### Rounds s6–s9 — the character (owner 2026-12-17)
+s6: three candidate pairs (0.288 USD); pairs 1 and 3 are kept in `raw/s6/`, not shipped. s7: eight scenes × two people
+(0.768). Two seated pictures (`iras-m`, `piheno-f`) came back as white statues; asking for colour in words (s8, 0.096) did not
+help, giving the good sibling picture as image 1 and the person as image 2 (s9, 0.096) did.

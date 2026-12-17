@@ -94,3 +94,37 @@ dollár, összesen kb. **1,82 dollár**. A program a 2 dollárt nem engedi átl�
 - [ ] Napváltás és oldalváltás nem lassabb, mint most (`-pcSlide YES`, többnyire 34–42 képkocka a 42-ből).
 - [ ] Az app tesztjei átmennek (`xcodebuild test`, most 1094), `gen-codemap` és `lint-docs` 0 hiba.
 - [ ] Élő végigkattintás mind az öt oldalon, a költségnapló 2 dollár alatt, minden feltöltve a kísérleti ágra.
+
+
+---
+
+# Result (2026-12-17, for the next agent)
+
+**Owner's pick:** candidate 2 („2-es").
+
+## Tokens
+One ground for all pages (`PCSkin.page`), only `hue` differs. Five hues with the same OKLCH lightness and chroma
+(0.70 / 0.115; honey 0.76), all other names (`protein`, `sleep`, `coral` …) point at them:
+
+| Area | Strong light / dark | Text light / dark | Tint light / dark |
+|---|---|---|---|
+| Ma, Regeneráció — teal | 27B5A9 / 5BCDC1 | 015D56 / 9CE0D8 | D8F4F0 / 13363E |
+| Étel, szénhidrát — honey | DDA741 / DBB066 | 694900 / E9CD9D | F9EBD4 / 3B2E18 |
+| Napló, zsír — blue | 64A3E3 / 83BDF8 | 205282 / AFD5FE | E0EFFE / 203244 |
+| Edzés, Terhelés, fehérje — rose | DB8469 / F2A086 | 7B3B27 / FBC2B0 | FFE7E0 / 422921 |
+| Test, Alvás — violet | A98DDB / C2A8F1 | 58427C / D8C7F9 | F0E9FF / 332C42 |
+
+Computed contrast on the tints, light and dark: ink ≥ 11.3, secondary ink ≥ 6.0 (4.9 where the card's glow begins), hue text ≥ 6.7.
+
+## Rules
+- A tint counts only with `lead: true` (`PCTile`, `PCWell`) or on a `PCSceneCard`: one coloured card per page, its own hue.
+- `PCSceneCard` (`PCScene.swift`): words left, figure right, the numbers on a white panel in front (`foot`). The figure
+  leaves at accessibility text sizes and while he writes on Napló (`figureShown`). It is hidden from VoiceOver.
+- Whole-body scenes stand on the card's floor; the others are cut only by the panel or the card's lower edge.
+- The sports without a picture (not volleyball, run, hike) keep the stopwatch object.
+
+## Deviations from the plan
+- Étel's scene is the approved candidate picture itself, so 16 new scenes were enough instead of 18.
+- The two halves' sheets on Ma carry the figure as well.
+- The sport card wears Edzés's rose (it was blue), so the page has one colour; sport stays blue in the week's dots.
+- Test: the readings stand in one column instead of two.

@@ -51,6 +51,9 @@ warm peach where there is load, energy or a need, and one deep teal that always 
 - **Explore** (scroll): 3–5 groups, each one idea: a tile row, a shelf, a chart with its Atlas note.
 - **Deep dive**: pushed pages and sheets (existing implementations unless redesigned).
 
+> **Round 7 (2026-12-17) overrides the colours and artwork below:** one shared ground, five matched area hues, one
+> coloured scene card per page with the character. See [`06-karakter-es-szinek.md`](06-karakter-es-szinek.md).
+
 ## 3. Tokens (kit: `ios/BoopKit/Sources/BoopDesign/Porcelan/`)
 
 Colours — light · dark ("éji porcelán": deep teal ink, never black):

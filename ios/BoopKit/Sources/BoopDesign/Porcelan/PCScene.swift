@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 // ATLAS · Porcelán — the character and the card built round it (round 7, owner 2026-12-17). One person, the user's
 // mirror, goes through all five pages; Atlas's own voice stays the pearl (`PCAtlasMark`). Every page has ONE scene
@@ -16,6 +19,13 @@ public enum PCFigure {
 }
 
 extension PCFigure {
+    /// Height over width of the picture.
+    static func ratio(_ name: String) -> CGFloat {
+        #if canImport(UIKit)
+        if let s = UIImage(named: name)?.size, s.width > 0 { return s.height / s.width }
+        #endif
+        return 1.8
+    }
     /// Scenes drawn head to foot: they stand on the card's floor. The others are cut by its lower edge.
     static func wholeBody(_ scene: String) -> Bool { ["iras", "futas", "piheno"].contains(scene) }
 }
@@ -103,18 +113,23 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
 
     private func figure(_ name: String) -> some View {
         let whole = PCFigure.wholeBody(scene)
+        let ratio = PCFigure.ratio(name)
         return GeometryReader { g in
-            Image(name, bundle: .main).resizable().scaledToFit()
-                .frame(width: g.size.width, height: (g.size.height + rise) * (whole ? 1 : zoom) - (whole ? 14 : 0), alignment: whole ? .bottom : .top)
+            // as tall as the scene allows, never wider than its column …
+            let room = g.size.height + rise - (whole ? 14 : 0)
+            let h = min(room * (whole ? 1 : zoom), g.size.width * ratio)
+            Image(name, bundle: .main).resizable()
+                .frame(width: h / ratio, height: h)
+                // … and always down to the floor: a shorter figure moves down, a taller one is cut at the bottom only
+                .padding(.top, max(0, room - h))
                 .frame(width: g.size.width, height: g.size.height + rise, alignment: .top)
-                // cut only at the bottom (the card's corner); the head is free to rise over the edge
                 .clipShape(UnevenRoundedRectangle(bottomTrailingRadius: hasFoot ? 0 : PC.tileRadius, style: .continuous))
                 .offset(y: -rise)
         }
         .containerRelativeFrame(.horizontal) { w, _ in (w - 2 * PC.margin) * share }
         // reaches behind the foot's panel, so no strip of the card shows between the two
         .padding(.bottom, hasFoot ? -12 : 0)
-        .padding(.trailing, hasFoot ? 12 : 0)
+        .padding(.trailing, hasFoot || PCFigure.wholeBody(scene) ? 12 : 0)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
