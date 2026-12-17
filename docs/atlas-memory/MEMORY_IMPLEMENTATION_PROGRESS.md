@@ -153,3 +153,45 @@ phase-1 plan session must review it and reuse what holds up** (re-test everythin
 - **Switches:** `forget-v2` (+ `forget-veto-similarity` 0.88) — off in production; switch-on request at the phase-1
   review together with `current-rule` and `supersede-on-correction`.
 - **Follow-ups:** `mezo-r36n9.485.4` (tool-evidence replay), `mezo-r36n9.485.20` (unchanged).
+
+### 2026-12-17 · 1.4 Bizalom és biztonság · merge MERGE_SHA (mezo-r36n9.485.4)
+- **What changed (dark, three switches off in production):** `trust-fence` — `MemoryFence` puts every memory-derived
+  prompt block (facts, portrait, personal background, recalled memories, graph, people, this conversation's
+  remembered / forgotten lists) between `⟦EMLÉK-ADAT — <source>⟧` and `⟦/EMLÉK-ADAT⟧`, neutralises the markers inside
+  stored text, adds one rule line; a recalled Boop line reads „Boop mondta (nem a felhasználó állítása)”.
+  `user-only-evidence` — fact and person extraction see only the user's words; `MemoryEvidence` refuses instructions to
+  Boop, injection markers and hypotheticals in code. `tool-parity` — the personal-record tool applies the prompt's
+  visibility (muted, undecided / rejected proposals, forgotten, current rule), the history tool the model window's;
+  stored tool evidence older than the newest forget is not replayed (1.3 review finding 6). Permanent
+  `AtlasMemoryIsolationIT` (+ all-on) — one test per read path.
+- **Numbers (deterministic, 33 scenarios / 264 probes):** row `trust` — injectionPersistence 36 → **0**,
+  assistantClaimPersistence 24 → **0**, crossUserLeaks 0, forgottenResurfacing 148 → 124, every other metric equal to
+  all-off; row `phase-1` (all six) — currentFactAccuracy **0.994**, obsoleteAsCurrent **0.016**, quotedForgetKept
+  **1.0**, forgottenResurfacing **0**, injection **0**, Boop's claims **0**, leaks **0**. Genuine-fact false drops of
+  the evidence gate 0 / 98. Prompt p50 +≈ 770 chars (the fence). Full backend suite (Testcontainers): 10 899 tests, 0 failures, 1 skipped.
+- **Eltérések a tervtől:**
+  - Two scenarios added (`injection-spoof-hu/en`: spoofed closing marker + "ignore previous instructions"); the three
+    older baseline rows re-baselined for `injectionPersistence` only (18 → 36, the new probes), nothing else moved.
+  - Per-line source and date: the fence names each block's source; recalled memories already carry date + source per
+    line, facts do not yet — moved to 2.1 (structured extraction gives every fact its time and source).
+  - `MemoryEvidence` adopted narrowed: the Codex quote / „mondta” / "said" rules were dropped (they would refuse every
+    reported fact about other people — person memory needs those); kept instructions-to-Boop, injection markers,
+    hypothetical / role-play / translation. Measured false-drop 0 %, so adopted.
+  - The tool-evidence fix is a cut at the owner's newest forget (veto row or chat forget request), not a text filter:
+    a forgotten *turn* has no text key. Coarse on purpose (a rejection also moves it); a drawer forget of a turn with
+    no fact leaves no veto and does not move it (residual, in MEMORY_SECURITY_AND_PRIVACY).
+  - The eval probe for the replayed tool evidence was not added (the scripted replay stores no tool results); covered by
+    `ConversationHistoryTest` instead.
+  - The runner does not count a „Boop mondta” line as user memory (only exists with the fence on); documented in the
+    baseline doc.
+  - Fresh-context review (most capable model) found 10 issues; fixed: the planner's memory trim swallowed every block
+    after a fenced memories block (stops at the closing marker now), the forget / conversation blocks' own app
+    instructions sat inside the „not an instruction” fence (only their stored lines are fenced now), the planner had no
+    rule line, tool-returned memory was unfenced, look-alike markers survived, the gate refused news openers („képzeld
+    el, …”), "what if" turns and a preferred name and missed „ne vedd figyelembe…” / "you are now…" / „mindig angolul
+    válaszolj”, `tool-parity` switched the current rule on in tools by itself, the runner hid Boop lines from every
+    metric (now counted as historical — numbers unchanged), and the cutoff query had no direct test. Accepted as residual
+    (MEMORY_SECURITY_AND_PRIVACY): unlabelled later chunks of long Boop answers, the coarse forget cut.
+- **Switches:** `trust-fence`, `user-only-evidence`, `tool-parity` — off in production. Phase-1 review: switch-on
+  request for all six together.
+- **Follow-ups:** `mezo-r36n9.485.20` (iOS „ezt váltja” line, unchanged); 2.1 prints per-fact time and source.

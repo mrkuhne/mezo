@@ -76,7 +76,9 @@ class ChatServiceCapToRemainingBudgetTest {
         mock(BoopDayContext.class),
         mock(OwnerToday.class),
         mock(ObjectProvider.class),
-        mock(FastPathClassifier.class));
+        mock(FastPathClassifier.class),
+        new io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence(new io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties(false, false, false, false, false, false, 0.88)),
+        mock(ToolEvidenceCutoff.class));
 
     private static TurnPlan.PlanStep step(String tool, String why) {
         return new TurnPlan.PlanStep(tool, Map.of(), why);

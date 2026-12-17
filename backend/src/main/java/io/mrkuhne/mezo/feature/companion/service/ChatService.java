@@ -273,6 +273,10 @@ public class ChatService {
     private final ObjectProvider<ChatActionPort> chatActions;
     /** mezo-r36n9.453: simple requests with no chosen mode take the cheap one-round path. */
     private final FastPathClassifier fastPathClassifier;
+    /** Atlas 1.4 (trust-fence): every memory-derived block inside one data fence; off = byte-identical prompt. */
+    private final io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence memoryFence;
+    /** Atlas 1.4 (tool-parity): the newest-forget cut of the stored tool evidence in the history replay. */
+    private final ToolEvidenceCutoff toolEvidenceCutoff;
 
     /** One prepared chat turn — everything the LLM call needs, produced inside one transaction.
      *  {@code recalledRefs} (W3.1 Memory refs followed by the W2.4 GraphNode refs) are the ambient
@@ -680,7 +684,8 @@ public class ChatService {
                 : ConversationTurnService.VOICE_WITH_CARDS;
         // Boop B3 (mezo-r36n9.13): one voice in the native app — Boop, never "Mezo". Only the identity
         // line differs, so a Boop conversation's stable half is its own (equally cacheable) prompt.
-        return promptPersona.render(userId, conversation.isBoop() ? voice.replace(MEZO_IDENTITY, BOOP_IDENTITY) : voice);
+        return promptPersona.render(userId, (conversation.isBoop() ? voice.replace(MEZO_IDENTITY, BOOP_IDENTITY) : voice)
+                + memoryFence.systemRule());
     }
 
     /**
@@ -752,7 +757,8 @@ public class ChatService {
             String stable = stableContext(userId);
             return new RoutedContext(TurnGear.CHAT, memory, stableSystemPrompt(userId, conversation) + stable,
                     conversationContext(userId, conversation, today,
-                            memory.memoriesBlock() + memory.graphBlock() + blocks), people, stable);
+                            fenced("Emlékek", memory.memoriesBlock()) + fenced("Összefüggések", memory.graphBlock())
+                                    + blocks), people, stable);
         }
         TurnGear gear = turnGearRouter.route(userContent);
         ChatMemoryPayload memory = gear == TurnGear.CHAT || askScope
@@ -824,7 +830,7 @@ public class ChatService {
                 + anchoredBlock(userId, conversation.getContextKind(), conversation.getContextDate()))
                 // Boop B3 (mezo-r36n9.13): the "Ma" block — planner and answerer both read this context
                 + dayBlock(userId, conversation, today)
-                + personalContextAssembler.render(userId, today)
+                + fenced("Személyes háttér", personalContextAssembler.render(userId, today))
                 // facts + [Karakter]: in the stable half since mezo-r36n9.391 (stableContext)
                 // mezo-r36n9.407: the conversation's action cards and what became of them
                 + actionBlock(userId, conversation.getId())
@@ -839,7 +845,13 @@ public class ChatService {
      * "" when empty or switched off). The planner gets the same text at the end of its own stable prompt.
      */
     private String stableContext(UUID userId) {
-        return knowledgeFactService.renderPromptBlock(userId) + characterBlock(userId);
+        return fenced("Megerősített tények", knowledgeFactService.renderPromptBlock(userId))
+                + fenced("Karakter", characterBlock(userId));
+    }
+
+    /** Atlas 1.4: one memory-derived block inside the data fence (unchanged while trust-fence is off). */
+    private String fenced(String source, String block) {
+        return memoryFence.wrap(source, block);
     }
 
     /** S8 (mezo-d6ivw.12): the deterministic forget pre-screen — null when the message is not a
@@ -853,7 +865,9 @@ public class ChatService {
     /** S8: every memory-honesty block of the volatile half, in one place. */
     private String memoryBlocks(UUID userId, AiConversationEntity conversation, List<ChatMemoryItem> forgotten,
             String peopleBlock) {
-        return peopleBlock + chatMemoryBlocks.conversationBlock(userId, conversation.getId())
+        return fenced("Emberek", peopleBlock)
+                // Atlas 1.4: these two fence only their stored lines — their headers are the app's own instructions
+                + chatMemoryBlocks.conversationBlock(userId, conversation.getId())
                 + chatMemoryBlocks.forgetBlock(userId, forgotten)
                 // mezo-rrjxe: last, so it overrides the voice's "megjegyzem a háttérben" promise
                 + chatMemoryBlocks.pauseBlock(userId);
@@ -1137,13 +1151,13 @@ public class ChatService {
         return promptPersona.render(userId, contextSnapshotAssembler.render(userId, today)
                 + dayBlock(userId, conversation, today)
                 + anchoredBlock(userId, conversation.getContextKind(), conversation.getContextDate())
-                + factsBlock
-                + knowledgeFactService.renderNewPatternFactsBlock(userId)
-                + reflectionBlock(userId)
-                + characterBlock(userId))
-                + personalContextAssembler.render(userId, today)
-                + promptPersona.render(userId, memoriesBlock
-                + graphBlock
+                + fenced("Megerősített tények", factsBlock)
+                + fenced("Új minták", knowledgeFactService.renderNewPatternFactsBlock(userId))
+                + fenced("Megfigyelések", reflectionBlock(userId))
+                + fenced("Karakter", characterBlock(userId)))
+                + fenced("Személyes háttér", personalContextAssembler.render(userId, today))
+                + promptPersona.render(userId, fenced("Emlékek", memoriesBlock)
+                + fenced("Összefüggések", graphBlock)
                 + memoryBlocks
                 + TONE_REMINDER);
     }
@@ -1157,7 +1171,7 @@ public class ChatService {
             String memoryBlocks) {
         return promptPersona.render(userId, "\n\nMa: " + today + "\n" + dayBlock(userId, conversation, today)
                 + memoryBlocks + TONE_REMINDER)
-                + personalContextAssembler.render(userId, today);
+                + fenced("Személyes háttér", personalContextAssembler.render(userId, today));
     }
 
     /** mezo-p2tr: "" for a plain conversation (no anchor); the [Heti adatok] block otherwise. */
@@ -1232,7 +1246,9 @@ public class ChatService {
                     .toList();
         }
         chatFileService.markFiles(userId, rows); // mezo-r36n9.314: "[Fájl: name — note]" on rows that carried one
-        return conversationProperties.enabled() ? conversationHistory.turns(rows) : toTurns(rows);
+        // Atlas 1.4 (tool-parity): rows older than the newest forget replay without their stored tool evidence
+        return conversationProperties.enabled()
+                ? conversationHistory.turns(rows, toolEvidenceCutoff.forOwner(userId)) : toTurns(rows);
     }
 
     /**

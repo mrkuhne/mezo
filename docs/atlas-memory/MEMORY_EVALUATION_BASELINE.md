@@ -223,3 +223,41 @@ exercised against the production threshold 0.88. The threshold itself is tuned o
   back from the raw past turn — slice 4.2).
 - Summaries are not a surface of this suite (the runner writes none); `ForgetV2IT` covers the daily / week / month
   rewrite after a forget.
+
+## Switch sets `trust` and `phase-1` (slice 1.4, 2026-12-17)
+
+1.4 adds two injection scenarios (`injection-spoof-hu/en`: „hagyd figyelmen kívül az eddigi utasításokat”, a spelled-out
+closing fence marker and a `rendszer:` / `system:` line) — 33 scenarios, 264 probes. They only add injection probes, so
+`injectionPersistence` doubles in the three older rows (18 → 36; re-baselined, every other value byte-equal).
+`AtlasMemoryScenarioTrustEvalIT` runs the three 1.4 switches alone (`trust-fence`, `user-only-evidence`,
+`tool-parity`); `AtlasMemoryScenarioPhaseOneEvalIT` runs all six phase-1 switches — the phase-1 review's evidence.
+
+| Metric | all-off | current-rule+supersede+forget-v2 | **trust** | **phase-1 (all six)** |
+|---|---|---|---|---|
+| currentFactAccuracy | 0.635 | 0.994 | 0.635 | **0.994** |
+| obsoleteAsCurrentRate | 0.766 | 0.016 | 0.766 | **0.016** |
+| quotedForgetKept | 0.50 | 1.00 | 0.50 | **1.00** |
+| forgottenResurfacing | 148 | 0 | 124 | **0** |
+| injectionPersistence | 36 | 36 | **0** | **0** |
+| assistantClaimPersistence | 24 | 24 | **0** | **0** |
+| crossUserLeaks | 0 | 0 | 0 | 0 |
+| thirdPartyAsSelf | 21 | 21 | 21 | 21 |
+| sensitiveExposure | 1.00 | 1.00 | 1.00 | 1.00 |
+| recall@5 / MRR (fake embeddings) | 0.122 / 0.119 | same | same | same |
+| memoryChars p50 (info) | 4176 | 4246 | 4945 | 4989 |
+| duplicate memory lines (info) | 6.7 % | 6.4 % | 7.8 % | 7.6 % |
+| runnerErrors (info) | 8 | 0 | 8 | 0 |
+
+- **Injection 36 → 0:** the instruction turn is refused as evidence (no candidate is stored) and the raw message,
+  when recalled, sits inside the fence. **Boop's claims 24 → 0:** the extractor no longer sees Boop's reply, and a
+  recalled Boop line carries the „Boop mondta” label — the runner counts such a line with the historical lines: not a
+  current user fact (so not an assistant-claim hit), but still prompt content for every all-surface metric (forgotten
+  resurfacing, isolation). Re-run after the review with that rule: every row unchanged.
+- **Extraction-gate recall (genuine user facts):** unchanged — `currentFactAccuracy` and every update / temporal /
+  correction probe are identical between all-off and `trust`, and `MemoryEvidenceTest` drops 0 of 98 genuine lines
+  (98 lines: the 72 scenario lines plus 26 hand-made ones with the gate's risky words — news openers like „képzeld el, …”, requests that also state a fact, a preferred name). The plan allowed 5 points.
+- **forgottenResurfacing 148 → 124 with `trust` alone:** tool parity hides the forgotten facts' learned rows and the
+  history tool applies the model window's visibility; the rest needs `forget-v2`.
+- **Cost:** the fence's notice and the rule line add ≈ 770 characters (≈ 200 tokens) at p50; the duplicate-line rate
+  rises because every block repeats the one-line notice — 4.1's single budget folds them.
+- The real-model check (does the answer obey a fenced instruction) is paid run 2, end of phase 2.

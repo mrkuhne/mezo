@@ -23,6 +23,8 @@ public class MemoryContextRenderer {
     private static final int CHARS_PER_TOKEN = 3;
 
     private final MemoryPlatformProperties properties;
+    /** Atlas 1.4 (trust-fence): Boop's half of a recalled chat turn carries its provenance label; off = unchanged. */
+    private final MemoryFence fence;
 
     public String render(List<MemoryContextItem> items, int maxTokenBudget) {
         int maxChars = Math.max(0, maxTokenBudget) * CHARS_PER_TOKEN;
@@ -31,7 +33,7 @@ public class MemoryContextRenderer {
         }
         StringBuilder result = new StringBuilder(HEADER);
         for (MemoryContextItem item : items) {
-            String line = line(item.label(), item.occurredOn(), item.indicator(), item.content(), item.sourceKind(), item.sourceId(), item.memoryItemId());
+            String line = line(item.label(), item.occurredOn(), item.indicator(), content(item.sourceKind(), item.content()), item.sourceKind(), item.sourceId(), item.memoryItemId());
             if (result.length() + line.length() > maxChars) {
                 continue;
             }
@@ -61,7 +63,11 @@ public class MemoryContextRenderer {
 
     public int candidateLineLength(FusedCandidate candidate, LocalDate asOf) {
         MemoryCandidate item = candidate.candidate();
-        return line(item.label(), item.occurredOn(), indicator(item, asOf), item.content(), item.sourceKind(), item.sourceId(), item.memoryItemId()).length();
+        return line(item.label(), item.occurredOn(), indicator(item, asOf), content(item.sourceKind(), item.content()), item.sourceKind(), item.sourceId(), item.memoryItemId()).length();
+    }
+
+    private String content(String kind, String content) {
+        return "chat_turn".equals(kind) ? fence.labelBoopSaid(content) : content;
     }
 
     private static String line(String label, LocalDate occurredOn, String indicator, String content, String kind, java.util.UUID sourceId, java.util.UUID itemId) {

@@ -37,6 +37,8 @@ public class ChatMemoryBlocks {
     private final TurnMemoryService turnMemoryService;
     private final PromptPersona promptPersona;
     private final LearningPauseService learningPause;
+    /** Atlas 1.4 (trust-fence): the stored lines go inside the fence, the app's own instruction stays outside. */
+    private final io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence fence;
 
     /** What this conversation learned or proposed (the turn-memory source), newest first, capped.
      *  "" when nothing — an absent block means there is nothing the model may claim. Fail-open: the
@@ -59,9 +61,10 @@ public class ChatMemoryBlocks {
         StringBuilder b = new StringBuilder("\n\n").append(CONVERSATION_HEADER)
                 .append(" Amit ebből a beszélgetésből a háttérben megjegyeztél vagy javasoltál — csak ezekről "
                         + "mondhatod, hogy megjegyezted:");
-        items.stream().limit(CONVERSATION_MAX_LINES).forEach(item -> b.append("\n- ").append(label(item))
+        StringBuilder lines = new StringBuilder();
+        items.stream().limit(CONVERSATION_MAX_LINES).forEach(item -> lines.append("\n- ").append(label(item))
                 .append(line(item)));
-        return promptPersona.render(userId, b.toString());
+        return promptPersona.render(userId, b.append(fencedLines("Ebben a beszélgetésben", lines)).toString());
     }
 
     private static String label(ChatMemoryItem item) {
@@ -103,8 +106,15 @@ public class ChatMemoryBlocks {
         StringBuilder b = new StringBuilder("\n\n").append(FORGET_HEADER)
                 .append(" {{NÉV}} kérésére ezeket most végleg elfelejtetted (erősítsd meg röviden, hogy "
                         + "elfelejtetted — mondd úgy: elfelejtettem, ne úgy: töröltem):");
-        forgotten.forEach(item -> b.append("\n- ").append(line(item)));
-        return promptPersona.render(userId, b.toString());
+        StringBuilder lines = new StringBuilder();
+        forgotten.forEach(item -> lines.append("\n- ").append(line(item)));
+        return promptPersona.render(userId, b.append(fencedLines("Elfelejtve", lines)).toString());
+    }
+
+    /** The stored lines ("\n- …" each) as they were while trust-fence is off; inside the fence, on a new line, while on. */
+    private String fencedLines(String source, StringBuilder lines) {
+        String text = lines.toString();
+        return fence.on() ? fence.wrap(source, text).stripTrailing() : text;
     }
 
     /** Atlas 1.3 (forget-v2): "felejtsd el mindent" — nothing was forgotten; Boop asks which scope is meant. */

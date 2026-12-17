@@ -17,7 +17,9 @@ import org.junit.jupiter.api.Test;
 class MemoryContextSelectorTest {
 
     private final MemoryContextRenderer renderer = new MemoryContextRenderer(
-            MemoryCandidateFusionTest.properties());
+            MemoryCandidateFusionTest.properties(), new io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence(
+                    new io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties(
+                            false, false, false, false, false, false, 0.88)));
     private final MemoryContextSelector selector = new MemoryContextSelector(renderer);
 
     @Test

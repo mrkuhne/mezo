@@ -21,13 +21,23 @@ public class ConversationHistory {
     private final ConversationProperties properties;
 
     public List<CompanionLlm.Turn> turns(List<AiMessageEntity> rows) {
+        return turns(rows, null);
+    }
+
+    /**
+     * Atlas 1.4 (tool-parity): a row created before {@code evidenceCutoff} (the owner's newest forget) replays its
+     * text without its stored tool evidence — that evidence may quote what was since forgotten. Null: every row's
+     * evidence, the pre-1.4 behaviour.
+     */
+    public List<CompanionLlm.Turn> turns(List<AiMessageEntity> rows, java.time.Instant evidenceCutoff) {
         List<CompanionLlm.Turn> reversed = new ArrayList<>();
         int remaining = properties.historyMaxChars();
         for (AiMessageEntity row : rows.reversed()) {
             if (row.getContent() == null || row.getContent().isBlank() || remaining <= CLIPPED.length()) {
                 continue;
             }
-            String content = clip(render(row), Math.min(remaining, properties.historyMessageMaxChars()));
+            String content = clip(render(row, evidenceCutoff),
+                    Math.min(remaining, properties.historyMessageMaxChars()));
             remaining -= content.length();
             reversed.add(new CompanionLlm.Turn("user".equals(row.getRole())
                     ? CompanionLlm.Role.USER : CompanionLlm.Role.ASSISTANT, content));
@@ -50,7 +60,15 @@ public class ConversationHistory {
      * rows, a future writer). That must degrade, never throw — prompt assembly may not fail a turn.
      */
     public String render(AiMessageEntity row) {
+        return render(row, null);
+    }
+
+    /** {@link #render(AiMessageEntity)}, without the tool evidence of a row older than {@code evidenceCutoff}. */
+    public String render(AiMessageEntity row, java.time.Instant evidenceCutoff) {
         StringBuilder text = new StringBuilder(ChatPhotoService.withPhotoNote(row, row.getContent()));
+        if (evidenceCutoff != null && (row.getCreatedAt() == null || row.getCreatedAt().isBefore(evidenceCutoff))) {
+            return text.toString();
+        }
         var outcomes = row.getToolOutcomes() == null ? null : row.getToolOutcomes().outcomes();
         if (outcomes == null) {
             return text.toString();

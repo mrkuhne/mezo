@@ -35,4 +35,22 @@ class PlannerContextTest {
         assertThat(PlannerContext.trimMemories(context, 120)).isEqualTo(context);
         assertThat(PlannerContext.trimMemories(null, 120)).isNull();
     }
+
+    @Test
+    void testTrimMemories_shouldStopAtTheFenceClose_whenTrustFenceWrapsTheBlocks() {
+        // Atlas 1.4: fenced, the next block opens with the marker, not "\n\n[" — the last memory must not swallow it
+        var fence = new io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence(
+                new io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties(
+                        false, false, false, true, false, false, 0.88));
+        String memories = fence.wrap("Emlékek", "\n\n[Hosszú távú memória]\n"
+            + "- beszélgetés|2026-12-01|" + LONG + " [source=ai_message;id=a1;memory_item=b1]\n");
+        String people = fence.wrap("Emberek", "\n\n[Emberek]\n- Bence: például szakács");
+        String context = "[Ma — Boop látja]\nma: hétfő" + memories + people;
+
+        String trimmed = PlannerContext.trimMemories(context, 120);
+
+        assertThat(trimmed).contains("… [source=ai_message;id=a1;memory_item=b1]\n"
+                + io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence.CLOSE);
+        assertThat(trimmed).endsWith(people).doesNotContain("x".repeat(200));
+    }
 }
