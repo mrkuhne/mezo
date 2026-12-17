@@ -5673,6 +5673,17 @@
     "cim": "A Claude-átállás és a Tanács-mérések dokumentálása",
     "mit_kapsz": "Egy helyen látod, melyik feladatot melyik Claude-modell végzi, miért álltunk át, mennyibe kerül, és mit mutattak a mérések. A szakértői Tanács végső döntéséről szóló mérés eddig csak egy beszélgetésben volt meg."
   },
+  "mezo-r36n9.493": {
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "AI — modellek minőség és ár",
+    "szulo": "mezo-r36n9",
+    "cim": "A chat nem látta a telefonon rögzített futásokat",
+    "mit_kapsz": "Ha megkérdezed Boopot, hányszor futottál, a telefonon rögzített futásokat is megtalálja és megszámolja. Eddig csak a futóprogram edzéseit látta. A modellek összehasonlításánál pedig a pontozó ugyanazt látja, amit a chat lekért, így a tényekre adott pont megbízhatóbb lesz."
+  },
   "mezo-wh7df": {
     "tipus": "Hiba",
     "szakasz": "B8 Az egy AI",

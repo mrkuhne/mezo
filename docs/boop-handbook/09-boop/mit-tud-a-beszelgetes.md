@@ -18,8 +18,8 @@ Amikor Boopot kérdezed, három rétegből tudja a választ:
    szokásoshoz képest, mai lépések, a mai kitöltések (energia, hangulat, feszültség és az akkori pulzus/HRV), a nap célja,
    mai és holnapi edzés vagy sport (típus, idő, hossz), eddigi evés a célhoz képest, a hátralévő naptárblokkok, a
    lefekvési cél.
-3. **Amit maga hoz elő:** ha a kérdéshez kell, Boop lekéri például az edzésnaplót, a súlytrendet, az étkezéseket, a
-   receptjeidet, a hosszú távú emlékezetből a hasonló napokat — B3-tól az Apple Health heti adatait és a mai naptárt is.
+3. **Amit maga hoz elő:** ha a kérdéshez kell, Boop lekéri például az edzésnaplót (a futásokat is, akár a
+   futóprogramból, akár sportként rögzítetted), a súlytrendet, az étkezéseket, a receptjeidet, a hosszú távú emlékezetből a hasonló napokat — B3-tól az Apple Health heti adatait és a mai naptárt is.
 
 ## Amit el is intéz
 Boop a válasza alá kártyát tesz arról, amit beírna. **Semmi nem íródik be, amíg nem koppintasz rá.**
