@@ -3991,5 +3991,30 @@
     "valasztas": "Az Opus írja a heti áttekintést, az emlékkönyvet és a rólad szóló profilt, és ő mondja ki a szakértői Tanács végső döntését. A Sonnet viszi a mély beszélgetést és az éjszakai összefüggés-keresést, a Haiku a többit.",
     "miert": "A mérésben az Opus ezeknél az írásoknál jobb volt a Sonnetnél, és mivel ritkán futnak, havonta csak kb. 0,34 dollárral drágább. A Tanácsnál a tulajdonos próbát kért: „a Szakértők végső közös döntésénél is próbáljuk ki az Opust”.",
     "kovetkezmeny": "A Tanács utólagos mérése: az Opus és a Sonnet 87 javaslatból 79-nél ugyanúgy döntött, az Opus kétszer annyiba kerül. Hogy a Tanácsnál marad-e mindenhol az Opus, még nincs eldöntve."
+  },
+  "d-2026-12-17-atlas-nev": {
+    "cim": "Az app neve Atlas",
+    "datum": "2026-12-17",
+    "suly": "Nagy",
+    "terulet": [
+      "Alapok",
+      "Boop"
+    ],
+    "levaltotta": "A Boop név.",
+    "valasztas": "Az app neve Atlas. A fejlesztési szabályok és minden új felirat már ezt használja.",
+    "miert": "A tulajdonos szava: „kapásból már Atlas a neve”.",
+    "kovetkezmeny": "A mostani feliratokban és a kezdőképernyőn még Boop áll, ezeket az új arculat jegye cseréli le. A Notion-tér neve egyelőre marad."
+  },
+  "d-2026-12-17-flow": {
+    "cim": "/flow: szabad szövegből feladatlap, és kevesebb jóváhagyás",
+    "datum": "2026-12-17",
+    "suly": "Nagy",
+    "terulet": [
+      "Alapok"
+    ],
+    "levaltotta": "A három külön jóváhagyás (leírás, próbaváltozat, terv) minden látható változásnál.",
+    "valasztas": "A munka /flow paranccsal és szabad szöveggel indul. A gép feladatlapot ír belőle, és addig nem szerkeszthet fájlt, amíg az nincs kitöltve. Egyértelmű kérésnél rögtön indul. Jóváhagyás: kérdésnél, apróságnál és hibánál 0, egy képernyőnél vagy funkciónál 1, nagy munkánál 2.",
+    "miert": "A tulajdonos szavai: „prompt engineering best practiceket forceoljon az én szabad szöveges cuccaim köré”, „Induljon, ha egyértelmű”, „Mehet a terv”.",
+    "kovetkezmeny": "Minden ilyen válasz végén link van a teljes feladatlapra, ami ezen a gépen nyílik meg. Törlés, éles adat módosítása és új költség előtt a gép továbbra is mindig kérdez. A kinézet és az ízlés egyetlen lapon él, azt a gép minden látható változás előtt elolvassa."
   }
 }
