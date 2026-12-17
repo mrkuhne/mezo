@@ -44,14 +44,18 @@ struct ZMSceneGeometry {
         let specs: [(CGFloat, CGFloat, Int, Int)] = switch scene {
         case .ma: []
         case .etel: [(0.62, 0.22, 4, 3)]
-        case .naplo: [(0.60, 0.26, 6, 4)]
+        case .naplo: []   // composed by hand below
         case .edzes: [(0.52, 0.32, 8, 3), (0.72, 0.20, 9, 5)]
         case .test: [(0.60, 0.22, 11, 4)]
         }
         // Ma's range is composed by hand (four massifs, the highest left of the middle, a gap where the sun stands)
         let ma: [(CGFloat, CGFloat)] = [(0, 0.60), (0.10, 0.47), (0.20, 0.61), (0.33, 0.365), (0.45, 0.60), (0.555, 0.45),
                                         (0.69, 0.61), (0.865, 0.405), (1, 0.57)]
+        // Napló's range too (higher peaks over the lake, the tallest left of the middle, a gap under the moon)
+        let naplo: [(CGFloat, CGFloat)] = [(0, 0.57), (0.09, 0.43), (0.19, 0.58), (0.33, 0.27), (0.46, 0.57), (0.57, 0.37),
+                                           (0.68, 0.59), (0.79, 0.45), (1, 0.58)]
         let all = scene == .ma ? [Ridge(base: 0.70, points: ma.map { CGPoint(x: w * $0.0, y: h * $0.1) })]
+            : scene == .naplo ? [Ridge(base: 0.64, points: naplo.map { CGPoint(x: w * $0.0, y: h * $0.1) })]
             : specs.map { Ridge(base: $0.0, points: Self.points(w, h, base: $0.0, amp: $0.1, seed: $0.2, peaks: $0.3)) }
         ridges = all
         let first = all[0].points
@@ -168,6 +172,7 @@ extension ZMSceneLook {
             veil(&ctx, w, h, from: 0.30, amount: 0.7)
             spruces(&ctx, w, h, base: 0.66, count: 22, height: 0.09, seed: 7, lean: lean)
             lake(&ctx, w, h, top: 0.66)
+            mirroredRange(&ctx, geo.ridges[0], w, h, line: 0.66)
             reflection(&ctx, w, h, line: 0.66, count: 22, height: 0.09, seed: 7, lean: lean)
             cabin(&ctx, geo, reflect: true)
             veil(&ctx, w, h, from: 0.55, amount: 0.4)
@@ -481,6 +486,17 @@ extension ZMSceneLook {
             ctx.stroke(l, with: .color(.white.opacity(night ? 0.18 : 0.45)), lineWidth: 1)
         }
         ctx.fill(Path(CGRect(x: 0, y: rect.minY, width: w, height: 1)), with: .color(.white.opacity(0.5)))
+    }
+
+    /// Napló: the peaks mirrored in the still lake, soft and faint, clipped to the water.
+    private func mirroredRange(_ ctx: inout GraphicsContext, _ r: ZMSceneGeometry.Ridge, _ w: CGFloat, _ h: CGFloat, line: CGFloat) {
+        var m = ctx
+        m.clip(to: Path(CGRect(x: 0, y: h * line, width: w, height: h * (1 - line))))
+        m.opacity = night ? 0.30 : 0.36
+        m.translateBy(x: 0, y: h * line * 2)
+        m.scaleBy(x: 1, y: -1)
+        m.addFilter(.blur(radius: 1.2))
+        range(&m, r, w, h, snowy: 0.6, glow: 0.5)
     }
 
     /// The shore's spruces mirrored in the ice, faint.

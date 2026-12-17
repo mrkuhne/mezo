@@ -316,7 +316,9 @@ struct ZMSceneLook {
 
     /// The sun (or the moon): its height and light follow energy; cloud veils it.
     private func light(_ ctx: inout GraphicsContext, _ scene: ZMScene, _ w: CGFloat, _ h: CGFloat) {
-        let c = CGPoint(x: w * (scene == .edzes ? 0.24 : 0.72), y: h * (0.66 - 0.48 * v.sun))
+        // Napló: the moon keeps to the upper right, clear of the hero's arc of check-ins
+        let c = scene == .naplo ? CGPoint(x: w * 0.88, y: h * min(0.40, 0.62 - 0.40 * v.sun))
+            : CGPoint(x: w * (scene == .edzes ? 0.24 : 0.72), y: h * (0.66 - 0.48 * v.sun))
         let base = min(h, w * 0.62)
         let seen = (1 - 0.82 * overcast) * (1 - 0.5 * v.fog)
         let sunW = max(0, 1 - 2 * moonAmt) * seen   // one sets before the other rises: never both

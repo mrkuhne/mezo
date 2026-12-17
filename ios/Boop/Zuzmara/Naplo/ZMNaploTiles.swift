@@ -33,149 +33,6 @@ struct ZMNaploHead: View {
     }
 }
 
-// MARK: - the focus tile: the day's four check-ins as four coins
-
-struct ZMNaploFocus: View {
-    let moments: [DayFour.Moment]
-    let calendar: Calendar
-    @Binding var selected: String?
-    let onNow: (String) -> Void
-    let onCatchUp: (String) -> Void
-    /// Today with no open moment: a fresh check-in (nil on other days).
-    var onNew: (() -> Void)? = nil
-    /// Round 2: each done moment's own weather (slot → kind), a small mark on its coin; empty = none.
-    var weather: [String: ZMWeatherKind] = [:]
-    @Environment(\.dynamicTypeSize) private var type
-
-    private static func isDone(_ m: DayFour.Moment) -> Bool { if case .done = m.state { true } else { false } }
-    private var done: Int { moments.filter(Self.isDone).count }
-    private var open: DayFour.Moment? { moments.first { $0.state == .now } }
-
-    var body: some View {
-        ZMTile(.slate, padding: 18) {
-            VStack(alignment: .leading, spacing: 16) {
-                ZMNumeral("\(done)", unit: "/ 4", size: 56)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("A nap négy bejelentkezéséből \(done) kész")
-                    .accessibilityValue(open.map { "A \(zmNaploAdjective($0.title)) bejelentkezés most nyitva" } ?? "")
-                let columns = Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .top),
-                                    count: type.isAccessibilitySize ? 2 : 4)
-                LazyVGrid(columns: columns, alignment: .center, spacing: 14) {
-                    ForEach(moments) { coin($0) }
-                }
-                action
-            }
-        }
-    }
-
-    @ViewBuilder private var action: some View {
-        if let open {
-            // the lantern: the action as a glowing, slowly breathing round button on the slate (its label is the action's text)
-            ZMLantern("Most kitöltöm · \(open.title)") { onNow(open.slot) }
-                .accessibilityHint("Elindítja a \(zmNaploAdjective(open.title)) bejelentkezést")
-                .frame(maxWidth: .infinity)
-        } else if let onNew {
-            HStack {
-                Spacer(minLength: 0)
-                ZMRoundButton(.plus, label: "Új bejelentkezés",
-                              hint: "Új bejelentkezést indít; a mostani pillanat korábbi válaszait felülírhatod",
-                              kind: .onSlate, action: onNew)
-            }
-        }
-    }
-
-    @ViewBuilder private func coin(_ m: DayFour.Moment) -> some View {
-        VStack(spacing: 4) {
-            if Self.isDone(m) {
-                Button { selected = selected == m.slot ? nil : m.slot } label: { face(m) }
-                    .buttonStyle(ZMPressStyle())
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(a11y(m))
-                    .accessibilityHint(selected == m.slot ? "Elrejti a válaszaidat" : "Megmutatja a válaszaidat")
-                    .accessibilityAddTraits(selected == m.slot ? [.isButton, .isSelected] : .isButton)
-            } else {
-                face(m)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(a11y(m))
-            }
-            if case .missed(true) = m.state { pill(m) }
-        }
-    }
-
-    private func face(_ m: DayFour.Moment) -> some View {
-        VStack(spacing: 6) {
-            ZStack {
-                ZMCoin(value(m), progress: Self.isDone(m) ? 1 : nil, style: style(m), size: 58)
-                switch m.state {
-                case .missed:
-                    Circle().strokeBorder(ZM.onSlate2, style: StrokeStyle(lineWidth: 1.2, dash: [3, 3]))
-                        .frame(width: 58, height: 58)
-                case .upcoming:
-                    ZMGlyphView(.clock, size: 20, weight: 1.4).zmInk(.secondary)
-                case .now:
-                    Circle().strokeBorder(ZM.onSlate.opacity(0.85), lineWidth: 1.6).frame(width: 66, height: 66)
-                case .done:
-                    if let kind = weather[m.slot] {
-                        ZMWeatherGlyph(kind, size: 14, weight: 1.4).foregroundStyle(ZM.slateA)
-                            .frame(width: 24, height: 24).background(Circle().fill(ZM.onSlate))
-                            .offset(x: 22, y: -22)
-                    }
-                }
-                if selected == m.slot, Self.isDone(m) {
-                    Circle().strokeBorder(ZM.onSlate, lineWidth: 1.6).frame(width: 68, height: 68)
-                }
-            }
-            .frame(width: 70, height: 70)
-            Text(m.title).font(.subheadline.weight(.semibold)).zmInk(.primary).lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .frame(maxWidth: .infinity)
-        .contentShape(.rect)
-        .opacity(dimmed(m) ? 0.62 : 1)
-    }
-
-    private func pill(_ m: DayFour.Moment) -> some View {
-        Button { onCatchUp(m.slot) } label: {
-            ZMGlyphView(.plus, size: 15, weight: 2).foregroundStyle(ZM.slateA)
-                .frame(width: 30, height: 30)
-                .background(Circle().fill(ZM.onSlate))
-                .frame(width: 44, height: 44).contentShape(Circle())
-        }
-        .buttonStyle(ZMPressStyle())
-        .accessibilityLabel("\(m.title) pótlása")
-        .accessibilityHint("Elindítja a kimaradt \(zmNaploAdjective(m.title)) bejelentkezést")
-    }
-
-    private func value(_ m: DayFour.Moment) -> String {
-        switch m.state {
-        case .done(let time, _): naploTime(time, calendar: calendar)
-        case .now: "most"
-        case .missed: "–"
-        case .upcoming: ""
-        }
-    }
-
-    private func style(_ m: DayFour.Moment) -> ZMCoin.Style {
-        switch m.state {
-        case .done: .filled
-        case .now: .accent
-        default: .outline
-        }
-    }
-
-    private func dimmed(_ m: DayFour.Moment) -> Bool { if case .upcoming = m.state { true } else { false } }
-
-    private func a11y(_ m: DayFour.Moment) -> String {
-        switch m.state {
-        case .done(let time, let energy):
-            "\(m.title): kész \(naploTime(time, calendar: calendar))-kor" + (energy.map { ", energia \($0)" } ?? "")
-                + (weather[m.slot].map { ", \($0.word.lowercased())" } ?? "")
-        case .missed(let catchUp): "\(m.title): kimaradt" + (catchUp ? ", pótolható" : "")
-        case .now: "\(m.title): most kitölthető"
-        case .upcoming(let when): "\(m.title): \(when.isEmpty ? "később" : when)"
-        }
-    }
-}
-
 // MARK: - one check-in's answers
 
 /// The answers of a done check-in (as `VKCheckInDetail`): the answers in three columns, the optional sentence, then
@@ -412,47 +269,6 @@ struct ZMNaploReview: View {
 
 // MARK: - manual marks
 
-struct ZMNaploWater: View {
-    let ml: Int?
-    let target: Int?
-    let unavailable: Bool
-    /// „+2 dl" (nil while the day has not been read).
-    let onAdd: (() -> Void)?
-    @Environment(\.dynamicTypeSize) private var type
-
-    var body: some View {
-        let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-                                              : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-        ZMTile(.milk, padding: 16) {
-            layout {
-                VStack(alignment: .leading, spacing: 8) {
-                    ZMNaploHead(.water, "Víz", named: false)
-                    if let ml {
-                        ZMNumeral(naploWater(ml), unit: (target ?? 0) > 0 ? "/ \(naploWater(target ?? 0))" : nil, size: 34)
-                        if let target, target > 0 { ZMMeter(Double(ml) / Double(target)) }
-                    } else {
-                        ZMNumeral("–", size: 34).opacity(0.55)
-                        if unavailable { ZMGlyphView(.wave, size: 14).foregroundStyle(ZM.ink3).accessibilityLabel("most nem elérhető") }
-                    }
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(a11y)
-                if !type.isAccessibilitySize { Spacer(minLength: 8) }
-                if let onAdd {
-                    ZMButton("+2 dl", kind: .primary, action: onAdd)
-                        .accessibilityLabel("Két deci víz hozzáadása")
-                }
-            }
-        }
-        .sensoryFeedback(.success, trigger: ml) { old, new in (old ?? 0) > 0 && (new ?? 0) > (old ?? 0) }
-    }
-
-    private var a11y: String {
-        guard let ml else { return "Víz: nincs adat" }
-        return "Víz: \(naploWater(ml))" + ((target ?? 0) > 0 ? ", a cél \(naploWater(target ?? 0))" : "")
-    }
-}
-
 struct ZMNaploMark: View {
     let kind: DayMarkKind
     let count: Int?
@@ -471,14 +287,14 @@ struct ZMNaploMark: View {
         let c = count ?? 0
         ZMTile(.milk, padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
-                VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .center, spacing: 10) {
                     ZMNaploHead(info.glyph, info.title, named: false)
-                    ZMNumeral(count.map(String.init) ?? "–", unit: nil, size: 34)
+                    ZMNumeral(count.map(String.init) ?? "–", unit: nil, size: 30)
                         .opacity(count == nil ? 0.55 : 1)
+                    Spacer(minLength: 0)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(info.title): \(c) \(info.unit)")
-                Spacer(minLength: 0)
                 if canWrite {
                     HStack(spacing: 0) {
                         step(minus: true, enabled: c > 0, label: "\(info.one) levonása") { onStep(-1) }
@@ -550,123 +366,6 @@ struct ZMNaploDoor: View {
     private var words: some View {
         Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(ZM.ink)
             .fixedSize(horizontal: false, vertical: true)
-    }
-}
-
-// MARK: - the journal: the page's window tile, then the field and the day's lines
-
-struct ZMNaploJournal: View {
-    let lines: [LedgerJournal]
-    let calendar: Calendar
-    let day: String
-    @Binding var draft: String
-    var typing: FocusState<Bool>.Binding
-    let saving: Bool
-    let problem: String?
-    let isToday: Bool
-    let onSave: () -> Void
-    /// „Másik napra" / „Hozzáírás": the shell's journal sheet.
-    let onLonger: () -> Void
-    @ScaledMetric(relativeTo: .title3) private var windowHeight: CGFloat = 172
-
-    private var shown: [LedgerJournal] {
-        lines.filter { !($0.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-            .sorted { $0.capturedAt > $1.capturedAt }
-    }
-    private var words: String { draft.trimmingCharacters(in: .whitespacesAndNewlines) }
-
-    var body: some View {
-        VStack(spacing: ZM.gap) {
-            window
-            ZMTile(.milk, padding: 16) {
-                VStack(alignment: .leading, spacing: 14) {
-                    if isToday {
-                        // the window above already asks „Mi történt ma?" — the field only invites the line
-                        TextField("", text: $draft, prompt: Text("Írd ide, egy sor is elég…").foregroundStyle(ZM.ink3), axis: .vertical)
-                            .lineLimit(2...6)
-                            .font(.body).foregroundStyle(ZM.ink)
-                            .focused(typing)
-                            .padding(14)
-                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(ZM.sunk))
-                            .accessibilityLabel("Napló sor: mi történt ma?")
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: 10) { actions }
-                            VStack(alignment: .leading, spacing: 10) { actions }
-                        }
-                    } else {
-                        ZMRoundButton(.pen, label: "Hozzáírás", hint: "Megnyitja a napló írását; ott választod a napot is",
-                                      kind: .prominent, action: onLonger)
-                    }
-                    if let problem { Text(problem).font(.footnote).foregroundStyle(ZM.watch) }
-                    // the empty day is said once, in the window above
-                    if !shown.isEmpty {
-                        VStack(alignment: .leading, spacing: 0) {
-                            ForEach(Array(shown.enumerated()), id: \.element.id) { i, line in
-                                if i > 0 { Rectangle().fill(ZM.hairline).frame(height: 1) }
-                                row(line)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /// The page's one window: the Napló's winter evening, Atlas's question and the day's count of lines.
-    private var window: some View {
-        let pending = shown.filter(\.pending).count
-        // the lines are listed right below: the count and the last time are for VoiceOver; only „still on the phone" shows
-        var meta: [String] = []
-        if let last = shown.first {
-            meta.append("\(shown.count) sor · utolsó \(naploTime(last.capturedAt, calendar: calendar))")
-        } else {
-            meta.append(isToday ? "Ma még nincs napló-sor." : "Erre a napra nincs napló-sor.")
-        }
-        if pending > 0 { meta.append("\(pending) még a telefonon") }
-        let voice = isToday ? "Mi történt ma?" : "Mi történt aznap?"
-        return ZMWindow(.naplo, height: min(windowHeight, 320)) {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 7) {
-                    ZMGlyphView(.atlas, size: 14, weight: 1.4)
-                    Text("Atlas").font(.caption.weight(.semibold)).opacity(0.85)
-                }
-                Text(voice).font(.zmVoiceLarge).fixedSize(horizontal: false, vertical: true)
-                if pending > 0 {
-                    HStack(spacing: 5) {
-                        ZMGlyphView(.wave, size: 13)
-                        Text("\(pending)").font(.footnote.weight(.semibold)).monospacedDigit()
-                    }
-                    .opacity(0.9)
-                }
-            }
-            .foregroundStyle(.white)
-            .shadow(color: .black.opacity(0.25), radius: 6, y: 1)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(voice) \(meta.joined(separator: ", "))")
-    }
-
-    @ViewBuilder private var actions: some View {
-        ZMRoundButton(.check, label: "Mentés", hint: "Elmenti a napló-sort",
-                      kind: words.isEmpty ? .quiet : .prominent, busy: saving, action: onSave)
-            .disabled(words.isEmpty || saving)
-            .opacity(words.isEmpty ? 0.6 : 1)
-        ZMRoundButton(.calendar, label: "Másik napra", hint: "Megnyitja a napló írását; ott választod a napot is",
-                      kind: .quiet, action: onLonger)
-    }
-
-    private func row(_ line: LedgerJournal) -> some View {
-        let time = naploTime(line.capturedAt, calendar: calendar)
-        return HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(time).font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(ZM.ink3)
-            Text(line.text ?? "").font(.body).foregroundStyle(ZM.ink).lineSpacing(3)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-            if line.pending { ZMGlyphView(.wave, size: 14).foregroundStyle(ZM.ink3) }
-        }
-        .padding(.vertical, 10)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(time), \(line.text ?? "")" + (line.pending ? ", még nincs elküldve" : ""))
     }
 }
 
