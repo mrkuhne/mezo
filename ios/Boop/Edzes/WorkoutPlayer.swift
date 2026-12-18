@@ -569,9 +569,11 @@ struct WorkoutPlayer: View {
 
     @ViewBuilder private var resting: some View {
         if let current = session.current {
-            VKRestBar(remaining: remaining, total: session.restTotal ?? WorkoutSession.restSeconds, hue: hue)
-                .padding(.vertical, 6)
-                .frameProbe("player.restbar")
+            PCBeside("szunet", height: 150, maxWidth: 130) {
+                VKRestBar(remaining: remaining, total: session.restTotal ?? WorkoutSession.restSeconds, hue: hue)
+                    .padding(.vertical, 6)
+                    .frameProbe("player.restbar")
+            }
             // **The set just done, wherever it was.** Answering the three questions moves the session to the
             // next exercise while the rest runs on, so asking the *current* exercise for its last set left
             // this screen with nothing on it — a black screen he could not get out of.
@@ -987,7 +989,7 @@ struct WorkoutPlayer: View {
     /// when the sheet closes — however it closed. Before this it was written to the session only, and the session
     /// is thrown away with the workout.
     private func noteSheet(_ id: UUID) -> some View {
-        VKSheetFrame(tone: .terheles, eyebrow: session.exercises[id]?.name ?? "Gyakorlat", title: "Jegyzet") {
+        VKSheetFrame(tone: .terheles, eyebrow: session.exercises[id]?.name ?? "Gyakorlat", title: "Jegyzet", scene: "iras") {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 14) {
                     TextField("Például: a váll végig nyugton volt", text: $noteDraft, axis: .vertical)
@@ -1139,7 +1141,7 @@ struct WorkoutPlayer: View {
     /// finished the session goes back to the first unfinished exercise after it, exactly as it would have.
     private var pickSheet: some View {
         let others = session.all.filter { !$0.isDone && $0.id != session.currentExerciseId }
-        return VKSheetFrame(tone: .terheles, eyebrow: "Edzés", title: "Mit csinálsz helyette?") {
+        return VKSheetFrame(tone: .terheles, eyebrow: "Edzés", title: "Mit csinálsz helyette?", scene: "terem") {
             if others.isEmpty {
                 VKWNote("Nincs mire váltani — a mai sorból ez az egyetlen gyakorlat, ami még hátravan.")
             } else {

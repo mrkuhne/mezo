@@ -9,7 +9,7 @@ struct BackfillStep: View {
 
     var body: some View {
         VKFlowFrame(tone: .alvas, crumb: "Első lépések · Behúzás", eyebrow: "Egészség és naptár", title: "Behúzom az elmúlt 60 napot",
-                    sub: "Pár perc, közben használhatod a telefont.", onBack: nil) {
+                    sub: "Pár perc, közben használhatod a telefont.", onBack: nil, scene: "kave") {
             switch link.sync.phase {
             case .idle, .running:
                 running

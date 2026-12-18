@@ -310,6 +310,7 @@ struct RutinPage: View {
         VStack(spacing: VK.gap) {
             VStack(spacing: 10) {
                 VKPageHead(o.head.title, line: "\(RutinHub.day(o.season.startDate)) – \(RutinHub.day(o.season.endDate))").padding(.top, 6).padding(.bottom, 8)
+                PCBeside("cel", height: 176, maxWidth: 150) {
                 ZStack {
                     Circle().stroke(VK.fg.opacity(0.18), lineWidth: 12)
                     Circle().trim(from: 0, to: ring).stroke(VK.fg, style: StrokeStyle(lineWidth: 12, lineCap: .round)).rotationEffect(.degrees(-90))
@@ -317,6 +318,7 @@ struct RutinPage: View {
                         .foregroundStyle(VK.ink)
                 }
                 .frame(width: 140, height: 140).accessibilityElement(children: .combine).accessibilityLabel("\(o.head.week). hét a \(o.head.weeks)-ból")
+                }
                 if let kg = w.trendKg { Text("Trend \(rtDec(kg)) kg").font(.subheadline).foregroundStyle(VK.ink2) }
                 Text(Self.pace(o.head.status)).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                     .padding(.horizontal, 14).padding(.vertical, 7).background(Capsule().fill(VK.fg.opacity(0.2)))

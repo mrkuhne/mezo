@@ -138,7 +138,18 @@ struct NapView: View {
     /// Not connected, syncing, learning, offline, loading or a failed brief — in the new look (S6 `mezo-r36n9.288.10`):
     /// back and the account on the glass, a quiet lit head with a still ring holding the state's word, the words and
     /// the one action; the Health row and the calendar note below.
-    private func page(_ s: NapEmptyState, copy: NapCopy, offline: Bool, onAction: @escaping () -> Void) -> some View {
+    @ViewBuilder private func page(_ s: NapEmptyState, copy: NapCopy, offline: Bool, onAction: @escaping () -> Void) -> some View {
+        if PorcelanLook.on && initialRoom == .mozgas {
+            // Porcelán experiment (mezo-r36n9.438): the Edzés tab's wait screens wear the Porcelán frame.
+            PEdzesWaiting(copy: copy, progress: s.syncFraction, offline: offline, onHome: onHome == nil ? nil : { onHome?() },
+                          onAction: onAction) {
+                if let link { ConnectCard(link: link) { connecting = true } }
+                if s == .noCalendar {
+                    VKNote(icon: "calendar", title: "A naptárad még üres nálam",
+                           line: "Add hozzá a Google-fiókod az iPhone-on: Beállítások › Naptár › Fiókok, és onnan én is látom.")
+                }
+            }
+        } else {
         ScrollView {
             VStack(spacing: VK.gap) {
                 VStack(spacing: 14) {
@@ -187,6 +198,7 @@ struct NapView: View {
         .scrollIndicators(.hidden)
         .background(VK.ground.ignoresSafeArea())
         .vkScheme()
+        }
     }
 
     private func act(_ s: NapEmptyState) {

@@ -16,7 +16,13 @@ struct OnboardingFlow: View {
     @Environment(RutinHub.self) private var rutin: RutinHub?
     @Environment(\.planClient) private var plan
 
-    var body: some View {
+    /// The sex he has just chosen, until the saved profile is read back: the next steps' pictures follow it.
+    @State private var pickedSex: String?
+    @Environment(\.pcFigureSex) private var profileSex
+
+    var body: some View { steps.environment(\.pcFigureSex, pickedSex ?? profileSex) }
+
+    @ViewBuilder private var steps: some View {
         #if DEBUG
         if let step = UserDefaults.standard.string(forKey: "previewStep") {
             let m = OnboardingModel(client: session.client) {}
@@ -25,7 +31,7 @@ struct OnboardingFlow: View {
             case "hello": HelloStep()
             case "connect": if let link { ConnectFlow(link: link) {} } else { Text("no link") }
             case "wizard": if let testadatok { TDWizard(store: testadatok, suly: suly, first: 4) {} } else { Text("no store") }
-            default: ProfileStep(model: m, name: me.name)
+            default: ProfileStep(model: m, name: me.name) { pickedSex = $0 }
             }
         } else { flow }
         #else
@@ -41,15 +47,14 @@ struct OnboardingFlow: View {
                 case .failed:
                     VKScreen(tone: .nodata, onBack: nil) {
                         VStack(spacing: 14) {
-                            Spacer(minLength: 220)
-                            VKBoopDot(size: 70).saturation(0.3).opacity(0.8)
+                            FlowFigure("nincsnet") { VKBoopDot(size: 70).saturation(0.3).opacity(0.8) }
                             Text("Most nem érem el az adataidat.").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
                                 .multilineTextAlignment(.center).padding(.top, 10).accessibilityAddTraits(.isHeader)
                             Text(onboardingText(model.problem ?? .server)).font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
                             VKButton("Újra próbálom") { Task { await model.start() } }.padding(.top, 14)
                         }
                     }
-                case .profile: ProfileStep(model: model, name: me.name)
+                case .profile: ProfileStep(model: model, name: me.name) { pickedSex = $0 }
                 case .weight: WeightStep(model: model)
                 case .finishing:
                     if let link, hello.connecting || !link.connected, !hello.setup, !hello.showing {
@@ -92,11 +97,28 @@ struct OnboardingFlow: View {
 /// Opens once the hello shows: after the connect flow, or straight away when already connected.
 @MainActor @Observable private final class HelloGate { var connecting = false; var setup = false; var showing = false }
 
+/// A full screen's picture where the app's light used to stand alone: the figure melts into the ground at its lower edge.
+/// Without a picture (no sex known, accessibility sizes) the light stays.
+struct FlowFigure<Fallback: View>: View {
+    let scene: String, height: CGFloat, top: CGFloat, fallback: Fallback
+    @Environment(\.pcFigureSex) private var sex
+    @Environment(\.dynamicTypeSize) private var typeSize
+    init(_ scene: String, height: CGFloat = 250, top: CGFloat = 60, @ViewBuilder fallback: () -> Fallback) {
+        self.scene = scene; self.height = height; self.top = top; self.fallback = fallback()
+    }
+    var body: some View {
+        let on = PCFigure.shows(scene, sex: sex, typeSize: typeSize)
+        Group { if on { PCCheckinFigure(scene, height: height) { fallback } } else { fallback.frame(height: 160).padding(.top, 60) } }
+            .padding(.top, top)
+            .frame(maxWidth: .infinity)
+    }
+}
+
 private struct HelloStep: View {
     var body: some View {
         VKScreen(tone: .ma, onBack: nil) {
             VStack(spacing: 0) {
-                VKBoopDot(size: 120).frame(height: 200).padding(.top, 90)
+                FlowFigure("siker", height: 270, top: 70) { VKBoopDot(size: 120) }
                 Text("Minden megvan").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).padding(.top, 24)
                 Text("Szia, Boop vagyok").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).padding(.top, 8)
                     .accessibilityAddTraits(.isHeader)

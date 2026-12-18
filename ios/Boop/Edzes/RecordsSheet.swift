@@ -13,7 +13,7 @@ struct RecordsSheet: View {
     @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
-        VKSheetFrame(tone: .terheles, eyebrow: name, title: "Rekordok") {
+        VKSheetFrame(tone: .terheles, eyebrow: name, title: "Rekordok", scene: "rekord") {
             content.padding(.top, model.legacy || model.isEmpty ? 0 : 8)
         }
         .task { await onAppearLoad() }

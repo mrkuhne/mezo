@@ -158,7 +158,7 @@ public struct VKValueCard: View {
         VKCard(padding: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 6) {
-                    Image(systemName: icon).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3).accessibilityHidden(true)
+                    PCSymbol(icon).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3).accessibilityHidden(true)
                     Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).lineLimit(2).minimumScaleFactor(0.75)
                 }
                 .padding(.horizontal, 16).padding(.vertical, 12)

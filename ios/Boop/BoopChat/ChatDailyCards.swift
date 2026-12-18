@@ -100,7 +100,7 @@ private struct TickFace: View {
                         }
                         .fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                         Spacer(minLength: 8)
-                        Image(systemName: r.done || on ? "checkmark.circle.fill" : "circle").font(.title2)
+                        PCSymbol(r.done || on ? "checkmark.circle.fill" : "circle").font(.title2)
                             .foregroundStyle(r.done ? VK.ink3 : on ? VK.better : VK.ink3)
                             .contentTransition(.symbolEffect(.replace))
                     }

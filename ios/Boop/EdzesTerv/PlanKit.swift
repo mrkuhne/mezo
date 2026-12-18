@@ -351,7 +351,7 @@ struct PlanMark: View {
     init(_ kind: Kind, color: Color, size: CGFloat = 18) { self.kind = kind; self.color = color; self.size = size }
 
     var body: some View {
-        Image(systemName: Self.symbol(kind))
+        PCSymbol(Self.symbol(kind))
             .font(.system(size: size * 0.82, weight: .semibold))
             .foregroundStyle(color)
             .frame(width: size, height: size)

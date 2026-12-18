@@ -18,6 +18,7 @@ struct WorkoutCeremonyDetails: View {
     let onNote: () -> Void, onBack: () -> Void, onDone: () -> Void
 
     @Environment(\.dynamicTypeSize) private var type
+    @Environment(\.pcFigureSex) private var figureSex
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AccessibilityFocusState private var recapFocused: Bool
     @Environment(\.trainClient) private var train
@@ -127,7 +128,9 @@ struct WorkoutCeremonyDetails: View {
         .accessibilityFocused($recapFocused)
         // The recap sits on the lit head panel, full width; the cards start under its rounded edge.
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 26)
+        .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 14)
+        .safeAreaInset(edge: .bottom, spacing: 0) { PCHeadFigure("kesz", height: 170, maxWidth: 200) }
+        .padding(.bottom, PCFigure.shows("kesz", sex: figureSex, typeSize: type) ? 0 : 12)
         .background { VKHeroPanel(tone: .terheles) }
         .padding(.horizontal, -20).padding(.top, -18)
         .padding(.bottom, 6)

@@ -487,15 +487,17 @@ public struct NKAreaSubPage<Content: View>: View {
     @Environment(\.nkRoomLook) private var look
     let hue: Hue, crumb: String, eyebrow: String, title: String, sentence: String
     let photo: Image?
+    /// The character's picture at the right of the title.
+    let scene: String?
     let actions: [NKAreaAction]
     let onBack: (@MainActor @Sendable () -> Void)?
     let content: Content
 
     public init(hue: Hue, crumb: String, eyebrow: String, title: String, sentence: String = "",
-                photo: Image? = nil, actions: [NKAreaAction] = [],
+                photo: Image? = nil, scene: String? = nil, actions: [NKAreaAction] = [],
                 onBack: (@MainActor @Sendable () -> Void)?, @ViewBuilder content: () -> Content) {
         self.hue = hue; self.crumb = crumb; self.eyebrow = eyebrow; self.title = title; self.sentence = sentence
-        self.photo = photo; self.actions = actions; self.onBack = onBack; self.content = content()
+        self.photo = photo; self.scene = scene; self.actions = actions; self.onBack = onBack; self.content = content()
     }
 
     private var shine: Bool { look.card?.shine == true }
@@ -551,15 +553,21 @@ public struct NKAreaSubPage<Content: View>: View {
                             }
                         }
                         .padding(.top, 58)
-                        VStack(alignment: .leading, spacing: 8) {
-                            NKMono(eyebrow.uppercased())
-                            Text(title).nkFont(34, design: .serif).foregroundStyle(VK.fg)
-                                // Past accessibility1 a long Hungarian word („mezociklus,”) breaks mid-word.
-                                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                                .fixedSize(horizontal: false, vertical: true).minimumScaleFactor(0.7)
-                            if !sentence.isEmpty { NKHueText(sentence, hue: hue, size: 15) }
+                        HStack(alignment: .bottom, spacing: 8) {
+                            VStack(alignment: .leading, spacing: 8) {
+                                NKMono(eyebrow.uppercased())
+                                Text(title).nkFont(34, design: .serif).foregroundStyle(VK.fg)
+                                    // Past accessibility1 a long Hungarian word („mezociklus,”) breaks mid-word.
+                                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                                    .fixedSize(horizontal: false, vertical: true).minimumScaleFactor(0.7)
+                                if !sentence.isEmpty { NKHueText(sentence, hue: hue, size: 15) }
+                            }
+                            .padding(.top, 40)
+                            if let scene {
+                                Spacer(minLength: 0)
+                                PCHeadFigure(scene, height: 176, maxWidth: 150, melts: true)
+                            }
                         }
-                        .padding(.top, 40)
                     }
                     .padding(.horizontal, 18)
                 }

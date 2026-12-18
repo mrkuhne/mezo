@@ -113,7 +113,7 @@ struct MezoDetailPage: View {
 
     private var heroPanel: some View {
         VStack(alignment: .leading, spacing: 16) {
-            VKPageHead(card.title, line: eyebrow).padding(.horizontal, -4)
+            VKPageHead(card.title, line: eyebrow, scene: "tervez").padding(.horizontal, -4)
             if !meta.isEmpty { Text(meta).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true) }
             if !card.loads.isEmpty {
                 MezoWeekBars(loads: card.loads, phases: card.phases, hue: vh).frame(height: 130).padding(.top, 8)

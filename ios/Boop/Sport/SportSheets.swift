@@ -57,12 +57,12 @@ struct SportLogSheet: View {
         VKSheetFrame(tone: .terheles,
                      eyebrow: editing.map { ([sportMonthDay($0.date), $0.time].compactMap { $0 }).joined(separator: " · ") }
                          ?? "Sport rögzítése",
-                     title: title) {
+                     title: title, scene: TrainScene.sport(kind)) {
             if let h = health {
                 VKTintCard(hue: sportBlue, padding: 16) {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 6) {
-                            Image(systemName: "applewatch").font(.subheadline).foregroundStyle(VK.ink3).accessibilityHidden(true)
+                            PCSymbol("applewatch").font(.subheadline).foregroundStyle(VK.ink3).accessibilityHidden(true)
                             Text("Az órádról").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                         }
                         ViewThatFits(in: .horizontal) {
@@ -209,7 +209,7 @@ struct SportSkipSheet: View {
     @State private var problem: String?
 
     var body: some View {
-        VKSheetFrame(tone: .terheles, eyebrow: eyebrow, title: "Kihagyod a mai \(sportAccusative(kind))?") {
+        VKSheetFrame(tone: .terheles, eyebrow: eyebrow, title: "Kihagyod a mai \(sportAccusative(kind))?", scene: "kihagy") {
             Text("Az ok nem kötelező, de segít: betegségnél nem számít kihagyásnak, és a kondit is ehhez igazítom.")
                 .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)

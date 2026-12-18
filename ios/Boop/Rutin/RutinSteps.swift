@@ -1209,7 +1209,7 @@ struct RTFillReview: View {
         self.profile = profile; self.onSaved = onSaved
     }
     var body: some View {
-        NKSheetFrame(hue: .fuel, eyebrow: "BOOP RECEPTJE", title: model.review?.name ?? "Recept") {
+        NKSheetFrame(hue: .fuel, eyebrow: "BOOP RECEPTJE", title: model.review?.name ?? "Recept", scene: "recept") {
             ReviewBody(model: model, profile: profile, onSaved: onSaved)
         }
         .reviewFoodForm(model, profile: profile)

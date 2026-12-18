@@ -36,7 +36,7 @@ private struct KajaJobCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                Image(systemName: icon).font(.subheadline.weight(.semibold)).foregroundStyle(VKHue.kaja.light)
+                PCSymbol(icon).font(.subheadline.weight(.semibold)).foregroundStyle(VKHue.kaja.light)
                     .accessibilityHidden(true)
                 Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                 Spacer()

@@ -46,7 +46,7 @@ struct SleepSheet: View {
 
     var body: some View {
         let s = brief.day.sleep
-        VKSheetFrame(tone: .alvas, eyebrow: "Alvás · ma éjjel", title: s.map { "\(hoursMinutes($0.totalMin)) alvás" } ?? "Nincs adat") {
+        VKSheetFrame(tone: .alvas, eyebrow: "Alvás · ma éjjel", title: s.map { "\(hoursMinutes($0.totalMin)) alvás" } ?? "Nincs adat", scene: "alvas") {
             if let s {
                 tiles(s)
                 stages(s)

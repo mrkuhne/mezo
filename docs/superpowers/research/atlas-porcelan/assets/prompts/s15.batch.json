@@ -1,0 +1,151 @@
+{
+ "round": "s15",
+ "round_cap_usd": 0.4,
+ "jobs": [
+  {
+   "id": "pc-fig-mell-m-s15-nano",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzes"
+   ],
+   "purpose": "Round 8 scene mell",
+   "endpoint": "google/nano-banana-3/edit",
+   "unit_price_usd": 1,
+   "price_usd": 0.065,
+   "price_source": "model page 2026-12-17: tokens, example 0.0413 at 1K",
+   "input": {
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man does a flat barbell bench press with correct form: lying flat on his back on a completely horizontal, low, off-white padded bench, the back and the head resting on the pad, feet flat on the floor on both sides, both hands with a full grip on a steel barbell with one slate-grey plate on each end, elbows bent halfway, the bar above the chest. Clothes: a fitted short-sleeved slate-blue training top, off-white training shorts, off-white trainers. The face is alive: he looks up at the bar, pushing hard: brows drawn together, cheeks tensed, breathing out through slightly parted lips. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body, the bench and the whole barbell are inside the picture, seen from the foot end at a three-quarter angle and slightly above, so the figure is compact and foreshortened and the face is clearly visible. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Fully transparent background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "1:1",
+    "resolution": "1K",
+    "output_format": "png",
+    "background": "transparent"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/s15/pc-fig-mell-m-s15-nano.webp"
+  },
+  {
+   "id": "pc-fig-lab-m-s15-nano",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzes"
+   ],
+   "purpose": "Round 8 scene lab",
+   "endpoint": "google/nano-banana-3/edit",
+   "unit_price_usd": 1,
+   "price_usd": 0.065,
+   "price_source": "model page 2026-12-17: tokens, example 0.0413 at 1K",
+   "input": {
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man does a barbell back squat with correct form at the bottom of the movement: hips low, thighs parallel to the floor, upper body leaning slightly forward, feet shoulder width apart and flat, knees in line with the toes, straight back, chest up, the steel barbell with one slate-grey plate on each end resting on the upper back behind the neck, both hands gripping the bar just outside the shoulders. Clothes: a fitted short-sleeved slate-blue training top, off-white training shorts, off-white trainers. The face is alive: he looks straight ahead at a fixed point, pushing hard: brows drawn together, cheeks puffed while breathing out, strong determined eyes. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body and all the equipment are inside the picture, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Fully transparent background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1K",
+    "output_format": "png",
+    "background": "transparent"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/s15/pc-fig-lab-m-s15-nano.webp"
+  },
+  {
+   "id": "pc-fig-far-m-s15-nano",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzes"
+   ],
+   "purpose": "Round 8 scene far",
+   "endpoint": "google/nano-banana-3/edit",
+   "unit_price_usd": 1,
+   "price_usd": 0.065,
+   "price_source": "model page 2026-12-17: tokens, example 0.0413 at 1K",
+   "input": {
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man does a walking lunge with correct form: one leg in front with the knee bent at a right angle above the foot, the other knee almost touching the floor behind, upright back, one slate-grey dumbbell hanging in each hand beside the hips. Clothes: a fitted short-sleeved slate-blue training top, off-white training shorts, off-white trainers. The face is alive: he looks ahead with a determined expression, brows slightly drawn together, breathing out through slightly parted lips, a spark of a smile in the eyes. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body and all the equipment are inside the picture, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Fully transparent background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1K",
+    "output_format": "png",
+    "background": "transparent"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/s15/pc-fig-far-m-s15-nano.webp"
+  },
+  {
+   "id": "pc-fig-joga-m-s15-nano",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzes"
+   ],
+   "purpose": "Round 8 scene joga",
+   "endpoint": "google/nano-banana-3/edit",
+   "unit_price_usd": 1,
+   "price_usd": 0.065,
+   "price_source": "model page 2026-12-17: tokens, example 0.0413 at 1K",
+   "input": {
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man holds the yoga warrior two pose with correct form: front knee bent above the ankle, back leg straight, both arms stretched out level at shoulder height, upright spine, barefoot on a thin slate-blue yoga mat. Clothes: fitted yoga clothes: a sleeveless slate-blue top and long close-fitting off-white yoga trousers. The face is alive: he looks along the front hand to its fingertips with warm, awake eyes and a clear serene smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body and the mat are inside the picture, turned diagonally to the viewer so the pose stays compact, front hand pointing to the left. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Fully transparent background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "1:1",
+    "resolution": "1K",
+    "output_format": "png",
+    "background": "transparent"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/s15/pc-fig-joga-m-s15-nano.webp"
+  },
+  {
+   "id": "pc-fig-uszas-m-s15",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzes"
+   ],
+   "purpose": "Round 8 scene uszas",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man is ready to swim: standing upright, both hands pulling dark swimming goggles into place on the forehead just above the eyes, elbows out, a small off-white towel over one shoulder. Clothes: an off-white swimming cap and a loose-fitting, modest, short-sleeved slate-blue swim shirt with an off-white zip. The face is alive: he looks straight ahead to the left at the water, ready and excited, with a small confident smile; the goggles do not cover the eyes. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the waist up, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/s15/pc-fig-uszas-m-s15.webp"
+  }
+ ]
+}

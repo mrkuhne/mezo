@@ -7,7 +7,7 @@ public struct VKCalendarButton: View {
     public init(action: @escaping () -> Void) { self.action = action }
     public var body: some View {
         Button(action: action) {
-            Image(systemName: "calendar").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
+            PCSymbol("calendar").font(.title3.weight(.semibold)).foregroundStyle(VK.ink)
                 .frame(width: 44, height: 44)
                 .glassEffect(.regular.interactive(), in: .circle)
         }
@@ -84,7 +84,7 @@ public struct VKCalendarSheet: View {
     }
 
     private func chevron(_ name: String) -> some View {
-        Image(systemName: name).font(.headline).foregroundStyle(VK.ink)
+        PCSymbol(name).font(.headline).foregroundStyle(VK.ink)
             .frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle)
     }
 

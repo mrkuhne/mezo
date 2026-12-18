@@ -71,7 +71,7 @@ struct WeeksEditor: View {
                                  : AnyShapeStyle(isLight ? PlanInk.accent.opacity(0.22) : VK.fg.opacity(0.07)))
                     .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .strokeBorder(w == started ? PlanInk.accent : VK.fg.opacity(0.12), lineWidth: w == started ? 1.5 : 1))
-                    .overlay { if locked { Image(systemName: "lock.fill").font(.caption2).foregroundStyle(VK.ink2) } }
+                    .overlay { if locked { PCSymbol("lock.fill").font(.caption2).foregroundStyle(VK.ink2) } }
                     .frame(height: isLight ? 28 : 40).frame(height: 40, alignment: .bottom)
                 Text(isLight ? "K" : "\(w)").font(.caption.monospaced()).foregroundStyle(w == started ? VK.ink : VK.ink3)
             }
@@ -85,7 +85,7 @@ struct WeeksEditor: View {
 
     private func stepper(_ symbol: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
+            PCSymbol(symbol).font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
                 .frame(width: 44, height: 44).background(Circle().fill(VK.fg.opacity(0.1)))
                 .opacity(enabled ? 1 : 0.35).contentShape(Circle())
         }

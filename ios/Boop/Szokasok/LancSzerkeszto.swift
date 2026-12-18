@@ -44,7 +44,7 @@ struct LancSzerkeszto: View {
 
     private func head(_ c: SzChainView) -> some View {
         VStack(spacing: 10) {
-            VKPageHead(c.title, line: "A lánc szerkesztése").padding(.top, 6).padding(.horizontal, 16)
+            VKPageHead(c.title, line: "A lánc szerkesztése", scene: "szokas").padding(.top, 6).padding(.horizontal, 16)
             VKGlossIcon(symbol: "circle", hue: c.hue.color, size: 26, art: c.hue.art).frame(width: 64, height: 64)
                 .accessibilityHidden(true)
         }
@@ -133,7 +133,7 @@ struct LancSzerkeszto: View {
 
     private func arrow(_ symbol: String, _ label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.subheadline.weight(.bold)).foregroundStyle(enabled ? VK.ink : VK.ink3)
+            PCSymbol(symbol).font(.subheadline.weight(.bold)).foregroundStyle(enabled ? VK.ink : VK.ink3)
                 .frame(width: 44, height: 44).background(Circle().fill(VK.track.opacity(enabled ? 1 : 0.4)))
         }
         .buttonStyle(.plain).disabled(!enabled).accessibilityLabel(label)

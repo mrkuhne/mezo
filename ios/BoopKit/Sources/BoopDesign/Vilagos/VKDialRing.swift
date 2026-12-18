@@ -142,7 +142,7 @@ public struct VKDialRing: View {
         switch state {
         case .locked:
             VStack(spacing: 4) {
-                Image(systemName: "lock.fill").font(.system(size: size * 0.16, weight: .semibold)).foregroundStyle(VK.ink)
+                PCSymbol("lock.fill").font(.system(size: size * 0.16, weight: .semibold)).foregroundStyle(VK.ink)
                 Text("zárva").font(.system(size: Swift.max(10, size * 0.075), weight: .medium)).foregroundStyle(VK.ink3)
             }
         case .learning(let done, let of):

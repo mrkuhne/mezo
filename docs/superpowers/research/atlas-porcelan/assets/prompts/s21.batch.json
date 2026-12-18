@@ -1,0 +1,390 @@
+{
+ "round": "s21",
+ "round_cap_usd": 0.55,
+ "jobs": [
+  {
+   "id": "pc-fig-ci-digestion-1-m-s21",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Checkin"
+   ],
+   "purpose": "Round 8 scene ci-digestion-1",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man has a stomach ache: one hand pressed flat on the middle of a flat, slim stomach, the other hand holding the side of the waist, shoulders drawn slightly forward. The stomach is flat and athletic, not swollen, the T-shirt hangs loose. Clothes: a soft slate-blue home T-shirt, off-white joggers. The face is alive: he looks at the viewer, uncomfortable, brows raised in the middle, lips pressed together. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/s21/pc-fig-ci-digestion-1-m-s21.webp"
+  },
+  {
+   "id": "pc-fig-ci-hunger-1-m-s21",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Checkin"
+   ],
+   "purpose": "Round 8 scene ci-hunger-1",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man is pleasantly full after a meal and declines more: one hand resting flat on a flat, slim stomach, the other hand raised with the palm towards the viewer in a friendly no-thank-you. The stomach is flat and athletic, not swollen, the T-shirt hangs loose. Clothes: a soft slate-blue home T-shirt, off-white joggers. The face is alive: he looks at the viewer, content, with a relaxed closed-mouth smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/s21/pc-fig-ci-hunger-1-m-s21.webp"
+  },
+  {
+   "id": "pc-fig-ci-digestion-1-f-s21",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Checkin"
+   ],
+   "purpose": "Round 8 scene ci-digestion-1",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "A soft matte 3D character render of the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The woman has a stomach ache: one hand pressed flat on the middle of a flat, slim stomach, the other hand holding the side of the waist, shoulders drawn slightly forward. The stomach is flat and athletic, not swollen, the T-shirt hangs loose. Clothes: a soft slate-blue home T-shirt, off-white joggers. The face is alive: she looks at the viewer, uncomfortable, brows raised in the middle, lips pressed together. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-f.png"
+    ]
+   },
+   "out": "raw/s21/pc-fig-ci-digestion-1-f-s21.webp"
+  },
+  {
+   "id": "pc-fig-ci-hunger-1-f-s21",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Checkin"
+   ],
+   "purpose": "Round 8 scene ci-hunger-1",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "A soft matte 3D character render of the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The woman is pleasantly full after a meal and declines more: one hand resting flat on a flat, slim stomach, the other hand raised with the palm towards the viewer in a friendly no-thank-you. The stomach is flat and athletic, not swollen, the T-shirt hangs loose. Clothes: a soft slate-blue home T-shirt, off-white joggers. The face is alive: she looks at the viewer, content, with a relaxed closed-mouth smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-f.png"
+    ]
+   },
+   "out": "raw/s21/pc-fig-ci-hunger-1-f-s21.webp"
+  },
+  {
+   "id": "pc-fig-ci-stress-3-f-s21",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Checkin"
+   ],
+   "purpose": "Round 8 scene ci-stress-3",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "A soft matte 3D character render of the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The woman is overwhelmed by tension: both hands at the temples, shoulders pulled up. Clothes: a soft slate-blue home T-shirt, off-white joggers. The face is alive: she looks at the viewer with wide stressed eyes, brows drawn together, teeth lightly clenched. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-f.png"
+    ]
+   },
+   "out": "raw/s21/pc-fig-ci-stress-3-f-s21.webp"
+  },
+  {
+   "id": "pc-fig-ci-connection-3-f-s21",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Checkin"
+   ],
+   "purpose": "Round 8 scene ci-connection-3",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "A soft matte 3D character render of the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The woman feels close to others: both arms opened wide for a hug towards the viewer. Clothes: a soft slate-blue home T-shirt, off-white joggers. The face is alive: she looks at the viewer with love and a big warm smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-f.png"
+    ]
+   },
+   "out": "raw/s21/pc-fig-ci-connection-3-f-s21.webp"
+  },
+  {
+   "id": "pc-fig-ci-energy-1-f-s21",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Checkin"
+   ],
+   "purpose": "Round 8 scene ci-energy-1",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "A soft matte 3D character render of the woman from image 2: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Image 1 shows the pose, the clothes and the framing to keep; replace the person in it with the woman from image 2.  The woman is completely out of energy: shoulders dropped, rubbing one tired eye with the back of one hand, the other arm hanging limply. Clothes: a soft slate-blue home T-shirt, off-white joggers. The face is alive: the free eye is half closed and looks at the viewer, exhausted, mouth slightly open in a sigh. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s18/pc-fig-ci-energy-1-m-s18.webp",
+     "raw/s6/pc-fig-jelolt-b-f.png"
+    ]
+   },
+   "out": "raw/s21/pc-fig-ci-energy-1-f-s21.webp"
+  },
+  {
+   "id": "pc-fig-ci-rested-1-f-s21",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Checkin"
+   ],
+   "purpose": "Round 8 scene ci-rested-1",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "A soft matte 3D character render of the woman from image 2: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Image 1 shows the pose, the clothes and the framing to keep; replace the person in it with the woman from image 2.  The woman has slept badly: a big sleepy yawn half covered by one hand, head tipped slightly back, hair a little messy. Clothes: soft off-white pyjama top. The face is alive: the eyes are squeezed into soft sleepy slits by the yawn, brows raised, drowsy and harmless, not angry. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s18/pc-fig-ci-rested-1-m-s18.webp",
+     "raw/s6/pc-fig-jelolt-b-f.png"
+    ]
+   },
+   "out": "raw/s21/pc-fig-ci-rested-1-f-s21.webp"
+  },
+  {
+   "id": "pc-fig-ci-rested-3-f-s21",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Checkin"
+   ],
+   "purpose": "Round 8 scene ci-rested-3",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "A soft matte 3D character render of the woman from image 2: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Image 1 shows the pose, the clothes and the framing to keep; replace the person in it with the woman from image 2.  The woman is perfectly rested: both hands clasped behind the neck, elbows out, in a pleasant morning stretch, hair neat. Clothes: soft off-white pyjama top. The face is alive: she looks at the viewer with wide-awake bright eyes and a fresh smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s18/pc-fig-ci-rested-3-m-s18.webp",
+     "raw/s6/pc-fig-jelolt-b-f.png"
+    ]
+   },
+   "out": "raw/s21/pc-fig-ci-rested-3-f-s21.webp"
+  },
+  {
+   "id": "pc-fig-ci-soreness-1-f-s21",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Checkin"
+   ],
+   "purpose": "Round 8 scene ci-soreness-1",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "A soft matte 3D character render of the woman from image 2: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Image 1 shows the pose, the clothes and the framing to keep; replace the person in it with the woman from image 2.  The woman has no muscle soreness: one hand resting on the other shoulder while that arm is circled easily, body loose and free. Clothes: a fitted short-sleeved slate-blue training top. The face is alive: she looks at the viewer, light and cheerful, with a natural easy smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s18/pc-fig-ci-soreness-1-m-s18.webp",
+     "raw/s6/pc-fig-jelolt-b-f.png"
+    ]
+   },
+   "out": "raw/s21/pc-fig-ci-soreness-1-f-s21.webp"
+  },
+  {
+   "id": "pc-fig-ci-soreness-3-f-s21",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Checkin"
+   ],
+   "purpose": "Round 8 scene ci-soreness-3",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "A soft matte 3D character render of the woman from image 2: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Image 1 shows the pose, the clothes and the framing to keep; replace the person in it with the woman from image 2.  The woman has very sore muscles: one hand carefully holding the other upper arm, that shoulder pulled up, the body bent a little to the sore side. Clothes: a fitted short-sleeved slate-blue training top. The face is alive: she looks at the sore arm and winces: one eye squeezed shut, teeth showing in an ouch grimace. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture. The head is no larger than a fifth of the picture's height. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s18/pc-fig-ci-soreness-3-m-s18.webp",
+     "raw/s6/pc-fig-jelolt-b-f.png"
+    ]
+   },
+   "out": "raw/s21/pc-fig-ci-soreness-3-f-s21.webp"
+  },
+  {
+   "id": "pc-fig-kihagy-f-s21-nano",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzes"
+   ],
+   "purpose": "Round 8 scene kihagy",
+   "endpoint": "google/nano-banana-3/edit",
+   "unit_price_usd": 1,
+   "price_usd": 0.065,
+   "price_source": "model page 2026-12-17: tokens, example 0.0413 at 1K",
+   "input": {
+    "prompt": "A soft matte 3D character render of the woman from image 2: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Image 1 shows the pose, the clothes and the framing to keep; replace the person in it with the woman from image 2.  The woman takes it easy with a sore knee: sitting in a soft off-white armchair, one leg resting on a small off-white footstool, one hand holding a slate-blue cold pack on the knee. Clothes: a soft slate-blue home T-shirt, off-white joggers, off-white socks. The face is alive: she looks at the viewer with a kind, accepting half smile, a little tired. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body, the armchair and the footstool are inside the picture, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Fully transparent background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "1:1",
+    "resolution": "1K",
+    "output_format": "png",
+    "background": "transparent"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s20/pc-fig-kihagy-m-s20-nano.webp",
+     "raw/s6/pc-fig-jelolt-b-f.png"
+    ]
+   },
+   "out": "raw/s21/pc-fig-kihagy-f-s21-nano.webp"
+  },
+  {
+   "id": "pc-fig-szunet-f-s21-nano",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzes"
+   ],
+   "purpose": "Round 8 scene szunet",
+   "endpoint": "google/nano-banana-3/edit",
+   "unit_price_usd": 1,
+   "price_usd": 0.065,
+   "price_source": "model page 2026-12-17: tokens, example 0.0413 at 1K",
+   "input": {
+    "prompt": "A soft matte 3D character render of the woman from image 2: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Image 1 shows the pose, the clothes and the framing to keep; replace the person in it with the woman from image 2.  The woman rests between two sets: sitting on a slim off-white gym bench, forearms on the thighs, a small off-white towel round the neck, a slate-blue bottle in one hand. Clothes: a fitted sleeveless slate-blue training top, off-white training shorts, off-white trainers. The face is alive: she looks at the viewer, breathing out, calm and ready for the next set, with a slight smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body is inside the picture, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Fully transparent background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1K",
+    "output_format": "png",
+    "background": "transparent"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s20/pc-fig-szunet-m-s20-nano.webp",
+     "raw/s6/pc-fig-jelolt-b-f.png"
+    ]
+   },
+   "out": "raw/s21/pc-fig-szunet-f-s21-nano.webp"
+  }
+ ]
+}

@@ -120,7 +120,7 @@ struct SensitivitySheet: View {
     @State private var confirming: String?
 
     var body: some View {
-        NKSheetFrame(hue: .fuel, eyebrow: "BEÁLLÍTÁS", title: "Amit kerülök") {
+        NKSheetFrame(hue: .fuel, eyebrow: "BEÁLLÍTÁS", title: "Amit kerülök", scene: "alma") {
             if let e = editor {
                 content(e)
             } else {

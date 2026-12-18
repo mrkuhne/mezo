@@ -92,7 +92,7 @@ struct UjBlokkNemFer: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 6)
-                    Image(systemName: showClosest ? "chevron.up" : "chevron.down").font(.system(size: 12, weight: .semibold))
+                    PCSymbol(showClosest ? "chevron.up" : "chevron.down").font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(VK.ink3)
                 }
                 .contentShape(Rectangle())

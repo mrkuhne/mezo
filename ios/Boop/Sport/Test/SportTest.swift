@@ -74,7 +74,7 @@ struct SportTest: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if let note = sportUnknownNote(b) {
                     HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "bolt.fill").font(.footnote).foregroundStyle(VK.terheles2).padding(.top, 2)
+                        PCSymbol("bolt.fill").font(.footnote).foregroundStyle(VK.terheles2).padding(.top, 2)
                             .accessibilityHidden(true)
                         Text(note).font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
                     }

@@ -1,0 +1,151 @@
+{
+ "round": "s18",
+ "round_cap_usd": 0.2,
+ "jobs": [
+  {
+   "id": "pc-fig-ci-energy-1-m-s18",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Checkin"
+   ],
+   "purpose": "Round 8 scene ci-energy-1",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man is completely out of energy: shoulders dropped, rubbing one tired eye with the back of one hand, the other arm hanging limply. Clothes: a soft slate-blue home T-shirt, off-white joggers. The face is alive: the free eye is half closed and looks at the viewer, exhausted, mouth slightly open in a sigh. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/s18/pc-fig-ci-energy-1-m-s18.webp"
+  },
+  {
+   "id": "pc-fig-ci-rested-1-m-s18",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Checkin"
+   ],
+   "purpose": "Round 8 scene ci-rested-1",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man has slept badly: a big sleepy yawn half covered by one hand, head tipped slightly back, hair a little messy. Clothes: soft off-white pyjama top. The face is alive: the eyes are squeezed into soft sleepy slits by the yawn, brows raised, drowsy and harmless, not angry. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/s18/pc-fig-ci-rested-1-m-s18.webp"
+  },
+  {
+   "id": "pc-fig-ci-rested-3-m-s18",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Checkin"
+   ],
+   "purpose": "Round 8 scene ci-rested-3",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man is perfectly rested: both hands clasped behind the neck, elbows out, in a pleasant morning stretch, hair neat. Clothes: soft off-white pyjama top. The face is alive: he looks at the viewer with wide-awake bright eyes and a fresh smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/s18/pc-fig-ci-rested-3-m-s18.webp"
+  },
+  {
+   "id": "pc-fig-ci-soreness-1-m-s18",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Checkin"
+   ],
+   "purpose": "Round 8 scene ci-soreness-1",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man has no muscle soreness: one hand resting on the other shoulder while that arm is circled easily, body loose and free. Clothes: a fitted short-sleeved slate-blue training top. The face is alive: he looks at the viewer, light and cheerful, with a natural easy smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/s18/pc-fig-ci-soreness-1-m-s18.webp"
+  },
+  {
+   "id": "pc-fig-ci-soreness-3-m-s18",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Checkin"
+   ],
+   "purpose": "Round 8 scene ci-soreness-3",
+   "endpoint": "blackforestlabs/flux-3.1/edit-image",
+   "unit_price_usd": 0.03,
+   "price_usd": 0.03,
+   "price_source": "model page 2026-12-17: $0.03 per image at 1K, any number of references",
+   "input": {
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man has very sore muscles: one hand carefully holding the other upper arm, that shoulder pulled up, the body bent a little to the sore side. Clothes: a fitted short-sleeved slate-blue training top. The face is alive: he looks at the sore arm and winces: one eye squeezed shut, teeth showing in an ouch grimace. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture. The head is no larger than a fifth of the picture's height. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/s18/pc-fig-ci-soreness-3-m-s18.webp"
+  }
+ ]
+}

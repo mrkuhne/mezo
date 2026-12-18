@@ -39,9 +39,12 @@ struct WorkoutBriefing: View {
                 // The day's name and what it asks, on the lit head panel (the page's own tone is the training one).
                 VStack(alignment: .leading, spacing: 18) {
                     header.padding(.horizontal, -8)
-                    title
+                    HStack(alignment: .bottom, spacing: 8) {
+                        title.padding(.bottom, 24)
+                        PCHeadFigure(scene, height: 172, maxWidth: 158)
+                    }
                 }
-                .padding(.horizontal, 22).padding(.top, 4).padding(.bottom, 24)
+                .padding(.horizontal, 22).padding(.top, 4)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background { VKHeroPanel(tone: .terheles) }
                 VStack(alignment: .leading, spacing: 16) {
@@ -62,7 +65,7 @@ struct WorkoutBriefing: View {
         .background(VK.ground.ignoresSafeArea())
         .vkScheme()
         .sheet(item: $why) { mission in
-            VKSheetFrame(tone: .terheles, eyebrow: mission.exerciseName, title: mission.kind.hungarian) {
+            VKSheetFrame(tone: .terheles, eyebrow: mission.exerciseName, title: mission.kind.hungarian, scene: "rekord") {
                 VKGlassCard {
                     VStack(alignment: .leading, spacing: 14) {
                         Text(mission.why).font(.subheadline).foregroundStyle(VK.ink).lineSpacing(3)
@@ -115,6 +118,11 @@ struct WorkoutBriefing: View {
         var line = parts.joined() + "."
         if !muscles.isEmpty { line += " " + muscles.joined(separator: ", ") + "." }
         return line
+    }
+
+    /// The movement the day is about (`TrainScene`).
+    private var scene: String {
+        TrainScene.workout(workout.exercises.map { .init(muscle: $0.muscle, sets: $0.sets.count) }, name: workout.title)
     }
 
     private var workingSets: Int {

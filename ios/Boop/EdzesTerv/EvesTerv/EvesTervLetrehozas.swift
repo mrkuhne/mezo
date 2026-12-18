@@ -79,7 +79,7 @@ struct EvesTervLetrehozas: View {
 
     private func stepButton(_ symbol: String, _ label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(enabled ? VK.ink : VK.ink3.opacity(0.6))
+            PCSymbol(symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(enabled ? VK.ink : VK.ink3.opacity(0.6))
                 .frame(width: 44, height: 44).background(Circle().fill(VK.fg.opacity(enabled ? 0.1 : 0.04)))
         }
         .buttonStyle(.plain)

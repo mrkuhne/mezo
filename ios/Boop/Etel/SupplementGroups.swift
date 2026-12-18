@@ -19,7 +19,7 @@ struct SupplementEditSheet: View {
     @State private var confirming: SupplementRow?
 
     var body: some View {
-        NKSheetFrame(hue: .fuel, eyebrow: "KIEGÉSZÍTŐK", title: "A listád") {
+        NKSheetFrame(hue: .fuel, eyebrow: "KIEGÉSZÍTŐK", title: "A listád", scene: "kiegeszito") {
             intro
             if let message { EtelNote(text: message) }
             list

@@ -1,0 +1,66 @@
+{
+ "round": "s9",
+ "round_cap_usd": 0.25,
+ "jobs": [
+  {
+   "id": "pc-fig-iras-m-v3",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Naplo"
+   ],
+   "purpose": "Round 7 scene, colour from a sibling",
+   "endpoint": "blackforestlabs/flux-3/edit-image",
+   "unit_price_usd": 0.048,
+   "price_usd": 0.048,
+   "price_source": "model page: $0.048 per image at 1K",
+   "input": {
+    "prompt": "Replace the woman in image 1 with the man from image 2. Keep the pose, the notebook, the wooden pencil, the framing and the colours of image 1. The man keeps his own face, his sandy golden-brown wavy hair, his warm peach skin on face, hands and feet, and his slate-blue long-sleeved top, exactly as in image 2; off-white trousers. Full natural colour. Anatomically correct, both hands with five natural fingers, calm grown-up expression. Gentle key light from the upper left, no cast shadow. Generous empty margin on every side. Plain flat uniform very light grey background, one person only, no furniture, no text, no logo.",
+    "aspect_ratio": "1:1",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s7/pc-fig-iras-f.png",
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/s9/pc-fig-iras-m-v3.png"
+  },
+  {
+   "id": "pc-fig-piheno-f-v3",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzes"
+   ],
+   "purpose": "Round 7 scene, colour from a sibling",
+   "endpoint": "blackforestlabs/flux-3/edit-image",
+   "unit_price_usd": 0.048,
+   "price_usd": 0.048,
+   "price_source": "model page: $0.048 per image at 1K",
+   "input": {
+    "prompt": "Replace the man in image 1 with the woman from image 2. Keep the pose, the framing and the colours of image 1. The woman keeps her own face, her shoulder-length sandy light-brown hair, her warm peach skin on face, hands and feet, and her slate-blue long-sleeved top, exactly as in image 2; off-white trousers; eyes softly closed. Full natural colour. Anatomically correct, both hands with five natural fingers, calm grown-up expression. Gentle key light from the upper left, no cast shadow. Generous empty margin on every side. Plain flat uniform very light grey background, one person only, no furniture, no text, no logo.",
+    "aspect_ratio": "1:1",
+    "resolution": "1k",
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s7/pc-fig-piheno-m.png",
+     "raw/s6/pc-fig-jelolt-b-f.png"
+    ]
+   },
+   "out": "raw/s9/pc-fig-piheno-f-v3.png"
+  }
+ ]
+}

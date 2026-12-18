@@ -34,7 +34,7 @@ struct LevelSzabalyok: View {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(rules.sensitive.filter { $0.origin == .seed }.enumerated()), id: \.offset) { _, r in
                     HStack(spacing: 12) {
-                        Image(systemName: "lock").nkFont(13, .semibold).foregroundStyle(VK.fg.opacity(0.6)).frame(width: 24)
+                        PCSymbol("lock").nkFont(13, .semibold).foregroundStyle(VK.fg.opacity(0.6)).frame(width: 24)
                         Text(levelPlain(r.pattern)).nkFont(15).foregroundStyle(VK.fg)
                         Spacer()
                         Text("mindig").nkFont(12).foregroundStyle(VK.fg.opacity(0.4))

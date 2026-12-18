@@ -1,0 +1,422 @@
+{
+ "_style": "It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+ "sun": {
+  "symbols": [
+   "sun.max.fill",
+   "sun.max"
+  ],
+  "screen": "Ma",
+  "what": "A sun: a thick round disc in muted peach with eight identical short chunky rounded rays evenly spaced around it, all rays in the same soft sand beige."
+ },
+ "etel": {
+  "symbols": [
+   "fork.knife"
+  ],
+  "screen": "Étel",
+  "what": "A chunky fork and a chunky spoon standing upright side by side, the fork in dusty denim blue and the spoon in warm cream white, thick rounded handles."
+ },
+ "naplo": {
+  "symbols": [
+   "book.closed.fill",
+   "book.fill",
+   "book"
+  ],
+  "screen": "Napló",
+  "what": "A thick closed hardcover notebook standing upright seen from the front, with a plain dusty denim blue cover, cream white page edges on the right side, one muted peach elastic band running vertically near the right edge and a short peach ribbon bookmark hanging from the bottom."
+ },
+ "edzes": {
+  "symbols": [
+   "dumbbell.fill",
+   "dumbbell"
+  ],
+  "screen": "Edzés",
+  "what": "A single short thick dumbbell lying horizontally, two fat rounded weight heads in dusty denim blue and a short cream white handle."
+ },
+ "test": {
+  "symbols": [
+   "figure.arms.open",
+   "figure.stand",
+   "figure.stand.dress",
+   "person.fill"
+  ],
+  "screen": "Test",
+  "what": "The head, shoulders and chest of a smooth adult tailor's mannequin bust seen from the front: an oval head with no face on a short neck, broad rounded shoulders, the chest ending in a flat cut at the bottom, head and neck in warm cream white, shoulders and chest in dusty denim blue."
+ },
+ "moon": {
+  "symbols": [
+   "moon.fill",
+   "moon",
+   "moon.zzz.fill",
+   "moon.zzz",
+   "moon.stars.fill"
+  ],
+  "screen": "Alvás",
+  "what": "A thick chunky crescent moon in warm cream white with a soft dusty denim blue inner edge, and one small rounded star beside it in muted peach."
+ },
+ "drop": {
+  "symbols": [
+   "drop.fill",
+   "drop",
+   "drop.degreesign.fill"
+  ],
+  "screen": "Napló",
+  "what": "A single plump water drop standing upright, dusty denim blue fading to a lighter blue at the tip, with one small soft cream highlight."
+ },
+ "scale": {
+  "symbols": [
+   "scalemass.fill",
+   "scalemass"
+  ],
+  "screen": "Súly",
+  "what": "A bathroom weighing scale seen from above at a slight angle: a thick rounded square slab in warm cream white with a wide dusty denim blue rim, and one small half-moon dial window near the top edge with a short muted peach needle."
+ },
+ "calendar": {
+  "symbols": [
+   "calendar",
+   "calendar.badge.plus"
+  ],
+  "screen": "Ma",
+  "what": "A chunky desk calendar block: a thick rounded square in warm cream white with a dusty denim blue top band and two short rounded binder rings on top, the front showing three rows of three identical small soft square dimples, one of them filled in muted peach."
+ },
+ "clock": {
+  "symbols": [
+   "clock",
+   "clock.fill",
+   "timer",
+   "stopwatch",
+   "stopwatch.fill",
+   "hourglass",
+   "clock.arrow.circlepath"
+  ],
+  "screen": "Edzés",
+  "what": "A thick round clock: a chunky dusty denim blue rim, a warm cream white face with no numbers, two short fat rounded hands in muted peach."
+ },
+ "trophy": {
+  "symbols": [
+   "trophy.fill",
+   "trophy"
+  ],
+  "screen": "Edzés",
+  "what": "A tall winner's trophy cup: a wide goblet bowl on a slim stem and a stepped square base, two elegant curved handles from the rim to the stem, the cup in soft sand beige with a muted peach rim, the base in dusty denim blue, one small rounded star embossed on the front of the cup."
+ },
+ "chart": {
+  "symbols": [
+   "chart.bar.fill",
+   "chart.line.uptrend.xyaxis"
+  ],
+  "screen": "Test",
+  "what": "Three thick rounded upright bars of rising height standing side by side on a thin rounded base, the bars in warm cream white, dusty denim blue and muted peach."
+ },
+ "heart": {
+  "symbols": [
+   "heart.fill",
+   "heart",
+   "heart.text.square"
+  ],
+  "screen": "Test",
+  "what": "A plump rounded heart standing upright in a clearly pinkish muted coral peach colour, with a soft warm cream highlight on its upper left lobe."
+ },
+ "flame": {
+  "symbols": [
+   "flame.fill",
+   "flame"
+  ],
+  "screen": "Étel",
+  "what": "A chunky stylised flame standing upright: one fat teardrop flame in muted peach with a smaller warm cream inner flame, on a short dusty denim blue round foot."
+ },
+ "pulse": {
+  "symbols": [
+   "waveform.path.ecg",
+   "waveform.path.ecg.rectangle"
+  ],
+  "screen": "Test",
+  "what": "A thick rounded square tile in warm cream white with one fat raised heartbeat zigzag line running across it from left to right in dusty denim blue."
+ },
+ "bolt": {
+  "symbols": [
+   "bolt.fill",
+   "bolt"
+  ],
+  "screen": "Étel",
+  "what": "A fat chunky lightning bolt standing upright, in soft sand beige with a muted peach front face, thick rounded corners."
+ },
+ "run": {
+  "symbols": [
+   "figure.run",
+   "figure.run.circle",
+   "figure.run.circle.fill",
+   "figure.mixed.cardio"
+  ],
+  "screen": "Sport",
+  "what": "A single chunky running shoe seen from the side pointing right, dusty denim blue upper, thick warm cream white sole, muted peach laces."
+ },
+ "walk": {
+  "symbols": [
+   "figure.walk",
+   "shoeprints.fill"
+  ],
+  "screen": "Edzés",
+  "what": "Two chunky shoe sole prints side by side, the left one slightly ahead of the right, each a fat rounded sole shape with a separate rounded heel, in dusty denim blue on nothing."
+ },
+ "kettlebell": {
+  "symbols": [
+   "figure.strengthtraining.traditional",
+   "figure.strengthtraining.functional"
+  ],
+  "screen": "Edzés",
+  "what": "A chunky kettlebell standing upright: a fat round ball body in dusty denim blue with a thick warm cream white loop handle on top."
+ },
+ "volleyball": {
+  "symbols": [
+   "volleyball.fill",
+   "volleyball",
+   "figure.volleyball"
+  ],
+  "screen": "Sport",
+  "what": "A volleyball: a round ball with its classic curved panels, the panels alternating warm cream white, dusty denim blue and muted peach, with soft grooves between the panels."
+ },
+ "whistle": {
+  "symbols": [
+   "sportscourt.fill",
+   "sportscourt"
+  ],
+  "screen": "Sport",
+  "what": "A classic pea whistle seen exactly from the side: a round drum-shaped body on the right in dusty denim blue, a straight flat mouthpiece sticking out to the left in warm cream white, a small round air hole on top of the drum, and a short muted peach cord loop at the back."
+ },
+ "mug": {
+  "symbols": [
+   "mug.fill",
+   "cup.and.heat.waves.fill",
+   "cup.and.saucer.fill"
+  ],
+  "screen": "Napló",
+  "what": "A chunky coffee mug seen from the front with a fat rounded handle on the right, the mug in warm cream white with a dusty denim blue band around the middle, a little muted peach coffee visible at the rim."
+ },
+ "pills": {
+  "symbols": [
+   "pills.fill",
+   "pills",
+   "pill.fill"
+  ],
+  "screen": "Étel",
+  "what": "One fat two-colour capsule lying diagonally, half dusty denim blue and half warm cream white, with one small thick round muted peach tablet beside it."
+ },
+ "wine": {
+  "symbols": [
+   "wineglass.fill",
+   "wineglass"
+  ],
+  "screen": "Napló",
+  "what": "A chunky stemmed wine glass standing upright with a thick short stem and a round foot, the glass in warm cream white, filled halfway with a muted peach drink."
+ },
+ "leaf": {
+  "symbols": [
+   "leaf.fill",
+   "leaf"
+  ],
+  "screen": "Étel",
+  "what": "A single fat rounded leaf standing upright on a short stem, in soft sand beige and warm cream white with one thick embossed centre vein, the stem in dusty denim blue."
+ },
+ "basket": {
+  "symbols": [
+   "cart.fill",
+   "cart",
+   "basket.fill"
+  ],
+  "screen": "Étel",
+  "what": "A chunky shopping basket seen from the front: a wide rounded basket body in dusty denim blue with a thick warm cream white rim and one fat arched handle in muted peach."
+ },
+ "jar": {
+  "symbols": [
+   "cabinet.fill",
+   "cabinet"
+  ],
+  "screen": "Étel",
+  "what": "A chunky storage jar standing upright: a fat rounded jar body in warm cream white with a thick flat lid in dusty denim blue and a small round muted peach knob on the lid."
+ },
+ "camera": {
+  "symbols": [
+   "camera.fill",
+   "camera"
+  ],
+  "screen": "Étel",
+  "what": "A chunky compact camera seen from the front: a thick rounded rectangular body in warm cream white, one big round lens ring in dusty denim blue in the middle, a small muted peach shutter button on top."
+ },
+ "bell": {
+  "symbols": [
+   "bell.fill",
+   "bell",
+   "bell.badge.fill"
+  ],
+  "screen": "Ma",
+  "what": "A chunky hand bell shape seen from the front: a fat rounded bell body in soft sand beige with a wide flared rim, a small dusty denim blue knob on top and a round muted peach clapper showing below the rim."
+ },
+ "gear": {
+  "symbols": [
+   "gearshape.fill",
+   "gearshape",
+   "gearshape.2.fill"
+  ],
+  "screen": "Fiók",
+  "what": "A thick chunky gear wheel seen from the front with eight fat rounded teeth and a round hole in the middle, the gear in dusty denim blue with a warm cream white inner ring."
+ },
+ "star": {
+  "symbols": [
+   "star.fill",
+   "star"
+  ],
+  "screen": "Ma",
+  "what": "A fat puffy five-pointed star with very rounded points, standing upright, in soft sand beige with a muted peach front face."
+ },
+ "medal": {
+  "symbols": [
+   "medal.fill",
+   "medal",
+   "rosette"
+  ],
+  "screen": "Edzés",
+  "what": "A chunky round medal hanging on a short wide ribbon: the ribbon in dusty denim blue forming a V at the top, the thick round medal disc in soft sand beige with a muted peach rim and a small rounded star embossed on it."
+ },
+ "target": {
+  "symbols": [
+   "target",
+   "scope"
+  ],
+  "screen": "Ma",
+  "what": "A thick round target seen from the front with three fat concentric rings, outer ring dusty denim blue, middle ring warm cream white, and a round muted peach bullseye."
+ },
+ "flag": {
+  "symbols": [
+   "flag.fill",
+   "flag",
+   "flag.checkered"
+  ],
+  "screen": "Edzés",
+  "what": "A chunky little flag on a thick short pole standing on a small round base: the pole and base in warm cream white, the fat softly waving flag in muted peach."
+ },
+ "sparkle": {
+  "symbols": [
+   "sparkles",
+   "wand.and.stars",
+   "sparkle"
+  ],
+  "screen": "Ma",
+  "what": "Two fat puffy four-pointed sparkle stars with rounded points, one big in soft sand beige and one small in muted peach at its upper right."
+ },
+ "horizon": {
+  "symbols": [
+   "sunrise.fill",
+   "sunrise",
+   "sunset.fill",
+   "sunset",
+   "sun.horizon.fill"
+  ],
+  "screen": "Napló",
+  "what": "Half of a thick round sun disc in muted peach rising above a fat rounded horizontal bar in dusty denim blue, with five short chunky sand beige rays fanning out above the half disc."
+ },
+ "brain": {
+  "symbols": [
+   "brain",
+   "brain.head.profile",
+   "brain.fill"
+  ],
+  "screen": "Tudás",
+  "what": "A very simplified toy-like brain seen from the side: one smooth puffy bean-shaped form made of five or six big soft rounded bulges with only a few wide shallow grooves between them, no small wrinkles, in muted peach, with a short dusty denim blue stem at the bottom."
+ },
+ "thermometer": {
+  "symbols": [
+   "thermometer.medium",
+   "thermometer",
+   "thermometer.low",
+   "thermometer.high"
+  ],
+  "screen": "Test",
+  "what": "A chunky thermometer standing upright: a thick rounded tube in warm cream white with a fat round bulb at the bottom, the bulb and the lower half of the inner column in muted peach, three short fat tick marks in dusty denim blue."
+ },
+ "tape": {
+  "symbols": [
+   "ruler",
+   "ruler.fill"
+  ],
+  "screen": "Test",
+  "what": "A short thick ruler seen from the front lying diagonally: a fat rounded flat bar in soft sand beige with a row of thick tick marks along its top edge in dusty denim blue, alternating long and short."
+ },
+ "watch": {
+  "symbols": [
+   "applewatch",
+   "applewatch.watchface"
+  ],
+  "screen": "Test",
+  "what": "A chunky smart watch seen from the front: a thick rounded square case in dusty denim blue with a plain dark blue blank screen, a short fat strap above and below in warm cream white, a small muted peach crown button on the right side."
+ },
+ "lock": {
+  "symbols": [
+   "lock.fill",
+   "lock"
+  ],
+  "screen": "Fiók",
+  "what": "A chunky padlock seen from the front: a fat rounded square body in dusty denim blue with a thick arched shackle in warm cream white and a small round muted peach keyhole dot."
+ },
+ "chat": {
+  "symbols": [
+   "quote.bubble",
+   "questionmark.bubble.fill",
+   "bubble.left.and.text.bubble.right.fill",
+   "bubble.left.fill",
+   "message.fill"
+  ],
+  "screen": "Atlas",
+  "what": "A fat puffy rounded speech bubble with a short tail at the lower left, in warm cream white, with three thick round dots in a row on its front in dusty denim blue."
+ },
+ "clipboard": {
+  "symbols": [
+   "checklist",
+   "list.bullet",
+   "list.clipboard.fill"
+  ],
+  "screen": "Szokások",
+  "what": "A chunky clipboard standing upright: a thick rounded board in dusty denim blue with a fat clip at the top in soft sand beige, holding a warm cream white sheet with three fat rounded horizontal bars in muted peach."
+ },
+ "tudas": {
+  "symbols": [
+   "book.pages.fill",
+   "book.pages",
+   "text.book.closed.fill"
+  ],
+  "screen": "Tudás",
+  "what": "An open book seen from the front standing slightly open like a low V: two thick blank warm cream white page blocks spreading left and right from the spine, a dusty denim blue cover edge visible around the pages."
+ },
+ "bed": {
+  "symbols": [
+   "bed.double.fill",
+   "bed.double"
+  ],
+  "screen": "Alvás",
+  "what": "A chunky little bed seen from the side: a thick low frame with a tall rounded headboard on the left in dusty denim blue, a fat warm cream white mattress, a puffy muted peach pillow by the headboard."
+ },
+ "stack": {
+  "symbols": [
+   "square.stack.3d.up.fill",
+   "square.stack.fill"
+  ],
+  "screen": "Edzés",
+  "what": "Three thick rounded square slabs stacked on top of each other with small gaps, seen from the front slightly above, the bottom slab dusty denim blue, the middle warm cream white, the top muted peach."
+ },
+ "lungs": {
+  "symbols": [
+   "lungs.fill",
+   "lungs"
+  ],
+  "screen": "Test",
+  "what": "A chunky stylised pair of lungs seen from the front: two fat rounded lobes in muted peach joined at the top by a short thick Y-shaped tube in dusty denim blue."
+ },
+ "haze": {
+  "symbols": [
+   "sun.haze.fill",
+   "sun.haze",
+   "cloud.sun.fill"
+  ],
+  "screen": "Napló",
+  "what": "A thick round sun disc in muted peach with short chunky sand beige rays, half hidden behind one fat puffy rounded cloud in warm cream white at its lower right."
+ }
+}

@@ -18,7 +18,7 @@ struct AccountSheet: View {
     @State private var askingSignOut = false
 
     var body: some View {
-        VKSheetFrame(tone: .ma, eyebrow: "Fiók", title: "A fiókod") {
+        VKSheetFrame(tone: .ma, eyebrow: "Fiók", title: "A fiókod", scene: "profil") {
             TudasEntryRow()    // Mit tud rólam Boop (mezo-r36n9.319)
             AppearanceCard()   // Kinézet: Sötét · Világos · Rendszer szerint (mezo-r36n9.288.27)
             EnAccountSection(me: me, asking: $askingSignOut)

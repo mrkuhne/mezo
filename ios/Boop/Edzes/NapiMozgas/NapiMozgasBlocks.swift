@@ -54,7 +54,7 @@ private func blockHeader(symbol: String, hue: Color, eyebrowHue: Color, eyebrow:
                 Text(title).font(.title3.weight(.bold)).foregroundStyle(VK.ink).multilineTextAlignment(.leading)
             }
             Spacer()
-            Image(systemName: open.wrappedValue ? "chevron.up" : "chevron.down").foregroundStyle(VK.ink3)
+            PCSymbol(open.wrappedValue ? "chevron.up" : "chevron.down").foregroundStyle(VK.ink3)
                 .accessibilityHidden(true)
         }
         .contentShape(Rectangle())
@@ -211,7 +211,7 @@ struct NapiMozgasGymBlock: View {
                     HStack(spacing: 6) {
                         Text(ex.name).font(.subheadline.weight(.medium)).foregroundStyle(VK.ink)
                         if ex.record {
-                            Image(systemName: "trophy.fill").font(.caption2).foregroundStyle(gold)
+                            PCSymbol("trophy.fill").font(.caption2).foregroundStyle(gold)
                                 .accessibilityLabel("új csúcs")
                         }
                     }
@@ -301,7 +301,7 @@ private struct FlowChips: View {
     @ViewBuilder private var chips: some View {
         ForEach(Array(items.enumerated()), id: \.offset) { _, it in
             HStack(spacing: 6) {
-                Image(systemName: "trophy.fill").font(.caption).foregroundStyle(gold).accessibilityHidden(true)
+                PCSymbol("trophy.fill").font(.caption).foregroundStyle(gold).accessibilityHidden(true)
                 Text(it.0).font(.footnote.weight(.medium)).foregroundStyle(VK.ink)
                 Text(it.1).font(.footnote).foregroundStyle(VK.ink2)
             }

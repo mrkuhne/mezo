@@ -1,0 +1,342 @@
+{
+ "round": "i1",
+ "round_cap_usd": 0.15,
+ "jobs": [
+  {
+   "id": "pc-ico-sun-i1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Ma"
+   ],
+   "purpose": "Icon set: sun",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A sun: a thick round disc in muted peach and sand with eight short chunky rounded rays around it. A small soft matte 3D icon object in the same sculpted matte clay-and-porcelain style as a grown-up 3D character figurine: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. One single object, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, no other objects, no plinth, no face, no text, no letters, no numbers, no logo, no pattern, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 76473,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i1/pc-ico-sun-i1.webp"
+  },
+  {
+   "id": "pc-ico-etel-i1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Étel"
+   ],
+   "purpose": "Icon set: etel",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky fork and a chunky spoon standing upright side by side, the fork in dusty denim blue and the spoon in warm cream white, thick rounded handles. A small soft matte 3D icon object in the same sculpted matte clay-and-porcelain style as a grown-up 3D character figurine: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. One single object, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, no other objects, no plinth, no face, no text, no letters, no numbers, no logo, no pattern, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 53612,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i1/pc-ico-etel-i1.webp"
+  },
+  {
+   "id": "pc-ico-naplo-i1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Napló"
+   ],
+   "purpose": "Icon set: naplo",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A thick closed book standing upright, dusty denim blue cover, cream white pages, a short muted peach ribbon bookmark hanging from the bottom. A small soft matte 3D icon object in the same sculpted matte clay-and-porcelain style as a grown-up 3D character figurine: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. One single object, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, no other objects, no plinth, no face, no text, no letters, no numbers, no logo, no pattern, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 52796,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i1/pc-ico-naplo-i1.webp"
+  },
+  {
+   "id": "pc-ico-edzes-i1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzés"
+   ],
+   "purpose": "Icon set: edzes",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A single short thick dumbbell lying horizontally, two fat rounded weight heads in dusty denim blue and a short cream white handle. A small soft matte 3D icon object in the same sculpted matte clay-and-porcelain style as a grown-up 3D character figurine: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. One single object, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, no other objects, no plinth, no face, no text, no letters, no numbers, no logo, no pattern, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 97885,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i1/pc-ico-edzes-i1.webp"
+  },
+  {
+   "id": "pc-ico-test-i1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Icon set: test",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A simple smooth artist's mannequin figurine standing upright with arms slightly open, round head with no face, chunky rounded torso and limbs, cream white body with a dusty denim blue torso. A small soft matte 3D icon object in the same sculpted matte clay-and-porcelain style as a grown-up 3D character figurine: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. One single object, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, no other objects, no plinth, no face, no text, no letters, no numbers, no logo, no pattern, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 27322,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i1/pc-ico-test-i1.webp"
+  },
+  {
+   "id": "pc-ico-moon-i1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Alvás"
+   ],
+   "purpose": "Icon set: moon",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A thick chunky crescent moon in warm cream white with a soft dusty denim blue inner edge, and one small rounded star beside it in muted peach. A small soft matte 3D icon object in the same sculpted matte clay-and-porcelain style as a grown-up 3D character figurine: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. One single object, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, no other objects, no plinth, no face, no text, no letters, no numbers, no logo, no pattern, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 99033,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i1/pc-ico-moon-i1.webp"
+  },
+  {
+   "id": "pc-ico-drop-i1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Napló"
+   ],
+   "purpose": "Icon set: drop",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A single plump water drop standing upright, dusty denim blue fading to a lighter blue at the tip, with one small soft cream highlight. A small soft matte 3D icon object in the same sculpted matte clay-and-porcelain style as a grown-up 3D character figurine: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. One single object, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, no other objects, no plinth, no face, no text, no letters, no numbers, no logo, no pattern, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 45155,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i1/pc-ico-drop-i1.webp"
+  },
+  {
+   "id": "pc-ico-scale-i1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Súly"
+   ],
+   "purpose": "Icon set: scale",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky bathroom scale seen from the front and slightly above: a thick rounded square platform in warm cream white with a round dial window in dusty denim blue and a small muted peach needle. A small soft matte 3D icon object in the same sculpted matte clay-and-porcelain style as a grown-up 3D character figurine: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. One single object, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, no other objects, no plinth, no face, no text, no letters, no numbers, no logo, no pattern, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 23285,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i1/pc-ico-scale-i1.webp"
+  },
+  {
+   "id": "pc-ico-calendar-i1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Ma"
+   ],
+   "purpose": "Icon set: calendar",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky desk calendar block: a thick rounded square in warm cream white with a dusty denim blue top band and two short rounded binder rings on top, and a blank front with a simple grid of nine small soft square dimples. A small soft matte 3D icon object in the same sculpted matte clay-and-porcelain style as a grown-up 3D character figurine: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. One single object, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, no other objects, no plinth, no face, no text, no letters, no numbers, no logo, no pattern, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 99017,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i1/pc-ico-calendar-i1.webp"
+  },
+  {
+   "id": "pc-ico-clock-i1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzés"
+   ],
+   "purpose": "Icon set: clock",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A thick round clock: a chunky dusty denim blue rim, a warm cream white face with no numbers, two short fat rounded hands in muted peach. A small soft matte 3D icon object in the same sculpted matte clay-and-porcelain style as a grown-up 3D character figurine: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. One single object, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, no other objects, no plinth, no face, no text, no letters, no numbers, no logo, no pattern, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 91045,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i1/pc-ico-clock-i1.webp"
+  },
+  {
+   "id": "pc-ico-trophy-i1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzés"
+   ],
+   "purpose": "Icon set: trophy",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky trophy cup with two fat rounded handles on a short thick base, cup in soft sand beige and muted peach, base in dusty denim blue. A small soft matte 3D icon object in the same sculpted matte clay-and-porcelain style as a grown-up 3D character figurine: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. One single object, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, no other objects, no plinth, no face, no text, no letters, no numbers, no logo, no pattern, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 29761,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i1/pc-ico-trophy-i1.webp"
+  },
+  {
+   "id": "pc-ico-chart-i1",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Icon set: chart",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "Three thick rounded upright bars of rising height standing side by side on a thin rounded base, the bars in warm cream white, dusty denim blue and muted peach. A small soft matte 3D icon object in the same sculpted matte clay-and-porcelain style as a grown-up 3D character figurine: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. One single object, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, no other objects, no plinth, no face, no text, no letters, no numbers, no logo, no pattern, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 74973,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i1/pc-ico-chart-i1.webp"
+  }
+ ]
+}

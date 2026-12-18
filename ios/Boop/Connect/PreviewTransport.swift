@@ -447,10 +447,15 @@ struct PreviewTransport: ClientTransport {
             let f = DateFormatter(); f.calendar = cal; f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
             let picked = f.date(from: date) ?? Date()
             // Each day its own invented points, so the factor page's 7-day timeline varies (mezo-r36n9.298).
-            let k = [1.0, 0.55, 0.85, 0.35, 0.95, 0.7, 0.8][cal.component(.day, from: picked) % 7]
-            var varied = contributors
+            // Today's points add up to today's score (76 earned − 2 lost = 74), so „why" pages read true.
+            let isToday = cal.isDateInToday(picked)
+            let k = isToday ? 1.0 : [1.0, 0.55, 0.85, 0.35, 0.95, 0.7, 0.8][cal.component(.day, from: picked) % 7]
+            let points = !isToday ? contributors : contributors
+                .replacingOccurrences(of: #""sign":-1,"points":3,"#, with: #""sign":-1,"points":1,"#)
+                .replacingOccurrences(of: #""sign":-1,"points":4,"#, with: #""sign":-1,"points":1,"#)
+            var varied = points
             if let re = try? NSRegularExpression(pattern: #""points":([0-9.]+)"#) {
-                for m in re.matches(in: contributors, range: NSRange(contributors.startIndex..., in: contributors)).reversed() {
+                for m in re.matches(in: points, range: NSRange(points.startIndex..., in: points)).reversed() {
                     guard let r = Range(m.range(at: 1), in: varied), let v = Double(varied[r]) else { continue }
                     varied.replaceSubrange(r, with: String(format: "%.1f", v * k))
                 }
@@ -1448,7 +1453,7 @@ struct PreviewTransport: ClientTransport {
         guard let offset = pastCheckInDays.keys.first(where: { dayString(offset: $0) == date }), let list = pastCheckInDays[offset] else { return "[]" }
         let items = list.map { c -> String in
             let at = Calendar.current.date(bySettingHour: c.hour, minute: 10, second: 0, of: Calendar.current.date(byAdding: .day, value: offset, to: Date()) ?? Date()) ?? Date()
-            return #"{"id":"\#(UUID().uuidString.lowercased())","date":"\#(date)","slotTime":"\#(c.slot)","state":"done","energy":\#(c.energy),"savedAt":"\#(ISO8601DateFormatter().string(from: at))"}"#
+            return #"{"id":"\#(UUID().uuidString.lowercased())","date":"\#(date)","slotTime":"\#(c.slot)","state":"done","energy":\#(c.energy),"mood":\#(min(10, c.energy + 1)),"stress":\#(max(1, 10 - c.energy)),"body":\#(c.energy),"savedAt":"\#(ISO8601DateFormatter().string(from: at))"}"#
         }
         return "[" + items.joined(separator: ",") + "]"
     }

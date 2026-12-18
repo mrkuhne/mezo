@@ -27,7 +27,7 @@ struct TDDayStrip: View {
     private func badge(_ d: TDDayTile) -> some View {
         ZStack {
             Circle().fill(d.kind.color.opacity(d.kind == .unlogged ? 0.12 : 0.22)).frame(width: 28, height: 28)
-            Image(systemName: d.kind.symbol).font(.caption.weight(.heavy))
+            PCSymbol(d.kind.symbol).font(.caption.weight(.heavy))
                 .foregroundStyle(d.kind == .unlogged ? VK.ink3 : d.kind.color)
         }
     }

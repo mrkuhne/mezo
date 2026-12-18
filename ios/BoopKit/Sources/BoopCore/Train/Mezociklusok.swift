@@ -10,6 +10,9 @@ public struct MezoDayPeek: Equatable, Sendable {
     public let name: String
     public let focus: String
     public let exerciseCount: Int
+    /// What the day works, exercise by exercise: picks the day's picture (`TrainScene`).
+    public var loads: [TrainScene.Load] = []
+    public var scene: String { TrainScene.workout(loads, name: focus) }
 }
 
 public struct MezoCard: Identifiable, Equatable, Sendable {
@@ -110,7 +113,8 @@ public func mezoCards(blocks: [WireBlock], templates: [WireTemplate]) -> MezoGro
                         weeks: t.weeks, currentWeek: 0, loads: mezoLoads(t.phaseCurve), phases: mezoPhases(t.phaseCurve),
                         heat: mezoHeat(days.flatMap(\.sets)), runCount: t.runCount, hasReport: false, adherence: nil,
                         templateId: id, blockId: nil,
-                        days: days.map { MezoDayPeek(name: $0.name, focus: $0.focus, exerciseCount: $0.sets.count) })
+                        days: days.map { MezoDayPeek(name: $0.name, focus: $0.focus, exerciseCount: $0.sets.count,
+                                                     loads: $0.sets.map { .init(muscle: $0.muscle, sets: $0.sets) }) })
     }
     return MezoGroups(running: running, upcoming: upcoming, closed: closed, templates: cards)
 }
@@ -125,7 +129,8 @@ private func card(block b: WireBlock, kind: MezoCard.Kind) -> MezoCard {
                     currentWeek: b.currentWeek, loads: mezoLoads(b.phaseCurve), phases: mezoPhases(b.phaseCurve),
                     heat: mezoHeat(days.flatMap { $0.exercises.map { (muscle: $0.muscle, sets: $0.workingSets) } }),
                     runCount: 0, hasReport: b.hasReport ?? false, adherence: nil, templateId: b.templateId, blockId: b.id,
-                    days: days.map { MezoDayPeek(name: $0.day, focus: $0.type, exerciseCount: $0.exercises.count) },
+                    days: days.map { MezoDayPeek(name: $0.day, focus: $0.type, exerciseCount: $0.exercises.count,
+                                                 loads: $0.exercises.map { .init(muscle: $0.muscle, sets: $0.workingSets) }) },
                     startDate: b.startDate, pausedOn: b.pausedOn, pausedWeek: b.pausedWeek, endDate: b.endDate)
 }
 

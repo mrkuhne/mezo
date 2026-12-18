@@ -1,0 +1,119 @@
+# ATLAS · Porcelán — asset manifest
+
+Generated with the budget-aware runner `scripts/fal.mjs` (ceiling 2 USD, owner 2026-12-13; key read at run time from the
+owner's AdForge environment, never written). Background removed locally with macOS Vision (`scripts/lift.swift`, free),
+trimmed, longest side 720 px (objects) / 900 px (figures), shipped as 3x PNG in `ios/Boop/Assets.xcassets/Porcelan/`.
+Prompts carry no personal data, no product or person name. Artwork is illustration only — never a measured muscle map
+or a medical source; the figure is picked only from the profile's sex field (F / M / anything else → neutral).
+
+**Spent:** 1.518 USD of 2.000 (56 images generated, 16 objects + 18 character pictures chosen; booked amounts, see `manifest/ledger.json`).
+
+| Asset (catalog name) | Used on | Source generation | Model · params | Aspect · size | Colour | Version | Cost | Fallback |
+|---|---|---|---|---|---|---|---|---|
+| `pc-obj-etel` | Étel page hero; Ma Étel door | `pc-obj-etel-v2` (round s1, seed 4381) | flux-3/klein · 1024×1024, no prompt expansion | 720×464 transparent PNG, 456 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `fork.knife` in a glyph seat |
+| `pc-obj-water` | Étel water / Napló Víz row | `pc-obj-water` (round s1, seed 4381) | flux-3/klein · 1024×1024, no prompt expansion | 640×614 transparent PNG, 500 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `drop.fill` in a glyph seat |
+| `pc-obj-naplo` | Napló page hero | `pc-obj-naplo` (round s1, seed 4381) | flux-3/klein · 1024×1024, no prompt expansion | 720×479 transparent PNG, 342 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `book.closed.fill` in a glyph seat |
+| `pc-obj-sleep` | Edzés rest-day hero, sleep tiles | `pc-obj-sleep` (round s1, seed 4381) | flux-3/klein · 1024×1024, no prompt expansion | 632×628 transparent PNG, 336 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `moon.zzz.fill` in a glyph seat |
+| `pc-obj-test` | Súly (weight trend) detail hero | `pc-obj-test` (round s1, seed 4381) | flux-3/klein · 1024×1024, no prompt expansion | 720×454 transparent PNG, 341 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `scalemass.fill` in a glyph seat |
+| `pc-obj-edzes` | Edzés page hero | `pc-obj-edzes` (round s0, seed 4380) | flux-3/klein · 1024×1024, no prompt expansion | 554×704 transparent PNG, 463 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `dumbbell.fill` in a glyph seat |
+| `pc-body-female` | Test hero, Edzés muscles — profile sex F | `pc-body-female-v2` (round s1, seed 4381) | flux-3/klein · 768×1152, no prompt expansion | 295×900 transparent PNG, 269 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `figure.stand` in a glyph seat |
+| `pc-body-male` | Test hero, Edzés muscles — profile sex M | `pc-body-male-v2` (round s1, seed 4381) | flux-3/klein · 768×1152, no prompt expansion | 299×900 transparent PNG, 289 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `figure.stand` in a glyph seat |
+| `pc-body-neutral` | Test hero, Edzés muscles — sex unknown/other | `pc-body-neutral-v3d` (round s3, seed 4393) | flux-3/klein · 768×1152, no prompt expansion | 285×900 transparent PNG, 241 kB | light + dark (sits on the plinth, no baked background) | v1 | 0.009 | SF Symbol `figure.stand` in a glyph seat |
+| `pc-ico-heart` | Health icon — Ma health tile, Test health watch, pulse | `pc-ico-heart-v2` (round s4, seed 4402) | flux-3/klein · 1024², no prompt expansion | 240×223 transparent PNG, 66 kB | light + dark | v1 | 0.009 | SF Symbol `heart.fill` in a glyph seat |
+| `pc-ico-flame` | Energy icon — kcal on Étel and Ma | `pc-ico-flame-v1` (round s4, seed 4401) | flux-3/klein · 1024², no prompt expansion | 159×240 transparent PNG, 45 kB | light + dark | v1 | 0.009 | SF Symbol `flame.fill` in a glyph seat |
+| `pc-obj-reggel` | Ma — Atlas card, this morning's half and its sheet | `pc-obj-reggel-v2` (round s5) | flux-3/klein · 1024², no prompt expansion | 434×480 transparent PNG, 255 kB | light + dark | v1 | 0.009 | SF Symbol `sun.max.fill` in a glyph seat |
+| `pc-obj-tegnap` | Ma — Atlas card, yesterday's half | `pc-obj-tegnap-v1` (round s5) | flux-3/klein · 1024², no prompt expansion | 480×328 transparent PNG, 204 kB | light + dark | v1 | 0.009 | SF Symbol `sunset.fill` in a glyph seat |
+| `pc-obj-ropi` | Edzés — the day's volleyball card, A heted sport | `pc-obj-ropi-v2` (round s5) | flux-3/klein · 1024², no prompt expansion | 478×480 transparent PNG, 351 kB | light + dark | v1 | 0.009 | SF Symbol `volleyball.fill` in a glyph seat |
+| `pc-obj-futas` | Edzés — the day's run card, Egyedi sport | `pc-obj-futas-v1` (round s5) | flux-3/klein · 1024², no prompt expansion | 480×235 transparent PNG, 156 kB | light + dark | v1 | 0.009 | SF Symbol `figure.run` in a glyph seat |
+| `pc-obj-sport` | Edzés — any other sport, Ma movement door | `pc-obj-sport-v2` (round s5) | flux-3/klein · 1024², no prompt expansion | 403×480 transparent PNG, 174 kB | light + dark | v1 | 0.009 | SF Symbol `stopwatch.fill` in a glyph seat |
+
+### The character (round 7): `pc-fig-<scene>-<m|f>`, one man and one woman
+
+Owner's pick 2026-12-17: candidate 2 of three pairs (sandy light-brown hair, slate-blue top, off-white trousers). FLUX.3, 1K,
+0.048 USD each; every scene is an edit of the chosen candidate picture, so face and clothes stay the same. Cut with
+`lift.swift`, the pale rim removed with `clean.py`, longest side 840 px, shipped as 3x PNG (copies in `cut/s7/`).
+The profile's sex field picks the person; no sex → the card keeps its object.
+
+| Scene | Where | Source | Cut |
+|---|---|---|---|
+| `etel` | Étel calorie card | s6 `pc-fig-jelolt-b-*` | waist, behind the panel |
+| `reggel` | Ma, today's half and its sheet | s7 | waist, behind the panel |
+| `este` | Ma, yesterday's half and its sheet | s7 | waist, behind the panel |
+| `iras` | Napló writing card | s7 f, **s9 `-v3` m** | whole body |
+| `suly` | Edzés training card | s7 | card's lower edge |
+| `roplabda` | Edzés volleyball card | s7 | card's lower edge |
+| `futas` | Edzés run / hike card | s7 | whole body |
+| `piheno` | Edzés rest day | s7 m, **s9 `-v3` f** | whole body |
+| `test` | Test readings card | s7 | card's lower edge |
+
+## Rejected candidates (kept in `raw/`, not shipped)
+
+- `pc-obj-etel` (s0): photoreal food broke the all-porcelain material → `-v2` sculpts the food in glaze too.
+- `pc-body-female`/`pc-body-male` (s0): child-like head-to-body ratio → `-v2` asks for adult proportions, no ears.
+- `pc-body-neutral` (s1) and `-v2a`: still read as female; `-v2b` (jointed mannequin) read as a child on the Test page; `-v3c` two-tone like clothing → `-v3d` (tall slender adult, head 1/8 of the height) chosen.
+
+## The shared style prompt (appended to every subject)
+
+```
+Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen and soft subsurface glow, rounded friendly simplified forms, calm pastel palette of milky white, mint green, soft teal and warm peach, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, no pattern, minimalist premium health app illustration, clean silhouette edges, high detail.
+```
+
+Each subject line is in `prompts/s0|s1|s2.batch.json`; every generation with its request id, seed, size and cost is in
+`manifest/assets.json`, the money in `manifest/ledger.json`.
+
+### Round s4 — icons (owner 2026-12-14: „1 dollár értékben max egy-két ikon … attól 30%-ban kevésbé gyerekes”)
+Prompt style shifted from „rounded friendly simplified forms” to „refined and elegant, realistic proportions, restrained
+and grown-up rather than cute, not cartoonish, not toy-like”. Two candidates each: `flame-v2` read as a flower bud and
+`heart-v1` leaned forward; `flame-v1` and `heart-v2` chosen. Round cost 0.036 USD of the 1 USD allowance.
+
+### Round s5 — the two halves of the Atlas card and the sports (owner 2026-12-17)
+Same grown-up style line as s4, two candidates per subject, ten images, 0.090 USD. Raw files are kept as JPG in
+`raw/s5/`; the prompts are in `prompts/s5.batch.json`.
+
+### Rounds s6–s9 — the character (owner 2026-12-17)
+s6: three candidate pairs (0.288 USD); pairs 1 and 3 are kept in `raw/s6/`, not shipped. s7: eight scenes × two people
+(0.768). Two seated pictures (`iras-m`, `piheno-f`) came back as white statues; asking for colour in words (s8, 0.096) did not
+help, giving the good sibling picture as image 1 and the person as image 2 (s9, 0.096) did.
+
+### Rounds s10–s22 — the whole app (owner 2026-12-17: every feature, 10 USD in all)
+Scene texts live in `prompts/scenes.json`, the shared sentences (person, gaze, anatomy, style) in `scripts/scenes.py`; a job is
+`<scene>-<m|f>[<sibling raw][@nano]`. Cut with `scripts/cut.sh` (copies in `cut/r8/`, 840 px, the app's catalog compresses them lossy).
+The list of scenes and where they show: `../07-karakterkepek.md`.
+
+| Round | What | Note |
+|---|---|---|
+| s10, s11 | proof round: `etel` `test` `vall` `roplabda` | the woman takes the man's picture as image 1 (pose) |
+| s12 → s16 | approved list, men → women | |
+| s13 → s17 | sub-pages, onboarding, the pair `udvozles-p` | |
+| s14 → s19 | check-in, men → women | |
+| s15 | `mell` `lab` `far` `joga` `uszas` again | grip, depth and equipment |
+| s18 | five check-in men again | unclear gesture |
+| s20 | `kihagy-m` `szunet-m` with nano | the lift drops furniture; nano returns a transparent picture |
+| s21 | `ci-digestion-1`, `ci-hunger-1` again for both (a swollen belly), two women again, the rest of the women | |
+| s22 | `piheno-f` with nano | the lift had dropped the cushion |
+
+Raw pictures of s12–s22 are kept as WebP q92. `manifest/assets.json` marks each one `accepted` or `replaced` (with its successor).
+
+### Rounds i1–i9 — the icon set (owner 2026-12-18: „generálsz ikonkészletet is ami passzol a mostani karakterhez?”, then „Mehet a teljes készlet”)
+Forty-eight small objects in the characters' own matte clay and colours (dusty denim blue, cream, sand, a little peach), text only, on
+`blackforestlabs/flux-3/klein/text-to-image` ($0.009 a picture). Icon texts and the one shared style sentence live in
+`prompts/icons.json`; `scripts/icons.py <round> <cap> <key>[#version] …` writes the batch. Cut with `scripts/cut-ico.sh <raw> <key>`
+(`FILL=1` for a pale area closed in by the object, e.g. a clock face): the Vision lift drops pale and separate parts on the pale
+ground, `scripts/key-union.py` adds them back. Copies in `cut/ico/`, 300 px, catalog name `pc-ico-<key>`.
+
+| Round | What | Note |
+|---|---|---|
+| i1 | `sun` `etel` `naplo` `edzes` `test` `moon` `drop` `scale` `calendar` `clock` `trophy` `chart` | six kept; „character figurine” in the style put a doll on flat things |
+| i2 | `sun` `naplo` `test` `scale` `calendar` `trophy` again | four kept |
+| i3, i4 | `naplo`, `scale` again | still a blob in the middle: the style began with „A small … icon object”, read as a second object |
+| i5 | `naplo`, `scale` with the style reworded („It is rendered as …”) | both kept |
+| i6 | `test` as a bust instead of a whole mannequin | readable at tab-bar size |
+| i7 | the other 35 objects (`heart` `flame` `pulse` `bolt` `run` `walk` `kettlebell` `volleyball` `whistle` `mug` `pills` `wine` `leaf` `basket` `jar` `camera` `bell` `gear` `star` `medal` `target` `flag` `sparkle` `horizon` `brain` `thermometer` `tape` `watch` `lock` `chat` `clipboard` `tudas` `bed` `stack` `lungs`) | 31 kept |
+| i8 | `heart` (more coral), `brain` (simpler), `tape` (a ruler), `whistle` again | `target` is cut with `FILL=1` |
+| i9 | `haze`, the afternoon sun behind a cloud | the four parts of the day are four different icons |
+
+75 pictures, 48 kept, 0.675 USD. `flame` and `heart` replace the two glossy icons of round s4 under the same catalog names.
+The symbol table in `ios/BoopKit/Sources/BoopDesign/Porcelan/PCIcons.swift` mirrors the `symbols` lists of `prompts/icons.json`.
+
+Trap: a style sentence that starts with a noun phrase („A small icon object …”) is drawn as one more object. Say what the subject
+is first, then „It is rendered as …”.

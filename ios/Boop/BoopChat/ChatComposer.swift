@@ -87,7 +87,7 @@ struct ChatComposer: View {
                 .buttonStyle(.plain).accessibilityLabel("Küldés: fotó, galéria vagy étel")
                 Button { withAnimation(.spring(response: 0.3, dampingFraction: 0.9)) { modeOpen.toggle() } } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: mode.symbol).font(.footnote.weight(.semibold))
+                        PCSymbol(mode.symbol).font(.footnote.weight(.semibold))
                         Text(mode.title).font(.footnote.weight(.semibold)).lineLimit(1)
                         Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).foregroundStyle(VK.ink3)
                     }
@@ -98,7 +98,7 @@ struct ChatComposer: View {
                 Spacer()
                 if (input.trimmingCharacters(in: .whitespaces).isEmpty && photos.isEmpty && file == nil) || recording {
                     Button(action: onMic) {
-                        Image(systemName: recording ? "stop.fill" : "mic.fill").font(.system(size: 17, weight: .semibold))
+                        PCSymbol(recording ? "stop.fill" : "mic.fill").font(.system(size: 17, weight: .semibold))
                             .foregroundStyle(recording ? VK.ground : VK.ink2)
                             .frame(width: 36, height: 36)
                             .background { if recording { Circle().fill(VK.fg) } }
@@ -125,7 +125,7 @@ struct ChatComposer: View {
     }
 
     private var prompt: String {
-        let base = recording ? "Hallgatlak…" : transcribing ? "Leírom…" : file != nil ? "Kérdezz a fájlról…" : photos.isEmpty ? "Kérdezd Boopot…" : "Kérdezz a képről…"
+        let base = recording ? "Hallgatlak…" : transcribing ? "Leírom…" : file != nil ? "Kérdezz a fájlról…" : photos.isEmpty ? (PorcelanLook.on ? "Kérdezz Atlastól…" : "Kérdezd Boopot…") : "Kérdezz a képről…"
         // mezo-r36n9.458: on Free a question costs credit, said before the tap
         guard !recording, !transcribing, let price = credit?.overview?.doorPrice("QUICK_ANSWER") else { return base }
         return "\(base.dropLast()) · \(creditText(price)) kredit"
@@ -145,7 +145,7 @@ struct ChatModeMenu: View {
                 ForEach(ChatMode.allCases, id: \.self) { m in
                     Button { onPick(m) } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: m == mode ? "checkmark" : m.symbol).font(.subheadline.weight(.semibold))
+                            PCSymbol(m == mode ? "checkmark" : m.symbol).font(.subheadline.weight(.semibold))
                                 .foregroundStyle(m == mode ? VK.terheles : VK.ink2).frame(width: 22)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(m.title).font(.body.weight(.semibold)).foregroundStyle(VK.ink)

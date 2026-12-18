@@ -89,7 +89,7 @@ struct SportHintRow: View {
     let ok: Bool
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: ok ? "checkmark.circle.fill" : "bolt.fill").font(.subheadline)
+            PCSymbol(ok ? "checkmark.circle.fill" : "bolt.fill").font(.subheadline)
                 .foregroundStyle(ok ? VK.better : VK.terheles2).padding(.top, 2).accessibilityHidden(true)
             Text(text).font(.subheadline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
         }
@@ -192,7 +192,7 @@ struct SportStepperCard: View {
     }
     private func button(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(VK.ink)
+            PCSymbol(symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(VK.ink)
                 .frame(width: 44, height: 44).background(Circle().fill(VK.fg.opacity(0.10)))
         }
         .buttonStyle(.plain)

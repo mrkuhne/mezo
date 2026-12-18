@@ -95,7 +95,10 @@ struct EsteView: View {
                         .accessibilityAddTraits(.isHeader)
                     if flow.showsSummary && flow.offline { VKOfflineChip().padding(.top, 6) }
                 }
-                .padding(.top, 22).padding(.bottom, 64).padding(.horizontal, 20)
+                .padding(.top, 22).padding(.bottom, 24).padding(.horizontal, 20)
+                // the evening tea while he closes the day, the sleeper once it is closed; the cards overlap the head by 40
+                PCHeadFigure(flow.showsSummary ? "alvas" : "este", height: 170, maxWidth: 250)
+                Color.clear.frame(height: 40)
             }
             .background { VKHeroPanel(tone: .alvas) }
     }
@@ -194,8 +197,10 @@ struct EsteView: View {
         return VStack(spacing: 4) {
             Text("Milyen volt a napod összességében?").font(.subheadline).foregroundStyle(VK.ink2)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            CheckinFigure(kind: look.figure, value: v, hue: look.strong)
-                .frame(height: 120).scaleEffect(0.85)
+            PCCheckinFigure(PCCheckinScene.scene("day", value: v), height: 150) {
+                CheckinFigure(kind: look.figure, value: v, hue: look.strong)
+                    .frame(height: 120).scaleEffect(0.85)
+            }
             CheckinDial(value: v, label: "A nap mérlege", hue: look.hue, size: 190, low: "Nagyon rossz", high: "Nagyon jó",
                         chosen: flow.balance != nil) { k in
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) { flow.pickBalance(k) }

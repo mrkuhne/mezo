@@ -22,7 +22,7 @@ struct EdzesFulCustomPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: VK.gap) {
                 VStack(alignment: .leading, spacing: 14) {
-                    VKPageHead("Egyedi edzés")
+                    VKPageHead("Egyedi edzés", scene: "terem")
                     Text("A mezociklustól függetlenül, bármikor. A súlyokat és a rekordokat ugyanúgy megjegyzem.")
                         .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 }

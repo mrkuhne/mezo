@@ -102,7 +102,7 @@ struct GymSheet: View {
     }
 
     var body: some View {
-        VKSheetFrame(tone: .terheles, eyebrow: "Edzés · beállítások", title: "Mi van a termemben") {
+        VKSheetFrame(tone: .terheles, eyebrow: "Edzés · beállítások", title: "Mi van a termemben", scene: "terem") {
             Text("Amíg nem szólsz, mindent elérhetőnek veszek. Amit kikapcsolsz, azt nem ajánlom cserénél — a teljes listából továbbra is választhatod.")
                 .font(.subheadline).foregroundStyle(VK.ink2)
                 .fixedSize(horizontal: false, vertical: true)

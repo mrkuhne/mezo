@@ -27,7 +27,7 @@ struct SportSlotSheet: View {
 
     var body: some View {
         VKSheetFrame(tone: .terheles, eyebrow: isNew ? "Új rendszeres alkalom" : "Rendszeres alkalom",
-                     title: isNew ? "Mikor sportolsz?" : sportSlotTitle(slot)) {
+                     title: isNew ? "Mikor sportolsz?" : sportSlotTitle(slot), scene: TrainScene.sport(SportKind(wire: slot.sport), label: slot.sport)) {
             SportKindCard(title: "Milyen sport?", selected: SportKind(wire: slot.sport)) { slot.sport = $0.rawValue }
             SportFormCard("Melyik nap?") {
                 HStack(spacing: 6) {
@@ -98,7 +98,7 @@ struct SportEventSheet: View {
 
     var body: some View {
         VKSheetFrame(tone: .terheles, eyebrow: existing == nil ? "Új esemény" : "Egyszeri esemény",
-                     title: existing.map(sportEventTitle) ?? "Mikor lesz?") {
+                     title: existing.map(sportEventTitle) ?? "Mikor lesz?", scene: "naptar") {
             if let e = existing { shown(e) } else { form }
             if let problem { SportProblemLine(text: problem) }
             if let e = existing {

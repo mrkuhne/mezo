@@ -63,7 +63,7 @@ struct SulyRoom: View {
         .task { await store?.load(force: true) }
         // page-level presentation (boop-ios.md §9)
         .sheet(item: Binding(get: { [i = info] in i }, set: { info = $0 })) { i in
-            VKSheetFrame(tone: .terheles, eyebrow: "Súly", title: i.title) {
+            VKSheetFrame(tone: .terheles, eyebrow: "Súly", title: i.title, scene: "merleg") {
                 VKTintCard(hue: sulyGold) {
                     ((try? AttributedString(markdown: i.body, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))).map(Text.init)
                      ?? Text(i.body))

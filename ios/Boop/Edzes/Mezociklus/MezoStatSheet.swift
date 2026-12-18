@@ -32,7 +32,7 @@ struct MezoStatSheet: View {
     private var week: Int { max(1, card.kind == .paused ? (card.pausedWeek ?? card.currentWeek) : card.currentWeek) }
 
     private var records: some View {
-        VKSheetFrame(tone: .terheles, eyebrow: card.title, title: "Rekordok") {
+        VKSheetFrame(tone: .terheles, eyebrow: card.title, title: "Rekordok", scene: "rekord") {
             note("Rekord: többet emeltél, vagy ugyanannyit többször, mint eddig bármikor ezen a gyakorlaton.")
             block("Hol látod") {
                 Text("A mezociklus rekordjait a zárójelentés gyűjti össze, amikor lezárod. Addig minden gyakorlat legjobbját a Gyakorlatok fülön találod.")
@@ -55,7 +55,7 @@ struct MezoStatSheet: View {
 
     private var pause: some View {
         let days = mezoDaysSince(card.pausedOn, today: today)
-        return VKSheetFrame(tone: .nodata, eyebrow: card.title, title: "Szünetel — \(mezoPausedAgo(days))") {
+        return VKSheetFrame(tone: .nodata, eyebrow: card.title, title: "Szünetel — \(mezoPausedAgo(days))", scene: "piheno") {
             block("Mi történik közben") {
                 Text("A heted ott áll, ahol abbahagytad: a \(week). hétnél. 14 nap után Boop szól, hogy folytatod vagy újrakezded.")
                     .font(.subheadline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
@@ -65,7 +65,7 @@ struct MezoStatSheet: View {
 
     private var remaining: some View {
         let left = max(0, card.weeks - week + 1)
-        return VKSheetFrame(tone: .nodata, eyebrow: card.title, title: "\(left) hét van hátra") {
+        return VKSheetFrame(tone: .nodata, eyebrow: card.title, title: "\(left) hét van hátra", scene: "naptar") {
             block("Folytatáskor") {
                 Text("A hátralévő hetek a folytatás napjától számítanak\(waiting == nil ? "." : ", a tervezett következő mezociklus ugyanennyivel később indul.")")
                     .font(.subheadline).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
@@ -80,7 +80,7 @@ struct MezoStatSheet: View {
     }
 
     private var starts: some View {
-        VKSheetFrame(tone: .terheles, eyebrow: card.title, title: "Indul: \(mezoLongDate(card.startDate))") {
+        VKSheetFrame(tone: .terheles, eyebrow: card.title, title: "Indul: \(mezoLongDate(card.startDate))", scene: "naptar") {
             MezoWeekBars(loads: card.loads, phases: card.phases, hue: hue)
                 .frame(height: 120).padding(16).background { VKGlass(radius: VK.cardRadius) }
             note("Az Indítás ma gombbal előbb is kezdheted.")
@@ -89,7 +89,7 @@ struct MezoStatSheet: View {
 
     private var length: some View {
         let light = card.phases.lastIndex(of: "Pihenőhét").map { ", a \($0 + 1). könnyítő" } ?? ""
-        return VKSheetFrame(tone: .terheles, eyebrow: card.title, title: "\(card.weeks) hét\(light)") {
+        return VKSheetFrame(tone: .terheles, eyebrow: card.title, title: "\(card.weeks) hét\(light)", scene: "naptar") {
             MezoWeekBars(loads: card.loads, phases: card.phases, hue: hue)
                 .frame(height: 120).padding(16).background { VKGlass(radius: VK.cardRadius) }
             note("Emelkedő terhelés heteken át, a végén egy könnyítő hét a regenerálódásért.")

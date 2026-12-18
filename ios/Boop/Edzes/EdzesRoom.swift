@@ -519,7 +519,11 @@ struct EdzesRoom: View {
     // MARK: - Világos face (S4)
 
     @ViewBuilder private var vilagosFace: some View {
-        EdzesFulView(model: fulModel, actions: fulActions)
+        Group {
+            // Porcelán experiment (mezo-r36n9.438): the same model and actions, the new face (`-porcelan NO` = shipping).
+            if PorcelanLook.on { PEdzesView(model: fulModel, actions: fulActions) }
+            else { EdzesFulView(model: fulModel, actions: fulActions) }
+        }
         .navigationDestination(item: $fulLayer) { layer in
             fulLayerView(layer).environment(store?.videos).nkToast($toast).vkPage()
         }
@@ -587,6 +591,7 @@ struct EdzesRoom: View {
             : EdzesFulBuild.otherDay(selected, today: today, overview: week, gymDone: gymDone, movementDays: movementDays)
         // Today: once a workout is done (logged or from the watch) the page is there too, under the day's own action.
         if selected == today, !running, movementDays.contains(today) || store?.finishedToday != nil { card.movement = true }
+        card.scene = fulScene(of: card.title, date: selected, isToday: selected == today)
         return EdzesFulModel(
             dayTitle: EdzesFulBuild.dayTitle(selected, today: today), dateLine: EdzesFulBuild.dateLine(selected),
             week: EdzesFulBuild.week(selected: selected, today: today, overview: week, gymDone: gymDone),
@@ -594,6 +599,17 @@ struct EdzesRoom: View {
             loads: EdzesFulBuild.loads(sportStore?.schedule.weeksLoad?.weeks ?? [], weekStart: week?.weekStart),
             muscles: fulRecovery.map { EdzesFulBuild.muscles(recovery: $0) } ?? EdzesFulBuild.muscles(sportStore?.bodyWeek.body),
             sport: fulSport, ageText: nil)
+    }
+
+    /// The picture of the shown day: today's own exercises, another day's from the running mezociklus, else its name.
+    private func fulScene(of title: String, date: String, isToday: Bool) -> String {
+        if isToday, let xs = workout?.exercises, !xs.isEmpty {
+            return TrainScene.workout(xs.map { .init(muscle: $0.muscle, sets: $0.sets.count) }, name: title)
+        }
+        let same = (mezo?.groups.running?.days ?? []).filter { $0.focus == title }
+        let weekday = EdzesFulBuild.dayTitle(date, today: "").prefix(2).lowercased()
+        if let day = same.first(where: { $0.name.lowercased().hasPrefix(weekday) }) ?? same.first { return day.scene }
+        return TrainScene.workout([], name: title)
     }
 
     private var fulMezo: EdzesFulMezo? {
@@ -617,7 +633,7 @@ struct EdzesRoom: View {
                 let detail = item.done ? item.durationMin.map { "\($0) perc" }
                     : d.date < today ? "kimaradt" : item.durationMin.map { "tervezett, \($0) perc" } ?? "tervezett"
                 return EdzesFulSport.Row(id: "\(d.date)-\(i)", name: item.label ?? item.kind.name, when: when,
-                                         done: item.done, detail: detail)
+                                         done: item.done, detail: detail, date: d.date, kind: item.sport)
             }
         }
         return EdzesFulSport(rows: rows, done: rows.filter(\.done).count, planned: rows.count)

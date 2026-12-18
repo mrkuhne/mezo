@@ -92,6 +92,16 @@ struct RootView: View {
             shell
             #endif
         }
+        .environment(\.pcFigureSex, figureSex)
+    }
+
+    /// The character is the user's mirror: the profile's sex field picks it, never a name or a photo. Set here, above the
+    /// shell, so every sheet and cover sees it too.
+    private var figureSex: String? {
+        #if DEBUG
+        if let s = UserDefaults.standard.string(forKey: "pcSex") { return s }
+        #endif
+        return testadatok?.profile?.sex
     }
 
     @ViewBuilder private var shell: some View {
@@ -483,8 +493,7 @@ private struct OfflineView: View {
     var body: some View {
         VKScreen(tone: .nodata, onBack: nil) {
             VStack(spacing: 14) {
-                Spacer(minLength: 220)
-                VKBoopDot(size: 70).saturation(0.3).opacity(0.8)
+                FlowFigure("nincsnet") { VKBoopDot(size: 70).saturation(0.3).opacity(0.8) }
                 Text("Nem érem el a szervert.").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
                     .multilineTextAlignment(.center).padding(.top, 10).accessibilityAddTraits(.isHeader)
                 Text("A belépésed megvan, csak most nem jön válasz. Nézd meg a netet, és próbáld újra.")

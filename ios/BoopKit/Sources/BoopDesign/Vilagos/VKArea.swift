@@ -202,7 +202,7 @@ public struct VKStatRow: View {
                                 .lineLimit(1).minimumScaleFactor(0.6)
                             if !s.unit.isEmpty { Text(s.unit).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3) }
                             if s.trend != 0 {
-                                Image(systemName: s.trend > 0 ? "arrow.up" : "arrow.down").font(.caption.weight(.bold))
+                                PCSymbol(s.trend > 0 ? "arrow.up" : "arrow.down").font(.caption.weight(.bold))
                                     .foregroundStyle(s.arrowColor)
                             }
                         }
