@@ -31,6 +31,8 @@
 - **Correction** of a wrong fact („nem kettő, három gyerekem van”) via the Tudás edit rewrites the text in place; the
   old wording survives only in raw past conversation turns, which retrieval may still recall (4.2 handles
   current-versus-historical intent there).
+- From 2.2 (switch `decision-engine`) the chat tells the two apart too: a CORRECTION label proposes an in-place rewrite
+  (CORRECT), a TEMPORAL_CHANGE a supersession — see the decision engine below.
 
 ## Forget (1.3, `mezo-r36n9.485.3`, switch `forget-v2`)
 
@@ -88,3 +90,52 @@ Kept but marked: a quote not found in the user's words makes the fact `inferred`
 „feltételezés”); a temporary state with an end gets `valid_to`, so the current rule retires it on that day. With
 `trust-fence` on as well, every facts-always line names since when and from whom („(2026-11 óta · te mondtad)”).
 A missing label defaults to self / asserted / durable — an older model answer still works; an unknown subject reads as self, an unknown modality as not asserted. Relation words: possessive forms generated from a noun list, with a case ending only from a fixed list (so „paradicsom”, „születtem”, „kedvesen” are not relatives).
+
+## The decision engine (2.2, `mezo-r36n9.485.6`, switch `decision-engine`, needs `structured-extraction`)
+
+Every candidate the 2.1 gate keeps gets **one code-decided action** (`MemoryDecisionEngine`, pure). The model only
+labels the relation of an ambiguous pair (`FactRelationJudge`, one cheap call per turn, none when no pair is
+ambiguous). Both model calls run outside any database transaction; the writes run in one short transaction, with the
+S8 forget gate inside it.
+
+Neighbours (`FactNeighbourLookup`): exact normalised text against live facts and pending proposals; tombstones (forget /
+rejection veto by text key, forget veto by vector ≥ `forget-veto-similarity`); lexical stem overlap; cosine from one
+embedding batch (candidates + up to 60 pool texts) compared in memory. **Embedding outage → exact + lexical only**
+(cosine unknown), never an error, never a lost candidate. A pair is **ambiguous** when its cosine is in
+[`decision-ambiguous-similarity` 0.80, `decision-same-similarity` 0.93), or its lexical overlap ≥ 0.5, or it is a strong
+pair carrying a **conflict cue** (different numbers „3-szor / 5-ször”, or one side negated „már nem…”), plus the
+extractor's own 1.2 replacement proposal.
+
+Precedence (first match wins):
+
+| # | Found | Action | Stored as |
+|---|---|---|---|
+| 1 | tombstoned (exact or vector) | **IGNORE** | nothing (1.3 hides the turn when it restated something forgotten) |
+| 2 | exact twin among live facts | **REINFORCE** | `reinforcement_count + 1` on the live end of the chain |
+| 3 | exact twin among pending proposals | **MERGE** | `support_count + 1` on that proposal |
+| 4 | the extractor's validated replacement | **SUPERSEDE**; with label CORRECTION → **CORRECT**, REFINEMENT → **REFINE**, ENDS → **ARCHIVE**, SAME → **REINFORCE** | proposal; `replaces_fact_id` (SUPERSEDE) or `target_fact_id` |
+| 5 | cosine ≥ 0.93, no conflict cue: a live fact of the same category / a pending proposal | **REINFORCE** / **MERGE** | as 2 / 3 |
+| 6 | best-scored ambiguous neighbour with a label other than COEXISTS — live, **same category**: SAME → REINFORCE, REFINEMENT → REFINE, CORRECTION → CORRECT, ENDS → ARCHIVE, TEMPORAL_CHANGE → SUPERSEDE, AMBIGUOUS → REQUEST_CONFIRMATION; live, **other category**: any label → REQUEST_CONFIRMATION (code acts only on a fact of the candidate's own category, the 1.2 rule); pending: SAME → MERGE only | as labelled | proposal with `decision`, `decision_reason`, target |
+| 7 | an ambiguous neighbour existed but the relation call failed | **REQUEST_CONFIRMATION** | proposal (never auto-learned, 2.3) |
+| 8 | nothing of the above (or COEXISTS) | **CREATE** | proposal |
+
+DELETE is not an engine action: it stays the owner's forget.
+
+What accepting does (row-driven: what the proposal promised on screen is what accepting does, even if the switch was
+turned off since):
+
+| Decision | On accept | Line on the proposal (server text, `relationLine`) |
+|---|---|---|
+| CREATE / REQUEST_CONFIRMATION | a new knowledge fact | none |
+| SUPERSEDE | new fact; the old one becomes historical (the 1.2 path) | „Ezt váltja: …” |
+| CORRECT / REFINE | the target's text is rewritten **in place** (same id, reinforcement and history), and the candidate's labels travel with it (validity end, duration, topic, explicitness, confidence when set; the stricter sensitivity); the old text is kept on the proposal as `previous_text` | „Ezt pontosítja: …” |
+| ARCHIVE | the target's `valid_to` = the day before the end was said; a fact that began on or after that day gets `valid_from` = `valid_to` (the window may never invert), so it stops being current at once; no new fact | „Ezt zárja le: …” |
+
+A target that is gone or no longer current at acceptance falls back to CREATE. Forgetting a fact clears the
+`previous_text` of every proposal that targets it, whatever the `forget-v2` switch says; with `forget-v2` on those
+proposals are removed as well.
+
+Ordering details: tombstones outrank the exact twins (a forgotten text stays silent even if a live fact shares it); the
+person memory's claim (mezo-d6ivw.13) comes after the exact twins, as before 2.2. A superseded fact's text is never an
+exact twin here, whatever 1.2 says: returning to an old value is a change against the live successor. A turn forgotten
+while the model calls ran writes nothing and hides nothing more.

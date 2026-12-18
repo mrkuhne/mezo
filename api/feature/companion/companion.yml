@@ -2193,6 +2193,14 @@ components:
             („ezt váltja: …"); accepting the candidate supersedes that fact, rejecting it changes
             nothing. Null when it replaces nothing (always null while the supersede-on-correction
             switch is off).
+        relationLine:
+          type: string
+          nullable: true
+          description: >-
+            Atlas 2.2 (mezo-r36n9.485.6) — the whole line the proposal shows about the existing fact it
+            acts on, written by the server: „Ezt váltja: …" (accepting supersedes it), „Ezt pontosítja: …"
+            (accepting rewrites it in place), „Ezt zárja le: …" (accepting ends its validity). Null when the
+            proposal acts on no current fact. Shown instead of replacesText when present.
         createdAt: { type: string, format: date-time }
     TurnMemoryResponse:
       type: object

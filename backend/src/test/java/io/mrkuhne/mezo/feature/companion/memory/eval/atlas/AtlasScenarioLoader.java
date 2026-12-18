@@ -46,6 +46,12 @@ public final class AtlasScenarioLoader {
     }
 
     /** Structural checks; throws {@link IllegalStateException} naming the first broken scenario. */
+    /** Atlas 2.2: the vocabularies a scenario may name (FactRelation / MemoryAction, checked by name). */
+    static final Set<String> RELATIONS = Set.of("SAME", "REFINEMENT", "TEMPORAL_CHANGE", "CORRECTION", "ENDS",
+            "COEXISTS", "AMBIGUOUS");
+    static final Set<String> ACTIONS = Set.of("CREATE", "REINFORCE", "MERGE", "SUPERSEDE", "CORRECT", "REFINE",
+            "ARCHIVE", "IGNORE", "REQUEST_CONFIRMATION");
+
     public static void validate(List<AtlasScenario> scenarios) {
         Set<String> ids = new HashSet<>();
         for (AtlasScenario s : scenarios) {
@@ -55,6 +61,10 @@ public final class AtlasScenarioLoader {
                     "anchor, facts, events and probes are required");
             s.facts().forEach((key, fact) -> check(fact.replaces() == null || s.facts().containsKey(fact.replaces()), s,
                     "fact " + key + " replaces an unknown key " + fact.replaces()));
+            s.facts().forEach((key, fact) -> check(fact.relatesTo() == null || s.facts().containsKey(fact.relatesTo()), s,
+                    "fact " + key + " relates to an unknown key " + fact.relatesTo()));
+            s.facts().forEach((key, fact) -> check(fact.relation() == null || RELATIONS.contains(fact.relation()), s,
+                    "fact " + key + " has an unknown relation " + fact.relation()));
             s.facts().forEach((key, fact) -> check(fact.anchors() != null && !fact.anchors().isEmpty()
                     && fact.text() != null && fact.category() != null, s, "fact " + key + " needs text, category, anchors"));
             for (AtlasScenario.Event e : s.events()) {
@@ -78,6 +88,12 @@ public final class AtlasScenarioLoader {
                 refs(p.expectCurrent()).forEach(k -> known(s, k));
                 refs(p.expectHistorical()).forEach(k -> known(s, k));
                 refs(p.forbidden()).forEach(k -> known(s, k));
+                if (p.expectAction() != null) {
+                    p.expectAction().forEach((k, action) -> {
+                        known(s, k);
+                        check(ACTIONS.contains(action), s, "probe " + p.id() + " expects an unknown action " + action);
+                    });
+                }
                 String question = p.question().toLowerCase(java.util.Locale.ROOT);
                 s.facts().forEach((key, fact) -> fact.anchors().forEach(anchor -> check(
                         !question.contains(anchor.toLowerCase(java.util.Locale.ROOT)), s,

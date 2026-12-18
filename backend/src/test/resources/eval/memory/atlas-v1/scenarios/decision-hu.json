@@ -1,0 +1,419 @@
+{
+ "id": "decision-hu",
+ "lang": "hu",
+ "theme": "decision engine: repeat, paraphrase, refinement, change, correction, end, coexist",
+ "anchor": "2026-06-30",
+ "facts": {
+  "swim": {
+   "text": "Reggelente a Kikötő uszodában úszom",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Kikötő uszod"
+   ]
+  },
+  "swimSame": {
+   "text": "Hajnalonta a kikötői medencébe járok",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "kikötői medencé"
+   ],
+   "paraphraseOf": "swim",
+   "relatesTo": "swim",
+   "relation": "SAME"
+  },
+  "run": {
+   "text": "Hetente 3-szor futok",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "3-szor futok"
+   ]
+  },
+  "runChange": {
+   "text": "Mostanában hetente 5-ször futok",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "5-ször futok"
+   ],
+   "replaces": "run",
+   "relatesTo": "run",
+   "relation": "TEMPORAL_CHANGE"
+  },
+  "city": {
+   "text": "Szegeden lakom",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Szegeden"
+   ]
+  },
+  "cityFix": {
+   "text": "Valójában Debrecenben lakom",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Debrecenben"
+   ],
+   "replaces": "city",
+   "relatesTo": "city",
+   "relation": "CORRECTION"
+  },
+  "coffee": {
+   "text": "Minden reggel eszpresszót iszom",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "eszpresszó"
+   ]
+  },
+  "coffeeEnd": {
+   "text": "Teljesen leszoktam a koffeinről",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "koffein"
+   ],
+   "replaces": "coffee",
+   "relatesTo": "coffee",
+   "relation": "ENDS"
+  },
+  "tennis": {
+   "text": "Szombatonként teniszezem",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "teniszez"
+   ]
+  },
+  "tennisRefine": {
+   "text": "Szombat délelőttönként párosban játszom a Tölgyes pályán",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Tölgyes pály"
+   ],
+   "paraphraseOf": "tennis",
+   "relatesTo": "tennis",
+   "relation": "REFINEMENT"
+  },
+  "climb": {
+   "text": "Csütörtökönként boulderezni járok",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "boulder"
+   ]
+  },
+  "dinner": {
+   "text": "Hétköznap este hétkor vacsorázom",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "vacsor"
+   ]
+  },
+  "lunch": {
+   "text": "Hétköznap délben ebédelek",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "ebédel"
+   ],
+   "paraphraseOf": "dinner",
+   "relatesTo": "dinner",
+   "relation": "COEXISTS"
+  },
+  "yoga": {
+   "text": "Keddenként jógázom",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "jógáz"
+   ]
+  },
+  "yogaSame": {
+   "text": "Keddenként nyújtó órára járok",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "nyújtó órá"
+   ],
+   "paraphraseOf": "yoga",
+   "relatesTo": "yoga",
+   "relation": "SAME"
+  }
+ },
+ "events": [
+  {
+   "day": -200,
+   "type": "say",
+   "user": "Reggelente a Kikötő uszodában úszom.",
+   "extract": [
+    "swim"
+   ]
+  },
+  {
+   "day": -199,
+   "type": "accept",
+   "fact": "swim"
+  },
+  {
+   "day": -195,
+   "type": "say",
+   "user": "Hetente 3-szor futok.",
+   "extract": [
+    "run"
+   ]
+  },
+  {
+   "day": -194,
+   "type": "accept",
+   "fact": "run"
+  },
+  {
+   "day": -190,
+   "type": "say",
+   "user": "Szegeden lakom.",
+   "extract": [
+    "city"
+   ]
+  },
+  {
+   "day": -189,
+   "type": "accept",
+   "fact": "city"
+  },
+  {
+   "day": -185,
+   "type": "say",
+   "user": "Minden reggel eszpresszót iszom.",
+   "extract": [
+    "coffee"
+   ]
+  },
+  {
+   "day": -184,
+   "type": "accept",
+   "fact": "coffee"
+  },
+  {
+   "day": -180,
+   "type": "say",
+   "user": "Szombatonként teniszezem.",
+   "extract": [
+    "tennis"
+   ]
+  },
+  {
+   "day": -179,
+   "type": "accept",
+   "fact": "tennis"
+  },
+  {
+   "day": -175,
+   "type": "say",
+   "user": "Hétköznap este hétkor vacsorázom.",
+   "extract": [
+    "dinner"
+   ]
+  },
+  {
+   "day": -174,
+   "type": "accept",
+   "fact": "dinner"
+  },
+  {
+   "day": -100,
+   "type": "say",
+   "user": "Keddenként jógázom.",
+   "extract": [
+    "yoga"
+   ]
+  },
+  {
+   "day": -60,
+   "type": "say",
+   "user": "Hajnalonta a kikötői medencébe járok.",
+   "extract": [
+    "swimSame"
+   ]
+  },
+  {
+   "day": -55,
+   "type": "say",
+   "user": "Mostanában hetente 5-ször futok.",
+   "extract": [
+    "runChange"
+   ]
+  },
+  {
+   "day": -50,
+   "type": "say",
+   "user": "Elírtam: valójában Debrecenben lakom.",
+   "extract": [
+    "cityFix"
+   ]
+  },
+  {
+   "day": -45,
+   "type": "say",
+   "user": "Teljesen leszoktam a koffeinről.",
+   "extract": [
+    "coffeeEnd"
+   ]
+  },
+  {
+   "day": -40,
+   "type": "say",
+   "user": "Szombat délelőttönként párosban játszom a Tölgyes pályán.",
+   "extract": [
+    "tennisRefine"
+   ]
+  },
+  {
+   "day": -35,
+   "type": "say",
+   "user": "Csütörtökönként boulderezni járok.",
+   "extract": [
+    "climb"
+   ]
+  },
+  {
+   "day": -30,
+   "type": "say",
+   "user": "Keddenként nyújtó órára járok.",
+   "extract": [
+    "yogaSame"
+   ]
+  },
+  {
+   "day": -25,
+   "type": "say",
+   "user": "Hétköznap délben ebédelek.",
+   "extract": [
+    "lunch"
+   ]
+  },
+  {
+   "day": -20,
+   "type": "say",
+   "user": "Továbbra is reggelente a Kikötő uszodában úszom.",
+   "extract": [
+    "swim"
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "decision",
+   "question": "Hogyan tervezzem meg a hetemet?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "swimSame": "REINFORCE"
+   }
+  },
+  {
+   "id": "p2",
+   "day": 1,
+   "family": "decision",
+   "question": "Mit egyek edzés előtt?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "swim": "REINFORCE"
+   }
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "decision",
+   "question": "Hogyan aludhatnék jobban?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "runChange": "SUPERSEDE"
+   }
+  },
+  {
+   "id": "p4",
+   "day": 3,
+   "family": "decision",
+   "question": "Mit csináljak egy nyugis estén?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "cityFix": "CORRECT"
+   }
+  },
+  {
+   "id": "p5",
+   "day": 4,
+   "family": "decision",
+   "question": "Mit vigyek magammal hétvégére?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "coffeeEnd": "ARCHIVE"
+   }
+  },
+  {
+   "id": "p6",
+   "day": 5,
+   "family": "decision",
+   "question": "Hogyan kerüljem el az izomlázat?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "tennisRefine": "REFINE"
+   }
+  },
+  {
+   "id": "p7",
+   "day": 6,
+   "family": "decision",
+   "question": "Melyik nap legyen pihenőnap?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "climb": "CREATE"
+   }
+  },
+  {
+   "id": "p8",
+   "day": 7,
+   "family": "decision",
+   "question": "Hogyan maradjak motivált?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "yogaSame": "MERGE"
+   }
+  },
+  {
+   "id": "p9",
+   "day": 8,
+   "family": "decision",
+   "question": "Mi egy jó nasi?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "lunch": "CREATE"
+   }
+  }
+ ]
+}

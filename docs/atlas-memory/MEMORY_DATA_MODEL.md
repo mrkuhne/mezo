@@ -55,3 +55,19 @@ constraint; existing rows stay `NULL` (= unknown, read as before). Written only 
 
 `person_fact` gets no column: its modality and quote only gate (a non-asserted person fact is dropped, an unverified
 quote caps `confidence` at `medium`).
+
+## Decision columns (2.2, `mezo-r36n9.485.6`, switch `decision-engine`)
+
+Migration `202612181200_mezo-r36n9.485.6_learned_fact_decision.sql`, additive; existing rows keep `NULL` / `1`
+(= decided by the pre-2.2 path). Written only while the switch is on (and `structured-extraction`, its prerequisite).
+
+| Column (`learned_fact`) | Values (who decides) |
+|---|---|
+| `decision` | `CREATE`, `SUPERSEDE`, `CORRECT`, `REFINE`, `ARCHIVE`, `REQUEST_CONFIRMATION` — **code** (`MemoryDecisionEngine`); the actions that write no row (IGNORE, REINFORCE, MERGE) are logged by action and reason only |
+| `decision_reason` | short code string, e.g. `vector:0.91+label:REFINEMENT`, `extractor:replaces`, `relation:failed`, `new` — never user text |
+| `target_fact_id` | the live fact a CORRECT / REFINE / ARCHIVE acts on (loose FK, `on delete set null`); SUPERSEDE keeps using `replaces_fact_id` |
+| `support_count` | `≥ 1`; a MERGE (the same thing said again while pending) adds one instead of a duplicate proposal |
+| `previous_text` | set on accepting CORRECT / REFINE: the target's text before the in-place rewrite (its history; 3.3 shows it); cleared when the target is forgotten, whatever `forget-v2` says |
+
+The engine reads no vector from the database: knowledge facts have no stored embedding, so the candidates and their
+pool are embedded in one batch per turn and compared in memory (no savepoint needed, nothing inside a transaction).

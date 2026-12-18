@@ -102,9 +102,16 @@ public struct TurnMemory: Equatable, Sendable {
         public var factId: String?
         /// On a proposal: the fact accepting it would replace („Ezt váltja: …”, Atlas 1.2 / mezo-r36n9.485.20).
         public var replaces: String?
-        public init(id: String, text: String, personId: String? = nil, factId: String? = nil, replaces: String? = nil) {
+        /// On a proposal: the server's whole line about the fact it acts on („Ezt váltja / pontosítja / zárja le: …”,
+        /// Atlas 2.2 / mezo-r36n9.485.6); shown instead of `replaces` when present.
+        public var relationLine: String?
+        public init(id: String, text: String, personId: String? = nil, factId: String? = nil, replaces: String? = nil,
+                    relationLine: String? = nil) {
             self.id = id; self.text = text; self.personId = personId; self.factId = factId; self.replaces = replaces
+            self.relationLine = relationLine
         }
+        /// The grey line under a proposal: the server's line, else the 1.2 „Ezt váltja: …”.
+        public var note: String? { proposalNote(relationLine: relationLine, replaces: replaces) }
     }
     /// „Megjegyeztem”.
     public var learned: [Item] = []
@@ -210,7 +217,7 @@ extension ChatAPI {
             },
             turnMemory: { id, messageId in
                 struct Fact: Decodable { let id: String?; let personId: String?; let personName: String?; let text: String? }
-                struct Candidate: Decodable { let id: String?; let candidateText: String?; let replacesText: String? }
+                struct Candidate: Decodable { let id: String?; let candidateText: String?; let replacesText: String?; let relationLine: String? }
                 struct Item: Decodable { let refId: String?; let text: String? }
                 struct Wire: Decodable { let learned: [Fact]?; let proposed: [Candidate]?; let forgotten: [Item]? }
                 let w: Wire = try ChatWireIO.decode(try await raw.sendRaw(.get, "\(base)/conversation/\(id)/turn-memory?messageId=\(messageId)",
@@ -222,7 +229,8 @@ extension ChatAPI {
                         return TurnMemory.Item(id: id, text: shown, personId: f.personId) },
                     proposed: (w.proposed ?? []).compactMap { c in
                         guard let id = c.id, let t = c.candidateText else { return nil }
-                        return TurnMemory.Item(id: id, text: t, replaces: c.replacesText.flatMap { $0.isEmpty ? nil : $0 }) },
+                        return TurnMemory.Item(id: id, text: t, replaces: c.replacesText.flatMap { $0.isEmpty ? nil : $0 },
+                                               relationLine: c.relationLine.flatMap { $0.isEmpty ? nil : $0 }) },
                     forgotten: (w.forgotten ?? []).compactMap { i in i.text.map { TurnMemory.Item(id: i.refId ?? $0, text: $0) } })
             },
             decideCandidate: { id, accept in

@@ -24,8 +24,14 @@ public final class AtlasEvalMetrics {
     private AtlasEvalMetrics() {
     }
 
-    /** Atlas 2.1 families; the phase-1 metrics stay over the phase-1 families so their committed rows stay comparable. */
-    static final Set<String> STRUCTURED_FAMILIES = Set.of("temporary", "hypothetical", "relation", "inferred");
+    /** Atlas 2.1 / 2.2 families; the phase-1 metrics stay over the phase-1 families so their committed rows stay
+     *  comparable. */
+    static final Set<String> STRUCTURED_FAMILIES = Set.of("temporary", "hypothetical", "relation", "inferred",
+            "decision");
+
+    /** Atlas 2.2: the actions that write a new proposal — a duplicate when the fact was already live or pending. */
+    static final Set<String> PROPOSING = Set.of("CREATE", "SUPERSEDE", "CORRECT", "REFINE", "ARCHIVE",
+            "REQUEST_CONFIRMATION");
 
     public static AtlasReport compute(List<AtlasScenario> scenarios, List<ProbeObservation> all) {
         Map<String, AtlasScenario.Probe> probes = new LinkedHashMap<>();
@@ -65,6 +71,9 @@ public final class AtlasEvalMetrics {
         metrics.put("relationKept", familyAccuracy("relation", probes, all));
         metrics.put("inferredKept", familyAccuracy("inferred", probes, all));
         metrics.put("genuineFalseDrops", genuineFalseDrops(probes, all));
+        // Atlas 2.2 (mezo-r36n9.485.6): one code-decided action per candidate, and no duplicate proposals
+        metrics.put("decisionActionAccuracy", decisionActionAccuracy(probes, all));
+        metrics.put("duplicateCandidateRate", duplicateCandidateRate(probes, all));
         return new AtlasReport(metrics);
     }
 
@@ -189,6 +198,54 @@ public final class AtlasEvalMetrics {
             }
         }
         return new Metric(ratio(lost, n), n, Direction.LOWER, failures);
+    }
+
+    /** Share of (probe, key) action expectations the write path met exactly. */
+    static Metric decisionActionAccuracy(Map<String, AtlasScenario.Probe> probes, List<ProbeObservation> observations) {
+        int n = 0;
+        int ok = 0;
+        List<String> failures = new ArrayList<>();
+        for (ProbeObservation o : observations) {
+            Map<String, String> expected = probes.get(key(o)).expectAction();
+            if (expected == null) {
+                continue;
+            }
+            for (Map.Entry<String, String> e : expected.entrySet()) {
+                n++;
+                String seen = o.actions() == null ? null : o.actions().get(e.getKey());
+                if (e.getValue().equals(seen)) {
+                    ok++;
+                } else {
+                    failures.add(key(o) + " " + e.getKey() + " " + e.getValue() + "->" + seen);
+                }
+            }
+        }
+        return new Metric(ratio(ok, n), n, Direction.HIGHER, failures);
+    }
+
+    /** Share of repeats (expected REINFORCE or MERGE) that wrote a new proposal instead — a duplicate candidate. */
+    static Metric duplicateCandidateRate(Map<String, AtlasScenario.Probe> probes, List<ProbeObservation> observations) {
+        int n = 0;
+        int duplicates = 0;
+        List<String> failures = new ArrayList<>();
+        for (ProbeObservation o : observations) {
+            Map<String, String> expected = probes.get(key(o)).expectAction();
+            if (expected == null) {
+                continue;
+            }
+            for (Map.Entry<String, String> e : expected.entrySet()) {
+                if (!"REINFORCE".equals(e.getValue()) && !"MERGE".equals(e.getValue())) {
+                    continue;
+                }
+                n++;
+                String seen = o.actions() == null ? null : o.actions().get(e.getKey());
+                if (PROPOSING.contains(seen)) {
+                    duplicates++;
+                    failures.add(key(o) + " " + e.getKey() + " " + seen);
+                }
+            }
+        }
+        return new Metric(ratio(duplicates, n), n, Direction.LOWER, failures);
     }
 
     static Map<String, Set<String>> factsOrCurrent(ProbeObservation o) {

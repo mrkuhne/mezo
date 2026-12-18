@@ -79,6 +79,7 @@ public class TurnMemoryService {
                         .map(c -> {
                             FactCandidateResponse r = mapper.toFactCandidateResponse(c);
                             r.setReplacesText(candidateReplacement.replacesText(userId, c));
+                            r.setRelationLine(candidateReplacement.relationLine(userId, c));
                             return r;
                         }).toList())
                 .forgotten(message.getForgottenMemories() == null ? List.of()

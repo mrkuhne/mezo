@@ -73,6 +73,7 @@ public class ForgetService {
      * tool read nor the Tudás history shows the forgotten sentence again. Off: nothing.
      */
     void purgeProposals(UUID userId, UUID factId, String text) {
+        clearPreviousText(userId, factId);
         if (!atlas.forgetV2() || text == null) {
             return;
         }
@@ -80,11 +81,29 @@ public class ForgetService {
         // later flush of it must not write is_deleted back to false
         String key = MemoryForgetVetoEntity.factTextVetoKey(text);
         learnedFactRepository.findByCreatedByAndDeletedFalse(userId).stream()
-                .filter(c -> (factId != null && factId.equals(c.getPromotedFactId()))
+                .filter(c -> (factId != null && (factId.equals(c.getPromotedFactId())
+                                || factId.equals(c.getTargetFactId()))) // Atlas 2.2: a CORRECT/REFINE/ARCHIVE on it
                         || key.equals(MemoryForgetVetoEntity.factTextVetoKey(c.getCandidateText()))
                         || (c.getRefinedText() != null
                             && key.equals(MemoryForgetVetoEntity.factTextVetoKey(c.getRefinedText()))))
                 .forEach(learnedFactRepository::delete); // @SQLDelete → soft delete
+    }
+
+    /**
+     * Atlas 2.2: a correction or refinement keeps the fact's old wording on its proposal row ({@code previous_text}).
+     * Forgetting the fact forgets that wording too — whatever the {@code forget-v2} switch says, since only the 2.2
+     * engine writes the column and a forgotten sentence must not outlive the forget in a history field.
+     */
+    private void clearPreviousText(UUID userId, UUID factId) {
+        if (factId == null) {
+            return;
+        }
+        learnedFactRepository.findByCreatedByAndDeletedFalse(userId).stream()
+                .filter(c -> factId.equals(c.getTargetFactId()) && c.getPreviousText() != null)
+                .forEach(c -> {
+                    c.setPreviousText(null);
+                    learnedFactRepository.save(c);
+                });
     }
 
     /** Atlas 1.3 ({@code forget-v2}): hands the forget to {@link ForgetPropagationListener} after commit. Off: nothing. */
