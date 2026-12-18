@@ -154,10 +154,18 @@ revoke them**; „jegyezd meg” always works. `AutoLearnPolicy` (pure) decides 
 
 A remembered **change** stays a proposal: undoing it could not bring the replaced fact back.
 
+**AUTO fails closed** (paid run 2 + review): an AUTO verdict becomes PROPOSE when the fact sits at cosine ≥ 0.65 to a
+forgotten fact's vector (`VETO_NEAR_SIMILARITY` — real paraphrases measure 0.65–0.90, mostly under the 0.88 drop
+threshold), when any live or pending neighbour reaches 0.55 (cosine or stem overlap) or carries a conflict cue
+(`NOVELTY_CEILING` — the real relation judge was right 6 times in 20, a reworded repeat can look new), and for the whole
+turn when either the paraphrase guard or the neighbour embedding could not run (outage). `auto-learn` also needs
+`forget-v2` (the paraphrase guard). An unknown sensitivity label from the model counts as the strictest.
+
 `RememberIntent` (HU/EN): „jegyezd meg / fel”, „ne felejtsd el, hogy”, „tartsd észben”, „emlékezz rá, hogy”, "remember
 that / this / :", "keep in mind", "don't forget that", "make a note", "write this down" — only where a clause opens,
 judged on the user's own words (`ForgetIntent.ownWords`: quoted spans, reported speech, translation and hypotheticals
-removed). A forget request always wins („ezt ne jegyezd meg”). With the switch on, the answer is told (one short line
+removed). A forget request always wins („ezt ne jegyezd meg”), and a question never asks („remember that I told you…?”,
+„jegyezd meg, hogy…?”) unless it is the polite "can / could you remember that …?". With the switch on, the answer is told (one short line
 of instructions, `ChatMemoryBlocks.rememberBlock`) to confirm briefly or to say there was nothing to remember; the
 saving itself happens after the answer, in code.
 

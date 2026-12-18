@@ -218,7 +218,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### character
 
-*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-17, shipped)
+*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-18, shipped)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/character`
   - **sub-features:** `detector`
@@ -391,7 +391,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### companion
 
-*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-17, shipped) ·
+*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-18, shipped) ·
   [docs/features/companion.md](features/companion.md) (updated 2026-12-18, mixed) ·
   [docs/features/credit.md](features/credit.md) (updated 2026-12-15, in-progress) ·
   [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-12, done) ·

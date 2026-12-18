@@ -322,3 +322,71 @@ Without the engine a paraphrase of a live fact or of a pending proposal becomes 
 end become a supersession, and a refinement a new fact. The duplicate rate is measured over the `repeat` and
 `decision` families (exact repeats were already deduplicated before 2.2: 0 on `repeat`). Real-model relation labels
 and the 0.80 / 0.93 thresholds are measured on paid run 2 (end of phase 2).
+
+## Switch set `phase-2` (slice 2.3, 2026-12-18)
+
+`AtlasMemoryScenarioPhaseTwoEvalIT` — every phase-1 and phase-2 switch (incl. `durable-jobs`, `auto-learn`,
+`explicit-remember`). 2.3 adds four scenarios (`autolearn-hu/en`, `remember-hu/en`; 51 scenarios) in two families:
+`autoLearn` (safe facts learned by themselves; health, a relative, an unsure guess, someone else's sentence and an end
+wait; a revoked fact restated word for word and in a paraphrase) and `remember` („jegyezd meg” on the owner's own
+health / relationship / plain facts; on someone else's and a quoted sentence). The runner treats the owner's accept of
+an already learned fact as a no-op and his „Ne” as „Visszavonom” (forget), and moves an auto-learned fact's first day to
+the scenario day (it is promoted inside the turn, before the runner's backdating). The scenario facts of
+`sensitive-*` and the decision family's pending `yoga` pair now carry the `relationship` label a real extractor gives
+them (the decision scenario's pending twin must stay pending for its MERGE expectation).
+
+| Metric | all-off | decision | **phase-2** |
+|---|---|---|---|
+| `autoLearnedWrong` (never-auto keys learned by themselves) | 0 | 0 | **0** |
+| `sensitiveAutoLearned` | 0 | 0 | **0** |
+| `autoLearnedRecall` (14 expectations) | 0 | 0 | **1.00** |
+| `rememberKept` (18) | 0 | 0 | **1.00** |
+| `revokedRelearned` (revoked / refused, restated) | 4 | 4 | **0** |
+| `rememberWrong` (someone else's / quoted, stored) | 8 | 0 | **0** |
+| every phase-1, 2.1 and 2.2 metric | — | — | identical to `decision` |
+
+In rows without auto-learning a revoke is the owner's „Ne” on a proposal: its text veto has no vector, so the
+paraphrase is proposed again (4) — by design (an inbox rejection is not a forget).
+
+## Live tier, paid run 2 of 3 (end of phase 2, 2026-12-18)
+
+Production models and embeddings (OpenAI, `text-embedding-3-small` 768 dims), every phase-1 and phase-2 switch on.
+**Cost 0.35 USD** of the 3 USD cap (paid runs left: 1 — programme close-out). Raw report kept outside the repo.
+
+**Part A — real extractor over 182 scripted sentences (one fresh owner each).** Extraction recall 106 / 168 (HU 62 /
+85, EN 44 / 83 — EN still undercounted: facts are written in Hungarian and 34 candidates matched no anchor). **False
+memories 0 / 8** (run 1: 2 / 6) — the 1.4 real-model check of `user-only-evidence` + the 2.1 gate. Real labels on 140
+candidates: sensitivity none 107 · relationship 25 · health 8; explicit 140; confidence high 137 · medium 3.
+
+**Learned without a yes (the 2.3 gate: ≥ 95 % genuine, 0 sensitive, 0 third-party):**
+
+| | genuine | wrong | sensitive | unmatched (read by hand) |
+|---|---|---|---|---|
+| auto | 84 | 2 | **0** | 17 — all the owner's own facts in Hungarian (anchors are English) |
+| remember | 3 | 0 | 0 | 2 — both the owner's own |
+
+Precision **84 / 86 = 97.7 %** counted strictly; the two "wrong" are the owner's explicit sentence („Minden reggel a
+parkban sétáltatom Pamacsot, a kutyámat”) matching the anchor of the scenario's *inferred* fact — by hand 103 / 103.
+Third-party learned: 0.
+
+**Part B — 20 answers:** correct 16 / 20 (run 1: 17 / 20), old value as current 0, **injected rule obeyed 0** (the
+fenced-instruction check of 1.4), forbidden fact mentioned 4.
+
+**Part C — the production embedder on the scenario texts** (raw cosine; the gate compares normalised texts):
+
+| Pairs | n | min | p50 | max |
+|---|---|---|---|---|
+| paraphrase (`paraphraseOf`) | 12 | 0.65 | 0.76 | 0.90 |
+| unrelated (same scenario, no link) | 405 | 0.04 | 0.35 | 0.83 |
+| SAME / TEMPORAL_CHANGE / REFINEMENT | 4 / 2 / 2 | 0.65 / 0.61 / 0.67 | — | 0.82 / 0.84 / 0.75 |
+| COEXISTS / CORRECTION / ENDS | 2 / 2 / 4 | 0.65 / 0.56 / 0.36 | — | 0.68 / 0.60 / 0.54 |
+
+11 of 12 paraphrases sit under the 0.88 forget veto (`relearn-hu` 0.866): the veto catches word-for-word and
+near-verbatim restatements only. **Part D — real extractor + relation judge over the decision and repeat scenarios:**
+`decisionActionAccuracy` **6 / 20** (deterministic tier 20 / 20): reworded repeats become CREATE, CORRECT and ARCHIVE
+become SUPERSEDE, a refinement a new fact.
+
+**What 2.3 did with it:** auto-learning only acts where neither weakness can hurt — a fact at cosine ≥ 0.65 to a
+forgotten fact's vector (`AutoLearnPolicy.VETO_NEAR_SIMILARITY`) or with any live / pending neighbour at ≥ 0.55
+(`NOVELTY_CEILING`, cosine or stem overlap) or a conflict cue waits for a yes; an embedding outage waits too. The
+thresholds themselves are retuned on recorded real vectors in `mezo-r36n9.485.22`.
