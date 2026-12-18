@@ -83,8 +83,10 @@ public struct FactCandidate: Decodable, Identifiable, Equatable, Sendable {
     public let derivedFromMessageId: String?
     /// The fact accepting this one would replace („Ezt váltja: …”, Atlas 1.2 / mezo-r36n9.485.20); nil when none.
     public let replacesText: String?
+    /// The server's whole line about the fact this one acts on (Atlas 2.2 / mezo-r36n9.485.6); nil when none.
+    public let relationLine: String?
 
-    enum Keys: String, CodingKey { case id, candidateText, category, source, evidence, weekStart, createdAt, derivedFromMessageId, replacesText }
+    enum Keys: String, CodingKey { case id, candidateText, category, source, evidence, weekStart, createdAt, derivedFromMessageId, replacesText, relationLine }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
         guard let id = c.str(.id) else { throw DecodingError.keyNotFound(Keys.id, .init(codingPath: [], debugDescription: "id")) }
@@ -92,6 +94,7 @@ public struct FactCandidate: Decodable, Identifiable, Equatable, Sendable {
         evidence = c.str(.evidence); weekStart = c.str(.weekStart); createdAt = c.date(.createdAt)
         derivedFromMessageId = c.str(.derivedFromMessageId)
         replacesText = c.str(.replacesText).flatMap { $0.isEmpty ? nil : $0 }
+        relationLine = c.str(.relationLine).flatMap { $0.isEmpty ? nil : $0 }
     }
 }
 

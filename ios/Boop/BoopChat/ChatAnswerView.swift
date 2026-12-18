@@ -226,7 +226,7 @@ struct TurnMemoryChips: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(memory.proposed) { item in
-                chip("Megjegyezném", item.text, note: item.replaces.map(replacesLine)) {
+                chip("Megjegyezném", item.text, note: item.note) {
                     pill("Igen", strong: true) { onDecide(item, true) }
                     pill("Ne", strong: false) { onDecide(item, false) }
                 }

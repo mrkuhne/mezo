@@ -143,13 +143,19 @@ public func aHetedReadableEvidence(_ raw: [String]) -> [String] {
 /// „Ezt váltja: …” — what accepting a proposal would replace; the same words on every surface that shows one.
 public func replacesLine(_ old: String) -> String { "Ezt váltja: \(old)" }
 
+/// Atlas 2.2: the line under a proposal — the server's own („Ezt pontosítja / zárja le: …”) when it sent one, else
+/// the 1.2 „Ezt váltja: …” built from the replaced text (an older server sends only that).
+public func proposalNote(relationLine: String?, replaces: String?) -> String? {
+    relationLine ?? replaces.map(replacesLine)
+}
+
 /// „Ezt tanultam rólad”: the reviewed week's weekly-review candidates first, then everything else (chat, merge,
 /// life events) newest first, at most 5.
 public func aHetedCandidateAsks(facts: [FactCandidate], events: [AHetedLifeEvent], reviewed: String) -> [AHetedAsk] {
     struct Row { let ask: AHetedAsk; let ownWeek: Bool; let at: Date }
     let factRows = facts.map { f in
         Row(ask: AHetedAsk(id: f.id, kind: .fact, eyebrow: factEyebrow(f.source), title: f.text,
-                           detail: f.replacesText.map(replacesLine) ?? f.evidence),
+                           detail: proposalNote(relationLine: f.relationLine, replaces: f.replacesText) ?? f.evidence),
             ownWeek: f.source == "weekly_review" && f.weekStart == reviewed, at: f.createdAt ?? .distantPast)
     }
     let eventRows = events.map { e in
