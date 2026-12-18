@@ -9,9 +9,12 @@ import io.mrkuhne.mezo.techcore.security.LlmActorContext;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -53,23 +56,34 @@ public class MemoryJobRecovery {
     private final ObjectProvider<PersonFactExtractionService> personFactExtraction;
     private final ObjectProvider<ForgetPropagationListener> forgetPropagation;
 
-    /** One pass at {@code now}; returns the number of jobs it ran (finished, skipped or failed again). Off: nothing. */
+    /**
+     * One pass at {@code now}; returns the number of jobs it ran (finished, skipped or failed again). Off: nothing.
+     * Each claim and outcome is stamped with {@code now} plus the time the pass has run so far, so a long pass neither
+     * makes its late claims look stale nor collapses a backoff into "next tick".
+     */
     public int sweep(Instant now) {
         if (!jobs.active()) {
             return 0;
         }
+        long started = System.nanoTime();
         Instant staleBefore = now.minus(RUNNING_STALE);
+        int abandoned = query.abandonExhausted(now, staleBefore, MemoryJobs.MAX_ATTEMPTS);
+        if (abandoned > 0) {
+            log.warn("Memory job recovery: {} job(s) abandoned — their runner died on the last attempt", abandoned);
+        }
         int ran = 0;
-        for (UUID id : query.due(now, now.minus(PENDING_GRACE), staleBefore, BATCH)) {
-            MemoryJobQuery.Job job = query.claimDue(id, now, staleBefore).orElse(null);
+        for (UUID id : query.due(now, now.minus(PENDING_GRACE), staleBefore, MemoryJobs.MAX_ATTEMPTS, BATCH)) {
+            Instant at = now.plusNanos(System.nanoTime() - started);
+            MemoryJobQuery.Job job = query.claimDue(id, at, now.minus(PENDING_GRACE), staleBefore,
+                    MemoryJobs.MAX_ATTEMPTS).orElse(null);
             if (job == null) {
-                continue; // someone else took it in between
+                continue; // someone else took it in between, or it is no longer due
             }
             ran++;
             try {
-                replay(job, now);
+                replay(job, at, () -> now.plusNanos(System.nanoTime() - started));
             } catch (RuntimeException e) {
-                jobs.failed(job, e, now);
+                jobs.failed(job, e, now.plusNanos(System.nanoTime() - started));
             }
         }
         int purged = query.purge(now.minus(DONE_RETENTION), now.minus(ABANDONED_RETENTION));
@@ -79,13 +93,13 @@ public class MemoryJobRecovery {
         return ran;
     }
 
-    private void replay(MemoryJobQuery.Job job, Instant now) {
+    private void replay(MemoryJobQuery.Job job, Instant now, Supplier<Instant> clock) {
         switch (job.kind()) {
-            case MemoryJobs.FACT_EXTRACTION -> replayTurn(job, now, factListener.getIfAvailable() != null,
+            case MemoryJobs.FACT_EXTRACTION -> replayTurn(job, now, clock, factListener.getIfAvailable() != null,
                     factExtraction.getIfAvailable() == null ? null
                             : (user, answer) -> factExtraction.getObject().extractFromTurn(job.owner(), user.getId(),
                                     user.getContent(), answer, true));
-            case MemoryJobs.PERSON_FACT_EXTRACTION -> replayTurn(job, now, personFactListener.getIfAvailable() != null,
+            case MemoryJobs.PERSON_FACT_EXTRACTION -> replayTurn(job, now, clock, personFactListener.getIfAvailable() != null,
                     personFactExtraction.getIfAvailable() == null ? null
                             : (user, answer) -> personFactExtraction.getObject().extractFromTurn(job.owner(),
                                     user.getId(), user.getContent(), answer, true));
@@ -95,12 +109,12 @@ public class MemoryJobRecovery {
                     jobs.skip(job, now);
                     return;
                 }
-                Set<LocalDate> days = forgottenDays(job.payload());
-                jobs.run(job, () -> listener.replay(job.owner(), days), now);
+                ForgetPayload forgotten = forgetPayload(job.payload());
+                jobs.run(job, () -> listener.replay(job.owner(), forgotten.days(), forgotten.vetoIds()), clock);
             }
             default -> {
                 log.warn("Memory job {} has an unknown kind {} — abandoned", job.id(), job.kind());
-                query.fail(job.id(), now, null, "unknown kind");
+                query.fail(job.id(), job.attempts(), now, null, "unknown kind");
             }
         }
     }
@@ -110,7 +124,8 @@ public class MemoryJobRecovery {
         int run(AiMessageEntity user, String answer);
     }
 
-    private void replayTurn(MemoryJobQuery.Job job, Instant now, boolean enabled, TurnWork work) {
+    private void replayTurn(MemoryJobQuery.Job job, Instant now, Supplier<Instant> clock, boolean enabled,
+                            TurnWork work) {
         if (!enabled || work == null) {
             jobs.skip(job, now); // the consumer was switched off since the turn
             return;
@@ -130,20 +145,25 @@ public class MemoryJobRecovery {
         String answer = job.refId() == null ? "" : messages.findById(job.refId())
                 .filter(a -> AiMessageEntity.ROLE_ASSISTANT.equals(a.getRole()))
                 .map(AiMessageEntity::getContent).orElse("");
-        jobs.run(job, () -> LlmActorContext.runAsCaptured(job.owner(), () -> work.run(user, answer)), now);
+        jobs.run(job, () -> LlmActorContext.runAsCaptured(job.owner(), () -> work.run(user, answer)), clock);
     }
 
-    private Set<LocalDate> forgottenDays(String payload) {
+    /** A forget job's payload: its days and its own veto ids (never text). */
+    private record ForgetPayload(Set<LocalDate> days, List<UUID> vetoIds) {
+    }
+
+    private ForgetPayload forgetPayload(String payload) {
         Set<LocalDate> days = new HashSet<>();
-        if (payload == null || payload.isBlank()) {
-            return days;
-        }
-        JsonNode node = objectMapper.readTree(payload).path("days");
-        if (node.isArray()) {
-            for (JsonNode day : node) {
+        List<UUID> vetoIds = new ArrayList<>();
+        if (payload != null && !payload.isBlank()) {
+            JsonNode node = objectMapper.readTree(payload);
+            for (JsonNode day : node.path("days")) {
                 days.add(LocalDate.parse(day.asString()));
             }
+            for (JsonNode id : node.path("vetoIds")) {
+                vetoIds.add(UUID.fromString(id.asString()));
+            }
         }
-        return days;
+        return new ForgetPayload(days, vetoIds);
     }
 }

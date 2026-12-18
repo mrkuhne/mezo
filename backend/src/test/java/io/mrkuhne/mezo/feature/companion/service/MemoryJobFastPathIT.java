@@ -48,6 +48,10 @@ class MemoryJobFastPathIT extends AbstractIntegrationTest {
     @Autowired private AiConversationPopulator conversations;
     @Autowired private AiMessagePopulator messages;
     @Autowired private ScriptedLlm llm;
+    @Autowired private MemoryJobs jobs;
+    @Autowired private FactExtractionService extraction;
+    @Autowired private io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator facts;
+    @Autowired private io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository knowledgeFacts;
 
     static class ScriptedLlm extends FakeCompanionLlm {
         final AtomicBoolean fails = new AtomicBoolean();
@@ -124,5 +128,20 @@ class MemoryJobFastPathIT extends AbstractIntegrationTest {
 
         assertThat(jobQuery.find(MemoryJobs.FACT_EXTRACTION, turn.getId())).isEmpty();
         assertThat(jobQuery.find(MemoryJobs.PERSON_FACT_EXTRACTION, turn.getId())).isEmpty();
+    }
+
+    @Test
+    void testReplay_shouldNotReinforceTwice_onThePreEngineWritePath() {
+        UUID owner = users.populateUser("atlas-24-legacy-twice@test.local");
+        var live = facts.fact(owner, "Kedden úszom.", "train", 1);
+        AiConversationEntity conversation = conversations.conversation(owner);
+        AiMessageEntity user = messages.message(conversation, "user", "Kedden úszom.");
+        tx.executeWithoutResult(status -> jobs.enqueue(owner, MemoryJobs.FACT_EXTRACTION, user.getId(), null, null));
+        jobQuery.claimPending(MemoryJobs.FACT_EXTRACTION, user.getId(), Instant.now());
+
+        extraction.extractFromTurn(owner, user.getId(), user.getContent(), "Rendben.", true);
+        extraction.extractFromTurn(owner, user.getId(), user.getContent(), "Rendben.", true);
+
+        assertThat(knowledgeFacts.findById(live.getId()).orElseThrow().getReinforcementCount()).isEqualTo(2);
     }
 }

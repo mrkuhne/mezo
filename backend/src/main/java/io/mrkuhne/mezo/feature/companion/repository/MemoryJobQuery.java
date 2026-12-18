@@ -63,44 +63,60 @@ public class MemoryJobQuery {
                 .stream().findFirst();
     }
 
+    /** The sweep's due predicate (also re-checked inside the claim, so a job that changed in between is left). */
+    private static final String DUE = "((status = 'pending' and created_at < :pending)"
+            + " or (status = 'failed' and next_attempt_at <= :now)"
+            + " or (status = 'running' and updated_at < :stale))";
+
     /**
-     * The sweep: takes job {@code id} if it is still due — pending, failed, or running since before
-     * {@code staleBefore} (its runner died). {@code SKIP LOCKED}: a row another runner is changing is left alone.
+     * The sweep: takes job {@code id} if it is still due and has attempts left. {@code SKIP LOCKED}: a row another
+     * runner is changing is left alone.
      */
-    public Optional<Job> claimDue(UUID id, Instant now, Instant staleBefore) {
+    public Optional<Job> claimDue(UUID id, Instant now, Instant pendingBefore, Instant staleBefore, int maxAttempts) {
         return jdbc.query("update memory_job set status = 'running', attempts = attempts + 1, updated_at = :now"
-                        + " where id = (select id from memory_job where id = :id and (status in ('pending', 'failed')"
-                        + " or (status = 'running' and updated_at < :stale)) for update skip locked)"
-                        + " returning " + COLUMNS,
-                new MapSqlParameterSource("id", id).addValue("now", ts(now)).addValue("stale", ts(staleBefore)), JOB)
+                        + " where id = (select id from memory_job where id = :id and attempts < :max and " + DUE
+                        + " for update skip locked) returning " + COLUMNS,
+                new MapSqlParameterSource("id", id).addValue("now", ts(now)).addValue("pending", ts(pendingBefore))
+                        .addValue("stale", ts(staleBefore)).addValue("max", maxAttempts), JOB)
                 .stream().findFirst();
     }
 
     /**
-     * The ids due for the sweep, oldest first: pending since before {@code pendingBefore} (the after-commit hop never
-     * ran), failed whose {@code next_attempt_at} passed, running since before {@code staleBefore}.
+     * The ids due for the sweep: forgets first (a lost forget must reach its vetoes before a lost turn of the same
+     * owner is replayed against them), then oldest first. Only jobs with attempts left.
      */
-    public List<UUID> due(Instant now, Instant pendingBefore, Instant staleBefore, int limit) {
-        return jdbc.queryForList("select id from memory_job where (status = 'pending' and created_at < :pending)"
-                        + " or (status = 'failed' and next_attempt_at <= :now)"
-                        + " or (status = 'running' and updated_at < :stale)"
-                        + " order by created_at limit :limit",
+    public List<UUID> due(Instant now, Instant pendingBefore, Instant staleBefore, int maxAttempts, int limit) {
+        return jdbc.queryForList("select id from memory_job where attempts < :max and " + DUE
+                        + " order by (kind = 'FORGET_PROPAGATION') desc, created_at limit :limit",
                 new MapSqlParameterSource("now", ts(now)).addValue("pending", ts(pendingBefore))
-                        .addValue("stale", ts(staleBefore)).addValue("limit", limit), UUID.class);
+                        .addValue("stale", ts(staleBefore)).addValue("max", maxAttempts).addValue("limit", limit),
+                UUID.class);
     }
 
-    /** A running job finished. A job already done (its write transaction marked it) stays done. */
-    public void complete(UUID id, Instant now) {
+    /** A job whose runner died on its last attempt (a crash, not a caught failure) is abandoned, not retried. */
+    public int abandonExhausted(Instant now, Instant staleBefore, int maxAttempts) {
+        return jdbc.update("update memory_job set status = 'abandoned', next_attempt_at = null,"
+                        + " last_error = coalesce(last_error, 'runner lost'), updated_at = :now"
+                        + " where status = 'running' and updated_at < :stale and attempts >= :max",
+                new MapSqlParameterSource("now", ts(now)).addValue("stale", ts(staleBefore))
+                        .addValue("max", maxAttempts));
+    }
+
+    /**
+     * A running job finished. Fenced by the attempt that claimed it: a slow earlier runner never finishes a later
+     * claim's run. A job already done (its write transaction marked it) stays done.
+     */
+    public void complete(UUID id, int attempt, Instant now) {
         jdbc.update("update memory_job set status = 'done', last_error = null, next_attempt_at = null,"
-                + " updated_at = :now where id = :id and status = 'running'",
-                new MapSqlParameterSource("id", id).addValue("now", ts(now)));
+                + " updated_at = :now where id = :id and status = 'running' and attempts = :attempt",
+                new MapSqlParameterSource("id", id).addValue("now", ts(now)).addValue("attempt", attempt));
     }
 
-    /** A running job failed: retried at {@code nextAttemptAt}, or {@code abandoned} when that is null. */
-    public void fail(UUID id, Instant now, Instant nextAttemptAt, String error) {
+    /** A running job's attempt failed: retried at {@code nextAttemptAt}, or {@code abandoned} when that is null. */
+    public void fail(UUID id, int attempt, Instant now, Instant nextAttemptAt, String error) {
         jdbc.update("update memory_job set status = :status, next_attempt_at = :next, last_error = :error,"
-                        + " updated_at = :now where id = :id and status = 'running'",
-                new MapSqlParameterSource("id", id).addValue("now", ts(now))
+                        + " updated_at = :now where id = :id and status = 'running' and attempts = :attempt",
+                new MapSqlParameterSource("id", id).addValue("now", ts(now)).addValue("attempt", attempt)
                         .addValue("status", nextAttemptAt == null ? ABANDONED : FAILED)
                         .addValue("next", ts(nextAttemptAt)).addValue("error", error));
     }

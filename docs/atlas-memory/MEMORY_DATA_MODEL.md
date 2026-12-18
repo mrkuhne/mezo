@@ -81,7 +81,7 @@ One row per (kind, source) — `UNIQUE (kind, source_id)`.
 |---|---|
 | `kind` | `FACT_EXTRACTION`, `PERSON_FACT_EXTRACTION` (source = the user message), `FORGET_PROPAGATION` (source = a per-forget id) |
 | `ref_id` | the turn's assistant message (turn kinds); re-read by id when the job runs |
-| `payload` | a forget's days (`{"days":[…]}`) — never any user text; the forgotten texts are re-read from the vetoes |
+| `payload` | a forget's days and its own veto ids (`{"days":[…],"vetoIds":[…]}`) — never any user text |
 | `status` | `pending` → `running` → `done`, or `failed` (retried at `next_attempt_at`: 1, 5, 30, 120 min) → `abandoned` after 5 attempts — **code** decides |
 | `last_error` | exception class names only |
 

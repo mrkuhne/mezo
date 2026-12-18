@@ -242,19 +242,125 @@ class MemoryJobRecoveryIT extends AbstractIntegrationTest {
         assertThat(error).isEqualTo("SystemRuntimeErrorException");
     }
 
+    private UUID vetoId(UUID owner, String text) {
+        return jdbc.queryForObject("select id from memory_forget_veto where created_by = ? and veto_key = ?", UUID.class,
+                owner, io.mrkuhne.mezo.feature.companion.entity.MemoryForgetVetoEntity.factTextVetoKey(text));
+    }
+
+    private boolean hasVector(UUID vetoId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("select embedding is not null from memory_forget_veto where id = ?",
+                Boolean.class, vetoId));
+    }
+
     @Test
-    void testRecovery_shouldReplayALostForget_embeddingTheVetoesStillWithoutAVector() {
+    void testWriter_shouldRecordTheForgetsVetoIdsAndDays_neverItsText() {
+        UUID owner = users.populateUser("atlas-24-forget-writer@test.local");
+        forget.vetoFactText(owner, "Csütörtökön futok");
+        UUID forgetted = vetoId(owner, "Csütörtökön futok");
+        MemoryForgottenEvent event = new MemoryForgottenEvent(owner,
+                java.util.Set.of(java.time.LocalDate.of(2026, 12, 1)), List.of("Csütörtökön futok"));
+
+        tx.executeWithoutResult(status -> events.publishEvent(event));
+
+        String payload = jdbc.queryForObject("select payload::text from memory_job where source_id = ?", String.class,
+                event.forgetId());
+        assertThat(payload).contains(forgetted.toString()).contains("2026-12-01").doesNotContain("futok");
+    }
+
+    @Test
+    void testRecovery_shouldReplayALostForget_embeddingOnlyItsOwnVetoes_neverARejection() {
         UUID owner = users.populateUser("atlas-24-forget@test.local");
-        forget.vetoFactText(owner, "Kedden úszom");
+        forget.vetoFactText(owner, "Kedden úszom");      // an inbox rejection: never gets a vector
+        forget.vetoFactText(owner, "Csütörtökön futok"); // the lost forget's veto
+        UUID rejection = vetoId(owner, "Kedden úszom");
+        UUID forgotten = vetoId(owner, "Csütörtökön futok");
         UUID forgetId = UUID.randomUUID();
         tx.executeWithoutResult(status -> jobs.enqueue(owner, MemoryJobs.FORGET_PROPAGATION, forgetId, null,
-                "{\"days\":[]}"));
+                "{\"days\":[],\"vetoIds\":[\"" + forgotten + "\"]}"));
 
         recovery.sweep(Instant.now().plus(Duration.ofMinutes(3)));
 
         assertThat(job(MemoryJobs.FORGET_PROPAGATION, forgetId).status()).isEqualTo(MemoryJobQuery.DONE);
-        assertThat(jdbc.queryForObject("select count(*) from memory_forget_veto where created_by = ?"
-                + " and embedding is not null", Integer.class, owner)).isEqualTo(1);
+        assertThat(hasVector(forgotten)).isTrue();
+        assertThat(hasVector(rejection)).isFalse();
+    }
+
+    @Test
+    void testRecovery_shouldRunALostForgetBeforeAnOlderLostTurn() {
+        UUID owner = users.populateUser("atlas-24-forget-first@test.local");
+        AiMessageEntity turn = committedTurn(owner, "Szia!");
+        UUID forgetId = UUID.randomUUID();
+        tx.executeWithoutResult(status -> jobs.enqueue(owner, MemoryJobs.FORGET_PROPAGATION, forgetId, null,
+                "{\"days\":[]}"));
+        Instant now = Instant.now().plus(Duration.ofMinutes(3));
+
+        List<UUID> due = jobQuery.due(now, now.minus(Duration.ofMinutes(2)), now.minus(Duration.ofMinutes(10)), 5, 10);
+
+        assertThat(due.getFirst()).isEqualTo(job(MemoryJobs.FORGET_PROPAGATION, forgetId).id());
+        assertThat(due).contains(job(MemoryJobs.FACT_EXTRACTION, turn.getId()).id());
+    }
+
+    @Test
+    void testRecovery_shouldReclaimAJobWhoseRunnerDied() {
+        UUID owner = users.populateUser("atlas-24-stale@test.local");
+        llm.answer.set("[" + item("Kedden úszom.", "kedden úszom") + "]");
+        AiMessageEntity turn = committedTurn(owner, "Kedden úszom.");
+        assertThat(jobQuery.claimPending(MemoryJobs.FACT_EXTRACTION, turn.getId(), Instant.now())).isPresent();
+
+        assertThat(recovery.sweep(Instant.now().plus(Duration.ofMinutes(5)))).as("a running job is not stale yet")
+                .isEqualTo(1); // only the person job
+        recovery.sweep(Instant.now().plus(Duration.ofMinutes(11)));
+
+        assertThat(job(MemoryJobs.FACT_EXTRACTION, turn.getId())).satisfies(j -> {
+            assertThat(j.status()).isEqualTo(MemoryJobQuery.DONE);
+            assertThat(j.attempts()).isEqualTo(2);
+        });
+        assertThat(pending(owner)).hasSize(1);
+    }
+
+    @Test
+    void testRecovery_shouldAbandonAJobWhoseRunnerDiedOnTheLastAttempt() {
+        UUID owner = users.populateUser("atlas-24-exhausted@test.local");
+        AiMessageEntity turn = committedTurn(owner, "Kedden úszom.");
+        jdbc.update("update memory_job set status = 'running', attempts = 5 where source_id = ?", turn.getId());
+
+        recovery.sweep(Instant.now().plus(Duration.ofMinutes(11)));
+
+        assertThat(job(MemoryJobs.FACT_EXTRACTION, turn.getId()).status()).isEqualTo(MemoryJobQuery.ABANDONED);
+        assertThat(llm.extractionCalls.get()).isZero();
+    }
+
+    @Test
+    void testFirstWrite_shouldLetOnlyOneOfTwoConcurrentWritersWrite() throws Exception {
+        UUID owner = users.populateUser("atlas-24-race@test.local");
+        AiMessageEntity turn = committedTurn(owner, "Szia!");
+        jobQuery.claimPending(MemoryJobs.FACT_EXTRACTION, turn.getId(), Instant.now());
+        java.util.concurrent.CountDownLatch firstHolds = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            java.util.concurrent.Future<Boolean> first = pool.submit(() -> tx.execute(status -> {
+                boolean wrote = jobs.firstWrite(MemoryJobs.FACT_EXTRACTION, turn.getId());
+                firstHolds.countDown();
+                sleep(500); // the second writer now waits on the row lock
+                return wrote;
+            }));
+            firstHolds.await();
+            java.util.concurrent.Future<Boolean> second = pool.submit(() -> tx.execute(
+                    status -> jobs.firstWrite(MemoryJobs.FACT_EXTRACTION, turn.getId())));
+
+            assertThat(first.get()).isTrue();
+            assertThat(second.get()).isFalse();
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    private static void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     @Test

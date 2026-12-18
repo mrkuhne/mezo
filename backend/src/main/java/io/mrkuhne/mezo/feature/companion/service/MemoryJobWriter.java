@@ -1,9 +1,12 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.companion.entity.MemoryForgetVetoEntity;
+import io.mrkuhne.mezo.feature.companion.repository.ForgetPropagationQuery;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -29,6 +32,7 @@ public class MemoryJobWriter {
     private final ObjectProvider<FactExtractionListener> factExtraction;
     private final ObjectProvider<PersonFactExtractionListener> personFactExtraction;
     private final ObjectProvider<ForgetPropagationListener> forgetPropagation;
+    private final ForgetPropagationQuery forgetQuery;
 
     @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
     public void onChatTurnCompleted(ChatTurnCompleted event) {
@@ -53,9 +57,15 @@ public class MemoryJobWriter {
         jobs.enqueue(event.userId(), MemoryJobs.FORGET_PROPAGATION, event.forgetId(), null, daysPayload(event));
     }
 
-    /** Only the forgotten days ride along — the forgotten texts are re-read from the vetoes when the job runs. */
+    /**
+     * The forgotten days and the ids of this forget's {@code fact_text} vetoes (written in this same transaction) —
+     * never the texts: the replay re-reads the vetoes by id.
+     */
     private String daysPayload(MemoryForgottenEvent event) {
         List<String> days = event.days().stream().sorted().map(LocalDate::toString).toList();
-        return objectMapper.writeValueAsString(Map.of("days", days));
+        List<String> keys = event.vetoTexts().stream().filter(t -> t != null && !t.isBlank())
+                .map(MemoryForgetVetoEntity::factTextVetoKey).distinct().toList();
+        List<String> vetoIds = forgetQuery.vetoIds(event.userId(), keys).stream().map(UUID::toString).toList();
+        return objectMapper.writeValueAsString(Map.of("days", days, "vetoIds", vetoIds));
     }
 }

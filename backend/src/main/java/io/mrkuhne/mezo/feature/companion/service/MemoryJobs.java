@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -81,17 +82,17 @@ public class MemoryJobs {
         if (claimed.isEmpty()) {
             return query.find(kind, sourceId).isPresent(); // taken or finished: nothing to do; no row: old way
         }
-        run(claimed.get(), work, now());
+        run(claimed.get(), work, this::now);
         return true;
     }
 
-    /** Runs a claimed job's work and records the outcome at {@code now}; never throws. */
-    void run(MemoryJobQuery.Job job, Runnable work, Instant now) {
+    /** Runs a claimed job's work and records the outcome at the clock's instant after it; never throws. */
+    void run(MemoryJobQuery.Job job, Runnable work, Supplier<Instant> clock) {
         try {
             work.run();
-            query.complete(job.id(), now);
+            query.complete(job.id(), job.attempts(), clock.get());
         } catch (RuntimeException e) {
-            failed(job, e, now);
+            failed(job, e, clock.get());
         }
     }
 
@@ -99,19 +100,19 @@ public class MemoryJobs {
     void failed(MemoryJobQuery.Job job, Throwable e, Instant now) {
         String error = describe(e);
         if (job.attempts() >= MAX_ATTEMPTS) {
-            query.fail(job.id(), now, null, error);
+            query.fail(job.id(), job.attempts(), now, null, error);
             log.warn("Memory job {} {} abandoned after {} attempts: {}", job.kind(), job.id(), job.attempts(), error);
             return;
         }
         Duration wait = BACKOFF.get(Math.min(Math.max(job.attempts(), 1), BACKOFF.size()) - 1);
-        query.fail(job.id(), now, now.plus(wait), error);
+        query.fail(job.id(), job.attempts(), now, now.plus(wait), error);
         log.info("Memory job {} {} failed (attempt {}), retry in {}: {}", job.kind(), job.id(), job.attempts(), wait,
                 error);
     }
 
     /** A job finished without doing anything (its feature is off, the turn is gone or must not be learned from). */
     void skip(MemoryJobQuery.Job job, Instant now) {
-        query.complete(job.id(), now);
+        query.complete(job.id(), job.attempts(), now);
     }
 
     /**

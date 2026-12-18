@@ -83,15 +83,15 @@ public class ForgetPropagationListener {
 
     /**
      * Atlas 2.4 ({@code durable-jobs}): the recovery sweep's replay of a forget whose after-commit hop was lost. The
-     * days come from the job; the forgotten texts are the {@code fact_text} vetoes still without a vector of the
-     * serving generation (the job row never holds the texts). Every step is idempotent.
+     * days and the forget's veto ids come from the job (never the texts); the vetoes among them still without a vector
+     * of the serving generation are embedded. Every step is idempotent.
      */
-    void replay(UUID user, Set<LocalDate> forgottenDays) {
+    void replay(UUID user, Set<LocalDate> forgottenDays, List<UUID> vetoIds) {
         if (!atlas.forgetV2()) {
             return;
         }
         query.underOwnerLock(user, () -> propagate(user, forgottenDays,
-                query.vetoKeysWithoutVector(user, platform.servingEmbeddingVersion())));
+                query.vetoKeysWithoutVector(user, vetoIds, platform.servingEmbeddingVersion())));
     }
 
     private void propagate(UUID user, Set<LocalDate> forgottenDays, List<String> vetoTexts) {

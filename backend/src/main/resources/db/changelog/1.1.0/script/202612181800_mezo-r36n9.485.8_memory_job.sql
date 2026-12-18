@@ -5,6 +5,8 @@
 -- re-read by id when the job runs (privacy and forget-safety); payload carries only dates (a forget's days).
 -- source_id: the user message (FACT_EXTRACTION, PERSON_FACT_EXTRACTION) or a random id per forget
 -- (FORGET_PROPAGATION); ref_id: the turn's assistant message. Done rows are hard-deleted after 14 days.
+-- created_at is clock_timestamp(): now() would be the start of a long chat turn's transaction, and the job would look
+-- overdue for the recovery sweep the moment it commits.
 create table memory_job (
     id              uuid         not null default gen_random_uuid(),
     created_by      uuid         not null,
@@ -16,7 +18,7 @@ create table memory_job (
     attempts        integer      not null default 0,
     next_attempt_at timestamptz,
     last_error      varchar(300),
-    created_at      timestamptz  not null default now(),
+    created_at      timestamptz  not null default clock_timestamp(),
     updated_at      timestamptz  not null default now(),
     constraint pk_memory_job_id primary key (id),
     constraint fk_memory_job_created_by_app_user_id foreign key (created_by) references app_user (id) on delete cascade,
