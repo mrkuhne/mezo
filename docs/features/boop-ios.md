@@ -2161,6 +2161,24 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   drawer is `PEtelReadyDrawer`, signed by Atlas. Review stills: `-previewRoom etel -previewEtelSub calendar|ready`. The bell
   arrives with A2's header.
 
+### Porcelán Edzés page synced with today's tab (A5, `mezo-r36n9.421.3`, 2026-12-18)
+
+- `ios/Boop/Porcelan/Edzes/` (`PEdzesView`, `PEdzesParts`) draws the shared `EdzesFulModel` / `EdzesFulActions` that
+  `EdzesRoom` builds for both faces; the words the new face derives live in the pure `PEdzesText` (tests:
+  `PEdzesTextTests`). Parity list and entries: plan [`2026-12-18-atepites-a5`](../superpowers/plans/2026-12-18-atepites-a5.md).
+- **The day card's one line** (`PEdzesText.line`): Atlas's own workout says what it does to the plan („Atlas rakta össze,
+  a(z) … helyett / mellé"); a picked past or coming day says „Kimaradt" or the planned time; a rest day the next session;
+  a line that only repeats „Pihenőnap" is cut. A planned, caught-up or done workout has none (its facts are spoken).
+  The title and every spoken string pass `PEdzesText.atlas` (the chat's texts still say „Boop").
+- The back button uses the model's `takeTodayLabel` („Inkább a tervezettet csinálom" for Atlas's workout); the
+  other-session button is the swap arrows (the header's calendar picks the day to look at).
+- **The Sport page's door** is the round whistle (`sportscourt`) beside „A heti terv" — the old tab reached it from
+  „A heted"'s sport slide, which the owner removed. The week list marks today („Ma · 10.").
+- VoiceOver: each muscle row's value gives the gym and sport parts; the no-block card's hint keeps today's sentence.
+- The bell and the chat's „Indítom" / „Saját edzés" routes come from the shell (A2); `EdzesRoom` reacts to
+  `router.ownWorkoutStart` / `ownWorkoutAsked` under both faces. Review: `-vtab edzes -edzesFul atlas|past|rest …
+  -porcelan YES`, `-pcWeekOpen YES` opens „A heti terv".
+
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
 - **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules

@@ -21,7 +21,16 @@ struct PEdzesView: View {
     @Environment(PCChromeState.self) private var chrome: PCChromeState?
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
     @Environment(\.openAccount) private var openAccount
-    @State private var weekListOpen = false
+    @State private var weekListOpen = PEdzesView.reviewWeekOpen
+
+    /// Simulator review: `-pcWeekOpen YES` opens „A heti terv".
+    private static var reviewWeekOpen: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "pcWeekOpen")
+        #else
+        false
+        #endif
+    }
 
     /// Budapest's today — the same calendar the room's strip and dials use.
     private var todayYmd: String { EdzesFulBuild.ymd(Date()) }
@@ -43,7 +52,7 @@ struct PEdzesView: View {
                         onBuild: actions.buildOrStart)
             PEdzesFree(actions: actions)
             PEdzesHeted(loads: model.loads)
-            PEdzesWeekPlan(days: model.week, open: $weekListOpen, onPick: actions.pickDay)
+            PEdzesWeekPlan(days: model.week, open: $weekListOpen, onPick: actions.pickDay, onSport: actions.openSport)
             PEdzesMuscles(muscles: model.muscles, sex: sex)
         }
         .task(id: chrome?.day) { pull() }
@@ -188,23 +197,19 @@ private struct PEdzesDayCard: View {
         }
     }
 
-    /// Only the states with nothing else to say keep their one line (no connection, nothing planned).
-    private var line: String? {
-        switch today.kind {
-        case .unreachable, .none: today.line
-        default: nil
-        }
-    }
+    /// The one quiet line that carries something the title cannot (A5 parity: Atlas's workout, a picked day's
+    /// „Kimaradt" or planned time, the next session on a rest day, no connection, nothing planned).
+    private var line: String? { PEdzesText.line(today) }
 
     private var spoken: String {
         var parts = [dayLine, showsLabelPill ? nil : pillText, today.title, today.focus, today.line]
         parts += today.facts.map { "\($0.label): \($0.value)" }
         if today.progress != nil { parts.append("fut") }
-        return parts.compactMap { $0 }.joined(separator: ", ")
+        return PEdzesText.atlas(parts.compactMap { $0 }.joined(separator: ", "))
     }
 
     var body: some View {
-        PEdzesDayPlate(title: today.title, titleSpoken: spoken, scene: object.scene, object: object.name, fallback: object.symbol) {
+        PEdzesDayPlate(title: PEdzesText.atlas(today.title), titleSpoken: spoken, scene: object.scene, object: object.name, fallback: object.symbol) {
             if showsLabelPill || today.badge != nil {
                 HStack(spacing: 6) {
                     if showsLabelPill { PCStatusPill(pillText, hue: tone) }
@@ -233,16 +238,18 @@ private struct PEdzesDayCard: View {
     }
 }
 
-/// The quiet actions of a day: another day's session (the calendar), that day's movement, back to the planned one.
+/// The quiet actions of a day: another day's session, that day's movement, back to the planned one.
 private struct PEdzesRoundActs: View {
     let today: EdzesFulToday
     let actions: EdzesFulActions
     var body: some View {
+        // the swap, not the calendar: the header's calendar picks the day to look at, this one changes today's session
         if today.canPickOtherDay {
-            PCRoundButton("calendar", label: today.primary == .none ? "Másik napot csinálok ma" : "Másik nap", size: 48, action: actions.otherDay)
+            PCRoundButton("arrow.left.arrow.right", label: PEdzesText.otherDay(today), size: 48, action: actions.otherDay)
         }
         if today.movement { PCRoundButton("figure.mixed.cardio", label: "Aznapi mozgás", size: 48, action: actions.movement) }
-        if today.canTakeToday { PCRoundButton("arrow.uturn.backward", label: "Mégis a mai napot csinálom", size: 48, action: actions.takeToday) }
+        // Atlas's own workout: back to the planned one („Inkább a tervezettet csinálom", mezo-r36n9.449)
+        if today.canTakeToday { PCRoundButton("arrow.uturn.backward", label: PEdzesText.takeToday(today), size: 48, action: actions.takeToday) }
     }
 }
 
