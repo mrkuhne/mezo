@@ -28,7 +28,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-heart-i7.png"
+   "out": "raw/i7/pc-ico-heart-i7.webp"
   },
   {
    "id": "pc-ico-flame-i7",
@@ -56,7 +56,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-flame-i7.png"
+   "out": "raw/i7/pc-ico-flame-i7.webp"
   },
   {
    "id": "pc-ico-pulse-i7",
@@ -84,7 +84,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-pulse-i7.png"
+   "out": "raw/i7/pc-ico-pulse-i7.webp"
   },
   {
    "id": "pc-ico-bolt-i7",
@@ -112,7 +112,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-bolt-i7.png"
+   "out": "raw/i7/pc-ico-bolt-i7.webp"
   },
   {
    "id": "pc-ico-run-i7",
@@ -140,7 +140,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-run-i7.png"
+   "out": "raw/i7/pc-ico-run-i7.webp"
   },
   {
    "id": "pc-ico-walk-i7",
@@ -168,7 +168,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-walk-i7.png"
+   "out": "raw/i7/pc-ico-walk-i7.webp"
   },
   {
    "id": "pc-ico-kettlebell-i7",
@@ -196,7 +196,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-kettlebell-i7.png"
+   "out": "raw/i7/pc-ico-kettlebell-i7.webp"
   },
   {
    "id": "pc-ico-volleyball-i7",
@@ -224,7 +224,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-volleyball-i7.png"
+   "out": "raw/i7/pc-ico-volleyball-i7.webp"
   },
   {
    "id": "pc-ico-whistle-i7",
@@ -252,7 +252,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-whistle-i7.png"
+   "out": "raw/i7/pc-ico-whistle-i7.webp"
   },
   {
    "id": "pc-ico-mug-i7",
@@ -280,7 +280,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-mug-i7.png"
+   "out": "raw/i7/pc-ico-mug-i7.webp"
   },
   {
    "id": "pc-ico-pills-i7",
@@ -308,7 +308,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-pills-i7.png"
+   "out": "raw/i7/pc-ico-pills-i7.webp"
   },
   {
    "id": "pc-ico-wine-i7",
@@ -336,7 +336,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-wine-i7.png"
+   "out": "raw/i7/pc-ico-wine-i7.webp"
   },
   {
    "id": "pc-ico-leaf-i7",
@@ -364,7 +364,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-leaf-i7.png"
+   "out": "raw/i7/pc-ico-leaf-i7.webp"
   },
   {
    "id": "pc-ico-basket-i7",
@@ -392,7 +392,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-basket-i7.png"
+   "out": "raw/i7/pc-ico-basket-i7.webp"
   },
   {
    "id": "pc-ico-jar-i7",
@@ -420,7 +420,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-jar-i7.png"
+   "out": "raw/i7/pc-ico-jar-i7.webp"
   },
   {
    "id": "pc-ico-camera-i7",
@@ -448,7 +448,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-camera-i7.png"
+   "out": "raw/i7/pc-ico-camera-i7.webp"
   },
   {
    "id": "pc-ico-bell-i7",
@@ -476,7 +476,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-bell-i7.png"
+   "out": "raw/i7/pc-ico-bell-i7.webp"
   },
   {
    "id": "pc-ico-gear-i7",
@@ -504,7 +504,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-gear-i7.png"
+   "out": "raw/i7/pc-ico-gear-i7.webp"
   },
   {
    "id": "pc-ico-star-i7",
@@ -532,7 +532,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-star-i7.png"
+   "out": "raw/i7/pc-ico-star-i7.webp"
   },
   {
    "id": "pc-ico-medal-i7",
@@ -560,7 +560,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-medal-i7.png"
+   "out": "raw/i7/pc-ico-medal-i7.webp"
   },
   {
    "id": "pc-ico-target-i7",
@@ -588,7 +588,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-target-i7.png"
+   "out": "raw/i7/pc-ico-target-i7.webp"
   },
   {
    "id": "pc-ico-flag-i7",
@@ -616,7 +616,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-flag-i7.png"
+   "out": "raw/i7/pc-ico-flag-i7.webp"
   },
   {
    "id": "pc-ico-sparkle-i7",
@@ -644,7 +644,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-sparkle-i7.png"
+   "out": "raw/i7/pc-ico-sparkle-i7.webp"
   },
   {
    "id": "pc-ico-horizon-i7",
@@ -672,7 +672,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-horizon-i7.png"
+   "out": "raw/i7/pc-ico-horizon-i7.webp"
   },
   {
    "id": "pc-ico-brain-i7",
@@ -700,7 +700,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-brain-i7.png"
+   "out": "raw/i7/pc-ico-brain-i7.webp"
   },
   {
    "id": "pc-ico-thermometer-i7",
@@ -728,7 +728,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-thermometer-i7.png"
+   "out": "raw/i7/pc-ico-thermometer-i7.webp"
   },
   {
    "id": "pc-ico-tape-i7",
@@ -756,7 +756,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-tape-i7.png"
+   "out": "raw/i7/pc-ico-tape-i7.webp"
   },
   {
    "id": "pc-ico-watch-i7",
@@ -784,7 +784,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-watch-i7.png"
+   "out": "raw/i7/pc-ico-watch-i7.webp"
   },
   {
    "id": "pc-ico-lock-i7",
@@ -812,7 +812,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-lock-i7.png"
+   "out": "raw/i7/pc-ico-lock-i7.webp"
   },
   {
    "id": "pc-ico-chat-i7",
@@ -840,7 +840,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-chat-i7.png"
+   "out": "raw/i7/pc-ico-chat-i7.webp"
   },
   {
    "id": "pc-ico-clipboard-i7",
@@ -868,7 +868,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-clipboard-i7.png"
+   "out": "raw/i7/pc-ico-clipboard-i7.webp"
   },
   {
    "id": "pc-ico-tudas-i7",
@@ -896,7 +896,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-tudas-i7.png"
+   "out": "raw/i7/pc-ico-tudas-i7.webp"
   },
   {
    "id": "pc-ico-bed-i7",
@@ -924,7 +924,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-bed-i7.png"
+   "out": "raw/i7/pc-ico-bed-i7.webp"
   },
   {
    "id": "pc-ico-stack-i7",
@@ -952,7 +952,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-stack-i7.png"
+   "out": "raw/i7/pc-ico-stack-i7.webp"
   },
   {
    "id": "pc-ico-lungs-i7",
@@ -980,7 +980,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i7/pc-ico-lungs-i7.png"
+   "out": "raw/i7/pc-ico-lungs-i7.webp"
   }
  ]
 }

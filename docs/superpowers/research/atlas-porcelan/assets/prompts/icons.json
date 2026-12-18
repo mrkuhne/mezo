@@ -306,9 +306,10 @@
  "horizon": {
   "symbols": [
    "sunrise.fill",
+   "sunrise",
    "sunset.fill",
-   "sun.horizon.fill",
-   "sun.haze.fill"
+   "sunset",
+   "sun.horizon.fill"
   ],
   "screen": "Napló",
   "what": "Half of a thick round sun disc in muted peach rising above a fat rounded horizontal bar in dusty denim blue, with five short chunky sand beige rays fanning out above the half disc."
@@ -408,5 +409,14 @@
   ],
   "screen": "Test",
   "what": "A chunky stylised pair of lungs seen from the front: two fat rounded lobes in muted peach joined at the top by a short thick Y-shaped tube in dusty denim blue."
+ },
+ "haze": {
+  "symbols": [
+   "sun.haze.fill",
+   "sun.haze",
+   "cloud.sun.fill"
+  ],
+  "screen": "Napló",
+  "what": "A thick round sun disc in muted peach with short chunky sand beige rays, half hidden behind one fat puffy rounded cloud in warm cream white at its lower right."
  }
 }

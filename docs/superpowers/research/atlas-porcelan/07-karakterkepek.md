@@ -61,24 +61,34 @@ az appban, mindenhova le kéne generálni a szükséges képeket. al oldalakra i
 
 ## 5. Ár
 
-8,98 dollár a 10-ből, minden eddigi körrel együtt (a program ennyit könyvelt; a szolgáltató egyenlege szerint ennél valamivel
+9,37 dollár a 10-ből, minden eddigi körrel együtt (a program ennyit könyvelt; a szolgáltató egyenlege szerint ennél valamivel
 kevesebb ment el). Modell: `blackforestlabs/flux-3.1/edit-image`, a bonyolult eszközökhöz `google/nano-banana-3/edit`, az ikonokhoz
 `blackforestlabs/flux-3/klein/text-to-image`.
 
-## 6. Ikonkészlet — próbakör (2026-12-18)
+## 6. Ikonkészlet (2026-12-18)
 
-A tulajdonos kérdése: „generálsz ikonkészletet is ami passzol a mostani karakterhez?” Tizenkét ikon készült a karakter anyagából és
-színeiből (matt agyag; farmerkék, krém, homok, kevés barack): nap, evőeszköz, napló, súlyzó, mellszobor (Test), hold, vízcsepp,
-mérleg, naptár, óra, kupa, oszlopok. 29 cent, 32 képből 12 maradt.
+A tulajdonos kérdése: „generálsz ikonkészletet is ami passzol a mostani karakterhez?”, a próbakör után: „Mehet a teljes készlet”.
+48 ikon készült a karakter anyagából és színeiből (matt agyag; farmerkék, krém, homok, kevés barack). 68 cent, 75 képből 48 maradt.
 
-- **Hol látszik:** az alsó sáv öt ikonja, a naptár gomb, a Test kártya és a Testadatok sorai, az Edzés sorai, a Ma idővonala, és
-  minden kerek ikonhely (`PCGlyphSeat`), ahol a jelnek van képe.
-- **Hogyan:** `PCSymbol` (BoopDesign/Porcelan) a rendszerjel nevéből választ: ha a `PCIconSet` ismeri és a kép megvan
-  (`pc-ico-<kulcs>`), a kép látszik, különben a rajzolt jel. A nyilak, pipák, plusz, bezárás és a többi vezérlő szándékosan
-  rajzolt marad. A nem kiválasztott fül képe halványabb, nem szürke.
+| Terület | Ikonok |
+|---|---|
+| Alsó sáv | nap (Ma), evőeszköz (Étel), napló, súlyzó (Edzés), mellszobor (Test) |
+| Nap és idő | reggeli nap, déli nap, délutáni nap felhővel, hold, naptár, óra |
+| Test | szív, pulzusvonal, mérleg, hőmérő, vonalzó, tüdő, okosóra, ágy |
+| Étel és ital | láng, villám, levél, vízcsepp, bögre, pohár, kapszula, kosár, befőttesüveg, fényképező |
+| Mozgás | futócipő, talpnyomok, kettlebell, röplabda, síp, zászló, kupa, érem, céltábla, rakott lapok |
+| Egyéb | csillag, szikra, csengő, fogaskerék, lakat, szövegbuborék, írótábla, nyitott könyv, agy, oszlopok |
+
+- **Hol látszik:** mindenhol, ahol az app ezeket a jeleket használja: az alsó sáv, a fejléc gombjai, a kártyák és sorok, a lapok
+  és az aloldalak (127 helyen cseréltük a rajzolt jelet a `PCSymbol` elemre).
+- **Hogyan:** `PCSymbol` (BoopDesign/Porcelan/PCIcons.swift) a rendszerjel nevéből választ: ha a `PCIconSet` ismeri és a kép megvan
+  (`pc-ico-<kulcs>`), a kép látszik, különben a rajzolt jel. A betűmérethez igazodik, mint a rajzolt jel.
+- **Ami rajzolt marad:** a nyilak, pipák, plusz, bezárás, ceruza, kuka, nagyító, mikrofon és a többi vezérlő; a százalékjel; és
+  minden jel, ami 15 pontos betűnél kisebb helyen áll (ott a kép már csak folt lenne).
+- **A nem kiválasztott fül** képe halványabb, nem szürke.
 - **Összehasonlítás:** `-pcIcons NO` indítási kapcsolóval a régi, rajzolt jelek látszanak.
-- **Nincs kész:** a teljes készlet (kb. 45 további tárgy: szív, láng, futó, pohár, csengő, fogaskerék és társaik). A két korábbi,
-  fényes mázas ikon (`pc-ico-flame`, `pc-ico-heart`) még a régi anyagból van; a teljes körben ezek is újra készülnének.
+- **A két korábbi, fényes mázas ikon** (láng, szív) helyére az új agyag változat került, ugyanazon a néven.
+- **Nincs benne:** a menük és rendszerlapok jelei (`Label(systemImage:)`), a widgetek és az óra.
 
 ## Nyitott
 

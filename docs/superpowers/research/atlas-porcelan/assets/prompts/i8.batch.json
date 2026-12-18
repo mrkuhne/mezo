@@ -28,7 +28,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i8/pc-ico-heart-i8.png"
+   "out": "raw/i8/pc-ico-heart-i8.webp"
   },
   {
    "id": "pc-ico-brain-i8",
@@ -56,7 +56,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i8/pc-ico-brain-i8.png"
+   "out": "raw/i8/pc-ico-brain-i8.webp"
   },
   {
    "id": "pc-ico-tape-i8",
@@ -84,7 +84,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i8/pc-ico-tape-i8.png"
+   "out": "raw/i8/pc-ico-tape-i8.webp"
   },
   {
    "id": "pc-ico-whistle-i8",
@@ -112,7 +112,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i8/pc-ico-whistle-i8.png"
+   "out": "raw/i8/pc-ico-whistle-i8.webp"
   },
   {
    "id": "pc-ico-brain-i8-2",
@@ -140,7 +140,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i8/pc-ico-brain-i8-2.png"
+   "out": "raw/i8/pc-ico-brain-i8-2.webp"
   },
   {
    "id": "pc-ico-whistle-i8-2",
@@ -168,7 +168,7 @@
     "enable_prompt_expansion": false,
     "output_format": "png"
    },
-   "out": "raw/i8/pc-ico-whistle-i8-2.png"
+   "out": "raw/i8/pc-ico-whistle-i8-2.webp"
   }
  ]
 }

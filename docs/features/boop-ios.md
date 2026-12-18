@@ -2108,9 +2108,12 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   `PCCheckinFigure` (free-standing, with a fallback view), and the `scene:` parameter of `VKSheetFrame`, `NKSheetFrame`, `VKFlowFrame`,
   `VKPageHead`, `NKAreaSubPage`. All are hidden from VoiceOver and take no touches.
 - Review launches: `-pcSex M|F` forces the sex, `-previewSzokasok YES` opens Szokások from Ma.
-- **Icon set, proof round (2026-12-18):** `PCSymbol(symbol, size:)` shows the sculpted picture `pc-ico-<key>` where `PCIconSet`
-  maps the system symbol and the picture exists, else the system symbol; `PCGlyphSeat`, the bottom bar and the calendar button use it.
-  Twelve pictures so far; controls (arrows, ticks, plus) stay drawn. DEBUG `-pcIcons NO` turns the pictures off.
+- **Icon set (2026-12-18):** 48 sculpted icons `pc-ico-<key>` in the characters' clay. `PCSymbol(symbol)`
+  (`BoopDesign/Porcelan/PCIcons.swift`) stands where `Image(systemName:)` would: it shows the picture when `PCIconSet.keys` maps the
+  system symbol and the picture exists, else the system symbol; without `size` it follows the surrounding font. Below a 16.5 pt box
+  the drawn symbol stays. Controls (arrows, ticks, plus, close) are not in the table. Every symbol drawn from a variable and every
+  literal one in the table goes through it (app and `BoopDesign`; not widgets, not `Label(systemImage:)`). DEBUG `-pcIcons NO`
+  turns the pictures off. New icon: add it to `prompts/icons.json`, generate, cut, copy the symbols into `PCIconSet.keys`.
 
 ## 10. Key files
 

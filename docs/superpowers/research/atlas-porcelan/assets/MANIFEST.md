@@ -94,8 +94,8 @@ The list of scenes and where they show: `../07-karakterkepek.md`.
 
 Raw pictures of s12–s22 are kept as WebP q92. `manifest/assets.json` marks each one `accepted` or `replaced` (with its successor).
 
-### Rounds i1–i6 — the icon set, proof round (owner 2026-12-18: „generálsz ikonkészletet is ami passzol a mostani karakterhez?”)
-Twelve small objects in the characters' own matte clay and colours (dusty denim blue, cream, sand, a little peach), text only, on
+### Rounds i1–i9 — the icon set (owner 2026-12-18: „generálsz ikonkészletet is ami passzol a mostani karakterhez?”, then „Mehet a teljes készlet”)
+Forty-eight small objects in the characters' own matte clay and colours (dusty denim blue, cream, sand, a little peach), text only, on
 `blackforestlabs/flux-3/klein/text-to-image` ($0.009 a picture). Icon texts and the one shared style sentence live in
 `prompts/icons.json`; `scripts/icons.py <round> <cap> <key>[#version] …` writes the batch. Cut with `scripts/cut-ico.sh <raw> <key>`
 (`FILL=1` for a pale area closed in by the object, e.g. a clock face): the Vision lift drops pale and separate parts on the pale
@@ -108,6 +108,12 @@ ground, `scripts/key-union.py` adds them back. Copies in `cut/ico/`, 300 px, cat
 | i3, i4 | `naplo`, `scale` again | still a blob in the middle: the style began with „A small … icon object”, read as a second object |
 | i5 | `naplo`, `scale` with the style reworded („It is rendered as …”) | both kept |
 | i6 | `test` as a bust instead of a whole mannequin | readable at tab-bar size |
+| i7 | the other 35 objects (`heart` `flame` `pulse` `bolt` `run` `walk` `kettlebell` `volleyball` `whistle` `mug` `pills` `wine` `leaf` `basket` `jar` `camera` `bell` `gear` `star` `medal` `target` `flag` `sparkle` `horizon` `brain` `thermometer` `tape` `watch` `lock` `chat` `clipboard` `tudas` `bed` `stack` `lungs`) | 31 kept |
+| i8 | `heart` (more coral), `brain` (simpler), `tape` (a ruler), `whistle` again | `target` is cut with `FILL=1` |
+| i9 | `haze`, the afternoon sun behind a cloud | the four parts of the day are four different icons |
+
+75 pictures, 48 kept, 0.675 USD. `flame` and `heart` replace the two glossy icons of round s4 under the same catalog names.
+The symbol table in `ios/BoopKit/Sources/BoopDesign/Porcelan/PCIcons.swift` mirrors the `symbols` lists of `prompts/icons.json`.
 
 Trap: a style sentence that starts with a noun phrase („A small icon object …”) is drawn as one more object. Say what the subject
 is first, then „It is rendered as …”.
