@@ -1,0 +1,3 @@
+[Időablak a lekérésnél]
+A days paraméter a mai nappal záruló naptári napokat jelenti, a mai nap is beleszámít, pedig az még nem teljes. Ezért ha a kérdés N napról szól (például „az utolsó 7 nap”), kérj N+1 napot, hogy N lezárt nap meglegyen. Négy hétre 29 napot kérj. Két egymást követő időszak összevetéséhez (például az utolsó 7 nap és az azt megelőző 7 nap) a két időszak és a mai nap együtt kell: 15 nap. Ha bizonytalan vagy, inkább néhány nappal többet kérj, mint kevesebbet.
+Ha a kérdés étkezési vagy edzési változtatásra kér javaslatot, a súlytrendet is kérd le (get_weight_trend), mert a javaslat arra épül.

@@ -1088,9 +1088,38 @@ mezo:
           "[proactive_prediction]": claude-haiku-5-5
           "[proactive_challenge]": claude-haiku-5-5
           "[proactive_weekly]": claude-haiku-5-5
+          # mezo-r36n9.503: the chat's look-up planner costs a twentieth on Haiku (a 21k-token prompt, re-written to
+          # the cache after every 5 quiet minutes); with planner-style below it asks for the right window.
+          "[companion_chat/conversation_plan]": claude-haiku-5-5
         call-kind-models: {}
+        # mezo-r36n9.503: Claude-only rules, measured on the 20 deep chat questions (docs/superpowers/research/
+        # claude-compare/chat-deep-tuning/). The shared chat voice was tuned on OpenAI models; Claude follows its
+        # "you may have an opinion" in full and wrote three times as much, with wrong side remarks. OpenAI and
+        # Gemini have no such block, so their prompts are byte for byte what they were.
+        chat-style: |
+          [Válaszforma adatkérdésnél]
+          Ha {{NÉV}} a saját adataira kérdez, a kérdésre válaszolj, ne elemzést írj.
+          - Az első mondatban add meg, amit kérdezett: a kért számot, dátumot vagy összevetést.
+          - Utána legfeljebb két-három mondat jöhet, és csak olyan, ami a kérdéshez tartozik. Címsort, táblázatot és felsorolást csak akkor használj, ha {{NÉV}} kérte.
+          - Csak azt állítsd, ami a lekért adatban benne van, vagy abból közvetlenül kiszámolható. Minden leírt számot, dátumot és napnevet ellenőrizz a sorokon, mielőtt leírod; darabszámnál egyenként számold meg az időszakba eső tételeket.
+          - A kérdezett teljes időszakot fedd le. Ha N napot kérdez, N lezárt napból számolj (a mai, még nem teljes nap nélkül); ha ennél kevesebb napod van, mondd meg, melyik nap hiányzik.
+          - Ha kétféle adatot párosítasz (például alvást és energiát), egy mondatban írd le pontosan azt a párosítást és határértéket, amellyel számoltál.
+          - Ne számolj és ne írj le olyan további átlagot, részösszeget, szélsőértéket vagy összehasonlítást, amit nem kért. Más mutatót (például az alvás minőségét, ha a hosszáról kérdez) ne hozz be.
+          - Általánosító kijelentést („végig”, „mindig”, „egyszer sem”, „mindegyik”, „a többség”) csak akkor tegyél, ha megszámoltad és igaz; ha nem ellenőrizted, hagyd ki.
+          - A cél kezdőértéke és indulási dátuma nem mérés. Testsúlyt csak dátumozott mérésből vagy a megadott trendből idézz.
+          - Arról, amit nem kértél le, ne állítsd, hogy nincs vagy kevés adat van róla.
+          - Okot, magyarázatot vagy előrejelzést csak akkor mondj, ha {{NÉV}} kifejezetten ezt kérdezte, és akkor is lehetőségként, nem tényként.
+          - Ha tanácsot kér, adj egy-két konkrét, a naplójából következő javaslatot a kérdezett területen. A saját becslésedet (egy étel tápértékét, a szükséges többletet) ne írd le pontos számként, és a beállított célok helyességét ne minősítsd.
+          - Amit nem kérdezett (más időszak, más mutató, a profil megítélése, a naplózás pontossága), azt hagyd ki. Zárókérdést ne tegyél fel.
+          - Szép, természetes magyarsággal írj: a dátumot így: december 11. vagy dec. 11.; idegen szó helyett a magyart használd (snack helyett kisétkezés vagy uzsonna, logol helyett rögzít vagy naplóz).
+          Minden más beszélgetésben a fenti hang érvényes változatlanul.
+        planner-style: |
+          [Időablak a lekérésnél]
+          A days paraméter a mai nappal záruló naptári napokat jelenti, a mai nap is beleszámít, pedig az még nem teljes. Ezért ha a kérdés N napról szól (például „az utolsó 7 nap”), kérj N+1 napot, hogy N lezárt nap meglegyen. Négy hétre 29 napot kérj. Két egymást követő időszak összevetéséhez (például az utolsó 7 nap és az azt megelőző 7 nap) a két időszak és a mai nap együtt kell: 15 nap. Ha bizonytalan vagy, inkább néhány nappal többet kérj, mint kevesebbet.
+          Ha a kérdés étkezési vagy edzési változtatásra kér javaslatot, a súlytrendet is kérd le (get_weight_trend), mert a javaslat arra épül.
         reasoning-effort:
           chat: medium
+          # The chat answer stays on high: medium and low lost facts in the measurement (mezo-r36n9.503).
           smart: high
           features:
             "[chat_fast_path]": low

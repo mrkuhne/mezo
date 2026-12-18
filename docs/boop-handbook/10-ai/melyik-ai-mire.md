@@ -91,6 +91,29 @@ kézzel is ellenőriztük:
 A Sonnet tehát jól válaszol a kérdésre, de háromszor olyan hosszan ír, mint a Terra, és a hozzátett megjegyzések között
 akad téves. A pontozó szigorú, és néha maga is hibázik: 36 legrosszabb pontból 2 tévesnek bizonyult, 12 túl szigorúnak.
 
+*A Claude hangolása a mély chatre (2026-12-18).* A chat utasítását az OpenAI modelljeire írtuk; a Claude ugyanazt szó
+szerint követte, ezért írt hosszan és tett hozzá téves megjegyzéseket. A Claude ezért saját szabályokat kapott, amelyek
+csak akkor élnek, ha ő válaszol; az OpenAI-ág betűre ugyanaz maradt. Három dolog változott: a saját adatra vonatkozó
+kérdésnél előbb a kért számot mondja, kéretlen számot és biztosnak beállított okot nem tesz hozzá; az adatlekérést
+előkészítő lépést az olcsó Claude-modell végzi, és megtanulta, hogy a mai, még nem teljes nap miatt eggyel több napot
+kérjen; a válasz gondolkodási szintje magas maradt, mert a kevesebb rontott a pontosságon. Ugyanazon a 20 kérdésen,
+egy körben pontozva:
+
+| | Terra | Sonnet hangolva (két futás) | Haiku hangolva | Sonnet előtte |
+|---|---|---|---|---|
+| Ténypont (1–5) | 4,2 | 4,2 és 4,6 | 4,4 | 2,6 |
+| Hasznosság (1–5) | 4,4 | 4,6 és 4,6 | 4,5 | 3,9 |
+| Magyarosság (1–5) | 4,9 | 4,2 és 4,1 | 4,4 | 3,8 |
+| Súlyos tévedés (20 válaszból) | 4 | 4 és 2 | 3 | 11 |
+| Jellemző válaszhossz (karakter) | 413 | 446 és 461 | 324 | 1040 |
+| Jellemző idő | 20 mp | 13 mp | 13 mp | 16 mp |
+| Havi ár napi 7–8 mély kérdéssel | 3,8 $ | 4,5 $ | 0,8 $ | 12,3 $ |
+
+A hangolt Sonnet a kért számot mind a 40 válaszban eltalálta; a megmaradt hibái túl határozott értelmezések a tanácsot
+kérő kérdéseknél. A Terra négy súlyos tévedése mind abból jött, hogy a „négy hét” lekérésénél az első nap kimaradt; ezt
+a pontozó csak azóta látja, hogy a Claude a helyes időszakot kéri le. Ami nem sikerült: a Claude magyarsága darabosabb a
+Terráénál. A pontszámok csak egy körön belül hasonlíthatók össze, 0,3 alatti különbség zaj.
+
 *Mennyibe kerül?* Napi 15 chatkérdéssel és 4 étkezéssel a mért funkciók becslése kb. 18 dollár havonta; ebből a mély chat
 kb. 12. Az első élő éjszakán az összefüggés-keresés felhasználónként 0,15 dollár volt, kb. kétszer annyi, mint
 előző nap az OpenAI-jal. Az átállás utáni első 20 órában 30 hívásból egy sem hibázott; mély chat, heti áttekintés,
@@ -118,8 +141,10 @@ nem egyértelmű, az állítás változatlanul marad.
 | `mezo.companion.llm.provider` | Ki válaszol alapból: Google, OpenAI vagy Claude | Google (élesben: Claude) |
 | `mezo.companion.llm.claude.chat-model` | Az olcsó Claude-modell | claude-haiku-5-5 |
 | `mezo.companion.llm.claude.smart-model` | Az okos Claude-modell | claude-sonnet-5-5 |
-| `mezo.companion.llm.claude.feature-models` | Funkciónkénti (vagy egy funkció egyetlen lépésére szóló) modellcsere | Opus: heti áttekintés, emlékkönyv, profil, Tanács végső döntése; Sonnet: hipotézisek, napi kártyák; Haiku: a Szakértők többi lépése, előrejelzés, kihívás, heti javaslat |
+| `mezo.companion.llm.claude.feature-models` | Funkciónkénti (vagy egy funkció egyetlen lépésére szóló) modellcsere | Opus: heti áttekintés, emlékkönyv, profil, Tanács végső döntése; Sonnet: hipotézisek; Haiku: a chat adatlekérését előkészítő lépés, napi kártyák; Haiku: a Szakértők többi lépése, előrejelzés, kihívás, heti javaslat |
 | `mezo.companion.llm.claude.reasoning-effort` | Mennyit „gondolkodjon” a modell | olcsó: közepes, okos: magas, kilenc rövid lépésnél kevés |
+| `mezo.companion.llm.claude.chat-style` | A chat hangjához fűzött, csak a Claude-ra érvényes válaszszabályok | adatkérdésnél: előbb a kért szám, kéretlen szám és biztosnak mondott ok nélkül |
+| `mezo.companion.llm.claude.planner-style` | Az adatlekérést előkészítő lépés csak Claude-ra érvényes szabályai | N naphoz N+1 nap lekérése; tanácshoz a súlytrend is |
 | `mezo.companion.llm.openai.*` | Az OpenAI modelljei és beállításai (tartalék, ha visszaváltunk) | gpt-6-luna / gpt-6.1-terra / gpt-6.2-sol |
 | `mezo.companion.llm.gemini.chat-model` / `smart-model` | A Google modellek (tartalék, hang) | gemini-2.5-flash / gemini-2.5-pro |
 | `mezo.companion.llm.per-call-kind.TRANSCRIBE` | Kivétel a hangra: melyik szolgáltató írja le | Google (a kép nem kivétel, az alap szolgáltatóé) |

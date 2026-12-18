@@ -28,6 +28,20 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
                 java.util.Map.entry("meal_draft", java.time.Duration.ofSeconds(45)));
     }
 
+    /** mezo-r36n9.503: the chat rules tuned for Claude belong to Claude alone; the other providers' prompts stay as measured. */
+    @Test
+    void testLlmConfig_shouldGiveOnlyClaudeItsOwnChatRules_whenContextStarts() {
+        assertThat(properties.llm().openai().chatStyle()).isNull();
+        assertThat(properties.llm().openai().plannerStyle()).isNull();
+        assertThat(properties.llm().gemini().chatStyle()).isNull();
+        assertThat(properties.llm().gemini().plannerStyle()).isNull();
+        assertThat(properties.llm().openai().featureModels()).doesNotContainKey("companion_chat/conversation_plan");
+        assertThat(properties.llm().claude().chatStyle()).startsWith("[Válaszforma adatkérdésnél]").contains("{{NÉV}}");
+        assertThat(properties.llm().claude().plannerStyle()).startsWith("[Időablak a lekérésnél]");
+        assertThat(properties.llm().claude().featureModels())
+            .containsEntry("companion_chat/conversation_plan", "claude-haiku-5-5");
+    }
+
     /** mezo-r36n9.486: the bracketed "feature/operation" keys survive binding with their slash intact. */
     @Test
     void testLlmConfig_shouldBindThePerOperationEffortKeys_whenContextStarts() {

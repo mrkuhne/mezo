@@ -4040,5 +4040,17 @@
     "valasztas": "A jóga a tizenkettedik sportág: saját név és ikon, saját kalóriasáv (nyugodt, folyamatos és erő-jóga), a terhelés a többi sporttal azonos módon számol, az órán rögzített jóga is jógaként jelenik meg.",
     "miert": "A tulajdonos szavai: „Mehet”. A karakterképes kísérletben már van jógás figura, amely csak valódi sportághoz köthető rendesen.",
     "kovetkezmeny": "Régi bejegyzést nem kellett átírni: jógaként jelölt adat nem volt. A jógás karakterkép akkor kerül be, amikor a képes kísérlet a fő változatba olvad."
+  },
+  "d-2026-12-18-claude-sajat-chatszabalyok": {
+    "cim": "A Claude saját chatszabályokat kap; az OpenAI-ág változatlan marad",
+    "datum": "2026-12-18",
+    "suly": "Közepes",
+    "terulet": [
+      "AI és memória"
+    ],
+    "levaltotta": "A két szolgáltató ugyanazt a chatutasítást kapta. A Claude ettől a mély chatben háromszor olyan hosszan írt, mint a Terra, téves mellékmegjegyzésekkel, több mint háromszoros áron.",
+    "valasztas": "A Claude-nak külön válasz- és adatlekérési szabályai vannak, amelyek csak akkor élnek, ha ő válaszol; az adatlekérést előkészítő lépést az olcsó Claude-modell végzi. Ha visszakapcsolunk az OpenAI-ra, az pontosan úgy működik, ahogy mértük.",
+    "miert": "A tulajdonos szavai: „meg tudod oldani hogy ha átkapcsolok openai akkor maradjanak a mostani mért pontosságok, de ha átkapcsolok anthropic akkor meg a javított verziók legyenek? … akkor adok egy 20 dolláros keretet és addig reszeld a claude-t ameddig az eredmény nem lesz openai közeli vagy jobb”.",
+    "kovetkezmeny": "A 20 dolláros keretből 10,83 ment el. A hangolt Sonnet tényekben és hasznosságban a Terra szintjén vagy fölötte van, kb. 4,5 dollár havi áron a korábbi 12,3 helyett; magyarosságban elmarad. A mérés közben kiürült az OpenAI-egyenleg."
   }
 }
