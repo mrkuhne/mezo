@@ -2,7 +2,7 @@
 
 > Olvasd el minden látható változás előtt. Legfeljebb 70 sor; soronként egy döntésszám (a `#` jelek a
 > [döntésnaplóra](superpowers/research/boop-standalone/14-decisions.md) mutatnak) vagy a tulajdonos szava dátummal.
-> Elutasításnál új sor, ugyanabban a munkában. Ellenőrizve: 2026-12-17.
+> Elutasításnál új sor, ugyanabban a munkában. Ellenőrizve: 2026-12-18.
 
 ## Így néz ki most az app (a fő ágon)
 - **Név:** Atlas (2026-12-17). A régi feliratokban és a kezdőképernyőn még Boop áll, a csere jegye `mezo-r36n9.421`.
@@ -35,18 +35,23 @@
 - **Csupa szöveg és lista**, végtelen görgetés vagy ömlesztett lista („puritán és béna”, `mezo-r36n9.177`; 2026-12-10, 2026-12-11).
 - **„Kevés kártya, sok egymondatos tény”** irány (#119).
 - **Fotó a jeleneteken, fejléceken és kártyákon**: rajz kell helyette (#219). Kivétel: a receptek képei (#188) és a saját ételfotói.
-- **Nyilak az értékek mellett**, „A ↔ B” típusú mondat (2026-12-13, #237).
+- **Nyíl a szövegben**: „A ↔ B” vagy „A → B” típusú cím és mondat (2026-12-13, #237). A szám melletti kis rajzolt
+  irányjel (fel / le) megengedett, a Porcelán így mutatja az irányt (#263).
 - **Kategóriacím, amit a tartalom úgyis elárul** („nem kell kiírni, hogy Szokások”, 2026-12-13).
 - **Alcím minden alá**, sablonos dicséret vagy töltelékmondat („Jó nap volt”, 2026-12-13).
 - **Ugyanaz az értesítésjel minden kártyán** (2026-12-13).
-- **Emoji**, rendszerikon a saját rajzok helyett (#208), „Mezo” a feliratokban (#260).
+- **Emoji**, rendszerikon a saját rajzok helyett (#208; kivétel a Porcelán egyvonalas jelei a kerek gombokon és a
+  mérések mellett, #263), „Mezo” a feliratokban (#260).
 
 ## Szövegek
 - Magyar, emberi, rövid. Statisztika helyett egész mondat arról, mit jelent neki (#237).
 - „Rutin” a neve, nem „Évad” (2026-12-11, `mezo-r36n9.317`); „Regeneráció”, nem „Forma” (2026-12-07).
 - A kísérő egyetlen hang, a neve Atlas; a szakértőket ő nevezi meg (#234).
 
-## Még nyitott
-- **Az új Atlas-arculat:** több terv fut egymás mellett (Himalaya, Zen, Vitality, Bento, Rainforest). Amíg nem választ, a
-  fő ágon a fenti kinézet érvényes, és a tervek elemeit nem keverjük bele. Közös tetszik-lista eddig: kék alap, melegebb
-  fehér, pasztell kiegészítők, besüllyedő kiválasztott menüpont, finom vonalak (2026-12-17).
+## A végleges arculat: Atlas · Porcelán (2026-12-18, #263)
+- **Eldőlt:** „megvan az elfogadott prototípus. a mostni Atlas Porcelán, ez lesz a végleges UI megoldás”. Az öt főoldal, a
+  színek, a karakter, a rajzok, az ikonvilág és a szövegelrendezés végleges; a szabályai:
+  [`kanon.md`](../.claude/skills/atepites/kanon.md). A többi terv (Kavics, Zúzmara, Harmat és társaik) lezárva.
+- **Átállás:** területenként, az `/atepites` paranccsal, egy kapcsoló mögött („Kapcsolóval”, #264). Amíg egy terület nincs
+  átépítve, ott a fenti kinézet érvényes, és a kettőt egy képernyőn nem keverjük. Hol tart:
+  [`terkep.md`](../.claude/skills/atepites/terkep.md).
