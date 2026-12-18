@@ -5771,5 +5771,16 @@
     "munkamenet": "Sport — jóga mint választható sportág",
     "szulo": "mezo-r36n9",
     "mit_kapsz": "A sportágak között ott a Jóga: beírhatod alkalomként, betervezheted a heti rendbe és egyszeri eseménynek. Saját kalóriabecslést kap, a terhelése ugyanúgy számol, mint a többi sporté, és az órán rögzített jógát is felismeri az app."
+  },
+  "mezo-r36n9.501": {
+    "cim": "Egy esti lezárás-teszt terhelés alatt néha ok nélkül elbukik",
+    "tipus": "Hiba",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "Alapok"
+    ],
+    "munkamenet": "Sport — jóga mint választható sportág",
+    "szulo": "mezo-r36n9",
+    "mit_kapsz": "Az app teljes ellenőrzése nem jelez hamis hibát, így gyorsabban lehet kiadni."
   }
 }
