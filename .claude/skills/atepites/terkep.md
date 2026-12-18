@@ -17,7 +17,7 @@
 | A2 | Ma főoldal | `Ma/` (1 860) + napértékelés kártyája; a Szakértők sora, a Rutin és a Szokások kártyája változott 12-13 óta | ~2 000 | igen | előzetes |
 | A3 | Étel főoldal | `Kaja/KajaPage` (1 135) + munkakártyák; ma nincs külön füle, az új sávban lesz | ~1 500 | igen | előzetes |
 | A4 | Napló főoldal | `Naplo/` főoldal, négyes jelenet, napértékelés | ~1 000 | igen | előzetes |
-| A5 | Edzés főoldal | `EdzesFul/` (1 510) + az `EdzesRoom` napi része | ~2 500 | igen | előzetes |
+| A5 | Edzés főoldal | `EdzesFul/` (1 510) + az `EdzesRoom` napi része | ~2 500 | igen | folyamatban (`mezo-r36n9.421.3`) |
 | A6 | Test főoldal | `Test/` (1 005) | ~1 000 | igen | előzetes |
 
 ## Keret és Atlas
