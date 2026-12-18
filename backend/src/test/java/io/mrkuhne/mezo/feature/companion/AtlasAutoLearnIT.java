@@ -243,4 +243,66 @@ class AtlasAutoLearnIT extends AbstractIntegrationTest {
         assertThat(facts(user)).isEmpty();
         assertThat(pending(user)).isEmpty();
     }
+
+    @Test
+    void testAutoLearn_shouldWaitForAYes_whenTheParaphraseGuardCannotRun() {
+        UUID user = users.populateUser("atlas-23-outage-guard@test.local");
+        embedding.byKeyword.put("hatkor futok", ScriptedEmbedding.at(1.0));
+        say(user, "Reggelente hatkor futok.", safe("Reggelente hatkor futok", "reggelente hatkor futok"));
+        forget.forgetFact(user, facts(user).getFirst().getId());
+        embedding.fails.set(true); // the provider is down: a restatement of the forgotten fact cannot be recognised
+
+        say(user, "Reggel hat órakor kocogok.", safe("Reggel hat órakor kocogok", "reggel hat órakor kocogok"));
+
+        assertThat(facts(user)).as("never learned without a yes while the guard is blind").isEmpty();
+        assertThat(pending(user)).extracting(LearnedFactEntity::getCandidateText)
+                .containsExactly("Reggel hat órakor kocogok");
+    }
+
+    @Test
+    void testAutoLearn_shouldWaitForAYes_whenNeighboursCannotBeCompared() {
+        UUID user = users.populateUser("atlas-23-outage-lookup@test.local");
+        say(user, "Reggelente hatkor futok a parkban.", safe("Reggelente hatkor futok a parkban",
+                "reggelente hatkor futok a parkban"));
+        embedding.fails.set(true);
+
+        say(user, "Esténként úszni járok.", safe("Esténként úszni járok", "esténként úszni járok"));
+
+        assertThat(facts(user)).extracting(KnowledgeFactEntity::getFactText)
+                .containsExactly("Reggelente hatkor futok a parkban");
+        assertThat(pending(user)).extracting(LearnedFactEntity::getCandidateText)
+                .containsExactly("Esténként úszni járok");
+    }
+
+    @Test
+    void testAutoLearn_shouldWaitForAYes_whenCloseToAForgottenFactButUnderTheVeto() {
+        UUID user = users.populateUser("atlas-23-near-veto@test.local");
+        embedding.byKeyword.put("hatkor futok", ScriptedEmbedding.at(1.0));
+        embedding.byKeyword.put("hajnalban kocogok", ScriptedEmbedding.at(0.75)); // a real paraphrase: under 0.88
+        say(user, "Reggelente hatkor futok.", safe("Reggelente hatkor futok", "reggelente hatkor futok"));
+        forget.forgetFact(user, facts(user).getFirst().getId());
+
+        say(user, "Mostanában hajnalban kocogok.", safe("Mostanában hajnalban kocogok", "mostanában hajnalban kocogok"));
+
+        assertThat(facts(user)).as("near a forgotten fact: never learned without a yes").isEmpty();
+        assertThat(pending(user)).extracting(LearnedFactEntity::getCandidateText)
+                .containsExactly("Mostanában hajnalban kocogok");
+    }
+
+    @Test
+    void testAutoLearn_shouldWaitForAYes_whenNearKnownKnowledgeTheEngineCalledNew() {
+        UUID user = users.populateUser("atlas-23-novelty@test.local");
+        embedding.byKeyword.put("Duna", ScriptedEmbedding.at(1.0));
+        embedding.byKeyword.put("folyóparton", ScriptedEmbedding.at(0.70)); // under the judge band: CREATE
+        say(user, "Reggelente a Duna-parton futok.", safe("Reggelente a Duna-parton futok",
+                "reggelente a duna-parton futok"));
+
+        say(user, "Hajnalban a folyóparton kocogok.", safe("Hajnalban a folyóparton kocogok",
+                "hajnalban a folyóparton kocogok"));
+
+        assertThat(facts(user)).extracting(KnowledgeFactEntity::getFactText)
+                .containsExactly("Reggelente a Duna-parton futok");
+        assertThat(pending(user)).extracting(LearnedFactEntity::getCandidateText)
+                .containsExactly("Hajnalban a folyóparton kocogok");
+    }
 }

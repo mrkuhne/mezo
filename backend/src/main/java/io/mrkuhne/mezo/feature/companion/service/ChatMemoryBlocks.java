@@ -121,7 +121,6 @@ public class ChatMemoryBlocks {
         return fence.on() ? fence.wrap(source, text).stripTrailing() : text;
     }
 
-    /** Atlas 1.3 (forget-v2): "felejtsd el mindent" — nothing was forgotten; Boop asks which scope is meant. */
     /**
      * Atlas 2.3 (switch {@code explicit-remember}): „jegyezd meg” in this message. The saving runs after the answer, in
      * code — the answer only confirms it briefly, or says in one short line that there was nothing to remember. ""
@@ -140,11 +139,12 @@ public class ChatMemoryBlocks {
         return promptPersona.render(userId, "\n\n" + REMEMBER_HEADER + "\n{{NÉV}} azt kérte, jegyezd meg, amit "
                 + "ebben az üzenetében magáról mond. A mentés a válaszod után, a háttérben történik: a saját, kimondott "
                 + "állításait megjegyzed, és a válasz alatt látja, mit („Megjegyeztem”, egy érintéssel visszavonhatja). "
-                + "Erősítsd meg egyetlen rövid mondatban, mit jegyzel meg. Ha az üzenetében nincs róla szóló, "
+                + "Erősítsd meg egyetlen rövid mondatban, hogy megjegyzed (ha már tudtad, mondd, hogy ezt már tudod). Ha az üzenetében nincs róla szóló, "
                 + "megjegyezhető állítás (csak kérdés, más emberről szól, vagy egyszeri esemény), mondd meg egy rövid "
                 + "sorban, hogy nem találtad, mit jegyezz meg, és ne állítsd, hogy bármit megjegyeztél.");
     }
 
+    /** Atlas 1.3 (forget-v2): "felejtsd el mindent" — nothing was forgotten; Boop asks which scope is meant. */
     public String forgetScopeBlock(UUID userId) {
         return promptPersona.render(userId, "\n\n" + FORGET_HEADER + " {{NÉV}} azt kérte, felejts el mindent, de nem "
                 + "egyértelmű, mire gondol — ezért most SEMMIT nem felejtettél el, és ne is állítsd, hogy igen. Kérdezd "

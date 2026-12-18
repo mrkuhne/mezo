@@ -256,10 +256,19 @@ class StructuredFactGateTest {
         assertThat(judge(f, said).fact().sensitivity()).isEqualTo("relationship");
     }
 
+    @Test
+    void testJudge_shouldTreatAnUnknownSensitivityLabelAsTheStrictest() {
+        ExtractedFact f = fact("Reggel futok.", "train", "mocor", "self", "asserted", "explicit", "reggel futok",
+                "durable", null, null, "private", "edzes", "high");
+
+        assertThat(judge(f, "Reggel futok.").fact().sensitivity()).isEqualTo("special");
+    }
+
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
         "Rövid válaszokat szeretek|Rövid válaszokat szeretek.",
         "Elválasztom a szénhidrátot a zsírtól|Elválasztom a szénhidrátot a zsírtól.",
+        "Elvállaltam egy maratont|Elvállaltam egy maratont.",
         "Separate grip work days|I keep separate grip days."
     })
     void testJudge_shouldNotMarkLookalikeWordsRelationshipSensitive(String text, String said) {

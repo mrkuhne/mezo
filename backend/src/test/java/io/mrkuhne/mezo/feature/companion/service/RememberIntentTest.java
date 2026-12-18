@@ -54,6 +54,12 @@ class RememberIntentTest {
         "Do you remember what I said about my knee?",
         "I remember that trip to Rome.",
         "Remember when we talked about running?",
+        // a question that only mentions remembering — never a request, whatever follows
+        "Remember that I told you about my divorce?",
+        "Hey, remember that I mentioned my knee?",
+        "Remember that I told you about my knee",
+        "Jegyezd meg, hogy válófélben vagyok?",
+        "Szerinted jegyezd meg: fáj a vállam?",
         "Elfelejtettem jegyezni a reggelit.",
         "",
     })

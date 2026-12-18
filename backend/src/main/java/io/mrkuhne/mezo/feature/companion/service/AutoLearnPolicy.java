@@ -24,6 +24,20 @@ final class AutoLearnPolicy {
     /** The rest of a turn's safe facts become proposals — one sentence never floods the knowledge. */
     static final int MAX_AUTO_PER_TURN = 3;
 
+    /**
+     * Paid run 2 (text-embedding-3-small, 768 dims): real paraphrases sit at cosine 0.65–0.90, unrelated pairs at
+     * 0.04–0.83 (p50 0.35). Below the 0.88 forget veto a restatement of a forgotten fact can look new, so anything at or
+     * above this to a forgotten fact's vector waits for a yes instead of being learned by itself.
+     */
+    static final double VETO_NEAR_SIMILARITY = 0.65;
+
+    /**
+     * Paid run 2: the real relation judge picked the right action 6 times in 20, and a reworded repeat can score below
+     * the 0.80 judge band — so only a fact with no neighbour at or above this (cosine or stem overlap) is new enough
+     * to learn by itself; anything near known or pending knowledge waits for a yes.
+     */
+    static final double NOVELTY_CEILING = 0.55;
+
     private static final Set<String> CLOSED_TOPICS = Set.of("kapcsolatok", "egeszseg");
 
     enum Verdict { AUTO, REMEMBER, PROPOSE }

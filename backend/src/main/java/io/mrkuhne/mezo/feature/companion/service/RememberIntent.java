@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.techcore.text.TextFold;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -19,8 +21,18 @@ public final class RememberIntent {
     /** "can you …", "could you please …" — still a request. */
     private static final String ASK = "(?:(?:can|could|would|will)\\s+you\\s+(?:please\\s+)?)?";
 
-    /** What follows an English "remember that": the end of the clause, or a sentence about the user. */
-    private static final String ABOUT_ME = "(?:\\s*(?:[.!,;:]|$)|(?=\\s+(?:i|i'm|im|i've|ive|my|we|we're|me|mine)\\b))";
+    /**
+     * What follows an English "remember that": the end of the clause, or a sentence about the user — but not a pointer
+     * back at something said before ("remember that I told you…" recalls, it does not ask).
+     */
+    private static final String ABOUT_ME = "(?:\\s*(?:[.!,;:]|$)|(?=\\s+(?:i|i'm|im|i've|ive|my|we|we're|me|mine)\\b)"
+            + "(?!\\s+(?:i|we)\\s+(?:told|said|mentioned|asked|talked|wrote)\\b))";
+
+    /** One sentence with its closing marks. */
+    private static final Pattern SENTENCE = Pattern.compile("[^.!?]+[.!?]*");
+
+    /** "can you … ?", "could you please … ?" — the one question that is still a request. */
+    private static final Pattern POLITE = Pattern.compile("\\b(?:can|could|would|will)\\s+you\\b");
 
     private static final Pattern HU = Pattern.compile(START + "(?:"
             + "(?:(?:ezt|azt)\\s+)?jegyezd\\s+(?:meg|fel)\\b"
@@ -47,7 +59,23 @@ public final class RememberIntent {
         if (ForgetIntent.matches(text) || ForgetIntent.classify(text) != ForgetIntent.Verdict.NONE) {
             return false; // „ezt ne jegyezd meg”, "don't remember that": the opposite request
         }
-        String own = ForgetIntent.ownWords(text);
+        String own = ForgetIntent.ownWords(statements(text));
         return !own.isEmpty() && (HU.matcher(own).find() || EN.matcher(own).find());
+    }
+
+    /**
+     * The text without its questions: "remember that I mentioned my knee?" and „jegyezd meg, hogy…?” only mention
+     * remembering. A polite "can you remember that …?" stays — it is the request.
+     */
+    private static String statements(String text) {
+        StringBuilder kept = new StringBuilder();
+        Matcher m = SENTENCE.matcher(text);
+        while (m.find()) {
+            String sentence = m.group();
+            if (!sentence.strip().endsWith("?") || POLITE.matcher(TextFold.fold(sentence)).find()) {
+                kept.append(sentence).append(' ');
+            }
+        }
+        return kept.toString().strip();
     }
 }

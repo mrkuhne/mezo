@@ -270,6 +270,8 @@ public class FactExtractionService {
         private final boolean auto;
         private final boolean fresh;
         private int autoLearned;
+        /** A guard that keeps forgotten or known facts out could not run (embedding outage): nothing AUTO this turn. */
+        private boolean blind;
 
         Learning(boolean remember, boolean auto, boolean fresh) {
             this.remember = remember;
@@ -278,18 +280,41 @@ public class FactExtractionService {
         }
 
         AutoLearnPolicy.Verdict judge(MemoryAction action, String category, StructuredFactGate.StructuredFact label) {
+            return judge(action, category, label, true);
+        }
+
+        /** {@code novel}: no live or pending neighbour reaches {@link AutoLearnPolicy#NOVELTY_CEILING}. */
+        AutoLearnPolicy.Verdict judge(MemoryAction action, String category, StructuredFactGate.StructuredFact label,
+                                      boolean novel) {
             if (!remember && !auto) {
                 return AutoLearnPolicy.Verdict.PROPOSE;
             }
             AutoLearnPolicy.Verdict verdict = AutoLearnPolicy.judge(
                     new AutoLearnPolicy.Input(action, category, label, remember, fresh), autoLearned);
-            if (verdict == AutoLearnPolicy.Verdict.AUTO && !auto) {
-                return AutoLearnPolicy.Verdict.PROPOSE; // remember is on, auto-learning is not
+            if (verdict == AutoLearnPolicy.Verdict.AUTO && (!auto || blind || !novel)) {
+                return AutoLearnPolicy.Verdict.PROPOSE; // auto-learning off, or its guards could not look
             }
             if (verdict == AutoLearnPolicy.Verdict.AUTO) {
                 autoLearned++;
             }
             return verdict;
+        }
+
+        void blind() {
+            blind = true;
+        }
+
+        /** The paraphrase guard on {@code text}: true = a restatement of a forgotten fact; an outage blinds the turn. */
+        boolean restates(ForgetVetoVectors guard, UUID userId, String text) {
+            if (guard == null) {
+                blind = true;
+                return false;
+            }
+            ForgetVetoVectors.Check check = guard.check(userId, text);
+            if (check == ForgetVetoVectors.Check.UNKNOWN || check == ForgetVetoVectors.Check.NEAR) {
+                blind = true; // could not look, or close to something forgotten: this turn learns nothing by itself
+            }
+            return check == ForgetVetoVectors.Check.RESTATES;
         }
     }
 
@@ -348,7 +373,7 @@ public class FactExtractionService {
                 }
                 continue; // the user made Mezo forget this text
             }
-            if (relearnGuard != null && relearnGuard.relearns(userId, fact.fact())) {
+            if (learning.restates(relearnGuard, userId, fact.fact())) {
                 relearned = true; // Atlas 1.3: a paraphrase of something forgotten — silent, like the exact veto
                 continue;
             }
@@ -401,7 +426,7 @@ public class FactExtractionService {
             if (vetoed.contains(MemoryForgetVetoEntity.factTextVetoKey(fact.fact()))) {
                 tombstone = "exact";
                 relearned |= relearnGuard != null && relearnGuard.relearns(userId, fact.fact());
-            } else if (relearnGuard != null && relearnGuard.relearns(userId, fact.fact())) {
+            } else if (learning.restates(relearnGuard, userId, fact.fact())) {
                 tombstone = "vector";
                 relearned = true;
             }
@@ -438,6 +463,9 @@ public class FactExtractionService {
                 c.getId(), c.getCategory(), c.getCandidateText())));
         FactNeighbourLookup.Result found = neighbourLookup.lookup(userId,
                 looked.stream().map(o -> o.fact().fact().trim()).toList(), pool);
+        if (!found.vectors()) {
+            learning.blind(); // Atlas 2.3: a paraphrase of a known fact would look new — no auto-learning this turn
+        }
 
         // the one relation call of the turn: every ambiguous pair, plus the extractor's proposed replacement
         double same = atlas.decisionSameSimilarity();
@@ -467,6 +495,7 @@ public class FactExtractionService {
         FactRelationJudge.Result relation = relationJudge.judge(userId, pairs);
 
         List<MemoryDecisionEngine.Decision> decisions = new ArrayList<>();
+        List<Boolean> novel = new ArrayList<>();
         for (Open o : open) {
             int i = looked.indexOf(o);
             Map<UUID, FactRelation> pairLabels = new HashMap<>();
@@ -481,6 +510,9 @@ public class FactExtractionService {
                     pairLabels, relation.failed()), same, band);
             log.info("Decision engine for message {}: {} ({})", userMessageId, decision.action(), decision.reason());
             decisions.add(decision);
+            novel.add(neighbours.stream().noneMatch(n -> n.conflictCue()
+                    || Math.max(Double.isNaN(n.cosine()) ? 0 : n.cosine(), n.lexical())
+                    >= AutoLearnPolicy.NOVELTY_CEILING));
         }
 
         boolean anyRelearned = relearned;
@@ -520,7 +552,8 @@ public class FactExtractionService {
                             case CORRECT, REFINE, ARCHIVE -> candidate.setTargetFactId(d.targetFactId());
                             default -> { }
                         }
-                        persist(userId, candidate, learning.judge(d.action(), fact.category(), labels.get(fact)));
+                        persist(userId, candidate, learning.judge(d.action(), fact.category(), labels.get(fact),
+                                novel.get(k)));
                         written++;
                     }
                 }

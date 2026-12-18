@@ -92,7 +92,7 @@ final class StructuredFactGate {
      * Folded prefixes, with the lookalikes they would catch („válasz”, „elválaszt”) excluded.
      */
     private static final List<String> SEPARATION_STEMS = List.of("valofel", "valas", "elval", "divorc", "breakup");
-    private static final List<String> SEPARATION_LOOKALIKES = List.of("valasz", "elvalaszt");
+    private static final List<String> SEPARATION_LOOKALIKES = List.of("valasz", "elvalaszt", "elvallal");
     private static final Set<String> SEPARATION_WORDS = Set.of("separated", "separation");
 
     private static final int MAX_YEARS_BACK = 100; // „1995 óta futok”, a birth year — older than that is noise
@@ -159,7 +159,8 @@ final class StructuredFactGate {
     /** The highest of: the model's label, the category's (health), a relation word (relationship), a special word. */
     static String sensitivity(ExtractedFact f, String quote) {
         String model = label(f.sensitivity(), NONE);
-        int rank = Math.max(0, SENSITIVITY_RANK.indexOf(model));
+        // Atlas 2.3: an unknown label ("private", "personal") is the strictest — the risk policy reads none as safe
+        int rank = SENSITIVITY_RANK.contains(model) ? SENSITIVITY_RANK.indexOf(model) : SENSITIVITY_RANK.size() - 1;
         if ("health".equals(f.category()) || "deru".equals(f.owner())) {
             rank = Math.max(rank, SENSITIVITY_RANK.indexOf(HEALTH));
         }

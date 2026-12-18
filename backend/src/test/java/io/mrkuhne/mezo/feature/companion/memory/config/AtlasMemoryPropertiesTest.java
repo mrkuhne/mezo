@@ -46,12 +46,15 @@ class AtlasMemoryPropertiesTest {
     void testBind_shouldReadAutoLearnAndRememberEnvAndNeedTheirPrerequisites() throws IOException {
         AtlasMemoryProperties alone = bind(Map.of("MEZO_ATLAS_AUTO_LEARN", "true", "MEZO_ATLAS_REMEMBER", "true"));
         AtlasMemoryProperties full = bind(Map.of("MEZO_ATLAS_AUTO_LEARN", "true", "MEZO_ATLAS_REMEMBER", "true",
+                "MEZO_ATLAS_STRUCTURED", "true", "MEZO_ATLAS_DECISION_ENGINE", "true", "MEZO_ATLAS_FORGET_V2", "true"));
+        AtlasMemoryProperties noGuard = bind(Map.of("MEZO_ATLAS_AUTO_LEARN", "true",
                 "MEZO_ATLAS_STRUCTURED", "true", "MEZO_ATLAS_DECISION_ENGINE", "true"));
 
         assertThat(alone.autoLearn()).isTrue();
         assertThat(alone.explicitRemember()).isTrue();
         assertThat(alone.autoLearnActive()).as("auto-learn without the decision engine is off").isFalse();
         assertThat(alone.explicitRememberActive()).as("remember without structured extraction is off").isFalse();
+        assertThat(noGuard.autoLearnActive()).as("auto-learn without the paraphrase relearn guard is off").isFalse();
         assertThat(full.autoLearnActive()).isTrue();
         assertThat(full.explicitRememberActive()).isTrue();
     }

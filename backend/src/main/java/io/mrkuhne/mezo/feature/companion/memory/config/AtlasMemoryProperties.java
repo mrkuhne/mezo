@@ -46,9 +46,12 @@ public record AtlasMemoryProperties(
         return decisionEngine && structuredExtraction;
     }
 
-    /** 2.3: auto-learning acts only on decision-engine verdicts — without the engine it is off. */
+    /**
+     * 2.3: auto-learning acts only on decision-engine verdicts, and only with the forget-v2 paraphrase guard (a
+     * forgotten fact restated in other words must never come back without a yes) — without either it is off.
+     */
     public boolean autoLearnActive() {
-        return autoLearn && decisionEngineActive();
+        return autoLearn && decisionEngineActive() && forgetV2;
     }
 
     /** 2.3: „jegyezd meg” needs the structured gate (subject self, asserted) — without it it is off. */
