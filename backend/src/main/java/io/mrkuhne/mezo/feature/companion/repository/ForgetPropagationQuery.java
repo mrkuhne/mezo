@@ -117,6 +117,15 @@ public class ForgetPropagationQuery {
                         .addValue("version", version).addValue("domain", MemoryForgetVetoEntity.DOMAIN_FACT_TEXT).addValue("key", vetoKey)) > 0;
     }
 
+    /** Atlas 2.4: the owner's {@code fact_text} veto keys with no vector of {@code version} yet (a lost forget's texts). */
+    public List<String> vetoKeysWithoutVector(UUID owner, String version) {
+        return jdbc.queryForList("select veto_key from memory_forget_veto where created_by = :owner and not is_deleted"
+                        + " and domain = :domain and (embedding is null or embedding_version is distinct from :version)"
+                        + " order by created_at",
+                new MapSqlParameterSource("owner", owner).addValue("domain", MemoryForgetVetoEntity.DOMAIN_FACT_TEXT)
+                        .addValue("version", version), String.class);
+    }
+
     /** Whether the owner has any veto vector of this generation (the cheap check before an embedding call). */
     public boolean hasVetoVectors(UUID owner, String version) {
         return Boolean.TRUE.equals(jdbc.queryForObject("select exists (select 1 from memory_forget_veto where created_by ="

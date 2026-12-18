@@ -25,6 +25,8 @@ import org.springframework.transaction.event.TransactionalEventListener;
 public class PersonFactExtractionListener {
 
     private final PersonFactExtractionService personFactExtractionService;
+    /** Atlas 2.4 (durable-jobs): with jobs on, the turn's job is claimed and run here; a failure waits for a retry. */
+    private final MemoryJobs memoryJobs;
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -34,6 +36,19 @@ public class PersonFactExtractionListener {
         }
         if (event.extractionBlocked()) {
             return; // S8: "ezt ne jegyezd meg" — never learn from the forget request itself
+        }
+        try {
+            if (memoryJobs.runFresh(MemoryJobs.PERSON_FACT_EXTRACTION, event.userMessageId(),
+                    () -> LlmActorContext.runAsCaptured(event.userId(), () -> personFactExtractionService.extractFromTurn(
+                            event.userId(), event.userMessageId(), event.userContent(), event.assistantContent(),
+                            true)))) {
+                return;
+            }
+        } catch (RuntimeException e) {
+            // the job row could not be claimed: it stays pending and the recovery sweep runs it
+            log.warn("Post-turn person-fact job could not start for user {} — the recovery sweep retries it",
+                    event.userId(), e);
+            return;
         }
         try {
             LlmActorContext.runAsCaptured(event.userId(), () -> personFactExtractionService.extractFromTurn(

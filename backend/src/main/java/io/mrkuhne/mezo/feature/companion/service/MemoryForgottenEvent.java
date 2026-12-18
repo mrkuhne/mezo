@@ -12,11 +12,17 @@ import java.util.UUID;
  * @param days       the owner's calendar days whose chat material was forgotten (their summaries go stale); empty for a
  *                   Tudás fact forget, which no summary quotes
  * @param vetoTexts  the forgotten texts whose {@code fact_text} veto also gets an embedding (the relearn guard)
+ * @param forgetId   Atlas 2.4 ({@code durable-jobs}): this forget's identity — the {@code memory_job} source id
  */
-public record MemoryForgottenEvent(UUID userId, Set<LocalDate> days, List<String> vetoTexts) {
+public record MemoryForgottenEvent(UUID userId, Set<LocalDate> days, List<String> vetoTexts, UUID forgetId) {
 
     public MemoryForgottenEvent {
         days = days == null ? Set.of() : Set.copyOf(days);
         vetoTexts = vetoTexts == null ? List.of() : List.copyOf(vetoTexts);
+        forgetId = forgetId == null ? UUID.randomUUID() : forgetId;
+    }
+
+    public MemoryForgottenEvent(UUID userId, Set<LocalDate> days, List<String> vetoTexts) {
+        this(userId, days, vetoTexts, null);
     }
 }
