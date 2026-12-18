@@ -2160,6 +2160,7 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
 - **The day card's one line** (`PEdzesText.line`): Atlas's own workout says what it does to the plan („Atlas rakta össze,
   a(z) … helyett / mellé"); a picked past or coming day says „Kimaradt" or the planned time; a rest day the next session;
   a line that only repeats „Pihenőnap" is cut. A planned, caught-up or done workout has none (its facts are spoken).
+  The title and every spoken string pass `PEdzesText.atlas` (the chat's texts still say „Boop").
 - The back button uses the model's `takeTodayLabel` („Inkább a tervezettet csinálom" for Atlas's workout); the
   other-session button is the swap arrows (the header's calendar picks the day to look at).
 - **The Sport page's door** is the round whistle (`sportscourt`) beside „A heti terv" — the old tab reached it from
