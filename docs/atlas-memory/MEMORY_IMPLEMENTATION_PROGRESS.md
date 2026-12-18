@@ -8,8 +8,8 @@
 
 | | |
 |---|---|
-| Current phase | **2 — Intelligens tanulás** (plan approved 2026-12-17); 2.1 + 2.2 merged (switches off) |
-| Next slice | 2.4 Tartós háttérmunka (`mezo-r36n9.485.8`), then 2.3 — each a new `/atlas-memoria` session |
+| Current phase | **2 — Intelligens tanulás** (plan approved 2026-12-17); 2.1 + 2.2 + 2.4 merged (switches off) |
+| Next slice | 2.3 Auto-tanulás + „Jegyezd meg!” (`mezo-r36n9.485.7`) — the last slice of phase 2, then the phase-2 review (paid run 2) — a new `/atlas-memoria` session |
 | Phase plan | [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md) (phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
 | Waits on the owner | nothing (phase-2 plan OK 2026-12-17) |
 | Switches in production | 6 Atlas switches (`mezo.companion.atlas.*`), all **on** since 2026-12-17 (owner OK „Igen, mind a hatot”, env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`); 1.2 reads `current-rule` + `supersede-on-correction`, 1.3 `forget-v2` (+ `forget-veto-similarity` 0.88), 1.4 `trust-fence`, `user-only-evidence`, `tool-parity` |
@@ -301,3 +301,42 @@ Deterministic suite (33 scenarios / 264 probes, no paid run), all phase-1 switch
   message before the engine runs; 2.3 (`mezo-r36n9.485.7`) — never auto-learn REQUEST_CONFIRMATION, treat in-place
   CORRECT / REFINE / ARCHIVE as higher risk, `support_count` as the repeat signal (bd comments on both).
 - Switches: `decision-engine` added, off everywhere; production untouched (`k8s/backend/deployment.yaml` unchanged).
+
+### 2026-12-18 · 2.4 Megbízható háttér · merge MERGE_SHA (mezo-r36n9.485.8)
+- Switch `durable-jobs` (`MEZO_ATLAS_DURABLE_JOBS`), **off in production**. Changeset `202612181800`: table `memory_job`
+  (kind FACT_EXTRACTION / PERSON_FACT_EXTRACTION / FORGET_PROPAGATION, `UNIQUE (kind, source_id)`, no user text —
+  `payload` holds a forget's days and veto ids, `last_error` exception class names). `MemoryJobWriter` (BEFORE_COMMIT)
+  writes the jobs in the turn's / forget's own transaction; the existing listeners claim and run them
+  (`MemoryJobs.runFresh`, strict: a failed model call → `failed`); each extractor's write transaction marks the job done
+  with its rows (`MemoryJobs.firstWrite`, next to the S8 gate) so a replay writes nothing twice. `MemoryJobRecovery`
+  (every 60 s, own cron switch, on in production but a no-op while `durable-jobs` is off): pending > 2 min, running
+  > 10 min, failed past backoff 1 / 5 / 30 / 120 min; forgets first; re-reads the turn by id and skips a forgotten /
+  deleted turn or a paused owner; 5th failure → abandoned; done purged after 14 days, abandoned after 90.
+- Tests: `MemoryJobRecoveryIT` 13 (kill-test exactly once, overlapping runs incl. two concurrent writers, forget /
+  delete / pause before the replay, abandon after 5 with backoff checked every 30 s for an hour, runner lost on the last
+  attempt, lost forget embeds only its own vetoes, forgets first, retention), `MemoryJobFastPathIT` 4 (incl. the
+  pre-engine write path), `MemoryJobsOffIT` 1. Mutation check: without `firstWrite` the replay test fails (reinforcement
+  3 instead of 2). Eval rows unchanged (all `AtlasMemoryScenario*EvalIT` green; nothing in the scripted eval goes
+  through the job path, the switch is off there).
+- Gates: full backend suite 11 016 tests (Testcontainers) — 1 failure, `LearningPauseRegistryTest` (the new job and
+  writer were unclassified), fixed and re-run with every test the review fixes touched (88 green), `ArchitectureTest`,
+  lint-docs PASS, codemap. Fresh review (most capable model): 1 medium-high + 6 low findings, all fixed before merge
+  (the forget replay embedded inbox-rejection vetoes too — their vector would have hidden user messages; turn replayed
+  before an equally lost forget; one timestamp for a whole sweep; unfenced complete / fail; a runner dying on its last
+  attempt retried forever; `created_at` = the turn transaction's start; documented that the job insert shares the turn's
+  transaction).
+- **Eltérések:**
+  - TURN_EMBEDDING is not a job: `embedTurnByMessageId` is idempotent per ref id and the nightly catch-up already heals
+    a lost one — a job row per turn would add nothing.
+  - No JPA entity: `MemoryJobQuery` is JDBC (every status change is one conditional UPDATE), like `ForgetPropagationQuery`.
+  - Idempotency is one mark in the consumer's write transaction (`firstWrite`), not a per-consumer output check — it
+    also covers outputs that leave no row (REINFORCE, MERGE).
+  - The forget job carries the forget's veto **ids** (not "every veto without a vector"), found at write time.
+  - A pause between turn and replay = learning paused **at replay time** or at the turn (the record rule,
+    `isPausedRecord`); a pause that began and ended in between does not block.
+  - New message key `COMPANION_MEMORY_JOB_MODEL_FAILED` (house exception rule); new cron switch
+    `mezo.techcore.cron.memory-job-recovery-job.enabled` (on in production, off in tests).
+- Ripple: 2.3 (`mezo-r36n9.485.7`) — a replayed job runs late; never auto-persist from a recovered job, and auto-persist
+  writes must sit in the same transaction as `firstWrite` (bd comment).
+- Switches: `durable-jobs` added, off everywhere; production untouched (`k8s/backend/deployment.yaml` unchanged).
+
