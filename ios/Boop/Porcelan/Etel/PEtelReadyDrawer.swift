@@ -10,6 +10,14 @@ struct PEtelReadyDrawer: View {
     let onLater: () -> Void
 
     var body: some View {
+        // scrolls only when large text makes it taller than the drawer
+        ScrollView {
+            content
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 10) {
                 PCAtlasMark(size: 30)
@@ -31,6 +39,6 @@ struct PEtelReadyDrawer: View {
             .padding(.top, 4)
         }
         .padding(24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 }

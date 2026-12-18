@@ -372,7 +372,10 @@ struct KajaRoot: View {
 
     /// Porcelán: the scored days the calendar marks — the shown day's own week at once, the rest of its month as read.
     private var calendarMarks: Set<String> {
-        KajaCalendarMarks.scored(Array(markWeeks.values) + [store?.day?.week ?? []])
+        // the shown day's week is the freshest read: it replaces the same days of an older week read
+        let shown = store?.day?.week ?? []
+        let fresh = Set(shown.map(\.date))
+        return KajaCalendarMarks.scored(markWeeks.values.map { $0.filter { !fresh.contains($0.date) } } + [shown])
     }
 
     /// The weeks of the shown day's month, read in parallel; a past week is read once, the current one each time.
@@ -423,6 +426,7 @@ struct KajaRoot: View {
     }
 
     private func reload() async {
+        markWeeks = [:]   // a saved or deleted meal can change a past day's score: the marks are read again
         await store?.refresh()
         if let food, let d = store?.date { await etel.loadDay(food: food, now: date(d)); await etel.loadWords(food: food) }
     }
