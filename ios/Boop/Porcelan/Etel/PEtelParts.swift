@@ -309,9 +309,12 @@ struct PEtelDayGrid: View {
                 if i > 0 { PCRule(inset: 66) }
                 Button { onMeal(m.id) } label: {
                     PCShelfRow(symbol: m.icon, hue: .food, title: m.name,
-                               line: "\(KVModel.time(m.hour)) · \(m.kcal) kcal", opens: true) {
+                               line: "\(KVModel.time(m.hour)) · \(m.kcal) kcal · fehérje \(m.p) g · szénhidrát \(m.c) g · zsír \(m.f) g",
+                               opens: true) {
                         PEtelScoreBadge(score: m.score)
                     }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(PEtelDayGrid.spoken(m))
                 }
                 .buttonStyle(PCPress(tick: false))
             }
@@ -375,8 +378,15 @@ struct PEtelDayGrid: View {
             PCGlyphSeat(m.icon, hue: .food, size: 28)
             VStack(alignment: .leading, spacing: 1) {
                 Text(m.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
-                Text("\(m.kcal) kcal").font(.system(.caption2, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink2)
-                    .lineLimit(1).minimumScaleFactor(0.8)
+                // the meal's kcal and its three macros in grams, each by its own icon in its own hue (mezo-r36n9.421.5)
+                HStack(spacing: 7) {
+                    Text("\(m.kcal) kcal").foregroundStyle(PC.ink2)
+                    PEtelMealMacro(symbol: "bolt.fill", grams: m.p, hue: .protein)
+                    PEtelMealMacro(symbol: "leaf.fill", grams: m.c, hue: .carbs)
+                    PEtelMealMacro(symbol: "drop.fill", grams: m.f, hue: .fat)
+                }
+                .font(.system(.caption2, design: .rounded).weight(.semibold))
+                .lineLimit(1).minimumScaleFactor(0.7)
             }
             Spacer(minLength: 2)
             PEtelScoreBadge(score: m.score, size: 28)
@@ -385,8 +395,27 @@ struct PEtelDayGrid: View {
         .background { PCRaised(radius: 16) }
         .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(KVModel.time(m.hour)), \(m.name), \(m.kcal) kilokalória" + (m.score.map { ", pontszám \($0)" } ?? ""))
+        .accessibilityLabel(PEtelDayGrid.spoken(m))
         .accessibilityAddTraits(.isButton)
+    }
+
+    /// What a meal says to VoiceOver: time, name, energy, the three macros, the score.
+    static func spoken(_ m: KVMeal) -> String {
+        "\(KVModel.time(m.hour)), \(m.name), \(m.kcal) kilokalória, fehérje \(m.p), szénhidrát \(m.c), zsír \(m.f) gramm"
+            + (m.score.map { ", pontszám \($0)" } ?? "")
+    }
+}
+
+/// One macro of a meal on the hour grid: its icon in its hue and the grams.
+private struct PEtelMealMacro: View {
+    let symbol: String
+    let grams: Int
+    let hue: PCHue
+    var body: some View {
+        HStack(spacing: 2) {
+            PCSymbol(symbol).foregroundStyle(hue.text)
+            Text("\(grams) g").foregroundStyle(PC.ink2)
+        }
     }
 }
 

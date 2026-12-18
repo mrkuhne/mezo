@@ -43,6 +43,8 @@ struct KajaRoot: View {
     @State private var subPantry: KajaPantryRef?
     @State private var kamraSheet: KamraSheet?
     @State private var calendarOpen = false
+    /// Porcelán (mezo-r36n9.421.5): the week reads behind the calendar's marks, by their Monday.
+    @State private var markWeeks: [String: [KajaDay.WeekDay]] = [:]
     @State private var toast: String?
     /// Background meal analyses (mezo-r36n9.303): the cards on the page and the „Kész a naplózás" drawer.
     @State private var watcher = MealJobWatcher()
@@ -197,7 +199,7 @@ struct KajaRoot: View {
         .mealMoment(moment)
         .sheet(isPresented: $calendarOpen) {
             if PorcelanLook.on {
-                PCCalendarSheet(selected: date(store?.date ?? today), hue: .food, latest: Date()) { picked in
+                PCCalendarSheet(selected: date(store?.date ?? today), hue: .food, marks: calendarMarks, latest: Date()) { picked in
                     calendarOpen = false
                     pickDay(ymd(picked))
                 }
@@ -210,13 +212,20 @@ struct KajaRoot: View {
                 .vkSheetStyle()
             }
         }
+        .task(id: calendarOpen) { if calendarOpen, PorcelanLook.on { await loadMarks() } }
         .vkToast($toast, action: undo.action(for: toast)) { undo.undo() }
         .sheet(item: $watcher.offer) { card in
-            KajaReadyDrawer(card: card, onOpen: {
+            let open: () -> Void = {
                 watcher.offer = nil
                 Task { try? await Task.sleep(for: .milliseconds(450)); composer = MealStart(entrance: .pick, card: card) }
-            }, onLater: { watcher.offer = nil })
-            .vkSheetStyle([.height(330)])
+            }
+            if PorcelanLook.on {
+                PEtelReadyDrawer(card: card, onOpen: open, onLater: { watcher.offer = nil })
+                    .pcSheetStyle([.height(340), .large])
+            } else {
+                KajaReadyDrawer(card: card, onOpen: open, onLater: { watcher.offer = nil })
+                    .vkSheetStyle([.height(330)])
+            }
         }
         .task { await watchJobs() }
         #if DEBUG
@@ -353,6 +362,27 @@ struct KajaRoot: View {
         }
         factorWeek = out
         factorMeals = meals
+    }
+
+    /// Porcelán: the scored days the calendar marks — the shown day's own week at once, the rest of its month as read.
+    private var calendarMarks: Set<String> {
+        KajaCalendarMarks.scored(Array(markWeeks.values) + [store?.day?.week ?? []])
+    }
+
+    /// The weeks of the shown day's month, read in parallel; a past week is read once, the current one each time.
+    private func loadMarks() async {
+        guard let food else { return }
+        let shown = store?.date ?? today
+        let thisWeek = KajaCalendarMarks.weekReads(selected: today, today: today, calendar: cal).last
+        let wanted = KajaCalendarMarks.weekReads(selected: shown, today: today, calendar: cal)
+            .filter { markWeeks[$0] == nil || $0 == thisWeek }
+        guard !wanted.isEmpty else { return }
+        var got: [String: [KajaDay.WeekDay]] = [:]
+        await withTaskGroup(of: (String, [KajaDay.WeekDay]?).self) { g in
+            for monday in wanted { g.addTask { (monday, try? await food.kajaDay(monday).week) } }
+            for await (monday, week) in g { if let week { got[monday] = week } }
+        }
+        markWeeks.merge(got) { _, new in new }
     }
 
     /// Keeps the job cards fresh while the page is open: every 2 s while Boop is still analysing, else every 15 s.
