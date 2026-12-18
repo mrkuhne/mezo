@@ -56,7 +56,7 @@ struct PTReading: View {
     var body: some View {
         let st = status.map(ptHue)
         HStack(alignment: .center, spacing: 10) {
-            Image(systemName: symbol).font(.system(size: 22, weight: .semibold)).foregroundStyle(hue.text)
+            PCSymbol(symbol, size: 22).foregroundStyle(hue.text)
                 .frame(width: 28, height: 28).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(label).pcLabel().foregroundStyle(hue.text).lineLimit(1).minimumScaleFactor(0.8)

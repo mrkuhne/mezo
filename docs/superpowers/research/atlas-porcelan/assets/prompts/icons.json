@@ -1,0 +1,106 @@
+{
+ "_style": "It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+ "sun": {
+  "symbols": [
+   "sun.max.fill",
+   "sun.max",
+   "sun.horizon.fill"
+  ],
+  "screen": "Ma",
+  "what": "A sun: a thick round disc in muted peach with eight identical short chunky rounded rays evenly spaced around it, all rays in the same soft sand beige."
+ },
+ "etel": {
+  "symbols": [
+   "fork.knife"
+  ],
+  "screen": "Étel",
+  "what": "A chunky fork and a chunky spoon standing upright side by side, the fork in dusty denim blue and the spoon in warm cream white, thick rounded handles."
+ },
+ "naplo": {
+  "symbols": [
+   "book.closed.fill",
+   "book.fill",
+   "book"
+  ],
+  "screen": "Napló",
+  "what": "A thick closed hardcover notebook standing upright seen from the front, with a plain dusty denim blue cover, cream white page edges on the right side, one muted peach elastic band running vertically near the right edge and a short peach ribbon bookmark hanging from the bottom."
+ },
+ "edzes": {
+  "symbols": [
+   "dumbbell.fill",
+   "dumbbell"
+  ],
+  "screen": "Edzés",
+  "what": "A single short thick dumbbell lying horizontally, two fat rounded weight heads in dusty denim blue and a short cream white handle."
+ },
+ "test": {
+  "symbols": [
+   "figure.arms.open",
+   "figure.stand",
+   "person.fill"
+  ],
+  "screen": "Test",
+  "what": "The head, shoulders and chest of a smooth adult tailor's mannequin bust seen from the front: an oval head with no face on a short neck, broad rounded shoulders, the chest ending in a flat cut at the bottom, head and neck in warm cream white, shoulders and chest in dusty denim blue."
+ },
+ "moon": {
+  "symbols": [
+   "moon.fill",
+   "moon.zzz.fill",
+   "moon.stars.fill",
+   "bed.double.fill"
+  ],
+  "screen": "Alvás",
+  "what": "A thick chunky crescent moon in warm cream white with a soft dusty denim blue inner edge, and one small rounded star beside it in muted peach."
+ },
+ "drop": {
+  "symbols": [
+   "drop.fill",
+   "drop"
+  ],
+  "screen": "Napló",
+  "what": "A single plump water drop standing upright, dusty denim blue fading to a lighter blue at the tip, with one small soft cream highlight."
+ },
+ "scale": {
+  "symbols": [
+   "scalemass.fill",
+   "scalemass"
+  ],
+  "screen": "Súly",
+  "what": "A bathroom weighing scale seen from above at a slight angle: a thick rounded square slab in warm cream white with a wide dusty denim blue rim, and one small half-moon dial window near the top edge with a short muted peach needle."
+ },
+ "calendar": {
+  "symbols": [
+   "calendar",
+   "calendar.badge.plus"
+  ],
+  "screen": "Ma",
+  "what": "A chunky desk calendar block: a thick rounded square in warm cream white with a dusty denim blue top band and two short rounded binder rings on top, the front showing three rows of three identical small soft square dimples, one of them filled in muted peach."
+ },
+ "clock": {
+  "symbols": [
+   "clock",
+   "clock.fill",
+   "timer",
+   "stopwatch",
+   "hourglass"
+  ],
+  "screen": "Edzés",
+  "what": "A thick round clock: a chunky dusty denim blue rim, a warm cream white face with no numbers, two short fat rounded hands in muted peach."
+ },
+ "trophy": {
+  "symbols": [
+   "trophy.fill",
+   "medal.fill"
+  ],
+  "screen": "Edzés",
+  "what": "A tall winner's trophy cup: a wide goblet bowl on a slim stem and a stepped square base, two elegant curved handles from the rim to the stem, the cup in soft sand beige with a muted peach rim, the base in dusty denim blue, one small rounded star embossed on the front of the cup."
+ },
+ "chart": {
+  "symbols": [
+   "chart.bar.fill",
+   "chart.line.uptrend.xyaxis"
+  ],
+  "screen": "Test",
+  "what": "Three thick rounded upright bars of rising height standing side by side on a thin rounded base, the bars in warm cream white, dusty denim blue and muted peach."
+ }
+}

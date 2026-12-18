@@ -278,6 +278,50 @@ public struct PCChip: View {
 
 // MARK: - Small pieces
 
+/// The small icon set in the characters' own clay (owner, 2026-12-18): which system symbol has a sculpted picture.
+/// A symbol without one keeps its drawn form, so arrows, ticks and other controls stay thin and quiet.
+public enum PCIconSet {
+    static let keys: [String: String] = [
+        "sun.max.fill": "sun", "sun.max": "sun", "fork.knife": "etel", "book.closed.fill": "naplo", "book.fill": "naplo",
+        "dumbbell.fill": "edzes", "dumbbell": "edzes", "figure.arms.open": "test", "figure.stand": "test",
+        "moon.fill": "moon", "moon.zzz.fill": "moon", "moon.stars.fill": "moon", "bed.double.fill": "moon",
+        "drop.fill": "drop", "drop": "drop", "scalemass.fill": "scale", "scalemass": "scale",
+        "calendar": "calendar", "calendar.badge.plus": "calendar",
+        "clock": "clock", "clock.fill": "clock", "timer": "clock", "stopwatch": "clock",
+        "trophy.fill": "trophy", "chart.bar.fill": "chart", "chart.line.uptrend.xyaxis": "chart",
+    ]
+    /// DEBUG `-pcIcons NO` shows the drawn symbols again, to compare.
+    static let on = UserDefaults.standard.object(forKey: "pcIcons") == nil || UserDefaults.standard.bool(forKey: "pcIcons")
+    public static func name(_ symbol: String) -> String? {
+        guard on, let k = keys[symbol] else { return nil }
+        let n = "pc-ico-\(k)"
+        return PCObject.exists(n) ? n : nil
+    }
+}
+
+/// A small icon: the sculpted picture where the set has one, else the system symbol at the same size. `quiet` is the
+/// unselected state: the picture loses most of its colour instead of turning grey.
+public struct PCSymbol: View {
+    let symbol: String
+    var size: CGFloat
+    var weight: Font.Weight
+    var quiet: Bool
+    public init(_ symbol: String, size: CGFloat = 18, weight: Font.Weight = .semibold, quiet: Bool = false) {
+        self.symbol = symbol; self.size = size; self.weight = weight; self.quiet = quiet
+    }
+    public var body: some View {
+        if let n = PCIconSet.name(symbol) {
+            Image(n, bundle: .main).resizable().scaledToFit()
+                .frame(width: size * 1.7, height: size * 1.35)
+                .saturation(quiet ? 0.8 : 1).opacity(quiet ? 0.78 : 1)
+                .shadow(color: .black.opacity(0.16), radius: 1.2, y: 0.8)   // lifts a cream piece off a white tile
+                .accessibilityHidden(true)
+        } else {
+            Image(systemName: symbol).font(.system(size: size, weight: weight, design: .rounded)).accessibilityHidden(true)
+        }
+    }
+}
+
 /// A round seat for a glyph: the icon family is SF Symbols, rounded and semibold, always in a seat like this.
 public struct PCGlyphSeat: View {
     let symbol: String
@@ -287,8 +331,7 @@ public struct PCGlyphSeat: View {
         self.symbol = symbol; self.hue = hue; self.size = size
     }
     public var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: size * 0.42, weight: .semibold, design: .rounded))
+        PCSymbol(symbol, size: size * 0.42)
             .foregroundStyle(hue.text)
             .frame(width: size, height: size)
             .background(Circle().fill(hue.soft))

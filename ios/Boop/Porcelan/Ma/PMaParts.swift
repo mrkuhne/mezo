@@ -271,8 +271,7 @@ struct PMaTimeline: View {
 
     private func seat(_ e: TimelineEntry) -> some View {
         let hue = e.kind.pcHue
-        return Image(systemName: e.kind.pcSymbol)
-            .font(.system(size: 14, weight: .semibold, design: .rounded))
+        return PCSymbol(e.kind.pcSymbol, size: 14)
             .foregroundStyle(e.planned ? PC.ink3 : hue.text)
             .frame(width: 36, height: 36)
             .background {

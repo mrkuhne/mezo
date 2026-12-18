@@ -245,7 +245,7 @@ struct PEdzesWeekPlan: View {
                 Image(systemName: d.sport == .done ? "figure.run.circle.fill" : "figure.run.circle").font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(d.sport == .missed ? PC.worse : PEdzes.sport.strong).accessibilityHidden(true)
             }
-            Image(systemName: symbol).font(.system(size: 20, weight: .semibold)).foregroundStyle(color).accessibilityHidden(true)
+            PCSymbol(symbol, size: 20).foregroundStyle(color)
             Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
         }
         .padding(.horizontal, 16).padding(.vertical, 8)

@@ -61,8 +61,24 @@ az appban, mindenhova le kéne generálni a szükséges képeket. al oldalakra i
 
 ## 5. Ár
 
-8,69 dollár a 10-ből, minden eddigi körrel együtt (a program ennyit könyvelt; a szolgáltató egyenlege szerint ennél valamivel
-kevesebb ment el). Modell: `blackforestlabs/flux-3.1/edit-image`, a bonyolult eszközökhöz `google/nano-banana-3/edit`.
+8,98 dollár a 10-ből, minden eddigi körrel együtt (a program ennyit könyvelt; a szolgáltató egyenlege szerint ennél valamivel
+kevesebb ment el). Modell: `blackforestlabs/flux-3.1/edit-image`, a bonyolult eszközökhöz `google/nano-banana-3/edit`, az ikonokhoz
+`blackforestlabs/flux-3/klein/text-to-image`.
+
+## 6. Ikonkészlet — próbakör (2026-12-18)
+
+A tulajdonos kérdése: „generálsz ikonkészletet is ami passzol a mostani karakterhez?” Tizenkét ikon készült a karakter anyagából és
+színeiből (matt agyag; farmerkék, krém, homok, kevés barack): nap, evőeszköz, napló, súlyzó, mellszobor (Test), hold, vízcsepp,
+mérleg, naptár, óra, kupa, oszlopok. 29 cent, 32 képből 12 maradt.
+
+- **Hol látszik:** az alsó sáv öt ikonja, a naptár gomb, a Test kártya és a Testadatok sorai, az Edzés sorai, a Ma idővonala, és
+  minden kerek ikonhely (`PCGlyphSeat`), ahol a jelnek van képe.
+- **Hogyan:** `PCSymbol` (BoopDesign/Porcelan) a rendszerjel nevéből választ: ha a `PCIconSet` ismeri és a kép megvan
+  (`pc-ico-<kulcs>`), a kép látszik, különben a rajzolt jel. A nyilak, pipák, plusz, bezárás és a többi vezérlő szándékosan
+  rajzolt marad. A nem kiválasztott fül képe halványabb, nem szürke.
+- **Összehasonlítás:** `-pcIcons NO` indítási kapcsolóval a régi, rajzolt jelek látszanak.
+- **Nincs kész:** a teljes készlet (kb. 45 további tárgy: szív, láng, futó, pohár, csengő, fogaskerék és társaik). A két korábbi,
+  fényes mázas ikon (`pc-ico-flame`, `pc-ico-heart`) még a régi anyagból van; a teljes körben ezek is újra készülnének.
 
 ## Nyitott
 

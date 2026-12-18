@@ -119,7 +119,7 @@ public struct PCHeader<Control: View>: View {
         let text = isToday || !dated ? nil : day.map(Self.short)
         return Button(action: onCalendar) {
             HStack(spacing: 7) {
-                Image(systemName: "calendar").font(.system(size: 16, weight: .regular))
+                PCSymbol("calendar", size: 16, weight: .regular)
                     .foregroundStyle(isToday ? PC.ink : skin.hue.text)
                 if let text {
                     Text(text).font(.system(.subheadline, design: .rounded).weight(.medium)).foregroundStyle(PC.ink)
@@ -476,8 +476,7 @@ private struct PCNavBarBody: View, Animatable {
                     if folded { onUnfold() } else { onSelect(t) }
                 } label: {
                     VStack(spacing: 3 * words) {
-                        Image(systemName: t.symbol)
-                            .font(.system(size: 18, weight: .semibold, design: .rounded))
+                        PCSymbol(t.symbol, size: 18, quiet: !on)
                             .frame(width: 40, height: 24)
                         Text(t.title).font(.system(size: 10.5, weight: .semibold, design: .rounded))
                             .lineLimit(1).fixedSize()

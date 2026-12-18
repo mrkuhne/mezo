@@ -93,3 +93,21 @@ The list of scenes and where they show: `../07-karakterkepek.md`.
 | s22 | `piheno-f` with nano | the lift had dropped the cushion |
 
 Raw pictures of s12–s22 are kept as WebP q92. `manifest/assets.json` marks each one `accepted` or `replaced` (with its successor).
+
+### Rounds i1–i6 — the icon set, proof round (owner 2026-12-18: „generálsz ikonkészletet is ami passzol a mostani karakterhez?”)
+Twelve small objects in the characters' own matte clay and colours (dusty denim blue, cream, sand, a little peach), text only, on
+`blackforestlabs/flux-3/klein/text-to-image` ($0.009 a picture). Icon texts and the one shared style sentence live in
+`prompts/icons.json`; `scripts/icons.py <round> <cap> <key>[#version] …` writes the batch. Cut with `scripts/cut-ico.sh <raw> <key>`
+(`FILL=1` for a pale area closed in by the object, e.g. a clock face): the Vision lift drops pale and separate parts on the pale
+ground, `scripts/key-union.py` adds them back. Copies in `cut/ico/`, 300 px, catalog name `pc-ico-<key>`.
+
+| Round | What | Note |
+|---|---|---|
+| i1 | `sun` `etel` `naplo` `edzes` `test` `moon` `drop` `scale` `calendar` `clock` `trophy` `chart` | six kept; „character figurine” in the style put a doll on flat things |
+| i2 | `sun` `naplo` `test` `scale` `calendar` `trophy` again | four kept |
+| i3, i4 | `naplo`, `scale` again | still a blob in the middle: the style began with „A small … icon object”, read as a second object |
+| i5 | `naplo`, `scale` with the style reworded („It is rendered as …”) | both kept |
+| i6 | `test` as a bust instead of a whole mannequin | readable at tab-bar size |
+
+Trap: a style sentence that starts with a noun phrase („A small icon object …”) is drawn as one more object. Say what the subject
+is first, then „It is rendered as …”.

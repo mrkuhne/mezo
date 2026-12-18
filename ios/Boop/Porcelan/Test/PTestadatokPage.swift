@@ -550,7 +550,7 @@ private struct PTDWeekStatus: View {
         case "holding": ("pause.circle.fill", PC.load)
         default: ("hourglass", PC.ink3)
         }
-        return Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(color).accessibilityHidden(true)
+        return PCSymbol(symbol, size: 18).foregroundStyle(color)
     }
 }
 
