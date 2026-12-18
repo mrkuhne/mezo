@@ -3544,5 +3544,20 @@
     ],
     "mi_valtozott": "Ha Boop egy javításnak tűnő új tényt javasol, a chatben a „Megjegyezném” kártya alatt és A heted listán egy sor mutatja, melyik régi tényt váltaná le („Ezt váltja: …”), még mielőtt elfogadod. A háttérben elkészült az okosabb tanulás első része: Boop minden javasolt tényhez feljegyezné, kiről szól, kimondtad-e vagy csak kikövetkeztette, meddig igaz és mennyire érzékeny, a feltételezéseket, egyszeri eseményeket és mások mondatait pedig nem javasolná. Ez a rész egyelőre ki van kapcsolva; bekapcsolni a következő lépésekkel együtt fogjuk.",
     "verzio": "3.133.0"
+  },
+  "bfeb946ce": {
+    "cim": "Jóga a választható sportágak között",
+    "datum": "2026-12-18",
+    "tipus": "Funkció",
+    "hova": [
+      "iPhone app",
+      "Háttérrendszer"
+    ],
+    "szakasz": "Sport",
+    "jegyek": [
+      "mezo-r36n9.500"
+    ],
+    "mi_valtozott": "A sportágak sorában ott a Jóga: beírhatod alkalomként, felveheted a heti rendbe és egyszeri eseménynek. Saját kalóriabecslést kap a megterhelés szerint (egy óra nagyjából 100–240 kalória), a terhelése a többi sporttal azonos módon számol, a testtérképen főleg a törzs, a váll, a farizom és a comb kap belőle. Az órán rögzített jógát az app jógaként ismeri fel, és az asszisztens is be tudja írni. Az Évad képernyőin a sportok mostantól magyar néven jelennek meg.",
+    "verzio": "3.134.0"
   }
 }
